@@ -1,0 +1,98 @@
+32	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	22	19	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+32	postcondition.violated	internal	tests/memory/fnptr_const_tab_contract_read.c	22	19	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+33	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	22	19	internal check: well-formedness of the trusted contract of program_start for `table`
+33	postcondition.violated	internal	tests/memory/fnptr_const_tab_contract_read.c	22	19	internal check: Silicon's own check of the trusted contract of program_start for `table`
+34	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	22	19	internal check: well-formedness of the trusted contract of program_start for `table`
+34	postcondition.violated	internal	tests/memory/fnptr_const_tab_contract_read.c	22	19	internal check: Silicon's own check of the trusted contract of program_start for `table`
+35	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	22	19	internal check: well-formedness of the trusted contract of program_start for `table`
+35	postcondition.violated	internal	tests/memory/fnptr_const_tab_contract_read.c	22	19	internal check: Silicon's own check of the trusted contract of program_start for `table`
+36	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	22	19	internal check: well-formedness of the trusted contract of program_start for `table`
+36	postcondition.violated	internal	tests/memory/fnptr_const_tab_contract_read.c	22	19	internal check: Silicon's own check of the trusted contract of program_start for `table`
+37	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	22	19	internal check: well-formedness of the trusted contract of program_start for `table`
+37	postcondition.violated	internal	tests/memory/fnptr_const_tab_contract_read.c	22	19	internal check: Silicon's own check of the trusted contract of program_start for `table`
+38	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	22	19	internal check: well-formedness of the trusted contract of program_start for `table`
+38	postcondition.violated	internal	tests/memory/fnptr_const_tab_contract_read.c	22	19	internal check: Silicon's own check of the trusted contract of program_start for `table`
+39	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	22	19	internal check: well-formedness of the trusted contract of program_start for `table`
+39	postcondition.violated	internal	tests/memory/fnptr_const_tab_contract_read.c	22	19	internal check: Silicon's own check of the trusted contract of program_start for `table`
+44	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	12	12	internal check: well-formedness of the contract of `inc`
+45	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	12	12	internal check: well-formedness of the contract of `inc`
+46	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	12	12	internal check: well-formedness of the contract of `inc`
+46	postcondition.violated	internal	tests/memory/fnptr_const_tab_contract_read.c	12	12	internal check: Silicon's own check of the postcondition of `inc`
+53	assert.failed	overflow	tests/memory/fnptr_const_tab_contract_read.c	14	26	signed `int` addition may overflow
+56	assert.failed	missing-return	tests/memory/fnptr_const_tab_contract_read.c	15	1	control may reach the end of `inc` without returning a value
+62	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	17	12	internal check: well-formedness of the contract of `dec`
+63	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	17	12	internal check: well-formedness of the contract of `dec`
+64	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	17	12	internal check: well-formedness of the contract of `dec`
+64	postcondition.violated	internal	tests/memory/fnptr_const_tab_contract_read.c	17	12	internal check: Silicon's own check of the postcondition of `dec`
+71	assert.failed	overflow	tests/memory/fnptr_const_tab_contract_read.c	19	14	negating the smallest value of `int` overflows
+72	assert.failed	overflow	tests/memory/fnptr_const_tab_contract_read.c	19	14	signed `int` subtraction may overflow
+73	assert.failed	overflow	tests/memory/fnptr_const_tab_contract_read.c	19	26	signed `int` subtraction may overflow
+76	assert.failed	missing-return	tests/memory/fnptr_const_tab_contract_read.c	20	1	control may reach the end of `dec` without returning a value
+82	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	24	5	internal check: well-formedness of the contract of `call`
+83	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	24	5	internal check: well-formedness of the contract of `call`
+84	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	24	5	internal check: well-formedness of the contract of `call`
+85	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	24	5	internal check: well-formedness of the contract of `call`
+86	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	24	5	internal check: well-formedness of the contract of `call`
+87	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	24	5	internal check: well-formedness of the contract of `call`
+88	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	24	5	internal check: well-formedness of the contract of `call`
+89	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	24	5	internal check: well-formedness of the contract of `call`
+90	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	24	5	internal check: well-formedness of the contract of `call`
+91	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	24	5	internal check: well-formedness of the contract of `call`
+92	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	25	5	internal check: well-formedness of the contract of `call`
+93	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	24	5	internal check: well-formedness of the contract of `call`
+93	postcondition.violated	internal	tests/memory/fnptr_const_tab_contract_read.c	24	5	internal check: Silicon's own check of the postcondition of `call`
+94	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	24	5	internal check: well-formedness of the contract of `call`
+94	postcondition.violated	internal	tests/memory/fnptr_const_tab_contract_read.c	24	5	internal check: Silicon's own check of the postcondition of `call`
+95	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	24	5	internal check: well-formedness of the contract of `call`
+95	postcondition.violated	internal	tests/memory/fnptr_const_tab_contract_read.c	24	5	internal check: Silicon's own check of the postcondition of `call`
+96	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	24	5	internal check: well-formedness of the contract of `call`
+96	postcondition.violated	internal	tests/memory/fnptr_const_tab_contract_read.c	24	5	internal check: Silicon's own check of the postcondition of `call`
+97	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	24	5	internal check: well-formedness of the contract of `call`
+97	postcondition.violated	internal	tests/memory/fnptr_const_tab_contract_read.c	24	5	internal check: Silicon's own check of the postcondition of `call`
+98	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	24	5	internal check: well-formedness of the contract of `call`
+98	postcondition.violated	internal	tests/memory/fnptr_const_tab_contract_read.c	24	5	internal check: Silicon's own check of the postcondition of `call`
+99	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	24	5	internal check: well-formedness of the contract of `call`
+99	postcondition.violated	internal	tests/memory/fnptr_const_tab_contract_read.c	24	5	internal check: Silicon's own check of the postcondition of `call`
+100	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	24	5	internal check: well-formedness of the contract of `call`
+100	postcondition.violated	internal	tests/memory/fnptr_const_tab_contract_read.c	24	5	internal check: Silicon's own check of the postcondition of `call`
+110	assert.failed	out-of-bounds	tests/memory/fnptr_const_tab_contract_read.c	27	15	reads `table[i]`, whose index may be outside `table`
+111	assert.failed	permission	tests/memory/fnptr_const_tab_contract_read.c	27	15	reads `table[i]` without owning it: `call` needs `reads(table)` or `owns(table)` in its contract
+112	assert.failed	uninitialized	tests/memory/fnptr_const_tab_contract_read.c	27	15	`table[i]` may be read here before it is given a value
+113	assert.failed	null-dereference	tests/memory/fnptr_const_tab_contract_read.c	27	18	calls `table[i]`, which may be null	tests/memory/fnptr_const_tab_contract_read.c:27:a call through a function pointer needs it to be non-null
+114	call.precondition	internal	tests/memory/fnptr_const_tab_contract_read.c	27	18	internal check: Silicon's own check of the precondition of `int (int)`
+116	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_const_tab_contract_read.c	27	3	`call` does not give back the share of the read-only array `table` it holds (record 0075 item 9)
+117	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_const_tab_contract_read.c	27	3	`call` does not give back the share of the read-only array `table` it holds (record 0075 item 9)
+118	assert.failed	permission	tests/memory/fnptr_const_tab_contract_read.c	27	3	`call` does not give back the share of the read-only array `table` it holds (record 0075 item 9)
+120	assert.failed	missing-return	tests/memory/fnptr_const_tab_contract_read.c	28	1	control may reach the end of `call` without returning a value
+126	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	30	5	internal check: well-formedness of the contract of `main`
+126	postcondition.violated	internal	tests/memory/fnptr_const_tab_contract_read.c	30	5	internal check: Silicon's own check of the postcondition of `main`
+133	call.precondition	internal	tests/memory/fnptr_const_tab_contract_read.c	30	5	internal check: Silicon's own check of the call of program_start
+135	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_const_tab_contract_read.c	32	14	the call of `call` needs the share of the read-only array `table` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+136	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_const_tab_contract_read.c	32	14	the call of `call` needs the share of the read-only array `table` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+137	assert.failed	permission	tests/memory/fnptr_const_tab_contract_read.c	32	14	the call of `call` needs the share of the read-only array `table` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+138	assert.failed	precondition	tests/memory/fnptr_const_tab_contract_read.c	32	14	the precondition of `call` may not hold	tests/memory/fnptr_const_tab_contract_read.c:25:this is the requirement of `call`
+139	call.precondition	internal	tests/memory/fnptr_const_tab_contract_read.c	32	14	internal check: Silicon's own check of the precondition of `call`
+142	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_const_tab_contract_read.c	32	33	the call of `call` needs the share of the read-only array `table` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+143	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_const_tab_contract_read.c	32	33	the call of `call` needs the share of the read-only array `table` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+144	assert.failed	permission	tests/memory/fnptr_const_tab_contract_read.c	32	33	the call of `call` needs the share of the read-only array `table` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+145	assert.failed	precondition	tests/memory/fnptr_const_tab_contract_read.c	32	33	the precondition of `call` may not hold	tests/memory/fnptr_const_tab_contract_read.c:25:this is the requirement of `call`
+146	call.precondition	internal	tests/memory/fnptr_const_tab_contract_read.c	32	33	internal check: Silicon's own check of the precondition of `call`
+151	assert.failed	missing-return	tests/memory/fnptr_const_tab_contract_read.c	33	1	control may reach the end of `main` without returning a value
+158	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	22	19	internal check: well-formedness of the contract of `int (int)`
+159	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	22	19	internal check: well-formedness of the contract of `int (int)`
+160	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	22	19	internal check: well-formedness of the contract of `int (int)`
+160	postcondition.violated	internal	tests/memory/fnptr_const_tab_contract_read.c	22	19	internal check: Silicon's own check of the postcondition of `int (int)`
+165	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	22	19	internal check: well-formedness of the contract of `int (int)`
+166	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	22	19	internal check: well-formedness of the contract of `int (int)`
+167	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	22	19	internal check: well-formedness of the contract of `int (int)`
+168	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	22	19	internal check: well-formedness of the contract of `int (int)`
+168	postcondition.violated	internal	tests/memory/fnptr_const_tab_contract_read.c	22	19	internal check: Silicon's own check of the postcondition of `int (int)`
+181	call.precondition	internal	tests/memory/fnptr_const_tab_contract_read.c	22	31	internal check: Silicon's own check of the precondition of `inc`
+186	call.precondition	internal	tests/memory/fnptr_const_tab_contract_read.c	22	42	internal check: Silicon's own check of the precondition of `dec`
+190	call.precondition	internal	tests/memory/fnptr_const_tab_contract_read.c	22	19	internal check: Silicon's own check of the precondition of `int (int)`
+193	assert.failed	internal	tests/memory/fnptr_const_tab_contract_read.c	22	19	control may reach the end of `int (int)` without returning a value
+199	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	24	5	internal check: well-formedness of the contract of `call (well-formedness)`
+200	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	24	5	internal check: well-formedness of the contract of `call (well-formedness)`
+201	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	24	5	internal check: well-formedness of the contract of `call (well-formedness)`
+202	not.wellformed	internal	tests/memory/fnptr_const_tab_contract_read.c	24	5	internal check: well-formedness of the contract of `call (well-formedness)`
+205	assert.failed	out-of-bounds	tests/memory/fnptr_const_tab_contract_read.c	25	47	the contract of `call` reads `table[i]`, whose index may be outside `table`

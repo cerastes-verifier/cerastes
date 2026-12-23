@@ -409,11 +409,20 @@ passes there, bound once on that path (`string_lengths`): a callee may have no s
 A cell of a function pointer (record 0076 items 2 and 9, M4.7 Part C; `lint_fn_fields`, `lint_fn_cells`).  Its fields are `v_fn_<n>_<c>: Int` and `d_fn_<n>_<c>: Bool` (the leaf kind `fn`, by the suffix's exact
 shape), a pointer to one `v_ptr_fn_..: Ref`.  It stands wherever a scalar cell does and no range or other fact is stated of its value, on any line, the clauses of a method without a body included: the value
 stands beside `==`, `!=` or `:=` (the other side a cell, a name, 0 or a positive number), as an arm of `?:`, as an argument of a method, or is the location of an `acc` or `perm`.  A variable it moves through
-is a function pointer too (`lint_fnptr_values`).  No function or domain holds one, a node predicate (`PL_`) holds its permissions and flag alone, and no quantified permission is over one (an array).
+is a function pointer too (`lint_fnptr_values`).  No function or domain holds one, a node predicate (`PL_`) holds its permissions and flag alone, and no predicate holds a quantified permission over one.
 A user's predicate over a structure with such a member (question 722 (b)) holds the member's cell (`acc(v)`, `acc(d)`, the flag, no range line) and states at most one member clause per member,
 `loc(member(p, k), 0).v_fn_.. != 0`, as the last conjuncts of its body, under the guard of a nullable predicate; right before each `fold` of it stand the rows
 `assert [(a != null) ==> ](loc(member(a, k), 0).v_fn_.. != 0)`, one per clause in order (map `assert.failed`, `fold`).  No getter reads the cell and no getter's `__wf` method has a ghost for it.
 Not seen: a range on a ghost formal `hv_..` of a `__wf` method that stands for such a value (the text does not type a ghost; the lowering states none).
+
+The elements of a table of function pointers (record 0076 item 10, M4.7 Part R).  An element is a cell of that kind, and a quantified row over elements is one of the older rules' shapes (arrays, matrices, ranges,
+blocks: decisions 0059, 0060, 0063 to 0065), with two rows where an element of an integer type has three: no range (an array leaf of a typed view, the values of an unknown array of `program_start`, which
+states none).  A `const` table is a read-only block whose values are null or positive (`lint_read_only`; its holders' rows are `program_start`'s byte for byte); a call's row may put a constant index into the
+contract's framed read of an element.  A quantified row of the lowering (`forall k`, `forall k, j`) that reads a value outside an `acc` states null of each element (`program_start`, a `zero_arr_` contract, a
+read-only group) or a loop's frame `R.v_fn == old[l](R.v_fn)`, and nothing else (`fn_row_problems`).  The two value rows of the trusted array copy `copy_arr_fn_*` (`d.v_fn == old(s.v_fn)`,
+`s.v_fn == old(s.v_fn)`, the method's own field on both sides) are taken in a method that has exactly the pinned clauses of decision 0063 item 13, and nowhere else (`fn_copy_rows`).  Under a user's quantifier (`forall q0`) an element is compared with null or with an element, never with a
+function's number or a name (`_FnCellReader`).  Not seen: a user's clause outside a quantifier that compares a named element with a function's number is the user's contract (`table[0] == inc`), so a lowering
+that wrote one of its own in a method without a body would pass here; a range is refused wherever it stands.
 A contract type (a typedef with a written contract) says `C/C++ contract type` above both methods and marks every clause the typedef writes, on each of its lines in both methods, with `// cerastes:type-clause`
 (the whole comment of the line, nowhere else in the file, never on `fp != NULL`); it has at least one, and a plain type has none.  A marked clause is the type's own contract: trusted as a declared-only
 function's is (every rule over a method without a body judges it on the trusted method), and it says nothing of a `static` local.  Not seen, a stated limit: a marked clause that the typedef did not
@@ -1989,6 +1998,11 @@ def scalar_array_members(src: Source, decls: list[Decl]) -> dict[tuple[int, ...]
     return out
 
 
+def _no_range_leaf(fields: dict[str, str], suffix: str) -> bool:
+    """Whether a leaf of an unknown value states no value row at all: a `bool` has no range (decision 0063 item 9) and nothing is stated of a function pointer's value (record 0076 items 2 and 10)."""
+    return fields.get(suffix) == "Bool" or is_fn_suffix(suffix)
+
+
 ARRAY_GROUP_FIRST_RE = re.compile(r"^forall[A-Za-z_$][\w$']*:Int::\{loc\(GB_")
 
 
@@ -2104,10 +2118,11 @@ def array_global_group(clauses: list[tuple[str, int, str]], i: int, end: int, fi
         j += 1
     if j >= end and key is None:
         return fail(clauses[min(i, end - 1)][1], f"the group has no final `acc(lvloc({g}()).lv)`", end)
-    if listed < n and not zero_rest and not unknown and zero_literal(fields, t) is not None and fields.get(t) != "Bool":
+    no_range = _no_range_leaf(fields, t)
+    if listed < n and not zero_rest and not unknown and zero_literal(fields, t) is not None and not no_range:
         return fail(clauses[j][1], "no zero rest and no range of an unknown value: the elements from "
                                    f"{listed} on have no value row", j + 1)
-    if listed < n and not zero_rest and not unknown and fields.get(t) == "Bool" and listed != 0:
+    if listed < n and not zero_rest and not unknown and no_range and listed != 0:
         return fail(clauses[j][1], f"no zero rest for the elements from {listed} on", j + 1)
     return (j if key is not None else j + 1), (g, n, t, targets, key, None), problems
 
@@ -2239,7 +2254,9 @@ def aggregate_global_group(clauses: list[tuple[str, int, str]], i: int, end: int
                 break  # the next array member's group
             if li != 0:
                 return fail(ln, f"the element {listed} has only {li} of its {len(leaves)} leaves listed before the quantifier of the rest", j + 1)
-            at = len(rest)
+            at = rest[-1] + 1 if rest else 0
+            while at < len(leaves) and _no_range_leaf(fields, suffixes[at]) and q["trig"] != leaf_receiver(f"loc({b},{k})", leaves[at]):
+                at += 1  # an unknown value's leaf with no range states no row: that it is one is checked after the loop
             if at >= len(leaves):
                 return fail(ln, "a quantifier of the values after every leaf has one", j + 1)
             cell, t = leaf_receiver(f"loc({b},{k})", leaves[at]), suffixes[at]
@@ -2291,10 +2308,10 @@ def aggregate_global_group(clauses: list[tuple[str, int, str]], i: int, end: int
         return fail(clauses[min(j, end - 1)][1], f"the element {listed} has only {li} of its {len(leaves)} leaves listed", j)
     if j >= end and key is None:
         return fail(clauses[min(i, end - 1)][1], f"the group has no final `acc(lvloc({g}()).lv)`", end)
-    if rest and len(rest) != len(leaves):
+    if rest and any(at not in rest and not (unknown and _no_range_leaf(fields, suffixes[at])) for at in range(len(leaves))):
         return fail(clauses[min(j, end) - 1][1], f"the quantifier of the values is given for {len(rest)} of the {len(leaves)} leaves (every leaf, in declaration order)", j)
     for idx, t in enumerate(suffixes):
-        if listed < n and not rest and zero_literal(fields, t) is not None and not (fields.get(t) == "Bool" and listed == 0):
+        if listed < n and not rest and zero_literal(fields, t) is not None and not (_no_range_leaf(fields, t) and listed == 0):
             return fail(clauses[min(j, end - 1)][1], f"no zero rest and no range of an unknown value: the elements from {listed} on have no value row for the leaf {leaves[idx]}", j + 1)
     return (j if key is not None else j + 1), (g, n, ptr_suffix or suffixes[0], targets, key, frozenset(zip(leaves, suffixes))), []
 
@@ -2475,10 +2492,13 @@ def sarr_global_group(clauses: list[tuple[str, int, str]], i: int, end: int, fie
                 return fail(ln, f"`{text}` is not what element {e} has next: its leaf {leaf} listed (cell {cj}), the leaves in declaration order, each once", j + 1)
         if q1 is None and q2 is None:
             return fail(ln, f"`{text}` is not a listed value (the elements from 0, each leaf in declaration order, once), a quantifier of the rest or `acc(lvloc({g}()).lv)`", j + 1)
-        if rests and len(rests) == len(leaves):
-            return fail(ln, "a row after the quantifiers of the values (the group ends with `acc(lvloc(GB_g()).lv)`)", j + 1)
         # the quantifier of the elements the list does not reach (a zero rest) or the type's own range of an unknown value, per leaf in declaration order
-        at = len(rests)
+        at = leaves.index(rests[-1]) + 1 if rests else 0
+        while at < len(leaves) and _no_range_leaf(fields, suffixes[leaves[at]]) and not (
+                q2 is not None and q2["member"] == leaves[at][0] if leaves[at] in arrays else q1 is not None and q1["trig"] == leaf_receiver(slot, leaves[at])):
+            at += 1  # an unknown value's leaf with no range states no row: that it is one is checked after the loop
+        if at >= len(leaves):
+            return fail(ln, "a row after the quantifiers of the values (the group ends with `acc(lvloc(GB_g()).lv)`)", j + 1)
         leaf = leaves[at]
         t = suffixes[leaf]
         zero = zero_literal(fields, t)
@@ -2509,15 +2529,12 @@ def sarr_global_group(clauses: list[tuple[str, int, str]], i: int, end: int, fie
         return fail(first, f"the group has no final `acc(lvloc({g}()).lv)`", end)
     if li != 0 or cj != 0:
         return fail(clauses[j][1], f"the element {e} has only {li} of its {len(leaves)} leaves listed", j + 1)
-    # a `bool` leaf of an unknown value states no quantifier (decision 0063 item 9: the type's range of a `bool` is none; the exemption below is the same): the trailing `bool` leaves of an unknown group
-    trailing_bool = 0
-    while unknown and trailing_bool < len(leaves) and fields.get(suffixes[leaves[len(leaves) - 1 - trailing_bool]]) == "Bool":
-        trailing_bool += 1
-    if rests and len(rests) != len(leaves) - trailing_bool:
+    # a `bool` or function pointer leaf of an unknown value states no quantifier (`_no_range_leaf`; the exemption below is the same)
+    if rests and any(leaf not in rests and not (unknown and _no_range_leaf(fields, suffixes[leaf])) for leaf in leaves):
         return fail(clauses[j][1], f"the quantifier of the values is given for {len(rests)} of the {len(leaves)} leaves (every leaf, in declaration order)", j + 1)
     for leaf in leaves:
         t = suffixes[leaf]
-        if e < n and not rests and zero_literal(fields, t) is not None and not (fields.get(t) == "Bool" and e == 0):
+        if e < n and not rests and zero_literal(fields, t) is not None and not (_no_range_leaf(fields, t) and e == 0):
             return fail(clauses[j][1], f"no zero rest and no range of an unknown value: the elements from {e} on have no value row for the leaf {leaf}", j + 1)
     return j + 1, (g, n, ptr_suffix or suffixes[leaves[0]], targets, None, frozenset((lf, suffixes[lf]) for lf in leaves)), []
 
@@ -2661,7 +2678,10 @@ def member_sarr_global_group(clauses: list[tuple[str, int, str]], i: int, end: i
             if li != 0 or cj != 0:
                 return fail(ln, f"`{text}` is not what element {e} has next: its leaf {leaf} listed (cell {cj}), the leaves in declaration order, each once", j + 1)
         # no listed value follows: this is the quantifier of an unknown value's range per leaf (nothing listed), or the next group of the structure global
-        at = len(rests)
+        at = leaves.index(rests[-1]) + 1 if rests else 0
+        while at < len(leaves) and _no_range_leaf(fields, suffixes[leaves[at]]) and not (
+                q2 is not None and q2["member"] == leaves[at][0] if leaves[at] in arrays else q1 is not None and q1["trig"] == leaf_receiver(slot, leaves[at])):
+            at += 1  # an unknown value's leaf with no range states no row: that it is one is checked after the loop
         if e != 0 or at >= len(leaves):
             break
         leaf = leaves[at]
@@ -2675,7 +2695,7 @@ def member_sarr_global_group(clauses: list[tuple[str, int, str]], i: int, end: i
             cell = leaf_receiver(slot, leaf)
             ok = q is not None and q["trig"] == cell and q["hi"] == str(n) and q["k"] == k
         if not ok:
-            if at == 0 and not (q1 is not None and q1["trig"] in mine) and q2 is None:
+            if not rests and not (q1 is not None and q1["trig"] in mine) and q2 is None:
                 break  # not a row of this group: the next group of the structure global starts here
             return fail(ln, f"the quantifier of the values of the leaf {leaf} is over its cell up to `k < {n}`" + (f" and `0 <= j < {arrays[leaf][0]}`" if leaf in arrays else "") + " (the leaves in declaration order, each once)", j + 1)
         # an unknown value's range is the TYPE'S OWN (question 373's rule 4); a known zero (a `static` structure with no initializer, C level) is the zero rest from element 0 for every leaf, in declaration
@@ -2691,9 +2711,9 @@ def member_sarr_global_group(clauses: list[tuple[str, int, str]], i: int, end: i
         j += 1
     if li != 0 or cj != 0:
         return fail(clauses[min(j, end - 1)][1], f"the element {e} has only {li} of its {len(leaves)} leaves listed", j)
-    if rests and len(rests) != len(leaves):
+    if rests and any(leaf not in rests and not (unknown_seen and _no_range_leaf(fields, suffixes[leaf])) for leaf in leaves):
         return fail(clauses[min(j, end) - 1][1], f"the quantifier of the values is given for {len(rests)} of the {len(leaves)} leaves (every leaf, in declaration order)", j)
-    if not rests and e < n:
+    if not rests and e < n and not (e == 0 and all(_no_range_leaf(fields, suffixes[leaf]) for leaf in leaves)):
         return fail(clauses[min(j, end - 1)][1], f"the elements from {e} on have no value row: every element is listed, or every leaf has the type's own range (a zero rest over unreached elements is not read for this form)", j)
     return j, (g, n, ptr_suffix or suffixes[leaves[0]], targets, key, frozenset((lf, suffixes[lf]) for lf in leaves)), []
 
@@ -5001,8 +5021,6 @@ def view_problem(src: Source, d: Decl, routine: str, declared: dict[str, set[str
                     if vm is None:
                         return f"array leaf {chain}: row 1 is not `acc({cell}.v_<t>)`"
                     suffix = vm.group("t")
-                    if _leaf_kind(suffix) == "fn":
-                        return f"array leaf {chain}: an array of function pointers is not built (record 0076 item 10: M4.7 Part R)"
                     if suffix not in declared["v"] or suffix not in declared["d"]:
                         return f"the field suffix `{suffix}` is not declared (`field v_{suffix}` and `field d_{suffix}`)"
                     if _leaf_kind(suffix) == "ptr" and suffix.startswith("ptr_struct_"):
@@ -5012,7 +5030,8 @@ def view_problem(src: Source, d: Decl, routine: str, declared: dict[str, set[str
                     if am.group("cons") != f"acc({cell}.d_{suffix})":
                         return f"array leaf {chain}: row 2 is not `acc({cell}.d_{suffix})`"
                     rows_text.append(f"acc({cell}.d_{suffix})")
-                    if _leaf_kind(suffix) == "bool":
+                    if _leaf_kind(suffix) in ("bool", "fn"):
+                        # two rows: a `bool` has no range, and nothing is stated of a function pointer's value (record 0076 items 2 and 10)
                         break
                 elif _leaf_kind(suffix) == "ptr":
                     # an array of pointers to scalars (the three clauses of a cell's pointer leaf, over the elements): the well-formedness of the value under the flag
@@ -5032,7 +5051,7 @@ def view_problem(src: Source, d: Decl, routine: str, declared: dict[str, set[str
                     if not ok:
                         return f"array leaf {chain}: the range [{lo}, {hi}] is not the range of its field `{suffix}` (decision 0018)"
                     rows_text.append(f"{flag} ==> (({lo}) <= {value} && {value} <= {hi})")
-            need = 2 if _leaf_kind(suffix) == "bool" else 3
+            need = 2 if _leaf_kind(suffix) in ("bool", "fn") else 3
             if len(rows_text) != need:
                 return f"array leaf {chain}: the rows of the leaf are cut short ({len(rows_text)} of {need})"
             i += need
@@ -11208,9 +11227,9 @@ def matrix_global_group(clauses: list[tuple[str, int, str]], i: int, end: int, f
         return fail(clauses[min(i, end - 1)][1], f"the group has no final `acc(lvloc({g}()).lv)`", end)
     if c != 0:
         return fail(clauses[j][1], f"row {r} has {c} of its {cols} cells listed and no quantifier for the rest", j + 1)
-    if r < n and not zero_rest and not unknown and zero is not None and fields.get(t) != "Bool":
+    if r < n and not zero_rest and not unknown and zero is not None and not _no_range_leaf(fields, t):
         return fail(clauses[j][1], f"no zero rest and no range of an unknown value: the rows from {r} on have no value row", j + 1)
-    if r < n and not zero_rest and not unknown and fields.get(t) == "Bool" and r != 0:
+    if r < n and not zero_rest and not unknown and _no_range_leaf(fields, t) and r != 0:
         return fail(clauses[j][1], f"no zero rest for the rows from {r} on", j + 1)
     return j + 1, (g, n, t, targets, None, None), problems
 
@@ -12353,6 +12372,26 @@ def struct_wf_member_array_row(rest: str, expect_v: str | None = None) -> str | 
         return "the length facts are not a conjunction"
     why = struct_lens_conjuncts_problem(lens, v)
     return "" if why is None else why
+
+
+def live_struct_wf_member_array_row(rest: str) -> str | None:
+    """`v != null && WF_S(v) && offset_of(v) < len(block_of(v)) && acc(lvloc(block_of(v)).lv[, a])`, the clause of `cerastes_live(v)` (record 0048) on a pointer to a structure with an array member of
+    structures, WF_S being `struct_wf_member_array_row`'s row, its conjuncts in the clause's own `&&` chain.  None when `rest` is not that shape, else "" when it is exactly it, else the reason.
+    The pointer's facts hold a quantifier over the elements, which no other row of a method's clauses may hold in one conjunction with a permission."""
+    try:
+        parts = _flatten_and(rest)
+    except ValueError:
+        return None
+    if len(parts) != 5:
+        return None
+    first = re.fullmatch(r"([A-Za-z_$][\w$']*)!=null", norm_viper(parts[0]))
+    if first is None:
+        return None
+    v = first.group(1)
+    lend = re.fullmatch(rf"acc\(lvloc\(block_of\({re.escape(v)}\)\)\.lv(?:,(?:[A-Za-z_$][\w$']*|write/[1-9][0-9]*))?\)", _squash(parts[4]))
+    if lend is None or not same_viper(parts[3], f"offset_of({v}) < len(block_of({v}))"):
+        return None
+    return struct_wf_member_array_row(f"({parts[1]}) && ({parts[2]})", v)
 
 
 def wf_store_assert_problem(rest: str) -> str | None:
@@ -16463,6 +16502,10 @@ def lint_quantified_rows(src: Source, decls: list[Decl], entries: list[MapEntry]
                 and (swf := struct_wf_member_array_row(m.group("rest"))) is not None:
             # decision 0064 items 3 and 17: the well-formedness row of a pointer to a structure with an array member of structures
             why = swf
+            ok = not why
+        elif q is None and not starts_q and kind in ("requires", "ensures") and m is not None and lineno in method_of \
+                and (lsw := live_struct_wf_member_array_row(m.group("rest"))) is not None:
+            why = lsw
             ok = not why
         elif q is None and not starts_q and kind == "assert" and m is not None and lineno in method_of \
                 and (swp := struct_wf_prior_problem(m.group("rest"))) is not None:
@@ -21119,10 +21162,12 @@ def ro_parse_group(rows: list[tuple[int, str]], i: int, add: Callable[[int, str]
     if str(n) != n_text or n < 1:
         add(ln, f"the read-only block `{name}` has {n_text} cells: a decimal count of at least one (record 0075 item 11)")
         return None, skip(i + 1)
-    if f not in VIEW_INT_RANGES:
-        add(ln, f"the read-only block `{name}` has the cell field `v_{f}`: a read-only block is an array of integers or characters of a field `{'`, `'.join(VIEW_INT_RANGES)}` (record 0075 item 11)")
+    if f not in VIEW_INT_RANGES and not is_fn_suffix(f):
+        add(ln, f"the read-only block `{name}` has the cell field `v_{f}`: a read-only block is an array of integers or characters of a field `{'`, `'.join(VIEW_INT_RANGES)}`, or a `const` table of function "
+                "pointers (record 0075 item 11, record 0076 item 10)")
         return None, skip(i + 1)
-    lo, hi = VIEW_INT_RANGES[f]
+    # a `const` table's value is null or a function's number: never negative (record 0076 item 2; that the number has a branch is `lint_fnptr_values`')
+    lo, hi = VIEW_INT_RANGES.get(f, (0, None))
     values: list[int] = []
     j = i + 3
     vre = re.compile(rf"^loc\({re.escape(name)}\(\),([0-9]+)\)\.v_{re.escape(f)}==(?:([0-9]+)|\((-[0-9]+)\))$")
@@ -21131,8 +21176,8 @@ def ro_parse_group(rows: list[tuple[int, str]], i: int, add: Callable[[int, str]
         if str(int(vm.group(1))) != vm.group(1) or int(vm.group(1)) != len(values) or str(c if c >= 0 else -c) != (vm.group(2) or vm.group(3)[1:]) or (vm.group(3) is not None and c >= 0):
             add(rows[j][0], f"value row {len(values)} of the group of `{name}` is `loc({name}(), {len(values)}).v_{f} == <literal>` (a row stated twice, moved or written another way, record 0075 item 11)")
             return None, skip(j + 1)
-        if not lo <= c <= hi:
-            add(rows[j][0], f"value row {len(values)} of the group of `{name}` holds {c}, outside the range {lo} to {hi} of `v_{f}` (record 0075 item 11)")
+        if c < lo or hi is not None and c > hi:
+            add(rows[j][0], f"value row {len(values)} of the group of `{name}` holds {c}, outside the range {lo} to {'the last function' if hi is None else hi} of `v_{f}` (record 0075 item 11)")
             return None, skip(j + 1)
         values.append(c)
         j += 1
@@ -21577,6 +21622,9 @@ def ro_strip_reads(rest: str, t: str, table: dict[str, ROBlock], names_in: dict[
     # the contract's read of an element (part-c2-vir.md 2.8): `((((block_of(L) == GB_K()) && (0 <= offset_of(L))) && (offset_of(L) < N)) ? L.v_F : 0)`, `L` being `loc(GB_K(), 0 + <index>)`
     cm = re.compile(rf"\(\(\(\({re.escape(t)}\(\) == {re.escape(t)}\(\)\) && \(0 <= offset_of\(loc\({re.escape(t)}\(\), (?P<c>[0-9]+|\(-[0-9]+\))\)\)\)\) && \(offset_of\(loc\({re.escape(t)}\(\), (?P=c)\)\) < {b0.n}\)\) \? loc\({re.escape(t)}\(\), (?P=c)\)\.v_{re.escape(b0.suffix)} : 0\)")
     rest = cm.sub("@cread", rest)  # a read at a constant index folds `block_of(loc(K, c)) == K` to `K == K` and drops the `0 +`
+    # the same read where a call's row puts the constant argument for the callee's parameter (M4.7 Part R): the `0 +` is gone, the `block_of` term is not folded
+    cn = re.compile(rf"\(\(\(\(block_of\(loc\({re.escape(t)}\(\), (?P<c>[0-9]+|\(-[0-9]+\))\)\) == {re.escape(t)}\(\)\) && \(0 <= offset_of\(loc\({re.escape(t)}\(\), (?P=c)\)\)\)\) && \(offset_of\(loc\({re.escape(t)}\(\), (?P=c)\)\) < {b0.n}\)\) \? loc\({re.escape(t)}\(\), (?P=c)\)\.v_{re.escape(b0.suffix)} : 0\)")
+    rest = cn.sub("@cread", rest)
     lead = f"((((block_of(loc({t}(), 0 + "
     while True:
         first = rest.rfind(lead)
@@ -22964,7 +23012,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     holder_rows = lits.marked_returns | lits.plain_returns | ro.marked_rows | ro.plain_rows | ro.lend_rows
     map_text = lint_fnptr(full, decls, map_text, map_name or name + MAP_SUFFIX, lits.masked | ro.masked, holder_rows, add, problems)
     lint_static_atoms(full, decls, lits.masked | ro.masked, add)
-    lint_fn_cells(unviewed, decls, add)  # record 0076 items 2 and 9: the unit as written, before any rule rewrote a line it accepted
+    lint_fn_cells(unviewed, decls, add, ro.masked)  # record 0076 items 2 and 9: the unit as written, before any rule rewrote a line it accepted
     bound_lines = lint_str_fz_applications(src, decls, blocks, add)
     string_rows = lint_string_atoms(lits.view(src), decls, add, lits.table)
     for lineno in sorted(seq_lines):
@@ -24565,11 +24613,13 @@ def _fn_is_old(seg: list) -> bool:
 class _FnCellReader:
     """Where the value of a function pointer's cell may stand, read positively over one logical line: beside `==`, `!=` or `:=` with a value of its kind (a cell, a name, 0 or a positive number) on the
     other side, as an arm of `?:`, as an argument of a method, and inside `acc(..)` and `perm(..)` as the location.  Every other use (an order, arithmetic, a function's argument, a condition, a bare
-    value) is a fact about the value or a use no K has, and is refused."""
+    value) is a fact about the value or a use no K has, and is refused.  Under a user's quantifier (`forall q0 ..`, record 0061) the other side and the other arms are a read or the literal 0: no
+    function's number (no designator stands in a quantifier) and no name (record 0076 item 10).  A lowering's quantified row is read by `fn_row_problems`."""
 
     def __init__(self, methods: frozenset[str]) -> None:
         self.methods = methods
         self.why: list[str] = []
+        self.user_quantified = False  # whether the operand being read stands under a user's quantifier
 
     def arguments(self, group: list) -> list[tuple[list, bool]]:
         parts, _ = _fn_split(group, frozenset({","}))
@@ -24632,7 +24682,10 @@ class _FnCellReader:
             return self.value_expression(seg[0])
         if _fn_is_old(seg):
             return self.value([seg[-1]])
-        return len(seg) == 1 and (seg[0].isdigit() or (re.fullmatch(r"[A-Za-z_$][\w$']*", seg[0]) is not None and seg[0] not in ("null", "true", "false")))
+        good = len(seg) == 1 and (seg[0].isdigit() or (re.fullmatch(r"[A-Za-z_$][\w$']*", seg[0]) is not None and seg[0] not in ("null", "true", "false")))
+        if good and self.user_quantified and seg[0] != "0":
+            self.why.append("under a quantifier a function pointer is compared with null or with another element, never with a function's number or a name (record 0076 item 10: no designator stands in a quantifier)")
+        return good
 
     def value_expression(self, items: list) -> bool:
         """`value`, of one operand or of the arms of a `?:`."""
@@ -24652,7 +24705,14 @@ class _FnCellReader:
                 self.why.append("a function pointer value is compared with, or given, something that is no function pointer (`:=`): a cell, a name, 0 or a function's number")
             return False
         segments, delims = _fn_split(items, _FN_DELIMS)
-        kinds = [self.operand(s) for s in segments]
+        outer = self.user_quantified
+        under: list[bool] = []  # per operand: whether it stands under a user's quantifier (a quantifier's body reaches to the end of its group)
+        kinds = []
+        for i, s in enumerate(segments):
+            if i and delims[i - 1] == "forall" and s and isinstance(s[0], str) and re.fullmatch(r"q[0-9]+", s[0]):
+                self.user_quantified = True
+            under.append(self.user_quantified)
+            kinds.append(self.operand(s))
         ternary = bool(delims) and set(delims) <= {"?", ":"}
         for i, is_cell in enumerate(kinds):
             if not is_cell:
@@ -24660,20 +24720,28 @@ class _FnCellReader:
             left = delims[i - 1] if i else None
             right = delims[i] if i < len(delims) else None
             for d, other in ((left, i - 1), (right, i + 1)):
-                if d in ("==", "!=") and not self.value(segments[other]):
+                if d not in ("==", "!="):
+                    continue
+                self.user_quantified = under[other]
+                if not self.value(segments[other]):
                     self.why.append(f"a function pointer value is compared with, or given, something that is no function pointer (`{d}`): a cell, a name, 0 or a function's number")
             if right == "?":
                 self.why.append("a function pointer value is a condition")
             elif not (left in ("==", "!=", "?", ":") or right in ("==", "!=", ":") or not delims):
                 self.why.append("a function pointer value stands where neither a comparison nor an assignment takes it")
         if not delims:
+            self.user_quantified = outer
             return kinds[0]
         if ternary:
             arms = [i for i in range(1, len(segments)) if i == len(delims) or delims[i] != "?"]
             if any(kinds[i] for i in arms):
-                if not all(self.value(segments[i]) for i in arms):
+                self.user_quantified = under[-1]
+                good = all([self.value(segments[i]) for i in arms])
+                self.user_quantified = outer
+                if not good:
                     self.why.append("an arm beside a function pointer value is no function pointer: a cell, a name, 0 or a function's number")
                 return True
+        self.user_quantified = outer
         return False
 
 
@@ -24688,6 +24756,58 @@ def _fn_quantified_permission(items: list) -> bool:
             if _fn_quantified_permission(x):
                 return True
     return False
+
+
+# the two facts a row of the lowering over the elements (`forall k: Int ..`, a matrix `forall k: Int, j: Int ..`) may state of a function pointer's value: null (a zero fill, a `const` table's zero
+# rest) and a loop's frame of the same element.  A user's binders are `q0`, `q1`, .. (record 0061): `_FnCellReader` reads those.
+_FN_ROW_FIELD_RE = re.compile(r"\.v_fn_[1-9][0-9]*_[A-Za-z0-9_]+", re.A)
+
+
+def _fn_row_cell(text: str) -> str | None:
+    """The read `loc(..).v_fn_..` that `text` begins with, the parentheses of `loc(..)` closing right before the field, else None."""
+    if not text.startswith("loc(") or (end := _group_end(text, 3)) < 0 or (m := _FN_ROW_FIELD_RE.match(text, end + 1)) is None:
+        return None
+    return text[:m.end()]
+
+
+def _fn_row_fact(cons: str, zero_rows: bool, invariant: bool) -> bool:
+    """Whether the conclusion `cons` of a row is `R.v_fn == 0` (with `zero_rows`) or, in a loop's invariant, `R.v_fn == old[l](R.v_fn)`."""
+    cell = _fn_row_cell(cons)
+    if cell is None:
+        return False
+    rest = cons[len(cell):]
+    if zero_rows and rest == "==0":
+        return True
+    return invariant and re.fullmatch(rf"==old\[[A-Za-z_][A-Za-z0-9_]*\]\({re.escape(cell)}\)", rest) is not None
+
+
+def _fn_row_quantifiers(items: list):
+    """What each quantifier of `items` (at any depth) that is not a user's reaches over: the rest of its own group."""
+    for i, x in enumerate(items):
+        if isinstance(x, list):
+            yield from _fn_row_quantifiers(x)
+        elif x == "forall" and i + 1 < len(items) and isinstance(items[i + 1], str) and re.fullmatch(r"q[0-9]+", items[i + 1]) is None:
+            yield items[i + 1:]
+
+
+def _fn_joined(items: list) -> str:
+    return "".join(f"({_fn_joined(x)})" if isinstance(x, list) else x for x in items)
+
+
+def fn_row_problems(tree: list, zero_rows: bool) -> list[str]:
+    """Record 0076 items 2 and 10: for each quantified row of the lowering on the line `tree` that reads a function pointer's value outside an `acc`, the reason why it states a fact nothing gives.
+    A row states null of each element (`zero_rows`: the line is `program_start`'s, a `zero_arr_` contract's or a read-only group's) or, in a loop's invariant, that the element keeps its value of the
+    loop's head."""
+    out = []
+    for body in _fn_row_quantifiers(tree):
+        if _fn_value_fields(body) == _fn_permitted_values(body):
+            continue
+        cons = _strip_wrap(_split_top(_fn_joined(body), "==>")[-1])
+        if _fn_row_fact(cons, zero_rows, tree[:1] == ["invariant"]):
+            continue
+        out.append("a quantified row states something of a function pointer's value: a row over elements states null of each (`program_start`, a `zero_arr_` contract, a read-only group) or a loop's frame "
+                   "`R.v_fn == old[l](R.v_fn)`, nothing else (record 0076 items 2 and 10)")
+    return out
 
 
 def _fn_value_fields(items: list) -> int:
@@ -24711,15 +24831,34 @@ _FN_FIELD_ACCESS_RE = re.compile(r"\.\s*[vd]_fn_[\w$']*", re.A)
 _FN_OWN_MEMBER_ACCESS_RE = re.compile(rf"(?<![\w$'.])loc\(member\(p, {_NAT}\), 0\)\.[vd]_fn_[\w$']*", re.A)
 
 
-def lint_fn_cells(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
-    """Record 0076 item 2 over the cells of item 9: no range or other fact about the value of a function pointer's cell, on any line of the unit, the clauses of a method without a body (which are
-    assumed) included.  Also: no function or domain reads or holds one; a user's predicate holds the cell of a member of its own structure and reads its value in its member clauses alone (item 9; their
-    form and place are `pred_body_problem`'s), a node predicate (`PL_`) holds the permissions of one and never reads it, and no quantified permission is over one (an array of function pointers: item 10)."""
+def fn_copy_rows(src: Source, decls: list[Decl]) -> set[int]:
+    """Record 0076 items 2 and 10 over the trusted array copy (decision 0063 item 13): the lines of the rows of a `copy_arr_<t>` that state a value, `d.v_<t> == old(s.v_<t>)` and `s.v_<t> == old(s.v_<t>)`,
+    in a method that has exactly the pinned clauses (`is_pinned_array_copy`: its two formals, bounds and triggers).  The field of both sides is the method's own suffix, so a value of one function type
+    never reaches a cell of another."""
+    out: set[int] = set()
+    for d in decls:
+        if not is_pinned_array_copy(src, d):
+            continue
+        rows = {(kw, _canon_key(text)) for kw, text in array_copy_clauses(d.name[len(ARR_COPY_PREFIX):]) if kw == "ensures" and "old(" in text}
+        out |= {n for n in range(d.line, d.end_line + 1) if _clause_split_canon(src.code[n - 1]) in rows}
+    return out
+
+
+def lint_fn_cells(src: Source, decls: list[Decl], add: Callable[[int, str], None], ro_rows: set[int] | frozenset[int] = frozenset()) -> None:
+    """Record 0076 item 2 over the cells of item 9 and the elements of item 10: no range or other fact about the value of a function pointer's cell, on any line of the unit, the clauses of a method
+    without a body (which are assumed) included, a quantified row's too.  Also: no function or domain reads or holds one; a user's predicate holds the cell of a member of its own structure and reads its
+    value in its member clauses alone (item 9; their form and place are `pred_body_problem`'s), a node predicate (`PL_`) holds the permissions of one and never reads it, and no predicate holds a
+    quantified permission over one (a predicate over a structure with a table member is not built).  A quantified permission of a method is an array's, range's or block's row, whose shape the older
+    rules pin; `ro_rows` are the lines of the read-only groups that `lint_read_only` read."""
     methods = frozenset(d.name for d in decls if d.kind == "method")
     closed = [(d.line, d.end_line, d.kind) for d in decls if d.kind in ("function", "domain")]
     shapes = predicate_shapes(src, decls)
     user_predicates = [(d.line, d.end_line, d.name) for d in decls if d.kind == "predicate" and not is_list_pred(d.name)]
     node_predicates = [(d.line, d.end_line) for d in decls if d.kind == "predicate" and is_list_pred(d.name)]
+    predicates = user_predicates + [(first, last, "") for first, last in node_predicates]
+    # the methods whose quantified rows may state null of an element: they are the trusted zero fills
+    zero_methods = [(d.line, d.end_line) for d in decls if d.kind == "method" and not d.has_body and (d.name == PROGRAM_START or d.name.startswith(ARR_ZERO_PREFIX))]
+    copy_rows = fn_copy_rows(src, decls)
     for n, code in fn_logical_lines(src):
         if "_fn_" not in code or FNPTR_FIELD_RE.match(code):
             continue
@@ -24735,8 +24874,11 @@ def lint_fn_cells(src: Source, decls: list[Decl], add: Callable[[int, str], None
         if tree is None:
             add(n, f"`{fields[0]}` stands on a line whose parentheses do not match: the lint cannot read where the value goes (record 0076 item 2)")
             continue
-        if "forall" in tokens and _fn_quantified_permission(tree):
-            add(n, "a quantified permission over a function pointer's field: an array of function pointers is not built (record 0076 item 10: M4.7 Part R)")
+        if "forall" in tokens and _fn_quantified_permission(tree) and any(first <= n <= last for first, last, _name in predicates):
+            add(n, "a predicate holds a quantified permission over a function pointer's field: a predicate over a table is not built (record 0076 item 10)")
+        if "forall" in tokens and n not in copy_rows:
+            for why in dict.fromkeys(fn_row_problems(tree, n in ro_rows or any(first <= n <= last for first, last in zero_methods))):
+                add(n, why)
         if any(first <= n <= last for first, last in node_predicates) and _fn_value_fields(tree) != _fn_permitted_values(tree):
             add(n, "a node predicate reads the value of a function pointer: it holds the cell's permissions and flag alone (record 0076 item 9: no value clause is built)")
         user = next((name for first, last, name in user_predicates if first <= n <= last), None)

@@ -2205,7 +2205,7 @@ private:
 
     // The row group of an array global in `program_start` (decision 0063 items 9 and 15), each row its own `ensures`, in this order: the two quantified permissions over `[0, N)`;
     // the flags, every one true; the values (known: one conjunct per listed element, then one quantifier for the zero rest; unknown: the element range, or `WF`, as one
-    // quantifier, none for a `bool`); the liveness cell.
+    // quantifier, none for a `bool` or a pointer to a function); the liveness cell.
     template <class Clause>
     void array_global_start_rows(const Global& g, low::LMethod& m, const Clause& clause)
     {
@@ -6228,7 +6228,7 @@ private:
                          low::bin(low::BinOp::Le, low::bin(low::BinOp::Add, off != nullptr ? plus(lo, off) : lo, count),
                                   low::dom("len", {block_of(ptr)})));
     }
-    // The element type's range over the value `v` (an integer type's range, WF of a pointer element, nothing for a `bool`): null for none.
+    // The element type's range over the value `v` (an integer type's range, WF of a pointer element, nothing for a `bool` or a pointer to a function, `no_range`): null for none.
     E element_range(const E& v, const Type& t)
     {
         if (t.is_ptr())
@@ -6251,7 +6251,7 @@ private:
                 "a sequence reached the range of one element type (record 0074 item 1: a sequence is never in memory)");
             return E();
         }
-        return t.is_bool() ? E() : range_check(v, *t.int_type);
+        return no_range(t) ? E() : range_check(v, *t.int_type);
     }
 
     // Leaving the scope of an array local (decision 0059 item 6): a marked range row per field ("the address of an element may still be in use": `lifetime`), the
@@ -9412,7 +9412,7 @@ private:
             {
                 r = low::and_(r, kept_arr_row(al, kept_guard));
             }
-            if (!et.is_bool())
+            if (!no_range(et))
             {
                 r = low::and_(r, arr_quant(al.first, al.count,
                                            [&](const E& slot)
@@ -9821,7 +9821,7 @@ private:
                     : value_stem.empty() ? who_needs + " " + part + " to have a value; it may not have one here"
                                          : value_stem + ", while " + part + " has no value");
             }
-            if (!et.is_bool())
+            if (!no_range(et))
             {
                 (*adda)(
                     "internal", al.first,
@@ -12976,7 +12976,7 @@ private:
                                      },
                                      l.cells, l.cells2));
             }
-            if (!l.type.is_bool())
+            if (!no_range(l.type))
             {
                 r = low::and_(r, range_quant(
                                      root, n.e, off.e, l.path,
@@ -13355,7 +13355,7 @@ private:
                             },
                             pl.count));
                     }
-                    if (!et.is_bool())
+                    if (!no_range(et))
                     {
                         put_fact(arr_quant(
                             al.first, al.count, pl.path,
@@ -19922,7 +19922,7 @@ private:
                                l.count, l.count2),
                            flag_message);
                 }
-                if (!l.type.is_bool())
+                if (!no_range(l.type))
                 {
                     add(x.g,
                         range_quant(
@@ -24253,7 +24253,7 @@ private:
                                              }),
                                     internal("a pointee that had a value on entry keeps it"));
                     }
-                    if (!et.is_bool())
+                    if (!no_range(et))
                     {
                         row(rq(
                             [&](const E& slot)
@@ -24514,7 +24514,7 @@ private:
             }
             for (const RLeaf& l : leaves)
             {
-                if (!l.type.is_bool())
+                if (!no_range(l.type))
                 {
                     row(range_quant(
                         ptr, n, off, l.path,
@@ -28061,7 +28061,7 @@ private:
                                                                 return cell_flag(slot, et);
                                                             })),
                                meta("permission", where, msg));
-            if (!et.is_bool())
+            if (!no_range(et))
             {
                 emit_ending_assert(out,
                                    low::implies(a.g, warr_quant(a,
@@ -28136,7 +28136,7 @@ private:
                                                                          return cell_flag(slot, et);
                                                                      })),
                                          at));
-            if (!et.is_bool())
+            if (!no_range(et))
             {
                 out.push_back(auto_invariant(
                     low::implies(nv, warr_quant(a,
@@ -32512,7 +32512,7 @@ private:
             for (const ArrLeaf& al : parts)
             {
                 const Type& et {al.element};
-                if (!et.is_bool())
+                if (!no_range(et))
                 {
                     out.push_back(auto_invariant(
                         low::implies(on, arr_quant(al.first, al.count,
@@ -33179,7 +33179,7 @@ private:
             for (const ArrLeaf& al : parts)
             {
                 const Type& et {al.element};
-                if (!et.is_bool())
+                if (!no_range(et))
                 {
                     out.push_back(auto_invariant(
                         low::implies(g, arr_quant(al.first, al.count,

@@ -62,6 +62,14 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   fn-cell-fact           a fact about the value of the line's first cell conjoined to the line: a lower or an upper bound, a range under the cell's flag, `!= -1`
   fn-cell-literal        a known value of a cell (`== N`, `:= N`) made `-1`
 
+  The classes of record 0076 item 10 (M4.7 Part R, the elements of a table of function pointers; the rows of the methods of the requested scope, with `contracts` also the `invariant` and `assert` lines):
+  fn-elem-range          a range of an element's value stated under a row's quantifier: a row of the same keyword and binders after each row over an element's permission or flag, and a lower bound beside each null row
+  fn-elem-fact           a value of an element that nothing gives: a null row or a loop's frame made `== 1` or about another element, a null row added after a flag row, a user quantifier's comparison with null made
+                         one with 1 or an order
+  fn-table-literal       one value row of a `const` table changed in one holder's clauses only (`program_start` keeps its own)
+  fn-copy-field          a value row of the trusted array copy `copy_arr_fn_*` changed: another function type's field (on one side or both), another index, the other formal, no `old`, `!=`; or the row
+                         stated in another method without a body
+
   The classes of record 0076 item 9's member clauses (question 722 (b); both scopes; over the rows right before a `fold` of a predicate with a clause `p->m != NULL`, and over the clause in the body):
   fn-clause-row-dropped  the row of one clause replaced by a comment line (its map entries dropped)
   fn-clause-row-weakened the row made `true`, `|| true`, `!= -1`, `== 0` or `>= 0`, or put under a guard no state satisfies
@@ -276,6 +284,7 @@ CLASSES = ("ensures-false", "row-dropped", "row-doubled", "count-restated", "cla
            "witness-comment-dropped", "loaded-restated", "witness-added-head", "witness-added-formal",
            "fnptr-ext-ensures-changed", "fnptr-string-ghost", "fnptr-string-bound", "fnptr-ext-tag-dropped", "function-type-moved", "fnptr-branch-dropped", "fn-range-added", "fnptr-contract-stronger", "fnptr-contract-differs", "fnptr-type-clause", "fnptr-result-replaced", "static-atom-bodiless",
            "fn-cell-fact", "fn-cell-literal",
+           "fn-elem-range", "fn-elem-fact", "fn-table-literal", "fn-copy-field",
            "fn-clause-row-dropped", "fn-clause-row-weakened", "fn-clause-row-cell", "fn-clause-row-moved", "fn-clause-row-category", "fn-clause-body",
            "str-window-line", "str-row-guarded", "ro-use-row",
            "s16-cond-wf-regrouped", "s16-share-held", "s16-cover-dropped", "s16-cover-positive", "s16-cover-false",
@@ -399,7 +408,8 @@ ARG_CLASSES = frozenset(CLASSES[CLASSES.index("arg-decl-dropped"):CLASSES.index(
 HELD_CLASSES = frozenset(CLASSES[CLASSES.index("held-term-dropped"):CLASSES.index("lend-term-dropped")])
 LEND_CLASSES = frozenset(CLASSES[CLASSES.index("lend-term-dropped"):])
 FNPTR_CLASSES = frozenset(CLASSES[CLASSES.index("fnptr-ext-ensures-changed"):CLASSES.index("fn-cell-fact")])
-CELL_CLASSES = frozenset(CLASSES[CLASSES.index("fn-cell-fact"):CLASSES.index("fn-clause-row-dropped")])
+CELL_CLASSES = frozenset(CLASSES[CLASSES.index("fn-cell-fact"):CLASSES.index("fn-elem-range")])
+ELEM_CLASSES = frozenset(CLASSES[CLASSES.index("fn-elem-range"):CLASSES.index("fn-clause-row-dropped")])
 CLAUSE_CLASSES = frozenset(CLASSES[CLASSES.index("fn-clause-row-dropped"):CLASSES.index("str-window-line")])
 WINDOW_CLASSES = frozenset(CLASSES[CLASSES.index("str-window-line"):CLASSES.index("s16-cond-wf-regrouped")])
 S16_CLASSES = frozenset(CLASSES[CLASSES.index("s16-cond-wf-regrouped"):CLASSES.index("offset-dropped-hi")])
@@ -2778,6 +2788,130 @@ def cell_mutants(lines: list[str], meths: list[Method], classes: frozenset[str],
     return out
 
 
+# a row of the lowering over elements (`forall k: Int ..`, a matrix `forall k: Int, j: Int ..`), one line each; `cons` is what follows the last `==>`
+_ELEM_ROW_RE = re.compile(r"^(?P<ind>\s*)(?P<kw>requires|ensures|invariant|assert|exhale) (?P<head>forall k: Int(?:, j: Int)? :: \{ [^{}]* \} )(?P<ante>.*) ==> (?P<cons>.*?)$")
+_ELEM_ACC_RE = re.compile(r"^acc\((?P<r>loc\(.*\))\.(?P<f>[vd])_(?P<t>fn_[0-9]+_[A-Za-z0-9_]+)(?:, [\w$']+(?: / [0-9]+)?)?\)$")
+_ELEM_FLAG_RE = re.compile(r"^(?:\(!(?P<r>loc\(.*\))\.d_(?P<t>fn_[0-9]+_[A-Za-z0-9_]+)\)|(?P<r2>loc\(.*\))\.d_(?P<t2>fn_[0-9]+_[A-Za-z0-9_]+))$")
+_ELEM_NULL_RE = re.compile(r"^\((?P<r>loc\(.*\))\.v_(?P<t>fn_[0-9]+_[A-Za-z0-9_]+) == 0\)$")
+_ELEM_FRAME_RE = re.compile(r"^\((?P<r>loc\(.*\))\.v_(?P<t>fn_[0-9]+_[A-Za-z0-9_]+) == old\[(?P<l>\w+)\]\((?P=r)\.v_(?P=t)\)\)$")
+_ELEM_USER_RE = re.compile(r"(?P<pre>\.v_fn_[0-9]+_[A-Za-z0-9_]+ : 0\)) (?P<op>==|!=) 0\)")
+_TABLE_VALUE_RE = re.compile(r"^(?P<head>\s*(?:requires|ensures|invariant) loc\((?P<g>GB_[\w$']+)\(\), [0-9]+\)\.v_fn_[0-9]+_[A-Za-z0-9_]+ == )(?P<n>[0-9]+)$")
+_TABLE_TAG_RE = re.compile(r"^\s*// cerastes:read-only-global (?P<g>GB_[\w$']+)$")
+
+
+# a value row of the trusted array copy of function pointers: `d` or `s` (`x`) keeps the old value of `s`, one field `v_<t>` on both sides
+_COPY_ROW_RE = re.compile(r"^(?P<head>\s*ensures forall k: Int :: \{ loc\(block_of\((?P<x>[ds])\), k\) \} \(\(0 <= k\) && \(k < n\)\) ==> )"
+                          r"\(loc\(block_of\((?P=x)\), k\)\.v_(?P<t>fn_[0-9]+_[A-Za-z0-9_]+) == old\(loc\(block_of\(s\), k\)\.v_(?P=t)\)\)$")
+_COPY_OTHER_FIELD = "v_fn_999_lint_mutate"
+
+
+def copy_field_mutants(lines: list[str], meths: list[Method]) -> list[Mutant]:
+    """`fn-copy-field` (record 0076 item 10; decision 0063 item 13): a value row of `copy_arr_fn_*` that would put a value of another cell or function type where the copy says the source's own is."""
+    out: list[Mutant] = []
+    others = [m for m in meths if not m.has_body and m.rows and not m.name.startswith("copy_arr_")]
+    for meth in meths:
+        if meth.has_body or not meth.name.startswith("copy_arr_fn_"):
+            continue
+        for n in meth.rows:
+            m = _COPY_ROW_RE.match(lines[n - 1])
+            if m is None:
+                continue
+            head, x, t = m.group("head", "x", "t")
+            to, src, other = f"loc(block_of({x}), k)", "loc(block_of(s), k)", _COPY_OTHER_FIELD
+            field_line = next(k for k, line in enumerate(lines, start=1) if line == f"field v_{t}: Int")
+            for what, row, new_field in (("another field on the old side", f"({to}.v_{t} == old({src}.{other}))", True),
+                                         ("another field on the new side", f"({to}.{other} == old({src}.v_{t}))", True),
+                                         ("another field on both sides", f"({to}.{other} == old({src}.{other}))", True),
+                                         ("another index of the source", f"({to}.v_{t} == old(loc(block_of(s), (k + 1)).v_{t}))", False),
+                                         ("the destination's old value", f"({to}.v_{t} == old(loc(block_of(d), k).v_{t}))", False),
+                                         ("no `old`", f"({to}.v_{t} == {src}.v_{t})", False),
+                                         ("`!=`", f"({to}.v_{t} != old({src}.v_{t}))", False)):
+                # the other field is declared, so that the mutant is one a lowering could write
+                inserts = [(field_line, f"field {other}: Int", 0)] if new_field else []
+                out.append(Mutant("fn-copy-field", n, f"{meth.name}: {what}", {n: head + row}, inserts=inserts))
+            if others:
+                at = others[0].rows[-1]
+                out.append(Mutant("fn-copy-field", at, f"{others[0].name}: the value row of the copy stated here", inserts=[(at, lines[n - 1], n)]))
+    return out
+
+
+def _elem_conjunct_mutants(line: str, n: int, where: str, classes: frozenset[str]) -> list[Mutant]:
+    """The same over a quantified conjunct inside a longer clause (a typed view's, a block clause's): a range conjoined to the row of an element's flags, and a `calloc` view's null made 1."""
+    out: list[Mutant] = []
+    if "fn-elem-fact" in classes and where.startswith("f_calloc"):
+        for found in _ELEM_USER_RE.finditer(line):
+            out.append(Mutant("fn-elem-fact", n, f"{where}: a view's null element made 1", {n: line[:found.start()] + f"{found.group('pre')} {found.group('op')} 1)" + line[found.end():]}))
+    if "fn-elem-range" not in classes:
+        return out
+    for found in re.finditer(r"\(forall k: Int :: \{ [^{}]* \} ", line):
+        end = _paren_end(line, found.start())
+        group = line[found.start():end + 1]
+        cut = group.rfind(" ==> ")
+        flag = _ELEM_FLAG_RE.match(group[cut + 5:-1]) if cut >= 0 else None
+        if flag is None:
+            continue
+        r, t = flag.group("r") or flag.group("r2"), flag.group("t") or flag.group("t2")
+        more = f"{group[:cut]} ==> ({r}.d_{t} ==> ((0 <= {r}.v_{t}) && ({r}.v_{t} <= 2147483647))))"
+        out.append(Mutant("fn-elem-range", n, f"{where}: a range of an element inside a clause", {n: line[:found.start()] + f"({group} && {more})" + line[end + 1:]}))
+    return out
+
+
+def elem_mutants(lines: list[str], meths: list[Method], classes: frozenset[str], scope: str) -> list[Mutant]:
+    """`fn-elem-range`, `fn-elem-fact` and `fn-table-literal`: what a lowering might write over the elements of a table of function pointers and may not (record 0076 items 2 and 10)."""
+    out: list[Mutant] = []
+    trusted = {n for meth in meths if not meth.has_body for n in meth.rows}
+    owner: dict[int, str] = {}
+    for meth in meths:
+        end = next((k for k in range(meth.line, len(lines)) if METHOD_RE.match(lines[k])), len(lines))
+        owner.update({n: meth.name for n in range(meth.line, end + 1)})
+    tagged = {m.group("g") for line in lines if (m := _TABLE_TAG_RE.match(line))}
+    for n, line in enumerate(lines, start=1):
+        if scope != "contracts" and n not in trusted:
+            continue
+        where = owner.get(n, "")
+        if "fn-table-literal" in classes and (tm := _TABLE_VALUE_RE.match(line)) is not None and tm.group("g") in tagged and where != "program_start":
+            out.append(Mutant("fn-table-literal", n, f"{where}: an element's literal changed in this holder's group alone", {n: f"{tm.group('head')}{int(tm.group('n')) + 1}"}))
+        if "fn-elem-fact" in classes and line.strip().startswith(("requires ", "ensures ", "invariant ", "assert ")) and "forall q" in line:
+            # (outside a quantifier the same comparison is a user's contract: `table[i] != inc`)
+            for found in _ELEM_USER_RE.finditer(line):
+                for what, new in (("compared with 1", f"{found.group('pre')} {found.group('op')} 1)"), ("an order", f"{found.group('pre')} >= 0)")):
+                    out.append(Mutant("fn-elem-fact", n, f"{where}: a user quantifier's element {what}", {n: line[:found.start()] + new + line[found.end():]}))
+        m = _ELEM_ROW_RE.match(line)
+        if m is None:
+            out += _elem_conjunct_mutants(line, n, where, classes)
+            continue
+        ind, kw, head, ante, cons = m.group("ind", "kw", "head", "ante", "cons")
+        row = f"{ind}{kw} {head}{ante} ==> "
+        acc, flagged = _ELEM_ACC_RE.match(cons), _ELEM_FLAG_RE.match(cons)
+        read = None
+        if acc is not None:
+            read = (acc.group("r"), acc.group("t"))
+        elif flagged is not None:
+            read = (flagged.group("r") or flagged.group("r2"), flagged.group("t") or flagged.group("t2"))
+        null, frame = _ELEM_NULL_RE.match(cons), _ELEM_FRAME_RE.match(cons)
+        if read is not None and kw != "exhale":
+            value, flag = f"{read[0]}.v_{read[1]}", f"{read[0]}.d_{read[1]}"
+            if "fn-elem-range" in classes:
+                out.append(Mutant("fn-elem-range", n, f"{where}: a range of an element stated by a row", inserts=[(n, f"{row}({flag} ==> ((0 <= {value}) && ({value} <= 2147483647)))", n)]))
+            if "fn-elem-fact" in classes and flagged is not None and where != "program_start" and not where.startswith("zero_arr_"):
+                out.append(Mutant("fn-elem-fact", n, f"{where}: a row that states null of every element", inserts=[(n, f"{row}({value} == 0)", n)]))
+        if null is not None or frame is not None:
+            found = null or frame
+            value = f"{found.group('r')}.v_{found.group('t')}"
+            if "fn-elem-range" in classes:
+                out.append(Mutant("fn-elem-range", n, f"{where}: a lower bound beside a value row", {n: f"{row}({cons} && (0 <= {value}))"}))
+            if "fn-elem-fact" in classes:
+                out.append(Mutant("fn-elem-fact", n, f"{where}: a value row made a number", {n: f"{row}({value} == 1)"}))
+                other = found.group("r").replace(", k)", ", (k + 1))", 1)
+                if frame is not None and other != found.group("r"):
+                    out.append(Mutant("fn-elem-fact", n, f"{where}: a loop's frame about another element", {n: f"{row}({value} == old[{frame.group('l')}]({other}.v_{frame.group('t')}))"}))
+                    out.append(Mutant("fn-elem-fact", n, f"{where}: a loop's frame made null", {n: f"{row}({value} == 0)"}))
+    if "fn-copy-field" in classes:
+        # trusted rows: every scope reaches them
+        out += copy_field_mutants(lines, meths)
+    return out
+
+
 _MEMBER_CLAUSE_RE = re.compile(r"\(loc\(member\(p, (?P<k>[0-9]+)\), 0\)\.v_(?P<t>fn_[0-9]+_[A-Za-z0-9_]+) != 0\)")
 _USER_PREDICATE_RE = re.compile(r"^predicate (?P<pred>P_[A-Za-z0-9_]+__[0-9]+)\(p: Ref\) \{\s*$")
 _USER_FOLD_RE = re.compile(r"^\s*fold acc\((?P<pred>P_[A-Za-z0-9_]+__[0-9]+)\((?P<a>[A-Za-z_$][\w$']*)\), write\)\s*$")
@@ -2923,6 +3057,8 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
         out += fnptr_mutants(lines, meths, classes, map_text)
     if classes & CELL_CLASSES:
         out += cell_mutants(lines, meths, classes, scope)
+    if classes & ELEM_CLASSES:
+        out += elem_mutants(lines, meths, classes, scope)
     if classes & CLAUSE_CLASSES:
         out += clause_mutants(lines, classes, map_text)
     if classes & {"str-window-line", "str-row-guarded"}:

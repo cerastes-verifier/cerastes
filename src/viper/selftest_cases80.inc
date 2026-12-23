@@ -1332,15 +1332,6 @@ void define_fnptr_cases()
        });
 
     // ---- the positions this version refuses ----
-    rc("fnptr_rej_result", "the result of 'r' is a pointer to a function",
-       [](Kit& k)
-       {
-           FnType* t {sel_int_type(k, false)};
-           Function* f {k.fn("r", FnSel::ptr(t))};
-           f->body = k.blk({k.ret(k.b.fn_null(t, k.at()))});
-           k.done(f);
-           FnSel::body(k, t);
-       });
     rc("fnptr_rej_pure_parameter", "specification function",
        [](Kit& k)
        {
@@ -3314,42 +3305,7 @@ void define_fnptr_cases()
         FnSel::body(k, t);
         return f;
     };
-    rc("fnptr_rej_array_member", "an array of pointers to functions",
-       [=](Kit& k)
-       {
-           FnType* t {plain(k)};
-           k.strukt("box", {{"tab", k.prog.array_of(FnSel::ptr(t), 2U)}});
-           FnSel::body(k, t);
-       });
-    rc("fnptr_rej_array_of_structures", "an array of pointers to functions or of structures that hold one",
-       [=](Kit& k)
-       {
-           FnType* t {plain(k)};
-           StructType* b {k.strukt("box", {{"cb", FnSel::ptr(t)}})};
-           k.strukt("boxes", {{"v", k.prog.array_of(k.st(b), 2U)}});
-           FnSel::body(k, t);
-       });
-    rc("fnptr_rej_array_global", "an array of pointers to functions",
-       [=](Kit& k)
-       {
-           FnType* t {plain(k)};
-           k.prog.add_global("tab", k.prog.array_of(FnSel::ptr(t), 2U), k.at());
-           FnSel::body(k, t);
-       });
-    rc("fnptr_rej_pointer_to_array", "an array of pointers to functions",
-       [=](Kit& k)
-       {
-           FnType* t {plain(k)};
-           empty(k, t, "a", k.ptr(k.prog.array_of(FnSel::ptr(t), 2U)));
-       });
-    rc("fnptr_rej_range_atom", "a range or a counted block of pointers to functions",
-       [=](Kit& k)
-       {
-           FnType* t {plain(k)};
-           Function* f {empty(k, t, "a", k.ptr(FnSel::ptr(t)))};
-           k.req(f, k.b.range_atom(AtomKind::OwnsRange, k.F(f, 0), k.num(k.i32, "2"), 0, k.at()));
-       });
-    rc("fnptr_rej_counted_block", "a range or a counted block of pointers to functions",
+    rc("fnptr_rej_counted_block", "a counted block of pointers to functions, or of structures that hold one",
        [=](Kit& k)
        {
            FnType* t {plain(k)};

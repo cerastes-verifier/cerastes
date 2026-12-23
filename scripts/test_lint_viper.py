@@ -38815,13 +38815,14 @@ class FnCellValueTests(unittest.TestCase):
                 lv.lint_fn_cells(src, decls, lambda n, why: out.append((n, why)))
                 self.assertTrue(any("not built" in why for _n, why in out), out)
 
-    def test_no_quantified_permission_over_the_cells_fields(self):
+    def test_a_quantified_permission_over_the_cells_fields_stands_in_a_method(self):
+        # record 0076 item 10 (M4.7 Part R): an array's row, whose shape the quantified rows' own rule pins
         for field in (f"v_{_CELL_K}", f"d_{_CELL_K}"):
             with self.subTest(field=field):
-                got = _cell_problems(f"assert forall k: Int :: {{ loc(s, k) }} 0 <= k ==> acc(loc(s, k).{field})")
-                self.assertTrue(any("array of function pointers" in why for _n, why in got), got)
-        # a quantifier that reads one cell and permits none stands: the value rule reads it
-        self.assertEqual(_cell_problems(f"assert forall k: Int :: {{ loc(s, k) }} 0 <= k ==> {self.C} != 0"), [])
+                self.assertEqual(_cell_problems(f"assert forall k: Int :: {{ loc(s, k) }} 0 <= k ==> acc(loc(s, k).{field})"), [])
+        # a quantified row that reads a value states nothing of it but null or a loop's frame (`fn_row_problems`), even where the cell is one of its own
+        got = _cell_problems(f"assert forall k: Int :: {{ loc(s, k) }} 0 <= k ==> {self.C} != 0")
+        self.assertTrue(any("a quantified row states something of a function pointer's value" in why for _n, why in got), got)
 
 
 class FnCellFieldTests(unittest.TestCase):
@@ -38882,7 +38883,7 @@ class FnCellSiteTests(unittest.TestCase):
 class FnCellUnitTests(unittest.TestCase):
     """Units with cells (`testdata/q76_cells/`).  `vir_*` are the lowering's own text of VIR self-test cases.  The others are its text of C programs with the pointer written as `unsigned long long`,
     the cells renamed to the record's and every range of that type taken out (edited Viper: they reach sites the VIR cases do not, a structure passed to a method without a body among them).  `arrayed`
-    must be refused: an array of function pointers is not built."""
+    holds a table of function pointers (record 0076 item 10, M4.7 Part R)."""
 
     DATA = Path(__file__).resolve().parent / "testdata" / "q76_cells"
     NAMES = ("auto", "copy", "decl", "global", "heap", "list", "loop", "param", "pp", "static", "taken")
@@ -38902,10 +38903,14 @@ class FnCellUnitTests(unittest.TestCase):
                 self.assertIn(f"v_{_CELL_K}", self.read(name)[0])
                 self.assertEqual(self.lint(name), [])
 
-    def test_an_array_of_function_pointers_is_refused(self):
-        probs = self.lint("arrayed")
-        self.assertTrue(any("a quantified permission over a function pointer's field" in p for p in probs), probs)
-        self.assertTrue(any("array leaf (0,): an array of function pointers is not built" in p for p in probs), probs)
+    def test_a_table_of_function_pointers_is_read_and_holds_no_range(self):
+        self.assertEqual(self.lint("arrayed"), [])
+        # the same unit with the row of the elements' flags made a range of each element is refused
+        lines = self.read("arrayed")[0].split("\n")
+        at = next(i for i, line in enumerate(lines) if f"==> (!loc(member(r, 0), j).d_{_CELL_K})" in line)
+        lines[at] = lines[at].replace(f"(!loc(member(r, 0), j).d_{_CELL_K})", f"(loc(member(r, 0), j).d_{_CELL_K} ==> (0 <= loc(member(r, 0), j).v_{_CELL_K}))")
+        probs = self.lint("arrayed", "\n".join(lines))
+        self.assertTrue(any(f"arrayed.vpr:{at + 1}:" in p and "is read where a fact about the value follows" in p for p in probs), probs[:6])
 
     def refused(self, name, old, new, fragment, after=False):
         """The unit with one line's `old` replaced by `new` (the first line that holds it), the line count kept."""
@@ -40208,6 +40213,238 @@ class S16BlankedLoopTests(unittest.TestCase):
         n, text = self.changed("loop_blank", "invariant ((-2147483648)", "    invariant acc(P_cell__2(v_p__0), write)")
         probs = self.problems("loop_blank", text)
         self.assertTrue([p for p in probs if f":{n}: " in p and "is exactly the unit of an instance" in p], [p[:200] for p in probs])
+
+
+class FnptrElementTests(unittest.TestCase):
+    """Record 0076 item 10 (M4.7 Part R): the elements of a table of function pointers, over `testdata/q76_elems/`.  `forall_*`, `zero_rest`, `contract_read`, `live_nested`, `member_calloc`, `matrix_auto` and
+    `range_struct` are the lowering's text of C programs (C23); the others its text of VIR self-test cases.  Every unit lints clean as written; each test makes one change and asks for one refusal."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "q76_elems"
+    ROW = "a quantified row states something of a function pointer's value"
+    USER = "under a quantifier a function pointer is compared with null or with another element"
+
+    def read(self, name):
+        return (self.DATA / f"{name}.vpr").read_text(encoding="utf-8"), (self.DATA / f"{name}.vpr.map").read_text(encoding="utf-8")
+
+    def problems(self, name, text):
+        with mock.patch.object(lv, "TOKEN_CHECK", False):
+            return lv.lint_vpr(text, self.read(name)[1], f"{name}.vpr", f"{name}.vpr.map")
+
+    def changed(self, name, old, new, count=1, last=False):
+        """The unit with `old` made `new` in the first (`last`: the last) line that holds it, and that line's number."""
+        lines = self.read(name)[0].split("\n")
+        found = [i for i, line in enumerate(lines) if old in line]
+        self.assertTrue(found, (name, old))
+        i = found[-1] if last else found[0]
+        lines[i] = lines[i].replace(old, new, count)
+        return i + 1, "\n".join(lines)
+
+    def assert_refused(self, name, n, text, fragment):
+        probs = self.problems(name, text)
+        self.assertTrue([p for p in probs if f":{n}: " in p and fragment in p], (name, n, [p[:200] for p in probs[:6]]))
+
+    def test_the_units_lint_clean(self):
+        names = sorted(f.stem for f in self.DATA.glob("*.vpr"))
+        self.assertGreaterEqual(len(names), 20, names)
+        for name in names:
+            with self.subTest(name):
+                self.assertEqual(self.problems(name, self.read(name)[0]), [])
+
+    def test_a_range_over_an_element_under_a_quantifier_is_refused(self):
+        # in a method without a body, in `program_start` and in a loop's invariant: a value row made to state a bound
+        value = "v_fn_1_int_x20_x28int_x29 == 0"
+        for name, keyword in (("zero_rest", "  requires forall k"), ("zero_rest", "  ensures forall k")):
+            with self.subTest((name, keyword)):
+                lines = self.read(name)[0].split("\n")
+                i = next(i for i, line in enumerate(lines) if line.startswith(keyword) and value in line)
+                lines[i] = lines[i].replace("== 0)", ">= 0)")
+                self.assert_refused(name, i + 1, "\n".join(lines), "is read where a fact about the value follows")
+
+    def test_a_null_row_stands_only_where_the_lowering_fills_with_zero(self):
+        # a flag row of a method that is no zero fill made a null row: nothing gives the value
+        lines = self.read("local")[0].split("\n")
+        i = next(i for i, line in enumerate(lines) if "==> (!loc(block_of(r), k).d_fn_" in line)
+        lines[i] = lines[i].replace("(!loc(block_of(r), k).d_", "(loc(block_of(r), k).v_").replace("int_x29)", "int_x29 == 0)")
+        self.assert_refused("local", i + 1, "\n".join(lines), self.ROW)
+        with mock.patch.object(lv, "fn_row_problems", lambda *a: []):
+            self.assertFalse([p for p in self.problems("local", "\n".join(lines)) if self.ROW in p])
+
+    def test_the_rows_the_row_rule_takes(self):
+        v = "loc(block_of(r), k).v_fn_1_x"
+        for text, zero, ok in (
+                (f"ensures forall k: Int :: {{ loc(block_of(r), k) }} ((0 <= k) && (k < n)) ==> ({v} == 0)", True, True),
+                (f"ensures forall k: Int :: {{ loc(block_of(r), k) }} ((0 <= k) && (k < n)) ==> ({v} == 0)", False, False),
+                (f"ensures forall k: Int :: {{ loc(block_of(r), k) }} ((0 <= k) && (k < n)) ==> ({v} == 1)", True, False),
+                (f"invariant forall k: Int :: {{ loc(block_of(r), k) }} ((0 <= k) && (k < n)) ==> ({v} == old[lh_0]({v}))", False, True),
+                (f"invariant forall k: Int :: {{ loc(block_of(r), k) }} ((0 <= k) && (k < n)) ==> ({v} == old[lh_0](loc(block_of(s), k).v_fn_1_x))", False, False),
+                (f"ensures forall k: Int :: {{ loc(block_of(r), k) }} ((0 <= k) && (k < n)) ==> ({v} == old[lh_0]({v}))", False, False),
+                (f"ensures forall k: Int :: {{ loc(block_of(r), k) }} ((0 <= k) && (k < n)) ==> ({v} == loc(block_of(s), k).v_fn_1_x)", True, False),
+                (f"ensures forall k: Int, j: Int :: {{ loc(member(loc(GB_m(), k), 0), j) }} ((0 <= k) && (0 <= j)) ==> (loc(member(loc(GB_m(), k), 0), j).v_fn_1_x == 0)", True, True),
+                (f"ensures forall k: Int :: {{ loc(block_of(r), k) }} ((0 <= k) && (k < n)) ==> (({v} == loc(block_of(s), k).v_fn_1_x) && (loc(block_of(s), k).v_fn_1_x == 0))", True, False),
+                (f"ensures forall q0: Int :: {{ loc(block_of(r), q0) }} ((0 <= q0) && (q0 < n)) ==> ({v} == 1)", False, True),
+                (f"ensures forall k: Int :: {{ loc(block_of(r), k) }} ((0 <= k) && (k < n)) ==> acc({v})", False, True)):
+            with self.subTest(text=text, zero=zero):
+                tree = lv._fn_tree(lv._FNPTR_TOKEN_RE.findall(text))
+                self.assertEqual(lv.fn_row_problems(tree, zero) == [], ok)
+
+    def test_a_row_inside_a_longer_clause_is_read(self):
+        v = "loc(member(res, 0), k).v_fn_1_x"
+        row = f"(forall k: Int :: {{ loc(member(res, 0), k) }} ((0 <= k) && (k < 2)) ==> ({v} == 0))"
+        tree = lv._fn_tree(lv._FNPTR_TOKEN_RE.findall(f"ensures (res != null) && {row}"))
+        self.assertEqual(len(lv.fn_row_problems(tree, False)), 1)
+        self.assertEqual(lv.fn_row_problems(tree, True), [])
+
+    def test_under_a_users_quantifier_an_element_is_compared_with_null_or_an_element(self):
+        for name in ("forall_check", "forall_call", "quantified_call"):
+            for new in ("1)", "x__0)"):
+                with self.subTest((name, new)):
+                    lines = self.read(name)[0].split("\n")
+                    element = re.compile(r"(\.v_fn_1_int_x20_x28int_x29(?: : 0\))? != )0\)")
+                    found = [i for i, line in enumerate(lines) if "forall q" in line and element.search(line)]
+                    self.assertTrue(found, name)
+                    i = found[0]
+                    lines[i] = element.sub(lambda m: m.group(1) + new, lines[i], count=1)
+                    self.assert_refused(name, i + 1, "\n".join(lines), self.USER)
+
+    def test_a_predicate_holds_no_quantified_permission_over_a_table(self):
+        head = ("field v_fn_1_x: Int\n\npredicate P_a__0(p: Ref) {\n"
+                "  forall k: Int :: { loc(member(p, 0), k) } ((0 <= k) && (k < 2)) ==> acc(loc(member(p, 0), k).v_fn_1_x)\n}\n")
+        with mock.patch.object(lv, "TOKEN_CHECK", False):
+            probs = lv.lint_vpr(head, None, "x.vpr", "x.vpr.map")
+        self.assertTrue([p for p in probs if ":4: " in p and "a predicate holds a quantified permission over a function pointer's field" in p], probs)
+
+    def test_a_const_tables_value_is_never_negative(self):
+        n, text = self.changed("const", ".v_fn_1_int_x20_x28int_x29 == 1", ".v_fn_1_int_x20_x28int_x29 == (-1)")
+        self.assert_refused("const", n, text, "outside the range 0 to the last function")
+
+    def test_a_const_tables_value_changed_in_one_holder_is_refused(self):
+        lines = self.read("const")[0].split("\n")
+        i = [i for i, line in enumerate(lines) if line.startswith("  requires loc(GB_table__0(), 0).v_fn_1_int_x20_x28int_x29 == 1")][-1]
+        lines[i] = lines[i].replace("== 1", "== 2")
+        text = "\n".join(lines)
+        self.assertTrue([p for p in self.problems("const", text) if "the group of the read-only block" in p or "the rows of a clause that name a block" in p])
+
+    def test_an_unknown_leaf_with_no_range_has_no_value_row_and_every_other_leaf_has_its_range(self):
+        # an array of structures, a matrix, a structure's member array of structures and an array of structures with a table member, none with a value anybody gave: the units lint clean
+        # (`test_the_units_lint_clean`), with no row for a function pointer's leaf (nor a `bool`'s); a leaf that has a range and states none is still refused
+        for name in ("unknown_struct_arr", "unknown_array_member", "unknown_bool_struct_arr"):
+            with self.subTest(name):
+                lines = self.read(name)[0].split("\n")
+                i = next(i for i, line in enumerate(lines) if line.startswith("  ensures forall") and "==> (((-2147483648) <= " in line)
+                lines[i] = "  ensures true"
+                probs = self.problems(name, "\n".join(lines))
+                self.assertTrue([p for p in probs if "the row group of an array global" in p], [p[:200] for p in probs[:6]])
+
+    def test_an_unknown_array_of_function_pointers_states_no_value(self):
+        src = self.read("global_unknown")[0]
+        self.assertNotIn(".v_fn_1_int_x20_x28int_x29 == ", "\n".join(line for line in src.split("\n") if "program_start" in line))
+        n, text = self.changed("global_unknown", "  ensures acc(lvloc(GB_", "  ensures loc(GB_t__0(), 0).v_fn_1_int_x20_x28int_x29 == 0\n  ensures acc(lvloc(GB_")
+        if "loc(GB_t__0()" not in src:
+            text = text.replace("loc(GB_t__0(), 0).v_fn", "loc(" + re.search(r"lvloc\((GB_[\w]+\(\))", src).group(1) + ", 0).v_fn")
+        self.assertTrue([p for p in self.problems("global_unknown", text) if "the row group of an array global" in p])
+
+    def test_a_typed_views_element_leaf_has_no_range_row(self):
+        lines = self.read("member_calloc")[0].split("\n")
+        flag = "==> loc(member(res, 0), k).d_fn_1_int_x20_x28int_x29)"
+        i = next(i for i, line in enumerate(lines) if flag in line)
+        more = ("==> loc(member(res, 0), k).d_fn_1_int_x20_x28int_x29) && (forall k: Int :: { loc(member(res, 0), k) } ((0 <= k) && (k < 2)) ==> (loc(member(res, 0), k).d_fn_1_int_x20_x28int_x29 ==> "
+                "((0 <= loc(member(res, 0), k).v_fn_1_int_x20_x28int_x29) && (loc(member(res, 0), k).v_fn_1_int_x20_x28int_x29 <= 1))))")
+        lines[i] = lines[i].replace(flag, more, 1)
+        probs = self.problems("member_calloc", "\n".join(lines))
+        self.assertTrue([p for p in probs if "is not the trusted typed view" in p], [p[:200] for p in probs[:6]])
+
+    def test_the_framed_read_at_a_constant_index_of_a_calls_row(self):
+        old = "(block_of(loc(GB_table__0(), 2)) == GB_table__0())"
+        for what, new in (("another cell in the guard", "(block_of(loc(GB_table__0(), 1)) == GB_table__0())"), ("another block", "(block_of(loc(GB_table__0(), 2)) == block_of(v_x))")):
+            with self.subTest(what):
+                n, text = self.changed("contract_read", old, new)
+                self.assert_refused("contract_read", n, text, "read-only block")
+        with self.subTest("a bound past the table"):
+            n, text = self.changed("contract_read", "(offset_of(loc(GB_table__0(), 2)) < 3)", "(offset_of(loc(GB_table__0(), 2)) < 4)")
+            self.assert_refused("contract_read", n, text, "read-only block")
+
+    def test_the_live_atom_of_a_structure_with_an_array_of_structures(self):
+        good = ("(((p != null) && (((p == null) || (((p == loc(block_of(p), offset_of(p))) && (0 <= offset_of(p))) && (offset_of(p) <= len(block_of(p))))) && (((p != null) && (offset_of(p) < len(block_of(p)))) ==> "
+                "((len(member(p, 0)) == 2) && (forall k: Int :: { loc(member(p, 0), k) } ((0 <= k) && (k < 2)) ==> (len(member(loc(member(p, 0), k), 0)) == 1)))))) && (offset_of(p) < len(block_of(p)))) "
+                "&& acc(lvloc(block_of(p)).lv, amt_0)")
+        self.assertEqual(lv.live_struct_wf_member_array_row(good), "")
+        for what, text in (("a sixth conjunct", good + " && (offset_of(p) == 0)"), ("another pointer's lifetime", good.replace("acc(lvloc(block_of(p)).lv", "acc(lvloc(block_of(q)).lv")),
+                           ("another bound", good.replace("(offset_of(p) < len(block_of(p)))) && acc", "(offset_of(p) <= len(block_of(p)))) && acc")),
+                           ("an amount that is no amount", good.replace(", amt_0)", ", perm(p.v_int))"))):
+            with self.subTest(what):
+                self.assertIsNone(lv.live_struct_wf_member_array_row(text))
+        with self.subTest("another pointer's facts"):
+            self.assertTrue(lv.live_struct_wf_member_array_row(good.replace("len(member(p, 0)) == 2", "len(member(q, 0)) == 2")))
+        n, text = self.changed("live_nested", "(k < 2)) ==> ((len(member(loc(member(p_s__0, 0), k), 0)) == 1)", "(k < 3)) ==> ((len(member(loc(member(p_s__0, 0), k), 0)) == 1)", last=True)
+        self.assertTrue([p for p in self.problems("live_nested", text) if f":{n}: " in p], n)
+
+    FIELD = "v_fn_1_int_x20_x28int_x29"
+    OTHER = "v_fn_2_other"
+
+    def copy_rows(self):
+        """`copy_member` (the lowering's text of a C program that copies a structure with a table, C23): its lines, with a second function type's field declared, and the two value rows of the trusted copy."""
+        lines = self.read("copy_member")[0].split("\n") + [f"field {self.OTHER}: Int"]
+        rows = [i for i, line in enumerate(lines) if line.startswith("  ensures forall k") and " == old(" in line]
+        self.assertEqual(len(rows), 2, rows)
+        return lines, rows
+
+    def test_the_trusted_copy_of_a_table_keeps_both_values(self):
+        lines, rows = self.copy_rows()
+        text = "\n".join(lines)
+        self.assertEqual(self.problems("copy_member", text), [])
+        src, decls = lv.masked_source(text)[:2]
+        self.assertEqual(lv.fn_copy_rows(src, decls), {i + 1 for i in rows})
+        with mock.patch.object(lv, "fn_copy_rows", lambda *a: set()):
+            probs = self.problems("copy_member", text)
+            self.assertEqual(sorted(p.split(":")[1] for p in probs if self.ROW in p), sorted(str(i + 1) for i in rows), probs)
+
+    def test_a_copy_row_with_another_field_index_formal_or_operator_is_refused(self):
+        lines, rows = self.copy_rows()
+        d, s = "loc(block_of(d), k)", "loc(block_of(s), k)"
+        dst, src = (lines[i] for i in rows)
+        self.assertIn(f"({d}.{self.FIELD} == old({s}.{self.FIELD}))", dst)
+        self.assertIn(f"({s}.{self.FIELD} == old({s}.{self.FIELD}))", src)
+        variants = []
+        for which, i, to in (("the destination's row", rows[0], d), ("the source's row", rows[1], s)):
+            line = lines[i]
+            good = f"({to}.{self.FIELD} == old({s}.{self.FIELD}))"
+            for what, new in (("another field on the old side", f"({to}.{self.FIELD} == old({s}.{self.OTHER}))"),
+                              ("another field on the new side", f"({to}.{self.OTHER} == old({s}.{self.FIELD}))"),
+                              ("another function type's field on both sides", f"({to}.{self.OTHER} == old({s}.{self.OTHER}))"),
+                              ("another index of the source", f"({to}.{self.FIELD} == old(loc(block_of(s), (k + 1)).{self.FIELD}))"),
+                              ("one element of the source", f"({to}.{self.FIELD} == old(loc(block_of(s), 0).{self.FIELD}))"),
+                              ("the destination's old value", f"({to}.{self.FIELD} == old({d}.{self.FIELD}))"),
+                              ("no `old`", f"({to}.{self.FIELD} == {s}.{self.FIELD})"),
+                              ("an inequality", f"({to}.{self.FIELD} != old({s}.{self.FIELD}))"),
+                              ("a number", f"({to}.{self.FIELD} == 1)")):
+                variants.append((f"{which}: {what}", i, line.replace(good, new)))
+        variants.append(("the formals swapped", rows[0], dst.replace(f"({d}.{self.FIELD} == old({s}.{self.FIELD}))", f"({s}.{self.FIELD} == old({d}.{self.FIELD}))")))
+        variants.append(("another bound", rows[0], dst.replace("(k < n)", "(k <= n)")))
+        variants.append(("another trigger", rows[0], dst.replace(f"{{ {d} }}", f"{{ {s} }}")))
+        for what, i, new in variants:
+            with self.subTest(what):
+                self.assertNotEqual(new, lines[i], what)
+                text = "\n".join(lines[:i] + [new] + lines[i + 1:])
+                probs = self.problems("copy_member", text)
+                self.assertTrue([p for p in probs if f":{i + 1}: " in p and (self.ROW in p or "is read where a fact" in p or "no function pointer" in p)], [p[:200] for p in probs[:6]])
+
+    def test_a_copy_row_stands_only_in_the_pinned_trusted_copy(self):
+        lines, rows = self.copy_rows()
+        with self.subTest("a row of the copy in another method without a body"):
+            i = next(i for i, line in enumerate(lines) if line.startswith("method alloc_struct_0_tab("))
+            at = next(k for k in range(i, len(lines)) if "==> (!loc(member(r, 0), j).d_fn_" in lines[k])
+            for row in rows:
+                self.assert_refused("copy_member", at + 1, "\n".join(lines[:at] + [lines[row]] + lines[at + 1:]), self.ROW)
+        head = next(i for i, line in enumerate(lines) if line.startswith("method copy_arr_fn_"))
+        for what, i, new in (("a method that is no copy", head, lines[head].replace("method copy_arr_", "method move_arr_")),
+                             ("the integer copy's name", head, re.sub(r"copy_arr_fn_\w+\(", "copy_arr_int(", lines[head])),
+                             ("a precondition of the copy gone", head + 2, "  requires true")):
+            with self.subTest(what):
+                if what == "a precondition of the copy gone":
+                    self.assertIn("requires block_of(d) != block_of(s)", lines[i])
+                text = "\n".join(lines[:i] + [new] + lines[i + 1:])
+                for row in rows:
+                    self.assert_refused("copy_member", row + 1, text, self.ROW)
 
 
 if __name__ == "__main__":

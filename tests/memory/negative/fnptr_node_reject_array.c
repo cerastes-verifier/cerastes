@@ -1,5 +1,5 @@
 // expect: rejected cerastes-unsupported_annotation @ L13
-// expect: rejected cerastes-unsupported_declaration @ L14
+// The array member itself is read since Part R (record 0076 item 10); the node stays refused
 // mode: c23, c++20
 // twin: tests/memory/fnptr_node_list.c
 // Pins: record 0076 item 9 and 'Not built' (Part R): a list node with an array of callbacks stays refused
@@ -11,7 +11,7 @@
 
 struct node {
   CERASTES_OWNING struct node *next;  // <- here
-  int (*cb[2])(int);  // <- also
+  int (*cb[2])(int);
 };
 
 int use(struct node *n)

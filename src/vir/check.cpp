@@ -1357,10 +1357,6 @@ public:
         {
             return;
         }
-        for (const StructType& st : prog_.structs())
-        {
-            member_rule(st);
-        }
         for (const NamedConst& c : prog_.named_consts())
         {
             constant_rule(c);
@@ -1464,41 +1460,9 @@ private:
         }
     }
 
-    // ---- where a pointer to a function may be stored (record 0076 item 9): a member, a global, a `static` local, a local or parameter whose address is taken, a pointee ----
-
-    // No array on the way to a cell (Part R): no array and no sequence, at any pointer depth, whose element holds a pointer to a function by value
-    void array_rule(const SrcLoc& loc, const Type& t, const std::string& what)
-    {
-        const Type* x {&t};
-        for (int depth {0}; x != nullptr && depth < 64; ++depth)
-        {
-            if (x->is_ptr())
-            {
-                x = x->pointee;
-                continue;
-            }
-            if (!x->is_array() && !x->is_seq())
-            {
-                return;
-            }
-            if (x->element != nullptr && holds_fn_value(*x->element))
-            {
-                err(loc,
-                    what +
-                        " is, or leads to, an array of pointers to functions or of structures that hold one (M4.7, not built yet)");
-                return;
-            }
-            x = x->element;
-        }
-    }
-
-    void member_rule(const StructType& st)
-    {
-        for (const StructMember& m : st.members)
-        {
-            array_rule(m.loc, m.type, "the member '" + m.name + "' of " + st.c_name);
-        }
-    }
+    // ---- where a pointer to a function may be stored (record 0076 items 9 and 10) ----
+    // A member, a global, a `static` local, a local or parameter whose address is taken, a pointee and an element of an array (of them, of structures that hold one by value or of
+    // arrays of them: item 10) are storage like any other.  A sequence holds none: `Program::seq_of` builds no sequence of a pointer to a function (or of a structure).
 
     void constant_rule(const NamedConst& c)
     {
@@ -1546,7 +1510,6 @@ private:
     {
         const std::string name {std::string(g.owner != nullptr ? "the `static` local '" : "the global '") + g.c_name +
                                 "'"};
-        array_rule(g.loc, g.type, name);
         if (fn_int(g.type))
         {
             fn_initial(g.loc, name, g.type, g.init_kind, g.init, g.value, g.target);
@@ -1563,17 +1526,84 @@ private:
         for (size_t k {0U}; k < g.leaves.size(); ++k)
         {
             const GlobalLeaf& l {g.leaves[k]};
-            if (k < leaves.size() && !leaves[k].array && fn_int(leaves[k].type))
+            if (k < leaves.size())
             {
-                fn_initial(l.loc.known() ? l.loc : g.loc, "the member '" + leaves[k].text + "' of " + name,
-                           leaves[k].type, l.kind, l.init, l.value, l.target);
+                leaf_initial(l, leaves[k].type, l.loc.known() ? l.loc : g.loc,
+                             "the member '" + leaves[k].text + "' of " + name, 0);
                 continue;
             }
             leaf_value_free(l);
         }
-        for (const GlobalLeaf& l : g.elems)
+        for (size_t i {0U}; i < g.elems.size(); ++i)
         {
+            const GlobalLeaf& l {g.elems[i]};
+            if (g.type.is_array() && g.type.element != nullptr)
+            {
+                leaf_initial(l, *g.type.element, l.loc.known() ? l.loc : g.loc,
+                             "the element " + std::to_string(i) + " of " + name, 0);
+                continue;
+            }
             leaf_value_free(l);
+        }
+    }
+
+    // The initial values of one object of type `t` that is a member or an element (records 0044 item 8, 0063 item 9, 0064 item 9; 0076 items 9 and 10): a pointer to a function by
+    // fn_initial; an array's listed cells each by the element type; a structure element's `leaves` in struct_object_leaves order.  Every other value holds no pointer to a function
+    // (the generic rules check the shape of `elems` and `leaves` against the type)
+    void leaf_initial(const GlobalLeaf& l, const Type& t, const SrcLoc& loc, const std::string& name, int depth)
+    {
+        if (depth > 64)
+        {
+            err(loc, name + " is nested too deeply (record 0076)");
+            return;
+        }
+        if (fn_int(t))
+        {
+            fn_initial(loc, name, t, l.kind, l.init, l.value, l.target);
+            for (const GlobalLeaf& x : l.elems)
+            {
+                leaf_value_free(x);
+            }
+            for (const GlobalLeaf& x : l.leaves)
+            {
+                leaf_value_free(x);
+            }
+            return;
+        }
+        value_free(l.init);
+        if (t.is_array() && t.element != nullptr)
+        {
+            for (size_t i {0U}; i < l.elems.size(); ++i)
+            {
+                const GlobalLeaf& x {l.elems[i]};
+                leaf_initial(x, *t.element, x.loc.known() ? x.loc : loc,
+                             "the element " + std::to_string(i) + " of " + name, depth + 1);
+            }
+            for (const GlobalLeaf& x : l.leaves)
+            {
+                leaf_value_free(x);
+            }
+            return;
+        }
+        std::vector<StructLeaf> leaves;
+        if (t.is_struct() && t.struct_type != nullptr)
+        {
+            leaves = struct_object_leaves(*t.struct_type);
+        }
+        for (size_t i {0U}; i < l.leaves.size(); ++i)
+        {
+            const GlobalLeaf& x {l.leaves[i]};
+            if (i < leaves.size())
+            {
+                leaf_initial(x, leaves[i].type, x.loc.known() ? x.loc : loc,
+                             "the member '" + leaves[i].text + "' of " + name, depth + 1);
+                continue;
+            }
+            leaf_value_free(x);
+        }
+        for (const GlobalLeaf& x : l.elems)
+        {
+            leaf_value_free(x);
         }
     }
 
@@ -1599,13 +1629,22 @@ private:
         }
     }
 
+    // Whether `f` may return a pointer to a function (record 0076 items 8 and 11): a function with a verified body or one only declared; never a specification function or a method of a
+    // function type (item 1: a function type with a function-pointer result is not built)
+    static bool returns_fn(const Function& f)
+    {
+        return !f.pure && !f.predicate && !f.lemma && f.fn_dispatch == nullptr && f.fn_ext == nullptr &&
+               (f.body != nullptr || declared_only(f));
+    }
+
     void result_rule(const Function& f)
     {
-        array_rule(f.loc, f.ret, "the result of '" + f.c_name + "'");
-        // record 0076 item 8: a function without a body may return a pointer to a function: a value from outside the unit (item 3).  A pointer TO one is a pointer like any other.
-        if (fn_int(f.ret) && !declared_only(f))
+        // A pointer TO a pointer to a function is a pointer like any other
+        if (fn_int(f.ret) && !returns_fn(f))
         {
-            err(f.loc, "the result of '" + f.c_name + "' is a pointer to a function (M4.7, not built yet)");
+            err(f.loc,
+                "the result of '" + f.c_name +
+                    "' is a pointer to a function, which a specification function or a function type cannot return (record 0076: M8)");
         }
     }
 
@@ -1637,7 +1676,6 @@ private:
         predicate_rule(f);
         for (const Param& p : f.params)
         {
-            array_rule(p.loc, p.type, "a parameter of '" + f.c_name + "'");
             if (spec && holds_fn(p.type))
             {
                 err(p.loc, "a parameter of the specification function '" + f.c_name +
@@ -1646,7 +1684,6 @@ private:
         }
         for (const auto& v : f.locals())
         {
-            array_rule(v->loc, v->type, "the variable '" + v->name + "'");
             if (fn_int(v->type) && (spec || v->ghost))
             {
                 err(v->loc, "a ghost or specification variable '" + v->name +
@@ -1700,12 +1737,12 @@ private:
 
     void stmt(const Stmt& s, Mode mode)
     {
-        // no value of a function type is returned (Part R), switched on or held by ghost code
+        // no value of a function type is switched on or held by ghost code
         const auto none_of = [&](const Expr* e, const char* what)
         {
             if (e != nullptr && holds_fn(e->type))
             {
-                err(s.loc, std::string(what) + " a pointer to a function (M4.7, not built yet)");
+                err(s.loc, std::string(what) + " a pointer to a function (record 0076: M8)");
             }
         };
         if (s.fn_impl != nullptr && (cur_ == nullptr || cur_->fn_dispatch == nullptr))
@@ -1715,9 +1752,12 @@ private:
         switch (s.kind)
         {
             case Stmt::Kind::Return:
-                if (s.expr != nullptr && fn_int(s.expr->type))
+                // record 0076 item 11: a `return` of a pointer to a function gives the function's own result K (item 3: a value never changes its K)
+                if (s.expr != nullptr && cur_ != nullptr && (fn_int(s.expr->type) || fn_int(cur_->ret)) &&
+                    s.expr->type != cur_->ret)
                 {
-                    err(s.loc, "returns a pointer to a function (M4.7, not built yet)");
+                    err(s.loc,
+                        "returns a value that is not of the function's own pointer-to-function type (record 0076 item 3)");
                 }
                 break;
             case Stmt::Kind::Switch:
@@ -1842,20 +1882,17 @@ private:
         {
             return;
         }
-        array_rule(e.loc, e.type, "an expression");
         // a specification function holds nothing that leads to a pointer to a function, its address included (the next commit opens a predicate's value clause)
         if (holds_fn(e.type) && !fn_int(e.type) && cur_ != nullptr && (cur_->pure || cur_->predicate || cur_->lemma))
         {
             err(e.loc, "a pointer to a pointer to a function in a specification function (record 0076: M8)");
         }
-        // no range atom and no counted block over such a pointer or over a structure that holds one (record 0076 "Not built")
+        // no counted block over such a pointer or over a structure that holds one (record 0076 "Not built"; a range over them is accepted, item 10)
         if (e.kind == Expr::Kind::Atom && e.a != nullptr && e.a->type.is_ptr() && e.a->type.pointee != nullptr &&
-            (e.atom == AtomKind::OwnsRange || e.atom == AtomKind::ReadsRange ||
-             (e.atom == AtomKind::OwnsBlock && e.b != nullptr)) &&
-            holds_fn_value(*e.a->type.pointee))
+            e.atom == AtomKind::OwnsBlock && e.b != nullptr &&
+            (holds_fn(*e.a->type.pointee) || holds_fn_value(*e.a->type.pointee)))
         {
-            err(e.loc,
-                "a range or a counted block of pointers to functions, or of structures that hold one (M4.7, not built yet)");
+            err(e.loc, "a counted block of pointers to functions, or of structures that hold one (record 0076: M8)");
         }
         if (fn_int(e.type))
         {
@@ -1893,7 +1930,11 @@ private:
                 err(e.loc,
                     "an operation on a pointer to a function other than `==` and `!=` with a pointer of the same function type, a condition, `?:`, an assignment or a call argument of that type (record 0076 item 2)");
             }
+            // record 0076 item 10: a quantifier's body reads an element only to compare it (the trailing arguments are values outside the binder)
+            const bool outer {in_forall_};
+            in_forall_ = in_forall_ || (e.kind == Expr::Kind::Forall && c == e.a);
             expr(*c, mode);
+            in_forall_ = outer;
         }
         for (const StrArg& a : e.str_args)
         {
@@ -1916,6 +1957,15 @@ private:
         if (k == nullptr)
         {
             err(e.loc, "a pointer to a function type that is not in the program (record 0076)");
+            return;
+        }
+        // record 0076 item 10: inside a quantifier's body a pointer to a function is an element read (of the site's state or under `old`) or the null constant, and `operand_accepted`
+        // leaves it `==`, `!=` and a condition: no parameter, no designator (it would make a function an implementer inside a specification function), no `?:`, no other value
+        if (in_forall_ && !(e.kind == Expr::Kind::Deref || e.kind == Expr::Kind::Old ||
+                            e.kind == Expr::Kind::ReportAt || (e.kind == Expr::Kind::Const && e.value == "0")))
+        {
+            err(e.loc, "a pointer to `" + k->c_name +
+                           "` in a quantifier that is no element read and no null constant (record 0076 item 10)");
             return;
         }
         switch (e.kind)
@@ -1965,25 +2015,41 @@ private:
                                    "` (record 0076 item 3)");
                 }
                 break;
-            // record 0076 item 8: the result of a function without a body, at a call of it and in its `ensures`
+            // record 0076 items 8 and 11: a function's result, at a call of it and in its `ensures`
             case Expr::Kind::Call:
-                if (e.callee == nullptr || !declared_only(*e.callee))
+                if (e.callee == nullptr || !returns_fn(*e.callee) || e.callee->ret != e.type)
                 {
-                    err(e.loc,
-                        "a pointer to `" + k->c_name + "` returned by a function with a body (M4.7, not built yet)");
+                    err(e.loc, "a call that does not give the callee's own pointer to `" + k->c_name +
+                                   "` (record 0076 items 3 and 11)");
                 }
                 break;
             case Expr::Kind::Result:
-                if (cur_ == nullptr || !declared_only(*cur_))
+                if (cur_ == nullptr || !returns_fn(*cur_) || cur_->ret != e.type)
                 {
                     err(e.loc, "`cerastes_result` of a pointer to `" + k->c_name +
-                                   "` outside the contract of a function without a body (M4.7, not built yet)");
+                                   "` outside the contract of a function that returns it (record 0076 item 11)");
                 }
                 break;
+            // record 0076 item 10: an element of an array member of a structure value
+            case Expr::Kind::ElemValue:
+            {
+                const Type* m {nullptr};
+                if (e.a != nullptr && e.a->type.is_struct() && e.a->type.struct_type != nullptr && e.index >= 0 &&
+                    static_cast<size_t>(e.index) < e.a->type.struct_type->members.size())
+                {
+                    m = &e.a->type.struct_type->members[static_cast<size_t>(e.index)].type;
+                }
+                if (m == nullptr || !m->is_array() || m->element == nullptr || *m->element != e.type)
+                {
+                    err(e.loc, "an element of a structure value's array that is not a pointer to `" + k->c_name +
+                                   "` (record 0076 item 3)");
+                }
+                break;
+            }
             default:
                 err(e.loc,
                     "an expression of a pointer to `" + k->c_name +
-                        "` that is no constant, variable, parameter, load, member, `?:`, comma, assignment or result of a function without a body (M4.7, not built yet)");
+                        "` that is no constant, variable, parameter, load, member, element, `?:`, comma, assignment or function result (record 0076 item 3)");
                 break;
         }
     }
@@ -2548,6 +2614,7 @@ private:
     std::map<int, const Function*> function_of_;
     std::set<const Expr*> visited_; // of the expression being walked (a DAG)
     const Function* cur_ {nullptr};
+    bool in_forall_ {false}; // walking a quantifier's body (record 0076 item 10)
 };
 
 class Checker
@@ -11497,6 +11564,14 @@ private:
         return x != nullptr && x->kind == Expr::Kind::GlobalAddr && x->global != nullptr && x->global->read_only;
     }
 
+    // whether the read-only block `x` names holds pointers to functions (record 0076 item 10)
+    static bool ro_fn_table(const Expr* x)
+    {
+        x = ro_peel(x);
+        return ro_global(x) && x->global->type.is_array() && x->global->type.element != nullptr &&
+               fn_int(*x->global->type.element);
+    }
+
     // the node a place or an address is rooted at, peeling `ReportAt`, `ElemAddr` and `MemberAddr`, when it is a read-only block's address; null otherwise
     static const Expr* ro_root(const Expr* x)
     {
@@ -11536,6 +11611,7 @@ private:
             return;
         }
         const Type& el {*g.type.element};
+        // record 0076 item 10: or a pointer to a function, whose value `FnRules::fn_initial` has checked (a function converted to the type or null; no range)
         if (!el.is_int() || el.int_type == nullptr || el.int_type->is_enum)
         {
             bad("an array whose element is not an integer or character type (a `bool`, an enumeration, a pointer, a structure or a row)");
@@ -11562,7 +11638,7 @@ private:
                 bad("an array whose element " + std::to_string(i) + " has no known value");
                 return;
             }
-            if (!dec::valid(l.value) || !dec::in_range(l.value, dec::range_of(*el.int_type)))
+            if (!dec::valid(l.value) || (!el.int_type->is_fn && !dec::in_range(l.value, dec::range_of(*el.int_type))))
             {
                 bad("an array whose element " + std::to_string(i) + " has the value '" + l.value +
                     "', outside the element type");
@@ -11657,7 +11733,9 @@ private:
             case Expr::Kind::ElemAddr:
                 if (ro_global(e->a))
                 {
-                    if (ro_use_ok(*e, cx) && !((allow == RoAllow::Read || allow == RoAllow::Arg) &&
+                    // a table of pointers to functions is only read: its address lent (`K *const *`, question 749) is a commit of its own (record 0076 item 10)
+                    const bool lend {allow == RoAllow::Arg && !ro_fn_table(e->a)};
+                    if (ro_use_ok(*e, cx) && !((allow == RoAllow::Read || lend) &&
                                                (e->elem_form == ElemForm::Subscript || e->elem_form == ElemForm::Add)))
                     {
                         err(e->loc,

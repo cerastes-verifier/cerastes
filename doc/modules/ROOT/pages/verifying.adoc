@@ -1730,7 +1730,8 @@ One case is refused where this file shows it: a function that is only declared h
 callback that comes back to its caller (`cerastes-function_pointer_recursion`). Whether it is given one goes by its contract: it can
 call a function pointer that it takes as a parameter, or that lies in an object its `requires` lets it read. A function of another
 file is trusted to read nothing that its contract does not name, as everywhere on this page, so a callback in
-an object that the contract leaves out is not counted, and neither is one that it was handed in an earlier call.
+an object that the contract leaves out is not counted, and neither is one that it was handed in an earlier call. A table with an external name
+(`+step_fn *const steps[]+` without `static`) is such an object: another file can call what stands in it, as it can call any function by its name.
 
 A parameter in a postcondition denotes the value it had on entry, as the
 xref:annotations.adoc[Annotations] page describes. `CERASTES_CHECK` and a loop
@@ -1789,8 +1790,8 @@ The constructs that are rejected in this version are:
   `main` declared not to return, `CERASTES_ENSURES` on a function declared
   not to return, and some `static` locals whose address the file hands out
   (xref:memory.adoc#static-locals-callbacks[Calls that may come back]).
-* *Function pointers* in some places (xref:memory.adoc#function-pointers[Function pointers]): arrays of them, and of structures that
-  hold one; the result of a function with a body; a `const` object other than a parameter or a local whose address is not taken; an
+* *Function pointers* in some places (xref:memory.adoc#function-pointers[Function pointers]): a `const` object other than a table, a
+  parameter or a local whose address is not taken; an
   allocated block of several; a conversion of a pointer to one (`+step_fn **+`) to another type, and a copy of its bytes;
   a function type with a function pointer
   among its parameters or as its result, or a variadic one; a function declared through a typedef that has a

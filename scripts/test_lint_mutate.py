@@ -1924,6 +1924,68 @@ class FnptrClassTests(unittest.TestCase):
         self.assertIn(("fnptr-ext-ensures-changed", True), clean)
 
 
+class ElemClassTests(unittest.TestCase):
+    """Record 0076 item 10's classes (M4.7 Part R) over `testdata/q76_elems/`: a range or a value of an element that nothing gives, under a quantifier, in a loop's rows and in `program_start`, and a `const`
+    table's literal changed in one holder's clauses; the real lint refuses every mutant."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "q76_elems"
+
+    def read(self, f):
+        return f.read_text().split("\n"), Path(str(f) + ".map").read_text()
+
+    def test_every_mutant_changes_the_unit_and_the_real_lint_refuses_it(self):
+        import lint_viper as lv
+        from unittest import mock
+        counts: collections.Counter = collections.Counter()
+        where: collections.Counter = collections.Counter()
+        with mock.patch.object(lv, "TOKEN_CHECK", False):
+            for f in sorted(self.DATA.glob("*.vpr")):
+                lines, map_text = self.read(f)
+                self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "t.vpr", "t.vpr.map"), [], f.name)
+                for m in lm.generate(lines, lm.ELEM_CLASSES, "contracts", map_text):
+                    mt, mm = lm.apply(lines, map_text, m)
+                    self.assertNotEqual(mt, "\n".join(lines), (f.name, m.cls, m.desc))
+                    self.assertTrue(lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map"), (f.name, m.cls, m.line, m.desc))
+                    counts[m.cls] += 1
+                    where[(m.cls, m.desc.split(":", 1)[0].split("__")[0] if m.desc.startswith("program_start") else lines[m.line - 1].split()[0])] += 1
+        # the generator finds rows: a change that loses them shows here
+        self.assertGreater(counts["fn-elem-range"], 250, counts)
+        self.assertGreater(counts["fn-elem-fact"], 80, counts)
+        self.assertGreater(counts["fn-table-literal"], 8, counts)
+        # `copy_member`'s two value rows, seven changes of each and each row stated elsewhere
+        self.assertGreaterEqual(counts["fn-copy-field"], 16, counts)
+        # a row of `program_start` and of a loop's invariant are among them
+        self.assertGreater(where[("fn-elem-range", "program_start")], 0, where)
+        self.assertGreater(where[("fn-elem-range", "invariant")], 0, where)
+
+    def test_the_trusted_scope_holds_the_rows_of_the_methods_without_a_body(self):
+        counts: collections.Counter = collections.Counter()
+        for f in sorted(self.DATA.glob("*.vpr")):
+            lines, map_text = self.read(f)
+            counts.update(m.cls for m in lm.generate(lines, lm.ELEM_CLASSES, "trusted", map_text))
+        self.assertGreater(counts["fn-elem-range"], 50, counts)
+        self.assertGreater(counts["fn-elem-fact"], 10, counts)
+
+
+    def test_the_copy_class_reaches_both_value_rows_in_the_trusted_scope_and_their_rows_are_refused_where_they_stand(self):
+        import lint_viper as lv
+        from unittest import mock
+        lines, map_text = self.read(self.DATA / "copy_member.vpr")
+        rows = [n for n, line in enumerate(lines, start=1) if line.startswith("  ensures forall k") and " == old(" in line]
+        self.assertEqual(len(rows), 2, rows)
+        muts = lm.generate(lines, frozenset({"fn-copy-field"}), "trusted", map_text)
+        self.assertEqual({n for m in muts for n in m.edits}, set(rows), [m.desc for m in muts])
+        with mock.patch.object(lv, "TOKEN_CHECK", False):
+            for m in muts:
+                mt, mm = lm.apply(lines, map_text, m)
+                probs = lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map")
+                new = mt.split("\n")
+                # the changed row itself, or the copy of it in another method, is reported (not only the method's clause set)
+                at = [new.index(text) + 1 for text in m.edits.values()] if m.edits else [m.inserts[0][0] + 1]
+                for n in at:
+                    self.assertTrue([p for p in probs if f":{n}: " in p and "a quantified row states something of a function pointer's value" in p], (m.desc, n, [p[:160] for p in probs[:4]]))
+
+
 class CellClassTests(unittest.TestCase):
     """Record 0076 item 9's classes (M4.7 Part C) over `testdata/q76_cells/`: a fact about a cell's value, on any clause or assertion, and a negative known value; the real lint refuses every mutant."""
 
