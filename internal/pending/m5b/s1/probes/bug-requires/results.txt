@@ -1,0 +1,20 @@
+== case 1
+gcc 15.2.0: accepted
+clang 21: accepted
+fork (m5b-r at 37a500b974; no attribute involved): "requires_in_rescanned_lambda.cpp", line 16: error: template instantiation resulted in unexpected function type of "auto (int)->X<false>" (the meaning of a name may have changed since the template declaration -- the type of the template is "auto (T)->decltype((<expression>))")
+1 error detected in the compilation of "requires_in_rescanned_lambda.cpp".
+== case 2
+gcc 15.2.0: accepted
+clang 21: accepted
+fork (m5b-r at 37a500b974; no attribute involved): "requires_in_rescanned_lambda.cpp", line 16: error: static assertion failed with "int has no nope(): the requires-expression is false"
+1 error detected in the compilation of "requires_in_rescanned_lambda.cpp".
+== case 3
+gcc 15.2.0: accepted
+clang 21: accepted
+fork (m5b-r at 37a500b974; no attribute involved): "requires_in_rescanned_lambda.cpp", line 16: error: template instantiation resulted in unexpected function type of "auto (int)->X<false>" (the meaning of a name may have changed since the template declaration -- the type of the template is "auto (T)->decltype((<expression>))")
+1 error detected in the compilation of "requires_in_rescanned_lambda.cpp".
+== case 4
+gcc 15.2.0: accepted
+clang 21: accepted
+fork (m5b-r at 37a500b974; no attribute involved): "requires_in_rescanned_lambda.cpp", line 14: error: static assertion failed
+1 error detected in the compilation of "requires_in_rescanned_lambda.cpp".

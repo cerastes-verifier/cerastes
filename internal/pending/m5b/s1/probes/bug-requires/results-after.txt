@@ -1,0 +1,14 @@
+== case 1
+stock: line 16: error: template instantiation resulted in unexpected function type of "auto (int)->X<false>" (the meaning of a name may have changed since the template declaration -- the type of the template is "auto (T)->decltype((<expression>))")
+onmerge-build: line 16: error: template instantiation resulted in unexpected function type of "auto (int)->X<false>" (the meaning of a name may have changed since the template declaration -- the type of the template is "auto (T)->decltype((<expression>))")
+== case 2
+stock: line 16: error: static assertion failed with "int has no nope(): the requires-expression is false"
+onmerge-build: line 16: error: static assertion failed with "int has no nope(): the requires-expression is false"
+== case 3
+stock: line 16: error: template instantiation resulted in unexpected function type of "auto (int)->X<false>" (the meaning of a name may have changed since the template declaration -- the type of the template is "auto (T)->decltype((<expression>))")
+onmerge-build: line 16: error: template instantiation resulted in unexpected function type of "auto (int)->X<false>" (the meaning of a name may have changed since the template declaration -- the type of the template is "auto (T)->decltype((<expression>))")
+== case 4
+stock: line 14: error: static assertion failed
+onmerge-build: line 14: error: static assertion failed
+
+stock = m5b-r at e1d13e0be3; onmerge = the same three commits on 81af5f444b. Unmodified upstream: not run.

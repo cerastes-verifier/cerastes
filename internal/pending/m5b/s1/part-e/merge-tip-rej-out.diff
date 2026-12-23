@@ -1,0 +1,31 @@
+--- merge/tests__annotations__negative__forall_function_template_decltype.cpp.c++20.txt
++++ tip/tests__annotations__negative__forall_function_template_decltype.cpp.c++20.txt
+@@ -3,7 +3,5 @@
+ ---stderr---
+-"tests/annotations/negative/forall_function_template_decltype.cpp", line 10 (col. 143): error #cerastes-annotation_substitution_error: an annotation argument is erroneous after template substitution (error expression)
+-          detected during instantiation of "all_pos<int>"
+-"tests/annotations/negative/forall_function_template_decltype.cpp", line 10 (col. 143): error #cerastes-unsupported_annotation_expression: this version cannot check this part of an annotation: an expression of kind enk_error
+-          detected during instantiation of "all_pos<int>"
+-2 errors detected in the compilation of "tests/annotations/negative/forall_function_template_decltype.cpp".
++"tests/annotations/negative/forall_function_template_decltype.cpp", line 10 (col. 82): error #1867: bad attribute argument substitution
++          detected during instantiation of "all_pos" based on template argument <int> at line 17
++1 error detected in the compilation of "tests/annotations/negative/forall_function_template_decltype.cpp".
+ 
+--- merge/tests__annotations__negative__forall_function_template_decltype_plain_param.cpp.c++20.txt
++++ tip/tests__annotations__negative__forall_function_template_decltype_plain_param.cpp.c++20.txt
+@@ -3,4 +3,4 @@
+ ---stderr---
+-"tests/annotations/negative/forall_function_template_decltype_plain_param.cpp", line 9 (col. 99): error #cerastes-annotation_substitution_error: an annotation argument is erroneous after template substitution (error type)
+-          detected during instantiation of "all_pos<int>"
++"tests/annotations/negative/forall_function_template_decltype_plain_param.cpp", line 9 (col. 82): error #1867: bad attribute argument substitution
++          detected during instantiation of "all_pos" based on template argument <int> at line 16
+ 1 error detected in the compilation of "tests/annotations/negative/forall_function_template_decltype_plain_param.cpp".
+--- merge/tests__annotations__negative__forall_function_template_decltype_unused.cpp.c++20.txt
++++ tip/tests__annotations__negative__forall_function_template_decltype_unused.cpp.c++20.txt
+@@ -3,4 +3,4 @@
+ ---stderr---
+-"tests/annotations/negative/forall_function_template_decltype_unused.cpp", line 9 (col. 99): error #cerastes-annotation_substitution_error: an annotation argument is erroneous after template substitution (error type)
+-          detected during instantiation of "all_pos<int>"
++"tests/annotations/negative/forall_function_template_decltype_unused.cpp", line 9 (col. 82): error #1867: bad attribute argument substitution
++          detected during instantiation of "all_pos" based on template argument <int> at line 16
+ 1 error detected in the compilation of "tests/annotations/negative/forall_function_template_decltype_unused.cpp".

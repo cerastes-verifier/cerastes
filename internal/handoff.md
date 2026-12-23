@@ -1,95 +1,96 @@
-# Handoff after S16 session 2 (2026-12-23): S16 is closed, two unsound verdicts are fixed on its branch and wait for your fast-forward of `main`; M4.7 session 4 and M5b session 1 were running on their branches at this close
+# Handoff on `main` after S16 (closed) and M5b session 1 (2026-12-23, merged): M5b goes on (your answers 1010 (c) and 1011), M4.7 session 5 is running
 
 **Who reads this:** every session, all of it, after `CLAUDE.md`. It is kept short on purpose (owner, 2026-12-04: at
 most 250 lines; it holds the state, the next session's first steps, the owner's steps and the open owner questions).
 Everything else is in `internal/notes/` (`internal/notes/README.md` lists the files), `internal/questions.md` (every
 settled question) and in git. A session adds nothing here but its own state, steps and open questions.
 
-**This file is written on the branch `s16` and becomes `main`'s when you fast-forward `main` to it** (§2, step 1). Two rows run on branches of
-their own: **M4.7** (branch `m4.7`, session 4; `git show m4.7:internal/handoff.md`) and **M5b** (branch `m5b`, session 1; `git show
-m5b:internal/handoff.md`; `.claude/plans/m5b-edg-fork.md`: three sessions in the EDG fork, likely four, no cerastes code, then the pin move).
+**This file joins S16's handoff** (`git show 6fb22192:internal/handoff.md`) **and M5b session 1's** (`c0a8ac78`). M4.7's is on its branch (`git show m4.7:internal/handoff.md`) and wins for its row.
 
-**S16 fixed three defects older than the rows that found them, and one more it found itself.** All are on `s16`:
-- **Question 727 (unsound, Commit 1 `d3665a8f`):** a caller that dropped a block handed back by a function without a body, beside an
-  `owning` parameter of the same type, was reported as verified. It is reported now.
-- **Question 792 (unsound since 2026-11-09, found by S16, Commit 1):** a fact about `*r` in the contract of a function without a body
-  was stated about another variable where the result may be one of several `owning` arguments, so a caller's false check verified.
-- **Question 763 (fail closed, Commit 2 `597cf2af`, 2m `6073101b`):** a loop beside a structure pointer that may be null no longer reports a
-  false `permission`.
-- **Question 671 (fail closed, Commit 3 `c820ad4f`):** a wrong program whose callee keeps a lent string or constant-array cell gets its
-  `permission` error instead of an internal check, where the program declares a predicate or tests the alias first.
-- **Commit 1m (`aab829c3`, `1d112605`):** six tests for rows of Commit 1 that no test guarded, and a gap closed in the lint's rule against 792's form.
+**S16 fixed on `main`** two unsound forms (questions 727 and 792: contracts of functions without a body, beside `owning` parameters) and two that failed closed (763, 671).
+`m4.7` reports wrong programs of the first two kinds as verified until it merges `main` (that merge was under way on 2026-12-23).
 
-**`main` and `m4.7` report wrong programs of the first two kinds as verified until they take this branch.**
+**Two older unsound forms are open on `main`:**
+- **Question 747** (since decision 0043; closed on `m4.7` by `eeaa315d`): a call of a function that has **no contract** is refused, except where its signature has a structure (or a
+  parameter has a marker): then the caller keeps what it knew. With `void touch(struct pt *p);`, the program `a.x = 1; touch(&a); CERASTES_CHECK(a.x == 1);` verifies. §8.
+- **Question 1010** (every version so far; `m4.7`'s pin too): EDG drops a contract silently in one form of declaration (§5). **Your answer (c), 2026-12-23:** pin a branch of today's pin with only this fix. §3.
 
-**One more unsound form is open on `main` and on `s16`: question 747** (since decision 0043; found and closed by M4.7, commit `eeaa315d` on `m4.7`; run
-again on `s16`'s build at this close). A call of a function that has **no contract** is refused, except where its signature has a structure (or a parameter has a marker): then
-the caller keeps what it knew. With `void touch(struct pt *p);`, the program `a.x = 1; touch(&a); CERASTES_CHECK(a.x == 1);` is reported as verified. §2, step 3.
+**M5b** (`.claude/plans/m5b-edg-fork.md`; three fork sessions, a fourth close to certain, then the pin move) works in the EDG fork. **Session 1 is done:** upstream's `main` merged into the fork;
+the three `GH-postfunc-subst-error` mismatches settled by a fix; fork commits R (an error or a wrong value in a lambda of a template's contract is never silent) and Q
+(`RAF_FIRST_DECLARATION`); the fix of 1010; EDG's suites; the rehearsal. **Next:** §3. The pin move to the merged fork (your answer 1001: right after M4.7 is in `main`, before M4.8, S10,
+M5.0 and M5a) gets a short planning session of its own, from `internal/notes/m5b.md`.
 
-**A session that merges `main` after that expects exactly these older programs to change their Viper:** for S11, `internal/pending/s11/s1/`
+**A session that merges `main` expects exactly these older programs to change their Viper:** for S11, `internal/pending/s11/s1/`
 `va-list.txt` (38), `vb-list.txt` (52); for S16, `internal/pending/s16/s1/` `va-list.txt` (5), `vb-list.txt` (106), `vc-list.txt` (none); and the
-self-test cases of the `*-selftest.txt` files beside them. M4.6's sessions 10 and 11 change no Viper; a test newly refused by
+self-test cases of the `*-selftest.txt` files beside them. M4.6's sessions 10 and 11 and M5b's session 1 change no Viper; a test newly refused by
 `config_macro_read` or `ambiguous_source_text` is a finding for the owner, fail closed.
 
 ## 1. State
 
-- **Git.** `s16` = the close (documents) over a merge of `main` (`6444c041`, documents only) over the session's records (`4f8d90c5`) over `1d112605` and `aab829c3` (Commit 1m) over `4a2a19c0`
-  (Merge M: `ff30f999`, M4.6). `main` fast-forwards to `s16` as long as it stays at `6444c041`. **Nothing pushed by the session.** `origin` has older
-  states of `s16`, `s16-c`, `s16-next`.
-- **The full check:** **red, on two Silicon timeouts under load; every other result is green.** `CERASTES_LONG=1 scripts/check.sh` at `1d112605` (the last code change) on clang4, 64 jobs, load
-  about 290, 03:40Z to 05:46Z: 32,101 passed, 2 failed, 12 skipped (11 macOS-only tests and VeriFast's unported originals). The two, `tests/long/vlibc/string_cxx_strcmp.cpp` [C++20] and
-  `string_strcmp_equal.c` [C23], were stopped at their own limit of 900 s; run alone on the workstation they pass in 157 s and 219 s (the second in both modes). Their Viper is byte for byte the one of before S16.
-  `check.sh` stops at a red test stage, so its later stages ran with a script cut from it, in the same lane on the same output (to 06:29Z): Viper lint (13,086 files), VIR self-test (4,890 and 1,418 cases),
-  token table, walker oracle, docs: all green. Logs and the script: `internal/pending/s16/s2/full-check/`, `internal/pending/s16/tools/rest.sh`.
-- **The merge's proof** (`internal/pending/s16/s2/edg-backend-report-13.md`): on the merged build every program that M4.6 did not edit has the
-  Viper of S16's own build, byte for byte; every rejection is the same; M4.6's two new diagnostics refuse none of S16's tests.
-- **CI, read on 2026-12-23 at 02:35Z through the public API** (the causes are in the job logs, which need a login; `gh` is not logged in on this
-  machine): the push run of `ff30f999` (51188309442): 8 of 12 jobs passed, `macos-27-tests-3-of-4` **failed**, the other three macOS test jobs were
-  cancelled after 23 to 28 minutes. The nightly of `119d3d93` (51086830365, before M4.6's merge): nine Linux test jobs, two macOS jobs and the WSL
-  job failed, five macOS jobs cancelled. S11's own full check was red on seven Silicon timeouts under load; whether these are the same is not known.
+- **Git.** `main` = S16 (`6fb22192`) and M5b session 1 (`c0a8ac78`, documents only), merged on 2026-12-23. **Not pushed** (§2, step 1).
+- **The full check (S16's), at `1d112605`** (clang4, 64 jobs, load about 290): **red on two Silicon timeouts under load** (32,101 passed, 2 failed, 12 skipped; each passes alone: `tests/long/vlibc/`
+  `string_cxx_strcmp.cpp` [C++20], `string_strcmp_equal.c` [C23]); its later stages, run on their own, are green (`internal/pending/s16/s2/full-check/`). S16's merge of M4.6 changed no Viper beyond M4.6's own edits.
+- **CI, read on 2026-12-23** (causes need a login; `gh` is not logged in here): the push run of `ff30f999` (51188309442): `macos-27-tests-3-of-4` **failed**, three macOS jobs cancelled, 8 of 12 passed;
+  the nightly of `119d3d93` (51086830365, before M4.6's merge): nine Linux test jobs, two macOS jobs and the WSL job failed. Whether these are S11's timeouts under load is not known.
 - **Pins:** EDG `f6ef17b29e` (`m4.7` pins `0fb5ec0fc8`), Silicon `6b540aa45e`, vlibc `3e4d20f`: unchanged.
-- **The EDG fork** is M5b's now: its state is in that branch's handoff.
-- **Machines:** this workstation and the box are clean of S16: no process, container, zombie, lane or bundle. Kept: the worktree `.claude/worktrees/s16` with its `build/` (1.5 GB; until `main` holds `s16`: §2, step 4).
-  M4.7's and M5b's worktrees, `refs/tmp/m4.7-*`, processes and containers are theirs; M5b runs EDG suites on the box since 06:30Z, M4.7's full check follows.
-- **What S16 left:** records 0054 item 7, 0055 item 3, 0065 item 19d, 0075 item 9 (each "Amended by" or "in S16"); the Memory page;
-  `internal/questions.md` "S16 session 1" and "S16 session 2"; the notes `m8.md`, `m4.8.md` ("From S16") and `m4.7.md` ("From S16, for Merge M");
-  `internal/pending/s16/` (reports, audits, probes, lists, the saved lint patch).
+- **The EDG fork:** `cerastes` = `7ca74c058a`, pushed (**no session pins it before M5b's pin move**: without a refusal of `#pragma GCC ivdep` it is unsound, `internal/notes/m5b.md`,
+  "Owed by the pin move" 1): upstream's `main` of 2026-12-22 (`5f9fcbce53`, merge `81af5f444b`) and 16 commits. Both pins are its ancestors. The clone is
+  `/home/matt/Documents/cerastes/edg-compiler` (`~/Documents/compiler` links to it; its own checkout, `main` at `034385ba0a`, is yours and untouched); remotes `cerastes-verifier`, `origin`
+  (the fork) and `edgcpp` (upstream, push address disabled).
+- **Machines.** S16 left nothing but its worktree (§2, step 4). M5b keeps, here, the worktree `.claude/worktrees/m5b-fork` (branch `cerastes-m5b`); on the box `~/cerastes-m5b/` (21 GB: `base`,
+  cerastes `6444c041` with the pin's build, `build/override/` at `e5e358c3a9` and the outputs `base-*`, `tip-*`; `compiler`; `edg-suites` with runs U and T).
+- **What the two sessions left:** S16: `internal/questions.md` "S16 session 1" and "2", the notes `m8.md`, `m4.8.md`, `m4.7.md` ("From S16"), `internal/pending/s16/`. M5b: `internal/notes/m5b.md` (what upstream
+  changed; what the pin move changes, owes and why; open audit findings; what M5 owes), `internal/pending/m5b/record-drafts.md`, `upstream-sections.md`, `s1/`; `internal/questions.md` "M5b session 1".
 
 ## 2. Owner steps
 
-1. **Take the fixes into `main` and push:** `git -C /home/matt/Documents/cerastes/cerastes merge --ff-only s16` (the main checkout is on `main`),
-   then push `main`. If `main` has moved again and git refuses, say so to any session: it is a merge of documents.
-2. **Then tell the M4.7 session to merge `main` again:** its branch merged the older `main` (`b0b4fb58`) and reports the wrong programs of 727 and 792 as
-   verified until it does. What that merge needs is in `internal/notes/m4.7.md`, "From S16, for Merge M" (its branch's handoff names the list, and S16 told its session on 2026-12-23). M5b changes no cerastes code and only merges documents.
-3. **Decide how the fix of question 747 reaches `main`** (§8, first question; unsound until it does), **and answer M5b's question 1010** (§5, second item; unsound too; its options: `git show m5b:internal/handoff.md`, §8).
-4. **Delete when you like:** on GitHub the working branches `s16-c` and `s16-next` (all of it is in `s16`): `git push origin --delete s16-c s16-next`, and `s16` (an
-   older state) once `main` is pushed;
-   once `main` holds `s16`, the worktree `.claude/worktrees/s16` and the branch `s16`.
+1. **Push `main`:** `git -C /home/matt/Documents/cerastes/cerastes push origin main` (S16's fixes and M5b's session 1; the fork is pushed).
+2. **The M4.7 session merges `main`** (it had begun on 2026-12-23): what that merge needs is in `internal/notes/m4.7.md`, "From S16, for Merge M".
+3. **747 (unsound on `main`; §8):** its fix is one commit on `main`'s own pins, the local branch `q747-main` (`036bf98a`); it comes with your next merge of `m5b`.
+4. **Delete when you like:** on GitHub the working branches `s16-c` and `s16-next`: `git push origin --delete s16-c s16-next`, and `s16` (an older state) once `main` is pushed; here the worktree
+   `.claude/worktrees/s16` and the branch `s16` (`main` holds both).
 5. **Log `gh` in on this machine** (`gh auth login`), so that the next session can read why the CI jobs of §1 failed.
-6. **Review** `internal/questions.md`: "S16 session 1", above all **789** (§8), and "S16 session 2"; "The planning of M5b", 1004 to 1009 and its last two
-   items; "M4.6 session 11" (682, and the exact form of question 679's rule); "The planning of S16", 782 to 785.
-7. **After each M5b session:** push the fork when the session asks (`git -C ~/Documents/compiler push cerastes-verifier cerastes`) and merge `m5b`
-   into `main` (documents only).
+6. **Review** `internal/questions.md`: "M5b session 1", 1012 to 1018 (settled with the advisor); "S16 session 1", above all **789** (§8), and "S16 session 2"; "The planning of M5b", 1004 to 1009
+   and its last two items; "M4.6 session 11" (682, and the exact form of question 679's rule); "The planning of S16", 782 to 785.
+7. **After each M5b session:** push the fork when the session asks (`git -C ~/Documents/compiler push cerastes-verifier cerastes`) and merge `m5b` into `main`.
 8. **When M4.7 is in `main`:** a planning session for M5b's pin move (your answer 1001), from `internal/notes/m5b.md`.
 9. **Question numbers:** M4.7 goes on from 800 once it passes 749 (S11 took 750 to 772, S16 780 to 798); M5b has 1000 to 1049.
-10. **File** `internal/edg_bugs/0024` upstream when you like. It blocks nothing: cerastes refuses the text. M5b's session 2 runs 0023's and 0024's
-   reproducers again on the new upstream.
+10. **File** `internal/edg_bugs/0024` upstream when you like. It blocks nothing: cerastes refuses the text. `internal/notes/m8.md` lists nine more EDG differences, not checked on upstream
+   main. M5b's session 2 runs 0023's and 0024's reproducers again on the new upstream and drafts up to two more.
 11. **When you like, a side session: the parallel lint** (your request of 2026-12-19; `git show 119d3d93:internal/handoff.md`, §3, last item).
 
 ## 3. The next session's first steps
 
-**S16 leaves no row open.** Running: M4.7 session 4 (resumed after the out-of-memory kill of 03:25Z, §4) and M5b session 1, each from its own branch's handoff. Then `plan.md`'s order: M5b's pin move once M4.7 is
-in `main`; S12, S13, S14 and S15 at any time before M4.8, each with a planning session first; S10 after M4.7 and the pin move. **Whichever session reads this first:**
+Running: M4.7 session 5 and M5b, each on its branch. Then `plan.md`'s order: M5b's pin move once M4.7 is in `main`; S12, S13, S14 and S15 at any time before M4.8, each with a planning
+session first; S10 after M4.7 and the pin move. **Whichever session reads this first:**
 - **CI** (§1), macOS included: read the failed jobs. A macOS-only refusal of an existing must-verify test by `config_macro_read` or
   `ambiguous_source_text` is a finding for the owner (fail closed). If `merge_sort_array.c` is still refused there, the name clash was not the
   cause (inferred from the log, never seen on a Mac).
-- **Raise two time limits** (tests only, no `expect:` line): `// timeout: 900` to `1800` in `tests/long/vlibc/string_cxx_strcmp.cpp` and
-  `tests/long/vlibc/string_strcmp_equal.c`, as M4.6 did for their must-fail twins. They were the two failures of S16's full check (§1), and each
-  full check at 64 jobs risks them again. Whichever session next runs `check.sh` does it before the run.
+- **Raise two time limits** before the next `check.sh` (tests only, no `expect:` line): `// timeout: 900` to `1800` in the two tests of §1's full check. M4.7 did it on its branch (`8585c8ff`).
 - **When a pin of EDG, gcc or clang moves:** run the comparison of the three front ends again (`internal/pending/m4.6/s11/compare/README`).
 - **Carried should-fix items of M4.6** (none unsound): `git show f399732b:internal/handoff.md`, §3.
 - **A frozen binary or a build directory from before 2026-12-22** names `/home/mborland` and does not run here: build again. Outputs (Viper, maps,
   logs) compare after the path change.
+
+**M5b now, in the session that was open on 2026-12-23** (your answers of that day; branch `m5b`): (1) question 1010 (c): a fork branch of today's pin with the one fix (`dec7d447a6` on
+`f6ef17b29e`), the pin moved to it, the programs of `internal/pending/m5b/s1/probes/lead-hole2/` as tests; (2) question 1011: fork changes 744 (a function-pointer typedef declared twice) and
+745 (a contract that names a structure completed later), asked for by M4.7: `internal/pending/m5b/s1/probes/fork-asks/`.
+
+**M5b session 2** (`.claude/plans/m5b-edg-fork.md`, §0 and §4). You start it as session 1: `cd /home/matt/Documents/cerastes/cerastes/.claude/worktrees/m5b && claude --agent
+orchestrator --model opus --effort xhigh`, first message `M5b, session 2 (.claude/plans/m5b-edg-fork.md)`.
+- **Read** the plan, this file (§4 binds), `internal/notes/m5b.md`, record 0074 items 13 and 18 ("The preprocessor channel"), and what the plan's §0 lists.
+- **Step 0:** who else is live; the box (`docker ps`, `uptime`, `free -g`); is the fork pushed (`git -C ~/Documents/compiler rev-parse cerastes
+  cerastes-verifier/cerastes`); the lane worktrees `m5b-fork-p`, `-a`, `-i` from `cerastes`; the tools from `internal/pending/m5b/s1/tools/` (`run.sh` and
+  `cmp_run.py` for the box, `edgbuild.sh`, `sft2.py`, `edgyrun.py`, `pr.sh`; their paths name session 1's directory).
+- **The plan's parts:** P, A, I, U, one lane each; the audits; the suites; Part E at the tip.
+- **Added by session 1's audits** (question 1015; small fork commits, each with tests; none reachable in cerastes today): (1) a virtual destructor whose override forbids constant
+  evaluation; (2) the interpreter refuses to run spec-only code in a GNU statement expression; (3) a template's contract is converted to `bool`; (4) the C++
+  generator closes a `[[...]]` group that ends in a registered attribute (two tests are recorded as failures for it). The sites: `internal/notes/m5b.md`, "Open audit findings". Also one test: a list of typedef declarators under
+  the typedef attribute (M4.7's contracts are its consumer; session 1's fix has no such case).
+- **Part U's candidates** gained four, each with a reproducer in `internal/pending/m5b/s1/probes/`: a requires-expression, and a local class, in a lambda that is scanned again
+  (`bug-requires`, `bug-local-class`); a concept whose definition holds a lambda (`bug-concept-lambda`); a copy through a constructor template taken as trivial
+  (`audit-m2-probes/probes/a2.cpp` in `audit-probes.tar.gz`).
+- **A probe on EDG's stock build in clang mode** needs `--no_defer_parse_function_templates --instantiate=used` (`CM=1 pr.sh`), or an uninstantiated template is not scanned.
 
 ## 4. Rules for every session
 
@@ -182,9 +183,11 @@ in `main`; S12, S13, S14 and S15 at any time before M4.8, each with a planning s
 
 `internal/notes/m8.md` (its last blocks, "From S16", "From S11" and "From M4.6 session 11", the newest), `internal/notes/s14.md`, `s15.md`,
 `m4.8.md`, `m4.7.md`, `s12.md`, `s13.md`, `s9.md`, `m5.md`, `m4.5f3.md`. M4.6's "Not built" list with its homes is record 0075's; what M4.7
-carries is in its branch's handoff. On this branch's code:
-- **Unsound, open on `main` and `s16`:** a call of a function without a contract whose signature has a structure (question 747; closed on `m4.7`, §2 step 3).
-- **Unsound, open on `main` and `s16`, and by M5b's handoff at `m4.7`'s pin (question 1010, found by M5b):** EDG drops the contract `P` of `bb` in `CERASTES_REQUIRES(P) void aa(void), bb(void) CERASTES_ENSURES(1);` when `aa` was already declared with `P`; a caller of `bb` that breaks `P` verifies (branch `m5b`, `internal/pending/m5b/s1/probes/lead-hole2/`; run again on `s16`'s build, C23 and C++20). Fixed in the EDG fork, so closed by M5b's pin move.
+carries is in its branch's handoff. On `main`'s code:
+- **Unsound, open on `main`:** a call of a function without a contract whose signature has a structure (question 747; closed on `m4.7`; §8).
+- **Unsound, open on `main` and at `m4.7`'s pin (question 1010; your (c) closes it):** `CERASTES_REQUIRES(P) void aa(void), bb(void) CERASTES_ENSURES(1);` after `void aa(void) CERASTES_REQUIRES(P);`:
+  `bb` loses `P`, and a caller that breaks it verifies (`internal/pending/m5b/s1/probes/lead-hole2/h1.c`; run on `main`'s and `s16`'s builds, C23 and C++20). It needs a contract in front of a
+  declaration of two functions, the first already declared with it, another clause on the second, and no body of the second in the file.
 - **Unsound in principle, stated:** two files can hold one `static` structure (question 726, found by M4.7: the page is M4.7's, the fix
   M6's contract manifest).
 - **The two readings of a program** (decisions 0074 item 18 and 0011 item 4; **unsound in principle, no known case**): the refusals rest on a
@@ -228,23 +231,20 @@ interface "can its reader decide what the rule needs from what it is given?"]; [
 
 ## 7. Acceptance
 
-S16's, by its plan's §7: met but for one point: the full check did not end "all green" (§1: two timeouts under load, each passed alone; the later stages green, run on their own). Commits R, 1, 2 and 3 are on the
-branch, each Viper list exact, each audit passed; C2 was built (the alias the caller tests first), beside the predicate case; all 92 new test files of the row passed in each of their modes; the two end-to-end programs, `owning_param_nobody_leak.c` (`leak`) and
-`heap_loop_null_root_receiver.c` (verified), give their results in C23 and C++20.
+M5b session 2's, by its plan's §9 (S16's was met but for its full check, §1): the fork's local `cerastes` holds P, A, I and the added commits, and the owner is asked to push; the suites show upstream's differences and the recorded ones only;
+Audits P, A and I passed or their open items pinned with homes; Part U's files under `internal/edg_bugs/`; Part E's lists for the new tip; no attribution trailer on any fork commit; the cleanup on this
+workstation and the box; the status entry (60 lines at most) and this file (250 lines at most). No `scripts/check.sh`: no cerastes code changes. M4.7's is in its branch's handoff.
 
 ## 8. Questions for the owner
 
-**747: how does its fix reach `main`?** *Soundness:* **unsound** on `main` and on `s16` until it does. The defect is older than both rows (decision 0043). M4.7's session found it, closed it
-on its branch (`eeaa315d`; its audit is M4.7's; `git show m4.7:internal/questions.md`, "747") and asked you on 2026-12-23; no answer had come at this close. A function without a contract may not be called,
-since nothing says what it changes; where its signature has a structure, or a parameter has a marker, the refusal is skipped and the caller keeps what it knew, so a false check after the call verifies (the
-program is above, before §1; run again on `s16`'s build).
-- **(a) With M4.7's merge into `main`:** no extra work; `main` keeps the hole for as long as that row runs.
-- **(b) Now, as a commit of its own on `main` (recommended):** a trial merge of `eeaa315d` onto `main` and onto `s16`, nothing committed, met one conflict, in the text of `verifying.adoc`.
-  It needs its tests, a run of S16's 92 new test files against the new refusal, and a full check on that tree.
-- *Default while you have not answered:* (a), because (b) puts a commit on `main`, which is yours to say.
+**747: the fix reaches `main` with your next merge of `m5b`, unless you say otherwise.** *Soundness:* **unsound** on `main` until then (the program is above, before §1). M4.7's session closed it on its branch
+(`eeaa315d`) and made the same commit for `main`'s pins, `q747-main`, proved there: 12,930 programs regenerated, only the 11 tests whose helpers get `CERASTES_ENSURES(true)` differ; 109 test runs passed; no
+full check; no `expect:` line changes. S16's session passed on that you gave 747 to M5b's. *Alternative:* wait for M4.7's merge into `main`; the hole stays open as long as that row runs.
 
 **789 is taken by default, yours to change** (`internal/questions.md`, "S16 session 1"). *Soundness:* none either way; it is a question of time. Three calls, in one
 caller, of a function without a body on the addresses of real cells take Silicon 121 seconds, against the 60 seconds the plan allowed (two calls 34 s; three calls with
 `NULL` arguments 12 s; three calls where nothing can cover the result, accepted today, 40 s). You were asked on 2026-12-22 and did not answer within 15 minutes.
 - **(a) The fix stays (taken, recommended):** the program verifies, slowly; it is parked with its time and listed for M8 (`internal/pending/s16/s1/parked/`).
 - **(b) Such declarations are refused** with a diagnostic: also sound, and no slow case is left, but every correct program of that shape is refused, however few calls it makes.
+
+**M5b's 1010, 1011 and 1016 are answered** (2026-12-23; `internal/questions.md`, "M5b session 1"): 1010 (c); 1011: M5b builds both; 1016: `CLAUDE.md`'s text changes, with M5b's next merge.

@@ -1,0 +1,7 @@
+new gh__gh_case12.cpp.txt
+new gh__gh_case19.cpp.txt
+new gh__z20_pure.cpp.txt
+new gh__z21_pure.cpp.txt
+new gh__z22_pure.cpp.txt
+new gh__z23_pure.cpp.txt
+new gh__z24_pure.cpp.txt

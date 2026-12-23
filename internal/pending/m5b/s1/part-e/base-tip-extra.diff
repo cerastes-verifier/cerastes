@@ -1,0 +1,19 @@
+--- base/doc__modules__ROOT__examples__annotations__errors__forall_decltype_parameter.cpp.c++20.txt
++++ tip/doc__modules__ROOT__examples__annotations__errors__forall_decltype_parameter.cpp.c++20.txt
+@@ -3,7 +3,5 @@
+ ---stderr---
+-"doc/modules/ROOT/examples/annotations/errors/forall_decltype_parameter.cpp", line 9 (col. 82): error #cerastes-annotation_substitution_error: an annotation argument is erroneous after template substitution (error expression)
+-          detected during instantiation of "all_pos<int>"
+-"doc/modules/ROOT/examples/annotations/errors/forall_decltype_parameter.cpp", line 9 (col. 82): error #cerastes-unsupported_annotation_expression: this version cannot check this part of an annotation: an expression of kind enk_error
+-          detected during instantiation of "all_pos<int>"
+-2 errors detected in the compilation of "doc/modules/ROOT/examples/annotations/errors/forall_decltype_parameter.cpp".
++"doc/modules/ROOT/examples/annotations/errors/forall_decltype_parameter.cpp", line 9 (col. 21): error #1867: bad attribute argument substitution
++          detected during instantiation of "all_pos" based on template argument <int> at line 16
++1 error detected in the compilation of "doc/modules/ROOT/examples/annotations/errors/forall_decltype_parameter.cpp".
+ 
+--- base/tests__il__m3__p3d_diag_pragmas.cpp.c++20.txt
++++ tip/tests__il__m3__p3d_diag_pragmas.cpp.c++20.txt
+@@ -7,3 +7,2 @@
+ "tests/il/m3/p3d_diag_pragmas.cpp", line 16 (col. 27): warning #61-D: integer operation result is out of range
+-"tests/il/m3/p3d_diag_pragmas.cpp", line 17 (col. 13): warning #1675-D: unrecognized GCC pragma
+ "tests/il/m3/p3d_diag_pragmas.cpp", line 18 (col. 27): warning #61-D: integer operation result is out of range
