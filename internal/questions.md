@@ -3833,6 +3833,16 @@ changes in M5b's three fork sessions):
 - **802. `cerastes_owns(*n)` alone in one clause list where the other list holds the list at `*n`** (settled by the advisor on 2026-12-23, session 5, as a correction of its own earlier ruling of the same day; for your review). It accepts a form, sound by argument and read by Audit N: a function may make a list through a pointer to its first link, or give one up. Without it
   neither could be written, and the plan names the form ("in `requires`, `ensures` and both", section 6). Record 0076 item 13.
 
+**The owner's answers after the last commit** (2026-12-23, 19:47Z, written into the handoff's §8; the questions in full: `git show ca7cabbf:internal/handoff.md`). His message: "I have answered each of the questions. I think we can
+consider fixing all of these as another session of M4.7 or two before we move onto 4.8". So the row gets one or two more sessions; their input: `internal/notes/m4.7.md`, "For sessions 6 and 7".
+
+- **738** (a function of another file returns the wrong object through a `void *`; **unsound where that file breaks the trust**): **"Fix it now".** The question's fix was (b), a refusal that changes existing `expect:` lines: those are listed for him first.
+- **801** (two lists in one contract that may both be empty; fail closed): **"a"**, both forms stay as they are. It conflicts with his 803 (b), whose text builds 801's (b) with it, and with "all of these": asked again (handoff §8).
+- **803** (`push(&head, -1)`, `push(&head, i - 1)`, `push(&head, p->v)`; a list built by `push(&head, i)` in a loop; fail closed): **"b"**, built before M4.8.
+- **800** (a callback type whose parameter is a table of callbacks; fail closed): **"b"**, built.
+- **740, the third form** (what a predicate says about a callback: `== NULL`, `== f`, a getter that returns it; fail closed): **"c"**, all three.
+- **789** (three calls of a function without a body on real cells take two minutes; no soundness content): **"a"**, the fix stays.
+
 ## M5b session 1 (2026-12-23; numbers 1010 on)
 
 **Asked of the owner** (push and text at 04:47Z, 15 minutes; the answers are below each):

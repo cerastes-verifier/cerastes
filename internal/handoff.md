@@ -1,4 +1,4 @@
-# Handoff after M4.7 session 5 (2026-12-23): M4.7 Function pointers is done after five sessions of the nine planned; S16's and M5b's `main` are in it; next: you merge `m4.7` into `main`, then the planning of M5b's pin move
+# Handoff after M4.7 session 5 (2026-12-23): every planned part of M4.7 Function pointers is built, after five sessions of nine; S16's and M5b's `main` are in it; next: you merge `m4.7` into `main`; then the planning of M4.7's sessions 6 and 7 (your answers of today)
 
 **Who reads this:** every session, all of it, after `CLAUDE.md`. It is kept short on purpose (owner, 2026-12-04: at most 250 lines; it holds the state, the next session's first steps, the owner's steps and the open owner
 questions). Everything else is in `internal/notes/` (`internal/notes/README.md` lists the files), `internal/questions.md` (every settled question) and in git. A session adds nothing here but its own state, steps and open questions.
@@ -22,19 +22,19 @@ questions). Everything else is in `internal/notes/` (`internal/notes/README.md` 
 ## 2. Owner steps
 
 1. **Merge this branch and push:** `git -C /home/matt/Documents/cerastes/cerastes merge m4.7` (a fast-forward while `main` stays at `a2c6abbe`; if `main` has moved, a merge of documents, or say so to any session), then `git -C /home/matt/Documents/cerastes/cerastes push origin main`. Then the running branches (`s12`, `m5b`, `q1020-main`) take it.
-2. **Answer §8** (six questions; nothing waits for them), and look at 802 in `internal/questions.md`, "M4.7 session 5" (settled with the advisor).
-3. **Then a planning session for M5b's pin move** (your answer 1001: right after M4.7 is in `main`), from `internal/notes/m5b.md`. It brings 744 and 745: a callback type that owns the structure it is a member of.
-4. **Delete when you like,** once `main` holds this branch: the worktree `.claude/worktrees/m4.7` and the branches `m4.7`, `q747-main`, `s16`; on GitHub `s16-c`, `s16-next`, `s16`.
+2. **Answer §8** (one question: your answers to 801 and 803 disagree), and look at 802 in `internal/questions.md`, "M4.7 session 5" (settled with the advisor).
+3. **Then a planning session for M4.7's sessions 6 and 7** (your message of 2026-12-23), from `internal/notes/m4.7.md`, "For sessions 6 and 7"; it lists the `expect:` lines that change, for your approval. **After those sessions, the planning of M5b's pin move** (your answer 1001: right after M4.7), from `internal/notes/m5b.md`; it brings 744 and 745: a callback type that owns the structure it is a member of. Say so if you want the pin move first.
+4. **Delete when you like,** once `main` holds this branch: the branches `q747-main` and `s16` (keep `m4.7` and its worktree for sessions 6 and 7); on GitHub `s16-c`, `s16-next`, `s16`.
 5. **Carried from `main`'s handoff** (`git show a2c6abbe:internal/handoff.md`, §2): the review of the questions it lists (step 6), macOS CI after the push (step 5), `internal/edg_bugs/0024` upstream (step 10), the parallel lint as a side session (step 11).
 6. **Question numbers:** M4.7 used up to 803; M5b has 1000 to 1049, S12 1100 to 1149.
 
 ## 3. The next session's first steps
 
-`plan.md`'s order: **M5b's pin move** (its planning first), S10 Security evaluation (it needed M4.7), S12 (running), S13, S14, S15 at any time before M4.8, M4.8. Whichever session reads this first:
+`plan.md`'s order: **M4.7's sessions 6 and 7** (their planning first: question 738, unsound, before the rest; best after S12 is merged, whose changes to loops they build on), M5b's pin move, S10 Security evaluation, S12 (running), S13, S14, S15 at any time before M4.8, M4.8. Whichever session reads this first:
 - **`main` may hold question 1020's fix by then** (branch `q1020-main`, §5): merge it before any proof.
 - **CI** after the push, macOS included (`git show a2c6abbe:internal/handoff.md`, §1 and §2 step 5).
 - **A full check on a loaded box** can still lose a test to `cerastes verify`'s own 300 s for Silicon (a `.vpr` self-test case has 1800 s since `accbd32e`): run such a test alone before you look further.
-- **A user meets two limits of this row at once** (fail closed; `internal/notes/m8.md`, "From M4.7 session 5"): `push(&head, -1)` (a negative literal is no constant beside a list) and no list built by `push(&head, i)` in a loop. Both are small rows' work: §8, question 803.
+- **A user meets two limits of this row at once** (fail closed; `internal/notes/m8.md`, "From M4.7 session 5"): `push(&head, -1)` (a negative literal is no constant beside a list) and no list built by `push(&head, i)` in a loop. Both go to sessions 6 and 7 (question 803).
 
 ## 4. Rules for every session
 
@@ -131,7 +131,7 @@ questions). Everything else is in `internal/notes/` (`internal/notes/README.md` 
 
 `internal/notes/m8.md` and `m4.8.md` (their last blocks, "From M4.7 session 5", the newest), `s14.md`, `s15.md`, `m4.7.md`, `s12.md`, `s13.md`, `s9.md`, `m5.md`, `m4.5f3.md`. The "Not built" lists with their homes: record 0075's (M4.6), record 0076's (M4.7).
 - **Unsound on every version, being fixed: question 1020** (found by M5b's session on 2026-12-23): an annotation passed to a macro of the program that can see that it is empty for other compilers (`#define OPT(...) __VA_OPT__(+ 1)`, `return 1 OPT(CERASTES_CHECK(1));` verifies `r == 2`, the binary returns 1). The fix is built on `q1020-main` and is not in this branch.
-- **Unsound where another file breaks the trust, stated on the pages:** a `static` local handed out and seen from two files (726); a function of another file that returns the wrong object through a `void *` (738, your question of session 4: §8).
+- **Unsound where another file breaks the trust, stated on the pages:** a `static` local handed out and seen from two files (726); a function of another file that returns the wrong object through a `void *` (738; your "Fix it now": M4.7's session 6).
 - **Termination:** a recursion that closes only through another file (by an earlier call, by name, or through a `const` table with an external name) is not detected (record 0076 items 8 and 10; the page).
 - **A typedef of a function pointer declared twice, once over a contract type** (744): the second contract is asked of nobody; the pin move refuses it.
 - **Slow or out of memory, fail closed:** many `static` locals beside functions without a body; ten by-reference calls on one list in one function (no answer in 290 s; `internal/pending/m4.7/s5/slow/`).
@@ -178,34 +178,13 @@ interface "can its reader decide what the rule needs from what it is given?"]; [
 
 ## 7. Acceptance
 
-M4.7's, by its plan's §10: record 0076 accepted, the row closed in `plan.md`, the notes written, both extra worktrees gone (`m4.7-fork` removed at this close, its branch `cerastes-fntype` stays; `m4.7-edg` was not moved to this computer), the full check: §1. The next session's is in its own plan.
+M4.7's, by its plan's §10: record 0076 accepted, the row's planned parts closed in `plan.md` (sessions 6 and 7 are the owner's addition), the notes written, both extra worktrees gone (`m4.7-fork` removed at this close, its branch `cerastes-fntype` stays; `m4.7-edg` was not moved to this computer), the full check: §1. The next session's is in its own plan.
 
 ## 8. Questions for the owner
 
-Six questions; nothing waits for them. Each has a default, which is how the code stands.
+One question; nothing waits for it before the planning of M4.7's sessions 6 and 7. Your answers of 2026-12-23 to 738, 740, 789, 800 and 803 are in `internal/questions.md`, "M4.7 session 5".
 
-1. **Question 738 (open since session 4): a function of another file that returns the wrong object through a `void *`.** **Unsound where that file breaks the trust, as before this row** (a wrong program can be reported as verified). Found by the audit of question 736 on 2026-12-22 and run (`internal/pending/m4.7/s3/probes/q738_this.c`, `q738_other.c`).
-   - *The facts.* This file has two structure types without a tag whose members differ, `A` and `B`. It hands out the address of a `static A` (`A *where(void) CERASTES_ENSURES(r, r != NULL && cerastes_owns(*r))`) and declares `B *get(void)` with the same contract. The other file, where `C1` and `C2` are its own spellings of `A` and `B`, writes
-     ```c
-     C2 *get(void) { void *p = where(); return p; }
-     ```
-     gcc and clang say nothing. cerastes takes the two results for two objects, so `a = get(); a->v = 1; where()->v = 0; CERASTES_CHECK(a->v == 1);` verifies. The check is false when the program is built with clang (`-O0` and `-O2`) or with gcc at `-O0`. cerastes refuses such a `get` when it verifies the other file; it trusts it when that file is never verified.
-   - *Options.* (a) State it, as the page "Verifying a program" does: a function defined elsewhere is trusted to return an object of the type it declares. Closed for a program whose files are all verified; M6's contract manifest will say which files were. (b) Refuse every handed-out `static` local beside any function without a body whose output the cover does not list
-     exactly, whatever its type. Closed; it refuses most files that hand a `static` local out and call another file, and it changes existing `expect:` lines (listed for you first).
-   - *Recommendation:* (a), as you chose for 726. It is how the code stands; no session waits for it.
-2. **Question 801: two lists in one contract that may both be empty.** **Fail closed** (a correct program is refused or gets a false error; no wrong one verifies).
-   - *The facts.* `nodes(*a) && nodes(*b)` for `struct node **a, **b` is refused at its line. `nodes(a) && nodes(b)` for `struct node *a, *b` is accepted, but where both lists can be empty (`append(a, b)` called with two `NULL`s) it gives a false `permission` error, because cerastes asks for `a != b`. Loop invariants count such lists right already.
-   - *Options.* (a) Both stay as they are, home M8 (the default taken on 2026-12-23 after 15 minutes). (b) Build the counting for contracts, both forms: spiked and working (`append` with both empty verifies, every wrong twin fails); about half a session with its audit, about 60 lines in the lowering and 60 to 100 in the lint. It changes the Viper of existing programs with two lists, and two tests that pin the false alarm become verified programs (their `expect:` lines need your word).
-   - *Recommendation:* (b), as a small row of its own together with question 803: `append` is one of the first functions a user writes.
-3. **Question 803 (new): two limits a user meets at once with a list taken by reference.** **Fail closed.**
-   - *The facts.* `push(&head, -1)` is refused, because beside a list an argument must be a constant or a plain variable (record 0069 item 4) and `-1` counts as neither; so are `push(&head, i - 1)` and `push(&head, p->v)`. And no list can be built by `push(&head, i)` in a loop (record 0070 item 11: a loop cannot carry a list held by a local whose address is taken).
-   - *Options.* (a) Both stay in M8. (b) A small row before M4.8: the arguments first (a temporary holds the value before the call), then the loop, and question 801's (b) with them; about one session, likely two.
-   - *Recommendation:* (b). *Default while you have not answered:* (a), nothing is planned.
-4. **Question 800: a callback type that takes a table of callbacks** (`typedef int run_fn(step_fn *const *t, unsigned int n)`). **Fail closed** (refused, with a test). An ordinary function may take a table since your 749; a *function type* may not. (a) It stays refused, home M8 (the default taken). (b) Build it: about ten lines, a check, 4 to 6 tests and a short audit. *Recommendation:* (a) until a program asks for it.
-5. **Question 740, its third form (open since session 4): what a predicate may say about a callback besides `p->cb != NULL`.** **Fail closed.** `p->cb == NULL`: about 1 hour, narrow use. `p->cb == f`: about 3 hours, gives little beyond the type's contract. A getter that returns the callback: 3 to 4 hours; possible now that functions return callbacks; it lets a contract say *which* callback a structure holds, but code cannot call through it.
-   (a) None. (b) `== NULL` only. (c) All three, about a session. *Recommendation:* (a).
-6. **789 is taken by default, yours to change** (`internal/questions.md`, "S16 session 1"). *Soundness:* none either way; it is a question of time. Three calls, in one
-caller, of a function without a body on the addresses of real cells take Silicon 121 seconds, against the 60 seconds the plan allowed (two calls 34 s; three calls with
-`NULL` arguments 12 s; three calls where nothing can cover the result, accepted today, 40 s). You were asked on 2026-12-22 and did not answer within 15 minutes.
-- **(a) The fix stays (taken, recommended):** the program verifies, slowly; it is parked with its time and listed for M8 (`internal/pending/s16/s1/parked/`).
-- **(b) Such declarations are refused** with a diagnostic: also sound, and no slow case is left, but every correct program of that shape is refused, however few calls it makes.
+**Question 801, asked again: are two lists in one contract, both possibly empty, built in M4.7's sessions 6 and 7?** **Fail closed** (a correct program is refused or gets a false error; no wrong one verifies). You wrote "a" (leave it) under 801 and "b" under 803, whose text builds 801's fix with it, and your message says "fixing all of these".
+- *The facts.* `append(a, b)` with `CERASTES_REQUIRES(nodes(a) && nodes(b))` gives a false `permission` error when both lists can be empty, because cerastes asks for `a != b`. With lists taken by reference, `nodes(*a) && nodes(*b)` is refused at its line.
+- *Options.* (a) Both stay as they are, home M8. (b) Both are built with 803: about half a session with its audit; the fix is spiked and works. It changes the Viper of existing programs with two lists, and two tests that pin the false error would then verify (their `expect:` lines come to you first).
+- *Recommendation:* (b): `append` is one of the first functions a user writes. *Default while you have not answered:* (a), your literal answer.
