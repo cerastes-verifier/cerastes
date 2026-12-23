@@ -271,9 +271,8 @@ EDG a pragma, twice in this range; a list of *accepted* pragma names, read from 
    page. Q's flips are measured in cerastes's mode (Part E): EDG's stock
    build defers the scan of a template's body in clang mode and accepts a mark between the definition and the first
    instantiation; cerastes's configuration has no deferral and refuses it (run in Part E). Both are sound (Audit Q's re-read).
-7. **The leading contract that later declarators lost** (fork commit `dec7d447a6`; **unsound on `main` until
-   the pin moves**): the must-fail test in C23 and C++20 (`internal/pending/m5b/record-drafts.md` 1).
-
+7. **The leading contract that later declarators lost** (fork commit `dec7d447a6`): done ahead of the pin move, on the owner's word (question 1010 (c), 2026-12-23): `main`'s
+   pin is the old one with this fix (`76cfd06573`), its tests are in the suite and record 0007 is amended.
 8. **Type-transforming builtins in new places** (`06d634f299`; Audit M2 item 3): without any template the merged front end
    newly accepts `__remove_pointer(int*) x = 0;` as a statement, as the first parameter, as a functional cast and under
    `sizeof`. Part E: cerastes verifies the four forms at the tip (`int`, as clang reads them); the pin move adds a must-verify and a
@@ -366,3 +365,6 @@ both builds: `p05` (Viper and walk identical; 3 lines of `--il_display`), `p10` 
    (a requires-expression in a rescanned lambda; a concept with a lambda) are fixed in EDG.
 4. A class with a constructor template that can copy it, or a base of such a class, is not verified before the trivial
    copy bug is fixed (Audit M2 item 2).
+5. **A class template's arguments that differ only in a contract** (found by question 744's lane, 2026-12-23): `S<F *>` and `S<int (*)(int)>`, where `F` is a typedef with a contract, are
+   one specialization, and its members carry the type of whichever was written first, without a diagnostic: with the plain one first `d.q` of `S<F *> d;` has no contract, the other way round a plain pointer has one. cerastes refuses every class template
+   today (`unsupported_declaration`, run on `main`'s and `m4.7`'s builds). M5 refuses a function type with a contract inside a template argument, or gets a fork rule for it.

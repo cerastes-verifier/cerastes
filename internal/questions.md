@@ -3545,19 +3545,23 @@ changes in M5b's three fork sessions):
   Shown after the question went out: `internal/pending/m5b/s1/probes/lead-hole2/h1.c` and `h1.cpp` verify at today's pin (Silicon,
   2026-12-23) though the caller breaks `P`; the twin with the contract behind `bb` is an error. (The question's text said that the
   check was missing in the Viper and that Silicon had not run.) It needs the contract in front of a declaration of two
-  functions, the first already declared with the same contract, and another clause on the second.
+  functions, the first already declared with the same contract, and another clause on the second. (Audit 1010, later that day: a body of the second
+  function in the file does as well as another clause, and so does a declaration through a typedef: record 0007, the amendment.)
   The fork's fix (`internal/pending/m5b/record-drafts.md` 1) arrives with the pin move. Options: (a) state it as an
   unsound known gap; (b) cerastes refuses a function declared second or later in one declaration (EDG's IL flag
   `is_decl_after_first_in_comma_list`, TRUE on `bb`; a small check with tests in S16, M4.7 or a short session; a rough
   search found no test or example that would change); (c) an early pin move. Recommended: (b); without an answer (a).
   **No answer in 15 minutes: (a), the default. It fails open: `main` stays unsound in this form. (b) is asked again in the
   handoff's §8.**
+  **The owner, 2026-12-23, 14:11Z: (c).** Built the same day on `m5b`: the pin moves to `76cfd06573` (the fork branch `cerastes-1010`: the
+  old pin and the one fix); records 0007 (amendment) and 0001. M4.7's branch takes `23c58997bf` (the same fix on its own pin).
 - **1011. Two more fork changes for M5b, relayed by M4.7's session** (its questions 744 and 745; its log has the owner's answer (b) to both;
   `internal/pending/m5b/s1/probes/fork-asks/`). (744) A typedef of a pointer to a function type declared twice with different contracts is an error; today EDG keeps the
   first type and the second list vanishes: fail closed inside one file, between two files the trust of any shared declaration (M4.7's reading; the question as sent on
   2026-12-23 said only that it vanishes silently). (745) A contract may name a place of a structure completed later (fail closed today). Recommended: 744 in session 2, 745 in
   session 3 or the fourth, after a table that says whether EDG can parse the argument late.
   **No answer in 15 minutes: planned as recommended; nothing is built before session 2, which asks again.**
+  **The owner, 2026-12-23, 14:11Z: "1011 M4.7 has asked for this session to handle them."** Read as: both, and now, in the session that was open.
 
 **Settled with the advisor** (`internal/pending/m5b/s1/reports/advisor-report-1.md`), for the owner's review:
 - **1012. The fix of 1010's hole is a fork commit of session 1** (outside the plan's list; before commit Q).
@@ -3573,7 +3577,8 @@ changes in M5b's three fork sessions):
   destructor whose override forbids constant evaluation; spec-only code run by constant evaluation in a GNU statement
   expression; a template's contract that is not converted to `bool`.
 - **1016. The fork's tip is eligible for the pin only with a refusal of `#pragma GCC ivdep`** ("Owed by the pin move" 1): no session pins it before M5b's pin move. `CLAUDE.md`'s
-  Toolchain text ("bring the fork's `cerastes` up to date ... then move the pin") reads otherwise: for the owner.
+  Toolchain text ("bring the fork's `cerastes` up to date ... then move the pin") reads otherwise: for the owner. **The owner, 2026-12-23: "you can change the rule"**: the text now says that the pin moves,
+  and upstream is merged, only in a session planned for it or on the owner's word.
 - **1017. A fourth small fork commit in session 2:** the C++ generator closes a `[[...]]` group that ends in a registered attribute; until then two new tests are recorded as failures
   of `edg_x86_64_cp` (no soundness content: cerastes does not build that back end).
 - **1018. Session 1's lane branches are deleted after the landing** (`m5b-q`, `m5b-r`, `m5b-asm`): every landed commit has its lane commit's patch (compared by the advisor);
