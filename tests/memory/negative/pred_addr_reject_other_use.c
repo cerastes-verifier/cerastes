@@ -1,8 +1,8 @@
-// expect: rejected cerastes-unsupported_expression @ L41
+// expect: rejected cerastes-unsupported_expression @ L44
 // mode: c23, c++20
-// twin: tests/memory/pred_place_passed_on.c
-// Pins: N6: `&x` of a pointer local is Part N2's
-// Pre-registered from record 0076 items 13 to 16 before Part N1's code; an outcome is a prediction
+// twin: tests/memory/pred_addr_list.c
+// Pins: `pp = &head` anywhere in the body: `head` is not such a local, and the by-reference argument is refused
+// Pre-registered from record 0076 item 17 before Part N2's code; an outcome is a prediction
 #include <cerastes.h>
 #include <limits.h>
 #include <stdlib.h>
@@ -34,9 +34,12 @@ void keep(struct node **n)
   (void)n;
 }
 
-void push_local(void)
+void escape(void)
 {
   struct node *head = NULL;
-  CERASTES_FOLD(nodes(NULL));
+  struct node **pp = &head;
+  if (pp == NULL) {
+    abort();
+  }
   keep(&head);  // <- here
 }

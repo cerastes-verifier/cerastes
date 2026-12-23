@@ -326,6 +326,13 @@ private:
         std::set<an_expr_node_ptr> item11_calls;
         std::map<an_expr_node_ptr, const Expr*> arg_subst;
         std::vector<const vir::Stmt*> pending_decls;
+        // Record 0076 item 17: the pointer locals of the body whose every `&x`, annotations included, is the argument for a parameter whose contract holds an instance over `*n`, and, for each other
+        // local with such an `&x`, where it is taken otherwise (`scan_address_arguments`, before the first statement is read)
+        std::set<a_variable_ptr> address_arg_vars;
+        std::map<a_variable_ptr, a_source_position> address_elsewhere;
+        // ... the locals the reader has made for such a local so far (`CellTempScope` asks whether a statement made one), and the blocks it made to scope them to their statement
+        size_t cell_temps {0U};
+        std::set<const vir::Stmt*> cell_temp_blocks;
         // the expression statement about to be encoded is a whole statement of its own (no comma, no `?:` arm, no `(void)` cast around it)
         bool stmt_top {false};
         // M4.5f5 session 3, item 1: the void call that is the whole of an expression statement and comes from a macro expansion (`#define NOP(x) nop(x)`, `NOP(1);`): it is read
@@ -13364,6 +13371,20 @@ private:
             }
         }
         const std::map<int, a_routine_ptr> places {place_instance_params(direct_callee(e))};
+        if (cx_.item11_calls.count(e) != 0U)
+        {
+            // record 0076 item 17: an argument by value that is a local whose address the body passes is the value its cell holds here, read into a local of its own before the statement
+            for (size_t i {1U}; i < ops.size(); ++i)
+            {
+                an_expr_node_ptr a {peel_place(ops[i])};
+                if (places.count(static_cast<int>(i) - 1) == 0U && a != nullptr && a->kind == enk_variable &&
+                    address_argument_local(a->variant.variable.ptr) != nullptr && cx_.arg_subst.count(a) == 0U &&
+                    address_local_copy(a) == nullptr)
+                {
+                    return false;
+                }
+            }
+        }
         for (size_t i {1U}; i < ops.size(); ++i)
         {
             if (const auto pl {places.find(static_cast<int>(i) - 1)}; pl != places.end())
@@ -13431,14 +13452,30 @@ private:
         {
             return refuse(shape);
         }
+        a_type_ptr cell {nullptr}; // the type of the value the cell holds
         if (a->kind == enk_operation && a->variant.operation.kind == eok_address_of && operands_of(a).size() == 1U &&
             peel_place(operands_of(a)[0U])->kind == enk_variable)
         {
-            return refuse(
-                "that is `&x` of a variable, which is not built yet (record 0076 item 17): until then keep the link in a structure member and pass `&v->m`");
+            // record 0076 item 17: `&x` of a pointer local
+            a_variable_ptr v {peel_place(operands_of(a)[0U])->variant.variable.ptr};
+            if (cx_.declaring == v || cx_.pending.count(v) != 0U)
+            {
+                reject(Diag::unsupported_declaration, v->source_corresp.decl_position,
+                       "a local variable used in its own initializer");
+                return false;
+            }
+            if (address_argument_local(v) == nullptr)
+            {
+                reject(
+                    Diag::unsupported_expression, at,
+                    "an argument of \"" + name +
+                        "\", whose contract holds an instance of a predicate over the place `*n` of this parameter, " +
+                        address_argument_refusal(v) + " (record 0076 item 17)");
+                return false;
+            }
+            cell = v->type;
         }
-        a_type_ptr cell {nullptr}; // the type of the value the cell holds
-        if (a->kind == enk_variable && instance_call_argument_ok(a))
+        else if (a->kind == enk_variable && instance_call_argument_ok(a))
         {
             a_type_ptr at_type {skip_typerefs(a->type)};
             if (at_type != nullptr && at_type->kind == tk_pointer && at_type->variant.pointer.type != nullptr)
@@ -13488,6 +13525,248 @@ private:
         }
         return true;
     }
+
+    // ---- record 0076 item 17: `&x` of a pointer local as the argument for a parameter whose contract holds an instance over `*n` ----------------------------------------------------------------------
+    // Such a local is a memory cell (record 0032).  Where the value of `x` is what is meant (an argument by value, `fold`, `unfold`, the result of a call stored into `x`) the reader reads the cell
+    // into a local of its own for that one statement: never one copy per variable.
+    // The IL local whose address may be such an argument: an automatic local of this function (no parameter, not `static` or `extern`) of a pointer type that is not `const` and carries no
+    // `cerastes` marker.  Positive identification; `address_argument_local` asks the rest of the VIR variable.
+    static bool address_argument_candidate(a_variable_ptr v)
+    {
+        if (v == nullptr || v->is_parameter || v->storage_class == sc_static || v->storage_class == sc_extern ||
+            v->source_corresp.enclosing_routine == nullptr || v->type == nullptr)
+        {
+            return false;
+        }
+        const a_type_ptr t {skip_typerefs(v->type)};
+        if (t == nullptr || t->kind != tk_pointer || is_const_object(v))
+        {
+            return false;
+        }
+        for (an_attribute_ptr a {v->source_corresp.attributes}; a != nullptr; a = a->next)
+        {
+            if (is_registered_cerastes(a) && (is_param_attribute(classify(a)) || classify(a) == Annot::uninit))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // The calls of a body and the `&x` of its candidate locals, collected over every expression, the arguments of the statements' annotations included
+    struct AddressScan
+    {
+        std::vector<an_expr_node_ptr> calls;
+        std::vector<std::pair<an_expr_node_ptr, a_variable_ptr>> taken;
+    };
+    static AddressScan*& address_scan()
+    {
+        static AddressScan* p {nullptr};
+        return p;
+    }
+    static void address_scan_expr(an_expr_node_ptr e, an_expr_or_stmt_traversal_block_ptr)
+    {
+        if (e->kind != enk_operation)
+        {
+            return;
+        }
+        if (is_call_kind(e->variant.operation.kind))
+        {
+            address_scan()->calls.push_back(e);
+        }
+        else if (e->variant.operation.kind == eok_address_of && operands_of(e).size() == 1U)
+        {
+            const an_expr_node_ptr o {peel_place(operands_of(e)[0U])};
+            if (o != nullptr && o->kind == enk_variable && address_argument_candidate(o->variant.variable.ptr))
+            {
+                address_scan()->taken.emplace_back(e, o->variant.variable.ptr);
+            }
+        }
+    }
+    static void address_scan_statement(a_statement_ptr s, an_expr_or_stmt_traversal_block_ptr tb)
+    {
+        for (an_attribute_ptr a {s->attributes}; a != nullptr; a = a->next)
+        {
+            if (!is_registered_cerastes(a))
+            {
+                continue;
+            }
+            for (const AnnotArg& g : arguments_of(a))
+            {
+                if (g.kind == AnnotArg::Kind::expression && g.expr != nullptr)
+                {
+                    traverse_expr(g.expr, tb);
+                }
+            }
+        }
+    }
+    // Which locals of the body `block` have their address taken only as such an argument.  A contract is read only for a function that has an `&x` of a candidate.
+    void scan_address_arguments(a_statement_ptr block)
+    {
+        AddressScan found;
+        an_expr_or_stmt_traversal_block tb;
+        clear_expr_or_stmt_traversal_block(&tb);
+        tb.process_statement = address_scan_statement;
+        tb.process_expr = address_scan_expr;
+        address_scan() = &found;
+        traverse_statement(block, &tb);
+        address_scan() = nullptr;
+        if (found.taken.empty())
+        {
+            return;
+        }
+        std::set<an_expr_node_ptr> arguments; // the `&x` nodes that are such an argument
+        for (an_expr_node_ptr call : found.calls)
+        {
+            const std::vector<an_expr_node_ptr> ops {operands_of(call)};
+            for (const auto& [k, pred] : place_instance_params(direct_callee(call)))
+            {
+                if (static_cast<size_t>(k) + 1U < ops.size())
+                {
+                    arguments.insert(peel_place(ops[static_cast<size_t>(k) + 1U]));
+                }
+            }
+        }
+        for (const auto& [node, v] : found.taken)
+        {
+            if (arguments.count(node) != 0U)
+            {
+                cx_.address_arg_vars.insert(v);
+            }
+            else
+            {
+                cx_.address_elsewhere.emplace(v, node->position);
+            }
+        }
+        for (const auto& [v, at] : cx_.address_elsewhere)
+        {
+            cx_.address_arg_vars.erase(v);
+        }
+    }
+
+    // The VIR variable of the local `v` whose address is such an argument and nothing else, or null
+    const vir::Var* address_argument_local(a_variable_ptr v) const
+    {
+        if (v == nullptr || cx_.address_arg_vars.count(v) == 0U)
+        {
+            return nullptr;
+        }
+        const auto it {cx_.vars.find(v)};
+        if (it == cx_.vars.end())
+        {
+            return nullptr;
+        }
+        const vir::Var* x {it->second};
+        if (!x->address_taken || !x->type.is_ptr() || x->owning || x->ref_to_uninit || x->compound_literal ||
+            x->ghost || x->is_param_copy || cx_.uninit_marked.count(x) != 0U)
+        {
+            return nullptr;
+        }
+        return x;
+    }
+
+    // Why `&v` is no argument of item 17 (`address_argument_local(v)` is null)
+    std::string address_argument_refusal(a_variable_ptr v)
+    {
+        const std::string n {v != nullptr && v->source_corresp.name != nullptr ? v->source_corresp.name : "?"};
+        if (v != nullptr && v->is_parameter)
+        {
+            return "that is `&" + n + "` of a parameter: copy it into a local (`struct node *x = " + n +
+                   ";`) and pass the local's address: M8";
+        }
+        if (v != nullptr && (v->storage_class == sc_static || v->storage_class == sc_extern ||
+                             v->source_corresp.enclosing_routine == nullptr))
+        {
+            return "that is `&" + n +
+                   "` of a global or `static` variable: keep the link in a local or in a structure member (`&v->m`): M8";
+        }
+        if (const auto it {cx_.address_elsewhere.find(v)}; it != cx_.address_elsewhere.end())
+        {
+            return "that is `&" + n + "` of a local whose address is also taken for something else, at line " +
+                   std::to_string(loc_of(it->second).line) +
+                   ": the address of such a local is taken only as the argument for a parameter whose contract holds an instance over `*n`: M8";
+        }
+        return "that is `&" + n + "` of a marked, `owning` or `const` variable, or of no pointer variable: M8";
+    }
+
+    // The value the cell of the local at the node `a` holds before this statement, read into a local of its own, which `expr(a)` then gives.  Null after a report.
+    const Expr* address_local_copy(an_expr_node_ptr a)
+    {
+        const Expr* x {expr(a)};
+        if (x == nullptr || x->kind != Expr::Kind::Local || x->var == nullptr)
+        {
+            return nullptr;
+        }
+        const SrcLoc l {loc_of(a->position)};
+        vir::Var* local {cx_.fn->new_local(x->var->name, x->type, l)};
+        local->c_type_name = x->var->c_type_name;
+        cx_.pending_decls.push_back(b_.decl(local, x, l));
+        ++cx_.cell_temps;
+        const Expr* lt {b_.local(local, l)};
+        b_.text(lt, local->name);
+        cx_.arg_subst[a] = lt;
+        return lt;
+    }
+
+    // `x = f(...)`, `x` a local that is a cell and `f` a function whose contract holds an instance: the call stands into a local of its own (`decl` pushed to `out`), whose value is returned for the store into `x`.
+    // Any other `value` is returned unchanged.  Null after a report.
+    template <typename OutT>
+    const Expr* instance_result_local(const Expr* value, const SrcLoc& l, OutT& out)
+    {
+        const Expr* c {value};
+        while (c != nullptr && (c->kind == Expr::Kind::Convert || c->kind == Expr::Kind::ReportAt))
+        {
+            c = c->a;
+        }
+        if (c == nullptr || c->kind != Expr::Kind::Call || c->callee == nullptr || !vir::holds_instance(*c->callee))
+        {
+            return value;
+        }
+        if (c != value)
+        {
+            reject(
+                Diag::unsupported_expression, cx_.stmt_pos,
+                "a call of \"" + c->callee->c_name +
+                    "\", whose contract holds an instance of a predicate, whose result is converted before it is stored into a local whose address is passed (store it into a plain local first: M8, record 0076 item 17)");
+            return nullptr;
+        }
+        vir::Var* res {cx_.fn->new_local(c->callee->c_name + "(...)", value->type, l)};
+        out.push_back(b_.decl(res, value, l));
+        ++cx_.cell_temps;
+        const Expr* lt {b_.local(res, l)};
+        b_.text(lt, c->callee->c_name + "(...)");
+        return lt;
+    }
+
+    // Record 0076 item 17: the locals the reader makes for a local whose address is passed are scoped to their statement, so that a `goto` or a `case` label that stands after the statement passes no
+    // declaration the program does not have.  For a statement that declares nothing of the program's own (an expression statement, a `fold`, an `unfold`, a `return`): when the reader made such a local while
+    // it read the statement, what it pushed to `out` is one block.
+    struct CellTempScope
+    {
+        Encoder& enc;
+        std::vector<const Stmt*>& out;
+        const size_t mark;
+        const size_t before;
+        const a_source_position at;
+        CellTempScope(Encoder& e, std::vector<const Stmt*>& o, const a_source_position& p)
+            : enc {e}, out {o}, mark {o.size()}, before {e.cx_.cell_temps}, at {p}
+        {}
+        CellTempScope(const CellTempScope&) = delete;
+        CellTempScope& operator=(const CellTempScope&) = delete;
+        ~CellTempScope()
+        {
+            if (enc.cx_.cell_temps == before || out.size() <= mark)
+            {
+                return;
+            }
+            std::vector<const Stmt*> inner(out.begin() + static_cast<std::ptrdiff_t>(mark), out.end());
+            out.erase(out.begin() + static_cast<std::ptrdiff_t>(mark), out.end());
+            const SrcLoc l {enc.loc_of(at)};
+            const Stmt* block {enc.b_.block(std::move(inner), l, l)};
+            enc.cx_.cell_temp_blocks.insert(block);
+            out.push_back(block);
+        }
+    };
 
     // Item 3's rules on the function, each `pure_function` at `at` with the rule it breaks.  True when the function can be read.
     bool pure_function_rules(a_routine_ptr r, const a_source_position& at)
@@ -36560,7 +36839,8 @@ private:
                 }
                 return;
             case Stmt::Kind::Block:
-                if (descend)
+                // (a block that scopes the reader's locals to one statement is that statement: record 0076 item 17)
+                if (descend || cx_.cell_temp_blocks.count(s) != 0U)
                 {
                     for (const Stmt* c : s->stmts)
                     {
@@ -36742,6 +37022,7 @@ private:
             refuse("with other than one argument (a value parameter or a second pointer: M8, question 576)");
             return;
         }
+        const CellTempScope temps {*this, out, spos}; // record 0076 item 17: ahead of the temporary it scopes
         an_expr_node_ptr av {peel_place(ops[1U])};
         const Expr* p {nullptr};
         if (av != nullptr && heap_is_null(av))
@@ -36759,7 +37040,14 @@ private:
         else
         {
             a_variable_ptr v {av != nullptr && av->kind == enk_variable ? av->variant.variable.ptr : nullptr};
-            if (v == nullptr || !instance_call_argument_ok(av))
+            const bool cell_local {v != nullptr && address_argument_local(v) != nullptr};
+            if (cell_local)
+            {
+                // record 0076 item 17: the value the cell holds here, read for this `fold` or `unfold` alone
+                p = address_local_copy(av);
+                cx_.arg_subst.clear();
+            }
+            else if (v == nullptr || !instance_call_argument_ok(av))
             {
                 refuse(
                     std::string(
@@ -36770,7 +37058,10 @@ private:
                          : ""));
                 return;
             }
-            p = expr(av);
+            else
+            {
+                p = expr(av);
+            }
             if (p == nullptr)
             {
                 drop_clause(spos, "a `fold` or `unfold`");
@@ -36784,6 +37075,7 @@ private:
         }
         std::string text {name + "(" + (!p->c_text.empty() ? p->c_text : std::string("?")) + ")"};
         const Expr* inst {b_.instance(pf, p, text, loc_of(arg->position))};
+        flush_pending_decls(out);
         out.push_back(k == Annot::fold ? b_.fold_stmt(inst, loc_of(spos)) : b_.unfold_stmt(inst, loc_of(spos)));
     }
 
@@ -39185,6 +39477,14 @@ private:
         }
         flush_pending_decls(
             out); // record 0073 item 11: the locals of the call's arguments `v->m` stand before the declaration
+        if (var->address_taken)
+        {
+            x = instance_result_local(x, loc_of(at), out); // record 0076 item 17
+            if (x == nullptr)
+            {
+                return;
+            }
+        }
         out.push_back(b_.decl(var, x, loc_of(at)));
     }
 
@@ -41117,7 +41417,7 @@ private:
         }
         if (d->kind == dik_expression)
         {
-            if (plain_local(v))
+            if (plain_local(v) || address_argument_local(v) != nullptr)
             {
                 cx_.standalone_calls.insert(
                     peel_place(d->variant.expression)); // record 0069 item 4: the initializer of a local
@@ -41653,6 +41953,12 @@ private:
             cx_.item11_calls.insert(peel_place(
                 ops[1U])); // record 0073 item 11: its arguments `v->m` become locals declared before the assignment
         }
+        else if (ops[0U]->kind == enk_variable && address_argument_local(ops[0U]->variant.variable.ptr) != nullptr)
+        {
+            // record 0076 item 17: `x = f(...)`, read as the call into a local and the store
+            cx_.standalone_calls.insert(peel_place(ops[1U]));
+            cx_.item11_calls.insert(peel_place(ops[1U]));
+        }
         else if (an_expr_node_ptr target {peel_place(ops[0U])}, call {peel_place(ops[1U])};
                  target != nullptr && target->kind == enk_operation &&
                  target->variant.operation.kind == eok_points_to_field && call != nullptr &&
@@ -42171,6 +42477,7 @@ private:
     };
     void expression_statement(an_expr_node_ptr e, const a_source_position& pos, Out& out, bool voided = false)
     {
+        const CellTempScope temps {*this, out, pos}; // record 0076 item 17
         bool top {
             cx_.stmt_top}; // record 0069 item 4: set by `statement` for a whole expression statement, and by nothing else
         cx_.stmt_top = false;
@@ -42276,6 +42583,14 @@ private:
                         note_local_write(
                             a.v, a.x,
                             true); // `q++`, `q--`, `q += i`, `q -= i` below are steps of a pointer (the Builders' pointer arm), never a rewrite
+                        if (a.v->address_taken)
+                        {
+                            a.x = instance_result_local(a.x, l, out); // record 0076 item 17
+                            if (a.x == nullptr)
+                            {
+                                return;
+                            }
+                        }
                         out.push_back(b_.assign(a.v, a.x, l));
                     }
                     else if (is_incdec_kind(k))
@@ -42872,7 +43187,8 @@ private:
         {
             return;
         }
-        cx_.standalone_calls.insert(peel_place(s->expr)); // record 0069 item 4: a returned value
+        const CellTempScope temps {*this, out, s->position}; // record 0076 item 17: ahead of the temporaries it scopes
+        cx_.standalone_calls.insert(peel_place(s->expr));    // record 0069 item 4: a returned value
         cx_.item11_calls.insert(peel_place(
             s->expr)); // record 0073 item 11: its arguments `v->m` become locals declared before the `return`
         // record 0076 item 9: the function types of a returned pointer to a function pointer are the result's, compared here
@@ -44519,6 +44835,7 @@ private:
         }
         else
         {
+            scan_address_arguments(sp->assoc_block); // record 0076 item 17
             statement(sp->assoc_block, out);
         }
         if (f->lemma && reported_count() == reported_before)

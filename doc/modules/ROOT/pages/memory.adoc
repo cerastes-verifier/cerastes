@@ -3411,10 +3411,21 @@ include::example$memory/predicate_place_error.c[tag=source]
 predicate_place_error.c:43: error: permission: calls `drop_negative`, which needs `nodes(*n)`, which this function does not hold
 ----
 
+The link may also be a local variable of the caller, `&head`. Such a local stands for the list that it points to at each statement: `CERASTES_FOLD(nodes(head))` and
+`CERASTES_UNFOLD(nodes(head))` name that list, `nodes_dispose(head)` passes it by value, and `head = create();` gives it one:
+
+[source,c]
+----
+include::example$memory/predicate_address.c[tag=source]
+----
+
+Its address may be taken for nothing else. A getter in a `CERASTES_CHECK` and a loop's invariant cannot name such a local yet (copy it into another local for a check), so a list is not built with
+`push(&head, i)` in a loop: write the loop over a local whose address is not taken.
+
 One of the two clauses may hold `cerastes_owns(*n)` alone, as in a function that makes a list (`CERASTES_REQUIRES(cerastes_owns(*n))`,
 `CERASTES_ENSURES(cerastes_owns(*n) && nodes(*n))`) or gives one up. Inside the function, read `*n` into a local before `CERASTES_UNFOLD` or
 `CERASTES_FOLD`. Not supported yet: a second list in such a contract; a list over any other loaded place (`nodes(s->head)` in a contract: write a predicate
-over `s`); `cerastes_reads(*n)` in place of `cerastes_owns(*n)`; the address of a local variable (`&head`) as the argument; and a loop over a list in a function that holds `*n` so.
+over `s`); `cerastes_reads(*n)` in place of `cerastes_owns(*n)`; the address of a parameter (`&p`: copy it into a local first); and a loop over a list in a function that holds `*n` so.
 
 A loop may walk a list: its invariant may hold an instance over the walking pointer (`nodes(n)`) and
 apply a getter to it after the instance, its `decreases` may be a getter's value over that instance

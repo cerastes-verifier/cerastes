@@ -9964,3 +9964,4 @@ struct s { cb_fn *cb; int (*plain)(int); };
 - `n[0]` is `eok_subscript(param_ref, 0)`, `*(n + 0)` is `eok_indirect(eok_padd(..))`, a `node *&` parameter's `*r` is `eok_ref_indirect`.
 - `*&*n`: the C front end gives `eok_indirect(param_ref)`; the C++ front end keeps `eok_indirect(eok_address_of(eok_indirect(param_ref)))`, which is not the place (refused as the address of a place in a contract).
 - `&v->m` as an argument is `eok_address_of(eok_points_to_field(enk_variable v, enk_field m))`.
+- **`&x` of a local (Part N2;** probes `build/m4.7/s5/il-analyst-g/src/il.c`, `il.cpp`): `f(&a)`, `f((&(b)))` and `pp = &d` are `eok_address_of` over `enk_variable` (parentheses add no node, `is_parenthesized` only); `a_variable::address_taken` is TRUE for each and not for `sizeof(&c)`, and does not say how the address was taken. `traverse_statement` does not visit the expressions of a statement's attributes: a reader walks them itself (`arguments_of`).

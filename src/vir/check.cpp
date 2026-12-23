@@ -4893,7 +4893,11 @@ private:
             const bool ok {a != nullptr &&
                            (((a->kind == Expr::Kind::Const || a->kind == Expr::Kind::Null) && !place) ||
                             (a->kind == Expr::Kind::Local && a->var != nullptr && pointer_var_unmarked(*a->var)) ||
-                            (place && link_address(*a)))};
+                            (place && (link_address(*a) || local_address(*a))))};
+            if (ok && a->kind == Expr::Kind::AddrOf)
+            {
+                address_arguments_.insert(a);
+            }
             if (!ok)
             {
                 err(e.loc,
@@ -4901,7 +4905,9 @@ private:
                         "', whose contract holds an instance, is neither a constant nor an unmarked variable that is not address-taken (record 0069 item 4: M8)");
             }
             // record 0076 item 13: the pointee of the argument of an instance over a place is exactly the predicate's parameter type, a compiler-generated cast between pointer types is never read through
-            else if (place && (a->kind == Expr::Kind::Local || a->kind == Expr::Kind::MemberAddr) &&
+            else if (place &&
+                     (a->kind == Expr::Kind::Local || a->kind == Expr::Kind::MemberAddr ||
+                      a->kind == Expr::Kind::AddrOf) &&
                      (i >= e.callee->params.size() || a->type != e.callee->params[i].type))
             {
                 err(e.loc,
@@ -4928,6 +4934,38 @@ private:
         }
         const StructMember& m {vt.pointee->struct_type->members[static_cast<size_t>(a.index)]};
         return m.type.is_ptr() && !m.owning && !m.ref_to_uninit;
+    }
+
+    // Record 0076 item 17: `&x` as an argument, `x` a pointer local that is a cell and carries no marker (positive identification: an `AddrOf` of a variable that is no parameter's copy, ghost, `owning`,
+    // marked or compound literal)
+    static bool local_address(const Expr& a)
+    {
+        if (a.kind != Expr::Kind::AddrOf || a.var == nullptr)
+        {
+            return false;
+        }
+        const Var& v {*a.var};
+        return v.address_taken && v.type.is_ptr() && !v.is_param_copy && !v.ghost && !v.owning && !v.ref_to_uninit &&
+               !v.compound_literal && !v.zero_filled;
+    }
+
+    // Record 0076 item 17: the address of a local that is such an argument is taken only as such an argument, over the whole body, annotations included
+    void address_argument_rules()
+    {
+        std::set<const Var*> passed;
+        for (const Expr* a : address_arguments_)
+        {
+            passed.insert(a->var);
+        }
+        for (const Expr* e : addresses_seen_)
+        {
+            if (passed.count(e->var) != 0U && address_arguments_.count(e) == 0U)
+            {
+                err(e->loc,
+                    "the address of the local '" + e->var->name +
+                        "', which is the argument for a parameter whose contract holds an instance over its place, is taken for something else (record 0076 item 17)");
+            }
+        }
     }
 
     // Record 0076 items 13 to 15: whether the contract of `f` holds an instance over the place of its parameter `k`
@@ -5300,6 +5338,8 @@ private:
         neg_ok_nodes_.clear();
         accepted_neg_forall_ = nullptr;
         call_alone_ok_.clear();
+        address_arguments_.clear();
+        addresses_seen_.clear();
         ok_members_.clear();
         array_addr_ok_.clear();
         contract_elem_ok_.clear();
@@ -5664,6 +5704,7 @@ private:
                         " (decision 0015 item 2)");
             }
             stmt(*f.body);
+            address_argument_rules();
             // The backstop of the encoder's own report (decision 0020 item 4): a modification unsequenced with another access.
             for (const SequenceProblem& p : sequence_problems(f))
             {
@@ -9247,6 +9288,8 @@ private:
                     err(e.loc, "internal: the address of '" + e.var->name +
                                    "', which is not marked address-taken (decision 0032 item 4)");
                 }
+                addresses_seen_.push_back(
+                    &e); // record 0076 item 17: `address_argument_rules` reads them after the body
                 if (e.var->type.is_array())
                 {
                     // Decision 0059 item 4: the address of an array local is the base of an element address, nothing else (the decay as a value is part D's).
@@ -13535,6 +13578,9 @@ private:
     bool has_list_predicate_ {false};
     // Record 0069 item 4 (its calls stand alone): the Call nodes that are the whole of a statement's value (see `mark_alone`)
     std::set<const Expr*> call_alone_ok_;
+    // record 0076 item 17: the `AddrOf` nodes of a body that are an argument for a parameter whose contract holds an instance over its place, and every `AddrOf` node of the body
+    std::set<const Expr*> address_arguments_;
+    std::vector<const Expr*> addresses_seen_;
     // the GlobalAddr nodes that stand under a Deref or an Atom of a contract: where a `static` local's address may
     // appear (its implicit atom; decision 0041 items 7, 12)
     std::set<const Expr*> ok_globals_;

@@ -673,16 +673,5 @@ void define_place_instance_cases()
            c->body = k.blk({k.es(k.call(take, {k.mem(k.pn(c->param_var(0)), 1)}))});
            k.done(c);
        });
-    rc("placerej_addr_of_local", "neither a constant nor an unmarked variable",
-       [](Kit& k)
-       {
-           const ListKit l {list_make(k)};
-           Function* f {pl_good(k, l)};
-           Function* c {k.fn("run", k.vd, {{"v", l.SP}})};
-           Var* x {k.local(c, "x", l.SP)};
-           x->address_taken = true;
-           c->body = k.blkc({k.decl(x, k.pn(c->param_var(0))), k.es(k.call(f, {k.addr(x)}))});
-           k.done(c);
-       });
 }
 } // namespace

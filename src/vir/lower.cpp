@@ -10361,7 +10361,7 @@ private:
         }
         return root_value(*inst.a);
     }
-    // Record 0076 item 15: how a call spells the argument of an instance over a place: the link of `&v->m` as `v->m`, a pointer variable `n` as `*n`
+    // Record 0076 item 15: how a call spells the argument of an instance over a place: the link of `&v->m` as `v->m`, `&x` as `x` (item 17), a pointer variable `n` as `*n`
     // (empty: the program spells no argument; the caller then says it in words)
     static std::string place_arg_text(const Expr& arg)
     {
@@ -10377,6 +10377,11 @@ private:
         {
             return x->a->var->name + "->" +
                    x->a->type.pointee->struct_type->members[static_cast<size_t>(x->index)].name;
+        }
+        // record 0076 item 17: `&x` of a local, whose cell is the variable: the value is spelled by the variable's name
+        if (x->kind == Expr::Kind::AddrOf && x->var != nullptr)
+        {
+            return x->var->name;
         }
         return x->c_text.empty() ? std::string() : "*" + x->c_text;
     }
