@@ -147,3 +147,12 @@ cause and fixes the shim; the clang-20 CI profiles then drop their exclusion.
 - **At M4.6's close (2026-12-20):** vlibc's CI still builds no verifier; vlibc's six `<string.h>` bodies are verified
   by cerastes's own check at the pinned vlibc commit (`tests/vlibc/string_src_*`, record 0075 item 15). The parallel
   lint (the owner's request of 2026-12-19) is a side session of its own (`internal/handoff.md` §3).
+
+## The self-tests of `check.sh` in parallel (the owner asked on 2026-12-23; belongs to the "parallel lint" of 2026-12-19: `git show 119d3d93:internal/handoff.md`, §3, last item)
+
+- **Measured** in M4.7's full check on the box (`e29ce979`, one core each, one after the other): `test_run_tests.py` 1,475 tests, 1,206 s; `test_lint_viper.py` 2,849 tests, 1,733 s; `test_lint_mutate.py` more than 11 minutes; `test_viper_tokens.py` 121 tests, 91 s; `test_walker_oracle.py` 25 s. The stage takes more than an hour
+  whatever `CERASTES_JOBS` is.
+- **What works already:** `test_lint_viper.py` in 6 processes (`internal/pending/m4.7/s5/tools/shard.py`; M4.7's sessions 4 and 5 ran it so each time: about 290 s of wall time on the workstation).
+- **Not tried:** the other suites in parts, and several suites at once (`test_run_tests.py` has tests of time limits and of job counts, which a loaded machine may disturb).
+- **What a build must show:** the parts together run exactly the tests of the whole suite (counted, and the count checked at every run, so that no test drops out silently); a part that fails or dies makes the stage red.
+- A new script beside the suites and the lines in `check.sh` are enough; the test files need no edit, so nothing conflicts with S12's or M4.7's changes to them.
