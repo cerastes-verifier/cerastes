@@ -86,3 +86,34 @@ checked later, at the end of the unit: a type that is never completed is today's
 follow it, and some change its meaning without a diagnostic; bounded to C it is a larger change, and the owner left it an error (question 1019, 2026-12-23). (2) **C++**, where the completion can change which function the contract calls (a base
 class, a conversion function, a friend found by its argument) or what `*(D *)p` is; `cerastes::owns(*p)` accepts an incomplete type already. The pin move sets the flag on `requires`, `ensures` and `decreases` and
 flips `tests/annotations/negative/fn_type_contract_owns_incomplete.c`; it pins `void f(struct w *p) CERASTES_REQUIRES(cerastes_owns(*p)) { struct w { int n; }; }`, whose structure only the body completes.
+
+## 6. The front end reports what changes the preprocessor's state (record 0074 item 18; Part P, session 2)
+
+Feature macro `EDG_PREPROCESSING_EVENTS`. An embedding program that asks (`request_preprocessing_events`, before the front end runs) reads in `back_end()` the list of
+every expansion of `__COUNTER__` and every execution of a pragma operator, in order, each with its position and the macro invocations it stands in, outermost first. The event is raised where
+the counter increments and where the operators run, so no paste, second lexing, `-D` macro or system header goes around it; a skipped group raises none. **The chain is the front end's own**, made for this:
+its rule is that every invocation whose expansion can have contributed, removed or enabled the event's token, or a token of the text that led to it, is in it; it can hold more. **The macro invocation
+records in the IL must not be used for it:** in `#define W(x) ANN(__COUNTER__ >= 0)`, `W(1)` they give `__COUNTER__` the parent `W` and leave the annotation out, and a `_Pragma` in an argument runs after the invocations around it
+have ended. Nobody who has not asked can read an empty list (an assertion).
+**What the events do not show:** what another compiler expands and this reading does not (an annotation between a macro's name and its parenthesis; `__VA_OPT__`). That is question 1020's comparison of the two readings (record 0011 item 4).
+The pin move asks for the events and refuses an event whose chain holds a macro of `<cerastes.h>`; whether an event outside every annotation is then accepted (today every `__COUNTER__` and `_Pragma` in an own file is refused) is the pin move's plan to say,
+with the comparison as the second net. A kind of event that the reader does not know is refused.
+
+## 7. A lemma's attribute-declaration, and a ghost statement, stand alone (record 0074 item 13; Part A1)
+
+An attribute-declaration, or a null statement, whose attribute has spec-only code carries nothing else: another attribute (in the same or another list, standard, GNU or Microsoft), an alignment specifier, `__extension__` or a linkage
+specification without braces is one error at it, in C23 and C++20. `[[]]`, a trailing comma and a `using` prefix are no attribute; a label or `case` before the statement stays, with a GNU attribute behind its colon (the label's in both readings). Before, the front end took each of them and
+dropped it, and another compiler, for which the macro is nothing, bound it to the next declaration: a wrong program verified (2026-12-14), closed since by the anchor of `CERASTES_LEMMA`. The rule holds without the anchor, which becomes the second net.
+
+## 8. The front end reports every attribute that is not registered (record 0011 item 7; Part A2)
+
+A kind of draft 6's events: raised where an attribute is scanned, whatever the front end thinks of it and whether it keeps it, with its syntax, namespace and name as written. The table of the attribute positions (`internal/pending/m5b/s2/tables/table-TA.md`)
+shows why: the IL keeps nothing of an attribute-declaration at file, namespace or class scope, before `static_assert`, `using enum` and `extern "C"`, around a class or enumeration without a declarator, on a type-id (`sizeof`, a cast, a compound literal), of `(void)`, and `cerastes verify` writes a Viper program for each today. It reports all of them, not the dropped
+ones alone: about thirty places drop one, and no list of them is sound. A diagnostic was no carrier: a pragma in the source silences it.
+The pin move matches each event to the IL's attribute entry of the same name at the same whole position (`seq`, `column`, `orig_seq`, `orig_column`: on the first two alone a dropped attribute in a macro's argument hides behind its neighbour), applies the allow-list of 0011 item 7, and refuses an event of an own file that has no entry and is not allowed. The front end's own `noreturn` (`__builtin_trap()`, a declaration of `_Exit`) raises events too and stays accepted. It then also refuses what the IL holds and cerastes never looked at (attributes of `using` declarations, `using` directives and namespaces) and three forms in which compilers differ today: `sizeof(int __attribute__((mode(__QI__))))` (1 for EDG and gcc, 4 for clang), `using T = int * alignas(16);` (dropped by EDG, applied by gcc).
+
+## 9. A preprocessing condition whose arithmetic wraps is an error (record 0022; Part I): **filed on 2026-12-23** (questions 1021 and 1027: in `main`'s pin with `q1020-main`)
+
+The front end's diagnostic `pp_value_wraps` (a remark by default, so nothing changes for others) reports a value in `#if`, `#elif` or a parameter of `#embed` or `__has_embed` that is not the mathematical result: an unsigned or signed operation that does not fit, unary minus of a nonzero unsigned value, `INTMAX_MIN % -1`, a left shift of a
+negative value or into the sign bit, a count not less than the width, a conversion that changes the value (`-1 > 0u`). An operand that is not evaluated reports nothing, and neither does a literal that does not fit its type (record 0011 item 4 (d) refuses it). Raised with `--diag_error` it is an error in system headers too.
+The driver raises it (`src/driver/verify_main.cpp`). No standard header of the workstation raises it (338 compiles, clang mode).

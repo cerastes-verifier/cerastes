@@ -1,0 +1,12 @@
+# il-analyst: the IL column of table T-A (which attribute positions the IL keeps)
+
+Read first: `/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m5b/build/m5b/s2/briefings/common.md` (`S`, `W`, `C`). Role `il-analyst`; scratch `$S/ila/`; no repository file is yours. Read the plan §2 "A2" and §4 "A", `$W/internal/notes/m5.md` 240 to 251, and the lane's briefing `$S/briefings/edg-fork-a.md` (its Step 1 (a) lists the positions).
+
+**The question.** cerastes refuses an attribute it does not know when the IL holds it. For which attribute positions of C23 and C++20 does EDG's IL hold nothing? A verifier that never sees an attribute that changes what the code means can verify a wrong program.
+
+**Do.** For every attribute position of both grammars (the briefing's list, and any you find in C23 6.7.13, 6.8, 6.7.x and C++20 [dcl.attr.grammar], [stmt], [expr.prim.lambda], [class], [temp], and for GNU `__attribute__((...))` and `__declspec` in clang mode), a probe pair with
+`[[omp::directive(parallel)]]` (or the form the place allows), `[[gnu::constructor]]`, `[[nosuch::attr(1)]]`, and one that a position is meant for (`[[maybe_unused]]`, `[[nodiscard]]`), run through **cerastes's own configuration at today's pin** (`$W/scripts/cerastes-fe.sh --c23|--c++20 --il_display` after `. $W/build/env.sh`) and through `$W/build/cerastes verify <file> --keep-vpr`
+**only with the hook that runs no prover** (`--cerastes_verify_selftest=silicon_timeout`, as `$W/scripts/regen_vpr.py` does; look there for the exact form). Record per position and attribute: accepted by the front end or not (which diagnostic, which severity); held in the IL and on what entry (`iek_*`, the field); what cerastes says (refused with which tag, or a Viper file is written).
+**The rows that matter are "accepted, not in the IL, Viper written".** One generator script and one table, not hundreds of hand-written files; at most 2 processes at once.
+Also note, per row, whether g++ or `clang++-21` acts on the attribute there (gives code a different meaning) when that is plain to see (`[[gnu::constructor]]` on a declaration, OpenMP needs `-fopenmp`): one word is enough.
+Output `$S/ila/table-TA-il.md` (the table, then the list of dropped positions) **within about 75 minutes**: `edg-fork-a` merges it. Then **report 1** (`$S/il-analyst-report-1.md`), short. After that you wait for me: the reasons of each walker and IL difference of Part E at the tip.

@@ -34,7 +34,8 @@ file per bug, numbered like the decision records: `NNNN-short-name.md`.
 - **Reproductions** were run on upstream `main` (`034385ba0a` for 0001–0007,
   `d6f83174c7` from 0008 on and for the fixes up to 0016; no file under `src/`,
   `bases/` or `cmake/` differs between the two; `307002eae6` from 0020 on,
-  which changes `src/decl_inits.c` and `src/cp_gen_be.c`; `ec2f12cffa` for 0022; `7d987c9fcd` for 0023, built on Linux x86-64 with the `linux-gcc-debug` preset in the `dev-env` image; `fffa9555cd` for 0024, Linux x86-64, `linux-clang-debug`), built natively
+  which changes `src/decl_inits.c` and `src/cp_gen_be.c`; `ec2f12cffa` for 0022; `7d987c9fcd` for 0023, built on Linux x86-64 with the `linux-gcc-debug` preset in the `dev-env` image; `fffa9555cd` for 0024, Linux x86-64, `linux-clang-debug`; `6c9d69db9f` for 0025 on, and for 0023 and 0024 again,
+  Linux x86-64, `linux-clang-debug`, clang 21, no ASAN), built natively
   with the `macos-arm-clang-debug` preset and run as `HACKING.md` describes
   (`--clang_version=210000`, the scraped system include directories). Apple
   clang 21 (Command Line Tools 27.0, SDK 27.0) is the reference. Each file
@@ -68,6 +69,13 @@ file per bug, numbered like the decision records: `NNNN-short-name.md`.
 | [0022](upstreamed/0022-suppressed-note-internal-error.md) | Suppressing the number of a constant-evaluation note is an internal error: "determine_severity_code: bad severity" | Upstreamed |
 | [0023](0023-c-gnu-mode-enumerator-list-earlier-enumerator-typed-by-initializer.md) | In C with GNU, Clang or GCC emulation, an earlier enumerator named inside an enumerator list has the type of its initializer, not `int` | open |
 | [0024](0024-digit-separator-in-skipped-group-read-as-character-literal.md) | A `'` in a pp-number in a skipped preprocessing group is read as the start of a character literal, so a `/*` after it on the line opens no comment | open |
+| [0025](0025-paste-with-va-opt-right-operand-not-checked.md) | A `##` whose right operand is `__VA_OPT__(...)` is never diagnosed when it does not form a valid token | open |
+| [0026](0026-digit-separator-before-end-of-line-or-macro-text-accepted.md) | A digit separator at the end of a line, or at the end of a pasted token, is accepted and ignored | open |
+| [0027](0027-character-constants-in-if-not-converted-to-intmax.md) | In `#if`, character constants keep their own type instead of acting as `intmax_t` or `uintmax_t` | open |
+| [0028](0028-requires-expression-in-rescanned-lambda-not-false.md) | A requires-expression that should be false, in a lambda rescanned for a template instance, is not false | open |
+| [0029](0029-local-class-default-member-initializer-lost-in-rescanned-lambda.md) | The default member initializers of a local class in a lambda rescanned for a template instance are lost | open |
+| [0030](0030-concept-lambda-naming-requires-parameter.md) | A lambda in a concept that names a parameter of the requires-expression makes the concept false; code generation is an internal error | open |
+| [0031](0031-constructor-template-copy-treated-as-trivial.md) | A copy that a constructor template performs is treated as a trivial copy when the defaulted copy constructor is constrained out | open |
 
 0008 to 0019 were found while fixing 0003 to 0007 and 0016. They are
 recorded only. On 2026-10-15 the owner decided that only bugs that block
