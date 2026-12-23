@@ -30,7 +30,7 @@ questions). Everything else is in `internal/notes/` (`internal/notes/README.md` 
 
 ## 3. The next session's first steps
 
-`plan.md`'s order: **M4.7's sessions 6 and 7** (their planning first: question 738, unsound, before the rest; best after S12 is merged, whose changes to loops they build on), M5b's pin move, S10 Security evaluation, S12 (running), S13, S14, S15 at any time before M4.8, M4.8. Whichever session reads this first:
+`plan.md`'s order: **M4.7's sessions 6 and 7** (their planning first: the self-tests of `check.sh` in parallel as the first item, your word of 2026-12-23, then question 738, unsound, before the rest; best after S12 is merged, whose changes to loops they build on), M5b's pin move, S10 Security evaluation, S12 (running), S13, S14, S15 at any time before M4.8, M4.8. Whichever session reads this first:
 - **`main` may hold question 1020's fix by then** (branch `q1020-main`, §5): merge it before any proof.
 - **Merging S12 with this row** needs one name added to S12's lint rule for landings (`internal/notes/m4.7.md`, "For sessions 6 and 7").
 - **CI** after the push, macOS included (`git show a2c6abbe:internal/handoff.md`, §1 and §2 step 5).

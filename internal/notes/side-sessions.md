@@ -148,7 +148,7 @@ cause and fixes the shim; the clang-20 CI profiles then drop their exclusion.
   by cerastes's own check at the pinned vlibc commit (`tests/vlibc/string_src_*`, record 0075 item 15). The parallel
   lint (the owner's request of 2026-12-19) is a side session of its own (`internal/handoff.md` §3).
 
-## The self-tests of `check.sh` in parallel (the owner asked on 2026-12-23; belongs to the "parallel lint" of 2026-12-19: `git show 119d3d93:internal/handoff.md`, §3, last item)
+## The self-tests of `check.sh` in parallel (the owner, 2026-12-23: the first item of M4.7's session 6; belongs to the "parallel lint" of 2026-12-19: `git show 119d3d93:internal/handoff.md`, §3, last item)
 
 - **Measured** in M4.7's full check on the box (`e29ce979`, one core each, one after the other): `test_run_tests.py` 1,475 tests, 1,206 s; `test_lint_viper.py` 2,849 tests, 1,733 s; `test_lint_mutate.py` more than 11 minutes; `test_viper_tokens.py` 121 tests, 91 s; `test_walker_oracle.py` 25 s. The stage takes more than an hour
   whatever `CERASTES_JOBS` is.

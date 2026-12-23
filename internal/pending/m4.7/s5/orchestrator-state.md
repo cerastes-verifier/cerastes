@@ -111,3 +111,4 @@
 - 2026-12-23T20:04:35Z MESSAGE from M5b's session: it merges my checked commit into q1020-main for its own full check tonight. Answered: e29ce979 is the checked code, tip 892100ad (documents only after it); I write if the check goes red on code.
 - 2026-12-23T20:04:45Z corrected the file list I had given M5b's session (7 src/backend, 7 src/vir, viper and scripts files, from git diff).
 - 2026-12-23T20:41:54Z MESSAGE from s12-1d: its check runs on the old computer (up since 20:40Z, checked: two boots, overclocking off), wants a word at my check's end; its lint's landings need exm_P<n> at the merge (checked in both trees; notes/m4.7.md, handoff §3). My check: test_lint_mutate.py after an hour of self-tests on one core; expected end now 23:00Z to 00:00Z.
+- 2026-12-23T20:43:40Z OWNER: the self-tests of check.sh in parallel are session 6's first item (his 'Yes'); recorded in notes/m4.7.md, side-sessions.md, plan.md, handoff §3.
