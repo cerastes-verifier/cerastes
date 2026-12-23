@@ -20,7 +20,7 @@ struct O {
   struct H in;
 };
 
-void takes(struct O o);
+void takes(struct O o) CERASTES_ENSURES(true);
 
 void nested_past(struct P *p, int n)
     CERASTES_REQUIRES(cerastes_owns_range(p, n))

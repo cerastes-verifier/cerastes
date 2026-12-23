@@ -21,6 +21,42 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## M5b, on your answers (2026-12-23, after session 1's close): two unsound forms closed on `m5b` (747 and 1010), the pin moved to the old one with one fix, fork changes 744 and 745 built
+
+**Outcome.** You asked for the merge into `main`, 1010's option (c), 744 and 745 (1011), and gave leave to change `CLAUDE.md`'s rule (1016). All are done; 747 came with them. `m5b` is ready to be merged, **after the
+fork is pushed** (`internal/handoff.md` §2, step 1).
+- **The merge** `849b4b64` on `main`: two conflicts, both documents (`internal/handoff.md`, `internal/status.md`).
+- **747 (unsound, since decision 0043):** M4.7's commit for `main`'s pins (`q747-main`) is merged into `m5b`: a call of a function without a contract is refused also where its signature has a structure.
+- **1010 (unsound, since record 0006), Commit `c47904e1`:** the pin is `76cfd06573`, the old pin and the one fix (the fork branch `cerastes-1010`). The hole was wider than session 1 knew: it also opens where the second function has a body and no
+  clause of its own, through a typedef, and for `decreases`. Twelve new tests; `main`'s build verifies the six wrong programs of the lost contract. The same fix on M4.7's pin is `23c58997bf`.
+- **744, in the fork:** a typedef or an alias template declared again whose type differs in a contract anywhere inside it is an error; before, the second contract was gone without a word.
+- **745, in the fork, in C only:** a contract can name a structure that is completed later (`cerastes_owns(*self)`). **Not built: a member of it** (`self->n > 0`): question 1019. In C++ the form stays an error, because the completion can change which function a contract calls;
+  `cerastes::owns(*p)` accepts an incomplete type there already.
+- **1016:** `CLAUDE.md`: the pin moves, and upstream is merged, only in a session planned for it or on your word.
+- **Three test headers** (`4a364151`): two time limits, and `config_read_cpp_isascii.cpp` on Linux only (the macOS failure of CI). No `expect:` line changed.
+
+**Proofs.** Against `main`'s build: 13,064 Viper files with their maps, 5,063 rejection outputs and 10,049 walker listings are the same; what differs is 747's 11 tests. 166 programs with an attribute in front of two functions: six differ, each from accepted (or
+half refused) to refused. 747's 31 test files (20 new): 109 runs passed. The fork: each change's tests fail on its parent; 12,211 of EDG's test files read the same before and after 744, 139 files with test attributes before and after 745; the joined tip passes the 154 files with test attributes, but one that the local runner has never been able to run. EDG's suites at the joined tip: only the six and five cases (`edg_x86_64`, `edg_x86_64_cp`) in which unmodified upstream differs from its own expectations; the 218 cases of the 19 new files pass in both. cerastes builds against the joined tip without a patch: its Viper differs from
+`main`'s in 747's 11 tests only, its rejections in session 1's list for the pin move only.
+**The full check** (`e2ef3ab2`, the box, 64 jobs by your word): red on three Silicon time limits under load, every other result green: tests 32,217 passed, 0 failed, 12 skipped (the long tier in); lint clean; VIR self-test 4,887 of 4,890, the three `bit_xor_chain_eight_range_s32/s64/s128` stopped at 600 s at a load of 340. They pass alone here (about 100 s each) and on the box after the load fell. `check.sh` stops at a red stage: the later ones ran from a script on the same output, all green (`internal/pending/m5b/s1b/full-check/`).
+
+**Audits.** 1010 with 747's join (no blocking item; it found the wider forms of the hole), 744 (no blocking item; the alias template and the texts, then a re-read), 745 (no blocking item; C++ was opened too wide and is closed again, then a re-read).
+
+**Settled without you** (`internal/questions.md`, "M5b, on the owner's answers"): the place form of 745 instead of a late reading, and in C only; where 744's error stands. The advisor was not called: each choice was the refusing one.
+
+**Deviations.** (1) This is a stretch outside the plan's sessions, on your word, after a compaction. (2) 747 was merged into `m5b` because S16's session passed on that you gave it to this one. (3) The comparison of the three front ends, which the handoff asks for when a pin moves, was not run: the
+fix changes no lexer or preprocessor file. (4) My first comparison ran the new front end on S16's tree, where it refuses S16's copy of `cerastes.h`; those two passes were run again on `m5b`'s own tree. (5) The first start of the full check stopped at a guard (the lane's old copy of vlibc's `main`); nothing had run. (6) `third_party/edg` is
+on a branch of the fork that joins `cerastes` by a merge which keeps the tip's tree.
+
+**Surprises.** In EDG, `S<F *>` and `S<int (*)(int)>` are one class, and whichever is written first decides whether its members carry `F`'s contract (for M5; cerastes refuses class templates). The fork scans no contract late, not even a member function's: a later member's name in one is undefined.
+
+**Not run:** EDG's 32-bit and the four new upstream configurations (session 3); cerastes against the joined fork tip through Silicon (it was run without; session 2's Part E goes on from there); macOS.
+
+**Cleanup.** *This workstation:* no process, container or zombie left; the worktrees `m5b-fork-744`, `-745`, `-1010`, the branches `m5b-744` and `m5b-745` (both in the fork's tip) and 12 GB of scratch removed; disk 172 GB used at its highest, 147 GB at the end. Kept: `m5b-fork`, this worktree's `build/` (the new pin's), `build/m5b/s1b`
+(3 MB). *The box:* the container `m5b-check` removed, no process of ours, 0 zombies before and after; the bundles, session 1's outputs and the old builds removed; `~/cerastes-m5b` 21 GB before, 20 GB after. Kept for session 2: `base` (at `e2ef3ab2`, built), `compiler`, `edg-suites` (runs U, T, T2, J).
+
+**First step of the next session:** `M5b, session 2 (.claude/plans/m5b-edg-fork.md)` in `.claude/worktrees/m5b`; `internal/handoff.md` §3.
+
 ## The planning of S12 (2026-12-23): a `return` inside a loop lands after the loop (one session planned); three spikes, three surveys, one cold read; questions 1100 to 1111
 
 **Outcome.** The plan `.claude/plans/s12-return-in-loop.md` (approved by the owner; one session), on `main` with

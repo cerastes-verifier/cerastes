@@ -13,7 +13,7 @@ in both places.
 
 | Component | Pin | Obtained by |
 |---|---|---|
-| EDG front end | the organization's fork `cerastes-verifier/edg-compiler`, branch `cerastes` (decision 0066, since 2026-12-04; submodule URL https://github.com/cerastes-verifier/edg-compiler.git; from 2026-10-14 to 2026-12-04 the owner's fork `mborland/compiler`, decision 0009), currently at the fork's `f6ef17b29ea82b6dc7efa747e4ade766bd0ada82` (2026-12-11, M4.5f3 Part E): the tip of the branch `cerastes-ghost`, the spec-only series of decision 0074 item 14 (33 commits) on the previous pin `f0ed5525af` (the cerastes series merged with upstream `edgcpp/compiler` `main` `ec2f12cffa`, through the fix branch of EDG bug 0022); an ancestor of the fork's `cerastes` (`f60b5cabed`), not its tip: the upstream merge in between is M5b's (question 579). The base was upstream `034385ba0a` (`7.0-33`) in M2; see "Pin history" | submodule `third_party/edg`; stock preset `macos-arm-clang-debug`, built out of tree in `build/edg` |
+| EDG front end | the organization's fork `cerastes-verifier/edg-compiler`, branch `cerastes` (decision 0066, since 2026-12-04; submodule URL https://github.com/cerastes-verifier/edg-compiler.git; from 2026-10-14 to 2026-12-04 the owner's fork `mborland/compiler`, decision 0009), currently at the fork's `76cfd06573ed956492f5fef4b88a90e78151c5dc` (2026-12-23, M5b, question 1010): the branch `cerastes-1010`, one fix (record 0007, the amendment of that day) on `f6ef17b29ea82b6dc7efa747e4ade766bd0ada82` (2026-12-11, M4.5f3 Part E), the tip of the branch `cerastes-ghost`, the spec-only series of decision 0074 item 14 (33 commits) on the pin before it, `f0ed5525af` (the cerastes series merged with upstream `edgcpp/compiler` `main` `ec2f12cffa`, through the fix branch of EDG bug 0022); an ancestor of the fork's `cerastes` (`f60b5cabed`), not its tip: the upstream merge in between is M5b's (question 579). The base was upstream `034385ba0a` (`7.0-33`) in M2; see "Pin history" | submodule `third_party/edg`; stock preset `macos-arm-clang-debug`, built out of tree in `build/edg` |
 | vlibc (C library contracts, decision 0030; from M4.5d1, decision 0046) | `cerastes-verifier/vlibc` `main` at `5962865a20f35c369bfb909a0376b9d26c1ac0e8` (2026-10-29: layout, CMake, tests, CI; `<vlibc/stdlib.h>` with `abort`, `exit` and `_Exit`); submodule URL https://github.com/cerastes-verifier/vlibc.git | submodule `third_party/vlibc` (headers only, nothing to build); guarded by `scripts/vlibc_tree.py`; its trusted contracts listed in `tests/vlibc/trusted_contracts.txt` (decision 0046 item 8) |
 | Silicon | `viperproject/silicon` tag `v.26.08-release` = `6b540aa45e5af214f4727b7be463ce84b328fabd` | submodule `third_party/silicon`; `sbt assembly` → `target/scala-2.13/silicon.jar` |
 | Silver | `viperproject/silver` `f02e7010639f314447d74732146644565aa8d135` (`v.26.08-release`, the commit Silicon's tag records) | nested submodule `third_party/silicon/silver` |
@@ -249,6 +249,14 @@ binary in a container and checks its outcomes against the recorded ones
   exactly the pin's own differences (`edg_x86_64` 10, `edg_x86_64_cp` 2), no spec-only test among them (session 2,
   `internal/pending/m4.5f3/s2/reports/edg-fork-report-9.md`). The
   owner pushed the fork's `cerastes` before the move, so the pin is fetched from `origin`.
+
+- **One fix on the old pin (M5b, 2026-12-23; question 1010, the owner's (c)).** `f6ef17b29e` → `76cfd06573`, the fork branch
+  `cerastes-1010`: one commit, the cherry-pick of `dec7d447a6` (record 0007, "Amendment (2026-12-23, M5b)"): 77 lines in `attribute.c`,
+  `attribute.h`, `decls.c`, `decls.h`; `il_def.h` unchanged. It closes an unsound form that the merged fork closes too, whose tip cannot be
+  pinned yet (`internal/notes/m5b.md`, "Owed by the pin move"). No upstream commit comes in. Proof: every older test's Viper, map, walker listing and
+  rejection output unchanged; EDG's four new tests fail on the old pin and pass on the new, 106 other files with registered attributes unchanged
+  (a native build; EDG's own suites ran at the tip only). The same fix for the branch `m4.7`, on its pin `0fb5ec0fc8`: `23c58997bf`. Both are ancestors of the fork's
+  `cerastes` through a merge that keeps the tip's tree (`13f8ef471b`), so that the pin guard holds.
 
 ## Dependabot
 

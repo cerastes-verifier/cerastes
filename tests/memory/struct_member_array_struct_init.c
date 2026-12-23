@@ -21,8 +21,8 @@ struct T2 {
   int m;
 };
 
-int f(struct T2 t);
-int fp(struct P a);
+int f(struct T2 t) CERASTES_ENSURES(true);
+int fp(struct P a) CERASTES_ENSURES(true);
 
 struct T2 ret(void)
 {

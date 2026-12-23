@@ -1,0 +1,11 @@
+tests/memory/negative/range_struct_value_leaf_array_past.c
+tests/memory/negative/range_struct_value_leaf_arrstruct_pass_past.c
+tests/memory/negative/range_struct_value_leaf_matrix_past.c
+tests/memory/negative/range_struct_value_leaf_nested_past.c
+tests/memory/negative/range_struct_value_leaf_pass_past.c
+tests/memory/negative/struct_member_array_struct_uninit.c
+tests/memory/range_struct_value_leaves.c
+tests/memory/range_struct_value_leaves_array.c
+tests/memory/range_struct_value_leaves_arrstruct.c
+tests/memory/range_struct_value_leaves_matrix.c
+tests/memory/struct_member_array_struct_init.c

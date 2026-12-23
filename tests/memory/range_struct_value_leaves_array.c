@@ -14,7 +14,7 @@ struct A {
   struct P *a[2];
 };
 
-void takes(struct A a);
+void takes(struct A a) CERASTES_ENSURES(true);
 
 void array_ok(struct P *p, [[maybe_unused]] int n)
     CERASTES_REQUIRES(cerastes_owns_range(p, n) && n >= 1)

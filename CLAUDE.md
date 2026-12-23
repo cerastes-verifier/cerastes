@@ -75,9 +75,11 @@ third_party/edg (EDG: the organization's fork, decision 0066) · third_party/sil
   submodule pins that branch; an
   unpushed pin is fetched via the `fork-local` remote and reported NOT YET
   PUSHED (handoff: push the fork before cerastes). Uncommitted EDG work: build
-  with CERASTES_EDG_SRC (0005). At session start, bring the fork's `cerastes`
-  up to date with upstream main by fast-forward or merge (never rebase or
-  force-push: old cerastes commits pin fork commits), then move the pin.
+  with CERASTES_EDG_SRC (0005). The pin moves, and upstream main is merged into
+  the fork's `cerastes`, only in a session planned for it or on the owner's word
+  (owner, 2026-12-23, question 1016): the fork's tip can need changes in cerastes
+  first (internal/notes/m5b.md, "Owed by the pin move"). Fast-forward or merge,
+  never rebase or force-push: old cerastes commits pin fork commits.
   NEVER open issues, PRs or Discussions against upstream edgcpp/compiler; the
   owner files them (draft the text in internal/handoff.md).
 - A real upstream EDG bug (reproduced on unmodified upstream main) gets

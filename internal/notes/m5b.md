@@ -12,7 +12,8 @@ its tip.
 **The fork's commits of session 1** (local `cerastes`, tip `7ca74c058a`): the merge `81af5f444b`; `dec7d447a6` (every declarator gets
 the leading attributes); `3c275f1747`, `e6cd4ebb63`, `e23578b8cc`, `f348840674`, `97e44fa38a`, `0e88768d37`, `e00957e2e3` (commit Q and its
 follow-ups); `294ac59c69` (R1); `ecc39582bd`, `1596299dd7`, `acffe48fb3`, `c893f76fb6`, `e5e358c3a9` (R2); `c915b633c1`, `7ca74c058a`
-(recordings). The lanes' own names, which the reports use, are mapped in `internal/pending/m5b/s1/reports/edg-fork-m-report-2.md`.
+(recordings). On the owner's answers (2026-12-23): the branches `cerastes-1010` (`76cfd06573`, `main`'s pin) and `cerastes-1010-fntype` (`23c58997bf`, for `m4.7`), and the lanes `m5b-744` (`dff5527ddb` to
+`990070e2dd`) and `m5b-745` (`a12b846742` to `0496dd9dfb`), all merged into `cerastes`. The lanes' own names, which the reports use, are mapped in `internal/pending/m5b/s1/reports/edg-fork-m-report-2.md`.
 
 ## The planning's facts (2026-12-22/23; read only: nothing was built or run)
 
@@ -271,9 +272,8 @@ EDG a pragma, twice in this range; a list of *accepted* pragma names, read from 
    page. Q's flips are measured in cerastes's mode (Part E): EDG's stock
    build defers the scan of a template's body in clang mode and accepts a mark between the definition and the first
    instantiation; cerastes's configuration has no deferral and refuses it (run in Part E). Both are sound (Audit Q's re-read).
-7. **The leading contract that later declarators lost** (fork commit `dec7d447a6`; **unsound on `main` until
-   the pin moves**): the must-fail test in C23 and C++20 (`internal/pending/m5b/record-drafts.md` 1).
-
+7. **The leading contract that later declarators lost** (fork commit `dec7d447a6`): done ahead of the pin move, on the owner's word (question 1010 (c), 2026-12-23): `main`'s
+   pin is the old one with this fix (`76cfd06573`), its tests are in the suite and record 0007 is amended.
 8. **Type-transforming builtins in new places** (`06d634f299`; Audit M2 item 3): without any template the merged front end
    newly accepts `__remove_pointer(int*) x = 0;` as a statement, as the first parameter, as a functional cast and under
    `sizeof`. Part E: cerastes verifies the four forms at the tip (`int`, as clang reads them); the pin move adds a must-verify and a
@@ -285,6 +285,11 @@ EDG a pragma, twice in this range; a list of *accepted* pragma names, read from 
 10. **Audit B's missing tests** (`internal/notes/m5.md` line 11 and its neighbours; the plan's §5).
 11. **A pin for a structured binding** (upstream changed them twice, `e88c89dc43`, `3071f65c42`; no cerastes test has one):
     `auto [a, b] = s;` is refused today (`unsupported_expression`, run on 2026-12-23).
+
+12. **A typedef declared again with another contract inside its type** (question 744; `internal/pending/m5b/record-drafts.md` 4): the feature macro's test at the
+    registration, the flips of the two `fnptr_*` tests, the page's rule goes.
+13. **A contract that names a structure completed later, in C** (question 745; draft 5): the flag on `requires`, `ensures` and `decreases`, the flip of
+    `fn_type_contract_owns_incomplete.c`, new tests (never completed; completed in the function's body; two files), the page.
 
 ### F-E, a wrong constant at today's pin that the merge fixes (`b85cc47537`)
 
@@ -357,6 +362,14 @@ both builds: `p05` (Viper and walk identical; 3 lines of `--il_display`), `p10` 
 - **EDG keeps two templates** for `constexpr int f(auto)` and `template<class T> constexpr int f(T)` (Audit Q F3): a mark
   on the second is accepted after an evaluation of the first; every later call is ambiguous. Home: M8's list.
 
+- **Beside question 744's check** (Audit 744, 2026-12-23; `internal/pending/m5b/s1b/auditor-report-744.md`): a C23 redefinition of a tag whose member differs in a contract is silent in EDG, which keeps the first
+  definition; cerastes refuses the second one (M8 opens it: with a check of its own). Two dependent template-name types (`TT<F *>`, `TT<int (*)(int)>`) are not compared. An alias template of `W<U, F *>`
+  declared twice alike is refused (fail closed). Home of both: M5.
+- **`cerastes::owns(*(D *)bp)` with `D` incomplete** (Audit 745 item 1; older than M5b): the cast is a plain reinterpretation before `D` is completed and an adjusting one after it, where `D` has several bases. cerastes refuses a
+  structure with a base today. Home: the row that opens base classes.
+- **An EDG internal error** (Audit 1010 note 7; fail closed; not drafted): `void aa(), bb(auto x);` and a call of `bb`.
+- **To be settled by reading records 0047 item 5 and 0052 item 4** (Audit 1010 note 5; it lets the caller know less, not more): a function with `owning` and `ref_to_uninit` and no written `ensures` is accepted.
+
 ## Owed by M5, from M5b's audits (contracts of templates; each unsound if left out)
 
 1. A contract whose type is not `bool` is refused in the encoder, whatever the fork does.
@@ -366,3 +379,6 @@ both builds: `p05` (Viper and walk identical; 3 lines of `--il_display`), `p10` 
    (a requires-expression in a rescanned lambda; a concept with a lambda) are fixed in EDG.
 4. A class with a constructor template that can copy it, or a base of such a class, is not verified before the trivial
    copy bug is fixed (Audit M2 item 2).
+5. **A class template's arguments that differ only in a contract** (found by question 744's lane, 2026-12-23): `S<F *>` and `S<int (*)(int)>`, where `F` is a typedef with a contract, are
+   one specialization, and its members carry the type of whichever was written first, without a diagnostic: with the plain one first `d.q` of `S<F *> d;` has no contract, the other way round a plain pointer has one. cerastes refuses every class template
+   today (`unsupported_declaration`, run on `main`'s and `m4.7`'s builds). M5 refuses a function type with a contract inside a template argument, or gets a fork rule for it.
