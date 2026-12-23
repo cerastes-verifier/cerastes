@@ -9267,13 +9267,15 @@ def _row_before(src: Source, d: Decl, line: int) -> list[tuple[int, str]]:
 
 
 def method_exits(src: Source, d: Decl) -> list[int]:
-    """The lines at which the method `d` leaves its body for the leak rows after `label l_end`: each `goto l_end`, and `label l_end` itself unless the statement before it is `goto l_end` or `assert false`
-    (the fall-through is then unreachable, or fails)."""
+    """The lines at which the method `d` leaves its body for the leak rows after `label l_end`: each `goto l_end` (a `return`'s, in place or at the end of its landing, and the fall-through's above the
+    landings: record 0038 item 7a), and `label l_end` itself unless the statement before it is `goto l_end` or `assert false`.  A fall-through that ends in `assert false` is no exit in either place."""
     out: list[int] = []
+    landings = return_landings(src, d)[0]
     for ln in range(d.body_line + 1, d.end_line + 1):
         code = src.code[ln - 1].strip()
         if code == "goto l_end":
-            out.append(ln)
+            if not _ends_the_fall_through(src, d, landings, ln):
+                out.append(ln)
         elif END_LABEL_RE.match(src.code[ln - 1]):
             prev = next((src.code[k - 1].strip() for k in range(ln - 1, d.body_line, -1) if src.code[k - 1].strip()), "")
             if prev not in ("goto l_end", "assert false"):
@@ -25953,7 +25955,8 @@ def landing_statement_problem(lines: list[tuple[int, str]], methods: re.Pattern[
             return refused(n, text)
         im = LANDING_IF_RE.match(text)
         if im is None:
-            if not (row(text, LANDING_ROW_RE) or row(text, LANDING_ASSIGN_RE)):
+            snap = PLACE_SNAP_ASSIGN_RE.match(text)  # the snapshot of a returned instance over a place (record 0076 item 16), as `lint_place_rows` reads it
+            if not (row(text, LANDING_ROW_RE) or row(text, LANDING_ASSIGN_RE) or (snap is not None and snap.group("c") == snap.group("l"))):
                 return refused(n, text)
             i += 1
             continue

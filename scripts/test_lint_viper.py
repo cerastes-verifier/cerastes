@@ -40904,7 +40904,8 @@ class FnptrElementTests(unittest.TestCase):
 class PlaceInstanceTests(unittest.TestCase):
     """Record 0076 items 13 to 16 (M4.7 Part N1): an instance over the place `*n`, over `testdata/q76_place/`.  `create_destroy`, `filter` and `member_addr` are the lowering's text of VIR self-test cases,
     `two_exits`, `nonnull` (a call with `&o->b` of a predicate that does not hold for null), `int_place` (a predicate over `int *`, the place `int **n`) and `literal_reader` (a function that reads a string
-    literal) of C programs.  `two_exits` is a method with two `goto l_end` and the fall-through.  Every unit lints clean as written; each test makes one change and asks for one refusal."""
+    literal) of C programs.  `two_exits` is a method with a `return` in place, one inside a loop (its landing) and the fall-through; `loop_returns` has two `return`s inside a loop and a fall-through that ends
+    in the `missing-return` row (record 0038 item 7a).  Every unit lints clean as written; each test makes one change and asks for one refusal."""
 
     DATA = Path(__file__).resolve().parent / "testdata" / "q76_place"
     CELL = "p_n__0.v_ptr_struct_0_node"
@@ -40943,7 +40944,7 @@ class PlaceInstanceTests(unittest.TestCase):
 
     def test_the_separation_row_is_demanded_at_every_call_and_return(self):
         kinds = {self.CALL: 0, self.RETURN: 0}
-        for name in ("create_destroy", "filter", "member_addr", "two_exits", "nonnull", "int_place", "literal_reader"):
+        for name in ("create_destroy", "filter", "member_addr", "two_exits", "nonnull", "int_place", "literal_reader", "loop_returns"):
             for n in self.seps(self.read(name)[0]):
                 with self.subTest((name, n)):
                     lines = self.read(name)[0]
@@ -41028,10 +41029,78 @@ class PlaceInstanceTests(unittest.TestCase):
                 changed = self.read("two_exits")[0]
                 changed.insert(n - 1, "  v_i__2 := 0")
                 self.assert_refused("two_exits", changed, "the separation row", n=n + 1)
-        # the fall-through
+        # a statement after the last `goto l_end`: the end label is then reached by falling through, an exit of its own
         changed = self.read("two_exits")[0]
         changed.insert(label[-1] - 1, "  v_i__2 := 0")
         self.assert_refused("two_exits", changed, "the separation row", n=label[-1] + 1)
+
+    LANDING = "is no statement of a `return`'s rows"
+    ELSEWHERE = "stands only in its `var`"
+    SNAP = "exm_P0__0 := "
+
+    def landing_snapshots(self, lines):
+        """(the line of `goto l_ret__k`, the line of the snapshot in the landing `l_ret__k`) of `loop_returns`, k = 1, 2."""
+        out = []
+        for k in (1, 2):
+            label = self.line(lines, f"label l_ret__{k}")
+            out.append((self.line(lines, f"goto l_ret__{k}"), self.line(lines, self.SNAP, after=label)))
+        return out
+
+    def test_the_snapshot_stands_once_in_each_landing_and_never_in_the_loop(self):
+        for k in (0, 1):
+            goto, snap = self.landing_snapshots(self.read("loop_returns")[0])[k]
+            with self.subTest(("dropped", k)):
+                lines = self.read("loop_returns")[0]
+                lines[snap - 1] = "  // dropped"
+                self.assert_refused("loop_returns", lines, "stands 0 times")
+            with self.subTest(("doubled", k)):
+                lines = self.read("loop_returns")[0]
+                lines.insert(snap, lines[snap - 1])
+                self.assert_refused("loop_returns", lines, "stands 2 times")
+            with self.subTest(("moved into the loop", k)):
+                lines = self.read("loop_returns")[0]
+                row = lines.pop(snap - 1)
+                lines.insert(goto - 1, "    " + row.strip())
+                self.assert_refused("loop_returns", lines, "stands 0 times")
+                self.assert_refused("loop_returns", lines, self.ELSEWHERE, n=goto)
+            with self.subTest(("copied into the loop", k)):
+                lines = self.read("loop_returns")[0]
+                lines.insert(goto - 1, "    " + lines[snap - 1].strip())
+                self.assert_refused("loop_returns", lines, self.ELSEWHERE, n=goto)
+
+    def test_a_landing_holds_the_snapshot_in_its_one_form(self):
+        v = self.CELL
+        for what, row in (("the value of another cell", f"exm_P0__0 := (perm({v}) > none) ? v_n__0.v_ptr_struct_0_node : null"),
+                          ("the guard of another cell", f"exm_P0__0 := (perm(v_n__0.v_ptr_struct_0_node) > none) ? {v} : null"),
+                          ("unguarded", f"exm_P0__0 := {v}"),
+                          ("null", "exm_P0__0 := null"),
+                          ("another else", f"exm_P0__0 := (perm({v}) > none) ? {v} : {v}"),
+                          ("another amount", f"exm_P0__0 := (perm({v}) >= none) ? {v} : null"),
+                          ("a second statement", f"exm_P0__0 := (perm({v}) > none) ? {v} : null; v_i__2 := 0")):
+            with self.subTest(what):
+                lines = self.read("loop_returns")[0]
+                _goto, snap = self.landing_snapshots(lines)[1]
+                lines[snap - 1] = "  " + row
+                self.assert_refused("loop_returns", lines, self.LANDING, n=snap)
+        with self.subTest("under a guard"):
+            lines = self.read("loop_returns")[0]
+            _goto, snap = self.landing_snapshots(lines)[1]
+            lines[snap - 1:snap] = [f"  if ({v} != null) {{", "    " + lines[snap - 1].strip(), "  }"]
+            self.assert_refused("loop_returns", lines, self.LANDING)
+
+    def test_a_fall_through_that_ends_in_assert_false_is_no_exit(self):
+        lines = self.read("loop_returns")[0]
+        end = self.line(lines, "label l_ret__1") - 1
+        self.assertEqual([text.strip() for text in lines[end - 2:end]], ["assert false", "goto l_end"])
+        with mock.patch.object(lv, "TOKEN_CHECK", False):
+            src = lv.split_source("\n".join(lines))
+        seek = next(d for d in lv.declarations(src) if d.name.startswith("f_seek__") and not d.name.endswith("__wf"))
+        exits = lv.method_exits(src, seek)
+        self.assertEqual(len(exits), 3, exits)  # the `return` after the loop and the two landings
+        self.assertNotIn(end, exits)
+        # without the row that fails there, the fall-through is an exit and owes the rows
+        lines[end - 2] = "  // dropped"
+        self.assert_refused("loop_returns", lines, "the separation row", n=end)
 
     def test_the_exemption_is_the_snapshot_and_the_bound_stands_beside_it(self):
         lines = self.read("filter")[0]
