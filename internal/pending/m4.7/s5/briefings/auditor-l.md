@@ -1,0 +1,8 @@
+# Re-read L (M4.7 session 5): the fix of Re-read N2's blocking point in the lint, 25 minutes
+
+You are the soundness-auditor (read-only; never call the `advisor` tool, spawn no agent; read only what is named). `W=/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.7`, `S=$W/build/m4.7/s5`. Probes and report into your scratchpad; no `cd`; Python under `nice -n 10`, 4 processes, `CERASTES_JOBS=1`; no Silicon needed (at most one run through `$S/tools/memrun`).
+**The object:** `$S/lint-owner-e/fix.diff` (= `$W/scripts/lint_viper.py` as it stands, without his suites' result). **The point it closes:** `$S/auditor-report-8.md` B1 and S1, with the auditor's scripts and mutants in `$S/audit-n2/` (`mut.py`, `mut2.py`, `lintdrv.py`, `demo/`).
+1. B1: are all 48 of his surviving mutants refused now, by a rule that counts over the whole clause list (guarded and unguarded, before and after the unit's clause, `requires` and `ensures`, nullable or not)? The same gap under another spelling: `acc(x)` for `acc(x, write)`, sides swapped, `write/2` twice, inside a conjunction with a pure fact, on the line of another atom, over a term equal by a pure clause (`p == n.v` and then over `p`), the cell's own `acc` doubled, the instance doubled.
+2. S1: the exemption for a getter's first `requires` over a global (`lint_getters`): what exactly does it exempt, can a false or an unproved statement stand on such a line now? Mutate the lines it exempts.
+3. Loosened for a plain instance? 100 of the auditor's plain mutants (`mutp.py`): base lint (`git -C $W show 93c75ed0:scripts/lint_viper.py`) against this one: anything the base refuses and this accepts.
+Report: verdict first (blocking / should-fix / notes), [R]/[I], at most 50 lines.
