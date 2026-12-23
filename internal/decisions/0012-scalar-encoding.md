@@ -191,3 +191,5 @@ verifies; Viper's `\` and `%` on `Int` are Euclidean (`(-7)\2 == -4`, `(-7)%2 ==
 *2026-11-24, amended by 0062 (M4.5e1d): item 11 — beside the prelude, a program may hold the Viper functions of read `pure` functions (`pf_<name>__<id>`, with a `requires`, an `ensures` and a `decreases`); the prelude functions print an empty `decreases` in such a program only (0062 items 6, 12).*
 
 *2026-11-25, amended by 0063 (M4.5e1e1): item 11 — the lint admits the array rows of 0063 item 15 (array globals' facts and `program_start` row groups, `alloc_struct` with array members, the block grammar in contracts, the bound local, `copy_arr_<t>` pinned by its clause set) and exempts `zero_arr_<t>` and `copy_arr_<t>` from the global-facts rule (a defect fixed).*
+
+*2026-12-23, amended by 0038's S12 amendment (item 7a): item 9 — inside a loop, a `return` assigns the result and jumps to its landing; the rows of the `ensures` clauses stand there, after every loop, in the same order.*

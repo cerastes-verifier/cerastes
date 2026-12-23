@@ -330,3 +330,5 @@ verifier; three rows rest on inference, which S41 (0) checks):
 - The five shapes that need a fact the encoder cannot infer are documented with the invariant to write, each with a
   verifying twin that writes it.
 - Existing programs' Viper changes only where the plan's allow-list (Flips, D) says, each with the same outcome.
+
+*2026-12-23, amended by 0038's S12 amendment (item 7a): item 11 — the condition "no `return`" in the loop's body and step stays, now redundant for the scope-exit rows of a `return` (they stand after the loop) and still needed for an outward `goto`.*

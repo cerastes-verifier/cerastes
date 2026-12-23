@@ -321,3 +321,5 @@ Part A (session 1; report `build/m4.5f5/s1/il-analyst-s59b-report-1.md`) and ame
 - The pair row between two node instances no longer reports two empty instances: record 0071's listed false alarm is
   lifted.
 - A user's predicate keeps record 0070's shape (question 565): the new shapes are cerastes's own predicates only.
+
+*2026-12-23, amended by 0038's S12 amendment (item 7a): question Q-4's row S12 is this amendment; "Listed limits" — "a `return` inside a loop (S12)" is lifted by its lowering's commit.*

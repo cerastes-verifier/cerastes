@@ -341,3 +341,5 @@ stops the session and asks the owner.
 - Silicon runs with `--exhaleMode=2` on every Viper file that declares a predicate, from the driver, the harness and the
   mutation tool alike (item 13).
 - Programs accepted before M4.5f4 keep their Viper and maps byte for byte.
+
+*2026-12-23, amended by 0038's S12 amendment (items 7a and 9a): item 8, "Loops" — the fold on demand on the path of a `return` inside an ordinary loop stands in the `return`'s landing, outside every loop; no fold on demand runs in an ordinary loop. Item 14, "As built" — the lint's exception for it goes with the lowering's commit. "Listed limits" — deviation D4 (a `return` inside a loop that does not carry what the `ensures` hands back) is lifted by that commit.*

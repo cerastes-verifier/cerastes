@@ -186,3 +186,5 @@ correctness (0013).
 *2026-10-23, amended by 0021 (M4.3b): item 6 — an `assert` condition may hold calls in guarded operands and unsequenced calls, under 0021's dependency-chain rule; side effects stay refused in it.*
 
 *2026-10-27, amended by 0030 (M4.5a, effective from M4.5d1): item 5 — the trusted table moves to vlibc's `<stdlib.h>`: a C library function's contract comes from a vlibc declaration, and `noreturn` from vlibc, not the SDK's attributes (0030 item 4).*
+
+*2026-12-23, amended by 0038's S12 amendment (items 7a and 9a): item 3 — the lint's list of gotos gains `goto l_ret__<k>`, outward and forward like the others; item 4 — the `assert false` of a `return` inside a loop of a function that does not return stands in the `return`'s landing.*
