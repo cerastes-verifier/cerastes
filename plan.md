@@ -7,8 +7,8 @@ plan (`.claude/plans/`), `internal/handoff.md` and the record items its plan nam
 row's notes (`internal/notes/<session>.md`).
 
 This file holds what is live, at most about 45 KB; `CLAUDE.md` names it without importing it (owner, 2026-12-04), so
-planning sessions and the orchestrator read it and agents do not. The last change is the merge of M4.6's sessions 10 and
-11 into `main` (2026-12-22: the row closed after eleven sessions; sessions 9 to 11 built the owner's answers after its
+planning sessions and the orchestrator read it and agents do not. The last change is S16's close (2026-12-23: its row
+done, its scope row moved to `internal/notes/done.md`); before it, the merge of M4.6's sessions 10 and 11 into `main` (2026-12-22: the row closed after eleven sessions; sessions 9 to 11 built the owner's answers after its
 close of 2026-12-20); before it, the planning of S16 and S11's close (both 2026-12-22: S11's row done, its scope row moved
 to `internal/notes/done.md`); before them, the planning of M4.6 (2026-12-15: its row at eight sessions, likely nine, the
 new row S15, questions 580 to 594; the finished sessions' scope rows moved to `internal/notes/done.md`); the changes
@@ -167,6 +167,7 @@ The finished milestones in short; the full table with each result is `internal/n
 | M4.5f3 Lemmas and ghost sequences (six sessions) | 2026-12-10/15 | 0074 |
 | M4.6 Chars and strings (eleven sessions) | 2026-12-15/22 | 0075 (0011, 0016, 0028, 0037, 0038, 0041, 0046, 0047, 0048, 0059, 0060, 0061, 0063, 0064, 0065, 0067, 0074 amended) |
 | S11 The loop place of a pointer into a heap structure's member, the loop place's guard residuals (one session) | 2026-12-21/22 | 0065 item 19 amended (0047 item 10 pointed) |
+| S16 Three older holes: a leak beside an `owning` parameter, a loop beside a null structure pointer, the category of a lend (two sessions) | 2026-12-22/23 | 0054 item 7, 0055 item 3, 0065 item 19, 0075 item 9 amended |
 
 ## M4 — The rest of C
 
@@ -202,7 +203,7 @@ rows and scope sentences as they stood: `internal/notes/done.md`).
 | 7 | **S14 Walks that keep their structure (magic wands)** | done sessions only (any time before row 9; strings do not use wands: the owner, 2026-12-14) | 2 (3), sized at its planning |
 | 8 | **S15 `const` objects** | M4.6 (before row 9) | sized at its planning |
 | 9 | **M4.8 C parity close-out** | rows 1 to 8 and 10, M4.5e1f | 1 (2) |
-| 10 | **S16 Three older holes** (questions 727, 763 and 671) | done sessions only (before row 9; no row waits for it) | 1 (2); session 1 done (2026-12-22, ended by the owner after Commit 1): 727 and the older unsound form 792 fixed (Commit 1), 763 (Commit 2); 671 ready on `s16-next`; session 2, short: Commit 3, the follow-ups, the full check (`internal/handoff.md` §3) |
+| 10 | **S16 Three older holes** (questions 727, 763 and 671) | done sessions only | **done** (2026-12-23; its full check red on two Silicon timeouts under load, each passed alone, every other stage green): 2 sessions, the likely figure of its row (`.claude/plans/s16-leak-receiver-lend.md`); records 0054 item 7, 0055 item 3, 0065 item 19d and 0075 item 9 amended; Commits R, 1, 2, 3, 1m, 2m; an older unsound form found and fixed on the way (792); left: `internal/notes/m8.md` and `m4.8.md`, "From S16" |
 
 **Row 11, M5b's pin move** (the owner, 2026-12-22, question 1001; a table row once `m4.7` and `s16`, which edit the
 rows beside it, are merged): the EDG pin to the merged fork, with the cerastes side of M5b's fork rules. Needs row 2
@@ -226,7 +227,6 @@ item 17); the row freeze stays parked (`internal/notes/s9.md`).
 | **S13 Deeper automatic folds** | the owner's row of 2026-12-08 ("a row of its own"): the fold on demand made recursive after Klose and Müller's fold rule, so that fewer written `CERASTES_FOLD`s are needed; an annotation-burden change, sized and costed at its planning (`internal/notes/s13.md`) |
 | **S14 Walks that keep their structure (magic wands)** | the owner's row of 2026-12-10 (question 571): a loop that walks a list or tree and keeps it, encoded with Viper's magic wands by an encoder rule (spiked at M4.5f3's planning: lists, trees, a leak row per wand); the port `push_all.c`, whose count must ride on the wand; the pinned `leak` of a kept walk (`internal/notes/s14.md`) |
 | **S15 `const` objects** | the owner's row of 2026-12-15 (question 580): what question 78 named and M4.6 does not build, on M4.6's read-only storage: `const` structure objects and members, `const` array members and compound literals, `&K` of a `const` global, `static const` scalars, `owns`/`owning` of a `const` place, pointer conversions that change qualifiers and a result that points into an argument (`strchr`); sized at its planning (`internal/notes/s15.md`) |
-| **S16 Three older holes** | the owner's answers of 2026-12-22 to three questions about defects older than the rows that found them, built in three lanes of one side session: **727** (unsound: a leak is not reported when a function without a body hands back a block beside an `owning` parameter of the same type; the dropped clause is kept in such a contract and proved at the returns of a function with a body: record 0055 item 3), **763** (a false `permission` in a loop beside a structure pointer that may be null: S11's null test at the receiver disjointness, record 0065 item 19d), **671** (wrong programs outside the suite that end in the internal check instead of `permission` after question 668's lend: record 0075 item 9) |
 | **S10 Security evaluation** | a Claude Mythos 5.2 agent evaluates the whole application, the analysis of pointers and memory management first; its findings are fixed in M4.8 or a session of their own. Candidate outside reference: Krebbers' C semantics (CH2O), whose example programs could be ported as tests (`internal/notes/references.md`) |
 | **M4.8 C parity close-out** | the VeriFast C differential set, the M4 mutation run (record 0067's check over the whole corpus), the Memory and ownership page complete, M4's acceptance, the deferred list for M8; the internal errors and false alarms of `internal/notes/m4.8.md`, to which its planning applies the consumer rule (the owner, question 499: "we are deferring too much to M4.8"); question 529 against CH2O's semantics of `<`; S10's fixes |
 

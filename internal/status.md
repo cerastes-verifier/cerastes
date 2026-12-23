@@ -21,6 +21,50 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## S16, session 2 (2026-12-23): Commit 3 (question 671) and the follow-ups landed, `main` merged, the full check red on two timeouts under load, everything else green; S16 is closed; 2 of 1 (2) planned sessions used
+
+**Outcome.** On the branch `s16`, nothing pushed by the session: `c820ad4f` **Commit 3**, `6073101b` **Commit 2m**, `4a2a19c0` **Merge M** (`main` `ff30f999`),
+`aab829c3` and `1d112605` **Commit 1m** (six tests; the lint), then the close. About 5 hours, on the new workstation.
+- **Question 671 (fail closed, Commit 3):** a wrong program whose callee keeps a lent cell of a string literal or of a constant array gets its
+  `permission` error instead of an internal check, where the program declares a predicate or tests the alias first (`if (p == q)`).
+- **Merge M:** no code conflict. Every program that M4.6 did not edit has the Viper of S16's own build, byte for byte (12,982 of 12,996 files; the 14
+  others are M4.6's edits of its tests); the 6,873 rejection lines are the same; M4.6's two diagnostics refuse none of S16's 86 new test files.
+- **Commit 1m:** lane A's mutation run ended (question 793's condition). Of 159 kinds of row that Commit 1 changed, 65 are killed by a must-fail test; six
+  new tests close real gaps (with one row changed a wrong program verified and nothing noticed); the rest have a stated reason, some inferred.
+- **The lint (Commit 1m):** the rule against 792's form (a read of `*r` stated about the wrong variable) missed a read whose first arm reads another
+  cell; it is judged now where the result may be one of two or more structure members (where the read is routed), and nothing the lint refused before is accepted (about 150,000 generated texts compared). The rule still refuses some legal
+  contracts that no test has; the narrower rule is saved, not landed (question 795, your (a)).
+
+**The full check:** **red, on two Silicon timeouts under load; every other result is green.** `CERASTES_LONG=1 scripts/check.sh` at `1d112605` (the last code change) on clang4, 64 jobs, load
+  about 290, 03:40Z to 05:46Z: 32,101 passed, 2 failed, 12 skipped (11 macOS-only tests and VeriFast's unported originals). The two, `tests/long/vlibc/string_cxx_strcmp.cpp` [C++20] and
+  `string_strcmp_equal.c` [C23], were stopped at their own limit of 900 s; run alone on the workstation they pass in 157 s and 219 s (the second in both modes). Their Viper is byte for byte the one of before S16.
+  `check.sh` stops at a red test stage, so its later stages ran with a script cut from it, in the same lane on the same output (to 06:29Z): Viper lint (13,086 files), VIR self-test (4,890 and 1,418 cases),
+  token table, walker oracle, docs: all green. Logs and the script: `internal/pending/s16/s2/full-check/`, `internal/pending/s16/tools/rest.sh`.
+
+**What the audit changed.** Audit L5 blocked the lint patch of session 1 as completed here: a wrong read of `*r` that HEAD's lint refuses linted clean, and a must-fail
+test verified with it. The patch was split: what only strengthens the lint, and an admission of legal contracts that was the owner's to decide (795: not now).
+
+**What the owner needs to do** (`internal/handoff.md` §2): fast-forward `main` to `s16` and push; tell the M4.7 session to merge `main` again; decide how the fix of question 747 (an older unsound form that M4.7 found; open on `main` and `s16`) reaches `main`; look at 789; log `gh` in on this machine.
+
+**Settled without the owner** (`internal/questions.md`, "S16 session 2"): by the advisor, 796 (Commit 3's clearance), 797 (793's condition) and 798 (what of the lint could land without you;
+a gap in what a caller assumes is a note carried by two tests, not a rule). **By you:** 795 (a), and the check at 64 jobs past 05:00 UTC. 794
+stood at its default: no answer came.
+
+**Expectation corrections.** No `expect:` line of an older test changed. New tests, before their commit (question 160): the three `*_other_leak.c` tests' bodies and
+lines changed after a first run (L21, L31, L30 to L22, L32, L31), because a weakened leak row survived the draft; the bodies of the two `*_null.c` tests (a warning in C++20).
+
+**Deviations.** (1) Commit 3 landed before the advisor had cleared it; its last word had been "not yet". It cleared it afterwards. (2) A fourth and a fifth reading of the
+lint, the re-read by the same auditor. (3) No watchdog: M4.7's session was live; the workstation was shared 12 to 8. (4) Audit C's note 3 (a self-test check that
+passes by absence) is a note, not built. (5) Lane C's sweep ran on its own build, not on the joined one. (6) edg-backend reported its tree free after the rejection
+runs, not right after the regeneration. (7) Runs outside the plan's table: three direct Silicon runs and the saved lint patch's two test scripts, by the orchestrator, and four runs of question 747's program on this build. (8) `main` moved again
+during the check (`6444c041`, M5b's planning, documents only): merged after it. (9) The stages that `check.sh` does not reach after a red test stage ran with a script cut from it.
+
+**The start-up reading** was the plan, the handoff, the status entry of session 1 and record 0075 item 9: about 110 KB. **Cleanup.** *This workstation:* no container was made; no process left; zombies 0 at the start and at the end; three worktrees, the branches `s16-c` and `s16-next` (GitHub has both), the session's
+temporary refs and 6.9 GB of `build/s16` removed; disk 53 GB used at the start, 171 GB at the end, of which S16 keeps its worktree only (M4.7's holds 44 GB). *The box:* the container `s16-check` (started with `--init`), the lane `~/cerastes-s16` (7.4 GB)
+and its bundle removed; no process left; zombies 0 before and after; disk 430 GB used before the removal, 422 GB after.
+
+**First step of the next session:** none is left of S16; `internal/handoff.md` §3.
+
 ## S16, session 1 (2026-12-22): two unsound verdicts closed (questions 727 and 792) and a false alarm (763); lane C (671) ready but not landed; ended by the owner after Commit 1; 1 of 1 (2) planned sessions used
 
 **Outcome.** On the branch `s16`, nothing pushed: `ef31bb09`, `700f710c`, `f35f6454`, `ad19cb0e`, `708fc0eb`, `e50c07b8` (the rules in

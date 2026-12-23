@@ -1,0 +1,26 @@
+== 05:19:00Z tests/long/vlibc/string_cxx_strcmp.cpp
+build/vpr: run 20261223T051900Z-fdd179d3, 1 files expected
+PASS  canary native-ok [clang, c++]
+PASS  canary native-ok [GCC, c++]
+PASS  tests/long/vlibc/string_cxx_strcmp.cpp [c++20]
+PASS  tests/long/vlibc/string_cxx_strcmp.cpp [c++20] native-ok: clang
+PASS  tests/long/vlibc/string_cxx_strcmp.cpp [c++20] native-ok: GCC
+
+5 passed, 0 failed, 0 skipped, native-ok runs: clang 1, GCC 1
+== rc=0 157 s
+== 05:21:37Z tests/long/vlibc/string_strcmp_equal.c
+build/vpr: run 20261223T052138Z-d093a098, 2 files expected
+PASS  canary native-ok [clang, c]
+PASS  canary native-ok [clang, c++]
+PASS  canary native-ok [GCC, c]
+PASS  canary native-ok [GCC, c++]
+PASS  tests/long/vlibc/string_strcmp_equal.c [c23]
+PASS  tests/long/vlibc/string_strcmp_equal.c [c++20]
+PASS  tests/long/vlibc/string_strcmp_equal.c [c23] native-ok: clang
+PASS  tests/long/vlibc/string_strcmp_equal.c [c23] native-ok: GCC
+PASS  tests/long/vlibc/string_strcmp_equal.c [c++20] native-ok: clang
+PASS  tests/long/vlibc/string_strcmp_equal.c [c++20] native-ok: GCC
+
+10 passed, 0 failed, 0 skipped, native-ok runs: clang 2, GCC 2
+== rc=0 219 s
+ALONE DONE 05:25:16Z
