@@ -61,8 +61,8 @@ public:
     // Starts both readings of the program.  `edg` is the command line of the verify run, the source file last; `primary` is
     // the source file as the user named it, `header` the <cerastes.h> of this build.  False (with `why`) when they cannot be
     // started.
-    bool start(const std::vector<std::string>& edg, const std::string& primary, bool cplusplus, const std::string& header,
-               std::string& why);
+    bool start(const std::vector<std::string>& edg, const std::string& primary, bool cplusplus,
+               const std::string& header, std::string& why);
 
     // Waits for both and compares them.
     ReadingsResult finish();

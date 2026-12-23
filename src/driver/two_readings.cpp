@@ -185,9 +185,8 @@ size_t raw_end(const std::string& s, size_t q)
 size_t punctuator_length(const std::string& s, size_t i, bool cplusplus)
 {
     static constexpr std::string_view punctuators[] {
-        "%:%:", "<<=", ">>=", "...", "->*", "<=>", "::", "->", "++", "--", "<<", ">>", "<=", ">=", "==",
-        "!=",   "&&",  "||",  "*=",  "/=",  "%=",  "+=", "-=", "&=", "^=", "|=", "##", ".*", "<:", ":>",
-        "<%",   "%>",  "%:"};
+        "%:%:", "<<=", ">>=", "...", "->*", "<=>", "::", "->", "++", "--", "<<", ">>", "<=", ">=", "==", "!=", "&&",
+        "||",   "*=",  "/=",  "%=",  "+=",  "-=",  "&=", "^=", "|=", "##", ".*", "<:", ":>", "<%", "%>", "%:"};
     // none of these begins a longer one
     if (std::string_view {"()[]{},;?~"}.find(s[i]) != std::string_view::npos)
     {
@@ -606,9 +605,9 @@ Erased take_away(const Stream& s, bool annotated, bool cplusplus)
         {
             // `(cerastes_unfolding_(P), (e))` is `(e)`
             const size_t first {group_end(t, i + 2U)};
-            const size_t second {
-                first != kNone && is_token(t, first, ",") && is_token(t, first + 1U, "(") ? group_end(t, first + 1U)
-                                                                                          : kNone};
+            const size_t second {first != kNone && is_token(t, first, ",") && is_token(t, first + 1U, "(")
+                                     ? group_end(t, first + 1U)
+                                     : kNone};
             if (second != kNone && is_token(t, second, ")"))
             {
                 if (holds_directive(i, first + 1U))

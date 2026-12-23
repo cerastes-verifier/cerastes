@@ -355,7 +355,8 @@ Decision 0002 fixed the integration: EDG's front end compiled into our binary, w
      (C), `#if ((1 < 2) << 31) < 0` (C++) and a product of five `'a'` (C) took the other branch here, each verified. A rule about the text would refuse every `X == 'a'`
      and still guess in C++, so this one is the front end's own: the diagnostic `pp_value_wraps` of one fork commit (record 0001, the pin `cerastes-1021`; record 0022
      item 3), which `cerastes verify` raises to an error. It is EDG's error at the condition's line, given while the front end reads, so it is not among the ones "reported last" below, and a condition
-     of a system file that wraps is reported too. The rest of (c) stays: `u`, `U` and `u8` constants differ without any wrap.
+     of a system file that wraps is reported too. The rest of (c) stays: `u`, `U` and `u8` constants differ without any wrap. *What it leans on* (Audit I item 1): no `#pragma diag_suppress` or its
+     kind may be in force. A verified file cannot hold one; one in a system header would outlive that header, and no header of the toolchains does (owed: `internal/notes/m5b.md`, "Owed by the pin move" 17).
      **Reported last**, at the last gate, after the configuration macros and the command line's ambiguous texts, one cause a line, and only
      when nothing else was, so that no program refused for another reason changes its errors (`cerastes-fe` never reports them).
      A GNU mode (`-std=gnu23`) deletes the comma as the front end does: the rule is about the two modes cerastes verifies. Stated,
@@ -386,7 +387,7 @@ Decision 0002 fixed the integration: EDG's front end compiled into our binary, w
      taken away from it. In every other run it fails the compilation as before.
      **What it closes.** Whatever a macro does with an annotation (`__VA_OPT__`, `#`, `##`, counting, selecting, an invocation made or prevented, a
      condition, an `#include`) either shows in the tokens or has no effect on the program. It also sees the wrong programs of 0074 item 18's
-     preprocessor channel (`__COUNTER__`, `_Pragma`; not a `#pragma` line written inside an annotation's argument, which neither reading prints and gcc and clang refuse): that item's refusals stay as they are, now with a second net under them. Measured before any code
+     preprocessor channel (`__COUNTER__`, `_Pragma`; not a `#pragma` line written inside an annotation's argument, which neither reading prints: the front end and gcc act on it alike while they collect the argument, and clang refuses the program; run on 2026-12-23 with `pop_macro` there): that item's refusals stay as they are, now with a second net under them. Measured before any code
      (`internal/pending/m5b/s2/q1020/`): of 9,666 tests and examples with annotations 9,615 have equal readings, 14 differ, and those are the
      must-fail tests of 0074 item 18; 37 were not preprocessed (include options the script did not know).
      **What it does not close,** stated: a program that asks `#ifdef __CERASTES__` (defined in both readings) differs on purpose, as before (one that asks for the header's own
