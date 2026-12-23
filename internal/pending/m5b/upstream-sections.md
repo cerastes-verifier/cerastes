@@ -98,3 +98,136 @@ the parent and passes on the commit): `GH-postfunc-requires-lambda` (11) and `-o
 `GH-postfunc-subst-error-lambda-local` (8) and `-ok` (3); the edges that already were errors are cases 21 to 28
 of `GH-postfunc-subst-error-lambda`. The fix of the copy itself (so that these can be supported) is not made.
 
+<!-- question 744 (2026-12-23) -->
+### 5.n A contract inside the type of a redeclared typedef (branch `m5b-744`, from the fork's `cerastes` `7ca74c058a`; question 744)
+
+What it does. §5.16's rule that a later declaration of a typedef repeats the flagged attributes of its function type
+holds for **the function types inside the typedef's type** (not those of a class's members).
+`check_typedef_function_type_attributes` (called by `decl_typedef`, as before, for every redeclaration with the same
+type, alias-declarations included, and by `check_alias_template_redecl` for a redeclared alias template) walks the earlier
+and the later type in parallel, after `skip_typerefs`: pointers and references, arrays, pointers to members (class, then
+member type), routine types (the two attribute lists, then the result, then the parameters pairwise). Members of classes
+are not walked. The first difference is the error 3607:
+
+    typedef int F(int x) [[mine::pre(x > 0)]];
+    typedef int (*P)(int x);
+    typedef F *P;            // Error (before: accepted, and F's contract lost)
+
+Position: when the two types are themselves function types, as in §5.16 (the attribute, else the declarator); a
+difference further inside is reported at the later declarator, with the note at the earlier declaration (the attributes
+are written on other typedefs). Silent, as they were: the same function typedef, an alias of it, or another typedef with
+equivalent attributes at the same place; any redeclaration without flagged attributes.
+
+Types that cannot be walked in parallel (different kinds or parameter counts, two distinct class entries: a type that
+depends on a template parameter): the error if `traverse_type_tree` (results, parameters, `this` class, template
+arguments) finds a flagged list in either; otherwise accepted. So `typedef U T; typedef F *T;` in a template is an error
+at the definition, whatever `U` is later.
+
+The feature macro is `EDG_TYPEDEF_REDECLARATION_ATTRIBUTES` (a program that rests on the check tests it; the older macro
+`EDG_TYPEDEF_FUNCTION_TYPE_ATTRIBUTES` says only that the attributes exist). No IL, enumeration or `il_display` change,
+no new diagnostic.
+
+| Letter | SHA | Subject |
+|---|---|---|
+| P1 | `dff5527ddb` | A redeclared typedef must repeat the attributes of the function types inside its type |
+| P2 | `40683ddb78` | ... of a dependent type cannot drop them |
+| P3 | `436d5a58f2` | Tests only: a list of typedef declarators under the attribute is refused (C++ and C) |
+| P4 | `1c84f4d9fc` | Tests only: another parameter count, two specializations in a template |
+| P5 | `46630466e3` | Tests only: the note's line and one error per case; a class against a struct |
+| P6 | `86a19a1bf5` | A redeclared alias template must repeat them |
+
+Tests (C++20 and C23; recorded on one configuration, the stock clang build, as `default.N`): `GH-typedef-ptr-redecl-err`,
+`-err-c`, `-ok`, `-ok-c`, `-dep-err`, `-dep-ok`, `-alias-err`, `-alias-ok`; `GH-typedef-fn-list-err`, `-err-c`, `-ok`,
+`-ok-c`. Each case of an error test pins the error's line, the note's line and one error.
+
+Alias templates: each declaration has its own template parameters, so two specializations written alike (`W<U, F *>`
+twice) are two entries, which cannot be walked: an alias template with flagged attributes in a template argument of a
+dependent specialization is an error when declared twice (fail-closed; walking the template argument lists of two
+specializations of one template pairwise would accept it).
+
+Still one of two, with no diagnostic:
+- a using-declaration that follows a typedef; two using-directives; two using-declarations in one scope; an inline
+  namespace and its parent (§5.16's list, for the pointer forms too);
+- **template arguments that differ only in flagged attributes name one specialization** (`S<F *>` and
+  `S<int (*)(int)>`), whose members have the type of whichever template-id came first;
+- two dependent template-name types of kind `tk_template_param` (`TT<F *>` against `TT<int (*)(int)>`;
+  `typename U::template X<F *>` against `X<int (*)(int)>`): the walk accepts them;
+- a C23 redefinition of a tag whose member differs (`typedef struct S { int (*f)(int); } T; typedef struct S { F *f; }
+  T;`): both declarations name the first entry, so the walk has nothing to see.
+IFC modules and several translation units were not examined.
+
+<!-- question 745 (2026-12-23) -->
+### 5.n U1 to U5: in C, a place of a type that is completed later (branch `m5b-745`, from `7ca74c058a`; not merged, not pushed)
+
+What it does. A registered, entity-attached attribute with the new flag `RAF_INCOMPLETE_PLACE_OPERANDS` (the feature macro
+is `EDG_INCOMPLETE_PLACE_OPERAND_ATTRIBUTES`; the test attributes `edg::r_place`, `edg::r_tplace`, `edg::r_place_post`,
+`edg::r_place_list`, `edg::r_place_first`) can name, in an argument of a C program, a place of a structure or union type
+that is completed later:
+
+    _Bool owns(...);
+    struct w;
+    typedef void cb_fn(struct w *self) [[ns::pre(owns(*self))]];
+    struct w { cb_fn *cb; int n; };
+
+Without the flag `*self` passed to `...` is the error "incomplete type is not allowed". With it, an indirection (unary
+`*`) of an incomplete structure or union type that is passed to an ellipsis is converted as it is when the type is
+complete, and the argument's tree is that of the same attribute written after the completion. A program that embeds the
+front end uses it for a condition that describes a place without reading it.
+
+The argument is scanned where it is written: every name, macro and pragma in it is that of its position. The only thing
+deferred is the completeness of one type, which is checked at the end of the translation unit
+(`check_incomplete_place_operands`); a type that is still incomplete is the error at the operand. That includes a tag
+that the parameter list of a declaration declares and a tag of a block. A tag that the parameter list of a definition
+declares can be completed in the body, and is then accepted: it is one structure. The record of the operands is saved in
+a precompiled header and kept per translation unit.
+
+Accepted only in the argument expression itself (the flag is on its expression-stack entry and on no entry pushed inside
+it, such as the operand of `sizeof` or `typeof`) and only in an unevaluated argument. A conditional or comma operand, a
+variable, subscripting and member access keep their errors. No IL layout, enumeration or `il_display` change.
+
+**The flag has no effect in C++.** A first form accepted C++ too, and there the completion can change what the same text
+means, so that the attribute written before it is not the attribute written after it, without a diagnostic:
+
+    bool pred(const B &);
+    bool pred(...);
+    struct D;
+    void f(D *d) [[ns::pre(pred(*d))]];   // calls pred(...)
+    struct D : B {};                      // written after this line, it calls pred(const B &)
+
+The same holds for a conversion function or a hidden friend of the completed class, for a cast such as `*(D *)bp` when
+`D` turns out to be derived from the class of `*bp` (a reinterpreting cast before, an adjusting one after), and for the
+address-of operator of the class in `*&r`. C has none of these (checked also for clang's `overloadable`: a by-value
+overload declared before the completion is chosen and refused; the ellipsis stays chosen otherwise). A C++ program can
+pass a place of an incomplete class to a function template with a parameter of type `const T &`, which the front end
+accepts without the flag; the limits of C++ itself about such a use apply to it.
+
+| Letter | SHA | Subject |
+|---|---|---|
+| U1 | `a12b846742` | The flag, the end-of-unit check, the tests |
+| U2 | `b75a94617a` | A comment only (`attribute.h`) |
+| U3 | `b3a94106bc` | The flag takes effect in C only |
+| U4 | `736c7b1d3d` | Tests only: the C refusals with the type completed, and further C cases |
+| U5 | `0496dd9dfb` | One sentence of `ext_intf.rst` |
+
+(U1 and U2 describe C++ behaviour that U3 removes; for a submission the five are better squashed into one.)
+
+Tests (C23; the accepted ones also in GNU and clang modes, the refusals also in a clang mode): `GH-incomplete-place-c-ok`,
+`GH-incomplete-place-c`, and `GH-incomplete-place` (C++: each form that the first version accepted is refused, with the
+class completed later).
+
+Limits.
+
+* **A member needs the completion.** `self->n > 0` before the structure is completed is still the error for a pointer
+  to an incomplete type. (A function declared before the attribute and defined after the structure, which the
+  attribute passes the pointer to, is accepted today.)
+* **Why the argument is not scanned late.** Keeping the tokens and scanning them when the type is complete would accept
+  `self->n` too, but the scan would then see the declarations that follow the attribute, and some change its meaning
+  without a diagnostic. In C++, with `ok(long)` declared, then the attribute `pre(ok(p->n))`, then `ok(int)`, the call at
+  the attribute's own position is of `ok(long)` and a late scan's is of `ok(int)`; both are accepted. An operator
+  declared later (`bool operator==(E, E)`, with `p->e == A` in the attribute) replaces the built-in comparison the same
+  way, with no name in the argument that could be checked. In C a later declaration can make a name visible that the
+  attribute's position does not have. The lookup boundary that the front end has for templates hides later symbols
+  only, not later changes of an earlier one, and C's lookup does not apply it.
+* **Microsoft bugs mode** already accepted an lvalue of an incomplete class passed to `...` in an unevaluated context,
+  without ever checking it. In the argument expression of a flagged attribute of a C program the new check applies;
+  elsewhere (unflagged attributes, `sizeof` inside a flagged one, C++) that mode behaves as before.

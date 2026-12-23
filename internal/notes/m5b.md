@@ -12,7 +12,8 @@ its tip.
 **The fork's commits of session 1** (local `cerastes`, tip `7ca74c058a`): the merge `81af5f444b`; `dec7d447a6` (every declarator gets
 the leading attributes); `3c275f1747`, `e6cd4ebb63`, `e23578b8cc`, `f348840674`, `97e44fa38a`, `0e88768d37`, `e00957e2e3` (commit Q and its
 follow-ups); `294ac59c69` (R1); `ecc39582bd`, `1596299dd7`, `acffe48fb3`, `c893f76fb6`, `e5e358c3a9` (R2); `c915b633c1`, `7ca74c058a`
-(recordings). The lanes' own names, which the reports use, are mapped in `internal/pending/m5b/s1/reports/edg-fork-m-report-2.md`.
+(recordings). On the owner's answers (2026-12-23): the branches `cerastes-1010` (`76cfd06573`, `main`'s pin) and `cerastes-1010-fntype` (`23c58997bf`, for `m4.7`), and the lanes `m5b-744` (`dff5527ddb` to
+`990070e2dd`) and `m5b-745` (`a12b846742` to `0496dd9dfb`), all merged into `cerastes`. The lanes' own names, which the reports use, are mapped in `internal/pending/m5b/s1/reports/edg-fork-m-report-2.md`.
 
 ## The planning's facts (2026-12-22/23; read only: nothing was built or run)
 
@@ -285,6 +286,11 @@ EDG a pragma, twice in this range; a list of *accepted* pragma names, read from 
 11. **A pin for a structured binding** (upstream changed them twice, `e88c89dc43`, `3071f65c42`; no cerastes test has one):
     `auto [a, b] = s;` is refused today (`unsupported_expression`, run on 2026-12-23).
 
+12. **A typedef declared again with another contract inside its type** (question 744; `internal/pending/m5b/record-drafts.md` 4): the feature macro's test at the
+    registration, the flips of the two `fnptr_*` tests, the page's rule goes.
+13. **A contract that names a structure completed later, in C** (question 745; draft 5): the flag on `requires`, `ensures` and `decreases`, the flip of
+    `fn_type_contract_owns_incomplete.c`, new tests (never completed; completed in the function's body; two files), the page.
+
 ### F-E, a wrong constant at today's pin that the merge fixes (`b85cc47537`)
 
 The pin's evaluator gives 9 for a `constexpr` function whose `switch` enters a `for` loop through a `case` label; the merge, and C++, give 5 (T-U's probe `p15`).
@@ -355,6 +361,14 @@ both builds: `p05` (Viper and walk identical; 3 lines of `--il_display`), `p10` 
   A user's own `__builtin_abs` with another type (Audit Q F1): the fork refuses the flag there; cerastes refuses the call of the builtin, not run without one.
 - **EDG keeps two templates** for `constexpr int f(auto)` and `template<class T> constexpr int f(T)` (Audit Q F3): a mark
   on the second is accepted after an evaluation of the first; every later call is ambiguous. Home: M8's list.
+
+- **Beside question 744's check** (Audit 744, 2026-12-23; `internal/pending/m5b/s1b/auditor-report-744.md`): a C23 redefinition of a tag whose member differs in a contract is silent in EDG, which keeps the first
+  definition; cerastes refuses the second one (M8 opens it: with a check of its own). Two dependent template-name types (`TT<F *>`, `TT<int (*)(int)>`) are not compared. An alias template of `W<U, F *>`
+  declared twice alike is refused (fail closed). Home of both: M5.
+- **`cerastes::owns(*(D *)bp)` with `D` incomplete** (Audit 745 item 1; older than M5b): the cast is a plain reinterpretation before `D` is completed and an adjusting one after it, where `D` has several bases. cerastes refuses a
+  structure with a base today. Home: the row that opens base classes.
+- **An EDG internal error** (Audit 1010 note 7; fail closed; not drafted): `void aa(), bb(auto x);` and a call of `bb`.
+- **To be settled by reading records 0047 item 5 and 0052 item 4** (Audit 1010 note 5; it lets the caller know less, not more): a function with `owning` and `ref_to_uninit` and no written `ensures` is accepted.
 
 ## Owed by M5, from M5b's audits (contracts of templates; each unsound if left out)
 

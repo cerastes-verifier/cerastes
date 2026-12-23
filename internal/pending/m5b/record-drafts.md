@@ -20,6 +20,8 @@ contract, and another clause on the second (without one the call is refused, `ca
 that is not lost is refused, `contract_not_after_parameters`). After the pin move `bb` has the attribute and cerastes
 refuses it for its position. The pin move adds the two programs as must-fail tests.
 
+**Filed on 2026-12-23** (question 1010 (c)): record 0007 has the amendment, and `main`'s pin is the old one with this one fix (`76cfd06573`).
+
 ## 2. `RAF_FIRST_DECLARATION` (record 0006, where `predicate` and `pure` forbid constant evaluation; record 0007, "P")
 
 A registered attribute with the flag 0x10 (it requires `RAF_ENTITY_ATTACHED`; feature macro
@@ -62,3 +64,25 @@ Function parameters and the result name inside a lambda that is
 scanned again stay unsupported (commit J's limit; M8).
 The pin move: the three tests `tests/annotations/negative/forall_function_template_decltype{,_plain_param,_unused}.cpp`
 and the page example give EDG's error at the same line.
+
+## 4. A redeclared typedef keeps every contract inside its type (record 0076 item 12; question 744, the owner's (b))
+
+A typedef declared again (an alias-declaration and an alias template too) whose type differs from the first one's in a contract of a function type **anywhere
+inside it**, behind pointers, references, arrays, member pointers, parameters and results, is EDG's error #3607 (`attr_redeclaration_mismatch`), at the later
+declarator with a note at the first declaration. Before, EDG kept the first declaration's type and the second one's contract was gone: `typedef int (*FP)(int);
+typedef first_fn *FP;`. Two spellings of one type, and equivalent contracts written on two typedefs, are accepted. Where the two types cannot be compared place by
+place (a type that depends on a template parameter), the error is given when either side has a contract. Feature macro `EDG_TYPEDEF_REDECLARATION_ATTRIBUTES`; no IL change.
+**What stays silent in EDG and is refused by cerastes** (run on `m4.7`'s build, 2026-12-23): a C23 redefinition of a tag whose member differs in a contract
+(`unsupported_declaration`; it needs this check or its own when M8 opens it); a structure defined in a block; every template. The pin move flips the two tests of the stated limit (`fnptr_*`, "the
+second declaration's contract is not read"), tests the macro where the attributes are registered, and removes the page's rule.
+
+## 5. In C, a contract can name a structure that is completed later (record 0076; question 745, the owner's (b))
+
+An attribute with the flag `RAF_INCOMPLETE_PLACE_OPERANDS` (0x20; feature macro `EDG_INCOMPLETE_PLACE_OPERAND_ATTRIBUTES`) can pass, in C, a place `*p` of a structure or union type
+that is incomplete there to a function declared with `...` (`cerastes_owns`, `cerastes_reads`, ...): `struct w; typedef void cb_fn(struct w *self) CERASTES_REQUIRES(cerastes_owns(*self));
+struct w { cb_fn *cb; int n; };`. The argument is read where it is written, and every name in it means what it means there; only the completeness of the type is
+checked later, at the end of the unit: a type that is never completed is today's error, at the operand. The IL is the one of the same contract written after the structure.
+**Not opened, on purpose:** (1) **a member** (`self->n > 0`) before the structure is completed. Reading the contract late would open it, but the contract would then see the declarations that
+follow it, and some change its meaning without a diagnostic; bounded to C it is a larger change (question 1019). (2) **C++**, where the completion can change which function the contract calls (a base
+class, a conversion function, a friend found by its argument) or what `*(D *)p` is; `cerastes::owns(*p)` accepts an incomplete type already. The pin move sets the flag on `requires`, `ensures` and `decreases` and
+flips `tests/annotations/negative/fn_type_contract_owns_incomplete.c`; it pins `void f(struct w *p) CERASTES_REQUIRES(cerastes_owns(*p)) { struct w { int n; }; }`, whose structure only the body completes.

@@ -1,0 +1,18 @@
+# Audit 1010: the pin moves to the old pin and one fix; question 747's fix joins S16's code (one round, 60 minutes)
+
+You are the soundness-auditor. Paths and rules: `/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m5b/build/m5b/s1b/briefings/common.md` (and session 1's, which it names). You write nothing in any repository; your report goes to
+`/tmp/claude-1000/s/398352668150/scratchpad/audit-1010/report.md` (make the directory; grow the file as you go). Hand back its path, the verdict and the blocking items. Never call the advisor. M4.7's session runs Silicon on this machine: at most 2 verifier runs of yours at once.
+
+cerastes tree: `/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m5b` (`W`; HEAD `12b6ef27`, the pin checked out at `76cfd06573`; build in `W/build`; frozen binaries in `W/build/m5b/s1b/bin-new`, and those of `main`'s code before both changes in `bin-base`, each with a `cerastes-fe.sh`).
+Fork clone: `C=/home/matt/Documents/cerastes/edg-compiler` (read with `git -C $C show`).
+
+**Part 1, the pin.** `git -C $C diff f6ef17b29e 76cfd06573 -- src` (and `0fb5ec0fc8..23c58997bf` for M4.7's pin). The same lines were audited on the merged fork (`dec7d447a6`; `W/build/m5b/s1/auditor-report-q.md`, `-q2.md`); new is the base they stand on now, without the upstream merge and without commits Q and R.
+The record: `W/internal/decisions/0007-edg-attribute-registration.md`, "Amendment (2026-12-23, M5b)".
+- Is there a place at the pin where the fix does something else than at the tip: another caller of `attach_decl_attributes_to_entity` or `start_secondary_declarator`, a path of later declarators that does not go through them (a member declaration list, `for` init, block scope, C with an old-style list, a parameter-declaration-clause,
+  a template, a friend list, a declaration cached and parsed again), a field that is copied or cleared elsewhere, `copy_attribute` or `find_registered_attr_account_entry` behaving differently?
+- Can a contract, a marker (`pure`, `predicate`, `owning`, `decreases`, `ghost`, `not_invalidating`, whatever `W/src/backend/register_attributes.cpp` registers) now be given to a declarator that must not have it, twice, or to the wrong entity, so that cerastes **accepts and verifies** something? Is any contract still lost silently: first declarator, later ones, a leading and a trailing part mixed?
+  Attack with programs through `bin-new` and compare with `bin-base` (a real wrong verification through Silicon is the strongest finding).
+**Part 2, 747 beside S16.** `git -C W show 036bf98a -- src internal doc` was audited on M4.7's branch and proved on `main` before S16; it is now merged with S16's code (`git -C W log --oneline -8`), without a textual conflict. S16 changed what a caller learns from a function without a body beside `owning` parameters (record 0055 item 3, 0054 item 7).
+- Read the join in `src/backend/encode.cpp`: the test of `call_without_contract` at every call, against every new reader of S16. Is there a call of a function without a contract that is still accepted (structure in the signature, a marker, by value, through a pointer to pointer, a result of structure type, a C++ operator, a member function, a function declared at block scope, a call inside a contract, a loop invariant, a
+  global's initializer, a `static` local's)? Is the refusal skipped anywhere because an `owning` parameter or function counts as a contract (record 0040 item 3, 0047 item 5), so that the caller keeps something false?
+A finding through which a wrong program verifies is **blocking**; an over-refusal of a program that `bin-base` verifies correctly is a should-fix with the program. Report: numbered, file:line, severity, what you ran and what you did not look at.
