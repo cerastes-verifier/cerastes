@@ -1,0 +1,14 @@
+== gcc 16
+local_class_in_rescanned_lambda.cpp: In lambda function:
+local_class_in_rescanned_lambda.cpp:3:55: error: types may not be defined in ‘decltype’ expressions [-Wtemplate-body]
+    3 | template<class T> auto f(T) -> decltype([] { struct L { bool b = true; }; static_assert(L().b); return 1; }());
+(rc 2)
+== clang 21
+rc=0
+== fork (m5b-r at 37694e3910)
+"local_class_in_rescanned_lambda.cpp", line 3: error: static assertion failed
+  template<class T> auto f(T) -> decltype([] { struct L { bool b = true; }; static_assert(L().b); return 1; }());
+                                                                            ^
+
+1 error detected in the compilation of "local_class_in_rescanned_lambda.cpp".
+rc=2

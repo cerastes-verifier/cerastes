@@ -1,0 +1,11 @@
+== gcc 16
+rc=0
+== clang 21
+rc=0
+== fork (m5b-r at fe7558c42c)
+"concept_lambda_requires_param.cpp", line 4: error: static assertion failed
+  static_assert(KL<int>);
+  ^
+
+1 error detected in the compilation of "concept_lambda_requires_param.cpp".
+rc=2

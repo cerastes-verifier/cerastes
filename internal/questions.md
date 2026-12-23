@@ -3471,3 +3471,42 @@ changes in M5b's three fork sessions):
   mixed set in cerastes today, so nothing is open before that refusal is lifted.
 - **The planning ran no spike and built nothing.** One cold read (a read-only agent):
   `internal/pending/m5b/planning/cold-read.md`, with what the plan did with each finding.
+
+## M5b session 1 (2026-12-23; numbers 1010 on)
+
+**Asked of the owner** (push and text at 04:47Z, 15 minutes; the answers are below each):
+- **1010. What `main` does about a contract that EDG drops silently, until the pin moves** (**unsound on `main`**, a rare
+  form). `void aa(void) CERASTES_REQUIRES(g > 0); CERASTES_REQUIRES(g > 0) void aa(void), bb(void) CERASTES_ENSURES(1);`:
+  `bb` loses its `requires` (seen in the Viper: the caller has no check; Silicon not run). It needs the contract in front
+  of a declaration of two functions, the first already declared with the same contract, and another clause on the second.
+  The fork's fix (`internal/pending/m5b/record-drafts.md` 1) arrives with the pin move. Options: (a) state it as an
+  unsound known gap; (b) cerastes refuses a function declared second or later in one declaration (EDG's IL flag
+  `is_decl_after_first_in_comma_list`, TRUE on `bb`; a small check with tests in S16, M4.7 or a short session; a rough
+  search found no test or example that would change); (c) an early pin move. Recommended: (b); without an answer (a).
+  **No answer in 15 minutes: (a), the default. It fails open: `main` stays unsound in this form. (b) is asked again in the
+  handoff's §8.**
+- **1011. Two more fork changes for M5b, relayed by M4.7's session** (its questions 744 and 745;
+  `internal/pending/m5b/s1/probes/fork-asks/`): (744) a typedef of a pointer to a function type declared twice with
+  different contracts is an error (today the second list vanishes silently); (745) a contract may name a place of a
+  structure completed later (fail closed today). Recommended: 744 in session 2, 745 in session 3 or the fourth after a
+  table that says whether EDG can parse the argument late.
+  **No answer in 15 minutes: planned as recommended; nothing is built before session 2, which asks again.**
+
+**Settled with the advisor** (`internal/pending/m5b/s1/reports/advisor-report-1.md`), for the owner's review:
+- **1012. The fix of 1010's hole is a fork commit of session 1** (outside the plan's list; before commit Q).
+- **1013. T-Q's defaults** (fail closed): a predeclared function is never "first", used or not; "first" is decided by a new
+  bit of the declaration, whose default is the error. In builds that defer the scan of template bodies (EDG's stock
+  build in clang mode, not cerastes's configuration) a mark between a template's definition and its instantiation is
+  accepted; nothing can have been evaluated before it.
+- **1014. R2 also refuses what the rescan evaluates wrongly** (fail closed): a requires-expression in a contract's lambda,
+  a lambda in a contract's requires-expression, a class or union definition, an enumeration and a default argument in
+  such a lambda. The list stays a list; M5 has a named precondition before it accepts a lambda in a template's contract
+  (`internal/notes/m5b.md`, "Owed by M5").
+- **1015. Three findings older than M5b become fork commits of session 2** (none reachable in cerastes today): a virtual
+  destructor whose override forbids constant evaluation; spec-only code run by constant evaluation in a GNU statement
+  expression; a template's contract that is not converted to `bool`.
+- **1002, used:** the three `GH-postfunc-subst-error` recordings were not re-made; R1 restores the recorded output.
+
+**Settled by the orchestrator:** `#pragma GCC ivdep` is a named refusal owed by the pin move (the plan's rule for table T-U;
+`internal/notes/m5b.md`, "Owed by the pin move" 1); lanes are assembled Q first, then R; `RAF_NO_CONSTANT_EVALUATION`'s limit in
+EDG's GNU and Microsoft modes is stated, not fixed (cerastes emulates clang).
