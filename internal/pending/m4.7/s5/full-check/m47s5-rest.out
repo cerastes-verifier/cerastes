@@ -1,0 +1,7 @@
+2026-12-23T22:37:40Z the check ended with exit 1
+FAIL  tests/memory/negative/fnptr_str_compare_claims.c [c23]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 300 seconds (--timeout)
+2026-12-23T22:37:40Z the later stages start
+2026-12-23T23:38:36Z the later stages ended with exit 0
+2026-12-23T23:42:17Z alone, tests/memory/negative/fnptr_str_compare_claims.c : exit 0: 2 passed, 0 failed, 0 skipped
+DONE

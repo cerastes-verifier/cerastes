@@ -1,0 +1,5 @@
+build/vpr: run 20261223T233838Z-7d10bde0, 2 files expected
+PASS  tests/memory/negative/fnptr_str_compare_claims.c [c23]
+PASS  tests/memory/negative/fnptr_str_compare_claims.c [c++20]
+
+2 passed, 0 failed, 0 skipped
