@@ -1,0 +1,166 @@
+32	not.wellformed	internal	t.c	3	19	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+32	postcondition.violated	internal	t.c	3	19	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+33	not.wellformed	internal	t.c	3	19	internal check: well-formedness of the trusted contract of program_start for `NAME`
+33	postcondition.violated	internal	t.c	3	19	internal check: Silicon's own check of the trusted contract of program_start for `NAME`
+34	not.wellformed	internal	t.c	3	19	internal check: well-formedness of the trusted contract of program_start for `NAME`
+34	postcondition.violated	internal	t.c	3	19	internal check: Silicon's own check of the trusted contract of program_start for `NAME`
+35	not.wellformed	internal	t.c	3	19	internal check: well-formedness of the trusted contract of program_start for `NAME`
+35	postcondition.violated	internal	t.c	3	19	internal check: Silicon's own check of the trusted contract of program_start for `NAME`
+36	not.wellformed	internal	t.c	3	19	internal check: well-formedness of the trusted contract of program_start for `NAME`
+36	postcondition.violated	internal	t.c	3	19	internal check: Silicon's own check of the trusted contract of program_start for `NAME`
+37	not.wellformed	internal	t.c	3	19	internal check: well-formedness of the trusted contract of program_start for `NAME`
+37	postcondition.violated	internal	t.c	3	19	internal check: Silicon's own check of the trusted contract of program_start for `NAME`
+38	not.wellformed	internal	t.c	3	19	internal check: well-formedness of the trusted contract of program_start for `NAME`
+38	postcondition.violated	internal	t.c	3	19	internal check: Silicon's own check of the trusted contract of program_start for `NAME`
+39	not.wellformed	internal	t.c	3	19	internal check: well-formedness of the trusted contract of program_start for `NAME`
+39	postcondition.violated	internal	t.c	3	19	internal check: Silicon's own check of the trusted contract of program_start for `NAME`
+40	not.wellformed	internal	t.c	3	19	internal check: well-formedness of the trusted contract of program_start for `NAME`
+40	postcondition.violated	internal	t.c	3	19	internal check: Silicon's own check of the trusted contract of program_start for `NAME`
+45	not.wellformed	internal	t.c	7	5	internal check: well-formedness of the contract of `of_param_offset`
+46	not.wellformed	internal	t.c	7	5	internal check: well-formedness of the contract of `of_param_offset`
+47	not.wellformed	internal	t.c	7	5	internal check: well-formedness of the contract of `of_param_offset`
+48	not.wellformed	internal	t.c	7	5	internal check: well-formedness of the contract of `of_param_offset`
+49	not.wellformed	internal	t.c	7	5	internal check: well-formedness of the contract of `of_param_offset`
+50	not.wellformed	internal	t.c	8	5	internal check: well-formedness of the contract of `of_param_offset`
+51	not.wellformed	internal	t.c	8	5	internal check: well-formedness of the contract of `of_param_offset`
+52	not.wellformed	internal	t.c	8	5	internal check: well-formedness of the contract of `of_param_offset`
+53	not.wellformed	internal	t.c	8	5	internal check: well-formedness of the contract of `of_param_offset`
+54	not.wellformed	internal	t.c	8	5	internal check: well-formedness of the contract of `of_param_offset`
+55	not.wellformed	internal	t.c	8	5	internal check: well-formedness of the contract of `of_param_offset`
+56	not.wellformed	internal	t.c	8	5	internal check: well-formedness of the contract of `of_param_offset`
+57	not.wellformed	internal	t.c	8	5	internal check: well-formedness of the contract of `of_param_offset`
+58	not.wellformed	internal	t.c	8	5	internal check: well-formedness of the contract of `of_param_offset`
+59	not.wellformed	internal	t.c	8	5	internal check: well-formedness of the contract of `of_param_offset`
+60	not.wellformed	internal	t.c	7	5	internal check: well-formedness of the contract of `of_param_offset`
+60	postcondition.violated	internal	t.c	7	5	internal check: Silicon's own check of the postcondition of `of_param_offset`
+61	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `of_param_offset`
+61	postcondition.violated	internal	t.c	9	5	internal check: Silicon's own check of the postcondition of `of_param_offset`
+62	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `of_param_offset`
+62	postcondition.violated	internal	t.c	9	5	internal check: Silicon's own check of the postcondition of `of_param_offset`
+63	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `of_param_offset`
+63	postcondition.violated	internal	t.c	9	5	internal check: Silicon's own check of the postcondition of `of_param_offset`
+64	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `of_param_offset`
+64	postcondition.violated	internal	t.c	9	5	internal check: Silicon's own check of the postcondition of `of_param_offset`
+65	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `of_param_offset`
+65	postcondition.violated	internal	t.c	9	5	internal check: Silicon's own check of the postcondition of `of_param_offset`
+66	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `of_param_offset`
+66	postcondition.violated	internal	t.c	9	5	internal check: Silicon's own check of the postcondition of `of_param_offset`
+67	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `of_param_offset`
+67	postcondition.violated	internal	t.c	9	5	internal check: Silicon's own check of the postcondition of `of_param_offset`
+68	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `of_param_offset`
+68	postcondition.violated	internal	t.c	9	5	internal check: Silicon's own check of the postcondition of `of_param_offset`
+69	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `of_param_offset`
+69	postcondition.violated	internal	t.c	9	5	internal check: Silicon's own check of the postcondition of `of_param_offset`
+84	assert.failed	null-dereference	t.c	11	18	adds to `s`, which may be null
+85	assert.failed	lifetime	t.c	11	18	uses `s` after the object it points to may have ended
+86	assert.failed	out-of-bounds	t.c	11	18	forms `s + i` before the start or beyond one past the end of the object `s` points into
+87	assert.failed	overflow	t.c	11	25	unsigned `unsigned long` subtraction may overflow (cerastes does not wrap)
+90	assert.failed	permission	t.c	11	15	calls `first`, which needs to read `(s + i)[0..n - i)`, without the permission to read it
+91	assert.failed	permission	t.c	11	15	calls `first`, which needs to read `(s + i)[0..n - i)`, without the permission to read it
+92	assert.failed	permission	t.c	11	15	calls `first`, which needs to read `(s + i)[0..n - i)`, without the permission to read it
+94	assert.failed	permission	t.c	11	15	calls `first`, which needs to read `(s + i)[0..n - i)`, without the permission to read it
+95	assert.failed	permission	t.c	11	15	calls `first`, which needs to read `(s + i)[0..n - i)`, without the permission to read it
+96	assert.failed[insufficient.permission]	permission	t.c	11	15	calls `first`, which needs to read `(s + i)[0..n - i)`, without the permission to read it
+97	assert.failed[insufficient.permission]	permission	t.c	11	15	calls `first`, which needs to read `(s + i)[0..n - i)`, without the permission to read it
+98	assert.failed	uninitialized	t.c	11	15	passes `s + i` to `first`, whose parameter `a` needs every element of `a[0..n)` to have a value; it may not have one here
+99	assert.failed	permission	t.c	11	15	calls `first`, which needs to read `(s + i)[0..n - i)`, without the permission to read it
+100	assert.failed	permission	t.c	11	15	calls `first`, which needs to read `(s + i)[0..n - i)`, without the permission to read it
+101	assert.failed	lifetime	t.c	11	18	uses `s + i` after the object it points to may have ended
+102	assert.failed	precondition	t.c	11	15	the precondition of `first` may not hold	t.c:5:this is the requirement of `first`
+103	call.precondition	internal	t.c	11	15	internal check: Silicon's own check of the precondition of `first`
+105	assert.failed[insufficient.permission]	permission	t.c	11	3	returns without the permission to read `s[0..n)` it borrowed	t.c:9:this is the postcondition
+106	assert.failed[insufficient.permission]	permission	t.c	11	3	returns without the permission to read `s[0..n)` it borrowed	t.c:9:this is the postcondition
+107	assert.failed	permission	t.c	11	3	returns without the permission to read `s[0..n)` it borrowed	t.c:9:this is the postcondition
+108	assert.failed	permission	t.c	11	3	returns without the permission to read `s[0..n)` it borrowed	t.c:9:this is the postcondition
+109	assert.failed	permission	t.c	11	3	returns without the permission to read `s[0..n)` it borrowed	t.c:9:this is the postcondition
+110	assert.failed	permission	t.c	11	3	returns without the permission to read `s[0..n)` it borrowed	t.c:9:this is the postcondition
+112	assert.failed	missing-return	t.c	12	1	control may reach the end of `of_param_offset` without returning a value
+118	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `of_name`
+119	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `of_name`
+120	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `of_name`
+121	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `of_name`
+122	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `of_name`
+123	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `of_name`
+124	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `of_name`
+125	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `of_name`
+126	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `of_name`
+127	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `of_name`
+127	postcondition.violated	internal	t.c	13	5	internal check: Silicon's own check of the postcondition of `of_name`
+128	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `of_name`
+128	postcondition.violated	internal	t.c	13	5	internal check: Silicon's own check of the postcondition of `of_name`
+129	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `of_name`
+129	postcondition.violated	internal	t.c	13	5	internal check: Silicon's own check of the postcondition of `of_name`
+130	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `of_name`
+130	postcondition.violated	internal	t.c	13	5	internal check: Silicon's own check of the postcondition of `of_name`
+131	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `of_name`
+131	postcondition.violated	internal	t.c	13	5	internal check: Silicon's own check of the postcondition of `of_name`
+132	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `of_name`
+132	postcondition.violated	internal	t.c	13	5	internal check: Silicon's own check of the postcondition of `of_name`
+133	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `of_name`
+133	postcondition.violated	internal	t.c	13	5	internal check: Silicon's own check of the postcondition of `of_name`
+134	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `of_name`
+134	postcondition.violated	internal	t.c	13	5	internal check: Silicon's own check of the postcondition of `of_name`
+135	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `of_name`
+135	postcondition.violated	internal	t.c	13	5	internal check: Silicon's own check of the postcondition of `of_name`
+144	assert.failed	out-of-bounds	t.c	15	16	forms `&NAME[0]` beyond one past the end of `NAME`
+147	assert.failed	permission	t.c	15	15	calls `first`, which needs to read `NAME[0..4)`, without the permission to read it
+148	assert.failed	permission	t.c	15	15	calls `first`, which needs to read `NAME[0..4)`, without the permission to read it
+149	assert.failed	permission	t.c	15	15	calls `first`, which needs to read `NAME[0..4)`, without the permission to read it
+151	assert.failed	permission	t.c	15	15	calls `first`, which needs to read `NAME[0..4)`, without the permission to read it
+152	assert.failed	permission	t.c	15	15	calls `first`, which needs to read `NAME[0..4)`, without the permission to read it
+153	assert.failed[insufficient.permission]	permission	t.c	15	15	calls `first`, which needs to read `NAME[0..4)`, without the permission to read it
+154	assert.failed[insufficient.permission]	permission	t.c	15	15	calls `first`, which needs to read `NAME[0..4)`, without the permission to read it
+155	assert.failed	uninitialized	t.c	15	15	passes `NAME` to `first`, whose parameter `a` needs every element of `a[0..n)` to have a value; it may not have one here
+156	assert.failed	permission	t.c	15	15	calls `first`, which needs to read `NAME[0..4)`, without the permission to read it
+157	assert.failed	permission	t.c	15	15	calls `first`, which needs to read `NAME[0..4)`, without the permission to read it
+158	assert.failed	precondition	t.c	15	15	the precondition of `first` may not hold	t.c:5:this is the requirement of `first`
+159	call.precondition	internal	t.c	15	15	internal check: Silicon's own check of the precondition of `first`
+161	assert.failed[insufficient.permission]	permission	t.c	15	3	`of_name` does not give back the share of the read-only array `NAME` it holds (record 0075 item 9)
+162	assert.failed[insufficient.permission]	permission	t.c	15	3	`of_name` does not give back the share of the read-only array `NAME` it holds (record 0075 item 9)
+163	assert.failed	permission	t.c	15	3	`of_name` does not give back the share of the read-only array `NAME` it holds (record 0075 item 9)
+165	assert.failed	missing-return	t.c	16	1	control may reach the end of `of_name` without returning a value
+172	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `first`
+173	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `first`
+174	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `first`
+175	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `first`
+176	not.wellformed	internal	t.c	5	5	internal check: well-formedness of the contract of `first`
+177	not.wellformed	internal	t.c	5	5	internal check: well-formedness of the contract of `first`
+178	not.wellformed	internal	t.c	5	5	internal check: well-formedness of the contract of `first`
+179	not.wellformed	internal	t.c	5	5	internal check: well-formedness of the contract of `first`
+180	not.wellformed	internal	t.c	5	5	internal check: well-formedness of the contract of `first`
+181	not.wellformed	internal	t.c	5	5	internal check: well-formedness of the contract of `first`
+182	not.wellformed	internal	t.c	5	5	internal check: well-formedness of the contract of `first`
+183	not.wellformed	internal	t.c	5	5	internal check: well-formedness of the contract of `first`
+184	not.wellformed	internal	t.c	5	5	internal check: well-formedness of the contract of `first`
+185	not.wellformed	internal	t.c	5	5	internal check: well-formedness of the contract of `first`
+186	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `first`
+186	postcondition.violated	internal	t.c	4	5	internal check: Silicon's own check of the postcondition of `first`
+187	not.wellformed	internal	t.c	6	5	internal check: well-formedness of the contract of `first`
+187	postcondition.violated	internal	t.c	6	5	internal check: Silicon's own check of the postcondition of `first`
+188	not.wellformed	internal	t.c	6	5	internal check: well-formedness of the contract of `first`
+188	postcondition.violated	internal	t.c	6	5	internal check: Silicon's own check of the postcondition of `first`
+189	not.wellformed	internal	t.c	6	5	internal check: well-formedness of the contract of `first`
+189	postcondition.violated	internal	t.c	6	5	internal check: Silicon's own check of the postcondition of `first`
+190	not.wellformed	internal	t.c	6	5	internal check: well-formedness of the contract of `first`
+190	postcondition.violated	internal	t.c	6	5	internal check: Silicon's own check of the postcondition of `first`
+191	not.wellformed	internal	t.c	6	5	internal check: well-formedness of the contract of `first`
+191	postcondition.violated	internal	t.c	6	5	internal check: Silicon's own check of the postcondition of `first`
+192	not.wellformed	internal	t.c	6	5	internal check: well-formedness of the contract of `first`
+192	postcondition.violated	internal	t.c	6	5	internal check: Silicon's own check of the postcondition of `first`
+193	not.wellformed	internal	t.c	6	5	internal check: well-formedness of the contract of `first`
+193	postcondition.violated	internal	t.c	6	5	internal check: Silicon's own check of the postcondition of `first`
+194	not.wellformed	internal	t.c	6	5	internal check: well-formedness of the contract of `first`
+194	postcondition.violated	internal	t.c	6	5	internal check: Silicon's own check of the postcondition of `first`
+195	not.wellformed	internal	t.c	6	5	internal check: well-formedness of the contract of `first`
+195	postcondition.violated	internal	t.c	6	5	internal check: Silicon's own check of the postcondition of `first`
+200	not.wellformed	internal	t.c	7	5	internal check: well-formedness of the contract of `of_param_offset (well-formedness)`
+201	not.wellformed	internal	t.c	7	5	internal check: well-formedness of the contract of `of_param_offset (well-formedness)`
+202	not.wellformed	internal	t.c	7	5	internal check: well-formedness of the contract of `of_param_offset (well-formedness)`
+203	not.wellformed	internal	t.c	7	5	internal check: well-formedness of the contract of `of_param_offset (well-formedness)`
+204	not.wellformed	internal	t.c	7	5	internal check: well-formedness of the contract of `of_param_offset (well-formedness)`
+205	not.wellformed	internal	t.c	7	5	internal check: well-formedness of the contract of `of_param_offset (well-formedness)`
+213	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `first (well-formedness)`
+214	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `first (well-formedness)`
+215	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `first (well-formedness)`
+216	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `first (well-formedness)`
+217	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `first (well-formedness)`

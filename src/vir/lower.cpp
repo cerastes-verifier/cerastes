@@ -29,6 +29,7 @@
 #include <set>
 #include <tuple>
 
+#include "check.h"
 #include "dec.h"
 
 namespace cerastes::vir {
@@ -73,6 +74,15 @@ std::string method_name(const Function& f)
     {
         return std::string("pg_") + (f.direct_form ? std::string("unf") : sanitize(f.c_name)) + "__" +
                std::to_string(f.id);
+    }
+    // record 0076 item 5: the dispatcher and the trusted method of a function type, under stems no C name can have (every method of a C function starts `f_`)
+    if (f.fn_dispatch != nullptr)
+    {
+        return "fnptr_call_" + std::to_string(f.fn_dispatch->id);
+    }
+    if (f.fn_ext != nullptr)
+    {
+        return "fnptr_ext_" + std::to_string(f.fn_ext->id);
     }
     // record 0071 item 2: a list predicate cerastes writes is `PL_<name>__<id>` (`P_` is a user's, which no `PL_` name equals)
     return (f.pure        ? "pf_"
@@ -240,6 +250,19 @@ E range_obligation(const E& v, const IntType& t)
 // ---------------------------------------------------------------------------------------------------------------
 // Contracts with pointers (decision 0037): structural helpers over lowered expressions
 // ---------------------------------------------------------------------------------------------------------------
+
+// A pointer to a function, positively (record 0076 item 2).
+bool is_fn_pointer(const Type& t)
+{
+    return t.is_int() && t.int_type != nullptr && t.int_type->is_fn;
+}
+
+// A cell or a value of type `t` is stated no range: a `bool`, and a pointer to a function, whose value is null, a function's number or any other integer (record 0076 items 2 and 9: no
+// fact about it anywhere, in trusted rows either).  `dec::range_of` on a function type throws, so a site that asks and should not have is an internal error, never a range.
+bool no_range(const Type& t)
+{
+    return t.is_bool() || is_fn_pointer(t);
+}
 
 // Structural equality of two lowered expressions (a null is "true", equal only to a null).
 bool same_expr(const E& a, const E& b)
@@ -990,7 +1013,9 @@ public:
             // every read `pure` function has its definition check, a contract or not (record 0062 item 9: its body is a clause)
             // a read predicate has no contract to check (record 0069 item 2: its one `requires` is its body, and the body holds no operation)
             // the entry's synthetic clause (record 0075 item 17) is no contract of the user's: it alone selects nothing
-            if (!f.predicate && (f.pure || has_user_requires(f) || !f.ensures_.empty() || !f.decreases_.empty()))
+            // record 0076 item 5: the type's contract is checked for well-formedness once (on the trusted method), never on the dispatcher, whose one other clause is `fp != NULL`
+            if (!f.predicate && f.fn_dispatch == nullptr &&
+                (f.pure || has_user_requires(f) || !f.ensures_.empty() || !f.decreases_.empty()))
             {
                 wf_method(f);
             }
@@ -2186,7 +2211,7 @@ private:
 
     // The row group of an array global in `program_start` (decision 0063 items 9 and 15), each row its own `ensures`, in this order: the two quantified permissions over `[0, N)`;
     // the flags, every one true; the values (known: one conjunct per listed element, then one quantifier for the zero rest; unknown: the element range, or `WF`, as one
-    // quantifier, none for a `bool`); the liveness cell.
+    // quantifier, none for a `bool` or a pointer to a function); the liveness cell.
     template <class Clause>
     void array_global_start_rows(const Global& g, low::LMethod& m, const Clause& clause)
     {
@@ -2585,6 +2610,11 @@ private:
             if (members[comp[i]] > 1 || self)
             {
                 on_cycle_.insert(&f);
+                if (f.fn_dispatch != nullptr)
+                {
+                    internal_error(f.loc,
+                                   "a recursion through a function pointer reached lowering (record 0076 item 7)");
+                }
             }
         }
     }
@@ -3581,6 +3611,10 @@ private:
                                       " reached the dummy value of a scalar (record 0074 item 11, T4)");
             return low::int_lit("0");
         }
+        if (v.type.int_type->is_fn)
+        {
+            return low::int_lit("0"); // record 0076 item 2: the null pointer; a function pointer has no range
+        }
         const dec::Range r {dec::range_of(*v.type.int_type)};
         return low::int_lit(dec::in_range("0", r) ? "0" : r.lo);
     }
@@ -3687,6 +3721,22 @@ private:
             return "bool";
         }
         const IntType& it {*t.int_type};
+        if (it.is_fn)
+        {
+            // record 0076 item 9: a cell of a pointer to a function, one family per function type, numbered as an enumeration's
+            auto found {fn_suffix_.find(&it)};
+            if (found == fn_suffix_.end())
+            {
+                std::string name {"fn_" + std::to_string(fn_suffix_.size() + 1U) + "_" + sanitize(it.fn->c_name)};
+                const size_t us {name.rfind("__")};
+                if (us != std::string::npos && name.find_first_not_of("0123456789", us + 2U) == std::string::npos)
+                {
+                    name += "_e";
+                }
+                found = fn_suffix_.emplace(&it, std::move(name)).first;
+            }
+            return found->second;
+        }
         if (it.is_enum)
         {
             auto found {enum_suffix_.find(&it)};
@@ -6186,7 +6236,7 @@ private:
                          low::bin(low::BinOp::Le, low::bin(low::BinOp::Add, off != nullptr ? plus(lo, off) : lo, count),
                                   low::dom("len", {block_of(ptr)})));
     }
-    // The element type's range over the value `v` (an integer type's range, WF of a pointer element, nothing for a `bool`): null for none.
+    // The element type's range over the value `v` (an integer type's range, WF of a pointer element, nothing for a `bool` or a pointer to a function, `no_range`): null for none.
     E element_range(const E& v, const Type& t)
     {
         if (t.is_ptr())
@@ -6209,7 +6259,7 @@ private:
                 "a sequence reached the range of one element type (record 0074 item 1: a sequence is never in memory)");
             return E();
         }
-        return t.is_bool() ? E() : range_check(v, *t.int_type);
+        return no_range(t) ? E() : range_check(v, *t.int_type);
     }
 
     // Leaving the scope of an array local (decision 0059 item 6): a marked range row per field ("the address of an element may still be in use": `lifetime`), the
@@ -7509,6 +7559,11 @@ private:
         {
             return; // a contract has no heap and no liveness to check (decision 0037 item 7)
         }
+        if (in_dispatcher())
+        {
+            // record 0076 item 5: a dispatcher only passes its parameters and a result on; the caller through the type draws the use rows at the call, and every implementer its own
+            return;
+        }
         if (address_or_null(operand))
         {
             return;
@@ -8234,6 +8289,7 @@ private:
         // `Perm` result of the method, numbered
         // from `nreq` in evaluation order (its `amount` is `nreq + j`).
         int nout {0};
+        const Function* fn {nullptr}; // the function whose contract this is
     };
 
     // Decision 0045 item 2 (places reached through loads or pointer leaves): every distinct (root, via) of a contract place gets a per-function DERIVED key
@@ -8695,6 +8751,7 @@ private:
             return it->second;
         }
         FnAtoms fa;
+        fa.fn = &f;
         fa.sites = contract_atoms(f);
         for (size_t i {0U}; i < fa.sites.size(); ++i)
         {
@@ -9230,7 +9287,7 @@ private:
         {
             return wf_expr(cell_value(c.recv, c.type), &c.type);
         }
-        return c.type.is_bool() ? E() : range_check(cell_value(c.recv, c.type), *c.type.int_type);
+        return no_range(c.type) ? E() : range_check(cell_value(c.recv, c.type), *c.type.int_type);
     }
     // `owns_block(p)` as a conjunction, in the shape S36 verified: the block part (`block_head`: the token, the liveness cell at full permission), the lengths, then per leaf
     // full permission to the value and the flag and `flag ==> range`, then (`Plain`) the flags.  `Uninit`: no flag (a `ref_to_uninit` pointer's block: malloc's and free's);
@@ -9363,7 +9420,7 @@ private:
             {
                 r = low::and_(r, kept_arr_row(al, kept_guard));
             }
-            if (!et.is_bool())
+            if (!no_range(et))
             {
                 r = low::and_(r, arr_quant(al.first, al.count,
                                            [&](const E& slot)
@@ -9772,7 +9829,7 @@ private:
                     : value_stem.empty() ? who_needs + " " + part + " to have a value; it may not have one here"
                                          : value_stem + ", while " + part + " has no value");
             }
-            if (!et.is_bool())
+            if (!no_range(et))
             {
                 (*adda)(
                     "internal", al.first,
@@ -9930,6 +9987,12 @@ private:
     E link_leaf(const Function& pred, const PredicateBody::Link& link, const E& p)
     {
         return member_leaf(pred, link.member, link.loc, "link of the nested instance", p);
+    }
+    // Record 0076 item 9 (question 722 (b)): the condition of a member clause `p->m != NULL` over the pointer `p`: the value of the cell of `m`, a pointer to a function (0 is null)
+    E member_clause_condition(const Function& pred, const PredicateBody::MemberClause& c, const E& p)
+    {
+        return low::bin(low::BinOp::Ne, member_leaf(pred, c.member, c.loc, "member of a member clause", p),
+                        low::int_lit("0"));
     }
 
     // Record 0073 item 2 (Part P): the member of `pred`'s node that payload `k` names, or null when the payload is malformed (a user's predicate has none: question 565; the member out of range, no owning pointer
@@ -10136,6 +10199,11 @@ private:
                 body = low::and_(body, clause_condition(c, leaf));
             }
         }
+        // record 0076 item 9: the clauses over the block's own members stand after the getter clauses, inside the predicate's guard
+        for (const PredicateBody::MemberClause& c : f.pbody.member_clauses)
+        {
+            body = low::and_(body, member_clause_condition(f, c, p));
+        }
         if (f.pbody.nullable)
         {
             body = low::implies(low::bin(low::BinOp::Ne, p, low::null_()), body);
@@ -10243,7 +10311,15 @@ private:
         cold_ = true;
         // record 0070 item 9: in a loop's invariant the arguments are the parameters' entry values (`Formal`), which only a contract's environment binds; Viper's `old` freezes the heap, not variables
         const Env in_loop {cmode_ == CMode::Inv ? contract_env() : Env {}};
+        // record 0076 item 13: under `cerastes_old_value`, the read of `*n` of an application is inside the one `old(..)` below (never an `old` of its own as well)
+        bool place {false};
+        for (const Expr* x : e.a->args)
+        {
+            place = place || (x != nullptr && place_param(*x) >= 0);
+        }
+        old_depth_ += place ? 1 : 0;
         LV v {lower(*e.a, cmode_ == CMode::Inv ? in_loop : env, guard, gdep, full)};
+        old_depth_ -= place ? 1 : 0;
         cold_ = saved;
         if (cmode_ != CMode::Wf)
         {
@@ -10279,7 +10355,44 @@ private:
             const E base {root_value(*root)};
             return base == nullptr ? E {} : cell_value(chain_ref(base, {inst.a->a->index}), inst.a->type);
         }
+        if (place_param(*inst.a) >= 0)
+        {
+            // record 0076 item 13: the instance over `*n` is of the value the cell holds where the rows stand
+            const E cell {root_value(*inst.a->a)};
+            return cell == nullptr ? E {} : cell_value(cell, inst.a->type);
+        }
         return root_value(*inst.a);
+    }
+    // Record 0076 item 15: how a call spells the argument of an instance over a place: the link of `&v->m` as `v->m`, `&x` as `x` (item 17), a pointer variable `n` as `*n`
+    // (empty: the program spells no argument; the caller then says it in words)
+    static std::string place_arg_text(const Expr& arg)
+    {
+        const Expr* x {&arg};
+        while (x->a != nullptr && (x->kind == Expr::Kind::Convert || x->kind == Expr::Kind::ReportAt))
+        {
+            x = x->a;
+        }
+        if (x->kind == Expr::Kind::MemberAddr && x->a != nullptr && x->a->var != nullptr && x->a->type.is_ptr() &&
+            x->a->type.pointee != nullptr && x->a->type.pointee->is_struct() &&
+            x->a->type.pointee->struct_type != nullptr && x->index >= 0 &&
+            static_cast<size_t>(x->index) < x->a->type.pointee->struct_type->members.size())
+        {
+            return x->a->var->name + "->" +
+                   x->a->type.pointee->struct_type->members[static_cast<size_t>(x->index)].name;
+        }
+        // record 0076 item 17: `&x` of a local, whose cell is the variable: the value is spelled by the variable's name
+        if (x->kind == Expr::Kind::AddrOf && x->var != nullptr)
+        {
+            return x->var->name;
+        }
+        return x->c_text.empty() ? std::string() : "*" + x->c_text;
+    }
+    // Record 0076 item 16: the separation row of an instance over the place `*n`, `*n != NULL ==> lvloc(block_of(*n)) != lvloc(block_of(n))`: the liveness cell of the value and that of the cell differ.  It
+    // compares liveness cells, not `block_of`
+    E place_separation(const E& value, const E& cell)
+    {
+        return low::implies(low::bin(low::BinOp::Ne, value, low::null_()),
+                            low::bin(low::BinOp::Ne, live_cell(value), live_cell(cell)));
     }
     // The spelling of a list instance's argument: the instance's own `c_text` (the reader spells it as the user did), else `root->member`
     static std::string instance_arg_text(const Expr& inst, const std::string& root_text)
@@ -10301,12 +10414,24 @@ private:
         E ptr;
         std::string text;
         std::string arg {}; // record 0071: the spelling of the argument (`s->head`), for the rows of a list instance
+        // record 0076 item 15: `text` and `arg` are words, not source text (an argument the program did not spell, as in a function type's check), so no message quotes them
+        bool words {false};
         // the text as a message quotes it: a user's instance `nodes(p)` in backticks; a list's own text ("the list `s->head` owns") is a phrase with its quoted spelling inside, so it stands unquoted
         std::string quoted() const
         {
-            return pred != nullptr && is_list_predicate(*pred) ? text : "`" + text + "`";
+            return words || (pred != nullptr && is_list_predicate(*pred)) ? text : "`" + text + "`";
         }
     };
+    // Record 0076 item 16: what a failed separation row of an instance over a place says.  The row comes before the instance's own rows, so it also fails first where
+    // the instance is simply not held: the text says both
+    static std::string place_row_text(const InstRow& i)
+    {
+        if (i.words)
+        {
+            return "that pointer may point to the object that holds it, or that instance is not held here";
+        }
+        return "`" + i.arg + "` may point to the object that holds it, or " + i.quoted() + " is not held here";
+    }
     // Where the rows stand: at a call, at a return, before a loop (its invariant's instances must be held when it begins) or at its back edge (record 0070 item 10)
     enum class InstMode
     {
@@ -10721,6 +10846,7 @@ private:
     {
         std::vector<InstRow> is;
         std::vector<bool> over_leaf; // record 0073 item 14: the instance is over a loaded leaf (parallel to `is`)
+        E place_cell; // record 0076 item 13: the cell `n` of the instance over `*n` (one instance per list with a place)
         for (const InstanceSite& site : contract_instances(callee))
         {
             if (site.in_ensures || site.instance->a == nullptr)
@@ -10755,6 +10881,29 @@ private:
                         "a hand-over by a block site over a loaded leaf inside a loop whose argument the loop neither holds nor declares reached lowering (record 0073 item 14: check_program refuses it, M8)");
                     return;
                 }
+            }
+            if (const int p {root == nullptr ? place_param(arg_node) : -1}; p >= 0)
+            {
+                // record 0076 items 13 and 16: the instance of the value that the cell holds in the state of the rows, over the caller's cell
+                const size_t k {static_cast<size_t>(p)};
+                if (k >= cenv.formals.size() || cenv.formals[k] == nullptr || k >= e.args.size() ||
+                    place_cell != nullptr)
+                {
+                    internal_error(
+                        e.loc,
+                        "the cell of an instance over a place at a call is not one single value, or a second one stands in the list (record 0076 item 13)");
+                    return;
+                }
+                place_cell = cenv.formals[k];
+                const std::string text {place_arg_text(*e.args[k])};
+                const bool words {text.empty()};
+                is.push_back(InstRow {site.instance->callee, cell_value(place_cell, arg_node.type),
+                                      words ? "the instance of `" + site.instance->callee->c_name +
+                                                  "` over the pointer that the argument points to"
+                                            : instance_text(*site.instance, text),
+                                      text, words});
+                over_leaf.push_back(false);
+                continue;
             }
             if (arg_node.kind != Expr::Kind::Formal)
             {
@@ -10828,6 +10977,21 @@ private:
                         {
                             obl(full, nullptr, adep, cond, {}, meta("permission", e.loc, message), &pre.ex);
                         });
+        // record 0076 item 16: the separation row of an instance over a place, after the atom's rows and before the instance's
+        if (place_cell != nullptr)
+        {
+            if (is.size() != 1U)
+            {
+                internal_error(e.loc,
+                               "a second instance beside an instance over a place at a call (record 0076 item 13)");
+                return;
+            }
+            obl(full, nullptr, adep, place_separation(is.front().ptr, place_cell), {},
+                meta("permission", e.loc,
+                     "calls `" + callee.c_name + "`, which needs " + is.front().quoted() + ", but " +
+                         place_row_text(is.front())),
+                &pre.ex);
+        }
         // record 0071 item 8: the fold on demand of each list instance stands before the held row, as a statement of the call's place (the call stands alone, so no row can change the state)
         for (size_t k {0U}; k < is.size(); ++k)
         {
@@ -10862,6 +11026,7 @@ private:
         std::vector<InstRow> is;
         std::vector<int> clauses;
         std::vector<const Expr*> nodes;
+        E place_cell; // record 0076 item 13: the cell `n` of the instance over `*n` (one instance per list with a place)
         for (const InstanceSite& site : contract_instances(f))
         {
             if (!site.in_ensures || site.instance->a == nullptr)
@@ -10878,6 +11043,15 @@ private:
             const Expr* root {list_leaf_root(*site.instance)};
             const std::string arg_text {root != nullptr ? instance_arg_text(*site.instance, root->c_text)
                                                         : site.instance->a->c_text};
+            if (const int p {root == nullptr ? place_param(*site.instance->a) : -1}; p >= 0)
+            {
+                if (place_cell != nullptr)
+                {
+                    internal_error(at, "a second instance over a place at a return (record 0076 item 13)");
+                    return;
+                }
+                place_cell = env.formals[static_cast<size_t>(p)];
+            }
             is.push_back(InstRow {site.instance->callee, ptr, instance_text(*site.instance, arg_text), arg_text});
             clauses.push_back(site.clause);
             nodes.push_back(site.instance);
@@ -10916,6 +11090,21 @@ private:
                         {
                             emit_assert(out, cond, note_of(meta("permission", at, message), k));
                         });
+        // record 0076 item 16: the separation row of an instance over a place, after the atom's rows and before the instance's
+        if (place_cell != nullptr)
+        {
+            if (is.size() != 1U)
+            {
+                internal_error(at,
+                               "a second instance beside an instance over a place at a return (record 0076 item 13)");
+                return;
+            }
+            emit_assert(
+                out, place_separation(is.front().ptr, place_cell),
+                note_of(meta("permission", at,
+                             "promises " + is.front().quoted() + " on return, but " + place_row_text(is.front())),
+                        0U));
+        }
         // record 0071 item 8: the fold on demand of each list instance, before the held rows
         for (size_t k {0U}; k < is.size(); ++k)
         {
@@ -10970,9 +11159,28 @@ private:
                    low::ite(low::bin(low::BinOp::Gt, value_perm(cell, nodes[k]->a->type), low::no_perm()), is[k].ptr,
                             low::null_()));
         }
+        // record 0076 item 16: the exemption of an `ensures` instance over `*n` is the value the cell holds here, after the rows, kept in a snapshot for the leak row at the function's end
+        for (size_t k {0U}; k < is.size(); ++k)
+        {
+            if (place_param(*nodes[k]->a) < 0)
+            {
+                continue;
+            }
+            auto it {place_exm_.find(nodes[k])};
+            if (it == place_exm_.end())
+            {
+                it = place_exm_.emplace(nodes[k], "exm_P" + std::to_string(place_exm_.size()) + "__0").first;
+                fn_.snapshots.push_back(low::LVar {it->second, low::LType::Ref});
+            }
+            assign(out, it->second,
+                   low::ite(low::bin(low::BinOp::Gt, value_perm(place_cell, nodes[k]->a->type), low::no_perm()),
+                            is[k].ptr, low::null_()));
+        }
     }
     std::map<const Expr*, std::string>
         list_exm_; // the snapshot of each ensures list instance over a loaded leaf (record 0071 item 12)
+    std::map<const Expr*, std::string>
+        place_exm_; // the snapshot of each ensures instance over a place (record 0076 item 16)
 
     // ---- applications of getters at calls and returns (record 0069 item 8) ----
 
@@ -11013,16 +11221,20 @@ private:
                     continue;
                 }
                 const size_t k {static_cast<size_t>(site.instance->a->index)};
+                const int place {k < app->args.size() && app->args[k] != nullptr ? place_param(*app->args[k]) : -1};
                 if (k >= app->args.size() || app->args[k] == nullptr ||
-                    (app->args[k]->kind != Expr::Kind::Formal && app->args[k]->kind != Expr::Kind::Result))
+                    (app->args[k]->kind != Expr::Kind::Formal && app->args[k]->kind != Expr::Kind::Result &&
+                     (place < 0 || static_cast<size_t>(place) >= env.formals.size())))
                 {
                     internal_error(
                         app->loc,
-                        "the instance argument of a getter's application is not a parameter or the result (record 0069 item 8)");
+                        "the instance argument of a getter's application is not a parameter, the result or the place of a parameter (record 0069 item 8, record 0076 item 13)");
                     continue;
                 }
                 Full scratch;
-                const E ptr {lower(*app->args[k], env, nullptr, Deps {}, scratch).e};
+                // record 0076 item 13: `g(*n)` reads the cell of `n` in the state of the row
+                const E ptr {place >= 0 ? cell_value(env.formals[static_cast<size_t>(place)], app->args[k]->type)
+                                        : lower(*app->args[k], env, nullptr, Deps {}, scratch).e};
                 row(low::bin(low::BinOp::Gt, low::perm_of_pred(method_name(*site.instance->callee), ptr),
                              low::no_perm()),
                     who + " calls `" + (app->c_text.empty() ? app->callee->c_name : app->c_text) +
@@ -11213,6 +11425,27 @@ private:
                         "folds " + qtext + " while `" + who + "->" + lx.member_name + "` and `" + who + "->" +
                             ly.member_name + "` point to the same node");
                 }
+            }
+        }
+        if (fold)
+        {
+            // record 0076 item 9 (question 722 (b)): one row per member clause, category `fold`, after the nested instance's rows and before the payloads' (the order of the predicate's body); under the
+            // predicate's guard, so that a null instance folds.  The cell's permission and its value (`uninitialized`) are the block atom's rows above
+            const E cguard {pred.pbody.nullable ? low::bin(low::BinOp::Ne, a.e, low::null_()) : E {}};
+            for (const PredicateBody::MemberClause& c : pred.pbody.member_clauses)
+            {
+                const std::string who {arg_text.empty() ? std::string("a pointer") : arg_text};
+                low::Meta m {meta("fold", s.loc,
+                                  "folds " + qtext + " while `" + who + "->" + c.member_name + " != " +
+                                      (c.null_text.empty() ? std::string("NULL") : c.null_text) + "` may not hold")};
+                if (c.loc.known())
+                {
+                    m.has_note = true;
+                    m.note_loc = c.loc;
+                    m.note_text = "this is a value clause of `" + pred.c_name + "`";
+                }
+                E cond {member_clause_condition(pred, c, a.e)};
+                emit_assert(out, cguard ? low::implies(cguard, std::move(cond)) : std::move(cond), std::move(m));
             }
         }
         if (fold)
@@ -11501,7 +11734,7 @@ private:
         {
             return wf_expr(cell_value(p, t), &t); // WF takes the place of the range (decision 0040 item 2)
         }
-        if (!t.is_bool())
+        if (!no_range(t))
         {
             return range_obligation(cell_value(p, t), *t.int_type);
         }
@@ -11512,13 +11745,7 @@ private:
     // element
     static const Type& site_pointee(const AtomSite& s)
     {
-        const Type& t {*s.atom->a->type.pointee};
-        // decision 0064 item 13 (Part E, slice 2c): a row parameter's atom (`owns_range(a, n)` over rows) has the ROW as its element, whatever the row's own element is
-        if (t.is_array() && s.atom->a->kind == Expr::Kind::Formal)
-        {
-            return t;
-        }
-        return t.is_array() && t.element != nullptr ? *t.element : t;
+        return atom_pointee(*s.atom);
     }
     // The atom names a global or `static` array as a whole (`owns(g)`, `reads(g)`: Builder::global_atom builds them as range atoms over the array's address, count N)
     static bool site_array(const AtomSite& s)
@@ -12512,6 +12739,24 @@ private:
         return r;
     }
 
+    // Record 0076 item 8 (record 0052 item 2a): on a function without a body, and on the dispatcher of a function type (whose outputs are what a call through the type returns; question 737),
+    // an implicit atom of a `static` local covers only when the local is handed out (`static_handed_out`, the encoder's and check_program's own test); the borrow of an `owning`
+    // parameter, and every other function with a body, as before
+    bool may_cover(const FnAtoms& fa, const AtomSite& j)
+    {
+        const Global* s {static_of_implicit(*j.atom)};
+        if (s == nullptr || (fa.fn->body != nullptr && fa.fn->fn_dispatch == nullptr))
+        {
+            return true;
+        }
+        const auto it {handed_out_.find(s)};
+        if (it != handed_out_.end())
+        {
+            return it->second;
+        }
+        return handed_out_.emplace(s, static_handed_out(prog_, *s) != nullptr).first->second;
+    }
+
     // Decision 0052 item 2: the condition under which the output atom `k` is COVERED at a return: some IMPLICIT
     // `ensures` atom `j` (a `static` local's `owns(s)`) holds, and
     // names the place `k` names in the post-state.  An `owns` or `reads` is compared by its own cell (`&s`, the value
@@ -12519,11 +12764,16 @@ private:
     // cell of `k`), a `live` by the liveness cell.  A written atom never covers; a place reached through a step is
     // never covered (it is given); null: never covered.
     // Decision 0054 item 7: an implicit `owns(s)` of a `static` struct also covers an atom on a leaf place of `s` (`ensures(r, owns(*r))` returning `&s.x`): `res == leaf_0 ||
-    // res == leaf_1 || ...` over the leaves whose type is the atom's pointee type only (a leaf of another type would give the caller a case it cannot frame).  `*by_leaf`
-    // (null where no term is such a leaf cover) receives the disjunction of those structure atoms' terms alone, each with its atom's guard: where it is set, the atom's facts
-    // stand under `!cov` (a disjunctive cover cannot frame them), and it is the condition of `leaf_cover_read`'s routing.
-    // Record 0055 item 3, "Amended by S16": one term of `cov_of` (the implicit atom `j`, its leaf's member path, empty where `j`'s own cell covers, and the condition under which the term
-    // covers), for `closure_cover`, which asks each term whether it hands over a block; `terms` (null: not asked) receives them in the order of the disjunction.
+    // res == leaf_1 || ...` over the leaves whose type is the atom's pointee type only (a leaf of another type would give the caller a case it cannot frame).
+    // WHETHER `j` can cover `k` at all, and how, is `implicit_cover`'s answer (vir.h), which also decides which `static` locals are handed out (record 0076 item 8): on a
+    // function without a body and on a dispatcher only a handed-out local covers (`may_cover`), since no one else's permission on a local can come from such a function.
+    // Besides the cover itself, three answers, each for its own reader (null: not asked):
+    // `by_leaf` receives the disjunction of the structure atoms' leaf terms alone, each with its atom's guard, and stays null where no term is a leaf cover.  It is the condition of
+    // `leaf_cover_read`'s routing, so a cell's term is never in it: the routed value is not `*res` where a cell covers (record 0055 item 3, "The read of a covered place").
+    // `two_statics` is set where two `static` locals or more cover (record 0076 item 8).  Where it is set, or `by_leaf` is, the atom's facts stand under `!cov` (a disjunctive
+    // cover cannot frame them).
+    // `terms` receives one term of the disjunction each, in its order (record 0055 item 3, "Amended by S16": the implicit atom `j`, its leaf's member path, empty where `j`'s own cell
+    // covers, and the condition under which the term covers), for `closure_cover`, which asks each term whether it hands over a block; an atom that `may_cover` refuses has no term.
     struct CovTerm
     {
         const AtomSite* j {nullptr};
@@ -12531,53 +12781,51 @@ private:
         E cond;
     };
     E cov_of(const FnAtoms& fa, const AtomSite& k, const Env& env, E* by_leaf = nullptr,
-             std::vector<CovTerm>* terms = nullptr)
+             std::vector<CovTerm>* terms = nullptr, bool* two_statics = nullptr)
     {
         if (!k.via.empty())
         {
             return nullptr;
         }
-        const AtomKind kk {k.atom->atom};
         E r;
+        int statics {0}; // the `static` locals whose atom covers
         for (const AtomSite& j : fa.sites)
         {
-            if (!j.in_ensures || is_output(fa, j) || !j.via.empty() || !j.atom->implicit_atom)
+            if (!j.in_ensures || is_output(fa, j) || !j.via.empty() || !j.atom->implicit_atom || !may_cover(fa, j))
             {
                 continue;
             }
-            const AtomKind jk {j.atom->atom};
+            const Cover how {implicit_cover(k, j)};
             E same;
             // a leaf cover's leaves and the equality of each, for `terms`
             std::vector<std::pair<std::vector<int>, E>> leaf_eqs;
-            if (kk == AtomKind::Live)
+            if (how == Cover::Live)
             {
                 same = low::bin(
                     low::BinOp::Eq,
                     live_cell(site_root(
                         j,
-                        false /* GUARD: `k` is an output atom (every call of cov_of tests is_output first: its six calls) and `j` an implicit atom (a `static` local's owns(s)): neither is a range atom (case e2c3g1_partnerless_ensures_range_refused) */
+                        false /* GUARD: `k` is an output atom (every call of cov_of tests is_output first: its five calls) and `j` an implicit atom (a `static` local's owns(s)): neither is a range atom (case e2c3g1_partnerless_ensures_range_refused) */
                         ,
                         env)),
                     live_cell(site_root(
                         k,
-                        false /* GUARD: `k` is an output atom (every call of cov_of tests is_output first: its six calls) and `j` an implicit atom (a `static` local's owns(s)): neither is a range atom (case e2c3g1_partnerless_ensures_range_refused) */
+                        false /* GUARD: `k` is an output atom (every call of cov_of tests is_output first: its five calls) and `j` an implicit atom (a `static` local's owns(s)): neither is a range atom (case e2c3g1_partnerless_ensures_range_refused) */
                         ,
                         env)));
             }
-            else if ((jk == AtomKind::Owns || (jk == AtomKind::Reads && kk == AtomKind::Reads)) &&
-                     site_pointee(j) == site_pointee(k))
+            else if (how == Cover::Same)
             {
                 same = low::bin(
                     low::BinOp::Eq,
                     site_ref(j, false /* GUARD: same as the site_root above (output atom, implicit atom) */, env),
                     site_ref(k, false /* GUARD: same as the site_root above (output atom, implicit atom) */, env));
             }
-            else if ((jk == AtomKind::Owns || (jk == AtomKind::Reads && kk == AtomKind::Reads)) &&
-                     site_pointee(j).is_struct() && !site_pointee(k).is_struct() && j.path.empty())
+            else if (how == Cover::Leaf)
             {
                 for (const StructLeaf& l : object_leaves(*site_pointee(j).struct_type))
                 {
-                    if (!l.array && l.type == site_pointee(k))
+                    if (cover_leaf(l, site_pointee(k)))
                     {
                         const E t {low::bin(
                             low::BinOp::Eq,
@@ -12603,6 +12851,10 @@ private:
             const E g {site_guard(j, env)};
             const E term {g ? low::and_(g, same) : same};
             r = r ? low::bin(low::BinOp::Or, r, term) : term;
+            if (static_of_implicit(*j.atom) != nullptr && ++statics > 1 && two_statics != nullptr)
+            {
+                *two_statics = true;
+            }
             if (by_leaf != nullptr && !leaf_eqs.empty())
             {
                 *by_leaf = *by_leaf ? low::bin(low::BinOp::Or, *by_leaf, term) : term;
@@ -12636,7 +12888,7 @@ private:
         std::vector<E> leaves;
         for (const AtomSite& j : fa.sites)
         {
-            if (!j.in_ensures || is_output(fa, j) || !j.via.empty() || !j.atom->implicit_atom ||
+            if (!j.in_ensures || is_output(fa, j) || !j.via.empty() || !j.atom->implicit_atom || !may_cover(fa, j) ||
                 !site_pointee(j).is_struct() || !j.path.empty())
             {
                 continue;
@@ -12648,7 +12900,7 @@ private:
             }
             for (const StructLeaf& l : object_leaves(*site_pointee(j).struct_type))
             {
-                if (!l.array && l.type == t)
+                if (cover_leaf(l, t))
                 {
                     leaves.push_back(chain_ref(
                         site_ref(
@@ -12698,6 +12950,14 @@ private:
     bool site_loads(const AtomSite& s) const
     {
         return !s.via.empty() && is_derived_key(site_key(s)) && derived_of(site_key(s)).has_load;
+    }
+
+    // Whether the place of the site is reached from a `static` local (record 0076 item 8: the root's `Global::owner`, never the atom's implicit mark, which a written contract
+    // carries too, nor the fact that the root is a global)
+    bool rooted_at_static(const AtomSite& s) const
+    {
+        const int root {atom_place(*s.atom).root};
+        return key_is_global(root) && prog_.globals()[static_cast<size_t>(root - kGlobalKeyBase)].owner != nullptr;
     }
 
     // The offset of a range atom lowered like its count (record 0065 item 8): a null `e` for an absent offset or a constant zero (a hand-built atom that the Builder did not drop).
@@ -12868,7 +13128,7 @@ private:
                                      },
                                      l.cells, l.cells2));
             }
-            if (!l.type.is_bool())
+            if (!no_range(l.type))
             {
                 r = low::and_(r, range_quant(
                                      root, n.e, off.e, l.path,
@@ -12876,6 +13136,20 @@ private:
                                      {
                                          const E range {element_range(cell_value(recv, l.type), l.type)};
                                          return plain ? range : low::implies(cell_flag(recv, l.type), range);
+                                     },
+                                     l.cells, l.cells2));
+            }
+            // Record 0076 item 10, the read row.  A function pointer's cell has no range row (item 2), and without a term that reads the cells in the callee's `ensures`
+            // Silicon loses their values in a caller that lends them twice in one full expression (the integer range row above does that by accident).  The row is
+            // `v == v` over each cell and states nothing about a value: never anything else.  A read range atom that is no whole array, its `ensures` only.
+            if (site.in_ensures && !owns && !site_array(site) && is_fn_pointer(l.type))
+            {
+                r = low::and_(r, range_quant(
+                                     root, n.e, off.e, l.path,
+                                     [&](const E& recv)
+                                     {
+                                         const E value {cell_value(recv, l.type)};
+                                         return low::bin(BinOp::Eq, value, value);
                                      },
                                      l.cells, l.cells2));
             }
@@ -13079,6 +13353,13 @@ private:
                         {
                             continue;
                         }
+                        // Record 0076 item 8 (and 0045's amendment): no row for a pair with a site rooted at a `static` local, and nothing is stated in its place, as for 0054's block
+                        // rows.  A local nobody hands out cannot be what a function without a body returns, a handed-out one with a loaded output of its type or of a part's is refused
+                        // ((C)), and a place of another type cannot alias it; between two written atoms every row stays
+                        if (rooted_at_static(o) || rooted_at_static(site))
+                        {
+                            continue;
+                        }
                         const E go_ {site_guard(o, env)};
                         for (
                             const auto& [x, y] : overlap_pairs(
@@ -13186,7 +13467,7 @@ private:
                 const E range {
                     c.type.is_ptr()
                         ? wf_expr(cell_value(c.recv, c.type), &c.type)
-                        : (!c.type.is_bool() ? range_check(cell_value(c.recv, c.type), *c.type.int_type) : E())};
+                        : (!no_range(c.type) ? range_check(cell_value(c.recv, c.type), *c.type.int_type) : E())};
                 if (range)
                 {
                     put_fact(plain ? range : low::implies(cell_flag(c.recv, c.type), range));
@@ -13240,7 +13521,7 @@ private:
                             },
                             pl.count));
                     }
-                    if (!et.is_bool())
+                    if (!no_range(et))
                     {
                         put_fact(arr_quant(
                             al.first, al.count, pl.path,
@@ -13259,11 +13540,12 @@ private:
         {
             const E bound {low::bin(low::BinOp::Lt, low::no_perm(), low::var(out_name(site.atom->amount - fa.nreq)))};
             E by_leaf;
-            const E cov {cov_of(fa, site, env, &by_leaf)};
+            bool two_statics {false};
+            const E cov {cov_of(fa, site, env, &by_leaf, nullptr, &two_statics)};
             const E given {low::and_(bound, perms)};
-            if (by_leaf && facts)
+            if ((by_leaf || two_statics) && facts)
             {
-                // decision 0054 item 7: a disjunctive cover cannot frame the facts, so they stand under `!cov` with the permissions
+                // decision 0054 item 7 and record 0076 item 8: a disjunctive cover (a leaf cover, or two `static` locals) cannot frame the facts, so they stand under `!cov` with the permissions
                 r = low::and_(r, low::implies(low::not_(cov), low::and_(given, facts)));
             }
             else
@@ -13704,6 +13986,48 @@ private:
                               low::ite(low::bin(low::BinOp::Eq, live_cell(ptr), h.lv), h.share, low::no_perm()));
         }
         return amount;
+    }
+    // Record 0076 item 8: a callee that carries `static` locals' atoms (a function without a body, or one with a body that reaches such a function) KEEPS an atom that has no
+    // `ensures` partner (`obj_delete(p)`, a wrapper of it): for such an atom the liveness amount a call lends is the place's amount `m` less the caller's own amount of each carried
+    // local's atom, where the place's block may be that local's (`(m - (lv(p) == lv(GB_s) ? amt_s : none))`, left-nested, one term per local, the caller's order).  The callee gives
+    // back the locals' shares only, and Silicon cannot tell the two blocks apart, so without this the caller could not show that it still holds its local.  The amounts are ghost
+    // arguments and every row stays checked.  `ptr` is the pointer the call lends
+    E less_kept_statics(E m, const E& ptr, const Function& callee, const AtomSite& site)
+    {
+        if (callee.pure || callee.predicate || callee.lemma || static_of_implicit(*site.atom) != nullptr ||
+            site.atom->atom == AtomKind::Live)
+        {
+            return m;
+        }
+        const FnAtoms& cfa {atoms_of(callee)};
+        std::set<const Global*> carried;
+        for (const AtomSite& s : cfa.sites)
+        {
+            if (s.in_ensures && s.atom->amount == site.atom->amount)
+            {
+                return m; // the callee gives it back
+            }
+            if (!s.in_ensures)
+            {
+                if (const Global* g {static_of_implicit(*s.atom)})
+                {
+                    carried.insert(g);
+                }
+            }
+        }
+        const FnAtoms& caller {atoms_of(*fn_.f)};
+        for (int j {0}; j < caller.nreq; ++j)
+        {
+            const Global* g {static_of_implicit(*caller.sites[static_cast<size_t>(j)].atom)};
+            if (g != nullptr && carried.count(g) != 0U)
+            {
+                m = low::bin(
+                    low::BinOp::Sub, m,
+                    low::ite(low::bin(low::BinOp::Eq, live_cell(ptr), low::dom("lvloc", {global_block(g->id)})),
+                             low::var(amount_name(j)), low::no_perm()));
+            }
+        }
+        return m;
     }
     E place_live_snapshot(const Place& pl, const std::vector<HeldGroup>& held)
     {
@@ -15926,8 +16250,9 @@ private:
             return "bool";
         }
         const IntType& it {*t.int_type};
-        if (it.is_enum)
+        if (it.is_enum || it.is_fn)
         {
+            // (a type that is itself only, as an enumeration's: record 0076)
             return "enum@" + std::to_string(reinterpret_cast<uintptr_t>(&it));
         }
         return std::to_string(it.bits) + (it.is_signed ? "s" : "u");
@@ -19040,6 +19365,27 @@ private:
             }
             add(x.g, low::bin(BinOp::Gt, live_perm(x.root), none), m);
         }
+        // Record 0076 item 8: when one of two atoms that must not share a cell is the implicit atom of a `static` local, the program passed the local's address (or a part of it, or an
+        // array of it) to a function that also takes the local itself; say so, and the way out.  Empty when neither is one
+        auto static_passed = [&](const S& x, const S& y) -> std::string
+        {
+            const Global* own {static_of_implicit(*x.site->atom)};
+            if (own == nullptr)
+            {
+                own = static_of_implicit(*y.site->atom);
+            }
+            if (own == nullptr)
+            {
+                return std::string();
+            }
+            const bool elsewhere {callee.body == nullptr || callee.fn_dispatch != nullptr};
+            return "passes the address of the `static` local `" + own->c_name + "`, or of a part of it, to `" +
+                   callee.c_name + "`, which " +
+                   (elsewhere ? std::string("may call back into this file and change it")
+                              : "reaches `" + own->c_name + "` itself and may change it") +
+                   ": it cannot be given to it under `owns` or `reads` (declare `" + own->c_name +
+                   "` at file scope, where a contract names it)";
+        };
         // 2. the separation of atoms that must not name one cell: `swap(&x, &x)` fails here; per pair of cells of one field (decision 0043 item 9)
         for (size_t i {0U}; i < ss.size(); ++i)
         {
@@ -19069,11 +19415,15 @@ private:
                 }
                 else
                 {
+                    std::string text {static_passed(ss[i], ss[j])};
+                    if (text.empty())
+                    {
+                        text = "passes " + pl + " to `" + callee.c_name +
+                               "` twice, but one of the two places is to be owned and they may be the same object";
+                    }
                     for (const auto& [x, y] : overlap_pairs(*ss[i].site, ss[i].p, *ss[j].site, ss[j].p))
                     {
-                        add(low::and_(ss[i].g, ss[j].g), low::bin(BinOp::Ne, x, y),
-                            "passes " + pl + " to `" + callee.c_name +
-                                "` twice, but one of the two places is to be owned and they may be the same object");
+                        add(low::and_(ss[i].g, ss[j].g), low::bin(BinOp::Ne, x, y), text);
                     }
                 }
             }
@@ -19114,6 +19464,11 @@ private:
                 const std::string msg_tail {" to `" + callee.c_name + "`, which may be one object, once to own it"};
                 const std::string na {quoted(a.place, a.range ? "a range" : "an object")};
                 const std::string nb {quoted(b.place, b.range ? "a range" : "an object")};
+                std::string why {static_passed(a, b)};
+                if (why.empty())
+                {
+                    why = "passes " + na + " and " + nb + msg_tail;
+                }
                 if ((a.range && agg_t(*a.t)) || (b.range && agg_t(*b.t)))
                 {
                     // Decision 0064 item 7, Form P: a pure row per pair of leaf paths of one field, over slot terms with the receivers in view (never a bare block comparison): two ranges by
@@ -19132,7 +19487,7 @@ private:
                                                                        b.count, b.off, lb.path, *b.t, la.count,
                                                                        lb.count, la.count2, lb.count2))
                                 {
-                                    add(both, row, "passes " + na + " and " + nb + msg_tail);
+                                    add(both, row, why);
                                 }
                             }
                         }
@@ -19150,7 +19505,7 @@ private:
                                     add(both,
                                         low::not_(
                                             leaf_meets(cl.recv, r.root, r.count, r.off, l.path, l.count, l.count2)),
-                                        "passes " + na + " and " + nb + msg_tail);
+                                        why);
                                 }
                             }
                         }
@@ -19161,13 +19516,12 @@ private:
                 {
                     // two array leaves of structure members: their blocks are two member blocks, which differ exactly when their first slots do (the slot term, audit round 1, S3: never a
                     // bare block comparison, which Silicon does not decide from quantified permissions)
-                    add(both, low::bin(BinOp::Ne, a.root, b.root), "passes " + na + " and " + nb + msg_tail);
+                    add(both, low::bin(BinOp::Ne, a.root, b.root), why);
                     continue;
                 }
                 if (a.range && b.range)
                 {
-                    add(both, range_disjoint(a.root, a.count, a.off, b.root, b.count, b.off),
-                        "passes " + na + " and " + nb + msg_tail);
+                    add(both, range_disjoint(a.root, a.count, a.off, b.root, b.count, b.off), why);
                     continue;
                 }
                 const S& r {a.range ? a : b};
@@ -19178,8 +19532,7 @@ private:
                     {
                         continue;
                     }
-                    add(both, low::not_(in_range(cl.recv, r.root, r.count, r.off)),
-                        "passes " + na + " and " + nb + msg_tail);
+                    add(both, low::not_(in_range(cl.recv, r.root, r.count, r.off)), why);
                 }
             }
         }
@@ -19392,6 +19745,7 @@ private:
                     }
                 }
                 E m {own_formal >= 0 && !bounded ? own_live_perm(x.root, held_now) : live_perm(x.root)};
+                m = less_kept_statics(m, x.root, callee, *x.site);
                 if (x.site->atom->atom == AtomKind::ReadsRange && !from_literal)
                 {
                     // decision 0064 item 7, "Amounts": the least over the first slot of EVERY leaf path (its value and flag permission), the liveness cell and the caller's own read
@@ -19461,6 +19815,7 @@ private:
                 }
             }
             E m {own_live_cell ? own_live_perm(x.root, held_now) : live_perm(x.root)};
+            m = less_kept_statics(m, x.root, callee, *x.site);
             if (x.site->atom->atom == AtomKind::Reads)
             {
                 E least;
@@ -19733,7 +20088,7 @@ private:
                                l.count, l.count2),
                            flag_message);
                 }
-                if (!l.type.is_bool())
+                if (!no_range(l.type))
                 {
                     add(x.g,
                         range_quant(
@@ -20178,6 +20533,17 @@ private:
             m.has_note = true;
             m.note_loc = c.loc.known() ? c.loc : callee.loc;
             m.note_text = "this is the requirement of `" + callee.c_name + "`";
+            if (c.fn_nonnull)
+            {
+                // record 0076 item 6: `fp != NULL` of a call through a pointer, the call's own need: the pointer is the last argument
+                m = meta("null-dereference", e.loc,
+                         "calls " +
+                             quoted(e.args.empty() ? std::string() : e.args.back()->c_text, "a function pointer") +
+                             ", which may be null");
+                m.has_note = true;
+                m.note_loc = m.loc;
+                m.note_text = "a call through a function pointer needs it to be non-null";
+            }
             // A clause with a quantifier is one row per conjunct (record 0061 item 7: the quantifier is a row of its own, under at most a guard)
             std::vector<E> rows;
             if (has_forall(c.expr))
@@ -20667,7 +21033,7 @@ private:
     // (decision 0032 item 6): `p != null ==> perm(lvloc(block_of(p)).lv) > none`, with WF for a store into a pointer cell (decision 0040 item 2).
     void struct_ptr_uses(const Expr& operand, const LV& v, const E& guard, const Deps& gdep, Full& full, bool with_wf)
     {
-        if (cmode_ != CMode::None || !has_pointer_leaf(operand.type))
+        if (cmode_ != CMode::None || in_dispatcher() || !has_pointer_leaf(operand.type))
         {
             return;
         }
@@ -22249,6 +22615,10 @@ private:
                 {
                     stmt(*s.else_body, i.else_body);
                 }
+                if (s.fn_impl != nullptr)
+                {
+                    function_type_rows(i.then_body, s); // record 0076 item 5: every row of this branch
+                }
                 out.push_back(std::move(i));
                 break;
             }
@@ -22742,6 +23112,77 @@ private:
         }
     }
 
+    // ---- function types (record 0076 item 5) ----
+
+    bool in_dispatcher() const
+    {
+        return fn_.f != nullptr && fn_.f->fn_dispatch != nullptr;
+    }
+
+    // Every check of `body`, nested statements included
+    template <typename F>
+    static void each_check(std::vector<low::LStmt>& body, const F& f)
+    {
+        for (low::LStmt& st : body)
+        {
+            f(st.check);
+            f(st.termination);
+            f(st.decreases_check);
+            f(st.decreases_instance);
+            for (low::LInvariant& inv : st.invariants)
+            {
+                for (low::Check& c : inv.checks)
+                {
+                    f(c);
+                }
+            }
+            each_check(st.then_body, f);
+            each_check(st.else_body, f);
+            each_check(st.stmts, f);
+        }
+    }
+
+    // The rows of a branch of a dispatcher (`if (fp == f) return f(...)`): every entry but an `internal` one gets the category `function-type`, the position of the
+    // implementer's first conversion to the type, and a message of one fixed grammar that keeps the row's own category and text; the note is the row's own, or the
+    // function's declaration where the row has none (record 0076 item 5).  Everything the branch emitted is in `body`, so no entry escapes.
+    void function_type_rows(std::vector<low::LStmt>& body, const Stmt& s)
+    {
+        const Function& impl {*s.fn_impl};
+        const std::string type {fn_.f->fn_dispatch != nullptr ? fn_.f->fn_dispatch->c_name : std::string()};
+        each_check(body,
+                   [&](low::Check& c)
+                   {
+                       if (c.viper_id.empty() || c.meta.category == "internal")
+                       {
+                           return;
+                       }
+                       low::Meta& m {c.meta};
+                       m.message =
+                           "`" + impl.c_name + "` does not satisfy `" + type + "`: [" + m.category + "] " + m.message;
+                       m.category = "function-type";
+                       m.loc = s.fn_site;
+                       if (!m.has_note)
+                       {
+                           m.has_note = true;
+                           m.note_loc = impl.loc;
+                           m.note_text = "`" + impl.c_name + "` is declared here";
+                       }
+                   });
+    }
+
+    // Every row of a dispatcher outside a branch holds by construction and has no C line: `internal` (record 0076 item 5)
+    static void dispatcher_rows(std::vector<low::LStmt>& body)
+    {
+        each_check(body,
+                   [](low::Check& c)
+                   {
+                       if (!c.viper_id.empty() && c.meta.category != "function-type")
+                       {
+                           c.meta.category = "internal";
+                       }
+                   });
+    }
+
     void ret(const Stmt& s, std::vector<low::LStmt>& out)
     {
         if (s.expr != nullptr && s.expr->type.is_struct())
@@ -22811,6 +23252,10 @@ private:
                 }
             }
             postconditions(s.loc, out);
+            if (fn_.f->fn_dispatch != nullptr)
+            {
+                leak_row(*fn_.f, out); // record 0076 item 5
+            }
         }
         if (loop_stack_.empty())
         {
@@ -23981,7 +24426,7 @@ private:
                                              }),
                                     internal("a pointee that had a value on entry keeps it"));
                     }
-                    if (!et.is_bool())
+                    if (!no_range(et))
                     {
                         row(rq(
                             [&](const E& slot)
@@ -24242,7 +24687,7 @@ private:
             }
             for (const RLeaf& l : leaves)
             {
-                if (!l.type.is_bool())
+                if (!no_range(l.type))
                 {
                     row(range_quant(
                         ptr, n, off, l.path,
@@ -24580,6 +25025,19 @@ private:
                     if (site.instance->a->kind == Expr::Kind::Result)
                     {
                         ptr = env->result;
+                    }
+                    else if (place_param(*site.instance->a) >= 0)
+                    {
+                        // record 0076 item 16: the value the cell held at the return, never a second read of the cell
+                        const auto it {place_exm_.find(site.instance)};
+                        if (it == place_exm_.end())
+                        {
+                            internal_error(
+                                at,
+                                "the exemption of an instance over a place was never read at a return (record 0076 item 16)");
+                            return;
+                        }
+                        ptr = low::var(it->second);
                     }
                     else if (site.instance->a->kind == Expr::Kind::Formal &&
                              static_cast<size_t>(site.instance->a->index) < env->formals.size())
@@ -27789,7 +28247,7 @@ private:
                                                                 return cell_flag(slot, et);
                                                             })),
                                meta("permission", where, msg));
-            if (!et.is_bool())
+            if (!no_range(et))
             {
                 emit_ending_assert(out,
                                    low::implies(a.g, warr_quant(a,
@@ -27864,7 +28322,7 @@ private:
                                                                          return cell_flag(slot, et);
                                                                      })),
                                          at));
-            if (!et.is_bool())
+            if (!no_range(et))
             {
                 out.push_back(auto_invariant(
                     low::implies(nv, warr_quant(a,
@@ -29019,9 +29477,9 @@ private:
                 w.invariants.push_back(std::move(sinv));
                 continue;
             }
-            if (!v.type.is_int() || v.address_taken)
+            if (!v.type.is_int() || v.address_taken || v.type.int_type->is_fn)
             {
-                continue; // a cell is a Ref: its range is the place's conjunct (decision 0038 item 3)
+                continue; // a cell is a Ref: its range is the place's conjunct (decision 0038 item 3); a function pointer has no range (record 0076 item 2)
             }
             const dec::Range r {dec::range_of(*v.type.int_type)};
             low::LInvariant inv;
@@ -32240,7 +32698,7 @@ private:
             for (const ArrLeaf& al : parts)
             {
                 const Type& et {al.element};
-                if (!et.is_bool())
+                if (!no_range(et))
                 {
                     out.push_back(auto_invariant(
                         low::implies(on, arr_quant(al.first, al.count,
@@ -32907,7 +33365,7 @@ private:
             for (const ArrLeaf& al : parts)
             {
                 const Type& et {al.element};
-                if (!et.is_bool())
+                if (!no_range(et))
                 {
                     out.push_back(auto_invariant(
                         low::implies(g, arr_quant(al.first, al.count,
@@ -33222,7 +33680,7 @@ private:
         {
             return wf_expr(cell_value(p, t), &t);
         }
-        if (!t.is_bool())
+        if (!no_range(t))
         {
             return range_check(cell_value(p, t), *t.int_type);
         }
@@ -34044,6 +34502,16 @@ private:
         m.name = fn_.method;
         // a lemma's method is marked "C/C++ lemma" (the lint identifies it from this line; its `__wf` method keeps its own comment)
         m.comment = std::string {f.lemma ? "C/C++ lemma `" : "C/C++ function `"} + f.c_name + "`";
+        if (f.fn_dispatch != nullptr)
+        {
+            m.comment = std::string {f.fn_dispatch->contracted ? "C/C++ contract type `" : "C/C++ function type `"} +
+                        f.fn_dispatch->c_name + "`: the dispatcher";
+        }
+        if (f.fn_ext != nullptr)
+        {
+            m.comment = std::string {f.fn_ext->contracted ? "C/C++ contract type `" : "C/C++ function type `"} +
+                        f.fn_ext->c_name + "`: a function this unit did not convert";
+        }
         const FnAtoms& fa {atoms_of(f)};
         for (size_t k {0U}; k < f.params.size(); ++k)
         {
@@ -34110,9 +34578,9 @@ private:
                     }
                     continue;
                 }
-                if (!lv.type.is_int())
+                if (!lv.type.is_int() || lv.type.int_type->is_fn)
                 {
-                    continue;
+                    continue; // record 0076 item 2: no fact about a function pointer
                 }
                 m.requires_.push_back(clause_checks(range_check(lv.var, *lv.type.int_type), f.loc, false, f.c_name));
             }
@@ -34146,6 +34614,30 @@ private:
             }
         }
         const Env cenv {contract_env()};
+        // record 0076 item 5: the lines of the clauses that a function type's typedef writes are marked, on the dispatcher and the trusted method alike
+        std::set<const Clause*> typed;
+        if (f.fn_dispatch != nullptr || f.fn_ext != nullptr)
+        {
+            for (const std::vector<Clause>* list : {&f.requires_, &f.ensures_})
+            {
+                for (const Clause* c : type_clauses(f, *list))
+                {
+                    typed.insert(c);
+                }
+            }
+        }
+        const auto push_contract = [&](std::vector<low::LClause>& out, const E& e, const Clause& c, bool ensures)
+        {
+            const size_t from {out.size()};
+            push_clauses(out, e, c.expr, c.loc.known() ? c.loc : f.loc, ensures, f.c_name);
+            if (typed.count(&c) != 0U)
+            {
+                for (size_t i {from}; i < out.size(); ++i)
+                {
+                    out[i].type_clause = true;
+                }
+            }
+        };
         for (size_t ci {0U}; ci < f.requires_.size() && !eargs; ++ci)
         {
             const Clause& c {f.requires_[ci]};
@@ -34157,7 +34649,7 @@ private:
                 v = lower(*c.expr, cenv, nullptr, {}, scratch);
             }
             pure_full(scratch, *c.expr, "a precondition");
-            push_clauses(m.requires_, v.e, c.expr, c.loc.known() ? c.loc : f.loc, false, f.c_name);
+            push_contract(m.requires_, v.e, c, false);
         }
         // the range of the result, or of each integer leaf of a struct result, and WF of each pointer (decision 0044
         // item 4)
@@ -34168,7 +34660,8 @@ private:
                 internal_error(f.loc, "a method with a sequence result reached lowering (record 0074 item 1)");
                 continue;
             }
-            if (lv.type.is_int())
+            // record 0076 items 2 and 8: no fact about a function pointer, the trusted `ensures` of a function without a body above all
+            if (lv.type.is_int() && !lv.type.int_type->is_fn)
             {
                 m.ensures_.push_back(clause_checks(range_check(lv.var, *lv.type.int_type), f.loc, true, f.c_name));
             }
@@ -34201,7 +34694,7 @@ private:
                 v = lower(*c.expr, cenv, nullptr, {}, scratch);
             }
             pure_full(scratch, *c.expr, "a postcondition");
-            push_clauses(m.ensures_, v.e, c.expr, c.loc.known() ? c.loc : f.loc, true, f.c_name);
+            push_contract(m.ensures_, v.e, c, true);
         }
         if (f.noreturn)
         {
@@ -34441,7 +34934,11 @@ private:
                 assign(m.body, held_name(l), low::bool_lit(false));
             }
         }
-        prologue(m.body, &f);
+        if (f.fn_dispatch == nullptr)
+        {
+            // record 0076 item 5: a row of the dispatcher outside a branch is `internal`, and the constants' rows are every C function's
+            prologue(m.body, &f);
+        }
         user_targets_.clear();
         user_names_.clear();
         collect_gotos(*f.body, user_targets_);
@@ -34476,6 +34973,10 @@ private:
                 scope_end(m.body, param_cells, fn_.scopes.size() - 1U, f.end_loc, true);
             }
             postconditions(f.end_loc, m.body);
+            if (f.fn_dispatch != nullptr)
+            {
+                leak_row(f, m.body);
+            }
         }
         else
         {
@@ -34499,7 +35000,16 @@ private:
         end.kind = low::LStmt::Kind::Label;
         end.name = kEndLabel;
         m.body.push_back(std::move(end));
-        leak_row(f, m.body); // decision 0047 item 7: one row after the end label
+        if (f.fn_dispatch == nullptr)
+        {
+            leak_row(f, m.body); // decision 0047 item 7: one row after the end label
+        }
+        else
+        {
+            // record 0076 item 5: the dispatcher's leak rows stand on each path (in every branch before its `goto`, and after the trusted call), so that a block an
+            // implementer keeps is reported for that implementer; then every row outside a branch is `internal`
+            dispatcher_rows(m.body);
+        }
         for (const auto& v : f.locals())
         {
             // A cell's Viper local holds the Ref of its one-slot block (decision 0032 item 4).
@@ -36585,7 +37095,9 @@ private:
                 for (size_t bi {static_cast<size_t>(fb.nreq)}; bi < fb.sites.size(); ++bi)
                 {
                     const AtomSite& site {fb.sites[bi]};
-                    if (site.clause != idx)
+                    // record 0076 item 8 (amending 0054 item 2): none of these rows, and no fact in their place, for a block site rooted at a `static` local: every store to such a
+                    // local and every hand-over of its block happens in a verified body of this unit, which holds its atom and proves the clause at its return
+                    if (site.clause != idx || rooted_at_static(site))
                     {
                         continue;
                     }
@@ -36627,7 +37139,7 @@ private:
                     for (size_t oi {static_cast<size_t>(fb.nreq)}; oi < bi; ++oi)
                     {
                         const AtomSite& o {fb.sites[oi]};
-                        if (!(site_loads(o) || site_loads(site)))
+                        if (rooted_at_static(o) || !(site_loads(o) || site_loads(site)))
                         {
                             continue;
                         }
@@ -37103,7 +37615,7 @@ private:
                 {
                     range = wf_expr(app(key.first, key.second, s), &t);
                 }
-                else if (!t.is_bool())
+                else if (!no_range(t))
                 {
                     range = range_check(app(key.first, key.second, s), *t.int_type);
                 }
@@ -37279,9 +37791,9 @@ private:
                     }
                     continue;
                 }
-                if (!lv.type.is_int())
+                if (!lv.type.is_int() || lv.type.int_type->is_fn)
                 {
-                    continue;
+                    continue; // record 0076 item 2: no fact about a function pointer
                 }
                 m.requires_.push_back(clause_checks(range_check(lv.var, *lv.type.int_type), f.loc, false, what));
             }
@@ -37301,7 +37813,7 @@ private:
                 }
                 continue;
             }
-            if (lv.type.is_int())
+            if (lv.type.is_int() && !lv.type.int_type->is_fn)
             {
                 m.requires_.push_back(clause_checks(range_check(lv.var, *lv.type.int_type), f.loc, false, what));
             }
@@ -37340,7 +37852,7 @@ private:
                 internal_error(f.loc,
                                "a ghost value of a sequence type (record 0074 item 1: a sequence is never in memory)");
             }
-            else if (!t.is_bool())
+            else if (!no_range(t))
             {
                 fact = range_check(low::var(ghost_name(key)), *t.int_type);
             }
@@ -37419,6 +37931,7 @@ private:
         0}; // the index of the clause being lowered in the `requires` (`cens_` false) or `ensures` list of `cf_` (record 0069 item 8: the instances in view of an application)
     size_t cbseen_ {0U}; // the same for the `owns_block` sites of `cf_` (decision 0047 item 4)
     std::map<const Function*, FnAtoms> atoms_;
+    std::map<const Global*, bool> handed_out_; // record 0076 item 8: `static_handed_out`, once per local
     std::map<const Function*, FnBlocks> blocks_;
     // a permission atom -> the number of block sites before it (index_block_order)
     std::map<const Expr*, size_t> blocks_before_;
@@ -37482,6 +37995,8 @@ private:
     // The memory model's bookkeeping (decision 0032 item 5): the suffix of each enumeration's cell fields, the Type of each cell-type suffix
     // used, and where the first address-taken declaration of each type is (the map rows of its `alloc_<t>`).
     std::map<const IntType*, std::string> enum_suffix_;
+    std::map<const IntType*, std::string>
+        fn_suffix_; // the cell fields of each function type (record 0076 item 9), numbered by first use
     std::map<std::string, Type> cell_type_of_;
     // the struct locals' allocations, by `struct_suffix` (a key of alloc_at_ too)
     std::map<std::string, const StructType*> struct_alloc_;

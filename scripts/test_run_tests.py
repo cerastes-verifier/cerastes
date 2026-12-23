@@ -3113,7 +3113,7 @@ class ErrorMessagesPageTests(DocLintCase):
     CATEGORIES = sorted(rt.DRIVER_CATEGORIES)
 
     def category_example(self, category, expect=None, name=None):
-        expect = f"error {category} @ L5" if expect is None else expect
+        expect = f"error {category_header(category)} @ L5" if expect is None else expect
         return self.example(f"error-messages/{name or category}.c",
                             f"// expect: {expect}\n// tag::body[]\nint f(void) {{ return 1; }}\n"
                             "// end::body[]\n")
@@ -3147,7 +3147,8 @@ class ErrorMessagesPageTests(DocLintCase):
             "precondition", "postcondition", "check", "invariant-entry", "invariant-preserved",
             "overflow", "division-by-zero", "shift", "conversion", "missing-return", "termination",
             "noreturn", "uninitialized", "null-dereference", "permission", "lifetime",
-            "pointer-comparison", "unsequenced", "invalid-free", "leak", "out-of-bounds", "fold"]))
+            "pointer-comparison", "unsequenced", "invalid-free", "leak", "out-of-bounds", "fold",
+            "function-type"]))
 
     def test_it_is_inactive_without_the_page_and_without_verify_tests(self):
         self.assertEqual(self.messages(), [])
@@ -3204,8 +3205,9 @@ class ErrorMessagesPageTests(DocLintCase):
                 self.error_page(self.page_of(sections))
                 problems = self.messages()
                 self.assertEqual(len(problems), 2, problems)  # (and the example is an orphan)
+                expects = "function-type:<row category>" if category == "function-type" else category
                 self.assertTrue(any(f"the section `== {category}` includes no example whose "
-                                    f"header expects `error {category} @ ...`" in p
+                                    f"header expects `error {expects} @ ...`" in p
                                     for p in problems), problems)
 
     def test_an_example_that_expects_another_category(self):
@@ -3220,12 +3222,28 @@ class ErrorMessagesPageTests(DocLintCase):
         self.assertEqual(len(problems), 1, problems)
         self.assertIn("`== overflow`", problems[0])
 
+    def test_a_function_type_example_counts_for_its_section_and_not_for_its_row(self):
+        # record 0076 item 5: `error function-type:<row category>` is a `function-type` example, whatever the row,
+        # and not an example of the row's own category
+        for row in ("precondition", "leak", "permission"):
+            with self.subTest(row):
+                for c in self.CATEGORIES:
+                    self.category_example(c, expect=f"error function-type:{row} @ L5"
+                                          if c == "function-type" else None)
+                self.error_page(self.page_of(self.section(c) for c in self.CATEGORIES))
+                self.assertEqual(self.messages(), [])
+                self.category_example(row, expect=f"error function-type:{row} @ L5")
+                problems = [m for m in self.messages() if "includes no example" in m]
+                self.assertEqual(len(problems), 1, problems)
+                self.assertIn(f"`== {row}`", problems[0])
+                self.assertIn(f"header expects `error {row} @ ...`", problems[0])
+
     def test_only_an_error_example_counts(self):
         for expect in ("verified", "rejected undefined_identifier @ L5", "golden",
                        "frontend-error undefined_identifier @ L5"):
             with self.subTest(expect):
                 for c in self.CATEGORIES:
-                    self.category_example(c, expect=f"error {c} @ L5" if c != "check" else expect)
+                    self.category_example(c, expect=f"error {category_header(c)} @ L5" if c != "check" else expect)
                 self.error_page(self.page_of(self.section(c) for c in self.CATEGORIES))
                 problems = [m for m in self.messages() if "includes no example" in m]
                 self.assertEqual(len(problems), 1, problems)
@@ -13655,7 +13673,15 @@ PINNED_DRIVER_CATEGORIES = frozenset({
     "precondition", "postcondition", "check", "invariant-entry", "invariant-preserved",
     "overflow", "division-by-zero", "shift", "conversion", "missing-return", "termination",
     "noreturn", "uninitialized", "null-dereference", "permission", "lifetime",
-    "pointer-comparison", "unsequenced", "invalid-free", "leak", "out-of-bounds", "fold"})
+    "pointer-comparison", "unsequenced", "invalid-free", "leak", "out-of-bounds", "fold", "function-type"})
+# The row categories of a `function-type` error (record 0076 item 5): every category but its own, pinned apart from the
+# harness so that a harness that admits `function-type:function-type` fails here.
+PINNED_FUNCTION_TYPE_ROWS = PINNED_DRIVER_CATEGORIES - {"function-type"}
+
+
+def category_header(category):
+    """`<category>` as a C or C++ header writes it (record 0076 item 5: `function-type` names its row)."""
+    return "function-type:postcondition" if category == "function-type" else category
 
 
 class VerifyHeaderTests(unittest.TestCase):
@@ -13674,7 +13700,7 @@ class VerifyHeaderTests(unittest.TestCase):
         # not only as a set difference.
         self.assertIn("fold", rt.DRIVER_CATEGORIES)
         self.assertIn("fold", PINNED_DRIVER_CATEGORIES)
-        self.assertEqual(len(rt.DRIVER_CATEGORIES), 22)
+        self.assertEqual(len(rt.DRIVER_CATEGORIES), 23)
         for suffix in (".c", ".cpp"):
             exp = self.parse("// expect: error fold @ L9\n", suffix)
             self.assertEqual(exp.errors, [expected("fold", 9)])
@@ -13683,10 +13709,13 @@ class VerifyHeaderTests(unittest.TestCase):
         for category in sorted(rt.DRIVER_CATEGORIES):
             for suffix in (".c", ".cpp"):
                 with self.subTest(category, suffix=suffix):
-                    exp = self.parse(f"// expect: error {category} @ L7\n", suffix)
+                    exp = self.parse(f"// expect: error {category_header(category)} @ L7\n", suffix)
                     self.assertEqual(exp.kind, "error")
-                    self.assertEqual(exp.errors, [expected(category, 7)])
-                    self.assertIsNone(exp.errors[0].reason)
+                    if category == "function-type":
+                        self.assertEqual(exp.errors, [expected(category, 7, "postcondition")])
+                    else:
+                        self.assertEqual(exp.errors, [expected(category, 7)])
+                        self.assertIsNone(exp.errors[0].reason)
 
     def test_unknown_categories_are_header_errors(self):
         # Viper kinds the driver never reports, near misses and invented names.
@@ -14065,6 +14094,127 @@ class ParseVerifyOutputTests(unittest.TestCase):
     def test_a_note_belongs_to_the_error_before_it(self):
         text = OVERFLOW_ERROR + f"{VF}:3: note: n1\n{VF}:4: note: n2\n"
         self.assertEqual(rt.parse_verify_output(text, "").problems, [])
+
+
+def fnptr_line(line, message, category="function-type"):
+    return f"{VF}:{line}: error: {category}: {message}\n"
+
+
+def does_not_satisfy(row, text="the row's own message", name="f", type_name="int (int)"):
+    return f"`{name}` does not satisfy `{type_name}`: [{row}] {text}"
+
+
+class FunctionTypeTests(unittest.TestCase):
+    """Record 0076 item 5 (question 720): `error function-type:<row category> @ L<n>` reads the bracket of the message, so
+    that the must-fail twins of one conversion are told apart.  Each test fails if the check it names is weakened."""
+
+    def parse(self, expects, suffix=".c"):
+        return rt.parse_header("".join(f"// expect: {e}\n" for e in expects), suffix)
+
+    def test_every_row_category_parses_and_is_the_reason(self):
+        self.assertEqual(rt.FUNCTION_TYPE_ROWS, PINNED_FUNCTION_TYPE_ROWS)
+        for row in sorted(PINNED_FUNCTION_TYPE_ROWS):
+            for suffix in (".c", ".cpp"):
+                with self.subTest(row, suffix=suffix):
+                    exp = self.parse([f"error function-type:{row} @ L18"], suffix)
+                    self.assertEqual(exp.errors, [expected("function-type", 18, row)])
+                    self.assertEqual(str(exp.errors[0]), f"function-type:{row} @ L18")
+
+    def test_the_plain_form_is_a_header_error(self):
+        for suffix in (".c", ".cpp"):
+            with self.subTest(suffix):
+                with self.assertRaises(rt.HeaderError) as ctx:
+                    self.parse(["error function-type @ L18"], suffix)
+                self.assertIn("names the row it fails at", str(ctx.exception))
+
+    def test_a_row_that_is_no_row_category_is_refused(self):
+        # its own name, a Viper kind, a Viper reason, a near miss
+        for row in ("function-type", "assert", "assertion.false", "insufficient.permission", "precondtion", "internal"):
+            with self.subTest(row):
+                with self.assertRaises(rt.HeaderError) as ctx:
+                    self.parse([f"error function-type:{row} @ L18"])
+                self.assertIn("no row category", str(ctx.exception))
+
+    def test_no_other_category_takes_a_row(self):
+        for category in sorted(PINNED_FUNCTION_TYPE_ROWS):
+            for row in ("precondition", "leak", "assertion.false"):
+                with self.subTest(category, row=row):
+                    with self.assertRaises(rt.HeaderError) as ctx:
+                        self.parse([f"error {category}:{row} @ L3"])
+                    self.assertIn("applies to .vpr tests only", str(ctx.exception))
+
+    def test_a_viper_test_has_no_function_type(self):
+        for body in ("error function-type @ L3", "error function-type:leak @ L3"):
+            with self.subTest(body):
+                with self.assertRaises(rt.HeaderError) as ctx:
+                    self.parse([body], ".vpr")
+                self.assertIn("unknown Viper error category", str(ctx.exception))
+
+    def test_two_rows_at_one_line_are_two_expectations(self):
+        exp = self.parse(["error function-type:precondition @ L18", "error function-type:leak @ L18",
+                          "error function-type:leak @ L18"])
+        self.assertEqual([str(e) for e in exp.errors],
+                         ["function-type:precondition @ L18", "function-type:leak @ L18",
+                          "function-type:leak @ L18"])
+
+    def test_the_output_reason_is_the_bracket(self):
+        for row in sorted(PINNED_FUNCTION_TYPE_ROWS):
+            with self.subTest(row):
+                p = rt.parse_verify_output(fnptr_line(18, does_not_satisfy(row)), "")
+                self.assertEqual([(e.category, e.reason, e.line) for e in p.errors], [("function-type", row, 18)])
+                self.assertEqual(p.problems, [])
+
+    def test_the_bracket_is_anchored_on_the_backquotes(self):
+        # a type name and a row message may hold brackets of their own
+        for name, type_name, text in (("f", "int (*)[leak]", "x"), ("ns::f", "int (int)", "see [leak] and `g`"),
+                                      ("f", "K", "`g` does not satisfy `L`: [leak] y")):
+            with self.subTest(type_name, text=text):
+                p = rt.parse_verify_output(
+                    fnptr_line(18, does_not_satisfy("overflow", text, name, type_name)), "")
+                self.assertEqual([(e.category, e.reason) for e in p.errors], [("function-type", "overflow")])
+
+    def test_a_message_without_the_grammar_is_unrecognized(self):
+        for message in ("[leak] the row's message",
+                        "`f` does not satisfy `K`: the row's message",
+                        "`f` does not satisfy `K`: [leak]",
+                        "`f` does not satisfy `K`: [leak] ",
+                        "`f` does not satisfy K: [leak] m",
+                        "f does not satisfy `K`: [leak] m",
+                        "`f` does not satisfy `K` [leak] m",
+                        "`f` does not satisfy `K`: [function-type] m",
+                        "`f` does not satisfy `K`: [internal] m",
+                        "`f` does not satisfy `K`: [frobnicate] m",
+                        "xx `f` does not satisfy `K`: [leak] m"):
+            with self.subTest(message):
+                p = rt.parse_verify_output(fnptr_line(18, message), "")
+                self.assertEqual([e.category for e in p.errors], [rt.UNKNOWN])
+                self.assertIn("does not satisfy", p.errors[0].message)
+
+    def test_a_bracket_in_another_category_is_not_read(self):
+        p = rt.parse_verify_output(fnptr_line(18, does_not_satisfy("leak"), "precondition"), "")
+        self.assertEqual([(e.category, e.reason) for e in p.errors], [("precondition", "")])
+
+    def evaluate(self, expects, stdout):
+        exp = self.parse(expects)
+        return rt.evaluate_verify(rt.ToolRun(1, stdout, ""), exp, None, VF)
+
+    def test_a_run_is_compared_by_row(self):
+        out = fnptr_line(18, does_not_satisfy("leak"))
+        self.assertEqual(self.evaluate(["error function-type:leak @ L18"], out), [])
+        problems = self.evaluate(["error function-type:precondition @ L18"], out)
+        self.assertTrue(any("wrong reason: expected function-type:precondition @ L18" in p for p in problems), problems)
+        problems = self.evaluate(["error function-type:leak @ L19"], out)
+        self.assertTrue(any("wrong line" in p for p in problems), problems)
+
+    def test_two_rows_of_one_implementer_need_both_lines(self):
+        out = (fnptr_line(18, does_not_satisfy("leak", "may leak")) +
+               fnptr_line(18, does_not_satisfy("precondition", "may not hold")))
+        both = ["error function-type:leak @ L18", "error function-type:precondition @ L18"]
+        self.assertEqual(self.evaluate(both, out), [])
+        for one in both:
+            with self.subTest(one):
+                problems = self.evaluate([one], out)
+                self.assertTrue(any("unexpected error" in p for p in problems), problems)
 
 
 class EvaluateVerifyTests(unittest.TestCase):

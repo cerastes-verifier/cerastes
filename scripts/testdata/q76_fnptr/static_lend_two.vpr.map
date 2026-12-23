@@ -1,0 +1,139 @@
+32	not.wellformed	internal	static_lend_two.c	3	29	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+32	postcondition.violated	internal	static_lend_two.c	3	29	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+33	not.wellformed	internal	static_lend_two.c	3	29	internal check: well-formedness of the trusted contract of program_start for `n`
+33	postcondition.violated	internal	static_lend_two.c	3	29	internal check: Silicon's own check of the trusted contract of program_start for `n`
+34	not.wellformed	internal	static_lend_two.c	4	30	internal check: well-formedness of the trusted contract of program_start for `m`
+34	postcondition.violated	internal	static_lend_two.c	4	30	internal check: Silicon's own check of the trusted contract of program_start for `m`
+39	not.wellformed	internal	static_lend_two.c	3	5	internal check: well-formedness of the contract of `keep`
+40	not.wellformed	internal	static_lend_two.c	3	5	internal check: well-formedness of the contract of `keep`
+41	not.wellformed	internal	static_lend_two.c	3	5	internal check: well-formedness of the contract of `keep`
+42	not.wellformed	internal	static_lend_two.c	3	5	internal check: well-formedness of the contract of `keep`
+42	postcondition.violated	internal	static_lend_two.c	3	5	internal check: Silicon's own check of the postcondition of `keep`
+43	not.wellformed	internal	static_lend_two.c	3	5	internal check: well-formedness of the contract of `keep`
+43	postcondition.violated	internal	static_lend_two.c	3	5	internal check: Silicon's own check of the postcondition of `keep`
+46	assert.failed	null-dereference	static_lend_two.c	3	43	dereferences `&n`, which may be null
+47	assert.failed	permission	static_lend_two.c	3	43	reads `n` without owning it: `keep` needs `reads(n)` or `owns(n)` in its contract
+48	assert.failed	uninitialized	static_lend_two.c	3	43	`n` may be read here before it is given a value
+50	assert.failed	permission	static_lend_two.c	3	36	returns without owning the `static` local `n` of `keep`, which its contract promises	static_lend_two.c:3:this is the postcondition
+51	assert.failed	internal	static_lend_two.c	3	36	internal check: WF of a pointer parameter
+52	assert.failed	internal	static_lend_two.c	3	36	internal check: a pointer parameter points into its block
+53	assert.failed	permission	static_lend_two.c	3	36	returns without owning the `static` local `n` of `keep`, which its contract promises	static_lend_two.c:3:this is the postcondition
+54	assert.failed	permission	static_lend_two.c	3	36	returns without owning the `static` local `n` of `keep`, which its contract promises	static_lend_two.c:3:this is the postcondition
+55	assert.failed	permission	static_lend_two.c	3	36	returns without owning the `static` local `n` of `keep`, which its contract promises	static_lend_two.c:3:this is the postcondition
+56	assert.failed	permission	static_lend_two.c	3	36	returns without owning the `static` local `n` of `keep`, which its contract promises	static_lend_two.c:3:this is the postcondition
+57	assert.failed	permission	static_lend_two.c	3	36	returns without owning the `static` local `n` of `keep`, which its contract promises	static_lend_two.c:3:this is the postcondition
+59	assert.failed	missing-return	static_lend_two.c	3	46	control may reach the end of `keep` without returning a value
+65	not.wellformed	internal	static_lend_two.c	4	5	internal check: well-formedness of the contract of `keep2`
+66	not.wellformed	internal	static_lend_two.c	4	5	internal check: well-formedness of the contract of `keep2`
+67	not.wellformed	internal	static_lend_two.c	4	5	internal check: well-formedness of the contract of `keep2`
+68	not.wellformed	internal	static_lend_two.c	4	5	internal check: well-formedness of the contract of `keep2`
+68	postcondition.violated	internal	static_lend_two.c	4	5	internal check: Silicon's own check of the postcondition of `keep2`
+69	not.wellformed	internal	static_lend_two.c	4	5	internal check: well-formedness of the contract of `keep2`
+69	postcondition.violated	internal	static_lend_two.c	4	5	internal check: Silicon's own check of the postcondition of `keep2`
+72	assert.failed	null-dereference	static_lend_two.c	4	44	dereferences `&m`, which may be null
+73	assert.failed	permission	static_lend_two.c	4	44	reads `m` without owning it: `keep2` needs `reads(m)` or `owns(m)` in its contract
+74	assert.failed	uninitialized	static_lend_two.c	4	44	`m` may be read here before it is given a value
+76	assert.failed	permission	static_lend_two.c	4	37	returns without owning the `static` local `m` of `keep2`, which its contract promises	static_lend_two.c:4:this is the postcondition
+77	assert.failed	internal	static_lend_two.c	4	37	internal check: WF of a pointer parameter
+78	assert.failed	internal	static_lend_two.c	4	37	internal check: a pointer parameter points into its block
+79	assert.failed	permission	static_lend_two.c	4	37	returns without owning the `static` local `m` of `keep2`, which its contract promises	static_lend_two.c:4:this is the postcondition
+80	assert.failed	permission	static_lend_two.c	4	37	returns without owning the `static` local `m` of `keep2`, which its contract promises	static_lend_two.c:4:this is the postcondition
+81	assert.failed	permission	static_lend_two.c	4	37	returns without owning the `static` local `m` of `keep2`, which its contract promises	static_lend_two.c:4:this is the postcondition
+82	assert.failed	permission	static_lend_two.c	4	37	returns without owning the `static` local `m` of `keep2`, which its contract promises	static_lend_two.c:4:this is the postcondition
+83	assert.failed	permission	static_lend_two.c	4	37	returns without owning the `static` local `m` of `keep2`, which its contract promises	static_lend_two.c:4:this is the postcondition
+85	assert.failed	missing-return	static_lend_two.c	4	47	control may reach the end of `keep2` without returning a value
+91	not.wellformed	internal	static_lend_two.c	5	6	internal check: well-formedness of the contract of `use`
+92	not.wellformed	internal	static_lend_two.c	5	6	internal check: well-formedness of the contract of `use`
+93	not.wellformed	internal	static_lend_two.c	5	6	internal check: well-formedness of the contract of `use`
+94	not.wellformed	internal	static_lend_two.c	5	6	internal check: well-formedness of the contract of `use`
+95	not.wellformed	internal	static_lend_two.c	5	6	internal check: well-formedness of the contract of `use`
+96	not.wellformed	internal	static_lend_two.c	5	18	internal check: well-formedness of the contract of `use`
+97	not.wellformed	internal	static_lend_two.c	5	6	internal check: well-formedness of the contract of `use`
+98	not.wellformed	internal	static_lend_two.c	5	6	internal check: well-formedness of the contract of `use`
+99	not.wellformed	internal	static_lend_two.c	5	6	internal check: well-formedness of the contract of `use`
+99	postcondition.violated	internal	static_lend_two.c	5	6	internal check: Silicon's own check of the postcondition of `use`
+100	not.wellformed	internal	static_lend_two.c	5	6	internal check: well-formedness of the contract of `use`
+100	postcondition.violated	internal	static_lend_two.c	5	6	internal check: Silicon's own check of the postcondition of `use`
+107	assert.failed	internal	static_lend_two.c	5	6	internal check: two places the contract of `use` owns are different
+108	assert.failed	internal	static_lend_two.c	5	6	internal check: two places the contract of `use` owns are different
+109	assert.failed	permission	static_lend_two.c	5	61	calls `sink`, which needs to own `*p`, without owning it
+110	assert.failed	permission	static_lend_two.c	5	61	calls `sink`, which needs to own `*p`, without owning it
+111	assert.failed	permission	static_lend_two.c	5	61	calls `sink`, which needs to own `*p`, without owning it
+112	assert.failed	permission	static_lend_two.c	5	61	calls `sink`, which needs to own `*p`, without owning it
+113	assert.failed	permission	static_lend_two.c	5	61	calls `sink`, which needs to own `*p`, without owning it
+114	assert.failed	uninitialized	static_lend_two.c	5	61	passes `p` to `sink`, whose parameter `p` needs `*p` to have a value; it may not have one here
+115	assert.failed	permission	static_lend_two.c	5	61	calls `sink`, which needs to own `*p`, without owning it
+116	assert.failed	permission	static_lend_two.c	5	61	calls `sink`, which needs to own `*p`, without owning it
+117	assert.failed	permission	static_lend_two.c	5	61	calls `sink`, which needs to own the `static` local `n` of `keep`, without owning it
+118	assert.failed	permission	static_lend_two.c	5	61	calls `sink`, which needs to own the `static` local `n` of `keep`, without owning it
+119	assert.failed	permission	static_lend_two.c	5	61	calls `sink`, which needs to own the `static` local `n` of `keep`, without owning it
+120	assert.failed	permission	static_lend_two.c	5	61	calls `sink`, which needs to own the `static` local `n` of `keep`, without owning it
+121	assert.failed	permission	static_lend_two.c	5	61	calls `sink`, which needs to own the `static` local `n` of `keep`, without owning it
+122	assert.failed	uninitialized	static_lend_two.c	5	61	calls `sink`, which needs the `static` local `n` of `keep` to have a value
+123	assert.failed	permission	static_lend_two.c	5	61	calls `sink`, which needs to own the `static` local `n` of `keep`, without owning it
+124	assert.failed	permission	static_lend_two.c	5	61	calls `sink`, which needs to own the `static` local `n` of `keep`, without owning it
+125	assert.failed	permission	static_lend_two.c	5	61	calls `sink`, which needs to own the `static` local `m` of `keep2`, without owning it
+126	assert.failed	permission	static_lend_two.c	5	61	calls `sink`, which needs to own the `static` local `m` of `keep2`, without owning it
+127	assert.failed	permission	static_lend_two.c	5	61	calls `sink`, which needs to own the `static` local `m` of `keep2`, without owning it
+128	assert.failed	permission	static_lend_two.c	5	61	calls `sink`, which needs to own the `static` local `m` of `keep2`, without owning it
+129	assert.failed	permission	static_lend_two.c	5	61	calls `sink`, which needs to own the `static` local `m` of `keep2`, without owning it
+130	assert.failed	uninitialized	static_lend_two.c	5	61	calls `sink`, which needs the `static` local `m` of `keep2` to have a value
+131	assert.failed	permission	static_lend_two.c	5	61	calls `sink`, which needs to own the `static` local `m` of `keep2`, without owning it
+132	assert.failed	permission	static_lend_two.c	5	61	calls `sink`, which needs to own the `static` local `m` of `keep2`, without owning it
+133	assert.failed	permission	static_lend_two.c	5	61	passes the address of the `static` local `n`, or of a part of it, to `sink`, which may call back into this file and change it: it cannot be given to it under `owns` or `reads` (declare `n` at file scope, where a contract names it)
+134	assert.failed	permission	static_lend_two.c	5	61	passes the address of the `static` local `m`, or of a part of it, to `sink`, which may call back into this file and change it: it cannot be given to it under `owns` or `reads` (declare `m` at file scope, where a contract names it)
+137	assert.failed	permission	static_lend_two.c	5	61	calls `sink`, which needs to own `*p`, without owning it
+138	assert.failed	permission	static_lend_two.c	5	61	calls `sink`, which needs to own `*p`, without owning it
+139	assert.failed	permission	static_lend_two.c	5	61	calls `sink`, which needs to own the `static` local `n` of `keep`, without owning it
+140	assert.failed	permission	static_lend_two.c	5	61	calls `sink`, which needs to own the `static` local `n` of `keep`, without owning it
+141	assert.failed	permission	static_lend_two.c	5	61	calls `sink`, which needs to own the `static` local `m` of `keep2`, without owning it
+142	assert.failed	permission	static_lend_two.c	5	61	calls `sink`, which needs to own the `static` local `m` of `keep2`, without owning it
+143	assert.failed	permission	static_lend_two.c	5	61	calls `sink`, which needs to own `*p`, without owning it
+144	assert.failed	permission	static_lend_two.c	5	61	calls `sink`, which needs to own the `static` local `n` of `keep`, without owning it
+145	assert.failed	permission	static_lend_two.c	5	61	calls `sink`, which needs to own the `static` local `m` of `keep2`, without owning it
+146	assert.failed	lifetime	static_lend_two.c	5	62	uses `p` after the object it points to may have ended
+147	call.precondition	internal	static_lend_two.c	5	61	internal check: Silicon's own check of the precondition of `sink`
+148	assert.failed	permission	static_lend_two.c	5	66	returns without owning the `static` local `n` of `keep`, which its contract promises	static_lend_two.c:5:this is the postcondition
+149	assert.failed	internal	static_lend_two.c	5	66	internal check: WF of a pointer parameter
+150	assert.failed	internal	static_lend_two.c	5	66	internal check: a pointer parameter points into its block
+151	assert.failed	permission	static_lend_two.c	5	66	returns without owning the `static` local `n` of `keep`, which its contract promises	static_lend_two.c:5:this is the postcondition
+152	assert.failed	permission	static_lend_two.c	5	66	returns without owning the `static` local `n` of `keep`, which its contract promises	static_lend_two.c:5:this is the postcondition
+153	assert.failed	permission	static_lend_two.c	5	66	returns without owning the `static` local `n` of `keep`, which its contract promises	static_lend_two.c:5:this is the postcondition
+154	assert.failed	permission	static_lend_two.c	5	66	returns without owning the `static` local `n` of `keep`, which its contract promises	static_lend_two.c:5:this is the postcondition
+155	assert.failed	permission	static_lend_two.c	5	66	returns without owning the `static` local `n` of `keep`, which its contract promises	static_lend_two.c:5:this is the postcondition
+156	assert.failed	permission	static_lend_two.c	5	66	returns without owning the `static` local `m` of `keep2`, which its contract promises	static_lend_two.c:5:this is the postcondition
+157	assert.failed	internal	static_lend_two.c	5	66	internal check: WF of a pointer parameter
+158	assert.failed	internal	static_lend_two.c	5	66	internal check: a pointer parameter points into its block
+159	assert.failed	permission	static_lend_two.c	5	66	returns without owning the `static` local `m` of `keep2`, which its contract promises	static_lend_two.c:5:this is the postcondition
+160	assert.failed	permission	static_lend_two.c	5	66	returns without owning the `static` local `m` of `keep2`, which its contract promises	static_lend_two.c:5:this is the postcondition
+161	assert.failed	permission	static_lend_two.c	5	66	returns without owning the `static` local `m` of `keep2`, which its contract promises	static_lend_two.c:5:this is the postcondition
+162	assert.failed	permission	static_lend_two.c	5	66	returns without owning the `static` local `m` of `keep2`, which its contract promises	static_lend_two.c:5:this is the postcondition
+163	assert.failed	permission	static_lend_two.c	5	66	returns without owning the `static` local `m` of `keep2`, which its contract promises	static_lend_two.c:5:this is the postcondition
+170	not.wellformed	internal	static_lend_two.c	2	6	internal check: well-formedness of the contract of `sink`
+171	not.wellformed	internal	static_lend_two.c	2	6	internal check: well-formedness of the contract of `sink`
+172	not.wellformed	internal	static_lend_two.c	2	6	internal check: well-formedness of the contract of `sink`
+173	not.wellformed	internal	static_lend_two.c	2	6	internal check: well-formedness of the contract of `sink`
+174	not.wellformed	internal	static_lend_two.c	2	6	internal check: well-formedness of the contract of `sink`
+175	not.wellformed	internal	static_lend_two.c	2	19	internal check: well-formedness of the contract of `sink`
+176	not.wellformed	internal	static_lend_two.c	2	6	internal check: well-formedness of the contract of `sink`
+177	not.wellformed	internal	static_lend_two.c	2	6	internal check: well-formedness of the contract of `sink`
+178	not.wellformed	internal	static_lend_two.c	2	6	internal check: well-formedness of the contract of `sink`
+178	postcondition.violated	internal	static_lend_two.c	2	6	internal check: Silicon's own check of the postcondition of `sink`
+179	not.wellformed	internal	static_lend_two.c	2	6	internal check: well-formedness of the contract of `sink`
+179	postcondition.violated	internal	static_lend_two.c	2	6	internal check: Silicon's own check of the postcondition of `sink`
+184	not.wellformed	internal	static_lend_two.c	3	5	internal check: well-formedness of the contract of `keep (well-formedness)`
+185	not.wellformed	internal	static_lend_two.c	3	5	internal check: well-formedness of the contract of `keep (well-formedness)`
+186	not.wellformed	internal	static_lend_two.c	3	5	internal check: well-formedness of the contract of `keep (well-formedness)`
+194	not.wellformed	internal	static_lend_two.c	4	5	internal check: well-formedness of the contract of `keep2 (well-formedness)`
+195	not.wellformed	internal	static_lend_two.c	4	5	internal check: well-formedness of the contract of `keep2 (well-formedness)`
+196	not.wellformed	internal	static_lend_two.c	4	5	internal check: well-formedness of the contract of `keep2 (well-formedness)`
+204	not.wellformed	internal	static_lend_two.c	5	6	internal check: well-formedness of the contract of `use (well-formedness)`
+205	not.wellformed	internal	static_lend_two.c	5	6	internal check: well-formedness of the contract of `use (well-formedness)`
+206	not.wellformed	internal	static_lend_two.c	5	6	internal check: well-formedness of the contract of `use (well-formedness)`
+207	not.wellformed	internal	static_lend_two.c	5	6	internal check: well-formedness of the contract of `use (well-formedness)`
+208	not.wellformed	internal	static_lend_two.c	5	6	internal check: well-formedness of the contract of `use (well-formedness)`
+216	not.wellformed	internal	static_lend_two.c	2	6	internal check: well-formedness of the contract of `sink (well-formedness)`
+217	not.wellformed	internal	static_lend_two.c	2	6	internal check: well-formedness of the contract of `sink (well-formedness)`
+218	not.wellformed	internal	static_lend_two.c	2	6	internal check: well-formedness of the contract of `sink (well-formedness)`
+219	not.wellformed	internal	static_lend_two.c	2	6	internal check: well-formedness of the contract of `sink (well-formedness)`
+220	not.wellformed	internal	static_lend_two.c	2	6	internal check: well-formedness of the contract of `sink (well-formedness)`

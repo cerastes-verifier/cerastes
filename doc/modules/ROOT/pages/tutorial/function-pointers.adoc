@@ -1,0 +1,194 @@
+= Function pointers
+:description: Verify C callbacks with cerastes: a contract on a function type, a function that satisfies it, a callback kept in a structure, a table of functions, and a list filtered by a callback through a pointer to its first link.
+
+A function pointer lets one function call another that it does not know. The caller cannot look at
+the body, and it cannot look at the contract of one function either, since any of several may stand
+there. What it can rely on is the pointer's _type_. In this chapter the type carries the contract: a
+call through a pointer is checked against it, and every function that becomes such a pointer is
+proved to meet it. xref:annotations.adoc#function-types[Contracts on function types] and
+xref:memory.adoc#function-pointers[Function pointers] have the rules in full.
+
+== A contract on a function type
+
+The contract stands on a `typedef` of the function type, after its parameter list, as it does on a
+function:
+
+[source,c]
+----
+include::example$tutorial/fnptr_apply.c[tag=type]
+----
+
+A function that takes a `step_fn *` may call it wherever the type's `requires` holds, and knows the
+type's `ensures` afterwards. It knows nothing else about the function. The pointer may be null, so the
+contract says that it is not:
+
+[source,c]
+----
+include::example$tutorial/fnptr_apply.c[tag=apply]
+----
+
+Without `f != NULL` the first call is reported (line 17 of the whole file):
+
+[source,c]
+----
+include::example$tutorial/fnptr_apply_null_error.c[tag=source]
+----
+
+[source,console]
+----
+fnptr_apply_null_error.c:17: error: null-dereference: calls `f`, which may be null
+fnptr_apply_null_error.c:17: note: a call through a function pointer needs it to be non-null
+----
+
+== Functions that satisfy the type
+
+A function becomes a pointer where its name is used as one: as an argument, in an assignment, in an
+initializer, in a comparison (`f == add_one`). There cerastes proves that the function's contract meets the type: it needs no more than the type's
+`requires` gives, and it promises at least the type's `ensures`. The caller writes nothing for it:
+
+[source,c]
+----
+include::example$tutorial/fnptr_apply.c[tag=caller]
+----
+
+A function may ask for less than the type and promise more, as these do. One that asks for more (here `halve` wants `x > 0`, and a
+`step_fn` may be called with 0) is reported at the place where it becomes a pointer (line 42 of the whole file), with the
+reason in brackets:
+
+[source,c]
+----
+include::example$tutorial/fnptr_apply_weak_error.c[tag=source]
+----
+
+[source,console]
+----
+fnptr_apply_weak_error.c:42: error: function-type: `halve` does not satisfy `step_fn`: [precondition] the precondition of `halve` may not hold
+fnptr_apply_weak_error.c:33: note: this is the requirement of `halve`
+----
+
+A function without a contract promises nothing about its result, so it does not satisfy a type that does, such as `step_fn`. It satisfies a plain
+`int (*)(int)`. After a call through a pointer of that type the caller knows only that it got an `int`.
+
+== A callback that works on an object
+
+A contract on a function type says what the function may touch, as every contract does. An action on an
+account owns it, and says how it changes:
+
+[source,c]
+----
+include::example$tutorial/fnptr_object.c[tag=source]
+----
+
+`cerastes_old` is the value before the call. An action that owns the account too, and whose contract says nothing about the balance,
+does not satisfy the type, whatever its body does, since a caller goes by contracts (line 38 of the whole file):
+
+[source,c]
+----
+include::example$tutorial/fnptr_object_error.c[tag=source]
+----
+
+[source,console]
+----
+fnptr_object_error.c:38: error: function-type: `add_bonus` does not satisfy `action_fn`: [postcondition] the postcondition of `action_fn` may not hold
+fnptr_object_error.c:16: note: this is the postcondition
+----
+
+== Keeping a callback in a structure
+
+A callback is a value like any other: it can be stored in a member, and read back later. Reading it
+needs the structure, and a call needs a test, unless a contract says that the member is not null. A button calls whoever listens
+to it:
+
+[source,c]
+----
+include::example$tutorial/fnptr_member.c[tag=source]
+----
+
+What the callback works on, the counter, is in the structure too, and `button_press` lends it for the call. (A callback's contract cannot own the structure
+that the callback itself is a member of, so the two are usually kept side by side:
+xref:memory.adoc#function-pointers[Function pointers].)
+
+== A table of functions
+
+A `const` array of function pointers never changes, so cerastes knows each element. A call through it
+needs an index inside the table and what the type's `requires` asks. It needs no null test, since every element is given a function:
+
+[source,c]
+----
+include::example$tutorial/fnptr_table.c[tag=source]
+----
+
+With the bound off by one, the call reads past the end of the table (line 40 of the whole file):
+
+[source,c]
+----
+include::example$tutorial/fnptr_table_index_error.c[tag=source]
+----
+
+[source,console]
+----
+fnptr_table_index_error.c:40: error: out-of-bounds: reads `table[op]`, whose index may be outside `table`
+----
+
+A table that changes at run time, a table with holes and a table passed to another function are in
+xref:memory.adoc#callback-tables[Tables of callbacks].
+
+== A list filtered by a callback
+
+The last example puts a callback to work on a list
+(xref:tutorial/lists.adoc[Predicates and a linked list]). `filter` keeps the nodes that the callback
+accepts and frees the others. It may have to change the very first link, so it takes a pointer to it,
+`+struct node **n+`:
+
+[source,c]
+----
+include::example$tutorial/fnptr_filter.c[tags=list;filter]
+----
+
+`cerastes_owns(*n) && nodes(*n)` is the link and the list that it points to: in the `requires` the list
+on entry, in the `ensures` the list that `*n` points to on return. Where a node goes, `filter` stores
+the next one in `*n` and looks at the same link again; where it stays, `filter` goes on with the link
+inside the node, `&node->next`. Both calls look at a shorter list, which is what the measure says.
+
+The caller passes the address of its own `head`:
+
+[source,c]
+----
+include::example$tutorial/fnptr_filter.c[tag=main]
+----
+
+If `filter` unlinks a node and forgets to free it, the node is lost, and the function
+may not return (line 51 of the whole file, its closing brace):
+
+[source,c]
+----
+include::example$tutorial/fnptr_filter_error.c[tag=filter]
+----
+
+[source,console]
+----
+fnptr_filter_error.c:51: error: leak: `filter` may return while it still owns an allocation that its `ensures` does not hand back
+----
+
+One limit shows up in a larger file. While a contract holds a list, no function that may be called back may keep a value in a
+`static` local. So `filter` is refused (`cerastes-unsupported_expression`, at `filter`) where the callback has a `static` local, and
+also where the file merely contains another function with one that other files can call. Declare that other function `static`.
+
+== What is trusted
+
+For every function that this file turns into a pointer, cerastes proves that the function's contract meets the type. That the function
+keeps its contract is proved where its body is: in this file, or when the file that defines it is verified. A pointer that comes from
+another file is trusted to hold null or a function that meets the type
+(xref:verifying.adoc#trusted-function-pointers[The single-unit assumption]).
+
+A function type has no measure yet, so a function that could call itself again through a pointer is refused where this file shows it
+(`cerastes-function_pointer_recursion`). Where it does not, as with a callback that was stored by an earlier call, cerastes trusts that the
+calls end (xref:verifying.adoc#callbacks-that-come-back[What a result means]).
+
+== What is next
+
+A function type that takes a function pointer (a callback that takes a callback), a measure on a
+function type, a conversion between two contract types, and the callbacks of the C library (`qsort`,
+`bsearch`, `atexit`) are not supported yet. The ports of VeriFast's `byref.c` and `functions.c` are among the
+tests (`tests/memory/verifast/`); the head of each file lists what differs from the original (`functions.c` is ported without its
+families of predicates).

@@ -1,0 +1,99 @@
+41	not.wellformed	internal	literal.c	20	19	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+41	postcondition.violated	internal	literal.c	20	19	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+42	not.wellformed	internal	literal.c	20	19	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+42	postcondition.violated	internal	literal.c	20	19	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+43	not.wellformed	internal	literal.c	20	19	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+43	postcondition.violated	internal	literal.c	20	19	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+44	not.wellformed	internal	literal.c	20	19	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+44	postcondition.violated	internal	literal.c	20	19	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+45	not.wellformed	internal	literal.c	20	19	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+45	postcondition.violated	internal	literal.c	20	19	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+46	not.wellformed	internal	literal.c	20	19	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+46	postcondition.violated	internal	literal.c	20	19	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+47	not.wellformed	internal	literal.c	20	19	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+47	postcondition.violated	internal	literal.c	20	19	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+48	not.wellformed	internal	literal.c	20	19	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+48	postcondition.violated	internal	literal.c	20	19	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+49	not.wellformed	internal	literal.c	20	19	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+49	postcondition.violated	internal	literal.c	20	19	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+54	not.wellformed	internal	literal.c	16	6	internal check: well-formedness of the contract of `f`
+55	not.wellformed	internal	literal.c	16	6	internal check: well-formedness of the contract of `f`
+56	not.wellformed	internal	literal.c	16	6	internal check: well-formedness of the contract of `f`
+57	not.wellformed	internal	literal.c	16	6	internal check: well-formedness of the contract of `f`
+58	not.wellformed	internal	literal.c	16	6	internal check: well-formedness of the contract of `f`
+59	not.wellformed	internal	literal.c	16	6	internal check: well-formedness of the contract of `f`
+60	not.wellformed	internal	literal.c	16	6	internal check: well-formedness of the contract of `f`
+61	not.wellformed	internal	literal.c	16	6	internal check: well-formedness of the contract of `f`
+62	not.wellformed	internal	literal.c	16	6	internal check: well-formedness of the contract of `f`
+63	not.wellformed	internal	literal.c	16	6	internal check: well-formedness of the contract of `f`
+64	not.wellformed	internal	literal.c	16	6	internal check: well-formedness of the contract of `f`
+65	not.wellformed	internal	literal.c	16	6	internal check: well-formedness of the contract of `f`
+66	not.wellformed	internal	literal.c	17	5	internal check: well-formedness of the contract of `f`
+67	not.wellformed	internal	literal.c	16	6	internal check: well-formedness of the contract of `f`
+67	postcondition.violated	internal	literal.c	16	6	internal check: Silicon's own check of the postcondition of `f`
+68	not.wellformed	internal	literal.c	16	6	internal check: well-formedness of the contract of `f`
+68	postcondition.violated	internal	literal.c	16	6	internal check: Silicon's own check of the postcondition of `f`
+69	not.wellformed	internal	literal.c	16	6	internal check: well-formedness of the contract of `f`
+69	postcondition.violated	internal	literal.c	16	6	internal check: Silicon's own check of the postcondition of `f`
+70	not.wellformed	internal	literal.c	16	6	internal check: well-formedness of the contract of `f`
+70	postcondition.violated	internal	literal.c	16	6	internal check: Silicon's own check of the postcondition of `f`
+71	not.wellformed	internal	literal.c	16	6	internal check: well-formedness of the contract of `f`
+71	postcondition.violated	internal	literal.c	16	6	internal check: Silicon's own check of the postcondition of `f`
+72	not.wellformed	internal	literal.c	16	6	internal check: well-formedness of the contract of `f`
+72	postcondition.violated	internal	literal.c	16	6	internal check: Silicon's own check of the postcondition of `f`
+73	not.wellformed	internal	literal.c	16	6	internal check: well-formedness of the contract of `f`
+73	postcondition.violated	internal	literal.c	16	6	internal check: Silicon's own check of the postcondition of `f`
+74	not.wellformed	internal	literal.c	16	6	internal check: well-formedness of the contract of `f`
+74	postcondition.violated	internal	literal.c	16	6	internal check: Silicon's own check of the postcondition of `f`
+75	not.wellformed	internal	literal.c	18	5	internal check: well-formedness of the contract of `f`
+75	postcondition.violated	internal	literal.c	18	5	internal check: Silicon's own check of the postcondition of `f`
+86	assert.failed	null-dereference	literal.c	21	13	dereferences `s`, which may be null
+87	assert.failed	lifetime	literal.c	21	13	uses `s` after the object it points to may have ended
+88	assert.failed	out-of-bounds	literal.c	21	13	reads `s[1]` outside the object `s` points into
+89	assert.failed	permission	literal.c	21	13	reads `s[1]` without owning it: the object it points to may have ended
+90	assert.failed	uninitialized	literal.c	21	13	`s[1]` may be read here before it is given a value
+92	assert.failed	check	literal.c	22	27	this `check` may not hold
+94	assert.failed[insufficient.permission]	permission	literal.c	24	5	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+95	assert.failed[insufficient.permission]	permission	literal.c	24	5	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+96	assert.failed	permission	literal.c	24	5	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+97	assert.failed	permission	literal.c	24	5	returns without owning `*n`, which its contract promises	literal.c:18:this is the postcondition
+98	assert.failed	internal	literal.c	24	5	internal check: WF of a pointer parameter
+99	assert.failed	internal	literal.c	24	5	internal check: a pointer parameter points into its block
+100	assert.failed	permission	literal.c	24	5	returns without owning `*n`, which its contract promises	literal.c:18:this is the postcondition
+101	assert.failed	permission	literal.c	24	5	returns without owning `*n`, which its contract promises	literal.c:18:this is the postcondition
+102	assert.failed	permission	literal.c	24	5	returns without owning `*n`, which its contract promises	literal.c:18:this is the postcondition
+103	assert.failed	permission	literal.c	24	5	returns without owning `*n`, which its contract promises	literal.c:18:this is the postcondition
+104	assert.failed	permission	literal.c	24	5	returns without owning `*n`, which its contract promises	literal.c:18:this is the postcondition
+105	assert.failed	permission	literal.c	24	5	promises `boxed(*n)` on return, but `*n` may point to the object that holds it	literal.c:18:this is the postcondition
+106	assert.failed	permission	literal.c	24	5	promises `boxed(*n)` on return, but this function does not hold it	literal.c:18:this is the postcondition
+107	assert.failed	permission	literal.c	24	5	promises `boxed(*n)` on return, but the pointer may be null	literal.c:18:this is the postcondition
+108	assert.failed	permission	literal.c	24	5	promises `boxed(*n)` on return, but this function does not hold the whole liveness cell of its allocation	literal.c:18:this is the postcondition
+112	assert.failed	lifetime	literal.c	26	9	uses `n` after the object it points to may have ended
+113	assert.failed[insufficient.permission]	permission	literal.c	27	1	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+114	assert.failed[insufficient.permission]	permission	literal.c	27	1	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+115	assert.failed	permission	literal.c	27	1	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+116	assert.failed	permission	literal.c	27	1	returns without owning `*n`, which its contract promises	literal.c:18:this is the postcondition
+117	assert.failed	internal	literal.c	27	1	internal check: WF of a pointer parameter
+118	assert.failed	internal	literal.c	27	1	internal check: a pointer parameter points into its block
+119	assert.failed	permission	literal.c	27	1	returns without owning `*n`, which its contract promises	literal.c:18:this is the postcondition
+120	assert.failed	permission	literal.c	27	1	returns without owning `*n`, which its contract promises	literal.c:18:this is the postcondition
+121	assert.failed	permission	literal.c	27	1	returns without owning `*n`, which its contract promises	literal.c:18:this is the postcondition
+122	assert.failed	permission	literal.c	27	1	returns without owning `*n`, which its contract promises	literal.c:18:this is the postcondition
+123	assert.failed	permission	literal.c	27	1	returns without owning `*n`, which its contract promises	literal.c:18:this is the postcondition
+124	assert.failed	permission	literal.c	27	1	promises `boxed(*n)` on return, but `*n` may point to the object that holds it	literal.c:18:this is the postcondition
+125	assert.failed	permission	literal.c	27	1	promises `boxed(*n)` on return, but this function does not hold it	literal.c:18:this is the postcondition
+126	assert.failed	permission	literal.c	27	1	promises `boxed(*n)` on return, but the pointer may be null	literal.c:18:this is the postcondition
+127	assert.failed	permission	literal.c	27	1	promises `boxed(*n)` on return, but this function does not hold the whole liveness cell of its allocation	literal.c:18:this is the postcondition
+130	assert.failed	leak	literal.c	27	1	`f` may return while it still owns an allocation that its `ensures` does not hand back
+131	assert.failed	leak	literal.c	27	1	`f` may return while it still holds a `boxed`, which owns an allocation that its `ensures` does not hand back
+136	not.wellformed	internal	literal.c	29	5	internal check: well-formedness of the contract of `main`
+136	postcondition.violated	internal	literal.c	29	5	internal check: Silicon's own check of the postcondition of `main`
+139	call.precondition	internal	literal.c	29	5	internal check: Silicon's own check of the call of program_start
+142	assert.failed	missing-return	literal.c	32	1	control may reach the end of `main` without returning a value
+144	assert.failed	leak	literal.c	32	1	`main` may return while it still owns an allocation that its `ensures` does not hand back
+145	assert.failed	leak	literal.c	32	1	`main` may return while it still holds a `boxed`, which owns an allocation that its `ensures` does not hand back
+150	not.wellformed	internal	literal.c	16	6	internal check: well-formedness of the contract of `f (well-formedness)`
+151	not.wellformed	internal	literal.c	16	6	internal check: well-formedness of the contract of `f (well-formedness)`
+152	not.wellformed	internal	literal.c	16	6	internal check: well-formedness of the contract of `f (well-formedness)`
+153	not.wellformed	internal	literal.c	16	6	internal check: well-formedness of the contract of `f (well-formedness)`
+154	not.wellformed	internal	literal.c	16	6	internal check: well-formedness of the contract of `f (well-formedness)`

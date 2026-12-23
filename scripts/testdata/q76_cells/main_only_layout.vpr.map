@@ -1,0 +1,76 @@
+36	not.wellformed	internal	main_only_layout.c	7	17	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+36	postcondition.violated	internal	main_only_layout.c	7	17	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+37	not.wellformed	internal	main_only_layout.c	7	17	internal check: well-formedness of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+37	postcondition.violated	internal	main_only_layout.c	7	17	internal check: Silicon's own check of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+38	not.wellformed	internal	main_only_layout.c	7	17	internal check: well-formedness of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+38	postcondition.violated	internal	main_only_layout.c	7	17	internal check: Silicon's own check of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+39	not.wellformed	internal	main_only_layout.c	7	17	internal check: well-formedness of the trusted contract of program_start for `tab`
+39	postcondition.violated	internal	main_only_layout.c	7	17	internal check: Silicon's own check of the trusted contract of program_start for `tab`
+40	not.wellformed	internal	main_only_layout.c	7	17	internal check: well-formedness of the trusted contract of program_start for `tab`
+40	postcondition.violated	internal	main_only_layout.c	7	17	internal check: Silicon's own check of the trusted contract of program_start for `tab`
+41	not.wellformed	internal	main_only_layout.c	7	17	internal check: well-formedness of the trusted contract of program_start for `tab`
+41	postcondition.violated	internal	main_only_layout.c	7	17	internal check: Silicon's own check of the trusted contract of program_start for `tab`
+42	not.wellformed	internal	main_only_layout.c	7	17	internal check: well-formedness of the trusted contract of program_start for `tab`
+42	postcondition.violated	internal	main_only_layout.c	7	17	internal check: Silicon's own check of the trusted contract of program_start for `tab`
+43	not.wellformed	internal	main_only_layout.c	7	17	internal check: well-formedness of the trusted contract of program_start for `tab`
+43	postcondition.violated	internal	main_only_layout.c	7	17	internal check: Silicon's own check of the trusted contract of program_start for `tab`
+44	not.wellformed	internal	main_only_layout.c	7	17	internal check: well-formedness of the trusted contract of program_start for `tab`
+44	postcondition.violated	internal	main_only_layout.c	7	17	internal check: Silicon's own check of the trusted contract of program_start for `tab`
+45	not.wellformed	internal	main_only_layout.c	7	17	internal check: well-formedness of the trusted contract of program_start for `tab`
+45	postcondition.violated	internal	main_only_layout.c	7	17	internal check: Silicon's own check of the trusted contract of program_start for `tab`
+46	not.wellformed	internal	main_only_layout.c	7	17	internal check: well-formedness of the trusted contract of program_start for `tab`
+46	postcondition.violated	internal	main_only_layout.c	7	17	internal check: Silicon's own check of the trusted contract of program_start for `tab`
+47	not.wellformed	internal	main_only_layout.c	7	17	internal check: well-formedness of the trusted contract of program_start for `tab`
+47	postcondition.violated	internal	main_only_layout.c	7	17	internal check: Silicon's own check of the trusted contract of program_start for `tab`
+48	not.wellformed	internal	main_only_layout.c	8	12	internal check: well-formedness of the trusted contract of program_start for `grid`
+48	postcondition.violated	internal	main_only_layout.c	8	12	internal check: Silicon's own check of the trusted contract of program_start for `grid`
+49	not.wellformed	internal	main_only_layout.c	8	12	internal check: well-formedness of the trusted contract of program_start for `grid`
+49	postcondition.violated	internal	main_only_layout.c	8	12	internal check: Silicon's own check of the trusted contract of program_start for `grid`
+50	not.wellformed	internal	main_only_layout.c	8	12	internal check: well-formedness of the trusted contract of program_start for `grid`
+50	postcondition.violated	internal	main_only_layout.c	8	12	internal check: Silicon's own check of the trusted contract of program_start for `grid`
+51	not.wellformed	internal	main_only_layout.c	8	12	internal check: well-formedness of the trusted contract of program_start for `grid`
+51	postcondition.violated	internal	main_only_layout.c	8	12	internal check: Silicon's own check of the trusted contract of program_start for `grid`
+52	not.wellformed	internal	main_only_layout.c	8	12	internal check: well-formedness of the trusted contract of program_start for `grid`
+52	postcondition.violated	internal	main_only_layout.c	8	12	internal check: Silicon's own check of the trusted contract of program_start for `grid`
+53	not.wellformed	internal	main_only_layout.c	9	17	internal check: well-formedness of the trusted contract of program_start for `one`
+53	postcondition.violated	internal	main_only_layout.c	9	17	internal check: Silicon's own check of the trusted contract of program_start for `one`
+54	not.wellformed	internal	main_only_layout.c	11	7	internal check: well-formedness of the trusted contract of program_start for `hook`
+54	postcondition.violated	internal	main_only_layout.c	11	7	internal check: Silicon's own check of the trusted contract of program_start for `hook`
+59	not.wellformed	internal	main_only_layout.c	13	5	internal check: well-formedness of the contract of `main`
+59	postcondition.violated	internal	main_only_layout.c	13	5	internal check: Silicon's own check of the postcondition of `main`
+66	call.precondition	internal	main_only_layout.c	13	5	internal check: Silicon's own check of the call of program_start
+69	assert.failed	null-dereference	main_only_layout.c	15	12	dereferences `&hook`, which may be null
+70	assert.failed	permission	main_only_layout.c	15	12	reads `hook` without owning it: `main` needs `reads(hook)` or `owns(hook)` in its contract
+71	assert.failed	uninitialized	main_only_layout.c	15	12	`hook` may be read here before it is given a value
+73	assert.failed	out-of-bounds	main_only_layout.c	15	30	reads `tab[1]`, whose index may be outside `tab`
+74	assert.failed	permission	main_only_layout.c	15	30	reads `tab[1].a` without owning it: the object it points to may have ended
+75	assert.failed	uninitialized	main_only_layout.c	15	30	`tab[1].a` may be read here before it is given a value
+76	assert.failed	out-of-bounds	main_only_layout.c	15	42	reads `grid[1][2]`, whose first index may be outside `grid`
+77	assert.failed	out-of-bounds	main_only_layout.c	15	42	reads `grid[1][2]`, whose second index may be outside `grid[1]`
+78	assert.failed	permission	main_only_layout.c	15	42	reads `grid[1][2]` without owning it: a callee may have kept its object
+79	assert.failed	uninitialized	main_only_layout.c	15	42	`grid[1][2]` may be read here before it is given a value
+80	assert.failed	overflow	main_only_layout.c	15	33	signed `int` addition may overflow
+81	assert.failed	permission	main_only_layout.c	15	51	reads `one.b` without owning it: `main` needs `reads(one.b)` or `owns(one.b)` in its contract
+82	assert.failed	uninitialized	main_only_layout.c	15	51	`one.b` may be read here before it is given a value
+83	assert.failed	overflow	main_only_layout.c	15	46	signed `int` addition may overflow
+86	assert.failed	null-dereference	main_only_layout.c	15	56	dereferences `&hook`, which may be null
+87	assert.failed	permission	main_only_layout.c	15	56	reads `hook` without owning it: `main` needs `reads(hook)` or `owns(hook)` in its contract
+88	assert.failed	uninitialized	main_only_layout.c	15	56	`hook` may be read here before it is given a value
+89	assert.failed	null-dereference	main_only_layout.c	15	60	calls `hook`, which may be null	main_only_layout.c:15:a call through a function pointer needs it to be non-null
+90	call.precondition	internal	main_only_layout.c	15	60	internal check: Silicon's own check of the precondition of `int (int)`
+95	assert.failed	missing-return	main_only_layout.c	16	1	control may reach the end of `main` without returning a value
+102	not.wellformed	internal	main_only_layout.c	11	7	internal check: well-formedness of the contract of `int (int)`
+103	not.wellformed	internal	main_only_layout.c	11	7	internal check: well-formedness of the contract of `int (int)`
+104	not.wellformed	internal	main_only_layout.c	11	7	internal check: well-formedness of the contract of `int (int)`
+105	not.wellformed	internal	main_only_layout.c	11	7	internal check: well-formedness of the contract of `int (int)`
+106	not.wellformed	internal	main_only_layout.c	11	7	internal check: well-formedness of the contract of `int (int)`
+106	postcondition.violated	internal	main_only_layout.c	11	7	internal check: Silicon's own check of the postcondition of `int (int)`
+111	not.wellformed	internal	main_only_layout.c	11	7	internal check: well-formedness of the contract of `int (int)`
+112	not.wellformed	internal	main_only_layout.c	11	7	internal check: well-formedness of the contract of `int (int)`
+113	not.wellformed	internal	main_only_layout.c	11	7	internal check: well-formedness of the contract of `int (int)`
+114	not.wellformed	internal	main_only_layout.c	11	7	internal check: well-formedness of the contract of `int (int)`
+115	not.wellformed	internal	main_only_layout.c	11	7	internal check: well-formedness of the contract of `int (int)`
+116	not.wellformed	internal	main_only_layout.c	11	7	internal check: well-formedness of the contract of `int (int)`
+116	postcondition.violated	internal	main_only_layout.c	11	7	internal check: Silicon's own check of the postcondition of `int (int)`
+128	call.precondition	internal	main_only_layout.c	11	7	internal check: Silicon's own check of the precondition of `int (int)`
+131	assert.failed	internal	main_only_layout.c	11	7	control may reach the end of `int (int)` without returning a value

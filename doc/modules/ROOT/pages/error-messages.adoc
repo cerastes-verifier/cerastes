@@ -10,7 +10,7 @@ at the line of the C or pass:[C++] source that causes it:
 <file>:<line>: note: <what the note says>
 ----
 
-The *category* names what could not be proved. There are twenty-two, and each has a
+The *category* names what could not be proved. There are twenty-three, and each has a
 section below. A *note* line follows an error when a second place matters: the
 clause of a contract that failed, or the callee's clause that a call does not
 meet. For a xref:annotations.adoc#forall[`forall`], a check inside the pure function it names
@@ -606,7 +606,8 @@ include::example$error-messages/forall_loop_flag_fixed.c[tag=source]
 A pointer that may be null is dereferenced: read or written through `*p`, or
 through a member access `+p->x+`. It is reported at the dereference. Taking the
 address of a member, `+&p->x+`, is reported too when `p` may be null or point
-past the end of its object.
+past the end of its object. So is a call through a function pointer that may be
+null, `f(x)` with `+int (*f)(int)+`: it is reported at the call.
 
 Dereferencing a null pointer is undefined behaviour in C and pass:[C++]. Look for
 a path on which the pointer is still null when it is used: an initialization to
@@ -1428,4 +1429,40 @@ fold_error.c:24: note: this is a value clause of `nodes`
 [source,c]
 ----
 include::example$error-messages/fold_fixed.c[tag=source]
+----
+
+== function-type
+
+A function becomes a function pointer of a type it does not satisfy. A call through a pointer, `f(x)`,
+does not say which function it calls, so cerastes checks the call against the pointer's *type*. What the
+type grants, every function it may point to can rely on, and nothing more. A plain function type such as
+`int (int)` says nothing about the values of its arguments and hands over no memory. The place where a
+function becomes a pointer (an argument, an initializer, an assignment) is therefore where cerastes
+proves that the function meets the type, once for each function and type. A function that asks for more is
+reported there. The brackets hold the category of the check that failed, followed by its own text, and the
+note points at the clause:
+
+[source,c]
+----
+include::example$error-messages/function_type_error.c[tag=source]
+----
+
+[source,console]
+----
+function_type_error.c:20: error: function-type: `half` does not satisfy `int (int)`: [precondition] the precondition of `half` may not hold
+function_type_error.c:8: note: this is the requirement of `half`
+----
+
+The category in the brackets is `precondition` when the function's `requires` asks for more than the
+type grants, `postcondition` when it does not promise what the type's `ensures` says, `permission` when the
+function needs memory that the type does not hand over or does not give back what the type promises, and `leak`
+when it hands back an allocation that the type does not mention.
+
+*How to fix it.* Convert a function that needs no more than the type grants, or write what every such function
+may rely on into a contract on the type (xref:annotations.adoc#function-types[Contracts on function types]). Here `half` tests its
+argument itself instead of requiring it:
+
+[source,c]
+----
+include::example$error-messages/function_type_fixed.c[tag=source]
 ----

@@ -1,0 +1,67 @@
+32	not.wellformed	internal	tests/memory/fnptr_const_tab_zero_rest.c	17	19	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+32	postcondition.violated	internal	tests/memory/fnptr_const_tab_zero_rest.c	17	19	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+33	not.wellformed	internal	tests/memory/fnptr_const_tab_zero_rest.c	17	19	internal check: well-formedness of the trusted contract of program_start for `table`
+33	postcondition.violated	internal	tests/memory/fnptr_const_tab_zero_rest.c	17	19	internal check: Silicon's own check of the trusted contract of program_start for `table`
+34	not.wellformed	internal	tests/memory/fnptr_const_tab_zero_rest.c	17	19	internal check: well-formedness of the trusted contract of program_start for `table`
+34	postcondition.violated	internal	tests/memory/fnptr_const_tab_zero_rest.c	17	19	internal check: Silicon's own check of the trusted contract of program_start for `table`
+35	not.wellformed	internal	tests/memory/fnptr_const_tab_zero_rest.c	17	19	internal check: well-formedness of the trusted contract of program_start for `table`
+35	postcondition.violated	internal	tests/memory/fnptr_const_tab_zero_rest.c	17	19	internal check: Silicon's own check of the trusted contract of program_start for `table`
+36	not.wellformed	internal	tests/memory/fnptr_const_tab_zero_rest.c	17	19	internal check: well-formedness of the trusted contract of program_start for `table`
+36	postcondition.violated	internal	tests/memory/fnptr_const_tab_zero_rest.c	17	19	internal check: Silicon's own check of the trusted contract of program_start for `table`
+37	not.wellformed	internal	tests/memory/fnptr_const_tab_zero_rest.c	17	19	internal check: well-formedness of the trusted contract of program_start for `table`
+37	postcondition.violated	internal	tests/memory/fnptr_const_tab_zero_rest.c	17	19	internal check: Silicon's own check of the trusted contract of program_start for `table`
+38	not.wellformed	internal	tests/memory/fnptr_const_tab_zero_rest.c	17	19	internal check: well-formedness of the trusted contract of program_start for `table`
+38	postcondition.violated	internal	tests/memory/fnptr_const_tab_zero_rest.c	17	19	internal check: Silicon's own check of the trusted contract of program_start for `table`
+43	not.wellformed	internal	tests/memory/fnptr_const_tab_zero_rest.c	12	12	internal check: well-formedness of the contract of `inc`
+44	not.wellformed	internal	tests/memory/fnptr_const_tab_zero_rest.c	12	12	internal check: well-formedness of the contract of `inc`
+45	not.wellformed	internal	tests/memory/fnptr_const_tab_zero_rest.c	12	12	internal check: well-formedness of the contract of `inc`
+45	postcondition.violated	internal	tests/memory/fnptr_const_tab_zero_rest.c	12	12	internal check: Silicon's own check of the postcondition of `inc`
+52	assert.failed	overflow	tests/memory/fnptr_const_tab_zero_rest.c	14	26	signed `int` addition may overflow
+55	assert.failed	missing-return	tests/memory/fnptr_const_tab_zero_rest.c	15	1	control may reach the end of `inc` without returning a value
+61	not.wellformed	internal	tests/memory/fnptr_const_tab_zero_rest.c	19	5	internal check: well-formedness of the contract of `use`
+62	not.wellformed	internal	tests/memory/fnptr_const_tab_zero_rest.c	19	5	internal check: well-formedness of the contract of `use`
+63	not.wellformed	internal	tests/memory/fnptr_const_tab_zero_rest.c	19	5	internal check: well-formedness of the contract of `use`
+64	not.wellformed	internal	tests/memory/fnptr_const_tab_zero_rest.c	19	5	internal check: well-formedness of the contract of `use`
+65	not.wellformed	internal	tests/memory/fnptr_const_tab_zero_rest.c	19	5	internal check: well-formedness of the contract of `use`
+66	not.wellformed	internal	tests/memory/fnptr_const_tab_zero_rest.c	19	5	internal check: well-formedness of the contract of `use`
+67	not.wellformed	internal	tests/memory/fnptr_const_tab_zero_rest.c	19	5	internal check: well-formedness of the contract of `use`
+68	not.wellformed	internal	tests/memory/fnptr_const_tab_zero_rest.c	19	5	internal check: well-formedness of the contract of `use`
+69	not.wellformed	internal	tests/memory/fnptr_const_tab_zero_rest.c	19	5	internal check: well-formedness of the contract of `use`
+69	postcondition.violated	internal	tests/memory/fnptr_const_tab_zero_rest.c	19	5	internal check: Silicon's own check of the postcondition of `use`
+70	not.wellformed	internal	tests/memory/fnptr_const_tab_zero_rest.c	19	5	internal check: well-formedness of the contract of `use`
+70	postcondition.violated	internal	tests/memory/fnptr_const_tab_zero_rest.c	19	5	internal check: Silicon's own check of the postcondition of `use`
+71	not.wellformed	internal	tests/memory/fnptr_const_tab_zero_rest.c	19	5	internal check: well-formedness of the contract of `use`
+71	postcondition.violated	internal	tests/memory/fnptr_const_tab_zero_rest.c	19	5	internal check: Silicon's own check of the postcondition of `use`
+72	not.wellformed	internal	tests/memory/fnptr_const_tab_zero_rest.c	19	5	internal check: well-formedness of the contract of `use`
+72	postcondition.violated	internal	tests/memory/fnptr_const_tab_zero_rest.c	19	5	internal check: Silicon's own check of the postcondition of `use`
+73	not.wellformed	internal	tests/memory/fnptr_const_tab_zero_rest.c	19	5	internal check: well-formedness of the contract of `use`
+73	postcondition.violated	internal	tests/memory/fnptr_const_tab_zero_rest.c	19	5	internal check: Silicon's own check of the postcondition of `use`
+74	not.wellformed	internal	tests/memory/fnptr_const_tab_zero_rest.c	19	5	internal check: well-formedness of the contract of `use`
+74	postcondition.violated	internal	tests/memory/fnptr_const_tab_zero_rest.c	19	5	internal check: Silicon's own check of the postcondition of `use`
+75	not.wellformed	internal	tests/memory/fnptr_const_tab_zero_rest.c	19	5	internal check: well-formedness of the contract of `use`
+75	postcondition.violated	internal	tests/memory/fnptr_const_tab_zero_rest.c	19	5	internal check: Silicon's own check of the postcondition of `use`
+83	assert.failed	out-of-bounds	tests/memory/fnptr_const_tab_zero_rest.c	21	23	reads `table[3]`, whose index may be outside `table`
+84	assert.failed	permission	tests/memory/fnptr_const_tab_zero_rest.c	21	23	reads `table[3]` without owning it: `use` needs `reads(table)` or `owns(table)` in its contract
+85	assert.failed	uninitialized	tests/memory/fnptr_const_tab_zero_rest.c	21	23	`table[3]` may be read here before it is given a value
+86	assert.failed	check	tests/memory/fnptr_const_tab_zero_rest.c	21	54	this `check` may not hold
+87	assert.failed	out-of-bounds	tests/memory/fnptr_const_tab_zero_rest.c	22	15	reads `table[0]`, whose index may be outside `table`
+88	assert.failed	permission	tests/memory/fnptr_const_tab_zero_rest.c	22	15	reads `table[0]` without owning it: `use` needs `reads(table)` or `owns(table)` in its contract
+89	assert.failed	uninitialized	tests/memory/fnptr_const_tab_zero_rest.c	22	15	`table[0]` may be read here before it is given a value
+90	assert.failed	null-dereference	tests/memory/fnptr_const_tab_zero_rest.c	22	18	calls `table[0]`, which may be null	tests/memory/fnptr_const_tab_zero_rest.c:22:a call through a function pointer needs it to be non-null
+91	call.precondition	internal	tests/memory/fnptr_const_tab_zero_rest.c	22	18	internal check: Silicon's own check of the precondition of `int (int)`
+93	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_const_tab_zero_rest.c	22	3	`use` does not give back the share of the read-only array `table` it holds (record 0075 item 9)
+94	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_const_tab_zero_rest.c	22	3	`use` does not give back the share of the read-only array `table` it holds (record 0075 item 9)
+95	assert.failed	permission	tests/memory/fnptr_const_tab_zero_rest.c	22	3	`use` does not give back the share of the read-only array `table` it holds (record 0075 item 9)
+97	assert.failed	missing-return	tests/memory/fnptr_const_tab_zero_rest.c	23	1	control may reach the end of `use` without returning a value
+104	not.wellformed	internal	tests/memory/fnptr_const_tab_zero_rest.c	17	19	internal check: well-formedness of the contract of `int (int)`
+105	not.wellformed	internal	tests/memory/fnptr_const_tab_zero_rest.c	17	19	internal check: well-formedness of the contract of `int (int)`
+106	not.wellformed	internal	tests/memory/fnptr_const_tab_zero_rest.c	17	19	internal check: well-formedness of the contract of `int (int)`
+106	postcondition.violated	internal	tests/memory/fnptr_const_tab_zero_rest.c	17	19	internal check: Silicon's own check of the postcondition of `int (int)`
+111	not.wellformed	internal	tests/memory/fnptr_const_tab_zero_rest.c	17	19	internal check: well-formedness of the contract of `int (int)`
+112	not.wellformed	internal	tests/memory/fnptr_const_tab_zero_rest.c	17	19	internal check: well-formedness of the contract of `int (int)`
+113	not.wellformed	internal	tests/memory/fnptr_const_tab_zero_rest.c	17	19	internal check: well-formedness of the contract of `int (int)`
+114	not.wellformed	internal	tests/memory/fnptr_const_tab_zero_rest.c	17	19	internal check: well-formedness of the contract of `int (int)`
+114	postcondition.violated	internal	tests/memory/fnptr_const_tab_zero_rest.c	17	19	internal check: Silicon's own check of the postcondition of `int (int)`
+126	call.precondition	internal	tests/memory/fnptr_const_tab_zero_rest.c	17	31	internal check: Silicon's own check of the precondition of `inc`
+130	call.precondition	internal	tests/memory/fnptr_const_tab_zero_rest.c	17	19	internal check: Silicon's own check of the precondition of `int (int)`
+133	assert.failed	internal	tests/memory/fnptr_const_tab_zero_rest.c	17	19	control may reach the end of `int (int)` without returning a value

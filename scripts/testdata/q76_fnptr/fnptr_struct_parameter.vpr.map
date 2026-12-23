@@ -1,0 +1,50 @@
+32	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pair`
+32	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pair`
+33	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pair`
+33	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pair`
+34	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pair`
+34	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pair`
+35	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pair`
+35	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pair`
+41	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the contract of `fnptr_ext_1`
+42	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the contract of `fnptr_ext_1`
+43	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the contract of `fnptr_ext_1`
+43	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the postcondition of `fnptr_ext_1`
+48	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the contract of `fnptr_call_1`
+49	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the contract of `fnptr_call_1`
+50	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the contract of `fnptr_call_1`
+51	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the contract of `fnptr_call_1`
+51	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the postcondition of `fnptr_call_1`
+60	call.precondition	internal	t.c	5	3	internal check: Silicon's own check of the allocation of `a0`
+62	assert.failed	internal	t.c	5	3	internal check: the entry copy of `a0` is writable
+66	assert.failed	internal	t.c	5	3	internal check: the entry copy of `a0` is writable
+71	assert.failed	function-type	t.c	16	3	`first` does not satisfy `int (struct pair)`: [permission] reads `a0.a` without owning it: the object it points to may have ended	t.c:6:`first` is declared here
+72	assert.failed	function-type	t.c	16	3	`first` does not satisfy `int (struct pair)`: [uninitialized] `a0.a` may be read here before it is given a value	t.c:6:`first` is declared here
+73	assert.failed	function-type	t.c	16	3	`first` does not satisfy `int (struct pair)`: [permission] reads `a0.b` without owning it: the object it points to may have ended	t.c:6:`first` is declared here
+74	assert.failed	function-type	t.c	16	3	`first` does not satisfy `int (struct pair)`: [uninitialized] `a0.b` may be read here before it is given a value	t.c:6:`first` is declared here
+75	call.precondition	internal	t.c	16	3	internal check: Silicon's own check of the precondition of `first`
+77	assert.failed	function-type	t.c	16	3	`first` does not satisfy `int (struct pair)`: [lifetime] the address of `a0.a` may still be in use when its lifetime ends	t.c:6:`first` is declared here
+78	assert.failed	function-type	t.c	16	3	`first` does not satisfy `int (struct pair)`: [lifetime] the address of `a0.b` may still be in use when its lifetime ends	t.c:6:`first` is declared here
+79	assert.failed	function-type	t.c	16	3	`first` does not satisfy `int (struct pair)`: [lifetime] the address of `a0` may still be in use when its lifetime ends	t.c:6:`first` is declared here
+83	assert.failed	internal	t.c	5	3	reads `a0.a` without owning it: the object it points to may have ended
+84	assert.failed	internal	t.c	5	3	`a0.a` may be read here before it is given a value
+85	assert.failed	internal	t.c	5	3	reads `a0.b` without owning it: the object it points to may have ended
+86	assert.failed	internal	t.c	5	3	`a0.b` may be read here before it is given a value
+87	call.precondition	internal	t.c	5	3	internal check: Silicon's own check of the precondition of `fnptr_ext_1`
+89	assert.failed	internal	t.c	5	3	the address of `a0.a` may still be in use when its lifetime ends
+90	assert.failed	internal	t.c	5	3	the address of `a0.b` may still be in use when its lifetime ends
+91	assert.failed	internal	t.c	5	3	the address of `a0` may still be in use when its lifetime ends
+94	assert.failed	internal	t.c	5	3	control may reach the end of `fnptr_call_1` without returning a value
+100	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of `first`
+101	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of `first`
+102	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of `first`
+102	postcondition.violated	internal	t.c	6	3	internal check: Silicon's own check of the postcondition of `first`
+108	call.precondition	internal	t.c	7	3	internal check: Silicon's own check of the allocation of `q`
+110	assert.failed	internal	t.c	7	3	internal check: the entry copy of `q` is writable
+114	assert.failed	internal	t.c	7	3	internal check: the entry copy of `q` is writable
+117	assert.failed	permission	t.c	10	3	reads `q.a` without owning it: the object it points to may have ended
+118	assert.failed	uninitialized	t.c	10	3	`q.a` may be read here before it is given a value
+120	assert.failed	lifetime	t.c	11	3	the address of `q.a` may still be in use when its lifetime ends
+121	assert.failed	lifetime	t.c	11	3	the address of `q.b` may still be in use when its lifetime ends
+122	assert.failed	lifetime	t.c	11	3	the address of `q` may still be in use when its lifetime ends
+125	assert.failed	missing-return	t.c	13	3	control may reach the end of `first` without returning a value

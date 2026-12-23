@@ -1,0 +1,267 @@
+30	not.wellformed	internal	contract_range.c	8	12	internal check: well-formedness of the contract of `first`
+31	not.wellformed	internal	contract_range.c	8	12	internal check: well-formedness of the contract of `first`
+32	not.wellformed	internal	contract_range.c	8	12	internal check: well-formedness of the contract of `first`
+33	not.wellformed	internal	contract_range.c	9	5	internal check: well-formedness of the contract of `first`
+34	not.wellformed	internal	contract_range.c	9	5	internal check: well-formedness of the contract of `first`
+35	not.wellformed	internal	contract_range.c	9	5	internal check: well-formedness of the contract of `first`
+36	not.wellformed	internal	contract_range.c	9	5	internal check: well-formedness of the contract of `first`
+37	not.wellformed	internal	contract_range.c	9	5	internal check: well-formedness of the contract of `first`
+38	not.wellformed	internal	contract_range.c	9	5	internal check: well-formedness of the contract of `first`
+39	not.wellformed	internal	contract_range.c	9	5	internal check: well-formedness of the contract of `first`
+40	not.wellformed	internal	contract_range.c	9	5	internal check: well-formedness of the contract of `first`
+41	not.wellformed	internal	contract_range.c	9	5	internal check: well-formedness of the contract of `first`
+42	not.wellformed	internal	contract_range.c	9	5	internal check: well-formedness of the contract of `first`
+43	not.wellformed	internal	contract_range.c	8	12	internal check: well-formedness of the contract of `first`
+43	postcondition.violated	internal	contract_range.c	8	12	internal check: Silicon's own check of the postcondition of `first`
+44	not.wellformed	internal	contract_range.c	10	5	internal check: well-formedness of the contract of `first`
+44	postcondition.violated	internal	contract_range.c	10	5	internal check: Silicon's own check of the postcondition of `first`
+45	not.wellformed	internal	contract_range.c	10	5	internal check: well-formedness of the contract of `first`
+45	postcondition.violated	internal	contract_range.c	10	5	internal check: Silicon's own check of the postcondition of `first`
+46	not.wellformed	internal	contract_range.c	10	5	internal check: well-formedness of the contract of `first`
+46	postcondition.violated	internal	contract_range.c	10	5	internal check: Silicon's own check of the postcondition of `first`
+47	not.wellformed	internal	contract_range.c	10	5	internal check: well-formedness of the contract of `first`
+47	postcondition.violated	internal	contract_range.c	10	5	internal check: Silicon's own check of the postcondition of `first`
+48	not.wellformed	internal	contract_range.c	10	5	internal check: well-formedness of the contract of `first`
+48	postcondition.violated	internal	contract_range.c	10	5	internal check: Silicon's own check of the postcondition of `first`
+49	not.wellformed	internal	contract_range.c	10	5	internal check: well-formedness of the contract of `first`
+49	postcondition.violated	internal	contract_range.c	10	5	internal check: Silicon's own check of the postcondition of `first`
+50	not.wellformed	internal	contract_range.c	10	5	internal check: well-formedness of the contract of `first`
+50	postcondition.violated	internal	contract_range.c	10	5	internal check: Silicon's own check of the postcondition of `first`
+51	not.wellformed	internal	contract_range.c	10	5	internal check: well-formedness of the contract of `first`
+51	postcondition.violated	internal	contract_range.c	10	5	internal check: Silicon's own check of the postcondition of `first`
+52	not.wellformed	internal	contract_range.c	10	5	internal check: well-formedness of the contract of `first`
+52	postcondition.violated	internal	contract_range.c	10	5	internal check: Silicon's own check of the postcondition of `first`
+59	assert.failed	null-dereference	contract_range.c	12	13	dereferences `a`, which may be null
+60	assert.failed	lifetime	contract_range.c	12	13	uses `a` after the object it points to may have ended
+61	assert.failed	out-of-bounds	contract_range.c	12	13	reads `a[0]` outside the object `a` points into
+62	assert.failed	permission	contract_range.c	12	13	reads `a[0]` without owning it: the object it points to may have ended
+63	assert.failed	uninitialized	contract_range.c	12	13	`a[0]` may be read here before it is given a value
+65	assert.failed[insufficient.permission]	permission	contract_range.c	12	5	returns without the permission to read `a[0..n)` it borrowed	contract_range.c:10:this is the postcondition
+66	assert.failed[insufficient.permission]	permission	contract_range.c	12	5	returns without the permission to read `a[0..n)` it borrowed	contract_range.c:10:this is the postcondition
+67	assert.failed	permission	contract_range.c	12	5	returns without the permission to read `a[0..n)` it borrowed	contract_range.c:10:this is the postcondition
+68	assert.failed	permission	contract_range.c	12	5	returns without the permission to read `a[0..n)` it borrowed	contract_range.c:10:this is the postcondition
+69	assert.failed	permission	contract_range.c	12	5	returns without the permission to read `a[0..n)` it borrowed	contract_range.c:10:this is the postcondition
+70	assert.failed	permission	contract_range.c	12	5	returns without the permission to read `a[0..n)` it borrowed	contract_range.c:10:this is the postcondition
+72	assert.failed	missing-return	contract_range.c	13	1	control may reach the end of `first` without returning a value
+79	not.wellformed	internal	contract_range.c	4	13	internal check: well-formedness of the contract of `get_fn`
+80	not.wellformed	internal	contract_range.c	4	13	internal check: well-formedness of the contract of `get_fn`
+81	not.wellformed	internal	contract_range.c	4	13	internal check: well-formedness of the contract of `get_fn`
+82	not.wellformed	internal	contract_range.c	5	5	internal check: well-formedness of the contract of `get_fn`
+83	not.wellformed	internal	contract_range.c	5	5	internal check: well-formedness of the contract of `get_fn`
+84	not.wellformed	internal	contract_range.c	5	5	internal check: well-formedness of the contract of `get_fn`
+85	not.wellformed	internal	contract_range.c	5	5	internal check: well-formedness of the contract of `get_fn`
+86	not.wellformed	internal	contract_range.c	5	5	internal check: well-formedness of the contract of `get_fn`
+87	not.wellformed	internal	contract_range.c	5	5	internal check: well-formedness of the contract of `get_fn`
+88	not.wellformed	internal	contract_range.c	5	5	internal check: well-formedness of the contract of `get_fn`
+89	not.wellformed	internal	contract_range.c	5	5	internal check: well-formedness of the contract of `get_fn`
+90	not.wellformed	internal	contract_range.c	5	5	internal check: well-formedness of the contract of `get_fn`
+91	not.wellformed	internal	contract_range.c	5	5	internal check: well-formedness of the contract of `get_fn`
+92	not.wellformed	internal	contract_range.c	4	13	internal check: well-formedness of the contract of `get_fn`
+92	postcondition.violated	internal	contract_range.c	4	13	internal check: Silicon's own check of the postcondition of `get_fn`
+93	not.wellformed	internal	contract_range.c	6	5	internal check: well-formedness of the contract of `get_fn`
+93	postcondition.violated	internal	contract_range.c	6	5	internal check: Silicon's own check of the postcondition of `get_fn`
+94	not.wellformed	internal	contract_range.c	6	5	internal check: well-formedness of the contract of `get_fn`
+94	postcondition.violated	internal	contract_range.c	6	5	internal check: Silicon's own check of the postcondition of `get_fn`
+95	not.wellformed	internal	contract_range.c	6	5	internal check: well-formedness of the contract of `get_fn`
+95	postcondition.violated	internal	contract_range.c	6	5	internal check: Silicon's own check of the postcondition of `get_fn`
+96	not.wellformed	internal	contract_range.c	6	5	internal check: well-formedness of the contract of `get_fn`
+96	postcondition.violated	internal	contract_range.c	6	5	internal check: Silicon's own check of the postcondition of `get_fn`
+97	not.wellformed	internal	contract_range.c	6	5	internal check: well-formedness of the contract of `get_fn`
+97	postcondition.violated	internal	contract_range.c	6	5	internal check: Silicon's own check of the postcondition of `get_fn`
+98	not.wellformed	internal	contract_range.c	6	5	internal check: well-formedness of the contract of `get_fn`
+98	postcondition.violated	internal	contract_range.c	6	5	internal check: Silicon's own check of the postcondition of `get_fn`
+99	not.wellformed	internal	contract_range.c	6	5	internal check: well-formedness of the contract of `get_fn`
+99	postcondition.violated	internal	contract_range.c	6	5	internal check: Silicon's own check of the postcondition of `get_fn`
+100	not.wellformed	internal	contract_range.c	6	5	internal check: well-formedness of the contract of `get_fn`
+100	postcondition.violated	internal	contract_range.c	6	5	internal check: Silicon's own check of the postcondition of `get_fn`
+101	not.wellformed	internal	contract_range.c	6	5	internal check: well-formedness of the contract of `get_fn`
+101	postcondition.violated	internal	contract_range.c	6	5	internal check: Silicon's own check of the postcondition of `get_fn`
+106	not.wellformed	internal	contract_range.c	4	13	internal check: well-formedness of the contract of `get_fn`
+107	not.wellformed	internal	contract_range.c	4	13	internal check: well-formedness of the contract of `get_fn`
+108	not.wellformed	internal	contract_range.c	4	13	internal check: well-formedness of the contract of `get_fn`
+109	not.wellformed	internal	contract_range.c	5	5	internal check: well-formedness of the contract of `get_fn`
+110	not.wellformed	internal	contract_range.c	5	5	internal check: well-formedness of the contract of `get_fn`
+111	not.wellformed	internal	contract_range.c	5	5	internal check: well-formedness of the contract of `get_fn`
+112	not.wellformed	internal	contract_range.c	5	5	internal check: well-formedness of the contract of `get_fn`
+113	not.wellformed	internal	contract_range.c	5	5	internal check: well-formedness of the contract of `get_fn`
+114	not.wellformed	internal	contract_range.c	5	5	internal check: well-formedness of the contract of `get_fn`
+115	not.wellformed	internal	contract_range.c	5	5	internal check: well-formedness of the contract of `get_fn`
+116	not.wellformed	internal	contract_range.c	5	5	internal check: well-formedness of the contract of `get_fn`
+117	not.wellformed	internal	contract_range.c	5	5	internal check: well-formedness of the contract of `get_fn`
+118	not.wellformed	internal	contract_range.c	5	5	internal check: well-formedness of the contract of `get_fn`
+119	not.wellformed	internal	contract_range.c	4	13	internal check: well-formedness of the contract of `get_fn`
+120	not.wellformed	internal	contract_range.c	4	13	internal check: well-formedness of the contract of `get_fn`
+120	postcondition.violated	internal	contract_range.c	4	13	internal check: Silicon's own check of the postcondition of `get_fn`
+121	not.wellformed	internal	contract_range.c	6	5	internal check: well-formedness of the contract of `get_fn`
+121	postcondition.violated	internal	contract_range.c	6	5	internal check: Silicon's own check of the postcondition of `get_fn`
+122	not.wellformed	internal	contract_range.c	6	5	internal check: well-formedness of the contract of `get_fn`
+122	postcondition.violated	internal	contract_range.c	6	5	internal check: Silicon's own check of the postcondition of `get_fn`
+123	not.wellformed	internal	contract_range.c	6	5	internal check: well-formedness of the contract of `get_fn`
+123	postcondition.violated	internal	contract_range.c	6	5	internal check: Silicon's own check of the postcondition of `get_fn`
+124	not.wellformed	internal	contract_range.c	6	5	internal check: well-formedness of the contract of `get_fn`
+124	postcondition.violated	internal	contract_range.c	6	5	internal check: Silicon's own check of the postcondition of `get_fn`
+125	not.wellformed	internal	contract_range.c	6	5	internal check: well-formedness of the contract of `get_fn`
+125	postcondition.violated	internal	contract_range.c	6	5	internal check: Silicon's own check of the postcondition of `get_fn`
+126	not.wellformed	internal	contract_range.c	6	5	internal check: well-formedness of the contract of `get_fn`
+126	postcondition.violated	internal	contract_range.c	6	5	internal check: Silicon's own check of the postcondition of `get_fn`
+127	not.wellformed	internal	contract_range.c	6	5	internal check: well-formedness of the contract of `get_fn`
+127	postcondition.violated	internal	contract_range.c	6	5	internal check: Silicon's own check of the postcondition of `get_fn`
+128	not.wellformed	internal	contract_range.c	6	5	internal check: well-formedness of the contract of `get_fn`
+128	postcondition.violated	internal	contract_range.c	6	5	internal check: Silicon's own check of the postcondition of `get_fn`
+129	not.wellformed	internal	contract_range.c	6	5	internal check: well-formedness of the contract of `get_fn`
+129	postcondition.violated	internal	contract_range.c	6	5	internal check: Silicon's own check of the postcondition of `get_fn`
+149	assert.failed	function-type	contract_range.c	24	16	`first` does not satisfy `get_fn`: [permission] calls `first`, which needs to read the range the pointer points to, without the permission to read it	contract_range.c:8:`first` is declared here
+150	assert.failed	function-type	contract_range.c	24	16	`first` does not satisfy `get_fn`: [permission] calls `first`, which needs to read the range the pointer points to, without the permission to read it	contract_range.c:8:`first` is declared here
+151	assert.failed	function-type	contract_range.c	24	16	`first` does not satisfy `get_fn`: [permission] calls `first`, which needs to read the range the pointer points to, without the permission to read it	contract_range.c:8:`first` is declared here
+153	assert.failed	function-type	contract_range.c	24	16	`first` does not satisfy `get_fn`: [permission] calls `first`, which needs to read the range the pointer points to, without the permission to read it	contract_range.c:8:`first` is declared here
+154	assert.failed	function-type	contract_range.c	24	16	`first` does not satisfy `get_fn`: [permission] calls `first`, which needs to read the range the pointer points to, without the permission to read it	contract_range.c:8:`first` is declared here
+155	assert.failed[insufficient.permission]	function-type	contract_range.c	24	16	`first` does not satisfy `get_fn`: [permission] calls `first`, which needs to read the range the pointer points to, without the permission to read it	contract_range.c:8:`first` is declared here
+156	assert.failed[insufficient.permission]	function-type	contract_range.c	24	16	`first` does not satisfy `get_fn`: [permission] calls `first`, which needs to read the range the pointer points to, without the permission to read it	contract_range.c:8:`first` is declared here
+157	assert.failed	function-type	contract_range.c	24	16	`first` does not satisfy `get_fn`: [uninitialized] passes a pointer to `first`, whose parameter `a` needs every element of `a[0..n)` to have a value; it may not have one here	contract_range.c:8:`first` is declared here
+158	assert.failed	function-type	contract_range.c	24	16	`first` does not satisfy `get_fn`: [permission] calls `first`, which needs to read the range the pointer points to, without the permission to read it	contract_range.c:8:`first` is declared here
+159	assert.failed	function-type	contract_range.c	24	16	`first` does not satisfy `get_fn`: [permission] calls `first`, which needs to read the range the pointer points to, without the permission to read it	contract_range.c:8:`first` is declared here
+160	assert.failed	function-type	contract_range.c	24	16	`first` does not satisfy `get_fn`: [precondition] the precondition of `first` may not hold	contract_range.c:9:this is the requirement of `first`
+161	call.precondition	internal	contract_range.c	24	16	internal check: Silicon's own check of the precondition of `first`
+163	assert.failed[insufficient.permission]	function-type	contract_range.c	24	16	`first` does not satisfy `get_fn`: [permission] returns without the permission to read `a[0..n)` it borrowed	contract_range.c:6:this is the postcondition
+164	assert.failed[insufficient.permission]	function-type	contract_range.c	24	16	`first` does not satisfy `get_fn`: [permission] returns without the permission to read `a[0..n)` it borrowed	contract_range.c:6:this is the postcondition
+165	assert.failed	function-type	contract_range.c	24	16	`first` does not satisfy `get_fn`: [permission] returns without the permission to read `a[0..n)` it borrowed	contract_range.c:6:this is the postcondition
+166	assert.failed	function-type	contract_range.c	24	16	`first` does not satisfy `get_fn`: [permission] returns without the permission to read `a[0..n)` it borrowed	contract_range.c:6:this is the postcondition
+167	assert.failed	function-type	contract_range.c	24	16	`first` does not satisfy `get_fn`: [permission] returns without the permission to read `a[0..n)` it borrowed	contract_range.c:6:this is the postcondition
+168	assert.failed	function-type	contract_range.c	24	16	`first` does not satisfy `get_fn`: [permission] returns without the permission to read `a[0..n)` it borrowed	contract_range.c:6:this is the postcondition
+173	assert.failed	internal	contract_range.c	4	13	calls `get_fn`, which needs to read the range the pointer points to, without the permission to read it
+174	assert.failed	internal	contract_range.c	4	13	calls `get_fn`, which needs to read the range the pointer points to, without the permission to read it
+175	assert.failed	internal	contract_range.c	4	13	calls `get_fn`, which needs to read the range the pointer points to, without the permission to read it
+177	assert.failed	internal	contract_range.c	4	13	calls `get_fn`, which needs to read the range the pointer points to, without the permission to read it
+178	assert.failed	internal	contract_range.c	4	13	calls `get_fn`, which needs to read the range the pointer points to, without the permission to read it
+179	assert.failed[insufficient.permission]	internal	contract_range.c	4	13	calls `get_fn`, which needs to read the range the pointer points to, without the permission to read it
+180	assert.failed[insufficient.permission]	internal	contract_range.c	4	13	calls `get_fn`, which needs to read the range the pointer points to, without the permission to read it
+181	assert.failed	internal	contract_range.c	4	13	passes a pointer to `get_fn`, whose parameter `a` needs every element of `a[0..n)` to have a value; it may not have one here
+182	assert.failed	internal	contract_range.c	4	13	calls `get_fn`, which needs to read the range the pointer points to, without the permission to read it
+183	assert.failed	internal	contract_range.c	4	13	calls `get_fn`, which needs to read the range the pointer points to, without the permission to read it
+184	assert.failed	internal	contract_range.c	4	13	the precondition of `get_fn` may not hold	contract_range.c:5:this is the requirement of `get_fn`
+185	call.precondition	internal	contract_range.c	4	13	internal check: Silicon's own check of the precondition of `get_fn`
+187	assert.failed[insufficient.permission]	internal	contract_range.c	4	13	returns without the permission to read `a[0..n)` it borrowed	contract_range.c:6:this is the postcondition
+188	assert.failed[insufficient.permission]	internal	contract_range.c	4	13	returns without the permission to read `a[0..n)` it borrowed	contract_range.c:6:this is the postcondition
+189	assert.failed	internal	contract_range.c	4	13	returns without the permission to read `a[0..n)` it borrowed	contract_range.c:6:this is the postcondition
+190	assert.failed	internal	contract_range.c	4	13	returns without the permission to read `a[0..n)` it borrowed	contract_range.c:6:this is the postcondition
+191	assert.failed	internal	contract_range.c	4	13	returns without the permission to read `a[0..n)` it borrowed	contract_range.c:6:this is the postcondition
+192	assert.failed	internal	contract_range.c	4	13	returns without the permission to read `a[0..n)` it borrowed	contract_range.c:6:this is the postcondition
+194	assert.failed	internal	contract_range.c	4	13	control may reach the end of `get_fn` without returning a value
+200	not.wellformed	internal	contract_range.c	15	5	internal check: well-formedness of the contract of `use`
+201	not.wellformed	internal	contract_range.c	15	5	internal check: well-formedness of the contract of `use`
+202	not.wellformed	internal	contract_range.c	15	34	internal check: well-formedness of the contract of `use`
+203	not.wellformed	internal	contract_range.c	15	34	internal check: well-formedness of the contract of `use`
+204	not.wellformed	internal	contract_range.c	15	34	internal check: well-formedness of the contract of `use`
+205	not.wellformed	internal	contract_range.c	15	34	internal check: well-formedness of the contract of `use`
+206	not.wellformed	internal	contract_range.c	15	34	internal check: well-formedness of the contract of `use`
+207	not.wellformed	internal	contract_range.c	15	34	internal check: well-formedness of the contract of `use`
+208	not.wellformed	internal	contract_range.c	15	34	internal check: well-formedness of the contract of `use`
+209	not.wellformed	internal	contract_range.c	15	34	internal check: well-formedness of the contract of `use`
+210	not.wellformed	internal	contract_range.c	15	34	internal check: well-formedness of the contract of `use`
+211	not.wellformed	internal	contract_range.c	15	34	internal check: well-formedness of the contract of `use`
+212	not.wellformed	internal	contract_range.c	15	5	internal check: well-formedness of the contract of `use`
+212	postcondition.violated	internal	contract_range.c	15	5	internal check: Silicon's own check of the postcondition of `use`
+213	not.wellformed	internal	contract_range.c	16	5	internal check: well-formedness of the contract of `use`
+213	postcondition.violated	internal	contract_range.c	16	5	internal check: Silicon's own check of the postcondition of `use`
+214	not.wellformed	internal	contract_range.c	16	5	internal check: well-formedness of the contract of `use`
+214	postcondition.violated	internal	contract_range.c	16	5	internal check: Silicon's own check of the postcondition of `use`
+215	not.wellformed	internal	contract_range.c	16	5	internal check: well-formedness of the contract of `use`
+215	postcondition.violated	internal	contract_range.c	16	5	internal check: Silicon's own check of the postcondition of `use`
+216	not.wellformed	internal	contract_range.c	16	5	internal check: well-formedness of the contract of `use`
+216	postcondition.violated	internal	contract_range.c	16	5	internal check: Silicon's own check of the postcondition of `use`
+217	not.wellformed	internal	contract_range.c	16	5	internal check: well-formedness of the contract of `use`
+217	postcondition.violated	internal	contract_range.c	16	5	internal check: Silicon's own check of the postcondition of `use`
+218	not.wellformed	internal	contract_range.c	16	5	internal check: well-formedness of the contract of `use`
+218	postcondition.violated	internal	contract_range.c	16	5	internal check: Silicon's own check of the postcondition of `use`
+219	not.wellformed	internal	contract_range.c	16	5	internal check: well-formedness of the contract of `use`
+219	postcondition.violated	internal	contract_range.c	16	5	internal check: Silicon's own check of the postcondition of `use`
+220	not.wellformed	internal	contract_range.c	16	5	internal check: well-formedness of the contract of `use`
+220	postcondition.violated	internal	contract_range.c	16	5	internal check: Silicon's own check of the postcondition of `use`
+221	not.wellformed	internal	contract_range.c	16	5	internal check: well-formedness of the contract of `use`
+221	postcondition.violated	internal	contract_range.c	16	5	internal check: Silicon's own check of the postcondition of `use`
+234	assert.failed	permission	contract_range.c	18	13	calls `get_fn`, which needs to read `a[0..3)`, without the permission to read it
+235	assert.failed	permission	contract_range.c	18	13	calls `get_fn`, which needs to read `a[0..3)`, without the permission to read it
+236	assert.failed	permission	contract_range.c	18	13	calls `get_fn`, which needs to read `a[0..3)`, without the permission to read it
+238	assert.failed	permission	contract_range.c	18	13	calls `get_fn`, which needs to read `a[0..3)`, without the permission to read it
+239	assert.failed	permission	contract_range.c	18	13	calls `get_fn`, which needs to read `a[0..3)`, without the permission to read it
+240	assert.failed[insufficient.permission]	permission	contract_range.c	18	13	calls `get_fn`, which needs to read `a[0..3)`, without the permission to read it
+241	assert.failed[insufficient.permission]	permission	contract_range.c	18	13	calls `get_fn`, which needs to read `a[0..3)`, without the permission to read it
+242	assert.failed	uninitialized	contract_range.c	18	13	passes `a` to `get_fn`, whose parameter `a` needs every element of `a[0..n)` to have a value; it may not have one here
+243	assert.failed	permission	contract_range.c	18	13	calls `get_fn`, which needs to read `a[0..3)`, without the permission to read it
+244	assert.failed	permission	contract_range.c	18	13	calls `get_fn`, which needs to read `a[0..3)`, without the permission to read it
+245	assert.failed	lifetime	contract_range.c	18	14	uses `a` after the object it points to may have ended
+246	assert.failed	precondition	contract_range.c	18	13	the precondition of `get_fn` may not hold	contract_range.c:5:this is the requirement of `get_fn`
+247	assert.failed	null-dereference	contract_range.c	18	13	calls `g`, which may be null	contract_range.c:18:a call through a function pointer needs it to be non-null
+248	call.precondition	internal	contract_range.c	18	13	internal check: Silicon's own check of the precondition of `get_fn`
+250	assert.failed[insufficient.permission]	permission	contract_range.c	18	5	returns without the permission to read `a[0..3)` it borrowed	contract_range.c:16:this is the postcondition
+251	assert.failed[insufficient.permission]	permission	contract_range.c	18	5	returns without the permission to read `a[0..3)` it borrowed	contract_range.c:16:this is the postcondition
+252	assert.failed	permission	contract_range.c	18	5	returns without the permission to read `a[0..3)` it borrowed	contract_range.c:16:this is the postcondition
+253	assert.failed	permission	contract_range.c	18	5	returns without the permission to read `a[0..3)` it borrowed	contract_range.c:16:this is the postcondition
+254	assert.failed	permission	contract_range.c	18	5	returns without the permission to read `a[0..3)` it borrowed	contract_range.c:16:this is the postcondition
+255	assert.failed	permission	contract_range.c	18	5	returns without the permission to read `a[0..3)` it borrowed	contract_range.c:16:this is the postcondition
+257	assert.failed	missing-return	contract_range.c	19	1	control may reach the end of `use` without returning a value
+263	not.wellformed	internal	contract_range.c	21	5	internal check: well-formedness of the contract of `pick`
+264	not.wellformed	internal	contract_range.c	21	5	internal check: well-formedness of the contract of `pick`
+265	not.wellformed	internal	contract_range.c	21	24	internal check: well-formedness of the contract of `pick`
+266	not.wellformed	internal	contract_range.c	21	24	internal check: well-formedness of the contract of `pick`
+267	not.wellformed	internal	contract_range.c	21	24	internal check: well-formedness of the contract of `pick`
+268	not.wellformed	internal	contract_range.c	21	24	internal check: well-formedness of the contract of `pick`
+269	not.wellformed	internal	contract_range.c	21	24	internal check: well-formedness of the contract of `pick`
+270	not.wellformed	internal	contract_range.c	21	24	internal check: well-formedness of the contract of `pick`
+271	not.wellformed	internal	contract_range.c	21	24	internal check: well-formedness of the contract of `pick`
+272	not.wellformed	internal	contract_range.c	21	24	internal check: well-formedness of the contract of `pick`
+273	not.wellformed	internal	contract_range.c	21	24	internal check: well-formedness of the contract of `pick`
+274	not.wellformed	internal	contract_range.c	21	5	internal check: well-formedness of the contract of `pick`
+274	postcondition.violated	internal	contract_range.c	21	5	internal check: Silicon's own check of the postcondition of `pick`
+275	not.wellformed	internal	contract_range.c	22	5	internal check: well-formedness of the contract of `pick`
+275	postcondition.violated	internal	contract_range.c	22	5	internal check: Silicon's own check of the postcondition of `pick`
+276	not.wellformed	internal	contract_range.c	22	5	internal check: well-formedness of the contract of `pick`
+276	postcondition.violated	internal	contract_range.c	22	5	internal check: Silicon's own check of the postcondition of `pick`
+277	not.wellformed	internal	contract_range.c	22	5	internal check: well-formedness of the contract of `pick`
+277	postcondition.violated	internal	contract_range.c	22	5	internal check: Silicon's own check of the postcondition of `pick`
+278	not.wellformed	internal	contract_range.c	22	5	internal check: well-formedness of the contract of `pick`
+278	postcondition.violated	internal	contract_range.c	22	5	internal check: Silicon's own check of the postcondition of `pick`
+279	not.wellformed	internal	contract_range.c	22	5	internal check: well-formedness of the contract of `pick`
+279	postcondition.violated	internal	contract_range.c	22	5	internal check: Silicon's own check of the postcondition of `pick`
+280	not.wellformed	internal	contract_range.c	22	5	internal check: well-formedness of the contract of `pick`
+280	postcondition.violated	internal	contract_range.c	22	5	internal check: Silicon's own check of the postcondition of `pick`
+281	not.wellformed	internal	contract_range.c	22	5	internal check: well-formedness of the contract of `pick`
+281	postcondition.violated	internal	contract_range.c	22	5	internal check: Silicon's own check of the postcondition of `pick`
+282	not.wellformed	internal	contract_range.c	22	5	internal check: well-formedness of the contract of `pick`
+282	postcondition.violated	internal	contract_range.c	22	5	internal check: Silicon's own check of the postcondition of `pick`
+283	not.wellformed	internal	contract_range.c	22	5	internal check: well-formedness of the contract of `pick`
+283	postcondition.violated	internal	contract_range.c	22	5	internal check: Silicon's own check of the postcondition of `pick`
+294	assert.failed	permission	contract_range.c	24	15	calls `use`, which needs to read `a[0..3)`, without the permission to read it
+295	assert.failed	permission	contract_range.c	24	15	calls `use`, which needs to read `a[0..3)`, without the permission to read it
+296	assert.failed	permission	contract_range.c	24	15	calls `use`, which needs to read `a[0..3)`, without the permission to read it
+298	assert.failed	permission	contract_range.c	24	15	calls `use`, which needs to read `a[0..3)`, without the permission to read it
+299	assert.failed	permission	contract_range.c	24	15	calls `use`, which needs to read `a[0..3)`, without the permission to read it
+300	assert.failed[insufficient.permission]	permission	contract_range.c	24	15	calls `use`, which needs to read `a[0..3)`, without the permission to read it
+301	assert.failed[insufficient.permission]	permission	contract_range.c	24	15	calls `use`, which needs to read `a[0..3)`, without the permission to read it
+302	assert.failed	uninitialized	contract_range.c	24	15	passes `a` to `use`, whose parameter `a` needs every element of `a[0..3)` to have a value; it may not have one here
+303	assert.failed	permission	contract_range.c	24	15	calls `use`, which needs to read `a[0..3)`, without the permission to read it
+304	assert.failed	permission	contract_range.c	24	15	calls `use`, which needs to read `a[0..3)`, without the permission to read it
+305	assert.failed	lifetime	contract_range.c	24	23	uses `a` after the object it points to may have ended
+306	assert.failed	precondition	contract_range.c	24	15	the precondition of `use` may not hold	contract_range.c:15:this is the requirement of `use`
+307	call.precondition	internal	contract_range.c	24	15	internal check: Silicon's own check of the precondition of `use`
+309	assert.failed[insufficient.permission]	permission	contract_range.c	24	5	returns without the permission to read `a[0..3)` it borrowed	contract_range.c:22:this is the postcondition
+310	assert.failed[insufficient.permission]	permission	contract_range.c	24	5	returns without the permission to read `a[0..3)` it borrowed	contract_range.c:22:this is the postcondition
+311	assert.failed	permission	contract_range.c	24	5	returns without the permission to read `a[0..3)` it borrowed	contract_range.c:22:this is the postcondition
+312	assert.failed	permission	contract_range.c	24	5	returns without the permission to read `a[0..3)` it borrowed	contract_range.c:22:this is the postcondition
+313	assert.failed	permission	contract_range.c	24	5	returns without the permission to read `a[0..3)` it borrowed	contract_range.c:22:this is the postcondition
+314	assert.failed	permission	contract_range.c	24	5	returns without the permission to read `a[0..3)` it borrowed	contract_range.c:22:this is the postcondition
+316	assert.failed	missing-return	contract_range.c	25	1	control may reach the end of `pick` without returning a value
+322	not.wellformed	internal	contract_range.c	8	12	internal check: well-formedness of the contract of `first (well-formedness)`
+323	not.wellformed	internal	contract_range.c	8	12	internal check: well-formedness of the contract of `first (well-formedness)`
+324	not.wellformed	internal	contract_range.c	8	12	internal check: well-formedness of the contract of `first (well-formedness)`
+325	not.wellformed	internal	contract_range.c	8	12	internal check: well-formedness of the contract of `first (well-formedness)`
+333	not.wellformed	internal	contract_range.c	4	13	internal check: well-formedness of the contract of `get_fn (well-formedness)`
+334	not.wellformed	internal	contract_range.c	4	13	internal check: well-formedness of the contract of `get_fn (well-formedness)`
+335	not.wellformed	internal	contract_range.c	4	13	internal check: well-formedness of the contract of `get_fn (well-formedness)`
+336	not.wellformed	internal	contract_range.c	4	13	internal check: well-formedness of the contract of `get_fn (well-formedness)`
+344	not.wellformed	internal	contract_range.c	15	5	internal check: well-formedness of the contract of `use (well-formedness)`
+345	not.wellformed	internal	contract_range.c	15	5	internal check: well-formedness of the contract of `use (well-formedness)`
+346	not.wellformed	internal	contract_range.c	15	5	internal check: well-formedness of the contract of `use (well-formedness)`
+354	not.wellformed	internal	contract_range.c	21	5	internal check: well-formedness of the contract of `pick (well-formedness)`
+355	not.wellformed	internal	contract_range.c	21	5	internal check: well-formedness of the contract of `pick (well-formedness)`
+356	not.wellformed	internal	contract_range.c	21	5	internal check: well-formedness of the contract of `pick (well-formedness)`

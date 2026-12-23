@@ -1,0 +1,27 @@
+// expect: error invalid-free @ L24
+// mode: c23, c++20
+// twin: tests/memory/fnptr_ext_owning_pointer.c
+// Pins: record 0076 item 8: a `free` of the block held before a call through a pointer, which may have freed it (a double free)
+#include <cerastes.h>
+#include <stddef.h>
+#include <stdlib.h>
+
+int next(int (*f)(int))
+    CERASTES_REQUIRES(f != NULL)
+{
+  CERASTES_OWNING static int* cache = NULL;
+  if (cache == NULL)
+  {
+    cache = (int*)malloc(sizeof(int));
+    if (cache == NULL)
+    {
+      return -1;
+    }
+  }
+  *cache = 1;
+  int* t = cache;
+  f(1);
+  free(t);  // <- here
+  cache = NULL;
+  return 0;
+}

@@ -1,0 +1,41 @@
+31	not.wellformed	internal	tests/u_matrix.c	3	6	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+31	postcondition.violated	internal	tests/u_matrix.c	3	6	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+32	not.wellformed	internal	tests/u_matrix.c	3	6	internal check: well-formedness of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+32	postcondition.violated	internal	tests/u_matrix.c	3	6	internal check: Silicon's own check of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+33	not.wellformed	internal	tests/u_matrix.c	3	6	internal check: well-formedness of the trusted contract of program_start for `m`
+33	postcondition.violated	internal	tests/u_matrix.c	3	6	internal check: Silicon's own check of the trusted contract of program_start for `m`
+34	not.wellformed	internal	tests/u_matrix.c	3	6	internal check: well-formedness of the trusted contract of program_start for `m`
+34	postcondition.violated	internal	tests/u_matrix.c	3	6	internal check: Silicon's own check of the trusted contract of program_start for `m`
+35	not.wellformed	internal	tests/u_matrix.c	3	6	internal check: well-formedness of the trusted contract of program_start for `m`
+35	postcondition.violated	internal	tests/u_matrix.c	3	6	internal check: Silicon's own check of the trusted contract of program_start for `m`
+36	not.wellformed	internal	tests/u_matrix.c	3	6	internal check: well-formedness of the trusted contract of program_start for `m`
+36	postcondition.violated	internal	tests/u_matrix.c	3	6	internal check: Silicon's own check of the trusted contract of program_start for `m`
+41	not.wellformed	internal	tests/u_matrix.c	3	19	internal check: well-formedness of the contract of `f`
+42	not.wellformed	internal	tests/u_matrix.c	3	19	internal check: well-formedness of the contract of `f`
+43	not.wellformed	internal	tests/u_matrix.c	3	19	internal check: well-formedness of the contract of `f`
+44	not.wellformed	internal	tests/u_matrix.c	3	19	internal check: well-formedness of the contract of `f`
+44	postcondition.violated	internal	tests/u_matrix.c	3	19	internal check: Silicon's own check of the postcondition of `f`
+52	assert.failed	out-of-bounds	tests/u_matrix.c	3	38	reads `m[1][2]`, whose first index may be outside `m`
+53	assert.failed	out-of-bounds	tests/u_matrix.c	3	38	reads `m[1][2]`, whose second index may be outside `m[1]`
+54	assert.failed	permission	tests/u_matrix.c	3	38	reads `m[1][2]` without owning it: a callee may have kept its object
+55	assert.failed	uninitialized	tests/u_matrix.c	3	38	`m[1][2]` may be read here before it is given a value
+57	assert.failed	out-of-bounds	tests/u_matrix.c	3	64	reads `m[1][2]`, whose first index may be outside `m`
+58	assert.failed	out-of-bounds	tests/u_matrix.c	3	64	reads `m[1][2]`, whose second index may be outside `m[1]`
+59	assert.failed	permission	tests/u_matrix.c	3	64	reads `m[1][2]` without owning it: a callee may have kept its object
+60	assert.failed	uninitialized	tests/u_matrix.c	3	64	`m[1][2]` may be read here before it is given a value
+61	assert.failed	null-dereference	tests/u_matrix.c	3	67	calls `m[1][2]`, which may be null	tests/u_matrix.c:3:a call through a function pointer needs it to be non-null
+62	call.precondition	internal	tests/u_matrix.c	3	67	internal check: Silicon's own check of the precondition of `int (int)`
+68	assert.failed	missing-return	tests/u_matrix.c	3	84	control may reach the end of `f` without returning a value
+75	not.wellformed	internal	tests/u_matrix.c	3	6	internal check: well-formedness of the contract of `int (int)`
+76	not.wellformed	internal	tests/u_matrix.c	3	6	internal check: well-formedness of the contract of `int (int)`
+77	not.wellformed	internal	tests/u_matrix.c	3	6	internal check: well-formedness of the contract of `int (int)`
+78	not.wellformed	internal	tests/u_matrix.c	3	6	internal check: well-formedness of the contract of `int (int)`
+78	postcondition.violated	internal	tests/u_matrix.c	3	6	internal check: Silicon's own check of the postcondition of `int (int)`
+83	not.wellformed	internal	tests/u_matrix.c	3	6	internal check: well-formedness of the contract of `int (int)`
+84	not.wellformed	internal	tests/u_matrix.c	3	6	internal check: well-formedness of the contract of `int (int)`
+85	not.wellformed	internal	tests/u_matrix.c	3	6	internal check: well-formedness of the contract of `int (int)`
+86	not.wellformed	internal	tests/u_matrix.c	3	6	internal check: well-formedness of the contract of `int (int)`
+87	not.wellformed	internal	tests/u_matrix.c	3	6	internal check: well-formedness of the contract of `int (int)`
+87	postcondition.violated	internal	tests/u_matrix.c	3	6	internal check: Silicon's own check of the postcondition of `int (int)`
+97	call.precondition	internal	tests/u_matrix.c	3	6	internal check: Silicon's own check of the precondition of `int (int)`
+100	assert.failed	internal	tests/u_matrix.c	3	6	control may reach the end of `int (int)` without returning a value

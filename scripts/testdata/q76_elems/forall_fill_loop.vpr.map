@@ -1,0 +1,137 @@
+30	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	38	12	internal check: well-formedness of the trusted contract of the allocation of an array of `pointer to `int (int)``
+31	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	38	12	internal check: well-formedness of the trusted contract of the allocation of an array of `pointer to `int (int)``
+31	postcondition.violated	internal	tests/memory/fnptr_forall_fill_loop.c	38	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pointer to `int (int)``
+32	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	38	12	internal check: well-formedness of the trusted contract of the allocation of an array of `pointer to `int (int)``
+32	postcondition.violated	internal	tests/memory/fnptr_forall_fill_loop.c	38	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pointer to `int (int)``
+33	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	38	12	internal check: well-formedness of the trusted contract of the allocation of an array of `pointer to `int (int)``
+33	postcondition.violated	internal	tests/memory/fnptr_forall_fill_loop.c	38	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pointer to `int (int)``
+34	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	38	12	internal check: well-formedness of the trusted contract of the allocation of an array of `pointer to `int (int)``
+34	postcondition.violated	internal	tests/memory/fnptr_forall_fill_loop.c	38	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pointer to `int (int)``
+35	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	38	12	internal check: well-formedness of the trusted contract of the allocation of an array of `pointer to `int (int)``
+35	postcondition.violated	internal	tests/memory/fnptr_forall_fill_loop.c	38	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pointer to `int (int)``
+40	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	38	12	internal check: well-formedness of the trusted contract of the initialization of an array of `pointer to `int (int)``
+41	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	38	12	internal check: well-formedness of the trusted contract of the initialization of an array of `pointer to `int (int)``
+42	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	38	12	internal check: well-formedness of the trusted contract of the initialization of an array of `pointer to `int (int)``
+43	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	38	12	internal check: well-formedness of the trusted contract of the initialization of an array of `pointer to `int (int)``
+43	postcondition.violated	internal	tests/memory/fnptr_forall_fill_loop.c	38	12	internal check: Silicon's own check of the trusted contract of the initialization of an array of `pointer to `int (int)``
+44	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	38	12	internal check: well-formedness of the trusted contract of the initialization of an array of `pointer to `int (int)``
+44	postcondition.violated	internal	tests/memory/fnptr_forall_fill_loop.c	38	12	internal check: Silicon's own check of the trusted contract of the initialization of an array of `pointer to `int (int)``
+45	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	38	12	internal check: well-formedness of the trusted contract of the initialization of an array of `pointer to `int (int)``
+45	postcondition.violated	internal	tests/memory/fnptr_forall_fill_loop.c	38	12	internal check: Silicon's own check of the trusted contract of the initialization of an array of `pointer to `int (int)``
+46	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	38	12	internal check: well-formedness of the trusted contract of the initialization of an array of `pointer to `int (int)``
+46	postcondition.violated	internal	tests/memory/fnptr_forall_fill_loop.c	38	12	internal check: Silicon's own check of the trusted contract of the initialization of an array of `pointer to `int (int)``
+51	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	12	12	internal check: well-formedness of the contract of `inc`
+52	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	12	12	internal check: well-formedness of the contract of `inc`
+52	postcondition.violated	internal	tests/memory/fnptr_forall_fill_loop.c	12	12	internal check: Silicon's own check of the postcondition of `inc`
+57	assert.failed	overflow	tests/memory/fnptr_forall_fill_loop.c	14	26	signed `int` addition may overflow
+60	assert.failed	missing-return	tests/memory/fnptr_forall_fill_loop.c	15	1	control may reach the end of `inc` without returning a value
+66	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	22	13	internal check: well-formedness of the contract of `fill`
+67	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	22	13	internal check: well-formedness of the contract of `fill`
+68	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	22	13	internal check: well-formedness of the contract of `fill`
+69	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	23	5	internal check: well-formedness of the contract of `fill`
+70	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	23	5	internal check: well-formedness of the contract of `fill`
+71	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	23	5	internal check: well-formedness of the contract of `fill`
+72	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	23	5	internal check: well-formedness of the contract of `fill`
+73	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	23	5	internal check: well-formedness of the contract of `fill`
+74	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	23	5	internal check: well-formedness of the contract of `fill`
+75	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	23	5	internal check: well-formedness of the contract of `fill`
+76	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	23	5	internal check: well-formedness of the contract of `fill`
+77	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	23	5	internal check: well-formedness of the contract of `fill`
+78	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	24	5	internal check: well-formedness of the contract of `fill`
+78	postcondition.violated	internal	tests/memory/fnptr_forall_fill_loop.c	24	5	internal check: Silicon's own check of the postcondition of `fill`
+79	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	24	5	internal check: well-formedness of the contract of `fill`
+79	postcondition.violated	internal	tests/memory/fnptr_forall_fill_loop.c	24	5	internal check: Silicon's own check of the postcondition of `fill`
+80	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	24	5	internal check: well-formedness of the contract of `fill`
+80	postcondition.violated	internal	tests/memory/fnptr_forall_fill_loop.c	24	5	internal check: Silicon's own check of the postcondition of `fill`
+81	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	24	5	internal check: well-formedness of the contract of `fill`
+81	postcondition.violated	internal	tests/memory/fnptr_forall_fill_loop.c	24	5	internal check: Silicon's own check of the postcondition of `fill`
+82	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	24	5	internal check: well-formedness of the contract of `fill`
+82	postcondition.violated	internal	tests/memory/fnptr_forall_fill_loop.c	24	5	internal check: Silicon's own check of the postcondition of `fill`
+83	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	24	5	internal check: well-formedness of the contract of `fill`
+83	postcondition.violated	internal	tests/memory/fnptr_forall_fill_loop.c	24	5	internal check: Silicon's own check of the postcondition of `fill`
+84	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	24	5	internal check: well-formedness of the contract of `fill`
+84	postcondition.violated	internal	tests/memory/fnptr_forall_fill_loop.c	24	5	internal check: Silicon's own check of the postcondition of `fill`
+85	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	24	5	internal check: well-formedness of the contract of `fill`
+85	postcondition.violated	internal	tests/memory/fnptr_forall_fill_loop.c	24	5	internal check: Silicon's own check of the postcondition of `fill`
+86	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	24	5	internal check: well-formedness of the contract of `fill`
+86	postcondition.violated	internal	tests/memory/fnptr_forall_fill_loop.c	24	5	internal check: Silicon's own check of the postcondition of `fill`
+98	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_forall_fill_loop.c	29	3	this loop begins without the permission to every element of `t[0..n)`
+99	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_forall_fill_loop.c	29	3	this loop begins without the permission to every element of `t[0..n)`
+100	assert.failed	permission	tests/memory/fnptr_forall_fill_loop.c	27	57	in `all_set`: this loop invariant reads `t[i]`, which this loop does not hold	tests/memory/fnptr_forall_fill_loop.c:19:this is the operation in `all_set`
+103	invariant.not.established	internal	tests/memory/fnptr_forall_fill_loop.c	29	3	internal check: automatic range invariant of `i`
+103	invariant.not.preserved	internal	tests/memory/fnptr_forall_fill_loop.c	29	3	internal check: automatic range invariant of `i`
+104	invariant.not.established	internal	tests/memory/fnptr_forall_fill_loop.c	29	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+104	invariant.not.preserved	internal	tests/memory/fnptr_forall_fill_loop.c	29	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+105	invariant.not.established	internal	tests/memory/fnptr_forall_fill_loop.c	29	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+105	invariant.not.preserved	internal	tests/memory/fnptr_forall_fill_loop.c	29	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+106	invariant.not.established	internal	tests/memory/fnptr_forall_fill_loop.c	29	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+106	invariant.not.preserved	internal	tests/memory/fnptr_forall_fill_loop.c	29	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+107	invariant.not.established	internal	tests/memory/fnptr_forall_fill_loop.c	29	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+107	invariant.not.preserved	internal	tests/memory/fnptr_forall_fill_loop.c	29	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+108	invariant.not.established	invariant-entry	tests/memory/fnptr_forall_fill_loop.c	27	3	this loop invariant may not hold on entry
+108	invariant.not.preserved	invariant-preserved	tests/memory/fnptr_forall_fill_loop.c	27	3	this loop invariant may not be preserved by an iteration
+109	invariant.not.established	uninitialized	tests/memory/fnptr_forall_fill_loop.c	27	57	in `all_set`: this loop invariant reads `t[i]` before it is given a value	tests/memory/fnptr_forall_fill_loop.c:19:this is the operation in `all_set`
+109	invariant.not.preserved	uninitialized	tests/memory/fnptr_forall_fill_loop.c	27	57	in `all_set`: this loop invariant reads `t[i]` before it is given a value	tests/memory/fnptr_forall_fill_loop.c:19:this is the operation in `all_set`
+110	invariant.not.established	invariant-entry	tests/memory/fnptr_forall_fill_loop.c	27	3	this loop invariant may not hold on entry
+110	invariant.not.preserved	invariant-preserved	tests/memory/fnptr_forall_fill_loop.c	27	3	this loop invariant may not be preserved by an iteration
+111	invariant.not.established	overflow	tests/memory/fnptr_forall_fill_loop.c	28	24	signed `int` subtraction may overflow
+111	invariant.not.preserved	overflow	tests/memory/fnptr_forall_fill_loop.c	28	24	signed `int` subtraction may overflow
+112	termination.failed	termination	tests/memory/fnptr_forall_fill_loop.c	28	3	the measure of this loop may not decrease, or may not be bounded below by zero
+114	assert.failed	null-dereference	tests/memory/fnptr_forall_fill_loop.c	31	10	dereferences `t`, which may be null
+115	assert.failed	lifetime	tests/memory/fnptr_forall_fill_loop.c	31	10	uses `t` after the object it points to may have ended
+116	assert.failed	out-of-bounds	tests/memory/fnptr_forall_fill_loop.c	31	10	writes `t[i]` outside the object `t` points into
+118	assert.failed	permission	tests/memory/fnptr_forall_fill_loop.c	31	10	writes `t[i]` without owning it: the object it points to may have ended
+121	assert.failed	overflow	tests/memory/fnptr_forall_fill_loop.c	32	6	signed `int` addition may overflow
+123	assert.failed	permission	tests/memory/fnptr_forall_fill_loop.c	33	3	an iteration of this loop ends without the permission to `t[0..n)` that it began with
+124	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_forall_fill_loop.c	33	3	an iteration of this loop ends without the permission to `t[0..n)` that it began with
+125	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_forall_fill_loop.c	33	3	an iteration of this loop ends without the permission to `t[0..n)` that it began with
+126	assert.failed	permission	tests/memory/fnptr_forall_fill_loop.c	27	57	in `all_set`: this loop invariant reads `t[i]`, which this loop does not hold	tests/memory/fnptr_forall_fill_loop.c:19:this is the operation in `all_set`
+128	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_forall_fill_loop.c	34	1	returns without owning `t[0..n)`, which its contract promises	tests/memory/fnptr_forall_fill_loop.c:24:this is the postcondition
+129	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_forall_fill_loop.c	34	1	returns without owning `t[0..n)`, which its contract promises	tests/memory/fnptr_forall_fill_loop.c:24:this is the postcondition
+130	assert.failed	permission	tests/memory/fnptr_forall_fill_loop.c	34	1	returns without owning `t[0..n)`, which its contract promises	tests/memory/fnptr_forall_fill_loop.c:24:this is the postcondition
+131	assert.failed	permission	tests/memory/fnptr_forall_fill_loop.c	34	1	returns without owning `t[0..n)`, which its contract promises	tests/memory/fnptr_forall_fill_loop.c:24:this is the postcondition
+132	assert.failed	permission	tests/memory/fnptr_forall_fill_loop.c	34	1	returns without owning `t[0..n)`, which its contract promises	tests/memory/fnptr_forall_fill_loop.c:24:this is the postcondition
+133	assert.failed	postcondition	tests/memory/fnptr_forall_fill_loop.c	34	1	the postcondition of `fill` may not hold	tests/memory/fnptr_forall_fill_loop.c:24:this is the postcondition
+139	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	36	5	internal check: well-formedness of the contract of `main`
+139	postcondition.violated	internal	tests/memory/fnptr_forall_fill_loop.c	36	5	internal check: Silicon's own check of the postcondition of `main`
+148	call.precondition	internal	tests/memory/fnptr_forall_fill_loop.c	38	12	internal check: Silicon's own check of the allocation of `t`
+149	call.precondition	internal	tests/memory/fnptr_forall_fill_loop.c	38	12	internal check: Silicon's own check of the initialization of `t`
+150	assert.failed	out-of-bounds	tests/memory/fnptr_forall_fill_loop.c	38	20	writes `t[0]`, whose index may be outside `t`
+152	assert.failed	permission	tests/memory/fnptr_forall_fill_loop.c	38	20	writes `t[0]` without owning it: a callee may have kept its object
+155	assert.failed	out-of-bounds	tests/memory/fnptr_forall_fill_loop.c	39	8	forms `&t[0]` beyond one past the end of `t`
+158	assert.failed	permission	tests/memory/fnptr_forall_fill_loop.c	39	7	calls `fill`, which needs to own `t[0..4)`, without owning it
+159	assert.failed	permission	tests/memory/fnptr_forall_fill_loop.c	39	7	calls `fill`, which needs to own `t[0..4)`, without owning it
+161	assert.failed	permission	tests/memory/fnptr_forall_fill_loop.c	39	7	calls `fill`, which needs to own `t[0..4)`, without owning it
+162	assert.failed	permission	tests/memory/fnptr_forall_fill_loop.c	39	7	calls `fill`, which needs to own `t[0..4)`, without owning it
+163	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_forall_fill_loop.c	39	7	calls `fill`, which needs to own `t[0..4)`, without owning it
+164	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_forall_fill_loop.c	39	7	calls `fill`, which needs to own `t[0..4)`, without owning it
+165	assert.failed	uninitialized	tests/memory/fnptr_forall_fill_loop.c	39	7	passes `t` to `fill`, whose parameter `t` needs every element of `t[0..n)` to have a value; it may not have one here
+166	assert.failed	permission	tests/memory/fnptr_forall_fill_loop.c	39	7	calls `fill`, which needs to own `t[0..4)`, without owning it
+167	assert.failed	precondition	tests/memory/fnptr_forall_fill_loop.c	39	7	the precondition of `fill` may not hold	tests/memory/fnptr_forall_fill_loop.c:23:this is the requirement of `fill`
+168	call.precondition	internal	tests/memory/fnptr_forall_fill_loop.c	39	7	internal check: Silicon's own check of the precondition of `fill`
+169	assert.failed	out-of-bounds	tests/memory/fnptr_forall_fill_loop.c	40	11	reads `t[2]`, whose index may be outside `t`
+170	assert.failed	permission	tests/memory/fnptr_forall_fill_loop.c	40	11	reads `t[2]` without owning it: a callee may have kept its object
+171	assert.failed	uninitialized	tests/memory/fnptr_forall_fill_loop.c	40	11	`t[2]` may be read here before it is given a value
+172	assert.failed	null-dereference	tests/memory/fnptr_forall_fill_loop.c	40	14	calls `t[2]`, which may be null	tests/memory/fnptr_forall_fill_loop.c:40:a call through a function pointer needs it to be non-null
+173	call.precondition	internal	tests/memory/fnptr_forall_fill_loop.c	40	14	internal check: Silicon's own check of the precondition of `int (int)`
+175	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_forall_fill_loop.c	40	3	the address of an element of `t` may still be in use when its lifetime ends
+176	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_forall_fill_loop.c	40	3	the address of an element of `t` may still be in use when its lifetime ends
+177	assert.failed	lifetime	tests/memory/fnptr_forall_fill_loop.c	40	3	the address of `t` may still be in use when its lifetime ends
+182	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_forall_fill_loop.c	41	1	the address of an element of `t` may still be in use when its lifetime ends
+183	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_forall_fill_loop.c	41	1	the address of an element of `t` may still be in use when its lifetime ends
+184	assert.failed	lifetime	tests/memory/fnptr_forall_fill_loop.c	41	1	the address of `t` may still be in use when its lifetime ends
+188	assert.failed	missing-return	tests/memory/fnptr_forall_fill_loop.c	41	1	control may reach the end of `main` without returning a value
+195	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	22	13	internal check: well-formedness of the contract of `int (int)`
+196	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	22	13	internal check: well-formedness of the contract of `int (int)`
+196	postcondition.violated	internal	tests/memory/fnptr_forall_fill_loop.c	22	13	internal check: Silicon's own check of the postcondition of `int (int)`
+201	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	22	13	internal check: well-formedness of the contract of `int (int)`
+202	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	22	13	internal check: well-formedness of the contract of `int (int)`
+203	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	22	13	internal check: well-formedness of the contract of `int (int)`
+203	postcondition.violated	internal	tests/memory/fnptr_forall_fill_loop.c	22	13	internal check: Silicon's own check of the postcondition of `int (int)`
+213	call.precondition	internal	tests/memory/fnptr_forall_fill_loop.c	31	12	internal check: Silicon's own check of the precondition of `inc`
+217	call.precondition	internal	tests/memory/fnptr_forall_fill_loop.c	22	13	internal check: Silicon's own check of the precondition of `int (int)`
+220	assert.failed	internal	tests/memory/fnptr_forall_fill_loop.c	22	13	control may reach the end of `int (int)` without returning a value
+231	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	22	13	internal check: well-formedness of the contract of `fill (well-formedness)`
+232	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	22	13	internal check: well-formedness of the contract of `fill (well-formedness)`
+233	not.wellformed	internal	tests/memory/fnptr_forall_fill_loop.c	22	13	internal check: well-formedness of the contract of `fill (well-formedness)`
+236	assert.failed	permission	tests/memory/fnptr_forall_fill_loop.c	24	66	in `all_set`: the contract of `fill` reads `t[i]` without owning it	tests/memory/fnptr_forall_fill_loop.c:19:this is the operation in `all_set`

@@ -1,0 +1,35 @@
+32	not.wellformed	internal	taken.c	10	9	internal check: well-formedness of the trusted contract of the allocation of a variable of type `unsigned long long*` whose address is taken
+32	postcondition.violated	internal	taken.c	10	9	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `unsigned long long*` whose address is taken
+33	not.wellformed	internal	taken.c	10	9	internal check: well-formedness of the trusted contract of the allocation of a variable of type `unsigned long long*` whose address is taken
+33	postcondition.violated	internal	taken.c	10	9	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `unsigned long long*` whose address is taken
+38	not.wellformed	internal	taken.c	7	5	internal check: well-formedness of the trusted contract of the allocation of a variable of type `unsigned long long` whose address is taken
+38	postcondition.violated	internal	taken.c	7	5	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `unsigned long long` whose address is taken
+39	not.wellformed	internal	taken.c	7	5	internal check: well-formedness of the trusted contract of the allocation of a variable of type `unsigned long long` whose address is taken
+39	postcondition.violated	internal	taken.c	7	5	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `unsigned long long` whose address is taken
+44	not.wellformed	internal	taken.c	7	5	internal check: well-formedness of the contract of `f`
+44	postcondition.violated	internal	taken.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+54	call.precondition	internal	taken.c	7	5	internal check: Silicon's own check of the allocation of `p`
+57	call.precondition	internal	taken.c	9	8	internal check: Silicon's own check of the allocation of `x`
+58	call.precondition	internal	taken.c	10	9	internal check: Silicon's own check of the allocation of `px`
+59	assert.failed	permission	taken.c	9	10	writes `x` without owning it: a callee may have kept its object
+62	assert.failed	permission	taken.c	10	12	writes `px` without owning it: a callee may have kept its object
+67	assert.failed	permission	taken.c	13	4	reads `px` without owning it: a callee may have kept its object
+68	assert.failed	uninitialized	taken.c	13	4	`px` may be read here before it is given a value
+72	assert.failed	null-dereference	taken.c	13	9	dereferences `pp`, which may be null
+73	assert.failed	permission	taken.c	13	9	reads `*pp` without owning it: the object it points to may have ended, or `pp` may be one past the end of its object
+74	assert.failed	uninitialized	taken.c	13	9	`*pp` may be read here before it is given a value
+75	assert.failed	null-dereference	taken.c	13	7	dereferences `px`, which may be null
+76	assert.failed	permission	taken.c	13	7	writes `*px` without owning it: the object it points to may have ended, or `px` may be one past the end of its object
+79	assert.failed	null-dereference	taken.c	14	4	dereferences `ppx`, which may be null
+80	assert.failed	permission	taken.c	14	4	reads `*ppx` without owning it: the object it points to may have ended, or `ppx` may be one past the end of its object
+81	assert.failed	uninitialized	taken.c	14	4	`*ppx` may be read here before it is given a value
+85	assert.failed	null-dereference	taken.c	14	9	dereferences `*ppx`, which may be null
+86	assert.failed	permission	taken.c	14	9	writes `**ppx` without owning it: the object it points to may have ended, or `*ppx` may be one past the end of its object
+89	assert.failed	permission	taken.c	15	10	reads `x` without owning it: a callee may have kept its object
+90	assert.failed	uninitialized	taken.c	15	10	`x` may be read here before it is given a value
+92	assert.failed	lifetime	taken.c	15	3	the address of `px` may still be in use when its lifetime ends
+94	assert.failed	lifetime	taken.c	15	3	the address of `x` may still be in use when its lifetime ends
+96	assert.failed	lifetime	taken.c	15	3	the address of `p` may still be in use when its lifetime ends
+99	assert.failed	lifetime	taken.c	16	1	the address of `px` may still be in use when its lifetime ends
+101	assert.failed	lifetime	taken.c	16	1	the address of `x` may still be in use when its lifetime ends
+103	assert.failed	missing-return	taken.c	16	1	control may reach the end of `f` without returning a value

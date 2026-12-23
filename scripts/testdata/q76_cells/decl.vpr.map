@@ -1,0 +1,99 @@
+33	not.wellformed	internal	decl.c	16	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct s`
+33	postcondition.violated	internal	decl.c	16	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct s`
+34	not.wellformed	internal	decl.c	16	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct s`
+34	postcondition.violated	internal	decl.c	16	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct s`
+35	not.wellformed	internal	decl.c	16	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct s`
+35	postcondition.violated	internal	decl.c	16	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct s`
+36	not.wellformed	internal	decl.c	16	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct s`
+36	postcondition.violated	internal	decl.c	16	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct s`
+41	not.wellformed	internal	decl.c	19	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `unsigned long long` whose address is taken
+41	postcondition.violated	internal	decl.c	19	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `unsigned long long` whose address is taken
+42	not.wellformed	internal	decl.c	19	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `unsigned long long` whose address is taken
+42	postcondition.violated	internal	decl.c	19	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `unsigned long long` whose address is taken
+47	not.wellformed	internal	decl.c	7	10	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+47	postcondition.violated	internal	decl.c	7	10	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+48	not.wellformed	internal	decl.c	7	10	internal check: well-formedness of the trusted contract of program_start for `gs`
+48	postcondition.violated	internal	decl.c	7	10	internal check: Silicon's own check of the trusted contract of program_start for `gs`
+54	not.wellformed	internal	decl.c	8	6	internal check: well-formedness of the contract of `take`
+55	not.wellformed	internal	decl.c	8	6	internal check: well-formedness of the contract of `take`
+56	not.wellformed	internal	decl.c	8	6	internal check: well-formedness of the contract of `take`
+57	not.wellformed	internal	decl.c	9	5	internal check: well-formedness of the contract of `take`
+58	not.wellformed	internal	decl.c	10	5	internal check: well-formedness of the contract of `take`
+58	postcondition.violated	internal	decl.c	10	5	internal check: Silicon's own check of the postcondition of `take`
+63	not.wellformed	internal	decl.c	14	5	internal check: well-formedness of the contract of `f`
+64	not.wellformed	internal	decl.c	14	5	internal check: well-formedness of the contract of `f`
+64	postcondition.violated	internal	decl.c	14	5	internal check: Silicon's own check of the postcondition of `f`
+71	assert.failed	internal	decl.c	7	16	internal check: the value of `gs.cb` as written differs from the front end's
+72	call.precondition	internal	decl.c	16	12	internal check: Silicon's own check of the allocation of `a`
+73	call.precondition	internal	decl.c	19	8	internal check: Silicon's own check of the allocation of `l`
+75	assert.failed	permission	decl.c	16	17	writes `a.cb` without owning it: the object it points to may have ended
+79	assert.failed	permission	decl.c	16	20	writes `a.v` without owning it: the object it points to may have ended
+82	assert.failed	permission	decl.c	17	7	passes `&a`, which may point outside the structures this function holds
+83	assert.failed	permission	decl.c	17	7	calls `take`, which needs to own `a`, without owning it
+84	assert.failed	permission	decl.c	17	7	calls `take`, which needs to own `a`, without owning it
+85	assert.failed	permission	decl.c	17	7	calls `take`, which needs to own `a`, without owning it
+86	assert.failed	permission	decl.c	17	7	calls `take`, which needs to own `a`, without owning it
+87	assert.failed	permission	decl.c	17	7	calls `take`, which needs to own `a`, without owning it
+88	assert.failed	uninitialized	decl.c	17	7	passes `&a` to `take`, whose parameter `s` needs `a.cb` to have a value; it may not have one here
+89	assert.failed	permission	decl.c	17	7	calls `take`, which needs to own `a`, without owning it
+90	assert.failed	permission	decl.c	17	7	calls `take`, which needs to own `a`, without owning it
+91	assert.failed	uninitialized	decl.c	17	7	passes `&a` to `take`, whose parameter `s` needs `a.v` to have a value; it may not have one here
+92	assert.failed	permission	decl.c	17	7	calls `take`, which needs to own `a`, without owning it
+93	assert.failed	permission	decl.c	17	7	calls `take`, which needs to own `a`, without owning it
+94	assert.failed	permission	decl.c	17	7	calls `take`, which needs to own `a`, without owning it
+95	assert.failed	permission	decl.c	17	7	calls `take`, which needs to own `a`, without owning it
+96	assert.failed	permission	decl.c	17	7	calls `take`, which needs to own `a`, without owning it
+97	assert.failed	precondition	decl.c	17	7	the precondition of `take` may not hold	decl.c:9:this is the requirement of `take`
+98	call.precondition	internal	decl.c	17	7	internal check: Silicon's own check of the precondition of `take`
+99	assert.failed	permission	decl.c	18	7	calls `peek`, which needs to read `a.cb`, without the permission to read it
+100	assert.failed	permission	decl.c	18	7	calls `peek`, which needs to read `a.cb`, without the permission to read it
+101	assert.failed	permission	decl.c	18	7	calls `peek`, which needs to read `a.cb`, without the permission to read it
+102	assert.failed	permission	decl.c	18	7	calls `peek`, which needs to read `a.cb`, without the permission to read it
+103	assert.failed	permission	decl.c	18	7	calls `peek`, which needs to read `a.cb`, without the permission to read it
+104	assert.failed	uninitialized	decl.c	18	7	passes `&a.cb` to `peek`, whose parameter `pp` needs `*pp` to have a value; it may not have one here
+105	assert.failed	permission	decl.c	18	7	calls `peek`, which needs to read `a.cb`, without the permission to read it
+106	assert.failed	permission	decl.c	18	7	calls `peek`, which needs to read `a.cb`, without the permission to read it
+107	assert.failed	permission	decl.c	18	7	calls `peek`, which needs to read `a.cb`, without the permission to read it
+108	assert.failed	permission	decl.c	18	7	calls `peek`, which needs to read `a.cb`, without the permission to read it
+109	assert.failed	permission	decl.c	18	7	calls `peek`, which needs to read `a.cb`, without the permission to read it
+110	assert.failed	permission	decl.c	18	7	calls `peek`, which needs to read `a.cb`, without the permission to read it
+111	call.precondition	internal	decl.c	18	7	internal check: Silicon's own check of the precondition of `peek`
+112	assert.failed	permission	decl.c	19	10	writes `l` without owning it: a callee may have kept its object
+115	assert.failed	permission	decl.c	20	7	calls `peek`, which needs to read `l`, without the permission to read it
+116	assert.failed	permission	decl.c	20	7	calls `peek`, which needs to read `l`, without the permission to read it
+117	assert.failed	permission	decl.c	20	7	calls `peek`, which needs to read `l`, without the permission to read it
+118	assert.failed	permission	decl.c	20	7	calls `peek`, which needs to read `l`, without the permission to read it
+119	assert.failed	permission	decl.c	20	7	calls `peek`, which needs to read `l`, without the permission to read it
+120	assert.failed	uninitialized	decl.c	20	7	passes `&l` to `peek`, whose parameter `pp` needs `*pp` to have a value; it may not have one here
+121	assert.failed	permission	decl.c	20	7	calls `peek`, which needs to read `l`, without the permission to read it
+122	assert.failed	permission	decl.c	20	7	calls `peek`, which needs to read `l`, without the permission to read it
+123	assert.failed	permission	decl.c	20	7	calls `peek`, which needs to read `l`, without the permission to read it
+124	assert.failed	permission	decl.c	20	7	calls `peek`, which needs to read `l`, without the permission to read it
+125	assert.failed	permission	decl.c	20	7	calls `peek`, which needs to read `l`, without the permission to read it
+126	assert.failed	permission	decl.c	20	7	calls `peek`, which needs to read `l`, without the permission to read it
+127	call.precondition	internal	decl.c	20	7	internal check: Silicon's own check of the precondition of `peek`
+128	assert.failed	permission	decl.c	21	11	reads `a.cb` without owning it: the object it points to may have ended
+129	assert.failed	uninitialized	decl.c	21	11	`a.cb` may be read here before it is given a value
+131	assert.failed	lifetime	decl.c	21	3	the address of `l` may still be in use when its lifetime ends
+133	assert.failed	lifetime	decl.c	21	3	the address of `a.cb` may still be in use when its lifetime ends
+134	assert.failed	lifetime	decl.c	21	3	the address of `a.v` may still be in use when its lifetime ends
+135	assert.failed	lifetime	decl.c	21	3	the address of `a` may still be in use when its lifetime ends
+138	assert.failed	lifetime	decl.c	22	1	the address of `l` may still be in use when its lifetime ends
+140	assert.failed	lifetime	decl.c	22	1	the address of `a.cb` may still be in use when its lifetime ends
+141	assert.failed	lifetime	decl.c	22	1	the address of `a.v` may still be in use when its lifetime ends
+142	assert.failed	lifetime	decl.c	22	1	the address of `a` may still be in use when its lifetime ends
+144	assert.failed	missing-return	decl.c	22	1	control may reach the end of `f` without returning a value
+151	not.wellformed	internal	decl.c	11	6	internal check: well-formedness of the contract of `peek`
+152	not.wellformed	internal	decl.c	11	6	internal check: well-formedness of the contract of `peek`
+153	not.wellformed	internal	decl.c	11	6	internal check: well-formedness of the contract of `peek`
+154	not.wellformed	internal	decl.c	12	5	internal check: well-formedness of the contract of `peek`
+155	not.wellformed	internal	decl.c	13	5	internal check: well-formedness of the contract of `peek`
+155	postcondition.violated	internal	decl.c	13	5	internal check: Silicon's own check of the postcondition of `peek`
+160	not.wellformed	internal	decl.c	8	6	internal check: well-formedness of the contract of `take (well-formedness)`
+161	not.wellformed	internal	decl.c	8	6	internal check: well-formedness of the contract of `take (well-formedness)`
+162	not.wellformed	internal	decl.c	8	6	internal check: well-formedness of the contract of `take (well-formedness)`
+165	assert.failed	internal	decl.c	7	16	internal check: the value of `gs.cb` as written differs from the front end's
+170	not.wellformed	internal	decl.c	11	6	internal check: well-formedness of the contract of `peek (well-formedness)`
+171	not.wellformed	internal	decl.c	11	6	internal check: well-formedness of the contract of `peek (well-formedness)`
+172	not.wellformed	internal	decl.c	11	6	internal check: well-formedness of the contract of `peek (well-formedness)`
+175	assert.failed	internal	decl.c	7	16	internal check: the value of `gs.cb` as written differs from the front end's

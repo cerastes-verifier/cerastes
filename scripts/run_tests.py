@@ -7,7 +7,8 @@ Every test file starts with a header of `//` comment lines carrying its
 expectations (grammar in tests/README.md):
 
     // expect: verified
-    // expect: error <category> @ L<line>                (one line per error; .vpr: <category>[:<reason>])
+    // expect: error <category> @ L<line>                (one line per error; .vpr: <category>[:<reason>];
+                                                         C and C++: function-type:<row category> only)
     // expect: rejected <diag> @ L<line>                 (one line per diagnostic; C and C++ only;
     //                                                    frontend-warning lines may list its warnings)
     // expect: frontend-ok
@@ -367,7 +368,7 @@ _REFUSED_FE_RE = re.compile(r"^frontend-refused\s+(?P<substring>\S.*)$")
 # user header the test includes (decision 0011 item 4: headers are verified too).
 _AT = (r"\s+@\s+(?:(?P<file>[A-Za-z0-9_][A-Za-z0-9_./+-]*):)?L(?P<line>[1-9][0-9]*)$")
 _ERROR_RE = re.compile(
-    r"^error\s+(?P<category>[a-z][a-z0-9-]*)(?::(?P<reason>[a-z][a-z0-9.]*))?" + _AT)
+    r"^error\s+(?P<category>[a-z][a-z0-9-]*)(?::(?P<reason>[a-z][a-z0-9.-]*))?" + _AT)
 # An EDG tag is [A-Za-z0-9_]+ (some start with a digit, some have capitals);
 # a cerastes back-end diagnostic is `cerastes-<tag>`.  Whether the tag exists is
 # checked against the tables by validate_diag_tags (it needs the build).
@@ -396,7 +397,22 @@ DRIVER_CATEGORIES = frozenset({
     "precondition", "postcondition", "check", "invariant-entry", "invariant-preserved",
     "overflow", "division-by-zero", "shift", "conversion", "missing-return", "termination",
     "noreturn", "uninitialized", "null-dereference", "permission", "lifetime",
-    "pointer-comparison", "unsequenced", "invalid-free", "leak", "out-of-bounds", "fold"})
+    "pointer-comparison", "unsequenced", "invalid-free", "leak", "out-of-bounds", "fold", "function-type"})
+# Record 0076 item 5 (question 720): an error inside a branch of a dispatcher has the category `function-type`, at the
+# conversion of the implementer, and its message is "`f` does not satisfy `K`: [<category>] <the row's own message>".  A
+# C or C++ test names the row's own category (`error function-type:<row category> @ L<n>`), so that the must-fail twins of
+# one conversion are told apart.  The plain form is a header error, and so is the bracket form on any other category.
+FUNCTION_TYPE = "function-type"
+FUNCTION_TYPE_ROWS = DRIVER_CATEGORIES - {FUNCTION_TYPE}
+# Anchored on the backquotes, never on the first bracket: a name may not hold a backquote, a type may hold brackets.
+_FUNCTION_TYPE_RE = re.compile(r"^`[^`]+` does not satisfy `[^`]+`: \[(?P<row>[a-z][a-z-]*)\] \S")
+
+
+def function_type_row(message: str) -> str | None:
+    """The row category in the message of a `function-type` error (record 0076 item 5), or None when the message does not
+    have the grammar or names no row category."""
+    m = _FUNCTION_TYPE_RE.match(message)
+    return m.group("row") if m is not None and m.group("row") in FUNCTION_TYPE_ROWS else None
 # The outcomes whose test runs `cerastes verify` (when it is a C or C++ file).
 VERIFY_KINDS = ("verified", "error", "rejected")
 # The outcomes of a long-running test (decision 0057): a run that reaches Silicon.  A `rejected` test stops in the
@@ -553,9 +569,16 @@ def parse_header(text: str, suffix: str) -> Expectation:
                     raise HeaderError(
                         f"L{lineno}: unknown error category `{category}` for a C or C++ "
                         "test (known: " + ", ".join(sorted(DRIVER_CATEGORIES)) + ")")
-                if reason is not None:
-                    raise HeaderError(f"L{lineno}: `:{reason}` applies to .vpr tests only; "
-                                      "the driver's errors have a category, not a Viper reason")
+                if category == FUNCTION_TYPE:
+                    if reason is None:
+                        raise HeaderError(f"L{lineno}: a `{FUNCTION_TYPE}` error names the row it fails at: `error "
+                                          f"{FUNCTION_TYPE}:<row category> @ L<n>` (record 0076 item 5)")
+                    if reason not in FUNCTION_TYPE_ROWS:
+                        raise HeaderError(f"L{lineno}: `{reason}` is no row category of a `{FUNCTION_TYPE}` error "
+                                          "(known: " + ", ".join(sorted(FUNCTION_TYPE_ROWS)) + ")")
+                elif reason is not None:
+                    raise HeaderError(f"L{lineno}: `:{reason}` applies to .vpr tests only (and to "
+                                      f"`{FUNCTION_TYPE}`); the driver's errors have a category, not a Viper reason")
             errors.append(ExpectedError(category, reason, int(m.group("line")),
                                         header_file(m.group("file"), lineno, suffix)))
         elif m := _DIAG_RE.match(body):
@@ -1888,10 +1911,21 @@ def parse_verify_output(stdout: str, stderr: str, warnings_listed: bool = False)
                 problems.append(f"an `error:` line without `<category>: <message>`: {raw}")
                 continue
             category = rest.group("category")
+            reason = ""
+            complaint = None
+            if category not in DRIVER_CATEGORIES:
+                complaint = f"unknown category `{category}`"
+            elif category == FUNCTION_TYPE:
+                row = function_type_row(rest.group("message"))
+                if row is None:
+                    complaint = (f"a `{FUNCTION_TYPE}` message that is not \"`f` does not satisfy `K`: "
+                                 "[<row category>] <message>\"")
+                else:
+                    reason = row
             errors.append(ReportedError(
-                category if category in DRIVER_CATEGORIES else UNKNOWN, "",
+                category if complaint is None else UNKNOWN, reason,
                 int(m.group("line")), m.group("file"),
-                raw if category in DRIVER_CATEGORIES else f"unknown category `{category}`: {raw}"))
+                raw if complaint is None else f"{complaint}: {raw}"))
         elif m := _VERIFIED_LINE_RE.match(raw):
             after_error = False
             verified.append(m.group("file"))

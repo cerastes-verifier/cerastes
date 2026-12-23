@@ -1,0 +1,113 @@
+38	not.wellformed	internal	nonnull.c	20	6	internal check: well-formedness of the contract of `touch`
+39	not.wellformed	internal	nonnull.c	20	6	internal check: well-formedness of the contract of `touch`
+40	not.wellformed	internal	nonnull.c	21	5	internal check: well-formedness of the contract of `touch`
+41	not.wellformed	internal	nonnull.c	22	5	internal check: well-formedness of the contract of `touch`
+41	postcondition.violated	internal	nonnull.c	22	5	internal check: Silicon's own check of the postcondition of `touch`
+47	assert.failed	permission	nonnull.c	24	1	returns without owning `*n`, which its contract promises	nonnull.c:22:this is the postcondition
+48	assert.failed	internal	nonnull.c	24	1	internal check: WF of a pointer parameter
+49	assert.failed	internal	nonnull.c	24	1	internal check: a pointer parameter points into its block
+50	assert.failed	permission	nonnull.c	24	1	returns without owning `*n`, which its contract promises	nonnull.c:22:this is the postcondition
+51	assert.failed	permission	nonnull.c	24	1	returns without owning `*n`, which its contract promises	nonnull.c:22:this is the postcondition
+52	assert.failed	permission	nonnull.c	24	1	returns without owning `*n`, which its contract promises	nonnull.c:22:this is the postcondition
+53	assert.failed	permission	nonnull.c	24	1	returns without owning `*n`, which its contract promises	nonnull.c:22:this is the postcondition
+54	assert.failed	permission	nonnull.c	24	1	returns without owning `*n`, which its contract promises	nonnull.c:22:this is the postcondition
+55	assert.failed	permission	nonnull.c	24	1	promises `boxed(*n)` on return, but `*n` may point to the object that holds it	nonnull.c:22:this is the postcondition
+56	assert.failed	permission	nonnull.c	24	1	promises `boxed(*n)` on return, but this function does not hold it	nonnull.c:22:this is the postcondition
+57	assert.failed	permission	nonnull.c	24	1	promises `boxed(*n)` on return, but the pointer may be null	nonnull.c:22:this is the postcondition
+58	assert.failed	permission	nonnull.c	24	1	promises `boxed(*n)` on return, but this function does not hold the whole liveness cell of its allocation	nonnull.c:22:this is the postcondition
+61	assert.failed	leak	nonnull.c	24	1	`touch` may return while it still owns an allocation that its `ensures` does not hand back
+62	assert.failed	leak	nonnull.c	24	1	`touch` may return while it still holds a `boxed`, which owns an allocation that its `ensures` does not hand back
+67	not.wellformed	internal	nonnull.c	26	5	internal check: well-formedness of the contract of `main`
+67	postcondition.violated	internal	nonnull.c	26	5	internal check: Silicon's own check of the postcondition of `main`
+78	call.precondition	internal	nonnull.c	28	43	internal check: Silicon's own check of the precondition of `malloc`
+79	assert.failed	lifetime	nonnull.c	28	43	uses the pointer after the object it points to may have ended
+81	assert.failed	lifetime	nonnull.c	29	7	uses `o` after the object it points to may have ended
+83	call.precondition	internal	nonnull.c	30	10	internal check: Silicon's own check of the precondition of `abort`
+85	call.precondition	internal	nonnull.c	32	39	internal check: Silicon's own check of the precondition of `malloc`
+86	assert.failed	lifetime	nonnull.c	32	39	uses the pointer after the object it points to may have ended
+88	assert.failed	lifetime	nonnull.c	33	7	uses `b` after the object it points to may have ended
+90	call.precondition	internal	nonnull.c	34	10	internal check: Silicon's own check of the precondition of `abort`
+92	assert.failed	null-dereference	nonnull.c	36	8	dereferences `b`, which may be null
+94	assert.failed	permission	nonnull.c	36	8	writes `b->v` without owning it: the object it points to may have ended, or `b` may be one past the end of its object
+97	assert.failed	permission	nonnull.c	37	26	folds `boxed(b)`, which needs to own the whole allocation `b` points to, without owning it
+98	assert.failed	internal	nonnull.c	37	26	folds `boxed(b)`, which needs to own the whole allocation `b` points to, without owning it
+99	assert.failed	permission	nonnull.c	37	26	folds `boxed(b)`, which needs to own the whole allocation `b` points to, without owning it
+100	assert.failed	permission	nonnull.c	37	26	folds `boxed(b)`, which needs to own the whole allocation `b` points to, without owning it
+101	assert.failed	internal	nonnull.c	37	26	the liveness cell of a block is at slot -2
+102	assert.failed	internal	nonnull.c	37	26	the lengths of a block
+103	assert.failed	permission	nonnull.c	37	26	folds `boxed(b)`, which needs to own the whole allocation `b` points to, without owning it
+104	assert.failed	uninitialized	nonnull.c	37	26	folds `boxed(b)`, which needs `b->v` to have a value; it may not have one here
+105	assert.failed	internal	nonnull.c	37	26	the range of the value under its flag
+106	fold.failed	internal	nonnull.c	37	26	internal check: Viper's own fold of `boxed(b)`
+107	assert.failed	null-dereference	nonnull.c	38	8	dereferences `o`, which may be null
+108	assert.failed	lifetime	nonnull.c	38	10	uses `b` after the object it points to may have ended
+110	assert.failed	permission	nonnull.c	38	8	writes `o->b` without owning it: the object it points to may have ended, or `o` may be one past the end of its object
+113	assert.failed	null-dereference	nonnull.c	39	11	forms `&o->b`, but `o` may be null or point past the end of its object
+114	assert.failed	lifetime	nonnull.c	39	11	uses `o` after the object it points to may have ended
+115	assert.failed	permission	nonnull.c	39	8	calls `touch`, which needs to own `o->b`, without owning it
+116	assert.failed	permission	nonnull.c	39	8	calls `touch`, which needs to own `o->b`, without owning it
+117	assert.failed	permission	nonnull.c	39	8	calls `touch`, which needs to own `o->b`, without owning it
+118	assert.failed	permission	nonnull.c	39	8	calls `touch`, which needs to own `o->b`, without owning it
+119	assert.failed	permission	nonnull.c	39	8	calls `touch`, which needs to own `o->b`, without owning it
+120	assert.failed	uninitialized	nonnull.c	39	8	passes `&o->b` to `touch`, whose parameter `n` needs `*n` to have a value; it may not have one here
+121	assert.failed	permission	nonnull.c	39	8	calls `touch`, which needs to own `o->b`, without owning it
+122	assert.failed	permission	nonnull.c	39	8	calls `touch`, which needs to own `o->b`, without owning it
+123	assert.failed	permission	nonnull.c	39	8	calls `touch`, which needs to own `o->b`, without owning it
+124	assert.failed	permission	nonnull.c	39	8	calls `touch`, which needs to own `o->b`, without owning it
+125	assert.failed	permission	nonnull.c	39	8	calls `touch`, which needs to own `o->b`, without owning it
+126	assert.failed	permission	nonnull.c	39	8	calls `touch`, which needs `boxed(o->b)`, but `o->b` may point to the object that holds it
+127	assert.failed	permission	nonnull.c	39	8	calls `touch`, which needs `boxed(o->b)`, which this function does not hold
+128	assert.failed	permission	nonnull.c	39	8	calls `touch`, which needs `boxed(o->b)`, but the pointer may be null
+129	assert.failed	permission	nonnull.c	39	8	calls `touch`, which needs `boxed(o->b)`, but this function does not hold the whole liveness cell of its allocation
+130	call.precondition	internal	nonnull.c	39	8	internal check: Silicon's own check of the precondition of `touch`
+131	assert.failed	null-dereference	nonnull.c	40	20	dereferences `o`, which may be null
+132	assert.failed	permission	nonnull.c	40	20	reads `o->b` without owning it: the object it points to may have ended, or `o` may be one past the end of its object
+133	assert.failed	uninitialized	nonnull.c	40	20	`o->b` may be read here before it is given a value
+135	assert.failed	lifetime	nonnull.c	40	20	uses `o->b` after the object it points to may have ended
+137	assert.failed	permission	nonnull.c	41	28	unfolds `boxed(c)`, which this function does not hold
+138	unfold.failed	internal	nonnull.c	41	28	internal check: Viper's own unfold of `boxed(c)`
+139	assert.failed	permission	nonnull.c	42	7	passes `c`, which may point outside the structures this function holds
+140	assert.failed	internal	nonnull.c	42	7	frees `c`, which may not point to an allocation
+141	assert.failed	invalid-free	nonnull.c	42	7	frees `c`, which may already be freed or may not be an allocation (a local, a global or a member)
+142	assert.failed	invalid-free	nonnull.c	42	7	frees `c`, which may not be the start of an allocation
+143	assert.failed	internal	nonnull.c	42	7	the liveness cell of a block is at slot -2
+144	assert.failed	invalid-free	nonnull.c	42	7	frees `c` while a pointer to it may still be in use elsewhere
+145	assert.failed	internal	nonnull.c	42	7	the lengths of a block
+146	assert.failed	invalid-free	nonnull.c	42	7	frees `c` without owning all of it: `c->v` is not owned here
+147	assert.failed	internal	nonnull.c	42	7	the range of the value under its flag
+148	call.precondition	internal	nonnull.c	42	7	internal check: Silicon's own check of the precondition of `free`
+149	assert.failed	permission	nonnull.c	43	7	passes `o`, which may point outside the structures this function holds
+150	assert.failed	internal	nonnull.c	43	7	frees `o`, which may not point to an allocation
+151	assert.failed	invalid-free	nonnull.c	43	7	frees `o`, which may already be freed or may not be an allocation (a local, a global or a member)
+152	assert.failed	invalid-free	nonnull.c	43	7	frees `o`, which may not be the start of an allocation
+153	assert.failed	internal	nonnull.c	43	7	the liveness cell of a block is at slot -2
+154	assert.failed	invalid-free	nonnull.c	43	7	frees `o` while a pointer to it may still be in use elsewhere
+155	assert.failed	internal	nonnull.c	43	7	the lengths of a block
+156	assert.failed	invalid-free	nonnull.c	43	7	frees `o` without owning all of it: `o->b` is not owned here
+157	assert.failed	internal	nonnull.c	43	7	the range of the value under its flag
+158	call.precondition	internal	nonnull.c	43	7	internal check: Silicon's own check of the precondition of `free`
+161	assert.failed	missing-return	nonnull.c	45	1	control may reach the end of `main` without returning a value
+163	assert.failed	leak	nonnull.c	45	1	`main` may return while it still owns an allocation that its `ensures` does not hand back
+164	assert.failed	leak	nonnull.c	45	1	`main` may return while it still holds a `boxed`, which owns an allocation that its `ensures` does not hand back
+170	not.wellformed	internal	vlibc/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+170	postcondition.violated	internal	vlibc/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+171	not.wellformed	internal	vlibc/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+171	postcondition.violated	internal	vlibc/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+177	not.wellformed	internal	vlibc/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
+177	postcondition.violated	internal	vlibc/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
+183	not.wellformed	internal	vlibc/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+183	postcondition.violated	internal	vlibc/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+184	not.wellformed	internal	vlibc/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+184	postcondition.violated	internal	vlibc/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+190	not.wellformed	internal	vlibc/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+191	not.wellformed	internal	vlibc/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+197	not.wellformed	internal	vlibc/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+198	not.wellformed	internal	vlibc/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+203	not.wellformed	internal	nonnull.c	20	6	internal check: well-formedness of the contract of `touch (well-formedness)`
+204	not.wellformed	internal	nonnull.c	20	6	internal check: well-formedness of the contract of `touch (well-formedness)`
+205	not.wellformed	internal	nonnull.c	20	6	internal check: well-formedness of the contract of `touch (well-formedness)`
+206	not.wellformed	internal	nonnull.c	20	6	internal check: well-formedness of the contract of `touch (well-formedness)`
+214	not.wellformed	internal	vlibc/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+229	not.wellformed	internal	vlibc/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+237	not.wellformed	internal	vlibc/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`
+245	not.wellformed	internal	vlibc/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

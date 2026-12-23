@@ -1,0 +1,158 @@
+34	not.wellformed	internal	static.c	10	15	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+34	postcondition.violated	internal	static.c	10	15	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+35	not.wellformed	internal	static.c	10	15	internal check: well-formedness of the trusted contract of program_start for `c`
+35	postcondition.violated	internal	static.c	10	15	internal check: Silicon's own check of the trusted contract of program_start for `c`
+36	not.wellformed	internal	static.c	11	19	internal check: well-formedness of the trusted contract of program_start for `k`
+36	postcondition.violated	internal	static.c	11	19	internal check: Silicon's own check of the trusted contract of program_start for `k`
+41	not.wellformed	internal	static.c	7	5	internal check: well-formedness of the contract of `f`
+42	not.wellformed	internal	static.c	7	5	internal check: well-formedness of the contract of `f`
+43	not.wellformed	internal	static.c	7	5	internal check: well-formedness of the contract of `f`
+44	not.wellformed	internal	static.c	7	5	internal check: well-formedness of the contract of `f`
+45	not.wellformed	internal	static.c	7	5	internal check: well-formedness of the contract of `f`
+46	not.wellformed	internal	static.c	7	5	internal check: well-formedness of the contract of `f`
+46	postcondition.violated	internal	static.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+47	not.wellformed	internal	static.c	8	5	internal check: well-formedness of the contract of `f`
+47	postcondition.violated	internal	static.c	8	5	internal check: Silicon's own check of the postcondition of `f`
+48	not.wellformed	internal	static.c	7	5	internal check: well-formedness of the contract of `f`
+48	postcondition.violated	internal	static.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+49	not.wellformed	internal	static.c	7	5	internal check: well-formedness of the contract of `f`
+49	postcondition.violated	internal	static.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+54	assert.failed	internal	static.c	10	15	internal check: the value of `c` as written differs from the front end's
+55	assert.failed	internal	static.c	11	24	internal check: the value of `k.cb` as written differs from the front end's
+56	assert.failed	null-dereference	static.c	12	11	dereferences `&c`, which may be null
+57	assert.failed	permission	static.c	12	11	reads `c` without owning it: `f` needs `reads(c)` or `owns(c)` in its contract
+58	assert.failed	uninitialized	static.c	12	11	`c` may be read here before it is given a value
+60	assert.failed	permission	static.c	13	8	reads `k.cb` without owning it: `f` needs `reads(k.cb)` or `owns(k.cb)` in its contract
+61	assert.failed	uninitialized	static.c	13	8	`k.cb` may be read here before it is given a value
+63	assert.failed	null-dereference	static.c	13	5	dereferences `&c`, which may be null
+64	assert.failed	permission	static.c	13	5	writes `c` without owning it: `f` needs `owns(c)` in its contract
+68	assert.failed	permission	static.c	14	3	returns without owning the `static` local `c` of `f`, which its contract promises	static.c:7:this is the postcondition
+69	assert.failed	internal	static.c	14	3	internal check: WF of a pointer parameter
+70	assert.failed	internal	static.c	14	3	internal check: a pointer parameter points into its block
+71	assert.failed	permission	static.c	14	3	returns without owning the `static` local `c` of `f`, which its contract promises	static.c:7:this is the postcondition
+72	assert.failed	permission	static.c	14	3	returns without owning the `static` local `c` of `f`, which its contract promises	static.c:7:this is the postcondition
+73	assert.failed	permission	static.c	14	3	returns without owning the `static` local `c` of `f`, which its contract promises	static.c:7:this is the postcondition
+74	assert.failed	permission	static.c	14	3	returns without owning the `static` local `c` of `f`, which its contract promises	static.c:7:this is the postcondition
+75	assert.failed	permission	static.c	14	3	returns without owning the `static` local `k` of `f`, which its contract promises	static.c:7:this is the postcondition
+76	assert.failed	internal	static.c	14	3	internal check: WF of a pointer parameter
+77	assert.failed	internal	static.c	14	3	internal check: a pointer parameter points into its block
+78	assert.failed	permission	static.c	14	3	returns without owning the `static` local `k` of `f`, which its contract promises	static.c:7:this is the postcondition
+79	assert.failed	permission	static.c	14	3	returns without owning the `static` local `k` of `f`, which its contract promises	static.c:7:this is the postcondition
+80	assert.failed	permission	static.c	14	3	returns without owning the `static` local `k` of `f`, which its contract promises	static.c:7:this is the postcondition
+81	assert.failed	permission	static.c	14	3	returns without owning the `static` local `k` of `f`, which its contract promises	static.c:7:this is the postcondition
+82	assert.failed	permission	static.c	14	3	returns without owning the `static` local `k` of `f`, which its contract promises	static.c:7:this is the postcondition
+83	assert.failed	permission	static.c	14	3	returns without owning the `static` local `k` of `f`, which its contract promises	static.c:7:this is the postcondition
+84	assert.failed	permission	static.c	14	3	returns without owning the `static` local `k` of `f`, which its contract promises	static.c:7:this is the postcondition
+85	assert.failed	permission	static.c	14	3	returns without owning the `static` local `k` of `f`, which its contract promises	static.c:7:this is the postcondition
+86	assert.failed	postcondition	static.c	14	3	the postcondition of `f` may not hold	static.c:8:this is the postcondition
+88	assert.failed	missing-return	static.c	15	1	control may reach the end of `f` without returning a value
+94	not.wellformed	internal	static.c	17	5	internal check: well-formedness of the contract of `u`
+95	not.wellformed	internal	static.c	17	5	internal check: well-formedness of the contract of `u`
+96	not.wellformed	internal	static.c	17	5	internal check: well-formedness of the contract of `u`
+97	not.wellformed	internal	static.c	17	5	internal check: well-formedness of the contract of `u`
+98	not.wellformed	internal	static.c	17	5	internal check: well-formedness of the contract of `u`
+99	not.wellformed	internal	static.c	17	5	internal check: well-formedness of the contract of `u`
+99	postcondition.violated	internal	static.c	17	5	internal check: Silicon's own check of the postcondition of `u`
+100	not.wellformed	internal	static.c	17	5	internal check: well-formedness of the contract of `u`
+100	postcondition.violated	internal	static.c	17	5	internal check: Silicon's own check of the postcondition of `u`
+101	not.wellformed	internal	static.c	17	5	internal check: well-formedness of the contract of `u`
+101	postcondition.violated	internal	static.c	17	5	internal check: Silicon's own check of the postcondition of `u`
+105	assert.failed	internal	static.c	10	15	internal check: the value of `c` as written differs from the front end's
+106	assert.failed	internal	static.c	11	24	internal check: the value of `k.cb` as written differs from the front end's
+107	assert.failed	permission	static.c	19	6	calls `ext`, which needs to own the `static` local `c` of `f`, without owning it
+108	assert.failed	permission	static.c	19	6	calls `ext`, which needs to own the `static` local `c` of `f`, without owning it
+109	assert.failed	permission	static.c	19	6	calls `ext`, which needs to own the `static` local `c` of `f`, without owning it
+110	assert.failed	permission	static.c	19	6	calls `ext`, which needs to own the `static` local `c` of `f`, without owning it
+111	assert.failed	permission	static.c	19	6	calls `ext`, which needs to own the `static` local `c` of `f`, without owning it
+112	assert.failed	uninitialized	static.c	19	6	calls `ext`, which needs the `static` local `c` of `f` to have a value
+113	assert.failed	permission	static.c	19	6	calls `ext`, which needs to own the `static` local `c` of `f`, without owning it
+114	assert.failed	permission	static.c	19	6	calls `ext`, which needs to own the `static` local `k` of `f`, without owning it
+115	assert.failed	permission	static.c	19	6	calls `ext`, which needs to own the `static` local `k` of `f`, without owning it
+116	assert.failed	permission	static.c	19	6	calls `ext`, which needs to own the `static` local `k` of `f`, without owning it
+117	assert.failed	permission	static.c	19	6	calls `ext`, which needs to own the `static` local `k` of `f`, without owning it
+118	assert.failed	permission	static.c	19	6	calls `ext`, which needs to own the `static` local `k` of `f`, without owning it
+119	assert.failed	uninitialized	static.c	19	6	calls `ext`, which needs the `static` local `k` of `f` to have a value
+120	assert.failed	permission	static.c	19	6	calls `ext`, which needs to own the `static` local `k` of `f`, without owning it
+121	assert.failed	permission	static.c	19	6	calls `ext`, which needs to own the `static` local `k` of `f`, without owning it
+122	assert.failed	uninitialized	static.c	19	6	calls `ext`, which needs the `static` local `k` of `f` to have a value
+123	assert.failed	permission	static.c	19	6	calls `ext`, which needs to own the `static` local `k` of `f`, without owning it
+124	assert.failed	permission	static.c	19	6	calls `ext`, which needs to own the `static` local `k` of `f`, without owning it
+125	assert.failed	permission	static.c	19	6	calls `ext`, which needs to own the `static` local `c` of `f`, without owning it
+126	assert.failed	permission	static.c	19	6	calls `ext`, which needs to own the `static` local `c` of `f`, without owning it
+127	assert.failed	permission	static.c	19	6	calls `ext`, which needs to own the `static` local `k` of `f`, without owning it
+128	assert.failed	permission	static.c	19	6	calls `ext`, which needs to own the `static` local `k` of `f`, without owning it
+129	assert.failed	permission	static.c	19	6	calls `ext`, which needs to own the `static` local `c` of `f`, without owning it
+130	assert.failed	permission	static.c	19	6	calls `ext`, which needs to own the `static` local `k` of `f`, without owning it
+131	call.precondition	internal	static.c	19	6	internal check: Silicon's own check of the precondition of `ext`
+132	assert.failed	permission	static.c	20	11	calls `f`, which needs to own the `static` local `c` of `f`, without owning it
+133	assert.failed	permission	static.c	20	11	calls `f`, which needs to own the `static` local `c` of `f`, without owning it
+134	assert.failed	permission	static.c	20	11	calls `f`, which needs to own the `static` local `c` of `f`, without owning it
+135	assert.failed	permission	static.c	20	11	calls `f`, which needs to own the `static` local `c` of `f`, without owning it
+136	assert.failed	permission	static.c	20	11	calls `f`, which needs to own the `static` local `c` of `f`, without owning it
+137	assert.failed	uninitialized	static.c	20	11	calls `f`, which needs the `static` local `c` of `f` to have a value
+138	assert.failed	permission	static.c	20	11	calls `f`, which needs to own the `static` local `c` of `f`, without owning it
+139	assert.failed	permission	static.c	20	11	calls `f`, which needs to own the `static` local `k` of `f`, without owning it
+140	assert.failed	permission	static.c	20	11	calls `f`, which needs to own the `static` local `k` of `f`, without owning it
+141	assert.failed	permission	static.c	20	11	calls `f`, which needs to own the `static` local `k` of `f`, without owning it
+142	assert.failed	permission	static.c	20	11	calls `f`, which needs to own the `static` local `k` of `f`, without owning it
+143	assert.failed	permission	static.c	20	11	calls `f`, which needs to own the `static` local `k` of `f`, without owning it
+144	assert.failed	uninitialized	static.c	20	11	calls `f`, which needs the `static` local `k` of `f` to have a value
+145	assert.failed	permission	static.c	20	11	calls `f`, which needs to own the `static` local `k` of `f`, without owning it
+146	assert.failed	permission	static.c	20	11	calls `f`, which needs to own the `static` local `k` of `f`, without owning it
+147	assert.failed	uninitialized	static.c	20	11	calls `f`, which needs the `static` local `k` of `f` to have a value
+148	assert.failed	permission	static.c	20	11	calls `f`, which needs to own the `static` local `k` of `f`, without owning it
+149	assert.failed	permission	static.c	20	11	calls `f`, which needs to own the `static` local `k` of `f`, without owning it
+150	assert.failed	permission	static.c	20	11	calls `f`, which needs to own the `static` local `c` of `f`, without owning it
+151	assert.failed	permission	static.c	20	11	calls `f`, which needs to own the `static` local `c` of `f`, without owning it
+152	assert.failed	permission	static.c	20	11	calls `f`, which needs to own the `static` local `k` of `f`, without owning it
+153	assert.failed	permission	static.c	20	11	calls `f`, which needs to own the `static` local `k` of `f`, without owning it
+154	assert.failed	permission	static.c	20	11	calls `f`, which needs to own the `static` local `c` of `f`, without owning it
+155	assert.failed	permission	static.c	20	11	calls `f`, which needs to own the `static` local `k` of `f`, without owning it
+156	call.precondition	internal	static.c	20	11	internal check: Silicon's own check of the precondition of `f`
+158	assert.failed	permission	static.c	20	3	returns without owning the `static` local `c` of `f`, which its contract promises	static.c:17:this is the postcondition
+159	assert.failed	internal	static.c	20	3	internal check: WF of a pointer parameter
+160	assert.failed	internal	static.c	20	3	internal check: a pointer parameter points into its block
+161	assert.failed	permission	static.c	20	3	returns without owning the `static` local `c` of `f`, which its contract promises	static.c:17:this is the postcondition
+162	assert.failed	permission	static.c	20	3	returns without owning the `static` local `c` of `f`, which its contract promises	static.c:17:this is the postcondition
+163	assert.failed	permission	static.c	20	3	returns without owning the `static` local `c` of `f`, which its contract promises	static.c:17:this is the postcondition
+164	assert.failed	permission	static.c	20	3	returns without owning the `static` local `c` of `f`, which its contract promises	static.c:17:this is the postcondition
+165	assert.failed	permission	static.c	20	3	returns without owning the `static` local `k` of `f`, which its contract promises	static.c:17:this is the postcondition
+166	assert.failed	internal	static.c	20	3	internal check: WF of a pointer parameter
+167	assert.failed	internal	static.c	20	3	internal check: a pointer parameter points into its block
+168	assert.failed	permission	static.c	20	3	returns without owning the `static` local `k` of `f`, which its contract promises	static.c:17:this is the postcondition
+169	assert.failed	permission	static.c	20	3	returns without owning the `static` local `k` of `f`, which its contract promises	static.c:17:this is the postcondition
+170	assert.failed	permission	static.c	20	3	returns without owning the `static` local `k` of `f`, which its contract promises	static.c:17:this is the postcondition
+171	assert.failed	permission	static.c	20	3	returns without owning the `static` local `k` of `f`, which its contract promises	static.c:17:this is the postcondition
+172	assert.failed	permission	static.c	20	3	returns without owning the `static` local `k` of `f`, which its contract promises	static.c:17:this is the postcondition
+173	assert.failed	permission	static.c	20	3	returns without owning the `static` local `k` of `f`, which its contract promises	static.c:17:this is the postcondition
+174	assert.failed	permission	static.c	20	3	returns without owning the `static` local `k` of `f`, which its contract promises	static.c:17:this is the postcondition
+175	assert.failed	permission	static.c	20	3	returns without owning the `static` local `k` of `f`, which its contract promises	static.c:17:this is the postcondition
+177	assert.failed	missing-return	static.c	21	1	control may reach the end of `u` without returning a value
+184	not.wellformed	internal	static.c	16	6	internal check: well-formedness of the contract of `ext`
+185	not.wellformed	internal	static.c	16	6	internal check: well-formedness of the contract of `ext`
+186	not.wellformed	internal	static.c	16	6	internal check: well-formedness of the contract of `ext`
+187	not.wellformed	internal	static.c	16	6	internal check: well-formedness of the contract of `ext`
+188	not.wellformed	internal	static.c	16	6	internal check: well-formedness of the contract of `ext`
+189	not.wellformed	internal	static.c	16	16	internal check: well-formedness of the contract of `ext`
+189	postcondition.violated	internal	static.c	16	16	internal check: Silicon's own check of the postcondition of `ext`
+190	not.wellformed	internal	static.c	16	6	internal check: well-formedness of the contract of `ext`
+190	postcondition.violated	internal	static.c	16	6	internal check: Silicon's own check of the postcondition of `ext`
+191	not.wellformed	internal	static.c	16	6	internal check: well-formedness of the contract of `ext`
+191	postcondition.violated	internal	static.c	16	6	internal check: Silicon's own check of the postcondition of `ext`
+196	not.wellformed	internal	static.c	7	5	internal check: well-formedness of the contract of `f (well-formedness)`
+197	not.wellformed	internal	static.c	7	5	internal check: well-formedness of the contract of `f (well-formedness)`
+198	not.wellformed	internal	static.c	7	5	internal check: well-formedness of the contract of `f (well-formedness)`
+199	not.wellformed	internal	static.c	7	5	internal check: well-formedness of the contract of `f (well-formedness)`
+202	assert.failed	internal	static.c	10	15	internal check: the value of `c` as written differs from the front end's
+203	assert.failed	internal	static.c	11	24	internal check: the value of `k.cb` as written differs from the front end's
+208	not.wellformed	internal	static.c	17	5	internal check: well-formedness of the contract of `u (well-formedness)`
+209	not.wellformed	internal	static.c	17	5	internal check: well-formedness of the contract of `u (well-formedness)`
+210	not.wellformed	internal	static.c	17	5	internal check: well-formedness of the contract of `u (well-formedness)`
+211	not.wellformed	internal	static.c	17	5	internal check: well-formedness of the contract of `u (well-formedness)`
+214	assert.failed	internal	static.c	10	15	internal check: the value of `c` as written differs from the front end's
+215	assert.failed	internal	static.c	11	24	internal check: the value of `k.cb` as written differs from the front end's
+220	not.wellformed	internal	static.c	16	6	internal check: well-formedness of the contract of `ext (well-formedness)`
+221	not.wellformed	internal	static.c	16	6	internal check: well-formedness of the contract of `ext (well-formedness)`
+222	not.wellformed	internal	static.c	16	6	internal check: well-formedness of the contract of `ext (well-formedness)`
+225	assert.failed	internal	static.c	10	15	internal check: the value of `c` as written differs from the front end's
+226	assert.failed	internal	static.c	11	24	internal check: the value of `k.cb` as written differs from the front end's

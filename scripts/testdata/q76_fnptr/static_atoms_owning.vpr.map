@@ -1,0 +1,133 @@
+35	not.wellformed	internal	static_atoms_owning.c	14	31	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+35	postcondition.violated	internal	static_atoms_owning.c	14	31	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+36	not.wellformed	internal	static_atoms_owning.c	14	31	internal check: well-formedness of the trusted contract of program_start for `cache`
+36	postcondition.violated	internal	static_atoms_owning.c	14	31	internal check: Silicon's own check of the trusted contract of program_start for `cache`
+41	not.wellformed	internal	static_atoms_owning.c	12	5	internal check: well-formedness of the contract of `next`
+42	not.wellformed	internal	static_atoms_owning.c	12	5	internal check: well-formedness of the contract of `next`
+43	not.wellformed	internal	static_atoms_owning.c	12	5	internal check: well-formedness of the contract of `next`
+44	not.wellformed	internal	static_atoms_owning.c	12	5	internal check: well-formedness of the contract of `next`
+45	not.wellformed	internal	static_atoms_owning.c	12	5	internal check: well-formedness of the contract of `next`
+45	postcondition.violated	internal	static_atoms_owning.c	12	5	internal check: Silicon's own check of the postcondition of `next`
+46	not.wellformed	internal	static_atoms_owning.c	12	5	internal check: well-formedness of the contract of `next`
+46	postcondition.violated	internal	static_atoms_owning.c	12	5	internal check: Silicon's own check of the postcondition of `next`
+47	not.wellformed	internal	static_atoms_owning.c	12	5	internal check: well-formedness of the contract of `next`
+47	postcondition.violated	internal	static_atoms_owning.c	12	5	internal check: Silicon's own check of the postcondition of `next`
+64	assert.failed	internal	static_atoms_owning.c	12	5	internal check: a block and a place the contract of `next` owns are different
+67	assert.failed	null-dereference	static_atoms_owning.c	15	7	dereferences `&cache`, which may be null
+68	assert.failed	permission	static_atoms_owning.c	15	7	reads `cache` without owning it: `next` needs `reads(cache)` or `owns(cache)` in its contract
+69	assert.failed	uninitialized	static_atoms_owning.c	15	7	`cache` may be read here before it is given a value
+71	assert.failed	lifetime	static_atoms_owning.c	15	7	uses `cache` after the object it points to may have ended
+73	call.precondition	internal	static_atoms_owning.c	17	25	internal check: Silicon's own check of the precondition of `malloc`
+75	assert.failed	lifetime	static_atoms_owning.c	17	25	uses the pointer after the object it points to may have ended
+77	assert.failed	null-dereference	static_atoms_owning.c	17	11	dereferences `&cache`, which may be null
+78	assert.failed	permission	static_atoms_owning.c	17	11	writes `cache` without owning it: `next` needs `owns(cache)` in its contract
+81	assert.failed	leak	static_atoms_owning.c	17	11	assigning to owning `cache` still holds its block
+84	assert.failed	permission	static_atoms_owning.c	17	11	owning `cache` receives a pointer that is not the start of a block the function holds
+89	assert.failed	null-dereference	static_atoms_owning.c	18	9	dereferences `&cache`, which may be null
+90	assert.failed	permission	static_atoms_owning.c	18	9	reads `cache` without owning it: `next` needs `reads(cache)` or `owns(cache)` in its contract
+91	assert.failed	uninitialized	static_atoms_owning.c	18	9	`cache` may be read here before it is given a value
+93	assert.failed	lifetime	static_atoms_owning.c	18	9	uses `cache` after the object it points to may have ended
+95	assert.failed	overflow	static_atoms_owning.c	20	14	negating the smallest value of `int` overflows
+97	assert.failed	permission	static_atoms_owning.c	20	7	returns without owning the `static` local `cache` of `next`, which its contract promises	static_atoms_owning.c:12:this is the postcondition
+98	assert.failed	internal	static_atoms_owning.c	20	7	internal check: WF of a pointer parameter
+99	assert.failed	internal	static_atoms_owning.c	20	7	internal check: a pointer parameter points into its block
+100	assert.failed	permission	static_atoms_owning.c	20	7	returns without owning the `static` local `cache` of `next`, which its contract promises	static_atoms_owning.c:12:this is the postcondition
+101	assert.failed	permission	static_atoms_owning.c	20	7	returns without owning the `static` local `cache` of `next`, which its contract promises	static_atoms_owning.c:12:this is the postcondition
+102	assert.failed	permission	static_atoms_owning.c	20	7	returns without owning the `static` local `cache` of `next`, which its contract promises	static_atoms_owning.c:12:this is the postcondition
+103	assert.failed	permission	static_atoms_owning.c	20	7	returns without owning the `static` local `cache` of `next`, which its contract promises	static_atoms_owning.c:12:this is the postcondition
+104	assert.failed	permission	static_atoms_owning.c	20	7	returns without owning the `static` local `cache` of `next`, which its contract promises	static_atoms_owning.c:12:this is the postcondition
+105	assert.failed	permission	static_atoms_owning.c	20	7	returns while owning global `cache` does not hold its block: set it to `NULL` after freeing it	static_atoms_owning.c:12:this is the postcondition
+106	assert.failed	internal	static_atoms_owning.c	20	7	returns without owning the whole allocation `cache` points to, which its contract promises	static_atoms_owning.c:12:this is the postcondition
+107	assert.failed	permission	static_atoms_owning.c	20	7	returns while owning global `cache` does not hold its block: set it to `NULL` after freeing it	static_atoms_owning.c:12:this is the postcondition
+108	assert.failed	permission	static_atoms_owning.c	20	7	returns while owning global `cache` does not hold its block: set it to `NULL` after freeing it	static_atoms_owning.c:12:this is the postcondition
+109	assert.failed	internal	static_atoms_owning.c	20	7	the liveness cell of a block is at slot -2	static_atoms_owning.c:12:this is the postcondition
+110	assert.failed	permission	static_atoms_owning.c	20	7	returns while owning global `cache` does not hold its block: set it to `NULL` after freeing it	static_atoms_owning.c:12:this is the postcondition
+111	assert.failed	internal	static_atoms_owning.c	20	7	the lengths of a block	static_atoms_owning.c:12:this is the postcondition
+112	assert.failed	permission	static_atoms_owning.c	20	7	returns while owning global `cache` does not hold its block: set it to `NULL` after freeing it	static_atoms_owning.c:12:this is the postcondition
+113	assert.failed	uninitialized	static_atoms_owning.c	20	7	returns `*cache` without a value, but its contract promises the whole allocation with its contents	static_atoms_owning.c:12:this is the postcondition
+114	assert.failed	internal	static_atoms_owning.c	20	7	the range of the value under its flag	static_atoms_owning.c:12:this is the postcondition
+115	assert.failed	permission	static_atoms_owning.c	20	7	returns `cache` as an owned allocation and `cache` as an owned place, but they may be the same object	static_atoms_owning.c:12:this is the postcondition
+119	assert.failed	null-dereference	static_atoms_owning.c	23	4	dereferences `&cache`, which may be null
+120	assert.failed	permission	static_atoms_owning.c	23	4	reads `cache` without owning it: `next` needs `reads(cache)` or `owns(cache)` in its contract
+121	assert.failed	uninitialized	static_atoms_owning.c	23	4	`cache` may be read here before it is given a value
+123	assert.failed	null-dereference	static_atoms_owning.c	23	10	dereferences `cache`, which may be null
+124	assert.failed	permission	static_atoms_owning.c	23	10	writes `*cache` without owning it: the object it points to may have ended, or `cache` may be one past the end of its object
+127	assert.failed	permission	static_atoms_owning.c	24	7	calls `fire`, which needs to own the `static` local `cache` of `next`, without owning it
+128	assert.failed	permission	static_atoms_owning.c	24	7	calls `fire`, which needs to own the `static` local `cache` of `next`, without owning it
+129	assert.failed	permission	static_atoms_owning.c	24	7	calls `fire`, which needs to own the `static` local `cache` of `next`, without owning it
+130	assert.failed	permission	static_atoms_owning.c	24	7	calls `fire`, which needs to own the `static` local `cache` of `next`, without owning it
+131	assert.failed	permission	static_atoms_owning.c	24	7	calls `fire`, which needs to own the `static` local `cache` of `next`, without owning it
+132	assert.failed	uninitialized	static_atoms_owning.c	24	7	calls `fire`, which needs the `static` local `cache` of `next` to have a value
+133	assert.failed	permission	static_atoms_owning.c	24	7	calls `fire`, which needs to own the `static` local `cache` of `next`, without owning it
+134	assert.failed	permission	static_atoms_owning.c	24	7	calls `fire`, which needs to own the `static` local `cache` of `next`, without owning it
+135	assert.failed	permission	static_atoms_owning.c	24	7	calls `fire`, which needs to own the `static` local `cache` of `next`, without owning it
+136	assert.failed	permission	static_atoms_owning.c	24	7	calls `fire`, which needs to own the `static` local `cache` of `next`, without owning it
+137	assert.failed	permission	static_atoms_owning.c	24	7	calls `fire`, which needs to own the `static` local `cache` of `next`, without owning it
+138	assert.failed	permission	static_atoms_owning.c	24	7	passes `cache` and `cache` to `fire`, which needs to own the whole allocation of the first, but they may be the same object
+139	assert.failed	permission	static_atoms_owning.c	24	7	calls `fire`, which needs owning global `cache` to hold its block or be null
+140	assert.failed	internal	static_atoms_owning.c	24	7	calls `fire`, which needs to own the whole allocation `cache` points to, without owning it
+141	assert.failed	permission	static_atoms_owning.c	24	7	calls `fire`, which needs owning global `cache` to hold its block or be null
+142	assert.failed	permission	static_atoms_owning.c	24	7	calls `fire`, which needs owning global `cache` to hold its block or be null
+143	assert.failed	internal	static_atoms_owning.c	24	7	the liveness cell of a block is at slot -2
+144	assert.failed	permission	static_atoms_owning.c	24	7	calls `fire`, which needs owning global `cache` to hold its block or be null
+145	assert.failed	internal	static_atoms_owning.c	24	7	the lengths of a block
+146	assert.failed	permission	static_atoms_owning.c	24	7	calls `fire`, which needs owning global `cache` to hold its block or be null
+147	assert.failed	uninitialized	static_atoms_owning.c	24	7	calls `fire`, which needs `*cache` to have a value; it may not have one here
+148	assert.failed	internal	static_atoms_owning.c	24	7	the range of the value under its flag
+150	call.precondition	internal	static_atoms_owning.c	24	7	internal check: Silicon's own check of the precondition of `fire`
+154	assert.failed	null-dereference	static_atoms_owning.c	25	7	dereferences `&cache`, which may be null
+155	assert.failed	permission	static_atoms_owning.c	25	7	reads `cache` without owning it: `next` needs `reads(cache)` or `owns(cache)` in its contract
+156	assert.failed	uninitialized	static_atoms_owning.c	25	7	`cache` may be read here before it is given a value
+158	assert.failed	lifetime	static_atoms_owning.c	25	7	uses `cache` after the object it points to may have ended
+160	assert.failed	null-dereference	static_atoms_owning.c	27	6	dereferences `&cache`, which may be null
+161	assert.failed	permission	static_atoms_owning.c	27	6	reads `cache` without owning it: `next` needs `reads(cache)` or `owns(cache)` in its contract
+162	assert.failed	uninitialized	static_atoms_owning.c	27	6	`cache` may be read here before it is given a value
+164	assert.failed	null-dereference	static_atoms_owning.c	27	12	dereferences `cache`, which may be null
+165	assert.failed	permission	static_atoms_owning.c	27	12	writes `*cache` without owning it: the object it points to may have ended, or `cache` may be one past the end of its object
+170	assert.failed	permission	static_atoms_owning.c	29	3	returns without owning the `static` local `cache` of `next`, which its contract promises	static_atoms_owning.c:12:this is the postcondition
+171	assert.failed	internal	static_atoms_owning.c	29	3	internal check: WF of a pointer parameter
+172	assert.failed	internal	static_atoms_owning.c	29	3	internal check: a pointer parameter points into its block
+173	assert.failed	permission	static_atoms_owning.c	29	3	returns without owning the `static` local `cache` of `next`, which its contract promises	static_atoms_owning.c:12:this is the postcondition
+174	assert.failed	permission	static_atoms_owning.c	29	3	returns without owning the `static` local `cache` of `next`, which its contract promises	static_atoms_owning.c:12:this is the postcondition
+175	assert.failed	permission	static_atoms_owning.c	29	3	returns without owning the `static` local `cache` of `next`, which its contract promises	static_atoms_owning.c:12:this is the postcondition
+176	assert.failed	permission	static_atoms_owning.c	29	3	returns without owning the `static` local `cache` of `next`, which its contract promises	static_atoms_owning.c:12:this is the postcondition
+177	assert.failed	permission	static_atoms_owning.c	29	3	returns without owning the `static` local `cache` of `next`, which its contract promises	static_atoms_owning.c:12:this is the postcondition
+178	assert.failed	permission	static_atoms_owning.c	29	3	returns while owning global `cache` does not hold its block: set it to `NULL` after freeing it	static_atoms_owning.c:12:this is the postcondition
+179	assert.failed	internal	static_atoms_owning.c	29	3	returns without owning the whole allocation `cache` points to, which its contract promises	static_atoms_owning.c:12:this is the postcondition
+180	assert.failed	permission	static_atoms_owning.c	29	3	returns while owning global `cache` does not hold its block: set it to `NULL` after freeing it	static_atoms_owning.c:12:this is the postcondition
+181	assert.failed	permission	static_atoms_owning.c	29	3	returns while owning global `cache` does not hold its block: set it to `NULL` after freeing it	static_atoms_owning.c:12:this is the postcondition
+182	assert.failed	internal	static_atoms_owning.c	29	3	the liveness cell of a block is at slot -2	static_atoms_owning.c:12:this is the postcondition
+183	assert.failed	permission	static_atoms_owning.c	29	3	returns while owning global `cache` does not hold its block: set it to `NULL` after freeing it	static_atoms_owning.c:12:this is the postcondition
+184	assert.failed	internal	static_atoms_owning.c	29	3	the lengths of a block	static_atoms_owning.c:12:this is the postcondition
+185	assert.failed	permission	static_atoms_owning.c	29	3	returns while owning global `cache` does not hold its block: set it to `NULL` after freeing it	static_atoms_owning.c:12:this is the postcondition
+186	assert.failed	uninitialized	static_atoms_owning.c	29	3	returns `*cache` without a value, but its contract promises the whole allocation with its contents	static_atoms_owning.c:12:this is the postcondition
+187	assert.failed	internal	static_atoms_owning.c	29	3	the range of the value under its flag	static_atoms_owning.c:12:this is the postcondition
+188	assert.failed	permission	static_atoms_owning.c	29	3	returns `cache` as an owned allocation and `cache` as an owned place, but they may be the same object	static_atoms_owning.c:12:this is the postcondition
+190	assert.failed	missing-return	static_atoms_owning.c	30	1	control may reach the end of `next` without returning a value
+192	assert.failed	leak	static_atoms_owning.c	30	1	`next` may return while it still owns an allocation that its `ensures` does not hand back
+198	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+199	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+199	postcondition.violated	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+200	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+200	postcondition.violated	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+206	not.wellformed	internal	static_atoms_owning.c	9	6	internal check: well-formedness of the contract of `fire`
+207	not.wellformed	internal	static_atoms_owning.c	9	6	internal check: well-formedness of the contract of `fire`
+208	not.wellformed	internal	static_atoms_owning.c	9	6	internal check: well-formedness of the contract of `fire`
+209	not.wellformed	internal	static_atoms_owning.c	9	6	internal check: well-formedness of the contract of `fire`
+210	not.wellformed	internal	static_atoms_owning.c	10	5	internal check: well-formedness of the contract of `fire`
+210	postcondition.violated	internal	static_atoms_owning.c	10	5	internal check: Silicon's own check of the postcondition of `fire`
+211	not.wellformed	internal	static_atoms_owning.c	9	6	internal check: well-formedness of the contract of `fire`
+211	postcondition.violated	internal	static_atoms_owning.c	9	6	internal check: Silicon's own check of the postcondition of `fire`
+212	not.wellformed	internal	static_atoms_owning.c	9	6	internal check: well-formedness of the contract of `fire`
+212	postcondition.violated	internal	static_atoms_owning.c	9	6	internal check: Silicon's own check of the postcondition of `fire`
+217	not.wellformed	internal	static_atoms_owning.c	12	5	internal check: well-formedness of the contract of `next (well-formedness)`
+218	not.wellformed	internal	static_atoms_owning.c	12	5	internal check: well-formedness of the contract of `next (well-formedness)`
+219	not.wellformed	internal	static_atoms_owning.c	12	5	internal check: well-formedness of the contract of `next (well-formedness)`
+220	not.wellformed	internal	static_atoms_owning.c	12	5	internal check: well-formedness of the contract of `next (well-formedness)`
+221	not.wellformed	internal	static_atoms_owning.c	12	5	internal check: well-formedness of the contract of `next (well-formedness)`
+229	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+230	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+238	not.wellformed	internal	static_atoms_owning.c	9	6	internal check: well-formedness of the contract of `fire (well-formedness)`
+239	not.wellformed	internal	static_atoms_owning.c	9	6	internal check: well-formedness of the contract of `fire (well-formedness)`
+240	not.wellformed	internal	static_atoms_owning.c	9	6	internal check: well-formedness of the contract of `fire (well-formedness)`
+241	not.wellformed	internal	static_atoms_owning.c	9	6	internal check: well-formedness of the contract of `fire (well-formedness)`

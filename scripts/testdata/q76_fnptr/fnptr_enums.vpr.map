@@ -1,0 +1,653 @@
+32	not.wellformed	internal	l2enum.c	6	42	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+32	postcondition.violated	internal	l2enum.c	6	42	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+33	not.wellformed	internal	l2enum.c	6	42	internal check: well-formedness of the trusted contract of program_start for `a`
+33	postcondition.violated	internal	l2enum.c	6	42	internal check: Silicon's own check of the trusted contract of program_start for `a`
+34	not.wellformed	internal	l2enum.c	6	42	internal check: well-formedness of the trusted contract of program_start for `a`
+34	postcondition.violated	internal	l2enum.c	6	42	internal check: Silicon's own check of the trusted contract of program_start for `a`
+35	not.wellformed	internal	l2enum.c	6	42	internal check: well-formedness of the trusted contract of program_start for `a`
+35	postcondition.violated	internal	l2enum.c	6	42	internal check: Silicon's own check of the trusted contract of program_start for `a`
+36	not.wellformed	internal	l2enum.c	6	42	internal check: well-formedness of the trusted contract of program_start for `a`
+36	postcondition.violated	internal	l2enum.c	6	42	internal check: Silicon's own check of the trusted contract of program_start for `a`
+37	not.wellformed	internal	l2enum.c	6	42	internal check: well-formedness of the trusted contract of program_start for `a`
+37	postcondition.violated	internal	l2enum.c	6	42	internal check: Silicon's own check of the trusted contract of program_start for `a`
+38	not.wellformed	internal	l2enum.c	6	62	internal check: well-formedness of the trusted contract of program_start for `v`
+38	postcondition.violated	internal	l2enum.c	6	62	internal check: Silicon's own check of the trusted contract of program_start for `v`
+43	not.wellformed	internal	l2enum.c	5	15	internal check: well-formedness of the contract of `id`
+44	not.wellformed	internal	l2enum.c	5	15	internal check: well-formedness of the contract of `id`
+45	not.wellformed	internal	l2enum.c	5	15	internal check: well-formedness of the contract of `id`
+45	postcondition.violated	internal	l2enum.c	5	15	internal check: Silicon's own check of the postcondition of `id`
+54	assert.failed	missing-return	l2enum.c	5	40	control may reach the end of `id` without returning a value
+60	not.wellformed	internal	l2enum.c	6	12	internal check: well-formedness of the contract of `counter`
+61	not.wellformed	internal	l2enum.c	6	12	internal check: well-formedness of the contract of `counter`
+62	not.wellformed	internal	l2enum.c	6	12	internal check: well-formedness of the contract of `counter`
+63	not.wellformed	internal	l2enum.c	6	12	internal check: well-formedness of the contract of `counter`
+64	not.wellformed	internal	l2enum.c	6	12	internal check: well-formedness of the contract of `counter`
+65	not.wellformed	internal	l2enum.c	6	12	internal check: well-formedness of the contract of `counter`
+66	not.wellformed	internal	l2enum.c	6	12	internal check: well-formedness of the contract of `counter`
+67	not.wellformed	internal	l2enum.c	6	12	internal check: well-formedness of the contract of `counter`
+68	not.wellformed	internal	l2enum.c	6	12	internal check: well-formedness of the contract of `counter`
+69	not.wellformed	internal	l2enum.c	6	12	internal check: well-formedness of the contract of `counter`
+69	postcondition.violated	internal	l2enum.c	6	12	internal check: Silicon's own check of the postcondition of `counter`
+70	not.wellformed	internal	l2enum.c	6	12	internal check: well-formedness of the contract of `counter`
+70	postcondition.violated	internal	l2enum.c	6	12	internal check: Silicon's own check of the postcondition of `counter`
+71	not.wellformed	internal	l2enum.c	6	12	internal check: well-formedness of the contract of `counter`
+71	postcondition.violated	internal	l2enum.c	6	12	internal check: Silicon's own check of the postcondition of `counter`
+72	not.wellformed	internal	l2enum.c	6	12	internal check: well-formedness of the contract of `counter`
+72	postcondition.violated	internal	l2enum.c	6	12	internal check: Silicon's own check of the postcondition of `counter`
+73	not.wellformed	internal	l2enum.c	6	12	internal check: well-formedness of the contract of `counter`
+73	postcondition.violated	internal	l2enum.c	6	12	internal check: Silicon's own check of the postcondition of `counter`
+74	not.wellformed	internal	l2enum.c	6	12	internal check: well-formedness of the contract of `counter`
+74	postcondition.violated	internal	l2enum.c	6	12	internal check: Silicon's own check of the postcondition of `counter`
+75	not.wellformed	internal	l2enum.c	6	12	internal check: well-formedness of the contract of `counter`
+75	postcondition.violated	internal	l2enum.c	6	12	internal check: Silicon's own check of the postcondition of `counter`
+81	assert.failed	permission	l2enum.c	6	65	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:6:this is the postcondition
+82	assert.failed	internal	l2enum.c	6	65	internal check: WF of a pointer parameter
+83	assert.failed	internal	l2enum.c	6	65	internal check: a pointer parameter points into its block
+84	assert.failed	permission	l2enum.c	6	65	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:6:this is the postcondition
+85	assert.failed	permission	l2enum.c	6	65	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:6:this is the postcondition
+86	assert.failed	permission	l2enum.c	6	65	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:6:this is the postcondition
+87	assert.failed	permission	l2enum.c	6	65	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:6:this is the postcondition
+88	assert.failed	permission	l2enum.c	6	65	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:6:this is the postcondition
+89	assert.failed[insufficient.permission]	permission	l2enum.c	6	65	returns without owning `a`, which its contract promises	l2enum.c:6:this is the postcondition
+90	assert.failed[insufficient.permission]	permission	l2enum.c	6	65	returns without owning `a`, which its contract promises	l2enum.c:6:this is the postcondition
+91	assert.failed	permission	l2enum.c	6	65	returns without owning `a`, which its contract promises	l2enum.c:6:this is the postcondition
+92	assert.failed	permission	l2enum.c	6	65	returns without owning `a`, which its contract promises	l2enum.c:6:this is the postcondition
+93	assert.failed	permission	l2enum.c	6	65	returns without owning `a`, which its contract promises	l2enum.c:6:this is the postcondition
+95	assert.failed	missing-return	l2enum.c	6	75	control may reach the end of `counter` without returning a value
+101	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `use`
+102	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `use`
+103	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `use`
+104	not.wellformed	internal	l2enum.c	7	89	internal check: well-formedness of the contract of `use`
+105	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `use`
+106	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `use`
+107	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `use`
+108	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `use`
+109	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `use`
+110	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `use`
+111	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `use`
+111	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `use`
+112	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `use`
+112	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `use`
+113	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `use`
+113	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `use`
+114	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `use`
+114	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `use`
+115	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `use`
+115	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `use`
+116	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `use`
+116	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `use`
+117	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `use`
+117	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `use`
+142	assert.failed	conversion	l2enum.c	8	5	the value may not be one of the values of `enum e` (0 to 7)
+144	assert.failed	permission	l2enum.c	8	4	calls `enum e (enum e)`, which needs to own the `static` local `a` of `counter`, without owning it
+145	assert.failed	permission	l2enum.c	8	4	calls `enum e (enum e)`, which needs to own the `static` local `v` of `counter`, without owning it
+146	assert.failed	permission	l2enum.c	8	4	calls `enum e (enum e)`, which needs to own the `static` local `v` of `counter`, without owning it
+147	assert.failed	permission	l2enum.c	8	4	calls `enum e (enum e)`, which needs to own the `static` local `v` of `counter`, without owning it
+148	assert.failed	permission	l2enum.c	8	4	calls `enum e (enum e)`, which needs to own the `static` local `v` of `counter`, without owning it
+149	assert.failed	permission	l2enum.c	8	4	calls `enum e (enum e)`, which needs to own the `static` local `v` of `counter`, without owning it
+150	assert.failed	uninitialized	l2enum.c	8	4	calls `enum e (enum e)`, which needs the `static` local `v` of `counter` to have a value
+151	assert.failed	permission	l2enum.c	8	4	calls `enum e (enum e)`, which needs to own the `static` local `v` of `counter`, without owning it
+152	assert.failed	permission	l2enum.c	8	4	calls `enum e (enum e)`, which needs to own the `static` local `v` of `counter`, without owning it
+153	assert.failed	permission	l2enum.c	8	4	passes `a` and `v` to `enum e (enum e)`, which may be one object, once to own it
+155	assert.failed	permission	l2enum.c	8	4	calls `enum e (enum e)`, which needs to own the `static` local `a` of `counter`, without owning it
+156	assert.failed	permission	l2enum.c	8	4	calls `enum e (enum e)`, which needs to own the `static` local `a` of `counter`, without owning it
+157	assert.failed	permission	l2enum.c	8	4	calls `enum e (enum e)`, which needs to own the `static` local `v` of `counter`, without owning it
+158	assert.failed	permission	l2enum.c	8	4	calls `enum e (enum e)`, which needs to own the `static` local `v` of `counter`, without owning it
+159	assert.failed[insufficient.permission]	permission	l2enum.c	8	4	calls `enum e (enum e)`, which needs to own the `static` local `a` of `counter`, without owning it
+160	assert.failed[insufficient.permission]	permission	l2enum.c	8	4	calls `enum e (enum e)`, which needs to own the `static` local `a` of `counter`, without owning it
+161	assert.failed	uninitialized	l2enum.c	8	4	calls `enum e (enum e)`, which needs the `static` local `a` of `counter` to have a value; it may not have one here
+162	assert.failed	permission	l2enum.c	8	4	calls `enum e (enum e)`, which needs to own the `static` local `a` of `counter`, without owning it
+163	assert.failed	permission	l2enum.c	8	4	calls `enum e (enum e)`, which needs to own the `static` local `a` of `counter`, without owning it
+164	assert.failed	permission	l2enum.c	8	4	calls `enum e (enum e)`, which needs to own the `static` local `v` of `counter`, without owning it
+165	assert.failed	null-dereference	l2enum.c	8	4	calls `p`, which may be null	l2enum.c:8:a call through a function pointer needs it to be non-null
+166	call.precondition	internal	l2enum.c	8	4	internal check: Silicon's own check of the precondition of `enum e (enum e)`
+168	assert.failed	permission	l2enum.c	8	11	calls `enum e (void)`, which needs to own the `static` local `a` of `counter`, without owning it
+169	assert.failed	permission	l2enum.c	8	11	calls `enum e (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+170	assert.failed	permission	l2enum.c	8	11	calls `enum e (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+171	assert.failed	permission	l2enum.c	8	11	calls `enum e (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+172	assert.failed	permission	l2enum.c	8	11	calls `enum e (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+173	assert.failed	permission	l2enum.c	8	11	calls `enum e (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+174	assert.failed	uninitialized	l2enum.c	8	11	calls `enum e (void)`, which needs the `static` local `v` of `counter` to have a value
+175	assert.failed	permission	l2enum.c	8	11	calls `enum e (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+176	assert.failed	permission	l2enum.c	8	11	calls `enum e (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+177	assert.failed	permission	l2enum.c	8	11	passes `a` and `v` to `enum e (void)`, which may be one object, once to own it
+179	assert.failed	permission	l2enum.c	8	11	calls `enum e (void)`, which needs to own the `static` local `a` of `counter`, without owning it
+180	assert.failed	permission	l2enum.c	8	11	calls `enum e (void)`, which needs to own the `static` local `a` of `counter`, without owning it
+181	assert.failed	permission	l2enum.c	8	11	calls `enum e (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+182	assert.failed	permission	l2enum.c	8	11	calls `enum e (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+183	assert.failed[insufficient.permission]	permission	l2enum.c	8	11	calls `enum e (void)`, which needs to own the `static` local `a` of `counter`, without owning it
+184	assert.failed[insufficient.permission]	permission	l2enum.c	8	11	calls `enum e (void)`, which needs to own the `static` local `a` of `counter`, without owning it
+185	assert.failed	uninitialized	l2enum.c	8	11	calls `enum e (void)`, which needs the `static` local `a` of `counter` to have a value; it may not have one here
+186	assert.failed	permission	l2enum.c	8	11	calls `enum e (void)`, which needs to own the `static` local `a` of `counter`, without owning it
+187	assert.failed	permission	l2enum.c	8	11	calls `enum e (void)`, which needs to own the `static` local `a` of `counter`, without owning it
+188	assert.failed	permission	l2enum.c	8	11	calls `enum e (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+189	assert.failed	null-dereference	l2enum.c	8	11	calls `q`, which may be null	l2enum.c:8:a call through a function pointer needs it to be non-null
+190	call.precondition	internal	l2enum.c	8	11	internal check: Silicon's own check of the precondition of `enum e (void)`
+192	assert.failed	permission	l2enum.c	8	16	calls `long (long)`, which needs to own the `static` local `a` of `counter`, without owning it
+193	assert.failed	permission	l2enum.c	8	16	calls `long (long)`, which needs to own the `static` local `v` of `counter`, without owning it
+194	assert.failed	permission	l2enum.c	8	16	calls `long (long)`, which needs to own the `static` local `v` of `counter`, without owning it
+195	assert.failed	permission	l2enum.c	8	16	calls `long (long)`, which needs to own the `static` local `v` of `counter`, without owning it
+196	assert.failed	permission	l2enum.c	8	16	calls `long (long)`, which needs to own the `static` local `v` of `counter`, without owning it
+197	assert.failed	permission	l2enum.c	8	16	calls `long (long)`, which needs to own the `static` local `v` of `counter`, without owning it
+198	assert.failed	uninitialized	l2enum.c	8	16	calls `long (long)`, which needs the `static` local `v` of `counter` to have a value
+199	assert.failed	permission	l2enum.c	8	16	calls `long (long)`, which needs to own the `static` local `v` of `counter`, without owning it
+200	assert.failed	permission	l2enum.c	8	16	calls `long (long)`, which needs to own the `static` local `v` of `counter`, without owning it
+201	assert.failed	permission	l2enum.c	8	16	passes `a` and `v` to `long (long)`, which may be one object, once to own it
+203	assert.failed	permission	l2enum.c	8	16	calls `long (long)`, which needs to own the `static` local `a` of `counter`, without owning it
+204	assert.failed	permission	l2enum.c	8	16	calls `long (long)`, which needs to own the `static` local `a` of `counter`, without owning it
+205	assert.failed	permission	l2enum.c	8	16	calls `long (long)`, which needs to own the `static` local `v` of `counter`, without owning it
+206	assert.failed	permission	l2enum.c	8	16	calls `long (long)`, which needs to own the `static` local `v` of `counter`, without owning it
+207	assert.failed[insufficient.permission]	permission	l2enum.c	8	16	calls `long (long)`, which needs to own the `static` local `a` of `counter`, without owning it
+208	assert.failed[insufficient.permission]	permission	l2enum.c	8	16	calls `long (long)`, which needs to own the `static` local `a` of `counter`, without owning it
+209	assert.failed	uninitialized	l2enum.c	8	16	calls `long (long)`, which needs the `static` local `a` of `counter` to have a value; it may not have one here
+210	assert.failed	permission	l2enum.c	8	16	calls `long (long)`, which needs to own the `static` local `a` of `counter`, without owning it
+211	assert.failed	permission	l2enum.c	8	16	calls `long (long)`, which needs to own the `static` local `a` of `counter`, without owning it
+212	assert.failed	permission	l2enum.c	8	16	calls `long (long)`, which needs to own the `static` local `v` of `counter`, without owning it
+213	assert.failed	null-dereference	l2enum.c	8	16	calls `w`, which may be null	l2enum.c:8:a call through a function pointer needs it to be non-null
+214	call.precondition	internal	l2enum.c	8	16	internal check: Silicon's own check of the precondition of `long (long)`
+216	assert.failed	permission	l2enum.c	8	29	calls `int (void)`, which needs to own the `static` local `a` of `counter`, without owning it
+217	assert.failed	permission	l2enum.c	8	29	calls `int (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+218	assert.failed	permission	l2enum.c	8	29	calls `int (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+219	assert.failed	permission	l2enum.c	8	29	calls `int (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+220	assert.failed	permission	l2enum.c	8	29	calls `int (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+221	assert.failed	permission	l2enum.c	8	29	calls `int (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+222	assert.failed	uninitialized	l2enum.c	8	29	calls `int (void)`, which needs the `static` local `v` of `counter` to have a value
+223	assert.failed	permission	l2enum.c	8	29	calls `int (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+224	assert.failed	permission	l2enum.c	8	29	calls `int (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+225	assert.failed	permission	l2enum.c	8	29	passes `a` and `v` to `int (void)`, which may be one object, once to own it
+227	assert.failed	permission	l2enum.c	8	29	calls `int (void)`, which needs to own the `static` local `a` of `counter`, without owning it
+228	assert.failed	permission	l2enum.c	8	29	calls `int (void)`, which needs to own the `static` local `a` of `counter`, without owning it
+229	assert.failed	permission	l2enum.c	8	29	calls `int (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+230	assert.failed	permission	l2enum.c	8	29	calls `int (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+231	assert.failed[insufficient.permission]	permission	l2enum.c	8	29	calls `int (void)`, which needs to own the `static` local `a` of `counter`, without owning it
+232	assert.failed[insufficient.permission]	permission	l2enum.c	8	29	calls `int (void)`, which needs to own the `static` local `a` of `counter`, without owning it
+233	assert.failed	uninitialized	l2enum.c	8	29	calls `int (void)`, which needs the `static` local `a` of `counter` to have a value; it may not have one here
+234	assert.failed	permission	l2enum.c	8	29	calls `int (void)`, which needs to own the `static` local `a` of `counter`, without owning it
+235	assert.failed	permission	l2enum.c	8	29	calls `int (void)`, which needs to own the `static` local `a` of `counter`, without owning it
+236	assert.failed	permission	l2enum.c	8	29	calls `int (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+237	assert.failed	null-dereference	l2enum.c	8	29	calls `c`, which may be null	l2enum.c:8:a call through a function pointer needs it to be non-null
+238	call.precondition	internal	l2enum.c	8	29	internal check: Silicon's own check of the precondition of `int (void)`
+240	assert.failed	permission	l2enum.c	8	21	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+241	assert.failed	internal	l2enum.c	8	21	internal check: WF of a pointer parameter
+242	assert.failed	internal	l2enum.c	8	21	internal check: a pointer parameter points into its block
+243	assert.failed	permission	l2enum.c	8	21	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+244	assert.failed	permission	l2enum.c	8	21	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+245	assert.failed	permission	l2enum.c	8	21	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+246	assert.failed	permission	l2enum.c	8	21	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+247	assert.failed	permission	l2enum.c	8	21	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+248	assert.failed[insufficient.permission]	permission	l2enum.c	8	21	returns without owning `a`, which its contract promises	l2enum.c:7:this is the postcondition
+249	assert.failed[insufficient.permission]	permission	l2enum.c	8	21	returns without owning `a`, which its contract promises	l2enum.c:7:this is the postcondition
+250	assert.failed	permission	l2enum.c	8	21	returns without owning `a`, which its contract promises	l2enum.c:7:this is the postcondition
+251	assert.failed	permission	l2enum.c	8	21	returns without owning `a`, which its contract promises	l2enum.c:7:this is the postcondition
+252	assert.failed	permission	l2enum.c	8	21	returns without owning `a`, which its contract promises	l2enum.c:7:this is the postcondition
+254	assert.failed	missing-return	l2enum.c	8	33	control may reach the end of `use` without returning a value
+260	not.wellformed	internal	l2enum.c	9	5	internal check: well-formedness of the contract of `top`
+261	not.wellformed	internal	l2enum.c	9	5	internal check: well-formedness of the contract of `top`
+262	not.wellformed	internal	l2enum.c	9	5	internal check: well-formedness of the contract of `top`
+263	not.wellformed	internal	l2enum.c	9	45	internal check: well-formedness of the contract of `top`
+264	not.wellformed	internal	l2enum.c	9	5	internal check: well-formedness of the contract of `top`
+265	not.wellformed	internal	l2enum.c	9	5	internal check: well-formedness of the contract of `top`
+266	not.wellformed	internal	l2enum.c	9	5	internal check: well-formedness of the contract of `top`
+267	not.wellformed	internal	l2enum.c	9	5	internal check: well-formedness of the contract of `top`
+268	not.wellformed	internal	l2enum.c	9	5	internal check: well-formedness of the contract of `top`
+269	not.wellformed	internal	l2enum.c	9	5	internal check: well-formedness of the contract of `top`
+270	not.wellformed	internal	l2enum.c	9	5	internal check: well-formedness of the contract of `top`
+270	postcondition.violated	internal	l2enum.c	9	5	internal check: Silicon's own check of the postcondition of `top`
+271	not.wellformed	internal	l2enum.c	9	5	internal check: well-formedness of the contract of `top`
+271	postcondition.violated	internal	l2enum.c	9	5	internal check: Silicon's own check of the postcondition of `top`
+272	not.wellformed	internal	l2enum.c	9	5	internal check: well-formedness of the contract of `top`
+272	postcondition.violated	internal	l2enum.c	9	5	internal check: Silicon's own check of the postcondition of `top`
+273	not.wellformed	internal	l2enum.c	9	5	internal check: well-formedness of the contract of `top`
+273	postcondition.violated	internal	l2enum.c	9	5	internal check: Silicon's own check of the postcondition of `top`
+274	not.wellformed	internal	l2enum.c	9	5	internal check: well-formedness of the contract of `top`
+274	postcondition.violated	internal	l2enum.c	9	5	internal check: Silicon's own check of the postcondition of `top`
+275	not.wellformed	internal	l2enum.c	9	5	internal check: well-formedness of the contract of `top`
+275	postcondition.violated	internal	l2enum.c	9	5	internal check: Silicon's own check of the postcondition of `top`
+276	not.wellformed	internal	l2enum.c	9	5	internal check: well-formedness of the contract of `top`
+276	postcondition.violated	internal	l2enum.c	9	5	internal check: Silicon's own check of the postcondition of `top`
+289	assert.failed	permission	l2enum.c	9	99	calls `use`, which needs to own the `static` local `a` of `counter`, without owning it
+290	assert.failed	permission	l2enum.c	9	99	calls `use`, which needs to own the `static` local `v` of `counter`, without owning it
+291	assert.failed	permission	l2enum.c	9	99	calls `use`, which needs to own the `static` local `v` of `counter`, without owning it
+292	assert.failed	permission	l2enum.c	9	99	calls `use`, which needs to own the `static` local `v` of `counter`, without owning it
+293	assert.failed	permission	l2enum.c	9	99	calls `use`, which needs to own the `static` local `v` of `counter`, without owning it
+294	assert.failed	permission	l2enum.c	9	99	calls `use`, which needs to own the `static` local `v` of `counter`, without owning it
+295	assert.failed	uninitialized	l2enum.c	9	99	calls `use`, which needs the `static` local `v` of `counter` to have a value
+296	assert.failed	permission	l2enum.c	9	99	calls `use`, which needs to own the `static` local `v` of `counter`, without owning it
+297	assert.failed	permission	l2enum.c	9	99	calls `use`, which needs to own the `static` local `v` of `counter`, without owning it
+298	assert.failed	permission	l2enum.c	9	99	passes `a` and `v` to `use`, which may be one object, once to own it
+300	assert.failed	permission	l2enum.c	9	99	calls `use`, which needs to own the `static` local `a` of `counter`, without owning it
+301	assert.failed	permission	l2enum.c	9	99	calls `use`, which needs to own the `static` local `a` of `counter`, without owning it
+302	assert.failed	permission	l2enum.c	9	99	calls `use`, which needs to own the `static` local `v` of `counter`, without owning it
+303	assert.failed	permission	l2enum.c	9	99	calls `use`, which needs to own the `static` local `v` of `counter`, without owning it
+304	assert.failed[insufficient.permission]	permission	l2enum.c	9	99	calls `use`, which needs to own the `static` local `a` of `counter`, without owning it
+305	assert.failed[insufficient.permission]	permission	l2enum.c	9	99	calls `use`, which needs to own the `static` local `a` of `counter`, without owning it
+306	assert.failed	uninitialized	l2enum.c	9	99	calls `use`, which needs the `static` local `a` of `counter` to have a value; it may not have one here
+307	assert.failed	permission	l2enum.c	9	99	calls `use`, which needs to own the `static` local `a` of `counter`, without owning it
+308	assert.failed	permission	l2enum.c	9	99	calls `use`, which needs to own the `static` local `a` of `counter`, without owning it
+309	assert.failed	permission	l2enum.c	9	99	calls `use`, which needs to own the `static` local `v` of `counter`, without owning it
+310	assert.failed	precondition	l2enum.c	9	99	the precondition of `use` may not hold	l2enum.c:7:this is the requirement of `use`
+311	call.precondition	internal	l2enum.c	9	99	internal check: Silicon's own check of the precondition of `use`
+313	assert.failed	permission	l2enum.c	9	89	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:9:this is the postcondition
+314	assert.failed	internal	l2enum.c	9	89	internal check: WF of a pointer parameter
+315	assert.failed	internal	l2enum.c	9	89	internal check: a pointer parameter points into its block
+316	assert.failed	permission	l2enum.c	9	89	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:9:this is the postcondition
+317	assert.failed	permission	l2enum.c	9	89	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:9:this is the postcondition
+318	assert.failed	permission	l2enum.c	9	89	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:9:this is the postcondition
+319	assert.failed	permission	l2enum.c	9	89	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:9:this is the postcondition
+320	assert.failed	permission	l2enum.c	9	89	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:9:this is the postcondition
+321	assert.failed[insufficient.permission]	permission	l2enum.c	9	89	returns without owning `a`, which its contract promises	l2enum.c:9:this is the postcondition
+322	assert.failed[insufficient.permission]	permission	l2enum.c	9	89	returns without owning `a`, which its contract promises	l2enum.c:9:this is the postcondition
+323	assert.failed	permission	l2enum.c	9	89	returns without owning `a`, which its contract promises	l2enum.c:9:this is the postcondition
+324	assert.failed	permission	l2enum.c	9	89	returns without owning `a`, which its contract promises	l2enum.c:9:this is the postcondition
+325	assert.failed	permission	l2enum.c	9	89	returns without owning `a`, which its contract promises	l2enum.c:9:this is the postcondition
+327	assert.failed	missing-return	l2enum.c	9	120	control may reach the end of `top` without returning a value
+334	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e)`
+335	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e)`
+336	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e)`
+337	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e)`
+338	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e)`
+339	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e)`
+340	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e)`
+341	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e)`
+342	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e)`
+343	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e)`
+344	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e)`
+344	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `enum e (enum e)`
+345	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e)`
+345	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `enum e (enum e)`
+346	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e)`
+346	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `enum e (enum e)`
+347	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e)`
+347	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `enum e (enum e)`
+348	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e)`
+348	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `enum e (enum e)`
+349	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e)`
+349	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `enum e (enum e)`
+350	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e)`
+350	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `enum e (enum e)`
+355	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e)`
+356	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e)`
+357	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e)`
+358	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e)`
+359	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e)`
+360	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e)`
+361	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e)`
+362	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e)`
+363	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e)`
+364	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e)`
+365	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e)`
+366	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e)`
+366	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `enum e (enum e)`
+367	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e)`
+367	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `enum e (enum e)`
+368	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e)`
+368	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `enum e (enum e)`
+369	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e)`
+369	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `enum e (enum e)`
+370	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e)`
+370	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `enum e (enum e)`
+371	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e)`
+371	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `enum e (enum e)`
+372	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e)`
+372	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `enum e (enum e)`
+386	call.precondition	internal	l2enum.c	9	100	internal check: Silicon's own check of the precondition of `id`
+388	assert.failed	function-type	l2enum.c	9	100	`id` does not satisfy `enum e (enum e)`: [permission] returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+389	assert.failed	internal	l2enum.c	9	100	internal check: WF of a pointer parameter
+390	assert.failed	internal	l2enum.c	9	100	internal check: a pointer parameter points into its block
+391	assert.failed	function-type	l2enum.c	9	100	`id` does not satisfy `enum e (enum e)`: [permission] returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+392	assert.failed	function-type	l2enum.c	9	100	`id` does not satisfy `enum e (enum e)`: [permission] returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+393	assert.failed	function-type	l2enum.c	9	100	`id` does not satisfy `enum e (enum e)`: [permission] returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+394	assert.failed	function-type	l2enum.c	9	100	`id` does not satisfy `enum e (enum e)`: [permission] returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+395	assert.failed	function-type	l2enum.c	9	100	`id` does not satisfy `enum e (enum e)`: [permission] returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+396	assert.failed[insufficient.permission]	function-type	l2enum.c	9	100	`id` does not satisfy `enum e (enum e)`: [permission] returns without owning `a`, which its contract promises	l2enum.c:7:this is the postcondition
+397	assert.failed[insufficient.permission]	function-type	l2enum.c	9	100	`id` does not satisfy `enum e (enum e)`: [permission] returns without owning `a`, which its contract promises	l2enum.c:7:this is the postcondition
+398	assert.failed	function-type	l2enum.c	9	100	`id` does not satisfy `enum e (enum e)`: [permission] returns without owning `a`, which its contract promises	l2enum.c:7:this is the postcondition
+399	assert.failed	function-type	l2enum.c	9	100	`id` does not satisfy `enum e (enum e)`: [permission] returns without owning `a`, which its contract promises	l2enum.c:7:this is the postcondition
+400	assert.failed	function-type	l2enum.c	9	100	`id` does not satisfy `enum e (enum e)`: [permission] returns without owning `a`, which its contract promises	l2enum.c:7:this is the postcondition
+404	assert.failed	internal	l2enum.c	7	12	calls `enum e (enum e)`, which needs to own the `static` local `a` of `counter`, without owning it
+405	assert.failed	internal	l2enum.c	7	12	calls `enum e (enum e)`, which needs to own the `static` local `v` of `counter`, without owning it
+406	assert.failed	internal	l2enum.c	7	12	calls `enum e (enum e)`, which needs to own the `static` local `v` of `counter`, without owning it
+407	assert.failed	internal	l2enum.c	7	12	calls `enum e (enum e)`, which needs to own the `static` local `v` of `counter`, without owning it
+408	assert.failed	internal	l2enum.c	7	12	calls `enum e (enum e)`, which needs to own the `static` local `v` of `counter`, without owning it
+409	assert.failed	internal	l2enum.c	7	12	calls `enum e (enum e)`, which needs to own the `static` local `v` of `counter`, without owning it
+410	assert.failed	internal	l2enum.c	7	12	calls `enum e (enum e)`, which needs the `static` local `v` of `counter` to have a value
+411	assert.failed	internal	l2enum.c	7	12	calls `enum e (enum e)`, which needs to own the `static` local `v` of `counter`, without owning it
+412	assert.failed	internal	l2enum.c	7	12	calls `enum e (enum e)`, which needs to own the `static` local `v` of `counter`, without owning it
+413	assert.failed	internal	l2enum.c	7	12	passes `a` and `v` to `enum e (enum e)`, which may be one object, once to own it
+415	assert.failed	internal	l2enum.c	7	12	calls `enum e (enum e)`, which needs to own the `static` local `a` of `counter`, without owning it
+416	assert.failed	internal	l2enum.c	7	12	calls `enum e (enum e)`, which needs to own the `static` local `a` of `counter`, without owning it
+417	assert.failed	internal	l2enum.c	7	12	calls `enum e (enum e)`, which needs to own the `static` local `v` of `counter`, without owning it
+418	assert.failed	internal	l2enum.c	7	12	calls `enum e (enum e)`, which needs to own the `static` local `v` of `counter`, without owning it
+419	assert.failed[insufficient.permission]	internal	l2enum.c	7	12	calls `enum e (enum e)`, which needs to own the `static` local `a` of `counter`, without owning it
+420	assert.failed[insufficient.permission]	internal	l2enum.c	7	12	calls `enum e (enum e)`, which needs to own the `static` local `a` of `counter`, without owning it
+421	assert.failed	internal	l2enum.c	7	12	calls `enum e (enum e)`, which needs the `static` local `a` of `counter` to have a value; it may not have one here
+422	assert.failed	internal	l2enum.c	7	12	calls `enum e (enum e)`, which needs to own the `static` local `a` of `counter`, without owning it
+423	assert.failed	internal	l2enum.c	7	12	calls `enum e (enum e)`, which needs to own the `static` local `a` of `counter`, without owning it
+424	assert.failed	internal	l2enum.c	7	12	calls `enum e (enum e)`, which needs to own the `static` local `v` of `counter`, without owning it
+425	call.precondition	internal	l2enum.c	7	12	internal check: Silicon's own check of the precondition of `enum e (enum e)`
+427	assert.failed	internal	l2enum.c	7	12	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+428	assert.failed	internal	l2enum.c	7	12	internal check: WF of a pointer parameter
+429	assert.failed	internal	l2enum.c	7	12	internal check: a pointer parameter points into its block
+430	assert.failed	internal	l2enum.c	7	12	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+431	assert.failed	internal	l2enum.c	7	12	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+432	assert.failed	internal	l2enum.c	7	12	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+433	assert.failed	internal	l2enum.c	7	12	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+434	assert.failed	internal	l2enum.c	7	12	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+435	assert.failed[insufficient.permission]	internal	l2enum.c	7	12	returns without owning `a`, which its contract promises	l2enum.c:7:this is the postcondition
+436	assert.failed[insufficient.permission]	internal	l2enum.c	7	12	returns without owning `a`, which its contract promises	l2enum.c:7:this is the postcondition
+437	assert.failed	internal	l2enum.c	7	12	returns without owning `a`, which its contract promises	l2enum.c:7:this is the postcondition
+438	assert.failed	internal	l2enum.c	7	12	returns without owning `a`, which its contract promises	l2enum.c:7:this is the postcondition
+439	assert.failed	internal	l2enum.c	7	12	returns without owning `a`, which its contract promises	l2enum.c:7:this is the postcondition
+441	assert.failed	internal	l2enum.c	7	12	control may reach the end of `enum e (enum e)` without returning a value
+448	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (void)`
+449	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (void)`
+450	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (void)`
+451	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (void)`
+452	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (void)`
+453	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (void)`
+454	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (void)`
+455	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (void)`
+456	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (void)`
+457	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (void)`
+457	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `enum e (void)`
+458	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (void)`
+458	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `enum e (void)`
+459	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (void)`
+459	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `enum e (void)`
+460	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (void)`
+460	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `enum e (void)`
+461	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (void)`
+461	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `enum e (void)`
+462	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (void)`
+462	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `enum e (void)`
+463	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (void)`
+463	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `enum e (void)`
+468	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (void)`
+469	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (void)`
+470	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (void)`
+471	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (void)`
+472	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (void)`
+473	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (void)`
+474	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (void)`
+475	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (void)`
+476	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (void)`
+477	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (void)`
+478	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (void)`
+478	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `enum e (void)`
+479	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (void)`
+479	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `enum e (void)`
+480	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (void)`
+480	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `enum e (void)`
+481	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (void)`
+481	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `enum e (void)`
+482	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (void)`
+482	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `enum e (void)`
+483	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (void)`
+483	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `enum e (void)`
+484	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (void)`
+484	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `enum e (void)`
+495	assert.failed	internal	l2enum.c	7	12	calls `enum e (void)`, which needs to own the `static` local `a` of `counter`, without owning it
+496	assert.failed	internal	l2enum.c	7	12	calls `enum e (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+497	assert.failed	internal	l2enum.c	7	12	calls `enum e (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+498	assert.failed	internal	l2enum.c	7	12	calls `enum e (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+499	assert.failed	internal	l2enum.c	7	12	calls `enum e (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+500	assert.failed	internal	l2enum.c	7	12	calls `enum e (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+501	assert.failed	internal	l2enum.c	7	12	calls `enum e (void)`, which needs the `static` local `v` of `counter` to have a value
+502	assert.failed	internal	l2enum.c	7	12	calls `enum e (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+503	assert.failed	internal	l2enum.c	7	12	calls `enum e (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+504	assert.failed	internal	l2enum.c	7	12	passes `a` and `v` to `enum e (void)`, which may be one object, once to own it
+506	assert.failed	internal	l2enum.c	7	12	calls `enum e (void)`, which needs to own the `static` local `a` of `counter`, without owning it
+507	assert.failed	internal	l2enum.c	7	12	calls `enum e (void)`, which needs to own the `static` local `a` of `counter`, without owning it
+508	assert.failed	internal	l2enum.c	7	12	calls `enum e (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+509	assert.failed	internal	l2enum.c	7	12	calls `enum e (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+510	assert.failed[insufficient.permission]	internal	l2enum.c	7	12	calls `enum e (void)`, which needs to own the `static` local `a` of `counter`, without owning it
+511	assert.failed[insufficient.permission]	internal	l2enum.c	7	12	calls `enum e (void)`, which needs to own the `static` local `a` of `counter`, without owning it
+512	assert.failed	internal	l2enum.c	7	12	calls `enum e (void)`, which needs the `static` local `a` of `counter` to have a value; it may not have one here
+513	assert.failed	internal	l2enum.c	7	12	calls `enum e (void)`, which needs to own the `static` local `a` of `counter`, without owning it
+514	assert.failed	internal	l2enum.c	7	12	calls `enum e (void)`, which needs to own the `static` local `a` of `counter`, without owning it
+515	assert.failed	internal	l2enum.c	7	12	calls `enum e (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+516	call.precondition	internal	l2enum.c	7	12	internal check: Silicon's own check of the precondition of `enum e (void)`
+518	assert.failed	internal	l2enum.c	7	12	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+519	assert.failed	internal	l2enum.c	7	12	internal check: WF of a pointer parameter
+520	assert.failed	internal	l2enum.c	7	12	internal check: a pointer parameter points into its block
+521	assert.failed	internal	l2enum.c	7	12	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+522	assert.failed	internal	l2enum.c	7	12	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+523	assert.failed	internal	l2enum.c	7	12	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+524	assert.failed	internal	l2enum.c	7	12	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+525	assert.failed	internal	l2enum.c	7	12	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+526	assert.failed[insufficient.permission]	internal	l2enum.c	7	12	returns without owning `a`, which its contract promises	l2enum.c:7:this is the postcondition
+527	assert.failed[insufficient.permission]	internal	l2enum.c	7	12	returns without owning `a`, which its contract promises	l2enum.c:7:this is the postcondition
+528	assert.failed	internal	l2enum.c	7	12	returns without owning `a`, which its contract promises	l2enum.c:7:this is the postcondition
+529	assert.failed	internal	l2enum.c	7	12	returns without owning `a`, which its contract promises	l2enum.c:7:this is the postcondition
+530	assert.failed	internal	l2enum.c	7	12	returns without owning `a`, which its contract promises	l2enum.c:7:this is the postcondition
+532	assert.failed	internal	l2enum.c	7	12	control may reach the end of `enum e (void)` without returning a value
+539	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long)`
+540	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long)`
+541	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long)`
+542	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long)`
+543	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long)`
+544	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long)`
+545	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long)`
+546	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long)`
+547	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long)`
+548	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long)`
+549	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long)`
+549	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `long (long)`
+550	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long)`
+550	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `long (long)`
+551	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long)`
+551	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `long (long)`
+552	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long)`
+552	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `long (long)`
+553	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long)`
+553	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `long (long)`
+554	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long)`
+554	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `long (long)`
+555	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long)`
+555	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `long (long)`
+560	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long)`
+561	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long)`
+562	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long)`
+563	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long)`
+564	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long)`
+565	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long)`
+566	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long)`
+567	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long)`
+568	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long)`
+569	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long)`
+570	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long)`
+571	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long)`
+571	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `long (long)`
+572	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long)`
+572	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `long (long)`
+573	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long)`
+573	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `long (long)`
+574	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long)`
+574	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `long (long)`
+575	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long)`
+575	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `long (long)`
+576	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long)`
+576	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `long (long)`
+577	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long)`
+577	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `long (long)`
+590	assert.failed	internal	l2enum.c	7	12	calls `long (long)`, which needs to own the `static` local `a` of `counter`, without owning it
+591	assert.failed	internal	l2enum.c	7	12	calls `long (long)`, which needs to own the `static` local `v` of `counter`, without owning it
+592	assert.failed	internal	l2enum.c	7	12	calls `long (long)`, which needs to own the `static` local `v` of `counter`, without owning it
+593	assert.failed	internal	l2enum.c	7	12	calls `long (long)`, which needs to own the `static` local `v` of `counter`, without owning it
+594	assert.failed	internal	l2enum.c	7	12	calls `long (long)`, which needs to own the `static` local `v` of `counter`, without owning it
+595	assert.failed	internal	l2enum.c	7	12	calls `long (long)`, which needs to own the `static` local `v` of `counter`, without owning it
+596	assert.failed	internal	l2enum.c	7	12	calls `long (long)`, which needs the `static` local `v` of `counter` to have a value
+597	assert.failed	internal	l2enum.c	7	12	calls `long (long)`, which needs to own the `static` local `v` of `counter`, without owning it
+598	assert.failed	internal	l2enum.c	7	12	calls `long (long)`, which needs to own the `static` local `v` of `counter`, without owning it
+599	assert.failed	internal	l2enum.c	7	12	passes `a` and `v` to `long (long)`, which may be one object, once to own it
+601	assert.failed	internal	l2enum.c	7	12	calls `long (long)`, which needs to own the `static` local `a` of `counter`, without owning it
+602	assert.failed	internal	l2enum.c	7	12	calls `long (long)`, which needs to own the `static` local `a` of `counter`, without owning it
+603	assert.failed	internal	l2enum.c	7	12	calls `long (long)`, which needs to own the `static` local `v` of `counter`, without owning it
+604	assert.failed	internal	l2enum.c	7	12	calls `long (long)`, which needs to own the `static` local `v` of `counter`, without owning it
+605	assert.failed[insufficient.permission]	internal	l2enum.c	7	12	calls `long (long)`, which needs to own the `static` local `a` of `counter`, without owning it
+606	assert.failed[insufficient.permission]	internal	l2enum.c	7	12	calls `long (long)`, which needs to own the `static` local `a` of `counter`, without owning it
+607	assert.failed	internal	l2enum.c	7	12	calls `long (long)`, which needs the `static` local `a` of `counter` to have a value; it may not have one here
+608	assert.failed	internal	l2enum.c	7	12	calls `long (long)`, which needs to own the `static` local `a` of `counter`, without owning it
+609	assert.failed	internal	l2enum.c	7	12	calls `long (long)`, which needs to own the `static` local `a` of `counter`, without owning it
+610	assert.failed	internal	l2enum.c	7	12	calls `long (long)`, which needs to own the `static` local `v` of `counter`, without owning it
+611	call.precondition	internal	l2enum.c	7	12	internal check: Silicon's own check of the precondition of `long (long)`
+613	assert.failed	internal	l2enum.c	7	12	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+614	assert.failed	internal	l2enum.c	7	12	internal check: WF of a pointer parameter
+615	assert.failed	internal	l2enum.c	7	12	internal check: a pointer parameter points into its block
+616	assert.failed	internal	l2enum.c	7	12	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+617	assert.failed	internal	l2enum.c	7	12	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+618	assert.failed	internal	l2enum.c	7	12	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+619	assert.failed	internal	l2enum.c	7	12	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+620	assert.failed	internal	l2enum.c	7	12	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+621	assert.failed[insufficient.permission]	internal	l2enum.c	7	12	returns without owning `a`, which its contract promises	l2enum.c:7:this is the postcondition
+622	assert.failed[insufficient.permission]	internal	l2enum.c	7	12	returns without owning `a`, which its contract promises	l2enum.c:7:this is the postcondition
+623	assert.failed	internal	l2enum.c	7	12	returns without owning `a`, which its contract promises	l2enum.c:7:this is the postcondition
+624	assert.failed	internal	l2enum.c	7	12	returns without owning `a`, which its contract promises	l2enum.c:7:this is the postcondition
+625	assert.failed	internal	l2enum.c	7	12	returns without owning `a`, which its contract promises	l2enum.c:7:this is the postcondition
+627	assert.failed	internal	l2enum.c	7	12	control may reach the end of `long (long)` without returning a value
+634	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `int (void)`
+635	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `int (void)`
+636	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `int (void)`
+637	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `int (void)`
+638	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `int (void)`
+639	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `int (void)`
+640	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `int (void)`
+641	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `int (void)`
+642	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `int (void)`
+643	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `int (void)`
+643	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `int (void)`
+644	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `int (void)`
+644	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `int (void)`
+645	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `int (void)`
+645	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `int (void)`
+646	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `int (void)`
+646	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `int (void)`
+647	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `int (void)`
+647	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `int (void)`
+648	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `int (void)`
+648	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `int (void)`
+649	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `int (void)`
+649	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `int (void)`
+654	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `int (void)`
+655	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `int (void)`
+656	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `int (void)`
+657	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `int (void)`
+658	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `int (void)`
+659	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `int (void)`
+660	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `int (void)`
+661	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `int (void)`
+662	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `int (void)`
+663	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `int (void)`
+664	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `int (void)`
+664	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `int (void)`
+665	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `int (void)`
+665	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `int (void)`
+666	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `int (void)`
+666	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `int (void)`
+667	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `int (void)`
+667	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `int (void)`
+668	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `int (void)`
+668	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `int (void)`
+669	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `int (void)`
+669	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `int (void)`
+670	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `int (void)`
+670	postcondition.violated	internal	l2enum.c	7	12	internal check: Silicon's own check of the postcondition of `int (void)`
+685	assert.failed	function-type	l2enum.c	9	107	`counter` does not satisfy `int (void)`: [permission] calls `counter`, which needs to own the `static` local `a` of `counter`, without owning it	l2enum.c:6:`counter` is declared here
+686	assert.failed	function-type	l2enum.c	9	107	`counter` does not satisfy `int (void)`: [permission] calls `counter`, which needs to own the `static` local `v` of `counter`, without owning it	l2enum.c:6:`counter` is declared here
+687	assert.failed	function-type	l2enum.c	9	107	`counter` does not satisfy `int (void)`: [permission] calls `counter`, which needs to own the `static` local `v` of `counter`, without owning it	l2enum.c:6:`counter` is declared here
+688	assert.failed	function-type	l2enum.c	9	107	`counter` does not satisfy `int (void)`: [permission] calls `counter`, which needs to own the `static` local `v` of `counter`, without owning it	l2enum.c:6:`counter` is declared here
+689	assert.failed	function-type	l2enum.c	9	107	`counter` does not satisfy `int (void)`: [permission] calls `counter`, which needs to own the `static` local `v` of `counter`, without owning it	l2enum.c:6:`counter` is declared here
+690	assert.failed	function-type	l2enum.c	9	107	`counter` does not satisfy `int (void)`: [permission] calls `counter`, which needs to own the `static` local `v` of `counter`, without owning it	l2enum.c:6:`counter` is declared here
+691	assert.failed	function-type	l2enum.c	9	107	`counter` does not satisfy `int (void)`: [uninitialized] calls `counter`, which needs the `static` local `v` of `counter` to have a value	l2enum.c:6:`counter` is declared here
+692	assert.failed	function-type	l2enum.c	9	107	`counter` does not satisfy `int (void)`: [permission] calls `counter`, which needs to own the `static` local `v` of `counter`, without owning it	l2enum.c:6:`counter` is declared here
+693	assert.failed	function-type	l2enum.c	9	107	`counter` does not satisfy `int (void)`: [permission] calls `counter`, which needs to own the `static` local `v` of `counter`, without owning it	l2enum.c:6:`counter` is declared here
+694	assert.failed	function-type	l2enum.c	9	107	`counter` does not satisfy `int (void)`: [permission] passes `a` and `v` to `counter`, which may be one object, once to own it	l2enum.c:6:`counter` is declared here
+696	assert.failed	function-type	l2enum.c	9	107	`counter` does not satisfy `int (void)`: [permission] calls `counter`, which needs to own the `static` local `a` of `counter`, without owning it	l2enum.c:6:`counter` is declared here
+697	assert.failed	function-type	l2enum.c	9	107	`counter` does not satisfy `int (void)`: [permission] calls `counter`, which needs to own the `static` local `a` of `counter`, without owning it	l2enum.c:6:`counter` is declared here
+698	assert.failed	function-type	l2enum.c	9	107	`counter` does not satisfy `int (void)`: [permission] calls `counter`, which needs to own the `static` local `v` of `counter`, without owning it	l2enum.c:6:`counter` is declared here
+699	assert.failed	function-type	l2enum.c	9	107	`counter` does not satisfy `int (void)`: [permission] calls `counter`, which needs to own the `static` local `v` of `counter`, without owning it	l2enum.c:6:`counter` is declared here
+700	assert.failed[insufficient.permission]	function-type	l2enum.c	9	107	`counter` does not satisfy `int (void)`: [permission] calls `counter`, which needs to own the `static` local `a` of `counter`, without owning it	l2enum.c:6:`counter` is declared here
+701	assert.failed[insufficient.permission]	function-type	l2enum.c	9	107	`counter` does not satisfy `int (void)`: [permission] calls `counter`, which needs to own the `static` local `a` of `counter`, without owning it	l2enum.c:6:`counter` is declared here
+702	assert.failed	function-type	l2enum.c	9	107	`counter` does not satisfy `int (void)`: [uninitialized] calls `counter`, which needs the `static` local `a` of `counter` to have a value; it may not have one here	l2enum.c:6:`counter` is declared here
+703	assert.failed	function-type	l2enum.c	9	107	`counter` does not satisfy `int (void)`: [permission] calls `counter`, which needs to own the `static` local `a` of `counter`, without owning it	l2enum.c:6:`counter` is declared here
+704	assert.failed	function-type	l2enum.c	9	107	`counter` does not satisfy `int (void)`: [permission] calls `counter`, which needs to own the `static` local `a` of `counter`, without owning it	l2enum.c:6:`counter` is declared here
+705	assert.failed	function-type	l2enum.c	9	107	`counter` does not satisfy `int (void)`: [permission] calls `counter`, which needs to own the `static` local `v` of `counter`, without owning it	l2enum.c:6:`counter` is declared here
+706	call.precondition	internal	l2enum.c	9	107	internal check: Silicon's own check of the precondition of `counter`
+708	assert.failed	function-type	l2enum.c	9	107	`counter` does not satisfy `int (void)`: [permission] returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+709	assert.failed	internal	l2enum.c	9	107	internal check: WF of a pointer parameter
+710	assert.failed	internal	l2enum.c	9	107	internal check: a pointer parameter points into its block
+711	assert.failed	function-type	l2enum.c	9	107	`counter` does not satisfy `int (void)`: [permission] returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+712	assert.failed	function-type	l2enum.c	9	107	`counter` does not satisfy `int (void)`: [permission] returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+713	assert.failed	function-type	l2enum.c	9	107	`counter` does not satisfy `int (void)`: [permission] returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+714	assert.failed	function-type	l2enum.c	9	107	`counter` does not satisfy `int (void)`: [permission] returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+715	assert.failed	function-type	l2enum.c	9	107	`counter` does not satisfy `int (void)`: [permission] returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+716	assert.failed[insufficient.permission]	function-type	l2enum.c	9	107	`counter` does not satisfy `int (void)`: [permission] returns without owning `a`, which its contract promises	l2enum.c:7:this is the postcondition
+717	assert.failed[insufficient.permission]	function-type	l2enum.c	9	107	`counter` does not satisfy `int (void)`: [permission] returns without owning `a`, which its contract promises	l2enum.c:7:this is the postcondition
+718	assert.failed	function-type	l2enum.c	9	107	`counter` does not satisfy `int (void)`: [permission] returns without owning `a`, which its contract promises	l2enum.c:7:this is the postcondition
+719	assert.failed	function-type	l2enum.c	9	107	`counter` does not satisfy `int (void)`: [permission] returns without owning `a`, which its contract promises	l2enum.c:7:this is the postcondition
+720	assert.failed	function-type	l2enum.c	9	107	`counter` does not satisfy `int (void)`: [permission] returns without owning `a`, which its contract promises	l2enum.c:7:this is the postcondition
+724	assert.failed	internal	l2enum.c	7	12	calls `int (void)`, which needs to own the `static` local `a` of `counter`, without owning it
+725	assert.failed	internal	l2enum.c	7	12	calls `int (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+726	assert.failed	internal	l2enum.c	7	12	calls `int (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+727	assert.failed	internal	l2enum.c	7	12	calls `int (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+728	assert.failed	internal	l2enum.c	7	12	calls `int (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+729	assert.failed	internal	l2enum.c	7	12	calls `int (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+730	assert.failed	internal	l2enum.c	7	12	calls `int (void)`, which needs the `static` local `v` of `counter` to have a value
+731	assert.failed	internal	l2enum.c	7	12	calls `int (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+732	assert.failed	internal	l2enum.c	7	12	calls `int (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+733	assert.failed	internal	l2enum.c	7	12	passes `a` and `v` to `int (void)`, which may be one object, once to own it
+735	assert.failed	internal	l2enum.c	7	12	calls `int (void)`, which needs to own the `static` local `a` of `counter`, without owning it
+736	assert.failed	internal	l2enum.c	7	12	calls `int (void)`, which needs to own the `static` local `a` of `counter`, without owning it
+737	assert.failed	internal	l2enum.c	7	12	calls `int (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+738	assert.failed	internal	l2enum.c	7	12	calls `int (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+739	assert.failed[insufficient.permission]	internal	l2enum.c	7	12	calls `int (void)`, which needs to own the `static` local `a` of `counter`, without owning it
+740	assert.failed[insufficient.permission]	internal	l2enum.c	7	12	calls `int (void)`, which needs to own the `static` local `a` of `counter`, without owning it
+741	assert.failed	internal	l2enum.c	7	12	calls `int (void)`, which needs the `static` local `a` of `counter` to have a value; it may not have one here
+742	assert.failed	internal	l2enum.c	7	12	calls `int (void)`, which needs to own the `static` local `a` of `counter`, without owning it
+743	assert.failed	internal	l2enum.c	7	12	calls `int (void)`, which needs to own the `static` local `a` of `counter`, without owning it
+744	assert.failed	internal	l2enum.c	7	12	calls `int (void)`, which needs to own the `static` local `v` of `counter`, without owning it
+745	call.precondition	internal	l2enum.c	7	12	internal check: Silicon's own check of the precondition of `int (void)`
+747	assert.failed	internal	l2enum.c	7	12	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+748	assert.failed	internal	l2enum.c	7	12	internal check: WF of a pointer parameter
+749	assert.failed	internal	l2enum.c	7	12	internal check: a pointer parameter points into its block
+750	assert.failed	internal	l2enum.c	7	12	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+751	assert.failed	internal	l2enum.c	7	12	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+752	assert.failed	internal	l2enum.c	7	12	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+753	assert.failed	internal	l2enum.c	7	12	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+754	assert.failed	internal	l2enum.c	7	12	returns without owning the `static` local `v` of `counter`, which its contract promises	l2enum.c:7:this is the postcondition
+755	assert.failed[insufficient.permission]	internal	l2enum.c	7	12	returns without owning `a`, which its contract promises	l2enum.c:7:this is the postcondition
+756	assert.failed[insufficient.permission]	internal	l2enum.c	7	12	returns without owning `a`, which its contract promises	l2enum.c:7:this is the postcondition
+757	assert.failed	internal	l2enum.c	7	12	returns without owning `a`, which its contract promises	l2enum.c:7:this is the postcondition
+758	assert.failed	internal	l2enum.c	7	12	returns without owning `a`, which its contract promises	l2enum.c:7:this is the postcondition
+759	assert.failed	internal	l2enum.c	7	12	returns without owning `a`, which its contract promises	l2enum.c:7:this is the postcondition
+761	assert.failed	internal	l2enum.c	7	12	control may reach the end of `int (void)` without returning a value
+767	not.wellformed	internal	l2enum.c	6	12	internal check: well-formedness of the contract of `counter (well-formedness)`
+768	not.wellformed	internal	l2enum.c	6	12	internal check: well-formedness of the contract of `counter (well-formedness)`
+769	not.wellformed	internal	l2enum.c	6	12	internal check: well-formedness of the contract of `counter (well-formedness)`
+770	not.wellformed	internal	l2enum.c	6	12	internal check: well-formedness of the contract of `counter (well-formedness)`
+778	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `use (well-formedness)`
+779	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `use (well-formedness)`
+780	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `use (well-formedness)`
+781	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `use (well-formedness)`
+789	not.wellformed	internal	l2enum.c	9	5	internal check: well-formedness of the contract of `top (well-formedness)`
+790	not.wellformed	internal	l2enum.c	9	5	internal check: well-formedness of the contract of `top (well-formedness)`
+791	not.wellformed	internal	l2enum.c	9	5	internal check: well-formedness of the contract of `top (well-formedness)`
+792	not.wellformed	internal	l2enum.c	9	5	internal check: well-formedness of the contract of `top (well-formedness)`
+800	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e) (well-formedness)`
+801	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e) (well-formedness)`
+802	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e) (well-formedness)`
+803	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e) (well-formedness)`
+804	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (enum e) (well-formedness)`
+812	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (void) (well-formedness)`
+813	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (void) (well-formedness)`
+814	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (void) (well-formedness)`
+815	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `enum e (void) (well-formedness)`
+823	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long) (well-formedness)`
+824	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long) (well-formedness)`
+825	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long) (well-formedness)`
+826	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long) (well-formedness)`
+827	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `long (long) (well-formedness)`
+835	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `int (void) (well-formedness)`
+836	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `int (void) (well-formedness)`
+837	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `int (void) (well-formedness)`
+838	not.wellformed	internal	l2enum.c	7	12	internal check: well-formedness of the contract of `int (void) (well-formedness)`

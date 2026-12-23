@@ -1,0 +1,91 @@
+method f_inc__0(p_x__0: Int) returns (res: Int)
+  requires ((-2147483648) <= p_x__0) && (p_x__0 <= 2147483647)
+  ensures ((-2147483648) <= res) && (res <= 2147483647)
+  decreases
+{
+  var v_x__0: Int
+  v_x__0 := p_x__0
+  assert !(((v_x__0 * 1) < (-2147483648)) || (2147483647 < (v_x__0 * 1)))
+  res := v_x__0 * 1
+  goto l_end
+  assert false
+  label l_end
+}
+method f_dbl__1(p_x__0: Int) returns (res: Int)
+  requires ((-2147483648) <= p_x__0) && (p_x__0 <= 2147483647)
+  ensures ((-2147483648) <= res) && (res <= 2147483647)
+  decreases
+{
+  var v_x__0: Int
+  v_x__0 := p_x__0
+  assert !(((v_x__0 * 2) < (-2147483648)) || (2147483647 < (v_x__0 * 2)))
+  res := v_x__0 * 2
+  goto l_end
+  assert false
+  label l_end
+}
+// C/C++ function `fnptr_call_1`
+method fnptr_call_1(p_x__0: Int, p_fp__1: Int) returns (res: Int)
+  requires ((-2147483648) <= p_x__0) && (p_x__0 <= 2147483647)
+  requires p_fp__1 != 0
+  ensures ((-2147483648) <= res) && (res <= 2147483647)
+  decreases
+{
+  var v_x__0: Int
+  var v_fp__1: Int
+  var t__0: Int
+  var t__1: Int
+  var t__2: Int
+  v_x__0 := p_x__0
+  v_fp__1 := p_fp__1
+  if (v_fp__1 == 1) {
+    assert (0 <= v_x__0)
+    t__0 := f_inc__0(v_x__0)
+    res := t__0
+    assert p_x__0 <= res
+    goto l_end
+  }
+  if (v_fp__1 == 2) {
+    assert (0 <= v_x__0)
+    t__1 := f_dbl__1(v_x__0)
+    res := t__1
+    assert p_x__0 <= res
+    goto l_end
+  }
+  assert (0 <= v_x__0)
+  t__2 := fnptr_ext_1(v_x__0, v_fp__1)
+  res := t__2
+  assert p_x__0 <= res
+  goto l_end
+  assert false
+  label l_end
+}
+// cerastes:trusted-contract a function this unit did not convert to `int (int)`: another unit's proof
+method fnptr_ext_1(p_x__0: Int, p_fp__1: Int) returns (res: Int)
+  requires ((-2147483648) <= p_x__0) && (p_x__0 <= 2147483647)
+  ensures ((-2147483648) <= res) && (res <= 2147483647)
+  decreases _
+method f_caller__4(p_fp__0: Int, p_x__1: Int) returns (res: Int)
+  requires ((-2147483648) <= p_x__1) && (p_x__1 <= 2147483647)
+  requires ((p_fp__0 != 0) ? 1 : 0) != 0
+  decreases
+{
+  var v_fp__0: Int
+  var v_x__1: Int
+  var t__0: Int
+  v_fp__0 := p_fp__0
+  v_x__1 := p_x__1
+  assert v_fp__0 != 0
+  t__0 := fnptr_call_1(v_x__1, v_fp__0)
+  res := t__0
+  label l_end
+}
+method f_main__5() returns (res: Int)
+  decreases
+{
+  var t__0: Int
+  t__0 := f_caller__4(1, 5)
+  t__0 := f_caller__4(2, 5)
+  res := t__0
+  label l_end
+}

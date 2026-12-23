@@ -201,6 +201,9 @@ CERASTES_DIAG(diagnostic_pragma_in_verify, error,
               "turn off (decision 0017 item 2)")
 CERASTES_DIAG(missing_decreases, error,
               "%s (decision 0013)")
+// Record 0076 item 7: a cycle of calls through a function pointer, at the first conversion site on it in source order.
+CERASTES_DIAG(function_pointer_recursion, error,
+              "recursion through a function pointer: %s (record 0076)")
 CERASTES_DIAG(ensures_on_noreturn, error,
               "\"cerastes::ensures\" on a function declared not to return: it never returns, so the postcondition "
               "would never be checked (decision 0015)")

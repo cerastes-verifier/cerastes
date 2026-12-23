@@ -1,0 +1,63 @@
+8	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `int (int)`
+9	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `int (int)`
+10	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `int (int)`
+10	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the postcondition of `int (int)`
+11	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `int (int)`
+11	postcondition.violated	internal	t.c	18	3	internal check: Silicon's own check of the postcondition of `int (int)`
+16	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `int (int)`
+17	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `int (int)`
+18	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `int (int)`
+19	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `int (int)`
+19	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the postcondition of `int (int)`
+20	not.wellformed	internal	t.c	34	3	internal check: well-formedness of the contract of `int (int)`
+20	postcondition.violated	internal	t.c	34	3	internal check: Silicon's own check of the postcondition of `int (int)`
+31	assert.failed	function-type	t.c	81	3	`inc` does not satisfy `int (int)`: [precondition] the precondition of `inc` may not hold	t.c:44:this is the requirement of `inc`
+32	call.precondition	internal	t.c	81	3	internal check: Silicon's own check of the precondition of `inc`
+34	assert.failed	function-type	t.c	81	3	`inc` does not satisfy `int (int)`: [postcondition] the postcondition of `int (int)` may not hold	t.c:34:this is the postcondition
+38	assert.failed	function-type	t.c	84	3	`inc2` does not satisfy `int (int)`: [precondition] the precondition of `inc2` may not hold	t.c:66:this is the requirement of `inc2`
+39	call.precondition	internal	t.c	84	3	internal check: Silicon's own check of the precondition of `inc2`
+41	assert.failed	function-type	t.c	84	3	`inc2` does not satisfy `int (int)`: [postcondition] the postcondition of `int (int)` may not hold	t.c:34:this is the postcondition
+44	assert.failed	internal	t.c	2	3	the precondition of `int (int)` may not hold	t.c:10:this is the requirement of `int (int)`
+45	call.precondition	internal	t.c	2	3	internal check: Silicon's own check of the precondition of `int (int)`
+47	assert.failed	internal	t.c	2	3	the postcondition of `int (int)` may not hold	t.c:34:this is the postcondition
+49	assert.failed	internal	t.c	2	3	control may reach the end of `int (int)` without returning a value
+55	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `inc`
+56	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `inc`
+57	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `inc`
+57	postcondition.violated	internal	t.c	35	3	internal check: Silicon's own check of the postcondition of `inc`
+58	not.wellformed	internal	t.c	50	3	internal check: well-formedness of the contract of `inc`
+58	postcondition.violated	internal	t.c	50	3	internal check: Silicon's own check of the postcondition of `inc`
+63	assert.failed	overflow	t.c	53	3	signed `int` addition may overflow
+65	assert.failed	postcondition	t.c	54	3	the postcondition of `inc` may not hold	t.c:50:this is the postcondition
+67	assert.failed	missing-return	t.c	56	3	control may reach the end of `inc` without returning a value
+73	not.wellformed	internal	t.c	57	3	internal check: well-formedness of the contract of `inc2`
+74	not.wellformed	internal	t.c	66	3	internal check: well-formedness of the contract of `inc2`
+75	not.wellformed	internal	t.c	57	3	internal check: well-formedness of the contract of `inc2`
+75	postcondition.violated	internal	t.c	57	3	internal check: Silicon's own check of the postcondition of `inc2`
+76	not.wellformed	internal	t.c	72	3	internal check: well-formedness of the contract of `inc2`
+76	postcondition.violated	internal	t.c	72	3	internal check: Silicon's own check of the postcondition of `inc2`
+81	assert.failed	overflow	t.c	75	3	signed `int` addition may overflow
+83	assert.failed	postcondition	t.c	76	3	the postcondition of `inc2` may not hold	t.c:72:this is the postcondition
+85	assert.failed	missing-return	t.c	78	3	control may reach the end of `inc2` without returning a value
+102	not.wellformed	internal	t.c	88	3	internal check: well-formedness of the contract of `caller`
+103	not.wellformed	internal	t.c	94	3	internal check: well-formedness of the contract of `caller`
+104	not.wellformed	internal	t.c	102	3	internal check: well-formedness of the contract of `caller`
+105	not.wellformed	internal	t.c	88	3	internal check: well-formedness of the contract of `caller`
+105	postcondition.violated	internal	t.c	88	3	internal check: Silicon's own check of the postcondition of `caller`
+106	not.wellformed	internal	t.c	110	3	internal check: well-formedness of the contract of `caller`
+106	postcondition.violated	internal	t.c	110	3	internal check: Silicon's own check of the postcondition of `caller`
+115	assert.failed	precondition	t.c	111	3	the precondition of `int (int)` may not hold	t.c:26:this is the requirement of `int (int)`
+116	assert.failed	null-dereference	t.c	111	3	calls `fp`, which may be null	t.c:111:a call through a function pointer needs it to be non-null
+117	call.precondition	internal	t.c	111	3	internal check: Silicon's own check of the precondition of `int (int)`
+120	assert.failed	postcondition	t.c	117	3	the postcondition of `caller` may not hold	t.c:110:this is the postcondition
+122	assert.failed	missing-return	t.c	119	3	control may reach the end of `caller` without returning a value
+128	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `int (int) (well-formedness)`
+129	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `int (int) (well-formedness)`
+137	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `inc (well-formedness)`
+138	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `inc (well-formedness)`
+141	assert.failed	overflow	t.c	48	3	signed `int` addition may overflow
+146	not.wellformed	internal	t.c	57	3	internal check: well-formedness of the contract of `inc2 (well-formedness)`
+147	not.wellformed	internal	t.c	57	3	internal check: well-formedness of the contract of `inc2 (well-formedness)`
+150	assert.failed	overflow	t.c	70	3	signed `int` addition may overflow
+155	not.wellformed	internal	t.c	88	3	internal check: well-formedness of the contract of `caller (well-formedness)`
+156	not.wellformed	internal	t.c	88	3	internal check: well-formedness of the contract of `caller (well-formedness)`

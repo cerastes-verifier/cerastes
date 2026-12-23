@@ -1,0 +1,30 @@
+// expect: verified
+// expect: native-ok
+// mode: c23, c++20
+// Pins: record 0076 item 9 (question 722, the owner's (b)): a member of a contract type: after `unfold` the call gives the type's `ensures`
+// Pre-registered from record 0076 before Part C's code; an outcome is a prediction
+#include <cerastes.h>
+#include <limits.h>
+#include <stddef.h>
+
+typedef int nat_fn(int x)
+    CERASTES_ENSURES(r, r >= 0);
+
+struct holder {
+  nat_fn *cb;
+};
+
+CERASTES_PREDICATE bool holder(struct holder *h)
+{
+  return cerastes_owns_block(h) && h->cb != NULL;
+}
+
+int run(struct holder *h, int x)
+    CERASTES_REQUIRES(holder(h))
+    CERASTES_ENSURES(r, holder(h) && r >= 0)
+{
+  CERASTES_UNFOLD(holder(h));
+  int r = h->cb(x);
+  CERASTES_FOLD(holder(h));
+  return r;
+}

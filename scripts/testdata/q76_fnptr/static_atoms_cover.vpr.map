@@ -1,0 +1,111 @@
+33	not.wellformed	internal	static_atoms_cover.c	15	7	internal check: well-formedness of the trusted contract of the allocation of a variable of type `int` whose address is taken
+33	postcondition.violated	internal	static_atoms_cover.c	15	7	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `int` whose address is taken
+34	not.wellformed	internal	static_atoms_cover.c	15	7	internal check: well-formedness of the trusted contract of the allocation of a variable of type `int` whose address is taken
+34	postcondition.violated	internal	static_atoms_cover.c	15	7	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `int` whose address is taken
+39	not.wellformed	internal	static_atoms_cover.c	16	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `int*` whose address is taken
+39	postcondition.violated	internal	static_atoms_cover.c	16	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `int*` whose address is taken
+40	not.wellformed	internal	static_atoms_cover.c	16	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `int*` whose address is taken
+40	postcondition.violated	internal	static_atoms_cover.c	16	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `int*` whose address is taken
+45	not.wellformed	internal	static_atoms_cover.c	13	14	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+45	postcondition.violated	internal	static_atoms_cover.c	13	14	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+46	not.wellformed	internal	static_atoms_cover.c	13	14	internal check: well-formedness of the trusted contract of program_start for `n`
+46	postcondition.violated	internal	static_atoms_cover.c	13	14	internal check: Silicon's own check of the trusted contract of program_start for `n`
+51	not.wellformed	internal	static_atoms_cover.c	11	5	internal check: well-formedness of the contract of `g`
+52	not.wellformed	internal	static_atoms_cover.c	11	5	internal check: well-formedness of the contract of `g`
+53	not.wellformed	internal	static_atoms_cover.c	11	5	internal check: well-formedness of the contract of `g`
+54	not.wellformed	internal	static_atoms_cover.c	11	5	internal check: well-formedness of the contract of `g`
+55	not.wellformed	internal	static_atoms_cover.c	11	5	internal check: well-formedness of the contract of `g`
+55	postcondition.violated	internal	static_atoms_cover.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+56	not.wellformed	internal	static_atoms_cover.c	11	5	internal check: well-formedness of the contract of `g`
+56	postcondition.violated	internal	static_atoms_cover.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+67	call.precondition	internal	static_atoms_cover.c	15	7	internal check: Silicon's own check of the allocation of `y`
+68	call.precondition	internal	static_atoms_cover.c	16	8	internal check: Silicon's own check of the allocation of `q`
+70	assert.failed	null-dereference	static_atoms_cover.c	14	5	dereferences `&n`, which may be null
+71	assert.failed	permission	static_atoms_cover.c	14	5	writes `n` without owning it: `g` needs `owns(n)` in its contract
+74	assert.failed	permission	static_atoms_cover.c	15	9	writes `y` without owning it: a callee may have kept its object
+77	assert.failed	permission	static_atoms_cover.c	16	10	writes `q` without owning it: a callee may have kept its object
+80	assert.failed	permission	static_atoms_cover.c	17	7	calls `bump`, which needs to own `q`, without owning it
+81	assert.failed	permission	static_atoms_cover.c	17	7	calls `bump`, which needs to own `q`, without owning it
+82	assert.failed	permission	static_atoms_cover.c	17	7	calls `bump`, which needs to own `q`, without owning it
+83	assert.failed	permission	static_atoms_cover.c	17	7	calls `bump`, which needs to own `q`, without owning it
+84	assert.failed	permission	static_atoms_cover.c	17	7	calls `bump`, which needs to own `q`, without owning it
+85	assert.failed	uninitialized	static_atoms_cover.c	17	7	passes `&q` to `bump`, whose parameter `pp` needs `*pp` to have a value; it may not have one here
+86	assert.failed	permission	static_atoms_cover.c	17	7	calls `bump`, which needs to own `q`, without owning it
+87	assert.failed	permission	static_atoms_cover.c	17	7	calls `bump`, which needs to own `q`, without owning it
+88	assert.failed	permission	static_atoms_cover.c	17	7	calls `bump`, which needs to own `**pp`, without owning it
+89	assert.failed	permission	static_atoms_cover.c	17	7	calls `bump`, which needs to own `**pp`, without owning it
+90	assert.failed	permission	static_atoms_cover.c	17	7	calls `bump`, which needs to own `**pp`, without owning it
+91	assert.failed	permission	static_atoms_cover.c	17	7	calls `bump`, which needs to own `**pp`, without owning it
+92	assert.failed	permission	static_atoms_cover.c	17	7	calls `bump`, which needs to own `**pp`, without owning it
+93	assert.failed	uninitialized	static_atoms_cover.c	17	7	calls `bump`, which needs `**pp` to have a value; it may not have one here
+94	assert.failed	permission	static_atoms_cover.c	17	7	calls `bump`, which needs to own `**pp`, without owning it
+95	assert.failed	permission	static_atoms_cover.c	17	7	calls `bump`, which needs to own `**pp`, without owning it
+96	assert.failed	permission	static_atoms_cover.c	17	7	calls `bump`, which needs to own the `static` local `n` of `g`, without owning it
+97	assert.failed	permission	static_atoms_cover.c	17	7	calls `bump`, which needs to own the `static` local `n` of `g`, without owning it
+98	assert.failed	permission	static_atoms_cover.c	17	7	calls `bump`, which needs to own the `static` local `n` of `g`, without owning it
+99	assert.failed	permission	static_atoms_cover.c	17	7	calls `bump`, which needs to own the `static` local `n` of `g`, without owning it
+100	assert.failed	permission	static_atoms_cover.c	17	7	calls `bump`, which needs to own the `static` local `n` of `g`, without owning it
+101	assert.failed	uninitialized	static_atoms_cover.c	17	7	calls `bump`, which needs the `static` local `n` of `g` to have a value
+102	assert.failed	permission	static_atoms_cover.c	17	7	calls `bump`, which needs to own the `static` local `n` of `g`, without owning it
+103	assert.failed	permission	static_atoms_cover.c	17	7	calls `bump`, which needs to own the `static` local `n` of `g`, without owning it
+104	assert.failed	permission	static_atoms_cover.c	17	7	passes `**pp` to `bump` twice, but one of the two places is to be owned and they may be the same object
+108	assert.failed	permission	static_atoms_cover.c	17	7	calls `bump`, which needs to own `q`, without owning it
+109	assert.failed	permission	static_atoms_cover.c	17	7	calls `bump`, which needs to own `q`, without owning it
+110	assert.failed	permission	static_atoms_cover.c	17	7	calls `bump`, which needs to own `**pp`, without owning it
+111	assert.failed	permission	static_atoms_cover.c	17	7	calls `bump`, which needs to own `**pp`, without owning it
+112	assert.failed	permission	static_atoms_cover.c	17	7	calls `bump`, which needs to own the `static` local `n` of `g`, without owning it
+113	assert.failed	permission	static_atoms_cover.c	17	7	calls `bump`, which needs to own the `static` local `n` of `g`, without owning it
+114	assert.failed	permission	static_atoms_cover.c	17	7	calls `bump`, which needs to own `q`, without owning it
+115	assert.failed	permission	static_atoms_cover.c	17	7	calls `bump`, which needs to own `**pp`, without owning it
+116	assert.failed	permission	static_atoms_cover.c	17	7	calls `bump`, which needs to own the `static` local `n` of `g`, without owning it
+118	call.precondition	internal	static_atoms_cover.c	17	7	internal check: Silicon's own check of the precondition of `bump`
+119	assert.failed	permission	static_atoms_cover.c	18	18	reads `q` without owning it: a callee may have kept its object
+120	assert.failed	uninitialized	static_atoms_cover.c	18	18	`q` may be read here before it is given a value
+124	assert.failed	lifetime	static_atoms_cover.c	18	18	uses `q` after the object it points to may have ended
+125	assert.failed	pointer-comparison	static_atoms_cover.c	18	20	compares `q` and `&y`, which may point into different objects, one of them one past its end
+126	assert.failed	check	static_atoms_cover.c	18	26	this `check` may not hold
+127	assert.failed	null-dereference	static_atoms_cover.c	19	10	dereferences `&n`, which may be null
+128	assert.failed	permission	static_atoms_cover.c	19	10	reads `n` without owning it: `g` needs `reads(n)` or `owns(n)` in its contract
+129	assert.failed	uninitialized	static_atoms_cover.c	19	10	`n` may be read here before it is given a value
+130	assert.failed	permission	static_atoms_cover.c	19	15	reads `q` without owning it: a callee may have kept its object
+131	assert.failed	uninitialized	static_atoms_cover.c	19	15	`q` may be read here before it is given a value
+135	assert.failed	null-dereference	static_atoms_cover.c	19	14	dereferences `q`, which may be null
+136	assert.failed	permission	static_atoms_cover.c	19	14	reads `*q` without owning it: the object it points to may have ended, or `q` may be one past the end of its object
+137	assert.failed	uninitialized	static_atoms_cover.c	19	14	`*q` may be read here before it is given a value
+139	assert.failed	lifetime	static_atoms_cover.c	19	3	the address of `q` may still be in use when its lifetime ends
+141	assert.failed	lifetime	static_atoms_cover.c	19	3	the address of `y` may still be in use when its lifetime ends
+143	assert.failed	permission	static_atoms_cover.c	19	3	returns without owning the `static` local `n` of `g`, which its contract promises	static_atoms_cover.c:11:this is the postcondition
+144	assert.failed	internal	static_atoms_cover.c	19	3	internal check: WF of a pointer parameter
+145	assert.failed	internal	static_atoms_cover.c	19	3	internal check: a pointer parameter points into its block
+146	assert.failed	permission	static_atoms_cover.c	19	3	returns without owning the `static` local `n` of `g`, which its contract promises	static_atoms_cover.c:11:this is the postcondition
+147	assert.failed	permission	static_atoms_cover.c	19	3	returns without owning the `static` local `n` of `g`, which its contract promises	static_atoms_cover.c:11:this is the postcondition
+148	assert.failed	permission	static_atoms_cover.c	19	3	returns without owning the `static` local `n` of `g`, which its contract promises	static_atoms_cover.c:11:this is the postcondition
+149	assert.failed	permission	static_atoms_cover.c	19	3	returns without owning the `static` local `n` of `g`, which its contract promises	static_atoms_cover.c:11:this is the postcondition
+150	assert.failed	permission	static_atoms_cover.c	19	3	returns without owning the `static` local `n` of `g`, which its contract promises	static_atoms_cover.c:11:this is the postcondition
+152	assert.failed	lifetime	static_atoms_cover.c	20	1	the address of `q` may still be in use when its lifetime ends
+154	assert.failed	lifetime	static_atoms_cover.c	20	1	the address of `y` may still be in use when its lifetime ends
+156	assert.failed	missing-return	static_atoms_cover.c	20	1	control may reach the end of `g` without returning a value
+163	not.wellformed	internal	static_atoms_cover.c	7	6	internal check: well-formedness of the contract of `bump`
+164	not.wellformed	internal	static_atoms_cover.c	7	6	internal check: well-formedness of the contract of `bump`
+165	not.wellformed	internal	static_atoms_cover.c	7	6	internal check: well-formedness of the contract of `bump`
+166	not.wellformed	internal	static_atoms_cover.c	7	6	internal check: well-formedness of the contract of `bump`
+167	not.wellformed	internal	static_atoms_cover.c	7	6	internal check: well-formedness of the contract of `bump`
+168	not.wellformed	internal	static_atoms_cover.c	8	5	internal check: well-formedness of the contract of `bump`
+169	not.wellformed	internal	static_atoms_cover.c	7	6	internal check: well-formedness of the contract of `bump`
+170	not.wellformed	internal	static_atoms_cover.c	9	5	internal check: well-formedness of the contract of `bump`
+170	postcondition.violated	internal	static_atoms_cover.c	9	5	internal check: Silicon's own check of the postcondition of `bump`
+171	not.wellformed	internal	static_atoms_cover.c	7	6	internal check: well-formedness of the contract of `bump`
+171	postcondition.violated	internal	static_atoms_cover.c	7	6	internal check: Silicon's own check of the postcondition of `bump`
+176	not.wellformed	internal	static_atoms_cover.c	11	5	internal check: well-formedness of the contract of `g (well-formedness)`
+177	not.wellformed	internal	static_atoms_cover.c	11	5	internal check: well-formedness of the contract of `g (well-formedness)`
+178	not.wellformed	internal	static_atoms_cover.c	11	5	internal check: well-formedness of the contract of `g (well-formedness)`
+179	not.wellformed	internal	static_atoms_cover.c	11	5	internal check: well-formedness of the contract of `g (well-formedness)`
+187	not.wellformed	internal	static_atoms_cover.c	7	6	internal check: well-formedness of the contract of `bump (well-formedness)`
+188	not.wellformed	internal	static_atoms_cover.c	7	6	internal check: well-formedness of the contract of `bump (well-formedness)`
+189	not.wellformed	internal	static_atoms_cover.c	7	6	internal check: well-formedness of the contract of `bump (well-formedness)`
+190	not.wellformed	internal	static_atoms_cover.c	7	6	internal check: well-formedness of the contract of `bump (well-formedness)`
+191	not.wellformed	internal	static_atoms_cover.c	7	6	internal check: well-formedness of the contract of `bump (well-formedness)`
+192	not.wellformed	internal	static_atoms_cover.c	7	6	internal check: well-formedness of the contract of `bump (well-formedness)`
+193	not.wellformed	internal	static_atoms_cover.c	7	6	internal check: well-formedness of the contract of `bump (well-formedness)`
+196	assert.failed	permission	static_atoms_cover.c	9	85	the contract of `bump` returns `**pp` without saying it is the object its `requires` took (write `*pp == old(*pp)`)
+197	assert.failed	permission	static_atoms_cover.c	7	6	the contract of `bump` returns `**pp` and `n` as owned places, but they may be the same object

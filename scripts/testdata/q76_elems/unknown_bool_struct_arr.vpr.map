@@ -1,0 +1,29 @@
+33	not.wellformed	internal	tests/u_struct_arr.c	2	46	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+33	postcondition.violated	internal	tests/u_struct_arr.c	2	46	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+34	not.wellformed	internal	tests/u_struct_arr.c	2	46	internal check: well-formedness of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+34	postcondition.violated	internal	tests/u_struct_arr.c	2	46	internal check: Silicon's own check of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+35	not.wellformed	internal	tests/u_struct_arr.c	2	46	internal check: well-formedness of the trusted contract of program_start for `cmds`
+35	postcondition.violated	internal	tests/u_struct_arr.c	2	46	internal check: Silicon's own check of the trusted contract of program_start for `cmds`
+36	not.wellformed	internal	tests/u_struct_arr.c	2	46	internal check: well-formedness of the trusted contract of program_start for `cmds`
+36	postcondition.violated	internal	tests/u_struct_arr.c	2	46	internal check: Silicon's own check of the trusted contract of program_start for `cmds`
+37	not.wellformed	internal	tests/u_struct_arr.c	2	46	internal check: well-formedness of the trusted contract of program_start for `cmds`
+37	postcondition.violated	internal	tests/u_struct_arr.c	2	46	internal check: Silicon's own check of the trusted contract of program_start for `cmds`
+38	not.wellformed	internal	tests/u_struct_arr.c	2	46	internal check: well-formedness of the trusted contract of program_start for `cmds`
+38	postcondition.violated	internal	tests/u_struct_arr.c	2	46	internal check: Silicon's own check of the trusted contract of program_start for `cmds`
+39	not.wellformed	internal	tests/u_struct_arr.c	2	46	internal check: well-formedness of the trusted contract of program_start for `cmds`
+39	postcondition.violated	internal	tests/u_struct_arr.c	2	46	internal check: Silicon's own check of the trusted contract of program_start for `cmds`
+40	not.wellformed	internal	tests/u_struct_arr.c	2	46	internal check: well-formedness of the trusted contract of program_start for `cmds`
+40	postcondition.violated	internal	tests/u_struct_arr.c	2	46	internal check: Silicon's own check of the trusted contract of program_start for `cmds`
+41	not.wellformed	internal	tests/u_struct_arr.c	2	46	internal check: well-formedness of the trusted contract of program_start for `cmds`
+41	postcondition.violated	internal	tests/u_struct_arr.c	2	46	internal check: Silicon's own check of the trusted contract of program_start for `cmds`
+42	not.wellformed	internal	tests/u_struct_arr.c	2	46	internal check: well-formedness of the trusted contract of program_start for `cmds`
+42	postcondition.violated	internal	tests/u_struct_arr.c	2	46	internal check: Silicon's own check of the trusted contract of program_start for `cmds`
+47	not.wellformed	internal	tests/u_struct_arr.c	2	59	internal check: well-formedness of the contract of `f`
+48	not.wellformed	internal	tests/u_struct_arr.c	2	59	internal check: well-formedness of the contract of `f`
+49	not.wellformed	internal	tests/u_struct_arr.c	2	59	internal check: well-formedness of the contract of `f`
+50	not.wellformed	internal	tests/u_struct_arr.c	2	59	internal check: well-formedness of the contract of `f`
+50	postcondition.violated	internal	tests/u_struct_arr.c	2	59	internal check: Silicon's own check of the postcondition of `f`
+57	assert.failed	out-of-bounds	tests/u_struct_arr.c	2	81	reads `cmds[1]`, whose index may be outside `cmds`
+58	assert.failed	permission	tests/u_struct_arr.c	2	81	reads `cmds[1].run` without owning it: the object it points to may have ended
+59	assert.failed	uninitialized	tests/u_struct_arr.c	2	81	`cmds[1].run` may be read here before it is given a value
+66	assert.failed	missing-return	tests/u_struct_arr.c	2	111	control may reach the end of `f` without returning a value

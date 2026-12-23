@@ -217,10 +217,10 @@ inline ParamRef interpret_param_ref(an_expr_node_ptr e, Annot a, bool binder_pre
 // The `requires`/`ensures` attributes written after the parameter list of
 // `r`, in the order the routine carries them.  Contracts of every declaration
 // are the same (must-match), so the list on the routine is the contract.
-inline std::vector<an_attribute_ptr> contracts_of(a_routine_ptr r)
+inline std::vector<an_attribute_ptr> contracts_in(an_attribute_ptr list)
 {
     std::vector<an_attribute_ptr> out;
-    for (an_attribute_ptr a {r->source_corresp.attributes}; a; a = a->next)
+    for (an_attribute_ptr a {list}; a; a = a->next)
     {
         if (is_contract(classify(a)) && a->syntactic_location == al_post_func)
         {
@@ -228,6 +228,19 @@ inline std::vector<an_attribute_ptr> contracts_of(a_routine_ptr r)
         }
     }
     return out;
+}
+
+inline std::vector<an_attribute_ptr> contracts_of(a_routine_ptr r)
+{
+    return contracts_in(r->source_corresp.attributes);
+}
+
+// The contract of a contract type (record 0076 item 1): the `requires` and `ensures` after the parameter list of a typedef of a function type stay on the routine type
+// entry (`tk_routine`) that the typedef names, with the parameters' references numbered as a routine's are (record 0007 item 6).  Empty for any other type.
+inline std::vector<an_attribute_ptr> type_contracts_of(a_type_ptr f)
+{
+    return f != nullptr && f->kind == tk_routine ? contracts_in(f->source_corresp.attributes)
+                                                 : std::vector<an_attribute_ptr> {};
 }
 
 // Whether the attributes of `r` include a registered attribute of kind `k`.

@@ -54,6 +54,8 @@ struct SrcLoc
 // `unsigned int` and `char32_t` are one type, `char` and `signed char` are one type.  `bits` is at most 128.
 // An enumeration (decision 0018 item 3) is the same type only as itself, and its values are [lo, hi], not the
 // range of its bits and signedness (which are those of its underlying or compatible type).
+struct FnType; // a function type K (record 0076); defined below, after Param
+
 struct IntType
 {
     std::string name; // "int", "unsigned long", "char", ... (for messages and Viper comments)
@@ -64,6 +66,11 @@ struct IntType
     // an enumeration's value range, decimal (dec::range_of)
     std::string lo;
     std::string hi;
+    // A pointer to a function type K (record 0076 item 2; Program::add_fn_type): `fn` is K, the type is the same type only as itself, it is never an
+    // enumeration, and it has NO bounds: a value is 0 (null), the number of a function (Program::fn_convert) or any other integer (a function this unit
+    // did not convert).  Reading its bounds (dec::range_of) throws.  `bits` is 0 and `is_signed` false; nothing may read them.
+    bool is_fn {false};
+    const FnType* fn {nullptr};
 };
 
 struct StructType;
@@ -180,7 +187,7 @@ struct Type
         {
             return true;
         }
-        if (int_type->is_enum || o.int_type->is_enum)
+        if (int_type->is_enum || o.int_type->is_enum || int_type->is_fn || o.int_type->is_fn)
         {
             return int_type == o.int_type;
         }
@@ -232,6 +239,9 @@ struct StructType
     std::string c_name; // the C type name for messages ("struct S"; the encoder sets what the program spells)
     SrcLoc loc;         // the definition
     std::vector<StructMember> members; // in declaration order; add with Program::add_member
+    // Record 0076 item 8 (C), question 736: C's compatibility across translation units (C 6.2.7p1) goes by tag and members.  The encoder sets this after add_struct where the source
+    // gives no tag (`tag` may hold the typedef's name all the same).  Only rule (C)'s type test reads it; VIR identity does not.
+    bool untagged {false};
 };
 
 // One step from an object to a cell of its value (a member or an element); see ValueCell and decision 0064 item 12
@@ -776,6 +786,9 @@ struct Clause
     // Record 0075 item 17: set by Builder::give_entry_args on the one synthetic clause `reads_range(argv, argc + 1)` of the entry `main(int argc, char **argv)`, and by nothing else.  The clause is
     // never printed as a method `requires` (the entry's rows are program_start's); every rule that reads `requires_` names it by this field, never by its shape alone.
     bool entry_args {false};
+    // Record 0076 items 5 and 6: the dispatcher's one `requires` entry `fp != NULL` (`fp` its last parameter).  Its row at a call is `null-dereference`.  Only on a
+    // function with `fn_dispatch` set (check_program).
+    bool fn_nonnull {false};
 };
 
 // The shape of a loop statement (decision 0014 items 4 and 5).
@@ -883,6 +896,10 @@ struct Stmt
     // Fold, Unfold: cerastes inserted the statement (record 0071 item 6: the `unfold` before a statement that dereferences a list node), the user did not write it.  Only an `unfold` of a list instance
     // over a pointer variable is admitted (check_program); it is lowered as a guarded `unfold` with no row (item 6), and every rule keyed on a `fold` or an `unfold` statement sees it as a written one.
     bool inserted {false};
+    // If only, record 0076 item 5: a branch of a dispatcher (`fp == f` for the implementer `fn_impl`).  While `then_body` is lowered every map entry but an `internal` one gets
+    // the category `function-type`, the position `fn_site` (the implementer's first conversion to the type) and a message that names `fn_impl` and the type.
+    const Function* fn_impl {nullptr};
+    SrcLoc fn_site;
 };
 
 // ---- functions and programs ----------------------------------------------------------------------------------
@@ -1043,7 +1060,8 @@ struct Global
     // Record 0075 item 11 (b) (M4.6 Part C2): a `const` array of integers or characters with an initializer, global or `static` local, is a READ-ONLY BLOCK: a `GB_` block like any array global's (unique,
     // its facts the global facts), whose cells, flags and liveness `program_start` hands the program at `write / 2` (never more), and which every function that names it, in its body or its annotations, or
     // calls one that does, holds as an implicit read GROUP (the rows of program_start, no ghost amount, no atom).  The encoder sets it exactly once, after the gate; plain data.  check_program (K1 to
-    // K13) refuses anything that is not a one-dimensional array of integer or character cells with known values, and every use that could write it or let its address leave the positions of K2.
+    // K13) refuses anything that is not a one-dimensional array of integer or character cells, or of pointers to functions (record 0076 item 10), with known values, and every use that could write it
+    // or let its address leave the positions of K2 (a table of pointers to functions is only read).
     bool read_only {false};
 
     bool is_static_local() const
@@ -1093,6 +1111,32 @@ struct Param
     bool not_invalidating {false};
 };
 
+// ---- function types (record 0076 items 1, 2 and 5) --------------------------------------------------------------
+
+// A function type K, owned by the Program and compared by identity, never by shape: two K with one signature are two types (the encoder interns plain types by
+// signature; record 0076 item 1).  A pointer to K is `Type::integer(value_type)`.
+struct FnType
+{
+    int id {0};         // <k>: 1, 2, ... in the order of creation; the stems `fnptr_call_<k>` and `fnptr_ext_<k>`
+    std::string c_name; // K as a message names it (`int (int)`; from Part B the typedef's name)
+    SrcLoc loc;         // where the type is first spelled
+    Type ret {Type::void_type()}; // K's signature, without the pointer
+    std::vector<Param> params;
+    const IntType* value_type {nullptr}; // the IntType (is_fn) of a pointer to K
+    // K is a contract type (record 0076 item 1; Part B): the dispatcher and the trusted method carry its clauses, the same in both.  False for a plain type, whose contract is empty.
+    bool contracted {false};
+    struct Implementer
+    {
+        const Function* f {nullptr};
+        int number {0}; // Program::fn_convert's number of `f`
+        SrcLoc site;    // the first conversion to K in source order
+    };
+    std::vector<Implementer>
+        implementers; // in the order of the first registration; the dispatcher has one branch for each, in this order
+    Function* call {nullptr}; // the dispatcher `fnptr_call_<k>` (null: K has no implementer and no call)
+    Function* ext {nullptr};  // the trusted method `fnptr_ext_<k>` for a function this unit did not convert
+};
+
 // Record 0070 items 1 to 3 (M4.5f2): the body of a read predicate as data (never derived from the parameter's type: trap 1).  The body's block atom stays the predicate's
 // one `requires_` clause (record 0069 item 2); this holds the rest: the guard, the nested instance and the value clauses.  `plain()` is 0069's shape.  The invariants (check.cpp
 // `predicate_rules` states and checks each) are in build/m4.5f2/s1/vir-predicate-body.md.
@@ -1138,6 +1182,18 @@ struct PredicateBody
         std::string text; // its spelling (`nodes_count(n->next) < INT_MAX`)
     };
     std::vector<ValueClause> clauses;
+    // Record 0076 item 9 (question 722 (b)): the clauses `p->m != NULL` over the parameter's OWN members of pointer-to-function type, in source order, one per member at most.  Data only: the
+    // condition is `the cell of member `m` != 0`, so there is no expression to walk, and no walker of `clauses` (which hold getter applications over the nested instance) changes meaning.
+    // They are lowered in the Viper predicate after the getter clauses, and owed at a `fold` by a row of their own.  `plain()` does not count them: a predicate with only these is, for every
+    // position that asks for a plain one, the predicate of the same structure without them
+    struct MemberClause
+    {
+        int member {-1};         // index of the member in the parameter's structure
+        std::string member_name; // for messages
+        SrcLoc loc;              // the clause (the note of its `fold` row)
+        std::string null_text;   // the null constant as written (`NULL`, `0`), for messages only
+    };
+    std::vector<MemberClause> member_clauses;
 
     bool has_nested() const
     {
@@ -1148,7 +1204,7 @@ struct PredicateBody
     {
         return links.size() == 1U ? &links[0U] : nullptr;
     }
-    // 0069's shape: not nullable, no nested instance, no payload, no value clause
+    // 0069's shape: not nullable, no nested instance, no payload, no value clause (a member clause, record 0076, is not counted: see `member_clauses`)
     bool plain() const
     {
         return !nullable && links.empty() && payloads.empty() && clauses.empty();
@@ -1210,6 +1266,10 @@ struct Function
     // `RefToUninit`; `MustInit` is refused (the encoder never sets it).  check_program: a `RefToUninit` needs a pointer result and an `ensures` `OwnsBlock`
     // on the `Result`.
     InitMarker result_init {InitMarker::None};
+    // Record 0076 item 5: set on the dispatcher `fnptr_call_<k>` resp. on the trusted method `fnptr_ext_<k>` of a function type, both of them ordinary Functions whose
+    // parameters are the type's, then the pointer.  check_program states their shape.
+    const FnType* fn_dispatch {nullptr};
+    const FnType* fn_ext {nullptr};
     // Decision 0047 item 2 (D): the function ends the allocation its one pointer parameter starts (the typed view of `free`): the `requires` holds an
     // `OwnsBlock` atom on parameter 0 (guarded `p == NULL ||`) that the `ensures` does not return, and the lowering adds the free checks (`invalid-free`).
     // check_program: a void function of exactly one pointer parameter, a `requires` `OwnsBlock` on it, no `ensures` `OwnsBlock` on it.
@@ -1406,6 +1466,21 @@ public:
         return entry_ != nullptr && !entry_->params.empty();
     }
 
+    // A new function type (record 0076), never interned: each call makes a distinct type (the encoder interns plain types by signature).  `params` are K's
+    // parameters.  `value_type` is created with it.  The pointer stays valid for the life of the Program.
+    FnType* add_fn_type(const std::string& c_name, Type ret, std::vector<Param> params, SrcLoc loc);
+    const std::deque<FnType>& fn_types() const
+    {
+        return fn_types_;
+    }
+    std::deque<FnType>& fn_types()
+    {
+        return fn_types_;
+    }
+    // Registers `f` as an implementer of `k` (a no-op for one already registered, except that an earlier `site` in the same file replaces the kept one) and
+    // returns `f`'s number: one positive number per function for the whole Program, whatever the types.
+    int fn_convert(FnType* k, const Function* f, SrcLoc site);
+
     // Arena (used by the Builder).
     Expr* new_expr()
     {
@@ -1422,6 +1497,10 @@ private:
     std::deque<std::unique_ptr<IntType>> int_types_;
     std::deque<Type> pointees_;                       // the interned pointee types of pointer_to
     std::deque<std::unique_ptr<IntType>> enum_types_; // apart from int_types_, so int_type() never returns one
+    std::deque<std::unique_ptr<IntType>>
+        fn_int_types_; // the value types of the function types, apart for the same reason
+    std::deque<FnType> fn_types_;
+    std::map<const Function*, int> fn_numbers_; // the numbers fn_convert gave
     std::deque<Function> functions_;
     std::deque<NamedConst> named_consts_;
     std::deque<Global> globals_;
@@ -1556,6 +1635,9 @@ bool is_node(const StructType& st);
 // Record 0071 item 4 (step A3): the root of a LIST instance over a loaded owning leaf, `Deref(MemberAddr(root, m))` with `root` a `Formal` or the `Result` and `m` an owning member of the
 // structure `root` points to whose type is the instance's argument type; null for anything else (a bare `Formal` or `Result` argument included)
 const Expr* list_leaf_root(const Expr& instance);
+// Record 0076 item 13: the PLACE `*n` an instance may stand over, `Deref(Formal k)` with the formal a pointer whose pointee is the type of the read: the parameter's index `k`, -1 for anything else
+// (`Deref(Deref(..))`, a member, an element and every other loaded pointer among them).  check_program and the lowering read this one definition
+int place_param(const Expr& arg);
 // Record 0071 item 3 / record 0073 item 3: whether `t` is, or points to, a structure that holds a node: a node, a structure with an owning member that points to one, or one holding such a structure by value.  A
 // named object of such a type and an `owning` pointer to one are M8 (the reader refuses them; check_program backs it)
 bool holds_node(const Type& t);
@@ -1692,6 +1774,46 @@ enum class GuardShape
 GuardShape atom_guard_shape(const AtomSite& s, int param);
 // The number of ghost amounts of `f` (the atoms of its `requires`).
 int requires_atom_count(const Function& f);
+// ---- the implicit atom of a `static` local on a method without a body (record 0076 item 8): the one definition the encoder's refusal and `check_program` read ----
+// Whether `s` brings a block with its implicit atom: an `owning` pointer, or a structure with an `owning` member.
+bool static_brings_block(const Global& s);
+// ---- handed-out `static` locals (record 0076 item 8, "Handed-out `static` locals"; record 0052 item 2a, "Covered") ----
+// The type of the cells an atom names: its pointer's pointee; for an array's atom that is not on a parameter, the element
+const Type& atom_pointee(const Expr& atom);
+// `cov_of`'s structural test of one output atom against one implicit `ensures` atom (a `static` local's `owns(s)`, or the borrow of an `owning` parameter): how `imp` can
+// cover `out`, `None` when it cannot.  `Live`: by the liveness cell, whatever the types; `Same`: by the place's own cell; `Leaf`: by a scalar leaf of the structure `imp` names.
+// The lowering's `cov_of` decides by this function and by `cover_leaf`; neither has a second copy.
+enum class Cover
+{
+    None,
+    Live,
+    Same,
+    Leaf
+};
+Cover implicit_cover(const AtomSite& out, const AtomSite& imp);
+bool cover_leaf(const StructLeaf& l, const Type& pointee);
+// The `static` local whose implicit atom `atom` is, or null
+const Global* static_of_implicit(const Expr& atom);
+// THE test of "handed out": the first function with a body (a dispatcher apart) that can cover one of its output atoms with the implicit atom of `s` in its own contract, or
+// null.  It reads the implicit atoms in the contracts: ask it after they are added.  On a function without a body only a handed-out local covers an output atom.
+const Function* static_handed_out(const Program& p, const Global& s);
+// Why a handed-out `static` local `s` is refused on a function `f` without a body that carries its atom (record 0076 item 8, (A), (B), (C)).  The caller has asked
+// `static_handed_out` first and passes only a carrier.
+enum class StaticRefusal
+{
+    None,
+    Block,      // (A): the local brings a block with its atom
+    HidesBlock, // (B): its atom can cover an output atom of `f` under which `f` holds a block
+    Unclear     // (C): an output atom of `f` could be the local or a part of it and the cover cannot say so
+};
+StaticRefusal static_refused_on(const Function& f, const Global& s);
+// (B) alone: the closure of an owning field, or a written `owns_block`, below an output `owns` atom of `f` that the implicit atom of `s` can cover.  Where the covering atom carries
+// such a block the lowering does not give it (record 0055 item 3, "Amended by S16"), which is sound only for a function whose body still holds it; the refusal does not ask who carries.
+bool static_can_hide_block(const Function& f, const Global& s);
+// (C) alone, the allow-list: the first output atom of `f` whose pointee type is the type of `s` or of a sub-object of it and which is reached through a load, is a range
+// atom, or does not have every sub-object of that type covered by the implicit atom of `s`; null when none.  "The type" here reads any two integer types of one width as
+// one type (enumerations included, `bool` not), at any pointer depth; a sub-object matched only so is never covered
+const Expr* static_unclear_output(const Function& f, const Global& s);
 // Whether the expression reads the heap: it contains a `Deref`, an `Atom` or an `Apply` (record 0062 item 4: an application counts as a read, whatever its
 // callee reads; an `Old` of one included).
 bool reads_heap(const Expr& e);
@@ -1940,6 +2062,12 @@ public:
     // `b` = `Binary(Add, StrLen(formal), Const "1")` of `size_t_type`, `c` null; `amount` numbered as range_atom() (the requires atoms 0, 1, ..., an ensures atom the number of the requires
     // atom it returns).  c_text "cerastes_string(p)" / "cerastes_owns_string(p)" when `formal` has a spelling.
     const Expr* string_atom(AtomKind kind, const Expr* formal, Type size_t_type, int amount, SrcLoc loc);
+
+    // Record 0076 items 2 and 4: the value of a designator of `f` where a pointer to `k` is expected: a `Const` of `k->value_type` whose value is `f`'s number, c_text
+    // `f`'s name (override with `text` for `&f`).  Registers `f` as an implementer of `k` at `loc` (Program::fn_convert), so no value exists without its branch.
+    const Expr* fn_value(FnType* k, const Function* f, SrcLoc loc);
+    // The null pointer to `k`: the `Const` "0" of `k->value_type`.
+    const Expr* fn_null(const FnType* k, SrcLoc loc);
 
     // Pointers (decision 0032).  `ptr_type` is a Ptr type from Program::pointer_to.
     const Expr* null_const(Type ptr_type, SrcLoc loc);

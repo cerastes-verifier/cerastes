@@ -1,0 +1,84 @@
+32	not.wellformed	internal	static_sum_reads.c	7	16	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+32	postcondition.violated	internal	static_sum_reads.c	7	16	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+33	not.wellformed	internal	static_sum_reads.c	7	16	internal check: well-formedness of the trusted contract of program_start for `a`
+33	postcondition.violated	internal	static_sum_reads.c	7	16	internal check: Silicon's own check of the trusted contract of program_start for `a`
+34	not.wellformed	internal	static_sum_reads.c	8	16	internal check: well-formedness of the trusted contract of program_start for `b`
+34	postcondition.violated	internal	static_sum_reads.c	8	16	internal check: Silicon's own check of the trusted contract of program_start for `b`
+39	not.wellformed	internal	static_sum_reads.c	4	6	internal check: well-formedness of the contract of `where`
+40	not.wellformed	internal	static_sum_reads.c	4	6	internal check: well-formedness of the contract of `where`
+41	not.wellformed	internal	static_sum_reads.c	4	6	internal check: well-formedness of the contract of `where`
+42	not.wellformed	internal	static_sum_reads.c	4	6	internal check: well-formedness of the contract of `where`
+43	not.wellformed	internal	static_sum_reads.c	4	6	internal check: well-formedness of the contract of `where`
+44	not.wellformed	internal	static_sum_reads.c	4	6	internal check: well-formedness of the contract of `where`
+45	not.wellformed	internal	static_sum_reads.c	4	6	internal check: well-formedness of the contract of `where`
+45	postcondition.violated	internal	static_sum_reads.c	4	6	internal check: Silicon's own check of the postcondition of `where`
+46	not.wellformed	internal	static_sum_reads.c	4	6	internal check: well-formedness of the contract of `where`
+46	postcondition.violated	internal	static_sum_reads.c	4	6	internal check: Silicon's own check of the postcondition of `where`
+47	not.wellformed	internal	static_sum_reads.c	4	6	internal check: well-formedness of the contract of `where`
+47	postcondition.violated	internal	static_sum_reads.c	4	6	internal check: Silicon's own check of the postcondition of `where`
+48	not.wellformed	internal	static_sum_reads.c	4	6	internal check: well-formedness of the contract of `where`
+48	postcondition.violated	internal	static_sum_reads.c	4	6	internal check: Silicon's own check of the postcondition of `where`
+49	not.wellformed	internal	static_sum_reads.c	5	5	internal check: well-formedness of the contract of `where`
+49	postcondition.violated	internal	static_sum_reads.c	5	5	internal check: Silicon's own check of the postcondition of `where`
+58	assert.failed	permission	static_sum_reads.c	11	9	returns `*r` without holding it	static_sum_reads.c:5:this is the postcondition
+60	assert.failed	permission	static_sum_reads.c	11	9	returns `a` and `*r` as owned places, but they may be the same object	static_sum_reads.c:4:this is the postcondition
+61	assert.failed	permission	static_sum_reads.c	11	9	returns `b` and `*r` as owned places, but they may be the same object	static_sum_reads.c:4:this is the postcondition
+62	assert.failed	permission	static_sum_reads.c	11	9	returns without owning the `static` local `a` of `where`, which its contract promises	static_sum_reads.c:4:this is the postcondition
+63	assert.failed	internal	static_sum_reads.c	11	9	internal check: WF of a pointer parameter
+64	assert.failed	internal	static_sum_reads.c	11	9	internal check: a pointer parameter points into its block
+65	assert.failed	permission	static_sum_reads.c	11	9	returns without owning the `static` local `a` of `where`, which its contract promises	static_sum_reads.c:4:this is the postcondition
+66	assert.failed	permission	static_sum_reads.c	11	9	returns without owning the `static` local `a` of `where`, which its contract promises	static_sum_reads.c:4:this is the postcondition
+67	assert.failed	permission	static_sum_reads.c	11	9	returns without owning the `static` local `a` of `where`, which its contract promises	static_sum_reads.c:4:this is the postcondition
+68	assert.failed	permission	static_sum_reads.c	11	9	returns without owning the `static` local `a` of `where`, which its contract promises	static_sum_reads.c:4:this is the postcondition
+69	assert.failed	permission	static_sum_reads.c	11	9	returns without owning the `static` local `a` of `where`, which its contract promises	static_sum_reads.c:4:this is the postcondition
+70	assert.failed	permission	static_sum_reads.c	11	9	returns without owning the `static` local `b` of `where`, which its contract promises	static_sum_reads.c:4:this is the postcondition
+71	assert.failed	internal	static_sum_reads.c	11	9	internal check: WF of a pointer parameter
+72	assert.failed	internal	static_sum_reads.c	11	9	internal check: a pointer parameter points into its block
+73	assert.failed	permission	static_sum_reads.c	11	9	returns without owning the `static` local `b` of `where`, which its contract promises	static_sum_reads.c:4:this is the postcondition
+74	assert.failed	permission	static_sum_reads.c	11	9	returns without owning the `static` local `b` of `where`, which its contract promises	static_sum_reads.c:4:this is the postcondition
+75	assert.failed	permission	static_sum_reads.c	11	9	returns without owning the `static` local `b` of `where`, which its contract promises	static_sum_reads.c:4:this is the postcondition
+76	assert.failed	permission	static_sum_reads.c	11	9	returns without owning the `static` local `b` of `where`, which its contract promises	static_sum_reads.c:4:this is the postcondition
+77	assert.failed	permission	static_sum_reads.c	11	9	returns without owning the `static` local `b` of `where`, which its contract promises	static_sum_reads.c:4:this is the postcondition
+78	assert.failed	internal	static_sum_reads.c	11	9	internal check: WF of a pointer parameter
+79	assert.failed	permission	static_sum_reads.c	11	9	returns without the permission to read `*r`, which it borrowed	static_sum_reads.c:5:this is the postcondition
+80	assert.failed	permission	static_sum_reads.c	11	9	returns without the permission to read `*r`, which it borrowed	static_sum_reads.c:5:this is the postcondition
+81	assert.failed	permission	static_sum_reads.c	11	9	returns without the permission to read `*r`, which it borrowed	static_sum_reads.c:5:this is the postcondition
+82	assert.failed	permission	static_sum_reads.c	11	9	returns without the permission to read `*r`, which it borrowed	static_sum_reads.c:5:this is the postcondition
+83	assert.failed	permission	static_sum_reads.c	11	9	returns without the permission to read `*r`, which it borrowed	static_sum_reads.c:5:this is the postcondition
+84	assert.failed	permission	static_sum_reads.c	11	9	returns without the permission to read `*r`, which it borrowed	static_sum_reads.c:5:this is the postcondition
+85	assert.failed	internal	static_sum_reads.c	11	9	internal check: the pointer a function returns is well-formed
+86	assert.failed	postcondition	static_sum_reads.c	11	9	the postcondition of `where` may not hold	static_sum_reads.c:5:this is the postcondition
+92	assert.failed	permission	static_sum_reads.c	13	5	returns `*r` without holding it	static_sum_reads.c:5:this is the postcondition
+94	assert.failed	permission	static_sum_reads.c	13	5	returns `a` and `*r` as owned places, but they may be the same object	static_sum_reads.c:4:this is the postcondition
+95	assert.failed	permission	static_sum_reads.c	13	5	returns `b` and `*r` as owned places, but they may be the same object	static_sum_reads.c:4:this is the postcondition
+96	assert.failed	permission	static_sum_reads.c	13	5	returns without owning the `static` local `a` of `where`, which its contract promises	static_sum_reads.c:4:this is the postcondition
+97	assert.failed	internal	static_sum_reads.c	13	5	internal check: WF of a pointer parameter
+98	assert.failed	internal	static_sum_reads.c	13	5	internal check: a pointer parameter points into its block
+99	assert.failed	permission	static_sum_reads.c	13	5	returns without owning the `static` local `a` of `where`, which its contract promises	static_sum_reads.c:4:this is the postcondition
+100	assert.failed	permission	static_sum_reads.c	13	5	returns without owning the `static` local `a` of `where`, which its contract promises	static_sum_reads.c:4:this is the postcondition
+101	assert.failed	permission	static_sum_reads.c	13	5	returns without owning the `static` local `a` of `where`, which its contract promises	static_sum_reads.c:4:this is the postcondition
+102	assert.failed	permission	static_sum_reads.c	13	5	returns without owning the `static` local `a` of `where`, which its contract promises	static_sum_reads.c:4:this is the postcondition
+103	assert.failed	permission	static_sum_reads.c	13	5	returns without owning the `static` local `a` of `where`, which its contract promises	static_sum_reads.c:4:this is the postcondition
+104	assert.failed	permission	static_sum_reads.c	13	5	returns without owning the `static` local `b` of `where`, which its contract promises	static_sum_reads.c:4:this is the postcondition
+105	assert.failed	internal	static_sum_reads.c	13	5	internal check: WF of a pointer parameter
+106	assert.failed	internal	static_sum_reads.c	13	5	internal check: a pointer parameter points into its block
+107	assert.failed	permission	static_sum_reads.c	13	5	returns without owning the `static` local `b` of `where`, which its contract promises	static_sum_reads.c:4:this is the postcondition
+108	assert.failed	permission	static_sum_reads.c	13	5	returns without owning the `static` local `b` of `where`, which its contract promises	static_sum_reads.c:4:this is the postcondition
+109	assert.failed	permission	static_sum_reads.c	13	5	returns without owning the `static` local `b` of `where`, which its contract promises	static_sum_reads.c:4:this is the postcondition
+110	assert.failed	permission	static_sum_reads.c	13	5	returns without owning the `static` local `b` of `where`, which its contract promises	static_sum_reads.c:4:this is the postcondition
+111	assert.failed	permission	static_sum_reads.c	13	5	returns without owning the `static` local `b` of `where`, which its contract promises	static_sum_reads.c:4:this is the postcondition
+112	assert.failed	internal	static_sum_reads.c	13	5	internal check: WF of a pointer parameter
+113	assert.failed	permission	static_sum_reads.c	13	5	returns without the permission to read `*r`, which it borrowed	static_sum_reads.c:5:this is the postcondition
+114	assert.failed	permission	static_sum_reads.c	13	5	returns without the permission to read `*r`, which it borrowed	static_sum_reads.c:5:this is the postcondition
+115	assert.failed	permission	static_sum_reads.c	13	5	returns without the permission to read `*r`, which it borrowed	static_sum_reads.c:5:this is the postcondition
+116	assert.failed	permission	static_sum_reads.c	13	5	returns without the permission to read `*r`, which it borrowed	static_sum_reads.c:5:this is the postcondition
+117	assert.failed	permission	static_sum_reads.c	13	5	returns without the permission to read `*r`, which it borrowed	static_sum_reads.c:5:this is the postcondition
+118	assert.failed	permission	static_sum_reads.c	13	5	returns without the permission to read `*r`, which it borrowed	static_sum_reads.c:5:this is the postcondition
+119	assert.failed	internal	static_sum_reads.c	13	5	internal check: the pointer a function returns is well-formed
+120	assert.failed	postcondition	static_sum_reads.c	13	5	the postcondition of `where` may not hold	static_sum_reads.c:5:this is the postcondition
+122	assert.failed	missing-return	static_sum_reads.c	14	1	control may reach the end of `where` without returning a value
+128	not.wellformed	internal	static_sum_reads.c	4	6	internal check: well-formedness of the contract of `where (well-formedness)`
+129	not.wellformed	internal	static_sum_reads.c	4	6	internal check: well-formedness of the contract of `where (well-formedness)`
+130	not.wellformed	internal	static_sum_reads.c	4	6	internal check: well-formedness of the contract of `where (well-formedness)`
+131	not.wellformed	internal	static_sum_reads.c	4	6	internal check: well-formedness of the contract of `where (well-formedness)`
+132	not.wellformed	internal	static_sum_reads.c	4	6	internal check: well-formedness of the contract of `where (well-formedness)`

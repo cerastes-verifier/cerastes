@@ -1,0 +1,109 @@
+-- line 8 col 6
+enk_operation eok_call : int [result_is_not_used]
+  enk_variable p : F *
+  enk_variable v : int
+-- line 9 col 9
+enk_operation eok_call : int [result_is_not_used]
+  enk_operation eok_indirect : F * [is_parenthesized]
+    enk_variable p : F *
+  enk_variable v : int
+-- line 10 col 8
+enk_operation eok_call : int [result_is_not_used]
+  enk_variable p : F * [is_parenthesized]
+  enk_variable v : int
+-- line 11 col 9
+enk_operation eok_call : int [result_is_not_used]
+  enk_operation eok_dot_field : F *
+    enk_variable s : S [is_lvalue]
+    enk_field {'field': 'file-scope field@5b1c4578f778: cb', 'field.start.seq': '11', 'field.start.column': '7', 'field.end.seq': '11', 'field.end.column': '8'} : F *
+  enk_variable v : int
+-- line 12 col 11
+enk_operation eok_call : int [result_is_not_used]
+  enk_operation eok_points_to_field : F *
+    enk_variable ps : S *
+    enk_field {'field': 'file-scope field@5b1c4578f778: cb', 'field.start.seq': '12', 'field.start.column': '9', 'field.end.seq': '12', 'field.end.column': '10'} : F *
+  enk_variable v : int
+-- line 13 col 14
+enk_operation eok_call : int [result_is_not_used]
+  enk_operation eok_indirect : F * [is_parenthesized]
+    enk_operation eok_points_to_field : F *
+      enk_variable ps : S *
+      enk_field {'field': 'file-scope field@5b1c4578f778: cb', 'field.start.seq': '13', 'field.start.column': '11', 'field.end.seq': '13', 'field.end.column': '12'} : F *
+  enk_variable v : int
+-- line 14 col 11
+enk_operation eok_call : int [result_is_not_used]
+  enk_operation eok_indirect : F * [is_parenthesized]
+    enk_operation eok_indirect : F *
+      enk_variable pp : F **
+  enk_variable v : int
+-- line 15 col 10
+enk_operation eok_call : int [result_is_not_used]
+  enk_operation eok_indirect : F * [is_parenthesized]
+    enk_variable pp : F **
+  enk_variable v : int
+-- line 16 col 13
+enk_operation eok_call : int [result_is_not_used]
+  enk_operation eok_indirect : F * [is_parenthesized]
+    enk_operation eok_indirect : F *
+      enk_operation eok_indirect : F **
+        enk_variable ppp : F ***
+  enk_variable v : int
+-- line 17 col 11
+enk_operation eok_call : int [result_is_not_used]
+  enk_operation eok_subscript : F *
+    enk_variable tab : F **
+    enk_variable i : int
+  enk_variable v : int
+-- line 18 col 14
+enk_operation eok_call : int [result_is_not_used]
+  enk_operation eok_indirect : F * [is_parenthesized]
+    enk_operation eok_subscript : F *
+      enk_variable tab : F **
+      enk_variable i : int
+  enk_variable v : int
+-- line 19 col 12
+enk_operation eok_call : int [result_is_not_used]
+  enk_operation eok_call : F *
+    enk_routine pick : F *(*)(int)
+    enk_variable i : int
+  enk_variable v : int
+-- line 20 col 15
+enk_operation eok_call : int [result_is_not_used]
+  enk_operation eok_indirect : F * [is_parenthesized]
+    enk_operation eok_call : F *
+      enk_routine pick : F *(*)(int)
+      enk_variable i : int
+  enk_variable v : int
+-- line 21 col 10
+enk_operation eok_call : int [result_is_not_used]
+  enk_operation eok_indirect : F * [is_parenthesized]
+    enk_operation eok_indirect : F *
+      enk_variable p : F *
+  enk_variable v : int
+-- line 22 col 10
+enk_operation eok_call : int [result_is_not_used]
+  enk_operation eok_address_of : F * [is_parenthesized]
+    enk_operation eok_indirect : F [is_lvalue]
+      enk_variable p : F *
+  enk_variable v : int
+-- line 23 col 21
+enk_operation eok_call : int [result_is_not_used]
+  enk_operation eok_question : F * [is_parenthesized]
+    enk_operation eok_bool_cast : bool [compiler_generated]
+      enk_variable i : int
+    enk_variable p : F *
+    enk_operation eok_subscript : F *
+      enk_variable tab : F **
+      enk_constant {ck_integer integer_value=0 type=int} : int
+  enk_variable v : int
+-- line 24 col 11
+enk_operation eok_call : int [result_is_not_used]
+  enk_operation eok_comma : F * [is_parenthesized]
+    enk_variable i : int [result_is_not_used] [is_lvalue]
+    enk_variable p : F *
+  enk_variable v : int
+-- line 25 col 13
+enk_operation eok_call : int [result_is_not_used]
+  enk_operation eok_cast : F * [is_parenthesized]
+    enk_variable p : F *
+  enk_variable v : int

@@ -1,7 +1,7 @@
-// expect: rejected cerastes-unsupported_type @ L9
+// expect: rejected cerastes-unsupported_annotation @ L10
 // mode: c23, c++20
 // twin: tests/memory/range_get_set.c
-// Pins: 0060 item 1 (no row lifts it): a range over a function pointer is rejected where the parameter's type is (unsupported_type at the declaration)
+// Pins: 0060 item 1 (no row lifts it) and 0076: a range over a function pointer is rejected at the range atom (the parameter itself is accepted from M4.7)
 // Pre-registered from record 0060 items 1 and 3, before the code
 #include <cerastes.h>
 #include <stddef.h>

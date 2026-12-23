@@ -92,6 +92,38 @@ class MapTests(unittest.TestCase):
         self.assertEqual((mapped, len(problems)), (set(), 1))
 
 
+class FunctionTypeMapTests(unittest.TestCase):
+    """Record 0076 item 5: the row's category is part of a `function-type` entry, as the harness compares it, so that a
+    mutant that turns one row of an implementer into another at the same conversion is not a survivor."""
+
+    MSG = "`f` does not satisfy `int (int)`: [{}] the row's message"
+
+    def entry(self, row, vpr_line=4, c_line=18, viper_id="assert.failed"):
+        return f"{vpr_line}\t{viper_id}\tfunction-type\tt.c\t{c_line}\t1\t{self.MSG.format(row)}\n"
+
+    def test_the_category_of_an_entry_holds_its_row(self):
+        rows = vm.parse_map(self.entry("leak") + self.entry("precondition", vpr_line=6))
+        self.assertEqual([r.category for r in rows], ["function-type:leak", "function-type:precondition"])
+
+    def test_an_entry_without_the_grammar_is_malformed(self):
+        for message in ("the row's message", "`f` does not satisfy `K`: [function-type] m"):
+            with self.subTest(message):
+                with self.assertRaises(ValueError):
+                    vm.parse_map(f"4\tassert.failed\tfunction-type\tt.c\t18\t1\t{message}\n")
+
+    def test_the_expected_errors_hold_their_rows(self):
+        exp = rt.parse_header("// expect: error function-type:leak @ L18\n// expect: error check @ L20\n", ".c")
+        self.assertEqual(vm.expected_mapped(exp, "t.c"), {("function-type:leak", "t.c", 18), ("check", "t.c", 20)})
+
+    def test_a_mutant_that_changes_the_row_at_one_conversion_is_killed(self):
+        rows = vm.parse_map(self.entry("leak", vpr_line=4) + self.entry("precondition", vpr_line=6))
+        err = rt.ReportedError("assert", "assertion.false", 6, "t.vpr",
+                               "Assert might fail. Assertion false might not hold. (t.vpr@6.3)")
+        kind, detail = vm.judge({("function-type:leak", "t.c", 18)}, vm.Run(False, [err], None, 1.0, 1.0), rows)
+        self.assertEqual(kind, "lost")
+        self.assertIn("function-type:leak@L18", detail)
+
+
 class VariantTests(unittest.TestCase):
     def kinds(self, body, kw="assert"):
         return {c: n for c, _d, n in reversed(vm.body_variants(body, "  ", kw))}

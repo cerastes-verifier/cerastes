@@ -1,0 +1,116 @@
+30	not.wellformed	internal	tests/memory/fnptr_tab_struct_array_init.c	24	14	internal check: well-formedness of the trusted contract of the allocation of an array of `struct tab`
+31	not.wellformed	internal	tests/memory/fnptr_tab_struct_array_init.c	24	14	internal check: well-formedness of the trusted contract of the allocation of an array of `struct tab`
+31	postcondition.violated	internal	tests/memory/fnptr_tab_struct_array_init.c	24	14	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct tab`
+32	not.wellformed	internal	tests/memory/fnptr_tab_struct_array_init.c	24	14	internal check: well-formedness of the trusted contract of the allocation of an array of `struct tab`
+32	postcondition.violated	internal	tests/memory/fnptr_tab_struct_array_init.c	24	14	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct tab`
+33	not.wellformed	internal	tests/memory/fnptr_tab_struct_array_init.c	24	14	internal check: well-formedness of the trusted contract of the allocation of an array of `struct tab`
+33	postcondition.violated	internal	tests/memory/fnptr_tab_struct_array_init.c	24	14	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct tab`
+34	not.wellformed	internal	tests/memory/fnptr_tab_struct_array_init.c	24	14	internal check: well-formedness of the trusted contract of the allocation of an array of `struct tab`
+34	postcondition.violated	internal	tests/memory/fnptr_tab_struct_array_init.c	24	14	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct tab`
+35	not.wellformed	internal	tests/memory/fnptr_tab_struct_array_init.c	24	14	internal check: well-formedness of the trusted contract of the allocation of an array of `struct tab`
+35	postcondition.violated	internal	tests/memory/fnptr_tab_struct_array_init.c	24	14	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct tab`
+36	not.wellformed	internal	tests/memory/fnptr_tab_struct_array_init.c	24	14	internal check: well-formedness of the trusted contract of the allocation of an array of `struct tab`
+36	postcondition.violated	internal	tests/memory/fnptr_tab_struct_array_init.c	24	14	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct tab`
+41	not.wellformed	internal	tests/memory/fnptr_tab_struct_array_init.c	25	16	internal check: well-formedness of the trusted contract of the copy of an array of `pointer to `int (int)``
+42	not.wellformed	internal	tests/memory/fnptr_tab_struct_array_init.c	25	16	internal check: well-formedness of the trusted contract of the copy of an array of `pointer to `int (int)``
+43	not.wellformed	internal	tests/memory/fnptr_tab_struct_array_init.c	25	16	internal check: well-formedness of the trusted contract of the copy of an array of `pointer to `int (int)``
+44	not.wellformed	internal	tests/memory/fnptr_tab_struct_array_init.c	25	16	internal check: well-formedness of the trusted contract of the copy of an array of `pointer to `int (int)``
+45	not.wellformed	internal	tests/memory/fnptr_tab_struct_array_init.c	25	16	internal check: well-formedness of the trusted contract of the copy of an array of `pointer to `int (int)``
+46	not.wellformed	internal	tests/memory/fnptr_tab_struct_array_init.c	25	16	internal check: well-formedness of the trusted contract of the copy of an array of `pointer to `int (int)``
+47	not.wellformed	internal	tests/memory/fnptr_tab_struct_array_init.c	25	16	internal check: well-formedness of the trusted contract of the copy of an array of `pointer to `int (int)``
+48	not.wellformed	internal	tests/memory/fnptr_tab_struct_array_init.c	25	16	internal check: well-formedness of the trusted contract of the copy of an array of `pointer to `int (int)``
+49	not.wellformed	internal	tests/memory/fnptr_tab_struct_array_init.c	25	16	internal check: well-formedness of the trusted contract of the copy of an array of `pointer to `int (int)``
+49	postcondition.violated	internal	tests/memory/fnptr_tab_struct_array_init.c	25	16	internal check: Silicon's own check of the trusted contract of the copy of an array of `pointer to `int (int)``
+50	not.wellformed	internal	tests/memory/fnptr_tab_struct_array_init.c	25	16	internal check: well-formedness of the trusted contract of the copy of an array of `pointer to `int (int)``
+50	postcondition.violated	internal	tests/memory/fnptr_tab_struct_array_init.c	25	16	internal check: Silicon's own check of the trusted contract of the copy of an array of `pointer to `int (int)``
+51	not.wellformed	internal	tests/memory/fnptr_tab_struct_array_init.c	25	16	internal check: well-formedness of the trusted contract of the copy of an array of `pointer to `int (int)``
+51	postcondition.violated	internal	tests/memory/fnptr_tab_struct_array_init.c	25	16	internal check: Silicon's own check of the trusted contract of the copy of an array of `pointer to `int (int)``
+52	not.wellformed	internal	tests/memory/fnptr_tab_struct_array_init.c	25	16	internal check: well-formedness of the trusted contract of the copy of an array of `pointer to `int (int)``
+52	postcondition.violated	internal	tests/memory/fnptr_tab_struct_array_init.c	25	16	internal check: Silicon's own check of the trusted contract of the copy of an array of `pointer to `int (int)``
+53	not.wellformed	internal	tests/memory/fnptr_tab_struct_array_init.c	25	16	internal check: well-formedness of the trusted contract of the copy of an array of `pointer to `int (int)``
+53	postcondition.violated	internal	tests/memory/fnptr_tab_struct_array_init.c	25	16	internal check: Silicon's own check of the trusted contract of the copy of an array of `pointer to `int (int)``
+54	not.wellformed	internal	tests/memory/fnptr_tab_struct_array_init.c	25	16	internal check: well-formedness of the trusted contract of the copy of an array of `pointer to `int (int)``
+54	postcondition.violated	internal	tests/memory/fnptr_tab_struct_array_init.c	25	16	internal check: Silicon's own check of the trusted contract of the copy of an array of `pointer to `int (int)``
+55	not.wellformed	internal	tests/memory/fnptr_tab_struct_array_init.c	25	16	internal check: well-formedness of the trusted contract of the copy of an array of `pointer to `int (int)``
+55	postcondition.violated	internal	tests/memory/fnptr_tab_struct_array_init.c	25	16	internal check: Silicon's own check of the trusted contract of the copy of an array of `pointer to `int (int)``
+56	not.wellformed	internal	tests/memory/fnptr_tab_struct_array_init.c	25	16	internal check: well-formedness of the trusted contract of the copy of an array of `pointer to `int (int)``
+56	postcondition.violated	internal	tests/memory/fnptr_tab_struct_array_init.c	25	16	internal check: Silicon's own check of the trusted contract of the copy of an array of `pointer to `int (int)``
+61	not.wellformed	internal	tests/memory/fnptr_tab_struct_array_init.c	17	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct tab`
+61	postcondition.violated	internal	tests/memory/fnptr_tab_struct_array_init.c	17	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct tab`
+62	not.wellformed	internal	tests/memory/fnptr_tab_struct_array_init.c	17	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct tab`
+62	postcondition.violated	internal	tests/memory/fnptr_tab_struct_array_init.c	17	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct tab`
+63	not.wellformed	internal	tests/memory/fnptr_tab_struct_array_init.c	17	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct tab`
+63	postcondition.violated	internal	tests/memory/fnptr_tab_struct_array_init.c	17	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct tab`
+64	not.wellformed	internal	tests/memory/fnptr_tab_struct_array_init.c	17	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct tab`
+64	postcondition.violated	internal	tests/memory/fnptr_tab_struct_array_init.c	17	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct tab`
+65	not.wellformed	internal	tests/memory/fnptr_tab_struct_array_init.c	17	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct tab`
+65	postcondition.violated	internal	tests/memory/fnptr_tab_struct_array_init.c	17	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct tab`
+66	not.wellformed	internal	tests/memory/fnptr_tab_struct_array_init.c	17	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct tab`
+66	postcondition.violated	internal	tests/memory/fnptr_tab_struct_array_init.c	17	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct tab`
+71	not.wellformed	internal	tests/memory/fnptr_tab_struct_array_init.c	12	12	internal check: well-formedness of the contract of `inc`
+72	not.wellformed	internal	tests/memory/fnptr_tab_struct_array_init.c	12	12	internal check: well-formedness of the contract of `inc`
+72	postcondition.violated	internal	tests/memory/fnptr_tab_struct_array_init.c	12	12	internal check: Silicon's own check of the postcondition of `inc`
+77	assert.failed	overflow	tests/memory/fnptr_tab_struct_array_init.c	14	26	signed `int` addition may overflow
+80	assert.failed	missing-return	tests/memory/fnptr_tab_struct_array_init.c	15	1	control may reach the end of `inc` without returning a value
+86	not.wellformed	internal	tests/memory/fnptr_tab_struct_array_init.c	22	5	internal check: well-formedness of the contract of `main`
+86	postcondition.violated	internal	tests/memory/fnptr_tab_struct_array_init.c	22	5	internal check: Silicon's own check of the postcondition of `main`
+102	call.precondition	internal	tests/memory/fnptr_tab_struct_array_init.c	24	14	internal check: Silicon's own check of the allocation of `a`
+103	call.precondition	internal	tests/memory/fnptr_tab_struct_array_init.c	25	14	internal check: Silicon's own check of the allocation of `b`
+104	assert.failed	out-of-bounds	tests/memory/fnptr_tab_struct_array_init.c	24	24	reads `a[0]`, whose index may be outside `a`
+105	assert.failed	out-of-bounds	tests/memory/fnptr_tab_struct_array_init.c	24	24	writes `a[0].t[0]`, whose index may be outside `a[0].t`
+107	assert.failed	permission	tests/memory/fnptr_tab_struct_array_init.c	24	24	writes `a[0].t[0]` without owning it: the object it points to may have ended
+110	assert.failed	out-of-bounds	tests/memory/fnptr_tab_struct_array_init.c	24	29	reads `a[0]`, whose index may be outside `a`
+111	assert.failed	out-of-bounds	tests/memory/fnptr_tab_struct_array_init.c	24	29	writes `a[0].t[1]`, whose index may be outside `a[0].t`
+113	assert.failed	permission	tests/memory/fnptr_tab_struct_array_init.c	24	29	writes `a[0].t[1]` without owning it: the object it points to may have ended
+116	assert.failed	out-of-bounds	tests/memory/fnptr_tab_struct_array_init.c	24	39	reads `a[1]`, whose index may be outside `a`
+117	assert.failed	out-of-bounds	tests/memory/fnptr_tab_struct_array_init.c	24	39	writes `a[1].t[0]`, whose index may be outside `a[1].t`
+119	assert.failed	permission	tests/memory/fnptr_tab_struct_array_init.c	24	39	writes `a[1].t[0]` without owning it: the object it points to may have ended
+122	assert.failed	out-of-bounds	tests/memory/fnptr_tab_struct_array_init.c	24	45	reads `a[1]`, whose index may be outside `a`
+123	assert.failed	out-of-bounds	tests/memory/fnptr_tab_struct_array_init.c	24	45	writes `a[1].t[1]`, whose index may be outside `a[1].t`
+125	assert.failed	permission	tests/memory/fnptr_tab_struct_array_init.c	24	45	writes `a[1].t[1]` without owning it: the object it points to may have ended
+128	assert.failed	out-of-bounds	tests/memory/fnptr_tab_struct_array_init.c	25	16	reads `a[0]`, whose index may be outside `a`
+133	assert.failed	permission	tests/memory/fnptr_tab_struct_array_init.c	25	16	copies `a[0].t`, whose elements the function may not hold (a callee may have kept them)
+134	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_tab_struct_array_init.c	25	16	copies `a[0].t`, whose elements the function may not hold (a callee may have kept them)
+135	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_tab_struct_array_init.c	25	16	copies `a[0].t`, whose elements the function may not hold (a callee may have kept them)
+136	assert.failed	uninitialized	tests/memory/fnptr_tab_struct_array_init.c	25	16	copies `a[0]`, whose member `a[0].t` may hold an element without a value
+137	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_tab_struct_array_init.c	25	16	writes `b.t` without owning every element of it: the object it belongs to may have ended
+138	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_tab_struct_array_init.c	25	16	writes `b.t` without owning every element of it: the object it belongs to may have ended
+139	assert.failed	internal	tests/memory/fnptr_tab_struct_array_init.c	25	16	internal check: the two arrays of a copy are distinct blocks
+140	call.precondition	internal	tests/memory/fnptr_tab_struct_array_init.c	25	16	internal check: Silicon's own check of the copy of an array member
+141	assert.failed	out-of-bounds	tests/memory/fnptr_tab_struct_array_init.c	26	24	reads `a[1]`, whose index may be outside `a`
+142	assert.failed	out-of-bounds	tests/memory/fnptr_tab_struct_array_init.c	26	24	reads `t[1]`, whose index may be outside `a[1].t`
+143	assert.failed	permission	tests/memory/fnptr_tab_struct_array_init.c	26	24	reads `t[1]` without owning it: the object it points to may have ended
+144	assert.failed	uninitialized	tests/memory/fnptr_tab_struct_array_init.c	26	24	`t[1]` may be read here before it is given a value
+145	assert.failed	out-of-bounds	tests/memory/fnptr_tab_struct_array_init.c	26	44	reads `a[0]`, whose index may be outside `a`
+146	assert.failed	out-of-bounds	tests/memory/fnptr_tab_struct_array_init.c	26	44	reads `t[1]`, whose index may be outside `a[0].t`
+147	assert.failed	permission	tests/memory/fnptr_tab_struct_array_init.c	26	44	reads `t[1]` without owning it: the object it points to may have ended
+148	assert.failed	uninitialized	tests/memory/fnptr_tab_struct_array_init.c	26	44	`t[1]` may be read here before it is given a value
+149	assert.failed	check	tests/memory/fnptr_tab_struct_array_init.c	26	56	this `check` may not hold
+150	assert.failed	out-of-bounds	tests/memory/fnptr_tab_struct_array_init.c	27	13	reads `b.t[0]`, whose index may be outside `b.t`
+151	assert.failed	permission	tests/memory/fnptr_tab_struct_array_init.c	27	13	reads `b.t[0]` without owning it: a callee may have kept its object
+152	assert.failed	uninitialized	tests/memory/fnptr_tab_struct_array_init.c	27	13	`b.t[0]` may be read here before it is given a value
+153	assert.failed	null-dereference	tests/memory/fnptr_tab_struct_array_init.c	27	16	calls `b.t[0]`, which may be null	tests/memory/fnptr_tab_struct_array_init.c:27:a call through a function pointer needs it to be non-null
+154	call.precondition	internal	tests/memory/fnptr_tab_struct_array_init.c	27	16	internal check: Silicon's own check of the precondition of `int (int)`
+157	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_tab_struct_array_init.c	27	3	the address of an element of `b.t` may still be in use when its lifetime ends
+158	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_tab_struct_array_init.c	27	3	the address of an element of `b.t` may still be in use when its lifetime ends
+159	assert.failed	lifetime	tests/memory/fnptr_tab_struct_array_init.c	27	3	the address of `b` may still be in use when its lifetime ends
+163	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_tab_struct_array_init.c	27	3	the address of an element of `a` may still be in use when its lifetime ends
+164	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_tab_struct_array_init.c	27	3	the address of an element of `a` may still be in use when its lifetime ends
+165	assert.failed	lifetime	tests/memory/fnptr_tab_struct_array_init.c	27	3	the address of `a` may still be in use when its lifetime ends
+171	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_tab_struct_array_init.c	28	1	the address of an element of `b.t` may still be in use when its lifetime ends
+172	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_tab_struct_array_init.c	28	1	the address of an element of `b.t` may still be in use when its lifetime ends
+173	assert.failed	lifetime	tests/memory/fnptr_tab_struct_array_init.c	28	1	the address of `b` may still be in use when its lifetime ends
+177	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_tab_struct_array_init.c	28	1	the address of an element of `a` may still be in use when its lifetime ends
+178	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_tab_struct_array_init.c	28	1	the address of an element of `a` may still be in use when its lifetime ends
+179	assert.failed	lifetime	tests/memory/fnptr_tab_struct_array_init.c	28	1	the address of `a` may still be in use when its lifetime ends
+183	assert.failed	missing-return	tests/memory/fnptr_tab_struct_array_init.c	28	1	control may reach the end of `main` without returning a value
+190	not.wellformed	internal	tests/memory/fnptr_tab_struct_array_init.c	19	8	internal check: well-formedness of the contract of `int (int)`
+191	not.wellformed	internal	tests/memory/fnptr_tab_struct_array_init.c	19	8	internal check: well-formedness of the contract of `int (int)`
+191	postcondition.violated	internal	tests/memory/fnptr_tab_struct_array_init.c	19	8	internal check: Silicon's own check of the postcondition of `int (int)`
+196	not.wellformed	internal	tests/memory/fnptr_tab_struct_array_init.c	19	8	internal check: well-formedness of the contract of `int (int)`
+197	not.wellformed	internal	tests/memory/fnptr_tab_struct_array_init.c	19	8	internal check: well-formedness of the contract of `int (int)`
+198	not.wellformed	internal	tests/memory/fnptr_tab_struct_array_init.c	19	8	internal check: well-formedness of the contract of `int (int)`
+198	postcondition.violated	internal	tests/memory/fnptr_tab_struct_array_init.c	19	8	internal check: Silicon's own check of the postcondition of `int (int)`
+208	call.precondition	internal	tests/memory/fnptr_tab_struct_array_init.c	24	24	internal check: Silicon's own check of the precondition of `inc`
+212	call.precondition	internal	tests/memory/fnptr_tab_struct_array_init.c	19	8	internal check: Silicon's own check of the precondition of `int (int)`
+215	assert.failed	internal	tests/memory/fnptr_tab_struct_array_init.c	19	8	control may reach the end of `int (int)` without returning a value

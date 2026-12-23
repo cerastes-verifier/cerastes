@@ -1,0 +1,230 @@
+// an array of pointers to functions, automatic: zero is null, stores, a call at a symbolic index
+// expect: verified
+// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
+
+// the memory model (decision 0032 item 5, decision 0028 item 2): one value field and one flag field per cell type, the liveness cell
+field v_fn_1_int_x20_x28int_x29: Int
+field d_fn_1_int_x20_x28int_x29: Bool
+field lv: Bool
+
+// cerastes:domain-ok 0028
+domain Block {
+  function loc(b: Block, i: Int): Ref
+  function len(b: Block): Int
+  function block_of(r: Ref): Block
+  function offset_of(r: Ref): Int
+  function member(r: Ref, k: Int): Block
+  function parent_of(b: Block): Ref
+  function index_of(b: Block): Int
+  function lvloc(b: Block): Ref
+  // cerastes:axiom-ok 0033
+  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
+  // cerastes:axiom-ok 0034
+  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
+  // cerastes:axiom-ok 0035
+  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
+  // cerastes:axiom-ok 0036
+  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
+}
+
+// cerastes:trusted-contract allocation of an automatic array of pointer to `int (int)` with n elements (n >= 1): a fresh block of n slots, every element uninitialized, the block's liveness token; full permission to both fields of every slot in [0, n), each its own quantifier over the absolute slot (decision 0059 item 3)
+method alloc_arr_fn_1_int_x20_x28int_x29(n: Int) returns (r: Ref)
+  requires 1 <= n
+  ensures ((r != null) && (r == loc(block_of(r), 0))) && (len(block_of(r)) == n)
+  ensures (lvloc(block_of(r)) == loc(block_of(r), (-2))) && acc(lvloc(block_of(r)).lv)
+  ensures forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> acc(loc(block_of(r), k).v_fn_1_int_x20_x28int_x29)
+  ensures forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> acc(loc(block_of(r), k).d_fn_1_int_x20_x28int_x29)
+  ensures forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> (!loc(block_of(r), k).d_fn_1_int_x20_x28int_x29)
+  decreases _
+
+// cerastes:trusted-contract the static-object part of an array initializer: it takes and returns the same permissions and ensures every element zero and initialized (decision 0059 item 3)
+method zero_arr_fn_1_int_x20_x28int_x29(r: Ref, n: Int)
+  requires ((1 <= n) && (r == loc(block_of(r), 0))) && (len(block_of(r)) == n)
+  requires forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> acc(loc(block_of(r), k).v_fn_1_int_x20_x28int_x29)
+  requires forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> acc(loc(block_of(r), k).d_fn_1_int_x20_x28int_x29)
+  ensures forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> acc(loc(block_of(r), k).v_fn_1_int_x20_x28int_x29)
+  ensures forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> acc(loc(block_of(r), k).d_fn_1_int_x20_x28int_x29)
+  ensures forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> (loc(block_of(r), k).v_fn_1_int_x20_x28int_x29 == 0)
+  ensures forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> loc(block_of(r), k).d_fn_1_int_x20_x28int_x29
+  decreases _
+
+// C/C++ contract type `int (int)`: a function this unit did not convert
+// cerastes:trusted-contract a function this unit did not convert to `int (int)`: another unit's proof
+method fnptr_ext_1(p_a0__0: Int, p_fp__1: Int) returns (res: Int)
+  requires ((-2147483648) <= p_a0__0) && (p_a0__0 <= 2147483647)
+  requires (p_a0__0 >= 0) && (p_a0__0 <= 100) // cerastes:type-clause
+  ensures ((-2147483648) <= res) && (res <= 2147483647)
+  ensures (p_a0__0 <= res) && (res <= 200) // cerastes:type-clause
+  decreases _
+
+// C/C++ contract type `int (int)`: the dispatcher
+method fnptr_call_1(p_a0__0: Int, p_fp__1: Int) returns (res: Int)
+  requires ((-2147483648) <= p_a0__0) && (p_a0__0 <= 2147483647)
+  requires (p_a0__0 >= 0) && (p_a0__0 <= 100) // cerastes:type-clause
+  requires p_fp__1 != 0
+  ensures ((-2147483648) <= res) && (res <= 2147483647)
+  ensures (p_a0__0 <= res) && (res <= 200) // cerastes:type-clause
+  decreases
+{
+  var v_a0__0: Int
+  var v_fp__1: Int
+  var t__0: Int
+  var t__1: Int
+  var t__2: Int
+  v_a0__0 := p_a0__0
+  v_fp__1 := p_fp__1
+  if (v_fp__1 == 1) {
+    assert (v_a0__0 >= 0) && (v_a0__0 <= 1000)
+    t__0 := f_inc__2(v_a0__0)
+    res := t__0
+    assert (p_a0__0 <= res) && (res <= 200)
+    goto l_end
+  }
+  if (v_fp__1 == 2) {
+    assert (v_a0__0 >= 0) && (v_a0__0 <= 1000)
+    t__1 := f_other__3(v_a0__0)
+    res := t__1
+    assert (p_a0__0 <= res) && (res <= 200)
+    goto l_end
+  }
+  assert (v_a0__0 >= 0) && (v_a0__0 <= 100)
+  t__2 := fnptr_ext_1(v_a0__0, v_fp__1)
+  res := t__2
+  assert (p_a0__0 <= res) && (res <= 200)
+  goto l_end
+  assert false
+  label l_end
+}
+
+// C/C++ function `inc`
+method f_inc__2(p_x__0: Int) returns (res: Int)
+  requires ((-2147483648) <= p_x__0) && (p_x__0 <= 2147483647)
+  requires (p_x__0 >= 0) && (p_x__0 <= 1000)
+  ensures ((-2147483648) <= res) && (res <= 2147483647)
+  ensures res == (p_x__0 + 1)
+  decreases
+{
+  var v_x__0: Int
+  v_x__0 := p_x__0
+  assert !(((v_x__0 + 1) < (-2147483648)) || (2147483647 < (v_x__0 + 1)))
+  res := v_x__0 + 1
+  assert res == (p_x__0 + 1)
+  goto l_end
+  assert false
+  label l_end
+}
+
+// C/C++ function `other`
+method f_other__3(p_x__0: Int) returns (res: Int)
+  requires ((-2147483648) <= p_x__0) && (p_x__0 <= 2147483647)
+  requires (p_x__0 >= 0) && (p_x__0 <= 1000)
+  ensures ((-2147483648) <= res) && (res <= 2147483647)
+  ensures res == (p_x__0 + 1)
+  decreases
+{
+  var v_x__0: Int
+  v_x__0 := p_x__0
+  assert !(((v_x__0 + 1) < (-2147483648)) || (2147483647 < (v_x__0 + 1)))
+  res := v_x__0 + 1
+  assert res == (p_x__0 + 1)
+  goto l_end
+  assert false
+  label l_end
+}
+
+// C/C++ function `run`
+method f_run__4(p_i__0: Int) returns (res: Int)
+  requires ((-2147483648) <= p_i__0) && (p_i__0 <= 2147483647)
+  requires (p_i__0 >= 0) && (p_i__0 <= 2)
+  ensures ((-2147483648) <= res) && (res <= 2147483647)
+  decreases
+{
+  var v_i__0: Int
+  var v_t__1: Ref
+  var v_r__2: Int
+  var t__0: Ref
+  var t__1: Ref
+  var t__2: Int
+  v_i__0 := p_i__0
+  v_t__1 := alloc_arr_fn_1_int_x20_x28int_x29(3)
+  zero_arr_fn_1_int_x20_x28int_x29(v_t__1, 3)
+  assert !(((offset_of(v_t__1) + 0) < 0) || (len(block_of(v_t__1)) <= (offset_of(v_t__1) + 0)))
+  t__0 := loc(block_of(v_t__1), offset_of(v_t__1) + 0)
+  assert !((perm(t__0.v_fn_1_int_x20_x28int_x29) != write) || (perm(t__0.d_fn_1_int_x20_x28int_x29) != write))
+  t__0.v_fn_1_int_x20_x28int_x29 := 1
+  t__0.d_fn_1_int_x20_x28int_x29 := true
+  assert !(((offset_of(v_t__1) + 2) < 0) || (len(block_of(v_t__1)) <= (offset_of(v_t__1) + 2)))
+  t__1 := loc(block_of(v_t__1), offset_of(v_t__1) + 2)
+  assert !((perm(t__1.v_fn_1_int_x20_x28int_x29) != write) || (perm(t__1.d_fn_1_int_x20_x28int_x29) != write))
+  t__1.v_fn_1_int_x20_x28int_x29 := 2
+  t__1.d_fn_1_int_x20_x28int_x29 := true
+  assert !(((offset_of(v_t__1) + v_i__0) < 0) || (len(block_of(v_t__1)) <= (offset_of(v_t__1) + v_i__0)))
+  assert perm(loc(block_of(v_t__1), offset_of(v_t__1) + v_i__0).v_fn_1_int_x20_x28int_x29) > none
+  assert loc(block_of(v_t__1), offset_of(v_t__1) + v_i__0).d_fn_1_int_x20_x28int_x29
+  if (loc(block_of(v_t__1), offset_of(v_t__1) + v_i__0).v_fn_1_int_x20_x28int_x29 != 0) {
+    assert !(((offset_of(v_t__1) + v_i__0) < 0) || (len(block_of(v_t__1)) <= (offset_of(v_t__1) + v_i__0)))
+    assert perm(loc(block_of(v_t__1), offset_of(v_t__1) + v_i__0).v_fn_1_int_x20_x28int_x29) > none
+    assert loc(block_of(v_t__1), offset_of(v_t__1) + v_i__0).d_fn_1_int_x20_x28int_x29
+    assert (1 >= 0) && (1 <= 100)
+    assert loc(block_of(v_t__1), offset_of(v_t__1) + v_i__0).v_fn_1_int_x20_x28int_x29 != 0
+    t__2 := fnptr_call_1(1, loc(block_of(v_t__1), offset_of(v_t__1) + v_i__0).v_fn_1_int_x20_x28int_x29)
+    v_r__2 := t__2
+    assert (v_r__2 >= 1) && (v_r__2 <= 200)
+  }
+  assert !(((offset_of(v_t__1) + 1) < 0) || (len(block_of(v_t__1)) <= (offset_of(v_t__1) + 1)))
+  assert perm(loc(block_of(v_t__1), offset_of(v_t__1) + 1).v_fn_1_int_x20_x28int_x29) > none
+  assert loc(block_of(v_t__1), offset_of(v_t__1) + 1).d_fn_1_int_x20_x28int_x29
+  assert loc(block_of(v_t__1), offset_of(v_t__1) + 1).v_fn_1_int_x20_x28int_x29 == 0
+  res := 0
+  assert forall k: Int :: { loc(block_of(v_t__1), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(v_t__1), k).v_fn_1_int_x20_x28int_x29)
+  assert forall k: Int :: { loc(block_of(v_t__1), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(v_t__1), k).d_fn_1_int_x20_x28int_x29)
+  assert perm(lvloc(block_of(v_t__1)).lv) == write
+  exhale forall k: Int :: { loc(block_of(v_t__1), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(v_t__1), k).v_fn_1_int_x20_x28int_x29)
+  exhale forall k: Int :: { loc(block_of(v_t__1), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(v_t__1), k).d_fn_1_int_x20_x28int_x29)
+  exhale acc(lvloc(block_of(v_t__1)).lv)
+  goto l_end
+  assert forall k: Int :: { loc(block_of(v_t__1), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(v_t__1), k).v_fn_1_int_x20_x28int_x29)
+  assert forall k: Int :: { loc(block_of(v_t__1), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(v_t__1), k).d_fn_1_int_x20_x28int_x29)
+  assert perm(lvloc(block_of(v_t__1)).lv) == write
+  exhale forall k: Int :: { loc(block_of(v_t__1), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(v_t__1), k).v_fn_1_int_x20_x28int_x29)
+  exhale forall k: Int :: { loc(block_of(v_t__1), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(v_t__1), k).d_fn_1_int_x20_x28int_x29)
+  exhale acc(lvloc(block_of(v_t__1)).lv)
+  assert false
+  label l_end
+}
+
+// well-formedness of the contract of C/C++ function `int (int)`
+method fnptr_ext_1__wf(p_a0__0: Int, p_fp__1: Int, res: Int)
+  requires ((-2147483648) <= p_a0__0) && (p_a0__0 <= 2147483647)
+  requires ((-2147483648) <= res) && (res <= 2147483647)
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
+
+// well-formedness of the contract of C/C++ function `inc`
+method f_inc__2__wf(p_x__0: Int, res: Int)
+  requires ((-2147483648) <= p_x__0) && (p_x__0 <= 2147483647)
+  requires ((-2147483648) <= res) && (res <= 2147483647)
+  decreases
+{
+  assert ((p_x__0 >= 0) && (p_x__0 <= 1000)) ==> (!(((p_x__0 + 1) < (-2147483648)) || (2147483647 < (p_x__0 + 1))))
+}
+
+// well-formedness of the contract of C/C++ function `other`
+method f_other__3__wf(p_x__0: Int, res: Int)
+  requires ((-2147483648) <= p_x__0) && (p_x__0 <= 2147483647)
+  requires ((-2147483648) <= res) && (res <= 2147483647)
+  decreases
+{
+  assert ((p_x__0 >= 0) && (p_x__0 <= 1000)) ==> (!(((p_x__0 + 1) < (-2147483648)) || (2147483647 < (p_x__0 + 1))))
+}
+
+// well-formedness of the contract of C/C++ function `run`
+method f_run__4__wf(p_i__0: Int, res: Int)
+  requires ((-2147483648) <= p_i__0) && (p_i__0 <= 2147483647)
+  requires ((-2147483648) <= res) && (res <= 2147483647)
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
