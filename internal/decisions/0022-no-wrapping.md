@@ -115,6 +115,11 @@ type 0010 item 6 gives and converts the result back.
        through `constant_value`, which rejects that shape.
    - **Defence in depth.** The arm of `enum_case_value` for a constant without `expr` now rejects one with an
      `orig_type` before delegating to `constant_value`, which already rejects it, so the check is redundant.
+   - **Preprocessing conditions** (question 1021, 2026-12-23). The rule of item 1 holds in `#if` and `#elif` too, where no encoder looks: the front end's diagnostic
+     `pp_value_wraps` (fork commit of record 0001's pin `cerastes-1021`; the table of its cases: `internal/pending/m5b/s2/tables/table-TI.md`) is an error in verify mode: an unsigned or signed
+     operation whose result does not fit, unary minus of a nonzero unsigned value, `INTMAX_MIN % -1`, a left shift of a negative value or into the sign bit, a count not less than the width, a
+     conversion that changes the value (`-1 > 0u`). (A literal that does not fit its type is not reported by it: record 0011 item 4 (d) refuses those, with an error of cerastes's own.) An operand that is not evaluated (`0 && ...`) reports nothing. Most of these had no diagnostic at all before. It also closes an unsound form: the front end's
+     width there is not always the compilers' (record 0011 item 4 (k)).
 4. **A constant that fits needs no check.** A conversion into an unsigned integer type that is not an enumeration,
    whose operand is an integer constant (a VIR `Const`) whose value lies in the target's range, emits no obligation.
    This avoids a trivial assert for the `1` of `u++` and `u += 1`. It is sound whatever the constant's provenance: it

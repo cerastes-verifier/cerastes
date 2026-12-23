@@ -11,6 +11,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -25,6 +26,8 @@
 #include "report.h"
 #include "silicon.h"
 #include "silicon_output.h"
+#include "tool_paths.h"
+#include "two_readings.h"
 #include "vir.h"
 #include "verify_config.h"
 
@@ -2132,6 +2135,245 @@ void test_evaluated_otherwise(Checks& c)
          "one plain string literal in parentheses; another pragma");
 }
 
+// ---- 0011 item 4: the two readings of a program are the same tokens (question 1020) --------------------
+
+void test_two_readings(Checks& c)
+{
+    // the line markers of one primary file
+    const std::string head {"# 1 \"p.c\"\n"};
+    auto same = [&](const std::string& a, const std::string& e, const std::string& what, bool cplusplus = true)
+    {
+        const std::optional<ReadingDifference> d {compare_readings(head + a, head + e, cplusplus, "h/cerastes.h")};
+        c.expect(!d, "two readings, the same: " + what + (d ? " (" + d->what + ")" : std::string()));
+    };
+    auto differ = [&](const std::string& a, const std::string& e, const std::string& piece, const std::string& what,
+                      bool cplusplus = true)
+    {
+        const std::optional<ReadingDifference> d {compare_readings(head + a, head + e, cplusplus, "h/cerastes.h")};
+        c.expect(d && d->what.find(piece) != std::string::npos,
+                 "two readings, refused: " + what + (d ? " (" + d->what + ")" : std::string(" (the same)")));
+    };
+
+    // the groups of the macros, whatever their arguments hold
+    same("[[cerastes::requires(x > 0)]] [[cerastes::ensures(r, r == x)]] int f(int x);\n", "int f(int x);\n",
+         "two contract groups");
+    same("[[cerastes::predicate]] inline bool P(int* p) { return true; }\n", "inline bool P(int* p) { return true; }\n",
+         "a group with no argument");
+    same("int a[3]; [[cerastes::requires(a[b[1]] == c[d[e[0]]])]] int f() { return a[b[1]]; }\n",
+         "int a[3]; int f() { return a[b[1]]; }\n", "`a[b[1]]` in a contract and in code");
+    same("[[cerastes::requires([](int i) { return v[i] > 0; }(0))]] void f();\n", "void f();\n",
+         "a lambda in a contract");
+    same("[[cerastes::check(g(R\"(]] ) )\"))]] ; const char* s = R\"x(\n#not a directive ]]\n)x\";\n",
+         "; const char* s = R\"x(\n#not a directive ]]\n)x\";\n", "raw strings with `]]`, `)` and a `#` line");
+    same("[ [ cerastes :: check ( 1 ) ] ] ;\n", ";\n", "a group written with blanks");
+
+    // a group written by hand stands in both readings and is taken away from both
+    same("[[cerastes::check(1)]] int x;\n", "[[cerastes::check(1)]] int x;\n", "a group written by hand");
+    same("[[cerastes::check(1), gnu::unused]] int x;\n", "[[cerastes::check(1), gnu::unused]] int x;\n",
+         "a list written by hand, kept in both");
+    differ("[[cerastes::check(1), maybe_unused]] int x;\n", "[[cerastes::check(1), gnu::constructor]] int x;\n",
+           "maybe_unused", "another attribute beside the annotation in one list");
+
+    // the `;` of CERASTES_LEMMA, behind its anchor only
+    same("static_assert(1, \"cerastes lemma\"); [[cerastes::ghost(int l(void);)]]; int a;\n",
+         "static_assert(1, \"cerastes lemma\"); int a;\n", "a lemma in C");
+    same("static_assert(true, \"cerastes lemma\"); [[cerastes::ghost(void l() {})]]; ; int a;\n",
+         "static_assert(true, \"cerastes lemma\"); ; int a;\n", "a lemma in C++ with a `;` of its own");
+    same("void f() { [[cerastes::ghost(int g = 1;)]]; }\n", "void f() { ; }\n", "a ghost statement keeps its `;`");
+    differ("int a; [[cerastes::ghost(int g;)]]; int b;\n", "int a; int b;\n", "cerastes reads \"; int b ;\"",
+           "a `;` behind no anchor");
+
+    // cerastes_unfolding's first operand and comma, nested ones too
+    same("return (cerastes_unfolding_(P(p)), (p->v));\n", "return (p->v);\n", "an unfolding");
+    same("return (cerastes_unfolding_(P(p)), ((cerastes_unfolding_(Q(p->n, a[1])), (p->n->v)) + 1));\n",
+         "return ((p->n->v) + 1);\n", "an unfolding in an unfolding");
+    differ("return (p->v);\n", "return (cerastes_unfolding_(evil()), (p->v));\n", "another compiler reads",
+           "a call of cerastes_unfolding_ that only the other compiler reads");
+
+    // the header's guard: its own spelling for the language, where the header's text stands, in the erased reading only
+    {
+        const std::string message {
+            "\"cerastes.h: the cerastes front end is running (__CERASTES__ is defined) but the cerastes attributes are not "
+            "available (check that __cplusplus, __STDC_VERSION__ and __has_cpp_attribute / __has_c_attribute were not "
+            "changed); contracts would be dropped\""};
+        auto in_header = [](const std::string& declaration)
+        {
+            return "# 1 \"h/cerastes.h\"\n" + declaration + "\n# 2 \"p.c\"\nint a;\n";
+        };
+        const std::string annotated {in_header("")};
+        const std::string c_guard {"_Static_assert(0, " + message + ");"};
+        const std::string cpp_guard {"static_assert(false, " + message + ");"};
+        same(annotated, in_header(c_guard), "the header's guard in C", false);
+        same(annotated, in_header(cpp_guard), "the header's guard in C++");
+        differ(annotated, in_header(cpp_guard), "static_assert", "C++'s spelling of the guard in C", false);
+        differ(annotated, in_header(c_guard), "_Static_assert", "C's spelling of the guard in C++");
+        differ(annotated, in_header("_Static_assert(false, " + message + ");"), "_Static_assert",
+               "a spelling the header does not write", false);
+        differ(annotated, in_header("_Static_assert(0, \"another\");"), "_Static_assert", "another static assertion",
+               false);
+        differ("int a;\n", c_guard + " int a;\n", "_Static_assert", "the guard's text outside the header", false);
+    }
+
+    // a `#` line inside what would be taken away
+    differ("[[cerastes::check(\n#pragma pack(1)\n1)]] ;\n", ";\n", "inside an annotation", "a pragma inside a group");
+    differ("[[cerastes::check(1)]] ;\n", "[[cerastes::check(\n#pragma pack(1)\n1)]] ;\n", "inside an annotation",
+           "a pragma inside a group of the other compiler's");
+    differ("return (cerastes_unfolding_(\n#pragma pack(1)\nP(p)), (p->v));\n", "return (p->v);\n",
+           "inside an annotation", "a pragma inside an unfolding's predicate");
+    differ("[[cerastes::check(_Pragma(\"pack(1)\") 1)]] ;\n", ";\n", "inside an annotation",
+           "a `_Pragma` in an annotation's argument");
+    differ("return (cerastes_unfolding_(_Pragma(\"pack(1)\") P(p)), (p->v));\n", "return (p->v);\n",
+           "inside an annotation", "a `_Pragma` in an unfolding's predicate");
+    same("_Pragma(\"pack(1)\") int a;\n", "_Pragma(\"pack(1)\") int a;\n", "a `_Pragma` outside, in both");
+    differ("\n#pragma pack(1)\nint a;\n", "int a;\n", "#pragma pack(1)", "a pragma that only cerastes reads");
+    same("\n#pragma once\nint a;\n", "#pragma once\n\n\nint a;\n", "one pragma, at two places of the output");
+
+    // groups that do not close, literals that do not end
+    differ("[[cerastes::check(f(1)]] ;\n", ";\n", "does not close", "an unbalanced group");
+    differ("[[cerastes::check(1]] ;\n", ";\n", "does not close", "a group closed by the wrong bracket");
+    differ("int a = '1;\n", "int a = '1;\n", "cannot be split into tokens", "an unterminated literal");
+
+    // tokens, not text
+    differ("x = - -1;\n", "x = --1;\n", "cerastes reads", "`- -` and `--`");
+    differ("return sizeof\xc3\xa9;\n", "return sizeof \xc3\xa9;\n", "cerastes reads",
+           "one name and two, a byte above ASCII at the joint");
+    differ("auto s = \"a\"\\u00e9;\n", "auto s = \"a\" \\u00e9;\n", "cerastes reads",
+           "a suffix that is a universal character name");
+    differ("int c\\u{e9};\n", "int c \\u{e9};\n", "cerastes reads", "a delimited universal character name in a name");
+    differ("int a \\ b;\n", "int a \\ b;\n", "cannot be split into tokens", "a stray backslash");
+    same("x = 1'000'000 + 0x1p+2 + 1.e-3 + u8\"a\" L'b';\n", "x  =  1'000'000+0x1p+2+1.e-3 + u8\"a\"  L'b' ;\n",
+         "digit separators, hexadecimal floats and prefixed literals");
+    differ("auto s = \"a\"sv;\n", "auto s = \"a\" sv;\n", "cerastes reads", "a user-defined literal's suffix");
+    same("x = \"a\"PRIx;\n", "x = \"a\" PRIx;\n", "a name after a literal in C", false);
+    differ("return 1 + 1;\n", "return 1;\n", "cerastes reads \"+ 1 ;\" here and another compiler reads \";\"",
+           "the report's text");
+    differ("int a; int b;\n", "int a;\n", "the end of the program", "one reading ends first");
+
+    // the line of the annotated reading
+    {
+        const std::optional<ReadingDifference> d {
+            compare_readings("# 1 \"p.c\"\n\n# 7 \"h.h\"\nint a;\n# 3 \"p.c\"\nint b = 2;\n",
+                             "# 1 \"p.c\"\n\n# 7 \"h.h\"\nint a;\n# 3 \"p.c\"\nint b = 3;\n", false, "")};
+        c.expect(d && d->file == "p.c" && d->line == 3U && d->token == "2" && !d->literals,
+                 "two readings: the difference is at the annotated reading's file and line");
+        const std::optional<ReadingDifference> t {
+            compare_readings("# 1 \"p.c\"\nf(\"10:00:00\");\n", "# 1 \"p.c\"\nf(\"10:00:01\");\n", false, "")};
+        c.expect(t && t->literals, "two readings: two literals that differ are marked (__TIME__)");
+    }
+
+    // a file that only the other compiler reads is one that no check of cerastes has read
+    {
+        const std::string with {"# 1 \"p.c\"\n# 1 \"x.h\"\n# 2 \"p.c\"\nint a;\n"};
+        const std::string without {"# 1 \"p.c\"\n\nint a;\n"};
+        const std::optional<ReadingDifference> d {compare_readings(without, with, false, "")};
+        c.expect(d && d->file == "p.c" && d->what.find("x.h") != std::string::npos,
+                 "two readings: a file that only the other compiler reads is refused");
+        c.expect(!compare_readings(with, without, false, ""),
+                 "two readings: a file that only cerastes reads is accepted");
+        // the include on line 12, after directive lines that the output does not hold: the includer is named again at line 13
+        const std::optional<ReadingDifference> at {compare_readings(
+            without, "# 1 \"p.c\"\nint a;\n# 1 \"x.h\"\n# 1 \"y.h\"\n# 4 \"x.h\"\n# 13 \"p.c\"\n", false, "")};
+        c.expect(at && at->file == "p.c" && at->line == 12U,
+                 "two readings: an unread file is reported at its `#include`");
+    }
+}
+
+// The front end's output shows every token boundary that a macro expansion makes (--separate_pp_tokens), and tokenize takes it
+// there: each pair of spellings, both from expansions (`ID(T1)ID(T2)`) and one followed by source text (`ID(T1)y`), comes out
+// of the front end as the two tokens.
+void test_reading_tokens(Checks& c, bool cplusplus)
+{
+    std::vector<std::string> spellings {
+        "a",   "\xc3\xa9", "a\xc3\xa9", "\\u00e9", "a\\u00e9", "$x",     "_",       "sizeof", "R",    "L",
+        "u",   "U",        "u8",        "0",       "1",        "1.",     ".5",      "0x1p",   "1e+3", "1'000",
+        "'c'", "L'c'",     "u'c'",      "u8'c'",   "\"s\"",    "L\"s\"", "u8\"s\"", "(",      ")",    "[",
+        "]",   "{",        "}",         ";",       ",",        ".",      "->",      "++",     "--",   "&",
+        "*",   "+",        "-",         "~",       "!",        "/",      "%",       "<<",     ">>",   "<",
+        ">",   "<=",       ">=",        "==",      "!=",       "^",      "|",       "&&",     "||",   "?",
+        ":",   "::",       "...",       "=",       "*=",       "/=",     "%=",      "+=",     "-=",   "<<=",
+        ">>=", "&=",       "^=",        "|=",      "#",        "<:",     ":>",      "<%",     "%>",   "%:"};
+    if (cplusplus)
+    {
+        spellings.insert(spellings.end(), {"->*", ".*", "<=>", "R\"(s)\"", "\"s\"_x", "'c'_x", "\"s\"sv"});
+    }
+    std::string source {"#define ID(x) x\n"};
+    for (size_t i {0U}; i < spellings.size(); ++i)
+    {
+        source += "#define T" + std::to_string(i) + " " + spellings[i] + "\n";
+    }
+    std::vector<std::string> expected;
+    std::vector<std::string> lines; // for the message: the spellings of each line
+    for (size_t i {0U}; i < spellings.size(); ++i)
+    {
+        for (size_t j {0U}; j < spellings.size(); ++j)
+        {
+            const std::string first {"T" + std::to_string(i)};
+            source += ";ID(" + first + ")ID(T" + std::to_string(j) + ");\n";
+            source += ";ID(" + first + ")" + spellings[j] + ";\n";
+            for (int form {0}; form < 2; ++form)
+            {
+                expected.insert(expected.end(), {";", spellings[i], spellings[j], ";"});
+                lines.push_back("`" + spellings[i] + "` then `" + spellings[j] + "`" +
+                                (form == 0 ? "" : " in the source"));
+            }
+        }
+    }
+    const std::string what {std::string("two readings: the tokens of the front end's output in ") +
+                            (cplusplus ? "C++" : "C")};
+    char dir[] {"/tmp/cerastes-selftest-XXXXXX"};
+    if (::mkdtemp(dir) == nullptr)
+    {
+        c.expect(false, what + " (no temporary directory)");
+        return;
+    }
+    const std::string file {std::string(dir) + (cplusplus ? "/pairs.cpp" : "/pairs.c")};
+    std::ofstream(file, std::ios::binary) << source;
+    {
+        TwoReadings readings;
+        std::string why;
+        const std::vector<std::string> edg {"cerastes", std::string("--clang_version=") + CERASTES_TOOL_CLANG_VERSION,
+                                            cplusplus ? "--c++20" : "--c23", file};
+        const bool started {readings.start(edg, file, cplusplus, "", why)};
+        const ReadingsResult r {started ? readings.finish() : ReadingsResult {3, why}};
+        const std::optional<std::string> output {readings.output(/*erased=*/true)};
+        std::optional<std::vector<std::string>> tokens {output ? reading_tokens(*output, cplusplus) : std::nullopt};
+        // the front end writes a name that stands in a replacement list with universal character names: one spelling for both
+        auto by_code_points = [](std::vector<std::string>& v)
+        {
+            for (std::string& token : v)
+            {
+                for (size_t at {token.find("\xc3\xa9")}; at != std::string::npos; at = token.find("\xc3\xa9", at))
+                {
+                    token.replace(at, 2U, "\\u00e9");
+                }
+            }
+        };
+        by_code_points(expected);
+        if (tokens)
+        {
+            by_code_points(*tokens);
+        }
+        std::string problem {r.exit_code == 0 ? std::string() : r.err};
+        if (problem.empty() && !tokens)
+        {
+            problem = "the output cannot be split";
+        }
+        if (problem.empty() && *tokens != expected)
+        {
+            size_t k {0U};
+            while (k < tokens->size() && k < expected.size() && (*tokens)[k] == expected[k])
+            {
+                ++k;
+            }
+            problem = "first difference at " + (k / 4U < lines.size() ? lines[k / 4U] : std::string("the end")) +
+                      ": `" + (k < tokens->size() ? (*tokens)[k] : std::string()) + "`";
+        }
+        c.expect(problem.empty(), what + (problem.empty() ? std::string() : " (" + problem + ")"));
+    }
+    std::error_code ec;
+    std::filesystem::remove_all(dir, ec);
+}
+
 int run_selftest(const SiliconTools& tools)
 {
     Checks c;
@@ -2140,6 +2382,9 @@ int run_selftest(const SiliconTools& tools)
     test_config_macros(c);
     test_ambiguous_source_text(c);
     test_evaluated_otherwise(c);
+    test_two_readings(c);
+    test_reading_tokens(c, /*cplusplus=*/false);
+    test_reading_tokens(c, /*cplusplus=*/true);
     test_silicon_output(c);
     test_report(c);
     test_marked_rows(c);
