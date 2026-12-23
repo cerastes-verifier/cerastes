@@ -10022,7 +10022,11 @@ def lint_scope_exits(src: Source, decls: list[Decl], add: Callable[[int, str], N
                 add(n, f"the exit's `exhale` of the liveness cell of `{x}` is not directly preceded by the exhales of its rows (decision 0064 item 6: every way out exhales "
                        "exactly what the allocation gave)")
         end_label = next((n for n in range(d.end_line, d.line - 1, -1) if END_LABEL_RE.match(src.code[n - 1])), None)
+        landings = return_landings(src, d)[0]
         for x, (at, _count, _want) in allocs.items():
+            if landings is not None:
+                _landing_scope_exits(src, d, x, at, landings, add)
+                continue
             if end_label is None:
                 # a hand-written method (no `label l_end`): a path that never leaves has an `assert false` and no exit
                 never = any("assert false" in src.code[k - 1] for k in range(d.line, d.end_line + 1))
@@ -10057,6 +10061,49 @@ def lint_scope_exits(src: Source, decls: list[Decl], add: Callable[[int, str], N
                            "(decision 0064 item 6: every way out exhales exactly what the allocation gave)")
                 have = False
                 seen_goto = seen_goto or is_goto
+
+
+def _landing_scope_exits(src: Source, d: Decl, x: str, at: int, landings: Landings, add: Callable[[int, str], None]) -> None:
+    """The scope exits of the array `x` (allocated at line `at`) in a method with landings (record 0038 item 9a): up to the fall-through's `goto l_end` each `return` in place needs the exit as before (a jump
+    to a landing needs and resets nothing); the fall-through needs an exit that no jump leaves behind, on the way to the end of `x`'s block or to the `goto l_end` (there, unless the fall-through ends in `assert
+    false` after a `return`: the end of an inner block is not the fall-through's); and a landing exhales `x`'s liveness cell exactly once when `x` is in scope at its jump, and not at all otherwise."""
+    chains = block_chains(src, d)
+    exits = [n for n in range(at + 1, d.end_line + 1) if (m := LIVE_EXHALE_RE.match(src.code[n - 1])) is not None and m.group("v") == x]
+
+    def left_before(pt: int) -> bool:
+        """An exit on the way to `pt` (in a block that encloses `pt`) that no `goto` of its own block follows: the block of `x` has ended (a block-end exit)."""
+        return any(n < pt and chains[n] == chains[pt][:len(chains[n])]
+                   and not any(chains[g] == chains[n] and src.code[g - 1].strip().startswith("goto ") for g in range(n + 1, pt)) for n in exits)
+
+    def missing(n: int, where: str) -> None:
+        add(n, f"the array `{x}` allocated at line {at} is not exhaled before {where}: the exit's exhale of its liveness cell is missing (decision 0064 item 6: every way out exhales exactly what the "
+               "allocation gave)")
+
+    have = returned = False
+    for n in range(at + 1, landings.fall):
+        if n in exits:
+            have = True
+        elif GOTO_END_RE.match(src.code[n - 1]) is not None:
+            if not have:
+                missing(n, "this `goto l_end`")
+            have, returned = False, True
+        elif LANDING_GOTO_RE.match(src.code[n - 1]) is not None:
+            returned = True
+    above = next((src.code[n - 1].strip() for n in range(landings.fall - 1, at, -1) if src.code[n - 1].strip()), "")
+    if chains[landings.fall][:len(chains[at])] == chains[at]:
+        pt = landings.fall
+    else:
+        pt = next(n for n in range(at + 1, d.end_line + 1) if chains[n][:len(chains[at])] != chains[at]) - 1
+    if not (pt == landings.fall and returned and above == "assert false") and not left_before(pt):
+        missing(landings.fall, "this `goto l_end`")
+    for k, jump, label, end in landings.items:
+        live = at < jump and chains[jump][:len(chains[at])] == chains[at] and not left_before(jump)
+        here = [n for n in exits if label < n < end]
+        if live and not here:
+            missing(end, "this `goto l_end`")
+        elif len(here) > (1 if live else 0):
+            add(here[-1], f"the landing `l_ret__{k}` exhales the liveness cell of the array `{x}` (allocated at line {at}) " + ("twice" if live else "although it is not in scope at its jump")
+                          + " (decision 0064 item 6: every way out exhales exactly what the allocation gave)")
 
 
 # Decision 0064 item 7: the length facts a range atom over structures states are tied to the leaves its permission rows name.  In a method's `requires` or
@@ -20517,6 +20564,16 @@ def _lit_return_kind(code: str, table: dict[int, tuple[int, tuple[int, ...]]], d
     return None
 
 
+# What a `return`'s run of rows stands before; in a method with landings only its own `goto l_end` or the end label (record 0038 item 9a: rows left before `goto l_ret__<k>` are no return's rows).
+RETURN_FOLLOWER_RE = re.compile(r"^\s*(?:goto\s+[A-Za-z_$][\w$']*|label\s+l_end)\s*$")
+LANDING_FOLLOWER_RE = re.compile(r"^\s*(?:goto\s+l_end|label\s+l_end)\s*$")
+
+
+def _ends_the_fall_through(src: Source, d: Decl, landings: "Landings | None", ln: int) -> bool:
+    """`ln` is the fall-through's `goto l_end` of a method with landings and its path ends in `assert false`: no rows are due there."""
+    return landings is not None and ln == landings.fall and next((src.code[n - 1].strip() for n in range(ln - 1, d.body_line, -1) if src.code[n - 1].strip()), "") == "assert false"
+
+
 def _lit_return_rows(src: Source, d: Decl, want: list[int], table: dict[int, tuple[int, tuple[int, ...]]], d_share: int, out: LiteralRows, add: Callable[[int, str], None]) -> None:
     """The rows a holder asserts before its `ensures` at every `return` and at the end of its body (il-analyst-c3 report 1 item 6): for each literal the method holds, in id order, the value-permission row, the
     flag-permission row (both marked rows) and the liveness row, at the share `write / (L + 1)`, as the group rows of `program_start` say them.  Each maximal run of such lines in a body is exactly that sequence
@@ -20525,6 +20582,8 @@ def _lit_return_rows(src: Source, d: Decl, want: list[int], table: dict[int, tup
     end = d.end_line or d.line
     n = d.body_line + 1
     exits: set[int] = set()  # the lines a valid run stands right before: the `goto` of a return, `label l_end`
+    landings = return_landings(src, d)[0]
+    follower = RETURN_FOLLOWER_RE if landings is None else LANDING_FOLLOWER_RE
     while n <= end:
         if _lit_return_kind(src.code[n - 1], table, d_share) is None:
             n += 1
@@ -20545,7 +20604,7 @@ def _lit_return_rows(src: Source, d: Decl, want: list[int], table: dict[int, tup
         m = n
         while m <= end and src.code[m - 1].lstrip().startswith("assert "):
             m += 1
-        if m > end or re.match(r"^\s*(?:goto\s+[A-Za-z_$][\w$']*|label\s+l_end)\s*$", src.code[m - 1]) is None:
+        if m > end or follower.match(src.code[m - 1]) is None:
             add(start, f"`method {d.name}`: a holder's return rows stand just before the `goto` of a `return`, or before `label l_end` at the end of the body, among the `assert` rows of its postcondition (record 0075 item 10 (i), Amended after Audit C1)")
         else:
             exits.add(m)
@@ -20553,12 +20612,12 @@ def _lit_return_rows(src: Source, d: Decl, want: list[int], table: dict[int, tup
         return
     # every `return` (a `goto l_end`) of a holder, and its end of body unless it ends in `assert false` (a function that returns a value, a `noreturn` one), is preceded by its run (Audit CL, item 1)
     for ln in range(d.body_line + 1, end + 1):
-        if re.match(r"^\s*goto\s+l_end\s*$", src.code[ln - 1]) is not None and ln not in exits:
+        if re.match(r"^\s*goto\s+l_end\s*$", src.code[ln - 1]) is not None and ln not in exits and not _ends_the_fall_through(src, d, landings, ln):
             add(ln, f"`method {d.name}`: a `return` of a holder asserts the rows of the groups it holds first (here {want}), among the `assert` rows of its postcondition just before this `goto` (record 0075 item 10 (i), Amended after Audit C1)")
     labels = [ln for ln in range(d.body_line + 1, end + 1) if re.match(r"^\s*label\s+l_end\s*$", src.code[ln - 1]) is not None]
     if len(labels) != 1:
         add(d.line, f"`method {d.name}`: a holder's body ends in exactly one `label l_end` (record 0075 item 10 (i), Amended after Audit C1)")
-    else:
+    elif landings is None:
         above = next((x for x in range(labels[0] - 1, d.body_line, -1) if src.code[x - 1].strip()), 0)
         if labels[0] not in exits and (above == 0 or src.code[above - 1].strip() != "assert false"):
             add(labels[0], f"`method {d.name}`: the end of a holder's body asserts the rows of the groups it holds first (here {want}) unless it ends in `assert false` (record 0075 item 10 (i), Amended after Audit C1)")
@@ -20790,7 +20849,7 @@ RO_GROUP_HEAD_RE = re.compile(r"^forallk:Int::\{loc\((GB_[\w$']+)\(\),k\)\}\(\(0
 RO_GB_WORD_RE = re.compile(r"(?<![\w$'])GB_[\w$']*")
 RO_DIVISION_RE = re.compile(r"write\s*/")
 RO_LEND_TEXT = "cerastes cannot lend and hold one read-only array"
-RO_GOTO_TARGET_RE = re.compile(r"l_end|l_brk__[0-9]+|l_cont__[0-9]+|l_case__[0-9]+_[0-9]+|l_default__[0-9]+|l_user_[\w$']+__[0-9]+")
+RO_GOTO_TARGET_RE = re.compile(r"l_end|l_ret__[1-9][0-9]*|l_brk__[0-9]+|l_cont__[0-9]+|l_case__[0-9]+_[0-9]+|l_default__[0-9]+|l_user_[\w$']+__[0-9]+")
 RO_LVLOC_DISJUNCT_RE = re.compile(r"\(lvloc\(block_of\([A-Za-z_$][\w$']*\)\) == lvloc\(GB_[\w$']+\(\)\)\)")
 
 
@@ -21205,10 +21264,12 @@ def ro_body(src: Source, d: Decl, end: int, table: dict[str, ROBlock], tagged: l
         if gm is None:
             continue
         if RO_GOTO_TARGET_RE.fullmatch(gm.group(1)) is None:
-            add(n, f"`method {d.name}`: a `goto {gm.group(1)}`: the lowering jumps only to `l_end`, `l_brk__N`, `l_cont__N`, `l_case__N_M`, `l_default__N` and `l_user_<name>__N` (record 0075 item 11, lint-owner-c4 decision 1)")
+            add(n, f"`method {d.name}`: a `goto {gm.group(1)}`: the lowering jumps only to `l_end`, `l_ret__N`, `l_brk__N`, `l_cont__N`, `l_case__N_M`, `l_default__N` and `l_user_<name>__N` (record 0075 item 11, lint-owner-c4 decision 1)")
         elif labels_in.count(gm.group(1)) != 1:
             add(n, f"`method {d.name}`: a `goto {gm.group(1)}` whose label stands {labels_in.count(gm.group(1))} times in the body, not once (record 0075 item 11, lint-owner-c4 decision 1)")
     exits: set[int] = set()
+    landings = return_landings(src, d)[0]
+    follower = RETURN_FOLLOWER_RE if landings is None else LANDING_FOLLOWER_RE
     pending: list[tuple[int, list[str]]] = []  # the runs of rows that stand before a call and wait for it, in order (an expression of two calls asserts the rows of both first)
 
     def drop_pending() -> None:
@@ -21237,7 +21298,7 @@ def ro_body(src: Source, d: Decl, end: int, table: dict[str, ROBlock], tagged: l
             m = n
             while m <= end and src.code[m - 1].lstrip().startswith("assert "):
                 m += 1
-            if m <= end and re.match(r"^\s*(?:goto\s+[A-Za-z_$][\w$']*|label\s+l_end)\s*$", src.code[m - 1]) is not None:
+            if m <= end and follower.match(src.code[m - 1]) is not None:
                 exits.add(m)
                 if names != want:
                     add(start, f"`method {d.name}`: the rows at a return are those of the read-only blocks the method holds, in tag order (here {want}, found {names}; record 0075 item 11)" if not is_entry
@@ -21261,7 +21322,7 @@ def ro_body(src: Source, d: Decl, end: int, table: dict[str, ROBlock], tagged: l
     drop_pending()
     if want:
         for x in lines:
-            if re.match(r"^\s*goto\s+l_end\s*$", src.code[x - 1]) is not None and x not in exits:
+            if re.match(r"^\s*goto\s+l_end\s*$", src.code[x - 1]) is not None and x not in exits and not _ends_the_fall_through(src, d, landings, x):
                 add(x, f"`method {d.name}`: a `return` of a holder asserts the rows of the read-only groups it holds first (here {want}), among the `assert` rows of its postcondition just before this `goto` (record 0075 item 11)")
         labels = [x for x in lines if re.match(r"^\s*label\s+l_end\s*$", src.code[x - 1]) is not None]
         if len(labels) != 1:
@@ -21269,7 +21330,7 @@ def ro_body(src: Source, d: Decl, end: int, table: dict[str, ROBlock], tagged: l
             add(d.line, f"`method {d.name}`: a holder's body ends in exactly one `label l_end` (here {len(labels)}; record 0075 item 11, Audit CL3 B1)")
         elif not ro_label_is_last_at_top(src, d, labels[0], end):
             add(labels[0], f"`method {d.name}`: a holder's `label l_end` stands at the top level of its body, with only `assert` rows after it, so that every path ends through it (record 0075 item 11, Audit CL4 SF1)")
-        elif labels[0] not in exits:
+        elif landings is None and labels[0] not in exits:
             above = next((y for y in range(labels[0] - 1, d.body_line, -1) if src.code[y - 1].strip()), 0)
             if above == 0 or src.code[above - 1].strip() != "assert false":
                 add(labels[0], f"`method {d.name}`: the end of a holder's body asserts the rows of the read-only groups it holds first (here {want}) unless it ends in `assert false` (record 0075 item 11)")
@@ -22565,6 +22626,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     lint_pf_result_tags(src, decls, add)
     pf_requires = lint_pf_requires(src, decls, add)
     lint_jumps(src, decls, add)
+    lint_return_landings(full, decls, map_text, add)
     lint_flags(src, add)
     lint_remainders(src, decls, add)
     lint_allocations(src, decls, add)
@@ -22769,6 +22831,207 @@ def lint_termination_clauses(src: Source, decls: list[Decl], add: Callable[[int,
             if not any(DECREASES_LINE_RE.match(src.code[ln - 1]) for ln in range(lineno, body)):
                 add(lineno, "`while` loop without a `decreases` clause: Silicon checks termination only "
                             "where one is present (decision 0013 item 5)")
+
+
+# Record 0038, "Amended by S12", item 9a: the landings of the `return`s inside loops.  A method that names a landing's label anywhere is held to the whole shape.
+LANDING_WORD_RE = re.compile(r"(?<![\w$'])l_ret__[\w$']*")
+LANDING_GOTO_RE = re.compile(r"\s*goto\s+l_ret__(?P<k>[1-9][0-9]*)\s*\Z")
+LANDING_LABEL_RE = re.compile(r"  label l_ret__(?P<k>[1-9][0-9]*)\s*\Z")
+
+
+@dataclasses.dataclass
+class Landings:
+    fall: int  # the `goto l_end` that ends the fall-through, above the first landing
+    items: list[tuple[int, int, int, int]]  # (k, the line of `goto l_ret__k`, of `label l_ret__k`, of the landing's `goto l_end`), k from 1
+
+
+def block_chains(src: Source, d: Decl) -> dict[int, tuple[int, ...]]:
+    """{line of the body of `d`: the blocks that enclose its start}, a block named by the number of its `{` (braces in the order of the characters: `} else {` closes one block and opens another)."""
+    chains: dict[int, tuple[int, ...]] = {}
+    stack: list[int] = []
+    count = 0
+    for n in range(d.body_line, d.end_line + 1):
+        chains[n] = tuple(stack)
+        for ch in src.code[n - 1]:
+            if ch == "{":
+                count += 1
+                stack.append(count)
+            elif ch == "}" and stack:
+                stack.pop()
+    return chains
+
+
+def return_landings(src: Source, d: Decl) -> tuple[Landings | None, list[tuple[int, str]]]:
+    """(the landings of the method `d`, the problems of their structure).  No landing label named: (None, []).  Landings are returned only when the structure is exactly record 0038 item 9a (2) and (3);
+    every reader that is given None behaves as for a method without landings, and `lint_return_landings` reports the problems."""
+    if not d.has_body:
+        return None, []
+    named = [n for n in range(d.line, d.end_line + 1) if LANDING_WORD_RE.search(src.code[n - 1])]
+    if not named:
+        return None, []
+    chains = block_chains(src, d)
+    top = chains.get(d.body_line + 1, ())
+    problems: list[tuple[int, str]] = []
+
+    def bad(n: int, why: str) -> None:
+        problems.append((n, f"`method {d.name}`: {why} (record 0038, Amended by S12, item 9a)"))
+
+    labels: list[tuple[int, int]] = []  # (line, k)
+    gotos: list[tuple[int, int]] = []
+    for n in named:
+        code = src.code[n - 1]
+        if (lm := LANDING_LABEL_RE.match(code)) is not None and chains.get(n) == top:
+            labels.append((n, int(lm.group("k"))))
+        elif (gm := LANDING_GOTO_RE.match(code)) is not None:
+            gotos.append((n, int(gm.group("k"))))
+        else:
+            bad(n, "a landing label is named only by `label l_ret__<k>` at the top level of the body and by `goto l_ret__<k>`, each alone on its line")
+    if [k for _n, k in labels] != list(range(1, len(labels) + 1)):
+        bad(labels[0][0] if labels else named[0], f"the landing labels are `l_ret__1` to `l_ret__<n>`, each once, in order (found {[k for _n, k in labels]})")
+    if [k for _n, k in gotos] != list(range(1, len(labels) + 1)):
+        bad(gotos[0][0] if gotos else named[0], f"each landing label has exactly one `goto`, and the gotos stand in the order of their labels (found the gotos {[k for _n, k in gotos]} and {len(labels)} labels)")
+    bodies = [(body[0][1], body[-1][1]) for _w, _inv, body in while_loops(src, d) if body]
+    for n, k in gotos:
+        if not any(a < n < b for a, b in bodies):
+            bad(n, f"`goto l_ret__{k}` stands outside every `while` body: a `return` outside loops has its rows in place")
+    ends = [n for n in range(d.body_line + 1, d.end_line + 1) if END_LABEL_RE.match(src.code[n - 1]) is not None and chains.get(n) == top]
+    if problems:
+        return None, problems
+    if len(ends) != 1 or ends[0] < labels[-1][0]:
+        bad(ends[0] if ends else labels[0][0], "the landings stand before the one `label l_end` at the top level of the body")
+        return None, problems
+    fall = next((n for n in range(labels[0][0] - 1, d.body_line, -1) if src.code[n - 1].strip()), 0)
+    if fall == 0 or src.code[fall - 1].rstrip() != "  goto l_end" or chains.get(fall) != top or any(n > fall for n, _k in gotos):
+        bad(labels[0][0], "the line before `label l_ret__1` is the `goto l_end` that ends the fall-through, at the top level of the body, after every `goto l_ret__<k>`")
+        return None, problems
+    items: list[tuple[int, int, int, int]] = []
+    for i, ((label, k), (jump, _k)) in enumerate(zip(labels, gotos)):
+        stop = labels[i + 1][0] if i + 1 < len(labels) else ends[0]
+        end = next((n for n in range(stop - 1, label, -1) if src.code[n - 1].strip()), label)
+        if src.code[end - 1].rstrip() != "  goto l_end" or chains.get(end) != top:
+            bad(label, f"the landing `l_ret__{k}` ends in `goto l_end`")
+            continue
+        jumps = [n for n in range(label + 1, end) if re.search(r"(?<![\w$'])goto(?![\w$'])", src.code[n - 1])]
+        if jumps:
+            bad(jumps[0], f"the landing `l_ret__{k}` holds no `goto` but its last line")
+            continue
+        items.append((k, jump, label, end))
+    return (None, problems) if problems else (Landings(fall, items), [])
+
+
+# A landing's statement kinds (item 9a (4)), read from the `return` tails of the emitted text: a row is one line, at the top level of the body or in its block.
+LANDING_STMT_WORD_RE = re.compile(r"(?<![\w$'.])(?:assert|assume|inhale|exhale|fold|unfold|goto|label|while|if|else|elseif|var|new|invariant|forperm|havoc|quasihavoc|quasihavocall|package|apply|refute|constraining|define)(?![\w$'])")
+LANDING_ROW_RE = re.compile(r"(?:assert(?! forperm(?![\w$']))|exhale) (?P<e>.+)\Z", re.S)
+LANDING_ASSERT_RE = re.compile(r"assert(?! forperm(?![\w$'])) (?P<e>.+)\Z", re.S)
+LANDING_TEMP_RE = re.compile(r"(?P<l>t__[0-9]+) := (?P<e>.+)\Z", re.S)
+LANDING_ASSIGN_RE = re.compile(r"(?:t__[0-9]+|out_[0-9]+|exm_L[0-9]+__[0-9]+) := (?P<e>.+)\Z", re.S)
+LANDING_IF_RE = re.compile(r"if \((?P<g>.+)\) \{\Z", re.S)
+LANDING_NULL_FOLD_RE = re.compile(rf"fold acc\({PRED_ID}\(null\), write\)\Z")
+
+
+def landing_expr_ok(text: str, methods: re.Pattern[str] | None) -> bool:
+    """Whether `text` is one expression: balanced brackets and braces, no statement word, no `:=` and no `;`, and no call of a method of the file (a second statement on the line would be one of these)."""
+    depth = 0
+    for ch in text:
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+            if depth < 0:
+                return False
+    if depth or ":=" in text or ";" in text or LANDING_STMT_WORD_RE.search(text):
+        return False
+    return methods is None or methods.search(text) is None
+
+
+def landing_statement_problem(lines: list[tuple[int, str]], methods: re.Pattern[str] | None) -> tuple[int, str] | None:
+    """(line, why) of the first statement of a landing that is not of a kind a `return`'s rows have (record 0038 item 9a (4)), else None.  `lines` are the landing's lines, indented as emitted, blank ones
+    dropped."""
+    def row(text: str, rx: re.Pattern[str]) -> bool:
+        m = rx.match(text)
+        return m is not None and landing_expr_ok(m.group("e"), methods)
+
+    def refused(n: int, text: str) -> tuple[int, str]:
+        return n, f"`{text[:60]}` is no statement of a `return`'s rows"
+
+    i = 0
+    while i < len(lines):
+        n, code = lines[i]
+        indent, text = len(code) - len(code.lstrip(" ")), code.strip()
+        if indent != 2:
+            return refused(n, text)
+        im = LANDING_IF_RE.match(text)
+        if im is None:
+            if not (row(text, LANDING_ROW_RE) or row(text, LANDING_ASSIGN_RE)):
+                return refused(n, text)
+            i += 1
+            continue
+        if not landing_expr_ok(im.group("g"), methods):
+            return refused(n, text)
+        j = next((j for j in range(i + 1, len(lines)) if lines[j][1].rstrip() == "  }"), None)
+        if j is None:
+            return refused(n, text)
+        body = [(n2, len(c) - len(c.lstrip(" ")), c.strip()) for n2, c in lines[i + 1:j]]
+        if not body:
+            return refused(n, text)
+        i = j + 1
+        if all(ind == 4 and row(t, LANDING_ASSERT_RE) for _n, ind, t in body):
+            continue  # guarded rows
+        if len(body) == 1 and body[0][1] == 4 and row(body[0][2], LANDING_TEMP_RE):
+            continue  # the one assignment of a guarded temporary (`assign_guarded`)
+        if len(body) == 1 and body[0][1] == 4 and LANDING_NULL_FOLD_RE.match(body[0][2]):
+            continue  # the null instance's fold
+        # the block of a fold on demand: its rows and null instance's folds, and last the fold of the instance its head names
+        head = _LIST_IF_FOLD_RE.match("  " + text)
+        if head is None:
+            return refused(n, text)
+        last = body[-1]
+        if last[1] != 4 or last[2] != f"fold acc({head.group('pred')}({head.group('a')}), write)":
+            return refused(last[0], last[2])
+        k = 0
+        while k < len(body) - 1:
+            n2, ind, t = body[k]
+            gm = LANDING_IF_RE.match(t)
+            if ind == 4 and gm is None and row(t, LANDING_ASSERT_RE):
+                k += 1
+            elif ind == 4 and gm is not None and landing_expr_ok(gm.group("g"), methods) and k + 2 < len(body) - 1 and body[k + 1][1] == 6 and LANDING_NULL_FOLD_RE.match(body[k + 1][2]) \
+                    and body[k + 2][1] == 4 and body[k + 2][2] == "}":
+                k += 3
+            else:
+                return refused(n2, t)
+    return None
+
+
+def lint_return_landings(src: Source, decls: list[Decl], map_text: str | None, add: Callable[[int, str], None]) -> None:
+    """Record 0038, "Amended by S12", item 9a (2) to (5): in a method that names a landing's label, the structure of the landings (`return_landings`), no `goto l_end` inside a `while`, in each landing only
+    the statement kinds a `return`'s rows have, and one C position for the rows of a landing."""
+    positions: dict[int, set[tuple[str, int, int]]] = {}
+    for e in parse_map(map_text, "")[0] if map_text is not None else []:
+        positions.setdefault(e.vpr_line, set()).add((e.file, e.line, e.column))
+    methods = [d.name for d in decls if d.kind == "method"]
+    method_re = re.compile(r"(?<![\w$'.])(?:" + "|".join(map(re.escape, methods)) + r")\s*\(") if methods else None
+    for d in decls:
+        if d.kind != "method" or not d.has_body or not any(LANDING_WORD_RE.search(src.code[n - 1]) for n in range(d.line, d.end_line + 1)):
+            continue
+        landings, problems = return_landings(src, d)
+        for n, why in problems:
+            add(n, why)
+        for _w, _inv, body in while_loops(src, d):
+            if not body:
+                continue
+            for n in range(body[0][1], body[-1][1] + 1):
+                if GOTO_END_RE.match(src.code[n - 1]) is not None:
+                    add(n, f"`method {d.name}`: a `goto l_end` inside a `while` in a method with landings: a `return` inside a loop jumps to its landing (record 0038, Amended by S12, item 9a)")
+        if landings is None:
+            continue
+        for k, _jump, label, end in landings.items:
+            why = landing_statement_problem([(n, src.code[n - 1].rstrip()) for n in range(label + 1, end) if src.code[n - 1].strip()], method_re)
+            if why is not None:
+                add(why[0], f"`method {d.name}`: the landing `l_ret__{k}`: {why[1]} (record 0038, Amended by S12, item 9a (4))")
+            found = sorted({p for n in range(label, end + 1) for p in positions.get(n, ())})
+            if len(found) > 1:
+                add(label, f"`method {d.name}`: the rows of the landing `l_ret__{k}` have more than one C position: " + ", ".join(f"{f}:{line}:{col}" for f, line, col in found)
+                           + " (record 0038, Amended by S12, item 9a (5))")
 
 
 def lint_jumps(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:

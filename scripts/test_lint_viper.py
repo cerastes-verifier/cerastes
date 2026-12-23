@@ -37797,5 +37797,224 @@ class S16BlankedLoopTests(unittest.TestCase):
         self.assertTrue([p for p in probs if f":{n}: " in p and "is exactly the unit of an instance" in p], [p[:200] for p in probs])
 
 
+class ReturnLandingTests(unittest.TestCase):
+    """Record 0038, "Amended by S12", item 9a (2) to (5): the landings of the `return`s inside loops, and the rules that read the rows before a `goto l_end`, which read a landing as the tail of its own
+    `return`.  The fixtures (scripts/testdata/returns, each with its `.c`) are the base emitter's text moved into the landing shape by the planning's script; each twin is one change of a clean fixture and
+    must be refused for its one reason."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "returns"
+    NAMES = ("two_returns", "literal", "literal_void", "read_only", "aggregate_array", "aggregate_array_value", "aggregate_array_body", "aggregate_array_if_block", "list_return")
+
+    def fixture(self, name):
+        lines = (self.DATA / f"{name}.vpr").read_text().split("\n")
+        return lines, (self.DATA / f"{name}.vpr.map").read_text()
+
+    @staticmethod
+    def problems(lines, map_text):
+        return lv.lint_vpr("\n".join(lines), map_text, "x.vpr")
+
+    @staticmethod
+    def landing(lines, k):
+        """(the index of `label l_ret__k`, of the `goto l_end` that ends it)"""
+        a = lines.index(f"  label l_ret__{k}")
+        return a, lines.index("  goto l_end", a)
+
+    def refused(self, name, edits, *fragments):
+        lines, map_text = self.fixture(name)
+        new, mt = ListLoopTests.mutate(lines, map_text, edits)
+        self.assertTrue(new != lines or mt != map_text, "the twin changes nothing")
+        probs = self.problems(new, mt)
+        for fragment in fragments:
+            self.assertTrue(any(fragment in p for p in probs), (fragment, [p[:240] for p in probs[:4]]))
+
+    def test_every_fixture_is_clean_and_has_a_landing(self):
+        for name in self.NAMES:
+            lines, map_text = self.fixture(name)
+            self.assertEqual(self.problems(lines, map_text), [], name)
+            self.assertIn("  label l_ret__1", lines, name)
+
+    def test_the_structure_of_the_landings(self):
+        lines, _map = self.fixture("two_returns")
+        jump = [next(i for i, l in enumerate(lines) if l.strip() == f"goto l_ret__{k}") for k in (1, 2, 3)]
+        a3, e3 = self.landing(lines, 3)
+        a1, e1 = self.landing(lines, 1)
+        loop_close = next(i for i in range(jump[0], len(lines)) if lines[i] == "  }")
+        end = lines.index("  label l_end")
+        block = lines[a3:e3 + 1]
+        cases = [
+            ("two jumps swapped", [(jump[0], lines[jump[1]]), (jump[1], lines[jump[0]])], "the gotos stand in the order of their labels"),
+            ("two jumps to one landing", [(jump[1], lines[jump[0]])], "each landing label has exactly one `goto`"),
+            ("a landing nobody jumps to", [(jump[2], "      assert true")], "each landing label has exactly one `goto`"),
+            ("a gap in the numbering", [(jump[2], lines[jump[2]].replace("__3", "__4")), (a3, "  label l_ret__4")], "the landing labels are `l_ret__1` to `l_ret__<n>`"),
+            ("a landing without its `goto l_end`", [(e1, [])], "the landing `l_ret__1` ends in `goto l_end`"),
+            ("the fall-through's `goto l_end` dropped", [(a1 - 1, [])], "the line before `label l_ret__1` is the `goto l_end` that ends the fall-through"),
+            ("a jump out of a landing", [(e1, ["  goto l_end", lines[e1]])], "holds no `goto` but its last line"),
+            ("a landing inside a loop", [(loop_close, block + [lines[loop_close]]), *((i, []) for i in range(a3, e3 + 1))], "at the top level of the body"),
+            ("a landing after `label l_end`", [(end, [lines[end]] + block), *((i, []) for i in range(a3, e3 + 1))], "the landings stand before the one `label l_end`"),
+            ("a jump from outside every loop", [(jump[0], "      assert true"), (loop_close + 1, ["  goto l_ret__1", lines[loop_close + 1]])], "stands outside every `while` body"),
+            ("a label beside other text", [(a1, "  label l_ret__1 assert true")], "each alone on its line"),
+        ]
+        for what, edits, fragment in cases:
+            with self.subTest(what):
+                self.refused("two_returns", edits, fragment)
+
+    def test_a_goto_l_end_inside_a_loop_is_refused_in_a_method_with_landings(self):
+        lines, _map = self.fixture("two_returns")
+        jump = next(i for i, l in enumerate(lines) if l.strip() == "goto l_ret__1")
+        self.refused("two_returns", [(jump, ["      goto l_end", lines[jump]])], "a `goto l_end` inside a `while` in a method with landings")
+
+    def test_the_rows_of_one_landing_have_one_position(self):
+        lines, map_text = self.fixture("two_returns")
+        a1, e1 = self.landing(lines, 1)
+        rows = map_text.split("\n")
+        at = next(i for i, r in enumerate(rows) if r and a1 + 1 < int(r.split("\t")[0]) <= e1)
+        fields = rows[at].split("\t")
+        fields[4] = str(int(fields[4]) + 1)
+        rows[at] = "\t".join(fields)
+        probs = self.problems(lines, "\n".join(rows))
+        self.assertTrue(any("have more than one C position" in p for p in probs), probs[:3])
+
+    def test_a_statement_that_no_return_row_is(self):
+        """Item 9a (4): each statement kind a landing never holds, set before the `goto l_end` of the first landing."""
+        lines, _map = self.fixture("two_returns")
+        _a1, e1 = self.landing(lines, 1)
+        for what, new in (
+            ("a store", "  v_v__3.v_int := 0"),
+            ("a call", "  f_probe__0(p_b__0, p_c__1, p_n__2)"),
+            ("an `inhale`", "  inhale false // cerastes:inhale-ok twin"),
+            ("an `assume`", "  assume false // cerastes:inhale-ok twin"),
+            ("a `while`", ["  while (false)", "  {", "  }"]),
+            ("the value's assignment", "  res := 1"),
+            ("a bare `fold`", "  fold acc(PL_node__0(p_b__0), write)"),
+            ("an `unfold`", "  unfold acc(PL_node__0(p_b__0), write)"),
+            ("a declaration", "  var z: Int"),
+            ("a label", "  label l_user_x__1"),
+            ("a `forperm` row", "  assert forperm x: Ref [x.tok] :: false"),
+            ("an `else`", ["  if (res == 0) {", "    assert true", "  } else {", "    assert false", "  }"]),
+            ("a store after a row on its line", "  assert true v_v__3.v_int := 0"),
+            ("a call after a row on its line", "  assert true f_probe__0(p_b__0, p_c__1, p_n__2)"),
+            ("a temporary given a call", "  t__99 := f_probe__0(p_b__0, p_c__1, p_n__2)"),
+            ("an `exhale` inside an `if`", ["  if (res == 0) {", "    exhale acc(p_b__0.v_int)", "  }"]),
+            ("a store inside an `if`", ["  if (res == 0) {", "    v_v__3.v_int := 0", "  }"]),
+        ):
+            with self.subTest(what):
+                self.refused("two_returns", [(e1, (new if isinstance(new, list) else [new]) + [lines[e1]])], "the landing `l_ret__1`:", "is no statement of a `return`'s rows")
+
+    def test_the_statement_kinds_of_a_landing(self):
+        """`landing_statement_problem` on each admitted kind, and on each block changed in one place."""
+        methods = re.compile(r"(?<![\w$'.])(?:f_m__0)\s*\(")
+        fold = ["  if (perm(PL_node__0(p_s__0)) < write) {", "    assert p_s__0 != null", "    if (p_s__0 == null) {", "      fold acc(PL_node__0(null), write)", "    }",
+                "    assert true", "    fold acc(PL_node__0(p_s__0), write)", "  }"]
+
+        def why(block):
+            return lv.landing_statement_problem(list(enumerate(block, start=1)), methods)
+
+        for good in (
+            ["  assert forall k: Int :: { f(k) } f(k) ==> k > 0"],
+            ["  assert false"],
+            ["  exhale acc(lvloc(block_of(v)).lv)"],
+            ["  t__4 := loc(member(v, 0), 0)"],
+            ["  out_0 := (perm(lvloc(block_of(res)).lv) - none) / (0 + 1)"],
+            ["  exm_L0__0 := (perm(p.v_ptr_struct_0_node) > none) ? p.v_ptr_struct_0_node : null"],
+            ["  if (g) {", "    assert a", "    assert b", "  }"],
+            ["  if (!(p == null)) {", "    t__10 := loc(member(p, 0), 0)", "  }"],
+            ["  if (p == null) {", "    fold acc(PL_node__0(null), write)", "  }"],
+            fold,
+        ):
+            self.assertIsNone(why(good), good)
+        for what, bad in (
+            ("a `forperm` row", ["  assert forperm x: Ref [x.tok] :: false"]),
+            ("an assignment to another local", ["  v_i := 0"]),
+            ("a temporary and a second statement", ["  t__4 := 1 v_i := 0"]),
+            ("a call as the value", ["  t__4 := f_m__0(p)"]),
+            ("a semicolon", ["  assert a; assert b"]),
+            ("unbalanced parentheses", ["  assert a)"]),
+            ("a guarded block with a store", ["  if (g) {", "    v.x := 0", "  }"]),
+            ("a guarded block with an assignment to another local", ["  if (g) {", "    out_0 := 1", "  }"]),
+            ("a guarded block with two assignments", ["  if (g) {", "    t__1 := p", "    t__2 := p", "  }"]),
+            ("a guard with a statement in it", ["  if (g) { v := 1 } if (h) {", "    assert a", "  }"]),
+            ("an empty block", ["  if (g) {", "  }"]),
+            ("an unclosed block", ["  if (g) {", "    assert a"]),
+            ("a fold of another predicate than the head's", fold[:6] + ["    fold acc(PL_tree__0(p_s__0), write)", "  }"]),
+            ("a fold of another pointer than the head's", fold[:6] + ["    fold acc(PL_node__0(p_t__0), write)", "  }"]),
+            ("a fold on demand with no fold at its end", fold[:6] + ["  }"]),
+            ("a fold on demand with a store", [fold[0], "    v.x := 0", fold[-2], "  }"]),
+            ("a fold under a head that asks no permission", ["  if (g) {", "    assert a", "    fold acc(PL_node__0(p_s__0), write)", "  }"]),
+            ("a null fold block with another fold", ["  if (g) {", "    fold acc(PL_node__0(p_s__0), write)", "  }"]),
+            ("a nested block that is no null fold", fold[:3] + ["      v.x := 0"] + fold[4:]),
+            ("a bare `unfold`", ["  unfold acc(PL_node__0(p_s__0), write)"]),
+        ):
+            with self.subTest(what):
+                self.assertIsNotNone(why(bad), bad)
+
+    def return_rows(self, lines, k, word):
+        """The indexes of the rows of landing k that name `word` (a holder's run)."""
+        a, e = self.landing(lines, k)
+        return [i for i in range(a + 1, e) if word in lines[i]]
+
+    def test_a_holders_return_rows_in_a_landing(self):
+        for name, word, dropped, left in (
+            ("literal", "LIT_1", "a `return` of a holder asserts the rows of the groups it holds first", "a holder's return rows stand just before the `goto` of a `return`"),
+            ("literal_void", "LIT_1", "a `return` of a holder asserts the rows of the groups it holds first", "a holder's return rows stand just before the `goto` of a `return`"),
+            ("read_only", "GB_table", "a `return` of a holder asserts the rows of the read-only groups", "rows of a read-only block's group stand at a `return` or before a call"),
+        ):
+            lines, _map = self.fixture(name)
+            rows = self.return_rows(lines, 1, word)
+            self.assertEqual(len(rows), 3, (name, rows))
+            jump = next(i for i, l in enumerate(lines) if l.strip() == "goto l_ret__1")
+            with self.subTest(f"{name}: the run dropped from the landing"):
+                self.refused(name, [(i, []) for i in rows], dropped)
+            with self.subTest(f"{name}: the run left before `goto l_ret__1`"):
+                self.refused(name, [(i, []) for i in rows] + [(jump, [(lines[i], i) for i in rows] + [lines[jump]])], left, dropped)
+            with self.subTest(f"{name}: a copy of the run left before `goto l_ret__1`"):
+                self.refused(name, [(jump, [(lines[i], i) for i in rows] + [lines[jump]])], left)
+
+    def test_the_fall_through_of_a_holder_with_landings(self):
+        # a `void` holder's fall-through asserts its rows before the one `goto l_end`
+        lines, _map = self.fixture("literal_void")
+        a1, _e1 = self.landing(lines, 1)
+        fall = a1 - 1
+        rows = [i for i in range(fall) if "LIT_1" in lines[i] and lines[i].startswith("  assert")]
+        self.assertEqual(len(rows), 3, rows)
+        self.refused("literal_void", [(i, []) for i in rows], "a `return` of a holder asserts the rows of the groups it holds first")
+        # a function with a value ends in `assert false` there; without it the rows are due
+        lines, _map = self.fixture("literal")
+        a1, _e1 = self.landing(lines, 1)
+        self.assertEqual(lines[a1 - 2], "  assert false")
+        self.refused("literal", [(a1 - 2, [])], "a `return` of a holder asserts the rows of the groups it holds first")
+        lines, _map = self.fixture("read_only")
+        a1, _e1 = self.landing(lines, 1)
+        self.assertEqual(lines[a1 - 2], "  assert false")
+        self.refused("read_only", [(a1 - 2, [])], "a `return` of a holder asserts the rows of the read-only groups")
+
+    def test_the_scope_exits_of_an_array_of_structures(self):
+        missing = "is not exhaled before this `goto l_end`"
+        for name in ("aggregate_array", "aggregate_array_value", "aggregate_array_body"):
+            lines, _map = self.fixture(name)
+            a1, e1 = self.landing(lines, 1)
+            exits = [i for i in range(a1 + 1, e1) if lines[i].startswith(("  exhale ", "  assert forall ", "  assert perm(lvloc"))]
+            with self.subTest(f"{name}: the exit dropped from the landing of the `return` that leaves the array"):
+                self.refused(name, [(i, []) for i in exits], missing)
+            if name != "aggregate_array_body":
+                a2, e2 = self.landing(lines, 2)
+                with self.subTest(f"{name}: an exit in the landing of a `return` outside the array's scope"):
+                    self.refused(name, [(e2, [(lines[i], i) for i in exits] + [lines[e2]])], "although it is not in scope at its jump")
+            with self.subTest(f"{name}: the exit twice in the landing"):
+                live = next(i for i in exits if lines[i].startswith("  exhale acc(lvloc"))
+                self.refused(name, [(live, [lines[live], lines[live]])], "exhales the liveness cell of the array")
+        # the fall-through of a `void` function: the array's block-end exit inside the loop (its block has ended there), and the exit at the fall-through itself (an array of the function's level)
+        lines, _map = self.fixture("aggregate_array")
+        inloop = next(i for i, l in enumerate(lines) if l.startswith("    exhale acc(lvloc"))
+        self.refused("aggregate_array", [(inloop, [])], missing)
+        lines, _map = self.fixture("aggregate_array_body")
+        a1, _e1 = self.landing(lines, 1)
+        live = next(i for i in range(a1 - 1, 0, -1) if lines[i].startswith("  exhale acc(lvloc"))
+        self.refused("aggregate_array_body", [(live, [])], missing)
+        # Audit L, F1: an array of an `if` block of the loop, every `return` after it inside the loop and none after the loop: the fall-through's `assert false` says nothing about the end of the block
+        lines, _map = self.fixture("aggregate_array_if_block")
+        exits = [i for i, l in enumerate(lines) if l.startswith(("      exhale ", "      assert forall ", "      assert perm(lvloc"))]
+        self.refused("aggregate_array_if_block", [(i, []) for i in exits], missing)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -207,6 +207,16 @@ S16's classes (question 727's lane: two older false refusals, and the guard of a
   s16-carrier-respelled  a null test above the carrier of a carried block clause (the clause of the covering place's pointer) written another way, or `(false)`
   s16-split-*            the empty case split between a holder's rows and its call given a body, or an operand that is no reference
 
+S12's landing classes (record 0038, "Amended by S12", item 9a: the `return`s inside loops land outside them; one change of one method's landings; --scope contracts, they mutate bodies):
+  landing-jump-swapped         the `goto l_ret__<k>` of two neighbouring landings exchanged
+  landing-jump-doubled         one `goto l_ret__<k>` turned into the previous one's: two jumps to one landing, none to the other
+  landing-label-dropped        a `label l_ret__<k>` dropped
+  landing-end-dropped          a landing's `goto l_end` dropped
+  landing-fall-dropped         the `goto l_end` that ends the fall-through, before the first landing, dropped
+  landing-statement-added      a statement that no `return` row is (a store, a bare `fold`, the value's assignment) set into a landing
+  landing-exit-dropped         the liveness `exhale` of an array of structures (or rows) dropped from a landing
+  landing-return-rows-dropped  the rows of a holder's literal or read-only groups dropped from a landing
+
 With --base, a mutant clean under NEW and refused under BASE on a file that both lints judge clean is a REGRESSION: the NEW lint lets a
 mutant pass that the previous lint refused.  --expect-refused lists the classes of the rule under test: a clean mutant of one is a
 failure.  Exit status: 0 when there is no regression and no clean mutant of an expected class, 1 otherwise, 2 for usage.  The job count
@@ -235,6 +245,8 @@ CLAUSE_OR_ROW_RE = re.compile(r"^\s*(requires|ensures|invariant|assert) ")
 CLASSES = ("ensures-false", "row-dropped", "row-doubled", "count-restated", "clause-regrouped", "clause-regrouped-equiv",
            "witness-entry-renamed", "witness-type-bogus", "witness-ref-bogus", "witness-entry-dropped", "witness-entry-doubled",
            "witness-comment-dropped", "loaded-restated", "witness-added-head", "witness-added-formal",
+           "landing-jump-swapped", "landing-jump-doubled", "landing-label-dropped", "landing-end-dropped", "landing-fall-dropped", "landing-statement-added", "landing-exit-dropped",
+           "landing-return-rows-dropped",
            "s16-cond-wf-regrouped", "s16-share-held", "s16-cover-dropped", "s16-cover-positive", "s16-cover-false",
            "s16-cover-ungrouped", "s16-cover-regrouped", "s16-second-same", "s16-second-respelled", "s16-second-conditional", "s16-share-form",
            "s16-route-cell", "s16-route-leaf", "s16-route-null-test", "s16-route-chain", "s16-route-then", "s16-cover-antecedent", "s16-carrier-respelled", "s16-split-filled", "s16-split-operand",
@@ -355,6 +367,7 @@ TG_CLASSES = frozenset(CLASSES[CLASSES.index("tg-alloc-struct"):CLASSES.index("a
 ARG_CLASSES = frozenset(CLASSES[CLASSES.index("arg-decl-dropped"):CLASSES.index("held-term-dropped")])
 HELD_CLASSES = frozenset(CLASSES[CLASSES.index("held-term-dropped"):CLASSES.index("lend-term-dropped")])
 LEND_CLASSES = frozenset(CLASSES[CLASSES.index("lend-term-dropped"):])
+LANDING_CLASSES = frozenset(CLASSES[CLASSES.index("landing-jump-swapped"):CLASSES.index("s16-cond-wf-regrouped")])
 S16_CLASSES = frozenset(CLASSES[CLASSES.index("s16-cond-wf-regrouped"):CLASSES.index("offset-dropped-hi")])
 CONTROLS = frozenset({"clause-regrouped-equiv", "arg-live-comment"})
 DROPPED = "  // dropped by lint_mutate"
@@ -2404,6 +2417,52 @@ def arg_mutants(lines: list[str], classes: frozenset[str], scope: str) -> list[M
     return out
 
 
+LANDING_LABEL = re.compile(r"^  label l_ret__(?P<k>[0-9]+)$")
+LANDING_GOTO = re.compile(r"^\s*goto l_ret__(?P<k>[0-9]+)$")
+LANDING_ARRAY = re.compile(r"^\s*(?P<v>[A-Za-z_$][\w$']*) := alloc_arr_(?:struct|row|mat)_")
+LANDING_ADDED = (("a store", "  v_mut.v_int := 0"), ("a bare `fold`", "  fold acc(PL_node__0(null), write)"), ("the value's assignment", "  res := res"))
+
+
+def landing_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -> list[Mutant]:
+    """The landing classes: one change of the landings of one method (`label l_ret__<k>` to its `goto l_end`)."""
+    out: list[Mutant] = []
+    heads = sorted(m.line for m in meths)
+    for meth in meths:
+        stop = next((h for h in heads if h > meth.line), len(lines) + 1)
+        span = range(meth.line, stop)
+        labels = [n for n in span if LANDING_LABEL.match(lines[n - 1])]
+        if not labels:
+            continue
+        gotos = [n for n in span if LANDING_GOTO.match(lines[n - 1])]
+        ends = [next(n for n in range(a, stop) if lines[n - 1] == "  goto l_end") for a in labels]
+        landings = list(zip(labels, ends))
+
+        def emit(cls: str, line: int, desc: str, **kw) -> None:
+            if cls in classes:
+                out.append(Mutant(cls, line, f"{meth.name}: {desc}", **kw))
+
+        for a, b in zip(gotos, gotos[1:]):
+            emit("landing-jump-swapped", a, "two landings' jumps exchanged", edits={a: lines[b - 1], b: lines[a - 1]})
+            emit("landing-jump-doubled", b, "two jumps to one landing", edits={b: lines[a - 1]})
+        fall = next((n for n in range(labels[0] - 1, meth.line, -1) if lines[n - 1].strip()), 0)
+        if fall and lines[fall - 1] == "  goto l_end":
+            emit("landing-fall-dropped", fall, "the fall-through's `goto l_end` dropped", drops={fall})
+        arrays = {m.group("v") for n in span if (m := LANDING_ARRAY.match(lines[n - 1]))}
+        for a, e in landings:
+            emit("landing-label-dropped", a, "a landing's label dropped", drops={a})
+            emit("landing-end-dropped", e, "a landing's `goto l_end` dropped", drops={e})
+            for what, text in LANDING_ADDED:
+                emit("landing-statement-added", e, f"{what} set into a landing", inserts=[(e - 1, text, 0)])
+            for n in range(a + 1, e):
+                for v in sorted(arrays):
+                    if lines[n - 1].strip() == f"exhale acc(lvloc(block_of({v})).lv)":
+                        emit("landing-exit-dropped", n, f"the exit of the array `{v}` dropped from a landing", drops={n})
+            rows = {n for n in range(a + 1, e) if lines[n - 1].lstrip().startswith("assert ") and (RO_PERM_ROW.match(lines[n - 1]) or RO_RETURN_LIVE.match(lines[n - 1]) or "(LIT_" in lines[n - 1])}
+            if rows:
+                emit("landing-return-rows-dropped", min(rows), "a holder's rows dropped from a landing", drops=rows)
+    return out
+
+
 def generate(lines: list[str], classes: frozenset[str], scope: str) -> list[Mutant]:
     """Every mutant of the requested classes of one file, in a deterministic order."""
     meths = methods_of(lines)
@@ -2436,6 +2495,8 @@ def generate(lines: list[str], classes: frozenset[str], scope: str) -> list[Muta
         out += held_mutants(lines, classes)
     if classes & LEND_CLASSES and scope == "contracts":
         out += lend_mutants(lines, classes)
+    if classes & LANDING_CLASSES and scope == "contracts":
+        out += landing_mutants(lines, meths, classes)
     if classes & CALL_CLASSES and scope == "contracts":
         out += call_mutants(lines, classes)
     if classes & LOOP_CLASSES and scope == "contracts":

@@ -1,0 +1,43 @@
+30	not.wellformed	internal	scripts/testdata/returns/aggregate_array.c	14	17	internal check: well-formedness of the trusted contract of the allocation of an array of `pt`
+31	not.wellformed	internal	scripts/testdata/returns/aggregate_array.c	14	17	internal check: well-formedness of the trusted contract of the allocation of an array of `pt`
+31	postcondition.violated	internal	scripts/testdata/returns/aggregate_array.c	14	17	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pt`
+32	not.wellformed	internal	scripts/testdata/returns/aggregate_array.c	14	17	internal check: well-formedness of the trusted contract of the allocation of an array of `pt`
+32	postcondition.violated	internal	scripts/testdata/returns/aggregate_array.c	14	17	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pt`
+33	not.wellformed	internal	scripts/testdata/returns/aggregate_array.c	14	17	internal check: well-formedness of the trusted contract of the allocation of an array of `pt`
+33	postcondition.violated	internal	scripts/testdata/returns/aggregate_array.c	14	17	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pt`
+34	not.wellformed	internal	scripts/testdata/returns/aggregate_array.c	14	17	internal check: well-formedness of the trusted contract of the allocation of an array of `pt`
+34	postcondition.violated	internal	scripts/testdata/returns/aggregate_array.c	14	17	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pt`
+35	not.wellformed	internal	scripts/testdata/returns/aggregate_array.c	14	17	internal check: well-formedness of the trusted contract of the allocation of an array of `pt`
+35	postcondition.violated	internal	scripts/testdata/returns/aggregate_array.c	14	17	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pt`
+36	not.wellformed	internal	scripts/testdata/returns/aggregate_array.c	14	17	internal check: well-formedness of the trusted contract of the allocation of an array of `pt`
+36	postcondition.violated	internal	scripts/testdata/returns/aggregate_array.c	14	17	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pt`
+37	not.wellformed	internal	scripts/testdata/returns/aggregate_array.c	14	17	internal check: well-formedness of the trusted contract of the allocation of an array of `pt`
+37	postcondition.violated	internal	scripts/testdata/returns/aggregate_array.c	14	17	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pt`
+38	not.wellformed	internal	scripts/testdata/returns/aggregate_array.c	14	17	internal check: well-formedness of the trusted contract of the allocation of an array of `pt`
+38	postcondition.violated	internal	scripts/testdata/returns/aggregate_array.c	14	17	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pt`
+39	not.wellformed	internal	scripts/testdata/returns/aggregate_array.c	14	17	internal check: well-formedness of the trusted contract of the allocation of an array of `pt`
+39	postcondition.violated	internal	scripts/testdata/returns/aggregate_array.c	14	17	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pt`
+44	not.wellformed	internal	scripts/testdata/returns/aggregate_array.c	6	6	internal check: well-formedness of the contract of `probe`
+45	not.wellformed	internal	scripts/testdata/returns/aggregate_array.c	7	5	internal check: well-formedness of the contract of `probe`
+55	invariant.not.established	internal	scripts/testdata/returns/aggregate_array.c	10	3	internal check: automatic range invariant of `i`
+55	invariant.not.preserved	internal	scripts/testdata/returns/aggregate_array.c	10	3	internal check: automatic range invariant of `i`
+56	invariant.not.established	invariant-entry	scripts/testdata/returns/aggregate_array.c	10	3	this loop invariant may not hold on entry
+56	invariant.not.preserved	invariant-preserved	scripts/testdata/returns/aggregate_array.c	10	3	this loop invariant may not be preserved by an iteration
+57	invariant.not.established	overflow	scripts/testdata/returns/aggregate_array.c	11	24	signed `int` subtraction may overflow
+57	invariant.not.preserved	overflow	scripts/testdata/returns/aggregate_array.c	11	24	signed `int` subtraction may overflow
+58	termination.failed	termination	scripts/testdata/returns/aggregate_array.c	11	3	the measure of this loop may not decrease, or may not be bounded below by zero
+60	call.precondition	internal	scripts/testdata/returns/aggregate_array.c	14	17	internal check: Silicon's own check of the allocation of `a`
+61	assert.failed	out-of-bounds	scripts/testdata/returns/aggregate_array.c	15	14	writes `a[0]`, whose index may be outside `a`
+63	assert.failed	permission	scripts/testdata/returns/aggregate_array.c	15	14	writes `a[0].x` without owning it: the object it points to may have ended
+69	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/aggregate_array.c	19	5	the address of an element of `a` may still be in use when its lifetime ends
+70	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/aggregate_array.c	19	5	the address of an element of `a` may still be in use when its lifetime ends
+71	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/aggregate_array.c	19	5	the address of an element of `a` may still be in use when its lifetime ends
+72	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/aggregate_array.c	19	5	the address of an element of `a` may still be in use when its lifetime ends
+73	assert.failed	lifetime	scripts/testdata/returns/aggregate_array.c	19	5	the address of `a` may still be in use when its lifetime ends
+82	assert.failed	overflow	scripts/testdata/returns/aggregate_array.c	23	6	signed `int` addition may overflow
+87	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/aggregate_array.c	17	9	the address of an element of `a` may still be in use when its lifetime ends
+88	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/aggregate_array.c	17	9	the address of an element of `a` may still be in use when its lifetime ends
+89	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/aggregate_array.c	17	9	the address of an element of `a` may still be in use when its lifetime ends
+90	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/aggregate_array.c	17	9	the address of an element of `a` may still be in use when its lifetime ends
+91	assert.failed	lifetime	scripts/testdata/returns/aggregate_array.c	17	9	the address of `a` may still be in use when its lifetime ends
+105	not.wellformed	internal	scripts/testdata/returns/aggregate_array.c	6	6	internal check: well-formedness of the contract of `probe (well-formedness)`
