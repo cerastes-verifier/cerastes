@@ -83,6 +83,6 @@ that is incomplete there to a function declared with `...` (`cerastes_owns`, `ce
 struct w { cb_fn *cb; int n; };`. The argument is read where it is written, and every name in it means what it means there; only the completeness of the type is
 checked later, at the end of the unit: a type that is never completed is today's error, at the operand. The IL is the one of the same contract written after the structure.
 **Not opened, on purpose:** (1) **a member** (`self->n > 0`) before the structure is completed. Reading the contract late would open it, but the contract would then see the declarations that
-follow it, and some change its meaning without a diagnostic; bounded to C it is a larger change (question 1019). (2) **C++**, where the completion can change which function the contract calls (a base
+follow it, and some change its meaning without a diagnostic; bounded to C it is a larger change, and the owner left it an error (question 1019, 2026-12-23). (2) **C++**, where the completion can change which function the contract calls (a base
 class, a conversion function, a friend found by its argument) or what `*(D *)p` is; `cerastes::owns(*p)` accepts an incomplete type already. The pin move sets the flag on `requires`, `ensures` and `decreases` and
 flips `tests/annotations/negative/fn_type_contract_owns_incomplete.c`; it pins `void f(struct w *p) CERASTES_REQUIRES(cerastes_owns(*p)) { struct w { int n; }; }`, whose structure only the body completes.

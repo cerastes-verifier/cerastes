@@ -3593,7 +3593,7 @@ EDG's GNU and Microsoft modes is stated, not fixed (cerastes emulates clang).
 
 - **747 on `main`.** The owner gave it to M5b's session (passed on by S16's session; not said here directly): `q747-main` is merged into `m5b`, and reaches `main` when the owner merges `m5b`. Audit 1010 read it beside
   S16's code: no call of a function without a contract that is still accepted (about 60 forms); its 31 test files ran again (109 runs).
-- **1019. Should a contract in C be able to read a member of a structure that is completed later** (`self->n > 0` before `struct w { ... };`)? Fail closed today: an error. For the owner, in the handoff's §8. The place alone (`cerastes_owns(*self)`) is built
+- **1019. Should a contract in C be able to read a member of a structure that is completed later** (`self->n > 0` before `struct w { ... };`)? Fail closed today: an error. **The owner, 2026-12-23: "Leave it"**, (a): it stays an error. The place alone (`cerastes_owns(*self)`) is built
   in the fork (745). *Settled on the way, fail closed:* the late reading of the whole contract is not built, because it sees the declarations that follow the contract, and in C++ a later overload changes which function it calls without a diagnostic
   (`build/m5b/s1b/edg-fork-745-report-1.md`, copied to `internal/pending/m5b/s1b/`); the place form takes effect in C only (Audit 745 item 1); the flag alone turns it on, without a second marking of `cerastes_owns` and its kind (no meaning changes).
 - **744, two choices** (fail closed): the error stands at the later declaration of the typedef, not at the contract, which is written on another typedef; an alias template of a specialization over its own parameter and a contract type,

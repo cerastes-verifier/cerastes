@@ -49,7 +49,7 @@ self-test cases of the `*-selftest.txt` files beside them; for question 747, the
 1. **In this order:** push the fork (`git -C ~/Documents/compiler push cerastes-verifier cerastes`: the new pin is not on GitHub yet), merge this branch (`git -C /home/matt/Documents/cerastes/cerastes merge --ff-only m5b`), push `main`
    (`git -C /home/matt/Documents/cerastes/cerastes push origin main`; it holds S16's fixes and the planning of S12 too).
 2. **The branches then merge `main`:** M4.7 (it resolves `third_party/edg` to `23c58997bf` and has 747's fix already; its session knows both) and S12 (§3, "S12 session 1"; it takes the new pin and 747's refusal: a merge before its first proof saves it a second base).
-3. **Answer question 1019** (§8). Nothing waits for it.
+3. (Done: question 1019, "Leave it": a contract cannot read a member of a structure completed later.)
 4. **Delete when you like,** on GitHub: `git push origin --delete s16-c s16-next`, and `s16` (an older state) once `main` is pushed; here the branch `q747-main`, once `main` holds this branch.
 5. **Look at macOS CI** after the push: `tests/scalar/negative/config_read_linux_identifier.c` probably fails there too (macOS defines no `linux`; by reading, not seen); the cure is `; platform: linux` on its `mode:` line, as for `isascii`.
 6. **Review** `internal/questions.md`: "M5b, on the owner's answers" and "M5b session 1", 1012 to 1018 (settled with the advisor); "S16 session 1", above all **789** (§8), and "S16 session 2"; "The planning of M5b", 1004 to 1009
@@ -234,12 +234,6 @@ Audits P, A and I passed or their open items pinned with homes; Part U's files u
 workstation and the box; the status entry (60 lines at most) and this file (250 lines at most). No `scripts/check.sh`: no cerastes code changes. M4.7's is in its branch's handoff, S12's in its plan's §7.
 
 ## 8. Questions for the owner
-
-**1019. Should a contract in C be able to read a member of a structure that is completed later in the file?** *Soundness:* fail closed today (an error). `struct w; typedef void cb_fn(struct w *self) CERASTES_REQUIRES(cerastes_owns(*self) && self->n > 0); struct w { cb_fn *cb; int n; };`: the part
-`cerastes_owns(*self)` is built (745); `self->n > 0` needs the structure's members. The way around today is to put the data in a structure of its own, completed first.
-- **(a) Leave it an error (recommended, and the default):** no work; a user can say who owns the object, not a fact about its members, in a callback type that stands before the structure.
-- **(b) Read such contracts late, in C only:** 600 to 1,000 lines in the fork (an estimate), about a session with its audit. The late reading sees declarations that follow the contract, so it needs a rule that refuses every contract whose names are declared again in between. In C++ it stays closed: a later overload
-  would change which function the contract calls, without a diagnostic.
 
 **789 is taken by default, yours to change** (`internal/questions.md`, "S16 session 1"). *Soundness:* none either way; it is a question of time. Three calls, in one
 caller, of a function without a body on the addresses of real cells take Silicon 121 seconds, against the 60 seconds the plan allowed (two calls 34 s; three calls with
