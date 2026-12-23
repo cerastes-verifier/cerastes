@@ -3822,3 +3822,8 @@ changes in M5b's three fork sessions):
   mixed set in cerastes today, so nothing is open before that refusal is lifted.
 - **The planning ran no spike and built nothing.** One cold read (a read-only agent):
   `internal/pending/m5b/planning/cold-read.md`, with what the plan did with each finding.
+
+## M4.7 session 5 (2026-12-23): Merge M of S16, Part R
+
+- **749. A pointer to `const` function-pointer cells: may a `const` table be passed to a function? The owner's (a), 2026-12-23: yes.** Fail closed before (refused by question 743's default, now changed on this point). `K *const *` is a type
+  of a parameter and of a local; a `const` table decays to it for a read range, as record 0075 item 11's `const` integer arrays decay to `const int *`. A commit of its own after Commit 6, with its own audit; the pin `fnptr_cell_reject_pointer_to_const_cell.c` flips as far as its form opens (his answer covers that line). Every other `const` cell of question 743 stays S15's.

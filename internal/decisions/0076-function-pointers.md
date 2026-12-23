@@ -15,6 +15,7 @@
     close through a pointer is a stated limit (items 5 and 8).
   - **715:** a function that is only declared may take and return function pointers (item 8).
   - **716:** `&x` of a pointer local is a by-reference argument too (item 17).
+  - **749** (2026-12-23): a `const` table can be passed to a function: `K *const *` for parameters and locals (item 10, its last point).
   - Settled by the planner, for the owner's review (704 to 713; each fail closed): the contract on a typedef, by a fork
     series on today's pin (item 12); a function type without a contract is identified by its signature and has the
     empty contract (item 1); a value is a number, and a dispatcher Silicon verifies holds the proofs (items 2 and 5); a
@@ -37,7 +38,7 @@
   call through a pointer; the trusted method of a function type; the category `function-type`); 0013 item 5 (there are
   function pointers now: the limit is widened by item 8); 0015's note on `atexit` (the same sentence); 0018's list of
   integer-backed types (a third kind, `is_fn`: item 2); 0021 items 1 and 4 (the callee expression is an argument: item
-  6); 0032 item 2, 0043 item 2, 0060 item 2 and 0063 (the positions of items 9 and 10); 0041 item 3 (assumption (b))
+  6); 0032 item 2, 0043 item 2, 0060 items 1 and 2, 0061 item 1 (a table under a quantifier), 0063 (its item 12 too) and 0064 (the positions of items 9 and 10); 0041 item 3 (assumption (b))
   and item 12 (the implicit atoms see through a pointer: items 7 and 8); 0069 item 4 and 0070 items 2, 3 and 12 (an
   instance over a place: items 13 to 17); 0075 item 11 (`const` arrays of function pointers: item 10). The forms of
   "Not built" whose home the records 0028, 0032, 0040, 0042, 0045, 0047, 0052, 0055, 0058 and 0063 give as M4.7 (`void
@@ -262,6 +263,8 @@ nothing is written about a value.
      their parameter lists**, in C++ too (question 743): two prototyped types are each compatible with a C17 file's `int (*)()`,
      and gcc returns one as the other without a word (probed: `internal/pending/m4.7/s3/il-analyst-c-report-2.md`, part 3). A
      range atom and a predicate instance in such an `ensures` are refused today; the row that accepts them extends (C).
+   - **A `static` local that is itself an array** is never handed out by this test: its implicit atom is a range atom, which covers no output. A function that returns the address of one of its elements under an
+     output atom cannot verify (it would have to give the permission and keep it), so nothing false is proved; today the error comes with an internal check beside it, for an array of integers too (M8). A `static` structure that holds an array is handed out as any structure is, and refused by (C).
    - One helper, used by the lowering's `cov_of` itself, decides "handed out" and the allow-list for the encoder, which
      reports, and for `check.cpp`, which recomputes both behind it. A function with a body that calls a declared-only
      function carries every escaped local, so by type its own outputs hand them out: one wrapper with an `int *` output
@@ -286,6 +289,7 @@ nothing is written about a value.
    - an array on the way to the cell (of function pointers, of `K **`, of structures that hold one by value), and every subscript, step and range over a
      `K **` or over a pointer to a structure that holds one: Part R; a counted heap block of either: M8. An array of pointers to such structures holds no such cell and is accepted.
    - a `const` cell: a `const` global, `static` local or member, a member of a `const` structure, a `const` local or parameter whose address is taken, the pointee of `K *const *`: S15.
+     (Two of these open in session 5: a `const` array, item 10; and **a parameter or a local of type `K *const *`**, question 749, item 10's last point. Every other `const` cell stays refused.)
      Reading `p->cb` through a `const struct s *` is accepted: the object is not `const`.
    - **a pointer to a cell never changes its K**: the front end says nothing when a `K1 **` is given for a `K2 **` (P94 (a)), so the encoder compares the two at every argument, assignment, initializer, `return`, arm of `?:`, `==` and
      redeclaration, at every depth, and `check.cpp` does behind it. A conversion of a `K **`, or of the address of such a cell, to `void *`, `char *` or another pointer type is refused, and so is a byte copy (record 0075: `memcpy`, `memset`, `memmove`, `memcmp`)
@@ -309,8 +313,23 @@ nothing is written about a value.
     is read-only storage as record 0075 item 11's integers are: its holders know each element's value by per-index
     rows, so `table[i](x)` needs only the index in range and non-null elements. A mutable table gives its reader
     nothing but the type: non-null is stated by a quantifier.
+    **Settled at Part R's start** (session 5, before code; from the two models' behaviour, `internal/pending/m4.7/s5/edg-backend-report-0.md`):
+    - *Two models.* A form over an array of function pointers, of `K **`, or of structures that hold one by value is accepted where **both** the array of enumerations (whose cells these are) and the array of object pointers
+      are accepted and the path is the same code: so also a matrix (`K *t[2][3]`: a table by state and event; automatic, global, member, row parameter) and an array compound literal (`(K *[]){f, g}`), subscripts, steps, differences and ranges over a `K **` and over a pointer to a structure that holds one.
+      What both refuse stays refused with its text: a designator in an array's initializer, a counted heap block (M8), a user predicate over a structure with an array member and a list or tree node with one (M8), a **range** atom over a global or a member array by name (the whole-array atom, `reads(table)` and `reads(p->tab)`, is accepted, as an enumeration array's is), a range over a `K *` itself. An element draws no pointer-use row (`lifetime`), as an enumeration's does not.
+    - *No fact from the type* is written about an element's value (item 2): no range conjunct under a quantifier, in a loop's rows, in an unknown global's; zero is null. The values that an initializer gives (item 9's known leaves, a `const` table's per-index rows) are written as an integer's are.
+    - *K of an element* is read from each declaration's own type at every array level; the composite type of several declarations can carry the later spelling and so lose a contract, as item 1 says of scalars. Every declaration gives the same K, else `annotation_mismatch`.
+    - *Quantifiers.* The `pure` function's table parameter is `K **`; it compares an element with a null pointer constant, or two elements of one K, or takes one as a condition, and nothing else: no parameter, local or result of type K, **no designator** (`t[k] == inc`: it would make `inc` an implementer inside a specification function), no ordering, no call; the bound variable is never a K. Such a quantifier stands in a contract, in a loop invariant and in a `check`. The `check` is an exception to the
+      two models (pointer elements are refused there: record 0061's rows read integers and booleans, question 259), by item 9's rule that the enumeration is the model for the cell; it stands only if 0061 item 10's rows for such an element are an enumeration's with no line of their own, else it is refused.
+    - *The C front end folds an element of a `const` table* at a constant index (`table[1]`, `table[1](x)`, a static initializer) to the function's address or to a null constant, with the subscript as the constant's source tree. That is read as the element (record 0075 item 11 (d) and (e)): the table is the variable that the tree names (its entity, so a table that shadows another is itself), the index one literal in range, and
+      the value the table's own initializer's, with which the folded constant must agree, else an internal error; its K is the table's; it is no conversion site. **The rule is the same for a function's address and for a null constant:** a constant of either kind whose tree reads a `const` table in any other way (`*(table + 1)`, `table[3 - 1]`, a comma, `?:`, an index out of range) is refused, never read as a plain null (a null that nobody looks at would hide a read past the end).
+      A folded element of a local table (a C++ `constexpr` one) is read as 0075 item 11 (f)'s ordinary element or refused. **A table's values are known once every function has a number**, so a contract that reads a folded element is refused; so is a static initializer that stands before that point.
+    - *A `const` table with an external name* can be read by another file with no atom, so a contract does not show that a function of that file may call its functions: stated on the page with item 8's limit.
+    - **A pointer to `const` cells** (question 749, the owner's (a), 2026-12-23; a commit of its own after Part R's): `K *const *` is the type of a parameter or of a local whose address is not taken, and there only (no member, global, result, element or pointee of a further pointer). It is read as `K **` is, under `reads` and `cerastes_reads_range` (and a quantifier); a store through it is the front end's error, and no conversion takes the `const` away (every cast of a
+      `K **` is refused, item 9; `K *const *` where a `K **` is expected is refused in both modes, whether the front end says something or adds the conversion itself: 0028 item 1, 0040 item 2). An `owns` atom over it is refused as one over `const int *` is (0040 item 2, 0060 item 3). The parameter is a function's, with a body or without, a contract type's, and that of a quantifier's `pure` function (a contract neither adds nor drops a pointee's
+      qualifier, so a quantifier over a `K *const *` needs a function that takes one). The local takes its value from its initializer; a later assignment and steps follow the integer model. The comparisons of K, the grants walk and rule (C) see through the `const`. A `const` table decays to it as the argument of a read range or as the initializer of such a local, on record 0075 item 11 (c)'s path, half of the held share lent; a table without `const` may be passed for it as an `int *` is for a `const int *`.
 11. **Results.** A function may return a function pointer; `return f;` is a conversion site; its contract may compare
-    the result (`ensures(r, r != NULL)`). `pick(k)(x)` is item 6.
+    the result (`ensures(r, r != NULL)`). `pick(k)(x)` is item 6. K is that of each declaration's own result type; a `return` of a value compares K as every other site does. Such a function is itself never converted to a pointer (a function type with a function-pointer result is not built).
 
 **The fork series and the pin (Part B)**
 
@@ -406,7 +425,7 @@ Each form is refused at its C line and pinned; its home is M8 unless said.
   loop in a function that holds `owns(*n)` (0070 item 11); `fold` and `unfold` of `*n` directly; any use of `&x` but
   item 17's.
 - **S15:** a `const` function-pointer object that is neither an array nor a local or a parameter whose address is not
-  taken (a `const` structure of them included).
+  taken (a `const` structure of them included); a `const` matrix of function pointers, a `const` array of structures that hold one or of `K **`; `K *const *` anywhere but as item 10's last point has it.
 - **Inside the row:** a form a later part builds is refused until its part lands, with a message naming it.
 
 ## Facts and the branches taken
