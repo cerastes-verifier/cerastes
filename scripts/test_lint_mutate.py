@@ -1935,5 +1935,43 @@ class CellClassTests(unittest.TestCase):
                 self.assertEqual(lm.first_cell_read(text), want)
 
 
+
+class ClauseClassTests(unittest.TestCase):
+    """Record 0076 item 9's member clauses (question 722 (b)) over `testdata/q722_preds/`: the rows right before each `fold` and the clause in the body; the real lint refuses every mutant."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "q722_preds"
+    NAMES = ("fnptr_pred_unfold_call", "fnptr_pred_guarded", "fnptr_pred_two", "fnptr_pred_list", "fnptr_pred_getter_over_another_member")
+
+    def read(self, name):
+        return (self.DATA / f"{name}.vpr").read_text().split("\n"), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def test_every_mutant_changes_the_unit_and_the_real_lint_refuses_it(self):
+        import lint_viper as lv
+        from unittest import mock
+        counts: collections.Counter = collections.Counter()
+        with mock.patch.object(lv, "TOKEN_CHECK", False):
+            for name in self.NAMES:
+                lines, map_text = self.read(name)
+                self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "t.vpr", "t.vpr.map"), [], name)
+                for m in lm.generate(lines, lm.CLAUSE_CLASSES, "contracts", map_text):
+                    mt, mm = lm.apply(lines, map_text, m)
+                    self.assertNotEqual((mt, mm), ("\n".join(lines), map_text), (name, m.cls, m.desc))
+                    self.assertTrue(lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map"), (name, m.cls, m.line, m.desc))
+                    counts[m.cls] += 1
+        # the generator finds rows: a change that loses them shows here
+        for cls, least in (("fn-clause-row-dropped", 12), ("fn-clause-row-weakened", 70), ("fn-clause-row-cell", 20), ("fn-clause-row-moved", 14), ("fn-clause-row-category", 12), ("fn-clause-body", 30)):
+            self.assertGreaterEqual(counts[cls], least, counts)
+
+    def test_the_rule_of_the_rows_is_what_refuses_a_row_mutant(self):
+        # with the rule of the rows at a `fold` doing nothing, a dropped or weakened row lints clean: no other rule of the lint requires it
+        import lint_viper as lv
+        from unittest import mock
+        lines, map_text = self.read("fnptr_pred_unfold_call")
+        rows = frozenset({"fn-clause-row-dropped", "fn-clause-row-weakened", "fn-clause-row-category"})
+        with mock.patch.object(lv, "TOKEN_CHECK", False), mock.patch.object(lv, "lint_member_clause_rows", lambda *a: None):
+            mutants = lm.generate(lines, rows, "contracts", map_text)
+            clean = {m.cls for m in mutants if not lv.lint_vpr(*lm.apply(lines, map_text, m), "t.vpr", "t.vpr.map")}
+        self.assertEqual(clean, set(rows), clean)
+
 if __name__ == "__main__":
     unittest.main()

@@ -1609,7 +1609,7 @@ private:
         }
     }
 
-    // A user's predicate over a structure that holds a pointer to a function (record 0076 item 9, question 722: built by the commit after the cells).  A node predicate of an `owning`
+    // A predicate over a cell of a pointer to a function itself (`K *p`): record 0076 item 9 (question 722) admits a STRUCTURE with such a member, not the cell.  A node predicate of an `owning`
     // structure is not one: its body is the cells.
     void predicate_rule(const Function& f)
     {
@@ -1619,10 +1619,9 @@ private:
         }
         for (const Param& p : f.params)
         {
-            if (p.type.is_ptr() && p.type.pointee != nullptr && holds_fn_value(*p.type.pointee))
+            if (p.type.is_ptr() && p.type.pointee != nullptr && fn_int(*p.type.pointee))
             {
-                err(p.loc, "the predicate '" + f.c_name +
-                               "' is over a structure with a pointer to a function (M4.7, not built yet)");
+                err(p.loc, "the predicate '" + f.c_name + "' is over a pointer to a function (record 0076: M8)");
             }
         }
     }
@@ -3996,6 +3995,41 @@ private:
         for (const PredicateBody::ValueClause& c : b.clauses)
         {
             value_clause_rules(f, c);
+        }
+        member_clause_rules(f);
+    }
+
+    // Record 0076 item 9 (question 722 (b)): a member clause `p->m != NULL`.  Positive identification: a user's predicate over a structure, `m` a member of it that is a pointer to a
+    // function, the name its own, and one clause per member at most
+    void member_clause_rules(const Function& f)
+    {
+        const std::string who {"a member clause of the predicate '" + f.c_name + "'"};
+        const Type* pointee {f.params.size() == 1U && f.params[0U].type.is_ptr() ? f.params[0U].type.pointee : nullptr};
+        const StructType* st {pointee != nullptr && pointee->is_struct() ? pointee->struct_type : nullptr};
+        std::set<int> seen;
+        for (const PredicateBody::MemberClause& c : f.pbody.member_clauses)
+        {
+            const SrcLoc at {c.loc.known() ? c.loc : f.loc};
+            if (f.list_predicate)
+            {
+                err(at, who + " is in a node predicate (record 0076 item 9: a node holds no pointer to a function)");
+            }
+            if (st == nullptr || c.member < 0 || static_cast<size_t>(c.member) >= st->members.size())
+            {
+                err(at, who + " is over no member of the parameter's structure (record 0076 item 9)");
+                continue;
+            }
+            const StructMember& m {st->members[static_cast<size_t>(c.member)]};
+            if (!fn_int(m.type) || m.name != c.member_name)
+            {
+                err(at,
+                    who +
+                        " is over a member that is not the pointer to a function it names (record 0076 item 9: any other comparison of a member is M8)");
+            }
+            if (!seen.insert(c.member).second)
+            {
+                err(at, who + " repeats the clause of one member (record 0076 item 9)");
+            }
         }
     }
 

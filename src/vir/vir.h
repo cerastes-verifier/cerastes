@@ -1181,6 +1181,18 @@ struct PredicateBody
         std::string text; // its spelling (`nodes_count(n->next) < INT_MAX`)
     };
     std::vector<ValueClause> clauses;
+    // Record 0076 item 9 (question 722 (b)): the clauses `p->m != NULL` over the parameter's OWN members of pointer-to-function type, in source order, one per member at most.  Data only: the
+    // condition is `the cell of member `m` != 0`, so there is no expression to walk, and no walker of `clauses` (which hold getter applications over the nested instance) changes meaning.
+    // They are lowered in the Viper predicate after the getter clauses, and owed at a `fold` by a row of their own.  `plain()` does not count them: a predicate with only these is, for every
+    // position that asks for a plain one, the predicate of the same structure without them
+    struct MemberClause
+    {
+        int member {-1};         // index of the member in the parameter's structure
+        std::string member_name; // for messages
+        SrcLoc loc;              // the clause (the note of its `fold` row)
+        std::string null_text;   // the null constant as written (`NULL`, `0`), for messages only
+    };
+    std::vector<MemberClause> member_clauses;
 
     bool has_nested() const
     {
@@ -1191,7 +1203,7 @@ struct PredicateBody
     {
         return links.size() == 1U ? &links[0U] : nullptr;
     }
-    // 0069's shape: not nullable, no nested instance, no payload, no value clause
+    // 0069's shape: not nullable, no nested instance, no payload, no value clause (a member clause, record 0076, is not counted: see `member_clauses`)
     bool plain() const
     {
         return !nullable && links.empty() && payloads.empty() && clauses.empty();

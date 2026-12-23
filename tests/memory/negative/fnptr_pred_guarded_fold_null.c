@@ -1,7 +1,8 @@
-// expect: rejected cerastes-predicate @ L14
+// expect: error fold @ L50
 // mode: c23, c++20
-// twin: tests/memory/fnptr_cell_self_struct.c
-// Pins: record 0076 item 9, question 746: a fence of this row, refused until the predicate's commit: a user predicate over a structure with a callback (a program that commit accepts)
+// twin: tests/memory/fnptr_pred_guarded.c
+// Pins: record 0076 item 9 (D2, D3): in a nullable predicate the clause's row is under the guard and is owed for a non-null instance
+// Pre-registered from record 0076 item 9 before the run of M4.7 session 4; checked against it
 #include <cerastes.h>
 #include <limits.h>
 #include <stddef.h>
@@ -11,7 +12,7 @@ struct holder {
   int (*cb)(int);
 };
 
-CERASTES_PREDICATE bool holder(struct holder *h)  // <- here
+CERASTES_PREDICATE bool holder(struct holder *h)
 {
   return h == NULL || (cerastes_owns_block(h) && h->cb != NULL);
 }
@@ -45,7 +46,8 @@ int main(void)
     abort();
   }
   h->cb = inc;
-  CERASTES_FOLD(holder(h));
+  h->cb = NULL;
+  CERASTES_FOLD(holder(h));  // <- here
   int b = run(h, 1);
   CERASTES_UNFOLD(holder(h));
   free(h);

@@ -406,7 +406,10 @@ every other rule reads it with that category and message; a row of a dispatcher 
 A cell of a function pointer (record 0076 items 2 and 9, M4.7 Part C; `lint_fn_fields`, `lint_fn_cells`).  Its fields are `v_fn_<n>_<c>: Int` and `d_fn_<n>_<c>: Bool` (the leaf kind `fn`, by the suffix's exact
 shape), a pointer to one `v_ptr_fn_..: Ref`.  It stands wherever a scalar cell does and no range or other fact is stated of its value, on any line, the clauses of a method without a body included: the value
 stands beside `==`, `!=` or `:=` (the other side a cell, a name, 0 or a positive number), as an arm of `?:`, as an argument of a method, or is the location of an `acc` or `perm`.  A variable it moves through
-is a function pointer too (`lint_fnptr_values`).  No function or user's predicate holds one, a node predicate (`PL_`) holds its permissions and flag alone, and no quantified permission is over one (an array).
+is a function pointer too (`lint_fnptr_values`).  No function or domain holds one, a node predicate (`PL_`) holds its permissions and flag alone, and no quantified permission is over one (an array).
+A user's predicate over a structure with such a member (question 722 (b)) holds the member's cell (`acc(v)`, `acc(d)`, the flag, no range line) and states at most one member clause per member,
+`loc(member(p, k), 0).v_fn_.. != 0`, as the last conjuncts of its body, under the guard of a nullable predicate; right before each `fold` of it stand the rows
+`assert [(a != null) ==> ](loc(member(a, k), 0).v_fn_.. != 0)`, one per clause in order (map `assert.failed`, `fold`).  No getter reads the cell and no getter's `__wf` method has a ghost for it.
 Not seen: a range on a ghost formal `hv_..` of a `__wf` method that stands for such a value (the text does not type a ghost; the lowering states none).
 A contract type (a typedef with a written contract) says `C/C++ contract type` above both methods and marks every clause the typedef writes, on each of its lines in both methods, with `// cerastes:type-clause`
 (the whole comment of the line, nowhere else in the file, never on `fp != NULL`); it has at least one, and a plain type has none.  A marked clause is the type's own contract: trusted as a declared-only
@@ -5674,6 +5677,16 @@ _PRED_LINK_ARG = rf"(?P<link>loc\(member\((?P<root>{_IDENT}), (?P<k>{_NAT})\), 0
 PRED_PERM_LINK_ROW_RE = re.compile(rf"^\s*assert perm\((?P<pred>{PRED_ID})\({_PRED_LINK_ARG}\)\) >= write\s*$", re.A)
 PRED_PERM_LINK_GUARDED_RE = re.compile(rf"^\s*assert \((?P<g>{_IDENT}) != null\) ==> \(perm\((?P<pred>{PRED_ID})\({_PRED_LINK_ARG}\)\) >= write\)\s*$", re.A)
 _WEAK_OPS = ("==>", "||", "?")
+# record 0076 item 9 (question 722 (b)): a user predicate's clause `p->m != NULL` over an own member `m` that is a pointer to a function: the value of its cell is not 0
+_PRED_MEMBER_CLAUSE_RE = re.compile(rf"^loc\(member\(p, (?P<k>{_NAT})\), 0\)\.v_(?P<t>fn_[1-9][0-9]*_[A-Za-z0-9_]+) != 0$", re.A)
+
+
+def _member_clause_tail(leaves: list[str]) -> list[re.Match]:
+    """The member clauses of a predicate body's conjuncts `leaves`: the trailing run of the form, in order (a conjunct of the form that another line follows is none, and is refused as a block line)."""
+    n = len(leaves)
+    while n and _PRED_MEMBER_CLAUSE_RE.match(leaves[n - 1]):
+        n -= 1
+    return [_PRED_MEMBER_CLAUSE_RE.match(c) for c in leaves[n:]]
 
 
 def is_list_pred(name: str) -> bool:
@@ -5839,13 +5852,15 @@ class PredShape:
     `len(member(p, k)) == 1` facts of a structure's block atom, None for a scalar block), `nested` (every nested instance, in body order, which is member order, each as a `Nested`: `()` for
     none; record 0073 item 2: a node holds one per link, the lenient reader keeps them all, the strict reader `pred_body_problem` still admits at most one until Part A2) `clauses` (its
     value clauses, each `(lhs, op, rhs)` with an operand `("int", text)` or `("app", getter)`: the argument of an application is the nested instance's, record 0070 item 1) and `payloads` (record 0073 item 2,
-    Part P: each payload entry `(R != null) ==> (CLAUSE)` as `(the field type of R, CLAUSE with R written `R`)`, in body order)."""
+    Part P: each payload entry `(R != null) ==> (CLAUSE)` as `(the field type of R, CLAUSE with R written `R`)`, in body order) and `member_clauses` (record 0076 item 9: the trailing
+    `loc(member(p, k), 0).v_fn_.. != 0` conjuncts as `(k, the field type)`, in body order)."""
     nullable: bool
     members: int | None
     nested: tuple[Nested, ...]
     readable: bool = True
     clauses: tuple[tuple[tuple[str, ...], str, tuple[str, ...]], ...] = ()
     payloads: tuple[tuple[str, str], ...] = ()
+    member_clauses: tuple[tuple[str, str], ...] = ()
 
 
 def own_link_types(sh: PredShape) -> frozenset[str]:
@@ -6005,7 +6020,8 @@ def pred_shape_of(body: str) -> PredShape | None:
         if nested and "pg_" in c and (cl := parse_value_clause(c)) is not None:
             clauses.append((cl[0][:2], cl[1], cl[2][:2]))
     payloads = tuple((pm.group("t"), norm_viper(pm.group("c").replace(pm.group("r"), "R"))) for pm in _payload_entries(leaves).values())
-    return PredShape(nullable, members or None, tuple(nested), True, tuple(clauses), payloads)
+    member_clauses = tuple((m.group("k"), m.group("t")) for m in _member_clause_tail(leaves))
+    return PredShape(nullable, members or None, tuple(nested), True, tuple(clauses), payloads, member_clauses)
 
 
 def _ptr_wf_text(v: str) -> str:
@@ -6170,8 +6186,9 @@ def pred_body_problem(body: str, preds: dict[str, PredShape] | None = None, me: 
     site of R's object)`, `R` the member's pointer leaf `loc(member(p, k), 0).v_ptr_T` of the block atom (a pointer to a structure with its range line, or to an integer, `bool` or enumeration with the
     pointer's well-formedness alone); the entries and units are the last lines of the body, ascending by member, each member once; the clause is read by `_payload_clause_problem`.  A payload entry in a user's
     predicate is refused.
-    A node predicate's block atom, and a payload's (`fn_leaves`), may hold a function pointer's leaf `v_fn_..`, with `acc(v)`, `acc(d)` and the flag and no range line, as a `bool`'s (record 0076 item 2); a
-    user's predicate over one is not built."""
+    A function pointer's leaf `v_fn_..` has `acc(v)`, `acc(d)` and the flag and no range line, as a `bool`'s (record 0076 item 2): in a node predicate's block atom, a payload's (`fn_leaves`), and a user's
+    predicate over a structure, for a member (never for the leaf `p`: a predicate over a `K *` cell is not built).  A user's predicate also holds, as the last conjuncts of its body (after the nested unit
+    and its value clauses, under the guard), one member clause `loc(member(p, k), 0).v_fn_.. != 0` per such member at most (record 0076 item 9, question 722 (b)); a node predicate holds none."""
     g = _pred_guard(body)
     if isinstance(g, str):
         return g
@@ -6185,6 +6202,10 @@ def pred_body_problem(body: str, preds: dict[str, PredShape] | None = None, me: 
     payload_at = _payload_entries(leaves)
     if payload_at and not (me is not None and is_list_pred(me)):
         return "a payload entry `(R != null) ==> (the block site of R)` stands only in a node predicate (`PL_`, record 0073 item 2): a user's predicate has no payload"
+    # record 0076 item 9: the member clauses of a user's predicate, the last conjuncts of its body (a payload entry stands in a node predicate alone, so no index of one moves)
+    user = me is not None and not is_list_pred(me)
+    member_clauses = _member_clause_tail(leaves) if user else []
+    leaves = leaves[:len(leaves) - len(member_clauses)]
     orig = [i for i in range(len(leaves)) if i not in payload_at]
     all_leaves = leaves
     leaves = [all_leaves[i] for i in orig]
@@ -6323,7 +6344,7 @@ def pred_body_problem(body: str, preds: dict[str, PredShape] | None = None, me: 
         if t.startswith("ptr_"):
             # any other pointer member (to an integer, a `bool`, an enumeration, a pointer) stays refused: record 0070's "Not built" list names M8
             return f"the leaf `{leaf}` has the field type `{t}`: a pointer member that is not a pointer to a structure is no leaf of a predicate (M8)"
-        if is_fn_suffix(t) and (fn_leaves or (me is not None and is_list_pred(me))):
+        if is_fn_suffix(t) and (fn_leaves or (me is not None and (is_list_pred(me) or leaf != "p"))):
             continue
         if t != "bool" and not t.startswith("enum_") and t not in VIEW_INT_RANGES and t not in PRED_WIDE_RANGES:
             return f"the leaf `{leaf}` has the field type `{t}`, which is neither a `bool`, an enumeration nor a type with a fixed integer range (a predicate over it is not built)"
@@ -6342,6 +6363,11 @@ def pred_body_problem(body: str, preds: dict[str, PredShape] | None = None, me: 
         ks = {m.group(1) for m in members if m is not None}
         if set(member_lens) != ks or any(v != [1] for v in member_lens.values()):
             return f"the `len(member(p, k)) == 1` facts are for the members {sorted(member_lens)}, the leaves are of the members {sorted(ks)}"
+    for m in member_clauses:
+        if (f"loc(member(p, {m.group('k')}), 0)", m.group("t")) not in cells:
+            return f"the member clause `{_clip_text(m.group(0))}` is over no leaf of the block atom (record 0076 item 9)"
+    if len({m.group("k") for m in member_clauses}) != len(member_clauses):
+        return "a member has two member clauses `p->m != NULL`: one per member at most (record 0076 item 9)"
     for q, arg, _start, _end in units:
         nm = _PRED_NESTED_ARG_RE.match(arg)
         key = (f"loc(member(p, {nm.group('k')}), 0)", nm.group("t"))
@@ -6769,6 +6795,35 @@ def lint_list_snapshots(src: Source, decls: list[Decl], add: Callable[[int, str]
                 add(d.line, f"the leaf snapshot `{e}` is declared once (`var {e}: Ref`) and assigned in a return tail (record 0071 item 12): {decl_count.get(e, 0)} declarations, {assign_count.get(e, 0)} assignments")
 
 
+def lint_member_clause_rows(src: Source, shapes: dict[str, PredShape], by_line: dict[int, list[MapEntry]], entries: list[MapEntry] | None, add: Callable[[int, str], None]) -> None:
+    """The rows of the member clauses at a `fold` (record 0076 item 9, question 722 (b)): the lines right before `fold acc(P(a), write)` are one row per member clause of `P`, in the body's order, each
+    `assert [(a != null) ==> ](loc(member(a, k), 0).v_fn_.. != 0)` (guarded exactly when `P` is nullable), map `assert.failed`, `fold`.  Required, unlike a value clause's row: nothing else says at
+    the `fold` which clause fails (Viper's own check of the body is `fold.failed`, `internal`)."""
+    for lineno, code in enumerate(src.code, start=1):
+        fm = PRED_FOLD_RE.match(code)
+        if fm is None or fm.group("kw") != "fold" or (sh := shapes.get(fm.group("pred"))) is None or not sh.member_clauses:
+            continue
+        pred, a = fm.group("pred"), fm.group("a")
+        before: list[int] = []
+        n = lineno - 1
+        while n >= 1 and len(before) < len(sh.member_clauses):
+            if src.code[n - 1].strip():
+                before.insert(0, n)
+            n -= 1
+        for (k, t), row in itertools.zip_longest(sh.member_clauses, before):
+            want = f"loc(member({a}, {k}), 0).v_{t} != 0"
+            if sh.nullable:
+                want = f"({a} != null) ==> ({want})"
+            am = re.match(r"^\s*assert\s+(?P<rest>\S.*?)\s*$", src.code[row - 1]) if row is not None and len(before) == len(sh.member_clauses) else None
+            if am is None or not same_viper(am.group("rest"), want):
+                add(lineno, f"`fold acc({pred}({a}), write)` of a predicate with a clause over member {k}: the rows of its member clauses stand right before the `fold`, one per clause in the body's order, "
+                            f"and the row of this one is `assert {_clip_text(want, 160)}` (record 0076 item 9)")
+            elif entries is not None:
+                es = by_line.get(row, [])
+                if not es or any(e.error_id != "assert.failed" or e.category != "fold" for e in es):
+                    add(row, "the map entry of the row of a member clause at a `fold` is `assert.failed` with the category `fold` (record 0076 item 9)")
+
+
 def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | None, add: Callable[[int, str], None], owned: frozenset[int] = frozenset(),
                     instance_measures: set[int] | None = None) -> frozenset[int]:
     """Record 0069 item 12.  Returns the lines of the predicate bodies and of the leak rows through a predicate, which the free-token rules (`lint_heap_token`) skip: this function reads them.
@@ -7017,8 +7072,8 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
             if d is None or d.kind != "method" or not d.has_body or d.name.endswith("__wf"):
                 add(lineno, "`assert perm(P(a)) > none` only as a statement of a method with a body that is not a `__wf` method (the definition check's row is `prior ==> G`; record 0069 item 12)")
             else:
-                if nm.group("pred") not in declared or nm.group("a") not in names(d)[1]:
-                    add(lineno, f"`perm({nm.group('pred')}({nm.group('a')})) > none`: a declared predicate of a formal, a result or a local (record 0069 item 12)")
+                if nm.group("pred") not in declared or (nm.group("a") not in names(d)[1] and nm.group("a") != "null"):
+                    add(lineno, f"`perm({nm.group('pred')}({nm.group('a')})) > none`: a declared predicate of a formal, a result or a local (record 0069 item 12), or `null`")
                 if entries is not None:
                     es = by_line.get(lineno, [])
                     if not es or any(e.error_id != "assert.failed" or e.category != "permission" for e in es):
@@ -7099,6 +7154,8 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
             es = by_line.get(lineno, [])
             if not es or any(e.error_id != "assert.failed" or e.category != "fold" for e in es):
                 add(lineno, "the map entry of the value-clause row of a `fold` is `assert.failed` with the category `fold` (record 0070 item 14)")
+
+    lint_member_clause_rows(src, shapes, by_line, entries, add)
 
     # one `acc(...)` conjunct once in a contract list (every method with a contract, bodiless ones too): see `acc_duplicate`
     for d in decls:
@@ -8806,7 +8863,7 @@ def lint_getters(src: Source, decls: list[Decl], add: Callable[[int, str], None]
             add(n, f"{what}: the value of a getter that returns `Seq[Int]` is built of `sq_empty()`, `sq_one(<leaf>)`, `sq_cat(v, v)`, `sq_take(v, k)`, `sq_drop(v, k)`, an application `g(<link>)` of a getter over the nested instance "
                    f"and, over a nullable predicate, the null test of `{x}` as a conditional (`({x} == null) ? v : v`, `(x != null) ? v : v`, either spelling `(((x == null) ? 1 : 0) != 0)`), each leaf and each application "
                    f"under `({x} != null) ? ... : 0` or `: sq_empty()` (record 0074 item 8)")
-        allowed = {_leaf_over(x, leaf): t for leaf, t in table.items()}
+        allowed = {_leaf_over(x, leaf): t for leaf, t in table.items() if not is_fn_suffix(t)}  # record 0076 item 9: no getter reads a function pointer
         for fm in re.finditer(r"\.\s*(?P<f>[A-Za-z_$][\w$']*)", erest):
             f = fm.group("f")
             if not f.startswith("v_"):
@@ -9008,7 +9065,7 @@ def lint_wf_formals(src: Source, decls: list[Decl], add: Callable[[int, str], No
             for ipred, ix in getter_instances(src, f):
                 if ipred in predicates and ix in names:
                     for leaf, (t, _rg) in pred_leaf_ranges(src, predicates[ipred]).items():
-                        if not t.startswith("ptr_"):
+                        if not t.startswith("ptr_") and not is_fn_suffix(t):
                             mm = re.fullmatch(rf"loc\(member\(p, ({_NAT})\), 0\)", leaf)
                             possible.add((f"hv_{names.index(ix)}_m{mm.group(1)}_pre" if mm is not None else f"hv_{names.index(ix)}_pre", "Bool" if t == "bool" else "Int"))
             wg = getter_nested_wf(src, decls, f)
@@ -9059,7 +9116,7 @@ def contract_instance_pointers(src: Source, d: Decl, lists: tuple[str, ...] = ("
     return out
 
 
-def getter_guard_problem(guard: str, instances: list[tuple[str, str]], args: list[str], pointer_ok: Callable[[str, str], bool]) -> str | None:
+def getter_guard_problem(guard: str, instances: list[tuple[str, str]], args: list[str], pointer_ok: Callable[[str, str], bool], null_ok: bool = False) -> str | None:
     """Why `guard` is not the guard `G` of an application of a getter whose instances are `instances` over the arguments `args` (one per instance, in order): per instance `false` or a
     disjunction of `a == q` equalities of that instance's argument with a pointer `q` that the enclosing contract holds an instance of that predicate for (looked up by `pointer_ok`);
     several instances join their parts with `&&` (record 0069 item 8)."""
@@ -9073,6 +9130,9 @@ def getter_guard_problem(guard: str, instances: list[tuple[str, str]], args: lis
             continue
         for term in _split_top(part, "||"):
             sides = [_strip_wrap(x.strip()) for x in _split_top(_strip_wrap(term.strip()), "==")]
+            # a call's `assert` row (`null_ok`) over the argument written `null`: the guard is `null == null`, the instance `P(null)`, which the framing row right before asks for (`f(NULL)`)
+            if null_ok and len(sides) == 2 and sides[0] == sides[1] == _strip_wrap(arg.strip()) == "null":
+                continue
             if len(sides) != 2 or sides[0] != _strip_wrap(arg.strip()) or not pointer_ok(pred, sides[1]):
                 return (f"`{term.strip()}` is no equality of the instance's argument `{arg.strip()}` with a pointer that the contract holds an instance of `{pred}` for "
                         "(the guard is `false` or a disjunction of such equalities)")
@@ -9241,7 +9301,7 @@ def lint_pg_applications(src: Source, decls: list[Decl], add: Callable[[int, str
                 ok = lambda pred, ptr: ptr in locals_
             else:
                 ok = lambda pred, ptr: (pred, ptr) in held
-            why = getter_guard_problem(code[o + 1:q], instances, inst_args, ok)
+            why = getter_guard_problem(code[o + 1:q], instances, inst_args, ok, kw == "assert")
             if why is None and kw == "invariant":
                 gtext = _strip_wrap(code[o + 1:q].strip())
                 gparts = _split_top(gtext, "&&") if len(instances) > 1 else [gtext]
@@ -23971,12 +24031,18 @@ def _fn_permitted_values(items: list) -> int:
     return total
 
 
+_FN_FIELD_ACCESS_RE = re.compile(r"\.\s*[vd]_fn_[\w$']*", re.A)
+_FN_OWN_MEMBER_ACCESS_RE = re.compile(rf"(?<![\w$'.])loc\(member\(p, {_NAT}\), 0\)\.[vd]_fn_[\w$']*", re.A)
+
+
 def lint_fn_cells(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
     """Record 0076 item 2 over the cells of item 9: no range or other fact about the value of a function pointer's cell, on any line of the unit, the clauses of a method without a body (which are
-    assumed) included.  Also: no function or user's predicate reads or holds one (item 9's value clause is not built), a node predicate (`PL_`) holds the permissions of one and never reads it, and no
-    quantified permission is over one (an array of function pointers: item 10)."""
+    assumed) included.  Also: no function or domain reads or holds one; a user's predicate holds the cell of a member of its own structure and reads its value in its member clauses alone (item 9; their
+    form and place are `pred_body_problem`'s), a node predicate (`PL_`) holds the permissions of one and never reads it, and no quantified permission is over one (an array of function pointers: item 10)."""
     methods = frozenset(d.name for d in decls if d.kind == "method")
-    closed = [(d.line, d.end_line, d.kind) for d in decls if d.kind in ("function", "domain") or (d.kind == "predicate" and not is_list_pred(d.name))]
+    closed = [(d.line, d.end_line, d.kind) for d in decls if d.kind in ("function", "domain")]
+    shapes = predicate_shapes(src, decls)
+    user_predicates = [(d.line, d.end_line, d.name) for d in decls if d.kind == "predicate" and not is_list_pred(d.name)]
     node_predicates = [(d.line, d.end_line) for d in decls if d.kind == "predicate" and is_list_pred(d.name)]
     for n, code in fn_logical_lines(src):
         if "_fn_" not in code or FNPTR_FIELD_RE.match(code):
@@ -23997,6 +24063,14 @@ def lint_fn_cells(src: Source, decls: list[Decl], add: Callable[[int, str], None
             add(n, "a quantified permission over a function pointer's field: an array of function pointers is not built (record 0076 item 10: M4.7 Part R)")
         if any(first <= n <= last for first, last in node_predicates) and _fn_value_fields(tree) != _fn_permitted_values(tree):
             add(n, "a node predicate reads the value of a function pointer: it holds the cell's permissions and flag alone (record 0076 item 9: no value clause is built)")
+        user = next((name for first, last, name in user_predicates if first <= n <= last), None)
+        if user is not None:
+            if len(_FN_FIELD_ACCESS_RE.findall(code)) != len(_FN_OWN_MEMBER_ACCESS_RE.findall(code)):
+                add(n, f"a predicate reads or holds the cell of a function pointer (`{fields[0]}`) that is no member of its structure: a predicate over a `K *` cell is not built (record 0076 item 9)")
+            sh = shapes.get(user)
+            if _fn_value_fields(tree) != _fn_permitted_values(tree) + len(sh.member_clauses if sh is not None else ()):
+                add(n, "a user's predicate reads the value of a function pointer outside its member clauses `p->m != NULL`, the last conjuncts of its body (record 0076 item 9)")
+            continue
         reader = _FnCellReader(methods)
         if reader.expression(tree):
             reader.why.append("a function pointer value stands alone")

@@ -38811,19 +38811,18 @@ class FnCellUnitTests(unittest.TestCase):
                 probs = self.lint("list", "\n".join(lines))
                 self.assertTrue(any(fragment in p for p in probs), probs)
 
-    def test_a_users_predicate_holds_no_cell(self):
-        probs = self.lint("list", self.read("list")[0].replace("PL_node__0", "P_node__0"))
-        self.assertTrue(any("a predicate reads or holds the cell of a function pointer" in p for p in probs), probs)
-
-    def test_the_body_rule_takes_a_cells_leaf_in_a_node_predicate_alone(self):
+    def test_the_body_rule_takes_a_cells_leaf_of_a_member_in_every_predicate(self):
         leaf = "loc(member(p, 0), 0)"
         lines = [*lv._PRED_CORE, "len(block_of(p)) == 1", "len(member(p, 0)) == 1", f"acc({leaf}.v_{_CELL_K})", f"acc({leaf}.d_{_CELL_K})", f"{leaf}.d_{_CELL_K}"]
         body = "(p != null) ==> (" + " && ".join(f"({c})" for c in lines) + ")"
         self.assertIsNone(lv.pred_body_problem(body, None, "PL_x__0", None))
         self.assertIsNone(lv.pred_body_problem(body, None, None, None, fn_leaves=True))
-        for me in ("P_x__0", None):
-            with self.subTest(me=me):
-                self.assertIn("a predicate over it is not built", lv.pred_body_problem(body, None, me, None) or "")
+        # question 722 (b): a user's predicate holds a member's cell too; with no name (and no payload) the reader takes none, and no predicate takes the leaf `p` (a `K *` cell)
+        self.assertIsNone(lv.pred_body_problem(body, None, "P_x__0", None))
+        self.assertIn("a predicate over it is not built", lv.pred_body_problem(body, None, None, None) or "")
+        cell = [*lv._PRED_CORE, "len(block_of(p)) == 1", f"acc(p.v_{_CELL_K})", f"acc(p.d_{_CELL_K})", f"p.d_{_CELL_K}"]
+        scalar = "(p != null) ==> (" + " && ".join(f"({c})" for c in cell) + ")"
+        self.assertIn("a predicate over it is not built", lv.pred_body_problem(scalar, None, "P_x__0", None) or "")
         ranged = body[:-1] + f" && ({leaf}.d_{_CELL_K} ==> ((0 <= {leaf}.v_{_CELL_K}) && ({leaf}.v_{_CELL_K} <= 1))))"
         self.assertIn("is not the range of the integer field", lv.pred_body_problem(ranged, None, "PL_x__0", None) or "")
 
@@ -38839,6 +38838,192 @@ class FnCellUnitTests(unittest.TestCase):
                 lines[at] = new
                 probs = self.lint("copy", "\n".join(lines))
                 self.assertTrue(any(f"copy.vpr:{at + 1}:" in p and "no fact is stated but equality" in p for p in probs), probs)
+
+
+class MemberClauseBodyTests(unittest.TestCase):
+    """Record 0076 item 9, question 722 (b): the body of a user's predicate over a structure whose members 0 and 2 are function pointers and whose member 1 is an `int`."""
+
+    CELL = (f"loc(member(p, 0), 0).v_{_CELL_K}", f"loc(member(p, 2), 0).v_{_CELL_K}")
+    CLAUSE = (f"{CELL[0]} != 0", f"{CELL[1]} != 0")
+
+    def body(self, *tail, nullable=False, head=()):
+        lines = [*lv._PRED_CORE, "len(block_of(p)) == 1", "len(member(p, 0)) == 1", "len(member(p, 1)) == 1", "len(member(p, 2)) == 1", *head]
+        for k, t in ((0, _CELL_K), (1, "int"), (2, _CELL_K)):
+            leaf = f"loc(member(p, {k}), 0)"
+            lines += [f"acc({leaf}.v_{t})", f"acc({leaf}.d_{t})", f"{leaf}.d_{t}"]
+        lines.append("loc(member(p, 1), 0).d_int ==> (((-2147483648) <= loc(member(p, 1), 0).v_int) && (loc(member(p, 1), 0).v_int <= 2147483647))")
+        text = " && ".join(f"({c})" for c in [*lines, *tail])
+        return f"(p != null) ==> ({text})" if nullable else text
+
+    def problem(self, body, me="P_box__0"):
+        return lv.pred_body_problem(body, None, me, None)
+
+    def test_the_accepted_bodies(self):
+        a, b = self.CLAUSE
+        for tail in ((), (a,), (b,), (a, b), (b, a)):
+            for nullable in (False, True):
+                with self.subTest(tail=tail, nullable=nullable):
+                    self.assertIsNone(self.problem(self.body(*tail, nullable=nullable)))
+
+    def test_every_other_fact_about_a_cell_is_refused(self):
+        c = self.CELL[0]
+        for tail in (f"{c} == 0", f"{c} != -1", f"{c} != 1", f"{c} >= 0", f"{c} > 0", f"0 != {c}", f"{c} != null", f"{c} != {self.CELL[1]}", f"{c} != 0 || true",
+                     f"loc(member(p, 0), 0).d_{_CELL_K} ==> ({c} != 0)", "loc(member(p, 1), 0).v_int != 0", f"p.v_{_CELL_K} != 0"):
+            with self.subTest(tail=tail):
+                self.assertIsNotNone(self.problem(self.body(tail)))
+                self.assertIsNotNone(self.problem(self.body(tail, nullable=True)))
+
+    def test_a_clause_is_over_a_leaf_of_the_block_and_one_per_member(self):
+        a = self.CLAUSE[0]
+        self.assertIn("is over no leaf", self.problem(self.body(f"loc(member(p, 1), 0).v_{_CELL_K} != 0")))
+        self.assertIn("is over no leaf", self.problem(self.body(f"loc(member(p, 3), 0).v_{_CELL_K} != 0")))
+        self.assertIn("is over no leaf", self.problem(self.body(f"loc(member(p, 0), 0).v_fn_2_other != 0")))
+        self.assertIn("two member clauses", self.problem(self.body(a, a)))
+
+    def test_the_clauses_are_the_last_lines(self):
+        a, b = self.CLAUSE
+        self.assertIn("no line of a block atom", self.problem(self.body(head=(a,))))
+        self.assertIn("no line of a block atom", self.problem(self.body(b, head=(a,))))
+        self.assertIsNotNone(self.problem(self.body(a, f"{self.CELL[1]} == 0")))
+
+    def test_no_node_predicate_and_no_payload_has_one(self):
+        a = self.CLAUSE[0]
+        self.assertIsNone(self.problem(self.body(), "PL_box__0"))
+        self.assertIsNotNone(self.problem(self.body(a), "PL_box__0"))
+        self.assertIsNotNone(lv.pred_body_problem(self.body(a), None, None, None, fn_leaves=True))
+
+    def test_the_shape_reads_the_trailing_clauses(self):
+        a, b = self.CLAUSE
+        self.assertEqual(lv.pred_shape_of(self.body(b, a, nullable=True)).member_clauses, (("2", _CELL_K), ("0", _CELL_K)))
+        self.assertEqual(lv.pred_shape_of(self.body(head=(a,))).member_clauses, ())
+
+
+class MemberClauseUnitTests(unittest.TestCase):
+    """Question 722 (b) on units (`testdata/q722_preds/`, the lowering's own text of VIR self-test cases `fnptr_pred_*`): the rows at a `fold`, the getters, the reads of a predicate."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "q722_preds"
+    NAMES = ("fnptr_pred_unfold_call", "fnptr_pred_guarded", "fnptr_pred_two", "fnptr_pred_list", "fnptr_pred_getter_over_another_member")
+    RULE = "the rows of its member clauses stand right before the `fold`"
+
+    def read(self, name):
+        return (self.DATA / f"{name}.vpr").read_text().split("\n"), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def lint(self, name, lines, map_text=None):
+        return lv.lint_vpr("\n".join(lines), self.read(name)[1] if map_text is None else map_text, f"{name}.vpr", f"{name}.vpr.map")
+
+    def rows(self, lines):
+        """(the line index of a member clause's row, the line index of its `fold`) of each `fold` of the unit, the last row of each."""
+        return [(i - 1, i) for i, line in enumerate(lines) if line.lstrip().startswith("fold acc(P_")]
+
+    def test_the_units_are_clean_and_hold_a_clause_row_at_each_fold(self):
+        nulls = 0
+        for name in self.NAMES:
+            with self.subTest(name=name):
+                lines, _m = self.read(name)
+                self.assertEqual(self.lint(name, lines), [])
+                rows = self.rows(lines)
+                self.assertTrue(rows)
+                for row, _fold in rows:
+                    self.assertIn(f".v_{_CELL_K} != 0", lines[row])
+                nulls += sum("(null != null) ==>" in lines[row] for row, _fold in rows)
+        self.assertEqual(nulls, 1)
+
+    def test_a_row_missing_weakened_moved_or_about_another_cell_is_refused_at_the_fold(self):
+        for name in self.NAMES:
+            for row, fold in self.rows(self.read(name)[0]):
+                lines = self.read(name)[0]
+                text = lines[row]
+                ind = text[:len(text) - len(text.lstrip())]
+                cases = {"dropped": {row: ""}, "true": {row: f"{ind}assert true"}, "or true": {row: f"{text} || true"}, "== 0": {row: text.replace(" != 0", " == 0")},
+                         "!= -1": {row: text.replace(" != 0", " != -1")}, "another member": {row: re.sub(r"member\((\w+), \d\)", r"member(\1, 7)", text)},
+                         "another object": {row: re.sub(r"member\((\w+), ", r"member(\1_x, ", text)}, "after the fold": {row: lines[fold], fold: text}}
+                if " ==> " in text:
+                    cases["no guard"] = {row: re.sub(r"assert \(\w+ != null\) ==> ", "assert ", text)}
+                for what, edits in cases.items():
+                    with self.subTest(name=name, fold=fold + 1, what=what):
+                        new = list(lines)
+                        for i, t in edits.items():
+                            self.assertNotEqual(new[i], t)
+                            new[i] = t
+                        at = row + 1 if what == "after the fold" else fold + 1
+                        probs = self.lint(name, new)
+                        self.assertTrue(any(self.RULE in p and f"{name}.vpr:{at}:" in p for p in probs), (at, probs))
+
+    def test_two_rows_stand_in_the_order_of_the_clauses(self):
+        lines, _m = self.read("fnptr_pred_two")
+        for row, fold in self.rows(lines):
+            with self.subTest(fold=fold + 1):
+                self.assertIn(".v_fn", lines[row - 1])
+                new = list(lines)
+                new[row - 1], new[row] = new[row], new[row - 1]
+                probs = self.lint("fnptr_pred_two", new)
+                self.assertEqual(sum(self.RULE in p and f".vpr:{fold + 1}:" in p for p in probs), 2, probs)
+
+    def test_the_map_entry_of_a_row_has_the_category_fold(self):
+        lines, map_text = self.read("fnptr_pred_unfold_call")
+        row, _fold = self.rows(lines)[0]
+        entries = map_text.split("\n")
+        at = next(i for i, e in enumerate(entries) if e.startswith(f"{row + 1}\t"))
+        for old, new in (("\tfold\t", "\tinternal\t"), ("\tassert.failed\t", "\tapplication.precondition\t")):
+            with self.subTest(new=new):
+                changed = list(entries)
+                self.assertIn(old, changed[at])
+                changed[at] = changed[at].replace(old, new)
+                probs = self.lint("fnptr_pred_unfold_call", lines, "\n".join(changed))
+                self.assertTrue(any("a member clause at a `fold`" in p and f".vpr:{row + 1}:" in p for p in probs), probs)
+
+    def test_a_clause_added_to_a_body_owes_its_row(self):
+        # a predicate with one clause of two callbacks: a body that states both claims more than the rows of the `fold` check
+        name = "fnptr_pred_two"
+        lines, map_text = self.read(name)
+        at = next(i for i, line in enumerate(lines) if line.startswith("predicate P_box__4(")) + 1
+        clause = f"(loc(member(p, 1), 0).v_{_CELL_K} != 0)"
+        self.assertEqual(lines[at].count(f" && {clause}"), 1)
+        one = list(lines)
+        one[at] = one[at].replace(f" && {clause}", "")
+        for row, _fold in self.rows(lines):
+            one[row] = ""
+        gone = {str(row + 1) for row, _fold in self.rows(lines)}
+        fewer = "\n".join(e for e in map_text.split("\n") if e.split("\t")[0] not in gone)
+        # the lint cannot see a clause that the body does not state (fewer clauses promise less at an `unfold`)
+        self.assertEqual(self.lint(name, one, fewer), [])
+        two = list(one)
+        two[at] = lines[at]
+        probs = self.lint(name, two, fewer)
+        self.assertEqual(sum(self.RULE in p for p in probs), 2 * len(self.rows(lines)), probs)
+
+    def test_a_predicate_reads_a_cell_in_its_member_clauses_alone(self):
+        name = "fnptr_pred_unfold_call"
+        lines, _m = self.read(name)
+        at = next(i for i, line in enumerate(lines) if line.startswith("predicate P_box__4(")) + 1
+        clause = f"(loc(member(p, 0), 0).v_{_CELL_K} != 0)"
+        self.assertEqual(lines[at].count(clause), 1)
+        for new in (f"(loc(member(p, 0), 0).v_{_CELL_K} == 1)", f"({clause} && (loc(member(p, 0), 0).v_{_CELL_K} <= 5))"):
+            with self.subTest(new=new):
+                changed = list(lines)
+                changed[at] = changed[at].replace(clause, new)
+                probs = self.lint(name, changed)
+                # the predicate's head line: its two lines are one expression to the cell rule
+                self.assertTrue(any("outside its member clauses" in p and f".vpr:{at}:" in p for p in probs), probs)
+
+    def test_no_getter_reads_the_cell_or_has_a_ghost_for_it(self):
+        name = "fnptr_pred_getter_over_another_member"
+        lines, _m = self.read(name)
+        at = next(i for i, line in enumerate(lines) if "unfolding acc(P_box__4(" in line)
+        changed = list(lines)
+        changed[at] = changed[at].replace("loc(member(p_p__0, 1), 0).v_int", f"loc(member(p_p__0, 0), 0).v_{_CELL_K}")
+        self.assertNotEqual(changed[at], lines[at])
+        probs = self.lint(name, changed)
+        self.assertTrue(any("a function reads or holds the cell" in p and f".vpr:{at + 1}:" in p for p in probs), probs)
+        with mock.patch.object(lv, "lint_fn_cells", lambda *a: None):  # the getter's own rule refuses it too
+            probs = self.lint(name, changed)
+        self.assertTrue(any("is no leaf of the predicate" in p for p in probs), probs)
+        head = next(i for i, line in enumerate(lines) if line.startswith("method pg_box_n__7__wf("))
+        changed = list(lines)
+        changed[head] = changed[head].replace("hv_0_m1_pre: Int)", "hv_0_m1_pre: Int, hv_0_m0_pre: Int)")
+        self.assertNotEqual(changed[head], lines[head])
+        probs = self.lint(name, changed)
+        self.assertTrue(any("is no ghost of the definition check" in p and f".vpr:{head + 1}:" in p for p in probs), probs)
 
 
 class FnCellFlowTests(unittest.TestCase):
@@ -39006,6 +39191,44 @@ class FnptrGlobalLayoutTests(unittest.TestCase):
         probs = self.lint("main_compare", "\n".join(lines))
         self.assertTrue(any(self.MORE in p and f".vpr:{at + 1}:" in p for p in probs), probs)
 
+
+class GetterNullArgumentTests(unittest.TestCase):
+    """Record 0069 item 12 at a call whose instance argument is written `null` (`push(NULL)` under `count(head) < INT_MAX`): the `assert` row's guard is `null == null` and the framing row `perm(P(null)) > none` stands
+    before it.  The file is the encoder's own text (`predicates/emitted_getter_null_argument`: a recursive list predicate with a count getter)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "predicates"
+    NAME = "emitted_getter_null_argument"
+    FRAMING = "  assert perm(P_nodes__1(null)) > none"
+    ROW = "  assert true && (((null == null) ? pg_count__0(null) : 0) < 2147483647)"
+
+    def read(self):
+        return (self.DATA / f"{self.NAME}.vpr").read_text(encoding="utf-8")
+
+    def problems(self, text):
+        return lv.lint_vpr(text, (self.DATA / f"{self.NAME}.vpr.map").read_text(encoding="utf-8"), "t.vpr", "t.vpr.map")
+
+    def test_the_file_is_clean_and_holds_the_shape(self):
+        text = self.read()
+        self.assertIn(f"{self.FRAMING}\n{self.ROW}\n", text)
+        self.assertEqual(self.problems(text), [])
+
+    def test_the_guard_over_null_and_its_framing_row(self):
+        for what, old, new in (("a local compared with `null`", self.ROW, self.ROW.replace("null == null", "v_a__0 == null").replace("pg_count__0(null)", "pg_count__0(v_a__0)")),
+                               ("a local compared with itself for `null`", self.ROW, self.ROW.replace("null == null", "v_a__0 == v_a__0")),
+                               ("the framing row dropped", self.FRAMING, "  assert true"),
+                               ("the framing row of an undeclared predicate", self.FRAMING, self.FRAMING.replace("P_nodes__1", "P_other__9"))):
+            with self.subTest(what):
+                text = self.read()
+                self.assertIn(old + "\n", text)
+                self.assertTrue(self.problems(text.replace(old + "\n", new + "\n", 1)), what)
+
+    def test_null_guards_an_application_in_a_calls_row_alone(self):
+        inst = [("P_nodes__1", "p_n__0")]
+        held = lambda pred, ptr: False
+        self.assertIsNone(lv.getter_guard_problem("null == null", inst, ["null"], held, True))
+        self.assertIsNotNone(lv.getter_guard_problem("null == null", inst, ["null"], held))
+        self.assertIsNotNone(lv.getter_guard_problem("v_a__0 == null", inst, ["v_a__0"], held, True))
+        self.assertIsNotNone(lv.getter_guard_problem("null == null", inst, ["v_a__0"], held, True))
 
 if __name__ == "__main__":
     unittest.main()

@@ -57,6 +57,14 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   fn-cell-fact           a fact about the value of the line's first cell conjoined to the line: a lower or an upper bound, a range under the cell's flag, `!= -1`
   fn-cell-literal        a known value of a cell (`== N`, `:= N`) made `-1`
 
+  The classes of record 0076 item 9's member clauses (question 722 (b); both scopes; over the rows right before a `fold` of a predicate with a clause `p->m != NULL`, and over the clause in the body):
+  fn-clause-row-dropped  the row of one clause replaced by a comment line (its map entries dropped)
+  fn-clause-row-weakened the row made `true`, `|| true`, `!= -1`, `== 0` or `>= 0`, or put under a guard no state satisfies
+  fn-clause-row-cell     the row about another member's cell, or about another object's
+  fn-clause-row-moved    the row exchanged with the `fold` (after it), or with the row of the next clause
+  fn-clause-row-category the map entry of the row given the category `internal`
+  fn-clause-body         the clause in the predicate's body made `== 0`, `!= -1` or `>= 0`, stated twice, or put over the next member
+
   Part B's string classes (record 0075 items 3, 5 and 18; they mutate the rows of a string atom, the clauses of a method with a ghost formal `sl_<stem>: Int`, in every method of the requested scope: run them with
   --scope contracts, and --scope trusted for the rows a bodyless method assumes):
   string-bound-dropped   the prologue row `requires (0 <= SL) && ((SL + 1) <= MAX)` dropped
@@ -247,6 +255,7 @@ CLASSES = ("ensures-false", "row-dropped", "row-doubled", "count-restated", "cla
            "witness-comment-dropped", "loaded-restated", "witness-added-head", "witness-added-formal",
            "fnptr-ext-ensures-changed", "fnptr-ext-tag-dropped", "function-type-moved", "fnptr-branch-dropped", "fn-range-added", "fnptr-contract-stronger", "fnptr-contract-differs", "fnptr-type-clause", "fnptr-result-replaced", "static-atom-bodiless",
            "fn-cell-fact", "fn-cell-literal",
+           "fn-clause-row-dropped", "fn-clause-row-weakened", "fn-clause-row-cell", "fn-clause-row-moved", "fn-clause-row-category", "fn-clause-body",
            "offset-dropped-hi", "offset-dropped-lo", "offsets-differing", "offset-count-dropped", "shape-line-dropped", "shape-bound-lt", "shape-k-swapped",
            "partner-offset-changed", "partner-count-changed", "partner-amount-changed", "row-offset-moved",
            "call-row-offset-dropped-lo", "call-row-offset-dropped-hi", "call-row-count-dropped", "call-row-bounds-differing", "call-row-zero-form",
@@ -365,7 +374,8 @@ ARG_CLASSES = frozenset(CLASSES[CLASSES.index("arg-decl-dropped"):CLASSES.index(
 HELD_CLASSES = frozenset(CLASSES[CLASSES.index("held-term-dropped"):CLASSES.index("lend-term-dropped")])
 LEND_CLASSES = frozenset(CLASSES[CLASSES.index("lend-term-dropped"):])
 FNPTR_CLASSES = frozenset(CLASSES[CLASSES.index("fnptr-ext-ensures-changed"):CLASSES.index("fn-cell-fact")])
-CELL_CLASSES = frozenset(CLASSES[CLASSES.index("fn-cell-fact"):CLASSES.index("offset-dropped-hi")])
+CELL_CLASSES = frozenset(CLASSES[CLASSES.index("fn-cell-fact"):CLASSES.index("fn-clause-row-dropped")])
+CLAUSE_CLASSES = frozenset(CLASSES[CLASSES.index("fn-clause-row-dropped"):CLASSES.index("offset-dropped-hi")])
 CONTROLS = frozenset({"clause-regrouped-equiv", "arg-live-comment"})
 DROPPED = "  // dropped by lint_mutate"
 # the families of trusted methods the audits reported by (a method's kind is its name's longest matching prefix)
@@ -2494,6 +2504,70 @@ def cell_mutants(lines: list[str], meths: list[Method], classes: frozenset[str],
     return out
 
 
+_MEMBER_CLAUSE_RE = re.compile(r"\(loc\(member\(p, (?P<k>[0-9]+)\), 0\)\.v_(?P<t>fn_[0-9]+_[A-Za-z0-9_]+) != 0\)")
+_USER_PREDICATE_RE = re.compile(r"^predicate (?P<pred>P_[A-Za-z0-9_]+__[0-9]+)\(p: Ref\) \{\s*$")
+_USER_FOLD_RE = re.compile(r"^\s*fold acc\((?P<pred>P_[A-Za-z0-9_]+__[0-9]+)\((?P<a>[A-Za-z_$][\w$']*)\), write\)\s*$")
+_ASSERT_LINE_RE = re.compile(r"^(?P<ind>\s*)assert (?P<body>.*?)\s*$")
+
+
+def clause_mutants(lines: list[str], classes: frozenset[str], map_text: str | None) -> list[Mutant]:
+    """The `fn-clause-*` classes: the member clauses of each user's predicate (read from its body line) and, at each `fold` of it, the rows right before the `fold`, one per clause."""
+    out: list[Mutant] = []
+    preds: dict[str, list[tuple[str, str]]] = {}
+    for i, line in enumerate(lines[:-1]):
+        pm = _USER_PREDICATE_RE.match(line)
+        if pm is None:
+            continue
+        body_line, body = i + 2, lines[i + 1]
+        found = list(_MEMBER_CLAUSE_RE.finditer(body))
+        preds[pm.group("pred")] = [(m.group("k"), m.group("t")) for m in found]
+        if "fn-clause-body" not in classes:
+            continue
+        for m in found:
+            c, k = m.group(0), m.group("k")
+            for what, new in (("made `== 0`", c.replace(" != 0)", " == 0)")), ("made `!= -1`", c.replace(" != 0)", " != -1)")), ("made `>= 0`", c.replace(" != 0)", " >= 0)")),
+                              ("stated twice", f"({c} && {c})"), ("put over the next member", c.replace(f"member(p, {k})", f"member(p, {int(k) + 1})"))):
+                out.append(Mutant("fn-clause-body", body_line, f"{pm.group('pred')}: the member clause {what}", {body_line: body[:m.start()] + new + body[m.end():]}))
+    messages = {}
+    for entry in (map_text or "").split("\n"):
+        f = entry.split("\t")
+        if len(f) > 6 and f[0].isdigit():
+            messages[int(f[0])] = f[6]
+    for n, line in enumerate(lines, start=1):
+        fm = _USER_FOLD_RE.match(line)
+        if fm is None or not (clauses := preds.get(fm.group("pred"))):
+            continue
+        a = fm.group("a")
+        rows = list(range(n - len(clauses), n))
+        for j, (row, (k, t)) in enumerate(zip(rows, clauses)):
+            am = _ASSERT_LINE_RE.match(lines[row - 1])
+            cell = f"loc(member({a}, {k}), 0).v_{t}"
+            if am is None or cell not in am.group("body"):
+                continue
+            ind, body, where = am.group("ind"), am.group("body"), f"{fm.group('pred')}: the row of clause {j + 1} at a `fold`"
+            if "fn-clause-row-dropped" in classes:
+                out.append(Mutant("fn-clause-row-dropped", row, f"{where} dropped", drops={row}))
+            if "fn-clause-row-weakened" in classes:
+                guarded = body.startswith(f"({a} != null) ==> ")
+                weak = [("made `true`", "true"), ("with `|| true`", f"({body}) || true"), ("made `!= -1`", body.replace(f"{cell} != 0", f"{cell} != -1")),
+                        ("made `== 0`", body.replace(f"{cell} != 0", f"{cell} == 0")), ("made `>= 0`", body.replace(f"{cell} != 0", f"{cell} >= 0")),
+                        ("under a guard no state satisfies", f"(null != null) ==> ({cell} != 0)" if guarded or a != "null" else f"false ==> ({cell} != 0)")]
+                for what, new in weak:
+                    if new != body:
+                        out.append(Mutant("fn-clause-row-weakened", row, f"{where} {what}", {row: f"{ind}assert {new}"}))
+            if "fn-clause-row-cell" in classes:
+                out.append(Mutant("fn-clause-row-cell", row, f"{where} about the next member", {row: f"{ind}assert {body.replace(cell, f'loc(member({a}, {int(k) + 1}), 0).v_{t}')}"}))
+                if a != "null":
+                    out.append(Mutant("fn-clause-row-cell", row, f"{where} about another object", {row: f"{ind}assert {body.replace(f'member({a}, ', f'member({a}_other, ')}"}))
+            if "fn-clause-row-moved" in classes:
+                out.append(Mutant("fn-clause-row-moved", row, f"{where} exchanged with the `fold`", {row: line, n: lines[row - 1]}))
+                if j + 1 < len(rows):
+                    out.append(Mutant("fn-clause-row-moved", row, f"{where} exchanged with the next row", {row: lines[row], row + 1: lines[row - 1]}))
+            if "fn-clause-row-category" in classes and row in messages:
+                out.append(Mutant("fn-clause-row-category", row, f"{where}: category `internal`", retags={row: ("internal", messages[row])}))
+    return out
+
+
 def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: str | None = None) -> list[Mutant]:
     """Every mutant of the requested classes of one file, in a deterministic order."""
     meths = methods_of(lines)
@@ -2504,6 +2578,8 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
         out += fnptr_mutants(lines, meths, classes, map_text)
     if classes & CELL_CLASSES:
         out += cell_mutants(lines, meths, classes, scope)
+    if classes & CLAUSE_CLASSES:
+        out += clause_mutants(lines, classes, map_text)
     if classes & OFFSET_CLASSES:
         for meth in in_scope:
             out += offset_mutants(lines, meth, classes)

@@ -9974,6 +9974,12 @@ private:
     {
         return member_leaf(pred, link.member, link.loc, "link of the nested instance", p);
     }
+    // Record 0076 item 9 (question 722 (b)): the condition of a member clause `p->m != NULL` over the pointer `p`: the value of the cell of `m`, a pointer to a function (0 is null)
+    E member_clause_condition(const Function& pred, const PredicateBody::MemberClause& c, const E& p)
+    {
+        return low::bin(low::BinOp::Ne, member_leaf(pred, c.member, c.loc, "member of a member clause", p),
+                        low::int_lit("0"));
+    }
 
     // Record 0073 item 2 (Part P): the member of `pred`'s node that payload `k` names, or null when the payload is malformed (a user's predicate has none: question 565; the member out of range, no owning pointer
     // member that is no link, a pointee that is not the payload's, or not ascending): `check_program` refuses it, so null is an internal error where it is read
@@ -10178,6 +10184,11 @@ private:
             {
                 body = low::and_(body, clause_condition(c, leaf));
             }
+        }
+        // record 0076 item 9: the clauses over the block's own members stand after the getter clauses, inside the predicate's guard
+        for (const PredicateBody::MemberClause& c : f.pbody.member_clauses)
+        {
+            body = low::and_(body, member_clause_condition(f, c, p));
         }
         if (f.pbody.nullable)
         {
@@ -11256,6 +11267,27 @@ private:
                         "folds " + qtext + " while `" + who + "->" + lx.member_name + "` and `" + who + "->" +
                             ly.member_name + "` point to the same node");
                 }
+            }
+        }
+        if (fold)
+        {
+            // record 0076 item 9 (question 722 (b)): one row per member clause, category `fold`, after the nested instance's rows and before the payloads' (the order of the predicate's body); under the
+            // predicate's guard, so that a null instance folds.  The cell's permission and its value (`uninitialized`) are the block atom's rows above
+            const E cguard {pred.pbody.nullable ? low::bin(low::BinOp::Ne, a.e, low::null_()) : E {}};
+            for (const PredicateBody::MemberClause& c : pred.pbody.member_clauses)
+            {
+                const std::string who {arg_text.empty() ? std::string("a pointer") : arg_text};
+                low::Meta m {meta("fold", s.loc,
+                                  "folds " + qtext + " while `" + who + "->" + c.member_name + " != " +
+                                      (c.null_text.empty() ? std::string("NULL") : c.null_text) + "` may not hold")};
+                if (c.loc.known())
+                {
+                    m.has_note = true;
+                    m.note_loc = c.loc;
+                    m.note_text = "this is a value clause of `" + pred.c_name + "`";
+                }
+                E cond {member_clause_condition(pred, c, a.e)};
+                emit_assert(out, cguard ? low::implies(cguard, std::move(cond)) : std::move(cond), std::move(m));
             }
         }
         if (fold)

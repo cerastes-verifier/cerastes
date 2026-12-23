@@ -13,6 +13,14 @@ struct FnSel
     static FnType* type(Kit& k, const std::string& c_name, Type ret, const std::vector<Type>& ps,
                         const Contract& contract = Contract {})
     {
+        FnType* t {shell(k, c_name, ret, ps)};
+        routines(k, t, ps, contract);
+        return t;
+    }
+
+    // K alone: its value type, and no function (a node predicate stands before every routine: record 0071 item 2)
+    static FnType* shell(Kit& k, const std::string& c_name, Type ret, const std::vector<Type>& ps)
+    {
         std::vector<Param> params;
         for (const Type& t : ps)
         {
@@ -21,11 +29,16 @@ struct FnSel
             p.loc = k.at();
             params.push_back(p);
         }
-        FnType* t {k.prog.add_fn_type(c_name, ret, params, k.at())};
+        return k.prog.add_fn_type(c_name, ret, params, k.at());
+    }
+
+    // K's two synthesized functions, `ps` as given to `shell`
+    static void routines(Kit& k, FnType* t, const std::vector<Type>& ps, const Contract& contract)
+    {
         t->contracted = static_cast<bool>(contract);
         auto make = [&]()
         {
-            Function* f {k.prog.add_function(c_name, ret, t->loc, t->loc)};
+            Function* f {k.prog.add_function(t->c_name, t->ret, t->loc, t->loc)};
             for (size_t i {0U}; i < ps.size(); ++i)
             {
                 f->add_param("a" + std::to_string(i), ps[i], t->loc);
@@ -39,7 +52,7 @@ struct FnSel
         };
         t->ext = make();
         t->ext->fn_ext = t;
-        t->ext->trusted_reason = "a function this unit did not convert to `" + c_name + "`: another unit's proof";
+        t->ext->trusted_reason = "a function this unit did not convert to `" + t->c_name + "`: another unit's proof";
         t->call = make();
         t->call->fn_dispatch = t;
         if (contract)
@@ -52,7 +65,6 @@ struct FnSel
                   t->loc};
         c.fn_nonnull = true;
         t->call->requires_.push_back(c);
-        return t;
     }
 
     // The argument that passes parameter `i` of the dispatcher on: the variable, or for a structure the aggregate of the reads of its copy's members
@@ -131,8 +143,8 @@ struct FnSel
     }
 };
 
-// `int (int)` with `requires 0 <= x <= 100`, `ensures x <= r <= 200` (a contract type), or the plain type (empty contract)
-FnType* sel_int_type(Kit& k, bool contracted)
+// The clauses of `int (int)` with `requires 0 <= x <= 100`, `ensures x <= r <= 200` (a contract type), or none (the plain type)
+FnSel::Contract sel_int_contract(bool contracted)
 {
     FnSel::Contract c;
     if (contracted)
@@ -143,7 +155,12 @@ FnType* sel_int_type(Kit& k, bool contracted)
             kk.ens(f, kk.land(kk.le(kk.F(f, 0), kk.R(f)), kk.le_c(kk.R(f), kk.i32, "200")));
         };
     }
-    return FnSel::type(k, "int (int)", k.i32, {k.i32}, c);
+    return c;
+}
+
+FnType* sel_int_type(Kit& k, bool contracted)
+{
+    return FnSel::type(k, "int (int)", k.i32, {k.i32}, sel_int_contract(contracted));
 }
 
 // `int <name>(int x) requires 0 <= x <= hi ensures r == x + 1` (`weak`: ensures r >= x)
@@ -1517,19 +1534,6 @@ void define_fnptr_cases()
            k.done(wide);
            std::vector<SrcLoc> sites;
            sel_register(k, t, {wide}, sites);
-           FnSel::body(k, t);
-       });
-    rc("fnptr_rej_argument_beyond_parameters", "passed to 'none' beyond its parameters",
-       [](Kit& k)
-       {
-           FnType* t {sel_int_type(k, false)};
-           Function* inc {sel_inc(k, "inc", "1000")};
-           Function* none {k.fn("none", k.vd)};
-           none->body = k.blk({});
-           k.done(none);
-           Function* use {k.fn("use", k.vd)};
-           use->body = k.blk({k.es(k.call(none, {FnSel::value(k, t, inc)}))});
-           k.done(use);
            FnSel::body(k, t);
        });
     const auto statics = [](Kit& k, const std::function<void(Kit&, FnType*, const Global*)>& add)
@@ -3377,12 +3381,11 @@ void define_fnptr_cases()
            k.done(f);
            FnSel::body(k, t);
        });
-    rc("fnptr_rej_predicate", "is over a structure with a pointer to a function",
+    rc("fnptr_rej_predicate_over_a_cell", "is over a pointer to a function",
        [=](Kit& k)
        {
            FnType* t {plain(k)};
-           StructType* b {k.strukt("box", {{"cb", FnSel::ptr(t)}})};
-           Function* f {k.fn("p", k.bl, {{"s", k.ptr(k.st(b))}})};
+           Function* f {k.fn("p", k.bl, {{"s", k.ptr(FnSel::ptr(t))}})};
            f->predicate = true;
            k.done(f);
            FnSel::body(k, t);

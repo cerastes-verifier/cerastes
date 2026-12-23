@@ -9914,3 +9914,38 @@ Evidence holds for the fork tip `59c521cb6e` only: if Audit F moves it, run the 
 - **A member** (`a_field`) has no `declared_type`: its `type` is the written one.
 - **C++ `auto`** (`auto.cpp`): `declared_type` is the placeholder, `a_variable::type` the deduced chain (typedefs kept: `auto p = q;` of a `first_fn *` is `first_fn *`); `declared_with_auto_type_specifier` tells it, `declared_with_decltype_auto` apart.
 - **A repeated typedef of one name** (`typedef int (*FP)(int); typedef first_fn *FP;`, either order) keeps the first declaration only (`tdr.c`): the second's contract is nowhere in the IL (question 744; a stated limit).
+- **The value clause over a function-pointer member** (the table below). Fields: `il_def.h:14098` `eok_ne`, `:14185` `eok_points_to_field`, `:14181` `eok_dot_field`, `:13998` `eok_bool_cast`, `:13877` `eok_cast`, `:15094` `compiler_generated`, `:4781` `a_constant::expr`. Probes `build/m4.7/s4/il-analyst-d/p/` (not committed; their text is below), EDG `0fb5ec0fc8`: `p1.c` and `p3.c` with `--c23`, `p2.cpp` and `p4.cpp` with `--c++20`, each `--il_display`; read by `il-analyst-d/tools/preds.py`, which prints the right operand of the `&&` in each predicate's `return`. The last column is that node's line in the `.il`.
+
+| Written | IL (both modes unless said) | Probe, `.il` line |
+|---|---|---|
+| `p->cb != NULL`, `p->cb != 0`, `NULL != p->cb`, `p->cb != nullptr` | `eok_ne` of the `eok_points_to_field` (no wrapper) and an `enk_constant` of type `cb_fn *`, whose source tree (`constant.expr`) is a compiler-generated `eok_cast` over `0`, `__null` or `nullptr` (in C23 `NULL` is a further `eok_cast` to `void *`); `NULL != p->cb` has the operands swapped. The `eok_ne` is `int` in C, `bool` in C++ | `p1.c` 16694, 17052, 17473; `p2.cpp` 49436, 49783, 50124; `p3.c` 16418; `p4.cpp` 49237 |
+| `p->cb != (cb_fn *)0`; C++ `p->cb != reinterpret_cast<cb_fn *>(0)` | the same, but the constant's `eok_cast` is **not** compiler-generated | `p3.c` 16775; `p4.cpp` 49583, 50676 |
+| `(*p).cb != NULL` | `eok_dot_field` over `eok_indirect` of `p` in place of `eok_points_to_field` | `p3.c` 17213; `p4.cpp` 49941 |
+| `(&*p)->cb != NULL` | C: folded, as `p->cb`; C++: `eok_points_to_field` over `eok_address_of(eok_indirect p)` | `p3.c` 17641; `p4.cpp` 50320 |
+| `(bool)(p->cb != NULL)` (C23) | an `eok_bool_cast` that is **not** compiler-generated over the `eok_ne` | `p3.c` 18087 |
+| `p->cb` (bare) | C: the field node itself; C++: a compiler-generated `eok_bool_cast` over it (`heap_peel` in `encode.cpp` removes any `eok_bool_cast`, so the reader sees the node beneath, the field node in both) | `p1.c` 17734; `p2.cpp` 50390 |
+| `!!p->cb` | `eok_not(eok_not(..))` over the field node (C++: over the compiler's `eok_bool_cast`) | `p1.c` 18024; `p2.cpp` 50675 |
+| `p->plain != NULL` (`plain` an `int (*)(int)`) | the same shape as for `cb` | `p1.c` 18445; `p2.cpp` 51016 |
+
+The probes (`p2.cpp` has `p1.c`'s text; `p4.cpp` is `p3.c` with the second form of `a_bool_cast`):
+
+```c
+#include <cerastes.h>
+#include <stddef.h>
+typedef void cb_fn(void);
+struct s { cb_fn *cb; int (*plain)(int); };
+// p1.c, p2.cpp
+[[cerastes::predicate]] bool a_ne_null(struct s *p) { return cerastes_owns_block(p) && p->cb != NULL; }
+[[cerastes::predicate]] bool a_ne_zero(struct s *p) { return cerastes_owns_block(p) && p->cb != 0; }
+[[cerastes::predicate]] bool a_null_ne(struct s *p) { return cerastes_owns_block(p) && NULL != p->cb; }
+[[cerastes::predicate]] bool a_bare(struct s *p) { return cerastes_owns_block(p) && p->cb; }
+[[cerastes::predicate]] bool a_not_not(struct s *p) { return cerastes_owns_block(p) && !!p->cb; }
+[[cerastes::predicate]] bool a_plain(struct s *p) { return cerastes_owns_block(p) && p->plain != NULL; }
+// p3.c, p4.cpp
+[[cerastes::predicate]] bool a_nullptr(struct s *p) { return cerastes_owns_block(p) && p->cb != nullptr; }
+[[cerastes::predicate]] bool a_cast0(struct s *p) { return cerastes_owns_block(p) && p->cb != (cb_fn *)0; }
+[[cerastes::predicate]] bool a_star_dot(struct s *p) { return cerastes_owns_block(p) && (*p).cb != NULL; }
+[[cerastes::predicate]] bool a_amp_star(struct s *p) { return cerastes_owns_block(p) && (&*p)->cb != NULL; }
+[[cerastes::predicate]] bool a_bool_cast(struct s *p) { return cerastes_owns_block(p) && (bool)(p->cb != NULL); }                  // p3.c
+[[cerastes::predicate]] bool a_bool_cast(struct s *p) { return cerastes_owns_block(p) && p->cb != reinterpret_cast<cb_fn *>(0); } // p4.cpp
+```
