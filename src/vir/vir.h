@@ -1635,6 +1635,9 @@ bool is_node(const StructType& st);
 // Record 0071 item 4 (step A3): the root of a LIST instance over a loaded owning leaf, `Deref(MemberAddr(root, m))` with `root` a `Formal` or the `Result` and `m` an owning member of the
 // structure `root` points to whose type is the instance's argument type; null for anything else (a bare `Formal` or `Result` argument included)
 const Expr* list_leaf_root(const Expr& instance);
+// Record 0076 item 13: the PLACE `*n` an instance may stand over, `Deref(Formal k)` with the formal a pointer whose pointee is the type of the read: the parameter's index `k`, -1 for anything else
+// (`Deref(Deref(..))`, a member, an element and every other loaded pointer among them).  check_program and the lowering read this one definition
+int place_param(const Expr& arg);
 // Record 0071 item 3 / record 0073 item 3: whether `t` is, or points to, a structure that holds a node: a node, a structure with an owning member that points to one, or one holding such a structure by value.  A
 // named object of such a type and an `owning` pointer to one are M8 (the reader refuses them; check_program backs it)
 bool holds_node(const Type& t);

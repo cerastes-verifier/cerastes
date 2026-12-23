@@ -3382,6 +3382,40 @@ include::example$memory/predicate_callback.c[tag=source]
 
 While the instance is folded nothing can be said about the callback: a getter cannot read it.
 
+[[list-by-reference]]
+A function that may change a list's first link takes a pointer to that link, `+struct node **n+`. Its contract holds the link and the list at it, in this
+order: `cerastes_owns(*n) && nodes(*n)`. In the `requires` that is the list that `*n` points to on entry, in the `ensures` the one that it points to
+on return, so a function that stores another pointer in `*n` owes the list at the new one:
+
+[source,c]
+----
+include::example$memory/predicate_place.c[tag=filter]
+----
+
+A getter applies to `*n` in the same way, and may be the measure. A call passes the pointer on, or the address of a link, `&v->next` or `&s->head`:
+
+[source,c]
+----
+include::example$memory/predicate_place.c[tag=caller]
+----
+
+If the filter forgets to store the next node, it promises a list that it does not hold:
+
+[source,c]
+----
+include::example$memory/predicate_place_error.c[tag=source]
+----
+
+[source,console]
+----
+predicate_place_error.c:43: error: permission: calls `drop_negative`, which needs `nodes(*n)`, which this function does not hold
+----
+
+One of the two clauses may hold `cerastes_owns(*n)` alone, as in a function that makes a list (`CERASTES_REQUIRES(cerastes_owns(*n))`,
+`CERASTES_ENSURES(cerastes_owns(*n) && nodes(*n))`) or gives one up. Inside the function, read `*n` into a local before `CERASTES_UNFOLD` or
+`CERASTES_FOLD`. Not supported yet: a second list in such a contract; a list over any other loaded place (`nodes(s->head)` in a contract: write a predicate
+over `s`); `cerastes_reads(*n)` in place of `cerastes_owns(*n)`; the address of a local variable (`&head`) as the argument; and a loop over a list in a function that holds `*n` so.
+
 A loop may walk a list: its invariant may hold an instance over the walking pointer (`nodes(n)`) and
 apply a getter to it after the instance, its `decreases` may be a getter's value over that instance
 (`nodes_count(n)`), and its body may fold and unfold. Such a loop carries its instances and nothing else:
@@ -3396,7 +3430,8 @@ xref:annotations.adoc#predicates-in-loops[Predicates in loops]).
 What a predicate over heap objects cannot do yet: a second link with its own instance (a
 tree), a condition other than the null test, a value in the body other than a comparison of a getter's
 value over the link with a constant (or of a sequence getter's value with another or with the empty
-sequence) and a callback's `!= NULL`, an instance beside an ownership annotation in one contract, and a
+sequence) and a callback's `!= NULL`, an instance beside an ownership annotation in one contract (but for the link of a
+<<list-by-reference,list taken by reference>>), and a
 loop over instances that also uses another owned object (later); and an instance in the contract of a
 function without a body (the contract manifest, planned with the concepts).
 

@@ -1,0 +1,130 @@
+38	not.wellformed	internal	intplace.c	15	6	internal check: well-formedness of the contract of `touch`
+39	not.wellformed	internal	intplace.c	15	6	internal check: well-formedness of the contract of `touch`
+40	not.wellformed	internal	intplace.c	16	5	internal check: well-formedness of the contract of `touch`
+41	not.wellformed	internal	intplace.c	17	5	internal check: well-formedness of the contract of `touch`
+41	postcondition.violated	internal	intplace.c	17	5	internal check: Silicon's own check of the postcondition of `touch`
+49	assert.failed	null-dereference	intplace.c	19	12	dereferences `n`, which may be null
+50	assert.failed	permission	intplace.c	19	12	reads `*n` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+51	assert.failed	uninitialized	intplace.c	19	12	`*n` may be read here before it is given a value
+53	assert.failed	lifetime	intplace.c	19	12	uses `*n` after the object it points to may have ended
+55	assert.failed	permission	intplace.c	20	28	unfolds `icell(p)`, which this function does not hold
+56	unfold.failed	internal	intplace.c	20	28	internal check: Viper's own unfold of `icell(p)`
+57	assert.failed	null-dereference	intplace.c	21	6	dereferences `p`, which may be null
+58	assert.failed	permission	intplace.c	21	6	writes `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+61	assert.failed	permission	intplace.c	22	26	folds `icell(p)`, which needs to own the whole allocation `p` points to, without owning it
+62	assert.failed	internal	intplace.c	22	26	folds `icell(p)`, which needs to own the whole allocation `p` points to, without owning it
+63	assert.failed	permission	intplace.c	22	26	folds `icell(p)`, which needs to own the whole allocation `p` points to, without owning it
+64	assert.failed	permission	intplace.c	22	26	folds `icell(p)`, which needs to own the whole allocation `p` points to, without owning it
+65	assert.failed	internal	intplace.c	22	26	the liveness cell of a block is at slot -2
+66	assert.failed	internal	intplace.c	22	26	the lengths of a block
+67	assert.failed	permission	intplace.c	22	26	folds `icell(p)`, which needs to own the whole allocation `p` points to, without owning it
+68	assert.failed	uninitialized	intplace.c	22	26	folds `icell(p)`, which needs `*p` to have a value; it may not have one here
+69	assert.failed	internal	intplace.c	22	26	the range of the value under its flag
+70	fold.failed	internal	intplace.c	22	26	internal check: Viper's own fold of `icell(p)`
+71	assert.failed	permission	intplace.c	23	1	returns without owning `*n`, which its contract promises	intplace.c:17:this is the postcondition
+72	assert.failed	internal	intplace.c	23	1	internal check: WF of a pointer parameter
+73	assert.failed	internal	intplace.c	23	1	internal check: a pointer parameter points into its block
+74	assert.failed	permission	intplace.c	23	1	returns without owning `*n`, which its contract promises	intplace.c:17:this is the postcondition
+75	assert.failed	permission	intplace.c	23	1	returns without owning `*n`, which its contract promises	intplace.c:17:this is the postcondition
+76	assert.failed	permission	intplace.c	23	1	returns without owning `*n`, which its contract promises	intplace.c:17:this is the postcondition
+77	assert.failed	permission	intplace.c	23	1	returns without owning `*n`, which its contract promises	intplace.c:17:this is the postcondition
+78	assert.failed	permission	intplace.c	23	1	returns without owning `*n`, which its contract promises	intplace.c:17:this is the postcondition
+79	assert.failed	permission	intplace.c	23	1	promises `icell(*n)` on return, but `*n` may point to the object that holds it	intplace.c:17:this is the postcondition
+80	assert.failed	permission	intplace.c	23	1	promises `icell(*n)` on return, but this function does not hold it	intplace.c:17:this is the postcondition
+81	assert.failed	permission	intplace.c	23	1	promises `icell(*n)` on return, but the pointer may be null	intplace.c:17:this is the postcondition
+82	assert.failed	permission	intplace.c	23	1	promises `icell(*n)` on return, but this function does not hold the whole liveness cell of its allocation	intplace.c:17:this is the postcondition
+85	assert.failed	leak	intplace.c	23	1	`touch` may return while it still owns an allocation that its `ensures` does not hand back
+86	assert.failed	leak	intplace.c	23	1	`touch` may return while it still holds a `icell`, which owns an allocation that its `ensures` does not hand back
+91	not.wellformed	internal	intplace.c	25	5	internal check: well-formedness of the contract of `main`
+91	postcondition.violated	internal	intplace.c	25	5	internal check: Silicon's own check of the postcondition of `main`
+101	call.precondition	internal	intplace.c	27	37	internal check: Silicon's own check of the precondition of `malloc`
+102	assert.failed	lifetime	intplace.c	27	37	uses the pointer after the object it points to may have ended
+104	assert.failed	lifetime	intplace.c	28	7	uses `h` after the object it points to may have ended
+106	call.precondition	internal	intplace.c	29	10	internal check: Silicon's own check of the precondition of `abort`
+108	call.precondition	internal	intplace.c	31	25	internal check: Silicon's own check of the precondition of `malloc`
+109	assert.failed	lifetime	intplace.c	31	25	uses the pointer after the object it points to may have ended
+111	assert.failed	lifetime	intplace.c	32	7	uses `p` after the object it points to may have ended
+113	call.precondition	internal	intplace.c	33	10	internal check: Silicon's own check of the precondition of `abort`
+115	assert.failed	null-dereference	intplace.c	35	6	dereferences `p`, which may be null
+116	assert.failed	permission	intplace.c	35	6	writes `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+119	assert.failed	permission	intplace.c	36	26	folds `icell(p)`, which needs to own the whole allocation `p` points to, without owning it
+120	assert.failed	internal	intplace.c	36	26	folds `icell(p)`, which needs to own the whole allocation `p` points to, without owning it
+121	assert.failed	permission	intplace.c	36	26	folds `icell(p)`, which needs to own the whole allocation `p` points to, without owning it
+122	assert.failed	permission	intplace.c	36	26	folds `icell(p)`, which needs to own the whole allocation `p` points to, without owning it
+123	assert.failed	internal	intplace.c	36	26	the liveness cell of a block is at slot -2
+124	assert.failed	internal	intplace.c	36	26	the lengths of a block
+125	assert.failed	permission	intplace.c	36	26	folds `icell(p)`, which needs to own the whole allocation `p` points to, without owning it
+126	assert.failed	uninitialized	intplace.c	36	26	folds `icell(p)`, which needs `*p` to have a value; it may not have one here
+127	assert.failed	internal	intplace.c	36	26	the range of the value under its flag
+128	fold.failed	internal	intplace.c	36	26	internal check: Viper's own fold of `icell(p)`
+129	assert.failed	null-dereference	intplace.c	37	11	dereferences `h`, which may be null
+130	assert.failed	lifetime	intplace.c	37	13	uses `p` after the object it points to may have ended
+132	assert.failed	permission	intplace.c	37	11	writes `h->slot` without owning it: the object it points to may have ended, or `h` may be one past the end of its object
+135	assert.failed	null-dereference	intplace.c	38	11	forms `&h->slot`, but `h` may be null or point past the end of its object
+136	assert.failed	lifetime	intplace.c	38	11	uses `h` after the object it points to may have ended
+137	assert.failed	permission	intplace.c	38	8	calls `touch`, which needs to own `h->slot`, without owning it
+138	assert.failed	permission	intplace.c	38	8	calls `touch`, which needs to own `h->slot`, without owning it
+139	assert.failed	permission	intplace.c	38	8	calls `touch`, which needs to own `h->slot`, without owning it
+140	assert.failed	permission	intplace.c	38	8	calls `touch`, which needs to own `h->slot`, without owning it
+141	assert.failed	permission	intplace.c	38	8	calls `touch`, which needs to own `h->slot`, without owning it
+142	assert.failed	uninitialized	intplace.c	38	8	passes `&h->slot` to `touch`, whose parameter `n` needs `*n` to have a value; it may not have one here
+143	assert.failed	permission	intplace.c	38	8	calls `touch`, which needs to own `h->slot`, without owning it
+144	assert.failed	permission	intplace.c	38	8	calls `touch`, which needs to own `h->slot`, without owning it
+145	assert.failed	permission	intplace.c	38	8	calls `touch`, which needs to own `h->slot`, without owning it
+146	assert.failed	permission	intplace.c	38	8	calls `touch`, which needs to own `h->slot`, without owning it
+147	assert.failed	permission	intplace.c	38	8	calls `touch`, which needs to own `h->slot`, without owning it
+148	assert.failed	permission	intplace.c	38	8	calls `touch`, which needs `icell(h->slot)`, but `h->slot` may point to the object that holds it
+149	assert.failed	permission	intplace.c	38	8	calls `touch`, which needs `icell(h->slot)`, which this function does not hold
+150	assert.failed	permission	intplace.c	38	8	calls `touch`, which needs `icell(h->slot)`, but the pointer may be null
+151	assert.failed	permission	intplace.c	38	8	calls `touch`, which needs `icell(h->slot)`, but this function does not hold the whole liveness cell of its allocation
+152	call.precondition	internal	intplace.c	38	8	internal check: Silicon's own check of the precondition of `touch`
+153	assert.failed	null-dereference	intplace.c	39	13	dereferences `h`, which may be null
+154	assert.failed	permission	intplace.c	39	13	reads `h->slot` without owning it: the object it points to may have ended, or `h` may be one past the end of its object
+155	assert.failed	uninitialized	intplace.c	39	13	`h->slot` may be read here before it is given a value
+157	assert.failed	lifetime	intplace.c	39	13	uses `h->slot` after the object it points to may have ended
+159	assert.failed	permission	intplace.c	40	28	unfolds `icell(q)`, which this function does not hold
+160	unfold.failed	internal	intplace.c	40	28	internal check: Viper's own unfold of `icell(q)`
+161	assert.failed	internal	intplace.c	41	7	frees `q`, which may not point to an allocation
+162	assert.failed	invalid-free	intplace.c	41	7	frees `q`, which may already be freed or may not be an allocation (a local, a global or a member)
+163	assert.failed	invalid-free	intplace.c	41	7	frees `q`, which may not be the start of an allocation
+164	assert.failed	internal	intplace.c	41	7	the liveness cell of a block is at slot -2
+165	assert.failed	invalid-free	intplace.c	41	7	frees `q` while a pointer to it may still be in use elsewhere
+166	assert.failed	internal	intplace.c	41	7	the lengths of a block
+167	assert.failed	invalid-free	intplace.c	41	7	frees `q` without owning all of it: `*q` is not owned here
+168	assert.failed	internal	intplace.c	41	7	the range of the value under its flag
+169	call.precondition	internal	intplace.c	41	7	internal check: Silicon's own check of the precondition of `free`
+170	assert.failed	permission	intplace.c	42	7	passes `h`, which may point outside the structures this function holds
+171	assert.failed	internal	intplace.c	42	7	frees `h`, which may not point to an allocation
+172	assert.failed	invalid-free	intplace.c	42	7	frees `h`, which may already be freed or may not be an allocation (a local, a global or a member)
+173	assert.failed	invalid-free	intplace.c	42	7	frees `h`, which may not be the start of an allocation
+174	assert.failed	internal	intplace.c	42	7	the liveness cell of a block is at slot -2
+175	assert.failed	invalid-free	intplace.c	42	7	frees `h` while a pointer to it may still be in use elsewhere
+176	assert.failed	internal	intplace.c	42	7	the lengths of a block
+177	assert.failed	invalid-free	intplace.c	42	7	frees `h` without owning all of it: `h->slot` is not owned here
+178	assert.failed	internal	intplace.c	42	7	the range of the value under its flag
+179	call.precondition	internal	intplace.c	42	7	internal check: Silicon's own check of the precondition of `free`
+182	assert.failed	missing-return	intplace.c	44	1	control may reach the end of `main` without returning a value
+184	assert.failed	leak	intplace.c	44	1	`main` may return while it still owns an allocation that its `ensures` does not hand back
+185	assert.failed	leak	intplace.c	44	1	`main` may return while it still holds a `icell`, which owns an allocation that its `ensures` does not hand back
+191	not.wellformed	internal	vlibc/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+191	postcondition.violated	internal	vlibc/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+192	not.wellformed	internal	vlibc/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+192	postcondition.violated	internal	vlibc/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+198	not.wellformed	internal	vlibc/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
+198	postcondition.violated	internal	vlibc/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
+204	not.wellformed	internal	vlibc/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+204	postcondition.violated	internal	vlibc/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+205	not.wellformed	internal	vlibc/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+205	postcondition.violated	internal	vlibc/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+211	not.wellformed	internal	vlibc/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+212	not.wellformed	internal	vlibc/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+218	not.wellformed	internal	vlibc/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+219	not.wellformed	internal	vlibc/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+224	not.wellformed	internal	intplace.c	15	6	internal check: well-formedness of the contract of `touch (well-formedness)`
+225	not.wellformed	internal	intplace.c	15	6	internal check: well-formedness of the contract of `touch (well-formedness)`
+226	not.wellformed	internal	intplace.c	15	6	internal check: well-formedness of the contract of `touch (well-formedness)`
+227	not.wellformed	internal	intplace.c	15	6	internal check: well-formedness of the contract of `touch (well-formedness)`
+235	not.wellformed	internal	vlibc/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+250	not.wellformed	internal	vlibc/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+258	not.wellformed	internal	vlibc/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`
+266	not.wellformed	internal	vlibc/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

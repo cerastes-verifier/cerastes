@@ -40586,5 +40586,317 @@ class FnptrElementTests(unittest.TestCase):
                 self.assertEqual(lv._fn_read_root(cell, binders), x)
 
 
+class PlaceInstanceTests(unittest.TestCase):
+    """Record 0076 items 13 to 16 (M4.7 Part N1): an instance over the place `*n`, over `testdata/q76_place/`.  `create_destroy`, `filter` and `member_addr` are the lowering's text of VIR self-test cases,
+    `two_exits`, `nonnull` (a call with `&o->b` of a predicate that does not hold for null), `int_place` (a predicate over `int *`, the place `int **n`) and `literal_reader` (a function that reads a string
+    literal) of C programs.  `two_exits` is a method with two `goto l_end` and the fall-through.  Every unit lints clean as written; each test makes one change and asks for one refusal."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "q76_place"
+    CELL = "p_n__0.v_ptr_struct_0_node"
+    RETURN = "a return of `method"
+    CALL = "the call of `"
+
+    def read(self, name):
+        return (self.DATA / f"{name}.vpr").read_text(encoding="utf-8").split("\n"), (self.DATA / f"{name}.vpr.map").read_text(encoding="utf-8")
+
+    def problems(self, name, lines):
+        with mock.patch.object(lv, "TOKEN_CHECK", False):
+            return lv.lint_vpr("\n".join(lines), self.read(name)[1], f"{name}.vpr", f"{name}.vpr.map")
+
+    def line(self, lines, start, after=0):
+        """The number of the first line after `after` whose stripped text starts with `start`."""
+        return next(i for i, text in enumerate(lines, start=1) if i > after and text.strip().startswith(start))
+
+    def assert_refused(self, name, lines, fragment, n=None):
+        probs = self.problems(name, lines)
+        self.assertTrue([p for p in probs if fragment in p and (n is None or f":{n}: " in p)], (name, n, fragment, [p[:300] for p in probs[:6]]))
+
+    def edit(self, lines, n, old, new):
+        self.assertIn(old, lines[n - 1])
+        lines[n - 1] = lines[n - 1].replace(old, new, 1)
+        return lines
+
+    def test_the_units_lint_clean(self):
+        names = sorted(f.stem for f in self.DATA.glob("*.vpr"))
+        self.assertGreaterEqual(len(names), 7, names)
+        for name in names:
+            with self.subTest(name):
+                self.assertEqual(self.problems(name, self.read(name)[0]), [])
+
+    def seps(self, lines):
+        return [i for i, text in enumerate(lines, start=1) if " != lvloc(block_of(" in text and text.strip().startswith("assert (")]
+
+    def test_the_separation_row_is_demanded_at_every_call_and_return(self):
+        kinds = {self.CALL: 0, self.RETURN: 0}
+        for name in ("create_destroy", "filter", "member_addr", "two_exits", "nonnull", "int_place", "literal_reader"):
+            for n in self.seps(self.read(name)[0]):
+                with self.subTest((name, n)):
+                    lines = self.read(name)[0]
+                    lines[n - 1] = "  // dropped"
+                    probs = self.problems(name, lines)
+                    hit = [p for p in probs if "the separation row" in p and "is missing" in p]
+                    self.assertTrue(hit, (name, n, probs[:4]))
+                    kinds[self.CALL if self.CALL in hit[0] else self.RETURN] += 1
+        self.assertGreaterEqual(kinds[self.CALL], 4, kinds)
+        self.assertGreaterEqual(kinds[self.RETURN], 6, kinds)
+
+    def test_the_separation_row_compares_the_liveness_cells_of_the_value_and_the_cell(self):
+        lines = self.read("filter")[0]
+        n = self.seps(lines)[-1]
+        v = self.CELL
+        for what, row in (("block_of", f"assert ({v} != null) ==> (block_of({v}) != block_of(p_n__0))"),
+                          ("itself", f"assert ({v} != null) ==> (lvloc(block_of({v})) != lvloc(block_of({v})))"),
+                          ("the guard over the cell", f"assert (p_n__0 != null) ==> (lvloc(block_of({v})) != lvloc(block_of(p_n__0)))"),
+                          ("another pointer", f"assert ({v} != null) ==> (lvloc(block_of({v})) != lvloc(block_of(v_n__0)))"),
+                          ("an equality", f"assert ({v} != null) ==> (lvloc(block_of({v})) == lvloc(block_of(p_n__0)))"),
+                          ("a null guard", f"assert ({v} == null) ==> (lvloc(block_of({v})) != lvloc(block_of(p_n__0)))")):
+            with self.subTest(what):
+                lines = self.read("filter")[0]
+                lines[n - 1] = "  " + row
+                self.assert_refused("filter", lines, "the separation row")
+
+    def test_the_separation_row_stands_after_the_cells_rows_and_before_the_instances(self):
+        lines = self.read("filter")[0]
+        n = self.seps(lines)[-1]
+        self.assertIn("assert perm(P_nodes__0(", lines[n])
+        lines[n - 1], lines[n] = lines[n], lines[n - 1]
+        self.assert_refused("filter", lines, "stands after a row of the instance")
+        lines = self.read("filter")[0]
+        row = lines[n - 1]
+        first = next(i for i, text in enumerate(lines) if text.strip() == f"assert perm({self.CELL}) == write" and i < n - 1)
+        lines.pop(n - 1)
+        lines.insert(first, row)
+        self.assert_refused("filter", lines, "does not stand before the separation row")
+        lines = self.read("filter")[0]
+        held = self.line(lines, f"assert perm(P_nodes__0({self.CELL})) >= write", after=n)
+        lines[held - 1] = "  // dropped"
+        self.assert_refused("filter", lines, "the held row")
+
+    def test_the_snapshot_is_taken_at_the_return_after_the_rows_from_the_cell(self):
+        lines = self.read("filter")[0]
+        snap = self.line(lines, "exm_P0__0 := ")
+        # before the rows of the separation and the instance
+        moved = self.read("filter")[0]
+        row = moved.pop(snap - 1)
+        moved.insert(self.seps(moved)[-1] - 1, row)
+        self.assert_refused("filter", moved, "the snapshot of the cell's value stands before a row of the instance")
+        # before the store: at the start of the body
+        early = self.read("filter")[0]
+        row = early.pop(snap - 1)
+        early.insert(next(i for i, text in enumerate(early) if text.strip().startswith("v_n__0 := p_n__0")), row)
+        self.assert_refused("filter", early, "the snapshot `exm_P<n>__<m>")
+        self.assert_refused("filter", early, "stands only in its `var`")
+        # from another cell
+        other = self.edit(self.read("filter")[0], snap, f"(perm({self.CELL}) > none) ? {self.CELL}", "(perm(v_n__0.v_ptr_struct_0_node) > none) ? v_n__0.v_ptr_struct_0_node")
+        self.assert_refused("filter", other, "stands only in its `var`", n=snap)
+        # guard and value of two cells
+        mixed = self.edit(self.read("filter")[0], snap, f": null", ": v_n__0")
+        self.assert_refused("filter", mixed, "stands only in its `var`", n=snap)
+        # a return without its snapshot (two exits of `twice`, one dropped)
+        lines = self.read("two_exits")[0]
+        snap = self.line(lines, "exm_P1__0 := ")
+        lines[snap - 1] = "  // dropped"
+        self.assert_refused("two_exits", lines, "stands 0 times")
+
+    def test_every_exit_of_a_method_that_hands_the_instance_back_holds_the_rows(self):
+        lines = self.read("two_exits")[0]
+        gotos = [i for i, text in enumerate(lines, start=1) if text.strip() == "goto l_end"]
+        label = [i for i, text in enumerate(lines, start=1) if text.strip() == "label l_end"]
+        self.assertGreaterEqual(len(gotos), 2, gotos)
+        with mock.patch.object(lv, "TOKEN_CHECK", False):
+            src = lv.split_source("\n".join(lines))
+        twice = next(d for d in lv.declarations(src) if d.name.startswith("f_twice__") and not d.name.endswith("__wf"))
+        self.assertEqual(len(lv.method_exits(src, twice)), 3)
+        # a statement between the rows and a `goto` (the rows are then not the exit's)
+        for n in gotos:
+            with self.subTest(n):
+                changed = self.read("two_exits")[0]
+                changed.insert(n - 1, "  v_i__2 := 0")
+                self.assert_refused("two_exits", changed, "the separation row", n=n + 1)
+        # the fall-through
+        changed = self.read("two_exits")[0]
+        changed.insert(label[-1] - 1, "  v_i__2 := 0")
+        self.assert_refused("two_exits", changed, "the separation row", n=label[-1] + 1)
+
+    def test_the_exemption_is_the_snapshot_and_the_bound_stands_beside_it(self):
+        lines = self.read("filter")[0]
+        row = self.line(lines, "assert forperm x: Ref [P_nodes__0(x)]")
+        # the value read again in place of the snapshot, the snapshot gone
+        read = self.edit(self.read("filter")[0], row, "x == exm_P0__0", f"x == {self.CELL}")
+        read[self.line(read, "exm_P0__0 := ") - 1] = "  // dropped"
+        self.assert_refused("filter", read, "a predicate name outside the shapes", n=row)
+        # the snapshot gone, its name left in the rows
+        gone = self.read("filter")[0]
+        gone[self.line(gone, "exm_P0__0 := ") - 1] = "  // dropped"
+        self.assert_refused("filter", gone, "has no snapshot")
+        # the bound
+        bound = self.read("filter")[0]
+        n = self.line(bound, "assert perm(P_nodes__0(exm_P0__0)) <= write")
+        bound[n - 1] = "  // dropped"
+        self.assert_refused("filter", bound, "rows `assert perm(P_nodes__0(")
+
+    def test_the_cells_whole_owns_stands_before_the_instance_and_no_other_atom(self):
+        lines = self.read("filter")[0]
+        req = next(i for i, text in enumerate(lines, start=1) if text.strip().startswith("requires (") and "acc(P_nodes__0(" in text)
+        ens = next(i for i, text in enumerate(lines, start=1) if text.strip().startswith("ensures (") and "acc(P_nodes__0(" in text)
+        live = "acc(lvloc(block_of(p_n__0)).lv, amt_0)"
+        value = "acc(p_n__0.v_ptr_struct_0_node)"
+        flag = "acc(p_n__0.d_ptr_struct_0_node)"
+        for n in (req, ens):
+            for atom, half in ((value, value[:-1] + ", write / 2)"), (flag, flag[:-1] + ", write / 2)"), (live, live[:-1] + " / 2)")):
+                with self.subTest((n, atom)):
+                    lines = self.edit(self.read("filter")[0], n, atom, half)
+                    self.assert_refused("filter", lines, "an atom beside an instance over a place")
+                    lines = self.read("filter")[0]
+                    lines[n - 1] = f"  {lines[n - 1].strip().split(' ', 1)[0]} ({lines[n - 1].strip().split(' ', 1)[1].replace(atom, 'true', 1)}) && {atom}"
+                    self.assert_refused("filter", lines, "stands before the instance", n=n)
+            with self.subTest((n, "another cell's atom")):
+                lines = self.edit(self.read("filter")[0], n, value, f"{value} && acc(v_n__0.v_ptr_struct_0_node)")
+                self.assert_refused("filter", lines, "an atom beside an instance over a place", n=n)
+
+    def test_the_unit_is_one_whole_and_guarded(self):
+        lines = self.read("filter")[0]
+        req = next(i for i, text in enumerate(lines, start=1) if text.strip().startswith("requires (") and "acc(P_nodes__0(" in text)
+        unit = f"acc(P_nodes__0({self.CELL}), write)"
+        guarded = f"(({self.CELL} != null) ==> acc(lvloc(block_of({self.CELL})).lv, write))"
+        lines = self.edit(self.read("filter")[0], req, unit, f"acc(P_nodes__0({self.CELL}), write / 2)")
+        self.assert_refused("filter", lines, "predicate", n=req)
+        lines = self.edit(self.read("filter")[0], req, guarded, f"acc(lvloc(block_of({self.CELL})).lv, write)")
+        self.assert_refused("filter", lines, "no liveness permission that is not under that guard", n=req)
+        for extra in ("acc(P_nodes__0(p_n__0), write)", unit, "acc(P_stack__1(p_n__0), write)"):
+            with self.subTest(extra):
+                lines = self.edit(self.read("filter")[0], req, unit, f"{unit} && {extra}")
+                self.assert_refused("filter", lines, "instance")
+
+    def test_the_other_list_holds_the_same_owns_alone_or_no_atom(self):
+        lines = self.read("create_destroy")[0]
+        req = next(i for i, text in enumerate(lines, start=1) if text.strip().startswith("requires (") and "acc(p_n__0.v_ptr" in text and "acc(P_" not in text)
+        flag = "acc(p_n__0.d_ptr_struct_0_node)"
+        lines = self.edit(self.read("create_destroy")[0], req, flag, "true")
+        self.assert_refused("create_destroy", lines, "a list without the instance holds `owns(*p_n__0)` whole, or no atom")
+        lines = self.edit(self.read("create_destroy")[0], req, flag, f"{flag} && acc(p_n__0.v_int)")
+        self.assert_refused("create_destroy", lines, "an atom beside an instance over a place", n=req)
+
+    def test_a_place_row_is_read_only_where_a_method_has_the_place(self):
+        for name, method in (("create_destroy", "f_dispose__5"),):
+            lines = self.read(name)[0]
+            head = self.line(lines, f"method {method}(")
+            body = self.line(lines, "{", after=head)
+            for row in (f"assert perm(P_nodes__0(p_m__0.v_ptr_struct_0_node)) >= write", "assert perm(P_nodes__0(p_m__0.v_ptr_struct_0_node)) > none"):
+                with self.subTest(row):
+                    changed = self.read(name)[0]
+                    changed.insert(body, "  " + row)
+                    self.assert_refused(name, changed, "a predicate name outside the shapes", n=body + 1)
+
+    def test_the_definition_check_has_a_row_of_a_ghost_for_each_application(self):
+        lines = self.read("filter")[0]
+        head = self.line(lines, "method f_filter__5__wf(")
+        rows = [i for i, text in enumerate(lines, start=1) if i > head and text.strip().startswith("assert ") and ("==> (hv_0_pre == hv_0_pre)" in text or "==> (hv_0_post == hv_0_post)" in text)]
+        self.assertEqual(len(rows), 3, rows)
+        lines[rows[-1] - 1] = "  // dropped"
+        self.assert_refused("filter", lines, "has no row `prior ==> <the guard over a place>`")
+
+    def clause_of(self, lines, method, kw, has):
+        """The number of the first `kw` line of `method` that holds the text `has`."""
+        head = self.line(lines, f"method {method}(")
+        return next(i for i, text in enumerate(lines, start=1) if i > head and text.strip().startswith(f"{kw} (") and has in text)
+
+    def test_a_second_liveness_permission_on_a_clause_line_of_its_own_is_refused(self):
+        # `filter`'s predicate holds for null (its unit's liveness is guarded), `nonnull`'s does not (unguarded)
+        for name, method, value, nullable in (("filter", "f_filter__5", self.CELL, True), ("nonnull", "f_touch__0", "p_n__0.v_ptr_struct_0_box", False)):
+            live = f"acc(lvloc(block_of({value})).lv, write)"
+            for kw in ("requires", "ensures"):
+                for guarded, row in ((True, f"({value} != null) ==> {live}"), (False, live)):
+                    for offset in (0, 1):
+                        with self.subTest((name, kw, guarded, offset)):
+                            lines = self.read(name)[0]
+                            n = self.clause_of(lines, method, kw, "acc(P_")
+                            lines.insert(n - 1 + offset, f"  {kw} {row}")
+                            # the copy in the unit's own form is counted; the other form is no unit's liveness
+                            self.assert_refused(name, lines, "stands 2 times" if guarded == nullable else "that is no unit's own")
+
+    def test_a_liveness_permission_in_the_list_without_the_instance_is_refused(self):
+        lines = self.read("create_destroy")[0]
+        req = next(i for i, text in enumerate(lines, start=1) if text.strip().startswith("requires (") and "acc(p_n__0.v_ptr" in text and "acc(P_" not in text)
+        value = "p_n__0.v_ptr_struct_0_node"
+        for row in (f"({value} != null) ==> acc(lvloc(block_of({value})).lv, write)", f"acc(lvloc(block_of({value})).lv, write)"):
+            with self.subTest(row):
+                changed = self.read("create_destroy")[0]
+                changed.insert(req, f"  requires {row}")
+                self.assert_refused("create_destroy", changed, "an atom beside an instance over a place")
+
+    def test_a_second_instance_or_cell_atom_on_a_line_of_its_own_is_refused(self):
+        value = self.CELL
+        live = f"acc(lvloc(block_of({value})).lv, write)"
+        rows = (f"acc(P_nodes__0({value}), write)", f"acc(P_nodes__0({value}))", f"P_nodes__0({value})", f"({value} != null) ==> acc(P_nodes__0({value}), write)",
+                "acc(p_n__0.v_ptr_struct_0_node)", "acc(p_n__0.v_ptr_struct_0_node, write)", "acc(p_n__0.d_ptr_struct_0_node)", "acc(lvloc(block_of(p_n__0)).lv, amt_0)",
+                "acc(lvloc(block_of(p_n__0)).lv, write)", "(p_n__0 != null) ==> acc(lvloc(block_of(p_n__0)).lv, amt_0)",
+                f"acc(lvloc(block_of({value})).lv)", f"(null != {value}) ==> {live}", f"acc(lvloc(block_of(loc(block_of({value}), offset_of({value})))).lv, write)")
+        for kw in ("requires", "ensures"):
+            for row in rows:
+                with self.subTest((kw, row)):
+                    lines = self.read("filter")[0]
+                    n = self.clause_of(lines, "f_filter__5", kw, "acc(P_")
+                    lines.insert(n, f"  {kw} {row}")
+                    self.assertTrue(self.problems("filter", lines), (kw, row))
+
+    def test_the_global_facts_of_a_getters_definition_check_are_those_of_the_unit(self):
+        # `getter_global`: a unit with a getter and a global, whose getter's definition check takes the global facts as its first `requires`
+        lines = self.read("getter_global")[0]
+        head = self.line(lines, "method pg_nodes_count__0__wf(")
+        n = self.line(lines, "requires (len(GB_g_head__0()) == 1)", after=head)
+        self.assertEqual(n, head + 1)
+        facts = lines[n - 1].strip()[len("requires "):]
+        refused = "a `requires` that names the liveness cell is the pure lines of a block atom"
+        for what, row in (("another length", facts.replace("== 1)", "== 2)")),
+                          ("one more conjunct", f"({facts}) && (lvloc(block_of(p_n__0)) == loc(block_of(p_n__0), (-2)))"),
+                          ("one conjunct fewer", "lvloc(GB_g_head__0()) == loc(GB_g_head__0(), (-2))")):
+            with self.subTest(what):
+                changed = self.read("getter_global")[0]
+                changed[n - 1] = "  requires " + row
+                self.assert_refused("getter_global", changed, refused, n=n)
+        with self.subTest("a second time"):
+            changed = self.read("getter_global")[0]
+            changed.insert(n, "  requires " + facts)
+            self.assert_refused("getter_global", changed, refused, n=n + 1)
+
+    def test_a_cell_of_another_type_is_refused(self):
+        lines = self.read("filter")[0]
+        changed = [text.replace("p_n__0.v_ptr_struct_0_node", "p_n__0.v_ptr_struct_1_stack") if text.strip().startswith(("requires", "ensures")) else text for text in lines]
+        self.assert_refused("filter", changed, "another pointee type")
+
+    def test_a_row_of_a_predicate_that_does_not_hold_for_null_stands_over_the_passed_cell_alone(self):
+        lines = self.read("nonnull")[0]
+        n = self.line(lines, "assert perm(P_boxed__1(loc(member(v_o__0, 0), 0).v_ptr_struct_0_box)) >= write")
+        # the same row over a cell that no call passes is the nested row of a predicate that has no such link
+        other = self.read("nonnull")[0]
+        other.insert(n - 1, "  assert perm(P_boxed__1(loc(member(v_o__0, 1), 0).v_ptr_struct_0_box)) >= write")
+        self.assert_refused("nonnull", other, "the nested instance of a declared predicate over its link leaf", n=n)
+
+    def test_the_cells_field_is_a_pointer_of_the_predicates_parameter_type(self):
+        for name, old, wrong in (("int_place", "p_n__0.v_ptr_int", "p_n__0.v_ptr_uint"), ("int_place", "p_n__0.v_ptr_int", "p_n__0.v_ptr_struct_0_ih"),
+                                 ("nonnull", "p_n__0.v_ptr_struct_0_box", "p_n__0.v_ptr_int"), ("filter", "p_n__0.v_ptr_struct_0_node", "p_n__0.v_ptr_int")):
+            with self.subTest((name, wrong)):
+                lines = [text.replace(old, wrong) if text.strip().startswith(("requires", "ensures")) else text for text in self.read(name)[0]]
+                self.assertNotEqual(lines, self.read(name)[0])
+                self.assert_refused(name, lines, "another pointee type")
+
+    def test_the_snapshot_stands_between_a_holders_return_rows_and_the_exit(self):
+        lines = self.read("literal_reader")[0]
+        label = self.line(lines, "label l_end", after=self.line(lines, "method f_f__0("))
+        snap = max(i for i, text in enumerate(lines, start=1) if i < label and text.strip().startswith("exm_P0__0 := "))
+        for what, row in (("a statement", "  v_c__2 := 0"), ("a name that is no snapshot of a place", "  exm_P9__0 := null"), ("a list's snapshot", "  exm_L0__0 := null")):
+            with self.subTest(what):
+                changed = self.read("literal_reader")[0]
+                changed.insert(snap - 1, row)
+                self.assert_refused("literal_reader", changed, "a holder's return rows stand just before")
+
+    def test_a_line_that_names_a_place_method_is_read_as_a_call(self):
+        lines = self.read("filter")[0]
+        n = self.line(lines, "f_filter__5(v_n__0,")
+        lines[n - 1] = lines[n - 1] + " f_filter__5(v_n__0, write)"
+        self.assert_refused("filter", lines, "is not a call statement the lint reads", n=n)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1924,6 +1924,35 @@ class FnptrClassTests(unittest.TestCase):
         self.assertIn(("fnptr-ext-ensures-changed", True), clean)
 
 
+class PlaceClassTests(unittest.TestCase):
+    """Record 0076 items 13 to 16's classes (M4.7 Part N1) over `testdata/q76_place/`: the separation row, the snapshot and the exemption of the returned instance, the unit and the cell's `owns(*n)`; the real
+    lint refuses every mutant."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "q76_place"
+
+    def test_every_mutant_changes_the_unit_and_the_real_lint_refuses_it(self):
+        import lint_viper as lv
+        from unittest import mock
+        counts: collections.Counter = collections.Counter()
+        with mock.patch.object(lv, "TOKEN_CHECK", False):
+            for f in sorted(self.DATA.glob("*.vpr")):
+                lines, map_text = f.read_text().split("\n"), Path(str(f) + ".map").read_text()
+                self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "t.vpr", "t.vpr.map"), [], f.name)
+                for m in lm.generate(lines, lm.PLACE_CLASSES, "contracts", map_text):
+                    mt, mm = lm.apply(lines, map_text, m)
+                    self.assertNotEqual(mt, "\n".join(lines), (f.name, m.cls, m.desc))
+                    self.assertTrue(lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map"), (f.name, m.cls, m.line, m.desc))
+                    counts[m.cls] += 1
+        # the generator finds rows of every class: a change that loses one shows here
+        self.assertEqual(sorted(counts), sorted(lm.PLACE_CLASSES), counts)
+        self.assertGreaterEqual(min(counts.values()), 5, counts)
+
+    def test_the_classes_change_bodies_only(self):
+        for f in sorted(self.DATA.glob("*.vpr")):
+            lines = f.read_text().split("\n")
+            self.assertEqual(lm.generate(lines, lm.PLACE_CLASSES, "trusted", None), [], f.name)
+
+
 class ElemClassTests(unittest.TestCase):
     """Record 0076 item 10's classes (M4.7 Part R) over `testdata/q76_elems/`: a range or a value of an element that nothing gives, under a quantifier, in a loop's rows and in `program_start`, and a `const`
     table's literal changed in one holder's clauses; the real lint refuses every mutant."""

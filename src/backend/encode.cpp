@@ -336,6 +336,20 @@ private:
         int instance_list {0};
         bool instance_seen {false};
         a_source_position first_instance {};
+        // Record 0076 items 13 to 16: an instance over the place `*n`, by clause list (0 `requires`, 1 `ensures`, as `instance_args`): the parameters `n` whose unguarded
+        // `cerastes_owns(*n)` stands in the list read so far, the predicate calls over such a place that have it before them, and the one instance over a place of
+        // the list (its parameter and predicate; -1 and null without one)
+        std::set<int> place_owned[2];
+        std::set<an_expr_node_ptr> place_licensed;
+        int place_of[2] {-1, -1};
+        const vir::Function* place_pred[2] {};
+        // the first instance of each clause list, for the refusal that names it (record 0076 item 13: the two lists name one place)
+        a_source_position instance_at[2] {};
+        // a second instance of a list was refused, so that list's instances are not all of what was written: the two lists are not compared
+        bool second_instance_refused {false};
+        // the getters' arguments `*n` that `application` accepted (`cerastes_old_value` admits them beside bare parameters, and sets `old_value_entry` while it reads one)
+        std::set<const Expr*> place_arguments;
+        bool old_value_entry {false};
         // Record 0070 items 9 to 12 (M4.5f2 Part D): the loop whose clauses are being read.  `loop_form` is its form (`do ... while (0)` is straight-line code, so it
         // admits no instance, no getter and no old value); `loop_stmt` its statement (the IL, for the measure to find the instances of the invariants whatever the order
         // of the attributes); `loop_prior` the instances read so far, in order, and `loop_inst_vars` their variables (one instance per variable)
@@ -10713,10 +10727,20 @@ private:
         {
             return refuse("it is under `old` (an instance is held in the state its clause reads: M8)");
         }
+        if (cx_.place_of[cx_.instance_list] >= 0)
+        {
+            cx_.second_instance_refused = true;
+            return refuse(
+                "the clause list holds an instance over a place `*n`, and no other instance beside it (M8, record 0076 item 13)");
+        }
         if (!cx_.instance_args[cx_.instance_list].insert(v->kind == Expr::Kind::Result ? -1 : v->index).second)
         {
             return refuse(
                 "another instance over the same nodes names this pointer (the liveness cell would be held twice: M8, a fraction of an instance)");
+        }
+        if (cx_.instance_args[cx_.instance_list].size() == 1U)
+        {
+            cx_.instance_at[cx_.instance_list] = at;
         }
         if (!cx_.instance_seen)
         {
@@ -10950,9 +10974,21 @@ private:
                 conjuncts_of(arg, conjuncts);
                 for (an_expr_node_ptr cj : conjuncts)
                 {
-                    if (is_predicate_call(cj, nullptr))
+                    if (!is_predicate_call(cj, nullptr))
                     {
-                        cx_.admitted_instances.insert(peel_value(cj));
+                        // record 0076 item 13: a conjunct of the `&&` chain is unguarded, and the order of this walk is the order of the clause list
+                        if (const int n {owned_place_param(cj, k, cx_.binder_present)}; n >= 0)
+                        {
+                            cx_.place_owned[cx_.instance_list].insert(n);
+                        }
+                        continue;
+                    }
+                    cx_.admitted_instances.insert(peel_value(cj));
+                    const auto iops {operands_of(peel_value(cj))};
+                    const int n {iops.size() == 2U ? place_param(iops[1U], k, cx_.binder_present) : -1};
+                    if (n >= 0 && cx_.place_owned[cx_.instance_list].count(n) != 0U)
+                    {
+                        cx_.place_licensed.insert(peel_value(cj));
                     }
                 }
             }
@@ -11041,23 +11077,35 @@ private:
         }
         // Record 0069 item 4: in a contract that holds an instance every atom is an instance (an atom beside an instance on the same block gives the liveness cell
         // twice: an infeasible state in which everything verifies, S56 (a))
+        // Record 0076 items 13 and 14 admit one atom beside an instance over the place `*n`: the unguarded `cerastes_owns(*n)` of that place, whose liveness line is the cell's
+        // block's and not the pointee's
         if (cx_.instance_seen && !f->pure)
         {
-            bool atom {false};
-            for (const vir::Clause& cl : f->requires_)
-            {
-                atom = atom || (cl.expr != nullptr && holds_atom(*cl.expr));
-            }
-            for (const vir::Clause& cl : f->ensures_)
-            {
-                atom = atom || (cl.expr != nullptr && holds_atom(*cl.expr));
-            }
+            const bool atom {atom_beside_instance(f->requires_, 0) || atom_beside_instance(f->ensures_, 1)};
             if (atom)
             {
-                reject(
-                    Diag::unsupported_annotation, cx_.first_instance,
+                std::string why {
                     "an atom (`owns`, `reads`, `live`, a range or a block atom) beside an instance of a predicate in one contract (the liveness cell would be "
-                    "held twice: M8, decision 0069 item 4)");
+                    "held twice: M8, decision 0069 item 4)"};
+                if (cx_.place_of[0] >= 0 || cx_.place_of[1] >= 0)
+                {
+                    why +=
+                        "; beside an instance over the place `*n` stands only an unguarded `cerastes_owns(*n)` of that place, once: in the clause list that holds the "
+                        "instance, or in the other list when that list holds no instance at all (record 0076 items 13 and 14)";
+                }
+                reject(Diag::unsupported_annotation, cx_.first_instance, why);
+            }
+            // Record 0076 item 13: the two lists name one place.  Where one holds an instance over `*n`, the other holds the same pair (that parameter, that
+            // predicate) or no instance at all (and then the lone `owns(*n)` or no atom, which the rule above reads).  Reported in the `ensures`, the later list
+            if (!atom && !cx_.second_instance_refused && (cx_.place_of[0] >= 0 || cx_.place_of[1] >= 0) &&
+                !cx_.instance_args[0].empty() && !cx_.instance_args[1].empty() &&
+                (cx_.place_of[0] != cx_.place_of[1] || cx_.place_pred[0] != cx_.place_pred[1]))
+            {
+                reject(
+                    Diag::unsupported_annotation, cx_.instance_at[1],
+                    "instances in the `requires` and the `ensures` that do not name one place (where one of the two lists holds "
+                    "`cerastes_owns(*n) && P(*n)`, the other holds the same pair, `cerastes_owns(*n)` alone, or no instance and no atom: M8, record 0076 "
+                    "item 13)");
             }
         }
         // record 0069 item 8: a getter's `requires` holds instances and nothing else of memory (each atom of it is an instance)
@@ -12815,6 +12863,92 @@ private:
         out.push_back(e);
     }
 
+    // ---- an instance over the place `*n` (record 0076 items 13 to 16) ------------------------------------------------------------------------------------
+    // The parameter `n` of the place `*n` in a contract of kind `which`, read from the IL's node: `eok_indirect` over `enk_param_ref` itself (il_def.h an_expr_node:
+    // a parameter named in a contract), through no other node than the front end's wrappers around the whole (`peel_place`).  `n[0]` (`eok_subscript`), `*(n + 0)`
+    // (an indirection of a `padd`), `**pp`, a reference to a pointer (`eok_ref_indirect`) and `*q` of a variable are none.  -1 when `a` is not that node.  The
+    // node's type is not looked at: `peel_place` also peels the conversion C adds between two pointer types, so whoever takes the place as an instance's argument
+    // compares the types (`predicate_takes`).
+    int place_param(an_expr_node_ptr a, Annot which, bool binder)
+    {
+        a = peel_place(a);
+        if (a == nullptr || a->kind != enk_operation || a->variant.operation.kind != eok_indirect)
+        {
+            return -1;
+        }
+        an_expr_node_ptr o {a->variant.operation.operands};
+        if (o == nullptr || o->next != nullptr || o->kind != enk_param_ref)
+        {
+            return -1;
+        }
+        const ParamRef pr {interpret_param_ref(o, which, binder)};
+        return pr.kind == ParamRef::Kind::param && pr.num >= 1U ? static_cast<int>(pr.num) - 1 : -1;
+    }
+
+    // The parameter `n` when the conjunct `cj` is `cerastes_owns(*n)` (C++: `cerastes::owns(*n)`), else -1.
+    int owned_place_param(an_expr_node_ptr cj, Annot which, bool binder)
+    {
+        an_expr_node_ptr e {peel_value(cj)};
+        if (e == nullptr || e->kind != enk_operation || !is_call_kind(e->variant.operation.kind))
+        {
+            return -1;
+        }
+        a_routine_ptr callee {direct_callee(e)};
+        if (callee == nullptr || spec_fn(callee) != SpecFn::owns)
+        {
+            return -1;
+        }
+        const auto ops {operands_of(e)};
+        return ops.size() == 2U ? place_param(ops[1U], which, binder) : -1;
+    }
+
+    // Whether `t` is exactly the type of the one parameter of the predicate `p`: identical but for the top-level qualifiers.  `const T` for `T`, `void` and
+    // another structure are not: C converts between their pointers without an error, and a place read through such a conversion would be an instance of another type.
+    static bool predicate_takes(a_type_ptr t, a_routine_ptr p)
+    {
+        a_routine_type_supplement_ptr x {routine_supplement(p)};
+        return t != nullptr && x != nullptr && x->param_type_list != nullptr && x->param_type_list->next == nullptr &&
+               f_identical_types(t, x->param_type_list->type, ITF_IGNORE_TOP_LEVEL_QUALIFIERS) != 0;
+    }
+
+    // Whether the clause list `list` of the function (0 `requires`, 1 `ensures`) holds an atom that may not stand beside the contract's instances (record 0069 item 4).
+    // The one exception is record 0076 item 14's: a top-level conjunct `owns(*n)` with no guard, once, in the list whose own instance is over the place `*n`, or, when
+    // this list holds no instance at all, of the place of the other list's instance (record 0076 item 13: two lists are two states).
+    bool atom_beside_instance(const std::vector<vir::Clause>& clauses, int list) const
+    {
+        std::set<int> places;
+        if (cx_.place_of[list] >= 0)
+        {
+            places.insert(cx_.place_of[list]);
+        }
+        else if (cx_.instance_args[list].empty() && cx_.place_of[1 - list] >= 0)
+        {
+            places.insert(cx_.place_of[1 - list]);
+        }
+        bool atom {false};
+        std::function<void(const Expr*)> split {
+            [&](const Expr* x)
+            {
+                if (x != nullptr && x->kind == Expr::Kind::Binary && x->bop == vir::BinaryOp::LAnd)
+                {
+                    split(x->a);
+                    split(x->b);
+                    return;
+                }
+                if (x != nullptr && x->kind == Expr::Kind::Atom && x->atom == vir::AtomKind::Owns && x->a != nullptr &&
+                    x->a->kind == Expr::Kind::Formal && places.erase(x->a->index) != 0U)
+                {
+                    return;
+                }
+                atom = atom || (x != nullptr && holds_atom(*x));
+            }};
+        for (const vir::Clause& cl : clauses)
+        {
+            split(cl.expr);
+        }
+        return atom;
+    }
+
     // The VIR function of a read predicate (`Function::predicate`) that steps 1 and 2 accepted, or null after a report at the predicate (the consumers' answer for
     // "reported at the predicate": it is never null for any other reason, since no entry stands for a step that has not finished).
     vir::Function* predicate_function(a_routine_ptr r)
@@ -12912,13 +13046,48 @@ private:
         {
             return loop_instance(e, name, pf, ops);
         }
+        const int list {cx_.instance_list};
+        // record 0076 item 13: `P(*n)`, the instance of the value the cell of the parameter `n` holds
+        const int place {place_param(ops[1U], cx_.annot, cx_.binder_present)};
+        if (place >= 0)
+        {
+            if (!ordinary || cx_.fn->lemma)
+            {
+                return refuse(
+                    "over the place `*n` in the contract of a lemma or a `pure` function (M8, record 0076 item 13)");
+            }
+            if (!predicate_takes(peel_place(ops[1U])->type, callee))
+            {
+                return refuse(
+                    "over the place `*n` of a parameter that does not point to exactly the type of the predicate's parameter (a conversion between two pointer "
+                    "types is not read through: M8, record 0076 item 13)");
+            }
+            if (cx_.place_licensed.count(e) == 0U)
+            {
+                return refuse(
+                    "over the place `*n` without an unguarded `cerastes_owns(*n)` earlier in the same clause list: write `cerastes_owns(*n) && " +
+                    name +
+                    "(*n)`, in the `requires` and in the `ensures` each for its own instance (record 0076 item 13)");
+            }
+        }
+        if (cx_.place_of[list] >= 0 || (place >= 0 && !cx_.instance_args[list].empty()))
+        {
+            cx_.second_instance_refused = true;
+            return refuse(
+                "beside an instance over a place `*n` in one clause list, or over a place beside another instance (a list with an instance over a place holds "
+                "no other instance: M8, record 0076 item 13)");
+        }
         const Expr* arg {expr(peel_place(ops[1U]))};
         if (arg == nullptr)
         {
             return nullptr;
         }
         int key {0};
-        if (arg->kind == Expr::Kind::Formal)
+        if (place >= 0)
+        {
+            key = -2 - place;
+        }
+        else if (arg->kind == Expr::Kind::Formal)
         {
             key = arg->index;
         }
@@ -12936,10 +13105,19 @@ private:
             return refuse(
                 "over a pointer that another instance over the same nodes names (the liveness cell would be held twice: M8, a fraction of an instance)");
         }
+        if (cx_.instance_args[cx_.instance_list].size() == 1U)
+        {
+            cx_.instance_at[cx_.instance_list] = e->position;
+        }
         if (!cx_.instance_seen)
         {
             cx_.instance_seen = true;
             cx_.first_instance = e->position;
+        }
+        if (place >= 0)
+        {
+            cx_.place_of[list] = place;
+            cx_.place_pred[list] = pf;
         }
         std::string text {name + "("};
         text += !arg->c_text.empty() ? arg->c_text : std::string("?");
@@ -12965,7 +13143,10 @@ private:
             !instance_call_argument_ok(av))
         {
             return refuse(
-                "over something that is not a pointer variable that no marker names and whose address is not taken (a member, a loaded pointer, a global, an offset, a marked or `owning` pointer: M8)");
+                std::string(
+                    "over something that is not a pointer variable that no marker names and whose address is not taken (a member, a loaded pointer, a global, an "
+                    "offset, a marked or `owning` pointer: M8)") +
+                (is_indirect_node(av) ? "; for `*n`, read the cell into a local first and name the local" : ""));
         }
         const Expr* arg {expr(av)};
         if (arg == nullptr)
@@ -13182,8 +13363,18 @@ private:
                 link_argument_local(ops[i]);
             }
         }
+        const std::map<int, a_routine_ptr> places {place_instance_params(direct_callee(e))};
         for (size_t i {1U}; i < ops.size(); ++i)
         {
+            if (const auto pl {places.find(static_cast<int>(i) - 1)}; pl != places.end())
+            {
+                // record 0076 items 13 and 15: the parameter `n` whose place `*n` the callee's contract holds an instance over
+                if (!place_argument_ok(ops[i], pl->second, name, e->position))
+                {
+                    return false;
+                }
+                continue;
+            }
             if (!instance_call_argument_ok(ops[i]))
             {
                 reject(
@@ -13192,6 +13383,108 @@ private:
                         "\", whose contract holds an instance of a predicate, that is not a constant or an unmarked variable whose address is not taken (M8, decision 0069 item 4)");
                 return false;
             }
+        }
+        return true;
+    }
+
+    // The parameters of `r` whose place `*n` its contract holds an instance over (record 0076 item 13), each with the instance's predicate, by the IL.
+    std::map<int, a_routine_ptr> place_instance_params(a_routine_ptr r)
+    {
+        std::map<int, a_routine_ptr> out;
+        if (r == nullptr)
+        {
+            return out;
+        }
+        for (const Annot k : {Annot::requires_, Annot::ensures})
+        {
+            for (const ContractInstance& ci : contract_instances_of(r, k))
+            {
+                if (ci.place)
+                {
+                    out.emplace(ci.param, ci.predicate);
+                }
+            }
+        }
+        return out;
+    }
+
+    // The argument of a parameter `n` of `name` whose contract holds an instance over `*n` (record 0076 item 15): a pointer variable that no marker names and whose
+    // address is not taken (a parameter passed on), or `&v->m` with `v` such a variable and `m` a pointer member, and in each the cell holds a pointer to exactly the
+    // type of the predicate's parameter.  False after a report.
+    bool place_argument_ok(an_expr_node_ptr arg, a_routine_ptr pred, const std::string& name,
+                           const a_source_position& call_at)
+    {
+        const a_source_position at {arg->position.seq != 0U ? arg->position : call_at};
+        auto refuse = [&](const std::string& why)
+        {
+            reject(Diag::unsupported_expression, at,
+                   "an argument of \"" + name +
+                       "\", whose contract holds an instance of a predicate over the place `*n` of this parameter, " +
+                       why + " (record 0076 items 13 and 15)");
+            return false;
+        };
+        const std::string shape {
+            "that is neither a pointer variable that no marker names and whose address is not taken, nor `&v->m` with `v` such a variable and `m` a "
+            "pointer member: read the pointer into a local first (for `&(*n)->next`: `struct node *first = *n;` and `&first->next`): M8"};
+        an_expr_node_ptr a {peel_place(arg)};
+        if (a == nullptr)
+        {
+            return refuse(shape);
+        }
+        if (a->kind == enk_operation && a->variant.operation.kind == eok_address_of && operands_of(a).size() == 1U &&
+            peel_place(operands_of(a)[0U])->kind == enk_variable)
+        {
+            return refuse(
+                "that is `&x` of a variable, which is not built yet (record 0076 item 17): until then keep the link in a structure member and pass `&v->m`");
+        }
+        a_type_ptr cell {nullptr}; // the type of the value the cell holds
+        if (a->kind == enk_variable && instance_call_argument_ok(a))
+        {
+            a_type_ptr at_type {skip_typerefs(a->type)};
+            if (at_type != nullptr && at_type->kind == tk_pointer && at_type->variant.pointer.type != nullptr)
+            {
+                cell = at_type->variant.pointer.type;
+            }
+        }
+        else if (a->kind == enk_operation && a->variant.operation.kind == eok_address_of && operands_of(a).size() == 1U)
+        {
+            an_expr_node_ptr m {peel_place(operands_of(a)[0U])};
+            const auto fops {m != nullptr && m->kind == enk_operation &&
+                                     m->variant.operation.kind == eok_points_to_field
+                                 ? operands_of(m)
+                                 : std::vector<an_expr_node_ptr> {}};
+            an_expr_node_ptr base {fops.size() == 2U ? peel_place(fops[0U]) : nullptr};
+            if (base != nullptr && base->kind == enk_variable && instance_call_argument_ok(base) &&
+                fops[1U]->kind == enk_field && fops[1U]->variant.field.ptr != nullptr)
+            {
+                const vir::Var* v {nullptr};
+                if (const auto it {cx_.vars.find(base->variant.variable.ptr)}; it != cx_.vars.end())
+                {
+                    v = it->second;
+                }
+                const vir::StructType* st {v != nullptr && v->type.is_ptr() && v->type.pointee != nullptr &&
+                                                   v->type.pointee->is_struct()
+                                               ? v->type.pointee->struct_type
+                                               : nullptr};
+                const int index {st != nullptr ? member_named(*st, fops[1U]) : -1};
+                if (index < 0 || static_cast<size_t>(index) >= st->members.size() || st->members[index].owning ||
+                    st->members[index].ref_to_uninit)
+                {
+                    return refuse("that is `&v->m` of a member `m` that is marked or `owning`, or of no structure this "
+                                  "reader knows: M8");
+                }
+                cell = fops[1U]->variant.field.ptr->type;
+            }
+        }
+        if (cell == nullptr)
+        {
+            return refuse(shape);
+        }
+        if (!predicate_takes(cell, pred))
+        {
+            return refuse(
+                "whose cell does not hold a pointer to exactly the type of the predicate's parameter (a conversion between two pointer types is not read "
+                "through: M8)");
         }
         return true;
     }
@@ -14079,6 +14372,15 @@ private:
         return a;
     }
 
+    // The refusal of a getter's instance argument that is no bare parameter and no result (record 0069 item 8).
+    void reject_getter_argument(const std::string& name, const a_source_position& at)
+    {
+        reject(
+            Diag::unsupported_annotation, at,
+            "a pointer argument of the getter \"" + name +
+                "\" that is neither a pointer parameter of the contract nor, in an `ensures`, the result (a loaded pointer, an offset: M8, decision 0069 item 8)");
+    }
+
     // `g(e_1, ..., e_m)`, a call of a `pure` function in an annotation (record 0062 item 4).  Where an application may not stand it is the rejection that
     // names where it is lifted; a call under a quantifier's binder stays `call_in_annotation` (record 0065 item 1: a function a quantifier names is a `pure` function).  A getter's application (record 0069 item 8) stands in the `requires` and `ensures` of a function with a body only.
     const Expr* application(an_expr_node_ptr e, a_routine_ptr callee, const std::vector<an_expr_node_ptr>& ops)
@@ -14381,6 +14683,29 @@ private:
                     return nullptr;
                 }
             }
+            // record 0076 item 13: beside an instance over a place `*n` a getter is applied to `*n` alone.  Where the clause list of the application holds one (under
+            // `cerastes_old_value` and in a `decreases` the `requires`), no other argument stands: the lowering would guard it by its equality with `*n`
+            if (instance_params.count(static_cast<int>(k)) != 0U && cx_.contract &&
+                place_param(ops[i], cx_.annot, cx_.binder_present) < 0)
+            {
+                const bool entry {cx_.old_value_entry || cx_.annot == Annot::decreases};
+                bool beside {false};
+                for (const ContractInstance& ci :
+                     contract_instances_of(cx_.routine, entry ? Annot::requires_ : cx_.annot))
+                {
+                    beside = beside || ci.place;
+                }
+                if (beside)
+                {
+                    reject(
+                        Diag::unsupported_annotation, ops[i]->position,
+                        "a pointer argument of the getter \"" + name +
+                            "\" that is not `*n`, beside an instance over the place `*n` (write `" + name +
+                            "(*n)`: where a clause list, or for `cerastes_old_value` and a `decreases` the `requires`, holds such an instance, a getter is "
+                            "applied to `*n` alone: M8, record 0076 item 13)");
+                    return nullptr;
+                }
+            }
             const bool in_loop {!cx_.contract && cx_.loop_clause && !cx_.old_value_app};
             // record 0074 item 17: in a `check` or a ghost statement the instance's pointer is a pointer variable whose address is not taken; that the instance is held there is
             // the lowering's row at the application
@@ -14416,13 +14741,42 @@ private:
                     return nullptr;
                 }
             }
+            else if (const int place {instance_params.count(static_cast<int>(k)) != 0U && cx_.contract
+                                          ? place_param(ops[i], cx_.annot, cx_.binder_present)
+                                          : -1};
+                     place >= 0 && a->kind == Expr::Kind::Deref && a->a != nullptr &&
+                     a->a->kind == Expr::Kind::Formal && a->a->index == place)
+            {
+                // record 0076 item 13: `g(*n)` where the clause list holds `P(*n)` earlier; its `cerastes_old_value` and the measure where the `requires` holds it
+                cx_.place_arguments.insert(a);
+                const vir::Function* pred {instance_predicate[static_cast<int>(k)]};
+                const bool entry {cx_.old_value_entry || cx_.annot == Annot::decreases};
+                const int list {cx_.annot == Annot::ensures ? 1 : 0};
+                const bool held {entry ? requires_hold_instance(pred, a)
+                                       : cx_.place_of[list] == place && cx_.place_pred[list] == pred};
+                // Without `owns(*n)` in its list a `*n` in a `requires` or an `ensures` is a loaded pointer like any other, and is refused in the words below
+                if (!held && (entry || cx_.place_owned[list].count(place) != 0U))
+                {
+                    reject(
+                        Diag::unsupported_annotation, ops[i]->position,
+                        "a pointer argument of the getter \"" + name + "\" over the place `*n` " +
+                            (entry
+                                 ? "of which the `requires` of this function holds no instance of the predicate of the getter (the entry value and the measure are "
+                                   "read where the `requires` holds it: M8, record 0076 item 13)"
+                                 : "of which no instance of the predicate of the getter stands earlier in the same clause list (write `cerastes_owns(*n) && P(*n) "
+                                   "&& ...`: M8, record 0076 item 13)"));
+                    return nullptr;
+                }
+                if (!held)
+                {
+                    reject_getter_argument(name, ops[i]->position);
+                    return nullptr;
+                }
+            }
             else if (instance_params.count(static_cast<int>(k)) != 0U &&
                      !(a->kind == Expr::Kind::Formal || (a->kind == Expr::Kind::Result && cx_.annot == Annot::ensures)))
             {
-                reject(
-                    Diag::unsupported_annotation, ops[i]->position,
-                    "a pointer argument of the getter \"" + name +
-                        "\" that is neither a pointer parameter of the contract nor, in an `ensures`, the result (a loaded pointer, an offset: M8, decision 0069 item 8)");
+                reject_getter_argument(name, ops[i]->position);
                 return nullptr;
             }
             if (instance_params.count(static_cast<int>(k)) != 0U &&
@@ -14571,16 +14925,23 @@ private:
         return false;
     }
 
-    // Whether the `requires` of the function being read holds, as a top-level conjunct, an instance of `pred` over the parameter that `a` (a `Formal`) is (items 9 and 12).
+    // Whether the `requires` of the function being read holds, as a top-level conjunct, an instance of `pred` over the parameter that `a` (a `Formal`) is (items 9 and
+    // 12), or over the place `*n` that `a` (a `Deref` of the `Formal` of `n`, accepted as a place by `application`) is (record 0076 item 13).
     bool requires_hold_instance(const vir::Function* pred, const Expr* a)
     {
-        if (a == nullptr || a->kind != Expr::Kind::Formal || cx_.routine == nullptr)
+        if (a == nullptr || cx_.routine == nullptr)
+        {
+            return false;
+        }
+        const bool place {cx_.place_arguments.count(a) != 0U};
+        const Expr* formal {place ? a->a : a};
+        if (formal == nullptr || formal->kind != Expr::Kind::Formal)
         {
             return false;
         }
         for (const ContractInstance& ci : contract_instances_of(cx_.routine, Annot::requires_))
         {
-            if (ci.param == a->index && predicate_function(ci.predicate) == pred)
+            if (ci.place == place && ci.param == formal->index && predicate_function(ci.predicate) == pred)
             {
                 return true;
             }
@@ -14637,11 +14998,13 @@ private:
     // `cerastes_old_value(e)` is the application's value on entry.
 
     // The instances that the clauses of kind `which` of `r`'s contract hold as top-level `&&` conjuncts: each a predicate and the parameter that is its argument
-    // (-1: the result of an `ensures`).  Read from the IL, before anything is encoded.
+    // (-1: the result of an `ensures`), or, with `place`, whose place `*n` is (record 0076 item 13: the parameter is `n`).  Read from the IL, before anything is
+    // encoded; whether a place instance has its `owns(*n)` is judged where the clause is encoded (`predicate_use`).
     struct ContractInstance
     {
         a_routine_ptr predicate {nullptr};
         int param {0};
+        bool place {false};
     };
     std::vector<ContractInstance> contract_instances_of(a_routine_ptr r, Annot which)
     {
@@ -14670,6 +15033,11 @@ private:
                     }
                     const auto ops {operands_of(peel_value(cj))};
                     an_expr_node_ptr arg {ops.size() == 2U ? peel_place(ops[1U]) : nullptr};
+                    if (const int n {arg != nullptr ? place_param(arg, which, binder) : -1}; n >= 0)
+                    {
+                        out.push_back({callee, n, true});
+                        continue;
+                    }
                     if (arg == nullptr || arg->kind != enk_param_ref)
                     {
                         continue;
@@ -14695,7 +15063,8 @@ private:
         std::set<int> out;
         for (const ContractInstance& ci : contract_instances_of(r, Annot::requires_))
         {
-            if (ci.param >= 0)
+            if (ci.param >= 0 &&
+                !ci.place) // a place is no getter's pointer: a getter's instance is over its parameter itself
             {
                 out.insert(ci.param);
             }
@@ -15154,7 +15523,7 @@ private:
         {
             for (const ContractInstance& ci : contract_instances_of(cx_.routine, k))
             {
-                held = held || (ci.predicate == pred && ci.param == iparam);
+                held = held || (!ci.place && ci.predicate == pred && ci.param == iparam);
             }
         }
         if (!held)
@@ -15419,8 +15788,10 @@ private:
                     "of a call that is no getter's application (a function that is not `pure`, a predicate: M8)");
             }
             cx_.old_value_app = loop_invariant;
+            cx_.old_value_entry = !loop_invariant;
             app = application(value, callee, operands_of(value));
             cx_.old_value_app = false;
+            cx_.old_value_entry = false;
             if (app == nullptr)
             {
                 return nullptr;
@@ -15453,7 +15824,8 @@ private:
         }
         for (const Expr* a : app->args)
         {
-            if (a == nullptr || a->kind != Expr::Kind::Formal)
+            // record 0076 item 13: `*n` of a getter's instance stands beside a bare parameter; the read of the cell is in the entry state too
+            if (a == nullptr || (a->kind != Expr::Kind::Formal && cx_.place_arguments.count(a) == 0U))
             {
                 return refuse("over an argument that is not a bare parameter (the result, an expression: M8)");
             }
@@ -36390,7 +36762,12 @@ private:
             if (v == nullptr || !instance_call_argument_ok(av))
             {
                 refuse(
-                    "over something that is not a pointer variable that no marker names and whose address is not taken, or, for a `fold`, the null pointer constant (a marked or `owning` pointer, a loaded pointer: M8)");
+                    std::string(
+                        "over something that is not a pointer variable that no marker names and whose address is not taken, or, for a `fold`, the null pointer "
+                        "constant (a marked or `owning` pointer, a loaded pointer: M8)") +
+                    (is_indirect_node(av)
+                         ? "; read the cell into a local first (`struct node *x = *n;`), name the local, and store it back if it changed"
+                         : ""));
                 return;
             }
             p = expr(av);

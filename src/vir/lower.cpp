@@ -10309,7 +10309,15 @@ private:
         cold_ = true;
         // record 0070 item 9: in a loop's invariant the arguments are the parameters' entry values (`Formal`), which only a contract's environment binds; Viper's `old` freezes the heap, not variables
         const Env in_loop {cmode_ == CMode::Inv ? contract_env() : Env {}};
+        // record 0076 item 13: under `cerastes_old_value`, the read of `*n` of an application is inside the one `old(..)` below (never an `old` of its own as well)
+        bool place {false};
+        for (const Expr* x : e.a->args)
+        {
+            place = place || (x != nullptr && place_param(*x) >= 0);
+        }
+        old_depth_ += place ? 1 : 0;
         LV v {lower(*e.a, cmode_ == CMode::Inv ? in_loop : env, guard, gdep, full)};
+        old_depth_ -= place ? 1 : 0;
         cold_ = saved;
         if (cmode_ != CMode::Wf)
         {
@@ -10345,7 +10353,39 @@ private:
             const E base {root_value(*root)};
             return base == nullptr ? E {} : cell_value(chain_ref(base, {inst.a->a->index}), inst.a->type);
         }
+        if (place_param(*inst.a) >= 0)
+        {
+            // record 0076 item 13: the instance over `*n` is of the value the cell holds where the rows stand
+            const E cell {root_value(*inst.a->a)};
+            return cell == nullptr ? E {} : cell_value(cell, inst.a->type);
+        }
         return root_value(*inst.a);
+    }
+    // Record 0076 item 15: how a call spells the argument of an instance over a place: the link of `&v->m` as `v->m`, a pointer variable `n` as `*n`
+    // (empty: the program spells no argument; the caller then says it in words)
+    static std::string place_arg_text(const Expr& arg)
+    {
+        const Expr* x {&arg};
+        while (x->a != nullptr && (x->kind == Expr::Kind::Convert || x->kind == Expr::Kind::ReportAt))
+        {
+            x = x->a;
+        }
+        if (x->kind == Expr::Kind::MemberAddr && x->a != nullptr && x->a->var != nullptr && x->a->type.is_ptr() &&
+            x->a->type.pointee != nullptr && x->a->type.pointee->is_struct() &&
+            x->a->type.pointee->struct_type != nullptr && x->index >= 0 &&
+            static_cast<size_t>(x->index) < x->a->type.pointee->struct_type->members.size())
+        {
+            return x->a->var->name + "->" +
+                   x->a->type.pointee->struct_type->members[static_cast<size_t>(x->index)].name;
+        }
+        return x->c_text.empty() ? std::string() : "*" + x->c_text;
+    }
+    // Record 0076 item 16: the separation row of an instance over the place `*n`, `*n != NULL ==> lvloc(block_of(*n)) != lvloc(block_of(n))`: the liveness cell of the value and that of the cell differ.  It
+    // compares liveness cells, not `block_of`
+    E place_separation(const E& value, const E& cell)
+    {
+        return low::implies(low::bin(low::BinOp::Ne, value, low::null_()),
+                            low::bin(low::BinOp::Ne, live_cell(value), live_cell(cell)));
     }
     // The spelling of a list instance's argument: the instance's own `c_text` (the reader spells it as the user did), else `root->member`
     static std::string instance_arg_text(const Expr& inst, const std::string& root_text)
@@ -10367,12 +10407,24 @@ private:
         E ptr;
         std::string text;
         std::string arg {}; // record 0071: the spelling of the argument (`s->head`), for the rows of a list instance
+        // record 0076 item 15: `text` and `arg` are words, not source text (an argument the program did not spell, as in a function type's check), so no message quotes them
+        bool words {false};
         // the text as a message quotes it: a user's instance `nodes(p)` in backticks; a list's own text ("the list `s->head` owns") is a phrase with its quoted spelling inside, so it stands unquoted
         std::string quoted() const
         {
-            return pred != nullptr && is_list_predicate(*pred) ? text : "`" + text + "`";
+            return words || (pred != nullptr && is_list_predicate(*pred)) ? text : "`" + text + "`";
         }
     };
+    // Record 0076 item 16: what a failed separation row of an instance over a place says.  The row comes before the instance's own rows, so it also fails first where
+    // the instance is simply not held: the text says both
+    static std::string place_row_text(const InstRow& i)
+    {
+        if (i.words)
+        {
+            return "that pointer may point to the object that holds it, or that instance is not held here";
+        }
+        return "`" + i.arg + "` may point to the object that holds it, or " + i.quoted() + " is not held here";
+    }
     // Where the rows stand: at a call, at a return, before a loop (its invariant's instances must be held when it begins) or at its back edge (record 0070 item 10)
     enum class InstMode
     {
@@ -10787,6 +10839,7 @@ private:
     {
         std::vector<InstRow> is;
         std::vector<bool> over_leaf; // record 0073 item 14: the instance is over a loaded leaf (parallel to `is`)
+        E place_cell; // record 0076 item 13: the cell `n` of the instance over `*n` (one instance per list with a place)
         for (const InstanceSite& site : contract_instances(callee))
         {
             if (site.in_ensures || site.instance->a == nullptr)
@@ -10821,6 +10874,29 @@ private:
                         "a hand-over by a block site over a loaded leaf inside a loop whose argument the loop neither holds nor declares reached lowering (record 0073 item 14: check_program refuses it, M8)");
                     return;
                 }
+            }
+            if (const int p {root == nullptr ? place_param(arg_node) : -1}; p >= 0)
+            {
+                // record 0076 items 13 and 16: the instance of the value that the cell holds in the state of the rows, over the caller's cell
+                const size_t k {static_cast<size_t>(p)};
+                if (k >= cenv.formals.size() || cenv.formals[k] == nullptr || k >= e.args.size() ||
+                    place_cell != nullptr)
+                {
+                    internal_error(
+                        e.loc,
+                        "the cell of an instance over a place at a call is not one single value, or a second one stands in the list (record 0076 item 13)");
+                    return;
+                }
+                place_cell = cenv.formals[k];
+                const std::string text {place_arg_text(*e.args[k])};
+                const bool words {text.empty()};
+                is.push_back(InstRow {site.instance->callee, cell_value(place_cell, arg_node.type),
+                                      words ? "the instance of `" + site.instance->callee->c_name +
+                                                  "` over the pointer that the argument points to"
+                                            : instance_text(*site.instance, text),
+                                      text, words});
+                over_leaf.push_back(false);
+                continue;
             }
             if (arg_node.kind != Expr::Kind::Formal)
             {
@@ -10894,6 +10970,21 @@ private:
                         {
                             obl(full, nullptr, adep, cond, {}, meta("permission", e.loc, message), &pre.ex);
                         });
+        // record 0076 item 16: the separation row of an instance over a place, after the atom's rows and before the instance's
+        if (place_cell != nullptr)
+        {
+            if (is.size() != 1U)
+            {
+                internal_error(e.loc,
+                               "a second instance beside an instance over a place at a call (record 0076 item 13)");
+                return;
+            }
+            obl(full, nullptr, adep, place_separation(is.front().ptr, place_cell), {},
+                meta("permission", e.loc,
+                     "calls `" + callee.c_name + "`, which needs " + is.front().quoted() + ", but " +
+                         place_row_text(is.front())),
+                &pre.ex);
+        }
         // record 0071 item 8: the fold on demand of each list instance stands before the held row, as a statement of the call's place (the call stands alone, so no row can change the state)
         for (size_t k {0U}; k < is.size(); ++k)
         {
@@ -10928,6 +11019,7 @@ private:
         std::vector<InstRow> is;
         std::vector<int> clauses;
         std::vector<const Expr*> nodes;
+        E place_cell; // record 0076 item 13: the cell `n` of the instance over `*n` (one instance per list with a place)
         for (const InstanceSite& site : contract_instances(f))
         {
             if (!site.in_ensures || site.instance->a == nullptr)
@@ -10944,6 +11036,15 @@ private:
             const Expr* root {list_leaf_root(*site.instance)};
             const std::string arg_text {root != nullptr ? instance_arg_text(*site.instance, root->c_text)
                                                         : site.instance->a->c_text};
+            if (const int p {root == nullptr ? place_param(*site.instance->a) : -1}; p >= 0)
+            {
+                if (place_cell != nullptr)
+                {
+                    internal_error(at, "a second instance over a place at a return (record 0076 item 13)");
+                    return;
+                }
+                place_cell = env.formals[static_cast<size_t>(p)];
+            }
             is.push_back(InstRow {site.instance->callee, ptr, instance_text(*site.instance, arg_text), arg_text});
             clauses.push_back(site.clause);
             nodes.push_back(site.instance);
@@ -10982,6 +11083,21 @@ private:
                         {
                             emit_assert(out, cond, note_of(meta("permission", at, message), k));
                         });
+        // record 0076 item 16: the separation row of an instance over a place, after the atom's rows and before the instance's
+        if (place_cell != nullptr)
+        {
+            if (is.size() != 1U)
+            {
+                internal_error(at,
+                               "a second instance beside an instance over a place at a return (record 0076 item 13)");
+                return;
+            }
+            emit_assert(
+                out, place_separation(is.front().ptr, place_cell),
+                note_of(meta("permission", at,
+                             "promises " + is.front().quoted() + " on return, but " + place_row_text(is.front())),
+                        0U));
+        }
         // record 0071 item 8: the fold on demand of each list instance, before the held rows
         for (size_t k {0U}; k < is.size(); ++k)
         {
@@ -11036,9 +11152,28 @@ private:
                    low::ite(low::bin(low::BinOp::Gt, value_perm(cell, nodes[k]->a->type), low::no_perm()), is[k].ptr,
                             low::null_()));
         }
+        // record 0076 item 16: the exemption of an `ensures` instance over `*n` is the value the cell holds here, after the rows, kept in a snapshot for the leak row at the function's end
+        for (size_t k {0U}; k < is.size(); ++k)
+        {
+            if (place_param(*nodes[k]->a) < 0)
+            {
+                continue;
+            }
+            auto it {place_exm_.find(nodes[k])};
+            if (it == place_exm_.end())
+            {
+                it = place_exm_.emplace(nodes[k], "exm_P" + std::to_string(place_exm_.size()) + "__0").first;
+                fn_.snapshots.push_back(low::LVar {it->second, low::LType::Ref});
+            }
+            assign(out, it->second,
+                   low::ite(low::bin(low::BinOp::Gt, value_perm(place_cell, nodes[k]->a->type), low::no_perm()),
+                            is[k].ptr, low::null_()));
+        }
     }
     std::map<const Expr*, std::string>
         list_exm_; // the snapshot of each ensures list instance over a loaded leaf (record 0071 item 12)
+    std::map<const Expr*, std::string>
+        place_exm_; // the snapshot of each ensures instance over a place (record 0076 item 16)
 
     // ---- applications of getters at calls and returns (record 0069 item 8) ----
 
@@ -11079,16 +11214,20 @@ private:
                     continue;
                 }
                 const size_t k {static_cast<size_t>(site.instance->a->index)};
+                const int place {k < app->args.size() && app->args[k] != nullptr ? place_param(*app->args[k]) : -1};
                 if (k >= app->args.size() || app->args[k] == nullptr ||
-                    (app->args[k]->kind != Expr::Kind::Formal && app->args[k]->kind != Expr::Kind::Result))
+                    (app->args[k]->kind != Expr::Kind::Formal && app->args[k]->kind != Expr::Kind::Result &&
+                     (place < 0 || static_cast<size_t>(place) >= env.formals.size())))
                 {
                     internal_error(
                         app->loc,
-                        "the instance argument of a getter's application is not a parameter or the result (record 0069 item 8)");
+                        "the instance argument of a getter's application is not a parameter, the result or the place of a parameter (record 0069 item 8, record 0076 item 13)");
                     continue;
                 }
                 Full scratch;
-                const E ptr {lower(*app->args[k], env, nullptr, Deps {}, scratch).e};
+                // record 0076 item 13: `g(*n)` reads the cell of `n` in the state of the row
+                const E ptr {place >= 0 ? cell_value(env.formals[static_cast<size_t>(place)], app->args[k]->type)
+                                        : lower(*app->args[k], env, nullptr, Deps {}, scratch).e};
                 row(low::bin(low::BinOp::Gt, low::perm_of_pred(method_name(*site.instance->callee), ptr),
                              low::no_perm()),
                     who + " calls `" + (app->c_text.empty() ? app->callee->c_name : app->c_text) +
@@ -24872,6 +25011,19 @@ private:
                     if (site.instance->a->kind == Expr::Kind::Result)
                     {
                         ptr = env->result;
+                    }
+                    else if (place_param(*site.instance->a) >= 0)
+                    {
+                        // record 0076 item 16: the value the cell held at the return, never a second read of the cell
+                        const auto it {place_exm_.find(site.instance)};
+                        if (it == place_exm_.end())
+                        {
+                            internal_error(
+                                at,
+                                "the exemption of an instance over a place was never read at a return (record 0076 item 16)");
+                            return;
+                        }
+                        ptr = low::var(it->second);
                     }
                     else if (site.instance->a->kind == Expr::Kind::Formal &&
                              static_cast<size_t>(site.instance->a->index) < env->formals.size())

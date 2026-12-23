@@ -2919,6 +2919,16 @@ const Expr* list_leaf_root(const Expr& inst)
     return m.owning && m.type == a->type ? root : nullptr;
 }
 
+int place_param(const Expr& arg)
+{
+    if (arg.kind != Expr::Kind::Deref || arg.a == nullptr || arg.a->kind != Expr::Kind::Formal || arg.a->index < 0 ||
+        !arg.a->type.is_ptr() || arg.a->type.pointee == nullptr || !(*arg.a->type.pointee == arg.type))
+    {
+        return -1;
+    }
+    return arg.a->index;
+}
+
 bool stmt_holds_inserted_fold(const Stmt* s)
 {
     if (s == nullptr)

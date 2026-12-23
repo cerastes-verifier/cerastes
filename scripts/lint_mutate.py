@@ -72,6 +72,21 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   fn-read-row            the read row `R.v_fn == R.v_fn` of a lent table changed: two different terms or fields, `== 0`, `== k`, `!=`, a second conjunct; the row in a `requires`, an `invariant` or an
                          `assert`; a row of its atom gone, the atom made `owns` (no amount), the atom's field one that is no function pointer's
 
+  The classes of record 0076 items 13 to 16 (M4.7 Part N1, an instance over a place `*n`; --scope contracts only, they mutate the rows and clauses of methods with a body):
+  place-sep-call-dropped, place-sep-return-dropped  the separation row `*n != null ==> lvloc(block_of(*n)) != lvloc(block_of(n))` of one call, or of one return, made a comment (its map entries dropped)
+  place-sep-blockof      the separation row compared on `block_of` in place of `lvloc(block_of(..))`
+  place-sep-other        the separation row about another pointer: the value compared with itself, or one of its terms or its guard taken from another cell
+  place-sep-moved        the separation row after the held row of the instance
+  place-snapshot-early   the snapshot of the returned cell taken at the start of the body, before any store, and not at the return
+  place-snapshot-other   the snapshot read from another cell
+  place-exempt-unsnapped the leak row's exemption naming the cell's value, the snapshot gone
+  place-live-unguarded   the liveness line of the unit without its `!= null` guard
+  place-unit-amount      the unit's `write` made `write / 2`
+  place-owns-half        a conjunct of the cell's `owns(*n)` at half its amount
+  place-owns-after       the cell's `owns(*n)` conjunct moved after the instance
+  place-second-instance  a second instance conjoined to the clause
+  place-live-line        the unit's liveness permission on a clause line of its own, guarded or not, right before or right after the unit's clause (the second copy makes a `requires` hold the cell twice)
+
   The classes of record 0076 item 9's member clauses (question 722 (b); both scopes; over the rows right before a `fold` of a predicate with a clause `p->m != NULL`, and over the clause in the body):
   fn-clause-row-dropped  the row of one clause replaced by a comment line (its map entries dropped)
   fn-clause-row-weakened the row made `true`, `|| true`, `!= -1`, `== 0` or `>= 0`, or put under a guard no state satisfies
@@ -287,6 +302,8 @@ CLASSES = ("ensures-false", "row-dropped", "row-doubled", "count-restated", "cla
            "fnptr-ext-ensures-changed", "fnptr-string-ghost", "fnptr-string-bound", "fnptr-ext-tag-dropped", "function-type-moved", "fnptr-branch-dropped", "fn-range-added", "fnptr-contract-stronger", "fnptr-contract-differs", "fnptr-type-clause", "fnptr-result-replaced", "static-atom-bodiless",
            "fn-cell-fact", "fn-cell-literal",
            "fn-elem-range", "fn-elem-fact", "fn-table-literal", "fn-copy-field", "fn-read-row",
+           "place-sep-call-dropped", "place-sep-return-dropped", "place-sep-blockof", "place-sep-other", "place-sep-moved", "place-snapshot-early", "place-snapshot-other",
+           "place-exempt-unsnapped", "place-live-unguarded", "place-unit-amount", "place-owns-half", "place-owns-after", "place-second-instance", "place-live-line",
            "fn-clause-row-dropped", "fn-clause-row-weakened", "fn-clause-row-cell", "fn-clause-row-moved", "fn-clause-row-category", "fn-clause-body",
            "str-window-line", "str-row-guarded", "ro-use-row",
            "s16-cond-wf-regrouped", "s16-share-held", "s16-cover-dropped", "s16-cover-positive", "s16-cover-false",
@@ -411,7 +428,8 @@ HELD_CLASSES = frozenset(CLASSES[CLASSES.index("held-term-dropped"):CLASSES.inde
 LEND_CLASSES = frozenset(CLASSES[CLASSES.index("lend-term-dropped"):])
 FNPTR_CLASSES = frozenset(CLASSES[CLASSES.index("fnptr-ext-ensures-changed"):CLASSES.index("fn-cell-fact")])
 CELL_CLASSES = frozenset(CLASSES[CLASSES.index("fn-cell-fact"):CLASSES.index("fn-elem-range")])
-ELEM_CLASSES = frozenset(CLASSES[CLASSES.index("fn-elem-range"):CLASSES.index("fn-clause-row-dropped")])
+ELEM_CLASSES = frozenset(CLASSES[CLASSES.index("fn-elem-range"):CLASSES.index("place-sep-call-dropped")])
+PLACE_CLASSES = frozenset(CLASSES[CLASSES.index("place-sep-call-dropped"):CLASSES.index("fn-clause-row-dropped")])
 CLAUSE_CLASSES = frozenset(CLASSES[CLASSES.index("fn-clause-row-dropped"):CLASSES.index("str-window-line")])
 WINDOW_CLASSES = frozenset(CLASSES[CLASSES.index("str-window-line"):CLASSES.index("s16-cond-wf-regrouped")])
 S16_CLASSES = frozenset(CLASSES[CLASSES.index("s16-cond-wf-regrouped"):CLASSES.index("offset-dropped-hi")])
@@ -3106,6 +3124,101 @@ def ro_use_mutants(lines: list[str]) -> list[Mutant]:
     return out
 
 
+_PV = r"(?:[A-Za-z_][A-Za-z0-9_]*|loc\(member\([A-Za-z_][A-Za-z0-9_]*, [0-9]+\), 0\))\.v_ptr_[A-Za-z0-9_]+"
+_PLACE_SEP = re.compile(rf"^(?P<ind>\s*)assert \((?P<v>{_PV}) != null\) ==> \(lvloc\(block_of\((?P=v)\)\) != lvloc\(block_of\((?P<c>.+)\)\)\)$")
+_PLACE_SNAP = re.compile(rf"^(?P<ind>\s*)(?P<e>exm_P[0-9]+__[0-9]+) := \(perm\((?P<v>{_PV})\) > none\) \? (?P=v) : null$")
+_PLACE_UNIT = re.compile(rf"acc\((?P<pred>P_[A-Za-z0-9_]+__[0-9]+)\((?P<v>(?P<cell>[A-Za-z_][A-Za-z0-9_]*)\.(?P<f>v_ptr_[A-Za-z0-9_]+))\), write\)")
+
+
+def place_mutants(lines: list[str], meths: list[Method], classes: frozenset[str], scope: str) -> list[Mutant]:
+    """The classes of record 0076 items 13 to 16 (the lint's `lint_place_lists` and `lint_place_rows`; see the module text)."""
+    out: list[Mutant] = []
+    if scope != "contracts":
+        return out
+    for meth in meths:
+        if not meth.has_body or meth.name.endswith("__wf"):
+            continue
+        end = next((k for k in range(meth.line, len(lines)) if METHOD_RE.match(lines[k])), len(lines))
+        body = next((k for k in range(meth.line, end) if lines[k].strip() == "{"), None)
+        if body is None:
+            continue
+        head_names = re.findall(r"[(,]\s*([A-Za-z_][A-Za-z0-9_]*): Ref", lines[meth.line - 1])
+        for n in range(body + 2, end + 1):
+            line = lines[n - 1]
+            if (sm := _PLACE_SEP.match(line)) is not None:
+                ind, v, c = sm.group("ind"), sm.group("v"), sm.group("c")
+                nxt = next((lines[k].strip() for k in range(n, end) if not lines[k].strip().startswith("assert ") and not _PLACE_SNAP.match(lines[k])), "")
+                cls = "place-sep-return-dropped" if nxt in ("goto l_end", "label l_end") else "place-sep-call-dropped"
+                if cls in classes:
+                    out.append(Mutant(cls, n, f"{meth.name}: the separation row dropped", drops={n}))
+                if "place-sep-blockof" in classes:
+                    out.append(Mutant("place-sep-blockof", n, f"{meth.name}: compared on `block_of`", {n: f"{ind}assert ({v} != null) ==> (block_of({v}) != block_of({c}))"}))
+                if "place-sep-other" in classes:
+                    others = [x for x in head_names if x != c]
+                    forms = [("the value against itself", f"assert ({v} != null) ==> (lvloc(block_of({v})) != lvloc(block_of({v})))"),
+                             ("the guard over the cell", f"assert ({c} != null) ==> (lvloc(block_of({v})) != lvloc(block_of({c})))")]
+                    if others:
+                        forms.append(("another pointer's block", f"assert ({v} != null) ==> (lvloc(block_of({v})) != lvloc(block_of({others[0]})))"))
+                    for what, new in forms:
+                        out.append(Mutant("place-sep-other", n, f"{meth.name}: {what}", {n: ind + new}))
+                if "place-sep-moved" in classes and n < end and lines[n].strip().startswith("assert perm(P_"):
+                    out.append(Mutant("place-sep-moved", n, f"{meth.name}: after the held row", {n: lines[n], n + 1: line}))
+            elif (am := _PLACE_SNAP.match(line)) is not None:
+                ind, e, v = am.group("ind"), am.group("e"), am.group("v")
+                if "place-snapshot-early" in classes:
+                    out.append(Mutant("place-snapshot-early", n, f"{meth.name}: the snapshot at the start of the body", drops={n}, inserts=[(body + 1, line, n)]))
+                if "place-snapshot-other" in classes:
+                    cell, _, f = v.rpartition(".")
+                    other = next((x for x in head_names if x != cell), None)
+                    other_v = f"{other}.{f}" if other else f"loc(member({cell}, 0), 0).{f}"
+                    out.append(Mutant("place-snapshot-other", n, f"{meth.name}: the snapshot of another cell", {n: f"{ind}{e} := (perm({other_v}) > none) ? {other_v} : null"}))
+        if "place-exempt-unsnapped" in classes:
+            snaps = {am.group("e"): (k, am.group("v")) for k in range(body + 2, end + 1) if (am := _PLACE_SNAP.match(lines[k - 1])) is not None}
+            for n in range(body + 2, end + 1):
+                fm = re.match(r"^(?P<head>\s*assert forperm x: Ref \[P_[A-Za-z0-9_]+\(x\)\] :: x == )(?P<e>exm_P[0-9]+__[0-9]+)$", lines[n - 1])
+                if fm is None or fm.group("e") not in snaps:
+                    continue
+                drop = {k for k in range(body + 2, end + 1) if (am := _PLACE_SNAP.match(lines[k - 1])) is not None and am.group("e") == fm.group("e")}
+                out.append(Mutant("place-exempt-unsnapped", n, f"{meth.name}: the exemption names the value, no snapshot", {n: fm.group("head") + snaps[fm.group("e")][1]}, drops=drop))
+        for n in meth.rows:
+            text = lines[n - 1]
+            um = _PLACE_UNIT.search(text)
+            if um is None:
+                continue
+            v, cell, f, pred = um.group("v"), um.group("cell"), um.group("f"), um.group("pred")
+            unit = um.group(0)
+            clause = CLAUSE_RE.match(text)
+            if clause is None:
+                continue
+            ind, kw, cbody = clause.groups()
+            if "place-live-unguarded" in classes:
+                guarded = f"(({v} != null) ==> acc(lvloc(block_of({v})).lv, write))"
+                if guarded in text:
+                    out.append(Mutant("place-live-unguarded", n, f"{meth.name}: the liveness line unguarded", {n: text.replace(guarded, f"acc(lvloc(block_of({v})).lv, write)")}))
+            if "place-unit-amount" in classes:
+                out.append(Mutant("place-unit-amount", n, f"{meth.name}: the unit at half", {n: text.replace(unit, f"acc({pred}({v}), write / 2)")}))
+            atom = [f"acc({cell}.{f})", f"acc({cell}.d_{f[2:]})"]
+            live = re.search(rf"acc\(lvloc\(block_of\({re.escape(cell)}\)\)\.lv, (?P<a>amt_[0-9]+)\)", text)
+            if live is not None:
+                atom.append(live.group(0))
+            for a in atom:
+                if a not in text:
+                    continue
+                if "place-owns-half" in classes:
+                    half = a[:-1] + " / 2)" if a.startswith("acc(lvloc") else a[:-1] + ", write / 2)"
+                    out.append(Mutant("place-owns-half", n, f"{meth.name}: `{a}` at half", {n: text.replace(a, half, 1)}))
+                if "place-owns-after" in classes:
+                    out.append(Mutant("place-owns-after", n, f"{meth.name}: `{a}` moved after the instance", {n: f"{ind}{kw} ({cbody.replace(a, 'true', 1)}) && {a}"}))
+            if "place-second-instance" in classes:
+                out.append(Mutant("place-second-instance", n, f"{meth.name}: a second instance", {n: f"{ind}{kw} ({cbody}) && acc({pred}({cell}), write)"}))
+            if "place-live-line" in classes:
+                live_v = f"acc(lvloc(block_of({v})).lv, write)"
+                for what, row in (("guarded", f"({v} != null) ==> {live_v}"), ("unguarded", live_v)):
+                    for where, after in (("before", n - 1), ("after", n)):
+                        out.append(Mutant("place-live-line", n, f"{meth.name}: the liveness on a line of its own, {what}, {where} the clause of `{kw}`", inserts=[(after, f"{ind}{kw} {row}", n)]))
+    return out
+
+
 def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: str | None = None) -> list[Mutant]:
     """Every mutant of the requested classes of one file, in a deterministic order."""
     meths = methods_of(lines)
@@ -3118,6 +3231,8 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
         out += cell_mutants(lines, meths, classes, scope)
     if classes & ELEM_CLASSES:
         out += elem_mutants(lines, meths, classes, scope)
+    if classes & PLACE_CLASSES:
+        out += place_mutants(lines, meths, classes, scope)
     if classes & CLAUSE_CLASSES:
         out += clause_mutants(lines, classes, map_text)
     if classes & {"str-window-line", "str-row-guarded"}:
