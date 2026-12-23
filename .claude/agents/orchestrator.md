@@ -125,8 +125,11 @@ work at once.
 Every question, yours or an agent's, goes through the process in the plan's
 questions section and in `internal/handoff.md` §4 and §8. **A question that
 blocks a commit or a part goes to the owner the moment it blocks** (after the
-advisor, where the plan lets the advisor settle it): with `AskUserQuestion`,
-and with a `PushNotification` first when the owner may be away. Do not hold it
+advisor, where the plan lets the advisor settle it): by the handoff's §4
+(a `PushNotification`, the question in text in the session, a 15-minute
+background timer, then the recommended fail-closed answer, built and logged;
+**never `AskUserQuestion`**: the dialog blocks the whole session until it is
+answered, and one cost seven hours on 2026-12-19). Do not hold it
 for the close: question 532 waited ten hours for a one-minute answer. They say who is
 asked first, what may be settled without the owner, what waits for the
 owner, and how each answer is logged. State a question with its facts and a

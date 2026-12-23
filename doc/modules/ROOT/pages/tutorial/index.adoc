@@ -106,6 +106,9 @@ text says. The messages in the output blocks are copied from a run.
 . xref:tutorial/strings.adoc[Strings]: the length of a string, literals and
   constant tables, a string changed in place, `<string.h>`, a copy on the heap and
   the program's arguments.
+. xref:tutorial/function-pointers.adoc[Function pointers]: a contract on a function type, functions
+  that satisfy it, a callback in a structure, a table of functions, and a list filtered by a
+  callback through a pointer to its first link.
 
 List segments and pass:[C++] templates are
 not supported yet; each gets its chapter in the version that supports it. Until

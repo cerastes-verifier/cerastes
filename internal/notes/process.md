@@ -330,3 +330,64 @@ Finished sessions: `plan.md`'s Done table has a row each, `.claude/plans/` their
   workstation, three at a time). `check.sh` stops at the first red stage: compare the files with the base's, run the
   cases alone, then the stages after it (`internal/pending/s11/s1/full-check/`), and say that no single run was green.
 - An appended function with several unchecked `malloc`s doubles Silicon's paths at each one: return early after each.
+
+## From M4.7 session 2 (2026-12-22)
+
+- When several agents meet the same missing rule at once, stop and settle the rule first: the encoder's, the VIR's and the lint's owner each
+  reported within ten minutes that the trusted method lacked the `static` locals' atoms; the plan had put that rule into the next part.
+- Ask an auditor of a new refusal or a weaker assumption for **correct programs too**: Part X's first form was sound and rejected
+  `p = get(); put(p);` and `obj_delete(p)` beside any `static` counter; only a round that ran ordinary code showed it.
+- A premise like "that needs a cast" is checked with the compilers' **default** flags before it goes into a record.
+- Lint every new test's regenerated Viper **before** the commit is cut (`check.sh` lints them all): four tests had a shape the lint refuses.
+- `test_run_tests.py` runs `bootstrap.sh`: in a side worktree whose `third_party/*` and `build/tools` are symlinks two of its tests fail, and it
+  rebuilds `viper-tokens.jar` in the main worktree through the link. Leave it to the full check, or run it in the main worktree.
+- A snapshot per audit round (`tools/snap.sh`, `mkwt.sh`, `proofs.sh`) let the next part's code go on in the tree while the last one was
+  audited, tested and proved: a round cost about 45 minutes.
+- A job that waits for the box runs **on the box** (`tools/box-wait-on-box.sh`: detached, one instance by `flock`, its pid and log beside
+  it), read from the session by an hourly timer. The first waiter ran here and Claude Code stopped it when another session's provers
+  used up this machine's memory; no check had started. Remove its files at the close.
+- **A red full check under load is not a finding yet.** S11's check ended with seven "Silicon timed out after 600s" while other users'
+  jobs held the box's load near 1,900; ours, started four minutes later at the same job count, met a falling load (113 within
+  two hours), ran the same seven cases and was green.
+
+## From M4.7 session 3 (2026-12-22)
+
+- **Give each audit the open points that the last session's record left, by name.** Audit F was the fork's, and its fifth point was one sentence of record 0076
+  ("not examined yet"): it was a wrong program that verified, on `main` too. The fix then needed two rounds: C's compatibility has more pairs than the first list
+  (arrays of different lengths beside a flexible one).
+- **The next part can be prepared while the last one is proved**, if nothing of it can enter the commit: its reader in a worktree of its own (`m4.7-edg`), its tests
+  in a directory outside `tests/`, its lint in files the commit does not take. Part B's code was finished an hour after Commit 3 landed.
+- **A probe that could change a fork series runs before the series is merged** (P94 (d)), and the merge commit is tested detached before the branch moves: a branch
+  that the owner's checkout has checked out moves once, by `git merge --ff-only`.
+- **The proof of a commit object on the box takes 12 minutes at 24 jobs** (13,376 files regenerated and compared, 4,900 rejection runs with their texts, the new tests, the self-test, two
+  lints): `internal/pending/m4.7/s3/box/README.md`. Send the object's hash, never "the tree".
+- **Look at `docker ps` before every run on the box, not only at the session's start.** M4.6's full check began while our proofs ran; they overlapped for an hour.
+- An agent that rebuilds `build/cerastes` breaks another's running comparison (exit 126 on 15 runs): every comparison runs on a copy of the binary.
+- `test_lint_viper.py` takes about an hour in one process under `nice`; three shards of the discovered order (`internal/pending/m4.7/s3/tools/shard.py`) take twenty minutes.
+
+## From M4.7 session 4 (2026-12-22/23)
+
+- **A cap on the number of provers does not bound memory.** Four Silicon runs of one audit took 12 to 14 GB each (a JVM's default heap is 25% of the RAM); the workstation ran out of memory and the session's process died. Every prover run goes through a memory-limited slice (`internal/pending/m4.7/s4/tools/memrun`); a run past its
+  limit is killed alone. Resuming with `--resume` kept the transcript; the agents' transcripts too: one message each brought them back.
+- **An audit of a change that only accepts more** (5c) found a wrong verification that `main` had carried for six weeks (747): the auditor asked why the refused program could be written at all.
+- **Read the record on every form that a "missing contract" fix refuses**: the first fix of 747 refused `owning` functions, which record 0047 calls an `ensures`; the scratch patch had measured 13 tests, two of them wrongly.
+- **The next parts can be built beside the one under audit**: side worktrees from a snapshot, a VIR, an encoder and a lint agent in disjoint files, joined at the end by `git merge-file` with the snapshot as base; then the diff that lands is compared with the diff that was audited, line by line (`diff` of the two diffs' `+` and `-` lines). Four commits landed this way in one session.
+- **A fence for one commit** (746): a refusal that the next commit lifts still gets its test, else the committed state between the two refuses without a pin.
+- **`git diff --name-only --diff-filter=AM` hides moved tests** (rename detection): use `--no-renames` for lists of new files. **A test runner given an empty list runs everything:** guard the script.
+- **The owner's 15 minutes run from the question**: read the timer's end before using the default (this session was 40 seconds early once).
+- The machine of 2026-12-22: a regeneration of 14,000 programs takes 3 to 4 minutes at 14 jobs, the rejection record 1 to 2, a frozen build 2, the lint's suites 5 to 8 in six shards: the proofs of a commit cost 8 minutes here, not a box run.
+- **Any harness run empties `build/vpr`**, which `check.sh`'s Viper lint and token table read. After a red tests stage run the later stages first and the failed test alone last (`tools/box-rest.sh`, corrected): this session did it the other way round, and the lint said "2 files clean" with exit 0. **Read the lint's file count against the check's
+  "files expected".** The repair: `regen_vpr.py --out <dir>`, `lint_viper.py <dir>`, the token table with `CERASTES_TOKEN_CORPUS=<dir>:build/vir-selftest` (on the box at 48 jobs: 77 s for the regeneration, about 23 minutes for the lint).
+- **A local full check needs more memory than its job count suggests:** the long tier runs first and together: three merge sorts of 7 GB each beside eleven other provers passed 50 GB, the slice killed them, and the check was red for that alone. It was stopped and run on the box (251 GB, 24 jobs). A wrapper must record `check.sh`'s own exit code: ours wrote 0 for
+  a run that was stopped.
+
+## From M4.7 session 5 (2026-12-23)
+
+- **A cut that takes the whole working tree takes other agents' half-written files**: twice a commit candidate held drafts of the mutation lane or of the tests, and their failures cost a look each. Name the paths, or let the writer say "final" first.
+- **Write the trap into the merge briefing.** Two sides had one flag with two meanings; git merged one of its readers without a conflict, and wrong. The briefing had named both meanings, so the agent looked for it.
+- **Run a frozen binary from its own checkout**: `vlibc_source_fixture` tests read no other (19 tests "vanished").
+- **A pin move is proved in a tree with its own EDG checkout**: the side worktrees link to this one's `third_party/edg`.
+- **Ask the auditor of a part to run the lint in progress over its own probes**: it found three legal shapes the lint refused, and a re-read of the lint alone found a line that made a proof vacuous.
+- **Run VeriFast on the original before writing a port's header**: it rejects its own `functions.c`.
+- **Spike, then the record, then code**, with the next part's spike running beside the last part's proofs: Parts R, N1, P and N2 landed in one session. Agents were replaced at 300k to 450k tokens.
+- **The Fable budget** (the owner, 2026-12-23, at 88%): the auditors are most of it, not the advisor. Short re-reads ran on Opus and found what they should; the auditor's model stays the owner's to choose.

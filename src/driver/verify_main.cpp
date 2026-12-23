@@ -40,6 +40,7 @@
 #include "silicon.h"
 #include "silicon_output.h"
 #include "tool_paths.h"
+#include "two_readings.h"
 #include "verify_config.h"
 
 // EDG's entry point, renamed from main by EDG_MAIN (host_envir.h).
@@ -387,6 +388,7 @@ void dump_and_remove_diag_files()
 
 extern "C" void crash_handler(int)
 {
+    cerastes::two_readings_signal_cleanup();
     dump_and_remove_diag_files();
     static const char msg[] {"cerastes: error: internal error in the front end (the program was not checked)\n"};
     ssize_t ignored {::write(2, msg, sizeof msg - 1U)};
@@ -421,6 +423,7 @@ void* signal_thread(void*)
     int sig {0};
     sigwait(&set, &sig);
     cerastes::silicon_signal_cleanup();
+    cerastes::two_readings_signal_cleanup();
     std::fflush(nullptr);
     dump_and_remove_diag_files();
     static const char msg[] {"cerastes: error: interrupted (the program was not checked)\n"};
@@ -648,6 +651,11 @@ EdgCommand build_edg_command(const Args& a, bool probe)
     // #175 (subscript out of range: `a[3]` or `&a[4]` of an `int a[3]`, a constant index whatever the spelling, also in code that cannot run) is an error in both
     // modes: clang warns by default (-Warray-bounds), and the strictest reading applies (decision 0059 item 4; owner's rule).
     edg.push_back("--diag_error=175");
+    // #if and #elif are computed by the front end in its own types (a character constant, and in C++ a comparison and `true`, in `int`), the
+    // compilers in 64 bits, so that `#if ('a' << 25) < 0` takes another branch here than in the program that is built (question 1021).
+    // Every value of a preprocessing expression that is not the mathematical result is an error (the fork's diagnostic, by its tag; in a
+    // system header too).
+    edg.push_back("--diag_error=pp_value_wraps");
     for (const std::string& d : a.includes)
     {
         edg.push_back("-I" + d);
@@ -686,6 +694,8 @@ int verify_command(int argc, char** argv)
     const std::vector<std::string>& sys_includes {cmd.sys_includes};
     const std::vector<std::string>& library_dirs {cmd.library_dirs};
     edg.push_back(a.file);
+    // the command line of the two readings (decision 0011 item 4): the run's own, without the diagnostics file
+    const std::vector<std::string> reading_edg {edg};
     // EDG's diagnostics go to a file of ours first, so that the driver can tell an internal error from a missing
     // source file; they are copied to standard error as they are.
     std::string diag_dir;
@@ -774,6 +784,13 @@ int verify_command(int argc, char** argv)
     }
 
     scrub_environment();
+    // Decision 0011 item 4, "No annotation that changes the program beside it": the program is preprocessed twice more, beside the
+    // front end; the readings are compared only once nothing else has refused the program.
+    cerastes::TwoReadings readings;
+    std::string readings_problem;
+    const bool readings_started {readings.start(reading_edg, a.file, a.std_mode != "c23",
+                                                std::string(CERASTES_TOOL_INCLUDE_DIR) + "/cerastes.h",
+                                                readings_problem)};
     install_crash_handlers();
     install_terminate_handlers();
     cerastes::register_cerastes_annotations();
@@ -826,6 +843,19 @@ int verify_command(int argc, char** argv)
         return 2;
     }
 
+    // Before the kept Viper files are written and before Silicon.
+    if (!readings_started)
+    {
+        std::fprintf(stderr, "cerastes: error: %s (the program was not checked)\n", readings_problem.c_str());
+        return 3;
+    }
+    if (const cerastes::ReadingsResult r {readings.finish()}; r.exit_code != 0)
+    {
+        std::fputs(r.err.c_str(), stderr);
+        std::fflush(stderr);
+        return r.exit_code;
+    }
+
     cerastes::PipelineOptions po;
     po.tools = tools;
     // Every hook but library_fixture injects a fault: a run with one never ends in `verified` (pipeline.cpp, 0011 item 13).
@@ -874,6 +904,33 @@ int verify_command(int argc, char** argv)
     std::fflush(stdout);
     std::fflush(stderr);
     return r.exit_code;
+}
+
+// One of the two readings of a program (two_readings.h): the front end in preprocess-only mode, with the cerastes attributes
+// (`annotated`) or without them (`erased`, as another compiler reads it).  Its output is on standard output.
+int preprocess_command(const std::string& reading, int argc, char** argv)
+{
+    if (reading != cerastes::kAnnotatedReading && reading != cerastes::kErasedReading)
+    {
+        return refuse("unknown reading \"" + reading + "\"");
+    }
+    scrub_environment();
+    install_crash_handlers();
+    if (reading == cerastes::kAnnotatedReading)
+    {
+        cerastes::register_cerastes_annotations();
+    }
+    // --separate_pp_tokens (the fork's option): the output shows every token boundary that a macro expansion made; without it
+    // two names that an expansion brings together can print as one (two_readings.cpp, tokenize).  Given here, so that every
+    // reading has it, whatever the command line; a front end without the option refuses the run.
+    char separate[] {"--separate_pp_tokens"};
+    std::vector<char*> words(argv, argv + argc);
+    words.insert(words.begin() + 1, separate);
+    words.push_back(nullptr);
+    const int status {edg_main(argc + 1, words.data())};
+    // An output that cannot be written is the tool's failure (3), never the program's.  Where the front end notices it first,
+    // it ends the process itself with an internal error, which the driver takes the same way.
+    return std::ferror(stdout) != 0 || std::fflush(stdout) != 0 ? 3 : status;
 }
 
 // Prints what the Silicon-output classifier makes of a recorded output, for the harness self-test to compare with
@@ -928,6 +985,10 @@ int main(int argc, char** argv)
     {
         cerastes::SiliconTools tools {CERASTES_TOOL_JAVA, CERASTES_TOOL_SILICON_JAR, CERASTES_TOOL_Z3};
         return cerastes::run_selftest(tools);
+    }
+    if (cmd == cerastes::kPreprocessCommand && argc > 4)
+    {
+        return preprocess_command(argv[2], argc - 3, argv + 3);
     }
     if (cmd == "--cerastes_dump_configuration" && argc == 2)
     {

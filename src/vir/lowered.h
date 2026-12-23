@@ -274,6 +274,8 @@ struct LClause
 {
     E expr;
     std::vector<Check> checks; // the failures Silicon can report at this clause's line
+    // a line of a clause that the typedef of a function type writes, on `fnptr_call_<k>` or `fnptr_ext_<k>` (record 0076 item 5): the emitter ends it in the lint's mark
+    bool type_clause {false};
 };
 
 // A Viper predicate (record 0069 item 3): `predicate <name>(p: Ref) { <body> }`, the body a Bool expression over the formal.  Printed before the Viper functions and the methods.

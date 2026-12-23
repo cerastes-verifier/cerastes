@@ -1,0 +1,29 @@
+void             yes / silent / silent          yes / silent / silent          yes yes 
+int              yes / silent / silent          yes / silent / silent          no no 
+int, int         yes / silent / silent          yes / silent / silent          no no 
+unsigned         yes / silent / silent          yes / silent / silent          no no 
+long             yes / silent / silent          yes / silent / silent          no no 
+long long        yes / silent / silent          yes / silent / silent          no no 
+unsigned long    yes / silent / silent          yes / silent / silent          no no 
+double           yes / silent / silent          yes / silent / silent          no no 
+long double      yes / silent / silent          yes / silent / silent          no no 
+int *            yes / silent / silent          yes / silent / silent          no no 
+char *           yes / silent / silent          yes / silent / silent          no no 
+float *          yes / silent / silent          yes / silent / silent          no no 
+char[3]          yes / silent / silent          yes / silent / silent          no no 
+const int        yes / silent / silent          yes / silent / silent          no no 
+struct S         yes / silent / silent          yes / silent / silent          no no 
+struct S *       yes / silent / silent          yes / silent / silent          no no 
+int (*)(int)     yes / silent / silent          yes / silent / silent          no no 
+int (*)(char)    yes / silent / silent          yes / silent / silent          no no 
+enum E           yes / silent / silent          yes / silent / silent          no no 
+char             no / diag / diag               no / diag / diag               no no 
+signed char      no / diag / diag               no / diag / diag               no no 
+unsigned char    no / diag / diag               no / diag / diag               no no 
+short            no / diag / diag               no / diag / diag               no no 
+unsigned short   no / diag / diag               no / diag / diag               no no 
+_Bool            no / diag / diag               no / diag / diag               no no 
+float            no / diag / diag               no / diag / diag               no no 
+int, char        no / diag / diag               no / diag / diag               no no 
+int, ...         no / diag / diag               no / diag / diag               no no 
+int *, ...       no / diag / diag               no / diag / diag               no no 

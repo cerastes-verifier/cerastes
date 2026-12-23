@@ -1,0 +1,74 @@
+39	not.wellformed	internal	global.c	7	6	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+39	postcondition.violated	internal	global.c	7	6	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+40	not.wellformed	internal	global.c	7	6	internal check: well-formedness of the trusted contract of program_start for `g`
+40	postcondition.violated	internal	global.c	7	6	internal check: Silicon's own check of the trusted contract of program_start for `g`
+41	not.wellformed	internal	global.c	8	6	internal check: well-formedness of the trusted contract of program_start for `z`
+41	postcondition.violated	internal	global.c	8	6	internal check: Silicon's own check of the trusted contract of program_start for `z`
+42	not.wellformed	internal	global.c	9	6	internal check: well-formedness of the trusted contract of program_start for `t`
+42	postcondition.violated	internal	global.c	9	6	internal check: Silicon's own check of the trusted contract of program_start for `t`
+43	not.wellformed	internal	global.c	10	13	internal check: well-formedness of the trusted contract of program_start for `st`
+43	postcondition.violated	internal	global.c	10	13	internal check: Silicon's own check of the trusted contract of program_start for `st`
+44	not.wellformed	internal	global.c	11	10	internal check: well-formedness of the trusted contract of program_start for `gs`
+44	postcondition.violated	internal	global.c	11	10	internal check: Silicon's own check of the trusted contract of program_start for `gs`
+45	not.wellformed	internal	global.c	12	10	internal check: well-formedness of the trusted contract of program_start for `gz`
+45	postcondition.violated	internal	global.c	12	10	internal check: Silicon's own check of the trusted contract of program_start for `gz`
+46	not.wellformed	internal	global.c	13	10	internal check: well-formedness of the trusted contract of program_start for `go`
+46	postcondition.violated	internal	global.c	13	10	internal check: Silicon's own check of the trusted contract of program_start for `go`
+51	not.wellformed	internal	global.c	14	5	internal check: well-formedness of the contract of `main`
+51	postcondition.violated	internal	global.c	14	5	internal check: Silicon's own check of the postcondition of `main`
+58	call.precondition	internal	global.c	14	5	internal check: Silicon's own check of the call of program_start
+59	assert.failed	internal	global.c	7	6	internal check: the value of `g` as written differs from the front end's
+60	assert.failed	internal	global.c	8	6	internal check: the value of `z` as written differs from the front end's
+61	assert.failed	internal	global.c	10	13	internal check: the value of `st` as written differs from the front end's
+62	assert.failed	internal	global.c	11	16	internal check: the value of `gs.cb` as written differs from the front end's
+63	assert.failed	internal	global.c	13	17	internal check: the value of `go.in.cb` as written differs from the front end's
+64	assert.failed	null-dereference	global.c	16	18	dereferences `&g`, which may be null
+65	assert.failed	permission	global.c	16	18	reads `g` without owning it: `main` needs `reads(g)` or `owns(g)` in its contract
+66	assert.failed	uninitialized	global.c	16	18	`g` may be read here before it is given a value
+67	assert.failed	check	global.c	16	25	this `check` may not hold
+68	assert.failed	null-dereference	global.c	17	18	dereferences `&z`, which may be null
+69	assert.failed	permission	global.c	17	18	reads `z` without owning it: `main` needs `reads(z)` or `owns(z)` in its contract
+70	assert.failed	uninitialized	global.c	17	18	`z` may be read here before it is given a value
+71	assert.failed	null-dereference	global.c	17	28	dereferences `&t`, which may be null
+72	assert.failed	permission	global.c	17	28	reads `t` without owning it: `main` needs `reads(t)` or `owns(t)` in its contract
+73	assert.failed	uninitialized	global.c	17	28	`t` may be read here before it is given a value
+74	assert.failed	check	global.c	17	35	this `check` may not hold
+75	assert.failed	null-dereference	global.c	18	7	dereferences `&z`, which may be null
+76	assert.failed	permission	global.c	18	7	reads `z` without owning it: `main` needs `reads(z)` or `owns(z)` in its contract
+77	assert.failed	uninitialized	global.c	18	7	`z` may be read here before it is given a value
+79	assert.failed	null-dereference	global.c	18	5	dereferences `&g`, which may be null
+80	assert.failed	permission	global.c	18	5	writes `g` without owning it: `main` needs `owns(g)` in its contract
+83	assert.failed	permission	global.c	19	9	reads `gs.cb` without owning it: `main` needs `reads(gs.cb)` or `owns(gs.cb)` in its contract
+84	assert.failed	uninitialized	global.c	19	9	`gs.cb` may be read here before it is given a value
+86	assert.failed	null-dereference	global.c	19	5	dereferences `&t`, which may be null
+87	assert.failed	permission	global.c	19	5	writes `t` without owning it: `main` needs `owns(t)` in its contract
+90	assert.failed	null-dereference	global.c	20	8	dereferences `&g`, which may be null
+91	assert.failed	permission	global.c	20	8	reads `g` without owning it: `main` needs `reads(g)` or `owns(g)` in its contract
+92	assert.failed	uninitialized	global.c	20	8	`g` may be read here before it is given a value
+94	assert.failed	null-dereference	global.c	20	6	dereferences `&st`, which may be null
+95	assert.failed	permission	global.c	20	6	writes `st` without owning it: `main` needs `owns(st)` in its contract
+98	assert.failed	null-dereference	global.c	21	11	dereferences `&z`, which may be null
+99	assert.failed	permission	global.c	21	11	reads `z` without owning it: `main` needs `reads(z)` or `owns(z)` in its contract
+100	assert.failed	uninitialized	global.c	21	11	`z` may be read here before it is given a value
+102	assert.failed	permission	global.c	21	9	writes `gz.cb` without owning it: `main` needs `owns(gz.cb)` in its contract
+105	assert.failed	null-dereference	global.c	22	10	dereferences `&g`, which may be null
+106	assert.failed	permission	global.c	22	10	reads `g` without owning it: `main` needs `reads(g)` or `owns(g)` in its contract
+107	assert.failed	uninitialized	global.c	22	10	`g` may be read here before it is given a value
+110	assert.failed	missing-return	global.c	23	1	control may reach the end of `main` without returning a value
+116	not.wellformed	internal	global.c	24	6	internal check: well-formedness of the contract of `h`
+124	assert.failed	internal	global.c	7	6	internal check: the value of `g` as written differs from the front end's
+125	assert.failed	internal	global.c	8	6	internal check: the value of `z` as written differs from the front end's
+126	assert.failed	internal	global.c	10	13	internal check: the value of `st` as written differs from the front end's
+127	assert.failed	internal	global.c	11	16	internal check: the value of `gs.cb` as written differs from the front end's
+128	assert.failed	internal	global.c	13	17	internal check: the value of `go.in.cb` as written differs from the front end's
+129	assert.failed	null-dereference	global.c	26	7	dereferences `&st`, which may be null
+130	assert.failed	permission	global.c	26	7	reads `st` without owning it: `h` needs `reads(st)` or `owns(st)` in its contract
+131	assert.failed	uninitialized	global.c	26	7	`st` may be read here before it is given a value
+133	assert.failed	null-dereference	global.c	26	5	dereferences `&g`, which may be null
+134	assert.failed	permission	global.c	26	5	writes `g` without owning it: `h` needs `owns(g)` in its contract
+137	assert.failed	permission	global.c	27	6	reads `gz.cb` without owning it: `h` needs `reads(gz.cb)` or `owns(gz.cb)` in its contract
+138	assert.failed	uninitialized	global.c	27	6	`gz.cb` may be read here before it is given a value
+140	assert.failed	permission	global.c	27	6	reads `gz.v` without owning it: `h` needs `reads(gz.v)` or `owns(gz.v)` in its contract
+141	assert.failed	uninitialized	global.c	27	6	`gz.v` may be read here before it is given a value
+144	assert.failed	permission	global.c	27	6	writes `gs.cb` without owning it: `h` needs `owns(gs.cb)` in its contract
+148	assert.failed	permission	global.c	27	6	writes `gs.v` without owning it: `h` needs `owns(gs.v)` in its contract

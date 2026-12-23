@@ -1,0 +1,5 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 12.86s:
+  [0] Assert might fail. Assertion v_a__0 != null ==> loc(member(v_a__0, 1), 0).v_fn_0_step != 0 might not hold. (list_tail_null_fail.vpr@496.10--496.75)
+
+rc=1 wall=13.376853328

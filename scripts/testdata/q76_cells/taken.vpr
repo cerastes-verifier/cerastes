@@ -1,0 +1,105 @@
+// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
+
+// the memory model (decision 0032 item 5, decision 0028 item 2): one value field and one flag field per cell type, the liveness cell
+field v_ptr_fn_1_int_x20_x28int_x29: Ref
+field d_ptr_fn_1_int_x20_x28int_x29: Bool
+field v_fn_1_int_x20_x28int_x29: Int
+field d_fn_1_int_x20_x28int_x29: Bool
+field lv: Bool
+
+// cerastes:domain-ok 0028
+domain Block {
+  function loc(b: Block, i: Int): Ref
+  function len(b: Block): Int
+  function block_of(r: Ref): Block
+  function offset_of(r: Ref): Int
+  function member(r: Ref, k: Int): Block
+  function parent_of(b: Block): Ref
+  function index_of(b: Block): Int
+  function lvloc(b: Block): Ref
+  // cerastes:axiom-ok 0033
+  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
+  // cerastes:axiom-ok 0034
+  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
+  // cerastes:axiom-ok 0035
+  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
+  // cerastes:axiom-ok 0036
+  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
+}
+
+// cerastes:trusted-contract allocation of an address-taken local of type unsigned long long*: a fresh one-slot block, the cell uninitialized and the block's liveness token, full permission (decision 0032 item 4)
+method alloc_ptr_fn_1_int_x20_x28int_x29() returns (r: Ref)
+  ensures ((r != null) && (r == loc(block_of(r), 0))) && (len(block_of(r)) == 1)
+  ensures ((((lvloc(block_of(r)) == loc(block_of(r), (-2))) && acc(r.v_ptr_fn_1_int_x20_x28int_x29)) && acc(r.d_ptr_fn_1_int_x20_x28int_x29)) && (!r.d_ptr_fn_1_int_x20_x28int_x29)) && acc(lvloc(block_of(r)).lv)
+  decreases _
+
+// cerastes:trusted-contract allocation of an address-taken local of type unsigned long long: a fresh one-slot block, the cell uninitialized and the block's liveness token, full permission (decision 0032 item 4)
+method alloc_fn_1_int_x20_x28int_x29() returns (r: Ref)
+  ensures ((r != null) && (r == loc(block_of(r), 0))) && (len(block_of(r)) == 1)
+  ensures ((((lvloc(block_of(r)) == loc(block_of(r), (-2))) && acc(r.v_fn_1_int_x20_x28int_x29)) && acc(r.d_fn_1_int_x20_x28int_x29)) && (!r.d_fn_1_int_x20_x28int_x29)) && acc(lvloc(block_of(r)).lv)
+  decreases _
+
+// C/C++ function `f`
+method f_f__0(p_p__0: Int) returns (res: Int)
+  ensures ((-2147483648) <= res) && (res <= 2147483647)
+  decreases
+{
+  var v_p__0: Ref
+  var v_x__1: Ref
+  var v_px__2: Ref
+  var v_ppx__3: Ref
+  var v_pp__4: Ref
+  var t__0: Ref
+  var t__1: Ref
+  v_p__0 := alloc_fn_1_int_x20_x28int_x29()
+  v_p__0.v_fn_1_int_x20_x28int_x29 := p_p__0
+  v_p__0.d_fn_1_int_x20_x28int_x29 := true
+  v_x__1 := alloc_fn_1_int_x20_x28int_x29()
+  v_px__2 := alloc_ptr_fn_1_int_x20_x28int_x29()
+  assert !((perm(v_x__1.v_fn_1_int_x20_x28int_x29) != write) || (perm(v_x__1.d_fn_1_int_x20_x28int_x29) != write))
+  v_x__1.v_fn_1_int_x20_x28int_x29 := 1
+  v_x__1.d_fn_1_int_x20_x28int_x29 := true
+  assert !((perm(v_px__2.v_ptr_fn_1_int_x20_x28int_x29) != write) || (perm(v_px__2.d_ptr_fn_1_int_x20_x28int_x29) != write))
+  v_px__2.v_ptr_fn_1_int_x20_x28int_x29 := v_x__1
+  v_px__2.d_ptr_fn_1_int_x20_x28int_x29 := true
+  v_ppx__3 := v_px__2
+  v_pp__4 := v_p__0
+  assert perm(v_px__2.v_ptr_fn_1_int_x20_x28int_x29) > none
+  assert v_px__2.d_ptr_fn_1_int_x20_x28int_x29
+  t__0 := v_px__2.v_ptr_fn_1_int_x20_x28int_x29
+  if (t__0 == v_p__0) { }
+  if (t__0 == v_x__1) { }
+  assert v_pp__4 != null
+  assert perm(v_pp__4.v_fn_1_int_x20_x28int_x29) > none
+  assert v_pp__4.d_fn_1_int_x20_x28int_x29
+  assert t__0 != null
+  assert !((perm(t__0.v_fn_1_int_x20_x28int_x29) != write) || (perm(t__0.d_fn_1_int_x20_x28int_x29) != write))
+  t__0.v_fn_1_int_x20_x28int_x29 := v_pp__4.v_fn_1_int_x20_x28int_x29
+  t__0.d_fn_1_int_x20_x28int_x29 := true
+  assert v_ppx__3 != null
+  assert perm(v_ppx__3.v_ptr_fn_1_int_x20_x28int_x29) > none
+  assert v_ppx__3.d_ptr_fn_1_int_x20_x28int_x29
+  t__1 := v_ppx__3.v_ptr_fn_1_int_x20_x28int_x29
+  if (t__1 == v_p__0) { }
+  if (t__1 == v_x__1) { }
+  assert t__1 != null
+  assert !((perm(t__1.v_fn_1_int_x20_x28int_x29) != write) || (perm(t__1.d_fn_1_int_x20_x28int_x29) != write))
+  t__1.v_fn_1_int_x20_x28int_x29 := 2
+  t__1.d_fn_1_int_x20_x28int_x29 := true
+  assert perm(v_x__1.v_fn_1_int_x20_x28int_x29) > none
+  assert v_x__1.d_fn_1_int_x20_x28int_x29
+  res := (v_x__1.v_fn_1_int_x20_x28int_x29 != 0) ? 1 : 0
+  assert !(((perm(v_px__2.v_ptr_fn_1_int_x20_x28int_x29) != write) || (perm(v_px__2.d_ptr_fn_1_int_x20_x28int_x29) != write)) || (perm(lvloc(block_of(v_px__2)).lv) != write))
+  exhale (acc(v_px__2.v_ptr_fn_1_int_x20_x28int_x29) && acc(v_px__2.d_ptr_fn_1_int_x20_x28int_x29)) && acc(lvloc(block_of(v_px__2)).lv)
+  assert !(((perm(v_x__1.v_fn_1_int_x20_x28int_x29) != write) || (perm(v_x__1.d_fn_1_int_x20_x28int_x29) != write)) || (perm(lvloc(block_of(v_x__1)).lv) != write))
+  exhale (acc(v_x__1.v_fn_1_int_x20_x28int_x29) && acc(v_x__1.d_fn_1_int_x20_x28int_x29)) && acc(lvloc(block_of(v_x__1)).lv)
+  assert !(((perm(v_p__0.v_fn_1_int_x20_x28int_x29) != write) || (perm(v_p__0.d_fn_1_int_x20_x28int_x29) != write)) || (perm(lvloc(block_of(v_p__0)).lv) != write))
+  exhale (acc(v_p__0.v_fn_1_int_x20_x28int_x29) && acc(v_p__0.d_fn_1_int_x20_x28int_x29)) && acc(lvloc(block_of(v_p__0)).lv)
+  goto l_end
+  assert !(((perm(v_px__2.v_ptr_fn_1_int_x20_x28int_x29) != write) || (perm(v_px__2.d_ptr_fn_1_int_x20_x28int_x29) != write)) || (perm(lvloc(block_of(v_px__2)).lv) != write))
+  exhale (acc(v_px__2.v_ptr_fn_1_int_x20_x28int_x29) && acc(v_px__2.d_ptr_fn_1_int_x20_x28int_x29)) && acc(lvloc(block_of(v_px__2)).lv)
+  assert !(((perm(v_x__1.v_fn_1_int_x20_x28int_x29) != write) || (perm(v_x__1.d_fn_1_int_x20_x28int_x29) != write)) || (perm(lvloc(block_of(v_x__1)).lv) != write))
+  exhale (acc(v_x__1.v_fn_1_int_x20_x28int_x29) && acc(v_x__1.d_fn_1_int_x20_x28int_x29)) && acc(lvloc(block_of(v_x__1)).lv)
+  assert false
+  label l_end
+}

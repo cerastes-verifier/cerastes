@@ -1,8 +1,8 @@
-// expect: error leak @ L31
+// expect: rejected cerastes-unsupported_declaration @ L20
 // mode: c23, c++20
 // twin: tests/memory/owning_field_cover.c
-// Pins: 0055 item 3 ("Covered atoms"): a function whose output atom owns(*r) is covered on some paths returns a fresh structure on another (return x;): the block of its owning field is a block the caller can no longer receive, so the function leaks it: reported at the closing line (s3_lost2.c)
-// Pre-registered from the final re-audit (probes r4/, intended outcome, not yet run): record 0055 item 3: leak at the closing brace of pick
+// Pins: record 0076 item 8, question 725 (the owner's (a)): a `static` structure with an `owning` member that `pick` hands out (`return &s;` under `owns(*r)`), carried by the declared-only `get`: refused at its declaration (M8); the leak this file pinned is in owning_field_cover_static_leak.c
+// Pre-registered from record 0076 item 8 and question 725, written before the encoder existed: unsupported_declaration at the `static` local, L20
 #include <cerastes.h>
 #include <stdlib.h>
 

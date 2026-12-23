@@ -1,0 +1,9 @@
+"c/list.c", line 62: error #cerastes-missing_decreases: function "fire_all" is recursive (it calls itself) and has no termination measure: write CERASTES_DECREASES(...) after its parameter list (decision 0013)
+  int fire_all(struct node *head, int x)
+      ^
+
+"c/list.c", line 125: error #cerastes-missing_decreases: function "dispose" is recursive (it calls itself) and has no termination measure: write CERASTES_DECREASES(...) after its parameter list (decision 0013)
+  void dispose(struct node *head)
+       ^
+
+2 errors detected in the compilation of "c/list.c".

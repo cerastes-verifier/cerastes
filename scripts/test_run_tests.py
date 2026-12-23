@@ -3113,7 +3113,7 @@ class ErrorMessagesPageTests(DocLintCase):
     CATEGORIES = sorted(rt.DRIVER_CATEGORIES)
 
     def category_example(self, category, expect=None, name=None):
-        expect = f"error {category} @ L5" if expect is None else expect
+        expect = f"error {category_header(category)} @ L5" if expect is None else expect
         return self.example(f"error-messages/{name or category}.c",
                             f"// expect: {expect}\n// tag::body[]\nint f(void) {{ return 1; }}\n"
                             "// end::body[]\n")
@@ -3147,7 +3147,8 @@ class ErrorMessagesPageTests(DocLintCase):
             "precondition", "postcondition", "check", "invariant-entry", "invariant-preserved",
             "overflow", "division-by-zero", "shift", "conversion", "missing-return", "termination",
             "noreturn", "uninitialized", "null-dereference", "permission", "lifetime",
-            "pointer-comparison", "unsequenced", "invalid-free", "leak", "out-of-bounds", "fold"]))
+            "pointer-comparison", "unsequenced", "invalid-free", "leak", "out-of-bounds", "fold",
+            "function-type"]))
 
     def test_it_is_inactive_without_the_page_and_without_verify_tests(self):
         self.assertEqual(self.messages(), [])
@@ -3204,8 +3205,9 @@ class ErrorMessagesPageTests(DocLintCase):
                 self.error_page(self.page_of(sections))
                 problems = self.messages()
                 self.assertEqual(len(problems), 2, problems)  # (and the example is an orphan)
+                expects = "function-type:<row category>" if category == "function-type" else category
                 self.assertTrue(any(f"the section `== {category}` includes no example whose "
-                                    f"header expects `error {category} @ ...`" in p
+                                    f"header expects `error {expects} @ ...`" in p
                                     for p in problems), problems)
 
     def test_an_example_that_expects_another_category(self):
@@ -3220,12 +3222,28 @@ class ErrorMessagesPageTests(DocLintCase):
         self.assertEqual(len(problems), 1, problems)
         self.assertIn("`== overflow`", problems[0])
 
+    def test_a_function_type_example_counts_for_its_section_and_not_for_its_row(self):
+        # record 0076 item 5: `error function-type:<row category>` is a `function-type` example, whatever the row,
+        # and not an example of the row's own category
+        for row in ("precondition", "leak", "permission"):
+            with self.subTest(row):
+                for c in self.CATEGORIES:
+                    self.category_example(c, expect=f"error function-type:{row} @ L5"
+                                          if c == "function-type" else None)
+                self.error_page(self.page_of(self.section(c) for c in self.CATEGORIES))
+                self.assertEqual(self.messages(), [])
+                self.category_example(row, expect=f"error function-type:{row} @ L5")
+                problems = [m for m in self.messages() if "includes no example" in m]
+                self.assertEqual(len(problems), 1, problems)
+                self.assertIn(f"`== {row}`", problems[0])
+                self.assertIn(f"header expects `error {row} @ ...`", problems[0])
+
     def test_only_an_error_example_counts(self):
         for expect in ("verified", "rejected undefined_identifier @ L5", "golden",
                        "frontend-error undefined_identifier @ L5"):
             with self.subTest(expect):
                 for c in self.CATEGORIES:
-                    self.category_example(c, expect=f"error {c} @ L5" if c != "check" else expect)
+                    self.category_example(c, expect=f"error {category_header(c)} @ L5" if c != "check" else expect)
                 self.error_page(self.page_of(self.section(c) for c in self.CATEGORIES))
                 problems = [m for m in self.messages() if "includes no example" in m]
                 self.assertEqual(len(problems), 1, problems)
@@ -13655,7 +13673,15 @@ PINNED_DRIVER_CATEGORIES = frozenset({
     "precondition", "postcondition", "check", "invariant-entry", "invariant-preserved",
     "overflow", "division-by-zero", "shift", "conversion", "missing-return", "termination",
     "noreturn", "uninitialized", "null-dereference", "permission", "lifetime",
-    "pointer-comparison", "unsequenced", "invalid-free", "leak", "out-of-bounds", "fold"})
+    "pointer-comparison", "unsequenced", "invalid-free", "leak", "out-of-bounds", "fold", "function-type"})
+# The row categories of a `function-type` error (record 0076 item 5): every category but its own, pinned apart from the
+# harness so that a harness that admits `function-type:function-type` fails here.
+PINNED_FUNCTION_TYPE_ROWS = PINNED_DRIVER_CATEGORIES - {"function-type"}
+
+
+def category_header(category):
+    """`<category>` as a C or C++ header writes it (record 0076 item 5: `function-type` names its row)."""
+    return "function-type:postcondition" if category == "function-type" else category
 
 
 class VerifyHeaderTests(unittest.TestCase):
@@ -13674,7 +13700,7 @@ class VerifyHeaderTests(unittest.TestCase):
         # not only as a set difference.
         self.assertIn("fold", rt.DRIVER_CATEGORIES)
         self.assertIn("fold", PINNED_DRIVER_CATEGORIES)
-        self.assertEqual(len(rt.DRIVER_CATEGORIES), 22)
+        self.assertEqual(len(rt.DRIVER_CATEGORIES), 23)
         for suffix in (".c", ".cpp"):
             exp = self.parse("// expect: error fold @ L9\n", suffix)
             self.assertEqual(exp.errors, [expected("fold", 9)])
@@ -13683,10 +13709,13 @@ class VerifyHeaderTests(unittest.TestCase):
         for category in sorted(rt.DRIVER_CATEGORIES):
             for suffix in (".c", ".cpp"):
                 with self.subTest(category, suffix=suffix):
-                    exp = self.parse(f"// expect: error {category} @ L7\n", suffix)
+                    exp = self.parse(f"// expect: error {category_header(category)} @ L7\n", suffix)
                     self.assertEqual(exp.kind, "error")
-                    self.assertEqual(exp.errors, [expected(category, 7)])
-                    self.assertIsNone(exp.errors[0].reason)
+                    if category == "function-type":
+                        self.assertEqual(exp.errors, [expected(category, 7, "postcondition")])
+                    else:
+                        self.assertEqual(exp.errors, [expected(category, 7)])
+                        self.assertIsNone(exp.errors[0].reason)
 
     def test_unknown_categories_are_header_errors(self):
         # Viper kinds the driver never reports, near misses and invented names.
@@ -14065,6 +14094,127 @@ class ParseVerifyOutputTests(unittest.TestCase):
     def test_a_note_belongs_to_the_error_before_it(self):
         text = OVERFLOW_ERROR + f"{VF}:3: note: n1\n{VF}:4: note: n2\n"
         self.assertEqual(rt.parse_verify_output(text, "").problems, [])
+
+
+def fnptr_line(line, message, category="function-type"):
+    return f"{VF}:{line}: error: {category}: {message}\n"
+
+
+def does_not_satisfy(row, text="the row's own message", name="f", type_name="int (int)"):
+    return f"`{name}` does not satisfy `{type_name}`: [{row}] {text}"
+
+
+class FunctionTypeTests(unittest.TestCase):
+    """Record 0076 item 5 (question 720): `error function-type:<row category> @ L<n>` reads the bracket of the message, so
+    that the must-fail twins of one conversion are told apart.  Each test fails if the check it names is weakened."""
+
+    def parse(self, expects, suffix=".c"):
+        return rt.parse_header("".join(f"// expect: {e}\n" for e in expects), suffix)
+
+    def test_every_row_category_parses_and_is_the_reason(self):
+        self.assertEqual(rt.FUNCTION_TYPE_ROWS, PINNED_FUNCTION_TYPE_ROWS)
+        for row in sorted(PINNED_FUNCTION_TYPE_ROWS):
+            for suffix in (".c", ".cpp"):
+                with self.subTest(row, suffix=suffix):
+                    exp = self.parse([f"error function-type:{row} @ L18"], suffix)
+                    self.assertEqual(exp.errors, [expected("function-type", 18, row)])
+                    self.assertEqual(str(exp.errors[0]), f"function-type:{row} @ L18")
+
+    def test_the_plain_form_is_a_header_error(self):
+        for suffix in (".c", ".cpp"):
+            with self.subTest(suffix):
+                with self.assertRaises(rt.HeaderError) as ctx:
+                    self.parse(["error function-type @ L18"], suffix)
+                self.assertIn("names the row it fails at", str(ctx.exception))
+
+    def test_a_row_that_is_no_row_category_is_refused(self):
+        # its own name, a Viper kind, a Viper reason, a near miss
+        for row in ("function-type", "assert", "assertion.false", "insufficient.permission", "precondtion", "internal"):
+            with self.subTest(row):
+                with self.assertRaises(rt.HeaderError) as ctx:
+                    self.parse([f"error function-type:{row} @ L18"])
+                self.assertIn("no row category", str(ctx.exception))
+
+    def test_no_other_category_takes_a_row(self):
+        for category in sorted(PINNED_FUNCTION_TYPE_ROWS):
+            for row in ("precondition", "leak", "assertion.false"):
+                with self.subTest(category, row=row):
+                    with self.assertRaises(rt.HeaderError) as ctx:
+                        self.parse([f"error {category}:{row} @ L3"])
+                    self.assertIn("applies to .vpr tests only", str(ctx.exception))
+
+    def test_a_viper_test_has_no_function_type(self):
+        for body in ("error function-type @ L3", "error function-type:leak @ L3"):
+            with self.subTest(body):
+                with self.assertRaises(rt.HeaderError) as ctx:
+                    self.parse([body], ".vpr")
+                self.assertIn("unknown Viper error category", str(ctx.exception))
+
+    def test_two_rows_at_one_line_are_two_expectations(self):
+        exp = self.parse(["error function-type:precondition @ L18", "error function-type:leak @ L18",
+                          "error function-type:leak @ L18"])
+        self.assertEqual([str(e) for e in exp.errors],
+                         ["function-type:precondition @ L18", "function-type:leak @ L18",
+                          "function-type:leak @ L18"])
+
+    def test_the_output_reason_is_the_bracket(self):
+        for row in sorted(PINNED_FUNCTION_TYPE_ROWS):
+            with self.subTest(row):
+                p = rt.parse_verify_output(fnptr_line(18, does_not_satisfy(row)), "")
+                self.assertEqual([(e.category, e.reason, e.line) for e in p.errors], [("function-type", row, 18)])
+                self.assertEqual(p.problems, [])
+
+    def test_the_bracket_is_anchored_on_the_backquotes(self):
+        # a type name and a row message may hold brackets of their own
+        for name, type_name, text in (("f", "int (*)[leak]", "x"), ("ns::f", "int (int)", "see [leak] and `g`"),
+                                      ("f", "K", "`g` does not satisfy `L`: [leak] y")):
+            with self.subTest(type_name, text=text):
+                p = rt.parse_verify_output(
+                    fnptr_line(18, does_not_satisfy("overflow", text, name, type_name)), "")
+                self.assertEqual([(e.category, e.reason) for e in p.errors], [("function-type", "overflow")])
+
+    def test_a_message_without_the_grammar_is_unrecognized(self):
+        for message in ("[leak] the row's message",
+                        "`f` does not satisfy `K`: the row's message",
+                        "`f` does not satisfy `K`: [leak]",
+                        "`f` does not satisfy `K`: [leak] ",
+                        "`f` does not satisfy K: [leak] m",
+                        "f does not satisfy `K`: [leak] m",
+                        "`f` does not satisfy `K` [leak] m",
+                        "`f` does not satisfy `K`: [function-type] m",
+                        "`f` does not satisfy `K`: [internal] m",
+                        "`f` does not satisfy `K`: [frobnicate] m",
+                        "xx `f` does not satisfy `K`: [leak] m"):
+            with self.subTest(message):
+                p = rt.parse_verify_output(fnptr_line(18, message), "")
+                self.assertEqual([e.category for e in p.errors], [rt.UNKNOWN])
+                self.assertIn("does not satisfy", p.errors[0].message)
+
+    def test_a_bracket_in_another_category_is_not_read(self):
+        p = rt.parse_verify_output(fnptr_line(18, does_not_satisfy("leak"), "precondition"), "")
+        self.assertEqual([(e.category, e.reason) for e in p.errors], [("precondition", "")])
+
+    def evaluate(self, expects, stdout):
+        exp = self.parse(expects)
+        return rt.evaluate_verify(rt.ToolRun(1, stdout, ""), exp, None, VF)
+
+    def test_a_run_is_compared_by_row(self):
+        out = fnptr_line(18, does_not_satisfy("leak"))
+        self.assertEqual(self.evaluate(["error function-type:leak @ L18"], out), [])
+        problems = self.evaluate(["error function-type:precondition @ L18"], out)
+        self.assertTrue(any("wrong reason: expected function-type:precondition @ L18" in p for p in problems), problems)
+        problems = self.evaluate(["error function-type:leak @ L19"], out)
+        self.assertTrue(any("wrong line" in p for p in problems), problems)
+
+    def test_two_rows_of_one_implementer_need_both_lines(self):
+        out = (fnptr_line(18, does_not_satisfy("leak", "may leak")) +
+               fnptr_line(18, does_not_satisfy("precondition", "may not hold")))
+        both = ["error function-type:leak @ L18", "error function-type:precondition @ L18"]
+        self.assertEqual(self.evaluate(both, out), [])
+        for one in both:
+            with self.subTest(one):
+                problems = self.evaluate([one], out)
+                self.assertTrue(any("unexpected error" in p for p in problems), problems)
 
 
 class EvaluateVerifyTests(unittest.TestCase):
@@ -21143,6 +21293,437 @@ class LemmaAnchorTests(unittest.TestCase):
                          self.TOKEN.findall("static_assert(1, \"m\");"))
         # a `;` after a group that does not stand first in a declaration stays
         self.assertEqual(self.outside_attributes(self.TOKEN.findall("int x [[c]] ;")), ["int", "x", ";"])
+
+
+class TwoReadingsHeaderTests(unittest.TestCase):
+    """Question 1020 (record 0011 item 4, "No annotation that changes the program beside it"): `cerastes verify` takes away
+    from its reading exactly what <cerastes.h>'s macros add, and compares the rest with another compiler's reading.  MACROS
+    lists every macro that the header's text defines, so that a new one fails here until it is listed and its rewriting is
+    thought about: `differs` (another compiler reads something else: the rewriting takes the difference away), `same` (one
+    text for both readings) or `switch` (defined to choose a branch, not used by a program).  `rewrite` is the record's
+    rewriting in Python, checked against what gcc and clang preprocess; the driver's own is checked by
+    TwoReadingsDriverTests.  Each check has a twin on a changed copy of the header."""
+
+    MACROS = {
+        "CERASTES_H": "switch", "CERASTES_ATTRIBUTES_": "switch",
+        "CERASTES_REQUIRES": "differs", "CERASTES_PRE": "differs", "CERASTES_ENSURES": "differs", "CERASTES_POST": "differs",
+        "CERASTES_INVARIANT": "differs", "CERASTES_DECREASES": "differs", "CERASTES_CHECK": "differs",
+        "CERASTES_FOLD": "differs", "CERASTES_UNFOLD": "differs", "CERASTES_PREDICATE": "differs", "CERASTES_PURE": "differs",
+        "CERASTES_OWNING": "differs", "CERASTES_OWNING_N": "differs", "CERASTES_UNINIT": "differs",
+        "CERASTES_REF_TO_UNINIT": "differs", "CERASTES_MUST_INIT": "differs", "CERASTES_NOT_INVALIDATING": "differs",
+        "CERASTES_GHOST": "differs", "CERASTES_LEMMA": "differs", "cerastes_unfolding": "differs",
+        "CERASTES_LEMMA_ANCHOR_": "same", "cerastes_old": "same", "cerastes_old_value": "same",
+        "cerastes_seq": "same", "cerastes_seq_empty": "same", "cerastes_seq_of": "same", "cerastes_seq_len": "same",
+        "cerastes_seq_at": "same", "cerastes_seq_concat": "same", "cerastes_seq_take": "same", "cerastes_seq_drop": "same",
+    }
+
+    compilers = SequenceHeaderPedanticTests.compilers
+    TOKEN = LemmaAnchorTests.TOKEN
+    READING_ONLY = LemmaAnchorTests.READING_ONLY
+    modes = LemmaAnchorTests.modes
+    macro_names = LemmaAnchorTests.macro_names
+    expansions = LemmaAnchorTests.expansions
+    reading_flags = staticmethod(LemmaAnchorTests.reading_flags)
+    invocation = staticmethod(LemmaAnchorTests.invocation)
+    weakened_header = LemmaAnchorTests.weakened_header
+
+    @staticmethod
+    def defined_in(text):
+        """The names of every `#define` in the header's text, of every branch."""
+        return set(re.findall(r"^[ \t]*#[ \t]*define[ \t]+(\w+)", text, re.MULTILINE))
+
+    @staticmethod
+    def rewrite(tokens):
+        """The record's rewriting of cerastes's reading: a `[[cerastes::...]]` group goes, and with it, behind the lemma's
+        anchor, the `;`; `(cerastes_unfolding_(P), (e))` is `(e)`.  Nothing else goes: not another namespace's attribute."""
+        def group_end(i):
+            depth = 0
+            while i < len(tokens):
+                depth += tokens[i] in ("(", "[", "{")
+                depth -= tokens[i] in (")", "]", "}")
+                i += 1
+                if depth == 0:
+                    return i
+            raise AssertionError("a group does not close: " + " ".join(tokens))
+
+        out = []
+        closing = set()
+        i = 0
+        while i < len(tokens):
+            if i in closing:
+                i += 1
+                continue
+            if tokens[i:i + 4] == ["[", "[", "cerastes", "::"]:
+                anchored = out[-3:] == ['"cerastes lemma"', ")", ";"] and tokens[i + 4] == "ghost"
+                i = group_end(i)
+                if anchored and tokens[i:i + 1] == [";"]:
+                    i += 1
+                continue
+            if tokens[i:i + 3] == ["(", "cerastes_unfolding_", "("]:
+                first = group_end(i + 2)
+                second = group_end(first + 1)
+                if tokens[first] == "," and tokens[first + 1] == "(" and tokens[second] == ")":
+                    closing.add(second)
+                    i = first + 1
+                    continue
+            out.append(tokens[i])
+            i += 1
+        return out
+
+    def wrong(self, include_dir):
+        """macro -> (another compiler's tokens, cerastes's tokens after the rewriting) for every macro of MACROS whose
+        readings do not match the table: rewritten they are not equal, or the two readings are equal for a `differs` macro
+        or unequal for a `same` one."""
+        out = {}
+        for family, cc, cxx in self.compilers():
+            for lang, std in self.modes():
+                exe = cxx if lang == "c++" else cc
+                native = self.macro_names(exe, lang, std, include_dir, False)
+                ours = self.macro_names(exe, lang, std, include_dir, True)
+                for name in set(native) ^ set(ours):
+                    out[name] = ("defined in one reading only", "")
+                names = {n: native[n] for n in native if n in ours and self.MACROS.get(n) != "switch"}
+                a = self.expansions(exe, lang, std, include_dir, False, names)
+                b = self.expansions(exe, lang, std, include_dir, True, names)
+                for name in names:
+                    if self.rewrite(b[name]) != a[name] or (a[name] != b[name]) != (self.MACROS.get(name) == "differs"):
+                        out[name] = (" ".join(a[name]), " ".join(self.rewrite(b[name])))
+        return out
+
+    def test_every_macro_of_the_header_is_listed(self):
+        self.assertEqual(self.defined_in((REAL_ROOT / "include" / "cerastes.h").read_text()), set(self.MACROS))
+
+    def test_a_macro_that_is_not_listed_is_seen(self):
+        # the twin: one more `#define`, in a branch of either reading
+        for tail in ("#define CERASTES_NEW(x) [[cerastes::new_(x)]]", "#  define CERASTES_NEW(x)"):
+            with self.subTest(tail=tail):
+                self.assertEqual(self.defined_in(self.weakened_header(tail)) - set(self.MACROS), {"CERASTES_NEW"})
+
+    def test_the_rewriting_takes_away_what_the_header_adds(self):
+        self.assertEqual(self.wrong(REAL_ROOT / "include"), {})
+
+    def test_a_token_that_the_rewriting_would_leave_is_seen(self):
+        # the twin: another namespace's attribute, a `;` that no anchor precedes, a native token of its own, and a `differs`
+        # macro made the same in both readings
+        tail = ("#undef CERASTES_CHECK\n#ifdef CERASTES_ATTRIBUTES_\n#  define CERASTES_CHECK(...) [[gnu::unused]]\n#else\n"
+                "#  define CERASTES_CHECK(...)\n#endif\n"
+                "#undef CERASTES_FOLD\n#ifdef CERASTES_ATTRIBUTES_\n#  define CERASTES_FOLD(...) [[cerastes::fold(__VA_ARGS__)]];\n"
+                "#else\n#  define CERASTES_FOLD(...)\n#endif\n"
+                "#undef CERASTES_PURE\n#ifdef CERASTES_ATTRIBUTES_\n#  define CERASTES_PURE [[cerastes::pure]] inline\n#else\n"
+                "#  define CERASTES_PURE static inline\n#endif\n"
+                "#undef CERASTES_OWNING\n#define CERASTES_OWNING\n")
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "cerastes.h").write_text(self.weakened_header(tail))
+            wrong = self.wrong(d)
+        self.assertEqual(set(wrong), {"CERASTES_CHECK", "CERASTES_FOLD", "CERASTES_PURE", "CERASTES_OWNING"})
+
+
+@e2e_gate(_real_verifier_available(), "CERASTES_VERIFY missing; run scripts/bootstrap.sh")
+class TwoReadingsDriverTests(unittest.TestCase):
+    """Question 1020, the driver's own comparison over the macros of <cerastes.h>.  A program that uses every one of them is
+    accepted (what the driver takes away is what they add); for each macro that another compiler reads otherwise, a macro
+    of the program that stringizes it is refused (the erased reading really is the other branch of the header).  No run
+    reaches Silicon: the regeneration hook stops an accepted program before it starts."""
+
+    REGEN = "--cerastes_verify_selftest=silicon_timeout"
+    TAG = "error #cerastes-annotation_changes_program"
+
+    PROGRAM = """#include <cerastes.h>
+#include <stddef.h>
+#include <stdlib.h>
+
+struct cell {
+  int v;
+};
+
+CERASTES_PREDICATE bool boxed(struct cell *c)
+{
+  return cerastes_owns_block(c);
+}
+
+CERASTES_PURE int boxed_value(struct cell *c)
+    CERASTES_REQUIRES(boxed(c))
+{
+  return cerastes_unfolding(boxed(c), c->v);
+}
+
+void bump(struct cell *c)
+    CERASTES_PRE(boxed(c) && boxed_value(c) == 0)
+    CERASTES_POST(boxed(c) && boxed_value(c) == cerastes_old_value(boxed_value(c)) + 1)
+{
+  CERASTES_UNFOLD(boxed(c));
+  c->v = c->v + 1;
+  CERASTES_FOLD(boxed(c));
+}
+
+void keep(int *p)
+    CERASTES_REQUIRES(cerastes_owns(*p))
+    CERASTES_ENSURES(cerastes_owns(*p) && *p == cerastes_old(*p))
+{
+}
+
+CERASTES_OWNING int *make(void);
+
+void owner(int n, int *p CERASTES_OWNING_N(n))
+{
+  if (p != NULL && n > 0) {
+    p[0] = 0;
+  }
+}
+
+void fill(int *p CERASTES_REF_TO_UNINIT)
+    CERASTES_REQUIRES(cerastes_owns(*p))
+    CERASTES_ENSURES(cerastes_owns(*p))
+{
+  *p = 7;
+}
+
+void init(int *p CERASTES_MUST_INIT)
+    CERASTES_REQUIRES(cerastes_owns(*p))
+    CERASTES_ENSURES(cerastes_owns(*p))
+{
+  *p = 1;
+}
+
+void look(const int *p CERASTES_NOT_INVALIDATING)
+    CERASTES_REQUIRES(cerastes_reads(*p))
+    CERASTES_ENSURES(cerastes_reads(*p))
+{
+}
+
+CERASTES_LEMMA(void small(int n)
+    CERASTES_REQUIRES(n == 1)
+    CERASTES_ENSURES(n > 0)
+{
+})
+
+int rest(void)
+{
+  CERASTES_UNINIT int a;
+  a = 0;
+  CERASTES_INVARIANT(0 <= a && a <= 3)
+  CERASTES_DECREASES(3 - a)
+  while (a < 3) {
+    a = a + 1;
+  }
+  CERASTES_GHOST(cerastes_seq(int) s = cerastes_seq_empty(int));
+  CERASTES_GHOST(s = cerastes_seq_concat(s, cerastes_seq_of(int, 1, 2)));
+  CERASTES_GHOST(s = cerastes_seq_drop(cerastes_seq_take(s, 2), 0));
+  CERASTES_CHECK(cerastes_seq_len(s) == 2 && cerastes_seq_at(s, 0) == 1);
+  CERASTES_GHOST(small(1));
+  return a;
+}
+"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.env = rt.load_env()
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.tmp = Path(tmp.name)
+
+    def verify(self, text, mode="c23"):
+        (self.tmp / "two.c").write_text(text)
+        return subprocess.run([self.env["CERASTES_VERIFY"], "verify", "two.c", "--std=" + mode, self.REGEN], cwd=self.tmp,
+                              capture_output=True, text=True, env=self.env, timeout=rt.VERIFY_TIMEOUT_S)
+
+    def assert_accepted(self, run):
+        # accepted: nothing refused it, and the hook ended the run where Silicon would start
+        self.assertEqual(run.returncode, 3, run.stdout + run.stderr)
+        self.assertNotIn("error #", run.stderr)
+        self.assertIn("Silicon did not finish", run.stderr)
+
+    def assert_refused_at(self, run, line):
+        self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
+        self.assertIn(f'"two.c", line {line}: {self.TAG}', run.stderr)
+        self.assertIn("1 error detected", run.stderr)
+
+    def test_the_program_uses_every_macro(self):
+        used = set(re.findall(r"\b\w+", self.PROGRAM))
+        listed = {n for n, kind in TwoReadingsHeaderTests.MACROS.items() if kind != "switch" and n != "CERASTES_LEMMA_ANCHOR_"}
+        self.assertEqual(listed - used, set(), "a macro of <cerastes.h> that the driver's comparison never meets")
+
+    def test_a_program_that_uses_every_macro_is_accepted(self):
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                self.assert_accepted(self.verify(self.PROGRAM, mode))
+
+    def test_the_same_program_with_a_macro_that_tells_is_refused(self):
+        # the twin: the comparison runs over this very program
+        text = self.PROGRAM + "#define OPT(...) __VA_OPT__(+ 1)\nint told(void) { return 1 OPT(CERASTES_CHECK(1)); }\n"
+        line = self.PROGRAM.count("\n") + 2
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                self.assert_refused_at(self.verify(text, mode), line)
+
+    def test_every_macro_that_differs_is_seen_when_stringized(self):
+        header = TwoReadingsHeaderTests(methodName="test_every_macro_of_the_header_is_listed")
+        family, cc, cxx = header.compilers()[0]
+        params = header.macro_names(cc, "c", "c23", REAL_ROOT / "include", False)
+        names = sorted(n for n, kind in TwoReadingsHeaderTests.MACROS.items() if kind == "differs")
+        for name in names:
+            with self.subTest(macro=name):
+                text = ("#include <cerastes.h>\n#define STR(...) #__VA_ARGS__\n#define XSTR(...) STR(__VA_ARGS__)\n"
+                        f"int told(void) {{ char a[sizeof(XSTR({header.invocation(name, params[name])}))]; return (int)sizeof(a); }}\n")
+                self.assert_refused_at(self.verify(text), 4)
+
+    def test_a_macro_that_reads_the_same_is_accepted_when_stringized(self):
+        # the twin of the check above: the refusal is of the difference, not of `#` or of the header's names
+        for invocation in ("cerastes_old(a)", "cerastes_seq_len(s)", "CERASTES_UNKNOWN(1)"):
+            with self.subTest(invocation=invocation):
+                text = ("#include <cerastes.h>\n#define STR(...) #__VA_ARGS__\n#define XSTR(...) STR(__VA_ARGS__)\n"
+                        f"int told(void) {{ char a[sizeof(XSTR({invocation}))]; return (int)sizeof(a); }}\n")
+                self.assert_accepted(self.verify(text))
+
+
+@e2e_gate(_real_verifier_available(), "CERASTES_VERIFY missing; run scripts/bootstrap.sh")
+class TwoReadingsTokenBoundaryTests(unittest.TestCase):
+    """Question 1020: the comparison of the two readings reads the preprocessor's text, so that text has to show every token
+    boundary (`sizeof é` once came out as `sizeofé`).  Every pair of the spellings below goes through `ID(a)ID(b)` in the
+    driver's hidden preprocess mode, one process per reading and language with all pairs in one file, and the text is split
+    as the driver splits it (src/driver/two_readings.cpp): each pair must come out as the two tokens that each spelling
+    gives alone.  `split` is that splitting in Python; the twin shows that a joined pair is reported."""
+
+    # names (with and without letters outside ASCII, and those that begin a literal), numbers, literals, punctuators
+    SPELLINGS = (
+        "a", "e", "p", "x1", "_x", "$d", "sizeof", "int", "é", "größe", "\\u00e9", "\\u{e9}", "L", "u", "U", "u8", "R", "LR", "uR", "UR", "u8R",
+        "0", "1", "1.", ".5", "1e", "1e+1", "0x1p", "1'0", "10u",
+        '"s"', "'c'", 'L"s"', 'u8"s"', "u'c'",
+        "LPAREN", "RPAREN", "COMMA", "[", "]", "{", "}", ".", "->", "++", "--", "&", "*", "+", "-", "~", "!", "/", "%", "<<", ">>",
+        "<", ">", "<=", ">=", "==", "!=", "^", "|", "&&", "||", "?", ":", "::", ";", "...", "=", "*=", "/=", "%=", "+=", "-=",
+        "<<=", ">>=", "&=", "^=", "|=", "#", "##", "<:", ":>", "<%", "%>", "%:", "%:%:")
+    CPP_SPELLINGS = (".*", "->*", "<=>", 'R"(r)"', '"s"_x', "'c'_x")
+    # the front end prints these out of a macro argument as two tokens: a boundary too many, never one too few, and no compiled
+    # program keeps a `##` token (`#` stringizes the tokens before they are printed)
+    MAY_SPLIT = {"##": ["#", "#"], "%:%:": ["%:", "%:"]}
+    HEAD = "#define ID(x) x\n#define LPAREN (\n#define RPAREN )\n#define COMMA ,\n"
+    # the driver's punctuators, longest first (punctuator_length)
+    PUNCTUATORS = ("%:%:", "<<=", ">>=", "...", "->*", "<=>", "::", "->", "++", "--", "<<", ">>", "<=", ">=", "==", "!=", "&&", "||",
+                   "*=", "/=", "%=", "+=", "-=", "&=", "^=", "|=", "##", ".*", "<:", ":>", "<%", "%>", "%:")
+    UCN = r"\\(?:[uN]\{[^}]*\}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})"
+    ID_START = r"(?:[A-Za-z_$\u0080-\U0010ffff]|" + UCN + ")"
+    ID_CHAR = r"(?:[A-Za-z0-9_$\u0080-\U0010ffff]|" + UCN + ")"
+    NUMBER = r"\.?[0-9](?:[eEpP][+-]|'(?:[A-Za-z0-9_$\u0080-\U0010ffff])|\.|" + ID_CHAR + ")*"
+    QUOTED = r"\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.env = rt.load_env()
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.tmp = Path(tmp.name)
+
+    @classmethod
+    def split(cls, text, cplusplus):
+        """The tokens of a preprocessor output, a `#` line (a line marker or a directive) left out."""
+        literal = "(?:" + cls.QUOTED + ")"
+        if cplusplus:
+            raw = r"(?:u8|u|U|L)?R\"(?P<delim>[^()\\ \t\n\v\f\"]{0,16})\((?s:.*?)\)(?P=delim)\""
+            literal = "(?:" + raw + "|(?:u8|u|U|L)?(?:" + cls.QUOTED + "))(?:" + cls.ID_START + cls.ID_CHAR + "*)?"
+        else:
+            literal = "(?:u8|u|U|L)?(?:" + cls.QUOTED + ")"
+        punctuator = "|".join(re.escape(p) for p in cls.PUNCTUATORS)
+        if cplusplus:
+            # `<::` not followed by `:` or `>` is `<` and `::`
+            punctuator = r"<(?=::(?![:>]))|" + punctuator
+        token = re.compile("(?P<space>[ \t\r\f\v\n]+)|(?P<literal>" + literal + ")|(?P<number>" + cls.NUMBER + ")|(?P<name>"
+                           + cls.ID_START + cls.ID_CHAR + "*)|(?P<punct>" + punctuator + "|.)")
+        out = []
+        i = 0
+        line_start = True
+        while i < len(text):
+            if line_start and text[i] == "#":
+                end = text.find("\n", i)
+                i = len(text) if end < 0 else end
+                continue
+            m = token.match(text, i)
+            if m.lastgroup == "space":
+                line_start = line_start or "\n" in m.group()
+                if "\n" in m.group():
+                    i += m.group().rindex("\n") + 1
+                    # blanks behind the last newline are still the start of the line
+                    i += len(m.group()) - m.group().rindex("\n") - 1
+                    continue
+            elif m.group() == "\\":
+                raise AssertionError("cannot be split: a backslash that begins no universal character name")
+            else:
+                out.append(m.group())
+                line_start = False
+            i = m.end()
+        return out
+
+    @classmethod
+    def program(cls, spellings):
+        """The file: each spelling alone between `s<i>_` and `t<i>_`, then each pair between `p<n>_` and `q<n>_`."""
+        lines = [cls.HEAD]
+        lines += [f"s{i}_ ID({a}) t{i}_\n" for i, a in enumerate(spellings)]
+        lines += [f"p{i * len(spellings) + j}_ ID({a})ID({b}) q{i * len(spellings) + j}_\n"
+                  for i, a in enumerate(spellings) for j, b in enumerate(spellings)]
+        return "".join(lines)
+
+    @staticmethod
+    def between(tokens, opening, closing):
+        """marker number -> the tokens between `<opening><n>_` and `<closing><n>_`."""
+        out = {}
+        start = None
+        mark = re.compile(r"([" + opening + closing + r"])([0-9]+)_\Z")
+        for k, t in enumerate(tokens):
+            m = mark.match(t)
+            if m and m.group(1) == opening:
+                start = k + 1
+            elif m and start is not None:
+                out[int(m.group(2))] = tokens[start:k]
+                start = None
+        return out
+
+    @classmethod
+    def joined(cls, text, spellings, cplusplus):
+        """((a, b), expected tokens, tokens found) for every pair that does not come out as its two tokens."""
+        tokens = cls.split(text, cplusplus)
+        alone = cls.between(tokens, "s", "t")
+        wrong_alone = [(a, alone.get(i)) for i, a in enumerate(spellings)
+                       if len(alone.get(i) or []) != 1 and alone.get(i) != cls.MAY_SPLIT.get(a)]
+        if wrong_alone:
+            raise AssertionError(f"a spelling alone is not one token: {wrong_alone[:10]}")
+        pairs = cls.between(tokens, "p", "q")
+        n = len(spellings)
+        out = []
+        for i, a in enumerate(spellings):
+            for j, b in enumerate(spellings):
+                expected = alone[i] + alone[j]
+                if pairs.get(i * n + j) != expected:
+                    out.append(((a, b), expected, pairs.get(i * n + j)))
+        return out
+
+    def preprocess(self, reading, mode, text):
+        words = subprocess.run([self.env["CERASTES_VERIFY"], "--cerastes_print_edg_command", mode], capture_output=True, text=True,
+                               env=self.env, timeout=rt.VERIFY_TIMEOUT_S)
+        self.assertEqual(words.returncode, 0, words.stderr)
+        name = "pairs.c" if mode == "c23" else "pairs.cpp"
+        (self.tmp / name).write_text(text, encoding="utf-8")
+        run = subprocess.run([self.env["CERASTES_VERIFY"], "--cerastes_preprocess", reading, "cerastes", *words.stdout.splitlines(),
+                              "-E", name], cwd=self.tmp, capture_output=True, env=self.env, timeout=rt.VERIFY_TIMEOUT_S)
+        self.assertEqual(run.returncode, 0, run.stderr.decode("utf-8", "replace")[-2000:])
+        return run.stdout.decode("utf-8")
+
+    def test_every_pair_of_spellings_comes_out_as_two_tokens(self):
+        for mode, spellings in (("c23", self.SPELLINGS), ("c++20", self.SPELLINGS + self.CPP_SPELLINGS)):
+            text = self.program(spellings)
+            for reading in ("annotated", "erased"):
+                with self.subTest(mode=mode, reading=reading):
+                    wrong = self.joined(self.preprocess(reading, mode, text), spellings, mode != "c23")
+                    self.assertEqual(wrong[:20], [], f"{len(wrong)} of {len(spellings) ** 2} pairs")
+
+    def test_a_joined_pair_is_reported(self):
+        # the twin: the same check on a text that lost a boundary, beside a name outside ASCII and between two punctuators
+        spellings = ("sizeof", "é", "+")
+        kept = "".join(f"s{i}_ {a} t{i}_\n" for i, a in enumerate(spellings))
+        kept += "".join(f"# {i} \"pairs.c\"\np{i * 3 + j}_ {a} {b} q{i * 3 + j}_\n" for i, a in enumerate(spellings)
+                        for j, b in enumerate(spellings))
+        self.assertEqual(self.joined(kept, spellings, False), [])
+        lost = kept.replace("p1_ sizeof é q1_", "p1_ sizeofé q1_").replace("p8_ + + q8_", "p8_ ++ q8_")
+        self.assertNotEqual(lost, kept)
+        self.assertEqual([pair for pair, _, _ in self.joined(lost, spellings, False)], [("sizeof", "é"), ("+", "+")])
 
 
 @e2e_gate(_real_verifier_available(), "CERASTES_VERIFY missing; run scripts/bootstrap.sh")

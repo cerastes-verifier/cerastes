@@ -7,16 +7,13 @@ plan (`.claude/plans/`), `internal/handoff.md` and the record items its plan nam
 row's notes (`internal/notes/<session>.md`).
 
 This file holds what is live, at most about 45 KB; `CLAUDE.md` names it without importing it (owner, 2026-12-04), so
-planning sessions and the orchestrator read it and agents do not. The last change is S16's close (2026-12-23: its row
-done, its scope row moved to `internal/notes/done.md`); before it, the merge of M4.6's sessions 10 and 11 into `main` (2026-12-22: the row closed after eleven sessions; sessions 9 to 11 built the owner's answers after its
-close of 2026-12-20); before it, the planning of S16 and S11's close (both 2026-12-22: S11's row done, its scope row moved
-to `internal/notes/done.md`); before them, the planning of M4.6 (2026-12-15: its row at eight sessions, likely nine, the
-new row S15, questions 580 to 594; the finished sessions' scope rows moved to `internal/notes/done.md`); the changes
-before it are in `git log -- plan.md`, and the long rows and lists that left this file are in `internal/notes/`. Earlier
-states: `git show ba090a85:plan.md` (before the planning of M4.6), `git show 2bd31a32:plan.md` (before the re-plan of
-2026-12-04), `git show 840576e6:plan.md` (before the re-plan of 2026-12-01), `git show 1fcc43b:plan.md` (the finished
-milestones' plans and appendices). The milestones were renumbered on 2026-10-20 (the rest of C became M4; generic
-templates M5, concepts M6, C++ memory M7, inventory M8, evaluation M9).
+planning sessions and the orchestrator read it and agents do not. The last change is M4.7's close on the
+branch `m4.7` (2026-12-23: its planned parts done after five sessions, one or two sessions added by the owner), after the merges of S16's and M5b's
+`main` into it; before it, S16's and M4.6's closes and the plannings of S12, M5b and S16 (2026-12-22/23); the changes before it are in `git log -- plan.md`, and the long rows and lists that left this
+file are in `internal/notes/`. Earlier states: `git show ba090a85:plan.md` (before the planning of M4.6), `git show
+2bd31a32:plan.md` (before the re-plan of 2026-12-04), `git show 840576e6:plan.md` (before the re-plan of 2026-12-01),
+`git show 1fcc43b:plan.md` (the finished milestones' plans and appendices). The milestones were renumbered on 2026-10-20
+(the rest of C became M4; generic templates M5, concepts M6, C++ memory M7, inventory M8, evaluation M9).
 
 ## 0. Architecture
 
@@ -195,7 +192,7 @@ rows and scope sentences as they stood: `internal/notes/done.md`).
 | # | Session | Needs | Estimate (likely) |
 |---|---|---|---|
 | 1 | **M4.6 Chars and strings** | done sessions only | **done** (2026-12-20; the full check of `1e4a48da` green): 8 sessions of the planned 8 (likely 9; ten accepted, question 627), against the 1 (2) of its row; record 0075 accepted; Commits R and 1 to 10 (`.claude/plans/m4-6-chars-and-strings.md`; each session's result in `internal/status.md`); session 9 (2026-12-20/21): question 663's rule P (`d73ea998`, decision 0037 item 12) and question 668's lend (`3ed5d389`); session 10 (2026-12-21/22): question 667, no configuration macro read in a verified file (`0d353fb0`, decision 0011 item 4; the source scan's reader, question 676); **session 11, the final** (2026-12-22): questions 679 and 683, text that the front end, gcc and clang read or evaluate differently is refused (`3a69b4aa`, `2e0ad030`; decisions 0074 item 18, 0011 item 4); the row is closed |
-| 2 | **M4.7 Function pointers** | done sessions only | 1 |
+| 2 | **M4.7 Function pointers** | done sessions only | **the planned parts done** (2026-12-23): 5 sessions of the planned 9 (likely 11); record 0076 accepted; Commits 1 to 10 (`bd865404` to `e29ce979`); **1 (2) more before row 9** (the owner, 2026-12-23), after a planning session: questions 738 (unsound, first), 803, 801, 800, 740's third form; input: `internal/notes/m4.7.md`, "For sessions 6 and 7" |
 | 3 | **S10 Security evaluation** | rows 1 and 2 | 1 |
 | 4 | **S11 The loop place of a pointer into a heap structure's member** | done sessions only | **done** (2026-12-22; the full check of `b9c66632` red only on seven Silicon timeouts under load, which passed when run alone): 1 session of the planned 2, against the 1 (short) of its row; record 0065 item 19 amended (19a to 19c); Commits R, R2, 1, 2 and 2m (`.claude/plans/s11-loop-places.md`); question 763: row 10 |
 | 5 | **S12 A `return` inside a loop** | done sessions only (any time before row 9) | 1, planned 2026-12-23 (a second session only if the lint's audit runs over) |
@@ -207,7 +204,7 @@ rows and scope sentences as they stood: `internal/notes/done.md`).
 
 **Row 11, M5b's pin move** (the owner, 2026-12-22, question 1001; a table row once `m4.7` and `s16`, which edit the
 rows beside it, are merged): the EDG pin to the merged fork, with the cerastes side of M5b's fork rules. Needs row 2
-merged and M5b's fork sessions; rows 3 and 9 need it; 1 (2), planned when M4.7 is in `main`.
+merged and M5b's fork sessions; rows 3 and 9 need it; 1 (2), planned when M4.7 is in `main` (after its sessions 6 and 7).
 
 Any time, blocking nothing: **M4.5e1f** (M4.6's planning found no port that meets question 238), the vlibc
 `<stdlib.h>` shim session, the vlibc `<string.h>` side session of M4.6 (`.claude/plans/m4-6-vlibc-string.md`: done, on
@@ -221,7 +218,6 @@ item 17); the row freeze stays parked (`internal/notes/s9.md`).
 | Session | Scope (the full lists: `internal/notes/<session>.md`) |
 |---|---|
 | **M4.6 Chars and strings** (record 0075, filed by its first session; plan `.claude/plans/m4-6-chars-and-strings.md`) | **done (2026-12-20, eight sessions of the planned eight, likely nine; record 0075 accepted)**: character storage pinned; the string atoms `cerastes_string` and `cerastes_owns_string` over a range whose length the encoder supplies (the owner, 2026-12-14: no wand); string literals and `const` arrays as read-only static storage; vlibc's `<string.h>` (six contracts and their verified `vlibc_` bodies, the byte-range shape for `void *`, `restrict` on trusted library declarations, the rule for vlibc's own sources); heap `char` buffers; `main(argc, argv)` as the entry with its pointer array; the ports `strlen.c`, `memcpy.c`, `memcmp.c`; the tutorial chapter "Strings". Not built, with homes (M8, S15): its plan's §1 |
-| **M4.7 Function pointers** | contracts on function types, calls through pointers; ports `byref.c`, `functions.c` (without its predicate families) |
 | **M4.5e1f Range call rows** | the minimum read amount over a range at a call (question 238, a false alarm, fail closed) and `owns_range`'s row order D (question 242) |
 | **S12 A `return` inside a loop** (plan `.claude/plans/s12-return-in-loop.md`, 2026-12-23) | the owner's row (Q-4 of M4.5f4 session 3, 2026-12-08: "A new flat row before M4.8"): a `return` inside a loop reports `permission` when the loop does not carry what the function's `ensures` hands back (a `requires` block site, a list, the place of a parameter the function assigns; a false alarm, fail closed). **As planned** (answers 1101 to 1103): the `return` keeps its value in place and jumps to a landing after every loop, where its scope exits and end rows stand unchanged; no loop carries more than today; record 0038 amended; 113 of 13,086 programs change their Viper by a move a script undoes; a lint rule for the landing; three pinned false alarms become `verified` |
 | **S13 Deeper automatic folds** | the owner's row of 2026-12-08 ("a row of its own"): the fold on demand made recursive after Klose and Müller's fold rule, so that fewer written `CERASTES_FOLD`s are needed; an annotation-burden change, sized and costed at its planning (`internal/notes/s13.md`) |
@@ -484,8 +480,9 @@ test-mutator; a lint-owner only until record 0067's spike). Only the orchestrato
   regressions against the base are found by the differential (byte-identical regeneration, the rejection corpus).
   A wrong program that verifies always blocks. **A finding that fails closed and is still open after three rounds
   is pinned with a home and committed** (decision 4).
-- **Questions** go to the advisor first; one that blocks a commit or a part goes to the owner the moment it blocks
-  (the question dialog, and a push notification when the owner may be away).
+- **Questions** go to the advisor first; one that blocks a commit or a part goes to the owner the moment it blocks,
+  by the handoff's §4 (a push notification, the question in text in the session, a 15-minute timer, then the
+  recommended fail-closed answer, built and logged; never the question dialog, which blocks the whole session).
 - **Mutation tables** run at a part's end in a background lane, not on the lowering lane; each lane has its own build
   directory.
 - **Tests** run on this workstation or the box, whichever is faster (owner, 2026-12-04); `check.sh` once, after the

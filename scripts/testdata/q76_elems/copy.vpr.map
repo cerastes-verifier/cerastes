@@ -1,0 +1,173 @@
+33	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `int (int)`
+34	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `int (int)`
+35	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `int (int)`
+35	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the postcondition of `int (int)`
+36	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `int (int)`
+36	postcondition.violated	internal	t.c	18	3	internal check: Silicon's own check of the postcondition of `int (int)`
+41	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `int (int)`
+42	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `int (int)`
+43	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `int (int)`
+44	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `int (int)`
+44	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the postcondition of `int (int)`
+45	not.wellformed	internal	t.c	34	3	internal check: well-formedness of the contract of `int (int)`
+45	postcondition.violated	internal	t.c	34	3	internal check: Silicon's own check of the postcondition of `int (int)`
+53	assert.failed	internal	t.c	2	3	the precondition of `int (int)` may not hold	t.c:10:this is the requirement of `int (int)`
+54	call.precondition	internal	t.c	2	3	internal check: Silicon's own check of the precondition of `int (int)`
+56	assert.failed	internal	t.c	2	3	the postcondition of `int (int)` may not hold	t.c:34:this is the postcondition
+58	assert.failed	internal	t.c	2	3	control may reach the end of `int (int)` without returning a value
+64	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `inc`
+65	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `inc`
+66	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `inc`
+66	postcondition.violated	internal	t.c	35	3	internal check: Silicon's own check of the postcondition of `inc`
+67	not.wellformed	internal	t.c	50	3	internal check: well-formedness of the contract of `inc`
+67	postcondition.violated	internal	t.c	50	3	internal check: Silicon's own check of the postcondition of `inc`
+72	assert.failed	overflow	t.c	53	3	signed `int` addition may overflow
+74	assert.failed	postcondition	t.c	54	3	the postcondition of `inc` may not hold	t.c:50:this is the postcondition
+76	assert.failed	missing-return	t.c	56	3	control may reach the end of `inc` without returning a value
+82	not.wellformed	internal	t.c	57	3	internal check: well-formedness of the contract of `other`
+83	not.wellformed	internal	t.c	66	3	internal check: well-formedness of the contract of `other`
+84	not.wellformed	internal	t.c	57	3	internal check: well-formedness of the contract of `other`
+84	postcondition.violated	internal	t.c	57	3	internal check: Silicon's own check of the postcondition of `other`
+85	not.wellformed	internal	t.c	72	3	internal check: well-formedness of the contract of `other`
+85	postcondition.violated	internal	t.c	72	3	internal check: Silicon's own check of the postcondition of `other`
+90	assert.failed	overflow	t.c	75	3	signed `int` addition may overflow
+92	assert.failed	postcondition	t.c	76	3	the postcondition of `other` may not hold	t.c:72:this is the postcondition
+94	assert.failed	missing-return	t.c	78	3	control may reach the end of `other` without returning a value
+100	not.wellformed	internal	t.c	79	3	internal check: well-formedness of the contract of `copy`
+101	not.wellformed	internal	t.c	79	3	internal check: well-formedness of the contract of `copy`
+102	not.wellformed	internal	t.c	79	3	internal check: well-formedness of the contract of `copy`
+103	not.wellformed	internal	t.c	79	3	internal check: well-formedness of the contract of `copy`
+104	not.wellformed	internal	t.c	79	3	internal check: well-formedness of the contract of `copy`
+105	not.wellformed	internal	t.c	86	3	internal check: well-formedness of the contract of `copy`
+106	not.wellformed	internal	t.c	86	3	internal check: well-formedness of the contract of `copy`
+107	not.wellformed	internal	t.c	86	3	internal check: well-formedness of the contract of `copy`
+108	not.wellformed	internal	t.c	86	3	internal check: well-formedness of the contract of `copy`
+109	not.wellformed	internal	t.c	86	3	internal check: well-formedness of the contract of `copy`
+110	not.wellformed	internal	t.c	86	3	internal check: well-formedness of the contract of `copy`
+111	not.wellformed	internal	t.c	86	3	internal check: well-formedness of the contract of `copy`
+112	not.wellformed	internal	t.c	86	3	internal check: well-formedness of the contract of `copy`
+113	not.wellformed	internal	t.c	90	3	internal check: well-formedness of the contract of `copy`
+114	not.wellformed	internal	t.c	90	3	internal check: well-formedness of the contract of `copy`
+115	not.wellformed	internal	t.c	90	3	internal check: well-formedness of the contract of `copy`
+116	not.wellformed	internal	t.c	90	3	internal check: well-formedness of the contract of `copy`
+117	not.wellformed	internal	t.c	90	3	internal check: well-formedness of the contract of `copy`
+118	not.wellformed	internal	t.c	90	3	internal check: well-formedness of the contract of `copy`
+119	not.wellformed	internal	t.c	90	3	internal check: well-formedness of the contract of `copy`
+120	not.wellformed	internal	t.c	90	3	internal check: well-formedness of the contract of `copy`
+121	not.wellformed	internal	t.c	98	3	internal check: well-formedness of the contract of `copy`
+122	not.wellformed	internal	t.c	102	3	internal check: well-formedness of the contract of `copy`
+122	postcondition.violated	internal	t.c	102	3	internal check: Silicon's own check of the postcondition of `copy`
+123	not.wellformed	internal	t.c	102	3	internal check: well-formedness of the contract of `copy`
+123	postcondition.violated	internal	t.c	102	3	internal check: Silicon's own check of the postcondition of `copy`
+124	not.wellformed	internal	t.c	102	3	internal check: well-formedness of the contract of `copy`
+124	postcondition.violated	internal	t.c	102	3	internal check: Silicon's own check of the postcondition of `copy`
+125	not.wellformed	internal	t.c	102	3	internal check: well-formedness of the contract of `copy`
+125	postcondition.violated	internal	t.c	102	3	internal check: Silicon's own check of the postcondition of `copy`
+126	not.wellformed	internal	t.c	102	3	internal check: well-formedness of the contract of `copy`
+126	postcondition.violated	internal	t.c	102	3	internal check: Silicon's own check of the postcondition of `copy`
+127	not.wellformed	internal	t.c	102	3	internal check: well-formedness of the contract of `copy`
+127	postcondition.violated	internal	t.c	102	3	internal check: Silicon's own check of the postcondition of `copy`
+128	not.wellformed	internal	t.c	102	3	internal check: well-formedness of the contract of `copy`
+128	postcondition.violated	internal	t.c	102	3	internal check: Silicon's own check of the postcondition of `copy`
+129	not.wellformed	internal	t.c	102	3	internal check: well-formedness of the contract of `copy`
+129	postcondition.violated	internal	t.c	102	3	internal check: Silicon's own check of the postcondition of `copy`
+130	not.wellformed	internal	t.c	106	3	internal check: well-formedness of the contract of `copy`
+130	postcondition.violated	internal	t.c	106	3	internal check: Silicon's own check of the postcondition of `copy`
+131	not.wellformed	internal	t.c	106	3	internal check: well-formedness of the contract of `copy`
+131	postcondition.violated	internal	t.c	106	3	internal check: Silicon's own check of the postcondition of `copy`
+132	not.wellformed	internal	t.c	106	3	internal check: well-formedness of the contract of `copy`
+132	postcondition.violated	internal	t.c	106	3	internal check: Silicon's own check of the postcondition of `copy`
+133	not.wellformed	internal	t.c	106	3	internal check: well-formedness of the contract of `copy`
+133	postcondition.violated	internal	t.c	106	3	internal check: Silicon's own check of the postcondition of `copy`
+134	not.wellformed	internal	t.c	106	3	internal check: well-formedness of the contract of `copy`
+134	postcondition.violated	internal	t.c	106	3	internal check: Silicon's own check of the postcondition of `copy`
+135	not.wellformed	internal	t.c	106	3	internal check: well-formedness of the contract of `copy`
+135	postcondition.violated	internal	t.c	106	3	internal check: Silicon's own check of the postcondition of `copy`
+136	not.wellformed	internal	t.c	106	3	internal check: well-formedness of the contract of `copy`
+136	postcondition.violated	internal	t.c	106	3	internal check: Silicon's own check of the postcondition of `copy`
+137	not.wellformed	internal	t.c	106	3	internal check: well-formedness of the contract of `copy`
+137	postcondition.violated	internal	t.c	106	3	internal check: Silicon's own check of the postcondition of `copy`
+138	not.wellformed	internal	t.c	129	3	internal check: well-formedness of the contract of `copy`
+138	postcondition.violated	internal	t.c	129	3	internal check: Silicon's own check of the postcondition of `copy`
+156	assert.failed[insufficient.permission]	permission	t.c	182	3	this loop begins without the permission to every element of the range
+157	assert.failed[insufficient.permission]	permission	t.c	182	3	this loop begins without the permission to every element of the range
+158	assert.failed[insufficient.permission]	permission	t.c	182	3	this loop begins without the permission to every element of the range
+159	assert.failed[insufficient.permission]	permission	t.c	182	3	this loop begins without the permission to every element of the range
+160	assert.failed	permission	t.c	165	3	in `same`: this loop invariant reads `x[i]`, which this loop does not hold	t.c:158:this is the operation in `same`
+161	assert.failed	permission	t.c	165	3	in `same`: this loop invariant reads `y[i]`, which this loop does not hold	t.c:161:this is the operation in `same`
+164	invariant.not.established	internal	t.c	182	3	internal check: automatic range invariant of `i`
+164	invariant.not.preserved	internal	t.c	182	3	internal check: automatic range invariant of `i`
+165	invariant.not.established	internal	t.c	182	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+165	invariant.not.preserved	internal	t.c	182	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+166	invariant.not.established	internal	t.c	182	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+166	invariant.not.preserved	internal	t.c	182	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+167	invariant.not.established	internal	t.c	182	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+167	invariant.not.preserved	internal	t.c	182	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+168	invariant.not.established	internal	t.c	182	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+168	invariant.not.preserved	internal	t.c	182	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+169	invariant.not.established	internal	t.c	182	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+169	invariant.not.preserved	internal	t.c	182	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+170	invariant.not.established	internal	t.c	182	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+170	invariant.not.preserved	internal	t.c	182	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+171	invariant.not.established	internal	t.c	182	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+171	invariant.not.preserved	internal	t.c	182	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+172	invariant.not.established	internal	t.c	182	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+172	invariant.not.preserved	internal	t.c	182	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+173	invariant.not.established	internal	t.c	182	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+173	invariant.not.preserved	internal	t.c	182	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+174	invariant.not.established	invariant-entry	t.c	177	3	this loop invariant may not hold on entry
+174	invariant.not.preserved	invariant-preserved	t.c	177	3	this loop invariant may not be preserved by an iteration
+175	invariant.not.established	uninitialized	t.c	165	3	in `same`: this loop invariant reads `x[i]` before it is given a value	t.c:158:this is the operation in `same`
+175	invariant.not.preserved	uninitialized	t.c	165	3	in `same`: this loop invariant reads `x[i]` before it is given a value	t.c:158:this is the operation in `same`
+176	invariant.not.established	uninitialized	t.c	165	3	in `same`: this loop invariant reads `y[i]` before it is given a value	t.c:161:this is the operation in `same`
+176	invariant.not.preserved	uninitialized	t.c	165	3	in `same`: this loop invariant reads `y[i]` before it is given a value	t.c:161:this is the operation in `same`
+177	invariant.not.established	invariant-entry	t.c	166	3	this loop invariant may not hold on entry
+177	invariant.not.preserved	invariant-preserved	t.c	166	3	this loop invariant may not be preserved by an iteration
+178	invariant.not.established	overflow	t.c	180	3	signed `int` subtraction may overflow
+178	invariant.not.preserved	overflow	t.c	180	3	signed `int` subtraction may overflow
+179	termination.failed	termination	t.c	181	3	the measure of this loop may not decrease, or may not be bounded below by zero
+181	assert.failed	null-dereference	t.c	138	3	dereferences the pointer, which may be null
+182	assert.failed	lifetime	t.c	138	3	uses the pointer after the object it points to may have ended
+183	assert.failed	out-of-bounds	t.c	138	3	writes an element outside the object the pointer points into
+184	assert.failed	null-dereference	t.c	137	3	dereferences the pointer, which may be null
+185	assert.failed	lifetime	t.c	137	3	uses the pointer after the object it points to may have ended
+186	assert.failed	out-of-bounds	t.c	137	3	reads an element outside the object the pointer points into
+187	assert.failed	permission	t.c	137	3	reads the object the pointer points to without owning it: the object it points to may have ended
+188	assert.failed	uninitialized	t.c	137	3	the object the pointer points to may be read here before it is given a value
+190	assert.failed	permission	t.c	138	3	writes the object the pointer points to without owning it: the object it points to may have ended
+193	assert.failed	overflow	t.c	141	3	signed `int` addition may overflow
+195	assert.failed	permission	t.c	182	3	an iteration of this loop ends without the permission to `*x` that it began with
+196	assert.failed	permission	t.c	182	3	an iteration of this loop ends without the permission to `*y` that it began with
+197	assert.failed[insufficient.permission]	permission	t.c	182	3	an iteration of this loop ends without the permission to the range that it began with
+198	assert.failed[insufficient.permission]	permission	t.c	182	3	an iteration of this loop ends without the permission to the range that it began with
+199	assert.failed[insufficient.permission]	permission	t.c	182	3	an iteration of this loop ends without the permission to the range that it began with
+200	assert.failed[insufficient.permission]	permission	t.c	182	3	an iteration of this loop ends without the permission to the range that it began with
+201	assert.failed	permission	t.c	165	3	in `same`: this loop invariant reads `x[i]`, which this loop does not hold	t.c:158:this is the operation in `same`
+202	assert.failed	permission	t.c	165	3	in `same`: this loop invariant reads `y[i]`, which this loop does not hold	t.c:161:this is the operation in `same`
+204	assert.failed[insufficient.permission]	permission	t.c	187	3	returns without the permission to read the range it borrowed	t.c:102:this is the postcondition
+205	assert.failed[insufficient.permission]	permission	t.c	187	3	returns without the permission to read the range it borrowed	t.c:102:this is the postcondition
+206	assert.failed	permission	t.c	187	3	returns without the permission to read the range it borrowed	t.c:102:this is the postcondition
+207	assert.failed	permission	t.c	187	3	returns without the permission to read the range it borrowed	t.c:102:this is the postcondition
+208	assert.failed	permission	t.c	187	3	returns without the permission to read the range it borrowed	t.c:102:this is the postcondition
+209	assert.failed[insufficient.permission]	permission	t.c	187	3	returns without owning the range, which its contract promises	t.c:106:this is the postcondition
+210	assert.failed[insufficient.permission]	permission	t.c	187	3	returns without owning the range, which its contract promises	t.c:106:this is the postcondition
+211	assert.failed	permission	t.c	187	3	returns without owning the range, which its contract promises	t.c:106:this is the postcondition
+212	assert.failed	permission	t.c	187	3	returns without owning the range, which its contract promises	t.c:106:this is the postcondition
+213	assert.failed	permission	t.c	187	3	returns without owning the range, which its contract promises	t.c:106:this is the postcondition
+214	assert.failed	postcondition	t.c	187	3	the postcondition of `copy` may not hold	t.c:129:this is the postcondition
+220	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `int (int) (well-formedness)`
+221	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `int (int) (well-formedness)`
+229	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `inc (well-formedness)`
+230	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `inc (well-formedness)`
+233	assert.failed	overflow	t.c	48	3	signed `int` addition may overflow
+238	not.wellformed	internal	t.c	57	3	internal check: well-formedness of the contract of `other (well-formedness)`
+239	not.wellformed	internal	t.c	57	3	internal check: well-formedness of the contract of `other (well-formedness)`
+242	assert.failed	overflow	t.c	70	3	signed `int` addition may overflow
+253	not.wellformed	internal	t.c	79	3	internal check: well-formedness of the contract of `copy (well-formedness)`
+254	not.wellformed	internal	t.c	79	3	internal check: well-formedness of the contract of `copy (well-formedness)`
+255	not.wellformed	internal	t.c	79	3	internal check: well-formedness of the contract of `copy (well-formedness)`
+256	not.wellformed	internal	t.c	79	3	internal check: well-formedness of the contract of `copy (well-formedness)`
+257	not.wellformed	internal	t.c	79	3	internal check: well-formedness of the contract of `copy (well-formedness)`
+258	not.wellformed	internal	t.c	79	3	internal check: well-formedness of the contract of `copy (well-formedness)`
+261	assert.failed	permission	t.c	128	3	in `same`: the contract of `copy` reads `x[i]` without owning it	t.c:121:this is the operation in `same`
+262	assert.failed	permission	t.c	128	3	in `same`: the contract of `copy` reads `y[i]` without owning it	t.c:124:this is the operation in `same`

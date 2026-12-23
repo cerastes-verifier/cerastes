@@ -1,0 +1,2 @@
+# test-mutator-c report 3: Part X's tests are in $W/tests (117 new, `owning_field_cover_fresh_leak.c` overwritten, 5 flipped pins `rm`ed, README memory row); nothing staged.
+`run_tests.py --check-headers` 11299 of 11299, 0 orphans; `cross_file_problems()` 0; files byte-equal to part-x-tests (no verifier run, `test_run_tests.py` not run). Not mine: `$W/p1.vpr*`, `p4.vpr*` (il-analyst-c's probes, per p1's map).

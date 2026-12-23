@@ -1,0 +1,15 @@
+# Re-read (M4.7 session 3), 25 minutes: the pin's guard, and question 736's rule
+
+You are the soundness-auditor (read-only; never call the `advisor` tool). Rules: `$S/briefings/common.md` (`W=/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.7`, `S=$W/build/m4.7/s3`). Write only probes under `$S/audit-736/` and your report `$S/auditor-report-2.md`. At most 2 processes at a time, `nice -n 19`, one Silicon run at a time
+(`timeout 300`), only while `pgrep -c java` is 11 or less.
+**1. Commit 3's object** `git show 8d1a8f55 -- src third_party/edg`: a macro guard and the gitlink. Is it nothing else (no flag set on an attribute)? Two minutes.
+**2. Question 736's diff** (the commit object and the worktree with its build are at the end of this file). The hole: Audit F's finding B1 (`$S/auditor-report-1.md`, "Blocking"): in one file two structures without a tag and with corresponding members are two types, and a file defined elsewhere sees one, so it returns this file's `static A` as a `B *`. The rule: record 0076 item 8 (C), as amended (the paragraph "It reads two
+structures as one type too"); question 736 in `$W/internal/questions.md`; the il-analyst's `$S/il-analyst-report-1.md` and `-2.md`.
+Attack: (a) a pair of structures that C's compatibility across files (6.2.7p1; C23's 6.2.7 with N3037) makes one and the test still keeps apart: nested ones, members that are pointers to such structures, to functions, to incomplete types, recursion through a pointer (mutual, too), arrays (an array against an incomplete one), bit-fields, qualifiers, an enumeration member, anonymous
+members, flexible array members, `_Atomic`, alignment attributes, a member whose type is a typedef; unions if VIR holds any; (b) every use of the exact type test elsewhere in rules (A), (B) and "handed out" (`cov_of`, `static_handed_out`): can the same trick (another type here, one type there) make a local **not** handed out, or a hidden block missed? (c) the same confusion outside `static` locals: does any other rule of the
+encoder or the lowering conclude "two objects" from two types where a function without a body returned one of them? (d) termination and the cost of the recursive comparison; (e) is it refusal only: does any path use the new test to accept or assume something?
+Correct programs too: is an ordinary program refused that is not of this shape (two unrelated tagless typedefs in one file, one `static`)?
+Report: verdict first (blocking / should-fix / notes), [R] or [I] on each claim, what you did not reach.
+
+**The object for point 2:** `refs/tmp/m4.7-s3-s736` (parent `d38b89dc`: `git diff d38b89dc refs/tmp/m4.7-s3-s736 -- src`), its worktree `$S/audit-736-wt` with the frozen binaries `$S/frozen/s736/` (`cerastes`, `cerastes-fe`, `cerastes-vir-selftest`; `. $S/audit-736-wt/build/env.sh`; if `$S/frozen/s736/README` is not there yet, the build still runs). `$W/build/cerastes` changes under you: do not use it.
+Its tests are being written (`tests/memory/**/static_local_ext_*tagless*` in `$W`). **Write point 1's verdict to the report file first, before you start on point 2.**

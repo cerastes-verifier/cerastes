@@ -17,7 +17,7 @@ to the handoff.
 | `m4.5f1.md` | M4.5f1's session 2 (the row closed on 2026-12-06; kept for its history) |
 | `m4.5f.md` | where each note of M4.5f3's old block went (its plan, S14, M4.6, M8) and Part M's input (the unmapped Silicon error); M4.5f2, M4.5f4 and M4.5f5 are done |
 | `m4.5f3.md` | M4.5f3's notes for its later sessions: Audit B's unread walkers, Part D's page items (contract applications, reserved names, two message and page items), S9's unpinned default |
-| `m4.6.md`, `m4.7.md` | M4.6 Chars and strings (rewritten at its planning, 2026-12-15: the facts behind its plan), M4.7 Function pointers |
+| `m4.6.md`, `m4.7.md` | M4.6 Chars and strings (rewritten at its planning, 2026-12-15: the facts behind its plan), M4.7 Function pointers (its planned parts closed on 2026-12-23; the input of its sessions 6 and 7, and how it is built, by session; written at its planning: the facts behind its plan; the full reports in `internal/pending/m4.7/planning/`) |
 | `s10.md` | S10 Security evaluation |
 | `s12.md` | S12 A `return` inside a loop: planned on 2026-12-23 (a pointer to its plan and to what became of the row's notes; removed at the row's close) |
 | `m4.8.md` | M4.8 C parity close-out: its full list of internal errors, false alarms and deferred forms |

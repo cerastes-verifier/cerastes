@@ -1,0 +1,33 @@
+// expect: error permission @ L26
+// mode: c23, c++20
+// twin: tests/memory/static_local_ext_address_arg_array_internal.c
+// Pins: record 0076 Consequences, question 729: an element of a `static` array of an exported function cannot be passed under `owns` to a declared-only function
+#include <cerastes.h>
+#include <stddef.h>
+
+struct state
+{
+  int a;
+  int arr[4];
+};
+
+void init_int(int* p)
+    CERASTES_REQUIRES(cerastes_owns(*p))
+    CERASTES_ENSURES(cerastes_owns(*p));
+
+void fill(int* p, int n)
+    CERASTES_REQUIRES(n > 0 && cerastes_owns_range(p, n))
+    CERASTES_ENSURES(cerastes_owns_range(p, n));
+
+int api(void)
+{
+  static int arr[4];
+  static struct state st;
+  init_int(&arr[2]);  // <- here
+  return arr[0] < 0 || st.a < 0;
+}
+
+int main(void)
+{
+  return api();
+}

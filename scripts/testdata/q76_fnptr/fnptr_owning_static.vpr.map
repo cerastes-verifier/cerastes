@@ -1,0 +1,162 @@
+37	not.wellformed	internal	t.c	3	3	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+37	postcondition.violated	internal	t.c	3	3	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+38	not.wellformed	internal	t.c	3	3	internal check: well-formedness of the trusted contract of program_start for `p`
+38	postcondition.violated	internal	t.c	3	3	internal check: Silicon's own check of the trusted contract of program_start for `p`
+44	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `void (void)`
+45	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `void (void)`
+46	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `void (void)`
+47	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `void (void)`
+48	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `void (void)`
+48	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the postcondition of `void (void)`
+49	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `void (void)`
+49	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the postcondition of `void (void)`
+54	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `void (void)`
+55	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `void (void)`
+56	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `void (void)`
+57	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `void (void)`
+58	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `void (void)`
+59	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `void (void)`
+59	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the postcondition of `void (void)`
+60	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `void (void)`
+60	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the postcondition of `void (void)`
+71	assert.failed	internal	t.c	1	3	internal check: a block and a place the contract of `void (void)` owns are different
+74	assert.failed	internal	t.c	1	3	calls `void (void)`, which needs to own the `static` local `p` of `keep`, without owning it
+75	assert.failed	internal	t.c	1	3	calls `void (void)`, which needs to own the `static` local `p` of `keep`, without owning it
+76	assert.failed	internal	t.c	1	3	calls `void (void)`, which needs to own the `static` local `p` of `keep`, without owning it
+77	assert.failed	internal	t.c	1	3	calls `void (void)`, which needs to own the `static` local `p` of `keep`, without owning it
+78	assert.failed	internal	t.c	1	3	calls `void (void)`, which needs to own the `static` local `p` of `keep`, without owning it
+79	assert.failed	internal	t.c	1	3	calls `void (void)`, which needs the `static` local `p` of `keep` to have a value
+80	assert.failed	internal	t.c	1	3	calls `void (void)`, which needs to own the `static` local `p` of `keep`, without owning it
+81	assert.failed	internal	t.c	1	3	calls `void (void)`, which needs to own the `static` local `p` of `keep`, without owning it
+82	assert.failed	internal	t.c	1	3	calls `void (void)`, which needs to own the `static` local `p` of `keep`, without owning it
+83	assert.failed	internal	t.c	1	3	calls `void (void)`, which needs to own the `static` local `p` of `keep`, without owning it
+84	assert.failed	internal	t.c	1	3	calls `void (void)`, which needs to own the `static` local `p` of `keep`, without owning it
+85	assert.failed	internal	t.c	1	3	passes `p` and `p` to `void (void)`, which needs to own the whole allocation of the first, but they may be the same object
+86	assert.failed	internal	t.c	1	3	calls `void (void)`, which needs owning global `p` to hold its block or be null
+87	assert.failed	internal	t.c	1	3	calls `void (void)`, which needs to own the whole allocation `p` points to, without owning it
+88	assert.failed	internal	t.c	1	3	calls `void (void)`, which needs owning global `p` to hold its block or be null
+89	assert.failed	internal	t.c	1	3	calls `void (void)`, which needs owning global `p` to hold its block or be null
+90	assert.failed	internal	t.c	1	3	the liveness cell of a block is at slot -2
+91	assert.failed	internal	t.c	1	3	calls `void (void)`, which needs owning global `p` to hold its block or be null
+92	assert.failed	internal	t.c	1	3	the lengths of a block
+93	assert.failed	internal	t.c	1	3	calls `void (void)`, which needs owning global `p` to hold its block or be null
+94	assert.failed	internal	t.c	1	3	calls `void (void)`, which needs `*p` to have a value; it may not have one here
+95	assert.failed	internal	t.c	1	3	the range of the value under its flag
+97	call.precondition	internal	t.c	1	3	internal check: Silicon's own check of the precondition of `void (void)`
+101	assert.failed	internal	t.c	1	3	returns without owning the `static` local `p` of `keep`, which its contract promises	t.c:1:this is the postcondition
+102	assert.failed	internal	t.c	1	3	internal check: WF of a pointer parameter
+103	assert.failed	internal	t.c	1	3	internal check: a pointer parameter points into its block
+104	assert.failed	internal	t.c	1	3	returns without owning the `static` local `p` of `keep`, which its contract promises	t.c:1:this is the postcondition
+105	assert.failed	internal	t.c	1	3	returns without owning the `static` local `p` of `keep`, which its contract promises	t.c:1:this is the postcondition
+106	assert.failed	internal	t.c	1	3	returns without owning the `static` local `p` of `keep`, which its contract promises	t.c:1:this is the postcondition
+107	assert.failed	internal	t.c	1	3	returns without owning the `static` local `p` of `keep`, which its contract promises	t.c:1:this is the postcondition
+108	assert.failed	internal	t.c	1	3	returns without owning the `static` local `p` of `keep`, which its contract promises	t.c:1:this is the postcondition
+109	assert.failed	internal	t.c	1	3	returns while owning global `p` does not hold its block: set it to `NULL` after freeing it	t.c:1:this is the postcondition
+110	assert.failed	internal	t.c	1	3	returns without owning the whole allocation `p` points to, which its contract promises	t.c:1:this is the postcondition
+111	assert.failed	internal	t.c	1	3	returns while owning global `p` does not hold its block: set it to `NULL` after freeing it	t.c:1:this is the postcondition
+112	assert.failed	internal	t.c	1	3	returns while owning global `p` does not hold its block: set it to `NULL` after freeing it	t.c:1:this is the postcondition
+113	assert.failed	internal	t.c	1	3	the liveness cell of a block is at slot -2	t.c:1:this is the postcondition
+114	assert.failed	internal	t.c	1	3	returns while owning global `p` does not hold its block: set it to `NULL` after freeing it	t.c:1:this is the postcondition
+115	assert.failed	internal	t.c	1	3	the lengths of a block	t.c:1:this is the postcondition
+116	assert.failed	internal	t.c	1	3	returns while owning global `p` does not hold its block: set it to `NULL` after freeing it	t.c:1:this is the postcondition
+117	assert.failed	internal	t.c	1	3	returns `*p` without a value, but its contract promises the whole allocation with its contents	t.c:1:this is the postcondition
+118	assert.failed	internal	t.c	1	3	the range of the value under its flag	t.c:1:this is the postcondition
+119	assert.failed	internal	t.c	1	3	returns `p` as an owned allocation and `p` as an owned place, but they may be the same object	t.c:1:this is the postcondition
+120	assert.failed	internal	t.c	1	3	`void (void)` may return while it still owns an allocation that its `ensures` does not hand back
+126	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `keep`
+127	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `keep`
+128	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `keep`
+129	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `keep`
+130	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `keep`
+130	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the postcondition of `keep`
+131	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `keep`
+131	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the postcondition of `keep`
+138	assert.failed	internal	t.c	2	3	internal check: a block and a place the contract of `keep` owns are different
+141	assert.failed	permission	t.c	5	3	returns without owning the `static` local `p` of `keep`, which its contract promises	t.c:2:this is the postcondition
+142	assert.failed	internal	t.c	5	3	internal check: WF of a pointer parameter
+143	assert.failed	internal	t.c	5	3	internal check: a pointer parameter points into its block
+144	assert.failed	permission	t.c	5	3	returns without owning the `static` local `p` of `keep`, which its contract promises	t.c:2:this is the postcondition
+145	assert.failed	permission	t.c	5	3	returns without owning the `static` local `p` of `keep`, which its contract promises	t.c:2:this is the postcondition
+146	assert.failed	permission	t.c	5	3	returns without owning the `static` local `p` of `keep`, which its contract promises	t.c:2:this is the postcondition
+147	assert.failed	permission	t.c	5	3	returns without owning the `static` local `p` of `keep`, which its contract promises	t.c:2:this is the postcondition
+148	assert.failed	permission	t.c	5	3	returns without owning the `static` local `p` of `keep`, which its contract promises	t.c:2:this is the postcondition
+149	assert.failed	permission	t.c	5	3	returns while owning global `p` does not hold its block: set it to `NULL` after freeing it	t.c:2:this is the postcondition
+150	assert.failed	internal	t.c	5	3	returns without owning the whole allocation `p` points to, which its contract promises	t.c:2:this is the postcondition
+151	assert.failed	permission	t.c	5	3	returns while owning global `p` does not hold its block: set it to `NULL` after freeing it	t.c:2:this is the postcondition
+152	assert.failed	permission	t.c	5	3	returns while owning global `p` does not hold its block: set it to `NULL` after freeing it	t.c:2:this is the postcondition
+153	assert.failed	internal	t.c	5	3	the liveness cell of a block is at slot -2	t.c:2:this is the postcondition
+154	assert.failed	permission	t.c	5	3	returns while owning global `p` does not hold its block: set it to `NULL` after freeing it	t.c:2:this is the postcondition
+155	assert.failed	internal	t.c	5	3	the lengths of a block	t.c:2:this is the postcondition
+156	assert.failed	permission	t.c	5	3	returns while owning global `p` does not hold its block: set it to `NULL` after freeing it	t.c:2:this is the postcondition
+157	assert.failed	uninitialized	t.c	5	3	returns `*p` without a value, but its contract promises the whole allocation with its contents	t.c:2:this is the postcondition
+158	assert.failed	internal	t.c	5	3	the range of the value under its flag	t.c:2:this is the postcondition
+159	assert.failed	permission	t.c	5	3	returns `p` as an owned allocation and `p` as an owned place, but they may be the same object	t.c:2:this is the postcondition
+161	assert.failed	leak	t.c	5	3	`keep` may return while it still owns an allocation that its `ensures` does not hand back
+166	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of `use`
+167	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of `use`
+168	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `use`
+169	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of `use`
+170	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of `use`
+171	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of `use`
+171	postcondition.violated	internal	t.c	6	3	internal check: Silicon's own check of the postcondition of `use`
+172	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of `use`
+172	postcondition.violated	internal	t.c	6	3	internal check: Silicon's own check of the postcondition of `use`
+183	assert.failed	internal	t.c	6	3	internal check: a block and a place the contract of `use` owns are different
+186	assert.failed	permission	t.c	13	3	calls `void (void)`, which needs to own the `static` local `p` of `keep`, without owning it
+187	assert.failed	permission	t.c	13	3	calls `void (void)`, which needs to own the `static` local `p` of `keep`, without owning it
+188	assert.failed	permission	t.c	13	3	calls `void (void)`, which needs to own the `static` local `p` of `keep`, without owning it
+189	assert.failed	permission	t.c	13	3	calls `void (void)`, which needs to own the `static` local `p` of `keep`, without owning it
+190	assert.failed	permission	t.c	13	3	calls `void (void)`, which needs to own the `static` local `p` of `keep`, without owning it
+191	assert.failed	uninitialized	t.c	13	3	calls `void (void)`, which needs the `static` local `p` of `keep` to have a value
+192	assert.failed	permission	t.c	13	3	calls `void (void)`, which needs to own the `static` local `p` of `keep`, without owning it
+193	assert.failed	permission	t.c	13	3	calls `void (void)`, which needs to own the `static` local `p` of `keep`, without owning it
+194	assert.failed	permission	t.c	13	3	calls `void (void)`, which needs to own the `static` local `p` of `keep`, without owning it
+195	assert.failed	permission	t.c	13	3	calls `void (void)`, which needs to own the `static` local `p` of `keep`, without owning it
+196	assert.failed	permission	t.c	13	3	calls `void (void)`, which needs to own the `static` local `p` of `keep`, without owning it
+197	assert.failed	permission	t.c	13	3	passes `p` and `p` to `void (void)`, which needs to own the whole allocation of the first, but they may be the same object
+198	assert.failed	permission	t.c	13	3	calls `void (void)`, which needs owning global `p` to hold its block or be null
+199	assert.failed	internal	t.c	13	3	calls `void (void)`, which needs to own the whole allocation `p` points to, without owning it
+200	assert.failed	permission	t.c	13	3	calls `void (void)`, which needs owning global `p` to hold its block or be null
+201	assert.failed	permission	t.c	13	3	calls `void (void)`, which needs owning global `p` to hold its block or be null
+202	assert.failed	internal	t.c	13	3	the liveness cell of a block is at slot -2
+203	assert.failed	permission	t.c	13	3	calls `void (void)`, which needs owning global `p` to hold its block or be null
+204	assert.failed	internal	t.c	13	3	the lengths of a block
+205	assert.failed	permission	t.c	13	3	calls `void (void)`, which needs owning global `p` to hold its block or be null
+206	assert.failed	uninitialized	t.c	13	3	calls `void (void)`, which needs `*p` to have a value; it may not have one here
+207	assert.failed	internal	t.c	13	3	the range of the value under its flag
+208	assert.failed	null-dereference	t.c	13	3	calls a function pointer, which may be null	t.c:13:a call through a function pointer needs it to be non-null
+210	call.precondition	internal	t.c	13	3	internal check: Silicon's own check of the precondition of `void (void)`
+214	assert.failed	permission	t.c	16	3	returns without owning the `static` local `p` of `keep`, which its contract promises	t.c:6:this is the postcondition
+215	assert.failed	internal	t.c	16	3	internal check: WF of a pointer parameter
+216	assert.failed	internal	t.c	16	3	internal check: a pointer parameter points into its block
+217	assert.failed	permission	t.c	16	3	returns without owning the `static` local `p` of `keep`, which its contract promises	t.c:6:this is the postcondition
+218	assert.failed	permission	t.c	16	3	returns without owning the `static` local `p` of `keep`, which its contract promises	t.c:6:this is the postcondition
+219	assert.failed	permission	t.c	16	3	returns without owning the `static` local `p` of `keep`, which its contract promises	t.c:6:this is the postcondition
+220	assert.failed	permission	t.c	16	3	returns without owning the `static` local `p` of `keep`, which its contract promises	t.c:6:this is the postcondition
+221	assert.failed	permission	t.c	16	3	returns without owning the `static` local `p` of `keep`, which its contract promises	t.c:6:this is the postcondition
+222	assert.failed	permission	t.c	16	3	returns while owning global `p` does not hold its block: set it to `NULL` after freeing it	t.c:6:this is the postcondition
+223	assert.failed	internal	t.c	16	3	returns without owning the whole allocation `p` points to, which its contract promises	t.c:6:this is the postcondition
+224	assert.failed	permission	t.c	16	3	returns while owning global `p` does not hold its block: set it to `NULL` after freeing it	t.c:6:this is the postcondition
+225	assert.failed	permission	t.c	16	3	returns while owning global `p` does not hold its block: set it to `NULL` after freeing it	t.c:6:this is the postcondition
+226	assert.failed	internal	t.c	16	3	the liveness cell of a block is at slot -2	t.c:6:this is the postcondition
+227	assert.failed	permission	t.c	16	3	returns while owning global `p` does not hold its block: set it to `NULL` after freeing it	t.c:6:this is the postcondition
+228	assert.failed	internal	t.c	16	3	the lengths of a block	t.c:6:this is the postcondition
+229	assert.failed	permission	t.c	16	3	returns while owning global `p` does not hold its block: set it to `NULL` after freeing it	t.c:6:this is the postcondition
+230	assert.failed	uninitialized	t.c	16	3	returns `*p` without a value, but its contract promises the whole allocation with its contents	t.c:6:this is the postcondition
+231	assert.failed	internal	t.c	16	3	the range of the value under its flag	t.c:6:this is the postcondition
+232	assert.failed	permission	t.c	16	3	returns `p` as an owned allocation and `p` as an owned place, but they may be the same object	t.c:6:this is the postcondition
+234	assert.failed	leak	t.c	16	3	`use` may return while it still owns an allocation that its `ensures` does not hand back
+239	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `void (void) (well-formedness)`
+240	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `void (void) (well-formedness)`
+241	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `void (void) (well-formedness)`
+242	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `void (void) (well-formedness)`
+245	assert.failed	permission	t.c	1	3	the contract of `void (void)` returns the block of `p` without saying it is the one its `requires` took (write `p == old(p)`)
+246	assert.failed	permission	t.c	1	3	the contract of `void (void)` returns the block of `p` on a path where its `requires` did not take it
+251	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `keep (well-formedness)`
+252	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `keep (well-formedness)`
+253	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `keep (well-formedness)`
+254	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `keep (well-formedness)`
+262	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of `use (well-formedness)`
+263	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of `use (well-formedness)`
+264	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of `use (well-formedness)`
+265	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of `use (well-formedness)`

@@ -88,6 +88,10 @@ CERASTES_DIAG(preprocessor_scan_incomplete, error,
 // and decision 0011 item 4 (question 683): text that they read alike and evaluate differently (annotation_checks.cpp).
 CERASTES_DIAG(ambiguous_source_text, error,
               "%s: the front end, GCC and Clang do not all read and evaluate this text the same way, so cerastes could verify another program than the one that is built (decisions 0011 item 4 and 0074 item 18)")
+// Decision 0011 item 4, "No annotation that changes the program beside it" (question 1020): the driver reports it
+// (src/driver/two_readings.cpp), after the back end has accepted the program.
+CERASTES_DIAG(annotation_changes_program, error,
+              "%s: an annotation macro is nothing to another compiler, so that compiler may build another program than the one cerastes verifies; let no macro of yours read, count or move an annotation, and write none between a macro's name and its \"(\" (decision 0011 item 4)")
 
 // ---- verify mode (`cerastes verify`, decisions 0011 and 0012) ---------------------------------------
 // Rejections made while the IL is encoded for verification.  They are reported only in verify mode, for
@@ -201,6 +205,9 @@ CERASTES_DIAG(diagnostic_pragma_in_verify, error,
               "turn off (decision 0017 item 2)")
 CERASTES_DIAG(missing_decreases, error,
               "%s (decision 0013)")
+// Record 0076 item 7: a cycle of calls through a function pointer, at the first conversion site on it in source order.
+CERASTES_DIAG(function_pointer_recursion, error,
+              "recursion through a function pointer: %s (record 0076)")
 CERASTES_DIAG(ensures_on_noreturn, error,
               "\"cerastes::ensures\" on a function declared not to return: it never returns, so the postcondition "
               "would never be checked (decision 0015)")

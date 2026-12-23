@@ -1,0 +1,116 @@
+30	not.wellformed	internal	tests/memory/fnptr_forall_call.c	37	12	internal check: well-formedness of the trusted contract of the allocation of an array of `pointer to `int (int)``
+31	not.wellformed	internal	tests/memory/fnptr_forall_call.c	37	12	internal check: well-formedness of the trusted contract of the allocation of an array of `pointer to `int (int)``
+31	postcondition.violated	internal	tests/memory/fnptr_forall_call.c	37	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pointer to `int (int)``
+32	not.wellformed	internal	tests/memory/fnptr_forall_call.c	37	12	internal check: well-formedness of the trusted contract of the allocation of an array of `pointer to `int (int)``
+32	postcondition.violated	internal	tests/memory/fnptr_forall_call.c	37	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pointer to `int (int)``
+33	not.wellformed	internal	tests/memory/fnptr_forall_call.c	37	12	internal check: well-formedness of the trusted contract of the allocation of an array of `pointer to `int (int)``
+33	postcondition.violated	internal	tests/memory/fnptr_forall_call.c	37	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pointer to `int (int)``
+34	not.wellformed	internal	tests/memory/fnptr_forall_call.c	37	12	internal check: well-formedness of the trusted contract of the allocation of an array of `pointer to `int (int)``
+34	postcondition.violated	internal	tests/memory/fnptr_forall_call.c	37	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pointer to `int (int)``
+35	not.wellformed	internal	tests/memory/fnptr_forall_call.c	37	12	internal check: well-formedness of the trusted contract of the allocation of an array of `pointer to `int (int)``
+35	postcondition.violated	internal	tests/memory/fnptr_forall_call.c	37	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pointer to `int (int)``
+40	not.wellformed	internal	tests/memory/fnptr_forall_call.c	12	12	internal check: well-formedness of the contract of `inc`
+41	not.wellformed	internal	tests/memory/fnptr_forall_call.c	12	12	internal check: well-formedness of the contract of `inc`
+41	postcondition.violated	internal	tests/memory/fnptr_forall_call.c	12	12	internal check: Silicon's own check of the postcondition of `inc`
+46	assert.failed	overflow	tests/memory/fnptr_forall_call.c	14	26	signed `int` addition may overflow
+49	assert.failed	missing-return	tests/memory/fnptr_forall_call.c	15	1	control may reach the end of `inc` without returning a value
+55	not.wellformed	internal	tests/memory/fnptr_forall_call.c	17	12	internal check: well-formedness of the contract of `dec`
+56	not.wellformed	internal	tests/memory/fnptr_forall_call.c	17	12	internal check: well-formedness of the contract of `dec`
+56	postcondition.violated	internal	tests/memory/fnptr_forall_call.c	17	12	internal check: Silicon's own check of the postcondition of `dec`
+61	assert.failed	overflow	tests/memory/fnptr_forall_call.c	19	14	negating the smallest value of `int` overflows
+62	assert.failed	overflow	tests/memory/fnptr_forall_call.c	19	14	signed `int` subtraction may overflow
+63	assert.failed	overflow	tests/memory/fnptr_forall_call.c	19	26	signed `int` subtraction may overflow
+66	assert.failed	missing-return	tests/memory/fnptr_forall_call.c	20	1	control may reach the end of `dec` without returning a value
+72	not.wellformed	internal	tests/memory/fnptr_forall_call.c	27	12	internal check: well-formedness of the contract of `run`
+73	not.wellformed	internal	tests/memory/fnptr_forall_call.c	27	12	internal check: well-formedness of the contract of `run`
+74	not.wellformed	internal	tests/memory/fnptr_forall_call.c	27	12	internal check: well-formedness of the contract of `run`
+75	not.wellformed	internal	tests/memory/fnptr_forall_call.c	27	12	internal check: well-formedness of the contract of `run`
+76	not.wellformed	internal	tests/memory/fnptr_forall_call.c	27	12	internal check: well-formedness of the contract of `run`
+77	not.wellformed	internal	tests/memory/fnptr_forall_call.c	28	5	internal check: well-formedness of the contract of `run`
+78	not.wellformed	internal	tests/memory/fnptr_forall_call.c	28	5	internal check: well-formedness of the contract of `run`
+79	not.wellformed	internal	tests/memory/fnptr_forall_call.c	28	5	internal check: well-formedness of the contract of `run`
+80	not.wellformed	internal	tests/memory/fnptr_forall_call.c	28	5	internal check: well-formedness of the contract of `run`
+81	not.wellformed	internal	tests/memory/fnptr_forall_call.c	28	5	internal check: well-formedness of the contract of `run`
+82	not.wellformed	internal	tests/memory/fnptr_forall_call.c	28	5	internal check: well-formedness of the contract of `run`
+83	not.wellformed	internal	tests/memory/fnptr_forall_call.c	28	5	internal check: well-formedness of the contract of `run`
+84	not.wellformed	internal	tests/memory/fnptr_forall_call.c	28	5	internal check: well-formedness of the contract of `run`
+85	not.wellformed	internal	tests/memory/fnptr_forall_call.c	28	5	internal check: well-formedness of the contract of `run`
+86	not.wellformed	internal	tests/memory/fnptr_forall_call.c	28	5	internal check: well-formedness of the contract of `run`
+87	not.wellformed	internal	tests/memory/fnptr_forall_call.c	28	5	internal check: well-formedness of the contract of `run`
+88	not.wellformed	internal	tests/memory/fnptr_forall_call.c	27	12	internal check: well-formedness of the contract of `run`
+88	postcondition.violated	internal	tests/memory/fnptr_forall_call.c	27	12	internal check: Silicon's own check of the postcondition of `run`
+89	not.wellformed	internal	tests/memory/fnptr_forall_call.c	29	5	internal check: well-formedness of the contract of `run`
+89	postcondition.violated	internal	tests/memory/fnptr_forall_call.c	29	5	internal check: Silicon's own check of the postcondition of `run`
+90	not.wellformed	internal	tests/memory/fnptr_forall_call.c	29	5	internal check: well-formedness of the contract of `run`
+90	postcondition.violated	internal	tests/memory/fnptr_forall_call.c	29	5	internal check: Silicon's own check of the postcondition of `run`
+91	not.wellformed	internal	tests/memory/fnptr_forall_call.c	29	5	internal check: well-formedness of the contract of `run`
+91	postcondition.violated	internal	tests/memory/fnptr_forall_call.c	29	5	internal check: Silicon's own check of the postcondition of `run`
+92	not.wellformed	internal	tests/memory/fnptr_forall_call.c	29	5	internal check: well-formedness of the contract of `run`
+92	postcondition.violated	internal	tests/memory/fnptr_forall_call.c	29	5	internal check: Silicon's own check of the postcondition of `run`
+93	not.wellformed	internal	tests/memory/fnptr_forall_call.c	29	5	internal check: well-formedness of the contract of `run`
+93	postcondition.violated	internal	tests/memory/fnptr_forall_call.c	29	5	internal check: Silicon's own check of the postcondition of `run`
+94	not.wellformed	internal	tests/memory/fnptr_forall_call.c	29	5	internal check: well-formedness of the contract of `run`
+94	postcondition.violated	internal	tests/memory/fnptr_forall_call.c	29	5	internal check: Silicon's own check of the postcondition of `run`
+95	not.wellformed	internal	tests/memory/fnptr_forall_call.c	29	5	internal check: well-formedness of the contract of `run`
+95	postcondition.violated	internal	tests/memory/fnptr_forall_call.c	29	5	internal check: Silicon's own check of the postcondition of `run`
+96	not.wellformed	internal	tests/memory/fnptr_forall_call.c	29	5	internal check: well-formedness of the contract of `run`
+96	postcondition.violated	internal	tests/memory/fnptr_forall_call.c	29	5	internal check: Silicon's own check of the postcondition of `run`
+108	assert.failed	null-dereference	tests/memory/fnptr_forall_call.c	32	11	dereferences `t`, which may be null
+109	assert.failed	lifetime	tests/memory/fnptr_forall_call.c	32	11	uses `t` after the object it points to may have ended
+110	assert.failed	out-of-bounds	tests/memory/fnptr_forall_call.c	32	11	reads `t[i]` outside the object `t` points into
+111	assert.failed	permission	tests/memory/fnptr_forall_call.c	32	11	reads `t[i]` without owning it: the object it points to may have ended
+112	assert.failed	uninitialized	tests/memory/fnptr_forall_call.c	32	11	`t[i]` may be read here before it is given a value
+113	assert.failed	null-dereference	tests/memory/fnptr_forall_call.c	32	14	calls `t[i]`, which may be null	tests/memory/fnptr_forall_call.c:32:a call through a function pointer needs it to be non-null
+114	call.precondition	internal	tests/memory/fnptr_forall_call.c	32	14	internal check: Silicon's own check of the precondition of `int (int)`
+116	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_forall_call.c	32	3	returns without the permission to read `t[0..n)` it borrowed	tests/memory/fnptr_forall_call.c:29:this is the postcondition
+117	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_forall_call.c	32	3	returns without the permission to read `t[0..n)` it borrowed	tests/memory/fnptr_forall_call.c:29:this is the postcondition
+118	assert.failed	permission	tests/memory/fnptr_forall_call.c	32	3	returns without the permission to read `t[0..n)` it borrowed	tests/memory/fnptr_forall_call.c:29:this is the postcondition
+119	assert.failed	permission	tests/memory/fnptr_forall_call.c	32	3	returns without the permission to read `t[0..n)` it borrowed	tests/memory/fnptr_forall_call.c:29:this is the postcondition
+120	assert.failed	permission	tests/memory/fnptr_forall_call.c	32	3	returns without the permission to read `t[0..n)` it borrowed	tests/memory/fnptr_forall_call.c:29:this is the postcondition
+122	assert.failed	missing-return	tests/memory/fnptr_forall_call.c	33	1	control may reach the end of `run` without returning a value
+128	not.wellformed	internal	tests/memory/fnptr_forall_call.c	35	5	internal check: well-formedness of the contract of `main`
+128	postcondition.violated	internal	tests/memory/fnptr_forall_call.c	35	5	internal check: Silicon's own check of the postcondition of `main`
+138	call.precondition	internal	tests/memory/fnptr_forall_call.c	37	12	internal check: Silicon's own check of the allocation of `t`
+139	assert.failed	out-of-bounds	tests/memory/fnptr_forall_call.c	37	20	writes `t[0]`, whose index may be outside `t`
+141	assert.failed	permission	tests/memory/fnptr_forall_call.c	37	20	writes `t[0]` without owning it: a callee may have kept its object
+144	assert.failed	out-of-bounds	tests/memory/fnptr_forall_call.c	37	25	writes `t[1]`, whose index may be outside `t`
+146	assert.failed	permission	tests/memory/fnptr_forall_call.c	37	25	writes `t[1]` without owning it: a callee may have kept its object
+149	assert.failed	out-of-bounds	tests/memory/fnptr_forall_call.c	38	14	forms `&t[0]` beyond one past the end of `t`
+152	assert.failed	permission	tests/memory/fnptr_forall_call.c	38	13	calls `run`, which needs to read `t[0..2)`, without the permission to read it
+153	assert.failed	permission	tests/memory/fnptr_forall_call.c	38	13	calls `run`, which needs to read `t[0..2)`, without the permission to read it
+154	assert.failed	permission	tests/memory/fnptr_forall_call.c	38	13	calls `run`, which needs to read `t[0..2)`, without the permission to read it
+156	assert.failed	permission	tests/memory/fnptr_forall_call.c	38	13	calls `run`, which needs to read `t[0..2)`, without the permission to read it
+157	assert.failed	permission	tests/memory/fnptr_forall_call.c	38	13	calls `run`, which needs to read `t[0..2)`, without the permission to read it
+158	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_forall_call.c	38	13	calls `run`, which needs to read `t[0..2)`, without the permission to read it
+159	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_forall_call.c	38	13	calls `run`, which needs to read `t[0..2)`, without the permission to read it
+160	assert.failed	uninitialized	tests/memory/fnptr_forall_call.c	38	13	passes `t` to `run`, whose parameter `t` needs every element of `t[0..n)` to have a value; it may not have one here
+161	assert.failed	permission	tests/memory/fnptr_forall_call.c	38	13	calls `run`, which needs to read `t[0..2)`, without the permission to read it
+162	assert.failed	precondition	tests/memory/fnptr_forall_call.c	38	13	the precondition of `run` may not hold	tests/memory/fnptr_forall_call.c:28:this is the requirement of `run`
+163	assert.failed	precondition	tests/memory/fnptr_forall_call.c	38	13	the precondition of `run` may not hold	tests/memory/fnptr_forall_call.c:28:this is the requirement of `run`
+164	assert.failed	precondition	tests/memory/fnptr_forall_call.c	38	13	the precondition of `run` may not hold	tests/memory/fnptr_forall_call.c:28:this is the requirement of `run`
+165	call.precondition	internal	tests/memory/fnptr_forall_call.c	38	13	internal check: Silicon's own check of the precondition of `run`
+167	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_forall_call.c	38	3	the address of an element of `t` may still be in use when its lifetime ends
+168	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_forall_call.c	38	3	the address of an element of `t` may still be in use when its lifetime ends
+169	assert.failed	lifetime	tests/memory/fnptr_forall_call.c	38	3	the address of `t` may still be in use when its lifetime ends
+174	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_forall_call.c	39	1	the address of an element of `t` may still be in use when its lifetime ends
+175	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_forall_call.c	39	1	the address of an element of `t` may still be in use when its lifetime ends
+176	assert.failed	lifetime	tests/memory/fnptr_forall_call.c	39	1	the address of `t` may still be in use when its lifetime ends
+180	assert.failed	missing-return	tests/memory/fnptr_forall_call.c	39	1	control may reach the end of `main` without returning a value
+187	not.wellformed	internal	tests/memory/fnptr_forall_call.c	27	12	internal check: well-formedness of the contract of `int (int)`
+188	not.wellformed	internal	tests/memory/fnptr_forall_call.c	27	12	internal check: well-formedness of the contract of `int (int)`
+188	postcondition.violated	internal	tests/memory/fnptr_forall_call.c	27	12	internal check: Silicon's own check of the postcondition of `int (int)`
+193	not.wellformed	internal	tests/memory/fnptr_forall_call.c	27	12	internal check: well-formedness of the contract of `int (int)`
+194	not.wellformed	internal	tests/memory/fnptr_forall_call.c	27	12	internal check: well-formedness of the contract of `int (int)`
+195	not.wellformed	internal	tests/memory/fnptr_forall_call.c	27	12	internal check: well-formedness of the contract of `int (int)`
+195	postcondition.violated	internal	tests/memory/fnptr_forall_call.c	27	12	internal check: Silicon's own check of the postcondition of `int (int)`
+206	call.precondition	internal	tests/memory/fnptr_forall_call.c	37	20	internal check: Silicon's own check of the precondition of `inc`
+211	call.precondition	internal	tests/memory/fnptr_forall_call.c	37	25	internal check: Silicon's own check of the precondition of `dec`
+215	call.precondition	internal	tests/memory/fnptr_forall_call.c	27	12	internal check: Silicon's own check of the precondition of `int (int)`
+218	assert.failed	internal	tests/memory/fnptr_forall_call.c	27	12	control may reach the end of `int (int)` without returning a value
+229	not.wellformed	internal	tests/memory/fnptr_forall_call.c	27	12	internal check: well-formedness of the contract of `run (well-formedness)`
+230	not.wellformed	internal	tests/memory/fnptr_forall_call.c	27	12	internal check: well-formedness of the contract of `run (well-formedness)`
+231	not.wellformed	internal	tests/memory/fnptr_forall_call.c	27	12	internal check: well-formedness of the contract of `run (well-formedness)`
+232	not.wellformed	internal	tests/memory/fnptr_forall_call.c	27	12	internal check: well-formedness of the contract of `run (well-formedness)`
+233	not.wellformed	internal	tests/memory/fnptr_forall_call.c	27	12	internal check: well-formedness of the contract of `run (well-formedness)`
+234	not.wellformed	internal	tests/memory/fnptr_forall_call.c	27	12	internal check: well-formedness of the contract of `run (well-formedness)`
+237	assert.failed	permission	tests/memory/fnptr_forall_call.c	28	87	in `all_set`: the contract of `run` reads `t[i]` without owning it	tests/memory/fnptr_forall_call.c:24:this is the operation in `all_set`

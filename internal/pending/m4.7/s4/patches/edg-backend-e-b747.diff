@@ -1,0 +1,125 @@
+diff --git a/src/backend/encode.cpp b/src/backend/encode.cpp
+index ff5f9c47..d974133d 100644
+--- a/src/backend/encode.cpp
++++ b/src/backend/encode.cpp
+@@ -34673,7 +34673,7 @@ private:
+     }
+ 
+     // Whether `r` has a contract a call can use (decision 0011 item 5): a `requires` or an `ensures` (a `decreases` alone is not one), "does not return" the
+-    // program declared, or an `owning` parameter.  Shared by callee_for_call and the run loop's skip of contract-less library routines (decision 0050 item 6).
++    // program declared, an `owning` parameter, or `owning` on the function.  Shared by callee_for_call and the run loop's skip of contract-less library routines (decision 0050 item 6).
+     bool routine_has_contract(a_routine_ptr r)
+     {
+         bool has_contract {false};
+@@ -34693,6 +34693,15 @@ private:
+         {
+             has_contract = true;
+         }
++        // `cerastes::owning` on the function is a contract (decision 0047 item 5: it is `ensures(r == NULL || owns_block(r))`); read as apply_function_markers reads it,
++        // so that whatever counts here also gives the clause.  `ref_to_uninit` there needs a written `ensures`, and so is none by itself.
++        for (an_attribute_ptr a {r->source_corresp.attributes}; a != nullptr; a = a->next)
++        {
++            if (is_registered_cerastes(a) && classify(a) == Annot::owning && written_by_program(a->position))
++            {
++                has_contract = true;
++            }
++        }
+         // An owning parameter is a contract (decision 0040 item 3: it stands for `p == NULL || owns(*p)` in both lists).
+         if (a_routine_type_supplement_ptr cx = routine_supplement(r))
+         {
+@@ -34803,67 +34812,50 @@ private:
+         }
+         return false;
+     }
+-    vir::Function* callee_for_call(a_routine_ptr callee, const a_source_position& at)
++    // Record 0011 item 5, 0006 item 6: a call of a function with no body in a verified file uses a contract, vlibc's trusted one or one written on a declaration.
++    // Every test of that, in one order (vlibc's trust, the contract, a template, a redirection).  True when the call may use the contract; false after a rejection.
++    // A marker on a parameter or `not_invalidating` alone is no contract (record 0042 item 4, 0058 item 2: they state no clause by themselves).
++    bool bodiless_callee_usable(a_routine_ptr callee, const a_source_position& at)
+     {
+-        if (is_main(callee))
+-        {
+-            // C allows it; nothing here relies on `main`'s special rules, so the call is rejected in both modes (M8).
+-            reject(Diag::unsupported_expression, at, "a call of \"main\"");
+-            return nullptr;
+-        }
+-        auto it {fns_.find(callee)};
+-        if (it != fns_.end() && it->second != nullptr)
+-        {
+-            // A function made early (the run loop forces one for a struct parameter or a marker) is a contract all the same: item 8 holds at every call.
+-            if (verified_body(callee) == nullptr && reject_redirected_call(callee, at))
+-            {
+-                return nullptr;
+-            }
+-            return it->second;
+-        }
+-        if (reserved_rejected_.count(callee) != 0U)
+-        {
+-            return nullptr; // rejected for its reserved name
+-        }
+-        const bool has_body_here {verified_body(callee) != nullptr};
+-        if (has_body_here)
+-        {
+-            // Defined in a verified file: created when its turn comes; created here if the call is first.
+-            vir::Function* f {function_of(callee, true, at)};
+-            return f;
+-        }
+-        if (reserved_rejected_.count(callee) != 0U)
+-        {
+-            return nullptr; // the program's contract, mark or definition on the library's routine was rejected
+-        }
+         if (const LibTrust& lib {lib_trust(callee)}; lib.has)
+         {
+-            if (!lib.ok)
+-            {
+-                return nullptr; // rejected there
+-            }
+-            if (reject_redirected_call(callee, at))
+-            {
+-                return nullptr;
+-            }
+-            return function_of(callee, false, at);
++            // a failed trust was reported by lib_trust
++            return lib.ok && !reject_redirected_call(callee, at);
+         }
+         if (!routine_has_contract(callee))
+         {
+             reject(Diag::call_without_contract, at, rname(callee));
+-            return nullptr;
++            return false;
+         }
+         if (callee->is_template_function || callee->assoc_template != nullptr || callee->is_prototype_instantiation)
+         {
+             reject(Diag::unsupported_expression, at, "a call of the function template \"" + rname(callee) + "\"");
++            return false;
++        }
++        // decision 0046 item 8: the contract is trusted, so the call must reach the declared function
++        return !reject_redirected_call(callee, at);
++    }
++
++    vir::Function* callee_for_call(a_routine_ptr callee, const a_source_position& at)
++    {
++        if (is_main(callee))
++        {
++            // C allows it; nothing here relies on `main`'s special rules, so the call is rejected in both modes (M8).
++            reject(Diag::unsupported_expression, at, "a call of \"main\"");
+             return nullptr;
+         }
+-        if (reject_redirected_call(callee, at))
++        if (reserved_rejected_.count(callee) != 0U)
++        {
++            return nullptr; // the program's contract, mark or definition on the library's routine was rejected
++        }
++        // A function defined in a verified file is created when its turn comes, or here if the call is first.  A bodiless one is tested here at every call, whether or
++        // not the run loop already made its function (it does, for a marker, a structure or a block atom in the signature): `function_of` gives the one it has.
++        const bool has_body_here {verified_body(callee) != nullptr};
++        if (!has_body_here && !bodiless_callee_usable(callee, at))
+         {
+-            // decision 0046 item 8: the contract is trusted, so the call must reach the declared function
+             return nullptr;
+         }
+-        return function_of(callee, false, at);
++        return function_of(callee, has_body_here, at);
+     }
+ 
+     // ---- record 0071 item 6: the inserted `unfold` (M4.5f4 Part B) --------------------------------------------------------------------------------------------------

@@ -1,0 +1,27 @@
+// expect: error function-type:precondition @ L24
+// mode: c23, c++20
+// twin: tests/memory/fnptr_impl_plain.c
+// Pins: record 0076 item 5: of two implementers of one type only the one that needs more is reported, at its own conversion
+#include <cerastes.h>
+#include <limits.h>
+#include <stddef.h>
+
+int inc(int x)
+{
+  return x < INT_MAX ? x + 1 : x;
+}
+
+int pos(int x)
+    CERASTES_REQUIRES(x > 0)
+{
+  return x;
+}
+
+int use(int c)
+{
+  int (*p)(int) = inc;
+  if (c != 0) {
+    p = pos;  // <- here
+  }
+  return p(1);
+}

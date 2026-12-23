@@ -1,0 +1,150 @@
+== atoms: finished verification successfully [rc=0 11.3s]
+== atoms_nonnull_fail: found 1 error [rc=1 18.0s]
+   vpr 262 precondition   c/atoms_nonnull_fail.c:72 `fnptr_call_b(s->data, s->cb);` | the precondition of `fnptr_call_b` may not hold
+      Assert might fail. Assertion (loc(member(v_s__0, 0), 0).v_fn_0_step != 0 ? 1 : 0) != 0 might not hold.
+== atoms_value_fail: found 1 error [rc=1 15.1s]
+   vpr 345 check          c/atoms_value_fail.c:81 `CERASTES_CHECK(d == 5);` | this `check` may not hold
+      Assert might fail. Assertion (v_d__0.v_int == 5 ? 1 : 0) != 0 might not hold.
+== auto: finished verification successfully [rc=0 8.8s]
+== auto_nonnull_fail: found 1 error [rc=1 6.4s]
+   vpr 143 precondition   c/auto_nonnull_fail.c:50 `r = fnptr_call_k(a.v, a.cb);` | the precondition of `fnptr_call_k` may not hold
+      Assert might fail. Assertion (loc(member(v_a__0, 0), 0).v_fn_0_step != 0 ? 1 : 0) != 0 might not hold.
+== auto_value_fail: found 1 error [rc=1 6.3s]
+   vpr 147 check          c/auto_value_fail.c:52 `CERASTES_CHECK(r == 4);` | this `check` may not hold
+      Assert might fail. Assertion (v_r__1 == 4 ? 1 : 0) != 0 might not hold.
+== calloc: finished verification successfully [rc=0 7.2s]
+== calloc_nonnull_fail: found 1 error [rc=1 7.6s]
+   vpr 145 precondition   c/calloc_nonnull_fail.c:54 `r = fnptr_call_k(p->v, p->cb);` | the precondition of `fnptr_call_k` may not hold
+      Assert might fail. Assertion (loc(member(v_p__0, 0), 0).v_fn_0_step != 0 ? 1 : 0) != 0 might not hold.
+== calloc_zero_fail: found 1 error [rc=1 8.2s]
+   vpr 132 check          c/calloc_zero_fail.c:51 `CERASTES_CHECK(p->cb != 0);` | this `check` may not hold
+      Assert might fail. Assertion (loc(member(v_p__0, 0), 0).v_fn_0_step != 0 ? 1 : 0) != 0 might not hold.
+== contract_member: finished verification successfully [rc=0 11.5s]
+== contract_member_fail: found 1 error [rc=1 11.2s]
+   vpr 227 precondition   c/contract_member_fail.c:63 `int r = fire(&a);` | the precondition of `fire` may not hold
+      Assert might fail. Assertion loc(member(v_a__0, 0), 0).v_fn_0_step != 0 might not hold.
+== copy: finished verification successfully [rc=0 12.6s]
+== copy_nonnull_fail: found 1 error [rc=1 11.7s]
+   vpr 192 precondition   c/copy_nonnull_fail.c:53 `r = fnptr_call_k(b.v, b.cb);` | the precondition of `fnptr_call_k` may not hold
+      Assert might fail. Assertion (loc(member(v_b__2, 0), 0).v_fn_0_step != 0 ? 1 : 0) != 0 might not hold.
+== copy_value_fail: found 1 error [rc=1 10.5s]
+   vpr 340 check          c/copy_value_fail.c:67 `CERASTES_CHECK(c.cb == 2);` | this `check` may not hold
+      Assert might fail. Assertion (loc(member(v_c__1, 0), 0).v_fn_0_step == 2 ? 1 : 0) != 0 might not hold.
+== global: finished verification successfully [rc=0 7.5s]
+== global_extern_unknown_fail: found 1 error [rc=1 7.3s]
+   vpr 222 precondition   c/global_extern_unknown_fail.c:60 `r = fnptr_call_k(1, e);` | the precondition of `fnptr_call_k` may not hold
+      Assert might fail. Assertion (loc(GB_e__1(), 0).v_fn_0_step != 0 ? 1 : 0) != 0 might not hold.
+== global_value_fail: found 1 error [rc=1 9.1s]
+   vpr 217 check          c/global_value_fail.c:60 `CERASTES_CHECK(r == 2);` | this `check` may not hold
+      Assert might fail. Assertion (v_r__0 == 2 ? 1 : 0) != 0 might not hold.
+== global_zero_fail: found 1 error [rc=1 8.5s]
+   vpr 174 precondition   c/global_zero_fail.c:52 `int r = fnptr_call_k(1, g);` | the precondition of `fnptr_call_k` may not hold
+      Assert might fail. Assertion (loc(GB_g__0(), 0).v_fn_0_step != 0 ? 1 : 0) != 0 might not hold.
+== gstruct: finished verification successfully [rc=0 6.6s]
+== gstruct_value_fail: found 1 error [rc=1 5.7s]
+   vpr 150 check          c/gstruct_value_fail.c:54 `CERASTES_CHECK(gs.cb == 2);` | this `check` may not hold
+      Assert might fail. Assertion (loc(member(loc(GB_gs__0(), 0), 0), 0).v_fn_0_step == 2 ? 1 : 0) != 0 might not hold.
+== gstruct_zero_fail: found 1 error [rc=1 5.8s]
+   vpr 157 precondition   c/gstruct_zero_fail.c:55 `r = fnptr_call_k(gz.v, gz.cb);` | the precondition of `fnptr_call_k` may not hold
+      Assert might fail. Assertion (loc(member(loc(GB_gz__1(), 0), 0), 0).v_fn_0_step != 0 ? 1 : 0) != 0 might not hold.
+== malloc: finished verification successfully [rc=0 6.9s]
+== malloc_nonnull_fail: found 1 error [rc=1 8.4s]
+   vpr 151 precondition   c/malloc_nonnull_fail.c:56 `r = fnptr_call_k(p->v, p->cb);` | the precondition of `fnptr_call_k` may not hold
+      Assert might fail. Assertion (loc(member(v_p__0, 0), 0).v_fn_0_step != 0 ? 1 : 0) != 0 might not hold.
+== malloc_uninit_fail: found 1 error [rc=1 7.5s]
+   vpr 138 uninitialized  c/malloc_uninit_fail.c:53 `if (p->cb != 0) {` | `p->cb` may be read here before it is given a value
+      Assert might fail. Assertion loc(member(v_p__0, 0), 0).d_fn_0_step might not hold.
+== member_uninit: finished verification successfully [rc=0 6.3s]
+== member_uninit_fail: found 1 error [rc=1 6.5s]
+   vpr 131 uninitialized  c/member_uninit_fail.c:51 `if (a.cb != 0) {` | `a.cb` may be read here before it is given a value
+      Assert might fail. Assertion loc(member(v_a__0, 0), 0).d_fn_0_step might not hold.
+== mut16: finished verification successfully [rc=0 14.5s]
+== mut16_hole_fail: found 1 error [rc=1 10.4s]
+   vpr 944 precondition   c/mut16_hole_fail.c:195 `int r = at_sym(tab, 0);` | the precondition of `at_sym` may not hold
+      Assert might fail. Assertion (forall q0: Int :: { loc(block_of(t__0), q0) } -2147483648 <= q0 - offset_of(t__0) && q0 - offset_of(t__0) <= 2147483647 ==> (!(((0
+== mut8: finished verification successfully [rc=0 11.9s]
+== mut8_hole_fail: found 1 error [rc=1 11.5s]
+   vpr 488 precondition   c/mut8_hole_fail.c:115 `int r = at_sym(tab, 0);` | the precondition of `at_sym` may not hold
+      Assert might fail. Assertion (forall q0: Int :: { loc(block_of(t__0), q0) } -2147483648 <= q0 - offset_of(t__0) && q0 - offset_of(t__0) <= 2147483647 ==> (!(((0
+== mut8_noquant_fail: found 1 error [rc=1 8.6s]
+   vpr 428 precondition   c/mut8_noquant_fail.c:110 `return fnptr_call_k(5, t[i]);` | the precondition of `fnptr_call_k` may not hold
+      Assert might fail. Assertion (loc(block_of(v_t__0), offset_of(v_t__0) + v_i__1).v_fn_0_step != 0 ? 1 : 0) != 0 might not hold.
+== mut8_written: finished verification successfully [rc=0 9.4s]
+== mut8_written_null_fail: found 1 error [rc=1 14.0s]
+   vpr 530 precondition   c/mut8_written_null_fail.c:118 `r = at_sym(tab, 3);` | the precondition of `at_sym` may not hold
+      Assert might fail. Assertion (forall q0: Int :: { loc(block_of(t__9), q0) } -2147483648 <= q0 - offset_of(t__9) && q0 - offset_of(t__9) <= 2147483647 ==> (!(((0
+== param: finished verification successfully [rc=0 8.5s]
+== param_nonnull_fail: found 1 error [rc=1 6.8s]
+   vpr 131 precondition   c/param_nonnull_fail.c:50 `r = fnptr_call_k(s->v, s->cb);` | the precondition of `fnptr_call_k` may not hold
+      Assert might fail. Assertion (loc(member(v_s__0, 0), 0).v_fn_0_step != 0 ? 1 : 0) != 0 might not hold.
+== pp: finished verification successfully [rc=0 7.9s]
+== pp_callee_nonnull_fail: found 1 error [rc=1 9.0s]
+   vpr 129 precondition   c/pp_callee_nonnull_fail.c:43 `return fnptr_call_k(x, *pp);` | the precondition of `fnptr_call_k` may not hold
+      Assert might fail. Assertion (v_pp__0.v_fn_0_step != 0 ? 1 : 0) != 0 might not hold.
+== pp_caller_null_fail: found 1 error [rc=1 8.3s]
+   vpr 200 precondition   c/pp_caller_null_fail.c:57 `int r = apply(&f, 1);` | the precondition of `apply` may not hold
+      Assert might fail. Assertion v_f__0.v_fn_0_step != 0 might not hold.
+== pp_value_fail: found 1 error [rc=1 6.9s]
+   vpr 198 check          c/pp_value_fail.c:57 `CERASTES_CHECK(f == 2);` | this `check` may not hold
+      Assert might fail. Assertion (v_f__0.v_fn_0_step == 2 ? 1 : 0) != 0 might not hold.
+== pred: finished verification successfully [rc=0 12.4s]
+== pred_caller_null_fail: found 1 error [rc=1 15.1s]
+   vpr 270 precondition   c/pred_caller_null_fail.c:88 `struct holder *h = mk(0);` | the precondition of `mk` may not hold
+      Assert might fail. Assertion (0 != 0 ? 1 : 0) != 0 might not hold.
+== pred_fold_calloc_fail: found 1 error [rc=1 14.2s]
+   vpr 163 internal       c/pred_fold_calloc_fail.c:65 `CERASTES_FOLD(holder(p));` | internal check: Viper's own fold of `holder(p)`
+      Assert might fail. Assertion loc(member(v_p__1, 0), 0).v_fn_0_step != 0 might not hold.
+== pred_fold_null_fail: found 1 error [rc=1 13.1s]
+   vpr 169 internal       c/pred_fold_null_fail.c:65 `CERASTES_FOLD(holder(p));` | internal check: Viper's own fold of `holder(p)`
+      Assert might fail. Assertion loc(member(v_p__1, 0), 0).v_fn_0_step != 0 might not hold.
+== pred_fold_uninit_fail: found 2 errors [rc=1 11.3s]
+   vpr 158 uninitialized  c/pred_fold_uninit_fail.c:65 `CERASTES_FOLD(holder(p));` | folds `holder(p)`, which needs `p->cb` to have a value; it may not have one here
+      Assert might fail. Assertion loc(member(v_p__1, 0), 0).d_fn_0_step might not hold.
+   vpr 163 internal       c/pred_fold_uninit_fail.c:65 `CERASTES_FOLD(holder(p));` | internal check: Viper's own fold of `holder(p)`
+      Assert might fail. Assertion loc(member(v_p__1, 0), 0).v_fn_0_step != 0 might not hold.
+== pred_noclause_fail: found 1 error [rc=1 11.5s]
+   vpr 204 precondition   c/pred_noclause_fail.c:74 `int r = fnptr_call_k(7, h->cb);` | the precondition of `fnptr_call_k` may not hold
+      Assert might fail. Assertion (loc(member(v_h__0, 0), 0).v_fn_0_step != 0 ? 1 : 0) != 0 might not hold.
+== pred_value_fail: found 1 error [rc=1 11.3s]
+   vpr 283 check          c/pred_value_fail.c:91 `CERASTES_CHECK(holder_v(h) == 2);` | this `check` may not hold
+      Assert might fail. Assertion ((perm(P_holder__4(v_h__0)) > none ? pg_holder_v__3(v_h__0) : 0) == 2 ? 1 : 0) != 0 might not hold.
+== static: finished verification successfully [rc=0 11.1s]
+== static_nonnull_fail: found 1 error [rc=1 8.3s]
+   vpr 148 precondition   c/static_nonnull_fail.c:47 `int r = fnptr_call_k(x, h);` | the precondition of `fnptr_call_k` may not hold
+      Assert might fail. Assertion (loc(GB_run__h__0(), 0).v_fn_0_step != 0 ? 1 : 0) != 0 might not hold.
+== tab16: finished verification successfully [rc=0 10.5s]
+== tab16_bound_fail: found 1 error [rc=1 9.6s]
+   vpr 929 out-of-bounds  c/tab16_bound_fail.c:195 `r = fnptr_call_k(5, tab[i]);` | reads `tab[i]`, whose index may be outside `tab`
+      Assert might fail. Assertion !(offset_of(ga_tab__0) + v_i__0 < 0 || len(block_of(ga_tab__0)) <= offset_of(ga_tab__0) + v_i__0) might not hold.
+== tab16_hole_fail: found 1 error [rc=1 11.7s]
+   vpr 933 precondition   c/tab16_hole_fail.c:195 `r = fnptr_call_k(5, tab[i]);` | the precondition of `fnptr_call_k` may not hold
+      Assert might fail. Assertion (loc(block_of(ga_tab__0), offset_of(ga_tab__0) + v_i__0).v_fn_0_step != 0 ? 1 : 0) != 0 might not hold.
+== tab16_hole_tested: finished verification successfully [rc=0 10.7s]
+== tab16_local: finished verification successfully [rc=0 37.0s]
+== tab16_value_fail: found 1 error [rc=1 12.2s]
+   vpr 849 check          c/tab16_value_fail.c:185 `CERASTES_CHECK(r == 7);` | this `check` may not hold
+      Assert might fail. Assertion (v_r__0 == 7 ? 1 : 0) != 0 might not hold.
+== tab2: finished verification successfully [rc=0 7.4s]
+== tab2_bound_fail: found 1 error [rc=1 11.7s]
+   vpr 187 out-of-bounds  c/tab2_bound_fail.c:55 `r = fnptr_call_k(5, tab[i]);` | reads `tab[i]`, whose index may be outside `tab`
+      Assert might fail. Assertion !(offset_of(ga_tab__0) + v_i__0 < 0 || len(block_of(ga_tab__0)) <= offset_of(ga_tab__0) + v_i__0) might not hold.
+== tab2_hole_fail: found 1 error [rc=1 7.6s]
+   vpr 191 precondition   c/tab2_hole_fail.c:55 `r = fnptr_call_k(5, tab[i]);` | the precondition of `fnptr_call_k` may not hold
+      Assert might fail. Assertion (loc(block_of(ga_tab__0), offset_of(ga_tab__0) + v_i__0).v_fn_0_step != 0 ? 1 : 0) != 0 might not hold.
+== tab2_hole_tested: finished verification successfully [rc=0 7.2s]
+== tab2_local: finished verification successfully [rc=0 7.3s]
+== tab2_value_fail: found 1 error [rc=1 14.9s]
+   vpr 149 check          c/tab2_value_fail.c:45 `CERASTES_CHECK(r == 7);` | this `check` may not hold
+      Assert might fail. Assertion (v_r__0 == 7 ? 1 : 0) != 0 might not hold.
+== tab8: finished verification successfully [rc=0 8.4s]
+== tab8_bound_fail: found 1 error [rc=1 16.1s]
+   vpr 457 out-of-bounds  c/tab8_bound_fail.c:115 `r = fnptr_call_k(5, tab[i]);` | reads `tab[i]`, whose index may be outside `tab`
+      Assert might fail. Assertion !(offset_of(ga_tab__0) + v_i__0 < 0 || len(block_of(ga_tab__0)) <= offset_of(ga_tab__0) + v_i__0) might not hold.
+== tab8_hole_fail: found 1 error [rc=1 16.4s]
+   vpr 461 precondition   c/tab8_hole_fail.c:115 `r = fnptr_call_k(5, tab[i]);` | the precondition of `fnptr_call_k` may not hold
+      Assert might fail. Assertion (loc(block_of(ga_tab__0), offset_of(ga_tab__0) + v_i__0).v_fn_0_step != 0 ? 1 : 0) != 0 might not hold.
+== tab8_hole_tested: finished verification successfully [rc=0 10.0s]
+== tab8_local: finished verification successfully [rc=0 13.3s]
+== tab8_local_hole_fail: found 1 error [rc=1 21.4s]
+   vpr 422 precondition   c/tab8_local_hole_fail.c:115 `r = fnptr_call_k(5, tab[i]);` | the precondition of `fnptr_call_k` may not hold
+      Assert might fail. Assertion (loc(block_of(v_tab__1), offset_of(v_tab__1) + v_i__0).v_fn_0_step != 0 ? 1 : 0) != 0 might not hold.

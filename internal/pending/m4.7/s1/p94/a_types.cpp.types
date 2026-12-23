@@ -1,0 +1,136 @@
+field gp_offset : int
+field fp_offset : int
+field overflow_arg_area : ptr(void)
+field reg_save_area : ptr(void)
+rout  operator=  type:          ROUTINE{2f218}(ptr(struct __va_list_tag); ptr(typeref[<unnamed> none](struct __va_list_tag)))
+          declared_type: NULL
+rout  operator=  type:          ROUTINE{2f730}(ptr(struct __va_list_tag); ptr(struct __va_list_tag))
+          declared_type: NULL
+field m_t : ptr(typeref[F none](ROUTINE{99bd8}(int; int)))
+field m_r : ptr(ROUTINE{bdb10}(int; int))
+field m_p : typeref[FP none](ptr(ROUTINE{9a198}(int; int)))
+field m_g : ptr(typeref[G none](typeref[F none](ROUTINE{99bd8}(int; int))))
+field m_tt : ptr(ptr(typeref[F none](ROUTINE{99bd8}(int; int))))
+field m_arr : array[2](ptr(typeref[F none](ROUTINE{99bd8}(int; int))))
+field m_a : ptr(typeref[A is_alias](ROUTINE{bcd68}(int; int)))
+rout  operator=  type:          ROUTINE{bf660}(ptr(struct S); ptr(typeref[<unnamed> none](struct S)))
+          declared_type: NULL
+rout  operator=  type:          ROUTINE{bfbd0}(ptr(struct S); ptr(struct S))
+          declared_type: NULL
+var   g_t : ptr(typeref[F none](ROUTINE{99bd8}(int; int)))   [storage sc_unspecified]
+var   g_r : ptr(ROUTINE{c0340}(int; int))   [storage sc_unspecified]
+var   g_p : typeref[FP none](ptr(ROUTINE{9a198}(int; int)))   [storage sc_unspecified]
+var   g_g : ptr(typeref[G none](typeref[F none](ROUTINE{99bd8}(int; int))))   [storage sc_unspecified]
+var   g_tt : ptr(ptr(typeref[F none](ROUTINE{99bd8}(int; int))))   [storage sc_unspecified]
+var   g_arr_t : array[2](ptr(typeref[F none](ROUTINE{99bd8}(int; int))))   [storage sc_unspecified]
+var   g_arr_r : array[2](ptr(ROUTINE{c1ac0}(int; int)))   [storage sc_unspecified]
+var   g_arr_p : array[2](typeref[FP none](ptr(ROUTINE{9a198}(int; int))))   [storage sc_unspecified]
+var   g_gpt : typeref[GPT none](ptr(typeref[G none](typeref[F none](ROUTINE{99bd8}(int; int)))))   [storage sc_unspecified]
+var   g_a : ptr(typeref[A is_alias](ROUTINE{bcd68}(int; int)))   [storage sc_unspecified]
+var   ext_tr : ptr(ROUTINE{99bd8}(int; int))
+          declared_type: ptr(typeref[F none](ROUTINE{99bd8}(int; int)))   [storage sc_unspecified]
+var   ext_rt : ptr(typeref[F none](ROUTINE{99bd8}(int; int)))   [storage sc_unspecified]
+var   ext_arr : array[2](ptr(ROUTINE{13000}(int; int)))   [storage sc_unspecified]
+var   g_of : typeref[<unnamed> is_typeof_with_expression](ptr(typeref[F none](ROUTINE{99bd8}(int; int))))   [storage sc_unspecified]
+rout  operator new  type:          ROUTINE{2b6d8}(ptr(void); int)
+          declared_type: NULL
+rout  operator delete  type:          ROUTINE{2b9b8}(void; ptr(void))
+          declared_type: NULL
+rout  operator delete  type:          ROUTINE{2bcb8}(void; ptr(void), int)
+          declared_type: NULL
+rout  operator new  type:          ROUTINE{2c038}(ptr(void); int, int)
+          declared_type: NULL
+rout  operator delete  type:          ROUTINE{2c370}(void; ptr(void), int, int)
+          declared_type: NULL
+rout  operator delete  type:          ROUTINE{2c770}(void; ptr(void), int)
+          declared_type: NULL
+rout  operator new[]  type:          ROUTINE{2cb18}(ptr(void); int)
+          declared_type: NULL
+rout  operator delete[]  type:          ROUTINE{2ce00}(void; ptr(void))
+          declared_type: NULL
+rout  operator delete[]  type:          ROUTINE{2d100}(void; ptr(void), int)
+          declared_type: NULL
+rout  operator new[]  type:          ROUTINE{2d480}(ptr(void); int, int)
+          declared_type: NULL
+rout  operator delete[]  type:          ROUTINE{2d7b8}(void; ptr(void), int, int)
+          declared_type: NULL
+rout  operator delete[]  type:          ROUTINE{2dbb8}(void; ptr(void), int)
+          declared_type: NULL
+rout  res_t  type:          ROUTINE{c2b28}(ptr(typeref[F none](ROUTINE{99bd8}(int; int))); )
+          declared_type: NULL
+rout  res_r  type:          ROUTINE{c31a0}(ptr(ROUTINE{c32c0}(int; int)); )
+          declared_type: NULL
+rout  res_p  type:          ROUTINE{c3970}(typeref[FP none](ptr(ROUTINE{9a198}(int; int))); )
+          declared_type: NULL
+rout  res_g  type:          ROUTINE{c3f20}(ptr(typeref[G none](typeref[F none](ROUTINE{99bd8}(int; int)))); )
+          declared_type: NULL
+rout  res_tt  type:          ROUTINE{c44d0}(ptr(ptr(typeref[F none](ROUTINE{99bd8}(int; int)))); )
+          declared_type: NULL
+rout  params  type:          ROUTINE{c4a80}(void; ptr(typeref[F none](ROUTINE{99bd8}(int; int))), ptr(ROUTINE{c4e18}(int; int)), typeref[FP none](ptr(ROUTINE{9a198}(int; int))), ptr(typeref[G none](typeref[F none](ROUTINE{99bd8}(int; int)))), ptr(ptr(typeref[F none](ROUTINE{99bd8}(int; int)))), ptr(ptr(typeref[F none](ROUTINE{99bd8}(int; int)))), ptr(typeref[FP none](ptr(ROUTINE{9a198}(int; int)))), ptr(typeref[A is_alias](ROUTINE{bcd68}(int; int))))
+          declared_type: ROUTINE{c5eb0}(void; ptr(typeref[F none](ROUTINE{99bd8}(int; int))), ptr(ROUTINE{c4e18}(int; int)), typeref[FP none](ptr(ROUTINE{9a198}(int; int))), ptr(typeref[G none](typeref[F none](ROUTINE{99bd8}(int; int)))), ptr(ptr(typeref[F none](ROUTINE{99bd8}(int; int)))), array[0](ptr(typeref[F none](ROUTINE{99bd8}(int; int)))), array[2](typeref[FP none](ptr(ROUTINE{9a198}(int; int)))), ptr(typeref[A is_alias](ROUTINE{bcd68}(int; int))))
+rout  twice_same  type:          ROUTINE{c8790}(void; ptr(typeref[F none](ROUTINE{99bd8}(int; int))))
+          declared_type: ROUTINE{c89e8}(void; ptr(typeref[F none](ROUTINE{99bd8}(int; int))))
+rout  twice_tr  type:          ROUTINE{c9360}(void; ptr(ROUTINE{c9580}(int; int)))
+          declared_type: ROUTINE{c98d8}(void; ptr(ROUTINE{c9580}(int; int)))
+rout  twice_rt  type:          ROUTINE{ca500}(void; ptr(ROUTINE{99bd8}(int; int)))
+          declared_type: ROUTINE{ca758}(void; ptr(typeref[F none](ROUTINE{99bd8}(int; int))))
+rout  twice_pg  type:          ROUTINE{cb508}(void; ptr(ROUTINE{99bd8}(int; int)))
+          declared_type: ROUTINE{cb760}(void; ptr(typeref[G none](typeref[F none](ROUTINE{99bd8}(int; int)))))
+rout  twice_gr  type:          ROUTINE{0dd70}(void; ptr(ROUTINE{0df90}(int; int)))
+          declared_type: ROUTINE{0e2e8}(void; ptr(ROUTINE{0df90}(int; int)))
+rout  twice_decls  type:          ROUTINE{0f340}(void; ptr(ROUTINE{99bd8}(int; int)))
+          declared_type: NULL
+rout  tres_tr  type:          ROUTINE{10218}(ptr(ROUTINE{10338}(int; int)); )
+rout  tres_rt  type:          ROUTINE{10fe8}(ptr(ROUTINE{99bd8}(int; int)); )
+sec   res_t line 30 declared_type: ROUTINE{c2c48}(ptr(typeref[F none](ROUTINE{99bd8}(int; int))); )
+sec   res_r line 31 declared_type: ROUTINE{c3518}(ptr(ROUTINE{c32c0}(int; int)); )
+sec   res_p line 32 declared_type: ROUTINE{c3a90}(typeref[FP none](ptr(ROUTINE{9a198}(int; int))); )
+sec   res_g line 33 declared_type: ROUTINE{c4040}(ptr(typeref[G none](typeref[F none](ROUTINE{99bd8}(int; int)))); )
+sec   res_tt line 34 declared_type: ROUTINE{c45f0}(ptr(ptr(typeref[F none](ROUTINE{99bd8}(int; int)))); )
+sec   twice_same line 57 declared_type: ROUTINE{c82d8}(void; ptr(typeref[F none](ROUTINE{99bd8}(int; int))))
+sec   twice_tr line 59 declared_type: ROUTINE{c8ea8}(void; ptr(typeref[F none](ROUTINE{99bd8}(int; int))))
+sec   twice_rt line 61 declared_type: ROUTINE{ca080}(void; ptr(ROUTINE{c9d28}(int; int)))
+sec   twice_pg line 63 declared_type: ROUTINE{cb050}(void; typeref[FP none](ptr(ROUTINE{9a198}(int; int))))
+sec   twice_gr line 65 declared_type: ROUTINE{cbf60}(void; ptr(typeref[G none](typeref[F none](ROUTINE{99bd8}(int; int)))))
+sec   twice_decls line 67 declared_type: ROUTINE{0e770}(void; ptr(typeref[F none](ROUTINE{99bd8}(int; int))))
+sec   twice_decls line 68 declared_type: ROUTINE{0f1a0}(void; ptr(ROUTINE{0ee48}(int; int)))
+sec   twice_decls line 69 declared_type: ROUTINE{0f880}(void; typeref[FP none](ptr(ROUTINE{9a198}(int; int))))
+sec   tres_tr line 70 declared_type: ROUTINE{0fce0}(ptr(typeref[F none](ROUTINE{99bd8}(int; int))); )
+sec   tres_rt line 72 declared_type: ROUTINE{10bb0}(ptr(ROUTINE{10958}(int; int)); )
+sec   ext_tr line 75 declared_type: ptr(typeref[F none](ROUTINE{99bd8}(int; int)))
+sec   ext_tr line 76 declared_type: ptr(ROUTINE{11990}(int; int))
+sec   ext_rt line 77 declared_type: ptr(ROUTINE{11e50}(int; int))
+sec   ext_rt line 78 declared_type: ptr(typeref[F none](ROUTINE{99bd8}(int; int)))
+sec   ext_arr line 81 declared_type: array[0](ptr(typeref[F none](ROUTINE{99bd8}(int; int))))
+var   s_t : ptr(typeref[F none](ROUTINE{99bd8}(int; int)))   [storage sc_static]
+var   s_r : ptr(ROUTINE{c7310}(int; int))   [storage sc_static]
+var   s_p : typeref[FP none](ptr(ROUTINE{9a198}(int; int)))   [storage sc_static]
+var   p_t : ptr(typeref[F none](ROUTINE{99bd8}(int; int)))   [storage sc_auto]
+var   p_r : ptr(ROUTINE{c4e18}(int; int))   [storage sc_auto]
+var   p_p : typeref[FP none](ptr(ROUTINE{9a198}(int; int)))   [storage sc_auto]
+var   p_g : ptr(typeref[G none](typeref[F none](ROUTINE{99bd8}(int; int))))   [storage sc_auto]
+var   p_tt : ptr(ptr(typeref[F none](ROUTINE{99bd8}(int; int))))   [storage sc_auto]
+var   p_arr_t : ptr(ptr(typeref[F none](ROUTINE{99bd8}(int; int))))
+          declared_type: array[0](ptr(typeref[F none](ROUTINE{99bd8}(int; int))))   [storage sc_auto]
+var   p_arr_p : ptr(typeref[FP none](ptr(ROUTINE{9a198}(int; int))))
+          declared_type: array[2](typeref[FP none](ptr(ROUTINE{9a198}(int; int))))   [storage sc_auto]
+var   p_a : ptr(typeref[A is_alias](ROUTINE{bcd68}(int; int)))   [storage sc_auto]
+var   l_t : ptr(typeref[F none](ROUTINE{99bd8}(int; int)))   [storage sc_auto]
+var   l_r : «int (*)(int)»   [storage sc_auto]
+var   l_p : typeref[FP none](ptr(ROUTINE{9a198}(int; int)))   [storage sc_auto]
+var   l_g : ptr(typeref[G none](typeref[F none](ROUTINE{99bd8}(int; int))))   [storage sc_auto]
+var   l_tt : ptr(ptr(typeref[F none](ROUTINE{99bd8}(int; int))))   [storage sc_auto]
+var   l_arr_t : «F *[2]»   [storage sc_auto]
+var   l_arr_r : «int (*[2])(int)»   [storage sc_auto]
+var   l_auto : ptr(typeref[F none](ROUTINE{99bd8}(int; int)))
+          declared_type: «auto *»   [storage sc_auto]
+var   l_auto2 : ptr(typeref[F none](ROUTINE{99bd8}(int; int)))
+          declared_type: «auto»   [storage sc_auto]
+var   l_dt : «F *»   [storage sc_auto]
+var   l_a : ptr(typeref[A is_alias](ROUTINE{bcd68}(int; int)))   [storage sc_auto]
+var   s : struct S   [storage sc_auto]
+var   p : ptr(typeref[F none](ROUTINE{99bd8}(int; int)))   [storage sc_auto]
+var   p : ptr(ROUTINE{c9580}(int; int))   [storage sc_auto]
+var   p : ptr(typeref[F none](ROUTINE{99bd8}(int; int)))   [storage sc_auto]
+var   p : ptr(typeref[G none](typeref[F none](ROUTINE{99bd8}(int; int))))   [storage sc_auto]
+var   p : ptr(ROUTINE{0df90}(int; int))   [storage sc_auto]

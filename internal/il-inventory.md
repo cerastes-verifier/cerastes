@@ -9846,3 +9846,122 @@ Evidence: `build/m4.6/s3/edg-backend-m2/` (`z01_stdio_inject.il`, `d01_delete.il
 | the primary file | | never |
 
 The `#include` line of a record is `first_seq_number - 1`, in the file that includes it (checked on the three-level tree above and on `tests/vlibc/string_src.c`: `../src/string.c` starts at sequence number 9, the directive is on line 8). In the front end's diagnostics a flagged file's warnings are dropped and discretionary errors softened (`error.c:3621`, `:3651`, `:3701`, `:4010`; `decls.c:2467`, `:4658`, `:9826`, `:12742`): on the four constructs the driver promotes (#1162, #1828, #1422, #138) the quoted route prints the error and the flagged route prints nothing (C; in C++ only #1422, #146 and #144 being hard errors). Survey over `tests/` and `doc/modules/ROOT/examples` (8735 sources, C23 or C++20 by extension, and the 6821 `.c` tests that also run in C++20 again in C++20): no record is marked, the program's by path and not exempt.
+
+## M4.7: function pointers (record 0076)
+
+### P94 (a), (b), (c), (e): function-pointer types, callees, designators and the call graph's readers (`b22e7529`, both modes; probes and readers `build/m4.7/s1/p94/`) **(a)-(c) and (e) take the first branch with the refinements below; no stop; (d) is session 4's**
+
+**(a) The type.** `T *` (T a typedef of a function type), `R (*)(…)` and a typedef of the pointer were probed as parameter, local, `static` local, global, member, element, result and pointer to pointer, plus a typedef of a typedef. In each declaration's own type the chain is kept (`tk_pointer` → `tk_typeref` T → `tk_typeref` … → `tk_routine`); `typeof` and `auto` keep it too. `seq_shape` takes none of them (today's rejection is `unsupported_type`), but it does take a user's `typedef int X(struct cerastes_seq_tag_ *)`, the header's own shape: a contract on such a typedef must be refused, not dropped.
+
+- **The composite type loses the typedef** when two declarations spell it differently: `routine->type`'s parameters and result, and `variable->type` (`F *` then `int (*)(int)`, or the other order, both modes; C's composite can point at F's routine node with no typeref). Read each declaration's `declared_type` (the primary's and every secondary's; block-scope `extern` declarations are secondary entries too), never the composite, and compare them: functions (parameters and result) and **variables**. The collector keeps a variable's secondary positions and attributes only (`il_query.cpp:245-250`): their `declared_type` must be added.
+- A parameter written `F p` (a function type, adjusted) has `type` `ptr(typeref F)` and `declared_type` `typeref F`, a routine type.
+- `F f;` (a function declared through the typedef) has `routine->type` = the typeref; after a definition the routine type is plain and only the secondary declaration's `declared_type` still shows it.
+
+**(b) Operand 0 of `eok_call`** is a plain value expression: `enk_variable`, `eok_dot_field`, `eok_points_to_field`, `eok_subscript`, `eok_call`, `eok_question`, `eok_comma`, `eok_cast` (own type; to refuse), with `is_parenthesized` on `(p)`; no conversion node. `eok_indirect` is two things, told apart by types: **designator indirection** when its type equals its operand's type (a pointer to a function: `(*p)`; `(**p)` on `F *` stacks two), and a **load** when its operand is a pointer to a pointer (`(**pp)`: designator over load). `(&*p)` is folded to `p` in C and stays `eok_address_of(eok_indirect p)` in C++. `(&f)(v)` and `(*f)(v)` have `eok_address_of` / `eok_indirect` over `enk_routine` (no `direct_callee` today).
+
+**(c) Designators and null.** A designator is `enk_routine`, `eok_address_of` over one, or `enk_constant` `ck_address` `abk_routine` (offset 0, `subobject_path` null). **The constant occurs in C too** (arguments, `==`, `?:` arms, assignment), not only in C++; static initializers, aggregates, `dik_constant` and `static` locals hold it directly. The source tree stays in `a_constant::expr`, and **many spellings fold to the same constant**, told apart only by it: casts to own type, through `void *`, `long` or another function type (`(F *)h` of another signature folds to `routine=h` with type `F *`), `1 ? f : g`, `__builtin_choose_expr`, `_Generic`, comma, statement expressions, C++'s `+f` and `&*f`. So the reader requires `expr` to be `enk_routine` or `eok_address_of` over one (parentheses are a flag), refuses an absent `expr`, and compares the routine's own signature with K. Not told apart, all the same value: C's `&*f` in a `return` or an argument (folded to `f`; elsewhere a constant inside a constant), and a static `(F *){f}`. `0`, `NULL`, `nullptr` and `(void *)0` are all `ck_integer` 0 with `implicit_cast` and a pointer type, at every site. Kept casts (`(F *)(void *)f` in an argument) are ordinary `eok_cast` nodes; `(F *){f}` in an argument is `enk_temp_init`, `_Generic` there `enk_c11_generic`.
+
+**(e) The call graph** (searches: `edges_`, `calls_reach`, `calls_in_stmt`/`calls_in_expr`, `held_blocks`, `literal_holders`, `read_only_holders`, `call_cycles`; line numbers at `b22e7529`).
+
+| reader of `edges_` (written at `encode.cpp:25622` calls, `:34040` lemma calls) | runs | does with an entry |
+|---|---|---|
+| `add_static_local_atoms` (`:19022`) | `run`, `:44675` | reverses it: a `static` local's atoms to every caller |
+| `calls_reach` (`:44734`), via `settle_instance_measures` (`:44795`, `:44833`, `:44875`) | `:44678` | implied and checked instance measures |
+| `calls_reach` and `edges_[r]` in `require_measures_in_cycles` (`:44901`-`:44920`) | `:44679` | `missing_decreases`; the message's callee is picked in address order |
+
+All run after the loop of `encode_body` (`:44671`-`:44674`); nothing reads the graph before (static initializers are read earlier still, `:16703`; `static` locals in the loop). `check_pure_cycles` has a graph of its own (`pure_edges_`). **The completion point is between `:44674` and `:44675`.** The VIR's graph is rebuilt from `Call` nodes, so it sees a written dispatcher body: `held_blocks` (`vir.cpp:3982`; `lower.cpp:929`, `:934`, `check.cpp:10455`, `:10483`, `:11449`, `:11459`), `call_cycles` (`vir.cpp:4125`; `check.cpp:6368`, `:11232`), `compute_cycles` and `check_cycles` (`lower.cpp:2553`, `:2609`; a cycle member without a measure is an internal error at `:19918`, a backstop). The loop analyses (`lower.cpp:4953`, `:5058`, `:5360`, `:30518`, `:31069`, `:31094`, `:32082`) read the direct callee's contract atoms, so the dispatcher's contract must carry them. How to hold what has no routine: the dispatcher is no node (edges go caller → implementer, marked in a side set); possible targets go in a second map that only `add_static_local_atoms` reads; that pass takes extra rows for the two synthesized functions (they are no entries of `fns_`); pointer cycles are refused before `settle_instance_measures` (which would give them implied measures) and put in `measure_rejected_`.
+
+### M4.7 session 2 (Part A): two forms of the folded function address P94 did not list
+
+- **A composite type converts a designator** (`c != 0 ? inc : keep` with `int keep(const int)`): the arm is an `enk_constant` whose source tree is a **compiler-generated `eok_cast`** over `enk_routine` `keep` (`implicit_cast` on the constant); the reader peels compiler-generated casts between function-pointer types (the K check compares the routine's own signature).
+- **A use of a `const` local function pointer** initialized by a constant (`int (*const p)(int) = inc; p(1)`) is folded to the `ck_address` `abk_routine` constant; its source tree is the `enk_variable` `p` (a null one: `ck_integer` 0, the same tree). The reader reads the variable.
+
+
+### M4.7 session 2 (Part A): which functions have `nlk_internal` (the escaped functions, record 0076 item 8)
+
+`source_corresp.name_linkage` (`il_def.h:2394`, kinds `:511`) of a routine, from `--il_display` probes (C++20 and C23, 2026-12-21, `build/m4.7/s2/edg-backend-b/link.cpp`, `clink.c`): `internal` for a `static` function (also `static inline`, also one first declared `static` and defined without it, also in `extern "C" { }`), a function of an unnamed namespace and of a namespace inside one, and a member of a class in either; `C++` or `C` for every other namespace-scope function, `inline` ones included (C `inline` without `extern` too), and for `extern "C"` inside an unnamed namespace; `no` for a member of a local class of a function with external linkage (its `storage_class` is `sc_static`, so `storage_class` is no test of internal linkage). The reader excludes `nlk_internal` alone.
+
+### P94 (d): a contract on a typedef of a function type (M4.7 session 3; fork tip `59c521cb6e`, cerastes `d38b89dc`; both modes; probes, readers and outputs `build/m4.7/s3/p94d/`)
+
+Evidence holds for the fork tip `59c521cb6e` only: if Audit F moves it, run the rows again. Build: `m4.7-edg/build/override` with one probe edit, a flag set of its own with `RAF_TYPEDEF_FUNCTION_TYPE` for `requires` and `ensures` (`kContract`, which `decreases` shares, unchanged). Type chains read by `ildump.py` (gdb at `back_end()`; `il_display` omits pointer-type entries that only a function body refers to) and `ilread.py` (over `--il_display`).
+
+**Where the contract sits.** On the `source_corresp.attributes` of the `tk_routine` entry that the typedef's `tk_typeref` names, each `al_post_func`, in written order (`ensures, requires, ensures, requires` stays that). Parameter references are record 0007 item 6's: `requires` `{k,0}`; `ensures` `{k,1}` with or without a result name, the named result `{1,0}`. A later declaration of the typedef keeps the first entry (its parameter names, `a_param_type.name`); parameters have no `a_variable`. Argument expressions are those of a function's contract (constants folded, `sizeof(T *)` a constant, `cerastes_old`/`cerastes::old` the same trees, `owns`/`reads`/`live`/`owns_range`).
+
+**The list is reached** by following every `tk_typeref` (typedef, alias, qualifier, `decltype`, `typeof`, `typeof_unqual`, deduced `auto`, alias templates, `add_pointer`/`remove_reference`/`decay`/`remove_const`) and pointers (C++: references) from: parameters (`T *p`, `T p`, `U *`, `PT`, `T **`, `const PT`, `T *const`, `typeof(T)`, `T p[]`, C++ `T &`, `T &&`), locals, `static` locals, globals, members, arrays, results; `const T *`, `volatile T *`; `_Atomic`; namespace and `extern "C"` typedefs; `using` and `using namespace` of one typedef; a header included twice. In C++ an `auto` variable's `declared_type` is the placeholder (`template_param`); its `type` keeps the chain.
+
+**Where the typedef is gone.**
+
+| Case | What the IL shows | What still says so |
+|---|---|---|
+| a variable, parameter or result declared twice, once through `T` | the composite `type` is the plain routine, or `T`'s routine entry with no typeref (the second declaration wins: `extern T *v; extern U *v;` gives `U`'s) | each declaration's own `declared_type`: the variable, routine or parameter for the primary one, its `a_src_seq_secondary_decl` for every other one, block-scope ones included (`IlEntities::variable_secondary_decls` keeps no `declared_type` today) |
+| a function declared through `T` and defined or also declared plain | `routine->type` and `declared_type` are plain | the secondary declaration's `declared_type` |
+| a function only declared through `T` | `routine->type` **is** `TR[T]`; the routine has no attributes | the type itself |
+| a variable with a type-copying attribute (`noreturn`, `cdecl`) | a new routine entry with the list shared, no typeref | `declared_type` |
+| `typedef T VN __attribute__((noreturn));`, `typedef T *PVN __attribute__((noreturn));` | a new routine entry with the list, under `VN`, or under no function typedef (`PVN`) | a routine with a contract that no function typedef names |
+| **C++ lookup merges two typedefs of one name and type** | **the other typedef's chain: the written contract is nowhere on the declaration** | only the unit's other typedef of that name (all of them stay in the IL, unused and block-scope ones included) |
+
+**The last row, run** (`six/merge_*.cpp`, `merge.cpp`): `using b::F; using a::F; F *p` reads `b`'s plain `F`; `using namespace a; using namespace b;` reads plain; `typedef int F(int); using a::F;` reads plain; two contract typedefs reached by two using-directives or two using-declarations read one of them. No diagnostic: the series compares only a typedef that follows. Redeclared typedefs with different lists, or with and without one, are errors (both orders, `(F)` and typedef-after-using included).
+
+**Every other position keeps the error** (`neg/`, 63 programs): a variable, parameter or member of pointer or function type (every attribute position), a function returning a function pointer (inner and outer list), pointer, block, member and returning-function typedefs, casts, compound literal, `sizeof`, lambda: `#1835` (`wrong_entity_for_attribute`), except `X g requires(..);` and the C++ member `X m requires(..);`, which are cerastes's `contract_not_after_parameters`, and a C member of function type, the language error `#168`. `requires_on_alias.cpp` and `requires_on_function_pointer.cpp`: `#1835` at L8. `decreases` on a typedef: `#1835`.
+
+**Today's back end with the flag set** (`six/`, no Silicon). Refused "a contract on a function type (M4.7, not built yet)" (`fn_type_attributes`, `encode.cpp:25750`): parameters, locals, C `auto`, `typeof`, casts of a `T *` value, both orders of a redeclared parameter, an unused prototype; members, globals, arrays, `T **` and results are refused before any type is read; a C++ `auto` function pointer is refused even when plain ("a way this version does not read"). **Silently ignored** (reaches Silicon, or `call_without_contract`): every function declared through `T` (`T f;` alone, beside a prototype with its own contract, before or after a plain definition, `M main;`), and the C++ lookup merges above.
+
+### M4.7 session 4 (Part C): function pointers in memory (both modes unless said; probes `build/m4.7/s4/edg-backend/p/`)
+
+- **No node where one function type stands for another.** `int (**pp)(int) = &p;` with `first_fn *p`, `pp == qq` of two `K **`, a `K1 **` argument, `return` or `?:` arm: the types are identical to the front end, so the IL holds neither a cast nor a diagnostic. The encoder compares the VIR types at every site (`value_as`).
+- **Static initializers.** `initk_static`; a function's address in a scalar, a member, a designated or nested member is a `ck_address` constant of kind `abk_routine` with the destination's type (and, where written `f` or `&f`, a source tree); null is `ck_integer` 0 of pointer type. A `static` local's is the same.
+- **A variable's redeclarations.** Every secondary declaration's `a_src_seq_secondary_decl::declared_type` is present, block-scope `extern` included (`redecl.c`); the variable's own `type` is the composite. `IlEntities::variable_secondary_types` keeps them beside the positions.
+- **A member** (`a_field`) has no `declared_type`: its `type` is the written one.
+- **C++ `auto`** (`auto.cpp`): `declared_type` is the placeholder, `a_variable::type` the deduced chain (typedefs kept: `auto p = q;` of a `first_fn *` is `first_fn *`); `declared_with_auto_type_specifier` tells it, `declared_with_decltype_auto` apart.
+- **A repeated typedef of one name** (`typedef int (*FP)(int); typedef first_fn *FP;`, either order) keeps the first declaration only (`tdr.c`): the second's contract is nowhere in the IL (question 744; a stated limit).
+- **The value clause over a function-pointer member** (the table below). Fields: `il_def.h:14098` `eok_ne`, `:14185` `eok_points_to_field`, `:14181` `eok_dot_field`, `:13998` `eok_bool_cast`, `:13877` `eok_cast`, `:15094` `compiler_generated`, `:4781` `a_constant::expr`. Probes `build/m4.7/s4/il-analyst-d/p/` (not committed; their text is below), EDG `0fb5ec0fc8`: `p1.c` and `p3.c` with `--c23`, `p2.cpp` and `p4.cpp` with `--c++20`, each `--il_display`; read by `il-analyst-d/tools/preds.py`, which prints the right operand of the `&&` in each predicate's `return`. The last column is that node's line in the `.il`.
+
+| Written | IL (both modes unless said) | Probe, `.il` line |
+|---|---|---|
+| `p->cb != NULL`, `p->cb != 0`, `NULL != p->cb`, `p->cb != nullptr` | `eok_ne` of the `eok_points_to_field` (no wrapper) and an `enk_constant` of type `cb_fn *`, whose source tree (`constant.expr`) is a compiler-generated `eok_cast` over `0`, `__null` or `nullptr` (in C23 `NULL` is a further `eok_cast` to `void *`); `NULL != p->cb` has the operands swapped. The `eok_ne` is `int` in C, `bool` in C++ | `p1.c` 16694, 17052, 17473; `p2.cpp` 49436, 49783, 50124; `p3.c` 16418; `p4.cpp` 49237 |
+| `p->cb != (cb_fn *)0`; C++ `p->cb != reinterpret_cast<cb_fn *>(0)` | the same, but the constant's `eok_cast` is **not** compiler-generated | `p3.c` 16775; `p4.cpp` 49583, 50676 |
+| `(*p).cb != NULL` | `eok_dot_field` over `eok_indirect` of `p` in place of `eok_points_to_field` | `p3.c` 17213; `p4.cpp` 49941 |
+| `(&*p)->cb != NULL` | C: folded, as `p->cb`; C++: `eok_points_to_field` over `eok_address_of(eok_indirect p)` | `p3.c` 17641; `p4.cpp` 50320 |
+| `(bool)(p->cb != NULL)` (C23) | an `eok_bool_cast` that is **not** compiler-generated over the `eok_ne` | `p3.c` 18087 |
+| `p->cb` (bare) | C: the field node itself; C++: a compiler-generated `eok_bool_cast` over it (`heap_peel` in `encode.cpp` removes any `eok_bool_cast`, so the reader sees the node beneath, the field node in both) | `p1.c` 17734; `p2.cpp` 50390 |
+| `!!p->cb` | `eok_not(eok_not(..))` over the field node (C++: over the compiler's `eok_bool_cast`) | `p1.c` 18024; `p2.cpp` 50675 |
+| `p->plain != NULL` (`plain` an `int (*)(int)`) | the same shape as for `cb` | `p1.c` 18445; `p2.cpp` 51016 |
+
+The probes (`p2.cpp` has `p1.c`'s text; `p4.cpp` is `p3.c` with the second form of `a_bool_cast`):
+
+```c
+#include <cerastes.h>
+#include <stddef.h>
+typedef void cb_fn(void);
+struct s { cb_fn *cb; int (*plain)(int); };
+// p1.c, p2.cpp
+[[cerastes::predicate]] bool a_ne_null(struct s *p) { return cerastes_owns_block(p) && p->cb != NULL; }
+[[cerastes::predicate]] bool a_ne_zero(struct s *p) { return cerastes_owns_block(p) && p->cb != 0; }
+[[cerastes::predicate]] bool a_null_ne(struct s *p) { return cerastes_owns_block(p) && NULL != p->cb; }
+[[cerastes::predicate]] bool a_bare(struct s *p) { return cerastes_owns_block(p) && p->cb; }
+[[cerastes::predicate]] bool a_not_not(struct s *p) { return cerastes_owns_block(p) && !!p->cb; }
+[[cerastes::predicate]] bool a_plain(struct s *p) { return cerastes_owns_block(p) && p->plain != NULL; }
+// p3.c, p4.cpp
+[[cerastes::predicate]] bool a_nullptr(struct s *p) { return cerastes_owns_block(p) && p->cb != nullptr; }
+[[cerastes::predicate]] bool a_cast0(struct s *p) { return cerastes_owns_block(p) && p->cb != (cb_fn *)0; }
+[[cerastes::predicate]] bool a_star_dot(struct s *p) { return cerastes_owns_block(p) && (*p).cb != NULL; }
+[[cerastes::predicate]] bool a_amp_star(struct s *p) { return cerastes_owns_block(p) && (&*p)->cb != NULL; }
+[[cerastes::predicate]] bool a_bool_cast(struct s *p) { return cerastes_owns_block(p) && (bool)(p->cb != NULL); }                  // p3.c
+[[cerastes::predicate]] bool a_bool_cast(struct s *p) { return cerastes_owns_block(p) && p->cb != reinterpret_cast<cb_fn *>(0); } // p4.cpp
+```
+
+### M4.7 session 5 (Part R): arrays and tables of function pointers (EDG `0fb5ec0fc8`; probes `build/m4.7/s5/edg-backend/il/` and `build/m4.7/s5/edg-backend-b/il/`)
+
+- **Initializers.** An element `f`, `(f)`, `&g` of any initializer is one `ck_address` / `abk_routine` constant in a `ck_aggregate` (an automatic array's is `dik_constant`); `NULL` is `ck_integer` 0 of pointer type; `{0}` or a short list is the list alone (`is_partially_initialized`); `[i] = f` is a `ck_designator` entry.
+- **The C front end folds `ct[c]` of a `const` table** (`fn_t *const ct[N]`, or `typedef fn_t *const kref; kref t[N]`) for `0 <= c < N`, the zero rest included, to the function's address constant or a null `ck_integer`, the source tree (`a_constant::expr`, `local_expr_ref`) the `eok_subscript` itself: in an assignment's right side, an argument, a dynamic or static initializer (a callee inside one too). Not folded: `return ct[c];`, a callee in an expression statement, `c < 0` and `c >= N` (warning 175 and an ordinary `eok_subscript`; in a static initializer the error "expression must have a constant value"), and `*(ct + N)`, `(ct + 1)[N - 1]` past the end (warning 170, not folded). In range, `*(ct + c)`, `(ct + 1)[c]`, `(0, ct[c])`, `1 ? ct[c] : ct[0]` fold too, each with its own tree (`eok_indirect`, a subscript of an addition, `eok_comma`, `eok_question`); `ct[3 - 1]` is a subscript whose index constant has a tree. A whole expression over elements (`ct[2] == 0`) folds to an integer constant. C++ folds no `const` table element; a `constexpr` one in initializers (not a callee).
+- **In a contract** (C23) the fold depends on the clause's shape: a comparison that is the whole clause (`requires(ct[0] != NULL)`, `requires(p == ct[1])`) reads the element, not folded; the same comparison as an operand of `&&` (`x > 0 && ct[1] != NULL`) is folded.
+- **Types across declarations.** The typedef survives in `declared_type` at every array level. `fn_t *d[3]; fp_t d[3];` (`fp_t` a typedef of `fn_t *`): the composite `type` is the second spelling, `declared_type` the definition's, so a function type is read from each declaration. A parameter written `K *t[]` has `declared_type` the array, `type` the adjusted pointer; `K *t[][3]` adjusts to a pointer to a row.
+- **`K *const *` given for `K **`** (C23): a warning (initializer, assignment, argument, `return`) and a compiler-generated `eok_cast` to `fn_t **` over the source; C++20: an error. Under `cerastes verify`'s options each is an error (167, 144), so no such node reaches the encoder today; question 749's commit still has to keep `peel_fn_casts` from reading through a cast that drops a `const` (it compares depths only).
+
+### M4.7 session 5 (Part N1): the place `*n` of a parameter in a contract (both modes; probes `build/m4.7/s5/edg-backend-e/il/`, `build/m4.7/s5/il-analyst-c/probe/`)
+
+- In a contract, a parameter is `enk_param_ref`; `*n` is `eok_indirect` with that node as its one operand. An argument of `cerastes_owns(*n)` / `nodes(*n)` carries the front end's wrappers (`eok_lvalue_adjust`; `eok_reference_to` under C++'s `cerastes::owns`; a compiler-generated `eok_cast` between pointer types, which C adds without a diagnostic for `void *` only and otherwise with discretionary error 167). A `#pragma diag_suppress` is itself refused in a verified file.
+- `n[0]` is `eok_subscript(param_ref, 0)`, `*(n + 0)` is `eok_indirect(eok_padd(..))`, a `node *&` parameter's `*r` is `eok_ref_indirect`.
+- `*&*n`: the C front end gives `eok_indirect(param_ref)`; the C++ front end keeps `eok_indirect(eok_address_of(eok_indirect(param_ref)))`, which is not the place (refused as the address of a place in a contract).
+- `&v->m` as an argument is `eok_address_of(eok_points_to_field(enk_variable v, enk_field m))`.
+- **`&x` of a local (Part N2;** probes `build/m4.7/s5/il-analyst-g/src/il.c`, `il.cpp`): `f(&a)`, `f((&(b)))` and `pp = &d` are `eok_address_of` over `enk_variable` (parentheses add no node, `is_parenthesized` only); `a_variable::address_taken` is TRUE for each and not for `sizeof(&c)`, and does not say how the address was taken. `traverse_statement` does not visit the expressions of a statement's attributes: a reader walks them itself (`arguments_of`).

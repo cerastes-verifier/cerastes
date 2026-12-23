@@ -1,0 +1,116 @@
+30	not.wellformed	internal	fnptr_result_kinds.c	23	9	internal check: well-formedness of the trusted contract of the allocation of a variable of type `int` whose address is taken
+30	postcondition.violated	internal	fnptr_result_kinds.c	23	9	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `int` whose address is taken
+31	not.wellformed	internal	fnptr_result_kinds.c	23	9	internal check: well-formedness of the trusted contract of the allocation of a variable of type `int` whose address is taken
+31	postcondition.violated	internal	fnptr_result_kinds.c	23	9	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `int` whose address is taken
+36	not.wellformed	internal	fnptr_result_kinds.c	15	37	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pair`
+36	postcondition.violated	internal	fnptr_result_kinds.c	15	37	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pair`
+37	not.wellformed	internal	fnptr_result_kinds.c	15	37	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pair`
+37	postcondition.violated	internal	fnptr_result_kinds.c	15	37	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pair`
+38	not.wellformed	internal	fnptr_result_kinds.c	15	37	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pair`
+38	postcondition.violated	internal	fnptr_result_kinds.c	15	37	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pair`
+39	not.wellformed	internal	fnptr_result_kinds.c	15	37	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pair`
+39	postcondition.violated	internal	fnptr_result_kinds.c	15	37	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pair`
+44	not.wellformed	internal	fnptr_result_kinds.c	12	6	internal check: well-formedness of the contract of `b1`
+51	assert.failed	missing-return	fnptr_result_kinds.c	12	32	control may reach the end of `b1` without returning a value
+57	not.wellformed	internal	fnptr_result_kinds.c	13	12	internal check: well-formedness of the contract of `e1`
+58	not.wellformed	internal	fnptr_result_kinds.c	13	12	internal check: well-formedness of the contract of `e1`
+58	postcondition.violated	internal	fnptr_result_kinds.c	13	12	internal check: Silicon's own check of the postcondition of `e1`
+63	assert.failed	conversion	fnptr_result_kinds.c	13	31	the value may not be one of the values of `enum color` (0 to 1)
+66	assert.failed	missing-return	fnptr_result_kinds.c	13	38	control may reach the end of `e1` without returning a value
+72	not.wellformed	internal	fnptr_result_kinds.c	14	6	internal check: well-formedness of the contract of `q1`
+73	not.wellformed	internal	fnptr_result_kinds.c	14	6	internal check: well-formedness of the contract of `q1`
+73	postcondition.violated	internal	fnptr_result_kinds.c	14	6	internal check: Silicon's own check of the postcondition of `q1`
+78	assert.failed	lifetime	fnptr_result_kinds.c	14	26	uses `p` after the object it points to may have ended
+80	assert.failed	internal	fnptr_result_kinds.c	14	19	internal check: the pointer a function returns is well-formed
+82	assert.failed	missing-return	fnptr_result_kinds.c	14	29	control may reach the end of `q1` without returning a value
+88	not.wellformed	internal	fnptr_result_kinds.c	15	13	internal check: well-formedness of the contract of `p1`
+89	not.wellformed	internal	fnptr_result_kinds.c	15	13	internal check: well-formedness of the contract of `p1`
+89	postcondition.violated	internal	fnptr_result_kinds.c	15	13	internal check: Silicon's own check of the postcondition of `p1`
+90	not.wellformed	internal	fnptr_result_kinds.c	15	13	internal check: well-formedness of the contract of `p1`
+90	postcondition.violated	internal	fnptr_result_kinds.c	15	13	internal check: Silicon's own check of the postcondition of `p1`
+98	call.precondition	internal	fnptr_result_kinds.c	15	37	internal check: Silicon's own check of the allocation of `s`
+100	assert.failed	permission	fnptr_result_kinds.c	15	44	writes `s.a` without owning it: the object it points to may have ended
+104	assert.failed	permission	fnptr_result_kinds.c	15	53	writes `s.b` without owning it: the object it points to may have ended
+107	assert.failed	permission	fnptr_result_kinds.c	15	65	reads `s.a` without owning it: the object it points to may have ended
+108	assert.failed	uninitialized	fnptr_result_kinds.c	15	65	`s.a` may be read here before it is given a value
+109	assert.failed	permission	fnptr_result_kinds.c	15	65	reads `s.b` without owning it: the object it points to may have ended
+110	assert.failed	uninitialized	fnptr_result_kinds.c	15	65	`s.b` may be read here before it is given a value
+113	assert.failed	lifetime	fnptr_result_kinds.c	15	58	the address of `s.a` may still be in use when its lifetime ends
+114	assert.failed	lifetime	fnptr_result_kinds.c	15	58	the address of `s.b` may still be in use when its lifetime ends
+115	assert.failed	lifetime	fnptr_result_kinds.c	15	58	the address of `s` may still be in use when its lifetime ends
+118	assert.failed	lifetime	fnptr_result_kinds.c	15	68	the address of `s.a` may still be in use when its lifetime ends
+119	assert.failed	lifetime	fnptr_result_kinds.c	15	68	the address of `s.b` may still be in use when its lifetime ends
+120	assert.failed	lifetime	fnptr_result_kinds.c	15	68	the address of `s` may still be in use when its lifetime ends
+122	assert.failed	missing-return	fnptr_result_kinds.c	15	68	control may reach the end of `p1` without returning a value
+128	not.wellformed	internal	fnptr_result_kinds.c	16	6	internal check: well-formedness of the contract of `v1`
+138	not.wellformed	internal	fnptr_result_kinds.c	19	5	internal check: well-formedness of the contract of `use`
+163	call.precondition	internal	fnptr_result_kinds.c	23	9	internal check: Silicon's own check of the allocation of `i`
+164	call.precondition	internal	fnptr_result_kinds.c	25	17	internal check: Silicon's own check of the allocation of `z`
+165	assert.failed	null-dereference	fnptr_result_kinds.c	21	15	calls `b`, which may be null	fnptr_result_kinds.c:21:a call through a function pointer needs it to be non-null
+166	call.precondition	internal	fnptr_result_kinds.c	21	15	internal check: Silicon's own check of the precondition of `bool (int)`
+168	assert.failed	null-dereference	fnptr_result_kinds.c	22	21	calls `e`, which may be null	fnptr_result_kinds.c:22:a call through a function pointer needs it to be non-null
+169	call.precondition	internal	fnptr_result_kinds.c	22	21	internal check: Silicon's own check of the precondition of `enum color (int)`
+171	assert.failed	permission	fnptr_result_kinds.c	23	11	writes `i` without owning it: a callee may have kept its object
+174	assert.failed	null-dereference	fnptr_result_kinds.c	24	15	calls `q`, which may be null	fnptr_result_kinds.c:24:a call through a function pointer needs it to be non-null
+175	call.precondition	internal	fnptr_result_kinds.c	24	15	internal check: Silicon's own check of the precondition of `int * (int *)`
+179	assert.failed	lifetime	fnptr_result_kinds.c	24	15	uses the pointer after the object it points to may have ended
+181	assert.failed	null-dereference	fnptr_result_kinds.c	25	22	calls `p`, which may be null	fnptr_result_kinds.c:25:a call through a function pointer needs it to be non-null
+182	call.precondition	internal	fnptr_result_kinds.c	25	22	internal check: Silicon's own check of the precondition of `struct pair (int)`
+183	assert.failed	null-dereference	fnptr_result_kinds.c	25	19	dereferences `&z`, which may be null
+185	assert.failed	permission	fnptr_result_kinds.c	25	19	writes `z.a` without owning it: the object it points to may have ended
+189	assert.failed	permission	fnptr_result_kinds.c	25	19	writes `z.b` without owning it: the object it points to may have ended
+192	assert.failed	null-dereference	fnptr_result_kinds.c	26	6	calls `v`, which may be null	fnptr_result_kinds.c:26:a call through a function pointer needs it to be non-null
+193	call.precondition	internal	fnptr_result_kinds.c	26	6	internal check: Silicon's own check of the precondition of `void (int)`
+194	assert.failed	lifetime	fnptr_result_kinds.c	27	1	the address of `z.a` may still be in use when its lifetime ends
+195	assert.failed	lifetime	fnptr_result_kinds.c	27	1	the address of `z.b` may still be in use when its lifetime ends
+196	assert.failed	lifetime	fnptr_result_kinds.c	27	1	the address of `z` may still be in use when its lifetime ends
+198	assert.failed	lifetime	fnptr_result_kinds.c	27	1	the address of `i` may still be in use when its lifetime ends
+207	assert.failed	precondition	fnptr_result_kinds.c	31	8	the precondition of `use` may not hold	fnptr_result_kinds.c:19:this is the requirement of `use`
+208	call.precondition	internal	fnptr_result_kinds.c	31	8	internal check: Silicon's own check of the precondition of `use`
+215	not.wellformed	internal	fnptr_result_kinds.c	18	6	internal check: well-formedness of the contract of `bool (int)`
+220	not.wellformed	internal	fnptr_result_kinds.c	18	6	internal check: well-formedness of the contract of `bool (int)`
+221	not.wellformed	internal	fnptr_result_kinds.c	18	6	internal check: well-formedness of the contract of `bool (int)`
+231	call.precondition	internal	fnptr_result_kinds.c	31	9	internal check: Silicon's own check of the precondition of `b1`
+235	call.precondition	internal	fnptr_result_kinds.c	18	6	internal check: Silicon's own check of the precondition of `bool (int)`
+238	assert.failed	internal	fnptr_result_kinds.c	18	6	control may reach the end of `bool (int)` without returning a value
+245	not.wellformed	internal	fnptr_result_kinds.c	18	6	internal check: well-formedness of the contract of `enum color (int)`
+246	not.wellformed	internal	fnptr_result_kinds.c	18	6	internal check: well-formedness of the contract of `enum color (int)`
+246	postcondition.violated	internal	fnptr_result_kinds.c	18	6	internal check: Silicon's own check of the postcondition of `enum color (int)`
+251	not.wellformed	internal	fnptr_result_kinds.c	18	6	internal check: well-formedness of the contract of `enum color (int)`
+252	not.wellformed	internal	fnptr_result_kinds.c	18	6	internal check: well-formedness of the contract of `enum color (int)`
+253	not.wellformed	internal	fnptr_result_kinds.c	18	6	internal check: well-formedness of the contract of `enum color (int)`
+253	postcondition.violated	internal	fnptr_result_kinds.c	18	6	internal check: Silicon's own check of the postcondition of `enum color (int)`
+263	call.precondition	internal	fnptr_result_kinds.c	31	13	internal check: Silicon's own check of the precondition of `e1`
+267	call.precondition	internal	fnptr_result_kinds.c	18	6	internal check: Silicon's own check of the precondition of `enum color (int)`
+270	assert.failed	internal	fnptr_result_kinds.c	18	6	control may reach the end of `enum color (int)` without returning a value
+277	not.wellformed	internal	fnptr_result_kinds.c	18	6	internal check: well-formedness of the contract of `int * (int *)`
+278	not.wellformed	internal	fnptr_result_kinds.c	18	6	internal check: well-formedness of the contract of `int * (int *)`
+278	postcondition.violated	internal	fnptr_result_kinds.c	18	6	internal check: Silicon's own check of the postcondition of `int * (int *)`
+283	not.wellformed	internal	fnptr_result_kinds.c	18	6	internal check: well-formedness of the contract of `int * (int *)`
+284	not.wellformed	internal	fnptr_result_kinds.c	18	6	internal check: well-formedness of the contract of `int * (int *)`
+285	not.wellformed	internal	fnptr_result_kinds.c	18	6	internal check: well-formedness of the contract of `int * (int *)`
+285	postcondition.violated	internal	fnptr_result_kinds.c	18	6	internal check: Silicon's own check of the postcondition of `int * (int *)`
+295	call.precondition	internal	fnptr_result_kinds.c	31	17	internal check: Silicon's own check of the precondition of `q1`
+297	assert.failed	internal	fnptr_result_kinds.c	31	17	internal check: the pointer a function returns is well-formed
+300	call.precondition	internal	fnptr_result_kinds.c	18	6	internal check: Silicon's own check of the precondition of `int * (int *)`
+302	assert.failed	internal	fnptr_result_kinds.c	18	6	internal check: the pointer a function returns is well-formed
+304	assert.failed	internal	fnptr_result_kinds.c	18	6	control may reach the end of `int * (int *)` without returning a value
+311	not.wellformed	internal	fnptr_result_kinds.c	18	6	internal check: well-formedness of the contract of `struct pair (int)`
+312	not.wellformed	internal	fnptr_result_kinds.c	18	6	internal check: well-formedness of the contract of `struct pair (int)`
+312	postcondition.violated	internal	fnptr_result_kinds.c	18	6	internal check: Silicon's own check of the postcondition of `struct pair (int)`
+313	not.wellformed	internal	fnptr_result_kinds.c	18	6	internal check: well-formedness of the contract of `struct pair (int)`
+313	postcondition.violated	internal	fnptr_result_kinds.c	18	6	internal check: Silicon's own check of the postcondition of `struct pair (int)`
+318	not.wellformed	internal	fnptr_result_kinds.c	18	6	internal check: well-formedness of the contract of `struct pair (int)`
+319	not.wellformed	internal	fnptr_result_kinds.c	18	6	internal check: well-formedness of the contract of `struct pair (int)`
+320	not.wellformed	internal	fnptr_result_kinds.c	18	6	internal check: well-formedness of the contract of `struct pair (int)`
+320	postcondition.violated	internal	fnptr_result_kinds.c	18	6	internal check: Silicon's own check of the postcondition of `struct pair (int)`
+321	not.wellformed	internal	fnptr_result_kinds.c	18	6	internal check: well-formedness of the contract of `struct pair (int)`
+321	postcondition.violated	internal	fnptr_result_kinds.c	18	6	internal check: Silicon's own check of the postcondition of `struct pair (int)`
+333	call.precondition	internal	fnptr_result_kinds.c	31	21	internal check: Silicon's own check of the precondition of `p1`
+338	call.precondition	internal	fnptr_result_kinds.c	18	6	internal check: Silicon's own check of the precondition of `struct pair (int)`
+342	assert.failed	internal	fnptr_result_kinds.c	18	6	control may reach the end of `struct pair (int)` without returning a value
+349	not.wellformed	internal	fnptr_result_kinds.c	18	6	internal check: well-formedness of the contract of `void (int)`
+354	not.wellformed	internal	fnptr_result_kinds.c	18	6	internal check: well-formedness of the contract of `void (int)`
+355	not.wellformed	internal	fnptr_result_kinds.c	18	6	internal check: well-formedness of the contract of `void (int)`
+363	call.precondition	internal	fnptr_result_kinds.c	31	25	internal check: Silicon's own check of the precondition of `v1`
+366	call.precondition	internal	fnptr_result_kinds.c	18	6	internal check: Silicon's own check of the precondition of `void (int)`

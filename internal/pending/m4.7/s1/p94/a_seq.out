@@ -1,0 +1,21 @@
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.7/build/m4.7/s1/p94/a_seq.c", line 4: error #cerastes-unsupported_type: type "F * (a pointer to a type other than bool, an integer, an enumeration or a verified struct)" is not supported by "cerastes verify": only integer types, bool, the enumerations and the structs of the verified files, and pointers to them, are (decisions 0012, 0018 and 0043)
+  void p_t(F *p) { (void)p; }
+       ^
+
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.7/build/m4.7/s1/p94/a_seq.c", line 5: error #cerastes-unsupported_type: type "int (*)(int) (a pointer to a type other than bool, an integer, an enumeration or a verified struct)" is not supported by "cerastes verify": only integer types, bool, the enumerations and the structs of the verified files, and pointers to them, are (decisions 0012, 0018 and 0043)
+  void p_r(int (*p)(int x)) { (void)p; }
+       ^
+
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.7/build/m4.7/s1/p94/a_seq.c", line 6: error #cerastes-unsupported_type: type "int (*)(int) (a pointer to a type other than bool, an integer, an enumeration or a verified struct)" is not supported by "cerastes verify": only integer types, bool, the enumerations and the structs of the verified files, and pointers to them, are (decisions 0012, 0018 and 0043)
+  void p_p(FP p) { (void)p; }
+       ^
+
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.7/build/m4.7/s1/p94/a_seq.c", line 7: error #cerastes-unsupported_type: type "G * (a pointer to a type other than bool, an integer, an enumeration or a verified struct)" is not supported by "cerastes verify": only integer types, bool, the enumerations and the structs of the verified files, and pointers to them, are (decisions 0012, 0018 and 0043)
+  void p_g(G *p) { (void)p; }
+       ^
+
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.7/build/m4.7/s1/p94/a_seq.c", line 8: error #cerastes-unsupported_type: type "F ** (a pointer to a pointer whose innermost pointee is not a bool, an integer, an enumeration or a verified struct)" is not supported by "cerastes verify": only integer types, bool, the enumerations and the structs of the verified files, and pointers to them, are (decisions 0012, 0018 and 0043)
+  void p_tt(F **p) { (void)p; }
+       ^
+
+5 errors detected in the compilation of "/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.7/build/m4.7/s1/p94/a_seq.c".

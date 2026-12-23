@@ -1,0 +1,175 @@
+// expect: verified
+// expect: native-ok
+// mode: c23, c++20
+// Pins: the port of VeriFast's `examples/functions/functions.c` without its predicate families (question 709): a map over a list by a call through a pointer of the plain type `fmap`, a recursion that reads a value by its index, a disposing loop; `map` and `maprec` keep the length, which `main`'s two `list_ith` calls need. Twins: negative/functions_*.c; the two value checks of `main` are tests/memory/fnptr_map_plus_one.c
+// Port of VeriFast's examples/functions/functions.c (VeriFast 0fb63506, 201 lines by `wc -l`; not a VeriFast run here)
+// Adaptation: (1) `#include "stdlib.h"` is `<cerastes.h>`, `<limits.h>` and `<stdlib.h>`. (2) `inductive list` is `cerastes_seq(int)`; `lseg(n, 0, v)` (every use has `to == 0`) is the predicate `nodes(n)` with the getter `node_values(n)`, `list(l, v)` is `list(l)` with `list_values(l)` (cerastes's predicates carry no value parameter: question 548); `ith` is `cerastes_seq_at` and `length` is `cerastes_seq_len`. (3) A `?v` of a `requires` that the `ensures` names is `cerastes_old_value(...)`, and `ensures list(l, v)` states the same sequence as at entry. (4) `map`'s `void *f` is `fmap *f`; `is_fmap(f) == true` is `f != NULL` (record 0076 item 3); `fmap` is a plain function type with the empty contract (`ensures fmap_post(this)(x, result)` is a predicate family, which cerastes has not: question 709); so `ensures lseg(n, 0, ?w) &*& foreach(v, w, fmap_post_ctor(f))` keeps only that `w` is as long as `v` (`map` likewise). (5) `plusOne`'s `x + 1` overflows for `INT_MAX`, and the type `fmap` has no `requires` it could lean on: the function `abort`s on `INT_MAX` first, so every input on which the original is defined gives the same result (the original states no bound: it relies on VeriFast's overflow check being off). (6) `open` and `close` are `CERASTES_UNFOLD` and `CERASTES_FOLD`; `close lseg(0, 0, nil)` is `CERASTES_FOLD(nodes(NULL))` and `open lseg(0, 0, _)` after the loop is `CERASTES_UNFOLD(nodes(current))`, `current` being null there. (7) `nodes_ith` and `maprec` are used before their definitions: each has a prototype that carries its contract. (8) An argument of a function whose contract holds an instance is a constant or an unmarked local (record 0069 item 4), so `nodes_ith(n->next, i - 1)` takes the locals `next` and `j`, `maprec(l->head, f)` takes `head` and `maprec(n->next, f)` takes `next`. (9) `CERASTES_DECREASES` on `nodes_ith`, `maprec` and the loop (before the `while`): cerastes proves termination. (10) `main`'s two calls of `list_ith` have no value left to check and stand as whole statements (a call of such a function under a `(void)` cast is refused: record 0069 item 4); the casts of `malloc`, the `== NULL` and `!= NULL` tests, `(void)` parameter lists and the absent `requires true;` and `ensures true;` are as in the other ports
+// Left out: the two asserts `tmp == 11` and `tmp2 == 6` (lines 195, 197: nothing says what `f` does; a contract type says it in tests/memory/fnptr_map_plus_one.c); the predicate families `fmap_pre` and `fmap_post`, the instance for `plusOne`, the constructor `fmap_post_ctor` and the predicate `foreach` with their ghost statements (lines 19 to 27, 122 to 130, 135, 139, 142, 148, 159, 164, 173, 174, 186 to 192; question 709, M8: record 0076 'Not built'); the `assert`s of lines 153 and 171 (they bind names that only the families use); `int oldVal = n->value;` (166), which only the ghost `close fmap_post_ctor(f)(oldVal, newVal)` reads
+// Line map (this file : VeriFast's):  9 : 5   11 : 5   13 : 7   14 : 8   15 : 9   16 : 10   18 : 12   19 : 13   20 : 14   22 : 29   24 : 29   25 : 29   26 : 29   27 : 29   28 : 30   29 : 29   31 : 29   32 : 29   33 : 30   34 : 29   36 : 32   37 : 32   38 : 33   39 : 32   41 : 32   42 : 32   43 : 32   44 : 33   45 : 32   47 : 50   48 : 52   49 : 53   50 : 54   51 : 55   52 : 55   53 : 55   54 : 56   55 : 57   56 : 58   57 : 59   58 : 60   60 : 62   61 : 63   62 : 64   63 : 65   64 : 66   65 : 68   66 : 69   67 : 69   68 : 69   69 : 70   70 : 71   71 : 72   72 : 73   73 : 74   74 : 75   76 : 87   77 : 88   78 : 89   81 : 77   82 : 78   83 : 79   84 : 80   85 : 81   86 : 82   87 : 82   88 : 83   89 : 84   90 : 85   92 : 87   93 : 90   94 : 91   95 : 92   96 : 93   97 : 94   98 : 95   99 : 96   100 : 97   101 : 97   102 : 97   103 : 98   104 : 99   105 : 100   106 : 101   108 : 103   109 : 104   110 : 106   111 : 107   112 : 108   113 : 110   115 : 109   116 : 112   117 : 113   118 : 114   119 : 115   120 : 116   121 : 117   122 : 118   123 : 119   125 : 133   127 : 137   128 : 140   132 : 141   133 : 143   134 : 144   136 : 157   137 : 158   138 : 159   141 : 146   142 : 147   143 : 148   144 : 149   145 : 150   146 : 151   147 : 152   148 : 154   149 : 155   151 : 157   152 : 160   153 : 161   154 : 162   155 : 163   156 : 165   157 : 167   158 : 168   159 : 169   160 : 170   161 : 172   162 : 175   163 : 176   165 : 178   166 : 181   167 : 182   168 : 183   169 : 184   170 : 185   171 : 194   172 : 196   173 : 199   174 : 200   175 : 202   (lines of this file with no VeriFast line: 10 (`#include <limits.h>`), 79 (`CERASTES_DECREASES(i);`), 114 (`CERASTES_DECREASES(cerastes_seq_len(node_values(current)))`), 129 (`if (x == INT_MAX) {`), 130 (`abort();`), 131 (`}`), 139 (`CERASTES_DECREASES(cerastes_seq_len(node_values(n)));`))   (VeriFast lines with code or text and no line here: 1, 2, 3, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 35, 36, 37, 38, 39, 40, 42, 43, 44, 45, 46, 47, 48, 51, 105, 111, 121, 122, 124, 126, 127, 129, 130, 131, 134, 135, 138, 139, 142, 153, 164, 166, 171, 173, 174, 179, 180, 186, 187, 188, 189, 190, 191, 192, 195, 197; blank lines apart)
+#include <cerastes.h>
+#include <limits.h>
+#include <stdlib.h>
+
+struct node {
+  int value;
+  struct node *next;
+};
+
+struct list {
+  struct node *head;
+};
+
+CERASTES_PREDICATE bool nodes(struct node *n);
+
+CERASTES_PURE cerastes_seq(int) node_values(struct node *n)
+    CERASTES_REQUIRES(nodes(n))
+    CERASTES_DECREASES(nodes(n))
+{
+  return cerastes_unfolding(nodes(n), n == NULL ? cerastes_seq_empty(int) : cerastes_seq_concat(cerastes_seq_of(int, n->value), node_values(n->next)));
+}
+
+CERASTES_PREDICATE bool nodes(struct node *n)
+{
+  return n == NULL || (cerastes_owns_block(n) && nodes(n->next));
+}
+
+CERASTES_PREDICATE bool list(struct list *l)
+{
+  return cerastes_owns_block(l) && nodes(l->head);
+}
+
+CERASTES_PURE cerastes_seq(int) list_values(struct list *l)
+    CERASTES_REQUIRES(list(l))
+{
+  return cerastes_unfolding(list(l), node_values(l->head));
+}
+
+struct list *create_list(void)
+    CERASTES_ENSURES(r, list(r) && list_values(r) == cerastes_seq_empty(int))
+{
+  struct list *l = (struct list *)malloc(sizeof(struct list));
+  if (l == NULL) {
+    abort();
+  }
+  l->head = NULL;
+  CERASTES_FOLD(nodes(NULL));
+  CERASTES_FOLD(list(l));
+  return l;
+}
+
+void addFirst(struct list *l, int x)
+    CERASTES_REQUIRES(list(l))
+    CERASTES_ENSURES(list(l) && list_values(l) == cerastes_seq_concat(cerastes_seq_of(int, x), cerastes_old_value(list_values(l))))
+{
+  CERASTES_UNFOLD(list(l));
+  struct node *n = (struct node *)malloc(sizeof(struct node));
+  if (n == NULL) {
+    abort();
+  }
+  n->value = x;
+  n->next = l->head;
+  l->head = n;
+  CERASTES_FOLD(nodes(n));
+  CERASTES_FOLD(list(l));
+}
+
+int nodes_ith(struct node *n, int i)
+    CERASTES_REQUIRES(nodes(n) && 0 <= i && i < cerastes_seq_len(node_values(n)))
+    CERASTES_ENSURES(r, nodes(n) && node_values(n) == cerastes_old_value(node_values(n)) && r == cerastes_seq_at(cerastes_old_value(node_values(n)), i))
+    CERASTES_DECREASES(i);
+
+int list_ith(struct list *l, int i)
+    CERASTES_REQUIRES(list(l) && 0 <= i && i < cerastes_seq_len(list_values(l)))
+    CERASTES_ENSURES(r, list(l) && list_values(l) == cerastes_old_value(list_values(l)) && r == cerastes_seq_at(cerastes_old_value(list_values(l)), i))
+{
+  CERASTES_UNFOLD(list(l));
+  struct node *head = l->head;
+  int tmp = nodes_ith(head, i);
+  CERASTES_FOLD(list(l));
+  return tmp;
+}
+
+int nodes_ith(struct node *n, int i)
+{
+  CERASTES_UNFOLD(nodes(n));
+  if (i == 0) {
+    int tmp = n->value;
+    CERASTES_FOLD(nodes(n));
+    return tmp;
+  } else {
+    struct node *next = n->next;
+    int j = i - 1;
+    int tmp = nodes_ith(next, j);
+    CERASTES_FOLD(nodes(n));
+    return tmp;
+  }
+}
+
+void dispose_list(struct list *l)
+    CERASTES_REQUIRES(list(l))
+{
+  CERASTES_UNFOLD(list(l));
+  struct node *current = l->head;
+  CERASTES_INVARIANT(nodes(current))
+  CERASTES_DECREASES(cerastes_seq_len(node_values(current)))
+  while (current != NULL) {
+    CERASTES_UNFOLD(nodes(current));
+    struct node *oldCurrent = current;
+    current = current->next;
+    free(oldCurrent);
+  }
+  CERASTES_UNFOLD(nodes(current));
+  free(l);
+}
+
+typedef int fmap(int x);
+
+int plusOne(int x)
+{
+  if (x == INT_MAX) {
+    abort();
+  }
+  int tmp = x + 1;
+  return tmp;
+}
+
+void maprec(struct node *n, fmap *f)
+    CERASTES_REQUIRES(nodes(n) && f != NULL)
+    CERASTES_ENSURES(nodes(n) && cerastes_seq_len(node_values(n)) == cerastes_seq_len(cerastes_old_value(node_values(n))))
+    CERASTES_DECREASES(cerastes_seq_len(node_values(n)));
+
+void map(struct list *l, fmap *f)
+    CERASTES_REQUIRES(list(l) && f != NULL)
+    CERASTES_ENSURES(list(l) && cerastes_seq_len(list_values(l)) == cerastes_seq_len(cerastes_old_value(list_values(l))))
+{
+  CERASTES_UNFOLD(list(l));
+  struct node *head = l->head;
+  maprec(head, f);
+  CERASTES_FOLD(list(l));
+}
+
+void maprec(struct node *n, fmap *f)
+{
+  CERASTES_UNFOLD(nodes(n));
+  if (n == NULL) {
+    CERASTES_FOLD(nodes(n));
+  } else {
+    int newVal = f(n->value);
+    n->value = newVal;
+    struct node *next = n->next;
+    maprec(next, f);
+    CERASTES_FOLD(nodes(n));
+  } CERASTES_CHECK(1 == 0);
+}
+
+int main(void)
+{
+  struct list *l = create_list();
+  addFirst(l, 5);
+  addFirst(l, 10);
+  map(l, plusOne);
+  list_ith(l, 0); CERASTES_CHECK(1 == 0);
+  list_ith(l, 1);
+  dispose_list(l);
+  return 0;
+}

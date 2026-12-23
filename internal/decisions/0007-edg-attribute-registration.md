@@ -403,3 +403,15 @@ waiting for M5b's pin move. The tests: `tests/annotations/negative/prefix_contra
   the pin includes the series.
 
 *2026-10-20: milestone numbers follow the renumbering of 2026-10-20 (plan.md: old M4 → M5, M5 → M6, M6 → M4.5 for C and M7 for C++, M7 → M8).*
+
+## Amendment: a contract on a typedef of a function type (M4.7 Part E, 2026-12-22; decision 0076 items 1 and 12)
+
+The pin moved from `f6ef17b29e` to `0fb5ec0fc8`, the tip of the fork branch `cerastes-fntype` (record 0001, "Pin history"; the series is
+in `internal/upstream/attribute-registration.md` §5.16, audited by M4.7's Audit F). It lifts item 4's rule "never on a typedef" for one
+position and by a flag: an entity-attached attribute registered with `RAF_TYPEDEF_FUNCTION_TYPE` may also stand after the
+parameter list of the function declarator of a typedef declaration at file or namespace scope whose declared type is that function type.
+It stays on the routine type (`tk_routine`, location `al_post_func`, in written order), with item 6's parameter levels and result name; a
+later declaration of the typedef must repeat an equivalent list. Everything else stays error #1835. EDG's `attribute.h` defines the feature macro
+`EDG_TYPEDEF_FUNCTION_TYPE_ATTRIBUTES`; `src/backend/register_attributes.cpp` stops the build with an `#error` when it is
+missing. **What cerastes registers is unchanged by the pin:** the flag goes on `requires` and `ensures`, and not on `decreases`, in the
+commit that lands their reader (M4.7 Part B).

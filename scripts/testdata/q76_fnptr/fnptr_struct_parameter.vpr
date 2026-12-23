@@ -1,0 +1,136 @@
+// a structure passed by value: the dispatcher passes the aggregate of its copy's reads
+// expect: verified
+// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
+
+// the memory model (decision 0032 item 5, decision 0028 item 2): one value field and one flag field per cell type, the liveness cell
+field v_int: Int
+field d_int: Bool
+field lv: Bool
+
+// cerastes:domain-ok 0028
+domain Block {
+  function loc(b: Block, i: Int): Ref
+  function len(b: Block): Int
+  function block_of(r: Ref): Block
+  function offset_of(r: Ref): Int
+  function member(r: Ref, k: Int): Block
+  function parent_of(b: Block): Ref
+  function index_of(b: Block): Int
+  function lvloc(b: Block): Ref
+  // cerastes:axiom-ok 0033
+  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
+  // cerastes:axiom-ok 0034
+  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
+  // cerastes:axiom-ok 0035
+  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
+  // cerastes:axiom-ok 0036
+  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
+}
+
+// cerastes:trusted-contract allocation of a local of type struct pair: a fresh one-slot block whose members are blocks of length 1, every leaf uninitialized with full permission, and the block's liveness token (decision 0043 item 4)
+method alloc_struct_0_pair() returns (r: Ref)
+  ensures ((r != null) && (r == loc(block_of(r), 0))) && (len(block_of(r)) == 1)
+  ensures (((len(member(r, 0)) == 1) && acc(loc(member(r, 0), 0).v_int)) && acc(loc(member(r, 0), 0).d_int)) && (!loc(member(r, 0), 0).d_int)
+  ensures (((len(member(r, 1)) == 1) && acc(loc(member(r, 1), 0).v_int)) && acc(loc(member(r, 1), 0).d_int)) && (!loc(member(r, 1), 0).d_int)
+  ensures (lvloc(block_of(r)) == loc(block_of(r), (-2))) && acc(lvloc(block_of(r)).lv)
+  decreases _
+
+// C/C++ function type `int (struct pair)`: a function this unit did not convert
+// cerastes:trusted-contract a function this unit did not convert to `int (struct pair)`: another unit's proof
+method fnptr_ext_1(p_a0__0_m0: Int, p_a0__0_m1: Int, p_fp__1: Int) returns (res: Int)
+  requires ((-2147483648) <= p_a0__0_m0) && (p_a0__0_m0 <= 2147483647)
+  requires ((-2147483648) <= p_a0__0_m1) && (p_a0__0_m1 <= 2147483647)
+  ensures ((-2147483648) <= res) && (res <= 2147483647)
+  decreases _
+
+// C/C++ function type `int (struct pair)`: the dispatcher
+method fnptr_call_1(p_a0__0_m0: Int, p_a0__0_m1: Int, p_fp__1: Int) returns (res: Int)
+  requires ((-2147483648) <= p_a0__0_m0) && (p_a0__0_m0 <= 2147483647)
+  requires ((-2147483648) <= p_a0__0_m1) && (p_a0__0_m1 <= 2147483647)
+  requires p_fp__1 != 0
+  ensures ((-2147483648) <= res) && (res <= 2147483647)
+  decreases
+{
+  var v_a0__0: Ref
+  var v_fp__1: Int
+  var t__0: Ref
+  var t__1: Ref
+  var t__2: Int
+  var t__3: Int
+  v_a0__0 := alloc_struct_0_pair()
+  t__0 := loc(member(v_a0__0, 0), 0)
+  assert !((perm(t__0.v_int) != write) || (perm(t__0.d_int) != write))
+  t__0.v_int := p_a0__0_m0
+  t__0.d_int := true
+  t__1 := loc(member(v_a0__0, 1), 0)
+  assert !((perm(t__1.v_int) != write) || (perm(t__1.d_int) != write))
+  t__1.v_int := p_a0__0_m1
+  t__1.d_int := true
+  v_fp__1 := p_fp__1
+  if (v_fp__1 == 1) {
+    assert perm(loc(member(v_a0__0, 0), 0).v_int) > none
+    assert loc(member(v_a0__0, 0), 0).d_int
+    assert perm(loc(member(v_a0__0, 1), 0).v_int) > none
+    assert loc(member(v_a0__0, 1), 0).d_int
+    t__2 := f_first__2(loc(member(v_a0__0, 0), 0).v_int, loc(member(v_a0__0, 1), 0).v_int)
+    res := t__2
+    assert !((perm(loc(member(v_a0__0, 0), 0).v_int) != write) || (perm(loc(member(v_a0__0, 0), 0).d_int) != write))
+    assert !((perm(loc(member(v_a0__0, 1), 0).v_int) != write) || (perm(loc(member(v_a0__0, 1), 0).d_int) != write))
+    assert perm(lvloc(block_of(v_a0__0)).lv) == write
+    exhale ((acc(loc(member(v_a0__0, 0), 0).v_int) && acc(loc(member(v_a0__0, 0), 0).d_int)) && (acc(loc(member(v_a0__0, 1), 0).v_int) && acc(loc(member(v_a0__0, 1), 0).d_int))) && acc(lvloc(block_of(v_a0__0)).lv)
+    goto l_end
+  }
+  assert perm(loc(member(v_a0__0, 0), 0).v_int) > none
+  assert loc(member(v_a0__0, 0), 0).d_int
+  assert perm(loc(member(v_a0__0, 1), 0).v_int) > none
+  assert loc(member(v_a0__0, 1), 0).d_int
+  t__3 := fnptr_ext_1(loc(member(v_a0__0, 0), 0).v_int, loc(member(v_a0__0, 1), 0).v_int, v_fp__1)
+  res := t__3
+  assert !((perm(loc(member(v_a0__0, 0), 0).v_int) != write) || (perm(loc(member(v_a0__0, 0), 0).d_int) != write))
+  assert !((perm(loc(member(v_a0__0, 1), 0).v_int) != write) || (perm(loc(member(v_a0__0, 1), 0).d_int) != write))
+  assert perm(lvloc(block_of(v_a0__0)).lv) == write
+  exhale ((acc(loc(member(v_a0__0, 0), 0).v_int) && acc(loc(member(v_a0__0, 0), 0).d_int)) && (acc(loc(member(v_a0__0, 1), 0).v_int) && acc(loc(member(v_a0__0, 1), 0).d_int))) && acc(lvloc(block_of(v_a0__0)).lv)
+  goto l_end
+  assert false
+  label l_end
+}
+
+// C/C++ function `first`
+method f_first__2(p_q__0_m0: Int, p_q__0_m1: Int) returns (res: Int)
+  requires ((-2147483648) <= p_q__0_m0) && (p_q__0_m0 <= 2147483647)
+  requires ((-2147483648) <= p_q__0_m1) && (p_q__0_m1 <= 2147483647)
+  ensures ((-2147483648) <= res) && (res <= 2147483647)
+  decreases
+{
+  var v_q__0: Ref
+  var t__0: Ref
+  var t__1: Ref
+  v_q__0 := alloc_struct_0_pair()
+  t__0 := loc(member(v_q__0, 0), 0)
+  assert !((perm(t__0.v_int) != write) || (perm(t__0.d_int) != write))
+  t__0.v_int := p_q__0_m0
+  t__0.d_int := true
+  t__1 := loc(member(v_q__0, 1), 0)
+  assert !((perm(t__1.v_int) != write) || (perm(t__1.d_int) != write))
+  t__1.v_int := p_q__0_m1
+  t__1.d_int := true
+  assert perm(loc(member(v_q__0, 0), 0).v_int) > none
+  assert loc(member(v_q__0, 0), 0).d_int
+  res := loc(member(v_q__0, 0), 0).v_int
+  assert !((perm(loc(member(v_q__0, 0), 0).v_int) != write) || (perm(loc(member(v_q__0, 0), 0).d_int) != write))
+  assert !((perm(loc(member(v_q__0, 1), 0).v_int) != write) || (perm(loc(member(v_q__0, 1), 0).d_int) != write))
+  assert perm(lvloc(block_of(v_q__0)).lv) == write
+  exhale ((acc(loc(member(v_q__0, 0), 0).v_int) && acc(loc(member(v_q__0, 0), 0).d_int)) && (acc(loc(member(v_q__0, 1), 0).v_int) && acc(loc(member(v_q__0, 1), 0).d_int))) && acc(lvloc(block_of(v_q__0)).lv)
+  goto l_end
+  assert false
+  label l_end
+}
+
+// C/C++ function `reg`
+method f_reg__3()
+  decreases
+{
+  var v_p0__0: Int
+  v_p0__0 := 1
+  label l_end
+}

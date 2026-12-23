@@ -3403,6 +3403,293 @@ session: it reads nothing of `main` before its Merge M).
 - **The planning ran no spike** (nothing was built or run): each unknown is a Step 0 table of the plan. One cold
   read (a read-only agent): `internal/pending/s16/planning/cold-read.md`.
 
+## The planning of M4.7 (2026-12-21): questions 700 to 716
+
+The plan: `.claude/plans/m4-7-function-pointers.md`. Every option of 700 to 703, 715 and 716 was fail closed (a form
+that is not built stays refused at its C line); 714 says where it is not. The planning ran no spike or probe: the
+facts told with each question were read, not run.
+
+**Answered by the owner in the planning (the question dialog; two rounds):**
+- **700. Where may a function pointer stand?** Told: the two owed ports need one only as a parameter, an argument
+  and the callee of a call; the base plan was 4 sessions (likely 5) against the row's 1. *Options:* parameters,
+  arguments, locals, comparisons and calls (recommended, by the consumer rule); also structure members and globals
+  (the hole a user meets first; +1 session); also arrays of function pointers and function results (+2 sessions).
+  **The owner: arrays and results too.** *Where it applies:* the plan's §1, record 0076 items 9 to 11, Parts C and
+  R.
+- **701. What does M4.7 owe for `byref.c`?** Told: `nodes_filter(struct node **n, int_predicate *p)` requires
+  `*n |-> ?node &*& nodes(node, _)` and recurses on `&(*n)->next`; cerastes refuses a predicate instance over a
+  loaded place (record 0070 item 2), which concerns predicates, not function pointers; VeriFast's `filter.c` is
+  the same program one tutorial step earlier, with `nodes_filter` returning the new head. *Options:* `filter.c`'s
+  shape with the by-reference form pinned for M8 (recommended; no extra session); build the by-reference form
+  here (+1 session, likely 2); `filter.c`'s shape now and a flat row before M4.8. **The owner: build the
+  by-reference form.** *Where it applies:* items 13 to 16, Part N1; the port is `byref.c` whole.
+- **702. How does a contract say that a function pointer may be called?** Told: a function type is a typedef with
+  `requires` and `ensures`; the conversion of a function to that pointer type is where cerastes proves the
+  function meets the type's contract; the text also said that nothing is assumed, which 714 corrects. *Options:*
+  by type, nothing to write but `p != NULL` (recommended); a written atom `cerastes_callable(p)`, as VeriFast's
+  `is_int_predicate(p) == true`. **The owner: by type.** *Where it applies:* items 2 and 3.
+- **703. Where do the planning's documents go, and when does M4.7 start,** M4.6 session 10 running in
+  `.claude/worktrees/m4.6` and about to rewrite the handoff, `plan.md`, the status log and this file? *Options:* a
+  branch `m4.7` holding only new files, M4.7 starting after session 10 (recommended); the same branch, M4.7
+  session 1 starting beside session 10; the cleanup on `main` now. **The owner: the branch `m4.7`, session 1
+  beside session 10.** *Where it applies:* the plan's §0 (the shared machine limit, Merge M, the planning's
+  texts in `internal/pending/m4.7/planning/`).
+- **714. What is trusted about a pointer this file did not make?** (A correction of 702's text, after the
+  advisor's read.) Told: every function this file converts to a pointer type is proved by a dispatcher Silicon
+  verifies; a pointer can also come from another file; a closed list with no trust verifies a function that
+  takes a callback vacuously in a file that converts nothing to its type (unsound); another file can hand back a
+  pointer to one of this file's own exported functions, whose `static` locals the call would then miss (unsound
+  as first drafted). *Options:* one trusted method per function type, the exported functions with the type's
+  signature as possible targets whose `static` locals pass through the call, and a recursion through a possible
+  target refused (recommended; sound and fail closed); the same, but that recursion a stated limit (unsound in
+  principle for termination only, as record 0013 item 5's limit is; fewer refusals); a closed world with no
+  trusted method (unsound in principle for any file linked with others; a library file cannot be verified).
+  **The owner: the trusted method, the cycle a stated limit.** *Where it applies:* items 5 and 8; record 0013
+  item 5 widened; the Verifying page.
+- **715. A function that is only declared and takes or returns a function pointer** (the user's own callback API
+  split over files). Told: the draft refused it without having asked; it can be accepted by treating it as a
+  function that calls through the pointer type; `atexit`, `signal`, `qsort` and `bsearch` stay refused either way.
+  *Options:* refuse, home M6 (recommended); accept it here (+0.5 session). **The owner: accept it in M4.7.**
+  *Where it applies:* item 8, Part X.
+- **716. `&x` of a pointer local as the by-reference argument** (`push(&head, 1)`). Told: `byref.c` passes only
+  the address of a member; a list variable whose address is taken gets none of the predicate machinery today.
+  *Options:* build it as a second commit after the port (recommended; +0.5 to 1 session); pin it, home M8.
+  **The owner: build it, after the port.** *Where it applies:* item 17, Part N2.
+
+**Settled by the planner (704 to 713; one advisor read of the draft), for the owner's review.** Each is fail
+closed.
+- **704. The contract is written on a typedef of a function type**
+  (`typedef bool int_predicate(int x) CERASTES_REQUIRES(…) CERASTES_ENSURES(r, …);`), VeriFast's own form in
+  cerastes's grammar, by a fork series on today's pin merged into the fork's `cerastes` (as question 579 chose for
+  the ghost series; the upstream merge stays M5b's). The fork refuses it today (#1835). No form without a fork
+  change exists: a macro cannot make one declaration a typedef to an ordinary compiler and a contract carrier to
+  cerastes. *The owner's step:* one push of the fork, asked for in session 3.
+- **705. A function type without a contract** (a plain typedef, `bool (*)(int)`) has the empty contract and is
+  identified by its parameter and result types; a typedef with a contract is its own type. A function converted
+  to a plain type must need nothing. Follows record 0011 item 5 (a function with a body and no contract is
+  callable).
+- **706. The encoding.** A value is a number (0 null, a positive number per function the unit converts); the
+  proofs are the branches of a dispatcher the encoder writes and Silicon verifies; no Viper domain, axiom or
+  `inhale`. The dispatcher, not a bodiless method, because it is a function among the others: the implicit atoms
+  of `static` locals, the read-only groups and the cycle check see through it.
+- **707. A recursion through a pointer that this unit can see is refused** (a cycle through a dispatcher and an
+  implementer, or through a declared-only function and an implementer): the dispatcher has no measure and a
+  function type takes none. Home M8 (a measure on a function type).
+- **708. Categories.** A call through a pointer that may be null is `null-dereference`; a function that does not
+  satisfy the type it is converted to is the one new category, `function-type`, reported at the conversion with
+  the underlying row's text.
+- **709. `functions.c` without its predicate families** (the row's scope sentence): `fmap` has the empty contract,
+  `map` and `maprec` keep the length, the two value checks of `main` are in the port's "Left out"; a test written
+  for cerastes (`fnptr_map_plus_one.c`) keeps them with a contract type. **Not asked:** a pure application of the
+  pointer in a contract, which would replace the families, is M8.
+- **710. What is not built** (the plan's §1). Narrowings the owner was told of at the approval and may reopen: a
+  function type whose parameter or result is a function pointer; a predicate instance in a contract type's
+  contract (713); a `const` structure of function pointers (S15); a contract on a typedef of a pointer to a
+  function; markers and `owning` in a function type's parameter list.
+- **711. A `const` array of function pointers** is built on record 0075 item 11's read-only storage (answer 700's
+  dispatch tables are usually `const`); every other `const` function-pointer object is S15's.
+- **712. The port counts by `cerastes_seq_len`** of the value sequence, as `reverse.c`'s port does, so `nodes`
+  carries no bound clause and `nodes_filter` states no count.
+- **713. A contract type's contract follows the rules of a contract on a function without a body** (no predicate
+  instance: record 0069 item 4; rule P: record 0037 item 12; record 0052 item 2a), because the trusted method
+  assumes it (the advisor's read).
+
+**The advisor's read of the draft** (`internal/pending/m4.7/planning/advisor-read.md`): twelve findings; the two
+unsound ones (a function of this unit handed back by another; the rule set of a type's contract) are 714 and 713;
+the others changed the plan's P94 and S62 tables, its session 1, its §0 and its audits.
+
+## M4.7 session 1 (2026-12-21): questions 717 to 722
+
+*(Numbered on from the planning's 700 to 716. The advisor's call 1: `internal/pending/m4.7/s1/advisor-report-1.md`; the
+points as the orchestrator raised them: `record-open-points.md` beside it.)*
+
+**Open, the owner's** (in full in `internal/handoff.md` §8):
+- **717. A `static` local that a function called back by name can change** (unsound in principle today, older than this
+  row). *Recommendation:* close it in Part X, for every unit; unanswered when Part X starts, that is built (fail closed), but a test's `expect:` line waits for the owner.
+- **718. One `expect:` line outside the plan's Flips** (Part C; fail closed). *Recommendation:* F4 gains `forall_reject_form_pointer_global.c`. No timer default: it is the owner's (invariant 1), needed before Part C's commit.
+- **722. Two forms nobody asked about** (fail closed): a `const` local or parameter that is a function pointer, and a
+  user predicate over a structure with a function-pointer member. *Default:* both stay refused, as record 0076 is filed (S15, M8). *Recommendation:* accept the first in Part A, on the owner's answer.
+
+**Settled with the advisor at record 0076's filing, for the owner's review:**
+- **719. Which `static` locals a call through a pointer may change** (record 0076 item 8). The owner's answer 714 named
+  "an exported function of this unit with the type's signature". Two programs verified wrongly under that rule although
+  every unit was verified and no assumption was broken: a callback of ANOTHER type registered earlier (`set_hook(cb)`,
+  then a call through a different pointer whose foreign target calls the hook), and an exported function of another
+  signature that the foreign target calls by name. **Settled:** the escaped functions, that is every function the unit
+  converts to a pointer and every exported function with a body (`main` apart), pass their `static` locals through
+  every call of a pointer; every declared-only function (vlibc's apart) passes those of the converted ones. Fail
+  closed; it widens 714 and narrows nothing; no program without a function pointer changes. *Alternative:* the narrower
+  rule with the two flows as stated limits (a wrong program verifies).
+- **720. The message of a function that does not satisfy a type** (item 5): "`f` does not satisfy `K`: [<the row's
+  category>] <the row's own message>", one note (the clause that fails). The lint reads the category back from the
+  bracket, and a test may state it: `expect: error function-type:<row category> @ L<n>` (a new spelling of the
+  harness's grammar, built in Part A). No soundness content. *Alternative:* the bare category, which leaves the lint's
+  category rules blind inside a dispatcher and 31 different errors with one name.
+- **721. What the readers take** (items 1 and 4). A function's name may be an operand of `==` and `!=` in contracts,
+  `check`s and loop invariants (it makes the function an implementer); the type is read from each declaration's own
+  spelling and compared across a function's parameters and result and a variable's declarations (the front end's
+  composite type loses a typedef and its contract); `K p` as a parameter is `K *p`; a contract on a typedef that has
+  `cerastes_seq`'s shape is refused; C's compatible enumeration types are not taken as equal. Fail closed.
+- The fork's redeclaration rule is stricter than a function's (record 0076 item 12): a later declaration of the typedef without the list is an error too. Accepted by the orchestrator alone; fail closed.
+- `range_reject_function_pointer.c` (F5) changes in Part A, not Part R (its parameter's type is what refuses it today):
+  inside the Flips' pre-approval; the orchestrator, with the advisor.
+
+## M4.7 session 2 (2026-12-21): session 1's open questions (answered by the owner in the handoff's §8)
+
+- **717: (a).** The hole of a `static` local that a function called back by name can change is closed in Part X
+  (session 3): a function that is only declared (vlibc's apart) carries the `static` locals of every escaped function,
+  exported ones included (record 0076 item 8, amended). The programs whose Viper changes are listed by rule before the
+  code; an `expect:` line among them is the owner's.
+- **718: (a).** F4 gains `tests/memory/negative/forall_reject_form_pointer_global.c`: its `unsupported_type @ L17` goes
+  when Part C lands, `forall_function @ L20` stays.
+- **722, a `const` local or parameter that is a function pointer: (a).** Accepted in Part A (record 0076 item 2,
+  amended; every other `const` object that is not an array stays S15's).
+- **722, a user predicate over a structure with a function-pointer member: (b).** Built in Part C (session 5; record
+  0076 item 9, amended); session 2 sizes it and tells the owner.
+
+**Settled with the advisor in session 2** (`internal/pending/m4.7/s2/advisor-report-1.md`), for the owner's review:
+- **723. Record 0076 item 8's first two bullets in Commit 1** (fail closed; a deviation from the plan's split, no change
+  of the record). The escaped functions, and their `static` locals' atoms on the trusted method, the dispatcher and every
+  caller through a function type, are built in Part A, not Part X. Without them Commit 1 would verify a wrong program (an
+  exported function sets its `static` local, calls through a pointer and checks the local), and items 5 and 7 of the
+  record could not both hold. Part X keeps the declared-only functions (717's half; a function pointer in the signature
+  of one). *Alternative:* the plan's split, a committed state that verifies a wrong program.
+- **724. Part X may follow Commit 1 in the same session**, under gates read at the split point: Commit 1 landed by about
+  hour 6; no compaction; the existing programs that Part X changes listed by rule before its code, an `expect:` line
+  among them being the owner's; a fresh auditor; if Part X cannot land, the session closes on Commit 1. No soundness
+  content.
+- **725. The one `expect:` line that 717's fix changes: (a), the owner, 2026-12-21** (asked in the session at 22:24 New York
+  time, answered the same evening). A `static` local that owns heap memory and whose address a contract of this file hands
+  out (`return &s;` under `ensures(r, owns(*r))`) is refused at its declaration when a function without a body, or the
+  trusted method of a function type, carries its atom: a caller in another file may write it while it holds the atom, and
+  nothing here proves what it owns afterwards. `tests/memory/negative/owning_field_cover_fresh_leak.c` becomes `rejected
+  cerastes-unsupported_declaration @ L20`; a new test, the same program with `pick` declared `static`, keeps the leak the
+  old line pinned. **The refusal goes by type, wider than the question's text said** (told to the owner the same evening;
+  his answer: "Ill follow your recommendation on how to proceed"): any function of the file, a declared-only one too,
+  whose contract hands out a structure of the local's type makes the local refused, whether or not its own address is
+  handed out; without it the lowering would drop the block of such a structure's field and a caller's leak would go
+  unreported. The twin also renames `user` to `main` (an exported `user` reaches `pick`). *Not taken:* (b) accept it and state the trust on the page (two files that each verify can free one
+  block twice); (c) leave the shape as it is today (717's hole stays for it). The rest of the question was settled with
+  the advisor (`internal/pending/m4.7/s2/advisor-report-2.md`): for every other `static` local record 0054's rows for
+  contracts without a body are not drawn (record 0076 item 8).
+- **726. Two files can hold one `static` structure: (b) now, with (c) as the fix's home** (the owner, 2026-12-22, written in the
+  handoff: "b now with c as the fix home"). Unsound today, older than this row: a function hands out the address of its `static` local (`return &v;` under
+  `ensures(r, owns(*r))`), and a file that only declares it proves that two calls return two objects; in the defining file a
+  parameter under `owns` is taken to be another object than the one the function returns. The page "Verifying a program"
+  (the single-unit assumption) states the gap and the ways around it (M4.7 session 3); the fix is M6's contract manifest, in which
+  the contract says "the same object each time". *Not taken:* (a) refuse such a function when its name has external linkage
+  (about 18 `expect:` lines).
+- **727. A leak that is not reported beside an `owning` parameter of a function without a body: a side session** (the owner,
+  2026-12-22, written in the handoff: "Side session that can be combined with the side session that S11 asked for. I will handle
+  this"). Unsound today, older than this row; the proposed fix is (a) of the question: the lowering keeps the clause that
+  hands over `*r`'s block when a function without a body does not cover it (program and control:
+  `internal/pending/m4.7/s2/probes/q727_p2.c`, `q727_p2_control.c`; `git show d38b89dc:internal/handoff.md` §8 has the full text).
+- **728. Which `static` locals cover the output of a function without a body** (settled with the advisor after Audit X;
+  `internal/pending/m4.7/s2/advisor-report-4.md`, `auditor-report-3.md`). Audit X found a wrong program that verifies, on
+  Commit 1 too: a declared-only function returns a pointer to a part of a `static` structure whose address an exported
+  function hands out. **Settled:** only a local that a function with a body **hands out** (by the lowering's own test) covers
+  an output of a method without a body, and such a local is refused at its declaration unless every output that could be it
+  or a part of it is covered in full (record 0076 item 8, (A) to (C)). It closes the found program, a second form reached
+  through a load and a read-only form, and takes back most of what the first form of Part X rejected (`p = get(); put(p);`
+  beside any `static int` counter). Sound by argument (a permission on a carried `static` local leaves the unit only through
+  a covered output of a verified body), with a second audit round as its gate. *Alternative:* the first form with one more
+  refusal: as sound, and it rejects many ordinary programs.
+- **729. `static struct state st; init_state(&st);`** with `init_state` only declared: an error at the call after 717's
+  fix, needed for soundness (the other unit may call back while it holds `*p`; no contract can tell it that the call writes
+  `*p`). The way out is a file-scope variable. The owner was told on 2026-12-21, after his answer to 717, since the price he
+  was given then did not name it.
+- **730. Audit X's two other findings** (fail closed). Two `static` locals of one type that both cover one output ended in an
+  internal error, for a function with a body before this row too: fixed (`lower.cpp`; no existing test's Viper has the
+  shape). No answer in minutes for two `owning` `static` locals over two declared-only calls that each hand back an owned
+  object: stated (the same with the ownership written by hand).
+- **731. Integer types of one width in rule (C)** (settled with the advisor for enumerations before Commit 2; widened by the
+  orchestrator on Audit X's fourth round). C converts `enum color *` to `int *` without a cast, and gcc's default flags take
+  `return where();` from `int *` to `unsigned *` without a diagnostic, so a function of another file may return a handed-out
+  local under the other type; a wrong `check` verified, before this row too. **Settled:** the rule's type test reads any two
+  integer types of the same width as one type, and refuses the local. Fail closed; refusal only.
+- **732. Two changes made after Audit X's second round by the orchestrator, read by its third** (nothing blocking): record 0045
+  item 5's pairwise assert is not drawn for a contract without a body where one site is rooted at a `static` local (else a
+  declared contract that was accepted before became an error beside any `static` local of the type); and the amount lent at a
+  call that takes an object for good leaves out the caller's own share of the `static` locals it holds (else every
+  `obj_delete(p)` beside a `static` counter was a false error). Sound: the first by the argument of 728, the second because
+  every row of an amount is asserted.
+
+**M4.7 session 3** (2026-12-22), for the owner's review. 733 and 734: settled with the advisor
+(`internal/pending/m4.7/s3/advisor-report-1.md`); 735, 737, 739: by the record or the orchestrator, confirmed by the advisor
+(`advisor-report-2.md`); 736: by the record and two audit rounds; 742 and 743: settled with the advisor (`advisor-report-3.md`); 738 and 740:
+the owner's, open. 741 is not used. The next numbers are 744 to 749, then 800 (750 to 785 are S11's and S16's).
+
+- **733. Part B (contract types, the plan's session 4) may open in session 3** once Commit 3 (the pin) has landed, under gates:
+  Merge M first if `main` holds M4.6's close; Commit 3 by about hour 5; no compaction; Audit F and P94 (d) without an open
+  blocking item; nothing of Part B in Commit 3; the advisor before Commit 4; one full check, after the last code change; if Part
+  B cannot land by about hour 10, the session closes on Commit 3. No soundness content.
+- **734. P94 (d) runs before the fork series is merged**, not as Part B's first step: a finding after the merge would cost the
+  suites, a second merge and a second pin. No soundness content.
+- **735. Two function typedefs of one name, one of them with a contract, in C++** (fail closed; the branch record 0076 item 12
+  already named, so not put to anybody). A using-declaration or a using-directive can make two typedefs of one name and one
+  function type a single name, and the declaration then shows one of them: a written `requires` would be dropped without a word.
+  cerastes refuses such a pair at the second declaration, used or not. *Price:* two unrelated namespaces that give one name to one
+  signature, one with a contract, are refused though nothing merges them; rename one. *Alternative:* the front end compares the
+  lists where lookup merges: exact, one more fork commit with its suites and audit.
+- **736. Two structures without a tag in rule (C)** (a wrong program verified, before this row too; found by Audit F's point 5,
+  which record 0076 item 8 had left open for it; settled by the record and the audit's proposal, refusal only). `typedef struct {
+  int v; } A;` and `typedef struct { int v; } B;` are two types in one file, and C calls both compatible with one structure without
+  a tag in another file, so a function defined there may return this file's `static A` as a `B *` with no cast and no diagnostic from
+  gcc or clang; a `check` that the two objects are apart verified and is false when the program runs. **Settled:** the type test of
+  rule (C) reads two structures as one when neither has a tag, or both have the same tag, and their members correspond, in C++
+  too (a C++ file with `extern "C"` functions beside a C file verified the same wrong program); the
+  `static` local is then refused at its declaration (`cerastes-unsupported_declaration`: declare it at file scope). *Alternative:* any
+  two structures without a tag count as one: simpler, and it refuses more.
+- **737. Which `static` locals cover what a call through a contract type returns** (fail closed before and after; what can be proved
+  changes, not what is assumed). The dispatcher has a body, so 728's rule ("only a handed-out local covers") did not reach it: a
+  call through `typedef int *make_fn(void) CERASTES_ENSURES(r, r != NULL && cerastes_owns(*r));` beside any `static int` counter left open whether the result
+  is the counter, and `p = make(); put(p);` was a false error, the shape that 728 took back for declared functions. **Settled:** the
+  dispatcher's outputs are covered by handed-out locals only; Silicon proves the dispatcher's body against the wider promise. Read by Audit B.
+- **738. The type a function defined elsewhere returns** (unsound where the trust is broken, as before this row; stated). Rule (C)
+  goes by the types C calls compatible across files. A function of another file can also return this file's `static A` as another
+  structure through a `void *`, with no cast and no diagnostic; clang (not gcc) then lets the two alias. **The owner's, open** (`internal/handoff.md` §8). Built meanwhile, as before the row: the page says that such a
+  function is trusted to return an object of the type it declares; cerastes refuses the function where it verifies that file.
+  *The other option:* refuse every handed-out `static` local beside any output of a function without a body that the
+  cover does not list exactly, whatever its type: closed; it refuses most files that hand one out and changes existing `expect:` lines.
+- **739. After Commit 4, session 3 runs only Part C's preparation** (settled with the advisor): the spike S62 (b), Part C's tests written outside
+  the tree, F4's list by rule, while the full check runs on Commit 4; no code; Part C opens session 4. No soundness content.
+- **740. Small forms of function pointers that are refused today** (fail closed). **The owner's, open** (`internal/handoff.md` §8): strings in a contract type's
+  contract (half a session), a C++ `auto` function-pointer local (about 20 lines), and more than `p->cb != NULL` in a user predicate. Default: refused.
+- **742. The spike S62 (b) is inside the plan's table** (fail closed: time, no verdict). The index of a `const` table splits, and neither the new cell kind nor the dispatcher
+  adds time over the same program with integers; items 9 and 10 are built. The table's 10 s bound was read on a loaded machine only: session 4 first runs six of the spike's
+  programs on a quiet one, and a function-pointer shape over 10 s that its integer twin does not match goes to the owner. A local `const` table of 16 takes 37 s with
+  integers too (record 0075's cost, found here).
+- **743. Defaults for Part C** (fail closed, each): (a) the row's own pins `fnptr_fence_global.c` and `fnptr_fence_pointer_to_pointer.c` become `error` tests with their
+  pre-registered lines; (b) a `const` function-pointer object whose address is taken stays refused, by a refusal of its own, at every `const` cell Part C opens (S15's); (c) rule
+  (C) of record 0076 item 8 reads **two function types as one when their result types are one by the test, whatever their parameter lists**, in C++ too: `int (*)(void)` and
+  `int (*)(int)` are each compatible with a C17 file's `int (*)()`, which returns one as the other without a cast. *Alternative:* C17's exact rule: closed too, more code; (d) a
+  predicate's value clause over a function-pointer member is `p->cb != NULL` only (the rest is 740's third line).
+
+**M4.7 session 4** (2026-12-22/23), for the owner's review. 740: the owner's. 744: by the orchestrator, fail closed as far as this file goes.
+
+- **740. Small forms of function pointers** (fail closed; the three forms are in session 3's entry). **The owner, 2026-12-23: "Follow recommendation"**, that is
+  (a): `auto` in C++ with Part C; strings in a contract type's contract in a commit of their own after it (half a session); `p->cb == NULL`, `p->cb == f` and a getter that returns the
+  callback, in a user predicate, sized with 722 (b) and asked again.
+- **744. A typedef of a function *pointer* declared twice, once over a contract type** (`typedef int (*FP)(int); typedef first_fn *FP;`). **Fail closed inside one file; between two files the same trust as any
+  declaration they share** (M6's manifest): C calls the two one type, the front end keeps the first declaration, and nothing in the IL shows the second. With the plain type first, `first_fn`'s contract is asked of nobody who uses `FP` in this file (a call `p(-5)` against `requires(x > 0)` verifies); every use in the file
+  reads the one type, so nothing false about the file is proved, but a file that meets the two declarations in the other order reads the contract. Older than Part C (Commit 4 carries it). A *function* typedef declared twice with and without the contract is an error of the front end since the fork series
+  (`build/m4.7/s4/orch/al1.c` to `al3.c`: #3607); two contract types behind one pointer typedef are the same case. **The owner, 2026-12-23: (b)**, a diagnostic in the EDG fork refuses the second declaration (handed to M5b's fork session, which was live). Built meanwhile: a stated limit (record 0076 item 9; the page), with two must-fail tests, one per order.
+- **745. A contract type cannot own the structure it is a member of** (`struct w; typedef void cb_fn(struct w *self) CERASTES_REQUIRES(cerastes_owns(*self)); struct w { cb_fn *cb; };`; fail closed: "incomplete type", a front-end error, older than this row for declared functions). **The owner, 2026-12-23: (b)**, the fork
+  lets such a place stand in a contract when its structure is completed later (handed to M5b's fork session). Built meanwhile: stated on the page with the way around (the state in a structure of its own) and a pin, `tests/annotations/negative/fn_type_contract_owns_incomplete.c`, which flips when the pin of EDG moves to that commit.
+- **746. Fences for one commit** (no soundness content; the advisor, call 1): three refusals that the predicate commit lifts (a node that holds a callback, a node's `owning` payload, a user predicate over such a structure) are pinned in Commit 5 as the row's own fences and retired by the next
+  commit, so that no committed state has a refusal nothing tests.
+- **747. A call of a function without a contract that takes a structure** (**unsound before the fix, on `main` too, since November 2026**, decision 0043; found by the audit of the grants rule). `void touch(struct pt *p);` with no contract could be called, and the caller kept what it knew:
+  `a.x = 1; touch(&a); CERASTES_CHECK(a.x == 1);` verified. The same with a structure passed by value (the caller kept its globals' values) and with a parameter marked `not_invalidating` alone. Records 0006 item 6 and 0011 item 5 refuse every such call (`call_without_contract`), and so does the page; functions that cerastes reads early
+  (a structure in the signature, a marker) skipped the test. **The owner's, asked on 2026-12-23** (05:06Z, with 13 tests); no answer within 15 minutes; built as recommended: (a) the test at every call, a commit of its own that also applies to `main` alone. What
+  counts as a contract: a `requires`, an `ensures`, a declaration not to return, an `owning` parameter (0040 item 3) or an `owning` function (0047 item 5: it is an `ensures`); a marker on a parameter is none by itself (0042 item 4: it needs its `owns(*p)` clause). The helpers of 11 existing tests get the contract `CERASTES_ENSURES(true)`; no `expect:` line and no line number changes. *Not taken:* (b) an
+  empty contract for such a declaration, with everything the call could reach forgotten (new machinery; the pages say the call is refused); (c) stating the hole.
+- **742, the condition of its answer read** (no soundness content): the six programs, `pred` and `list` ran again on the new workstation, beside another session's provers (the machine was never quiet): no function-pointer shape takes over 10 s
+  that its integer twin does not match (`internal/pending/m4.7/s4/test-mutator-report-2.md`). Nothing for the owner.
+- **748. What a foreign function can call back goes by its contract** (termination only; no memory fact changes: the emitted Viper is the same). Audit C found a recursion that closes through another function type's trusted method and was reported verified; the fix counted every function type that a signature
+  leads to, and then refused ordinary C: an operation of a table that calls a sibling (`return o->status(d);`), though the sibling's contract does not let it read the table. **Settled** by the orchestrator, confirmed by the advisor (call 2): a function pointer counts when it lies in an object that the contract
+  lets the callee read, or is passed by value (record 0076 item 8). **The trust it rests on:** a function of another file reads nothing its contract does not name, the trust every contract without a body has (747's default uses it too); the page "Verifying a program" says it. *Not taken:* leave the refusal
+  pinned (home M8): it narrows your answer 700 for tables of operations.
+
 ## S16 session 1 (2026-12-22): settled during the session, for the owner's review
 
 **Settled by the advisor** (reports in `internal/pending/s16/s1/`):
@@ -3535,6 +3822,26 @@ changes in M5b's three fork sessions):
   mixed set in cerastes today, so nothing is open before that refusal is lifted.
 - **The planning ran no spike and built nothing.** One cold read (a read-only agent):
   `internal/pending/m5b/planning/cold-read.md`, with what the plan did with each finding.
+
+## M4.7 session 5 (2026-12-23): Merge M of S16, Part R
+
+- **749. A pointer to `const` function-pointer cells: may a `const` table be passed to a function? The owner's (a), 2026-12-23: yes.** Fail closed before (refused by question 743's default, now changed on this point). `K *const *` is a type
+  of a parameter and of a local; a `const` table decays to it for a read range, as record 0075 item 11's `const` integer arrays decay to `const int *`. A commit of its own after Commit 6, with its own audit; the pin `fnptr_cell_reject_pointer_to_const_cell.c` flips as far as its form opens (his answer covers that line). Every other `const` cell of question 743 stays S15's.
+- **800. A callback type whose parameter is a table (`step_fn **t`) or a pointer to `const` callbacks (`step_fn *const *t`).** Fail closed (refused, `unsupported_type`, with a pin). Asked on 2026-12-23 (push, text, 15 minutes), no answer: the default (b), refused, home M8, **for your review**. Opening it: about ten lines in the reader, a check, 4 to 6 tests, a short audit.
+- **801. Two lists in one contract that may both be empty.** Fail closed. `nodes(*a) && nodes(*b)` (a list held through a pointer, record 0076 item 13) is refused beside a second instance; `nodes(a) && nodes(b)` over two plain parameters is accepted and gives a false `permission` error where both can be empty, since cerastes asks for `a != b` there (a loop invariant counts them right since record 0074 item 10). Asked on 2026-12-23 (push, text, 15 minutes), no answer: the default (a), both stay
+  as they are, home M8, **for your review**. Spiked this session (`internal/pending/m4.7/s5/il-analyst-c-report-1.md`): the counting verifies `append(struct node **a, struct node **b)` with both empty, and every wrong twin fails. My recommendation was (b): build it for both forms after Part N1 (about 60 lines in the lowering, 60 to 100 in the lint, 6 to 8 tests, an audit of its own; it changes the Viper of existing programs with two lists and turns two pinned false alarms into verified programs).
+- **802. `cerastes_owns(*n)` alone in one clause list where the other list holds the list at `*n`** (settled by the advisor on 2026-12-23, session 5, as a correction of its own earlier ruling of the same day; for your review). It accepts a form, sound by argument and read by Audit N: a function may make a list through a pointer to its first link, or give one up. Without it
+  neither could be written, and the plan names the form ("in `requires`, `ensures` and both", section 6). Record 0076 item 13.
+
+**The owner's answers after the last commit** (2026-12-23, 19:47Z, written into the handoff's §8; the questions in full: `git show ca7cabbf:internal/handoff.md`). His message: "I have answered each of the questions. I think we can
+consider fixing all of these as another session of M4.7 or two before we move onto 4.8". So the row gets one or two more sessions; their input: `internal/notes/m4.7.md`, "For sessions 6 and 7".
+
+- **738** (a function of another file returns the wrong object through a `void *`; **unsound where that file breaks the trust**): **"Fix it now".** The question's fix was (b), a refusal that changes existing `expect:` lines: those are listed for him first.
+- **801** (two lists in one contract that may both be empty; fail closed): **"a"**, both forms stay as they are. It conflicted with his 803 (b), whose text builds 801's (b) with it, and with "all of these": asked again the same day ("Should 801 be built together with 803?"). **His answer: "Yes becuase now it seems more pertinent"**: (b), both forms are built with 803. The two tests that pin the false alarm go to him before their `expect:` lines change.
+- **803** (`push(&head, -1)`, `push(&head, i - 1)`, `push(&head, p->v)`; a list built by `push(&head, i)` in a loop; fail closed): **"b"**, built before M4.8.
+- **800** (a callback type whose parameter is a table of callbacks; fail closed): **"b"**, built.
+- **740, the third form** (what a predicate says about a callback: `== NULL`, `== f`, a getter that returns it; fail closed): **"c"**, all three.
+- **789** (three calls of a function without a body on real cells take two minutes; no soundness content): **"a"**, the fix stays.
 
 ## M5b session 1 (2026-12-23; numbers 1010 on)
 

@@ -46,7 +46,8 @@ bool fits(__int128 v, const Type& t)
 {
     // An enumeration's values are its value range, not its bits (decision 0018): left "unknown" here, which only makes a
     // `DoOnce` condition unknown (accepted, and guarded by lowering).
-    if (!t.is_int() || t.int_type->bits > 64 || t.int_type->is_enum)
+    // (nor has a pointer to a function a range: record 0076)
+    if (!t.is_int() || t.int_type->bits > 64 || t.int_type->is_enum || t.int_type->is_fn)
     {
         return false;
     }
@@ -1249,6 +1250,1373 @@ private:
     const std::vector<Clause>* list_ {nullptr};
 };
 
+// ---- function types (record 0076 items 2 to 7) ---------------------------------------------------------------------
+
+// Whether `t` is a pointer to a function type: an `Int` of an IntType with `is_fn`
+bool fn_int(const Type& t)
+{
+    return t.is_int() && t.int_type != nullptr && t.int_type->is_fn;
+}
+
+// Whether `t` is, or leads to (a pointee, an element), a pointer to a function type; a structure's members are checked where the structure is
+bool holds_fn(const Type& t)
+{
+    if (t.is_int())
+    {
+        return fn_int(t);
+    }
+    if (t.is_ptr())
+    {
+        return t.pointee != nullptr && holds_fn(*t.pointee);
+    }
+    if (t.is_array() || t.is_seq())
+    {
+        return t.element != nullptr && holds_fn(*t.element);
+    }
+    return false;
+}
+
+// Whether a value of `t` holds a pointer to a function by value: the type itself, an element of an array or a member of a structure at any depth, never what a pointer leads to
+bool holds_fn_value(const Type& t, int depth = 0)
+{
+    if (t.is_int())
+    {
+        return fn_int(t);
+    }
+    if (t.is_array() || t.is_seq())
+    {
+        return t.element != nullptr && holds_fn_value(*t.element, depth + 1);
+    }
+    if (!t.is_struct() || t.struct_type == nullptr)
+    {
+        return false;
+    }
+    // (a structure cannot hold itself by value: the depth bounds a defective program)
+    if (depth > 64)
+    {
+        return true;
+    }
+    return std::any_of(t.struct_type->members.begin(), t.struct_type->members.end(),
+                       [depth](const StructMember& m)
+                       {
+                           return holds_fn_value(m.type, depth + 1);
+                       });
+}
+
+// The typing rule of pointers to functions and the shape of the two synthesized functions of a type (record 0076 items 3 and 5), checked before every other rule:
+// the other rules read an `is_fn` value only in the positions accepted here.  Every rule names what it accepts.
+class FnRules
+{
+public:
+    FnRules(const Program& p, std::vector<Diag>& diags) : prog_(p), diags_(diags)
+    {
+        for (const Function& f : p.functions())
+        {
+            functions_.insert(&f);
+        }
+    }
+
+    // Whether the program holds anything these rules are about
+    static bool applies(const Program& p)
+    {
+        if (!p.fn_types().empty())
+        {
+            return true;
+        }
+        for (const Function& f : p.functions())
+        {
+            if (f.fn_dispatch != nullptr || f.fn_ext != nullptr)
+            {
+                return true;
+            }
+            for (const std::vector<Clause>* clauses : {&f.requires_, &f.ensures_, &f.decreases_})
+            {
+                for (const Clause& c : *clauses)
+                {
+                    if (c.fn_nonnull)
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    // A function declared here and defined in another unit: no body, its contract trusted, neither a specification function nor a method of a function type
+    static bool declared_only(const Function& f)
+    {
+        return f.body == nullptr && !f.trusted_reason.empty() && !f.pure && !f.predicate && !f.lemma &&
+               f.fn_dispatch == nullptr && f.fn_ext == nullptr;
+    }
+
+    void run()
+    {
+        types();
+        if (!diags_.empty())
+        {
+            return;
+        }
+        for (const NamedConst& c : prog_.named_consts())
+        {
+            constant_rule(c);
+        }
+        for (const Global& g : prog_.globals())
+        {
+            global_rule(g);
+        }
+        for (const Function& f : prog_.functions())
+        {
+            function(f);
+        }
+        synthesized();
+    }
+
+private:
+    enum class Mode
+    {
+        Code, // code, an annotation or a contract: a value may stand
+        NoValues // a measure, a constant, an initializer of static storage, a specification function: no value of a function type
+    };
+
+    void err(const SrcLoc& loc, std::string reason)
+    {
+        diags_.push_back(Diag {loc, std::move(reason)});
+    }
+
+    // ---- the types ----
+
+    // The K of the `is_fn` type `t`: a type of this program whose value type `t` is (null: a defect of the builder)
+    const FnType* type_of(const IntType* t) const
+    {
+        for (const FnType& k : prog_.fn_types())
+        {
+            if (k.value_type == t)
+            {
+                return t->fn == &k ? &k : nullptr;
+            }
+        }
+        return nullptr;
+    }
+
+    void types()
+    {
+        int next {1};
+        for (const FnType& k : prog_.fn_types())
+        {
+            if (k.id != next++ || k.c_name.empty() || !k.loc.known() || k.value_type == nullptr ||
+                !k.value_type->is_fn || k.value_type->is_enum || k.value_type->fn != &k)
+            {
+                err(k.loc, "a function type whose number, name, position or value type is wrong (record 0076)");
+                continue;
+            }
+            bool higher {holds_fn(k.ret)};
+            for (const Param& p : k.params)
+            {
+                higher = higher || holds_fn(p.type);
+            }
+            if (higher)
+            {
+                err(k.loc, "a function type whose signature mentions a pointer to a function (record 0076: M8)");
+            }
+            std::set<const Function*> seen;
+            for (const FnType::Implementer& i : k.implementers)
+            {
+                if (i.f == nullptr || functions_.count(i.f) == 0U || i.number <= 0 || !i.site.known() ||
+                    !seen.insert(i.f).second)
+                {
+                    err(k.loc,
+                        "an implementer of `" + k.c_name +
+                            "` that is no function of the program, twice listed, or without a number or a conversion site (record 0076)");
+                    continue;
+                }
+                const Function& f {*i.f};
+                if (f.fn_dispatch != nullptr || f.fn_ext != nullptr || f.pure || f.predicate || f.lemma ||
+                    f.deallocates || f.noreturn || f.allocator != Allocator::Platform || i.f == prog_.entry() ||
+                    (f.body == nullptr && f.trusted_reason.empty()))
+                {
+                    err(i.site,
+                        "`" + f.c_name +
+                            "` is converted to a pointer to a function and is no function a call through one can run (record 0076 item 4)");
+                }
+                bool same {f.ret == k.ret && f.params.size() == k.params.size()};
+                for (size_t p {0U}; same && p < k.params.size(); ++p)
+                {
+                    same = f.params[p].type == k.params[p].type;
+                }
+                if (!same)
+                {
+                    err(i.site, "`" + f.c_name + "` is converted to a pointer to `" + k.c_name +
+                                    "`, and its parameters and result are not that type's (record 0076 item 4)");
+                }
+                // one number per function, one function per number, whatever the types (record 0076 item 2)
+                const auto by_f {number_of_.emplace(i.f, i.number)};
+                const auto by_n {function_of_.emplace(i.number, i.f)};
+                if (by_f.first->second != i.number || by_n.first->second != i.f)
+                {
+                    err(i.site, "two numbers for one function, or one number for two (record 0076 item 2)");
+                }
+            }
+        }
+    }
+
+    // ---- where a pointer to a function may be stored (record 0076 items 9 and 10) ----
+    // A member, a global, a `static` local, a local or parameter whose address is taken, a pointee and an element of an array (of them, of structures that hold one by value or of
+    // arrays of them: item 10) are storage like any other.  A sequence holds none: `Program::seq_of` builds no sequence of a pointer to a function (or of a structure).
+
+    void constant_rule(const NamedConst& c)
+    {
+        if (holds_fn(c.type))
+        {
+            err(c.loc, "the constant '" + c.c_name + "' is a pointer to a function (record 0076: M8)");
+        }
+        value_free(c.init);
+    }
+
+    // The initial value of one object of type pointer to a function (record 0076 item 9), a scalar global's or a leaf's: the number of a function converted to the type or null, as a
+    // constant of exactly that type with `value` equal to it (nothing written: `value` "0"), or unknown (record 0041 item 3; what is written may stand).  Never `Null` or `Addr`.
+    void fn_initial(const SrcLoc& loc, const std::string& name, const Type& type, GlobalInit kind, const Expr* init,
+                    const std::string& value, const Global* target)
+    {
+        if ((kind != GlobalInit::Value && kind != GlobalInit::Unknown) || target != nullptr)
+        {
+            err(loc, "the initial value of " + name +
+                         ", a pointer to a function, is neither a function, null nor unknown (record 0076 item 9)");
+            return;
+        }
+        const bool known {kind == GlobalInit::Value};
+        if (init == nullptr)
+        {
+            if (known && value != "0")
+            {
+                err(loc, name + " has no initializer but a value other than 0 (record 0076 item 9)");
+            }
+            return;
+        }
+        if (init->kind != Expr::Kind::Const || init->type != type)
+        {
+            err(init->loc, "the initializer of " + name +
+                               " is no function converted to its own function type and no null (record 0076 item 9)");
+            return;
+        }
+        value_rule(*init);
+        if (known && init->value != value)
+        {
+            err(init->loc, "the value of " + name + " is not its initializer's (record 0076 item 9)");
+        }
+    }
+
+    void global_rule(const Global& g)
+    {
+        const std::string name {std::string(g.owner != nullptr ? "the `static` local '" : "the global '") + g.c_name +
+                                "'"};
+        if (fn_int(g.type))
+        {
+            fn_initial(g.loc, name, g.type, g.init_kind, g.init, g.value, g.target);
+        }
+        else
+        {
+            value_free(g.init);
+        }
+        std::vector<StructLeaf> leaves;
+        if (g.type.is_struct() && g.type.struct_type != nullptr)
+        {
+            leaves = struct_object_leaves(*g.type.struct_type);
+        }
+        for (size_t k {0U}; k < g.leaves.size(); ++k)
+        {
+            const GlobalLeaf& l {g.leaves[k]};
+            if (k < leaves.size())
+            {
+                leaf_initial(l, leaves[k].type, l.loc.known() ? l.loc : g.loc,
+                             "the member '" + leaves[k].text + "' of " + name, 0);
+                continue;
+            }
+            leaf_value_free(l);
+        }
+        for (size_t i {0U}; i < g.elems.size(); ++i)
+        {
+            const GlobalLeaf& l {g.elems[i]};
+            if (g.type.is_array() && g.type.element != nullptr)
+            {
+                leaf_initial(l, *g.type.element, l.loc.known() ? l.loc : g.loc,
+                             "the element " + std::to_string(i) + " of " + name, 0);
+                continue;
+            }
+            leaf_value_free(l);
+        }
+    }
+
+    // The initial values of one object of type `t` that is a member or an element (records 0044 item 8, 0063 item 9, 0064 item 9; 0076 items 9 and 10): a pointer to a function by
+    // fn_initial; an array's listed cells each by the element type; a structure element's `leaves` in struct_object_leaves order.  Every other value holds no pointer to a function
+    // (the generic rules check the shape of `elems` and `leaves` against the type)
+    void leaf_initial(const GlobalLeaf& l, const Type& t, const SrcLoc& loc, const std::string& name, int depth)
+    {
+        if (depth > 64)
+        {
+            err(loc, name + " is nested too deeply (record 0076)");
+            return;
+        }
+        if (fn_int(t))
+        {
+            fn_initial(loc, name, t, l.kind, l.init, l.value, l.target);
+            for (const GlobalLeaf& x : l.elems)
+            {
+                leaf_value_free(x);
+            }
+            for (const GlobalLeaf& x : l.leaves)
+            {
+                leaf_value_free(x);
+            }
+            return;
+        }
+        value_free(l.init);
+        if (t.is_array() && t.element != nullptr)
+        {
+            for (size_t i {0U}; i < l.elems.size(); ++i)
+            {
+                const GlobalLeaf& x {l.elems[i]};
+                leaf_initial(x, *t.element, x.loc.known() ? x.loc : loc,
+                             "the element " + std::to_string(i) + " of " + name, depth + 1);
+            }
+            for (const GlobalLeaf& x : l.leaves)
+            {
+                leaf_value_free(x);
+            }
+            return;
+        }
+        std::vector<StructLeaf> leaves;
+        if (t.is_struct() && t.struct_type != nullptr)
+        {
+            leaves = struct_object_leaves(*t.struct_type);
+        }
+        for (size_t i {0U}; i < l.leaves.size(); ++i)
+        {
+            const GlobalLeaf& x {l.leaves[i]};
+            if (i < leaves.size())
+            {
+                leaf_initial(x, leaves[i].type, x.loc.known() ? x.loc : loc,
+                             "the member '" + leaves[i].text + "' of " + name, depth + 1);
+                continue;
+            }
+            leaf_value_free(x);
+        }
+        for (const GlobalLeaf& x : l.elems)
+        {
+            leaf_value_free(x);
+        }
+    }
+
+    void leaf_value_free(const GlobalLeaf& l)
+    {
+        value_free(l.init);
+        for (const GlobalLeaf& e : l.elems)
+        {
+            leaf_value_free(e);
+        }
+        for (const GlobalLeaf& e : l.leaves)
+        {
+            leaf_value_free(e);
+        }
+    }
+
+    void value_free(const Expr* e)
+    {
+        if (e != nullptr)
+        {
+            visited_.clear();
+            expr(*e, Mode::NoValues);
+        }
+    }
+
+    // Whether `f` may return a pointer to a function (record 0076 items 8 and 11): a function with a verified body or one only declared; never a specification function or a method of a
+    // function type (item 1: a function type with a function-pointer result is not built)
+    static bool returns_fn(const Function& f)
+    {
+        return !f.pure && !f.predicate && !f.lemma && f.fn_dispatch == nullptr && f.fn_ext == nullptr &&
+               (f.body != nullptr || declared_only(f));
+    }
+
+    void result_rule(const Function& f)
+    {
+        // A pointer TO a pointer to a function is a pointer like any other
+        if (fn_int(f.ret) && !returns_fn(f))
+        {
+            err(f.loc,
+                "the result of '" + f.c_name +
+                    "' is a pointer to a function, which a specification function or a function type cannot return (record 0076: M8)");
+        }
+    }
+
+    // A predicate over a cell of a pointer to a function itself (`K *p`): record 0076 item 9 (question 722) admits a STRUCTURE with such a member, not the cell.  A node predicate of an `owning`
+    // structure is not one: its body is the cells.
+    void predicate_rule(const Function& f)
+    {
+        if (!f.predicate || f.list_predicate)
+        {
+            return;
+        }
+        for (const Param& p : f.params)
+        {
+            if (p.type.is_ptr() && p.type.pointee != nullptr && fn_int(*p.type.pointee))
+            {
+                err(p.loc, "the predicate '" + f.c_name + "' is over a pointer to a function (record 0076: M8)");
+            }
+        }
+    }
+
+    // ---- functions ----
+
+    void function(const Function& f)
+    {
+        cur_ = &f;
+        const bool spec {f.pure || f.predicate || f.lemma};
+        const Mode mode {spec ? Mode::NoValues : Mode::Code};
+        result_rule(f);
+        predicate_rule(f);
+        for (const Param& p : f.params)
+        {
+            if (spec && holds_fn(p.type))
+            {
+                err(p.loc, "a parameter of the specification function '" + f.c_name +
+                               "' is a pointer to a function (record 0076: M8)");
+            }
+        }
+        for (const auto& v : f.locals())
+        {
+            if (fn_int(v->type) && (spec || v->ghost))
+            {
+                err(v->loc, "a ghost or specification variable '" + v->name +
+                                "' that is a pointer to a function (record 0076: M8)");
+            }
+        }
+        for (const Clause& c : f.requires_)
+        {
+            clause(c, mode);
+        }
+        for (const Clause& c : f.ensures_)
+        {
+            clause(c, mode);
+        }
+        for (const Clause& c : f.decreases_)
+        {
+            clause(c, Mode::NoValues);
+        }
+        for (const NamedConst& c : f.local_consts())
+        {
+            constant_rule(c);
+        }
+        if (f.pure_body != nullptr)
+        {
+            visited_.clear();
+            expr(*f.pure_body, Mode::NoValues);
+        }
+        if (f.body != nullptr)
+        {
+            stmt(*f.body, mode);
+        }
+    }
+
+    void clause(const Clause& c, Mode mode)
+    {
+        if (c.expr != nullptr)
+        {
+            visited_.clear();
+            expr(*c.expr, mode);
+        }
+    }
+
+    void full(const Expr* e, Mode mode)
+    {
+        if (e != nullptr)
+        {
+            visited_.clear();
+            expr(*e, mode);
+        }
+    }
+
+    void stmt(const Stmt& s, Mode mode)
+    {
+        // no value of a function type is switched on or held by ghost code
+        const auto none_of = [&](const Expr* e, const char* what)
+        {
+            if (e != nullptr && holds_fn(e->type))
+            {
+                err(s.loc, std::string(what) + " a pointer to a function (record 0076: M8)");
+            }
+        };
+        if (s.fn_impl != nullptr && (cur_ == nullptr || cur_->fn_dispatch == nullptr))
+        {
+            err(s.loc, "function pointers: a dispatcher branch outside a dispatcher (record 0076)");
+        }
+        switch (s.kind)
+        {
+            case Stmt::Kind::Return:
+                // record 0076 item 11: a `return` of a pointer to a function gives the function's own result K (item 3: a value never changes its K)
+                if (s.expr != nullptr && cur_ != nullptr && (fn_int(s.expr->type) || fn_int(cur_->ret)) &&
+                    s.expr->type != cur_->ret)
+                {
+                    err(s.loc,
+                        "returns a value that is not of the function's own pointer-to-function type (record 0076 item 3)");
+                }
+                break;
+            case Stmt::Kind::Switch:
+                none_of(s.expr, "a `switch` on");
+                break;
+            case Stmt::Kind::Case:
+                none_of(s.expr, "a `case` value that is");
+                break;
+            case Stmt::Kind::GhostDecl:
+            case Stmt::Kind::GhostAssign:
+                none_of(s.expr, "ghost code holds");
+                break;
+            default:
+                break;
+        }
+        full(s.expr, mode);
+        full(s.addr, mode);
+        for (const Clause& c : s.invariants)
+        {
+            clause(c, mode);
+        }
+        for (const Clause& c : s.measure)
+        {
+            clause(c, Mode::NoValues);
+        }
+        for (const Stmt* t : {s.then_body, s.else_body, s.body, s.step})
+        {
+            if (t != nullptr)
+            {
+                stmt(*t, mode);
+            }
+        }
+        for (const Stmt* t : s.stmts)
+        {
+            if (t != nullptr)
+            {
+                stmt(*t, mode);
+            }
+        }
+    }
+
+    // ---- expressions ----
+
+    // Whether the operand `c`, a pointer to a function, may stand as an operand of `e`
+    static bool operand_accepted(const Expr& e, const Expr& c)
+    {
+        switch (e.kind)
+        {
+            case Expr::Kind::Binary:
+                return (e.bop == BinaryOp::Eq || e.bop == BinaryOp::Ne) && e.a != nullptr && e.b != nullptr &&
+                       fn_int(e.a->type) && fn_int(e.b->type) && e.a->type.int_type == e.b->type.int_type;
+            case Expr::Kind::ToBool:
+                return &c == e.a;
+            case Expr::Kind::Cond:
+                // the arms, never the condition; the arms and the value of one type
+                return &c != e.a && e.b != nullptr && e.c != nullptr && fn_int(e.type) && e.b->type == e.type &&
+                       e.c->type == e.type;
+            case Expr::Kind::Call:
+            {
+                if (e.callee == nullptr || &c == e.a || &c == e.b || &c == e.c)
+                {
+                    return false;
+                }
+                // an argument, and each place it stands at is a parameter of exactly its type
+                bool found {false};
+                for (size_t k {0U}; k < e.args.size(); ++k)
+                {
+                    if (e.args[k] != &c)
+                    {
+                        continue;
+                    }
+                    if (k >= e.callee->params.size() || e.callee->params[k].type != c.type)
+                    {
+                        return false;
+                    }
+                    found = true;
+                }
+                return found;
+            }
+            case Expr::Kind::AssignE:
+                return &c == e.a && e.var != nullptr && e.var->type == c.type;
+            case Expr::Kind::Comma:
+                return &c == e.a || (&c == e.b && e.type == c.type);
+            // the value written through a pointer to a cell of its own type (never the old value: no `++` on one)
+            case Expr::Kind::StoreE:
+                return &c == e.a && &c != e.b && e.type == c.type && e.c != nullptr && e.c->type.is_ptr() &&
+                       e.c->type.pointee != nullptr && *e.c->type.pointee == c.type;
+            // a structure value's leaf of its own type
+            case Expr::Kind::Aggregate:
+            {
+                if (!e.type.is_struct() || e.type.struct_type == nullptr || &c == e.a || &c == e.b || &c == e.c)
+                {
+                    return false;
+                }
+                const std::vector<StructLeaf> leaves {struct_value_leaves(*e.type.struct_type)};
+                bool found {false};
+                for (size_t k {0U}; k < e.args.size(); ++k)
+                {
+                    if (e.args[k] != &c)
+                    {
+                        continue;
+                    }
+                    if (k >= leaves.size() || leaves[k].type != c.type)
+                    {
+                        return false;
+                    }
+                    found = true;
+                }
+                return found;
+            }
+            case Expr::Kind::ReportAt:
+            case Expr::Kind::Old:
+                return &c == e.a && e.type == c.type;
+            default:
+                return false;
+        }
+    }
+
+    void expr(const Expr& e, Mode mode)
+    {
+        if (!visited_.insert(&e).second)
+        {
+            return;
+        }
+        // a specification function holds nothing that leads to a pointer to a function, its address included (the next commit opens a predicate's value clause)
+        if (holds_fn(e.type) && !fn_int(e.type) && cur_ != nullptr && (cur_->pure || cur_->predicate || cur_->lemma))
+        {
+            err(e.loc, "a pointer to a pointer to a function in a specification function (record 0076: M8)");
+        }
+        // no counted block over such a pointer or over a structure that holds one (record 0076 "Not built"; a range over them is accepted, item 10)
+        if (e.kind == Expr::Kind::Atom && e.a != nullptr && e.a->type.is_ptr() && e.a->type.pointee != nullptr &&
+            e.atom == AtomKind::OwnsBlock && e.b != nullptr &&
+            (holds_fn(*e.a->type.pointee) || holds_fn_value(*e.a->type.pointee)))
+        {
+            err(e.loc, "a counted block of pointers to functions, or of structures that hold one (record 0076: M8)");
+        }
+        if (fn_int(e.type))
+        {
+            if (mode == Mode::NoValues)
+            {
+                err(e.loc,
+                    "a pointer to a function in a measure, a constant, an initializer of static storage or a specification function (record 0076: M8)");
+            }
+            else
+            {
+                value_rule(e);
+            }
+        }
+        if (e.kind == Expr::Kind::Call && e.callee != nullptr)
+        {
+            for (size_t k {e.callee->params.size()}; k < e.args.size(); ++k)
+            {
+                if (e.args[k] != nullptr && holds_fn(e.args[k]->type))
+                {
+                    err(e.loc, "a pointer that is or leads to a pointer to a function passed to '" + e.callee->c_name +
+                                   "' beyond its parameters (record 0076 item 3)");
+                }
+            }
+        }
+        std::vector<const Expr*> operands {e.a, e.b, e.c};
+        operands.insert(operands.end(), e.args.begin(), e.args.end());
+        for (const Expr* c : operands)
+        {
+            if (c == nullptr)
+            {
+                continue;
+            }
+            if (fn_int(c->type) && !operand_accepted(e, *c))
+            {
+                err(e.loc,
+                    "an operation on a pointer to a function other than `==` and `!=` with a pointer of the same function type, a condition, `?:`, an assignment or a call argument of that type (record 0076 item 2)");
+            }
+            // record 0076 item 10: a quantifier's body reads an element only to compare it (the trailing arguments are values outside the binder)
+            const bool outer {in_forall_};
+            in_forall_ = in_forall_ || (e.kind == Expr::Kind::Forall && c == e.a);
+            expr(*c, mode);
+            in_forall_ = outer;
+        }
+        for (const StrArg& a : e.str_args)
+        {
+            if (a.root != nullptr)
+            {
+                expr(*a.root, mode);
+            }
+        }
+        if (e.kind == Expr::Kind::Call && e.callee != nullptr && e.callee->fn_ext != nullptr &&
+            (cur_ == nullptr || cur_->fn_dispatch != e.callee->fn_ext))
+        {
+            err(e.loc, "a call of the trusted method of a function type outside its dispatcher (record 0076 item 5)");
+        }
+    }
+
+    // A node whose value is a pointer to a function
+    void value_rule(const Expr& e)
+    {
+        const FnType* k {type_of(e.type.int_type)};
+        if (k == nullptr)
+        {
+            err(e.loc, "a pointer to a function type that is not in the program (record 0076)");
+            return;
+        }
+        // record 0076 item 10: inside a quantifier's body a pointer to a function is an element read (of the site's state or under `old`) or the null constant, and `operand_accepted`
+        // leaves it `==`, `!=` and a condition: no parameter, no designator (it would make a function an implementer inside a specification function), no `?:`, no other value
+        if (in_forall_ && !(e.kind == Expr::Kind::Deref || e.kind == Expr::Kind::Old ||
+                            e.kind == Expr::Kind::ReportAt || (e.kind == Expr::Kind::Const && e.value == "0")))
+        {
+            err(e.loc, "a pointer to `" + k->c_name +
+                           "` in a quantifier that is no element read and no null constant (record 0076 item 10)");
+            return;
+        }
+        switch (e.kind)
+        {
+            case Expr::Kind::Const:
+            {
+                // 0 or the number of an implementer of exactly this type (record 0076 item 2)
+                bool found {e.value == "0"};
+                for (const FnType::Implementer& i : k->implementers)
+                {
+                    found = found || e.value == std::to_string(i.number);
+                }
+                if (!found)
+                {
+                    err(e.loc, "the value " + e.value + " of a pointer to `" + k->c_name +
+                                   "`, which no function converted to that type has (record 0076 item 2)");
+                }
+                break;
+            }
+            case Expr::Kind::Local:
+            case Expr::Kind::Formal:
+            case Expr::Kind::Old:
+            case Expr::Kind::Cond:
+            case Expr::Kind::AssignE:
+            case Expr::Kind::Comma:
+            case Expr::Kind::ReportAt:
+                break;
+            // record 0076 item 9: the load of a cell, whose type is the cell's own function type
+            case Expr::Kind::StoreE:
+            case Expr::Kind::Deref:
+            {
+                const Expr* address {e.kind == Expr::Kind::Deref ? e.a : e.c};
+                if (address == nullptr || !address->type.is_ptr() || address->type.pointee == nullptr ||
+                    *address->type.pointee != e.type)
+                {
+                    err(e.loc, "a load or a store of a pointer to `" + k->c_name +
+                                   "` through a pointer that is not to that type (record 0076 item 3)");
+                }
+                break;
+            }
+            case Expr::Kind::Field:
+                if (e.a == nullptr || !e.a->type.is_struct() || e.a->type.struct_type == nullptr || e.index < 0 ||
+                    static_cast<size_t>(e.index) >= e.a->type.struct_type->members.size() ||
+                    e.a->type.struct_type->members[static_cast<size_t>(e.index)].type != e.type)
+                {
+                    err(e.loc, "a member of a structure value that is not a pointer to `" + k->c_name +
+                                   "` (record 0076 item 3)");
+                }
+                break;
+            // record 0076 items 8 and 11: a function's result, at a call of it and in its `ensures`
+            case Expr::Kind::Call:
+                if (e.callee == nullptr || !returns_fn(*e.callee) || e.callee->ret != e.type)
+                {
+                    err(e.loc, "a call that does not give the callee's own pointer to `" + k->c_name +
+                                   "` (record 0076 items 3 and 11)");
+                }
+                break;
+            case Expr::Kind::Result:
+                if (cur_ == nullptr || !returns_fn(*cur_) || cur_->ret != e.type)
+                {
+                    err(e.loc, "`cerastes_result` of a pointer to `" + k->c_name +
+                                   "` outside the contract of a function that returns it (record 0076 item 11)");
+                }
+                break;
+            // record 0076 item 10: an element of an array member of a structure value
+            case Expr::Kind::ElemValue:
+            {
+                const Type* m {nullptr};
+                if (e.a != nullptr && e.a->type.is_struct() && e.a->type.struct_type != nullptr && e.index >= 0 &&
+                    static_cast<size_t>(e.index) < e.a->type.struct_type->members.size())
+                {
+                    m = &e.a->type.struct_type->members[static_cast<size_t>(e.index)].type;
+                }
+                if (m == nullptr || !m->is_array() || m->element == nullptr || *m->element != e.type)
+                {
+                    err(e.loc, "an element of a structure value's array that is not a pointer to `" + k->c_name +
+                                   "` (record 0076 item 3)");
+                }
+                break;
+            }
+            default:
+                err(e.loc,
+                    "an expression of a pointer to `" + k->c_name +
+                        "` that is no constant, variable, parameter, load, member, element, `?:`, comma, assignment or function result (record 0076 item 3)");
+                break;
+        }
+    }
+
+    // ---- the dispatcher and the trusted method (record 0076 item 5) ----
+
+    void synthesized()
+    {
+        std::set<const Function*> claimed;
+        for (const FnType& k : prog_.fn_types())
+        {
+            if (k.call == nullptr && k.ext == nullptr)
+            {
+                if (!k.implementers.empty())
+                {
+                    err(k.loc, "a function type with an implementer and no dispatcher (record 0076 item 5)");
+                }
+                continue;
+            }
+            if (k.call == nullptr || k.ext == nullptr || k.call == k.ext || functions_.count(k.call) == 0U ||
+                functions_.count(k.ext) == 0U)
+            {
+                err(k.loc, "a function type without both its dispatcher and its trusted method (record 0076 item 5)");
+                continue;
+            }
+            claimed.insert(k.call);
+            claimed.insert(k.ext);
+            const bool call_ok {k.call->fn_dispatch == &k && k.call->fn_ext == nullptr && signature(*k.call, k)};
+            const bool ext_ok {k.ext->fn_ext == &k && k.ext->fn_dispatch == nullptr && signature(*k.ext, k)};
+            if (!call_ok || !ext_ok)
+            {
+                err(k.loc, "the dispatcher or the trusted method of `" + k.c_name +
+                               "` does not have the type's signature (record 0076 item 5)");
+                continue;
+            }
+            synthesized_contracts(k);
+            dispatcher_body(k);
+        }
+        for (const Function& f : prog_.functions())
+        {
+            if ((f.fn_dispatch != nullptr || f.fn_ext != nullptr) && claimed.count(&f) == 0U)
+            {
+                err(f.loc, "function pointers: a synthesized function without a function type (record 0076)");
+            }
+            if (f.fn_dispatch == nullptr)
+            {
+                for (const std::vector<Clause>* clauses : {&f.requires_, &f.ensures_, &f.decreases_})
+                {
+                    for (const Clause& c : *clauses)
+                    {
+                        if (c.fn_nonnull)
+                        {
+                            err(f.loc, "function pointers: the non-null clause outside a dispatcher (record 0076)");
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // K's parameters and result, then the pointer; neither pure, a predicate, a lemma, a heap view, `noreturn` nor the entry; no measure
+    bool signature(const Function& f, const FnType& k) const
+    {
+        const size_t n {k.params.size()};
+        if (f.ret != k.ret || f.params.size() != n + 1U || f.params[n].type != Type::integer(k.value_type) || f.pure ||
+            f.predicate || f.lemma || f.list_predicate || f.noreturn || f.deallocates || f.pure_body != nullptr ||
+            f.allocator != Allocator::Platform || f.result_init != InitMarker::None || !f.decreases_.empty() ||
+            !f.local_consts().empty() || &f == prog_.entry() || f.locals().size() != n + 1U)
+        {
+            return false;
+        }
+        for (size_t i {0U}; i < n; ++i)
+        {
+            if (f.params[i].type != k.params[i].type)
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+public:
+    // The atom record 0041 item 12 adds for a `static` local, or the clause that goes with one (its block site, its owning fields): no formal, result or local, and no global
+    // but that one
+    static const Global* implicit_atom_of(const Clause& c)
+    {
+        const Expr* e {c.expr};
+        if (e == nullptr || e->kind != Expr::Kind::Atom || !e->implicit_atom || e->a == nullptr ||
+            e->a->kind != Expr::Kind::GlobalAddr || e->a->global == nullptr || e->a->global->owner == nullptr ||
+            e->c != nullptr || !e->args.empty() || e->string_atom || e->vlibc_block)
+        {
+            return nullptr;
+        }
+        const Global* g {e->a->global};
+        // as `Builder::global_atom` writes it: `owns(g)` of an array is `owns_range` over the whole array, its count the literal number of elements (decision 0063 item 7)
+        const bool whole {g->type.is_array()
+                              ? e->atom == AtomKind::OwnsRange && e->b != nullptr && e->b->kind == Expr::Kind::Const &&
+                                    e->b->type.is_int() && e->b->value == std::to_string(g->type.count)
+                              : e->atom == AtomKind::Owns && e->b == nullptr};
+        return whole ? g : nullptr;
+    }
+
+    static bool companion_of(const Expr* e, const std::set<const Global*>& held)
+    {
+        if (e == nullptr)
+        {
+            return true;
+        }
+        if (e->kind == Expr::Kind::Formal || e->kind == Expr::Kind::Result || e->kind == Expr::Kind::Local ||
+            e->kind == Expr::Kind::Call || e->kind == Expr::Kind::Apply ||
+            (e->kind == Expr::Kind::GlobalAddr && held.count(e->global) == 0U))
+        {
+            return false;
+        }
+        for (const Expr* x : {e->a, e->b, e->c})
+        {
+            if (!companion_of(x, held))
+            {
+                return false;
+            }
+        }
+        for (const Expr* x : e->args)
+        {
+            if (!companion_of(x, held))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // Whether `e` is what `add_static_local_atoms` writes after an implicit atom for the blocks a `static` local owns (decisions 0054 item 5, 0055 item 3): a conjunction of
+    // `x == NULL || owns_block(x)`, a site possibly followed by the closure over the owning fields below it.  Positive: nothing else is a companion, so no other clause can
+    // stand beside an implicit atom on the trusted method, whose `ensures` are assumed.  `sites` receives the places of the block sites, each of which stands once.
+    static bool owned_closure(const Expr* e, std::vector<const Expr*>& sites)
+    {
+        if (e == nullptr || e->kind != Expr::Kind::Binary)
+        {
+            return false;
+        }
+        if (e->bop == BinaryOp::LAnd)
+        {
+            return owned_closure(e->a, sites) && owned_closure(e->b, sites);
+        }
+        const Expr* guard {e->a};
+        const Expr* site {e->b};
+        if (e->bop != BinaryOp::LOr || guard == nullptr || guard->kind != Expr::Kind::Binary ||
+            guard->bop != BinaryOp::Eq || guard->b == nullptr || guard->b->kind != Expr::Kind::Null)
+        {
+            return false;
+        }
+        if (site != nullptr && site->kind == Expr::Kind::Binary && site->bop == BinaryOp::LAnd)
+        {
+            if (!owned_closure(site->b, sites))
+            {
+                return false;
+            }
+            site = site->a;
+        }
+        if (site == nullptr || site->kind != Expr::Kind::Atom || site->atom != AtomKind::OwnsBlock ||
+            site->implicit_atom || site->vlibc_block || site->b != nullptr || site->c != nullptr ||
+            !same_clause_expr(guard->a, site->a))
+        {
+            return false;
+        }
+        sites.push_back(site->a);
+        return true;
+    }
+
+    // Splits a clause list of a function without a body, or of a synthesized function, into the implicit atoms of `static` locals with their companions, in their order
+    // (`implicit`; they are a SET, record 0076 item 7: one `owns(s)` or one block twice makes the `requires` infeasible and every implementer's proof vacuous), and the
+    // other clauses.  A literal's or a read-only object's group never stands as an atom on a method of a function type (`synthesized`), and as an implicit atom on no
+    // function without a body (record 0076 item 8: they never change, so the caller's own hold is right).
+    static std::vector<const Clause*> split_implicit(const Function& f, const std::vector<Clause>& clauses,
+                                                     std::vector<const Clause*>& implicit, bool synthesized,
+                                                     const std::function<void(const SrcLoc&, const std::string&)>& err)
+    {
+        std::set<const Global*> held;
+        std::vector<const Expr*> sites;
+        std::vector<const Clause*> rest;
+        for (const Clause& c : clauses)
+        {
+            const Expr* a {c.expr != nullptr && c.expr->kind == Expr::Kind::Atom &&
+                                   (synthesized || c.expr->implicit_atom)
+                               ? c.expr->a
+                               : nullptr};
+            if (a != nullptr && (a->kind == Expr::Kind::LiteralAddr ||
+                                 (a->kind == Expr::Kind::GlobalAddr && a->global != nullptr && a->global->read_only)))
+            {
+                err(c.loc,
+                    "an atom of a string literal or a read-only object on '" + f.c_name +
+                        "', a function without a body, which carries `static` locals' atoms only (record 0076 item 8)");
+                continue;
+            }
+            std::vector<const Expr*> more;
+            if (const Global* g {implicit_atom_of(c)})
+            {
+                if (!held.insert(g).second)
+                {
+                    err(c.loc, "two atoms of the `static` local '" + g->c_name + "' on '" + f.c_name +
+                                   "' (record 0076 item 7: its implicit atoms are a set)");
+                }
+                implicit.push_back(&c);
+            }
+            else if (!held.empty() && !c.fn_nonnull && c.expr != nullptr && mentions_global(c.expr) &&
+                     companion_of(c.expr, held) && owned_closure(c.expr, more))
+            {
+                for (const Expr* x : more)
+                {
+                    for (const Expr* y : sites)
+                    {
+                        if (same_clause_expr(x, y))
+                        {
+                            err(c.loc, "one block of a `static` local twice on '" + f.c_name +
+                                           "' (record 0076 item 7: its implicit atoms are a set)");
+                        }
+                    }
+                    sites.push_back(x);
+                }
+                implicit.push_back(&c);
+            }
+            else
+            {
+                rest.push_back(&c);
+            }
+        }
+        return rest;
+    }
+
+    static bool mentions_global(const Expr* e)
+    {
+        if (e == nullptr)
+        {
+            return false;
+        }
+        if (e->kind == Expr::Kind::GlobalAddr)
+        {
+            return true;
+        }
+        for (const Expr* x : {e->a, e->b, e->c})
+        {
+            if (mentions_global(x))
+            {
+                return true;
+            }
+        }
+        for (const Expr* x : e->args)
+        {
+            if (mentions_global(x))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Whether two clause expressions are one: the same tree, node for node (the source spelling apart).  The trusted method's contract is the dispatcher's, clause for clause
+    // (record 0076 item 5): its `ensures` are assumed, so nothing may stand in one and not in the other.
+    static bool same_clause_expr(const Expr* a, const Expr* b)
+    {
+        if (a == nullptr || b == nullptr)
+        {
+            return a == b;
+        }
+        if (a->kind != b->kind || !(a->type == b->type) || a->value != b->value || a->var != b->var ||
+            a->index != b->index || a->uop != b->uop || a->bop != b->bop || a->atom != b->atom ||
+            a->amount != b->amount || a->global != b->global || a->literal != b->literal || a->callee != b->callee ||
+            a->implicit_atom != b->implicit_atom || a->vlibc_block != b->vlibc_block ||
+            a->string_atom != b->string_atom || a->zero_line != b->zero_line || a->bound_id != b->bound_id ||
+            a->bound_type != b->bound_type || a->arg_index != b->arg_index || a->elem_form != b->elem_form ||
+            a->explicit_cast != b->explicit_cast || a->yields_old != b->yields_old || a->args.size() != b->args.size())
+        {
+            return false;
+        }
+        for (size_t i {0U}; i < a->args.size(); ++i)
+        {
+            if (!same_clause_expr(a->args[i], b->args[i]))
+            {
+                return false;
+            }
+        }
+        return same_clause_expr(a->a, b->a) && same_clause_expr(a->b, b->b) && same_clause_expr(a->c, b->c);
+    }
+
+    static bool same_clauses(const std::vector<const Clause*>& a, const std::vector<const Clause*>& b)
+    {
+        if (a.size() != b.size())
+        {
+            return false;
+        }
+        for (size_t i {0U}; i < a.size(); ++i)
+        {
+            if (!same_clause_expr(a[i]->expr, b[i]->expr))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+private:
+    // The trusted method: bodiless, the record's reason, the type's contract (nothing for a plain type), and the dispatcher's implicit atoms of `static` locals (record 0076
+    // item 8: those of every escaped function, which the encoder alone knows).  Its `ensures` are assumed, so both lists are compared node for node.
+    void synthesized_contracts(const FnType& k)
+    {
+        const Function& ext {*k.ext};
+        const Function& call {*k.call};
+        if (ext.body != nullptr ||
+            ext.trusted_reason != "a function this unit did not convert to `" + k.c_name + "`: another unit's proof")
+        {
+            err(ext.loc, "the trusted method of `" + k.c_name +
+                             "` has a body or another reason than the record's (record 0076 item 5)");
+        }
+        if (call.body == nullptr || !call.trusted_reason.empty())
+        {
+            err(call.loc, "the dispatcher of `" + k.c_name + "` has no body (record 0076 item 5)");
+        }
+        std::vector<const Clause*> ext_req_implicit;
+        std::vector<const Clause*> ext_ens_implicit;
+        std::vector<const Clause*> req_implicit;
+        std::vector<const Clause*> ens_implicit;
+        const auto say = [this](const SrcLoc& at, const std::string& why)
+        {
+            err(at, why);
+        };
+        const std::vector<const Clause*> ext_req {split_implicit(ext, ext.requires_, ext_req_implicit, true, say)};
+        const std::vector<const Clause*> ext_ens {split_implicit(ext, ext.ensures_, ext_ens_implicit, true, say)};
+        std::vector<const Clause*> req {split_implicit(call, call.requires_, req_implicit, true, say)};
+        const std::vector<const Clause*> ens {split_implicit(call, call.ensures_, ens_implicit, true, say)};
+        if (!same_clauses(req_implicit, ext_req_implicit) || !same_clauses(ens_implicit, ext_ens_implicit))
+        {
+            err(call.loc, "the implicit atoms of the trusted method of `" + k.c_name +
+                              "` are not the dispatcher's, clause for clause (record 0076 item 8)");
+        }
+        // the dispatcher's `requires`: the type's clauses, then `fp != NULL`
+        const int fp {static_cast<int>(k.params.size())};
+        const Clause* last {req.empty() ? nullptr : req.back()};
+        const Expr* e {last == nullptr ? nullptr : last->expr};
+        const bool nonnull {last != nullptr && last->fn_nonnull && e != nullptr && e->kind == Expr::Kind::Binary &&
+                            e->bop == BinaryOp::Ne && e->a != nullptr && e->b != nullptr &&
+                            e->a->kind == Expr::Kind::Formal && e->a->index == fp &&
+                            e->a->type == Type::integer(k.value_type) && e->b->kind == Expr::Kind::Const &&
+                            e->b->value == "0" && e->b->type == e->a->type};
+        if (!nonnull)
+        {
+            err(call.loc, "the `requires` of the dispatcher of `" + k.c_name +
+                              "` does not end with `fp != NULL` (record 0076 item 6)");
+            return;
+        }
+        req.pop_back();
+        if (!k.contracted && (!ext_req.empty() || !ext_ens.empty() || !req.empty() || !ens.empty()))
+        {
+            err(call.loc, "a clause on the dispatcher or the trusted method of `" + k.c_name +
+                              "`, a plain type, whose contract is empty (record 0076 item 1)");
+        }
+        if (!same_clauses(req, ext_req) || !same_clauses(ens, ext_ens))
+        {
+            err(call.loc, "the contract of the trusted method of `" + k.c_name +
+                              "` is not the dispatcher's, clause for clause (record 0076 item 5)");
+        }
+        for (const std::vector<const Clause*>* list :
+             {static_cast<const std::vector<const Clause*>*>(&req), &ens, &ext_req, &ext_ens})
+        {
+            for (const Clause* c : *list)
+            {
+                if (c->fn_nonnull)
+                {
+                    err(c->loc, "the non-null clause of a dispatcher twice (record 0076 item 6)");
+                }
+            }
+        }
+    }
+
+    // The argument of a call in a dispatcher that passes its parameter `i` on unchanged: the variable, or for a structure the aggregate of the reads of the copy's cells, each in
+    // value order
+    static bool passes_param(const Function& f, int i, const Expr* a)
+    {
+        const Var* v {f.param_var(i)};
+        const Type& t {f.params[static_cast<size_t>(i)].type};
+        if (a == nullptr || a->type != t)
+        {
+            return false;
+        }
+        if (!t.is_struct())
+        {
+            return a->kind == Expr::Kind::Local && a->var == v;
+        }
+        if (a->kind != Expr::Kind::Aggregate)
+        {
+            return false;
+        }
+        const std::vector<ValueCell> cells {value_cells(t)};
+        if (a->args.size() != cells.size())
+        {
+            return false;
+        }
+        for (size_t c {0U}; c < cells.size(); ++c)
+        {
+            const Expr* x {a->args[c]};
+            if (x == nullptr || x->kind != Expr::Kind::Deref)
+            {
+                return false;
+            }
+            const std::vector<ValueStep>& steps {cells[c].steps};
+            size_t n {steps.size()};
+            for (x = x->a; x != nullptr && (x->kind == Expr::Kind::MemberAddr || x->kind == Expr::Kind::ElemAddr);
+                 x = x->a)
+            {
+                if (n == 0U)
+                {
+                    return false;
+                }
+                const ValueStep& s {steps[--n]};
+                const bool member {x->kind == Expr::Kind::MemberAddr};
+                if (s.index == member)
+                {
+                    return false;
+                }
+                if (member ? static_cast<unsigned long long>(x->index) != s.value
+                           : (x->b == nullptr || x->b->kind != Expr::Kind::Const ||
+                              x->b->value != std::to_string(s.value) || x->elem_form != ElemForm::Subscript))
+                {
+                    return false;
+                }
+            }
+            if (n != 0U || x == nullptr || x->kind != Expr::Kind::AddrOf || x->var != v)
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // Whether `c` is the call of `callee` with the dispatcher's parameters, followed by the pointer when `with_fp`
+    bool passes_on(const Function& f, const Expr* c, const Function* callee, size_t n, bool with_fp) const
+    {
+        if (c == nullptr || c->kind != Expr::Kind::Call || c->callee != callee ||
+            c->args.size() != n + (with_fp ? 1U : 0U))
+        {
+            return false;
+        }
+        for (size_t i {0U}; i < c->args.size(); ++i)
+        {
+            if (!passes_param(f, static_cast<int>(i), c->args[i]))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // Record 0076 item 5 ("A string in a contract type's contract"): the strings the call `c` of the dispatcher `f` passes on to `callee`.  One `StrArg` per string parameter of the callee, in
+    // order, each the dispatcher's OWN string of the SAME parameter (case (ii) of record 0075 item 6 without an offset: the root is the formal itself), of the same kind of atom.  Nothing
+    // else: a wrong pairing would give the callee another `cerastes_strlen` than the one the caller's proof spoke of
+    static bool passes_strings(const Function& f, const Expr& c, const Function& callee, std::string& why)
+    {
+        const std::vector<int> sp {string_params(callee)};
+        if (c.str_args.size() != sp.size())
+        {
+            why = "does not pass one string for each string parameter of `" + callee.c_name + "`";
+            return false;
+        }
+        for (size_t i {0U}; i < sp.size(); ++i)
+        {
+            const int j {sp[i]};
+            if (j < 0 || static_cast<size_t>(j) >= f.params.size())
+            {
+                why = "passes a string of a parameter that does not exist";
+                return false;
+            }
+            const Expr* mine {string_atom_of(f, j)};
+            if (mine == nullptr || mine->atom != string_atom_of(callee, j)->atom)
+            {
+                why = "calls `" + callee.c_name +
+                      "`, which needs a string on a parameter on which the type gives none, or another kind of string";
+                return false;
+            }
+            const StrArg& a {c.str_args[i]};
+            const Expr* r {a.root};
+            if (a.param != j || a.kind != StrRoot::OwnParam || r == nullptr || r->kind != Expr::Kind::Formal ||
+                r->index != j || r->type != f.params[static_cast<size_t>(j)].type)
+            {
+                why = "passes another string than its own of the same parameter to `" + callee.c_name + "`";
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // Record 0076 item 5: `if (fp == f1) return f1(args); ... if (fp == fN) return fN(args); return fnptr_ext_<k>(args, fp);`, one branch per implementer, in their order
+    void dispatcher_body(const FnType& k)
+    {
+        const Function& f {*k.call};
+        const size_t n {k.params.size()};
+        const bool void_k {k.ret.is_void()};
+        const Stmt* body {f.body};
+        if (body == nullptr || body->kind != Stmt::Kind::Block || body->stmts.size() != k.implementers.size() + 1U)
+        {
+            err(f.loc,
+                "the dispatcher of `" + k.c_name +
+                    "` does not have one branch for each function converted to the type and the trusted call (record 0076 item 5)");
+            return;
+        }
+        for (size_t i {0U}; i < k.implementers.size(); ++i)
+        {
+            const FnType::Implementer& impl {k.implementers[i]};
+            const Stmt* s {body->stmts[i]};
+            const Expr* c {s != nullptr && s->kind == Stmt::Kind::If ? s->expr : nullptr};
+            bool ok {c != nullptr && s->else_body == nullptr && s->then_body != nullptr && s->fn_impl == impl.f &&
+                     s->fn_site.file == impl.site.file && s->fn_site.line == impl.site.line &&
+                     s->fn_site.column == impl.site.column && c->kind == Expr::Kind::Binary && c->bop == BinaryOp::Eq &&
+                     c->a != nullptr && c->b != nullptr && c->a->kind == Expr::Kind::Local &&
+                     c->a->var == f.param_var(static_cast<int>(n)) && c->b->kind == Expr::Kind::Const &&
+                     c->b->type == Type::integer(k.value_type) && c->b->value == std::to_string(impl.number)};
+            if (ok && !void_k)
+            {
+                const Stmt* r {s->then_body};
+                ok = r->kind == Stmt::Kind::Return && passes_on(f, r->expr, impl.f, n, false);
+            }
+            else if (ok)
+            {
+                const Stmt* b {s->then_body};
+                ok = b->kind == Stmt::Kind::Block && b->stmts.size() == 2U && b->stmts[0U] != nullptr &&
+                     b->stmts[1U] != nullptr && b->stmts[0U]->kind == Stmt::Kind::ExprStmt &&
+                     passes_on(f, b->stmts[0U]->expr, impl.f, n, false) && b->stmts[1U]->kind == Stmt::Kind::Return &&
+                     b->stmts[1U]->expr == nullptr;
+            }
+            if (!ok)
+            {
+                err(f.loc, "a branch of the dispatcher of `" + k.c_name +
+                               "` is not `if (fp == f) return f(...)` for its function (record 0076 item 5)");
+                continue;
+            }
+            const Stmt* t {void_k ? s->then_body->stmts[0U] : s->then_body};
+            std::string why;
+            if (!passes_strings(f, *t->expr, *impl.f, why))
+            {
+                err(impl.site, "a branch of the dispatcher of `" + k.c_name + "` " + why + " (record 0076 item 5)");
+            }
+        }
+        const Stmt* last {body->stmts.back()};
+        const Stmt::Kind want {void_k ? Stmt::Kind::ExprStmt : Stmt::Kind::Return};
+        if (last == nullptr || last->kind != want || !passes_on(f, last->expr, k.ext, n + 1U, false))
+        {
+            err(f.loc, "the dispatcher of `" + k.c_name +
+                           "` does not end with the call of its trusted method (record 0076 item 5)");
+            return;
+        }
+        std::string why;
+        if (!passes_strings(f, *last->expr, *k.ext, why) || string_params(*k.ext) != string_params(f))
+        {
+            err(f.loc, "the trusted call of the dispatcher of `" + k.c_name + "` " +
+                           (why.empty() ? std::string("has other string parameters than the dispatcher") : why) +
+                           " (record 0076 item 5)");
+        }
+    }
+
+    const Program& prog_;
+    std::vector<Diag>& diags_;
+    std::set<const Function*> functions_;
+    std::map<const Function*, int> number_of_;
+    std::map<int, const Function*> function_of_;
+    std::set<const Expr*> visited_; // of the expression being walked (a DAG)
+    const Function* cur_ {nullptr};
+    bool in_forall_ {false}; // walking a quantifier's body (record 0076 item 10)
+};
+
 class Checker
 {
 public:
@@ -1270,6 +2638,16 @@ public:
 
     std::vector<Diag> run()
     {
+        // record 0076: the typing rule of function pointers and the shape of the synthesized functions, before every other rule (the rules below read an `is_fn` value only
+        // where these accepted it)
+        if (FnRules::applies(prog_))
+        {
+            FnRules(prog_, diags_).run();
+            if (!diags_.empty())
+            {
+                return std::move(diags_);
+            }
+        }
         for (const StructType& st : prog_.structs())
         {
             struct_type(st);
@@ -1341,7 +2719,9 @@ private:
         {
             return true;
         }
-        return t.is_int() && t.int_type != nullptr && t.int_type->bits >= 1 && t.int_type->bits <= 128;
+        // record 0076: a pointer to a function type (`is_fn`, no bits) is a value; `FnRules` has said where it may stand
+        return t.is_int() && t.int_type != nullptr &&
+               (t.int_type->is_fn || (t.int_type->bits >= 1 && t.int_type->bits <= 128));
     }
 
     // A pointer type decisions 0032 item 2, 0040 item 2 and 0043 item 2 accept: its innermost pointee is a bool, an integer type, an enumeration or a
@@ -2147,7 +3527,8 @@ private:
                     err(loc, name + " is a pointer with an integer initial value (use Null or Addr)");
                     break;
                 }
-                if (!front_end_value_fits(value, type))
+                // (a pointer to a function has no range: `FnRules::fn_initial` has said what its value may be, record 0076 item 9)
+                if (!fn_int(type) && !front_end_value_fits(value, type))
                 {
                     err(loc, "the front end's value of " + name + " ('" + value + "') is not a value of " + type.str());
                 }
@@ -2735,6 +4116,41 @@ private:
         {
             value_clause_rules(f, c);
         }
+        member_clause_rules(f);
+    }
+
+    // Record 0076 item 9 (question 722 (b)): a member clause `p->m != NULL`.  Positive identification: a user's predicate over a structure, `m` a member of it that is a pointer to a
+    // function, the name its own, and one clause per member at most
+    void member_clause_rules(const Function& f)
+    {
+        const std::string who {"a member clause of the predicate '" + f.c_name + "'"};
+        const Type* pointee {f.params.size() == 1U && f.params[0U].type.is_ptr() ? f.params[0U].type.pointee : nullptr};
+        const StructType* st {pointee != nullptr && pointee->is_struct() ? pointee->struct_type : nullptr};
+        std::set<int> seen;
+        for (const PredicateBody::MemberClause& c : f.pbody.member_clauses)
+        {
+            const SrcLoc at {c.loc.known() ? c.loc : f.loc};
+            if (f.list_predicate)
+            {
+                err(at, who + " is in a node predicate (record 0076 item 9: a node holds no pointer to a function)");
+            }
+            if (st == nullptr || c.member < 0 || static_cast<size_t>(c.member) >= st->members.size())
+            {
+                err(at, who + " is over no member of the parameter's structure (record 0076 item 9)");
+                continue;
+            }
+            const StructMember& m {st->members[static_cast<size_t>(c.member)]};
+            if (!fn_int(m.type) || m.name != c.member_name)
+            {
+                err(at,
+                    who +
+                        " is over a member that is not the pointer to a function it names (record 0076 item 9: any other comparison of a member is M8)");
+            }
+            if (!seen.insert(c.member).second)
+            {
+                err(at, who + " repeats the clause of one member (record 0076 item 9)");
+            }
+        }
     }
 
     // Record 0070 item 1: a value clause `e1 op e2` of a predicate's body.  Positive identification: a comparison, each operand an integer constant (in the range of its type), a conversion of
@@ -3026,6 +4442,24 @@ private:
                 err(e.loc, "an instance of a marked result (record 0069 item 4: M8)");
             }
         }
+        else if (const int place {place_param(*a)}; place >= 0 && e.callee != nullptr && !e.callee->list_predicate &&
+                                                    (ctx == Ctx::Requires || ctx == Ctx::Ensures))
+        {
+            // record 0076 item 13: a user predicate's instance over `*n`, the place of a parameter, in the contract of a function with a statement body (`instance_rules` asks the `owns(*n)` before it)
+            if (fn_ == nullptr || !fn_->verified() || fn_->pure || fn_->lemma ||
+                static_cast<size_t>(place) >= fn_->params.size())
+            {
+                err(e.loc,
+                    "an instance over the place of a parameter outside the contract of a function with a statement body (record 0076 item 13)");
+                return;
+            }
+            const Param& p {fn_->params[static_cast<size_t>(place)]};
+            if (p.init != InitMarker::None || p.not_invalidating || p.is_restrict || p.type != a->a->type)
+            {
+                err(e.loc, "an instance over the place of a marked or `restrict` parameter (record 0076 item 13: M8)");
+                return;
+            }
+        }
         else if (const Expr* root {list_leaf_root(e)}; root != nullptr)
         {
             // record 0071 item 4: the list instance over a loaded owning leaf `root->m` of a parameter or, in an `ensures`, the result
@@ -3310,9 +4744,14 @@ private:
         {
             err(e.loc, "a `cerastes_old_value` whose type is not its application's");
         }
-        for (const Expr* a : e.a->args)
+        for (size_t j {0U}; j < e.a->args.size(); ++j)
         {
-            if (a == nullptr || a->kind != Expr::Kind::Formal)
+            const Expr* a {e.a->args[j]};
+            // record 0076 item 13: `g(*n)` in an `ensures` where the `requires` holds the instance over `*n`
+            const bool place {a != nullptr && !loop_inv && place_param(*a) >= 0 && e.a->callee != nullptr &&
+                              holds_place_instance(*fn_, false, place_param(*a),
+                                                   getter_predicate_of(*e.a->callee, static_cast<int>(j)))};
+            if (a == nullptr || (a->kind != Expr::Kind::Formal && !place))
             {
                 err(e.loc,
                     "an argument of the application under `cerastes_old_value` is not a bare parameter (record 0069 item 10)");
@@ -3442,22 +4881,138 @@ private:
                     "', whose contract holds an instance, that is not a statement of its own (record 0069 item 4: M8)");
             return;
         }
-        for (const Expr* a : e.args)
+        for (size_t i {0U}; i < e.args.size(); ++i)
         {
+            const Expr* a {e.args[i]};
             while (a != nullptr && (a->kind == Expr::Kind::Convert || a->kind == Expr::Kind::ReportAt))
             {
                 a = a->a;
             }
+            const bool place {holds_place_parameter(*e.callee, static_cast<int>(i))};
+            // a constant names no cell: at a position with an instance over the place it is refused as the encoder refuses it
             const bool ok {a != nullptr &&
-                           (a->kind == Expr::Kind::Const || a->kind == Expr::Kind::Null ||
-                            (a->kind == Expr::Kind::Local && a->var != nullptr && pointer_var_unmarked(*a->var)))};
+                           (((a->kind == Expr::Kind::Const || a->kind == Expr::Kind::Null) && !place) ||
+                            (a->kind == Expr::Kind::Local && a->var != nullptr && pointer_var_unmarked(*a->var)) ||
+                            (place && (link_address(*a) || local_address(*a))))};
+            if (ok && a->kind == Expr::Kind::AddrOf)
+            {
+                address_arguments_.insert(a);
+            }
             if (!ok)
             {
                 err(e.loc,
                     "an argument of the call of '" + e.callee->c_name +
                         "', whose contract holds an instance, is neither a constant nor an unmarked variable that is not address-taken (record 0069 item 4: M8)");
             }
+            // record 0076 item 13: the pointee of the argument of an instance over a place is exactly the predicate's parameter type, a compiler-generated cast between pointer types is never read through
+            else if (place &&
+                     (a->kind == Expr::Kind::Local || a->kind == Expr::Kind::MemberAddr ||
+                      a->kind == Expr::Kind::AddrOf) &&
+                     (i >= e.callee->params.size() || a->type != e.callee->params[i].type))
+            {
+                err(e.loc,
+                    "argument " + std::to_string(i + 1U) + " of the call of '" + e.callee->c_name +
+                        "' is not exactly the parameter's type, and the callee holds an instance over its place (record 0076 item 13)");
+            }
         }
+    }
+
+    // Record 0076 item 15: `&v->m` as an argument, `v` an unmarked pointer variable that is not address-taken and `m` a pointer member that is neither `owning` nor marked (positive identification: a
+    // `MemberAddr` of a `Local`, nothing between them)
+    bool link_address(const Expr& a) const
+    {
+        if (a.kind != Expr::Kind::MemberAddr || a.a == nullptr || a.a->kind != Expr::Kind::Local ||
+            a.a->var == nullptr || !pointer_var_unmarked(*a.a->var))
+        {
+            return false;
+        }
+        const Type& vt {a.a->var->type};
+        if (!vt.is_ptr() || vt.pointee == nullptr || !vt.pointee->is_struct() || vt.pointee->struct_type == nullptr ||
+            a.index < 0 || static_cast<size_t>(a.index) >= vt.pointee->struct_type->members.size())
+        {
+            return false;
+        }
+        const StructMember& m {vt.pointee->struct_type->members[static_cast<size_t>(a.index)]};
+        return m.type.is_ptr() && !m.owning && !m.ref_to_uninit;
+    }
+
+    // Record 0076 item 17: `&x` as an argument, `x` a pointer local that is a cell and carries no marker (positive identification: an `AddrOf` of a variable that is no parameter's copy, ghost, `owning`,
+    // marked or compound literal)
+    static bool local_address(const Expr& a)
+    {
+        if (a.kind != Expr::Kind::AddrOf || a.var == nullptr)
+        {
+            return false;
+        }
+        const Var& v {*a.var};
+        return v.address_taken && v.type.is_ptr() && !v.is_param_copy && !v.ghost && !v.owning && !v.ref_to_uninit &&
+               !v.compound_literal && !v.zero_filled;
+    }
+
+    // Record 0076 item 17: the address of a local that is such an argument is taken only as such an argument, over the whole body, annotations included
+    void address_argument_rules()
+    {
+        std::set<const Var*> passed;
+        for (const Expr* a : address_arguments_)
+        {
+            passed.insert(a->var);
+        }
+        for (const Expr* e : addresses_seen_)
+        {
+            if (passed.count(e->var) != 0U && address_arguments_.count(e) == 0U)
+            {
+                err(e->loc,
+                    "the address of the local '" + e->var->name +
+                        "', which is the argument for a parameter whose contract holds an instance over its place, is taken for something else (record 0076 item 17)");
+            }
+        }
+    }
+
+    // Record 0076 items 13 to 15: whether the contract of `f` holds an instance over the place of its parameter `k`
+    static bool holds_place_parameter(const Function& f, int k)
+    {
+        for (const InstanceSite& site : contract_instances(f))
+        {
+            if (site.instance->a != nullptr && place_param(*site.instance->a) == k)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Record 0076 item 13: whether the `requires` (or the `ensures`) of `f` holds an instance over a place
+    static bool holds_any_place_instance(const Function& f, bool in_ensures)
+    {
+        for (const InstanceSite& site : contract_instances(f))
+        {
+            if (site.in_ensures == in_ensures && site.instance->a != nullptr && place_param(*site.instance->a) >= 0)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Record 0076 item 13: whether the `requires` (or the `ensures`) of `f` holds an instance of `pred` over the place of its parameter `k`
+    static bool holds_place_instance(const Function& f, bool in_ensures, int k, const Function* pred)
+    {
+        for (const InstanceSite& site : contract_instances(f))
+        {
+            if (site.in_ensures == in_ensures && site.instance->callee == pred && site.instance->a != nullptr &&
+                place_param(*site.instance->a) == k)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // The predicate of the instance of the getter `g`'s `requires` over its parameter `j`, or null
+    static const Function* getter_predicate_of(const Function& g, int j)
+    {
+        const Expr* inst {getter_instance_of(g, j)};
+        return inst != nullptr ? inst->callee : nullptr;
     }
 
     // What a contract that holds an instance may hold (record 0069 item 4): every atom an instance (so none beside it), a pointer the argument of at most one instance per clause list, no
@@ -3556,10 +5111,122 @@ private:
         {
             only_list = only_list && site.instance->callee != nullptr && is_list_predicate(*site.instance->callee);
         }
+        // record 0076 items 13 and 14: the one atom that may stand beside an instance is the unguarded `owns(*n)` of an instance's place `*n`: before that instance in
+        // its own clause list, or in the other list when that list holds no instance at all (two lists are two states)
+        bool has_instance[2] {false, false};
+        for (const InstanceSite& site : contract_instances(f))
+        {
+            has_instance[site.in_ensures ? 1U : 0U] = true;
+        }
+        const auto owns_place = [](const AtomSite& s, const InstanceSite& site) -> bool
+        {
+            return site.instance->a != nullptr && site.instance->callee != nullptr &&
+                   !site.instance->callee->list_predicate && s.atom != nullptr && s.atom->atom == AtomKind::Owns &&
+                   s.atom->a != nullptr && s.atom->a->kind == Expr::Kind::Formal && s.guards.empty() &&
+                   s.path.empty() && s.via.empty() && s.atom->a->index == place_param(*site.instance->a);
+        };
+        const auto licenses = [&](const AtomSite& s, const InstanceSite& site) -> bool
+        {
+            if (site.in_ensures != s.in_ensures || !owns_place(s, site))
+            {
+                return false;
+            }
+            const std::vector<Clause>& clauses {s.in_ensures ? f.ensures_ : f.requires_};
+            return s.clause < site.clause ||
+                   (s.clause == site.clause &&
+                    met_before(clauses[static_cast<size_t>(s.clause)].expr, s.atom, site.instance));
+        };
+        const auto licenses_alone = [&](const AtomSite& s, const InstanceSite& site) -> bool
+        {
+            return site.in_ensures != s.in_ensures && !has_instance[s.in_ensures ? 1U : 0U] && owns_place(s, site);
+        };
+        size_t alone[2] {0U, 0U};
         for (const AtomSite& s : contract_atoms(f))
         {
-            err(s.atom->loc, "an atom beside an instance in the contract of '" + f.c_name +
-                                 "' (record 0069 item 4: M8; the liveness cell would be held twice)");
+            bool licensed {false};
+            bool other_list {false};
+            for (const InstanceSite& site : contract_instances(f))
+            {
+                licensed = licensed || licenses(s, site);
+                other_list = other_list || licenses_alone(s, site);
+            }
+            if (!licensed && !other_list)
+            {
+                err(s.atom->loc, "an atom beside an instance in the contract of '" + f.c_name +
+                                     "' (record 0069 item 4: M8; the liveness cell would be held twice)");
+            }
+            else if (other_list && ++alone[s.in_ensures ? 1U : 0U] > 1U)
+            {
+                err(s.atom->loc,
+                    "an atom beside an instance: a second `owns` of the place of the instance in the contract of '" +
+                        f.c_name + "' (record 0076 item 14)");
+            }
+        }
+        // record 0076 item 13: each instance over a place has that atom before it, and a clause list with such an instance holds no other instance (question 801)
+        for (const bool in_ensures : {false, true})
+        {
+            size_t instances {0U};
+            const InstanceSite* place {nullptr};
+            const std::vector<InstanceSite> sites {contract_instances(f)};
+            for (const InstanceSite& site : sites)
+            {
+                if (site.in_ensures != in_ensures)
+                {
+                    continue;
+                }
+                ++instances;
+                if (site.instance->a != nullptr && place_param(*site.instance->a) >= 0 &&
+                    site.instance->callee != nullptr && !site.instance->callee->list_predicate)
+                {
+                    place = &site;
+                    size_t held {0U};
+                    for (const AtomSite& s : contract_atoms(f))
+                    {
+                        held += licenses(s, site) ? 1U : 0U;
+                    }
+                    if (held > 1U)
+                    {
+                        err(site.instance->loc,
+                            "an atom beside an instance: a second `owns` of the place of the instance in the contract of '" +
+                                f.c_name + "' (record 0076 item 14)");
+                    }
+                    if (held == 0U)
+                    {
+                        err(site.instance->loc,
+                            "an instance over the place of a parameter without an unguarded `owns` of that place before it in the same clause list of '" +
+                                f.c_name + "' (record 0076 item 13)");
+                    }
+                }
+            }
+            if (place != nullptr && instances > 1U)
+            {
+                err(place->instance->loc, "a second instance beside an instance over a place in one clause list of '" +
+                                              f.c_name + "' (record 0076 item 13: M8)");
+            }
+        }
+        // record 0076 item 13: the two lists name one place.  Where one holds an instance over `*n`, the other holds the same pair (that parameter, that predicate) or
+        // no instance at all (and then the lone `owns(*n)` or no atom, which the atoms' rule above reads)
+        {
+            const std::vector<InstanceSite> sites {contract_instances(f)};
+            const auto is_place = [](const InstanceSite& s)
+            {
+                return s.instance->a != nullptr && place_param(*s.instance->a) >= 0 && s.instance->callee != nullptr &&
+                       !s.instance->callee->list_predicate;
+            };
+            for (const InstanceSite& a : sites)
+            {
+                for (const InstanceSite& b : sites)
+                {
+                    if (!a.in_ensures && b.in_ensures && (is_place(a) || is_place(b)) &&
+                        !(is_place(a) && is_place(b) && a.instance->callee == b.instance->callee &&
+                          place_param(*a.instance->a) == place_param(*b.instance->a)))
+                    {
+                        err(b.instance->loc,
+                            "instances in the two clause lists of '" + f.c_name +
+                                "' that do not name one place (record 0076 item 13: the two lists name one place, M8)");
+                    }
+                }
+            }
         }
         for (const AtomSite& s : contract_block_atoms(f))
         {
@@ -3622,6 +5289,11 @@ private:
                 }
                 continue;
             }
+            if (place_param(*i.a) >= 0 && i.callee != nullptr && !i.callee->list_predicate)
+            {
+                // record 0076 item 13: a place has no key among the parameters' (one instance in a list with a place: checked above)
+                continue;
+            }
             if (i.a->kind != Expr::Kind::Result && i.a->kind != Expr::Kind::Formal)
             {
                 // record 0071 trap 3 (step A1): the key is the parameter's index or -1 for the result; any other argument would collide with parameter 0's (a loaded pointer is keyed by its root and member path: step A3)
@@ -3666,6 +5338,8 @@ private:
         neg_ok_nodes_.clear();
         accepted_neg_forall_ = nullptr;
         call_alone_ok_.clear();
+        address_arguments_.clear();
+        addresses_seen_.clear();
         ok_members_.clear();
         array_addr_ok_.clear();
         contract_elem_ok_.clear();
@@ -3976,6 +5650,7 @@ private:
             }
         }
         atoms(f);
+        bodiless_statics(f);
         if (f.body == nullptr && !f.trusted_reason.empty() && !f.pure && !f.predicate && !f.lemma)
         {
             // decision 0037 item 12, amended in M4.6 session 9 (question 663): the pointer comparisons of a trusted contract
@@ -4029,6 +5704,7 @@ private:
                         " (decision 0015 item 2)");
             }
             stmt(*f.body);
+            address_argument_rules();
             // The backstop of the encoder's own report (decision 0020 item 4): a modification unsequenced with another access.
             for (const SequenceProblem& p : sequence_problems(f))
             {
@@ -4338,6 +6014,113 @@ private:
                 }
             }
         }
+    }
+
+    // Record 0076 item 8: the `static` locals a function without a body counts as reaching (a declared-only function, `fnptr_ext_<k>`, a heap view or a library routine
+    // never).  Its implicit atoms of storage are those of whole `static` locals (the shapes `Builder::global_atom` writes), one set, the same in `requires` and `ensures`
+    // (a `noreturn` function has the `requires` alone, `atoms`), and a block site of such a local stands in the clause the encoder writes after an implicit atom and in no
+    // other.  A HANDED-OUT local (`static_handed_out`: a function with a body can cover one of its output atoms with the local's implicit atom) is refused here in three
+    // cases (`static_refused_on`): it brings a block (its address is then in other hands, and in another unit nothing proves the clause), its atom can hide a block of this
+    // contract (the lowering does not give a block that a covering atom carries, record 0055 item 3), or an output atom could be the local or a part of it that no cover lists.
+    void bodiless_statics(const Function& f)
+    {
+        if (f.body != nullptr || f.pure || f.predicate || f.lemma)
+        {
+            return;
+        }
+        const auto say = [this](const SrcLoc& at, const std::string& why)
+        {
+            err(at, why);
+        };
+        std::vector<const Clause*> req;
+        std::vector<const Clause*> ens;
+        FnRules::split_implicit(f, f.requires_, req, false, say);
+        FnRules::split_implicit(f, f.ensures_, ens, false, say);
+        const auto static_local = [this](const Expr& a) -> const Global*
+        {
+            const int root {atom_place(a).root};
+            if (!is_global_site_key(root) || root - kGlobalSiteBase >= static_cast<int>(prog_.globals().size()))
+            {
+                return nullptr;
+            }
+            const Global& g {prog_.globals()[static_cast<size_t>(root - kGlobalSiteBase)]};
+            return g.owner != nullptr ? &g : nullptr;
+        };
+        const auto split = [&](const std::vector<const Clause*>& list, const Clause* c)
+        {
+            return std::find(list.begin(), list.end(), c) != list.end();
+        };
+        for (const AtomSite& s : contract_atoms(f))
+        {
+            const Expr& a {*s.atom};
+            const Clause* c {&(s.in_ensures ? f.ensures_ : f.requires_)[static_cast<size_t>(s.clause)]};
+            if (a.implicit_atom && a.a != nullptr &&
+                (a.a->kind == Expr::Kind::GlobalAddr || a.a->kind == Expr::Kind::LiteralAddr) &&
+                (FnRules::implicit_atom_of(*c) == nullptr || !split(s.in_ensures ? ens : req, c)))
+            {
+                err(a.loc,
+                    "an implicit atom on '" + f.c_name +
+                        "', a function without a body, that is not the whole `static` local's (record 0076 item 8)");
+            }
+        }
+        for (const AtomSite& s : contract_block_atoms(f))
+        {
+            const Clause* c {&(s.in_ensures ? f.ensures_ : f.requires_)[static_cast<size_t>(s.clause)]};
+            const Global* g {static_local(*s.atom)};
+            if (g != nullptr && !split(s.in_ensures ? ens : req, c))
+            {
+                err(s.atom->loc,
+                    "a block of the `static` local '" + g->c_name + "' on '" + f.c_name +
+                        "', a function without a body, outside the clause that follows its implicit atom (record 0076 item 8)");
+            }
+        }
+        if (!f.noreturn && !FnRules::same_clauses(req, ens))
+        {
+            err(f.loc,
+                "the implicit atoms of '" + f.c_name +
+                    "', a function without a body, differ between its `requires` and its `ensures` (record 0076 item 8)");
+        }
+        // the refusals of a handed-out local (record 0076 item 8), recomputed behind the encoder by the tests it reports with (vir.h); a local nobody hands out has none
+        for (const Clause* c : req)
+        {
+            const Global* g {FnRules::implicit_atom_of(*c)};
+            if (g == nullptr || !handed_out(*g))
+            {
+                continue;
+            }
+            const char* why {nullptr};
+            switch (static_refused_on(f, *g))
+            {
+                case StaticRefusal::Block:
+                    why = "brings a block and is handed out";
+                    break;
+                case StaticRefusal::HidesBlock:
+                    why = "can cover an output atom under which its contract holds a block";
+                    break;
+                case StaticRefusal::Unclear:
+                    why =
+                        "is handed out, and an output atom of its contract could be the local or a part of it that no cover lists";
+                    break;
+                case StaticRefusal::None:
+                    break;
+            }
+            if (why != nullptr)
+            {
+                err(c->loc, "the implicit atom of the `static` local '" + g->c_name + "' on '" + f.c_name +
+                                "', a function without a body, " + why + " (record 0076 item 8)");
+            }
+        }
+    }
+
+    // Whether the `static` local `g` is handed out (`static_handed_out`, computed once per local)
+    bool handed_out(const Global& g)
+    {
+        const auto it {handed_out_.find(&g)};
+        if (it != handed_out_.end())
+        {
+            return it->second;
+        }
+        return handed_out_.emplace(&g, static_handed_out(prog_, g) != nullptr).first->second;
     }
 
     void atoms(const Function& f)
@@ -5920,8 +7703,8 @@ private:
                 "a quantifier in a position that is not positive (record 0061 item 3: a conjunct of a clause, the right side of `||`, an arm of `?:`; under `!`, as an operand of `==` or arithmetic, in a `?:` condition, in a guard, under `old`, in a measure: M4.8)");
             return;
         }
-        if (!e.type.is_bool() || e.bound_type == nullptr || e.bound_type->is_enum || e.bound_type->bits <= 0 ||
-            e.a == nullptr || !e.a->type.is_bool() || e.bound_id < 0)
+        if (!e.type.is_bool() || e.bound_type == nullptr || e.bound_type->is_enum || e.bound_type->is_fn ||
+            e.bound_type->bits <= 0 || e.a == nullptr || !e.a->type.is_bool() || e.bound_id < 0)
         {
             err(e.loc,
                 "a quantifier that is ill-formed: a bool over a bound variable of an integer type other than bool and an enumeration, with a bool body");
@@ -6474,6 +8257,10 @@ private:
 
     void stmt(const Stmt& s)
     {
+        if (s.fn_impl != nullptr && (fn_ == nullptr || fn_->fn_dispatch == nullptr))
+        {
+            err(s.loc, "function pointers: a dispatcher branch outside a dispatcher (record 0076)");
+        }
         if (!s.loc.known())
         {
             err(s.loc, "statement without a source position");
@@ -7302,7 +9089,7 @@ private:
                     {
                         err(e.loc, "malformed integer constant '" + e.value + "'");
                     }
-                    else if (!dec::in_range(e.value, dec::range_of(*e.type.int_type)))
+                    else if (!e.type.int_type->is_fn && !dec::in_range(e.value, dec::range_of(*e.type.int_type)))
                     {
                         err(e.loc, "constant " + e.value + " does not fit " + e.type.str());
                     }
@@ -7501,6 +9288,8 @@ private:
                     err(e.loc, "internal: the address of '" + e.var->name +
                                    "', which is not marked address-taken (decision 0032 item 4)");
                 }
+                addresses_seen_.push_back(
+                    &e); // record 0076 item 17: `address_argument_rules` reads them after the body
                 if (e.var->type.is_array())
                 {
                     // Decision 0059 item 4: the address of an array local is the base of an element address, nothing else (the decay as a value is part D's).
@@ -10075,6 +11864,7 @@ private:
             return;
         }
         const Type& el {*g.type.element};
+        // record 0076 item 10: or a pointer to a function, whose value `FnRules::fn_initial` has checked (a function converted to the type or null; no range)
         if (!el.is_int() || el.int_type == nullptr || el.int_type->is_enum)
         {
             bad("an array whose element is not an integer or character type (a `bool`, an enumeration, a pointer, a structure or a row)");
@@ -10101,7 +11891,7 @@ private:
                 bad("an array whose element " + std::to_string(i) + " has no known value");
                 return;
             }
-            if (!dec::valid(l.value) || !dec::in_range(l.value, dec::range_of(*el.int_type)))
+            if (!dec::valid(l.value) || (!el.int_type->is_fn && !dec::in_range(l.value, dec::range_of(*el.int_type))))
             {
                 bad("an array whose element " + std::to_string(i) + " has the value '" + l.value +
                     "', outside the element type");
@@ -11041,14 +12831,28 @@ private:
                 const bool result_ok {getter && root->kind == Expr::Kind::Result && ctx == Ctx::Ensures &&
                                       !in_old_value_ && a == root};
                 const bool link_arg {nested && is_nested_link_read(*a, *unfolded_inst_)};
+                // record 0076 item 13: a getter applied to `*n` where the list of the application holds the instance over `*n` (the `requires` under `cerastes_old_value` and in a measure)
+                const bool place_arg {getter && a == root && place_param(*root) >= 0 && fn_ != nullptr &&
+                                      holds_place_instance(*fn_, ctx == Ctx::Ensures && !in_old_value_,
+                                                           place_param(*root),
+                                                           getter_predicate_of(g, static_cast<int>(k)))};
                 const bool old_inv {in_old_value_ && ctx == Ctx::Annot && root->kind == Expr::Kind::Formal &&
                                     a == root};
-                const bool ok {
-                    old_inv ? true
-                    : in_pure
-                        ? ((root->kind == Expr::Kind::Formal && (!getter || a == root)) || result_ok || link_arg)
-                        : ((root->kind == Expr::Kind::Local && root->var != nullptr && !root->var->address_taken) ||
-                           array_of_named(root) != nullptr)};
+                // record 0076 item 13: beside an instance over a place a getter is applied to `*n` alone (under `cerastes_old_value` and in a measure the `requires` decides)
+                if (getter && in_pure && fn_ != nullptr && place_param(*root) < 0 &&
+                    getter_predicate_of(g, static_cast<int>(k)) != nullptr &&
+                    holds_any_place_instance(*fn_, ctx == Ctx::Ensures && !in_old_value_))
+                {
+                    err(a->loc, "argument " + std::to_string(k + 1U) + " of the application of '" + g.c_name +
+                                    "' is not the place `*n`, beside an instance over a place (record 0076 item 13: `" +
+                                    g.c_name + "(*n)` alone; M8)");
+                }
+                const bool ok {old_inv   ? true
+                               : in_pure ? ((root->kind == Expr::Kind::Formal && (!getter || a == root)) || result_ok ||
+                                            link_arg || place_arg)
+                                         : ((root->kind == Expr::Kind::Local && root->var != nullptr &&
+                                             !root->var->address_taken) ||
+                                            array_of_named(root) != nullptr)};
                 if (!ok)
                 {
                     err(a->loc,
@@ -11292,6 +13096,11 @@ private:
                                     li.instance->callee == need.instance->callee && li.instance->a != nullptr &&
                                     li.instance->a->kind == Expr::Kind::Local && li.instance->a->var == a->var);
                 }
+            }
+            else if (place_param(*a) >= 0 && assigned_params(*fn_).count(place_param(*a)) == 0U)
+            {
+                // record 0076 item 13: the measure `len(g(*n))` where the `requires` holds the instance over `*n`
+                held = holds_place_instance(*fn_, false, place_param(*a), need.instance->callee);
             }
             else if (a->kind == Expr::Kind::Formal && assigned_params(*fn_).count(a->index) == 0U)
             {
@@ -11713,6 +13522,8 @@ private:
     const Program& prog_;
     std::unordered_set<const Function*> functions_;
     const Function* fn_ {nullptr};
+    // record 0076 item 8: whether a `static` local is handed out (`handed_out`)
+    std::map<const Global*, bool> handed_out_;
     std::set<int> declared_;
     // the AssignE, StoreE, Comma and Call nodes met in the current function (each may be reachable once)
     std::set<const Expr*> seen_effects_;
@@ -11767,6 +13578,9 @@ private:
     bool has_list_predicate_ {false};
     // Record 0069 item 4 (its calls stand alone): the Call nodes that are the whole of a statement's value (see `mark_alone`)
     std::set<const Expr*> call_alone_ok_;
+    // record 0076 item 17: the `AddrOf` nodes of a body that are an argument for a parameter whose contract holds an instance over its place, and every `AddrOf` node of the body
+    std::set<const Expr*> address_arguments_;
+    std::vector<const Expr*> addresses_seen_;
     // the GlobalAddr nodes that stand under a Deref or an Atom of a contract: where a `static` local's address may
     // appear (its implicit atom; decision 0041 items 7, 12)
     std::set<const Expr*> ok_globals_;
@@ -11816,6 +13630,21 @@ private:
 std::vector<Diag> check_program(const Program& program)
 {
     return Checker(program).run();
+}
+
+std::vector<const Clause*> type_clauses(const Function& f, const std::vector<Clause>& clauses)
+{
+    std::vector<const Clause*> implicit;
+    // `check_program` has reported whatever `split_implicit` would report here
+    std::vector<const Clause*> rest {
+        FnRules::split_implicit(f, clauses, implicit, true, [](const SrcLoc&, const std::string&) {})};
+    rest.erase(std::remove_if(rest.begin(), rest.end(),
+                              [](const Clause* c)
+                              {
+                                  return c->fn_nonnull;
+                              }),
+               rest.end());
+    return rest;
 }
 
 namespace {

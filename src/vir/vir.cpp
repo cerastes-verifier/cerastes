@@ -723,7 +723,7 @@ Type Program::array_of(const Type& element, unsigned long long count)
 
 Type Program::seq_of(const Type& element)
 {
-    if (!element.is_int() || element.int_type == nullptr || element.int_type->is_enum)
+    if (!element.is_int() || element.int_type == nullptr || element.int_type->is_enum || element.int_type->is_fn)
     {
         throw std::logic_error(
             "Program::seq_of: the element of a sequence is an integer type that is no enumeration (record 0074 item 1)");
@@ -796,6 +796,45 @@ const IntType* Program::enum_type(const std::string& name, int bits, bool is_sig
     t->hi = hi;
     enum_types_.push_back(std::move(t));
     return enum_types_.back().get();
+}
+
+FnType* Program::add_fn_type(const std::string& c_name, Type ret, std::vector<Param> params, SrcLoc loc)
+{
+    auto v {std::make_unique<IntType>()};
+    v->name = "pointer to `" + c_name + "`";
+    v->is_fn = true;
+    FnType& k {fn_types_.emplace_back()};
+    k.id = static_cast<int>(fn_types_.size());
+    k.c_name = c_name;
+    k.ret = ret;
+    k.params = std::move(params);
+    k.loc = std::move(loc);
+    v->fn = &k;
+    k.value_type = v.get();
+    fn_int_types_.push_back(std::move(v));
+    return &k;
+}
+
+int Program::fn_convert(FnType* k, const Function* f, SrcLoc site)
+{
+    const auto n {fn_numbers_.find(f)};
+    const int number {n != fn_numbers_.end() ? n->second : static_cast<int>(fn_numbers_.size()) + 1};
+    fn_numbers_.emplace(f, number);
+    for (FnType::Implementer& i : k->implementers)
+    {
+        if (i.f == f)
+        {
+            // the earlier position in source order (the encoder may reach a later conversion first)
+            if (site.file == i.site.file &&
+                (site.line < i.site.line || (site.line == i.site.line && site.column < i.site.column)))
+            {
+                i.site = std::move(site);
+            }
+            return number;
+        }
+    }
+    k->implementers.push_back(FnType::Implementer {f, number, std::move(site)});
+    return number;
 }
 
 Function* Program::add_function(std::string c_name, Type ret, SrcLoc loc, SrcLoc end_loc)
@@ -914,6 +953,22 @@ const Expr* Builder::bool_const(bool value, SrcLoc loc)
 {
     Expr* e {fresh(p_, Expr::Kind::Const, Type::bool_type(), std::move(loc))};
     e->value = value ? "true" : "false";
+    return e;
+}
+
+const Expr* Builder::fn_value(FnType* k, const Function* f, SrcLoc loc)
+{
+    const int number {p_.fn_convert(k, f, loc)};
+    Expr* e {fresh(p_, Expr::Kind::Const, Type::integer(k->value_type), std::move(loc))};
+    e->value = std::to_string(number);
+    e->c_text = f->c_name;
+    return e;
+}
+
+const Expr* Builder::fn_null(const FnType* k, SrcLoc loc)
+{
+    Expr* e {fresh(p_, Expr::Kind::Const, Type::integer(k->value_type), std::move(loc))};
+    e->value = "0";
     return e;
 }
 
@@ -2036,8 +2091,8 @@ const Expr* Builder::compound_value(const Type& xt, const Expr* xval, BinaryOp o
     {
         return rhs; // ill-typed on purpose
     }
-    // An enumeration operand (decision 0018 item 8): the arithmetic on it, which check_program rejects; never promoted here.
-    if (xt.int_type->is_enum || rhs->type.int_type->is_enum)
+    // An enumeration operand (decision 0018 item 8), or a pointer to a function (record 0076): the arithmetic on it, which check_program rejects; never promoted here.
+    if (xt.int_type->is_enum || rhs->type.int_type->is_enum || xt.int_type->is_fn || rhs->type.int_type->is_fn)
     {
         return binary(op, xval, rhs, loc);
     }
@@ -2862,6 +2917,16 @@ const Expr* list_leaf_root(const Expr& inst)
     }
     const StructMember& m {root->type.pointee->struct_type->members[static_cast<size_t>(a->a->index)]};
     return m.owning && m.type == a->type ? root : nullptr;
+}
+
+int place_param(const Expr& arg)
+{
+    if (arg.kind != Expr::Kind::Deref || arg.a == nullptr || arg.a->kind != Expr::Kind::Formal || arg.a->index < 0 ||
+        !arg.a->type.is_ptr() || arg.a->type.pointee == nullptr || !(*arg.a->type.pointee == arg.type))
+    {
+        return -1;
+    }
+    return arg.a->index;
 }
 
 bool stmt_holds_inserted_fold(const Stmt* s)
@@ -3794,6 +3859,373 @@ int requires_atom_count(const Function& f)
         }
     }
     return n;
+}
+
+bool static_brings_block(const Global& s)
+{
+    if (s.owning)
+    {
+        return true;
+    }
+    if (!s.type.is_struct() || s.type.struct_type == nullptr)
+    {
+        return false;
+    }
+    const std::vector<StructLeaf> leaves {struct_object_leaves(*s.type.struct_type)};
+    return std::any_of(leaves.begin(), leaves.end(),
+                       [](const StructLeaf& l)
+                       {
+                           return !l.array && l.owning;
+                       });
+}
+
+const Type& atom_pointee(const Expr& atom)
+{
+    const Type& t {*atom.a->type.pointee};
+    // decision 0064 item 13: a row parameter's atom has the ROW as its element, whatever the row's own element is
+    if (t.is_array() && atom.a->kind == Expr::Kind::Formal)
+    {
+        return t;
+    }
+    return t.is_array() && t.element != nullptr ? *t.element : t;
+}
+
+bool cover_leaf(const StructLeaf& l, const Type& pointee)
+{
+    return !l.array && l.type == pointee;
+}
+
+Cover implicit_cover(const AtomSite& out, const AtomSite& imp)
+{
+    // a place reached through a step is never covered
+    if (!out.via.empty() || !imp.via.empty())
+    {
+        return Cover::None;
+    }
+    const AtomKind kk {out.atom->atom};
+    const AtomKind jk {imp.atom->atom};
+    if (kk == AtomKind::Live)
+    {
+        return Cover::Live;
+    }
+    if (!(jk == AtomKind::Owns || (jk == AtomKind::Reads && kk == AtomKind::Reads)))
+    {
+        return Cover::None;
+    }
+    const Type& j {atom_pointee(*imp.atom)};
+    const Type& k {atom_pointee(*out.atom)};
+    if (j == k)
+    {
+        return Cover::Same;
+    }
+    if (!j.is_struct() || j.struct_type == nullptr || k.is_struct() || !imp.path.empty())
+    {
+        return Cover::None;
+    }
+    const std::vector<StructLeaf> leaves {struct_object_leaves(*j.struct_type)};
+    return std::any_of(leaves.begin(), leaves.end(),
+                       [&](const StructLeaf& l)
+                       {
+                           return cover_leaf(l, k);
+                       })
+               ? Cover::Leaf
+               : Cover::None;
+}
+
+const Global* static_of_implicit(const Expr& atom)
+{
+    if (atom.kind != Expr::Kind::Atom || !atom.implicit_atom || atom.a == nullptr ||
+        atom.a->kind != Expr::Kind::GlobalAddr || atom.a->global == nullptr || atom.a->global->owner == nullptr)
+    {
+        return nullptr;
+    }
+    return atom.a->global;
+}
+
+namespace {
+
+// The output atoms of `f` with their places: the `ensures` atoms without a `requires` atom to return (their ghost amounts are numbered from the number of `requires` atoms)
+std::vector<AtomSite> output_sites(const Function& f)
+{
+    std::vector<AtomSite> out;
+    const int n {requires_atom_count(f)};
+    for (AtomSite& s : contract_atoms(f))
+    {
+        if (s.in_ensures && s.atom->amount >= n)
+        {
+            out.push_back(std::move(s));
+        }
+    }
+    return out;
+}
+
+// The implicit `ensures` atoms of the `static` local `s` on `f`
+std::vector<AtomSite> implicit_sites(const Function& f, const Global& s)
+{
+    std::vector<AtomSite> out;
+    const int n {requires_atom_count(f)};
+    for (AtomSite& a : contract_atoms(f))
+    {
+        if (a.in_ensures && a.atom->amount < n && static_of_implicit(*a.atom) == &s)
+        {
+            out.push_back(std::move(a));
+        }
+    }
+    return out;
+}
+
+// (C)'s type test alone (record 0076 item 8): the types a function of another unit can hand a pointer to one out as a pointer to the other without a cast.  That is `==`, two integer types of one
+// width, enumerations included (gcc takes `int *` for `unsigned *` with no diagnostic by default, and an `enum *` for its compatible type; `bool` stays apart), two function types of such result
+// types (question 743), and two structures that C calls
+// compatible across files (C 6.2.7p1, question 736), each at any pointer depth and as elements; and two arrays of such elements whatever their counts, since a flexible array member of the other file is
+// compatible with an array of any count (C 6.7.6.2p6), so one structure there matches two here that differ only in that count.  A C++ unit is read the same way, whatever the linkage: the other side of an `extern "C"`
+// declaration may be a C file, which sees one type.  Nowhere else: `==`, `cov_of`, "handed out", (A) and (B) keep exact types.
+// The pairs of structures whose members are being compared, or were: every step below is a conjunction, so a pair met again (a cycle through a pointer) counts as one.
+using StructPairs = std::vector<std::pair<const StructType*, const StructType*>>;
+
+bool same_for_output(const Type& a, const Type& b, StructPairs& met);
+
+// Both without a tag or both with the same unqualified one (two namespaces' `struct P` are one here), and members that correspond: the same number, in order, each pair with one name and types
+// that the test reads as one (VIR has no bit-field, so no width to compare)
+bool same_struct_for_output(const StructType& a, const StructType& b, StructPairs& met)
+{
+    if (a.untagged != b.untagged || (!a.untagged && a.tag != b.tag) || a.members.size() != b.members.size())
+    {
+        return false;
+    }
+    const std::pair<const StructType*, const StructType*> pair {&a, &b};
+    if (std::find(met.begin(), met.end(), pair) != met.end())
+    {
+        return true;
+    }
+    met.push_back(pair);
+    return std::equal(a.members.begin(), a.members.end(), b.members.begin(),
+                      [&](const StructMember& m, const StructMember& n)
+                      {
+                          return m.name == n.name && same_for_output(m.type, n.type, met);
+                      });
+}
+
+bool same_for_output(const Type& a, const Type& b, StructPairs& met)
+{
+    if (a == b)
+    {
+        return true;
+    }
+    if (a.kind != b.kind)
+    {
+        return false;
+    }
+    if (a.is_ptr())
+    {
+        return a.pointee != nullptr && b.pointee != nullptr && same_for_output(*a.pointee, *b.pointee, met);
+    }
+    if (a.is_array())
+    {
+        return a.element != nullptr && b.element != nullptr && same_for_output(*a.element, *b.element, met);
+    }
+    if (a.is_struct())
+    {
+        return a.struct_type != nullptr && b.struct_type != nullptr &&
+               same_struct_for_output(*a.struct_type, *b.struct_type, met);
+    }
+    if (!a.is_int())
+    {
+        return false;
+    }
+    if (a.int_type->is_fn || b.int_type->is_fn)
+    {
+        // Question 743: two function types are one where their result types are one by this test, whatever their parameter lists (each prototyped type is compatible with the
+        // `T (*)()` of a C17 file, and gcc returns one as the other without a word).  A function pointer and an integer stay apart.
+        return a.int_type->is_fn && b.int_type->is_fn && a.int_type->fn != nullptr && b.int_type->fn != nullptr &&
+               same_for_output(a.int_type->fn->ret, b.int_type->fn->ret, met);
+    }
+    return a.int_type->bits == b.int_type->bits;
+}
+
+bool same_for_output(const Type& a, const Type& b)
+{
+    StructPairs met;
+    return same_for_output(a, b, met);
+}
+
+// Whether `test` holds of `type` or of a sub-object of it, at any depth
+template <typename Test>
+bool any_sub_object(const Type& type, const Test& test)
+{
+    if (test(type))
+    {
+        return true;
+    }
+    if (type.is_array())
+    {
+        return type.element != nullptr && any_sub_object(*type.element, test);
+    }
+    if (!type.is_struct() || type.struct_type == nullptr)
+    {
+        return false;
+    }
+    return std::any_of(type.struct_type->members.begin(), type.struct_type->members.end(),
+                       [&](const StructMember& m)
+                       {
+                           return any_sub_object(m.type, test);
+                       });
+}
+
+// Whether a pointer to `t` may be a pointer to `type` or to a sub-object of it
+bool has_sub_object(const Type& type, const Type& t)
+{
+    return any_sub_object(type,
+                          [&](const Type& s)
+                          {
+                              return same_for_output(s, t);
+                          });
+}
+
+// Whether that is so of a sub-object whose type is not `t`: the cover goes by exact types, so it never lists it
+bool has_inexact_twin(const Type& type, const Type& t)
+{
+    return any_sub_object(type,
+                          [&](const Type& s)
+                          {
+                              return s != t && same_for_output(s, t);
+                          });
+}
+
+// Whether some sub-object of the type `t` lies under an array (no leaf cover lists an element)
+bool array_holds(const Type& type, const Type& t)
+{
+    if (type.is_array())
+    {
+        return type.element != nullptr && has_sub_object(*type.element, t);
+    }
+    if (!type.is_struct() || type.struct_type == nullptr)
+    {
+        return false;
+    }
+    return std::any_of(type.struct_type->members.begin(), type.struct_type->members.end(),
+                       [&](const StructMember& m)
+                       {
+                           return array_holds(m.type, t);
+                       });
+}
+
+} // namespace
+
+const Function* static_handed_out(const Program& p, const Global& s)
+{
+    for (const Function& f : p.functions())
+    {
+        // the dispatcher hands nothing out: an implementer's own body does
+        if (f.body == nullptr || f.fn_dispatch != nullptr)
+        {
+            continue;
+        }
+        const std::vector<AtomSite> imps {implicit_sites(f, s)};
+        if (imps.empty())
+        {
+            continue;
+        }
+        for (const AtomSite& k : output_sites(f))
+        {
+            if (std::any_of(imps.begin(), imps.end(),
+                            [&](const AtomSite& j)
+                            {
+                                return implicit_cover(k, j) != Cover::None;
+                            }))
+            {
+                return &f;
+            }
+        }
+    }
+    return nullptr;
+}
+
+bool static_can_hide_block(const Function& f, const Global& s)
+{
+    const std::vector<AtomSite> imps {implicit_sites(f, s)};
+    const std::vector<AtomSite> blocks {contract_block_atoms(f)};
+    for (const AtomSite& a : output_sites(f))
+    {
+        // the lowering's `closure_cover` closes over `owns` output atoms only
+        if (a.atom->atom != AtomKind::Owns || std::none_of(imps.begin(), imps.end(),
+                                                           [&](const AtomSite& j)
+                                                           {
+                                                               return implicit_cover(a, j) != Cover::None;
+                                                           }))
+        {
+            continue;
+        }
+        // as the lowering's `closure_cover` matches a block site with the output atom: one root, a path through the atom's place that ends in a load
+        const PlaceKey pa {atom_place(*a.atom)};
+        for (const AtomSite& b : blocks)
+        {
+            const PlaceKey pb {atom_place(*b.atom)};
+            if (b.in_ensures && pa.root != kNoPlaceKey && pb.root == pa.root && !pb.via.empty() &&
+                pb.via.back() == kLoadStep && pb.via.size() > pa.path.size() &&
+                std::equal(pa.path.begin(), pa.path.end(), pb.via.begin()))
+            {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+const Expr* static_unclear_output(const Function& f, const Global& s)
+{
+    const std::vector<AtomSite> imps {implicit_sites(f, s)};
+    if (imps.empty())
+    {
+        return nullptr;
+    }
+    for (const AtomSite& k : output_sites(f))
+    {
+        if (k.atom->a == nullptr || k.atom->a->type.pointee == nullptr)
+        {
+            continue;
+        }
+        const Type& t {atom_pointee(*k.atom)};
+        if (!has_sub_object(s.type, t))
+        {
+            continue;
+        }
+        const bool listed {k.via.empty() && !is_range_atom(k.atom->atom) && !has_inexact_twin(s.type, t) &&
+                           std::any_of(imps.begin(), imps.end(),
+                                       [&](const AtomSite& j)
+                                       {
+                                           switch (implicit_cover(k, j))
+                                           {
+                                               case Cover::Same:
+                                               case Cover::Live:
+                                                   // the whole local: a member has a block and a liveness cell of its own
+                                                   return s.type == t;
+                                               case Cover::Leaf:
+                                                   return !array_holds(s.type, t);
+                                               case Cover::None:
+                                                   break;
+                                           }
+                                           return false;
+                                       })};
+        if (!listed)
+        {
+            return k.atom;
+        }
+    }
+    return nullptr;
+}
+
+StaticRefusal static_refused_on(const Function& f, const Global& s)
+{
+    if (static_brings_block(s))
+    {
+        return StaticRefusal::Block;
+    }
+    if (static_can_hide_block(f, s))
+    {
+        return StaticRefusal::HidesBlock;
+    }
+    return static_unclear_output(f, s) != nullptr ? StaticRefusal::Unclear : StaticRefusal::None;
 }
 
 // The functions a statement or expression calls (every Call node, dead code included: Silicon's call graph has an edge for every

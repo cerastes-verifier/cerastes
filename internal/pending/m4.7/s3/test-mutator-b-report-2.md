@@ -1,0 +1,3 @@
+`static_local_ext_tagless_one_tag_checked.c`: header corrected from L31 to L32 (question 160; line 32 is `CERASTES_CHECK(q->v == 0)`, the line the test is about; the later `c-only` line shifted it, `gen.py` fixed, no other file changed).
+On `frozen/s736` through `audit-736-wt` it and its twin: `6 passed, 0 failed` (both c23 runs, native-ok gcc and clang) [R]; the two copies removed from that worktree.
+Added `negative/static_local_ext_reject_tagless_array_count.c` (`A` `int a[2]`, `B` `int a[1]`) and `..._array_count_shorter.c` (reverse), c23 and c++20, expect L17, not run (headers 23/23, gcc/clang `-Werror` pass); none of the 21 relies on a differing array count (only `element.c` declares arrays, and it compares none).

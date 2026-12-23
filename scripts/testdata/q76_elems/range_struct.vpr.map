@@ -1,0 +1,176 @@
+32	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	42	14	internal check: well-formedness of the trusted contract of the allocation of an array of `struct cmd`
+33	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	42	14	internal check: well-formedness of the trusted contract of the allocation of an array of `struct cmd`
+33	postcondition.violated	internal	tests/memory/fnptr_tab_range_struct.c	42	14	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct cmd`
+34	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	42	14	internal check: well-formedness of the trusted contract of the allocation of an array of `struct cmd`
+34	postcondition.violated	internal	tests/memory/fnptr_tab_range_struct.c	42	14	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct cmd`
+35	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	42	14	internal check: well-formedness of the trusted contract of the allocation of an array of `struct cmd`
+35	postcondition.violated	internal	tests/memory/fnptr_tab_range_struct.c	42	14	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct cmd`
+36	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	42	14	internal check: well-formedness of the trusted contract of the allocation of an array of `struct cmd`
+36	postcondition.violated	internal	tests/memory/fnptr_tab_range_struct.c	42	14	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct cmd`
+37	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	42	14	internal check: well-formedness of the trusted contract of the allocation of an array of `struct cmd`
+37	postcondition.violated	internal	tests/memory/fnptr_tab_range_struct.c	42	14	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct cmd`
+38	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	42	14	internal check: well-formedness of the trusted contract of the allocation of an array of `struct cmd`
+38	postcondition.violated	internal	tests/memory/fnptr_tab_range_struct.c	42	14	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct cmd`
+39	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	42	14	internal check: well-formedness of the trusted contract of the allocation of an array of `struct cmd`
+39	postcondition.violated	internal	tests/memory/fnptr_tab_range_struct.c	42	14	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct cmd`
+40	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	42	14	internal check: well-formedness of the trusted contract of the allocation of an array of `struct cmd`
+40	postcondition.violated	internal	tests/memory/fnptr_tab_range_struct.c	42	14	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct cmd`
+41	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	42	14	internal check: well-formedness of the trusted contract of the allocation of an array of `struct cmd`
+41	postcondition.violated	internal	tests/memory/fnptr_tab_range_struct.c	42	14	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct cmd`
+46	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	12	12	internal check: well-formedness of the contract of `inc`
+47	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	12	12	internal check: well-formedness of the contract of `inc`
+47	postcondition.violated	internal	tests/memory/fnptr_tab_range_struct.c	12	12	internal check: Silicon's own check of the postcondition of `inc`
+52	assert.failed	overflow	tests/memory/fnptr_tab_range_struct.c	14	26	signed `int` addition may overflow
+55	assert.failed	missing-return	tests/memory/fnptr_tab_range_struct.c	15	1	control may reach the end of `inc` without returning a value
+61	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	17	12	internal check: well-formedness of the contract of `dec`
+62	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	17	12	internal check: well-formedness of the contract of `dec`
+62	postcondition.violated	internal	tests/memory/fnptr_tab_range_struct.c	17	12	internal check: Silicon's own check of the postcondition of `dec`
+67	assert.failed	overflow	tests/memory/fnptr_tab_range_struct.c	19	14	negating the smallest value of `int` overflows
+68	assert.failed	overflow	tests/memory/fnptr_tab_range_struct.c	19	14	signed `int` subtraction may overflow
+69	assert.failed	overflow	tests/memory/fnptr_tab_range_struct.c	19	26	signed `int` subtraction may overflow
+72	assert.failed	missing-return	tests/memory/fnptr_tab_range_struct.c	20	1	control may reach the end of `dec` without returning a value
+78	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	28	12	internal check: well-formedness of the contract of `call`
+79	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	28	12	internal check: well-formedness of the contract of `call`
+80	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	28	12	internal check: well-formedness of the contract of `call`
+81	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	28	12	internal check: well-formedness of the contract of `call`
+82	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	28	12	internal check: well-formedness of the contract of `call`
+83	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	29	5	internal check: well-formedness of the contract of `call`
+84	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	29	5	internal check: well-formedness of the contract of `call`
+85	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	29	5	internal check: well-formedness of the contract of `call`
+86	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	29	5	internal check: well-formedness of the contract of `call`
+87	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	29	5	internal check: well-formedness of the contract of `call`
+88	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	29	5	internal check: well-formedness of the contract of `call`
+89	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	29	5	internal check: well-formedness of the contract of `call`
+90	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	29	5	internal check: well-formedness of the contract of `call`
+91	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	29	5	internal check: well-formedness of the contract of `call`
+92	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	29	5	internal check: well-formedness of the contract of `call`
+93	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	29	5	internal check: well-formedness of the contract of `call`
+94	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	29	5	internal check: well-formedness of the contract of `call`
+95	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	29	5	internal check: well-formedness of the contract of `call`
+96	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	29	5	internal check: well-formedness of the contract of `call`
+97	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	29	5	internal check: well-formedness of the contract of `call`
+98	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	29	5	internal check: well-formedness of the contract of `call`
+99	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	29	5	internal check: well-formedness of the contract of `call`
+100	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	28	12	internal check: well-formedness of the contract of `call`
+100	postcondition.violated	internal	tests/memory/fnptr_tab_range_struct.c	28	12	internal check: Silicon's own check of the postcondition of `call`
+101	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	30	5	internal check: well-formedness of the contract of `call`
+101	postcondition.violated	internal	tests/memory/fnptr_tab_range_struct.c	30	5	internal check: Silicon's own check of the postcondition of `call`
+102	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	30	5	internal check: well-formedness of the contract of `call`
+102	postcondition.violated	internal	tests/memory/fnptr_tab_range_struct.c	30	5	internal check: Silicon's own check of the postcondition of `call`
+103	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	30	5	internal check: well-formedness of the contract of `call`
+103	postcondition.violated	internal	tests/memory/fnptr_tab_range_struct.c	30	5	internal check: Silicon's own check of the postcondition of `call`
+104	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	30	5	internal check: well-formedness of the contract of `call`
+104	postcondition.violated	internal	tests/memory/fnptr_tab_range_struct.c	30	5	internal check: Silicon's own check of the postcondition of `call`
+105	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	30	5	internal check: well-formedness of the contract of `call`
+105	postcondition.violated	internal	tests/memory/fnptr_tab_range_struct.c	30	5	internal check: Silicon's own check of the postcondition of `call`
+106	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	30	5	internal check: well-formedness of the contract of `call`
+106	postcondition.violated	internal	tests/memory/fnptr_tab_range_struct.c	30	5	internal check: Silicon's own check of the postcondition of `call`
+107	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	30	5	internal check: well-formedness of the contract of `call`
+107	postcondition.violated	internal	tests/memory/fnptr_tab_range_struct.c	30	5	internal check: Silicon's own check of the postcondition of `call`
+108	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	30	5	internal check: well-formedness of the contract of `call`
+108	postcondition.violated	internal	tests/memory/fnptr_tab_range_struct.c	30	5	internal check: Silicon's own check of the postcondition of `call`
+109	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	30	5	internal check: well-formedness of the contract of `call`
+109	postcondition.violated	internal	tests/memory/fnptr_tab_range_struct.c	30	5	internal check: Silicon's own check of the postcondition of `call`
+110	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	30	5	internal check: well-formedness of the contract of `call`
+110	postcondition.violated	internal	tests/memory/fnptr_tab_range_struct.c	30	5	internal check: Silicon's own check of the postcondition of `call`
+111	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	30	5	internal check: well-formedness of the contract of `call`
+111	postcondition.violated	internal	tests/memory/fnptr_tab_range_struct.c	30	5	internal check: Silicon's own check of the postcondition of `call`
+112	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	30	5	internal check: well-formedness of the contract of `call`
+112	postcondition.violated	internal	tests/memory/fnptr_tab_range_struct.c	30	5	internal check: Silicon's own check of the postcondition of `call`
+113	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	30	5	internal check: well-formedness of the contract of `call`
+113	postcondition.violated	internal	tests/memory/fnptr_tab_range_struct.c	30	5	internal check: Silicon's own check of the postcondition of `call`
+114	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	30	5	internal check: well-formedness of the contract of `call`
+114	postcondition.violated	internal	tests/memory/fnptr_tab_range_struct.c	30	5	internal check: Silicon's own check of the postcondition of `call`
+115	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	30	5	internal check: well-formedness of the contract of `call`
+115	postcondition.violated	internal	tests/memory/fnptr_tab_range_struct.c	30	5	internal check: Silicon's own check of the postcondition of `call`
+127	assert.failed	null-dereference	tests/memory/fnptr_tab_range_struct.c	33	11	dereferences `c`, which may be null
+128	assert.failed	lifetime	tests/memory/fnptr_tab_range_struct.c	33	11	uses `c` after the object it points to may have ended
+129	assert.failed	out-of-bounds	tests/memory/fnptr_tab_range_struct.c	33	11	reads `c[i]` outside the object `c` points into
+130	assert.failed	permission	tests/memory/fnptr_tab_range_struct.c	33	11	reads `c[i].run` without owning it: the object it points to may have ended
+131	assert.failed	uninitialized	tests/memory/fnptr_tab_range_struct.c	33	11	`c[i].run` may be read here before it is given a value
+133	assert.failed	null-dereference	tests/memory/fnptr_tab_range_struct.c	35	16	dereferences `c`, which may be null
+134	assert.failed	lifetime	tests/memory/fnptr_tab_range_struct.c	35	16	uses `c` after the object it points to may have ended
+135	assert.failed	out-of-bounds	tests/memory/fnptr_tab_range_struct.c	35	16	reads `c[i]` outside the object `c` points into
+136	assert.failed	permission	tests/memory/fnptr_tab_range_struct.c	35	16	reads `c[i].run` without owning it: the object it points to may have ended
+137	assert.failed	uninitialized	tests/memory/fnptr_tab_range_struct.c	35	16	`c[i].run` may be read here before it is given a value
+138	assert.failed	null-dereference	tests/memory/fnptr_tab_range_struct.c	35	20	calls `c[i].run`, which may be null	tests/memory/fnptr_tab_range_struct.c:35:a call through a function pointer needs it to be non-null
+139	call.precondition	internal	tests/memory/fnptr_tab_range_struct.c	35	20	internal check: Silicon's own check of the precondition of `int (int)`
+141	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_tab_range_struct.c	35	5	returns without the permission to read `c[0..n)` it borrowed	tests/memory/fnptr_tab_range_struct.c:30:this is the postcondition
+142	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_tab_range_struct.c	35	5	returns without the permission to read `c[0..n)` it borrowed	tests/memory/fnptr_tab_range_struct.c:30:this is the postcondition
+143	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_tab_range_struct.c	35	5	returns without the permission to read `c[0..n)` it borrowed	tests/memory/fnptr_tab_range_struct.c:30:this is the postcondition
+144	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_tab_range_struct.c	35	5	returns without the permission to read `c[0..n)` it borrowed	tests/memory/fnptr_tab_range_struct.c:30:this is the postcondition
+145	assert.failed	permission	tests/memory/fnptr_tab_range_struct.c	35	5	returns without the permission to read `c[0..n)` it borrowed	tests/memory/fnptr_tab_range_struct.c:30:this is the postcondition
+146	assert.failed	permission	tests/memory/fnptr_tab_range_struct.c	35	5	returns without the permission to read `c[0..n)` it borrowed	tests/memory/fnptr_tab_range_struct.c:30:this is the postcondition
+147	assert.failed	permission	tests/memory/fnptr_tab_range_struct.c	35	5	returns without the permission to read `c[0..n)` it borrowed	tests/memory/fnptr_tab_range_struct.c:30:this is the postcondition
+148	assert.failed	permission	tests/memory/fnptr_tab_range_struct.c	35	5	returns without the permission to read `c[0..n)` it borrowed	tests/memory/fnptr_tab_range_struct.c:30:this is the postcondition
+149	assert.failed	permission	tests/memory/fnptr_tab_range_struct.c	35	5	returns without the permission to read `c[0..n)` it borrowed	tests/memory/fnptr_tab_range_struct.c:30:this is the postcondition
+150	assert.failed	permission	tests/memory/fnptr_tab_range_struct.c	35	5	returns without the permission to read `c[0..n)` it borrowed	tests/memory/fnptr_tab_range_struct.c:30:this is the postcondition
+154	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_tab_range_struct.c	37	3	returns without the permission to read `c[0..n)` it borrowed	tests/memory/fnptr_tab_range_struct.c:30:this is the postcondition
+155	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_tab_range_struct.c	37	3	returns without the permission to read `c[0..n)` it borrowed	tests/memory/fnptr_tab_range_struct.c:30:this is the postcondition
+156	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_tab_range_struct.c	37	3	returns without the permission to read `c[0..n)` it borrowed	tests/memory/fnptr_tab_range_struct.c:30:this is the postcondition
+157	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_tab_range_struct.c	37	3	returns without the permission to read `c[0..n)` it borrowed	tests/memory/fnptr_tab_range_struct.c:30:this is the postcondition
+158	assert.failed	permission	tests/memory/fnptr_tab_range_struct.c	37	3	returns without the permission to read `c[0..n)` it borrowed	tests/memory/fnptr_tab_range_struct.c:30:this is the postcondition
+159	assert.failed	permission	tests/memory/fnptr_tab_range_struct.c	37	3	returns without the permission to read `c[0..n)` it borrowed	tests/memory/fnptr_tab_range_struct.c:30:this is the postcondition
+160	assert.failed	permission	tests/memory/fnptr_tab_range_struct.c	37	3	returns without the permission to read `c[0..n)` it borrowed	tests/memory/fnptr_tab_range_struct.c:30:this is the postcondition
+161	assert.failed	permission	tests/memory/fnptr_tab_range_struct.c	37	3	returns without the permission to read `c[0..n)` it borrowed	tests/memory/fnptr_tab_range_struct.c:30:this is the postcondition
+162	assert.failed	permission	tests/memory/fnptr_tab_range_struct.c	37	3	returns without the permission to read `c[0..n)` it borrowed	tests/memory/fnptr_tab_range_struct.c:30:this is the postcondition
+163	assert.failed	permission	tests/memory/fnptr_tab_range_struct.c	37	3	returns without the permission to read `c[0..n)` it borrowed	tests/memory/fnptr_tab_range_struct.c:30:this is the postcondition
+165	assert.failed	missing-return	tests/memory/fnptr_tab_range_struct.c	38	1	control may reach the end of `call` without returning a value
+171	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	40	5	internal check: well-formedness of the contract of `main`
+171	postcondition.violated	internal	tests/memory/fnptr_tab_range_struct.c	40	5	internal check: Silicon's own check of the postcondition of `main`
+183	call.precondition	internal	tests/memory/fnptr_tab_range_struct.c	42	14	internal check: Silicon's own check of the allocation of `c`
+184	assert.failed	out-of-bounds	tests/memory/fnptr_tab_range_struct.c	42	23	writes `c[0]`, whose index may be outside `c`
+186	assert.failed	permission	tests/memory/fnptr_tab_range_struct.c	42	23	writes `c[0].id` without owning it: the object it points to may have ended
+189	assert.failed	out-of-bounds	tests/memory/fnptr_tab_range_struct.c	42	26	writes `c[0]`, whose index may be outside `c`
+191	assert.failed	permission	tests/memory/fnptr_tab_range_struct.c	42	26	writes `c[0].run` without owning it: the object it points to may have ended
+194	assert.failed	out-of-bounds	tests/memory/fnptr_tab_range_struct.c	42	33	writes `c[1]`, whose index may be outside `c`
+196	assert.failed	permission	tests/memory/fnptr_tab_range_struct.c	42	33	writes `c[1].id` without owning it: the object it points to may have ended
+199	assert.failed	out-of-bounds	tests/memory/fnptr_tab_range_struct.c	42	36	writes `c[1]`, whose index may be outside `c`
+201	assert.failed	permission	tests/memory/fnptr_tab_range_struct.c	42	36	writes `c[1].run` without owning it: the object it points to may have ended
+204	assert.failed	out-of-bounds	tests/memory/fnptr_tab_range_struct.c	43	15	forms `&c[0]` beyond one past the end of `c`
+205	assert.failed	permission	tests/memory/fnptr_tab_range_struct.c	43	14	passes `c`, which may point outside the structures this function holds
+208	assert.failed	permission	tests/memory/fnptr_tab_range_struct.c	43	14	calls `call`, which needs to read `c[0..2)`, without the permission to read it
+209	assert.failed	permission	tests/memory/fnptr_tab_range_struct.c	43	14	calls `call`, which needs to read `c[0..2)`, without the permission to read it
+210	assert.failed	permission	tests/memory/fnptr_tab_range_struct.c	43	14	calls `call`, which needs to read `c[0..2)`, without the permission to read it
+211	assert.failed	permission	tests/memory/fnptr_tab_range_struct.c	43	14	calls `call`, which needs to read `c[0..2)`, without the permission to read it
+213	assert.failed	permission	tests/memory/fnptr_tab_range_struct.c	43	14	calls `call`, which needs to read `c[0..2)`, without the permission to read it
+214	assert.failed	permission	tests/memory/fnptr_tab_range_struct.c	43	14	calls `call`, which needs to read `c[0..2)`, without the permission to read it
+215	assert.failed	permission	tests/memory/fnptr_tab_range_struct.c	43	14	calls `call`, which needs to read `c[0..2)`, without the permission to read it
+216	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_tab_range_struct.c	43	14	calls `call`, which needs to read `c[0..2)`, without the permission to read it (the member `id` of every element)
+217	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_tab_range_struct.c	43	14	calls `call`, which needs to read `c[0..2)`, without the permission to read it (the member `id` of every element)
+218	assert.failed	uninitialized	tests/memory/fnptr_tab_range_struct.c	43	14	passes `c` to `call`, whose parameter `c` needs the member `id` of every element of `c[0..n)` to have a value; it may not have one here
+219	assert.failed	permission	tests/memory/fnptr_tab_range_struct.c	43	14	calls `call`, which needs to read `c[0..2)`, without the permission to read it (the member `id` of every element)
+220	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_tab_range_struct.c	43	14	calls `call`, which needs to read `c[0..2)`, without the permission to read it (the member `run` of every element)
+221	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_tab_range_struct.c	43	14	calls `call`, which needs to read `c[0..2)`, without the permission to read it (the member `run` of every element)
+222	assert.failed	uninitialized	tests/memory/fnptr_tab_range_struct.c	43	14	passes `c` to `call`, whose parameter `c` needs the member `run` of every element of `c[0..n)` to have a value; it may not have one here
+223	assert.failed	permission	tests/memory/fnptr_tab_range_struct.c	43	14	calls `call`, which needs to read `c[0..2)`, without the permission to read it
+224	assert.failed	precondition	tests/memory/fnptr_tab_range_struct.c	43	14	the precondition of `call` may not hold	tests/memory/fnptr_tab_range_struct.c:29:this is the requirement of `call`
+225	call.precondition	internal	tests/memory/fnptr_tab_range_struct.c	43	14	internal check: Silicon's own check of the precondition of `call`
+227	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_tab_range_struct.c	43	3	the address of an element of `c` may still be in use when its lifetime ends
+228	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_tab_range_struct.c	43	3	the address of an element of `c` may still be in use when its lifetime ends
+229	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_tab_range_struct.c	43	3	the address of an element of `c` may still be in use when its lifetime ends
+230	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_tab_range_struct.c	43	3	the address of an element of `c` may still be in use when its lifetime ends
+231	assert.failed	lifetime	tests/memory/fnptr_tab_range_struct.c	43	3	the address of `c` may still be in use when its lifetime ends
+238	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_tab_range_struct.c	44	1	the address of an element of `c` may still be in use when its lifetime ends
+239	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_tab_range_struct.c	44	1	the address of an element of `c` may still be in use when its lifetime ends
+240	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_tab_range_struct.c	44	1	the address of an element of `c` may still be in use when its lifetime ends
+241	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_tab_range_struct.c	44	1	the address of an element of `c` may still be in use when its lifetime ends
+242	assert.failed	lifetime	tests/memory/fnptr_tab_range_struct.c	44	1	the address of `c` may still be in use when its lifetime ends
+248	assert.failed	missing-return	tests/memory/fnptr_tab_range_struct.c	44	1	control may reach the end of `main` without returning a value
+255	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	25	8	internal check: well-formedness of the contract of `int (int)`
+256	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	25	8	internal check: well-formedness of the contract of `int (int)`
+256	postcondition.violated	internal	tests/memory/fnptr_tab_range_struct.c	25	8	internal check: Silicon's own check of the postcondition of `int (int)`
+261	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	25	8	internal check: well-formedness of the contract of `int (int)`
+262	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	25	8	internal check: well-formedness of the contract of `int (int)`
+263	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	25	8	internal check: well-formedness of the contract of `int (int)`
+263	postcondition.violated	internal	tests/memory/fnptr_tab_range_struct.c	25	8	internal check: Silicon's own check of the postcondition of `int (int)`
+274	call.precondition	internal	tests/memory/fnptr_tab_range_struct.c	42	26	internal check: Silicon's own check of the precondition of `inc`
+279	call.precondition	internal	tests/memory/fnptr_tab_range_struct.c	42	36	internal check: Silicon's own check of the precondition of `dec`
+283	call.precondition	internal	tests/memory/fnptr_tab_range_struct.c	25	8	internal check: Silicon's own check of the precondition of `int (int)`
+286	assert.failed	internal	tests/memory/fnptr_tab_range_struct.c	25	8	control may reach the end of `int (int)` without returning a value
+292	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	28	12	internal check: well-formedness of the contract of `call (well-formedness)`
+293	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	28	12	internal check: well-formedness of the contract of `call (well-formedness)`
+294	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	28	12	internal check: well-formedness of the contract of `call (well-formedness)`
+295	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	28	12	internal check: well-formedness of the contract of `call (well-formedness)`
+296	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	28	12	internal check: well-formedness of the contract of `call (well-formedness)`
+297	not.wellformed	internal	tests/memory/fnptr_tab_range_struct.c	28	12	internal check: well-formedness of the contract of `call (well-formedness)`
