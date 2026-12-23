@@ -2481,8 +2481,10 @@ anywhere in the translation unit and outside `<cerastes.h>` itself, of one of th
 * `+CERASTES_H+` and every `+CERASTES_*+` macro, which are the header's own;
 * every predefined macro of the front end, among them `+__cplusplus+`,
   `+__STDC_VERSION__+`, `+__has_cpp_attribute+` and `+__has_c_attribute+`: the header uses them to
-  decide whether the annotations are on, and the header stops with an `+#error+` when they were
-  changed before it was included.
+  decide whether the annotations are on, and the header stops the compilation with a failing `static_assert` when they were
+  changed before it was included;
+* `+_Static_assert+` anywhere, and `static_assert` before the header is included: a macro of that name would take this
+  safeguard away. The definition in the system's `<assert.h>` is fine.
 
 The check uses the front end's own record of what the preprocessor did, so a directive in a
 comment, a string literal or a skipped `+#if 0+` group does not count, and neither does one that

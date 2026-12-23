@@ -41,8 +41,10 @@ if(CERASTES_JAVA AND CERASTES_SILICON_JAR AND CERASTES_Z3_EXE AND CERASTES_CLANG
   set(CERASTES_LIBRARY_FIXTURE_DIR "${CMAKE_SOURCE_DIR}/scripts/testdata/library_fixture/include")
   set(CERASTES_SYSTEM_FIXTURE_DIR "${CMAKE_SOURCE_DIR}/scripts/testdata/system_fixture/include")
   configure_file(tool_paths.h.in "${CMAKE_CURRENT_BINARY_DIR}/tool_paths.h" @ONLY)
+  # It splits two preprocessor outputs of megabytes into tokens on every run: optimized in the unoptimized build too.
+  set_source_files_properties(two_readings.cpp PROPERTIES COMPILE_OPTIONS "-O2")
   add_executable(cerastes
-    verify_main.cpp edg_args.cpp silicon.cpp silicon_output.cpp report.cpp pipeline.cpp selftest.cpp)
+    verify_main.cpp edg_args.cpp silicon.cpp silicon_output.cpp report.cpp pipeline.cpp selftest.cpp two_readings.cpp)
   target_include_directories(cerastes PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
   target_link_libraries(cerastes PRIVATE ${CERASTES_VERIFY_LIBS})
   target_compile_features(cerastes PRIVATE cxx_std_20)

@@ -340,6 +340,7 @@
     "default_nocommon_tentative_definitions",
     "default_common_tentative_definitions",
     "no_token_separators_in_pp_output",
+    "separate_pp_tokens",
     "c++03",
     "func_prototype_tags",
     "no_func_prototype_tags",

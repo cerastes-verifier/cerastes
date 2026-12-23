@@ -1452,6 +1452,49 @@ The same holds for the macros given with `-D`, and for a macro of yours that a s
 
 These are reported only when cerastes finds nothing else to reject.
 
+Arithmetic in a condition must not wrap or overflow either, as in the rest of the program
+(xref:integer-semantics.adoc[Integer semantics]). A compiler computes a condition in 64 bits, and cerastes's front end computes character constants, and in
+pass:[C++] comparisons and `true`, in 32: where a value does not fit, the two could take different branches. Such a condition is an error of the front end.
+A plain test such as `#if X == 'a'` is fine, and so is an operand that is not evaluated (`#if 0 && ...`).
+
+[source,c]
+----
+include::example$verifying/pp_value_wraps_rejected.c[tag=source]
+----
+
+[#annotation-changes-program]
+== Annotations that change the program around them
+
+An annotation macro is an attribute for cerastes and nothing for another compiler
+(xref:ordinary-compilers.adoc[Building annotated code with ordinary compilers]). A macro of your own that takes an annotation as
+its argument can see that difference, and then the program cerastes reads is not the one you build. Here `OPT` adds
+`+ 1` when its argument is not empty: for cerastes the function returns 2, and the compiled one returns 1.
+
+[source,c]
+----
+include::example$verifying/annotation_changes_program_rejected.c[tag=source]
+----
+
+cerastes preprocesses your file twice more, once with the annotations and once as another compiler reads it, without them, and
+compares the two token by token. The annotations themselves may differ, and nothing else. At the first other difference the file is
+rejected with `cerastes-annotation_changes_program`, and the message shows what stands there in each reading. The usual
+causes:
+
+* `+__VA_OPT__+` in a macro that gets only an annotation;
+* `#`, which turns an annotation into a string that is empty for another compiler;
+* an annotation between the name of a function-like macro and its parenthesis, inside the argument of another macro;
+* a macro that counts its arguments or selects one.
+
+A macro that only copies an annotation is fine: a wrapper for a contract, or a test macro that takes a whole body.
+
+[source,c]
+----
+include::example$verifying/annotation_in_macro.c[tag=source]
+----
+
+The comparison uses the front end's own preprocessor. Text that GCC or Clang reads in another way is the subject of
+<<ambiguous-text>> and <<evaluated-differently>>. Code under `+#ifdef __CERASTES__+` differs on purpose and is not reported.
+
 [#machine-files]
 == Conditions on the files of the verifying machine
 

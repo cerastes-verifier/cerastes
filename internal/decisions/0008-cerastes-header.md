@@ -60,7 +60,10 @@ Probe facts (M2 Phase 1):
        defined but the attributes are not available, the header stops the
        run with `#error`. M2 had avoided an `#error` so that the back end
        could report a positioned diagnostic; stopping the run is the safer
-       choice, and the `#error` names the header line and the reason.
+       choice, and the `#error` names the header line and the reason. *Since question 1020 (2026-12-23) it is a
+       failing static assertion with the same text, no `#error`: 0011 item 4, "No annotation that changes the program beside it". A macro
+       could take it away, so `_Static_assert` is a protected name (`annotation_macro_changed`), and so is `static_assert` where the program
+       defines it before the header (C's `<assert.h>` defines it itself; after the header, rule R10 of 0074 item 13 refuses its lemmas).*
        `__CERASTES__` itself cannot be removed unnoticed (item 3).
      - **Changing the names the annotations depend on is rejected**, on the
        command line by the drivers (0011 item 2) and in the source by the

@@ -1740,7 +1740,9 @@ bool is_protected_macro_name(const std::string& n, const std::set<std::string>& 
         // decision 0074 items 1 and 2 (`CERASTES_GHOST` and `CERASTES_LEMMA` are protected by their prefix)
         "cerastes_seq", "cerastes_seq_empty", "cerastes_seq_of", "cerastes_seq_len", "cerastes_seq_at",
         "cerastes_seq_concat", "cerastes_seq_take", "cerastes_seq_drop", "cerastes_seq_tag_", "cerastes_seq_any_",
-        "cerastes_seq_new_", "cerastes_seq_op_", "cerastes_seq_at_", "cerastes_seq_len_"};
+        "cerastes_seq_new_", "cerastes_seq_op_", "cerastes_seq_at_", "cerastes_seq_len_",
+        // the guard of <cerastes.h> in C is this declaration (0008 item 2): a macro of the name would take it away
+        "_Static_assert"};
     for (const char* f : fixed)
     {
         if (n == f)
@@ -1825,6 +1827,33 @@ bool file_starts_between(a_source_file_ptr f, a_seq_number after, a_seq_number b
     return false;
 }
 
+// The first sequence number of <cerastes.h> in the list of files and their children; 0 when the unit does not include it.
+a_seq_number header_start(a_source_file_ptr f, const std::string& header)
+{
+    a_seq_number first {0U};
+    for (; f != nullptr; f = f->next)
+    {
+        const a_seq_number here {f->full_name != nullptr && canonical_path(f->full_name) == header
+                                     ? f->first_seq_number
+                                     : header_start(f->first_child_file, header)};
+        if (here != 0U && (first == 0U || here < first))
+        {
+            first = here;
+        }
+    }
+    return first;
+}
+
+// The guard of <cerastes.h> in C++ is a `static_assert` declaration (and C23's lemma anchor is one).  The name cannot be
+// protected as the others are: C's <assert.h> defines it as a macro, and a program may define it after the header (decision
+// 0074 item 13, rule R10, refuses its lemmas then).  So the program's own definition counts in front of the header, where it
+// reaches the guard.
+bool replaces_guard(a_macro_ptr m, const std::string& n, a_seq_number header)
+{
+    return n == "static_assert" && !m->is_undef && header != 0U && !directive_in_system_file(m) &&
+           (m->is_command_line_definition || m->source_corresp.decl_position.seq < header);
+}
+
 void check_macros_in_il()
 {
     std::set<std::string> predefined;
@@ -1889,6 +1918,7 @@ void check_macros_in_il()
         no_change.insert(next);
     }
     const std::string& header {real_cerastes_header()};
+    const a_seq_number guard {header_start(il_header.primary_source_file, header)};
     for (a_macro_ptr m {il_header.macros}; m != nullptr; m = m->next)
     {
         if (m->is_predefined && !m->is_undef)
@@ -1896,7 +1926,7 @@ void check_macros_in_il()
             continue; // the predefinition itself
         }
         const std::string n {macro_name(m)};
-        if (n.empty() || !is_protected_macro_name(n, predefined))
+        if (n.empty() || (!is_protected_macro_name(n, predefined) && !replaces_guard(m, n, guard)))
         {
             continue;
         }

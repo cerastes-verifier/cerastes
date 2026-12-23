@@ -350,11 +350,54 @@ Decision 0002 fixed the integration: EDG's front end compiled into our binary, w
      `defined` counts as not expanded only when nothing but `defined`s and their operands precede it on the line, so `A &&
      defined(LOG_PREFIX)` with a string macro `LOG_PREFIX` is refused (fail closed, a listed limit: Audit E's S1; home M8; the way out is
      to write the `defined` tests first).
+     (k) **arithmetic in a condition that wraps at the width the front end computes in** (question 1021, the owner's (a), 2026-12-23; found by M5b's Part U,
+     unsound until then): the front end computes a character constant, and in C++ a comparison and `true`, in `int`, the compilers in 64 bits, so `#if ('a' << 25) < 0`
+     (C), `#if ((1 < 2) << 31) < 0` (C++) and a product of five `'a'` (C) took the other branch here, each verified. A rule about the text would refuse every `X == 'a'`
+     and still guess in C++, so this one is the front end's own: the diagnostic `pp_value_wraps` of one fork commit (record 0001, the pin `cerastes-1021`; record 0022
+     item 3), which `cerastes verify` raises to an error. It is EDG's error at the condition's line, given while the front end reads, so it is not among the ones "reported last" below, and a condition
+     of a system file that wraps is reported too. The rest of (c) stays: `u`, `U` and `u8` constants differ without any wrap.
      **Reported last**, at the last gate, after the configuration macros and the command line's ambiguous texts, one cause a line, and only
      when nothing else was, so that no program refused for another reason changes its errors (`cerastes-fe` never reports them).
      A GNU mode (`-std=gnu23`) deletes the comma as the front end does: the rule is about the two modes cerastes verifies. Stated,
      not refused: two identical copies of a header with `#pragma once` and the same modification time are one file for gcc and
      two for the front end and clang.
+
+   - **No annotation that changes the program beside it** (question 1020, the owner's (a), 2026-12-23; found while M5b's Part P was
+     designed; unsound in every version since `<cerastes.h>` exists). An annotation macro is an attribute for cerastes and nothing for
+     another compiler, and a macro of the program can tell: `#define OPT(...) __VA_OPT__(+ 1)` with `return 1 OPT(CERASTES_CHECK(1));`
+     returns 2 here and 1 in the binary, and `ensures(r, r == 2)` **verified** (Silicon, C and C++). Three routes were built, each a wrong
+     program verified: `__VA_OPT__`; `#` on the expanded annotation, as an array bound; and an annotation between a macro's name and its `(`,
+     which prevents an invocation here and not there (`ID(int *F CERASTES_OWNING (void)) { return 0; }` with a macro `F`). The advisor added
+     an is-empty idiom, a `#if` line and a name formed later. A rule that lists forms would stay a list, and would refuse the harmless macros
+     that only copy an annotation.
+     **Rule: the two readings of a program are the same tokens.** `cerastes verify` preprocesses the program twice more with the front end's own
+     preprocessor and the run's own options: once as it is verified (the annotated reading), once as another compiler reads it (the erased
+     reading: the front end with no cerastes attribute registered and nothing else changed, so `<cerastes.h>` takes the branch it takes for another compiler). From the
+     annotated reading it takes away exactly what the header's macros add: a `[[cerastes::x]]` or `[[cerastes::x(...)]]` group (one attribute, the header's shape; any other
+     group is compared as it stands); behind the lemma's anchor, the `;` that `CERASTES_LEMMA` adds; and the first operand and the comma of `cerastes_unfolding`. What is left must be the
+     erased reading, token by token, `#` lines included. **The tokens are the front end's, not a guess from the text:** its preprocessed output joins two tokens of an expansion where it takes neither character for part of an identifier, and a byte above 0x7F is none for it, so `ID(sizeof)ID(é)` printed `sizeofé`, one
+     name, and a wrong program verified through that (Audit 1020, 2026-12-23, before this landed). The two runs pass the fork's option `--separate_pp_tokens` (record 0001, `cerastes-1021`), which puts white space at every boundary that an expansion makes. A group written by hand stands in both readings and is taken away from both; the lemma's `;` and `cerastes_unfolding`'s operand
+     are taken from the annotated one only. A `#` line or a `_Pragma` inside what is taken away is a difference. The first difference is refused: `annotation_changes_program`, at the line of the
+     annotated reading, with what stands there in each. So is a file that only the erased reading includes: no other check of the run has read it. A reading that cannot be
+     made is never skipped: an error of the erased one is refused, a crash, a time limit (300 s) or output that cannot be read is a tool failure (exit 3). Two string literals that differ are read again, up to
+     twice: `__TIME__` follows each run's clock.
+     **The header does not know the erased reading by a macro.** A macro that `<cerastes.h>` could see, the program could see too, also in a file that only the erased reading includes. So the header's guard for a cerastes
+     front end without its attributes (0008 item 2) is a failing static assertion since this change, no longer `#error`, which ends the front end; the erased reading only copies it, and exactly that declaration is
+     taken away from it. In every other run it fails the compilation as before.
+     **What it closes.** Whatever a macro does with an annotation (`__VA_OPT__`, `#`, `##`, counting, selecting, an invocation made or prevented, a
+     condition, an `#include`) either shows in the tokens or has no effect on the program. It also sees the wrong programs of 0074 item 18's
+     preprocessor channel (`__COUNTER__`, `_Pragma`; not a `#pragma` line written inside an annotation's argument, which neither reading prints and gcc and clang refuse): that item's refusals stay as they are, now with a second net under them. Measured before any code
+     (`internal/pending/m5b/s2/q1020/`): of 9,666 tests and examples with annotations 9,615 have equal readings, 14 differ, and those are the
+     must-fail tests of 0074 item 18; 37 were not preprocessed (include options the script did not know).
+     **What it does not close,** stated: a program that asks `#ifdef __CERASTES__` (defined in both readings) differs on purpose, as before (one that asks for the header's own
+     `CERASTES_ATTRIBUTES_` is refused where that changes a token outside the annotations); and the
+     erased reading is the front end's, not gcc's or clang's: that they read and evaluate one text alike is the rule of `ambiguous_source_text`
+     above and of 0074 item 18.
+     **What it leans on** (Audit 1020's second read): the comparison takes an output line that begins with `#` and a number for a line marker, and a front end that accepts a program with a stray `#` token or with an unknown attribute between its
+     tokens would break that; both are refused in the program's own run (EDG's error #10; `unrecognized_attribute`). Refused beyond the need, fail closed: `static_assert` defined and undefined again before the header; a string made by `#` from a raw string with a
+     new-line; perhaps a name outside ASCII that one reading takes from a replacement list and the other from the source (printed as `\u00e9` and as itself).
+     **Reported last,** only when nothing else was refused, before Silicon starts, so that no program refused for another reason changes its
+     errors. The header's macros and the rewriting are kept together by a self-test: each macro of `<cerastes.h>` in both readings.
 
 5. **Calls.** A call is verified modularly against the callee's contract (0012). The callee needs a body in a
    verified file, or a contract (at least one `requires` or `ensures`) on a visible declaration; otherwise the
