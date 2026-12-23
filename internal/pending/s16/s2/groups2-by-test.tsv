@@ -1,0 +1,28 @@
+cover_read_body_cell_wrong	{'same': 37, 'lost': 4, 'new': 1}
+cover_read_nobody_cell_wrong	{'same': 4, 'verified': 1}
+cover_read_nobody_two_structs_wrong	{'same': 5, 'verified': 1}
+owning_cover_body_carried_freed	{'same': 52, 'new': 1}
+owning_cover_body_carried_leak	{'invalid': 1, 'verified': 1, 'same': 2}
+owning_cover_body_foreign	{'same': 30}
+owning_cover_body_param_caller_leak	{'same': 2, 'verified': 1}
+owning_cover_body_param_unheld	{'same': 32}
+owning_cover_body_route_unheld	{'same': 52}
+owning_cover_body_static_carried_freed	{'same': 46, 'new': 1}
+owning_cover_body_static_written_interior	{'same': 42}
+owning_cover_mixed_body_caller_leak	{'same': 5, 'verified': 1}
+owning_cover_mixed_body_interior	{'same': 63, 'lost': 1}
+owning_cover_mixed_nobody_leak	{'same': 5, 'verified': 1}
+owning_field_cover_caller_free	{'same': 37, 'lost': 1, 'invalid': 1, 'new': 1}
+owning_field_cover_fresh_leak	{'invalid': 1, 'same': 2, 'verified': 1}
+owning_field_static_return_free	{'same': 57, 'new': 1}
+owning_param_nobody_arg_leak	{'same': 2, 'verified': 1}
+owning_param_nobody_calls_leak	{'verified': 1}
+owning_param_nobody_carried_drop	{'verified': 1}
+owning_param_nobody_char_leak	{'verified': 1}
+owning_param_nobody_double_free	{'same': 11}
+owning_param_nobody_false_check	{'same': 4, 'new': 1, 'verified': 1}
+owning_param_nobody_leaf_leak	{'same': 4, 'verified': 1}
+owning_param_nobody_leak	{'verified': 1}
+owning_param_nobody_route_leak	{'same': 6, 'verified': 1}
+owning_param_nobody_route_member_free	{'same': 12, 'lost': 1}
+owning_param_nobody_wf_two_fields	{'verified': 1, 'same': 3}

@@ -3420,7 +3420,7 @@ session: it reads nothing of `main` before its Merge M).
   callee holds no literal or constant array, and either the program declares a predicate (787: and the function holds the
   cell by `reads`) or the alias was tested. The ruling allowed one more build after the second narrowing, else lane C was
   not to be landed; that build passed Audit C.
-- **788. The provable-alias half of answer 780 is built** (with the rest of lane C on `s16-next`, landed by session 2), for the then-branch of `if (p == q)` only; the plan's
+- **788. The provable-alias half of answer 780 is built** (with the rest of lane C in Commit 3, landed by session 2), for the then-branch of `if (p == q)` only; the plan's
   `CERASTES_CHECK` arm is left out (it would change only the category of a wrong program's verdict).
 - **793. A body's return rows of a covered block have no lint rule** (lint layer only; Silicon proves the rows). One condition of
   the ruling is still open: lane A's mutation run stopped at 255 of 645 mutants when the session ended. The plan's
@@ -3442,3 +3442,27 @@ session: it reads nothing of `main` before its Merge M).
   three with `NULL`; the slow program is parked with its time and listed for M8. Not taken: (b) 781's fallback, refusing such
   declarations: sound, but it rejects every correct program of the shape.
 
+## S16 session 2 (2026-12-23, UTC): 794 and 795 the owner's, 796 to 798 settled by the advisor
+
+- **794. Do you want the two unsound fixes on `main` before session 2?** *Soundness:* `main` reports some wrong programs as verified (727 and 792: contracts of
+  functions without a body, with an `owning` argument the result may be) until it takes `s16`. Asked at session 1's close; its default, (a) wait for session 2's
+  full check, was taken **because no answer came**, not by an answer. Not taken: (b) the merge at once, without a full check.
+- **795. May the lint accept a legal read of a structure's member in the `ensures` of a function without a body?** Lint layer only: no verdict a user sees depends
+  on it. Commit 1's rule for the routed read of a covered place (question 792) refuses every such read beside a covered result, `ensures(r, (c ? s->a : *r) == 5)`;
+  no test has the form, the first one that does turns `check.sh` red. A narrower rule accepts it (built with its tests; Audit L5 blocked its first form and read the
+  final one at function level only), but then one wrong text cannot be told from a legal one by any rule: the read of `*r` replaced by a member's complete read.
+  Measured on hand-edited Viper: with `s->b`'s the must-fail test `cover_read_nobody_cell_wrong` verifies, so that test catches it, and after the narrowing only
+  such tests would. **The owner: "A"**, to the option "Keep the strict lint for now ... The narrower rule is saved with its tests and lands once you say so." So the
+  session that needs the form asks him, then lands `internal/pending/s16/s2/lint-admission.patch` after a read of its own. Not taken: (b) the narrower rule now.
+- **796. Commit 3 is cleared after the fact.** No soundness content. The advisor's report 3 of session 1 had ended "Commit 3: not yet" with three open items; session 2
+  landed it on the handoff's reading that they had closed and asked afterwards. All three had: the 26 tests and the sweep of 294 pairs, the lint's two hunks (Audit
+  L3), the assembled proof. The sweep ran on lane C's own build, not on the joined one; no `heldgroup_*` program is in the other lanes' lists, so it stands by inference.
+- **797. 793's condition (3) is met,** by record 0067 items 10 and 16 (test and lint layer). Lane A's mutation run ended. Of 159 kinds of row that Commit 1 changed, 65 are
+  killed by a must-fail test, and the 94 others are closed by six new tests (Commit 1m) or a stated reason; the reasons marked inferred are listed in
+  `internal/pending/s16/s2/test-mutator-a-report-11.md` §4. The mutants ran in C23 only.
+- **798. What of the lint could land without the owner, and a gap taken as a note.** Lint layer, in an ASSUMED position. Settled: only a change that accepts nothing HEAD's
+  lint refuses (Commit 1m's lint; about 150,000 generated texts compared, none lost). The gap: a promised, routed block clause whose null test is replaced by `true`
+  lints clean, and two wrong callers verified with it; it is a note (`internal/notes/m4.8.md`, "From S16's lint rounds", (b)), carried by two new tests, because the rule tried
+  for it refused a legal contract.
+- **The full check at 64 jobs past 05:00 UTC** (the 24-job rule): the owner, for this one run: "the 64-job check is fine. It's a holiday week so there should be extra
+  bandwidth".
