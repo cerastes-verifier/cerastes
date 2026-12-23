@@ -105,6 +105,11 @@ is live on its own branch (`git show m4.7:internal/handoff.md`).
   GB). The watchdog in `internal/pending/m4.6/s3/` (`watchdog.sh`) kills orphaned provers: start one per session
   (its argument is its life in seconds: a session that spans days restarts it; session 9's ended unnoticed),
   stop it at the close.
+- **The machines since 2026-12-22 (the owner moved the work to a new workstation; this bullet wins over every older number, in this
+  file and in the plans):** *this workstation* (32 threads, 58 GB, `/home/matt`; read `/home/mborland` as `/home/matt`): at most
+  **20 concurrent verifier runs across all sessions and agents together, or 10 `strcmp`-heavy ones**; where a plan says "12 minus
+  `pgrep -c java`", read 20. *The old computer* (`mborland@192.168.1.167`, 16 threads, 31 GB) is a permanent test machine: the
+  bullet above holds there (12, or 5 heavy), in a lane of our own, never in the owner's checkouts. *The box* as before.
 - **Pre-approved** (owner): a session may retire or re-expect exactly the rejection pins its plan lists (its "Flips"),
   and no others; a pin whose construct stays rejected keeps its `expect:` line. A new test's `expect:` line may be
   corrected after its first run, each listed in the status entry (question 160).
