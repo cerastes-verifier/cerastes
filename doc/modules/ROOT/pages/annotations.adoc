@@ -2210,7 +2210,9 @@ exactly that diagnostic at the marked line.
 
 `requires` and `ensures` belong directly after the parameter list. Written
 before the declaration, or after the function's name, they are rejected by
-cerastes with `cerastes-contract_not_after_parameters`.
+cerastes with `cerastes-contract_not_after_parameters`. In a declaration of
+several functions, such as `void f(void), g(void);`, each function has its
+contract after its own parameter list.
 
 [source,cpp]
 ----

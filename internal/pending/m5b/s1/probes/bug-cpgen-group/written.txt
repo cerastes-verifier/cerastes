@@ -1,0 +1,4 @@
+[[maybe_unusedvoid a(); 
+void z(); 
+[[using edg:void b(); 
+[[maybe_unused]] void c(); 

@@ -1,0 +1,18 @@
+# Audit Q: fork commit Q (one round, 60 minutes)
+
+You are the soundness-auditor. Read `/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m5b/build/m5b/s1/briefings/common.md` for the paths; you write nothing in any repository. Write your report to
+`/tmp/claude-1000/s/398352668150/scratchpad/audit-q/report.md` (your only writable directory), growing it as you go, and hand back its path, the verdict and the blocking items.
+
+**What is audited.** Three commits: `19d5ffbaba` (a fix outside the plan: a contract in the leading position was lost by the later declarators of one declaration, `$S/lead-hole/hole.c`; is it lost anywhere still, or given twice, or given to a declarator that must not have it?), `fe010cf33c` (Q) and `3c2c9532db` (Q's follow-up). The commits `c7c4769bca..m5b-q` (`git -C $C log -p`), their tests, the pending-change note and `ext_intf.rst`, against the rule text (the plan `/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m5b/.claude/plans/m5b-edg-fork.md`
+§2, "Q"), the lane's table `/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m5b/build/m5b/s1/q/table-TQ.md` and its reports `/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m5b/build/m5b/s1/edg-fork-q-report-*.md`.
+The lane says (report 2, "For Audit Q"): press the creation paths that set `declares_new_routine` for a function something declared before (a routine can be new while the function is not).
+**The question.** Is there a path on which a use of a function can precede its first marked declaration without the error? A use: a call in a constant expression (array bound, `static_assert`, template argument, `if constexpr`),
+overload resolution, `noexcept`, a template instantiation. Paths: every row of T-Q and the ones it does not list (a friend in a class template, a using-declaration, a block-scope extern, two `extern "C"`
+declarations in different namespaces, a builtin, an implicit declaration in C, an alias, a constrained or abbreviated template, `auto` return type, a redeclaration that the front end merges late, a
+member of a class template specialized partially, an inline friend found by argument-dependent lookup). Is the attribute really not attached after the error? Does the flag change anything for an attribute
+that does not carry it? Is an accepted form refused now (a later declaration that repeats the attribute or leaves it out)?
+A finding through which cerastes could verify a wrong program (a contract that changed meaning silently, a refusal that no longer fires) is **blocking**; an over-refusal is a should-fix.
+You may run probes with the lane's stock build (`/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m5b/build/m5b/s1/q/stock/bin`; copy the binary to your directory first): `CPFE_DIR=<dir> EDG_TREE=/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m5b/../m5b-fork-q /home/matt/Documents/cerastes/cerastes/.claude/worktrees/m5b/build/m5b/s1/tools/pr.sh <file> [options]`, at most 2 at once.
+Check two of the "fails on its parent" proofs yourself. Report: numbered, file:line, severity (blocking / should fix / note), what you reproduced, what you did not look at. Never call the advisor.
+
+Known, pinned, not to be spent time on: in `--g++` mode a `RAF_NO_CONSTANT_EVALUATION` mark on the first `extern "C"` declaration does not stop the evaluation through a second namespace's unmarked definition; in cerastes's mode (`--c++20 --clang_version=210108`, `--c23` with the same) it is refused (checked). Cerastes's modes are the ones that matter most: run your probes in them first. `$S/tools/edgyrun.py` runs a test file as EDG's harness does.

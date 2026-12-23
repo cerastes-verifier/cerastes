@@ -1,0 +1,6 @@
+--- base/tests__il__m3__p3d_diag_pragmas.cpp.c++20.txt
++++ merge/tests__il__m3__p3d_diag_pragmas.cpp.c++20.txt
+@@ -7,3 +7,2 @@
+ "tests/il/m3/p3d_diag_pragmas.cpp", line 16 (col. 27): warning #61-D: integer operation result is out of range
+-"tests/il/m3/p3d_diag_pragmas.cpp", line 17 (col. 13): warning #1675-D: unrecognized GCC pragma
+ "tests/il/m3/p3d_diag_pragmas.cpp", line 18 (col. 27): warning #61-D: integer operation result is out of range

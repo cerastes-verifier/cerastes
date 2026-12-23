@@ -1,0 +1,275 @@
+--- base/fd__b4.cpp.txt
++++ tip/fd__b4.cpp.txt
+@@ -4,10 +4,2 @@
+ ---stderr---
+-"b4.cpp", line 10: warning #111-D: statement is unreachable
+-      return 0;
+-      ^
+-
+-"b4.cpp", line 19: warning #111-D: statement is unreachable
+-      return 0;
+-      ^
+-
+ "b4.cpp", line 5: error #cerastes-unsupported_expression: an expression of kind enk_builtin_operation is not supported by "cerastes verify" (decision 0012)
+--- base/fd__b5.cpp.txt
++++ tip/fd__b5.cpp.txt
+@@ -4,6 +4,2 @@
+ ---stderr---
+-"b5.cpp", line 10: warning #111-D: statement is unreachable
+-      return 0;
+-      ^
+-
+ "b5.cpp", line 6: error #cerastes-unsupported_statement: a constexpr or consteval if statement is not supported by "cerastes verify" (decision 0012)
+--- base/fd__c2.cpp.txt
++++ tip/fd__c2.cpp.txt
+@@ -12,3 +12,3 @@
+ 
+-"c2.cpp", line 4: error #cerastes-unsupported_type: type "int [2] (an array type in sizeof, _Alignof or __datasizeof: the front end computes its size alone; an array type of scalars is accepted as the type operand of `sizeof` and `_Alignof` (decision 0063 item 14), `sizeof(a)` of a local array is accepted (decision 0059 item 11); `_Alignof(a)` and `__datasizeof` of an array, a pointer to an array, a `_BitInt` and a vector are rejected)" is not supported by "cerastes verify": only integer types, bool, the enumerations and the structs of the verified files, and pointers to them, are (decisions 0012, 0018 and 0043)
++"c2.cpp", line 4: error #cerastes-unsupported_type: type "int [1] (an array type in sizeof, _Alignof or __datasizeof: the front end computes its size alone; an array type of scalars is accepted as the type operand of `sizeof` and `_Alignof` (decision 0063 item 14), `sizeof(a)` of a local array is accepted (decision 0059 item 11); `_Alignof(a)` and `__datasizeof` of an array, a pointer to an array, a `_BitInt` and a vector are rejected)" is not supported by "cerastes verify": only integer types, bool, the enumerations and the structs of the verified files, and pointers to them, are (decisions 0012, 0018 and 0043)
+   int f() { int a[1 + __is_same(decltype((S{1, {2, 3}}.a[1])), int &)]; a[0] = 0; return (int) sizeof(a); }
+--- base/lead-hole__hole.c.txt
++++ tip/lead-hole__hole.c.txt
+@@ -1,6 +1,10 @@
+ # verify hole.c --std=c23
+-# exit 1
+-hole.c:7: error: permission: writes `g` without owning it: `caller_bb` needs `owns(g)` in its contract
++# exit 2
+ 
+ ---stderr---
++"hole.c", line 4: error #cerastes-contract_not_after_parameters: "cerastes::requires" must be written directly after the parameter list
++  CERASTES_REQUIRES(g > 0) void aa(void), bb(void) CERASTES_ENSURES(1);
++  ^
+ 
++1 error detected in the compilation of "hole.c".
++
+--- base/lead-hole__hole.cpp.txt
++++ tip/lead-hole__hole.cpp.txt
+@@ -1,6 +1,10 @@
+ # verify hole.cpp --std=c++20
+-# exit 1
+-hole.cpp:7: error: permission: writes `g` without owning it: `caller_bb` needs `owns(g)` in its contract
++# exit 2
+ 
+ ---stderr---
++"hole.cpp", line 4: error #cerastes-contract_not_after_parameters: "cerastes::requires" must be written directly after the parameter list
++  [[cerastes::requires(::g > 0)]] void aa(), bb() [[cerastes::ensures(true)]];
++    ^
+ 
++1 error detected in the compilation of "hole.cpp".
++
+--- base/lead-hole__lead.cpp.txt
++++ tip/lead-hole__lead.cpp.txt
+@@ -8,3 +8,7 @@
+ 
+-1 error detected in the compilation of "lead.cpp".
++"lead.cpp", line 4: error #cerastes-contract_not_after_parameters: "cerastes::requires" must be written directly after the parameter list
++  [[cerastes::requires(::g > 0)]] void aa(), bb();
++    ^
+ 
++2 errors detected in the compilation of "lead.cpp".
++
+--- base/lead-hole__lead_aa.cpp.txt
++++ tip/lead-hole__lead_aa.cpp.txt
+@@ -8,3 +8,7 @@
+ 
+-1 error detected in the compilation of "lead_aa.cpp".
++"lead_aa.cpp", line 4: error #cerastes-contract_not_after_parameters: "cerastes::requires" must be written directly after the parameter list
++  [[cerastes::requires(::g > 0)]] void aa(), bb();
++    ^
+ 
++2 errors detected in the compilation of "lead_aa.cpp".
++
+--- base/lead-hole__mix.c.txt
++++ tip/lead-hole__mix.c.txt
+@@ -4,11 +4,7 @@
+ ---stderr---
+-"mix.c", line 2: error #cerastes-unsupported_declaration: a global variable defined in another translation unit (M8) is not supported by "cerastes verify" (decision 0012)
+-  extern int g;
+-             ^
++"mix.c", line 4: error #cerastes-contract_not_after_parameters: "cerastes::requires" must be written directly after the parameter list
++  CERASTES_REQUIRES(g > 0) void aa(void), bb(void);
++  ^
+ 
+-"mix.c", line 8: error #cerastes-call_without_contract: the call to "bb" cannot be verified: the function has no body in a verified file and no contract ("cerastes::requires" or "cerastes::ensures") on a visible declaration
+-      bb();
+-        ^
++1 error detected in the compilation of "mix.c".
+ 
+-2 errors detected in the compilation of "mix.c".
+-
+--- base/lead-hole__mix.cpp.txt
++++ tip/lead-hole__mix.cpp.txt
+@@ -4,11 +4,7 @@
+ ---stderr---
+-"mix.cpp", line 2: error #cerastes-unsupported_declaration: a global variable defined in another translation unit (M8) is not supported by "cerastes verify" (decision 0012)
+-  extern int g;
+-             ^
++"mix.cpp", line 4: error #cerastes-contract_not_after_parameters: "cerastes::requires" must be written directly after the parameter list
++  [[cerastes::requires(::g > 0)]] void aa(), bb();
++    ^
+ 
+-"mix.cpp", line 8: error #cerastes-call_without_contract: the call to "bb" cannot be verified: the function has no body in a verified file and no contract ("cerastes::requires" or "cerastes::ensures") on a visible declaration
+-      bb();
+-        ^
++1 error detected in the compilation of "mix.cpp".
+ 
+-2 errors detected in the compilation of "mix.cpp".
+-
+--- base/tt__extent_evaluated.cpp.txt
++++ tip/tt__extent_evaluated.cpp.txt
+@@ -4,19 +4,7 @@
+ ---stderr---
+-"extent_evaluated.cpp", line 5: error #254: type name is not allowed
++"extent_evaluated.cpp", line 5: error #cerastes-unsupported_declaration: a variable length array is not supported by "cerastes verify" (decision 0012)
+       __remove_extent(int[n++]) x = 0;
+-                      ^
++                         ^
+ 
+-"extent_evaluated.cpp", line 5: error #20: identifier "__remove_extent" is undefined
+-      __remove_extent(int[n++]) x = 0;
+-      ^
++1 error detected in the compilation of "extent_evaluated.cpp".
+ 
+-"extent_evaluated.cpp", line 5: error #65: expected a ";"
+-      __remove_extent(int[n++]) x = 0;
+-                                ^
+-
+-"extent_evaluated.cpp", line 7: error #20: identifier "x" is undefined
+-      return x;
+-             ^
+-
+-4 errors detected in the compilation of "extent_evaluated.cpp".
+-
+--- base/tt__extent_not_evaluated.cpp.txt
++++ tip/tt__extent_not_evaluated.cpp.txt
+@@ -4,19 +4,7 @@
+ ---stderr---
+-"extent_not_evaluated.cpp", line 5: error #254: type name is not allowed
++"extent_not_evaluated.cpp", line 5: error #cerastes-unsupported_declaration: a variable length array is not supported by "cerastes verify" (decision 0012)
+       __remove_extent(int[n++]) x = 0;
+-                      ^
++                         ^
+ 
+-"extent_not_evaluated.cpp", line 5: error #20: identifier "__remove_extent" is undefined
+-      __remove_extent(int[n++]) x = 0;
+-      ^
++1 error detected in the compilation of "extent_not_evaluated.cpp".
+ 
+-"extent_not_evaluated.cpp", line 5: error #65: expected a ";"
+-      __remove_extent(int[n++]) x = 0;
+-                                ^
+-
+-"extent_not_evaluated.cpp", line 7: error #20: identifier "x" is undefined
+-      return x;
+-             ^
+-
+-4 errors detected in the compilation of "extent_not_evaluated.cpp".
+-
+--- base/tt__first_param.cpp.txt
++++ tip/tt__first_param.cpp.txt
+@@ -1,26 +1,6 @@
+ # verify first_param.cpp --std=c++20
+-# exit 2
++# exit 0
++first_param.cpp: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+ 
+ ---stderr---
+-"first_param.cpp", line 2: error #254: type name is not allowed
+-  int f(__remove_pointer(int*) x)
+-                         ^
+ 
+-"first_param.cpp", line 2: error #29: expected an expression
+-  int f(__remove_pointer(int*) x)
+-                             ^
+-
+-"first_param.cpp", line 2: error #20: identifier "__remove_pointer" is undefined
+-  int f(__remove_pointer(int*) x)
+-        ^
+-
+-"first_param.cpp", line 2: error #18: expected a ")"
+-  int f(__remove_pointer(int*) x)
+-                               ^
+-
+-"first_param.cpp", line 3: error #65: expected a ";"
+-  {
+-  ^
+-
+-5 errors detected in the compilation of "first_param.cpp".
+-
+--- base/tt__functional_cast.cpp.txt
++++ tip/tt__functional_cast.cpp.txt
+@@ -1,18 +1,6 @@
+ # verify functional_cast.cpp --std=c++20
+-# exit 2
++# exit 0
++functional_cast.cpp: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+ 
+ ---stderr---
+-"functional_cast.cpp", line 4: error #254: type name is not allowed
+-      return __remove_pointer(int*)(0);
+-                              ^
+ 
+-"functional_cast.cpp", line 4: error #29: expected an expression
+-      return __remove_pointer(int*)(0);
+-                                  ^
+-
+-"functional_cast.cpp", line 4: error #20: identifier "__remove_pointer" is undefined
+-      return __remove_pointer(int*)(0);
+-             ^
+-
+-3 errors detected in the compilation of "functional_cast.cpp".
+-
+--- base/tt__sizeof.cpp.txt
++++ tip/tt__sizeof.cpp.txt
+@@ -1,18 +1,6 @@
+ # verify sizeof.cpp --std=c++20
+-# exit 2
++# exit 0
++sizeof.cpp: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+ 
+ ---stderr---
+-"sizeof.cpp", line 4: error #254: type name is not allowed
+-      return sizeof(__remove_pointer(int*));
+-                                     ^
+ 
+-"sizeof.cpp", line 4: error #29: expected an expression
+-      return sizeof(__remove_pointer(int*));
+-                                         ^
+-
+-"sizeof.cpp", line 4: error #20: identifier "__remove_pointer" is undefined
+-      return sizeof(__remove_pointer(int*));
+-                    ^
+-
+-3 errors detected in the compilation of "sizeof.cpp".
+-
+--- base/tt__stmt.cpp.txt
++++ tip/tt__stmt.cpp.txt
+@@ -1,26 +1,6 @@
+ # verify stmt.cpp --std=c++20
+-# exit 2
++# exit 0
++stmt.cpp: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+ 
+ ---stderr---
+-"stmt.cpp", line 4: error #254: type name is not allowed
+-      __remove_pointer(int*) x = 0;
+-                       ^
+ 
+-"stmt.cpp", line 4: error #29: expected an expression
+-      __remove_pointer(int*) x = 0;
+-                           ^
+-
+-"stmt.cpp", line 4: error #20: identifier "__remove_pointer" is undefined
+-      __remove_pointer(int*) x = 0;
+-      ^
+-
+-"stmt.cpp", line 4: error #65: expected a ";"
+-      __remove_pointer(int*) x = 0;
+-                             ^
+-
+-"stmt.cpp", line 5: error #20: identifier "x" is undefined
+-      return x;
+-             ^
+-
+-5 errors detected in the compilation of "stmt.cpp".
+-

@@ -351,6 +351,38 @@ the sweep in both directions of record 0074 item 18. `ghost` joins the protected
 ghost code differ (record 0001's F4 proof). Audit E (M4.5f3 session 3, `internal/pending/m4.5f3/s3/`) found no spec-only
 entity or statement that reaches the encoder without the refusal.
 
+## Amendment (2026-12-23, M5b): a leading contract belongs to every declarator (question 1010)
+
+**The defect, unsound in every version since the entity-attached attributes (record 0006).** The attributes written in front of a
+declaration are one list that its declarators share. When the first declarator's function already had the same contract, EDG took
+the contract off that list (an attribute with `RAF_MUST_MATCH` is not attached twice), and the later declarators lost it without a
+diagnostic:
+
+    void aa(void) CERASTES_REQUIRES(cerastes_owns(g) && g > 0) CERASTES_ENSURES(cerastes_owns(g));
+    CERASTES_REQUIRES(cerastes_owns(g) && g > 0) CERASTES_ENSURES(cerastes_owns(g)) void aa(void), bb(void) CERASTES_ENSURES(1);
+
+`bb` kept only `ensures(1)`, and a caller that sets `g = 0` and calls `bb` was **reported as verified** (Silicon, C23 and C++20:
+`internal/pending/m5b/s1/probes/lead-hole2/`). What every form needed: the leading position and an earlier declarator of the list
+whose function already had that contract. The forms found (each verified before the fix; the pin refuses each):
+- the example: another clause on the second function (without one, a call of a function that has no body is refused,
+  `call_without_contract`);
+- the second function has a body in the file and no clause of its own: the body was checked against no contract, and its callers
+  were not asked for the written `requires`;
+- the second function declared through a typedef of its type (`F aa, bb;`), declared before with another contract;
+- `decreases`, whose loss dropped the measure; a third or later function.
+A leading contract on a function pointer or a variable in such a list (`void aa(void), (*pf)(void);`) has no function to belong to and is an error now.
+
+**The rule.** A registered attribute written in front of a declaration belongs to each of its declarators as it was written,
+whatever happened to it at the declarators before. In cerastes `bb` then has the contract and is refused for its position,
+`contract_not_after_parameters`, as every contract written in front of a declaration is.
+
+**Where.** The fork commit `76cfd06573` on the pin (branch `cerastes-1010`; the same change as `dec7d447a6` on the merged fork):
+`copy_of_registered_attributes` and `attributes_for_next_declarator` (`src/attribute.c`), one field of the declaration state
+(`src/decls.h`), no IL change. The owner's choice (c), 2026-12-23: the pin moves to a branch of the old pin that holds this one fix
+(record 0001, "Pin history"); not taken: a refusal in cerastes of every function declared second or later in one declaration, and
+waiting for M5b's pin move. The tests: `tests/annotations/negative/prefix_contract_later_declarator*` and `tests/memory/contract_each_declarator*` with their negatives. The proof
+(M5b, 2026-12-23): 13,064 regenerated Viper files, 5,063 rejection outputs and the walker listings of the older tests are unchanged; Audit 1010.
+
 ## Consequences
 
 - **Goldens.** Registering `cerastes` removes warning #2803 for it. Every

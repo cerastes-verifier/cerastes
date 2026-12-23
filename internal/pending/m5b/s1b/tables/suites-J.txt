@@ -1,0 +1,29 @@
+27 runs/J/cmp.txt
+chain edg_x86_64 ['edg_x86_64']
+== edg_x86_64 changes: actual non-PASS 86, expected non-PASS 86, new 0, vanished 0, status-changed 0
+== edg_x86_64 regressions: actual non-PASS 10, expected non-PASS 10, new 0, vanished 0, status-changed 0
+== edg_x86_64 imported: actual non-PASS 9057, expected non-PASS 9057, new 0, vanished 0, status-changed 3
+== edg_x86_64 edg: actual non-PASS 84, expected non-PASS 84, new 0, vanished 0, status-changed 1
+== edg_x86_64 cwg: actual non-PASS 150, expected non-PASS 149, new 1, vanished 0, status-changed 1
+== edg_x86_64 stdlib: actual non-PASS 3, expected non-PASS 3, new 0, vanished 0, status-changed 0
+TOTAL differences: 6
+chain edg_x86_64_cp ['edg_x86_64_cp', 'edg_x86_64']
+== edg_x86_64_cp changes: actual non-PASS 288, expected non-PASS 288, new 0, vanished 0, status-changed 0
+== edg_x86_64_cp regressions: actual non-PASS 21, expected non-PASS 21, new 0, vanished 0, status-changed 0
+== edg_x86_64_cp imported: actual non-PASS 9042, expected non-PASS 9042, new 0, vanished 0, status-changed 3
+== edg_x86_64_cp edg: actual non-PASS 266, expected non-PASS 266, new 0, vanished 0, status-changed 1
+== edg_x86_64_cp cwg: actual non-PASS 150, expected non-PASS 150, new 0, vanished 0, status-changed 1
+== edg_x86_64_cp stdlib: actual non-PASS 3, expected non-PASS 3, new 0, vanished 0, status-changed 0
+TOTAL differences: 5
+
+  CHANGED  gnu/cpp/coroutines/pr106188.sft.cpp:rp:-DTEST_NUMBER=1 --c++20 BADC(COMPILE) -> BADC(COMPILE)--OUTPUT MISMATCH
+  CHANGED  gnu/cpp/coroutines/torture/lambda-04-templ-parm.sft.cpp:rp:-DTEST_NUMBER=1 --c++20 BADC(COMPILE) -> BADC(COMPILE)--OUTPUT MISMATCH
+  CHANGED  gnu/cpp/coroutines/torture/pr115905.sft.cpp:rp:-DTEST_NUMBER=1 --c++20 BADC(COMPILE) -> BADC(COMPILE)--OUTPUT MISMATCH
+  CHANGED  gnats/21769.sft.cpp:cp:-DTEST_NUMBER=1 BADC -> BADC--OUTPUT MISMATCH
+  NEW      cwg1835.sft.cpp:ln:-DTEST_NUMBER=1 ('PASS--OUTPUT MISMATCH', '')
+  CHANGED  cwg2881.sft.cpp:fn:-DTEST_NUMBER=1 ABORT -> ABORT--OUTPUT MISMATCH
+  CHANGED  gnu/cpp/coroutines/pr106188.sft.cpp:rp:-DTEST_NUMBER=1 --c++20 BADC(COMPILE) -> BADC(COMPILE)--OUTPUT MISMATCH
+  CHANGED  gnu/cpp/coroutines/torture/lambda-04-templ-parm.sft.cpp:rp:-DTEST_NUMBER=1 --c++20 BADC(COMPILE) -> BADC(COMPILE)--OUTPUT MISMATCH
+  CHANGED  gnu/cpp/coroutines/torture/pr115905.sft.cpp:rp:-DTEST_NUMBER=1 --c++20 BADC(COMPILE) -> BADC(COMPILE)--OUTPUT MISMATCH
+  CHANGED  gnats/21769.sft.cpp:cp:-DTEST_NUMBER=1 BADC -> BADC--OUTPUT MISMATCH
+  CHANGED  cwg2881.sft.cpp:fn:-DTEST_NUMBER=1 ABORT -> ABORT--OUTPUT MISMATCH

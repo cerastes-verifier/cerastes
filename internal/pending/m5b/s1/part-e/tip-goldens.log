@@ -1,0 +1,1499 @@
+SKIP  tests/memory/negative/matrix_row_truth_const_assert_c_macos.c: runs on macos only (decision 0031)
+SKIP  tests/memory/negative/reject_malloc_discarded.c: runs on macos only (decision 0031)
+build/vpr: run 20261223T065042Z-4a7af710, 17 files expected
+PASS  canary native-ok [clang, c]
+PASS  canary native-ok [clang, c++]
+PASS  canary native-ok [GCC, c]
+PASS  canary native-ok [GCC, c++]
+PASS  doc/modules/ROOT/examples/annotations/check.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/check.cpp [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/annotations/check.cpp [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/annotations/constructors.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/constructors.cpp [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/annotations/constructors.cpp [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/annotations/contract.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/contract.cpp [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/annotations/contract.cpp [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/annotations/decreases.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/decreases.cpp [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/annotations/decreases.cpp [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/annotations/ensures.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/ensures.cpp [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/annotations/ensures.cpp [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/annotations/entry_values.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/entry_values.cpp [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/annotations/entry_values.cpp [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/annotations/errors/check_on_loop.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/errors/contract_before_declaration.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/errors/contract_on_lambda.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/errors/contract_on_predicate.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/errors/contract_on_variable.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/errors/decreases_on_if.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/errors/decreases_prefix.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/errors/fold_not_predicate.cpp [c++20]
+FAIL  doc/modules/ROOT/examples/annotations/errors/forall_decltype_parameter.cpp [c++20]
+      wrong diagnostic at this line: expected error cerastes-annotation_substitution_error @ L9, got bad_attribute_template_substitution @ L9:21: bad attribute argument substitution
+      missing error: expected cerastes-unsupported_annotation_expression @ L9
+      --- output ---
+      "doc/modules/ROOT/examples/annotations/errors/forall_decltype_parameter.cpp", line 9 (col. 21): error #1867: bad attribute argument substitution
+                detected during instantiation of "all_pos" based on template argument <int> at line 16
+      1 error detected in the compilation of "doc/modules/ROOT/examples/annotations/errors/forall_decltype_parameter.cpp".
+PASS  doc/modules/ROOT/examples/annotations/errors/generic_lambda.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/errors/header_in_namespace.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/errors/in_class_specialization.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/errors/invariant_for_counter.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/errors/invariant_on_if.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/errors/invariant_shadowed.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/errors/lambda_contract_repeated.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/errors/macro_changed.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/errors/macro_undefined.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/errors/member_template_specialization.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/errors/old_in_pure.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/errors/old_in_requires.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/errors/predicate_returns_int.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/errors/prefix_names_parameter.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/errors/redeclaration_mismatch.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/errors/requires_not_declared.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/errors/result_name_deduced.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/errors/result_name_shadows.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/errors/result_name_void.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/errors/side_effect.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/errors/spec_call_constexpr.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/errors/spec_call_in_code.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/errors/specialization_differs.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/errors/unknown_attribute.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/forall.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/forall.cpp [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/annotations/forall.cpp [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/annotations/forall_template.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/forall_template.cpp [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/annotations/forall_template.cpp [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/annotations/header_style.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/header_style.cpp [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/annotations/header_style.cpp [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/annotations/lambda_once.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/lambda_once.cpp [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/annotations/lambda_once.cpp [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/annotations/loops.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/loops.cpp [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/annotations/loops.cpp [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/annotations/members.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/members.cpp [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/annotations/members.cpp [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/annotations/predicates.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/predicates.cpp [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/annotations/predicates.cpp [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/annotations/redeclaration.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/redeclaration.cpp [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/annotations/redeclaration.cpp [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/annotations/requires.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/requires.cpp [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/annotations/requires.cpp [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/annotations/spec_functions.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/spec_functions.cpp [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/annotations/spec_functions.cpp [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/annotations/specialization.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/specialization.cpp [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/annotations/specialization.cpp [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/annotations/spelled_out.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/spelled_out.cpp [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/annotations/spelled_out.cpp [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/annotations/templates.cpp [c++20]
+PASS  doc/modules/ROOT/examples/annotations/templates.cpp [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/annotations/templates.cpp [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/installation/hello.cpp [c++20]
+PASS  doc/modules/ROOT/examples/ordinary-compilers/c23.c [c23]
+PASS  doc/modules/ROOT/examples/ordinary-compilers/c23.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/ordinary-compilers/c23.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/ordinary-compilers/check_only_local.cpp [c++20]
+PASS  doc/modules/ROOT/examples/ordinary-compilers/check_only_local.cpp [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/ordinary-compilers/check_only_local.cpp [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/ordinary-compilers/empty_body.cpp [c++20]
+PASS  doc/modules/ROOT/examples/ordinary-compilers/empty_body.cpp [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/ordinary-compilers/empty_body.cpp [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/ordinary-compilers/predicates.cpp [c++20]
+PASS  doc/modules/ROOT/examples/ordinary-compilers/predicates.cpp [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/ordinary-compilers/predicates.cpp [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/ordinary-compilers/shared_source.cpp [c++20]
+PASS  doc/modules/ROOT/examples/ordinary-compilers/shared_source.cpp [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/ordinary-compilers/shared_source.cpp [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/ordinary-compilers/spelled_out.cpp [c++20]
+PASS  doc/modules/ROOT/examples/ordinary-compilers/spelled_out.cpp [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/ordinary-compilers/spelled_out.cpp [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/ordinary-compilers/unused_parameter.cpp [c++20]
+PASS  doc/modules/ROOT/examples/ordinary-compilers/unused_parameter.cpp [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/ordinary-compilers/unused_parameter.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/contracts/c_mode.c [c23]
+PASS  tests/annotations/contracts/c_mode.c [c23] native-ok: clang
+PASS  tests/annotations/contracts/c_mode.c [c23] native-ok: GCC
+PASS  tests/annotations/contracts/class_template_member.cpp [c++20]
+PASS  tests/annotations/contracts/class_template_member.cpp [c++20] native-ok: clang
+PASS  tests/annotations/contracts/class_template_member.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/contracts/class_template_member_template.cpp [c++20]
+PASS  tests/annotations/contracts/class_template_member_template.cpp [c++20] native-ok: clang
+PASS  tests/annotations/contracts/class_template_member_template.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/contracts/concept_and_guide.cpp [c++20]
+PASS  tests/annotations/contracts/concept_and_guide.cpp [c++20] native-ok: clang
+PASS  tests/annotations/contracts/concept_and_guide.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/contracts/ctor_dtor.cpp [c++20]
+PASS  tests/annotations/contracts/ctor_dtor.cpp [c++20] native-ok: clang
+PASS  tests/annotations/contracts/ctor_dtor.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/contracts/decreases_function.cpp [c++20]
+PASS  tests/annotations/contracts/decreases_function.cpp [c++20] native-ok: clang
+PASS  tests/annotations/contracts/decreases_function.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/contracts/decreases_redecl.cpp [c++20]
+PASS  tests/annotations/contracts/decreases_redecl.cpp [c++20] native-ok: clang
+PASS  tests/annotations/contracts/decreases_redecl.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/contracts/decreases_template.cpp [c++20]
+PASS  tests/annotations/contracts/decreases_template.cpp [c++20] native-ok: clang
+PASS  tests/annotations/contracts/decreases_template.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/contracts/deduced_return.cpp [c++20]
+PASS  tests/annotations/contracts/deduced_return.cpp [c++20] native-ok: clang
+PASS  tests/annotations/contracts/deduced_return.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/contracts/definition_inherits.cpp [c++20]
+PASS  tests/annotations/contracts/definition_inherits.cpp [c++20] native-ok: clang
+PASS  tests/annotations/contracts/definition_inherits.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/contracts/ensures_binder.cpp [c++20]
+PASS  tests/annotations/contracts/ensures_binder.cpp [c++20] native-ok: clang
+PASS  tests/annotations/contracts/ensures_binder.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/contracts/ensures_named_redecl.cpp [c++20]
+PASS  tests/annotations/contracts/ensures_named_redecl.cpp [c++20] native-ok: clang
+PASS  tests/annotations/contracts/ensures_named_redecl.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/contracts/ensures_plain.cpp [c++20]
+PASS  tests/annotations/contracts/ensures_plain.cpp [c++20] native-ok: clang
+PASS  tests/annotations/contracts/ensures_plain.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/contracts/ensures_reference.cpp [c++20]
+PASS  tests/annotations/contracts/ensures_reference.cpp [c++20] native-ok: clang
+PASS  tests/annotations/contracts/ensures_reference.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/contracts/lambda_contract_once.cpp [c++20]
+PASS  tests/annotations/contracts/lambda_contract_once.cpp [c++20] native-ok: clang
+PASS  tests/annotations/contracts/lambda_contract_once.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/contracts/literal_spelling.cpp [c++20]
+PASS  tests/annotations/contracts/literal_spelling.cpp [c++20] native-ok: clang
+PASS  tests/annotations/contracts/literal_spelling.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/contracts/member_inclass.cpp [c++20]
+PASS  tests/annotations/contracts/member_inclass.cpp [c++20] native-ok: clang
+PASS  tests/annotations/contracts/member_inclass.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/contracts/member_outofclass.cpp [c++20]
+PASS  tests/annotations/contracts/member_outofclass.cpp [c++20] native-ok: clang
+PASS  tests/annotations/contracts/member_outofclass.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/contracts/never_instantiated.cpp [c++20]
+PASS  tests/annotations/contracts/never_instantiated.cpp [c++20] native-ok: clang
+PASS  tests/annotations/contracts/never_instantiated.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/contracts/noexcept_cv.cpp [c++20]
+PASS  tests/annotations/contracts/noexcept_cv.cpp [c++20] native-ok: clang
+PASS  tests/annotations/contracts/noexcept_cv.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/contracts/pack_last.cpp [c++20]
+PASS  tests/annotations/contracts/pack_last.cpp [c++20] native-ok: clang
+PASS  tests/annotations/contracts/pack_last.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/contracts/redecl_same.cpp [c++20]
+PASS  tests/annotations/contracts/redecl_same.cpp [c++20] native-ok: clang
+PASS  tests/annotations/contracts/redecl_same.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/contracts/requires_decl.cpp [c++20]
+PASS  tests/annotations/contracts/requires_decl.cpp [c++20] native-ok: clang
+PASS  tests/annotations/contracts/requires_decl.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/contracts/requires_def.cpp [c++20]
+PASS  tests/annotations/contracts/requires_def.cpp [c++20] native-ok: clang
+PASS  tests/annotations/contracts/requires_def.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/contracts/requires_ensures_order.cpp [c++20]
+PASS  tests/annotations/contracts/requires_ensures_order.cpp [c++20] native-ok: clang
+PASS  tests/annotations/contracts/requires_ensures_order.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/contracts/returns_function_pointer.cpp [c++20]
+PASS  tests/annotations/contracts/returns_function_pointer.cpp [c++20] native-ok: clang
+PASS  tests/annotations/contracts/returns_function_pointer.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/contracts/specialization_same.cpp [c++20]
+PASS  tests/annotations/contracts/specialization_same.cpp [c++20] native-ok: clang
+PASS  tests/annotations/contracts/specialization_same.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/contracts/template_fn.cpp [c++20]
+PASS  tests/annotations/contracts/template_fn.cpp [c++20] native-ok: clang
+PASS  tests/annotations/contracts/template_fn.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/contracts/template_member_result.cpp [c++20]
+PASS  tests/annotations/contracts/template_member_result.cpp [c++20] native-ok: clang
+PASS  tests/annotations/contracts/template_member_result.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/contracts/template_redecl.cpp [c++20]
+PASS  tests/annotations/contracts/template_redecl.cpp [c++20] native-ok: clang
+PASS  tests/annotations/contracts/template_redecl.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/contracts/variadic_template.cpp [c++20]
+PASS  tests/annotations/contracts/variadic_template.cpp [c++20] native-ok: clang
+PASS  tests/annotations/contracts/variadic_template.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/contracts/void_variants.cpp [c++20]
+PASS  tests/annotations/contracts/void_variants.cpp [c++20] native-ok: clang
+PASS  tests/annotations/contracts/void_variants.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/header/cerastes_h.c [c23]
+PASS  tests/annotations/header/cerastes_h.c [c23] native-ok: clang
+PASS  tests/annotations/header/cerastes_h.c [c23] native-ok: GCC
+PASS  tests/annotations/header/cerastes_h.cpp [c++20]
+PASS  tests/annotations/header/cerastes_h.cpp [c++20] native-ok: clang
+PASS  tests/annotations/header/cerastes_h.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/macros/noop_directives.cpp [c++20]
+PASS  tests/annotations/macros/noop_directives.cpp [c++20] native-ok: clang
+PASS  tests/annotations/macros/noop_directives.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/macros/system_header_redefinition.cpp [c++20]
+PASS  tests/annotations/macros/system_header_redefinition.cpp [c++20] native-ok: clang
+PASS  tests/annotations/macros/system_header_redefinition.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/macros/unrelated_macros.cpp [c++20]
+PASS  tests/annotations/macros/unrelated_macros.cpp [c++20] native-ok: clang
+PASS  tests/annotations/macros/unrelated_macros.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/annotation_expression_too_deep.cpp [c++20]
+PASS  tests/annotations/negative/annotation_expression_too_deep.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/annotation_expression_too_deep.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/annotation_lambda_body_not_a_return.cpp [c++20]
+PASS  tests/annotations/negative/annotation_lambda_body_not_a_return.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/annotation_lambda_body_not_a_return.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/annotation_on_deduction_guide.cpp [c++20]
+PASS  tests/annotations/negative/annotation_on_deduction_guide.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/annotation_on_deduction_guide.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/annotation_on_lambda_member_initializer.cpp [c++20]
+PASS  tests/annotations/negative/annotation_on_lambda_member_initializer.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/annotation_on_lambda_member_initializer.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/annotation_on_lambda_namespace_variable.cpp [c++20]
+PASS  tests/annotations/negative/annotation_on_lambda_namespace_variable.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/annotation_on_lambda_namespace_variable.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/annotation_on_lambda_postfix.cpp [c++20]
+PASS  tests/annotations/negative/annotation_on_lambda_postfix.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/annotation_on_lambda_postfix.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/annotation_on_lambda_prefix.cpp [c++20]
+PASS  tests/annotations/negative/annotation_on_lambda_prefix.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/annotation_on_lambda_prefix.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/attribute_on_nothing.cpp [c++20]
+PASS  tests/annotations/negative/attribute_on_nothing.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/attribute_on_nothing.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/binder_shadows_param.cpp [c++20]
+PASS  tests/annotations/negative/binder_shadows_param.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/binder_shadows_param.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/binder_shadows_template_param.cpp [c++20]
+PASS  tests/annotations/negative/binder_shadows_template_param.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/binder_shadows_template_param.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/c_invariant_on_null.c [c23]
+PASS  tests/annotations/negative/c_invariant_on_null.c [c23] native-ok: clang
+PASS  tests/annotations/negative/c_invariant_on_null.c [c23] native-ok: GCC
+PASS  tests/annotations/negative/c_prefix_contract_on_libc_redeclaration.c [c23]
+PASS  tests/annotations/negative/c_prefix_contract_on_libc_redeclaration.c [c23] native-ok: clang
+PASS  tests/annotations/negative/c_prefix_contract_on_libc_redeclaration.c [c23] native-ok: GCC
+PASS  tests/annotations/negative/c_requires_on_statement.c [c23]
+PASS  tests/annotations/negative/c_requires_on_statement.c [c23] native-ok: clang
+PASS  tests/annotations/negative/c_requires_on_statement.c [c23] native-ok: GCC
+PASS  tests/annotations/negative/check_instance_ill_typed.cpp [c++20]
+PASS  tests/annotations/negative/check_instance_ill_typed.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/check_instance_ill_typed.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/check_on_loop.cpp [c++20]
+PASS  tests/annotations/negative/check_on_loop.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/check_on_loop.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/class_template_member_mismatch.cpp [c++20]
+PASS  tests/annotations/negative/class_template_member_mismatch.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/class_template_member_mismatch.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/constant_context_c1.cpp [c++20]
+PASS  tests/annotations/negative/constant_context_c1.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/constant_context_c1.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/constant_context_c10.cpp [c++20]
+PASS  tests/annotations/negative/constant_context_c10.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/constant_context_c10.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/constant_context_c11.cpp [c++20]
+PASS  tests/annotations/negative/constant_context_c11.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/constant_context_c11.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/constant_context_c12.cpp [c++20]
+PASS  tests/annotations/negative/constant_context_c12.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/constant_context_c12.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/constant_context_c13.cpp [c++20]
+PASS  tests/annotations/negative/constant_context_c13.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/constant_context_c13.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/constant_context_c14.cpp [c++20]
+PASS  tests/annotations/negative/constant_context_c14.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/constant_context_c14.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/constant_context_c15.cpp [c++20]
+PASS  tests/annotations/negative/constant_context_c15.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/constant_context_c15.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/constant_context_c16.cpp [c++20]
+PASS  tests/annotations/negative/constant_context_c16.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/constant_context_c16.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/constant_context_c17.cpp [c++20]
+PASS  tests/annotations/negative/constant_context_c17.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/constant_context_c17.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/constant_context_c1b.cpp [c++20]
+PASS  tests/annotations/negative/constant_context_c1b.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/constant_context_c1b.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/constant_context_c3b.cpp [c++20]
+PASS  tests/annotations/negative/constant_context_c3b.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/constant_context_c3b.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/constant_context_c4.cpp [c++20]
+PASS  tests/annotations/negative/constant_context_c4.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/constant_context_c4.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/constant_context_c5.cpp [c++20]
+PASS  tests/annotations/negative/constant_context_c5.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/constant_context_c5.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/constant_context_c5b.cpp [c++20]
+PASS  tests/annotations/negative/constant_context_c5b.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/constant_context_c5b.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/constant_context_c6.cpp [c++20]
+PASS  tests/annotations/negative/constant_context_c6.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/constant_context_c6.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/constant_context_c6b.cpp [c++20]
+PASS  tests/annotations/negative/constant_context_c6b.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/constant_context_c6b.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/constant_context_c7.cpp [c++20]
+PASS  tests/annotations/negative/constant_context_c7.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/constant_context_c7.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/constant_context_c8.cpp [c++20]
+PASS  tests/annotations/negative/constant_context_c8.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/constant_context_c8.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/constant_context_c9.cpp [c++20]
+PASS  tests/annotations/negative/constant_context_c9.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/constant_context_c9.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/contract_binds_name_hidden_by_later_member.cpp [c++20]
+PASS  tests/annotations/negative/contract_binds_name_hidden_by_later_member.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/contract_binds_name_hidden_by_later_member.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/contract_hides_member_out_of_line_definition.cpp [c++20]
+PASS  tests/annotations/negative/contract_hides_member_out_of_line_definition.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/contract_hides_member_out_of_line_definition.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/contract_on_predicate.cpp [c++20]
+PASS  tests/annotations/negative/contract_on_predicate.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/contract_on_predicate.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/decreases_no_argument.cpp [c++20]
+PASS  tests/annotations/negative/decreases_no_argument.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/decreases_no_argument.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/decreases_old.cpp [c++20]
+PASS  tests/annotations/negative/decreases_old.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/decreases_old.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/decreases_on_block.cpp [c++20]
+PASS  tests/annotations/negative/decreases_on_block.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/decreases_on_block.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/decreases_on_if.cpp [c++20]
+PASS  tests/annotations/negative/decreases_on_if.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/decreases_on_if.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/decreases_on_lambda.cpp [c++20]
+PASS  tests/annotations/negative/decreases_on_lambda.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/decreases_on_lambda.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/decreases_on_null.cpp [c++20]
+PASS  tests/annotations/negative/decreases_on_null.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/decreases_on_null.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/decreases_on_predicate.cpp [c++20]
+PASS  tests/annotations/negative/decreases_on_predicate.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/decreases_on_predicate.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/decreases_on_variable.cpp [c++20]
+PASS  tests/annotations/negative/decreases_on_variable.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/decreases_on_variable.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/decreases_prefix_on_function.cpp [c++20]
+PASS  tests/annotations/negative/decreases_prefix_on_function.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/decreases_prefix_on_function.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/decreases_redecl_adds_second.cpp [c++20]
+PASS  tests/annotations/negative/decreases_redecl_adds_second.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/decreases_redecl_adds_second.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/decreases_redecl_differs.cpp [c++20]
+PASS  tests/annotations/negative/decreases_redecl_differs.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/decreases_redecl_differs.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/decreases_shadowed_by_for_variable.cpp [c++20]
+PASS  tests/annotations/negative/decreases_shadowed_by_for_variable.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/decreases_shadowed_by_for_variable.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/decreases_side_effect_function.cpp [c++20]
+PASS  tests/annotations/negative/decreases_side_effect_function.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/decreases_side_effect_function.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/decreases_side_effect_loop.cpp [c++20]
+PASS  tests/annotations/negative/decreases_side_effect_loop.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/decreases_side_effect_loop.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/decreases_template_side_effect.cpp [c++20]
+PASS  tests/annotations/negative/decreases_template_side_effect.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/decreases_template_side_effect.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/decreases_undeclared_name.cpp [c++20]
+PASS  tests/annotations/negative/decreases_undeclared_name.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/decreases_undeclared_name.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/deduction_guide_placement.cpp [c++20]
+PASS  tests/annotations/negative/deduction_guide_placement.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/deduction_guide_placement.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/define_cerastes_in_source.cpp [c++20]
+PASS  tests/annotations/negative/ensures_binder_auto.cpp [c++20]
+PASS  tests/annotations/negative/ensures_binder_auto.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/ensures_binder_auto.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/ensures_binder_ctor.cpp [c++20]
+PASS  tests/annotations/negative/ensures_binder_ctor.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/ensures_binder_ctor.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/ensures_binder_decltype_auto.cpp [c++20]
+PASS  tests/annotations/negative/ensures_binder_decltype_auto.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/ensures_binder_decltype_auto.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/ensures_binder_dtor.cpp [c++20]
+PASS  tests/annotations/negative/ensures_binder_dtor.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/ensures_binder_dtor.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/ensures_binder_nested_declarator.cpp [c++20]
+PASS  tests/annotations/negative/ensures_binder_nested_declarator.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/ensures_binder_nested_declarator.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/ensures_binder_on_statement.cpp [c++20]
+PASS  tests/annotations/negative/ensures_binder_on_statement.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/ensures_binder_on_statement.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/ensures_binder_trailing.cpp [c++20]
+PASS  tests/annotations/negative/ensures_binder_trailing.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/ensures_binder_trailing.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/ensures_binder_typedef_void.cpp [c++20]
+PASS  tests/annotations/negative/ensures_binder_typedef_void.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/ensures_binder_typedef_void.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/ensures_binder_void.cpp [c++20]
+PASS  tests/annotations/negative/ensures_binder_void.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/ensures_binder_void.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/ensures_empty.cpp [c++20]
+PASS  tests/annotations/negative/ensures_empty.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/ensures_empty.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/ensures_first_arg_not_name.cpp [c++20]
+PASS  tests/annotations/negative/ensures_first_arg_not_name.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/ensures_first_arg_not_name.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/ensures_named_then_unnamed.cpp [c++20]
+PASS  tests/annotations/negative/ensures_named_then_unnamed.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/ensures_named_then_unnamed.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/ensures_on_statement.cpp [c++20]
+PASS  tests/annotations/negative/ensures_on_statement.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/ensures_on_statement.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/ensures_prefix.cpp [c++20]
+PASS  tests/annotations/negative/ensures_prefix.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/ensures_prefix.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/ensures_three_args.cpp [c++20]
+PASS  tests/annotations/negative/ensures_three_args.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/ensures_three_args.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/ensures_unnamed_then_named.cpp [c++20]
+PASS  tests/annotations/negative/ensures_unnamed_then_named.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/ensures_unnamed_then_named.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/fold_not_a_call.cpp [c++20]
+PASS  tests/annotations/negative/fold_not_a_call.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/fold_not_a_call.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/fold_not_predicate.cpp [c++20]
+PASS  tests/annotations/negative/fold_not_predicate.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/fold_not_predicate.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/fold_on_loop.cpp [c++20]
+PASS  tests/annotations/negative/fold_on_loop.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/fold_on_loop.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/fold_owns_block_two_args.cpp [c++20]
+PASS  tests/annotations/negative/fold_owns_block_two_args.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/fold_owns_block_two_args.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/forall_class_template_pack.cpp [c++20]
+PASS  tests/annotations/negative/forall_class_template_pack.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/forall_class_template_pack.cpp [c++20] native-ok: GCC
+FAIL  tests/annotations/negative/forall_function_template_decltype.cpp [c++20]
+      wrong diagnostic at this line: expected error cerastes-annotation_substitution_error @ L10, got bad_attribute_template_substitution @ L10:82: bad attribute argument substitution
+      missing error: expected cerastes-unsupported_annotation_expression @ L10
+      --- output ---
+      "tests/annotations/negative/forall_function_template_decltype.cpp", line 10 (col. 82): error #1867: bad attribute argument substitution
+                detected during instantiation of "all_pos" based on template argument <int> at line 17
+      1 error detected in the compilation of "tests/annotations/negative/forall_function_template_decltype.cpp".
+PASS  tests/annotations/negative/forall_function_template_decltype.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/forall_function_template_decltype.cpp [c++20] native-ok: GCC
+FAIL  tests/annotations/negative/forall_function_template_decltype_plain_param.cpp [c++20]
+      wrong diagnostic at this line: expected error cerastes-annotation_substitution_error @ L9, got bad_attribute_template_substitution @ L9:82: bad attribute argument substitution
+      --- output ---
+      "tests/annotations/negative/forall_function_template_decltype_plain_param.cpp", line 9 (col. 82): error #1867: bad attribute argument substitution
+                detected during instantiation of "all_pos" based on template argument <int> at line 16
+      1 error detected in the compilation of "tests/annotations/negative/forall_function_template_decltype_plain_param.cpp".
+PASS  tests/annotations/negative/forall_function_template_decltype_plain_param.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/forall_function_template_decltype_plain_param.cpp [c++20] native-ok: GCC
+FAIL  tests/annotations/negative/forall_function_template_decltype_unused.cpp [c++20]
+      wrong diagnostic at this line: expected error cerastes-annotation_substitution_error @ L9, got bad_attribute_template_substitution @ L9:82: bad attribute argument substitution
+      --- output ---
+      "tests/annotations/negative/forall_function_template_decltype_unused.cpp", line 9 (col. 82): error #1867: bad attribute argument substitution
+                detected during instantiation of "all_pos" based on template argument <int> at line 16
+      1 error detected in the compilation of "tests/annotations/negative/forall_function_template_decltype_unused.cpp".
+PASS  tests/annotations/negative/forall_function_template_decltype_unused.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/forall_function_template_decltype_unused.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/forall_lambda_uses_parameter.cpp [c++20]
+PASS  tests/annotations/negative/forall_lambda_uses_parameter.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/forall_lambda_uses_parameter.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/forall_member_template_pack.cpp [c++20]
+PASS  tests/annotations/negative/forall_member_template_pack.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/forall_member_template_pack.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/generic_lambda_ill_formed_body.cpp [c++20]
+PASS  tests/annotations/negative/generic_lambda_ill_formed_body.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/generic_lambda_ill_formed_body.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/generic_lambda_in_forall.cpp [c++20]
+PASS  tests/annotations/negative/generic_lambda_in_forall.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/generic_lambda_in_forall.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/generic_lambda_in_requires.cpp [c++20]
+PASS  tests/annotations/negative/generic_lambda_in_requires.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/generic_lambda_in_requires.cpp [c++20] native-ok: GCC
+FAIL  tests/annotations/negative/generic_lambda_pack_in_template_contract.cpp [c++20]
+      missing error: expected expansion_contains_no_packs @ L12
+      --- output ---
+      "tests/annotations/negative/generic_lambda_pack_in_template_contract.cpp", line 12 (col. 41): error #3614: an "auto" parameter of a lambda cannot be used in this part of the declaration of a function template
+                detected during instantiation of "inc" based on template argument <int> at line 19
+      "tests/annotations/negative/generic_lambda_pack_in_template_contract.cpp", line 12 (col. 30): error #304: no instance of function template "lambda [](auto, <error-type>)->bool" matches the argument list
+                  argument types are: (int)
+                  object type is: lambda [](auto, <error-type>)->bool
+      "tests/annotations/negative/generic_lambda_pack_in_template_contract.cpp", line 12 (col. 32): note #3322-D: number of parameters of function template "lambda [](auto, <error-type>)->bool" does not match the call
+                detected during instantiation of "inc" based on template argument <int> at line 19
+      "tests/annotations/negative/generic_lambda_pack_in_template_contract.cpp", line 12 (col. 30): error #1867: bad attribute argument substitution
+                detected during instantiation of "inc" based on template argument <int> at line 19
+      3 errors detected in the compilation of "tests/annotations/negative/generic_lambda_pack_in_template_contract.cpp".
+PASS  tests/annotations/negative/generic_lambda_pack_in_template_contract.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/generic_lambda_pack_in_template_contract.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/generic_lambda_pack_never_instantiated.cpp [c++20]
+PASS  tests/annotations/negative/generic_lambda_pack_never_instantiated.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/generic_lambda_pack_never_instantiated.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/ghost_e_macro_define.c [c23]
+PASS  tests/annotations/negative/ghost_e_macro_define.c [c++20]
+PASS  tests/annotations/negative/ghost_e_macro_define.c [c23] native-ok: clang
+PASS  tests/annotations/negative/ghost_e_macro_define.c [c23] native-ok: GCC
+PASS  tests/annotations/negative/ghost_e_macro_define.c [c++20] native-ok: clang
+PASS  tests/annotations/negative/ghost_e_macro_define.c [c++20] native-ok: GCC
+PASS  tests/annotations/negative/header_in_namespace.cpp [c++20]
+PASS  tests/annotations/negative/header_in_namespace.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/header_in_namespace.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/in_class_specialization_contract_added.cpp [c++20]
+PASS  tests/annotations/negative/in_class_specialization_contract_both.cpp [c++20]
+PASS  tests/annotations/negative/in_class_specialization_contract_dropped.cpp [c++20]
+PASS  tests/annotations/negative/invariant_do_body_local.cpp [c++20]
+PASS  tests/annotations/negative/invariant_do_body_local.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/invariant_do_body_local.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/invariant_for_init_scope.cpp [c++20]
+PASS  tests/annotations/negative/invariant_for_init_scope.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/invariant_for_init_scope.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/invariant_on_block.cpp [c++20]
+PASS  tests/annotations/negative/invariant_on_block.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/invariant_on_block.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/invariant_on_function.cpp [c++20]
+PASS  tests/annotations/negative/invariant_on_function.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/invariant_on_function.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/invariant_on_if.cpp [c++20]
+PASS  tests/annotations/negative/invariant_on_if.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/invariant_on_if.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/invariant_on_null.cpp [c++20]
+PASS  tests/annotations/negative/invariant_on_null.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/invariant_on_null.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/invariant_range_for_var.cpp [c++20]
+PASS  tests/annotations/negative/invariant_range_for_var.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/invariant_range_for_var.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/invariant_second_ill_typed.cpp [c++20]
+PASS  tests/annotations/negative/invariant_second_ill_typed.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/invariant_second_ill_typed.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/invariant_shadowed_base_member.cpp [c++20]
+PASS  tests/annotations/negative/invariant_shadowed_base_member.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/invariant_shadowed_base_member.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/invariant_shadowed_by_for_condition.cpp [c++20]
+PASS  tests/annotations/negative/invariant_shadowed_by_for_condition.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/invariant_shadowed_by_for_condition.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/invariant_shadowed_by_for_variable.cpp [c++20]
+PASS  tests/annotations/negative/invariant_shadowed_by_for_variable.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/invariant_shadowed_by_for_variable.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/invariant_shadowed_by_range_for_variable.cpp [c++20]
+PASS  tests/annotations/negative/invariant_shadowed_by_range_for_variable.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/invariant_shadowed_by_range_for_variable.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/invariant_shadowed_by_while_condition.cpp [c++20]
+PASS  tests/annotations/negative/invariant_shadowed_by_while_condition.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/invariant_shadowed_by_while_condition.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/invariant_shadowed_data_member.cpp [c++20]
+PASS  tests/annotations/negative/invariant_shadowed_data_member.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/invariant_shadowed_data_member.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/invariant_shadowed_data_member_range_for.cpp [c++20]
+PASS  tests/annotations/negative/invariant_shadowed_data_member_range_for.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/invariant_shadowed_data_member_range_for.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/invariant_shadowed_enclosing_class_member.cpp [c++20]
+PASS  tests/annotations/negative/invariant_shadowed_enclosing_class_member.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/invariant_shadowed_enclosing_class_member.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/invariant_shadowed_enumerator.cpp [c++20]
+PASS  tests/annotations/negative/invariant_shadowed_enumerator.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/invariant_shadowed_enumerator.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/invariant_shadowed_member_call_star_this_lambda.cpp [c++20]
+PASS  tests/annotations/negative/invariant_shadowed_member_call_star_this_lambda.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/invariant_shadowed_member_call_star_this_lambda.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/invariant_shadowed_member_function_implicit_this.cpp [c++20]
+PASS  tests/annotations/negative/invariant_shadowed_member_function_implicit_this.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/invariant_shadowed_member_function_implicit_this.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/invariant_shadowed_member_through_deref_this.cpp [c++20]
+PASS  tests/annotations/negative/invariant_shadowed_member_through_deref_this.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/invariant_shadowed_member_through_deref_this.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/invariant_shadowed_qualified_static_member.cpp [c++20]
+PASS  tests/annotations/negative/invariant_shadowed_qualified_static_member.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/invariant_shadowed_qualified_static_member.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/invariant_shadowed_using_enum.cpp [c++20]
+PASS  tests/annotations/negative/invariant_shadowed_using_enum.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/invariant_shadowed_using_enum.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/lambda_contract_repeated.cpp [c++20]
+PASS  tests/annotations/negative/lambda_contract_repeated.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/lambda_contract_repeated.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/lemma_reject_attribute_noreturn_first.c [c23]
+PASS  tests/annotations/negative/lemma_reject_attribute_noreturn_first.c [c23] native-ok: clang
+PASS  tests/annotations/negative/lemma_reject_attribute_noreturn_first.c [c23] native-ok: GCC
+PASS  tests/annotations/negative/lemma_reject_bitint_local.c [c23]
+PASS  tests/annotations/negative/lemma_reject_bitint_local.c [c23] native-ok: clang
+PASS  tests/annotations/negative/lemma_reject_bitint_local.c [c23] native-ok: GCC
+PASS  tests/annotations/negative/lemma_reject_call_in_code_before_lemma.c [c23]
+PASS  tests/annotations/negative/lemma_reject_call_later_lemma.c [c23]
+PASS  tests/annotations/negative/lemma_reject_call_later_lemma.c [c23] native-ok: clang
+PASS  tests/annotations/negative/lemma_reject_call_later_lemma.c [c23] native-ok: GCC
+PASS  tests/annotations/negative/lemma_reject_dropped_semicolon_macro_gnu_prefix.c [c23]
+PASS  tests/annotations/negative/lemma_reject_dropped_semicolon_macro_gnu_prefix.c [c++20]
+PASS  tests/annotations/negative/lemma_reject_dropped_semicolon_macro_prefix.c [c23]
+PASS  tests/annotations/negative/lemma_reject_dropped_semicolon_macro_prefix.c [c++20]
+PASS  tests/annotations/negative/lemma_reject_dropped_semicolon_raw.c [c23]
+PASS  tests/annotations/negative/lemma_reject_dropped_semicolon_raw.c [c++20]
+PASS  tests/annotations/negative/lemma_reject_dropped_semicolon_raw_prefix.c [c23]
+PASS  tests/annotations/negative/lemma_reject_dropped_semicolon_raw_prefix.c [c++20]
+PASS  tests/annotations/negative/lemma_reject_enum_local.c [c23]
+PASS  tests/annotations/negative/lemma_reject_enum_local.c [c++20]
+PASS  tests/annotations/negative/lemma_reject_enum_local.c [c23] native-ok: clang
+PASS  tests/annotations/negative/lemma_reject_enum_local.c [c23] native-ok: GCC
+PASS  tests/annotations/negative/lemma_reject_enum_local.c [c++20] native-ok: clang
+PASS  tests/annotations/negative/lemma_reject_enum_local.c [c++20] native-ok: GCC
+PASS  tests/annotations/negative/lemma_reject_label.c [c23]
+PASS  tests/annotations/negative/lemma_reject_label.c [c++20]
+PASS  tests/annotations/negative/lemma_reject_label.c [c23] native-ok: clang
+PASS  tests/annotations/negative/lemma_reject_label.c [c23] native-ok: GCC
+PASS  tests/annotations/negative/lemma_reject_label.c [c++20] native-ok: clang
+PASS  tests/annotations/negative/lemma_reject_label.c [c++20] native-ok: GCC
+PASS  tests/annotations/negative/lemma_reject_local_address.c [c23]
+PASS  tests/annotations/negative/lemma_reject_local_address.c [c++20]
+PASS  tests/annotations/negative/lemma_reject_local_address.c [c23] native-ok: clang
+PASS  tests/annotations/negative/lemma_reject_local_address.c [c23] native-ok: GCC
+PASS  tests/annotations/negative/lemma_reject_local_address.c [c++20] native-ok: clang
+PASS  tests/annotations/negative/lemma_reject_local_address.c [c++20] native-ok: GCC
+PASS  tests/annotations/negative/lemma_reject_local_array.c [c23]
+PASS  tests/annotations/negative/lemma_reject_local_array.c [c++20]
+PASS  tests/annotations/negative/lemma_reject_local_array.c [c23] native-ok: clang
+PASS  tests/annotations/negative/lemma_reject_local_array.c [c23] native-ok: GCC
+PASS  tests/annotations/negative/lemma_reject_local_array.c [c++20] native-ok: clang
+PASS  tests/annotations/negative/lemma_reject_local_array.c [c++20] native-ok: GCC
+PASS  tests/annotations/negative/lemma_reject_local_attribute_alignas.c [c23]
+PASS  tests/annotations/negative/lemma_reject_local_attribute_alignas.c [c++20]
+PASS  tests/annotations/negative/lemma_reject_local_attribute_alignas.c [c23] native-ok: clang
+PASS  tests/annotations/negative/lemma_reject_local_attribute_alignas.c [c23] native-ok: GCC
+PASS  tests/annotations/negative/lemma_reject_local_attribute_alignas.c [c++20] native-ok: clang
+PASS  tests/annotations/negative/lemma_reject_local_attribute_alignas.c [c++20] native-ok: GCC
+PASS  tests/annotations/negative/lemma_reject_local_pointer_address_param.c [c23]
+PASS  tests/annotations/negative/lemma_reject_local_pointer_address_param.c [c++20]
+PASS  tests/annotations/negative/lemma_reject_local_pointer_address_param.c [c23] native-ok: clang
+PASS  tests/annotations/negative/lemma_reject_local_pointer_address_param.c [c23] native-ok: GCC
+PASS  tests/annotations/negative/lemma_reject_local_pointer_address_param.c [c++20] native-ok: clang
+PASS  tests/annotations/negative/lemma_reject_local_pointer_address_param.c [c++20] native-ok: GCC
+PASS  tests/annotations/negative/lemma_reject_local_pointer_arithmetic.c [c23]
+PASS  tests/annotations/negative/lemma_reject_local_pointer_arithmetic.c [c++20]
+PASS  tests/annotations/negative/lemma_reject_local_pointer_arithmetic.c [c23] native-ok: clang
+PASS  tests/annotations/negative/lemma_reject_local_pointer_arithmetic.c [c23] native-ok: GCC
+PASS  tests/annotations/negative/lemma_reject_local_pointer_arithmetic.c [c++20] native-ok: clang
+PASS  tests/annotations/negative/lemma_reject_local_pointer_arithmetic.c [c++20] native-ok: GCC
+PASS  tests/annotations/negative/lemma_reject_local_reference.cpp [c++20]
+PASS  tests/annotations/negative/lemma_reject_local_reference.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/lemma_reject_local_reference.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/lemma_reject_local_static.c [c23]
+PASS  tests/annotations/negative/lemma_reject_local_static.c [c++20]
+PASS  tests/annotations/negative/lemma_reject_local_static.c [c23] native-ok: clang
+PASS  tests/annotations/negative/lemma_reject_local_static.c [c23] native-ok: GCC
+PASS  tests/annotations/negative/lemma_reject_local_static.c [c++20] native-ok: clang
+PASS  tests/annotations/negative/lemma_reject_local_static.c [c++20] native-ok: GCC
+PASS  tests/annotations/negative/lemma_reject_local_two_declarators.c [c23]
+PASS  tests/annotations/negative/lemma_reject_local_two_declarators.c [c++20]
+PASS  tests/annotations/negative/lemma_reject_local_two_declarators.c [c23] native-ok: clang
+PASS  tests/annotations/negative/lemma_reject_local_two_declarators.c [c23] native-ok: GCC
+PASS  tests/annotations/negative/lemma_reject_local_two_declarators.c [c++20] native-ok: clang
+PASS  tests/annotations/negative/lemma_reject_local_two_declarators.c [c++20] native-ok: GCC
+PASS  tests/annotations/negative/lemma_reject_local_without_initializer.c [c23]
+PASS  tests/annotations/negative/lemma_reject_local_without_initializer.c [c++20]
+PASS  tests/annotations/negative/lemma_reject_local_without_initializer.c [c23] native-ok: clang
+PASS  tests/annotations/negative/lemma_reject_local_without_initializer.c [c23] native-ok: GCC
+PASS  tests/annotations/negative/lemma_reject_local_without_initializer.c [c++20] native-ok: clang
+PASS  tests/annotations/negative/lemma_reject_local_without_initializer.c [c++20] native-ok: GCC
+PASS  tests/annotations/negative/lemma_reject_main.c [c23]
+PASS  tests/annotations/negative/lemma_reject_main.c [c++20]
+PASS  tests/annotations/negative/lemma_reject_main.c [c23] native-ok: clang
+PASS  tests/annotations/negative/lemma_reject_main.c [c23] native-ok: GCC
+PASS  tests/annotations/negative/lemma_reject_main.c [c++20] native-ok: clang
+PASS  tests/annotations/negative/lemma_reject_main.c [c++20] native-ok: GCC
+PASS  tests/annotations/negative/lemma_reject_volatile_parameter_cpp.cpp [c++20]
+PASS  tests/annotations/negative/lemma_reject_volatile_parameter_cpp.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/lemma_reject_volatile_parameter_cpp.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/lemma_reject_write_local.c [c23]
+PASS  tests/annotations/negative/lemma_reject_write_local.c [c++20]
+PASS  tests/annotations/negative/lemma_reject_write_local.c [c23] native-ok: clang
+PASS  tests/annotations/negative/lemma_reject_write_local.c [c23] native-ok: GCC
+PASS  tests/annotations/negative/lemma_reject_write_local.c [c++20] native-ok: clang
+PASS  tests/annotations/negative/lemma_reject_write_local.c [c++20] native-ok: GCC
+PASS  tests/annotations/negative/macro_attribute_name_at_annotation.cpp [c++20]
+PASS  tests/annotations/negative/macro_attribute_name_at_annotation.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/macro_attribute_name_at_annotation.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/macro_define_cerastes_after.cpp [c++20]
+PASS  tests/annotations/negative/macro_define_cerastes_after.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/macro_define_cerastes_after.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/macro_define_cerastes_before.cpp [c++20]
+PASS  tests/annotations/negative/macro_define_cerastes_before.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/macro_define_cerastes_before.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/macro_define_cerastes_h_before.cpp [c++20]
+PASS  tests/annotations/negative/macro_define_cerastes_h_before.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/macro_define_cerastes_h_before.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/macro_define_cerastes_h_value_after.cpp [c++20]
+PASS  tests/annotations/negative/macro_define_cerastes_name.cpp [c++20]
+PASS  tests/annotations/negative/macro_define_cerastes_name.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/macro_define_cerastes_name.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/macro_define_cerastes_name_before.cpp [c++20]
+PASS  tests/annotations/negative/macro_define_cerastes_name_before.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/macro_define_cerastes_name_before.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/macro_define_cerastes_old_value.cpp [c++20]
+PASS  tests/annotations/negative/macro_define_cerastes_old_value_.cpp [c++20]
+PASS  tests/annotations/negative/macro_define_cerastes_old_value_.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/macro_define_cerastes_old_value_.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/macro_define_cerastes_unfolding.cpp [c++20]
+PASS  tests/annotations/negative/macro_define_cerastes_unfolding_.cpp [c++20]
+PASS  tests/annotations/negative/macro_define_cerastes_unfolding_.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/macro_define_cerastes_unfolding_.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/macro_define_decreases_after.cpp [c++20]
+PASS  tests/annotations/negative/macro_define_decreases_after.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/macro_define_decreases_after.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/macro_define_has_c_attribute_c.c [c23]
+PASS  tests/annotations/negative/macro_define_has_cpp_attribute_after.cpp [c++20]
+PASS  tests/annotations/negative/macro_define_must_init_after.cpp [c++20]
+PASS  tests/annotations/negative/macro_define_must_init_after.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/macro_define_must_init_after.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/macro_define_must_init_before.cpp [c++20]
+PASS  tests/annotations/negative/macro_define_must_init_before.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/macro_define_must_init_before.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/macro_define_owning_after.cpp [c++20]
+PASS  tests/annotations/negative/macro_define_owning_after.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/macro_define_owning_after.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/macro_define_ref_to_uninit_after.cpp [c++20]
+PASS  tests/annotations/negative/macro_define_ref_to_uninit_after.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/macro_define_ref_to_uninit_after.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/macro_define_requires_after.cpp [c++20]
+PASS  tests/annotations/negative/macro_define_requires_after.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/macro_define_requires_after.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/macro_define_requires_before.cpp [c++20]
+PASS  tests/annotations/negative/macro_define_requires_before.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/macro_define_requires_before.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/macro_define_uninit_after.cpp [c++20]
+PASS  tests/annotations/negative/macro_define_uninit_after.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/macro_define_uninit_after.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/macro_in_active_group.cpp [c++20]
+PASS  tests/annotations/negative/macro_in_active_group.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/macro_in_active_group.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/macro_noop_directives_then_define.cpp [c++20]
+PASS  tests/annotations/negative/macro_noop_directives_then_define.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/macro_noop_directives_then_define.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/macro_not_in_a_string.cpp [c++20]
+PASS  tests/annotations/negative/macro_not_in_a_string.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/macro_not_in_a_string.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/macro_predefined_define_cplusplus_after.cpp [c++20]
+PASS  tests/annotations/negative/macro_predefined_define_file_after.cpp [c++20]
+PASS  tests/annotations/negative/macro_predefined_define_int_max_after.cpp [c++20]
+PASS  tests/annotations/negative/macro_predefined_undef_clang_after.cpp [c++20]
+PASS  tests/annotations/negative/macro_predefined_undef_cplusplus_after.cpp [c++20]
+PASS  tests/annotations/negative/macro_predefined_undef_line_after.cpp [c++20]
+PASS  tests/annotations/negative/macro_predefined_undef_stdc_after.cpp [c++20]
+PASS  tests/annotations/negative/macro_redefine_requires_macro.cpp [c++20]
+PASS  tests/annotations/negative/macro_redefine_requires_macro.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/macro_redefine_requires_macro.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/macro_spec_name_at_annotation.cpp [c++20]
+PASS  tests/annotations/negative/macro_spec_name_at_annotation.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/macro_spec_name_at_annotation.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/macro_undef_cerastes_h_after.cpp [c++20]
+PASS  tests/annotations/negative/macro_undef_cerastes_h_after.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/macro_undef_cerastes_h_after.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/macro_undef_ensures_macro.cpp [c++20]
+PASS  tests/annotations/negative/macro_undef_ensures_macro.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/macro_undef_ensures_macro.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/macro_undef_has_c_attribute_c.c [c23]
+PASS  tests/annotations/negative/macro_undef_has_cpp_attribute_after.cpp [c++20]
+PASS  tests/annotations/negative/member_redecl_mismatch.cpp [c++20]
+PASS  tests/annotations/negative/member_redecl_mismatch.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/member_redecl_mismatch.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/member_template_specialization_contract_in_class.cpp [c++20]
+PASS  tests/annotations/negative/member_template_specialization_contract_in_class.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/member_template_specialization_contract_in_class.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/member_template_specialization_contract_out_of_class.cpp [c++20]
+PASS  tests/annotations/negative/member_template_specialization_contract_out_of_class.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/member_template_specialization_contract_out_of_class.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/member_template_specialization_repeating_contract.cpp [c++20]
+PASS  tests/annotations/negative/member_template_specialization_repeating_contract.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/member_template_specialization_repeating_contract.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/member_this_arrow_mismatch.cpp [c++20]
+PASS  tests/annotations/negative/member_this_arrow_mismatch.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/member_this_arrow_mismatch.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/modules_unsupported.cpp [c++20]
+PASS  tests/annotations/negative/nested_declarator_reference.cpp [c++20]
+PASS  tests/annotations/negative/nested_declarator_reference.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/nested_declarator_reference.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/nested_declarator_requires.cpp [c++20]
+PASS  tests/annotations/negative/nested_declarator_requires.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/nested_declarator_requires.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/never_instantiated_undeclared.cpp [c++20]
+PASS  tests/annotations/negative/never_instantiated_undeclared.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/never_instantiated_undeclared.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/old_address_in_pure_body.cpp [c++20]
+PASS  tests/annotations/negative/old_address_in_pure_body.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/old_address_in_pure_body.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/old_dependent_in_predicate_body.cpp [c++20]
+PASS  tests/annotations/negative/old_dependent_in_predicate_body.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/old_dependent_in_predicate_body.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/old_dependent_in_pure_body.cpp [c++20]
+PASS  tests/annotations/negative/old_dependent_in_pure_body.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/old_dependent_in_pure_body.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/old_explicit_template_argument_never_instantiated.cpp [c++20]
+PASS  tests/annotations/negative/old_explicit_template_argument_never_instantiated.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/old_explicit_template_argument_never_instantiated.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/old_in_check.cpp [c++20]
+PASS  tests/annotations/negative/old_in_check.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/old_in_check.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/old_in_check_never_instantiated.cpp [c++20]
+PASS  tests/annotations/negative/old_in_check_never_instantiated.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/old_in_check_never_instantiated.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/old_in_predicate_body.cpp [c++20]
+PASS  tests/annotations/negative/old_in_predicate_body.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/old_in_predicate_body.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/old_in_pure_body.cpp [c++20]
+PASS  tests/annotations/negative/old_in_pure_body.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/old_in_pure_body.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/old_in_requires.cpp [c++20]
+PASS  tests/annotations/negative/old_in_requires.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/old_in_requires.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/old_outside_ensures.cpp [c++20]
+PASS  tests/annotations/negative/old_outside_ensures.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/old_outside_ensures.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/old_through_qualifier_using_declaration.cpp [c++20]
+PASS  tests/annotations/negative/old_through_qualifier_using_declaration.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/old_through_qualifier_using_declaration.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/old_through_qualifier_using_directive.cpp [c++20]
+PASS  tests/annotations/negative/old_through_qualifier_using_directive.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/old_through_qualifier_using_directive.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/old_unqualified_using_declaration.cpp [c++20]
+PASS  tests/annotations/negative/old_unqualified_using_declaration.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/old_unqualified_using_declaration.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/old_unqualified_using_directive.cpp [c++20]
+PASS  tests/annotations/negative/old_unqualified_using_directive.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/old_unqualified_using_directive.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/old_using_directive_block_scope.cpp [c++20]
+PASS  tests/annotations/negative/old_using_directive_block_scope.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/old_using_directive_block_scope.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/old_using_directive_namespace_scope.cpp [c++20]
+PASS  tests/annotations/negative/old_using_directive_namespace_scope.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/old_using_directive_namespace_scope.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/pack_expansion_arg.cpp [c++20]
+PASS  tests/annotations/negative/pack_expansion_arg.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/pack_expansion_arg.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/pack_expansion_attribute.cpp [c++20]
+PASS  tests/annotations/negative/pack_expansion_attribute.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/pack_expansion_attribute.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/pack_param_after_pack_abbreviated.cpp [c++20]
+PASS  tests/annotations/negative/pack_param_after_pack_abbreviated.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/pack_param_after_pack_abbreviated.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/pack_param_after_pack_class_pack.cpp [c++20]
+PASS  tests/annotations/negative/pack_param_after_pack_class_pack.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/pack_param_after_pack_class_pack.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/pack_param_after_pack_function_template.cpp [c++20]
+PASS  tests/annotations/negative/pack_param_after_pack_function_template.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/pack_param_after_pack_function_template.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/pack_ref_fold.cpp [c++20]
+PASS  tests/annotations/negative/pack_ref_fold.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/pack_ref_fold.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/pack_sizeof_args.cpp [c++20]
+PASS  tests/annotations/negative/pack_sizeof_args.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/pack_sizeof_args.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/predicate_and_pure.cpp [c++20]
+PASS  tests/annotations/negative/predicate_and_pure.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/predicate_and_pure.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/predicate_on_variable.cpp [c++20]
+PASS  tests/annotations/negative/predicate_on_variable.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/predicate_on_variable.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/predicate_returns_int.cpp [c++20]
+PASS  tests/annotations/negative/predicate_returns_int.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/predicate_returns_int.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/pure_returns_void.cpp [c++20]
+PASS  tests/annotations/negative/pure_returns_void.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/pure_returns_void.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/redecl_adds_contract.cpp [c++20]
+PASS  tests/annotations/negative/redecl_adds_contract.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/redecl_adds_contract.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/redecl_contract_mismatch.cpp [c++20]
+PASS  tests/annotations/negative/redecl_contract_mismatch.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/redecl_contract_mismatch.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/redecl_contract_order.cpp [c++20]
+PASS  tests/annotations/negative/redecl_contract_order.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/redecl_contract_order.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/redecl_contract_subset.cpp [c++20]
+PASS  tests/annotations/negative/redecl_contract_subset.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/redecl_contract_subset.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/refused_c11.c
+PASS  tests/annotations/negative/refused_create_pch.cpp
+PASS  tests/annotations/negative/refused_create_pch_abbreviation.cpp
+PASS  tests/annotations/negative/refused_define_abbreviation.cpp
+PASS  tests/annotations/negative/refused_define_blank_padded.cpp
+PASS  tests/annotations/negative/refused_define_cerastes.cpp
+PASS  tests/annotations/negative/refused_define_macro_long.cpp
+PASS  tests/annotations/negative/refused_gnu_version.cpp
+PASS  tests/annotations/negative/refused_n_option.cpp
+PASS  tests/annotations/negative/refused_no_code_gen.cpp
+PASS  tests/annotations/negative/refused_output_mode_sarif.cpp
+PASS  tests/annotations/negative/refused_pch.cpp
+PASS  tests/annotations/negative/refused_pch_dir.cpp
+PASS  tests/annotations/negative/refused_plain_c.c
+PASS  tests/annotations/negative/refused_trigraphs.cpp
+PASS  tests/annotations/negative/refused_undefine_blank_padded.cpp
+PASS  tests/annotations/negative/refused_undefine_cerastes.cpp
+PASS  tests/annotations/negative/refused_undefine_macro_long.cpp
+PASS  tests/annotations/negative/refused_use_pch.cpp
+PASS  tests/annotations/negative/refused_use_pch_abbreviation.cpp
+PASS  tests/annotations/negative/reqexpr_param_placement.cpp [c++20]
+PASS  tests/annotations/negative/reqexpr_param_placement.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/reqexpr_param_placement.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/requires_after_declarator_id.cpp [c++20]
+PASS  tests/annotations/negative/requires_after_declarator_id.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/requires_after_declarator_id.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/requires_before_noexcept.cpp [c++20]
+PASS  tests/annotations/negative/requires_before_noexcept.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/requires_before_noexcept.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/requires_empty.cpp [c++20]
+PASS  tests/annotations/negative/requires_empty.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/requires_empty.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/requires_expression_in_template_contract.cpp [c++20]
+PASS  tests/annotations/negative/requires_expression_in_template_contract.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/requires_expression_in_template_contract.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/requires_expression_simple_requirement.cpp [c++20]
+PASS  tests/annotations/negative/requires_expression_simple_requirement.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/requires_expression_simple_requirement.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/requires_in_template_argument.cpp [c++20]
+PASS  tests/annotations/negative/requires_in_template_argument.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/requires_in_template_argument.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/requires_not_bool.cpp [c++20]
+PASS  tests/annotations/negative/requires_not_bool.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/requires_not_bool.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/requires_on_alias.cpp [c++20]
+PASS  tests/annotations/negative/requires_on_alias.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/requires_on_alias.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/requires_on_class.cpp [c++20]
+PASS  tests/annotations/negative/requires_on_class.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/requires_on_class.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/requires_on_friend_declaration.cpp [c++20]
+PASS  tests/annotations/negative/requires_on_friend_declaration.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/requires_on_friend_declaration.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/requires_on_function_pointer.cpp [c++20]
+PASS  tests/annotations/negative/requires_on_function_pointer.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/requires_on_function_pointer.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/requires_on_lambda.cpp [c++20]
+PASS  tests/annotations/negative/requires_on_lambda.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/requires_on_lambda.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/requires_on_statement.cpp [c++20]
+PASS  tests/annotations/negative/requires_on_statement.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/requires_on_statement.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/requires_on_typedef.cpp [c++20]
+PASS  tests/annotations/negative/requires_on_typedef.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/requires_on_typedef.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/requires_on_variable.cpp [c++20]
+PASS  tests/annotations/negative/requires_on_variable.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/requires_on_variable.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/requires_prefix.cpp [c++20]
+PASS  tests/annotations/negative/requires_prefix.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/requires_prefix.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/requires_prefix_names_parameter.cpp [c++20]
+PASS  tests/annotations/negative/requires_prefix_names_parameter.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/requires_prefix_names_parameter.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/requires_second_undeclared.cpp [c++20]
+PASS  tests/annotations/negative/requires_second_undeclared.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/requires_second_undeclared.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/requires_sees_result_name.cpp [c++20]
+PASS  tests/annotations/negative/requires_sees_result_name.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/requires_sees_result_name.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/requires_two_args.cpp [c++20]
+PASS  tests/annotations/negative/requires_two_args.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/requires_two_args.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/requires_undeclared.cpp [c++20]
+PASS  tests/annotations/negative/requires_undeclared.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/requires_undeclared.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/result_name_void_instance.cpp [c++20]
+PASS  tests/annotations/negative/result_name_void_instance.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/result_name_void_instance.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/seq_macro_define_ghost.c [c23]
+PASS  tests/annotations/negative/seq_macro_define_ghost.c [c++20]
+PASS  tests/annotations/negative/seq_macro_define_ghost.c [c23] native-ok: clang
+PASS  tests/annotations/negative/seq_macro_define_ghost.c [c23] native-ok: GCC
+PASS  tests/annotations/negative/seq_macro_define_ghost.c [c++20] native-ok: clang
+PASS  tests/annotations/negative/seq_macro_define_ghost.c [c++20] native-ok: GCC
+PASS  tests/annotations/negative/seq_macro_define_lemma.c [c23]
+PASS  tests/annotations/negative/seq_macro_define_lemma.c [c++20]
+PASS  tests/annotations/negative/seq_macro_define_lemma.c [c23] native-ok: clang
+PASS  tests/annotations/negative/seq_macro_define_lemma.c [c23] native-ok: GCC
+PASS  tests/annotations/negative/seq_macro_define_lemma.c [c++20] native-ok: clang
+PASS  tests/annotations/negative/seq_macro_define_lemma.c [c++20] native-ok: GCC
+PASS  tests/annotations/negative/seq_macro_define_len.c [c23]
+PASS  tests/annotations/negative/seq_macro_define_len.c [c++20]
+PASS  tests/annotations/negative/seq_macro_define_seq.c [c23]
+PASS  tests/annotations/negative/seq_macro_define_seq.c [c++20]
+PASS  tests/annotations/negative/seq_macro_define_tag.c [c23]
+PASS  tests/annotations/negative/seq_macro_define_tag.c [c++20]
+PASS  tests/annotations/negative/seq_macro_define_tag.c [c23] native-ok: clang
+PASS  tests/annotations/negative/seq_macro_define_tag.c [c23] native-ok: GCC
+PASS  tests/annotations/negative/seq_macro_define_tag.c [c++20] native-ok: clang
+PASS  tests/annotations/negative/seq_macro_define_tag.c [c++20] native-ok: GCC
+PASS  tests/annotations/negative/seq_macro_undef_take.c [c23]
+PASS  tests/annotations/negative/seq_macro_undef_take.c [c++20]
+PASS  tests/annotations/negative/seq_of_no_element.c [c23]
+PASS  tests/annotations/negative/seq_of_no_element.c [c++20]
+PASS  tests/annotations/negative/seq_reject_operators.c [c23]
+PASS  tests/annotations/negative/seq_reject_operators.c [c++20]
+PASS  tests/annotations/negative/side_effect_assignment.cpp [c++20]
+PASS  tests/annotations/negative/side_effect_assignment.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/side_effect_assignment.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/side_effect_check.cpp [c++20]
+PASS  tests/annotations/negative/side_effect_check.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/side_effect_check.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/side_effect_compound_assignment.cpp [c++20]
+PASS  tests/annotations/negative/side_effect_compound_assignment.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/side_effect_compound_assignment.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/side_effect_decrement.cpp [c++20]
+PASS  tests/annotations/negative/side_effect_decrement.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/side_effect_decrement.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/side_effect_delete.cpp [c++20]
+PASS  tests/annotations/negative/side_effect_delete.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/side_effect_delete.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/side_effect_ensures_parameter.cpp [c++20]
+PASS  tests/annotations/negative/side_effect_ensures_parameter.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/side_effect_ensures_parameter.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/side_effect_increment.cpp [c++20]
+PASS  tests/annotations/negative/side_effect_increment.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/side_effect_increment.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/side_effect_invariant.cpp [c++20]
+PASS  tests/annotations/negative/side_effect_invariant.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/side_effect_invariant.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/side_effect_lambda_body.cpp [c++20]
+PASS  tests/annotations/negative/side_effect_lambda_body.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/side_effect_lambda_body.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/side_effect_new.cpp [c++20]
+PASS  tests/annotations/negative/side_effect_new.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/side_effect_new.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/side_effect_throw.cpp [c++20]
+PASS  tests/annotations/negative/side_effect_throw.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/side_effect_throw.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/side_effect_volatile.cpp [c++20]
+PASS  tests/annotations/negative/side_effect_volatile.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/side_effect_volatile.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/spec_address_constexpr_variable.cpp [c++20]
+PASS  tests/annotations/negative/spec_address_constexpr_variable.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/spec_address_constexpr_variable.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/spec_address_of_old_constexpr.cpp [c++20]
+PASS  tests/annotations/negative/spec_address_of_old_constexpr.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/spec_address_of_old_constexpr.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/spec_address_static_member.cpp [c++20]
+PASS  tests/annotations/negative/spec_address_static_member.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/spec_address_static_member.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/spec_address_template_argument.cpp [c++20]
+PASS  tests/annotations/negative/spec_address_template_argument.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/spec_address_template_argument.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/spec_adds_contract_to_bare_primary.cpp [c++20]
+PASS  tests/annotations/negative/spec_adds_contract_to_bare_primary.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/spec_adds_contract_to_bare_primary.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/spec_call_address_taken.cpp [c++20]
+PASS  tests/annotations/negative/spec_call_address_taken.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/spec_call_address_taken.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/spec_call_function_template_argument.cpp [c++20]
+PASS  tests/annotations/negative/spec_call_function_template_argument.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/spec_call_function_template_argument.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/spec_call_in_code.cpp [c++20]
+PASS  tests/annotations/negative/spec_call_in_code.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/spec_call_in_code.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/spec_call_in_default_member_initializer.cpp [c++20]
+PASS  tests/annotations/negative/spec_call_in_default_member_initializer.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/spec_call_in_default_member_initializer.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/spec_call_in_global_initializer.cpp [c++20]
+PASS  tests/annotations/negative/spec_call_in_global_initializer.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/spec_call_in_global_initializer.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/spec_call_in_mem_initializer.cpp [c++20]
+PASS  tests/annotations/negative/spec_call_in_mem_initializer.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/spec_call_in_mem_initializer.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/spec_call_member_pointer.cpp [c++20]
+PASS  tests/annotations/negative/spec_call_member_pointer.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/spec_call_member_pointer.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/spec_call_member_pointer_local.cpp [c++20]
+PASS  tests/annotations/negative/spec_call_member_pointer_local.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/spec_call_member_pointer_local.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/spec_call_member_pointer_template_argument.cpp [c++20]
+PASS  tests/annotations/negative/spec_call_member_pointer_template_argument.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/spec_call_member_pointer_template_argument.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/spec_call_static_local_initializer.cpp [c++20]
+PASS  tests/annotations/negative/spec_call_static_local_initializer.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/spec_call_static_local_initializer.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/spec_call_thread_local_initializer.cpp [c++20]
+PASS  tests/annotations/negative/spec_call_thread_local_initializer.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/spec_call_thread_local_initializer.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/spec_contract_differs.cpp [c++20]
+PASS  tests/annotations/negative/spec_contract_differs.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/spec_contract_differs.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/spec_marker_on_assignment.cpp [c++20]
+PASS  tests/annotations/negative/spec_marker_on_assignment.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/spec_marker_on_assignment.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/spec_marker_on_constructor.cpp [c++20]
+PASS  tests/annotations/negative/spec_marker_on_constructor.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/spec_marker_on_constructor.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/spec_marker_on_destructor.cpp [c++20]
+PASS  tests/annotations/negative/spec_marker_on_destructor.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/spec_marker_on_destructor.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/spec_then_primary_contract.cpp [c++20]
+PASS  tests/annotations/negative/spec_then_primary_contract.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/spec_then_primary_contract.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/statement_expression_in_check.cpp [c++20]
+PASS  tests/annotations/negative/statement_expression_in_check.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/statement_expression_in_check.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/statement_expression_in_requires.cpp [c++20]
+PASS  tests/annotations/negative/statement_expression_in_requires.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/statement_expression_in_requires.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/sys_file_annotation_side_effect.cpp [c++20]
+PASS  tests/annotations/negative/sys_file_annotation_side_effect.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/sys_file_annotation_side_effect.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/template_fold_callee_not_predicate.cpp [c++20]
+PASS  tests/annotations/negative/template_fold_callee_not_predicate.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/template_fold_callee_not_predicate.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/template_instance_ill_typed.cpp [c++20]
+PASS  tests/annotations/negative/template_instance_ill_typed.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/template_instance_ill_typed.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/template_predicate_returns_int.cpp [c++20]
+PASS  tests/annotations/negative/template_predicate_returns_int.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/template_predicate_returns_int.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/template_redecl_mismatch.cpp [c++20]
+PASS  tests/annotations/negative/template_redecl_mismatch.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/template_redecl_mismatch.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/undef_cerastes_comment_before_hash.cpp [c++20]
+PASS  tests/annotations/negative/undef_cerastes_comment_before_hash.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/undef_cerastes_comment_before_hash.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/undef_cerastes_comment_between.cpp [c++20]
+PASS  tests/annotations/negative/undef_cerastes_comment_between.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/undef_cerastes_comment_between.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/undef_cerastes_comment_spans_lines.cpp [c++20]
+PASS  tests/annotations/negative/undef_cerastes_comment_spans_lines.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/undef_cerastes_comment_spans_lines.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/undef_cerastes_digraph.cpp [c++20]
+PASS  tests/annotations/negative/undef_cerastes_digraph.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/undef_cerastes_digraph.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/undef_cerastes_in_skipped_branch.cpp [c++20]
+PASS  tests/annotations/negative/undef_cerastes_in_skipped_branch.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/undef_cerastes_in_skipped_branch.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/undef_cerastes_in_source.cpp [c++20]
+PASS  tests/annotations/negative/undef_cerastes_in_source.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/undef_cerastes_in_source.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/undef_cerastes_line_splice.cpp [c++20]
+PASS  tests/annotations/negative/undef_cerastes_line_splice.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/undef_cerastes_line_splice.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/undef_cerastes_name_splice.cpp [c++20]
+PASS  tests/annotations/negative/undef_cerastes_name_splice.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/undef_cerastes_name_splice.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/unfold_not_a_call.cpp [c++20]
+PASS  tests/annotations/negative/unfold_not_a_call.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/unfold_not_a_call.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/unfold_not_predicate.cpp [c++20]
+PASS  tests/annotations/negative/unfold_not_predicate.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/unfold_not_predicate.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/unknown_name_assert.cpp [c++20]
+PASS  tests/annotations/negative/unknown_name_assert.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/unknown_name_assert.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/unknown_name_typo.cpp [c++20]
+PASS  tests/annotations/negative/unknown_name_typo.cpp [c++20] native-ok: clang
+PASS  tests/annotations/negative/unknown_name_typo.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/regressions/adl_old_in_template.cpp [c++20]
+PASS  tests/annotations/regressions/adl_old_in_template.cpp [c++20] native-ok: clang
+PASS  tests/annotations/regressions/adl_old_in_template.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/regressions/shadow_checks_not_other_names.cpp [c++20]
+PASS  tests/annotations/regressions/shadow_checks_not_other_names.cpp [c++20] native-ok: clang
+PASS  tests/annotations/regressions/shadow_checks_not_other_names.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/regressions/user_forall_in_template.cpp [c++20]
+PASS  tests/annotations/regressions/user_forall_in_template.cpp [c++20] native-ok: clang
+PASS  tests/annotations/regressions/user_forall_in_template.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/regressions/user_old_in_check.cpp [c++20]
+PASS  tests/annotations/regressions/user_old_in_check.cpp [c++20] native-ok: clang
+PASS  tests/annotations/regressions/user_old_in_check.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/regressions/user_old_in_requires.cpp [c++20]
+PASS  tests/annotations/regressions/user_old_in_requires.cpp [c++20] native-ok: clang
+PASS  tests/annotations/regressions/user_old_in_requires.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/spec_functions/constexpr_spec_functions.cpp [c++20]
+PASS  tests/annotations/spec_functions/constexpr_spec_functions.cpp [c++20] native-ok: clang
+PASS  tests/annotations/spec_functions/constexpr_spec_functions.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/spec_functions/forall_class_template.cpp [c++20]
+PASS  tests/annotations/spec_functions/forall_class_template.cpp [c++20] native-ok: clang
+PASS  tests/annotations/spec_functions/forall_class_template.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/spec_functions/forall_function_template.cpp [c++20]
+PASS  tests/annotations/spec_functions/forall_function_template.cpp [c++20] native-ok: clang
+PASS  tests/annotations/spec_functions/forall_function_template.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/spec_functions/forall_lambda.cpp [c++20]
+PASS  tests/annotations/spec_functions/forall_lambda.cpp [c++20] native-ok: clang
+PASS  tests/annotations/spec_functions/forall_lambda.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/spec_functions/forall_member_template.cpp [c++20]
+PASS  tests/annotations/spec_functions/forall_member_template.cpp [c++20] native-ok: clang
+PASS  tests/annotations/spec_functions/forall_member_template.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/spec_functions/predicate_calls_in_contracts.cpp [c++20]
+PASS  tests/annotations/spec_functions/predicate_calls_in_contracts.cpp [c++20] native-ok: clang
+PASS  tests/annotations/spec_functions/predicate_calls_in_contracts.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/spec_functions/predicate_member.cpp [c++20]
+PASS  tests/annotations/spec_functions/predicate_member.cpp [c++20] native-ok: clang
+PASS  tests/annotations/spec_functions/predicate_member.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/spec_functions/predicate_postfix.cpp [c++20]
+PASS  tests/annotations/spec_functions/predicate_postfix.cpp [c++20] native-ok: clang
+PASS  tests/annotations/spec_functions/predicate_postfix.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/spec_functions/predicate_pure.cpp [c++20]
+PASS  tests/annotations/spec_functions/predicate_pure.cpp [c++20] native-ok: clang
+PASS  tests/annotations/spec_functions/predicate_pure.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/spec_functions/spec_calls.cpp [c++20]
+PASS  tests/annotations/spec_functions/spec_calls.cpp [c++20] native-ok: clang
+PASS  tests/annotations/spec_functions/spec_calls.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/spec_functions/spec_marker_first_declaration.cpp [c++20]
+PASS  tests/annotations/spec_functions/spec_marker_first_declaration.cpp [c++20] native-ok: clang
+PASS  tests/annotations/spec_functions/spec_marker_first_declaration.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/spec_functions/template_predicate_pure.cpp [c++20]
+PASS  tests/annotations/spec_functions/template_predicate_pure.cpp [c++20] native-ok: clang
+PASS  tests/annotations/spec_functions/template_predicate_pure.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/statements/check_lambda_capture.cpp [c++20]
+PASS  tests/annotations/statements/check_lambda_capture.cpp [c++20] native-ok: clang
+PASS  tests/annotations/statements/check_lambda_capture.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/statements/check_null.cpp [c++20]
+PASS  tests/annotations/statements/check_null.cpp [c++20] native-ok: clang
+PASS  tests/annotations/statements/check_null.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/statements/decreases_for_do.cpp [c++20]
+PASS  tests/annotations/statements/decreases_for_do.cpp [c++20] native-ok: clang
+PASS  tests/annotations/statements/decreases_for_do.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/statements/decreases_while.cpp [c++20]
+PASS  tests/annotations/statements/decreases_while.cpp [c++20] native-ok: clang
+PASS  tests/annotations/statements/decreases_while.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/statements/fold_unfold.cpp [c++20]
+PASS  tests/annotations/statements/fold_unfold.cpp [c++20] native-ok: clang
+PASS  tests/annotations/statements/fold_unfold.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/statements/invariant_do.cpp [c++20]
+PASS  tests/annotations/statements/invariant_do.cpp [c++20] native-ok: clang
+PASS  tests/annotations/statements/invariant_do.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/statements/invariant_for.cpp [c++20]
+PASS  tests/annotations/statements/invariant_for.cpp [c++20] native-ok: clang
+PASS  tests/annotations/statements/invariant_for.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/statements/invariant_range_for.cpp [c++20]
+PASS  tests/annotations/statements/invariant_range_for.cpp [c++20] native-ok: clang
+PASS  tests/annotations/statements/invariant_range_for.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/statements/invariant_two_nested.cpp [c++20]
+PASS  tests/annotations/statements/invariant_two_nested.cpp [c++20] native-ok: clang
+PASS  tests/annotations/statements/invariant_two_nested.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/statements/invariant_while.cpp [c++20]
+PASS  tests/annotations/statements/invariant_while.cpp [c++20] native-ok: clang
+PASS  tests/annotations/statements/invariant_while.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/statements/template_fold_unfold.cpp [c++20]
+PASS  tests/annotations/statements/template_fold_unfold.cpp [c++20] native-ok: clang
+PASS  tests/annotations/statements/template_fold_unfold.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/statements/template_statements.cpp [c++20]
+PASS  tests/annotations/statements/template_statements.cpp [c++20] native-ok: clang
+PASS  tests/annotations/statements/template_statements.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/warnings/near_miss_case.cpp [c++20]
+PASS  tests/annotations/warnings/near_miss_case.cpp [c++20] native-ok: clang
+PASS  tests/annotations/warnings/near_miss_case.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/warnings/near_miss_namespace.cpp [c++20]
+PASS  tests/annotations/warnings/near_miss_namespace.cpp [c++20] native-ok: clang
+PASS  tests/annotations/warnings/near_miss_namespace.cpp [c++20] native-ok: GCC
+PASS  tests/edg-smoke/hello.c [c23]
+PASS  tests/edg-smoke/hello.cpp [c++20]
+PASS  tests/edg-smoke/libcxx_headers.c [c23]
+PASS  tests/edg-smoke/libcxx_headers.cpp [c++20]
+PASS  tests/edg-smoke/libcxx_headers_cerastes_fe.cpp [c++20]
+PASS  tests/il/contrast/alias_attribute.cpp [c++20]
+PASS  tests/il/contrast/c_mode.c [c23]
+PASS  tests/il/contrast/c_tags.c [c23]
+PASS  tests/il/contrast/callee_default_arg.cpp [c++20]
+PASS  tests/il/contrast/enum_init_expr.cpp [c++20]
+PASS  tests/il/contrast/folded_in_body.cpp [c++20]
+PASS  tests/il/contrast/lambda_bodies.cpp [c++20]
+PASS  tests/il/contrast/line_directive.cpp [c++20]
+PASS  tests/il/contrast/local_statics.cpp [c++20]
+PASS  tests/il/contrast/never_instantiated.cpp [c++20]
+PASS  tests/il/contrast/no_templates.cpp [c++20]
+PASS  tests/il/contrast/not_integral.cpp [c++20]
+PASS  tests/il/contrast/ordinary_attributes.cpp [c++20]
+PASS  tests/il/contrast/stmt_attr_placement.cpp [c++20]
+PASS  tests/il/contrast/unnamed_template_args.cpp [c++20]
+PASS  tests/il/contrast/unnamed_types.cpp [c++20]
+PASS  tests/il/contrast/variable_attributes.cpp [c++20]
+PASS  tests/il/g1/check1_inc.cpp [c++20]
+PASS  tests/il/g1/check2_uninstantiated.cpp [c++20]
+PASS  tests/il/g1/check3_instances.cpp [c++20]
+PASS  tests/il/g1/check4_constraints.cpp [c++20]
+PASS  tests/il/g1/check5_attributes.cpp [c++20]
+PASS  tests/il/inventory/attr_class_prefix.cpp [c++20]
+PASS  tests/il/inventory/attr_classtmpl.cpp [c++20]
+PASS  tests/il/inventory/attr_null_stmt.c [c23]
+PASS  tests/il/inventory/attr_null_stmt.cpp [c++20]
+PASS  tests/il/inventory/attr_postfunc.cpp [c++20]
+PASS  tests/il/inventory/attr_prefix_redecl.cpp [c++20]
+PASS  tests/il/inventory/attr_tokens.cpp [c++20]
+PASS  tests/il/inventory/ops.cpp [c++20]
+PASS  tests/il/inventory/specializations.cpp [c++20]
+PASS  tests/il/m3/p10_named_constants.cpp [c++20]
+PASS  tests/il/m3/p11_statements.cpp [c++20]
+PASS  tests/il/m3/p12_type_facts.cpp [c++20]
+PASS  tests/il/m3/p13_attributes.c [c23]
+PASS  tests/il/m3/p13_attributes.cpp [c++20]
+PASS  tests/il/m3/p13b_gnu_spellings.cpp [c++20]
+PASS  tests/il/m3/p14_line_directives.c [c23]
+PASS  tests/il/m3/p14_line_directives.cpp [c++20]
+PASS  tests/il/m3/p15_body_shapes.cpp [c++20]
+PASS  tests/il/m3/p15b_noreturn.cpp [c++20]
+PASS  tests/il/m3/p1_conversions.c [c23]
+PASS  tests/il/m3/p1_conversions.cpp [c++20]
+PASS  tests/il/m3/p2_compound.cpp [c++20]
+PASS  tests/il/m3/p3_folded.cpp [c++20]
+PASS  tests/il/m3/p3b_default_arg_constants.cpp [c++20]
+PASS  tests/il/m3/p3c_unsigned_diagnostics.cpp [c++20]
+FAIL  tests/il/m3/p3d_diag_pragmas.cpp [c++20]
+      missing warning: expected unrecognized_gcc_pragma @ L17
+      --- output ---
+      "tests/il/m3/p3d_diag_pragmas.cpp", line 10 (col. 27): warning #61-D: integer operation result is out of range
+      "tests/il/m3/p3d_diag_pragmas.cpp", line 14 (col. 27): warning #61-D: integer operation result is out of range
+      "tests/il/m3/p3d_diag_pragmas.cpp", line 15 (col. 9): warning #161-D: unrecognized #pragma
+      "tests/il/m3/p3d_diag_pragmas.cpp", line 16 (col. 27): warning #61-D: integer operation result is out of range
+      "tests/il/m3/p3d_diag_pragmas.cpp", line 18 (col. 27): warning #61-D: integer operation result is out of range
+PASS  tests/il/m3/p4_shapes.cpp [c++20]
+PASS  tests/il/m3/p5_bool.c [c23]
+PASS  tests/il/m3/p5_bool.cpp [c++20]
+PASS  tests/il/m3/p6_param_refs.cpp [c++20]
+PASS  tests/il/m3/p6_param_refs.cpp [c++20] native-ok: clang
+PASS  tests/il/m3/p6_param_refs.cpp [c++20] native-ok: GCC
+PASS  tests/il/m3/p7_calls.cpp [c++20]
+PASS  tests/il/m3/p8_positions.cpp [c++20]
+PASS  tests/il/m3/p9_wide_constants.cpp [c++20]
+PASS  tests/il/m3/p9_wide_constants_overflow.cpp [c++20]
+PASS  tests/il/m3/r4a_constant_contexts.cpp [c++20]
+PASS  tests/il/verifast-plain/function_template_general_contract.cpp [c++20]
+PASS  tests/il/verifast-plain/generic_body.cpp [c++20]
+PASS  tests/il/verifast-plain/integral.cpp [c++20]
+PASS  tests/il/verifast-plain/integral_fallback.cpp [c++20]
+PASS  tests/il/verifast-plain/integral_per_instantiation.cpp [c++20]
+PASS  tests/il/verifast-plain/integral_wrong_spec.cpp [c++20]
+PASS  tests/il/walker/basic.c [c23]
+PASS  tests/il/walker/basic.cpp [c++20]
+PASS  tests/il/walker/function_type_attributes.cpp [c++20]
+PASS  tests/memory/negative/array_address_reject_static.c [c23]
+PASS  tests/memory/negative/array_address_reject_static_folded.c [c23]
+PASS  tests/memory/negative/array_address_reject_static_operands.c [c23]
+PASS  tests/memory/negative/array_literal_reject_return.c [c23]
+PASS  tests/memory/negative/array_reject_alignof_expr.c [c23]
+PASS  tests/memory/negative/array_reject_alignof_expr_cxx.cpp [c++20]
+PASS  tests/memory/negative/array_reject_case_after_init.c [c23]
+PASS  tests/memory/negative/array_reject_case_after_init.c [c++20]
+PASS  tests/memory/negative/array_reject_return_decay.c [c23]
+PASS  tests/memory/negative/array_reject_return_decay.c [c++20]
+PASS  tests/memory/negative/array_reject_return_element_address.c [c23]
+PASS  tests/memory/negative/array_reject_return_element_address.c [c++20]
+PASS  tests/memory/negative/array_rows_struct_elem_nested_reject_positions.c [c23]
+PASS  tests/memory/negative/array_rows_struct_elem_nested_reject_positions.c [c++20]
+PASS  tests/memory/negative/const_array_reject_bool.c [c23]
+PASS  tests/memory/negative/const_array_reject_bool.c [c++20]
+PASS  tests/memory/negative/const_array_reject_enum.c [c23]
+PASS  tests/memory/negative/const_array_reject_enum.c [c++20]
+PASS  tests/memory/negative/const_array_reject_matrix.c [c23]
+PASS  tests/memory/negative/const_array_reject_matrix.c [c++20]
+PASS  tests/memory/negative/const_array_reject_no_initializer.c [c23]
+PASS  tests/memory/negative/const_array_reject_pointer_elem.c [c23]
+PASS  tests/memory/negative/const_array_reject_pointer_elem.c [c++20]
+PASS  tests/memory/negative/const_array_reject_string_file.c [c23]
+PASS  tests/memory/negative/const_array_reject_string_file.c [c++20]
+PASS  tests/memory/negative/const_array_reject_struct_elem.c [c23]
+PASS  tests/memory/negative/const_array_reject_struct_elem.c [c++20]
+PASS  tests/memory/negative/const_array_reject_typedef.c [c23]
+PASS  tests/memory/negative/const_array_reject_typedef.c [c++20]
+PASS  tests/memory/negative/forall_reject_namespace_check.cpp [c++20]
+PASS  tests/memory/negative/forall_reject_namespace_invariant.cpp [c++20]
+PASS  tests/memory/negative/global_array_reject_initializer_address.c [c23]
+PASS  tests/memory/negative/global_array_reject_initializer_address.c [c++20]
+PASS  tests/memory/negative/global_array_reject_long_list.c [c23]
+PASS  tests/memory/negative/global_array_reject_long_list.c [c++20]
+PASS  tests/memory/negative/lit_offset_past_end_deref.c [c23]
+PASS  tests/memory/negative/lit_offset_past_end_deref.c [c++20]
+PASS  tests/memory/negative/lit_offset_past_end_local_noread.c [c23]
+PASS  tests/memory/negative/lit_offset_past_end_local_noread.c [c++20]
+PASS  tests/memory/negative/lit_offset_past_end_local_read.c [c23]
+PASS  tests/memory/negative/lit_offset_past_end_local_read.c [c++20]
+PASS  tests/memory/negative/lit_offset_past_end_return_read.c [c23]
+PASS  tests/memory/negative/lit_offset_past_end_return_read.c [c++20]
+PASS  tests/memory/negative/lit_offset_past_end_return_unread.c [c23]
+PASS  tests/memory/negative/lit_offset_past_end_return_unread.c [c++20]
+PASS  tests/memory/negative/lit_reject_has_include_next.c [c23]
+PASS  tests/memory/negative/lit_reject_has_include_next.c [c++20]
+PASS  tests/memory/negative/lit_reject_has_include_next_pasted.c [c23]
+PASS  tests/memory/negative/lit_reject_has_include_next_pasted.c [c++20]
+PASS  tests/memory/negative/main_args_reject_non_int.c [c23]
+PASS  tests/memory/negative/main_args_reject_non_int.c [c++20]
+PASS  tests/memory/negative/main_args_reject_static.c [c23]
+PASS  tests/memory/negative/matrix_depth3_return_local_address.c [c23]
+PASS  tests/memory/negative/matrix_depth3_return_local_address.c [c++20]
+PASS  tests/memory/negative/matrix_member_reject_old.c [c23]
+PASS  tests/memory/negative/matrix_member_reject_old.c [c++20]
+PASS  tests/memory/negative/matrix_return_local_address.c [c23]
+PASS  tests/memory/negative/matrix_return_local_address.c [c++20]
+PASS  tests/memory/negative/matrix_return_local_address_members.c [c23]
+PASS  tests/memory/negative/matrix_return_local_address_members.c [c++20]
+PASS  tests/memory/negative/matrix_row_truth_a.c [c23]
+PASS  tests/memory/negative/matrix_row_truth_a.c [c++20]
+PASS  tests/memory/negative/matrix_row_truth_c.c [c23]
+PASS  tests/memory/negative/matrix_row_truth_c.c [c++20]
+PASS  tests/memory/negative/matrix_row_truth_const.cpp [c++20]
+PASS  tests/memory/negative/matrix_row_truth_const_assert_c_linux.c [c23]
+PASS  tests/memory/negative/matrix_row_truth_const_c.c [c23]
+PASS  tests/memory/negative/matrix_row_truth_f.c [c23]
+PASS  tests/memory/negative/matrix_row_truth_f.c [c++20]
+PASS  tests/memory/negative/ptr_arith_global_add_past_end.c [c23]
+PASS  tests/memory/negative/ptr_arith_global_add_past_end.c [c++20]
+PASS  tests/memory/negative/ptr_arith_reject_pointee.c [c23]
+PASS  tests/memory/negative/ptr_arith_reject_pointee_add.c [c23]
+PASS  tests/memory/negative/ptr_arith_reject_pointee_add.c [c++20]
+PASS  tests/memory/negative/ptr_arith_reject_shapes.c [c23]
+PASS  tests/memory/negative/ptr_arith_reject_shapes.c [c++20]
+PASS  tests/memory/negative/ptr_arith_scalar_one_past_wrong.cpp [c++20]
+PASS  tests/memory/negative/reject_if_declaration_cell.cpp [c++20]
+PASS  tests/memory/negative/reject_implicit_function_pointer_argument.c [c23]
+PASS  tests/memory/negative/reject_owning_static_local_void.c [c23]
+PASS  tests/memory/negative/reject_owning_static_local_void.c [c++20]
+PASS  tests/memory/negative/reject_pure_member_function.cpp [c++20]
+PASS  tests/memory/negative/reject_return_local_address.c [c23]
+PASS  tests/memory/negative/reject_return_local_address.c [c++20]
+PASS  tests/memory/negative/reject_return_local_address_cast.c [c23]
+PASS  tests/memory/negative/reject_return_local_address_cast.c [c++20]
+PASS  tests/memory/negative/reject_return_local_address_param.c [c23]
+PASS  tests/memory/negative/reject_return_local_address_param.c [c++20]
+PASS  tests/memory/negative/reject_return_local_address_paren.c [c23]
+PASS  tests/memory/negative/reject_return_local_address_paren.c [c++20]
+PASS  tests/memory/negative/reject_struct_designator_override.c [c23]
+PASS  tests/memory/negative/reject_struct_init_order.c [c23]
+PASS  tests/memory/negative/reject_struct_init_order.c [c++20]
+PASS  tests/memory/negative/reject_struct_literal_return_address.c [c23]
+PASS  tests/memory/negative/reject_struct_literal_return_member_address.c [c23]
+PASS  tests/memory/negative/reject_struct_return_member_address.c [c23]
+PASS  tests/memory/negative/reject_struct_return_member_address.c [c++20]
+PASS  tests/memory/negative/reject_uninit_type_position.c [c23]
+PASS  tests/memory/negative/reject_uninit_type_position.c [c++20]
+PASS  tests/memory/negative/restrict_reject_spellings.c [c23]
+PASS  tests/memory/negative/struct_array_reject_designators.c [c23]
+PASS  tests/memory/negative/struct_array_reject_return_address.c [c23]
+PASS  tests/memory/negative/struct_array_reject_return_address.c [c++20]
+PASS  tests/memory/negative/struct_member_array_struct_reject_global_element.c [c23]
+PASS  tests/memory/negative/struct_member_array_struct_reject_global_element.c [c++20]
+PASS  tests/scalar/discarded_and_assign_warn.c [c23]
+PASS  tests/scalar/discarded_and_assign_warn.c [c++20]
+PASS  tests/scalar/discarded_and_assign_warn.c [c23] native-ok: clang
+PASS  tests/scalar/discarded_and_assign_warn.c [c23] native-ok: GCC
+PASS  tests/scalar/discarded_and_assign_warn.c [c++20] native-ok: clang
+PASS  tests/scalar/discarded_and_assign_warn.c [c++20] native-ok: GCC
+PASS  tests/scalar/negative/discarded_and_assign_warn_post.c [c23]
+PASS  tests/scalar/negative/discarded_and_assign_warn_post.c [c++20]
+PASS  tests/scalar/negative/reject_comma_unused_left.c [c23]
+PASS  tests/scalar/negative/reject_comma_unused_left.c [c++20]
+PASS  tests/scalar/negative/reject_comma_void_unused_left.c [c23]
+PASS  tests/scalar/negative/reject_comma_void_unused_left.c [c++20]
+PASS  tests/scalar/negative/reject_discarded_and_zero.c [c23]
+PASS  tests/scalar/negative/reject_discarded_and_zero.c [c++20]
+PASS  tests/scalar/negative/reject_discarded_incr_and_zero.c [c23]
+PASS  tests/scalar/negative/reject_discarded_incr_and_zero.c [c++20]
+PASS  tests/scalar/negative/reject_folded_and_effect.c [c23]
+PASS  tests/scalar/negative/reject_folded_and_effect.c [c++20]
+PASS  tests/scalar/negative/reject_line_directive_last.c [c23]
+PASS  tests/scalar/negative/reject_line_directive_last.c [c++20]
+PASS  tests/scalar/negative/reject_linemarker_last.c [c23]
+PASS  tests/scalar/negative/reject_linemarker_last.c [c++20]
+PASS  tests/scalar/negative/reject_pure_body_assign.c [c23]
+PASS  tests/scalar/negative/reject_pure_body_assign.c [c++20]
+PASS  tests/scalar/negative/reject_unsequenced_branch_write.c [c23]
+PASS  tests/scalar/negative/reject_unsequenced_branch_write.c [c++20]
+PASS  tests/scalar/negative/reject_warn_range_uc_eq_minus_one.c [c23]
+PASS  tests/scalar/negative/reject_warn_range_uc_eq_minus_one.c [c++20]
+PASS  tests/scalar/negative/reject_warn_truth_bool_ge_zero.c [c23]
+PASS  tests/scalar/negative/source_include_backslash_after_name.c [c23]
+PASS  tests/scalar/negative/source_include_backslash_after_name.c [c++20]
+PASS  tests/scalar/negative/source_null_before_embed.c [c23]
+PASS  tests/scalar/negative/source_null_before_embed.c [c++20]
+PASS  tests/scalar/negative/source_push_macro_prefixed_literal.c [c23]
+PASS  tests/scalar/negative/source_push_macro_prefixed_literal.c [c++20]
+PASS  tests/scalar/negative/source_raw_prefix_without_delimiter.cpp [c++20]
+PASS  tests/scalar/negative/source_warning_line_comment.c [c23]
+PASS  tests/scalar/negative/source_warning_line_comment.c [c++20]
+PASS  tests/scalar/negative/source_warning_line_raw_string.cpp [c++20]
+PASS  tests/vlibc/negative/reject_static_vlibc_malloc.c [c23]
+PASS  tests/vlibc/negative/string_src_memcpy_twice.c [c23]
+PASS  tests/vlibc/negative/string_src_memset_local_array_bound.c [c23]
+PASS  tests/vlibc/negative/string_src_memset_typeof_cast_local.c [c23]
+PASS  tests/vlibc/negative/string_src_memset_typeof_local.c [c23]
+PASS  tests/vlibc/negative/string_src_static_strlen.c [c23]
+
+1447 passed, 6 failed, 2 skipped, native-ok runs: clang 381, GCC 381

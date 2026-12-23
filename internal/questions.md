@@ -3832,3 +3832,128 @@ changes in M5b's three fork sessions):
   as they are, home M8, **for your review**. Spiked this session (`internal/pending/m4.7/s5/il-analyst-c-report-1.md`): the counting verifies `append(struct node **a, struct node **b)` with both empty, and every wrong twin fails. My recommendation was (b): build it for both forms after Part N1 (about 60 lines in the lowering, 60 to 100 in the lint, 6 to 8 tests, an audit of its own; it changes the Viper of existing programs with two lists and turns two pinned false alarms into verified programs).
 - **802. `cerastes_owns(*n)` alone in one clause list where the other list holds the list at `*n`** (settled by the advisor on 2026-12-23, session 5, as a correction of its own earlier ruling of the same day; for your review). It accepts a form, sound by argument and read by Audit N: a function may make a list through a pointer to its first link, or give one up. Without it
   neither could be written, and the plan names the form ("in `requires`, `ensures` and both", section 6). Record 0076 item 13.
+
+## M5b session 1 (2026-12-23; numbers 1010 on)
+
+**Asked of the owner** (push and text at 04:47Z, 15 minutes; the answers are below each):
+- **1010. What `main` does about a contract that EDG drops silently, until the pin moves** (**unsound on `main`: a wrong
+  program is reported as verified**; a rare form). `bb` loses its `requires` in
+  `CERASTES_REQUIRES(P) void aa(void), bb(void) CERASTES_ENSURES(1);` when `aa` was already declared with the same contract.
+  Shown after the question went out: `internal/pending/m5b/s1/probes/lead-hole2/h1.c` and `h1.cpp` verify at today's pin (Silicon,
+  2026-12-23) though the caller breaks `P`; the twin with the contract behind `bb` is an error. (The question's text said that the
+  check was missing in the Viper and that Silicon had not run.) It needs the contract in front of a declaration of two
+  functions, the first already declared with the same contract, and another clause on the second. (Audit 1010, later that day: a body of the second
+  function in the file does as well as another clause, and so does a declaration through a typedef: record 0007, the amendment.)
+  The fork's fix (`internal/pending/m5b/record-drafts.md` 1) arrives with the pin move. Options: (a) state it as an
+  unsound known gap; (b) cerastes refuses a function declared second or later in one declaration (EDG's IL flag
+  `is_decl_after_first_in_comma_list`, TRUE on `bb`; a small check with tests in S16, M4.7 or a short session; a rough
+  search found no test or example that would change); (c) an early pin move. Recommended: (b); without an answer (a).
+  **No answer in 15 minutes: (a), the default. It fails open: `main` stays unsound in this form. (b) is asked again in the
+  handoff's §8.**
+  **The owner, 2026-12-23, 14:11Z: (c).** Built the same day on `m5b`: the pin moves to `76cfd06573` (the fork branch `cerastes-1010`: the
+  old pin and the one fix); records 0007 (amendment) and 0001. M4.7's branch takes `23c58997bf` (the same fix on its own pin).
+- **1011. Two more fork changes for M5b, relayed by M4.7's session** (its questions 744 and 745; its log has the owner's answer (b) to both;
+  `internal/pending/m5b/s1/probes/fork-asks/`). (744) A typedef of a pointer to a function type declared twice with different contracts is an error; today EDG keeps the
+  first type and the second list vanishes: fail closed inside one file, between two files the trust of any shared declaration (M4.7's reading; the question as sent on
+  2026-12-23 said only that it vanishes silently). (745) A contract may name a place of a structure completed later (fail closed today). Recommended: 744 in session 2, 745 in
+  session 3 or the fourth, after a table that says whether EDG can parse the argument late.
+  **No answer in 15 minutes: planned as recommended; nothing is built before session 2, which asks again.**
+  **The owner, 2026-12-23, 14:11Z: "1011 M4.7 has asked for this session to handle them."** Read as: both, and now, in the session that was open.
+
+**Settled with the advisor** (`internal/pending/m5b/s1/reports/advisor-report-1.md`), for the owner's review:
+- **1012. The fix of 1010's hole is a fork commit of session 1** (outside the plan's list; before commit Q).
+- **1013. T-Q's defaults** (fail closed): a predeclared function is never "first", used or not; "first" is decided by a new
+  bit of the declaration, whose default is the error. In builds that defer the scan of template bodies (EDG's stock
+  build in clang mode, not cerastes's configuration) a mark between a template's definition and its instantiation is
+  accepted; nothing can have been evaluated before it.
+- **1014. R2 also refuses what the rescan evaluates wrongly** (fail closed): a requires-expression in a contract's lambda,
+  a lambda in a contract's requires-expression, a class or union definition, an enumeration and a default argument in
+  such a lambda. The list stays a list; M5 has a named precondition before it accepts a lambda in a template's contract
+  (`internal/notes/m5b.md`, "Owed by M5").
+- **1015. Three findings older than M5b become fork commits of session 2** (none reachable in cerastes today): a virtual
+  destructor whose override forbids constant evaluation; spec-only code run by constant evaluation in a GNU statement
+  expression; a template's contract that is not converted to `bool`.
+- **1016. The fork's tip is eligible for the pin only with a refusal of `#pragma GCC ivdep`** ("Owed by the pin move" 1): no session pins it before M5b's pin move. `CLAUDE.md`'s
+  Toolchain text ("bring the fork's `cerastes` up to date ... then move the pin") reads otherwise: for the owner. **The owner, 2026-12-23: "you can change the rule"**: the text now says that the pin moves,
+  and upstream is merged, only in a session planned for it or on the owner's word.
+- **1017. A fourth small fork commit in session 2:** the C++ generator closes a `[[...]]` group that ends in a registered attribute; until then two new tests are recorded as failures
+  of `edg_x86_64_cp` (no soundness content: cerastes does not build that back end).
+- **1018. Session 1's lane branches are deleted after the landing** (`m5b-q`, `m5b-r`, `m5b-asm`): every landed commit has its lane commit's patch (compared by the advisor);
+  `internal/pending/m5b/s1/reports/edg-fork-m-report-2.md` maps the names the reports use.
+- **1002, used:** the three `GH-postfunc-subst-error` recordings were not re-made; R1 restores the recorded output.
+
+**Settled by the orchestrator:** `#pragma GCC ivdep` is a named refusal owed by the pin move (the plan's rule for table T-U;
+`internal/notes/m5b.md`, "Owed by the pin move" 1); lanes are assembled Q first, then R; `RAF_NO_CONSTANT_EVALUATION`'s limit in
+EDG's GNU and Microsoft modes is stated, not fixed (cerastes emulates clang).
+
+## M5b, on the owner's answers (2026-12-23, after session 1's close)
+
+- **747 on `main`.** The owner gave it to M5b's session (passed on by S16's session; not said here directly): `q747-main` is merged into `m5b`, and reaches `main` when the owner merges `m5b`. Audit 1010 read it beside
+  S16's code: no call of a function without a contract that is still accepted (about 60 forms); its 31 test files ran again (109 runs).
+- **1019. Should a contract in C be able to read a member of a structure that is completed later** (`self->n > 0` before `struct w { ... };`)? Fail closed today: an error. **The owner, 2026-12-23: "Leave it"**, (a): it stays an error. The place alone (`cerastes_owns(*self)`) is built
+  in the fork (745). *Settled on the way, fail closed:* the late reading of the whole contract is not built, because it sees the declarations that follow the contract, and in C++ a later overload changes which function it calls without a diagnostic
+  (`build/m5b/s1b/edg-fork-745-report-1.md`, copied to `internal/pending/m5b/s1b/`); the place form takes effect in C only (Audit 745 item 1); the flag alone turns it on, without a second marking of `cerastes_owns` and its kind (no meaning changes).
+- **744, two choices** (fail closed): the error stands at the later declaration of the typedef, not at the contract, which is written on another typedef; an alias template of a specialization over its own parameter and a contract type,
+  declared twice alike, is refused (M5).
+- **64 jobs on the box for one full check, outside the night window:** the owner, 2026-12-23, 14:50Z ("64").
+
+## The planning of S12 (2026-12-23): questions 1100 to 1111
+
+S12 numbers its questions from 1100 (clear of M4.7's 800s on the branch `m4.7` and of M5b's 1000 to 1049); its
+sessions go on from 1112, to 1149. The plan: `.claude/plans/s12-return-in-loop.md`; the facts:
+`internal/pending/s12/planning/` (`spikes.md`, the three surveys, `cold-read.md`).
+
+**Answered by the owner (the question dialog, 2026-12-23):**
+- **1100** May the planning run spikes: emitted Viper of the pinned tests copied into the session's scratchpad,
+  edited by script, Silicon run on the copies with the M5b worktree's build, one run at a time? **"Run them now."**
+  Not taken: no spikes (the design a Step 0 table, the row sized for the larger fallback, likely two sessions).
+- **1101** Which design? **"Landing block":** a `return` inside a loop keeps its value in place and jumps to a
+  block after every loop, where its scope exits and the function's end rows stand unchanged; no loop invariant
+  changes; 113 of 13,086 programs change, each by a move a script undoes. Not taken: "carry the `ensures` sites"
+  (the design `internal/notes/s12.md` assumed: a loop that holds a `return` also carries what the `ensures` hands
+  back; new invariants and guards, each with an aliasing argument; the assigned parameter and every later kind of
+  resource left as false alarms; not spiked; likely two sessions).
+- **1102** May three tests pinned as false alarms change from `error permission` to `verified`: the row's two
+  pins (`tests/memory/negative/own_list_limit_ordinary_loop_return.c`, `own_list_limit_loop_return_frame.c`) and a
+  third the row did not name, `loop_reassigned_param_return_no_atom.c` (decision 0040's false alarm for a
+  pointer parameter the function assigns)? **"All three flip."** Not taken: discuss the third first.
+- **1103** Where may S12's one full check run? **"The box at 64 jobs"**, in S12's own lane and container, only
+  while no other session's full check or EDG suite runs there. Not taken: the box at 24 jobs; this workstation.
+
+**Settled by the planner, for the owner's review** (each fail closed or without soundness content):
+- **1104** The `return`'s value is evaluated where the statement stands, inside the loop; only the rows after it
+  move. A call or a read in the value is a statement of the loop for every analysis of the loop (what it uses,
+  writes and carries). *Alternative:* the whole statement at the landing (the loop's analyses would then
+  disagree with the emitted text).
+- **1105** The `return` half of the three carry triggers stays (`loop()`'s `frame`, `struct_local_framed_in`,
+  `loop_carries_groups`): redundant for the moved rows, kept so that no loop invariant changes in S12.
+  *Alternative:* remove it (those loops would carry less: a second Viper change of another kind with its own
+  audit; a question of speed only). A line for `internal/notes/m8.md` at S12's close.
+- **1106** An outward `goto` is unchanged: its scope exits stay at the jump, and what they need the loop carries
+  (the probe `g1`, a `goto` that leaves a block enclosing its loop, verifies today). *Alternative:* landings for
+  jumps too (no program shows a need).
+- **1107** Names and layout: the label `l_ret__<k>`; a method with a landing gets one `goto l_end` before the
+  first, so that a fall-through never reaches a landing (*alternative:* none after a non-`void` body's `assert
+  false`, which leans on Silicon assuming a failed assertion); the self-test file `selftest_cases90.inc` (M4.7
+  stands at 83).
+- **1108** The base is `main` (`849b4b64`); S12 waits for neither M4.7 nor M5b. Whichever of S12 and M4.7 merges
+  second resolves two small conflicts, in `ret()` and in the function's epilogue.
+- **1109** The internal error a probe met (a pointer local into a string literal, read in a loop of a function
+  with a block parameter: exit 3) is the one `internal/notes/m4.8.md` 364 lists; it fails with `break` too, so it
+  is older than S12 and not its subject. S12's literal test uses a shape that verifies without the `return`.
+- **1110** The lint lands first, in a commit of its own that admits both shapes (the cold read's safer split);
+  the lowering's commit then refuses the old shape. *Alternative:* one commit (then the record's commit is the
+  only split point before hour 8).
+- **1111** A `return` whose own expression reads what the loop does not carry stays reported at the read:
+  through a parameter the function assigns (decision 0040's documented limit), and inside a predicate loop,
+  which carries its instances and nothing else (`return s->count;` in a list loop). Fail closed; a local set
+  before the loop mends it; the Memory page says so where the limit's bullet stood. Until S14 a list loop that
+  keeps its list fails at its back edge anyway; S14's planning takes the `return` in a walk
+  (`internal/notes/s14.md`). *Alternative:* evaluate the value at the landing in a predicate loop (a design of
+  its own: the value may read the loop's own node).
+
+**What the cold read changed** (`internal/pending/s12/planning/cold-read.md`; it found no way for a wrong
+program to verify through the rule): the inverse transform renumbers a self-test file's `@ L<n>` headers and the
+map's first column; the lint's rule says where a method's fall-through ends once it has landings; F3's twin
+keeps `*p` before the loop; the full check and the close run past the ten-hour mark by plan, with an outcome
+for a box that is not free; Merge M at the start if `main` moved; 1110 and 1111.

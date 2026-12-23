@@ -55,6 +55,24 @@ plan's sessions 1 to 5 are done, and two items the plan did not have (strings, 5
 - **One slow test to make lighter:** `tests/memory/negative/fnptr_str_declared_only_weaker.c` (Commit 5d) takes about 60 s a mode alone on this workstation and hit Silicon's 300 s in the loaded full check (§1); nothing of this row has run on GitHub's slower runners, so shorten its bodies, or move it to `tests/long`, before the push.
 - **While another orchestrator is live:** agree on the machine's shares by message (`ListAgents`); at most 20 verifier runs over all sessions, look at `docker ps` on the box before every run.
 
+**S12 session 1** (`.claude/plans/s12-return-in-loop.md`, from its §0; a `return` inside a loop lands after the loop, your answers 1101 to 1103). You start it with `cd /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s12 && claude --agent orchestrator --model opus --effort xhigh`, first message `S12, session 1, from Step 0 (.claude/plans/s12-return-in-loop.md)`.
+
+**M5b session 2** (`.claude/plans/m5b-edg-fork.md`, §0 and §4). You start it as session 1: `cd /home/matt/Documents/cerastes/cerastes/.claude/worktrees/m5b && claude --agent
+orchestrator --model opus --effort xhigh`, first message `M5b, session 2 (.claude/plans/m5b-edg-fork.md)`.
+- **Read** the plan, this file (§4 binds), `internal/notes/m5b.md`, record 0074 items 13 and 18 ("The preprocessor channel"), and what the plan's §0 lists.
+- **Step 0:** who else is live; the box (`docker ps`, `uptime`, `free -g`); is the fork pushed (`git -C ~/Documents/compiler rev-parse cerastes
+  cerastes-verifier/cerastes`); the lane worktrees `m5b-fork-p`, `-a`, `-i` from `cerastes`; the tools from `internal/pending/m5b/s1/tools/` (`run.sh` and
+  `cmp_run.py` for the box, `edgbuild.sh`, `sft2.py`, `edgyrun.py`, `pr.sh`; their paths name session 1's directory).
+- **The plan's parts:** P, A, I, U, one lane each; the audits; the suites; Part E at the tip (its base is this branch's pin and build now; 744 and 745 are in the tip, so their flips join its lists: `record-drafts.md` 4 and 5).
+- **Added by session 1's audits** (question 1015; small fork commits, each with tests; none reachable in cerastes today): (1) a virtual destructor whose override forbids constant
+  evaluation; (2) the interpreter refuses to run spec-only code in a GNU statement expression; (3) a template's contract is converted to `bool`; (4) the C++
+  generator closes a `[[...]]` group that ends in a registered attribute (two tests are recorded as failures for it). The sites: `internal/notes/m5b.md`, "Open audit findings". Also one line: the empty
+  structure of `GH-incomplete-place-c-ok.sft.c` is compiled in GNU mode only (guard it with `__clang__` too).
+- **Part U's candidates** gained four, each with a reproducer in `internal/pending/m5b/s1/probes/`: a requires-expression, and a local class, in a lambda that is scanned again
+  (`bug-requires`, `bug-local-class`); a concept whose definition holds a lambda (`bug-concept-lambda`); a copy through a constructor template taken as trivial
+  (`audit-m2-probes/probes/a2.cpp` in `audit-probes.tar.gz`).
+- **A probe on EDG's stock build in clang mode** needs `--no_defer_parse_function_templates --instantiate=used` (`CM=1 pr.sh`), or an uninstantiated template is not scanned.
+
 ## 4. Rules for every session
 
 - **The rules live in three places:** `CLAUDE.md` (invariants, commands, conventions), `plan.md`'s "Session protocol"

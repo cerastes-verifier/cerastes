@@ -1,0 +1,88 @@
+--- merge/lead-hole__hole.c.txt
++++ tip/lead-hole__hole.c.txt
+@@ -1,6 +1,10 @@
+ # verify hole.c --std=c23
+-# exit 1
+-hole.c:7: error: permission: writes `g` without owning it: `caller_bb` needs `owns(g)` in its contract
++# exit 2
+ 
+ ---stderr---
++"hole.c", line 4: error #cerastes-contract_not_after_parameters: "cerastes::requires" must be written directly after the parameter list
++  CERASTES_REQUIRES(g > 0) void aa(void), bb(void) CERASTES_ENSURES(1);
++  ^
+ 
++1 error detected in the compilation of "hole.c".
++
+--- merge/lead-hole__hole.cpp.txt
++++ tip/lead-hole__hole.cpp.txt
+@@ -1,6 +1,10 @@
+ # verify hole.cpp --std=c++20
+-# exit 1
+-hole.cpp:7: error: permission: writes `g` without owning it: `caller_bb` needs `owns(g)` in its contract
++# exit 2
+ 
+ ---stderr---
++"hole.cpp", line 4: error #cerastes-contract_not_after_parameters: "cerastes::requires" must be written directly after the parameter list
++  [[cerastes::requires(::g > 0)]] void aa(), bb() [[cerastes::ensures(true)]];
++    ^
+ 
++1 error detected in the compilation of "hole.cpp".
++
+--- merge/lead-hole__lead.cpp.txt
++++ tip/lead-hole__lead.cpp.txt
+@@ -8,3 +8,7 @@
+ 
+-1 error detected in the compilation of "lead.cpp".
++"lead.cpp", line 4: error #cerastes-contract_not_after_parameters: "cerastes::requires" must be written directly after the parameter list
++  [[cerastes::requires(::g > 0)]] void aa(), bb();
++    ^
+ 
++2 errors detected in the compilation of "lead.cpp".
++
+--- merge/lead-hole__lead_aa.cpp.txt
++++ tip/lead-hole__lead_aa.cpp.txt
+@@ -8,3 +8,7 @@
+ 
+-1 error detected in the compilation of "lead_aa.cpp".
++"lead_aa.cpp", line 4: error #cerastes-contract_not_after_parameters: "cerastes::requires" must be written directly after the parameter list
++  [[cerastes::requires(::g > 0)]] void aa(), bb();
++    ^
+ 
++2 errors detected in the compilation of "lead_aa.cpp".
++
+--- merge/lead-hole__mix.c.txt
++++ tip/lead-hole__mix.c.txt
+@@ -4,11 +4,7 @@
+ ---stderr---
+-"mix.c", line 2: error #cerastes-unsupported_declaration: a global variable defined in another translation unit (M8) is not supported by "cerastes verify" (decision 0012)
+-  extern int g;
+-             ^
++"mix.c", line 4: error #cerastes-contract_not_after_parameters: "cerastes::requires" must be written directly after the parameter list
++  CERASTES_REQUIRES(g > 0) void aa(void), bb(void);
++  ^
+ 
+-"mix.c", line 8: error #cerastes-call_without_contract: the call to "bb" cannot be verified: the function has no body in a verified file and no contract ("cerastes::requires" or "cerastes::ensures") on a visible declaration
+-      bb();
+-        ^
++1 error detected in the compilation of "mix.c".
+ 
+-2 errors detected in the compilation of "mix.c".
+-
+--- merge/lead-hole__mix.cpp.txt
++++ tip/lead-hole__mix.cpp.txt
+@@ -4,11 +4,7 @@
+ ---stderr---
+-"mix.cpp", line 2: error #cerastes-unsupported_declaration: a global variable defined in another translation unit (M8) is not supported by "cerastes verify" (decision 0012)
+-  extern int g;
+-             ^
++"mix.cpp", line 4: error #cerastes-contract_not_after_parameters: "cerastes::requires" must be written directly after the parameter list
++  [[cerastes::requires(::g > 0)]] void aa(), bb();
++    ^
+ 
+-"mix.cpp", line 8: error #cerastes-call_without_contract: the call to "bb" cannot be verified: the function has no body in a verified file and no contract ("cerastes::requires" or "cerastes::ensures") on a visible declaration
+-      bb();
+-        ^
++1 error detected in the compilation of "mix.cpp".
+ 
+-2 errors detected in the compilation of "mix.cpp".
+-

@@ -1,0 +1,382 @@
+--- base/tests__annotations__negative__generic_lambda_pack_in_template_contract.cpp.c++20.txt
++++ merge/tests__annotations__negative__generic_lambda_pack_in_template_contract.cpp.c++20.txt
+@@ -4,4 +4,2 @@
+ "tests/annotations/negative/generic_lambda_pack_in_template_contract.cpp", line 12 (col. 41): error #3614: an "auto" parameter of a lambda cannot be used in this part of the declaration of a function template
+-          detected during instantiation of "inc" based on template argument <int> at line 19
+-"tests/annotations/negative/generic_lambda_pack_in_template_contract.cpp", line 12 (col. 45): error #1920: pack expansion does not make use of any argument packs
+           detected during instantiation of "inc" based on template argument <int> at line 19
+@@ -14,3 +12,3 @@
+           detected during instantiation of "inc" based on template argument <int> at line 19
+-4 errors detected in the compilation of "tests/annotations/negative/generic_lambda_pack_in_template_contract.cpp".
++3 errors detected in the compilation of "tests/annotations/negative/generic_lambda_pack_in_template_contract.cpp".
+ 
+--- base/tests__annotations__negative__ghost_reject_bad_form.c.c++20.txt
++++ merge/tests__annotations__negative__ghost_reject_bad_form.c.c++20.txt
+@@ -7,3 +7,3 @@
+ 
+-"tests/annotations/negative/ghost_reject_bad_form.c", line 14: error #3617: spec-only code must be a declaration of variables, an expression or a function definition
++"tests/annotations/negative/ghost_reject_bad_form.c", line 14: error #3639: spec-only code must be a declaration of variables, an expression or a function definition
+     CERASTES_GHOST(if (x > 0) { x = 1; });  // <- here2
+--- base/tests__annotations__negative__ghost_reject_bad_form.c.c23.txt
++++ merge/tests__annotations__negative__ghost_reject_bad_form.c.c23.txt
+@@ -7,3 +7,3 @@
+ 
+-"tests/annotations/negative/ghost_reject_bad_form.c", line 14: error #3617: spec-only code must be a declaration of variables, an expression or a function definition
++"tests/annotations/negative/ghost_reject_bad_form.c", line 14: error #3639: spec-only code must be a declaration of variables, an expression or a function definition
+     CERASTES_GHOST(if (x > 0) { x = 1; });  // <- here2
+--- base/tests__annotations__negative__ghost_reject_constexpr_lambda.cpp.c++20.txt
++++ merge/tests__annotations__negative__ghost_reject_constexpr_lambda.cpp.c++20.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/annotations/negative/ghost_reject_constexpr_lambda.cpp", line 14: error #3622: the spec-only code of attribute "cerastes::ghost" cannot be in a constexpr or consteval function or a lambda: constant evaluation would execute it
++"tests/annotations/negative/ghost_reject_constexpr_lambda.cpp", line 14: error #3644: the spec-only code of attribute "cerastes::ghost" cannot be in a constexpr or consteval function or a lambda: constant evaluation would execute it
+     CERASTES_GHOST(int a = x);  // <- here
+@@ -7,3 +7,3 @@
+ 
+-"tests/annotations/negative/ghost_reject_constexpr_lambda.cpp", line 20: error #3622: the spec-only code of attribute "cerastes::ghost" cannot be in a constexpr or consteval function or a lambda: constant evaluation would execute it
++"tests/annotations/negative/ghost_reject_constexpr_lambda.cpp", line 20: error #3644: the spec-only code of attribute "cerastes::ghost" cannot be in a constexpr or consteval function or a lambda: constant evaluation would execute it
+     CERASTES_GHOST(int b = x);  // <- here2
+@@ -11,3 +11,3 @@
+ 
+-"tests/annotations/negative/ghost_reject_constexpr_lambda.cpp", line 27: error #3622: the spec-only code of attribute "cerastes::ghost" cannot be in a constexpr or consteval function or a lambda: constant evaluation would execute it
++"tests/annotations/negative/ghost_reject_constexpr_lambda.cpp", line 27: error #3644: the spec-only code of attribute "cerastes::ghost" cannot be in a constexpr or consteval function or a lambda: constant evaluation would execute it
+       CERASTES_GHOST(int c = v);  // <- here3
+--- base/tests__annotations__negative__ghost_reject_static.c.c++20.txt
++++ merge/tests__annotations__negative__ghost_reject_static.c.c++20.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/annotations/negative/ghost_reject_static.c", line 12: error #3627: variable "g" is static, thread-local or extern: a spec-only variable in a block must have automatic storage duration
++"tests/annotations/negative/ghost_reject_static.c", line 12: error #3649: variable "g" is static, thread-local or extern: a spec-only variable in a block must have automatic storage duration
+     CERASTES_GHOST(static int g = 0);  // <- here
+--- base/tests__annotations__negative__ghost_reject_static.c.c23.txt
++++ merge/tests__annotations__negative__ghost_reject_static.c.c23.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/annotations/negative/ghost_reject_static.c", line 12: error #3627: variable "g" is static, thread-local or extern: a spec-only variable in a block must have automatic storage duration
++"tests/annotations/negative/ghost_reject_static.c", line 12: error #3649: variable "g" is static, thread-local or extern: a spec-only variable in a block must have automatic storage duration
+     CERASTES_GHOST(static int g = 0);  // <- here
+--- base/tests__annotations__negative__ghost_reject_template.cpp.c++20.txt
++++ merge/tests__annotations__negative__ghost_reject_template.cpp.c++20.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/annotations/negative/ghost_reject_template.cpp", line 13: error #3620: the spec-only code of attribute "cerastes::ghost" cannot be in a template
++"tests/annotations/negative/ghost_reject_template.cpp", line 13: error #3642: the spec-only code of attribute "cerastes::ghost" cannot be in a template
+     CERASTES_GHOST(int g = 0);  // <- here
+--- base/tests__annotations__negative__ghost_reject_two_declarators.c.c++20.txt
++++ merge/tests__annotations__negative__ghost_reject_two_declarators.c.c++20.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/annotations/negative/ghost_reject_two_declarators.c", line 12: error #3617: spec-only code must be a declaration of variables, an expression or a function definition
++"tests/annotations/negative/ghost_reject_two_declarators.c", line 12: error #3639: spec-only code must be a declaration of variables, an expression or a function definition
+     CERASTES_GHOST(int a = 0, b = 1);  // <- here
+--- base/tests__annotations__negative__ghost_reject_two_declarators.c.c23.txt
++++ merge/tests__annotations__negative__ghost_reject_two_declarators.c.c23.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/annotations/negative/ghost_reject_two_declarators.c", line 12: error #3617: spec-only code must be a declaration of variables, an expression or a function definition
++"tests/annotations/negative/ghost_reject_two_declarators.c", line 12: error #3639: spec-only code must be a declaration of variables, an expression or a function definition
+     CERASTES_GHOST(int a = 0, b = 1);  // <- here
+--- base/tests__annotations__negative__ghost_reject_unbraced_body.c.c++20.txt
++++ merge/tests__annotations__negative__ghost_reject_unbraced_body.c.c++20.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/annotations/negative/ghost_reject_unbraced_body.c", line 14: error #3621: the spec-only code of attribute "cerastes::ghost" cannot be the body of a statement
++"tests/annotations/negative/ghost_reject_unbraced_body.c", line 14: error #3643: the spec-only code of attribute "cerastes::ghost" cannot be the body of a statement
+       CERASTES_GHOST(int a = 0);  // <- here
+@@ -7,3 +7,3 @@
+ 
+-"tests/annotations/negative/ghost_reject_unbraced_body.c", line 18: error #3621: the spec-only code of attribute "cerastes::ghost" cannot be the body of a statement
++"tests/annotations/negative/ghost_reject_unbraced_body.c", line 18: error #3643: the spec-only code of attribute "cerastes::ghost" cannot be the body of a statement
+       CERASTES_GHOST(int b = 0);  // <- here2
+@@ -11,3 +11,3 @@
+ 
+-"tests/annotations/negative/ghost_reject_unbraced_body.c", line 20: error #3621: the spec-only code of attribute "cerastes::ghost" cannot be the body of a statement
++"tests/annotations/negative/ghost_reject_unbraced_body.c", line 20: error #3643: the spec-only code of attribute "cerastes::ghost" cannot be the body of a statement
+       CERASTES_GHOST(int c = 0);  // <- here3
+--- base/tests__annotations__negative__ghost_reject_unbraced_body.c.c23.txt
++++ merge/tests__annotations__negative__ghost_reject_unbraced_body.c.c23.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/annotations/negative/ghost_reject_unbraced_body.c", line 14: error #3621: the spec-only code of attribute "cerastes::ghost" cannot be the body of a statement
++"tests/annotations/negative/ghost_reject_unbraced_body.c", line 14: error #3643: the spec-only code of attribute "cerastes::ghost" cannot be the body of a statement
+       CERASTES_GHOST(int a = 0);  // <- here
+@@ -7,3 +7,3 @@
+ 
+-"tests/annotations/negative/ghost_reject_unbraced_body.c", line 18: error #3621: the spec-only code of attribute "cerastes::ghost" cannot be the body of a statement
++"tests/annotations/negative/ghost_reject_unbraced_body.c", line 18: error #3643: the spec-only code of attribute "cerastes::ghost" cannot be the body of a statement
+       CERASTES_GHOST(int b = 0);  // <- here2
+@@ -11,3 +11,3 @@
+ 
+-"tests/annotations/negative/ghost_reject_unbraced_body.c", line 20: error #3621: the spec-only code of attribute "cerastes::ghost" cannot be the body of a statement
++"tests/annotations/negative/ghost_reject_unbraced_body.c", line 20: error #3643: the spec-only code of attribute "cerastes::ghost" cannot be the body of a statement
+       CERASTES_GHOST(int c = 0);  // <- here3
+--- base/tests__annotations__negative__ghost_reject_use_address.c.c++20.txt
++++ merge/tests__annotations__negative__ghost_reject_use_address.c.c++20.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/annotations/negative/ghost_reject_use_address.c", line 17: error #3628: variable "g" is spec-only: its name can only be used in spec-only code
++"tests/annotations/negative/ghost_reject_use_address.c", line 17: error #3650: variable "g" is spec-only: its name can only be used in spec-only code
+     return &g != NULL;  // <- here
+--- base/tests__annotations__negative__ghost_reject_use_address.c.c23.txt
++++ merge/tests__annotations__negative__ghost_reject_use_address.c.c23.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/annotations/negative/ghost_reject_use_address.c", line 17: error #3628: variable "g" is spec-only: its name can only be used in spec-only code
++"tests/annotations/negative/ghost_reject_use_address.c", line 17: error #3650: variable "g" is spec-only: its name can only be used in spec-only code
+     return &g != NULL;  // <- here
+--- base/tests__annotations__negative__ghost_reject_use_argument.c.c++20.txt
++++ merge/tests__annotations__negative__ghost_reject_use_argument.c.c++20.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/annotations/negative/ghost_reject_use_argument.c", line 17: error #3628: variable "g" is spec-only: its name can only be used in spec-only code
++"tests/annotations/negative/ghost_reject_use_argument.c", line 17: error #3650: variable "g" is spec-only: its name can only be used in spec-only code
+     return real(g);  // <- here
+--- base/tests__annotations__negative__ghost_reject_use_argument.c.c23.txt
++++ merge/tests__annotations__negative__ghost_reject_use_argument.c.c23.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/annotations/negative/ghost_reject_use_argument.c", line 17: error #3628: variable "g" is spec-only: its name can only be used in spec-only code
++"tests/annotations/negative/ghost_reject_use_argument.c", line 17: error #3650: variable "g" is spec-only: its name can only be used in spec-only code
+     return real(g);  // <- here
+--- base/tests__annotations__negative__ghost_reject_use_condition.c.c++20.txt
++++ merge/tests__annotations__negative__ghost_reject_use_condition.c.c++20.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/annotations/negative/ghost_reject_use_condition.c", line 17: error #3628: variable "g" is spec-only: its name can only be used in spec-only code
++"tests/annotations/negative/ghost_reject_use_condition.c", line 17: error #3650: variable "g" is spec-only: its name can only be used in spec-only code
+     if (g > 0) {  // <- here
+--- base/tests__annotations__negative__ghost_reject_use_condition.c.c23.txt
++++ merge/tests__annotations__negative__ghost_reject_use_condition.c.c23.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/annotations/negative/ghost_reject_use_condition.c", line 17: error #3628: variable "g" is spec-only: its name can only be used in spec-only code
++"tests/annotations/negative/ghost_reject_use_condition.c", line 17: error #3650: variable "g" is spec-only: its name can only be used in spec-only code
+     if (g > 0) {  // <- here
+--- base/tests__annotations__negative__ghost_reject_use_in_expression.c.c++20.txt
++++ merge/tests__annotations__negative__ghost_reject_use_in_expression.c.c++20.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/annotations/negative/ghost_reject_use_in_expression.c", line 17: error #3628: variable "g" is spec-only: its name can only be used in spec-only code
++"tests/annotations/negative/ghost_reject_use_in_expression.c", line 17: error #3650: variable "g" is spec-only: its name can only be used in spec-only code
+     return g + 1;  // <- here
+--- base/tests__annotations__negative__ghost_reject_use_in_expression.c.c23.txt
++++ merge/tests__annotations__negative__ghost_reject_use_in_expression.c.c23.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/annotations/negative/ghost_reject_use_in_expression.c", line 17: error #3628: variable "g" is spec-only: its name can only be used in spec-only code
++"tests/annotations/negative/ghost_reject_use_in_expression.c", line 17: error #3650: variable "g" is spec-only: its name can only be used in spec-only code
+     return g + 1;  // <- here
+--- base/tests__annotations__negative__ghost_reject_use_initializer.c.c++20.txt
++++ merge/tests__annotations__negative__ghost_reject_use_initializer.c.c++20.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/annotations/negative/ghost_reject_use_initializer.c", line 17: error #3628: variable "g" is spec-only: its name can only be used in spec-only code
++"tests/annotations/negative/ghost_reject_use_initializer.c", line 17: error #3650: variable "g" is spec-only: its name can only be used in spec-only code
+     int y = g;  // <- here
+--- base/tests__annotations__negative__ghost_reject_use_initializer.c.c23.txt
++++ merge/tests__annotations__negative__ghost_reject_use_initializer.c.c23.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/annotations/negative/ghost_reject_use_initializer.c", line 17: error #3628: variable "g" is spec-only: its name can only be used in spec-only code
++"tests/annotations/negative/ghost_reject_use_initializer.c", line 17: error #3650: variable "g" is spec-only: its name can only be used in spec-only code
+     int y = g;  // <- here
+--- base/tests__annotations__negative__ghost_reject_use_sizeof.c.c++20.txt
++++ merge/tests__annotations__negative__ghost_reject_use_sizeof.c.c++20.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/annotations/negative/ghost_reject_use_sizeof.c", line 17: error #3628: variable "g" is spec-only: its name can only be used in spec-only code
++"tests/annotations/negative/ghost_reject_use_sizeof.c", line 17: error #3650: variable "g" is spec-only: its name can only be used in spec-only code
+     return (int)sizeof(g);  // <- here
+--- base/tests__annotations__negative__ghost_reject_use_sizeof.c.c23.txt
++++ merge/tests__annotations__negative__ghost_reject_use_sizeof.c.c23.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/annotations/negative/ghost_reject_use_sizeof.c", line 17: error #3628: variable "g" is spec-only: its name can only be used in spec-only code
++"tests/annotations/negative/ghost_reject_use_sizeof.c", line 17: error #3650: variable "g" is spec-only: its name can only be used in spec-only code
+     return (int)sizeof(g);  // <- here
+--- base/tests__annotations__negative__lemma_reject_attribute_noreturn_first.c.c23.txt
++++ merge/tests__annotations__negative__lemma_reject_attribute_noreturn_first.c.c23.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/annotations/negative/lemma_reject_attribute_noreturn_first.c", line 11: error #3625: spec-only code cannot start with an attribute
++"tests/annotations/negative/lemma_reject_attribute_noreturn_first.c", line 11: error #3647: spec-only code cannot start with an attribute
+   CERASTES_LEMMA([[noreturn]] void nr(int x) { })  // <- here
+--- base/tests__annotations__negative__lemma_reject_attribute_noreturn_first_cpp.cpp.c++20.txt
++++ merge/tests__annotations__negative__lemma_reject_attribute_noreturn_first_cpp.cpp.c++20.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/annotations/negative/lemma_reject_attribute_noreturn_first_cpp.cpp", line 10: error #3625: spec-only code cannot start with an attribute
++"tests/annotations/negative/lemma_reject_attribute_noreturn_first_cpp.cpp", line 10: error #3647: spec-only code cannot start with an attribute
+   CERASTES_LEMMA([[noreturn]] void nr(int x) { })  // <- here
+--- base/tests__annotations__negative__lemma_reject_auto_parameter.cpp.c++20.txt
++++ merge/tests__annotations__negative__lemma_reject_auto_parameter.cpp.c++20.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/annotations/negative/lemma_reject_auto_parameter.cpp", line 10: error #3617: spec-only code must be a declaration of variables, an expression or a function definition
++"tests/annotations/negative/lemma_reject_auto_parameter.cpp", line 10: error #3639: spec-only code must be a declaration of variables, an expression or a function definition
+   CERASTES_LEMMA(void au(auto x) { })  // <- here
+--- base/tests__annotations__negative__lemma_reject_call_in_code.c.c++20.txt
++++ merge/tests__annotations__negative__lemma_reject_call_in_code.c.c++20.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/annotations/negative/lemma_reject_call_in_code.c", line 17: error #3628: function "lem" is spec-only: its name can only be used in spec-only code
++"tests/annotations/negative/lemma_reject_call_in_code.c", line 17: error #3650: function "lem" is spec-only: its name can only be used in spec-only code
+     lem(x);  // <- here
+--- base/tests__annotations__negative__lemma_reject_call_in_code.c.c23.txt
++++ merge/tests__annotations__negative__lemma_reject_call_in_code.c.c23.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/annotations/negative/lemma_reject_call_in_code.c", line 17: error #3628: function "lem" is spec-only: its name can only be used in spec-only code
++"tests/annotations/negative/lemma_reject_call_in_code.c", line 17: error #3650: function "lem" is spec-only: its name can only be used in spec-only code
+     lem(x);  // <- here
+--- base/tests__annotations__negative__lemma_reject_prototype_after.c.c++20.txt
++++ merge/tests__annotations__negative__lemma_reject_prototype_after.c.c++20.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/annotations/negative/lemma_reject_prototype_after.c", line 12: error #3629: function "post" is spec-only: it cannot be declared again in code
++"tests/annotations/negative/lemma_reject_prototype_after.c", line 12: error #3651: function "post" is spec-only: it cannot be declared again in code
+   void post(int x);  // <- here
+--- base/tests__annotations__negative__lemma_reject_prototype_after.c.c23.txt
++++ merge/tests__annotations__negative__lemma_reject_prototype_after.c.c23.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/annotations/negative/lemma_reject_prototype_after.c", line 12: error #3629: function "post" is spec-only: it cannot be declared again in code
++"tests/annotations/negative/lemma_reject_prototype_after.c", line 12: error #3651: function "post" is spec-only: it cannot be declared again in code
+   void post(int x);  // <- here
+--- base/tests__annotations__negative__lemma_reject_prototype_before.c.c++20.txt
++++ merge/tests__annotations__negative__lemma_reject_prototype_before.c.c++20.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/annotations/negative/lemma_reject_prototype_before.c", line 12: error #3618: function "pre" was declared before: spec-only code cannot redeclare it
++"tests/annotations/negative/lemma_reject_prototype_before.c", line 12: error #3640: function "pre" was declared before: spec-only code cannot redeclare it
+   CERASTES_LEMMA(void pre(int x) { })  // <- here
+--- base/tests__annotations__negative__lemma_reject_prototype_before.c.c23.txt
++++ merge/tests__annotations__negative__lemma_reject_prototype_before.c.c23.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/annotations/negative/lemma_reject_prototype_before.c", line 12: error #3618: function "pre" was declared before: spec-only code cannot redeclare it
++"tests/annotations/negative/lemma_reject_prototype_before.c", line 12: error #3640: function "pre" was declared before: spec-only code cannot redeclare it
+   CERASTES_LEMMA(void pre(int x) { })  // <- here
+--- base/tests__annotations__negative__lemma_reject_prototype_then_definition.c.c++20.txt
++++ merge/tests__annotations__negative__lemma_reject_prototype_then_definition.c.c++20.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/annotations/negative/lemma_reject_prototype_then_definition.c", line 11: error #3617: spec-only code must be a declaration of variables, an expression or a function definition
++"tests/annotations/negative/lemma_reject_prototype_then_definition.c", line 11: error #3639: spec-only code must be a declaration of variables, an expression or a function definition
+   CERASTES_LEMMA(void mu(int x))  // <- here
+@@ -7,3 +7,3 @@
+ 
+-"tests/annotations/negative/lemma_reject_prototype_then_definition.c", line 12: error #3618: function "mu" was declared before: spec-only code cannot redeclare it
++"tests/annotations/negative/lemma_reject_prototype_then_definition.c", line 12: error #3640: function "mu" was declared before: spec-only code cannot redeclare it
+   CERASTES_LEMMA(void mu(int x) { })  // <- here2
+--- base/tests__annotations__negative__lemma_reject_prototype_then_definition.c.c23.txt
++++ merge/tests__annotations__negative__lemma_reject_prototype_then_definition.c.c23.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/annotations/negative/lemma_reject_prototype_then_definition.c", line 11: error #3617: spec-only code must be a declaration of variables, an expression or a function definition
++"tests/annotations/negative/lemma_reject_prototype_then_definition.c", line 11: error #3639: spec-only code must be a declaration of variables, an expression or a function definition
+   CERASTES_LEMMA(void mu(int x))  // <- here
+@@ -7,3 +7,3 @@
+ 
+-"tests/annotations/negative/lemma_reject_prototype_then_definition.c", line 12: error #3618: function "mu" was declared before: spec-only code cannot redeclare it
++"tests/annotations/negative/lemma_reject_prototype_then_definition.c", line 12: error #3640: function "mu" was declared before: spec-only code cannot redeclare it
+   CERASTES_LEMMA(void mu(int x) { })  // <- here2
+--- base/tests__annotations__negative__lemma_reject_redefinition.c.c++20.txt
++++ merge/tests__annotations__negative__lemma_reject_redefinition.c.c++20.txt
+@@ -7,3 +7,3 @@
+ 
+-"tests/annotations/negative/lemma_reject_redefinition.c", line 12: error #3618: function "rd" was declared before: spec-only code cannot redeclare it
++"tests/annotations/negative/lemma_reject_redefinition.c", line 12: error #3640: function "rd" was declared before: spec-only code cannot redeclare it
+   CERASTES_LEMMA(void rd(int x) { })  // <- here
+--- base/tests__annotations__negative__lemma_reject_redefinition.c.c23.txt
++++ merge/tests__annotations__negative__lemma_reject_redefinition.c.c23.txt
+@@ -7,3 +7,3 @@
+ 
+-"tests/annotations/negative/lemma_reject_redefinition.c", line 12: error #3618: function "rd" was declared before: spec-only code cannot redeclare it
++"tests/annotations/negative/lemma_reject_redefinition.c", line 12: error #3640: function "rd" was declared before: spec-only code cannot redeclare it
+   CERASTES_LEMMA(void rd(int x) { })  // <- here
+--- base/tests__annotations__negative__lemma_reject_template.cpp.c++20.txt
++++ merge/tests__annotations__negative__lemma_reject_template.cpp.c++20.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/annotations/negative/lemma_reject_template.cpp", line 10: error #3617: spec-only code must be a declaration of variables, an expression or a function definition
++"tests/annotations/negative/lemma_reject_template.cpp", line 10: error #3639: spec-only code must be a declaration of variables, an expression or a function definition
+   CERASTES_LEMMA(template <typename T> void tl(T x) { })  // <- here
+--- base/tests__memory__negative__reject_const_laundering_arg.cpp.c++20.txt
++++ merge/tests__memory__negative__reject_const_laundering_arg.cpp.c++20.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/memory/negative/reject_const_laundering_arg.cpp", line 18: error #167-D: argument of type "int **" is incompatible with parameter of type "const int **"
++"tests/memory/negative/reject_const_laundering_arg.cpp", line 18: error #167: argument of type "int **" is incompatible with parameter of type "const int **"
+     return take(pp);
+--- base/tests__memory__negative__reject_const_laundering_init.cpp.c++20.txt
++++ merge/tests__memory__negative__reject_const_laundering_init.cpp.c++20.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/memory/negative/reject_const_laundering_init.cpp", line 13: error #144-D: a value of type "int **" cannot be used to initialize an entity of type "const int **"
++"tests/memory/negative/reject_const_laundering_init.cpp", line 13: error #144: a value of type "int **" cannot be used to initialize an entity of type "const int **"
+     const int **cpp = pp;
+--- base/tests__memory__negative__reject_qualified_pointer_arg.c.c23.txt
++++ merge/tests__memory__negative__reject_qualified_pointer_arg.c.c23.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/memory/negative/reject_qualified_pointer_arg.c", line 18: error #cerastes-unsupported_expression: a conversion that adds a qualifier below the pointee (`int **` to `const int *const *`, `const int **`), which C does not allow: GCC rejects it (-Wincompatible-pointer-types) and clang warns (decisions 0028 item 1, 0040 item 2) is not supported by "cerastes verify" (decision 0012)
++"tests/memory/negative/reject_qualified_pointer_arg.c", line 18: error #167-D: argument of type "int **" is incompatible with parameter of type "const int *const *"
+     return take(pp);
+--- base/tests__memory__negative__reject_qualified_pointer_init.c.c23.txt
++++ merge/tests__memory__negative__reject_qualified_pointer_init.c.c23.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/memory/negative/reject_qualified_pointer_init.c", line 13: error #cerastes-unsupported_expression: a conversion that adds a qualifier below the pointee (`int **` to `const int *const *`, `const int **`), which C does not allow: GCC rejects it (-Wincompatible-pointer-types) and clang warns (decisions 0028 item 1, 0040 item 2) is not supported by "cerastes verify" (decision 0012)
++"tests/memory/negative/reject_qualified_pointer_init.c", line 13: error #144-D: a value of type "int **" cannot be used to initialize an entity of type "const int *const *"
+     const int *const *cq = pp;
+--- base/tests__memory__negative__reject_trusted_ptr_cmp_esc_lemma.c.c++20.txt
++++ merge/tests__memory__negative__reject_trusted_ptr_cmp_esc_lemma.c.c++20.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/memory/negative/reject_trusted_ptr_cmp_esc_lemma.c", line 8: error #3617: spec-only code must be a declaration of variables, an expression or a function definition
++"tests/memory/negative/reject_trusted_ptr_cmp_esc_lemma.c", line 8: error #3639: spec-only code must be a declaration of variables, an expression or a function definition
+   CERASTES_LEMMA(void same_lemma(char *a, char *b)  // <- here
+--- base/tests__memory__negative__reject_trusted_ptr_cmp_esc_lemma.c.c23.txt
++++ merge/tests__memory__negative__reject_trusted_ptr_cmp_esc_lemma.c.c23.txt
+@@ -3,3 +3,3 @@
+ ---stderr---
+-"tests/memory/negative/reject_trusted_ptr_cmp_esc_lemma.c", line 8: error #3617: spec-only code must be a declaration of variables, an expression or a function definition
++"tests/memory/negative/reject_trusted_ptr_cmp_esc_lemma.c", line 8: error #3639: spec-only code must be a declaration of variables, an expression or a function definition
+   CERASTES_LEMMA(void same_lemma(char *a, char *b)  // <- here
+--- base/tests__scalar__negative__reject_pragma_gcc_diagnostic.c.c++20.txt
++++ merge/tests__scalar__negative__reject_pragma_gcc_diagnostic.c.c++20.txt
+@@ -1,13 +1,5 @@
+-# exit 2
++# exit 0
++tests/scalar/negative/reject_pragma_gcc_diagnostic.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+ 
+ ---stderr---
+-"tests/scalar/negative/reject_pragma_gcc_diagnostic.c", line 8: error #1675-D: unrecognized GCC pragma
+-  #pragma GCC diagnostic push
+-              ^
+ 
+-"tests/scalar/negative/reject_pragma_gcc_diagnostic.c", line 13: error #1675-D: unrecognized GCC pragma
+-  #pragma GCC diagnostic pop
+-              ^
+-
+-2 errors detected in the compilation of "tests/scalar/negative/reject_pragma_gcc_diagnostic.c".
+-
+--- base/tests__scalar__negative__reject_pragma_gcc_diagnostic.c.c23.txt
++++ merge/tests__scalar__negative__reject_pragma_gcc_diagnostic.c.c23.txt
+@@ -1,13 +1,5 @@
+-# exit 2
++# exit 0
++tests/scalar/negative/reject_pragma_gcc_diagnostic.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+ 
+ ---stderr---
+-"tests/scalar/negative/reject_pragma_gcc_diagnostic.c", line 8: error #1675-D: unrecognized GCC pragma
+-  #pragma GCC diagnostic push
+-              ^
+ 
+-"tests/scalar/negative/reject_pragma_gcc_diagnostic.c", line 13: error #1675-D: unrecognized GCC pragma
+-  #pragma GCC diagnostic pop
+-              ^
+-
+-2 errors detected in the compilation of "tests/scalar/negative/reject_pragma_gcc_diagnostic.c".
+-

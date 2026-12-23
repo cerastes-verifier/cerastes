@@ -1,0 +1,171 @@
+doc/modules/ROOT/examples/memory/leave_block.c.c++20.vpr :: new.doc_modules_ROOT_examples_memory_leave_block.c.c++20.vpr rc=0 2.0s : Silicon finished verification successfully in 1.76s.
+doc/modules/ROOT/examples/memory/leave_block.c.c23.vpr :: new.doc_modules_ROOT_examples_memory_leave_block.c.c23.vpr rc=0 2.3s : Silicon finished verification successfully in 2.06s.
+doc/modules/ROOT/examples/memory/pointer_arithmetic_contract.c.c++20.vpr :: new.doc_modules_ROOT_examples_memory_pointer_arithmetic_contract.c.c++20.vpr rc=0 5.1s : Silicon finished verification successfully in 4.84s.
+doc/modules/ROOT/examples/memory/pointer_arithmetic_contract.c.c23.vpr :: new.doc_modules_ROOT_examples_memory_pointer_arithmetic_contract.c.c23.vpr rc=0 7.0s : Silicon finished verification successfully in 6.64s.
+tests/memory/array_for_init.c.c++20.vpr :: new.tests_memory_array_for_init.c.c++20.vpr rc=0 3.1s : Silicon finished verification successfully in 2.82s.
+tests/memory/array_for_init.c.c23.vpr :: new.tests_memory_array_for_init.c.c23.vpr rc=0 2.4s : Silicon finished verification successfully in 2.14s.
+tests/memory/array_loop_nested.c.c++20.vpr :: new.tests_memory_array_loop_nested.c.c++20.vpr rc=0 3.0s : Silicon finished verification successfully in 2.81s.
+tests/memory/array_loop_nested.c.c23.vpr :: new.tests_memory_array_loop_nested.c.c23.vpr rc=0 3.9s : Silicon finished verification successfully in 3.56s.
+tests/memory/array_loop_return.c.c++20.vpr :: new.tests_memory_array_loop_return.c.c++20.vpr rc=0 2.4s : Silicon finished verification successfully in 2.14s.
+tests/memory/array_loop_return.c.c23.vpr :: new.tests_memory_array_loop_return.c.c23.vpr rc=0 2.4s : Silicon finished verification successfully in 2.23s.
+tests/memory/forall_search.c.c++20.vpr :: new.tests_memory_forall_search.c.c++20.vpr rc=0 3.0s : Silicon finished verification successfully in 2.83s.
+tests/memory/forall_search.c.c23.vpr :: new.tests_memory_forall_search.c.c23.vpr rc=0 3.1s : Silicon finished verification successfully in 2.86s.
+tests/memory/forall_sorted_loop.c.c++20.vpr :: new.tests_memory_forall_sorted_loop.c.c++20.vpr rc=0 3.3s : Silicon finished verification successfully in 3.12s.
+tests/memory/forall_sorted_loop.c.c23.vpr :: new.tests_memory_forall_sorted_loop.c.c23.vpr rc=0 3.5s : Silicon finished verification successfully in 3.32s.
+tests/memory/heap_loop_nested_return.c.c++20.vpr :: new.tests_memory_heap_loop_nested_return.c.c++20.vpr rc=0 2.5s : Silicon finished verification successfully in 2.26s.
+tests/memory/heap_loop_nested_return.c.c23.vpr :: new.tests_memory_heap_loop_nested_return.c.c23.vpr rc=0 2.5s : Silicon finished verification successfully in 2.35s.
+tests/memory/jump_return_loop_cell.c.c++20.vpr :: new.tests_memory_jump_return_loop_cell.c.c++20.vpr rc=0 2.1s : Silicon finished verification successfully in 1.85s.
+tests/memory/jump_return_loop_cell.c.c23.vpr :: new.tests_memory_jump_return_loop_cell.c.c23.vpr rc=0 2.1s : Silicon finished verification successfully in 1.86s.
+tests/memory/loop_cell_declared_after.c.c++20.vpr :: new.tests_memory_loop_cell_declared_after.c.c++20.vpr rc=0 2.3s : Silicon finished verification successfully in 2.05s.
+tests/memory/loop_cell_declared_after.c.c23.vpr :: new.tests_memory_loop_cell_declared_after.c.c23.vpr rc=0 2.2s : Silicon finished verification successfully in 1.94s.
+tests/memory/loop_reassigned_param_return.c.c++20.vpr :: new.tests_memory_loop_reassigned_param_return.c.c++20.vpr rc=0 2.2s : Silicon finished verification successfully in 1.99s.
+tests/memory/loop_reassigned_param_return.c.c23.vpr :: new.tests_memory_loop_reassigned_param_return.c.c23.vpr rc=0 2.5s : Silicon finished verification successfully in 2.32s.
+tests/memory/loop_return_owns.c.c++20.vpr :: new.tests_memory_loop_return_owns.c.c++20.vpr rc=0 2.3s : Silicon finished verification successfully in 2.05s.
+tests/memory/loop_return_owns.c.c23.vpr :: new.tests_memory_loop_return_owns.c.c23.vpr rc=0 2.4s : Silicon finished verification successfully in 2.22s.
+tests/memory/loop_return_param_cell.c.c++20.vpr :: new.tests_memory_loop_return_param_cell.c.c++20.vpr rc=0 3.8s : Silicon finished verification successfully in 3.48s.
+tests/memory/loop_return_param_cell.c.c23.vpr :: new.tests_memory_loop_return_param_cell.c.c23.vpr rc=0 3.7s : Silicon finished verification successfully in 3.29s.
+tests/memory/negative/array_for_init_post.c.c++20.vpr :: new.tests_memory_negative_array_for_init_post.c.c++20.vpr rc=1 4.6s : Silicon found 1 error in 4.28s:
+  [0] Assert might fail. Assertion res == 2 might not hold. (new.tests_memory_negative_array_for_init_post.c.c++20.vpr@103.10--103.18)
+tests/memory/negative/array_for_init_post.c.c23.vpr :: new.tests_memory_negative_array_for_init_post.c.c23.vpr rc=1 4.8s : Silicon found 1 error in 4.50s:
+  [0] Assert might fail. Assertion (res == 2 ? 1 : 0) != 0 might not hold. (new.tests_memory_negative_array_for_init_post.c.c23.vpr@103.10--103.35)
+tests/memory/negative/array_loop_nested_post.c.c++20.vpr :: new.tests_memory_negative_array_loop_nested_post.c.c++20.vpr rc=1 5.3s : Silicon found 1 error in 5.01s:
+  [0] Assert might fail. Assertion res == 2 might not hold. (new.tests_memory_negative_array_loop_nested_post.c.c++20.vpr@148.10--148.18)
+tests/memory/negative/array_loop_nested_post.c.c23.vpr :: new.tests_memory_negative_array_loop_nested_post.c.c23.vpr rc=1 7.0s : Silicon found 1 error in 6.62s:
+  [0] Assert might fail. Assertion (res == 2 ? 1 : 0) != 0 might not hold. (new.tests_memory_negative_array_loop_nested_post.c.c23.vpr@148.10--148.35)
+tests/memory/negative/array_loop_return_keep.c.c++20.vpr :: new.tests_memory_negative_array_loop_return_keep.c.c++20.vpr rc=1 6.3s : Silicon found 1 error in 5.84s:
+  [0] Assert might fail. There might be insufficient permission to access loc(block_of(v_a__0), k).v_int (new.tests_memory_negative_array_loop_return_keep.c.c++20.vpr@126.10--126.117)
+tests/memory/negative/array_loop_return_keep.c.c23.vpr :: new.tests_memory_negative_array_loop_return_keep.c.c23.vpr rc=1 6.3s : Silicon found 1 error in 5.90s:
+  [0] Assert might fail. There might be insufficient permission to access loc(block_of(v_a__0), k).v_int (new.tests_memory_negative_array_loop_return_keep.c.c23.vpr@126.10--126.117)
+tests/memory/negative/forall_search_wrong.c.c++20.vpr :: new.tests_memory_negative_forall_search_wrong.c.c++20.vpr rc=1 7.0s : Silicon found 1 error in 6.56s:
+  [0] Assert might fail. Assertion !(res != -1) ==> (forall q0: Int :: { loc(block_of(p_a__0), q0) } -2147483648 <= q0 - offset_of(p_a__0) && q0 - offset_of(p_a__0) <= 2147483647 ==> !(0 <= q0 - offset_of(p_a__0) && q0 - offset_of
+tests/memory/negative/forall_search_wrong.c.c23.vpr :: new.tests_memory_negative_forall_search_wrong.c.c23.vpr rc=1 10.1s : Silicon found 1 error in 9.56s:
+  [0] Assert might fail. Assertion !((res != -1 ? 1 : 0) != 0) ==> (forall q0: Int :: { loc(block_of(p_a__0), q0) } -2147483648 <= q0 - offset_of(p_a__0) && q0 - offset_of(p_a__0) <= 2147483647 ==> (!(((0 <= q0 - offset_of(p_a__0)
+tests/memory/negative/forall_sorted_loop_reversed.c.c++20.vpr :: new.tests_memory_negative_forall_sorted_loop_reversed.c.c++20.vpr rc=1 10.3s : Silicon found 1 error in 9.60s:
+  [0] Loop invariant (forall q0: Int, q1: Int :: { loc(block_of(v_a__0), q0), loc(block_of(v_a__0), q1) } -2147483648 <= q0 - offset_of(v_a__0) && q0 - offset_of(v_a__0) <= 2147483647 && q1 == offset_of(v_a__0) + (q0 - offset_of(v
+tests/memory/negative/forall_sorted_loop_reversed.c.c23.vpr :: new.tests_memory_negative_forall_sorted_loop_reversed.c.c23.vpr rc=1 13.0s : Silicon found 1 error in 12.53s:
+  [0] Loop invariant (forall q0: Int, q1: Int :: { loc(block_of(v_a__0), q0), loc(block_of(v_a__0), q1) } -2147483648 <= q0 - offset_of(v_a__0) && q0 - offset_of(v_a__0) <= 2147483647 && q1 == offset_of(v_a__0) + (q0 - offset_of(v
+tests/memory/negative/heap_loop_nested_return_leak.c.c++20.vpr :: new.tests_memory_negative_heap_loop_nested_return_leak.c.c++20.vpr rc=1 6.2s : Silicon found 1 error in 5.67s:
+  [0] Assert might fail. Assertion (forperm t: Ref [t.tok] :: false) might not hold. (new.tests_memory_negative_heap_loop_nested_return_leak.c.c++20.vpr@184.10--184.41)
+tests/memory/negative/heap_loop_nested_return_leak.c.c23.vpr :: new.tests_memory_negative_heap_loop_nested_return_leak.c.c23.vpr rc=1 6.0s : Silicon found 1 error in 5.36s:
+  [0] Assert might fail. Assertion (forperm t: Ref [t.tok] :: false) might not hold. (new.tests_memory_negative_heap_loop_nested_return_leak.c.c23.vpr@184.10--184.41)
+tests/memory/negative/heap_loop_return_leak.c.c++20.vpr :: new.tests_memory_negative_heap_loop_return_leak.c.c++20.vpr rc=1 3.8s : Silicon found 1 error in 3.52s:
+  [0] Assert might fail. Assertion (forperm t: Ref [t.tok] :: false) might not hold. (new.tests_memory_negative_heap_loop_return_leak.c.c++20.vpr@84.10--84.41)
+tests/memory/negative/heap_loop_return_leak.c.c23.vpr :: new.tests_memory_negative_heap_loop_return_leak.c.c23.vpr rc=1 2.9s : Silicon found 1 error in 2.64s:
+  [0] Assert might fail. Assertion (forperm t: Ref [t.tok] :: false) might not hold. (new.tests_memory_negative_heap_loop_return_leak.c.c23.vpr@84.10--84.41)
+tests/memory/negative/jump_return_loop_cell_consumed.c.c++20.vpr :: new.tests_memory_negative_jump_return_loop_cell_consumed.c.c++20.vpr rc=1 2.9s : Silicon found 1 error in 2.66s:
+  [0] Assert might fail. Assertion !(perm(v_x__1.v_int) != write || perm(v_x__1.d_int) != write || perm(lvloc(block_of(v_x__1)).lv) != write) might not hold. (new.tests_memory_negative_jump_return_loop_cell_consumed.c.c++20.vpr@10
+tests/memory/negative/jump_return_loop_cell_consumed.c.c23.vpr :: new.tests_memory_negative_jump_return_loop_cell_consumed.c.c23.vpr rc=1 2.2s : Silicon found 1 error in 2.02s:
+  [0] Assert might fail. Assertion !(perm(v_x__1.v_int) != write || perm(v_x__1.d_int) != write || perm(lvloc(block_of(v_x__1)).lv) != write) might not hold. (new.tests_memory_negative_jump_return_loop_cell_consumed.c.c23.vpr@108.
+tests/memory/negative/loop_cell_declared_after_post.c.c++20.vpr :: new.tests_memory_negative_loop_cell_declared_after_post.c.c++20.vpr rc=1 2.3s : Silicon found 1 error in 2.04s:
+  [0] Assert might fail. Assertion res == 3 might not hold. (new.tests_memory_negative_loop_cell_declared_after_post.c.c++20.vpr@102.10--102.18)
+tests/memory/negative/loop_cell_declared_after_post.c.c23.vpr :: new.tests_memory_negative_loop_cell_declared_after_post.c.c23.vpr rc=1 2.1s : Silicon found 1 error in 1.86s:
+  [0] Assert might fail. Assertion (res == 3 ? 1 : 0) != 0 might not hold. (new.tests_memory_negative_loop_cell_declared_after_post.c.c23.vpr@102.10--102.35)
+tests/memory/negative/loop_reassigned_param_return_no_atom.c.c++20.vpr :: new.tests_memory_negative_loop_reassigned_param_return_no_atom.c.c++20.vpr rc=0 2.3s : Silicon finished verification successfully in 2.10s.
+tests/memory/negative/loop_reassigned_param_return_no_atom.c.c23.vpr :: new.tests_memory_negative_loop_reassigned_param_return_no_atom.c.c23.vpr rc=0 2.1s : Silicon finished verification successfully in 1.83s.
+tests/memory/negative/loop_return_owns_consumed.c.c++20.vpr :: new.tests_memory_negative_loop_return_owns_consumed.c.c++20.vpr rc=1 2.5s : Silicon found 1 error in 2.28s:
+  [0] Assert might fail. Assertion perm(p_p__0.v_int) == write might not hold. (new.tests_memory_negative_loop_return_owns_consumed.c.c++20.vpr@109.10--109.37)
+tests/memory/negative/loop_return_owns_consumed.c.c23.vpr :: new.tests_memory_negative_loop_return_owns_consumed.c.c23.vpr rc=1 2.3s : Silicon found 1 error in 2.13s:
+  [0] Assert might fail. Assertion perm(p_p__0.v_int) == write might not hold. (new.tests_memory_negative_loop_return_owns_consumed.c.c23.vpr@109.10--109.37)
+tests/memory/negative/loop_return_param_cell_consumed.c.c++20.vpr :: new.tests_memory_negative_loop_return_param_cell_consumed.c.c++20.vpr rc=1 2.0s : Silicon found 1 error in 1.77s:
+  [0] Assert might fail. Assertion !(perm(v_a__0.v_int) != write || perm(v_a__0.d_int) != write || perm(lvloc(block_of(v_a__0)).lv) != write) might not hold. (new.tests_memory_negative_loop_return_param_cell_consumed.c.c++20.vpr@1
+tests/memory/negative/loop_return_param_cell_consumed.c.c23.vpr :: new.tests_memory_negative_loop_return_param_cell_consumed.c.c23.vpr rc=1 1.9s : Silicon found 1 error in 1.75s:
+  [0] Assert might fail. Assertion !(perm(v_a__0.v_int) != write || perm(v_a__0.d_int) != write || perm(lvloc(block_of(v_a__0)).lv) != write) might not hold. (new.tests_memory_negative_loop_return_param_cell_consumed.c.c23.vpr@109
+tests/memory/negative/own_list_limit_loop_return_frame.c.c++20.vpr :: new.tests_memory_negative_own_list_limit_loop_return_frame.c.c++20.vpr rc=0 3.3s : Silicon finished verification successfully in 3.12s.
+tests/memory/negative/own_list_limit_loop_return_frame.c.c23.vpr :: new.tests_memory_negative_own_list_limit_loop_return_frame.c.c23.vpr rc=0 4.3s : Silicon finished verification successfully in 4.05s.
+tests/memory/negative/own_list_limit_ordinary_loop_return.c.c++20.vpr :: new.tests_memory_negative_own_list_limit_ordinary_loop_return.c.c++20.vpr rc=0 3.9s : Silicon finished verification successfully in 3.64s.
+tests/memory/negative/own_list_limit_ordinary_loop_return.c.c23.vpr :: new.tests_memory_negative_own_list_limit_ordinary_loop_return.c.c23.vpr rc=0 3.6s : Silicon finished verification successfully in 3.36s.
+tests/memory/negative/own_list_loop_handover_then_return_leak.c.c++20.vpr :: new.tests_memory_negative_own_list_loop_handover_then_return_leak.c.c++20.vpr rc=1 4.3s : Silicon found 1 error in 4.05s:
+  [0] Assert might fail. Assertion (forperm t: Ref [t.tok] :: false) might not hold. (new.tests_memory_negative_own_list_loop_handover_then_return_leak.c.c++20.vpr@207.10--207.41)
+tests/memory/negative/own_list_loop_handover_then_return_leak.c.c23.vpr :: new.tests_memory_negative_own_list_loop_handover_then_return_leak.c.c23.vpr rc=1 3.9s : Silicon found 1 error in 3.66s:
+  [0] Assert might fail. Assertion (forperm t: Ref [t.tok] :: false) might not hold. (new.tests_memory_negative_own_list_loop_handover_then_return_leak.c.c23.vpr@207.10--207.41)
+tests/memory/negative/own_list_loop_return_open_leak.c.c++20.vpr :: new.tests_memory_negative_own_list_loop_return_open_leak.c.c++20.vpr rc=1 3.5s : Silicon found 1 error in 3.34s:
+  [0] Assert might fail. Assertion (forperm t: Ref [t.tok] :: false) might not hold. (new.tests_memory_negative_own_list_loop_return_open_leak.c.c++20.vpr@260.10--260.41)
+tests/memory/negative/own_list_loop_return_open_leak.c.c23.vpr :: new.tests_memory_negative_own_list_loop_return_open_leak.c.c23.vpr rc=1 4.5s : Silicon found 1 error in 4.26s:
+  [0] Assert might fail. Assertion (forperm t: Ref [t.tok] :: false) might not hold. (new.tests_memory_negative_own_list_loop_return_open_leak.c.c23.vpr@260.10--260.41)
+tests/memory/negative/own_list_loop_return_two_deep_leak.c.c++20.vpr :: new.tests_memory_negative_own_list_loop_return_two_deep_leak.c.c++20.vpr rc=1 3.1s : Silicon found 1 error in 2.89s:
+  [0] Assert might fail. Assertion (forperm t: Ref [t.tok] :: false) might not hold. (new.tests_memory_negative_own_list_loop_return_two_deep_leak.c.c++20.vpr@197.10--197.41)
+tests/memory/negative/own_list_loop_return_two_deep_leak.c.c23.vpr :: new.tests_memory_negative_own_list_loop_return_two_deep_leak.c.c23.vpr rc=1 5.7s : Silicon found 1 error in 5.49s:
+  [0] Assert might fail. Assertion (forperm t: Ref [t.tok] :: false) might not hold. (new.tests_memory_negative_own_list_loop_return_two_deep_leak.c.c23.vpr@197.10--197.41)
+tests/memory/negative/own_list_site_handover_after_loop_leak.c.c++20.vpr :: new.tests_memory_negative_own_list_site_handover_after_loop_leak.c.c++20.vpr rc=1 8.2s : Silicon found 1 error in 7.69s:
+  [0] Assert might fail. Assertion (forperm t: Ref [t.tok] :: false) might not hold. (new.tests_memory_negative_own_list_site_handover_after_loop_leak.c.c++20.vpr@400.10--400.41)
+tests/memory/negative/own_list_site_handover_after_loop_leak.c.c23.vpr :: new.tests_memory_negative_own_list_site_handover_after_loop_leak.c.c23.vpr rc=1 8.1s : Silicon found 1 error in 7.68s:
+  [0] Assert might fail. Assertion (forperm t: Ref [t.tok] :: false) might not hold. (new.tests_memory_negative_own_list_site_handover_after_loop_leak.c.c23.vpr@400.10--400.41)
+tests/memory/negative/owning_field_loop_local_drop.c.c++20.vpr :: new.tests_memory_negative_owning_field_loop_local_drop.c.c++20.vpr rc=1 4.9s : Silicon found 1 error in 4.62s:
+  [0] Assert might fail. Assertion false might not hold. (new.tests_memory_negative_owning_field_loop_local_drop.c.c++20.vpr@196.14--196.19)
+tests/memory/negative/owning_field_loop_local_drop.c.c23.vpr :: new.tests_memory_negative_owning_field_loop_local_drop.c.c23.vpr rc=1 5.1s : Silicon found 1 error in 4.87s:
+  [0] Assert might fail. Assertion false might not hold. (new.tests_memory_negative_owning_field_loop_local_drop.c.c23.vpr@196.14--196.19)
+tests/memory/negative/owning_field_loop_local_written_drop.c.c++20.vpr :: new.tests_memory_negative_owning_field_loop_local_written_drop.c.c++20.vpr rc=1 4.8s : Silicon found 1 error in 4.54s:
+  [0] Assert might fail. Assertion false might not hold. (new.tests_memory_negative_owning_field_loop_local_written_drop.c.c++20.vpr@199.14--199.19)
+tests/memory/negative/owning_field_loop_local_written_drop.c.c23.vpr :: new.tests_memory_negative_owning_field_loop_local_written_drop.c.c23.vpr rc=1 5.2s : Silicon found 1 error in 4.97s:
+  [0] Assert might fail. Assertion false might not hold. (new.tests_memory_negative_owning_field_loop_local_written_drop.c.c23.vpr@199.14--199.19)
+tests/memory/negative/owning_field_loop_plain_struct_uninit.c.c++20.vpr :: new.tests_memory_negative_owning_field_loop_plain_struct_uninit.c.c++20.vpr rc=1 2.8s : Silicon found 1 error in 2.60s:
+  [0] Assert might fail. Assertion loc(member(v_s__1, 1), 0).d_int might not hold. (new.tests_memory_negative_owning_field_loop_plain_struct_uninit.c.c++20.vpr@145.10--145.41)
+tests/memory/negative/owning_field_loop_plain_struct_uninit.c.c23.vpr :: new.tests_memory_negative_owning_field_loop_plain_struct_uninit.c.c23.vpr rc=1 3.3s : Silicon found 1 error in 3.04s:
+  [0] Assert might fail. Assertion loc(member(v_s__1, 1), 0).d_int might not hold. (new.tests_memory_negative_owning_field_loop_plain_struct_uninit.c.c23.vpr@145.10--145.41)
+tests/memory/negative/owning_field_loop_return_leak.c.c++20.vpr :: new.tests_memory_negative_owning_field_loop_return_leak.c.c++20.vpr rc=1 3.9s : Silicon found 1 error in 3.62s:
+  [0] Assert might fail. Assertion false might not hold. (new.tests_memory_negative_owning_field_loop_return_leak.c.c++20.vpr@284.12--284.17)
+tests/memory/negative/owning_field_loop_return_leak.c.c23.vpr :: new.tests_memory_negative_owning_field_loop_return_leak.c.c23.vpr rc=1 4.0s : Silicon found 1 error in 3.80s:
+  [0] Assert might fail. Assertion false might not hold. (new.tests_memory_negative_owning_field_loop_return_leak.c.c23.vpr@284.12--284.17)
+tests/memory/negative/owning_field_loop_return_nested_leak.c.c++20.vpr :: new.tests_memory_negative_owning_field_loop_return_nested_leak.c.c++20.vpr rc=1 7.3s : Silicon found 1 error in 7.03s:
+  [0] Assert might fail. Assertion false might not hold. (new.tests_memory_negative_owning_field_loop_return_nested_leak.c.c++20.vpr@401.12--401.17)
+tests/memory/negative/owning_field_loop_return_nested_leak.c.c23.vpr :: new.tests_memory_negative_owning_field_loop_return_nested_leak.c.c23.vpr rc=1 7.0s : Silicon found 1 error in 6.64s:
+  [0] Assert might fail. Assertion false might not hold. (new.tests_memory_negative_owning_field_loop_return_nested_leak.c.c23.vpr@401.12--401.17)
+tests/memory/negative/owning_local_break_leak.c.c++20.vpr :: new.tests_memory_negative_owning_local_break_leak.c.c++20.vpr rc=1 3.2s : Silicon found 1 error in 2.98s:
+  [0] Assert might fail. Assertion false might not hold. (new.tests_memory_negative_owning_local_break_leak.c.c++20.vpr@75.16--75.21)
+tests/memory/negative/owning_local_break_leak.c.c23.vpr :: new.tests_memory_negative_owning_local_break_leak.c.c23.vpr rc=1 3.2s : Silicon found 1 error in 2.89s:
+  [0] Assert might fail. Assertion false might not hold. (new.tests_memory_negative_owning_local_break_leak.c.c23.vpr@75.16--75.21)
+tests/memory/negative/owning_local_continue_leak.c.c++20.vpr :: new.tests_memory_negative_owning_local_continue_leak.c.c++20.vpr rc=1 2.5s : Silicon found 1 error in 2.25s:
+  [0] Assert might fail. Assertion false might not hold. (new.tests_memory_negative_owning_local_continue_leak.c.c++20.vpr@77.16--77.21)
+tests/memory/negative/owning_local_continue_leak.c.c23.vpr :: new.tests_memory_negative_owning_local_continue_leak.c.c23.vpr rc=1 3.0s : Silicon found 1 error in 2.72s:
+  [0] Assert might fail. Assertion false might not hold. (new.tests_memory_negative_owning_local_continue_leak.c.c23.vpr@77.16--77.21)
+tests/memory/negative/ptr_spec_mut_range_offset_loop_read_holder_wrong.c.c++20.vpr :: new.tests_memory_negative_ptr_spec_mut_range_offset_loop_read_holder_wrong.c.c++20.vpr rc=1 3.2s : Silicon found 1 error in 2.98s:
+  [0] Loop invariant 1 <= v_i__3 && v_i__3 <= v_n__1 + 1 && (block_of(loc(block_of(v_p__0), offset_of(v_p__0) + 1)) == block_of(p_p__0) && offset_of(p_p__0) + 1 <= offset_of(loc(block_of(v_p__0), offset_of(v_p__0) + 1)) && offset_
+tests/memory/negative/ptr_spec_mut_range_offset_loop_read_holder_wrong.c.c23.vpr :: new.tests_memory_negative_ptr_spec_mut_range_offset_loop_read_holder_wrong.c.c23.vpr rc=1 3.4s : Silicon found 1 error in 3.15s:
+  [0] Loop invariant (((1 <= v_i__3 ? 1 : 0) != 0 && (v_i__3 <= v_n__1 + 1 ? 1 : 0) != 0 ? 1 : 0) != 0 && ((block_of(loc(block_of(v_p__0), offset_of(v_p__0) + 1)) == block_of(p_p__0) && offset_of(p_p__0) + 1 <= offset_of(loc(block
+tests/memory/negative/ptr_spec_range_offset_loop_invariant_wrong.c.c++20.vpr :: new.tests_memory_negative_ptr_spec_range_offset_loop_invariant_wrong.c.c++20.vpr rc=1 2.8s : Silicon found 1 error in 2.58s:
+  [0] Assert might fail. Assertion 1 <= v_i__3 && v_i__3 <= v_n__1 + 1 ==> block_of(loc(block_of(v_p__0), offset_of(v_p__0) + 0)) == block_of(p_p__0) && offset_of(p_p__0) + 1 <= offset_of(loc(block_of(v_p__0), offset_of(v_p__0) + 
+tests/memory/negative/ptr_spec_range_offset_loop_invariant_wrong.c.c23.vpr :: new.tests_memory_negative_ptr_spec_range_offset_loop_invariant_wrong.c.c23.vpr rc=1 3.9s : Silicon found 1 error in 3.67s:
+  [0] Assert might fail. Assertion ((1 <= v_i__3 ? 1 : 0) != 0 && (v_i__3 <= v_n__1 + 1 ? 1 : 0) != 0 ? 1 : 0) != 0 ==> block_of(loc(block_of(v_p__0), offset_of(v_p__0) + 0)) == block_of(p_p__0) && offset_of(p_p__0) + 1 <= offset_
+tests/memory/negative/range_loop_element_unframed.c.c++20.vpr :: new.tests_memory_negative_range_loop_element_unframed.c.c++20.vpr rc=1 3.9s : Silicon found 2 errors in 3.65s:
+  [0] Loop invariant 0 <= v_i__2 && v_i__2 <= v_n__1 && (v_i__2 == 0 || (block_of(loc(block_of(v_p__0), offset_of(v_p__0) + v_i__2)) == block_of(p_p__0) && offset_of(p_p__0) <= offset_of(loc(block_of(v_p__0), offset_of(v_p__0) + v
+  [1] Assert might fail. Assertion 0 <= v_i__2 && v_i__2 <= v_n__1 && !(v_i__2 == 0) ==> block_of(loc(block_of(v_p__0), offset_of(v_p__0) + v_i__2)) == block_of(p_p__0) && offset_of(p_p__0) <= offset_of(loc(block_of(v_p__0), offse
+tests/memory/negative/range_loop_element_unframed.c.c23.vpr :: new.tests_memory_negative_range_loop_element_unframed.c.c23.vpr rc=1 3.7s : Silicon found 2 errors in 3.45s:
+  [0] Loop invariant (((0 <= v_i__2 ? 1 : 0) != 0 && (v_i__2 <= v_n__1 ? 1 : 0) != 0 ? 1 : 0) != 0 && ((v_i__2 == 0 ? 1 : 0) != 0 || ((block_of(loc(block_of(v_p__0), offset_of(v_p__0) + v_i__2)) == block_of(p_p__0) && offset_of(p_
+  [1] Assert might fail. Assertion ((0 <= v_i__2 ? 1 : 0) != 0 && (v_i__2 <= v_n__1 ? 1 : 0) != 0 ? 1 : 0) != 0 && !((v_i__2 == 0 ? 1 : 0) != 0) ==> block_of(loc(block_of(v_p__0), offset_of(v_p__0) + v_i__2)) == block_of(p_p__0) &
+tests/memory/negative/range_loop_search_post.c.c++20.vpr :: new.tests_memory_negative_range_loop_search_post.c.c++20.vpr rc=1 2.7s : Silicon found 1 error in 2.43s:
+  [0] Assert might fail. Assertion res == -1 || 0 <= res && res < p_n__1 && (block_of(loc(block_of(p_p__0), offset_of(p_p__0) + res)) == block_of(p_p__0) && offset_of(p_p__0) <= offset_of(loc(block_of(p_p__0), offset_of(p_p__0) + 
+tests/memory/negative/range_loop_search_post.c.c23.vpr :: new.tests_memory_negative_range_loop_search_post.c.c23.vpr rc=1 3.5s : Silicon found 1 error in 3.26s:
+  [0] Assert might fail. Assertion (res == -1 ? 1 : 0) != 0 || ((0 <= res ? 1 : 0) != 0 && (res < p_n__1 ? 1 : 0) != 0 ? 1 : 0) != 0 && (block_of(loc(block_of(p_p__0), offset_of(p_p__0) + res)) == block_of(p_p__0) && offset_of(p_p
+tests/memory/negative/struct_literal_object_after_iteration.c.c23.vpr :: new.tests_memory_negative_struct_literal_object_after_iteration.c.c23.vpr rc=1 4.0s : Silicon found 1 error in 3.67s:
+  [0] Assert might fail. Assertion (v_i__1 > 0 ? 1 : 0) != 0 ==> v_p__0 != null ==> perm(lvloc(block_of(v_p__0)).lv) > none might not hold. (new.tests_memory_negative_struct_literal_object_after_iteration.c.c23.vpr@87.12--87.110)
+tests/memory/own_list_loop_handover_then_return.c.c++20.vpr :: new.tests_memory_own_list_loop_handover_then_return.c.c++20.vpr rc=0 4.3s : Silicon finished verification successfully in 3.97s.
+tests/memory/own_list_loop_handover_then_return.c.c23.vpr :: new.tests_memory_own_list_loop_handover_then_return.c.c23.vpr rc=0 5.5s : Silicon finished verification successfully in 5.22s.
+tests/memory/own_list_loop_return_two_deep.c.c++20.vpr :: new.tests_memory_own_list_loop_return_two_deep.c.c++20.vpr rc=0 3.8s : Silicon finished verification successfully in 3.59s.
+tests/memory/own_list_loop_return_two_deep.c.c23.vpr :: new.tests_memory_own_list_loop_return_two_deep.c.c23.vpr rc=0 5.0s : Silicon finished verification successfully in 4.72s.
+tests/memory/own_list_site_handover_after_loop.c.c++20.vpr :: new.tests_memory_own_list_site_handover_after_loop.c.c++20.vpr rc=0 7.5s : Silicon finished verification successfully in 7.14s.
+tests/memory/own_list_site_handover_after_loop.c.c23.vpr :: new.tests_memory_own_list_site_handover_after_loop.c.c23.vpr rc=0 7.8s : Silicon finished verification successfully in 7.45s.
+tests/memory/owning_field_loop_local.c.c++20.vpr :: new.tests_memory_owning_field_loop_local.c.c++20.vpr rc=0 7.0s : Silicon finished verification successfully in 6.73s.
+tests/memory/owning_field_loop_local.c.c23.vpr :: new.tests_memory_owning_field_loop_local.c.c23.vpr rc=0 12.8s : Silicon finished verification successfully in 12.41s.
+tests/memory/owning_field_loop_local_written.c.c++20.vpr :: new.tests_memory_owning_field_loop_local_written.c.c++20.vpr rc=0 9.4s : Silicon finished verification successfully in 8.98s.
+tests/memory/owning_field_loop_local_written.c.c23.vpr :: new.tests_memory_owning_field_loop_local_written.c.c23.vpr rc=0 9.4s : Silicon finished verification successfully in 9.05s.
+tests/memory/owning_field_loop_plain_struct_return.c.c++20.vpr :: new.tests_memory_owning_field_loop_plain_struct_return.c.c++20.vpr rc=0 4.2s : Silicon finished verification successfully in 3.79s.
+tests/memory/owning_field_loop_plain_struct_return.c.c23.vpr :: new.tests_memory_owning_field_loop_plain_struct_return.c.c23.vpr rc=0 3.6s : Silicon finished verification successfully in 3.29s.
+tests/memory/owning_field_loop_return_nested.c.c++20.vpr :: new.tests_memory_owning_field_loop_return_nested.c.c++20.vpr rc=0 4.2s : Silicon finished verification successfully in 3.99s.
+tests/memory/owning_field_loop_return_nested.c.c23.vpr :: new.tests_memory_owning_field_loop_return_nested.c.c23.vpr rc=0 3.4s : Silicon finished verification successfully in 3.14s.
+tests/memory/owning_field_loop_return_noname.c.c++20.vpr :: new.tests_memory_owning_field_loop_return_noname.c.c++20.vpr rc=0 3.4s : Silicon finished verification successfully in 3.09s.
+tests/memory/owning_field_loop_return_noname.c.c23.vpr :: new.tests_memory_owning_field_loop_return_noname.c.c23.vpr rc=0 3.4s : Silicon finished verification successfully in 3.17s.
+tests/memory/owning_local_exits.c.c++20.vpr :: new.tests_memory_owning_local_exits.c.c++20.vpr rc=0 3.4s : Silicon finished verification successfully in 3.11s.
+tests/memory/owning_local_exits.c.c23.vpr :: new.tests_memory_owning_local_exits.c.c23.vpr rc=0 4.6s : Silicon finished verification successfully in 4.25s.
+tests/memory/ptr_spec_range_offset_loop.c.c++20.vpr :: new.tests_memory_ptr_spec_range_offset_loop.c.c++20.vpr rc=0 6.7s : Silicon finished verification successfully in 6.31s.
+tests/memory/ptr_spec_range_offset_loop.c.c23.vpr :: new.tests_memory_ptr_spec_range_offset_loop.c.c23.vpr rc=0 6.2s : Silicon finished verification successfully in 5.91s.
+tests/memory/range_loop_element_clauses.c.c++20.vpr :: new.tests_memory_range_loop_element_clauses.c.c++20.vpr rc=0 4.6s : Silicon finished verification successfully in 4.37s.
+tests/memory/range_loop_element_clauses.c.c23.vpr :: new.tests_memory_range_loop_element_clauses.c.c23.vpr rc=0 5.1s : Silicon finished verification successfully in 4.76s.
+tests/memory/range_loop_search.c.c++20.vpr :: new.tests_memory_range_loop_search.c.c++20.vpr rc=0 3.5s : Silicon finished verification successfully in 3.23s.
+tests/memory/range_loop_search.c.c23.vpr :: new.tests_memory_range_loop_search.c.c23.vpr rc=0 4.2s : Silicon finished verification successfully in 3.94s.
+tests/scalar/measure_loop_return.c.c++20.vpr :: new.tests_scalar_measure_loop_return.c.c++20.vpr rc=0 3.6s : Silicon finished verification successfully in 3.20s.
+tests/scalar/measure_loop_return.c.c23.vpr :: new.tests_scalar_measure_loop_return.c.c23.vpr rc=0 2.9s : Silicon finished verification successfully in 2.63s.
+tests/scalar/negative/measure_loop_return_not_decreasing.c.c++20.vpr :: new.tests_scalar_negative_measure_loop_return_not_decreasing.c.c++20.vpr rc=1 3.2s : Silicon found 1 error in 2.87s:
+  [0] Loop might not terminate. Termination measure might not decrease or might not be bounded. (new.tests_scalar_negative_measure_loop_return_not_decreasing.c.c++20.vpr@18.15--18.30)
+tests/scalar/negative/measure_loop_return_not_decreasing.c.c23.vpr :: new.tests_scalar_negative_measure_loop_return_not_decreasing.c.c23.vpr rc=1 2.8s : Silicon found 1 error in 2.44s:
+  [0] Loop might not terminate. Termination measure might not decrease or might not be bounded. (new.tests_scalar_negative_measure_loop_return_not_decreasing.c.c23.vpr@18.15--18.30)
+DONE
