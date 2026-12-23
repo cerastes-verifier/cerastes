@@ -1,38 +1,38 @@
-# Handoff after the merge of M4.6 into `main` (2026-12-22): M4.6 is closed; S16 session 1 is running; M4.7 session 4 is next, from its Merge M
+# Handoff after the planning of M5b (2026-12-23): M5b session 1 is next, in a worktree of its own; S16 session 2 and M4.7 session 4 are running on their branches
 
 **Who reads this:** every session, all of it, after `CLAUDE.md`. It is kept short on purpose (owner, 2026-12-04: at
 most 250 lines; it holds the state, the next session's first steps, the owner's steps and the open owner questions).
 Everything else is in `internal/notes/` (`internal/notes/README.md` lists the files), `internal/questions.md` (every
 settled question) and in git. A session adds nothing here but its own state, steps and open questions.
 
-**This file is `main`'s.** `main` holds S11, the planning of S16 and, since the merge of 2026-12-22, **M4.6** (sessions 10 and 11 were its last).
-Two rows are on branches of their own, neither merged: **S16** (branch `s16`, worktree `.claude/worktrees/s16`, session 1 running) and **M4.7** (branch
-`m4.7`, worktree `.claude/worktrees/m4.7`, session 3 closed; `git show m4.7:internal/handoff.md`). **Both merge this `main` before their next full
-check** (their "Merge M"; M4.7's was waiting for this merge).
+**This file is `main`'s.** `main` holds S11, M4.6 (closed), and the plannings of S16 and M5b. Three rows are on branches of their own, none merged:
+- **M5b** (branch `m5b`, worktree `.claude/worktrees/m5b`, cut from this planning's commit): **session 1 is next** (§3).
+- **S16** (branch `s16`, worktree `.claude/worktrees/s16`): session 1 was ended by the owner after its Commit 1; session 2 was running at the
+  planning (`git show s16:internal/handoff.md`).
+- **M4.7** (branch `m4.7`, worktree `.claude/worktrees/m4.7`): session 4 was running at the planning, its Merge M of this `main` done
+  (`b0b4fb58`; `git show m4.7:internal/handoff.md`).
 
-**M4.6's sessions 10 and 11:** cerastes verifies the program its front end (EDG) reads; the user runs the one gcc or clang reads. Where the two differ, a wrong
-program could verify. A verified file now may read no configuration macro (`config_macro_read`, question 667), and its text may not be one that the
-three read or evaluate differently (`ambiguous_source_text`, questions 679 and 683).
-
-**S16** (planned 2026-12-22; `.claude/plans/s16-leak-receiver-lend.md`; one session, likely two) builds three fixes
-older than the rows that found them, in three lanes that run at once:
-- **A, question 727 (unsound today):** a caller that drops a block handed back by a function without a body, beside
-  an `owning` parameter of the same type, is reported as verified. The dropped clause is kept on both sides (your
-  answer 781): in the contract of a function without a body, and in the return rows of a function with one.
-- **B, question 763 (fail closed):** a loop beside a structure pointer that may be null reports a false `permission`.
-  S11's null test goes to the receiver disjointness; the Viper of about 122 programs changes.
-- **C, question 671 (fail closed):** some wrong programs outside the suite end in the internal check instead of
-  `permission`. Your (b), both halves (answer 780): the predicate half is built; the provable-alias half is designed
-  with the advisor and built only if a static test is found, else parked.
+**M5b** (planned 2026-12-22/23; `.claude/plans/m5b-edg-fork.md`; three fork sessions, likely four, then the pin move) works in the EDG fork, not in
+cerastes: **no cerastes code, test, page or pin changes in its three fork sessions**, which is why it runs beside S16 and M4.7.
+- **Session 1:** upstream's `main` merged into the fork's `cerastes` (50 commits since the merge of 2026-12-06; that merge and the two series'
+  merges are audited as merges for the first time); the three `GH-postfunc-subst-error` mismatches settled; fork commit R (a lambda in a
+  registered attribute's argument whose rescan fails is always the substitution error) and fork commit Q (`RAF_FIRST_DECLARATION`, for
+  `predicate` and `pure`); EDG's suites on the box.
+- **Session 2:** preprocessing events (`__COUNTER__`, `_Pragma`), the attribute-declaration rules, the `#if` wrap diagnostic, two EDG bug drafts.
+- **Session 3:** spec-only routines in overload resolution, the C order rule, the 32-bit measure, the close of the fork half.
+- **Every session, Part E:** cerastes built against the fork's tip on the box and compared with the pin's build; the list of differences is
+  what the pin move's planning gives the owner as its flips (`internal/notes/m5b.md`).
+- **The pin move** (your answer 1001: right after M4.7 is in `main`, before M4.8, S10, M5.0 and M5a) gets a short planning session of its own.
 
 **A session that merges `main` expects exactly these older programs to change their Viper for S11:**
 `internal/pending/s11/s1/va-list.txt` (38), `vb-list.txt` (52), and the self-test cases of `va-selftest.txt` and
-`vb-selftest.txt`. **M4.6's sessions 10 and 11 change no Viper:** they refuse more. A test newly refused by one of the two
-diagnostics is a finding for the owner, fail closed. S16's close adds its own lists.
+`vb-selftest.txt`. **M4.6's sessions 10 and 11 change no Viper:** they refuse more (`config_macro_read`, question 667;
+`ambiguous_source_text`, questions 679 and 683). A test newly refused by one of the two diagnostics is a finding for the owner, fail
+closed. S16's close adds its own lists. **The planning of M5b changes documents only.**
 
 ## 1. State
 
-- **Git.** `main` = `47dbeef2` (the planning of S16) merged with `f399732b` (M4.6's close). Six documents conflicted, no code.
+- **Git.** `main` = the planning of M5b (documents only) on `ff30f999` (`47dbeef2`, the planning of S16, merged with `f399732b`, M4.6's close).
 - **The merged tree:** built; every test's Viper regenerated (12,904 programs): it differs from M4.6's build in 151 tests, all of them S11's (listed or
   added by it), and in those it is byte-identical to `main`'s build. The VIR self-test's 4,838 cases are byte-identical to `main`'s; the driver
   self-test's 961 checks pass; the 5,063 rejection runs give the same tags, lines and texts as M4.6's build; the lint stage's checks pass. Silicon did not run again: every program was
@@ -45,25 +45,34 @@ diagnostics is a finding for the owner, fail closed. S16's close adds its own li
   `e11f7819`; open and untouched: a 600 s Silicon timeout of `tests/viper-smoke/memory/s61_c_memcmp_vacuity_fail.vpr` on
   macOS, a JVM warning line in `comma_for.c`'s output, a package mirror's 403). Not read: S11's push run 51067152825 (failed)
   and the nightly 51086830365.
-- **Pins:** EDG `f6ef17b29e`, Silicon `6b540aa45e`, vlibc `3e4d20f`: unchanged.
+- **Pins:** EDG `f6ef17b29e` (the branch `m4.7` pins `0fb5ec0fc8`), Silicon `6b540aa45e`, vlibc `3e4d20f`: unchanged.
+- **The EDG fork:** `cerastes` = `c7c4769bca`, pushed: the upstream merge of 2026-12-06 (`7d987c9fcd`), the ghost series and M4.7's typedef
+  series; both pins are its ancestors. Upstream's `main` was `5f9fcbce53` on 2026-12-22. The clone is
+  `/home/matt/Documents/cerastes/edg-compiler` (`~/Documents/compiler` links to it); it has no remote for upstream yet (M5b's Step 0 adds one,
+  with its push address disabled); its worktree `m4.7-fork` is M4.7's.
 - **Machines.** M4.6's session left no process, container or zombie on either machine; the box's lane `~/cerastes-e1e2/base`
   stays at `72ca8497` with its build. The main checkout's `build/` is of 2026-12-06: stale, not used.
 - **What M4.6's session 11 left:** decision 0074 item 18, "The rule for them"; decision 0011 item 4's last sub-item, (a) to (j);
   `verifying.adoc`, two new sections; `internal/questions.md` "M4.6 session 11"; `internal/notes/m4.6.md`, `m8.md`, `process.md`;
   `internal/pending/m4.6/s11/` (reports, audits, the comparison's tools, `status-details.md`, the full check's log).
-- **What S16's planning left:** the plan; `internal/pending/s16/planning/cold-read.md`; `internal/questions.md`, "The
-  planning of S16" (780 to 785); `plan.md`'s row 10.
+- **What M5b's planning left:** the plan; `internal/pending/m5b/planning/cold-read.md` (with what the plan did with each finding);
+  `internal/notes/m5b.md` ("The planning's facts"); `internal/questions.md`, "The planning of M5b" (1000 to 1009); `plan.md`'s M5b row and
+  the paragraph "Row 11, M5b's pin move" under M4's order. Nothing was built or run; nothing was made on the box.
 
 ## 2. Owner steps
 
-1. **Start M4.7 session 4** when you like: its handoff's §3 (it starts with Merge M).
-2. **M4.7's question numbers:** S11 took 750 to 772 and S16 takes 780 to 799, so M4.7 goes on from 800 once it passes 749.
-3. **Review** `internal/questions.md`: "M4.6 session 11" (682, built after 15 minutes without your answer; with the advisor, the
-   exact form of question 679's rule and the shapes beyond your list; by the orchestrator, the changed check of question 681's
-   test: same error, line and category), and "The planning of S16", 782 to 785 (settled by the planner).
-4. **File** `internal/edg_bugs/0024` upstream when you like. It blocks nothing: cerastes refuses the text. `internal/notes/m8.md`
-   lists nine more EDG differences, not checked on upstream main.
-5. **Remove** the worktree `.claude/worktrees/m4.6` and the branch `m4.6` when you like: `main` holds them.
+1. **Start M5b session 1** when you like: `cd /home/matt/Documents/cerastes/cerastes/.claude/worktrees/m5b && claude --agent orchestrator
+   --model opus --effort xhigh`, first message `M5b, session 1 (.claude/plans/m5b-edg-fork.md)`. It may start while S16 and M4.7 run: it
+   waits by itself while another session's full check is on the box.
+2. **After each M5b session:** push the fork when the session asks (`git -C ~/Documents/compiler push cerastes-verifier cerastes`) and
+   merge `m5b` into `main` (documents only).
+3. **When M4.7 is in `main`:** a planning session for M5b's pin move (your answer 1001), from `internal/notes/m5b.md`.
+4. **Review** `internal/questions.md`: "The planning of M5b", 1004 to 1009 and its last two items (settled by the planner); "M4.6
+   session 11" (682, built after 15 minutes without your answer; with the advisor, the exact form of question 679's rule and the shapes
+   beyond your list; by the orchestrator, the changed check of question 681's test); "The planning of S16", 782 to 785.
+5. **File** `internal/edg_bugs/0024` upstream when you like. It blocks nothing: cerastes refuses the text. `internal/notes/m8.md`
+   lists nine more EDG differences, not checked on upstream main. M5b's session 2 runs 0023's and 0024's reproducers again on the new
+   upstream and drafts up to two more.
 6. **When you like, a side session: the parallel lint** (your request of 2026-12-19; `git show
    119d3d93:internal/handoff.md`, §3, last item, and M4.6's handoff).
 
@@ -76,18 +85,19 @@ diagnostics is a finding for the owner, fail closed. S16's close adds its own li
 - **Carried should-fix items of M4.6** (none unsound): `git show f399732b:internal/handoff.md`, §3 (the parked macOS pins, the page's
   list of the 213 configuration macros against the table, `--help`'s `-U`, a header's two errors, session 9's items).
 
-S16 session 1 (running) started from this list:
+**M5b session 1** (`.claude/plans/m5b-edg-fork.md`, §0 and §3):
 
-- **Read** the plan (all of it), this file (§4 binds), and the record items the plan's §0 lists (about 85 KB in all).
-- **Who else is live:** `pgrep -af 'agent orchestrator'` with each `/proc/<pid>/cwd`; the plan's §0 gives the shares
-  of the machine by it. **Never `cd` into another session's worktree.**
-- **Step 0** (the plan's §3): edg-backend's bootstrap, baseline and frozen binaries (the base, and `3ed5d389^` for
-  table T-C1) while the three il-analysts read for tables T-A, T-B, T-C1 and T-C2; then Commit R (records 0055 item
-  3 and 0065 item 19d, the advisor first), the three lane worktrees from it, and the lanes.
-- **Lane A first** on every shared resource: it is the unsound one. **Lane C's code only behind its gate** (its
-  tables settled by hour 4.5, no compaction); otherwise it is session 2.
-- **The tools** of `internal/pending/s11/s1/tools/` and `internal/pending/m4.6/s9/tools/` name other worktrees:
-  copies with this worktree's paths, never the originals.
+- **Read** the plan (all of it), this file (§4 binds), `internal/notes/m5b.md`, and what the plan's §0 lists
+  (`internal/notes/m5.md` 87 to 157 and 216 to 251, `internal/notes/side-sessions.md` 59 to 122, the upstream draft's §5.12 and §5.14):
+  98 KB in all, measured.
+- **Who else is live:** `pgrep -af 'agent orchestrator'` with each `/proc/<pid>/cwd`; the plan's §0 gives this session's share of the
+  machine by it (no Silicon, no `run_tests.py`, two EDG builds at `-j 8`). **Never `cd` into another worktree**, the fork's included.
+- **Step 0** (the plan's §3): the state log; the box's state; the remote `edgcpp` with its push address disabled, and the fetch (if
+  upstream's tip is no longer `5f9fcbce53`, merge the tip found and say so); the three fork worktrees under `.claude/worktrees/`; the
+  tools' copies with this machine's paths. Then at once: edg-fork-m (run U, the merge), edg-fork-r, edg-fork-q, the il-analyst (table
+  T-U) and Audit M1.
+- **The box:** `docker ps`, `uptime` and `free -g` before every run; nothing of ours beside a container named `*-check`.
+- **Never cut:** the merge with Audits M1 and M2, table T-U, Part E at the merge. What moves to session 2 first is in the plan's §3.
 
 ## 4. Rules for every session
 
@@ -111,6 +121,10 @@ S16 session 1 (running) started from this list:
   GB). The watchdog in `internal/pending/m4.6/s3/` (`watchdog.sh`) kills orphaned provers: start one per session
   (its argument is its life in seconds: a session that spans days restarts it; session 9's ended unnoticed),
   stop it at the close.
+- **The machines since 2026-12-22** (the owner moved the work to a new workstation; this bullet wins over every older number, in
+  this file and in the plans): *this workstation* (32 threads, 58 GB, `/home/matt`; read `/home/mborland` as `/home/matt`): at most **20
+  concurrent verifier runs across all sessions and agents together, or 10 `strcmp`-heavy ones**. *The old computer*
+  (`mborland@192.168.1.167`): **not used** (it crashed again at the start of the load test of 2026-12-22). *The box* as before.
 - **Pre-approved** (owner): a session may retire or re-expect exactly the rejection pins its plan lists (its "Flips"),
   and no others; a pin whose construct stays rejected keeps its `expect:` line. A new test's `expect:` line may be
   corrected after its first run, each listed in the status entry (question 160).
@@ -143,7 +157,8 @@ S16 session 1 (running) started from this list:
 - **The EDG fork:** edited only in a worktree of `~/Documents/compiler` (the clone's own checkout is the owner's); a
   build against it with `CERASTES_EDG_SRC` only in a cerastes worktree of its own; the EDG suites on the box by
   `internal/notes/side-sessions.md` lines 59 to 125, never beside a box full check; never rebase or force-push; the
-  upstream merge is M5b's (question 579); the owner pushes. An EDG change in a side session is a stop.
+  upstream merge and every fork rule still owed are M5b's (questions 579 and 1000; its plan); the owner pushes; nothing is
+  ever pushed or filed upstream. An EDG change in any other session is a stop.
 - **vlibc:** edited only in its working clone `/home/mborland/Documents/cerastes/vlibc`, by one owner at a time; a
   build against an unpinned vlibc with `CERASTES_VLIBC_SRC` only in a cerastes worktree of its own; commits local and
   without attribution; the owner pushes vlibc before a cerastes commit that pins it (`scripts/vlibc_tree.py check`).
@@ -174,7 +189,9 @@ S16 session 1 (running) started from this list:
 `internal/notes/m8.md` (its last blocks, "From M4.6 session 11" and "From S11", the newest), `internal/notes/s14.md`, `s15.md`, `m4.8.md`,
 `s12.md`, `s13.md`, `s9.md`, `m5.md`, `m4.5f3.md`. M4.6's "Not built" list with its homes is record 0075's; what
 M4.7 carries is in its branch's handoff. On `main`'s code:
-- **S16's three** (above): 727 unsound; 763 and 671 fail closed.
+- **What S16 closes on its branch, still open on `main`'s code:** questions 727 and 792, **unsound** (727: a caller that drops a
+  block handed back by a function without a body, beside an `owning` parameter of the same type, verifies; 792:
+  `git show s16:internal/handoff.md`); 763 and 671, fail closed.
 - **Unsound in principle, stated:** two files can hold one `static` structure (question 726, found by M4.7: the page
   is M4.7 session 3's, the fix M6's contract manifest).
 - **The two readings of a program** (decisions 0074 item 18 and 0011 item 4; **unsound in principle, no known case**): the refusals rest on a table of how the three compilers
@@ -204,22 +221,24 @@ M4.7 carries is in its branch's handoff. On `main`'s code:
 ## 6. Process notes
 
 `internal/notes/process.md`. From M4.6 session 11: test a rule about text against a generated comparison before its code
-exists, and write it as what is accepted. From S16's planning: [`main`'s handoff can list questions that an unmerged branch has
-already settled (671 and 672 here): before planning on a handoff's §8, read `internal/questions.md` of every live
-branch]; [a `cd` into another worktree in one Bash call moves the whole session there: `git -C` and absolute paths
-only]; [the cold read found the one unsound point of the plan (a clause kept for a declaration that no body
-proves): ask every rule that hands a caller something "who proved it, in the other file?"].
+exists, and write it as what is accepted. From S16's planning: [before planning on a handoff's §8, read `internal/questions.md`
+of every live branch]; [a `cd` into another worktree in one Bash call moves the whole session there: `git -C` and absolute
+paths only]; [ask every rule that hands a caller something "who proved it, in the other file?"]. From M5b's planning: [a
+table row added beside a row that a live branch edits makes that branch's merge conflict: `git diff -U0 main <branch> --
+plan.md` first, and write away from its lines]; [the cold read found two holes by asking of each interface "can its reader
+decide what the rule needs from what it is given?"]; [a file list from GitHub's compare stops at 300 files: check that it
+covers the directory you read it for]; [line numbers from memory were wrong twice: cite a line only after reading it].
 
 ## 7. Acceptance
 
-M4.6 is closed. S16's, by its plan's §7: Commit R; Commit 1 (lane A: the leak reported, the body's side proved, V-A exact, Audit A
-passed); Commit 2 (lane B: the pinned false alarm verifies, V-B exact, the Memory page without the limit, Audit B
-passed); Commit 3 in this session or the next (lane C); the full check green once after the last code change; the
-notes for M4.7's merge; the cleanup on every machine; the status entry (60 lines at most) and this file (250 lines
-at most).
+M5b session 1's, by its plan's §9: the fork's local `cerastes` = the merge, its fix-ups, R and Q, and the owner asked to push; run T
+shows run U's differences only; Audits M1, M2, R and Q passed or their open items pinned with homes; both pins are ancestors of the tip;
+Part E's lists in `internal/notes/m5b.md`; `internal/pending/m5b/record-drafts.md`; the clone's own checkout and `m4.7-fork`
+untouched; no attribution trailer on any fork commit; the cleanup on this workstation and the box; the status entry (60 lines at most)
+and this file (250 lines at most). No `scripts/check.sh`: no cerastes code changes. S16's and M4.7's are in their branches' handoffs.
 
 ## 8. Questions for the owner
 
-None is open. M4.6's last, 683, was answered on 2026-12-22: (a), keep all the refusals. The planning's two were answered in its dialog (780: question 671 is (b), both halves; 781: lane A
-builds both sides); `internal/questions.md`, "The planning of S16", has them with your answers of 2026-12-22 to 671,
-672, 727 and 763.
+None is open. The planning of M5b asked four in its dialog (1000: M5b builds everything owed; 1001: the pin moves right after M4.7
+merges; 1002: the three mismatches, a fix first, else re-recorded with the advisor; 1003: the 32-bit configurations are measured only);
+`internal/questions.md`, "The planning of M5b", has them in full. M4.6's last, 683, was answered on 2026-12-22: (a), keep all the refusals.
