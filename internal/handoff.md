@@ -63,7 +63,7 @@ questions). Everything else is in `internal/notes/` (`internal/notes/README.md` 
   concurrent verifier runs across all sessions and agents together, or 10 `strcmp`-heavy ones**. **The count does not bound the memory:** one Silicon JVM may
   take 14.7 GB (a quarter of the RAM), and four of M4.7's at 12 to 14 GB each got this machine an out-of-memory kill on 2026-12-23 at 03:25Z, which took that session
   down: run a batch of large programs inside a memory-limited slice (`internal/pending/m4.7/s5/tools/memrun`: 34 GB for a session, 12 GB a run, no swap; give each session its own slice name). *The old computer*
-  (`mborland@192.168.1.167`; 16 threads, 31 GB): **available again** (owner, 2026-12-23: reinstalled, passed a one-hour load test, bootstrapped in
+  (`mborland@192.168.1.167`; 16 threads, 31 GB): **down: M5b's session reports that it died under load on 2026-12-23 at 19:51Z, and it did not answer at 20:03Z (ssh, ping); do not plan on it until it is looked at.** Before that (owner, 2026-12-23: reinstalled, passed a one-hour load test, bootstrapped in
   `~/cerastes-lanes/base`), at most 12 concurrent verifier runs, or 5 heavy, over all workers together. **Workers synchronize among themselves by
   checking its load, as on the box**: `uptime`, `free -g`, `pgrep -c java`, `docker ps` before a run and again a minute into it (the later one backs
   off), a memory limit on every run, a lane of one's own (`~/cerastes-lanes/<session>`). The cause of its resets was not found: compare
