@@ -1,0 +1,1 @@
+Added and hooked (build 35906ea0): `fnptr_ct_reject_side_effect.c`, `fnptr_ct_reject_old.c` (L9, both modes; `old` is reported only on a used type, as on a declared function) and `fnptr_ct_forall.c` with three `error` twins (encode in both modes, lint 8/8 clean, gcc/clang `-Werror`, no Silicon); headers 11518/11518.

@@ -125,8 +125,8 @@ checked yet: the front end keeps nothing of it, so cerastes accepts it whatever 
 A contract is a list of `requires` and `ensures` annotations on a function,
 member function, constructor or destructor. They are written after the
 parameter list, and after any `const`, `&` or `noexcept` that follows it. They
-may not be written on a variable, a class, a typedef, a lambda or a function
-pointer.
+may not be written on a variable, a class, a lambda or a function pointer. A typedef
+of a function type may carry them (<<function-types>>).
 
 === requires
 
@@ -355,6 +355,74 @@ It is reported at the specialization. Write the specialization at namespace scop
 ----
 include::example$annotations/errors/in_class_specialization.cpp[tag=bad]
 ----
+
+[#function-types]
+=== Contracts on function types
+
+A typedef of a function type may carry a contract, written after its parameter list as a function's is. A pointer
+to that type then says what a call through it may assume and what it needs, whichever function it points to:
+
+[source,c]
+----
+include::example$annotations/function_type.c[tag=type]
+----
+
+A call through the pointer is checked like a call of a function with that contract. The caller must meet the type's
+`requires`, it knows the type's `ensures` afterwards, and it must know that the pointer is not null:
+
+[source,c]
+----
+include::example$annotations/function_type.c[tag=call]
+----
+
+Nothing is written about the pointer but `keep != NULL`. The place where a function becomes such a pointer is where
+cerastes proves that the function meets the type: it may ask for no more than the type's `requires` grants, and it must
+give what the type's `ensures` promises.
+
+[source,c]
+----
+include::example$annotations/function_type.c[tag=convert]
+----
+
+A function that does not is reported there, as xref:error-messages.adoc#_function_type[`function-type`]:
+
+[source,c]
+----
+include::example$annotations/function_type_error.c[tag=source]
+----
+
+[source,console]
+----
+function_type_error.c:20: error: function-type: `is_small` does not satisfy `keep_if`: [precondition] the precondition of `is_small` may not hold
+function_type_error.c:12: note: this is the requirement of `is_small`
+----
+
+A pointer that this file did not make (a parameter of a function other files call, what a function defined elsewhere returns)
+may point to a function that another file converted. That function is trusted to meet the type's contract, as a function
+defined elsewhere is trusted to meet its own (xref:verifying.adoc#one-unit[The single-unit assumption]).
+
+The rules:
+
+* The contract follows the rules of a contract on a function that is only declared: it may use `cerastes_owns`,
+  `cerastes_reads`, `cerastes_old`, the strings (`cerastes_string`, `cerastes_owns_string`, `cerastes_strlen`:
+  <<strings,Strings>>) and the result's name, and it may not hold a predicate instance, `decreases` or a marker on a parameter.
+* A function that becomes a pointer to a type with strings may ask for the same kind of string on the same parameter, or for none; the
+  length it sees is the caller's:
++
+[source,c]
+----
+include::example$annotations/function_type_strings.c[tag=type]
+----
+* Each typedef with a contract is a type of its own. A pointer to one is not accepted where a pointer to another is expected, nor
+  where the type has the same parameters and result and no contract, although the compilers take it: a function's name can be
+  converted to each.
+* A second declaration of the typedef that writes the function type out again repeats the contract.
+* The typedef names the function type itself and stands at file or namespace scope: a typedef of a *pointer* to a function, an
+  alias-declaration (`using`), a typedef in a block or a class take no contract. A function cannot be declared through a typedef with a contract
+  (`keep_if f;`): write its declaration and its contract out.
+* In pass:[C++], a typedef with a contract is refused beside another function typedef or alias of the same name with the
+  same parameters and result, anywhere in the file (another namespace, a block): a using-declaration could make the two one
+  name, and the contract would be lost. Rename one.
 
 === Owning parameters
 
@@ -915,9 +983,10 @@ include::example$annotations/predicate_cell.c[tag=predicate]
 *An instance in a contract.* `cell(c)` written as a conjunct of the `requires` or the `ensures` of a
 function with a body is an _instance_: the function receives, or hands back, the whole allocation as
 one unit, which no one can read or write until it is unfolded. Its argument is a pointer parameter
-(in an `ensures`, its value on entry) or the result's name. An instance of a predicate with the null
+(in an `ensures`, its value on entry), the result's name, or what a parameter of type pointer to pointer points to (`nodes(*n)`, beside `cerastes_owns(*n)`:
+xref:memory.adoc#list-by-reference[a list taken by reference]). An instance of a predicate with the null
 test may be over a null pointer: it then holds nothing, and is still an instance. In a contract that holds an instance,
-every ownership annotation is an instance, a pointer is the argument of at most one instance in the
+every ownership annotation is an instance (but for that `cerastes_owns(*n)`), a pointer is the argument of at most one instance in the
 `requires` and one in the `ensures`, and neither the function, its parameters nor its result carries
 a marker or `owning`. An instance under `!`, `||`, `?:` or a condition, or in the contract of a
 function without a body, is rejected (`cerastes-unsupported_annotation`).
@@ -927,8 +996,8 @@ At a call, the caller must hold each instance of the callee's `requires` (`permi
 have ended, and two instances of one `requires` must be of different allocations; at a `return` (or
 the closing brace), the same for the `ensures`. A call of a function whose contract holds an instance
 stands alone: it is the whole of an expression statement, the initializer of a local or the right
-side of an assignment to one (a local whose address is not taken), or the operand of a `return`; its
-arguments are constants or variables. Anything else is `cerastes-unsupported_expression`.
+side of an assignment to one (a local whose address is taken at most as such an argument, `&head`), or the operand of a `return`; its
+arguments are constants (`-1` is none yet) or variables, or for a parameter that holds a list by reference the address of a link or of such a local. Anything else is `cerastes-unsupported_expression`.
 
 *fold and unfold.* `CERASTES_UNFOLD(cell(c));` gives up the instance and gives the function what its
 body owns: every member of `*c`, which it may now read and write. `CERASTES_FOLD(cell(c));` gives that
@@ -940,7 +1009,7 @@ needs that instance (`permission`: "folds `nodes(n)` without holding `nodes(n->n
 comparison of the body (`fold`: "folds `nodes(n)` while `nodes_count(n->next) < 2147483647` may not
 hold"); when `n` is null, a predicate with the null test asks for nothing. Unfolding an instance that the function does not hold is
 `permission` ("unfolds `cell(c)`, which this function does not hold"). The argument is a pointer
-variable whose address is not taken and that carries no marker, or, for a `fold`, `NULL`. Both may stand inside a loop; a loop
+variable whose address is taken at most as an argument by reference and that carries no marker, or, for a `fold`, `NULL`. Both may stand inside a loop; a loop
 whose invariant holds an instance, or that folds or unfolds, carries only its instances (see
 xref:memory.adoc#predicates[lists]). (The contracts below state the value with the getter `cell_value`,
 which <<getters>> introduces.)

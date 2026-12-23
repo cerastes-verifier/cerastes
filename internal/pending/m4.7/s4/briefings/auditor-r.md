@@ -1,0 +1,8 @@
+# Re-read R1 (M4.7 session 4): Audit C's fixes, 20 minutes
+
+You are the soundness-auditor (read-only; never call the `advisor` tool). Rules: `$S/briefings/common.md` (`W=/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.7`, `S=$W/build/m4.7/s4`; rule 3: every verifier run through `$S/tools/memrun`, yours one at a time, at most three `static` locals per program). Probes under `$S/audit-r/`, report `$S/auditor-report-4.md`.
+**The object:** `git diff refs/tmp/m4.7-s4-c1 refs/tmp/m4.7-s4-c2 -- src` (three files), worktree `$S/c2-wt`, frozen binaries `$S/frozen/c2/` (ready when its README exists).
+1. **F1** (Audit C, `$S/auditor-report-2.md`; `$S/edg-backend-c-report-2.md`; record 0076 item 8's fourth bullet as amended in `$W`): `complete_fn_types`, `reached_fn_types`, `signature_fn_types`. Is every path by which a foreign function that K1's trusted method (or a declared-only function) stands for can be given a pointer this unit converted covered by the walk: parameters by pointer, by value, nested, arrays of pointers, a result followed one level only (is that right: what a function **returns** can carry a structure whose member the caller then calls:
+   that call is marked itself?), recursion in types (termination of the walk), typedefs, a type first met late? Is it refusal only? Does a correct ordinary program (an event loop whose handler type takes the loop's structure, `struct loop { handler_fn *h; }`, with handlers that only change data) stay accepted?
+2. **N1**: `check.cpp`'s argument rule: positive, and not stricter than the encoder (variadic calls, vlibc's routines, the dispatcher's trailing pointer).
+Report: verdict first (blocking / should-fix / notes), [R] or [I], what you did not reach.

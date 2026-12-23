@@ -25,4 +25,8 @@ struct Diag
 // definition order, nodes in evaluation order).  An empty result means `lower_program` may be called.
 std::vector<Diag> check_program(const Program& program);
 
+// The clauses of `clauses` (the `requires_` or `ensures_` of `fnptr_call_<k>` or `fnptr_ext_<k>`) that the typedef of the function type writes (record 0076 items 5 and 8): all but
+// `fp != NULL`, the `static` locals' implicit atoms and their companions.  By the test `check_program` compares the two methods' contracts with.
+std::vector<const Clause*> type_clauses(const Function& f, const std::vector<Clause>& clauses);
+
 } // namespace cerastes::vir

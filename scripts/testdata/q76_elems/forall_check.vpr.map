@@ -1,0 +1,74 @@
+30	not.wellformed	internal	tests/memory/fnptr_forall_check.c	35	12	internal check: well-formedness of the trusted contract of the allocation of an array of `pointer to `int (int)``
+31	not.wellformed	internal	tests/memory/fnptr_forall_check.c	35	12	internal check: well-formedness of the trusted contract of the allocation of an array of `pointer to `int (int)``
+31	postcondition.violated	internal	tests/memory/fnptr_forall_check.c	35	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pointer to `int (int)``
+32	not.wellformed	internal	tests/memory/fnptr_forall_check.c	35	12	internal check: well-formedness of the trusted contract of the allocation of an array of `pointer to `int (int)``
+32	postcondition.violated	internal	tests/memory/fnptr_forall_check.c	35	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pointer to `int (int)``
+33	not.wellformed	internal	tests/memory/fnptr_forall_check.c	35	12	internal check: well-formedness of the trusted contract of the allocation of an array of `pointer to `int (int)``
+33	postcondition.violated	internal	tests/memory/fnptr_forall_check.c	35	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pointer to `int (int)``
+34	not.wellformed	internal	tests/memory/fnptr_forall_check.c	35	12	internal check: well-formedness of the trusted contract of the allocation of an array of `pointer to `int (int)``
+34	postcondition.violated	internal	tests/memory/fnptr_forall_check.c	35	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pointer to `int (int)``
+35	not.wellformed	internal	tests/memory/fnptr_forall_check.c	35	12	internal check: well-formedness of the trusted contract of the allocation of an array of `pointer to `int (int)``
+35	postcondition.violated	internal	tests/memory/fnptr_forall_check.c	35	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pointer to `int (int)``
+40	not.wellformed	internal	tests/memory/fnptr_forall_check.c	12	12	internal check: well-formedness of the contract of `inc`
+41	not.wellformed	internal	tests/memory/fnptr_forall_check.c	12	12	internal check: well-formedness of the contract of `inc`
+41	postcondition.violated	internal	tests/memory/fnptr_forall_check.c	12	12	internal check: Silicon's own check of the postcondition of `inc`
+46	assert.failed	overflow	tests/memory/fnptr_forall_check.c	14	26	signed `int` addition may overflow
+49	assert.failed	missing-return	tests/memory/fnptr_forall_check.c	15	1	control may reach the end of `inc` without returning a value
+55	not.wellformed	internal	tests/memory/fnptr_forall_check.c	17	12	internal check: well-formedness of the contract of `dec`
+56	not.wellformed	internal	tests/memory/fnptr_forall_check.c	17	12	internal check: well-formedness of the contract of `dec`
+56	postcondition.violated	internal	tests/memory/fnptr_forall_check.c	17	12	internal check: Silicon's own check of the postcondition of `dec`
+61	assert.failed	overflow	tests/memory/fnptr_forall_check.c	19	14	negating the smallest value of `int` overflows
+62	assert.failed	overflow	tests/memory/fnptr_forall_check.c	19	14	signed `int` subtraction may overflow
+63	assert.failed	overflow	tests/memory/fnptr_forall_check.c	19	26	signed `int` subtraction may overflow
+66	assert.failed	missing-return	tests/memory/fnptr_forall_check.c	20	1	control may reach the end of `dec` without returning a value
+72	not.wellformed	internal	tests/memory/fnptr_forall_check.c	22	12	internal check: well-formedness of the contract of `neg`
+73	not.wellformed	internal	tests/memory/fnptr_forall_check.c	22	12	internal check: well-formedness of the contract of `neg`
+73	postcondition.violated	internal	tests/memory/fnptr_forall_check.c	22	12	internal check: Silicon's own check of the postcondition of `neg`
+78	assert.failed	overflow	tests/memory/fnptr_forall_check.c	24	14	negating the smallest value of `int` overflows
+79	assert.failed	overflow	tests/memory/fnptr_forall_check.c	24	14	signed `int` subtraction may overflow
+80	assert.failed	overflow	tests/memory/fnptr_forall_check.c	24	24	negating the smallest value of `int` overflows
+83	assert.failed	missing-return	tests/memory/fnptr_forall_check.c	25	1	control may reach the end of `neg` without returning a value
+89	not.wellformed	internal	tests/memory/fnptr_forall_check.c	32	5	internal check: well-formedness of the contract of `use`
+90	not.wellformed	internal	tests/memory/fnptr_forall_check.c	32	5	internal check: well-formedness of the contract of `use`
+91	not.wellformed	internal	tests/memory/fnptr_forall_check.c	33	5	internal check: well-formedness of the contract of `use`
+92	not.wellformed	internal	tests/memory/fnptr_forall_check.c	32	5	internal check: well-formedness of the contract of `use`
+92	postcondition.violated	internal	tests/memory/fnptr_forall_check.c	32	5	internal check: Silicon's own check of the postcondition of `use`
+104	call.precondition	internal	tests/memory/fnptr_forall_check.c	35	12	internal check: Silicon's own check of the allocation of `t`
+105	assert.failed	out-of-bounds	tests/memory/fnptr_forall_check.c	36	8	writes `t[0]`, whose index may be outside `t`
+107	assert.failed	permission	tests/memory/fnptr_forall_check.c	36	8	writes `t[0]` without owning it: a callee may have kept its object
+110	assert.failed	out-of-bounds	tests/memory/fnptr_forall_check.c	37	8	writes `t[1]`, whose index may be outside `t`
+112	assert.failed	permission	tests/memory/fnptr_forall_check.c	37	8	writes `t[1]` without owning it: a callee may have kept its object
+115	assert.failed	out-of-bounds	tests/memory/fnptr_forall_check.c	38	8	writes `t[2]`, whose index may be outside `t`
+117	assert.failed	permission	tests/memory/fnptr_forall_check.c	38	8	writes `t[2]` without owning it: a callee may have kept its object
+120	assert.failed	out-of-bounds	tests/memory/fnptr_forall_check.c	39	33	in `all_set`: reads `t[i]`, whose index may be outside `t`	tests/memory/fnptr_forall_check.c:29:this is the operation in `all_set`
+121	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_forall_check.c	39	33	in `all_set`: reads `t[i]` without owning it: a callee may have kept its object	tests/memory/fnptr_forall_check.c:29:this is the operation in `all_set`
+122	assert.failed[insufficient.permission]	permission	tests/memory/fnptr_forall_check.c	39	33	in `all_set`: reads `t[i]` without owning it: a callee may have kept its object	tests/memory/fnptr_forall_check.c:29:this is the operation in `all_set`
+123	assert.failed	uninitialized	tests/memory/fnptr_forall_check.c	39	33	in `all_set`: `t[i]` may be read here before it is given a value	tests/memory/fnptr_forall_check.c:29:this is the operation in `all_set`
+124	assert.failed	check	tests/memory/fnptr_forall_check.c	39	49	this `check` may not hold
+125	assert.failed	out-of-bounds	tests/memory/fnptr_forall_check.c	40	11	reads `t[i]`, whose index may be outside `t`
+126	assert.failed	permission	tests/memory/fnptr_forall_check.c	40	11	reads `t[i]` without owning it: a callee may have kept its object
+127	assert.failed	uninitialized	tests/memory/fnptr_forall_check.c	40	11	`t[i]` may be read here before it is given a value
+128	assert.failed	null-dereference	tests/memory/fnptr_forall_check.c	40	14	calls `t[i]`, which may be null	tests/memory/fnptr_forall_check.c:40:a call through a function pointer needs it to be non-null
+129	call.precondition	internal	tests/memory/fnptr_forall_check.c	40	14	internal check: Silicon's own check of the precondition of `int (int)`
+131	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_forall_check.c	40	3	the address of an element of `t` may still be in use when its lifetime ends
+132	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_forall_check.c	40	3	the address of an element of `t` may still be in use when its lifetime ends
+133	assert.failed	lifetime	tests/memory/fnptr_forall_check.c	40	3	the address of `t` may still be in use when its lifetime ends
+138	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_forall_check.c	41	1	the address of an element of `t` may still be in use when its lifetime ends
+139	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_forall_check.c	41	1	the address of an element of `t` may still be in use when its lifetime ends
+140	assert.failed	lifetime	tests/memory/fnptr_forall_check.c	41	1	the address of `t` may still be in use when its lifetime ends
+144	assert.failed	missing-return	tests/memory/fnptr_forall_check.c	41	1	control may reach the end of `use` without returning a value
+151	not.wellformed	internal	tests/memory/fnptr_forall_check.c	35	3	internal check: well-formedness of the contract of `int (int)`
+152	not.wellformed	internal	tests/memory/fnptr_forall_check.c	35	3	internal check: well-formedness of the contract of `int (int)`
+152	postcondition.violated	internal	tests/memory/fnptr_forall_check.c	35	3	internal check: Silicon's own check of the postcondition of `int (int)`
+157	not.wellformed	internal	tests/memory/fnptr_forall_check.c	35	3	internal check: well-formedness of the contract of `int (int)`
+158	not.wellformed	internal	tests/memory/fnptr_forall_check.c	35	3	internal check: well-formedness of the contract of `int (int)`
+159	not.wellformed	internal	tests/memory/fnptr_forall_check.c	35	3	internal check: well-formedness of the contract of `int (int)`
+159	postcondition.violated	internal	tests/memory/fnptr_forall_check.c	35	3	internal check: Silicon's own check of the postcondition of `int (int)`
+171	call.precondition	internal	tests/memory/fnptr_forall_check.c	36	10	internal check: Silicon's own check of the precondition of `inc`
+176	call.precondition	internal	tests/memory/fnptr_forall_check.c	37	10	internal check: Silicon's own check of the precondition of `dec`
+181	call.precondition	internal	tests/memory/fnptr_forall_check.c	38	10	internal check: Silicon's own check of the precondition of `neg`
+185	call.precondition	internal	tests/memory/fnptr_forall_check.c	35	3	internal check: Silicon's own check of the precondition of `int (int)`
+188	assert.failed	internal	tests/memory/fnptr_forall_check.c	35	3	control may reach the end of `int (int)` without returning a value
+194	not.wellformed	internal	tests/memory/fnptr_forall_check.c	32	5	internal check: well-formedness of the contract of `use (well-formedness)`
+195	not.wellformed	internal	tests/memory/fnptr_forall_check.c	32	5	internal check: well-formedness of the contract of `use (well-formedness)`
+196	not.wellformed	internal	tests/memory/fnptr_forall_check.c	32	5	internal check: well-formedness of the contract of `use (well-formedness)`

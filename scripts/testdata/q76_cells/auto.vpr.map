@@ -1,0 +1,84 @@
+32	not.wellformed	internal	auto.c	9	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct s`
+32	postcondition.violated	internal	auto.c	9	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct s`
+33	not.wellformed	internal	auto.c	9	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct s`
+33	postcondition.violated	internal	auto.c	9	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct s`
+34	not.wellformed	internal	auto.c	9	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct s`
+34	postcondition.violated	internal	auto.c	9	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct s`
+35	not.wellformed	internal	auto.c	9	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct s`
+35	postcondition.violated	internal	auto.c	9	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct s`
+40	not.wellformed	internal	auto.c	11	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct o`
+40	postcondition.violated	internal	auto.c	11	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct o`
+41	not.wellformed	internal	auto.c	11	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct o`
+41	postcondition.violated	internal	auto.c	11	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct o`
+42	not.wellformed	internal	auto.c	11	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct o`
+42	postcondition.violated	internal	auto.c	11	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct o`
+43	not.wellformed	internal	auto.c	11	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct o`
+43	postcondition.violated	internal	auto.c	11	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct o`
+44	not.wellformed	internal	auto.c	11	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct o`
+44	postcondition.violated	internal	auto.c	11	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct o`
+45	not.wellformed	internal	auto.c	11	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct o`
+45	postcondition.violated	internal	auto.c	11	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct o`
+46	not.wellformed	internal	auto.c	11	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct o`
+46	postcondition.violated	internal	auto.c	11	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct o`
+51	not.wellformed	internal	auto.c	7	5	internal check: well-formedness of the contract of `f`
+51	postcondition.violated	internal	auto.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+75	call.precondition	internal	auto.c	9	12	internal check: Silicon's own check of the allocation of `a`
+76	call.precondition	internal	auto.c	10	12	internal check: Silicon's own check of the allocation of `b`
+77	call.precondition	internal	auto.c	11	12	internal check: Silicon's own check of the allocation of `o`
+78	call.precondition	internal	auto.c	12	17	internal check: Silicon's own check of the allocation of `(struct s){...}`
+80	assert.failed	permission	auto.c	9	17	writes `a.cb` without owning it: the object it points to may have ended
+84	assert.failed	permission	auto.c	9	20	writes `a.v` without owning it: the object it points to may have ended
+88	assert.failed	permission	auto.c	10	17	writes `b.cb` without owning it: the object it points to may have ended
+92	assert.failed	permission	auto.c	10	14	writes `b.v` without owning it: the object it points to may have ended
+96	assert.failed	permission	auto.c	11	18	writes `o.in.cb` without owning it: the object it points to may have ended
+100	assert.failed	permission	auto.c	11	14	writes `o.in.v` without owning it: the object it points to may have ended
+104	assert.failed	permission	auto.c	11	14	writes `o.g` without owning it: the object it points to may have ended
+107	assert.failed	permission	auto.c	12	17	writes a member of the compound literal `(struct s){...}` without owning it: its object may have ended
+108	assert.failed	permission	auto.c	12	17	writes a member of the compound literal `(struct s){...}` without owning it: its object may have ended
+117	assert.failed	lifetime	auto.c	12	17	uses the pointer after the object it points to may have ended
+120	assert.failed	permission	auto.c	13	8	writes `a.cb` without owning it: the object it points to may have ended
+123	assert.failed	permission	auto.c	14	5	reads `a.cb` without owning it: the object it points to may have ended
+124	assert.failed	uninitialized	auto.c	14	5	`a.cb` may be read here before it is given a value
+126	assert.failed	permission	auto.c	14	5	reads `a.v` without owning it: the object it points to may have ended
+127	assert.failed	uninitialized	auto.c	14	5	`a.v` may be read here before it is given a value
+130	assert.failed	permission	auto.c	14	5	writes `b.cb` without owning it: the object it points to may have ended
+134	assert.failed	permission	auto.c	14	5	writes `b.v` without owning it: the object it points to may have ended
+137	assert.failed	permission	auto.c	15	19	reads `b.cb` without owning it: the object it points to may have ended
+138	assert.failed	uninitialized	auto.c	15	19	`b.cb` may be read here before it is given a value
+139	assert.failed	check	auto.c	15	28	this `check` may not hold
+140	assert.failed	permission	auto.c	16	19	reads `o.g` without owning it: the object it points to may have ended
+141	assert.failed	uninitialized	auto.c	16	19	`o.g` may be read here before it is given a value
+142	assert.failed	check	auto.c	16	27	this `check` may not hold
+143	assert.failed	permission	auto.c	17	12	reads `a.cb` without owning it: the object it points to may have ended
+144	assert.failed	uninitialized	auto.c	17	12	`a.cb` may be read here before it is given a value
+145	assert.failed	null-dereference	auto.c	17	26	dereferences `q`, which may be null
+146	assert.failed	permission	auto.c	17	26	reads `q->cb` without owning it: the object it points to may have ended, or `q` may be one past the end of its object
+147	assert.failed	uninitialized	auto.c	17	26	`q->cb` may be read here before it is given a value
+148	assert.failed	overflow	auto.c	17	22	signed `int` addition may overflow
+150	assert.failed	lifetime	auto.c	17	3	the address of a member of the compound literal `(struct s){...}` may still be in use when its lifetime ends
+151	assert.failed	lifetime	auto.c	17	3	the address of a member of the compound literal `(struct s){...}` may still be in use when its lifetime ends
+152	assert.failed	lifetime	auto.c	17	3	the address of the compound literal `(struct s){...}` may still be in use when its lifetime ends
+154	assert.failed	lifetime	auto.c	17	3	the address of `o.in.cb` may still be in use when its lifetime ends
+155	assert.failed	lifetime	auto.c	17	3	the address of `o.in.v` may still be in use when its lifetime ends
+156	assert.failed	lifetime	auto.c	17	3	the address of `o.g` may still be in use when its lifetime ends
+157	assert.failed	lifetime	auto.c	17	3	the address of `o` may still be in use when its lifetime ends
+159	assert.failed	lifetime	auto.c	17	3	the address of `b.cb` may still be in use when its lifetime ends
+160	assert.failed	lifetime	auto.c	17	3	the address of `b.v` may still be in use when its lifetime ends
+161	assert.failed	lifetime	auto.c	17	3	the address of `b` may still be in use when its lifetime ends
+163	assert.failed	lifetime	auto.c	17	3	the address of `a.cb` may still be in use when its lifetime ends
+164	assert.failed	lifetime	auto.c	17	3	the address of `a.v` may still be in use when its lifetime ends
+165	assert.failed	lifetime	auto.c	17	3	the address of `a` may still be in use when its lifetime ends
+168	assert.failed	lifetime	auto.c	18	1	the address of a member of the compound literal `(struct s){...}` may still be in use when its lifetime ends
+169	assert.failed	lifetime	auto.c	18	1	the address of a member of the compound literal `(struct s){...}` may still be in use when its lifetime ends
+170	assert.failed	lifetime	auto.c	18	1	the address of the compound literal `(struct s){...}` may still be in use when its lifetime ends
+172	assert.failed	lifetime	auto.c	18	1	the address of `o.in.cb` may still be in use when its lifetime ends
+173	assert.failed	lifetime	auto.c	18	1	the address of `o.in.v` may still be in use when its lifetime ends
+174	assert.failed	lifetime	auto.c	18	1	the address of `o.g` may still be in use when its lifetime ends
+175	assert.failed	lifetime	auto.c	18	1	the address of `o` may still be in use when its lifetime ends
+177	assert.failed	lifetime	auto.c	18	1	the address of `b.cb` may still be in use when its lifetime ends
+178	assert.failed	lifetime	auto.c	18	1	the address of `b.v` may still be in use when its lifetime ends
+179	assert.failed	lifetime	auto.c	18	1	the address of `b` may still be in use when its lifetime ends
+181	assert.failed	lifetime	auto.c	18	1	the address of `a.cb` may still be in use when its lifetime ends
+182	assert.failed	lifetime	auto.c	18	1	the address of `a.v` may still be in use when its lifetime ends
+183	assert.failed	lifetime	auto.c	18	1	the address of `a` may still be in use when its lifetime ends
+185	assert.failed	missing-return	auto.c	18	1	control may reach the end of `f` without returning a value

@@ -1,0 +1,246 @@
+diff --git a/src/backend/encode.cpp b/src/backend/encode.cpp
+index ddd82929..31678564 100644
+--- a/src/backend/encode.cpp
++++ b/src/backend/encode.cpp
+@@ -9225,7 +9225,7 @@ private:
+     // Item 1: why a structure whose owning member `self` (one of its links, struct_info asks once for each) points to itself is not a node because of its other members, or
+     // empty.  It skips `self` alone: another link is a pointer to a structure like any other.  Every other member is a scalar, an `owning` pointer to one integer type (a payload,
+     // record 0073 item 1, classified at its own member) or a pointer to a structure (a link, a payload, `prev`), the members a read predicate's pointee may hold (record 0070 item 1;
+-    // judge_signature); an array, a structure by value, a pointer to anything else (an `owning` pointer to a pointer included: M8) and a `ref_to_uninit` member (the owning member
++    // judge_signature), or an unmarked function pointer (record 0076 item 9); an array, a structure by value, a pointer to anything else (an `owning` pointer to a pointer included: M8) and a `ref_to_uninit` member (the owning member
+     // itself included, a marked payload too) are not.  Named by the front end's types, so that it needs no
+     // member to have been added.
+     static std::string list_shape_refusal(a_field_ptr first, a_field_ptr self)
+@@ -9254,6 +9254,12 @@ private:
+             {
+                 return "member `" + name + "`, a structure by value";
+             }
++            // record 0076 item 9 (question 722): a function pointer itself, unmarked, is a member a node may hold: its predicate holds the cell and states nothing
++            // about its value
++            if (il_fn_depth(g->type) == 0 && !owning_field(g))
++            {
++                continue;
++            }
+             if (gu->kind == tk_pointer)
+             {
+                 const a_type_ptr pe {gu->variant.pointer.type != nullptr ? skip_typerefs(gu->variant.pointer.type)
+@@ -11563,6 +11569,8 @@ private:
+         // The value clauses of the body (record 0070 item 1), the IL comparisons in source order: read as nodes only by step 2, applied by step 3 (`clauses_done`)
+         std::vector<an_expr_node_ptr> clauses;
+         bool clauses_done {false};
++        // Record 0076 item 9 (question 722): the clauses `p->m != NULL` over a member `m` of function-pointer type, in source order: data only, read by step 2
++        std::vector<vir::PredicateBody::MemberClause> member_clauses;
+     };
+     // step 1's results, filled when step 1 ends
+     std::map<a_routine_ptr, PredSig> pred_sig_;
+@@ -11914,6 +11922,7 @@ private:
+             n.text = sh.nested_text;
+             sig->f->pbody.links.push_back(std::move(n));
+         }
++        sig->f->pbody.member_clauses = sh.member_clauses;
+         return &entry;
+     }
+ 
+@@ -11944,7 +11953,29 @@ private:
+         return k == eok_eq || k == eok_ne || k == eok_lt || k == eok_le || k == eok_gt || k == eok_ge;
+     }
+ 
+-    // The index of the member that the field node names in `st`, or -1 (silent: a predicate's body reports at the predicate).
++    // Record 0076 item 9: whether `e` reads a member whose type is a pointer to a function.  Such a conjunct of a predicate is the value clause `p->m != NULL` or
++    // it is refused with that form.
++    static bool reads_fn_member(an_expr_node_ptr e, int depth = 0)
++    {
++        if (e == nullptr || depth > 64 || e->kind != enk_operation)
++        {
++            return false;
++        }
++        const an_expr_operator_kind k {e->variant.operation.kind};
++        if ((k == eok_points_to_field || k == eok_dot_field) && il_fn_depth(e->type) == 0)
++        {
++            return true;
++        }
++        for (an_expr_node_ptr o {e->variant.operation.operands}; o != nullptr; o = o->next)
++        {
++            if (reads_fn_member(o, depth + 1))
++            {
++                return true;
++            }
++        }
++        return false;
++    }
++
+     static int member_named(const vir::StructType& st, an_expr_node_ptr fnode)
+     {
+         a_field_ptr f {fnode != nullptr && fnode->kind == enk_field ? fnode->variant.field.ptr : nullptr};
+@@ -11960,7 +11991,8 @@ private:
+     }
+ 
+     // Step 2.  Item 1's body, read to its end: `B`, or `p == NULL || (B)` (the guard, read by step 1), `B` being the block atom `cerastes_owns_block(p)`, then at most
+-    // one nested instance `Q(p->m)`, then value clauses (comparisons, kept as IL nodes for step 3); everything else is refused here, once, at the predicate, with its home.  `Q` is read by step 1 only; whether `Q` itself is read, and the cycles, are `check_predicate_graph`'s.
++    // one nested instance `Q(p->m)`, then value clauses (comparisons, kept as IL nodes for step 3; `p->m != NULL` over a function-pointer member, record 0076
++    // item 9, which needs no nested instance, read here as data); everything else is refused here, once, at the predicate, with its home.  `Q` is read by step 1 only; whether `Q` itself is read, and the cycles, are `check_predicate_graph`'s.
+     bool judge_shape(a_routine_ptr r, const PredSig& sig, PredShape& sh)
+     {
+         auto fail = [&](const std::string& rule)
+@@ -11991,6 +12023,15 @@ private:
+             an_expr_node_ptr e {parts[i]};
+             if (e == nullptr || e->kind != enk_operation || e->variant.operation.kind != eok_call)
+             {
++                // record 0076 item 9: before the getter clauses, which need a nested instance, and never one of them
++                if (i > 0U && reads_fn_member(e))
++                {
++                    if (!read_member_clause(r, sig, e, sh))
++                    {
++                        return false;
++                    }
++                    continue;
++                }
+                 if (i > 0U && is_comparison_node(e))
+                 {
+                     if (sh.nested == nullptr)
+@@ -12036,6 +12077,13 @@ private:
+                             "\" has a nested instance after a value clause that the reader did not refuse (record 0070 item 1)");
+                     return false;
+                 }
++                if (!sh.member_clauses.empty())
++                {
++                    return fail("its nested instance \"" + rname(callee) +
++                                "\" comes after a value clause over the member `" +
++                                sh.member_clauses.front().member_name +
++                                "` (the nested instance comes first: M8, record 0076 item 9)");
++                }
+                 if (!read_nested_instance(r, sig, e, callee, ops, sh))
+                 {
+                     return false;
+@@ -12060,6 +12108,78 @@ private:
+         return true;
+     }
+ 
++    // Record 0076 item 9 (question 722): the value clause `p->m != NULL` over a member of function-pointer type, the conjunct `e` after the block atom.  Positive
++    // identification: `eok_ne` of exactly one `eok_points_to_field(p, m)`, `p` the predicate's parameter and `m` a member of its structure whose VIR type is a
++    // function type, and one null pointer constant of a function-pointer type (`fn_source`: the reader of `q != NULL` in code; `NULL`, `0` and `nullptr` fold to
++    // it), either side first.  Everything else that reads such a member is refused here.  One clause per member.  Fills `sh`; false after a report.
++    bool read_member_clause(a_routine_ptr r, const PredSig& sig, an_expr_node_ptr e, PredShape& sh)
++    {
++        auto fail = [&](const std::string& rule)
++        {
++            return predicate_refused(r, rule);
++        };
++        const std::string& pname {sig.f->params[0U].name};
++        const std::string form {
++            "a value clause over a member that is a function pointer is `" + pname +
++            "->m != NULL` (or `!= 0`, or with the null pointer first), `m` a member of the structure `" + pname +
++            "` points to; its other comparisons, `== NULL`, the bare or negated member and any other use of it are M8, record 0076 item 9"};
++        if (e == nullptr || e->kind != enk_operation || e->variant.operation.kind != eok_ne)
++        {
++            return fail(form);
++        }
++        const auto ops {operands_of(e)};
++        if (ops.size() != 2U)
++        {
++            return fail(form);
++        }
++        auto is_field = [](an_expr_node_ptr n)
++        {
++            return n != nullptr && n->kind == enk_operation && n->variant.operation.kind == eok_points_to_field;
++        };
++        an_expr_node_ptr first {peel_value(ops[0U])};
++        an_expr_node_ptr second {peel_value(ops[1U])};
++        if (is_field(first) == is_field(second))
++        {
++            return fail(form);
++        }
++        an_expr_node_ptr field {is_field(first) ? first : second};
++        an_expr_node_ptr null {is_field(first) ? second : first};
++        if (il_fn_depth(field->type) != 0 || null == nullptr || il_fn_depth(null->type) != 0 ||
++            fn_source(null).kind != FnSource::Kind::null)
++        {
++            return fail(form);
++        }
++        const auto fops {operands_of(field)};
++        an_expr_node_ptr base {fops.size() == 2U ? peel_place(fops[0U]) : nullptr};
++        const vir::Type& ptype {sig.f->params[0U].type};
++        if (base == nullptr || base->kind != enk_variable || place_variable(base) != sig.param ||
++            ptype.pointee == nullptr || !ptype.pointee->is_struct() || ptype.pointee->struct_type == nullptr)
++        {
++            return fail(form);
++        }
++        const vir::StructType& st {*ptype.pointee->struct_type};
++        const int k {member_named(st, fops[1U])};
++        if (k < 0 || !is_fn_type(st.members[static_cast<size_t>(k)].type))
++        {
++            return fail(form);
++        }
++        const std::string& member {st.members[static_cast<size_t>(k)].name};
++        for (const vir::PredicateBody::MemberClause& c : sh.member_clauses)
++        {
++            if (c.member == k)
++            {
++                return fail("its body holds a second value clause over the member `" + member +
++                            "` (one per member: M8, record 0076 item 9)");
++            }
++        }
++        vir::PredicateBody::MemberClause clause;
++        clause.member = k;
++        clause.member_name = member;
++        clause.loc = loc_of(e->position);
++        sh.member_clauses.push_back(std::move(clause));
++        return true;
++    }
++
+     // The nested instance `Q(p->m)` of the body (call node `e`, callee `Q`, operands `ops`): `p` the predicate's parameter, `m` a link of its pointee, `Q`'s
+     // parameter pointing to the structure `m` points to.  Fills `sh`; false after a report at the predicate.  Reads step 1 of `Q` and nothing more (a self-loop finds
+     // the finished step 1 of `r`; step 2 of no predicate is entered from here).
+@@ -45966,24 +46086,6 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
+     // record 0073 items 1 and 3: whether `t` is a node, by the front end's field lists
+     const bool node_t {edg_node(t)};
+     std::vector<int> list_links;
+-    // record 0076 item 9 (question 743): cerastes writes a predicate over a node, which holds no function pointer yet: refused once, at the first member that holds one, before
+-    // the links are read (their shape reports would name that member again)
+-    bool node_cell_refused {false};
+-    for (a_field_ptr f {node_t ? cs.field_list : nullptr}; f != nullptr && !node_cell_refused; f = f->next)
+-    {
+-        if (il_holds_cell(f->type))
+-        {
+-            node_cell_refused = true;
+-            const a_source_position at {f->source_corresp.decl_position.seq != 0U ? f->source_corresp.decl_position
+-                                                                                  : p};
+-            reject(
+-                Diag::unsupported_declaration, at,
+-                "the member `" + std::string(f->source_corresp.name != nullptr ? f->source_corresp.name : "?") +
+-                    "` of " + spelled + " holds a function pointer, and " + spelled +
+-                    " is a node of a list or a tree, whose predicate cerastes writes (a predicate over a function pointer: M8, record 0076 item 9)");
+-            ok = false;
+-        }
+-    }
+     // record 0073 item 2 (Part P): the indices in `st` of the node's payloads (owning members that are not links), in declaration order
+     std::vector<int> list_payloads;
+     for (a_field_ptr f {cs.field_list}; f != nullptr; f = f->next)
+@@ -46356,11 +46458,6 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
+                 std::string why;
+                 const char* home {"M8"};
+                 const bool link {edg_node(pu)};
+-                if (node_cell_refused && link)
+-                {
+-                    ok = false; // reported at the member that holds a function pointer
+-                    continue;
+-                }
+                 if (!link && owning_reaches(pu, t, f, seen))
+                 {
+                     cycle_refusal();
+@@ -46375,14 +46472,7 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
+                         ok = false;
+                         continue;
+                     }
+-                    if (il_holds_cell(pu))
+-                    {
+-                        home = "M8";
+-                        why =
+-                            "an owned payload of the node `" + spelled +
+-                            "` whose structure holds a function pointer (the node's predicate, which cerastes writes, holds none)";
+-                    }
+-                    else if (edg_payload_struct(pu))
++                    if (edg_payload_struct(pu))
+                     {
+                         // record 0073 item 1: a structure that is not a node and has no owning or marked member
+                         payload = true;

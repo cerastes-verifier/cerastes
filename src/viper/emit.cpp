@@ -443,13 +443,18 @@ void method(Printer& p, const low::LMethod& m)
     {
         p.line(1, "// " + t);
     }
+    // record 0076 item 5: the mark the lint reads a function type's own clauses by (the whole comment of the line, so no position map moves)
+    const auto mark = [](const low::LClause& c)
+    {
+        return std::string {c.type_clause ? " // cerastes:type-clause" : ""};
+    };
     for (const low::LClause& c : m.requires_)
     {
-        p.line(1, "requires " + expr(c.expr, true), c.checks);
+        p.line(1, "requires " + expr(c.expr, true) + mark(c), c.checks);
     }
     for (const low::LClause& c : m.ensures_)
     {
-        p.line(1, "ensures " + expr(c.expr, true), c.checks);
+        p.line(1, "ensures " + expr(c.expr, true) + mark(c), c.checks);
     }
     // Every method has a `decreases` clause (decision 0013): Silicon checks termination only where one is present.
     if (m.decreases_assumed)

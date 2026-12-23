@@ -15,6 +15,7 @@
 * xref:tutorial/trees.adoc[A tree that owns its subtrees]
 * xref:tutorial/sequences.adoc[What a list holds]
 * xref:tutorial/strings.adoc[Strings]
+* xref:tutorial/function-pointers.adoc[Function pointers]
 
 .Reference
 * xref:annotations.adoc[Annotations]

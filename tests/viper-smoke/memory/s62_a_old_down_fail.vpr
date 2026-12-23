@@ -1,0 +1,285 @@
+// expect: error assert:assertion.false @ L124
+// S62 (a), record 0076 items 2 and 5 to 8: an implementer that promises less than the type's `ensures` over `cerastes_old` (`old`).
+// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
+
+// the memory model (decision 0032 item 5, decision 0028 item 2): one value field and one flag field per cell type, the liveness cell
+field v_int: Int
+field d_int: Bool
+field lv: Bool
+
+// cerastes:domain-ok 0028
+domain Block {
+  function loc(b: Block, i: Int): Ref
+  function len(b: Block): Int
+  function block_of(r: Ref): Block
+  function offset_of(r: Ref): Int
+  function member(r: Ref, k: Int): Block
+  function parent_of(b: Block): Ref
+  function index_of(b: Block): Int
+  function lvloc(b: Block): Ref
+  // cerastes:axiom-ok 0033
+  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
+  // cerastes:axiom-ok 0034
+  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
+  // cerastes:axiom-ok 0035
+  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
+  // cerastes:axiom-ok 0036
+  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
+}
+
+// C/C++ function `f_up`
+method f_f_up__0(p_p__0: Ref, amt_0: Perm)
+  requires (none < amt_0) && (amt_0 < write)
+  requires (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
+  requires ((((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (offset_of(p_p__0) < len(block_of(p_p__0)))) && acc(p_p__0.v_int)) && acc(p_p__0.d_int)) && p_p__0.d_int) && (((-2147483648) <= p_p__0.v_int) && (p_p__0.v_int <= 2147483647))) && acc(lvloc(block_of(p_p__0)).lv, amt_0)) && (p_p__0.v_int < 1000)
+  ensures ((((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (offset_of(p_p__0) < len(block_of(p_p__0)))) && acc(p_p__0.v_int)) && acc(p_p__0.d_int)) && p_p__0.d_int) && (((-2147483648) <= p_p__0.v_int) && (p_p__0.v_int <= 2147483647))) && acc(lvloc(block_of(p_p__0)).lv, amt_0)) && (p_p__0.v_int <= old(p_p__0.v_int))
+  decreases
+{
+  var v_p__0: Ref
+  v_p__0 := p_p__0
+  assert v_p__0 != null
+  assert perm(v_p__0.v_int) > none
+  assert v_p__0.d_int
+  if (((v_p__0.v_int > 0) ? 1 : 0) != 0) {
+    assert v_p__0 != null
+    assert perm(v_p__0.v_int) > none
+    assert v_p__0.d_int
+    assert !(((v_p__0.v_int - 1) < (-2147483648)) || (2147483647 < (v_p__0.v_int - 1)))
+    assert v_p__0 != null
+    assert !((perm(v_p__0.v_int) != write) || (perm(v_p__0.d_int) != write))
+    v_p__0.v_int := v_p__0.v_int - 1
+    v_p__0.d_int := true
+  }
+  assert p_p__0 != null
+  assert (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
+  assert offset_of(p_p__0) < len(block_of(p_p__0))
+  assert perm(p_p__0.v_int) == write
+  assert perm(p_p__0.d_int) == write
+  assert p_p__0.d_int
+  assert !((p_p__0.v_int < (-2147483648)) || (2147483647 < p_p__0.v_int))
+  assert perm(lvloc(block_of(p_p__0)).lv) >= amt_0
+  assert p_p__0.v_int <= old(p_p__0.v_int)
+  label l_end
+}
+
+// C/C++ function `f_same`
+method f_f_same__1(p_p__0: Ref, amt_0: Perm)
+  requires (none < amt_0) && (amt_0 < write)
+  requires (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
+  requires (((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (offset_of(p_p__0) < len(block_of(p_p__0)))) && acc(p_p__0.v_int)) && acc(p_p__0.d_int)) && p_p__0.d_int) && (((-2147483648) <= p_p__0.v_int) && (p_p__0.v_int <= 2147483647))) && acc(lvloc(block_of(p_p__0)).lv, amt_0)
+  ensures ((((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (offset_of(p_p__0) < len(block_of(p_p__0)))) && acc(p_p__0.v_int)) && acc(p_p__0.d_int)) && p_p__0.d_int) && (((-2147483648) <= p_p__0.v_int) && (p_p__0.v_int <= 2147483647))) && acc(lvloc(block_of(p_p__0)).lv, amt_0)) && (p_p__0.v_int == old(p_p__0.v_int))
+  decreases
+{
+  var v_p__0: Ref
+  v_p__0 := p_p__0
+  assert p_p__0 != null
+  assert (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
+  assert offset_of(p_p__0) < len(block_of(p_p__0))
+  assert perm(p_p__0.v_int) == write
+  assert perm(p_p__0.d_int) == write
+  assert p_p__0.d_int
+  assert !((p_p__0.v_int < (-2147483648)) || (2147483647 < p_p__0.v_int))
+  assert perm(lvloc(block_of(p_p__0)).lv) >= amt_0
+  assert p_p__0.v_int == old(p_p__0.v_int)
+  label l_end
+}
+
+// C/C++ function `fnptr_call_k5`
+method f_fnptr_call_k5__2(p_p__0: Ref, p_fp__1: Int, amt_0: Perm)
+  requires true
+  requires (none < amt_0) && (amt_0 < write)
+  requires (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
+  requires ((((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (offset_of(p_p__0) < len(block_of(p_p__0)))) && acc(p_p__0.v_int)) && acc(p_p__0.d_int)) && p_p__0.d_int) && (((-2147483648) <= p_p__0.v_int) && (p_p__0.v_int <= 2147483647))) && acc(lvloc(block_of(p_p__0)).lv, amt_0)) && (p_p__0.v_int < 1000)
+  requires ((p_fp__1 != 0) ? 1 : 0) != 0
+  ensures ((((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (offset_of(p_p__0) < len(block_of(p_p__0)))) && acc(p_p__0.v_int)) && acc(p_p__0.d_int)) && p_p__0.d_int) && (((-2147483648) <= p_p__0.v_int) && (p_p__0.v_int <= 2147483647))) && acc(lvloc(block_of(p_p__0)).lv, amt_0)) && (p_p__0.v_int >= old(p_p__0.v_int))
+  decreases
+{
+  var v_p__0: Ref
+  var v_fp__1: Int
+  v_p__0 := p_p__0
+  v_fp__1 := p_fp__1
+  if (((v_fp__1 == 1) ? 1 : 0) != 0) {
+    assert v_p__0 != null
+    assert (v_p__0 == null) || (((v_p__0 == loc(block_of(v_p__0), offset_of(v_p__0))) && (0 <= offset_of(v_p__0))) && (offset_of(v_p__0) <= len(block_of(v_p__0))))
+    assert offset_of(v_p__0) < len(block_of(v_p__0))
+    assert perm(v_p__0.v_int) == write
+    assert perm(v_p__0.d_int) == write
+    assert v_p__0.d_int
+    assert !((v_p__0.v_int < (-2147483648)) || (2147483647 < v_p__0.v_int))
+    assert perm(lvloc(block_of(v_p__0)).lv) > none
+    assert none < (perm(lvloc(block_of(v_p__0)).lv) / 2)
+    assert (perm(lvloc(block_of(v_p__0)).lv) / 2) < write
+    assert perm(lvloc(block_of(v_p__0)).lv) >= (perm(lvloc(block_of(v_p__0)).lv) / 2)
+    assert (v_p__0 != null) ==> (perm(lvloc(block_of(v_p__0)).lv) > none)
+    assert v_p__0.v_int < 1000
+    f_f_up__0(v_p__0, perm(lvloc(block_of(v_p__0)).lv) / 2)
+    assert p_p__0 != null
+    assert (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
+    assert offset_of(p_p__0) < len(block_of(p_p__0))
+    assert perm(p_p__0.v_int) == write
+    assert perm(p_p__0.d_int) == write
+    assert p_p__0.d_int
+    assert !((p_p__0.v_int < (-2147483648)) || (2147483647 < p_p__0.v_int))
+    assert perm(lvloc(block_of(p_p__0)).lv) >= amt_0
+    assert p_p__0.v_int >= old(p_p__0.v_int)
+    goto l_end
+  }
+  if (((v_fp__1 == 2) ? 1 : 0) != 0) {
+    assert v_p__0 != null
+    assert (v_p__0 == null) || (((v_p__0 == loc(block_of(v_p__0), offset_of(v_p__0))) && (0 <= offset_of(v_p__0))) && (offset_of(v_p__0) <= len(block_of(v_p__0))))
+    assert offset_of(v_p__0) < len(block_of(v_p__0))
+    assert perm(v_p__0.v_int) == write
+    assert perm(v_p__0.d_int) == write
+    assert v_p__0.d_int
+    assert !((v_p__0.v_int < (-2147483648)) || (2147483647 < v_p__0.v_int))
+    assert perm(lvloc(block_of(v_p__0)).lv) > none
+    assert none < (perm(lvloc(block_of(v_p__0)).lv) / 2)
+    assert (perm(lvloc(block_of(v_p__0)).lv) / 2) < write
+    assert perm(lvloc(block_of(v_p__0)).lv) >= (perm(lvloc(block_of(v_p__0)).lv) / 2)
+    assert (v_p__0 != null) ==> (perm(lvloc(block_of(v_p__0)).lv) > none)
+    f_f_same__1(v_p__0, perm(lvloc(block_of(v_p__0)).lv) / 2)
+    assert p_p__0 != null
+    assert (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
+    assert offset_of(p_p__0) < len(block_of(p_p__0))
+    assert perm(p_p__0.v_int) == write
+    assert perm(p_p__0.d_int) == write
+    assert p_p__0.d_int
+    assert !((p_p__0.v_int < (-2147483648)) || (2147483647 < p_p__0.v_int))
+    assert perm(lvloc(block_of(p_p__0)).lv) >= amt_0
+    assert p_p__0.v_int >= old(p_p__0.v_int)
+    goto l_end
+  }
+  assert v_p__0 != null
+  assert (v_p__0 == null) || (((v_p__0 == loc(block_of(v_p__0), offset_of(v_p__0))) && (0 <= offset_of(v_p__0))) && (offset_of(v_p__0) <= len(block_of(v_p__0))))
+  assert offset_of(v_p__0) < len(block_of(v_p__0))
+  assert perm(v_p__0.v_int) == write
+  assert perm(v_p__0.d_int) == write
+  assert v_p__0.d_int
+  assert !((v_p__0.v_int < (-2147483648)) || (2147483647 < v_p__0.v_int))
+  assert perm(lvloc(block_of(v_p__0)).lv) > none
+  assert none < (perm(lvloc(block_of(v_p__0)).lv) / 2)
+  assert (perm(lvloc(block_of(v_p__0)).lv) / 2) < write
+  assert perm(lvloc(block_of(v_p__0)).lv) >= (perm(lvloc(block_of(v_p__0)).lv) / 2)
+  assert (v_p__0 != null) ==> (perm(lvloc(block_of(v_p__0)).lv) > none)
+  assert v_p__0.v_int < 1000
+  f_fnptr_ext_k5__4(v_p__0, v_fp__1, perm(lvloc(block_of(v_p__0)).lv) / 2)
+  assert p_p__0 != null
+  assert (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
+  assert offset_of(p_p__0) < len(block_of(p_p__0))
+  assert perm(p_p__0.v_int) == write
+  assert perm(p_p__0.d_int) == write
+  assert p_p__0.d_int
+  assert !((p_p__0.v_int < (-2147483648)) || (2147483647 < p_p__0.v_int))
+  assert perm(lvloc(block_of(p_p__0)).lv) >= amt_0
+  assert p_p__0.v_int >= old(p_p__0.v_int)
+  label l_end
+}
+
+// C/C++ function `caller5`
+method f_caller5__3(p_fp__0: Int, p_p__1: Ref, amt_0: Perm)
+  requires true
+  requires (none < amt_0) && (amt_0 < write)
+  requires (p_p__1 == null) || (((p_p__1 == loc(block_of(p_p__1), offset_of(p_p__1))) && (0 <= offset_of(p_p__1))) && (offset_of(p_p__1) <= len(block_of(p_p__1))))
+  requires ((p_fp__0 != 0) ? 1 : 0) != 0
+  requires ((((((((p_p__1 != null) && ((p_p__1 == null) || (((p_p__1 == loc(block_of(p_p__1), offset_of(p_p__1))) && (0 <= offset_of(p_p__1))) && (offset_of(p_p__1) <= len(block_of(p_p__1)))))) && (offset_of(p_p__1) < len(block_of(p_p__1)))) && acc(p_p__1.v_int)) && acc(p_p__1.d_int)) && p_p__1.d_int) && (((-2147483648) <= p_p__1.v_int) && (p_p__1.v_int <= 2147483647))) && acc(lvloc(block_of(p_p__1)).lv, amt_0)) && (p_p__1.v_int == 5)
+  ensures ((((((((p_p__1 != null) && ((p_p__1 == null) || (((p_p__1 == loc(block_of(p_p__1), offset_of(p_p__1))) && (0 <= offset_of(p_p__1))) && (offset_of(p_p__1) <= len(block_of(p_p__1)))))) && (offset_of(p_p__1) < len(block_of(p_p__1)))) && acc(p_p__1.v_int)) && acc(p_p__1.d_int)) && p_p__1.d_int) && (((-2147483648) <= p_p__1.v_int) && (p_p__1.v_int <= 2147483647))) && acc(lvloc(block_of(p_p__1)).lv, amt_0)) && (p_p__1.v_int >= 5)
+  decreases
+{
+  var v_fp__0: Int
+  var v_p__1: Ref
+  v_fp__0 := p_fp__0
+  v_p__1 := p_p__1
+  assert v_p__1 != null
+  assert (v_p__1 == null) || (((v_p__1 == loc(block_of(v_p__1), offset_of(v_p__1))) && (0 <= offset_of(v_p__1))) && (offset_of(v_p__1) <= len(block_of(v_p__1))))
+  assert offset_of(v_p__1) < len(block_of(v_p__1))
+  assert perm(v_p__1.v_int) == write
+  assert perm(v_p__1.d_int) == write
+  assert v_p__1.d_int
+  assert !((v_p__1.v_int < (-2147483648)) || (2147483647 < v_p__1.v_int))
+  assert perm(lvloc(block_of(v_p__1)).lv) > none
+  assert none < (perm(lvloc(block_of(v_p__1)).lv) / 2)
+  assert (perm(lvloc(block_of(v_p__1)).lv) / 2) < write
+  assert perm(lvloc(block_of(v_p__1)).lv) >= (perm(lvloc(block_of(v_p__1)).lv) / 2)
+  assert (v_p__1 != null) ==> (perm(lvloc(block_of(v_p__1)).lv) > none)
+  assert v_p__1.v_int < 1000
+  assert ((v_fp__0 != 0) ? 1 : 0) != 0
+  f_fnptr_call_k5__2(v_p__1, v_fp__0, perm(lvloc(block_of(v_p__1)).lv) / 2)
+  assert p_p__1 != null
+  assert (p_p__1 == null) || (((p_p__1 == loc(block_of(p_p__1), offset_of(p_p__1))) && (0 <= offset_of(p_p__1))) && (offset_of(p_p__1) <= len(block_of(p_p__1))))
+  assert offset_of(p_p__1) < len(block_of(p_p__1))
+  assert perm(p_p__1.v_int) == write
+  assert perm(p_p__1.d_int) == write
+  assert p_p__1.d_int
+  assert !((p_p__1.v_int < (-2147483648)) || (2147483647 < p_p__1.v_int))
+  assert perm(lvloc(block_of(p_p__1)).lv) >= amt_0
+  assert p_p__1.v_int >= 5
+  label l_end
+}
+
+// C/C++ function `fnptr_ext_k5`
+// cerastes:trusted-contract declared here, defined in another unit
+method f_fnptr_ext_k5__4(p_p__0: Ref, p_fp__1: Int, amt_0: Perm)
+  requires true
+  requires (none < amt_0) && (amt_0 < write)
+  requires (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
+  requires ((((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (offset_of(p_p__0) < len(block_of(p_p__0)))) && acc(p_p__0.v_int)) && acc(p_p__0.d_int)) && p_p__0.d_int) && (((-2147483648) <= p_p__0.v_int) && (p_p__0.v_int <= 2147483647))) && acc(lvloc(block_of(p_p__0)).lv, amt_0)) && (p_p__0.v_int < 1000)
+  ensures ((((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (offset_of(p_p__0) < len(block_of(p_p__0)))) && acc(p_p__0.v_int)) && acc(p_p__0.d_int)) && p_p__0.d_int) && (((-2147483648) <= p_p__0.v_int) && (p_p__0.v_int <= 2147483647))) && acc(lvloc(block_of(p_p__0)).lv, amt_0)) && (p_p__0.v_int >= old(p_p__0.v_int))
+  decreases _
+
+// well-formedness of the contract of C/C++ function `f_up`
+method f_f_up__0__wf(p_p__0: Ref, amt_0: Perm, hv_0_pre: Int, hv_0_post: Int)
+  requires (none < amt_0) && (amt_0 < write)
+  requires (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
+  requires ((-2147483648) <= hv_0_pre) && (hv_0_pre <= 2147483647)
+  requires ((-2147483648) <= hv_0_post) && (hv_0_post <= 2147483647)
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
+
+// well-formedness of the contract of C/C++ function `f_same`
+method f_f_same__1__wf(p_p__0: Ref, amt_0: Perm, hv_0_pre: Int, hv_0_post: Int)
+  requires (none < amt_0) && (amt_0 < write)
+  requires (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
+  requires ((-2147483648) <= hv_0_pre) && (hv_0_pre <= 2147483647)
+  requires ((-2147483648) <= hv_0_post) && (hv_0_post <= 2147483647)
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
+
+// well-formedness of the contract of C/C++ function `fnptr_call_k5`
+method f_fnptr_call_k5__2__wf(p_p__0: Ref, p_fp__1: Int, amt_0: Perm, hv_0_pre: Int, hv_0_post: Int)
+  requires (none < amt_0) && (amt_0 < write)
+  requires (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
+  requires true
+  requires ((-2147483648) <= hv_0_pre) && (hv_0_pre <= 2147483647)
+  requires ((-2147483648) <= hv_0_post) && (hv_0_post <= 2147483647)
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
+
+// well-formedness of the contract of C/C++ function `caller5`
+method f_caller5__3__wf(p_fp__0: Int, p_p__1: Ref, amt_0: Perm, hv_1_pre: Int, hv_1_post: Int)
+  requires (none < amt_0) && (amt_0 < write)
+  requires true
+  requires (p_p__1 == null) || (((p_p__1 == loc(block_of(p_p__1), offset_of(p_p__1))) && (0 <= offset_of(p_p__1))) && (offset_of(p_p__1) <= len(block_of(p_p__1))))
+  requires ((-2147483648) <= hv_1_pre) && (hv_1_pre <= 2147483647)
+  requires ((-2147483648) <= hv_1_post) && (hv_1_post <= 2147483647)
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
+
+// well-formedness of the contract of C/C++ function `fnptr_ext_k5`
+method f_fnptr_ext_k5__4__wf(p_p__0: Ref, p_fp__1: Int, amt_0: Perm, hv_0_pre: Int, hv_0_post: Int)
+  requires (none < amt_0) && (amt_0 < write)
+  requires (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
+  requires true
+  requires ((-2147483648) <= hv_0_pre) && (hv_0_pre <= 2147483647)
+  requires ((-2147483648) <= hv_0_post) && (hv_0_post <= 2147483647)
+  decreases
+{
+  // the contract has nothing that can be undefined
+}

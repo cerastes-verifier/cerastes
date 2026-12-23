@@ -1,0 +1,135 @@
+33	not.wellformed	internal	heap.c	7	5	internal check: well-formedness of the contract of `f`
+33	postcondition.violated	internal	heap.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+51	call.precondition	internal	heap.c	9	23	internal check: Silicon's own check of the precondition of `malloc`
+52	assert.failed	lifetime	heap.c	9	23	uses the pointer after the object it points to may have ended
+54	call.precondition	internal	heap.c	10	23	internal check: Silicon's own check of the precondition of `calloc`
+55	assert.failed	lifetime	heap.c	10	23	uses the pointer after the object it points to may have ended
+57	call.precondition	internal	heap.c	11	23	internal check: Silicon's own check of the precondition of `calloc`
+58	assert.failed	lifetime	heap.c	11	23	uses the pointer after the object it points to may have ended
+60	call.precondition	internal	heap.c	12	20	internal check: Silicon's own check of the precondition of `malloc`
+61	assert.failed	lifetime	heap.c	12	20	uses the pointer after the object it points to may have ended
+63	call.precondition	internal	heap.c	13	20	internal check: Silicon's own check of the precondition of `calloc`
+64	assert.failed	lifetime	heap.c	13	20	uses the pointer after the object it points to may have ended
+66	assert.failed	lifetime	heap.c	14	7	uses `m` after the object it points to may have ended
+67	assert.failed	lifetime	heap.c	14	20	uses `c` after the object it points to may have ended
+68	assert.failed	lifetime	heap.c	14	33	uses `o` after the object it points to may have ended
+69	assert.failed	lifetime	heap.c	14	46	uses `sm` after the object it points to may have ended
+70	assert.failed	lifetime	heap.c	14	60	uses `sc` after the object it points to may have ended
+72	assert.failed	null-dereference	heap.c	15	11	dereferences `m`, which may be null
+74	assert.failed	permission	heap.c	15	11	writes `m->cb` without owning it: the object it points to may have ended, or `m` may be one past the end of its object
+77	assert.failed	null-dereference	heap.c	16	12	dereferences `m`, which may be null
+78	assert.failed	permission	heap.c	16	12	reads `m->cb` without owning it: the object it points to may have ended, or `m` may be one past the end of its object
+79	assert.failed	uninitialized	heap.c	16	12	`m->cb` may be read here before it is given a value
+80	assert.failed	null-dereference	heap.c	16	9	dereferences `sm`, which may be null
+81	assert.failed	permission	heap.c	16	9	writes `*sm` without owning it: the object it points to may have ended, or `sm` may be one past the end of its object
+84	assert.failed	null-dereference	heap.c	17	21	dereferences `c`, which may be null
+85	assert.failed	permission	heap.c	17	21	reads `c->cb` without owning it: the object it points to may have ended, or `c` may be one past the end of its object
+86	assert.failed	uninitialized	heap.c	17	21	`c->cb` may be read here before it is given a value
+87	assert.failed	null-dereference	heap.c	17	34	dereferences `sc`, which may be null
+88	assert.failed	permission	heap.c	17	34	reads `*sc` without owning it: the object it points to may have ended, or `sc` may be one past the end of its object
+89	assert.failed	uninitialized	heap.c	17	34	`*sc` may be read here before it is given a value
+90	assert.failed	null-dereference	heap.c	17	51	dereferences `o`, which may be null
+91	assert.failed	permission	heap.c	17	51	reads `o->in.cb` without owning it: the object it points to may have ended, or `o` may be one past the end of its object
+92	assert.failed	uninitialized	heap.c	17	51	`o->in.cb` may be read here before it is given a value
+93	assert.failed	null-dereference	heap.c	17	64	dereferences `o`, which may be null
+94	assert.failed	permission	heap.c	17	64	reads `o->g` without owning it: the object it points to may have ended, or `o` may be one past the end of its object
+95	assert.failed	uninitialized	heap.c	17	64	`o->g` may be read here before it is given a value
+96	assert.failed	check	heap.c	17	73	this `check` may not hold
+97	assert.failed	null-dereference	heap.c	18	8	dereferences `m`, which may be null
+98	assert.failed	permission	heap.c	18	8	reads `m->cb` without owning it: the object it points to may have ended, or `m` may be one past the end of its object
+99	assert.failed	uninitialized	heap.c	18	8	`m->cb` may be read here before it is given a value
+101	assert.failed	null-dereference	heap.c	18	8	dereferences `m`, which may be null
+102	assert.failed	permission	heap.c	18	8	reads `m->v` without owning it: the object it points to may have ended, or `m` may be one past the end of its object
+103	assert.failed	uninitialized	heap.c	18	8	`m->v` may be read here before it is given a value
+105	assert.failed	null-dereference	heap.c	18	8	dereferences `c`, which may be null
+107	assert.failed	permission	heap.c	18	8	writes `c->cb` without owning it: the object it points to may have ended, or `c` may be one past the end of its object
+110	assert.failed	null-dereference	heap.c	18	8	dereferences `c`, which may be null
+112	assert.failed	permission	heap.c	18	8	writes `c->v` without owning it: the object it points to may have ended, or `c` may be one past the end of its object
+116	assert.failed	permission	heap.c	20	7	passes `m`, which may point outside the structures this function holds
+117	assert.failed	internal	heap.c	20	7	frees `m`, which may not point to an allocation
+118	assert.failed	invalid-free	heap.c	20	7	frees `m`, which may already be freed or may not be an allocation (a local, a global or a member)
+119	assert.failed	invalid-free	heap.c	20	7	frees `m`, which may not be the start of an allocation
+120	assert.failed	internal	heap.c	20	7	the liveness cell of a block is at slot -2
+121	assert.failed	invalid-free	heap.c	20	7	frees `m` while a pointer to it may still be in use elsewhere
+122	assert.failed	internal	heap.c	20	7	the lengths of a block
+123	assert.failed	invalid-free	heap.c	20	7	frees `m` without owning all of it: `m->cb` is not owned here
+124	assert.failed	invalid-free	heap.c	20	7	frees `m` without owning all of it: `m->v` is not owned here
+125	assert.failed	internal	heap.c	20	7	the range of the value under its flag
+126	call.precondition	internal	heap.c	20	7	internal check: Silicon's own check of the precondition of `free`
+127	assert.failed	permission	heap.c	21	7	passes `c`, which may point outside the structures this function holds
+128	assert.failed	internal	heap.c	21	7	frees `c`, which may not point to an allocation
+129	assert.failed	invalid-free	heap.c	21	7	frees `c`, which may already be freed or may not be an allocation (a local, a global or a member)
+130	assert.failed	invalid-free	heap.c	21	7	frees `c`, which may not be the start of an allocation
+131	assert.failed	internal	heap.c	21	7	the liveness cell of a block is at slot -2
+132	assert.failed	invalid-free	heap.c	21	7	frees `c` while a pointer to it may still be in use elsewhere
+133	assert.failed	internal	heap.c	21	7	the lengths of a block
+134	assert.failed	invalid-free	heap.c	21	7	frees `c` without owning all of it: `c->cb` is not owned here
+135	assert.failed	invalid-free	heap.c	21	7	frees `c` without owning all of it: `c->v` is not owned here
+136	assert.failed	internal	heap.c	21	7	the range of the value under its flag
+137	call.precondition	internal	heap.c	21	7	internal check: Silicon's own check of the precondition of `free`
+138	assert.failed	permission	heap.c	22	7	passes `o`, which may point outside the structures this function holds
+139	assert.failed	internal	heap.c	22	7	frees `o`, which may not point to an allocation
+140	assert.failed	invalid-free	heap.c	22	7	frees `o`, which may already be freed or may not be an allocation (a local, a global or a member)
+141	assert.failed	invalid-free	heap.c	22	7	frees `o`, which may not be the start of an allocation
+142	assert.failed	internal	heap.c	22	7	the liveness cell of a block is at slot -2
+143	assert.failed	invalid-free	heap.c	22	7	frees `o` while a pointer to it may still be in use elsewhere
+144	assert.failed	internal	heap.c	22	7	the lengths of a block
+145	assert.failed	invalid-free	heap.c	22	7	frees `o` without owning all of it: `o->in.cb` is not owned here
+146	assert.failed	invalid-free	heap.c	22	7	frees `o` without owning all of it: `o->in.v` is not owned here
+147	assert.failed	internal	heap.c	22	7	the range of the value under its flag
+148	assert.failed	invalid-free	heap.c	22	7	frees `o` without owning all of it: `o->g` is not owned here
+149	call.precondition	internal	heap.c	22	7	internal check: Silicon's own check of the precondition of `free`
+150	assert.failed	internal	heap.c	23	7	frees `sm`, which may not point to an allocation
+151	assert.failed	invalid-free	heap.c	23	7	frees `sm`, which may already be freed or may not be an allocation (a local, a global or a member)
+152	assert.failed	invalid-free	heap.c	23	7	frees `sm`, which may not be the start of an allocation
+153	assert.failed	internal	heap.c	23	7	the liveness cell of a block is at slot -2
+154	assert.failed	invalid-free	heap.c	23	7	frees `sm` while a pointer to it may still be in use elsewhere
+155	assert.failed	internal	heap.c	23	7	the lengths of a block
+156	assert.failed	invalid-free	heap.c	23	7	frees `sm` without owning all of it: `*sm` is not owned here
+157	call.precondition	internal	heap.c	23	7	internal check: Silicon's own check of the precondition of `free`
+158	assert.failed	internal	heap.c	24	7	frees `sc`, which may not point to an allocation
+159	assert.failed	invalid-free	heap.c	24	7	frees `sc`, which may already be freed or may not be an allocation (a local, a global or a member)
+160	assert.failed	invalid-free	heap.c	24	7	frees `sc`, which may not be the start of an allocation
+161	assert.failed	internal	heap.c	24	7	the liveness cell of a block is at slot -2
+162	assert.failed	invalid-free	heap.c	24	7	frees `sc` while a pointer to it may still be in use elsewhere
+163	assert.failed	internal	heap.c	24	7	the lengths of a block
+164	assert.failed	invalid-free	heap.c	24	7	frees `sc` without owning all of it: `*sc` is not owned here
+165	call.precondition	internal	heap.c	24	7	internal check: Silicon's own check of the precondition of `free`
+168	assert.failed	missing-return	heap.c	26	1	control may reach the end of `f` without returning a value
+170	assert.failed	leak	heap.c	26	1	`f` may return while it still owns an allocation that its `ensures` does not hand back
+176	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+176	postcondition.violated	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+177	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+177	postcondition.violated	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+183	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc`
+183	postcondition.violated	internal	third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: Silicon's own check of the postcondition of `calloc`
+184	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc`
+184	postcondition.violated	internal	third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: Silicon's own check of the postcondition of `calloc`
+190	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc`
+190	postcondition.violated	internal	third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: Silicon's own check of the postcondition of `calloc`
+191	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc`
+191	postcondition.violated	internal	third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: Silicon's own check of the postcondition of `calloc`
+197	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+197	postcondition.violated	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+198	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+198	postcondition.violated	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+204	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc`
+204	postcondition.violated	internal	third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: Silicon's own check of the postcondition of `calloc`
+205	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc`
+205	postcondition.violated	internal	third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: Silicon's own check of the postcondition of `calloc`
+211	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+212	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+218	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+219	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+225	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+226	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+231	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+239	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc (well-formedness)`
+240	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc (well-formedness)`
+248	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc (well-formedness)`
+249	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc (well-formedness)`
+257	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+265	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc (well-formedness)`
+273	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`
+281	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`
+289	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

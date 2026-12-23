@@ -1,0 +1,87 @@
+--- a/scripts/lint_viper.py
++++ b/scripts/lint_viper.py
+@@ -7075,8 +7075,8 @@
+             if d is None or d.kind != "method" or not d.has_body or d.name.endswith("__wf"):
+                 add(lineno, "`assert perm(P(a)) > none` only as a statement of a method with a body that is not a `__wf` method (the definition check's row is `prior ==> G`; record 0069 item 12)")
+             else:
+-                if nm.group("pred") not in declared or nm.group("a") not in names(d)[1]:
+-                    add(lineno, f"`perm({nm.group('pred')}({nm.group('a')})) > none`: a declared predicate of a formal, a result or a local (record 0069 item 12)")
++                if nm.group("pred") not in declared or (nm.group("a") not in names(d)[1] and nm.group("a") != "null"):
++                    add(lineno, f"`perm({nm.group('pred')}({nm.group('a')})) > none`: a declared predicate of a formal, a result or a local (record 0069 item 12), or `null`")
+                 if entries is not None:
+                     es = by_line.get(lineno, [])
+                     if not es or any(e.error_id != "assert.failed" or e.category != "permission" for e in es):
+@@ -9119,7 +9119,7 @@
+     return out
+ 
+ 
+-def getter_guard_problem(guard: str, instances: list[tuple[str, str]], args: list[str], pointer_ok: Callable[[str, str], bool]) -> str | None:
++def getter_guard_problem(guard: str, instances: list[tuple[str, str]], args: list[str], pointer_ok: Callable[[str, str], bool], null_ok: bool = False) -> str | None:
+     """Why `guard` is not the guard `G` of an application of a getter whose instances are `instances` over the arguments `args` (one per instance, in order): per instance `false` or a
+     disjunction of `a == q` equalities of that instance's argument with a pointer `q` that the enclosing contract holds an instance of that predicate for (looked up by `pointer_ok`);
+     several instances join their parts with `&&` (record 0069 item 8)."""
+@@ -9133,6 +9133,9 @@
+             continue
+         for term in _split_top(part, "||"):
+             sides = [_strip_wrap(x.strip()) for x in _split_top(_strip_wrap(term.strip()), "==")]
++            # a call's `assert` row (`null_ok`) over the argument written `null`: the guard is `null == null`, the instance `P(null)`, which the framing row right before asks for (`f(NULL)`)
++            if null_ok and len(sides) == 2 and sides[0] == sides[1] == _strip_wrap(arg.strip()) == "null":
++                continue
+             if len(sides) != 2 or sides[0] != _strip_wrap(arg.strip()) or not pointer_ok(pred, sides[1]):
+                 return (f"`{term.strip()}` is no equality of the instance's argument `{arg.strip()}` with a pointer that the contract holds an instance of `{pred}` for "
+                         "(the guard is `false` or a disjunction of such equalities)")
+@@ -9301,7 +9304,7 @@
+                 ok = lambda pred, ptr: ptr in locals_
+             else:
+                 ok = lambda pred, ptr: (pred, ptr) in held
+-            why = getter_guard_problem(code[o + 1:q], instances, inst_args, ok)
++            why = getter_guard_problem(code[o + 1:q], instances, inst_args, ok, kw == "assert")
+             if why is None and kw == "invariant":
+                 gtext = _strip_wrap(code[o + 1:q].strip())
+                 gparts = _split_top(gtext, "&&") if len(instances) > 1 else [gtext]
+--- a/scripts/test_lint_viper.py
++++ b/scripts/test_lint_viper.py
+@@ -39527,5 +39527,43 @@
+                 self.assertTrue(any(self.WHY in p and f".vpr:{n}:" in p for p in self.problems(name, "\n".join(lines))))
+ 
+ 
++class GetterNullArgumentTests(unittest.TestCase):
++    """Record 0069 item 12 at a call whose instance argument is written `null` (`push(NULL)` under `count(head) < INT_MAX`): the `assert` row's guard is `null == null` and the framing row `perm(P(null)) > none` stands
++    before it.  The file is the encoder's own text (`predicates/emitted_getter_null_argument`: a recursive list predicate with a count getter)."""
++
++    DATA = Path(__file__).resolve().parent / "testdata" / "predicates"
++    NAME = "emitted_getter_null_argument"
++    FRAMING = "  assert perm(P_nodes__1(null)) > none"
++    ROW = "  assert true && (((null == null) ? pg_count__0(null) : 0) < 2147483647)"
++
++    def read(self):
++        return (self.DATA / f"{self.NAME}.vpr").read_text(encoding="utf-8")
++
++    def problems(self, text):
++        return lv.lint_vpr(text, (self.DATA / f"{self.NAME}.vpr.map").read_text(encoding="utf-8"), "t.vpr", "t.vpr.map")
++
++    def test_the_file_is_clean_and_holds_the_shape(self):
++        text = self.read()
++        self.assertIn(f"{self.FRAMING}\n{self.ROW}\n", text)
++        self.assertEqual(self.problems(text), [])
++
++    def test_the_guard_over_null_and_its_framing_row(self):
++        for what, old, new in (("a local compared with `null`", self.ROW, self.ROW.replace("null == null", "v_a__0 == null").replace("pg_count__0(null)", "pg_count__0(v_a__0)")),
++                               ("a local compared with itself for `null`", self.ROW, self.ROW.replace("null == null", "v_a__0 == v_a__0")),
++                               ("the framing row dropped", self.FRAMING, "  assert true"),
++                               ("the framing row of an undeclared predicate", self.FRAMING, self.FRAMING.replace("P_nodes__1", "P_other__9"))):
++            with self.subTest(what):
++                text = self.read()
++                self.assertIn(old + "\n", text)
++                self.assertTrue(self.problems(text.replace(old + "\n", new + "\n", 1)), what)
++
++    def test_null_guards_an_application_in_a_calls_row_alone(self):
++        inst = [("P_nodes__1", "p_n__0")]
++        held = lambda pred, ptr: False
++        self.assertIsNone(lv.getter_guard_problem("null == null", inst, ["null"], held, True))
++        self.assertIsNotNone(lv.getter_guard_problem("null == null", inst, ["null"], held))
++        self.assertIsNotNone(lv.getter_guard_problem("v_a__0 == null", inst, ["v_a__0"], held, True))
++        self.assertIsNotNone(lv.getter_guard_problem("null == null", inst, ["v_a__0"], held, True))
++
+ if __name__ == "__main__":
+     unittest.main()

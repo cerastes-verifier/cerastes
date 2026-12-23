@@ -1,0 +1,98 @@
+30	not.wellformed	internal	tests/memory/fnptr_tab_matrix_auto.c	30	8	internal check: well-formedness of the trusted contract of the allocation of an array of `pointer to `int (int)`[3]`
+31	not.wellformed	internal	tests/memory/fnptr_tab_matrix_auto.c	30	8	internal check: well-formedness of the trusted contract of the allocation of an array of `pointer to `int (int)`[3]`
+31	postcondition.violated	internal	tests/memory/fnptr_tab_matrix_auto.c	30	8	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pointer to `int (int)`[3]`
+32	not.wellformed	internal	tests/memory/fnptr_tab_matrix_auto.c	30	8	internal check: well-formedness of the trusted contract of the allocation of an array of `pointer to `int (int)`[3]`
+32	postcondition.violated	internal	tests/memory/fnptr_tab_matrix_auto.c	30	8	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pointer to `int (int)`[3]`
+33	not.wellformed	internal	tests/memory/fnptr_tab_matrix_auto.c	30	8	internal check: well-formedness of the trusted contract of the allocation of an array of `pointer to `int (int)`[3]`
+33	postcondition.violated	internal	tests/memory/fnptr_tab_matrix_auto.c	30	8	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pointer to `int (int)`[3]`
+34	not.wellformed	internal	tests/memory/fnptr_tab_matrix_auto.c	30	8	internal check: well-formedness of the trusted contract of the allocation of an array of `pointer to `int (int)`[3]`
+34	postcondition.violated	internal	tests/memory/fnptr_tab_matrix_auto.c	30	8	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pointer to `int (int)`[3]`
+35	not.wellformed	internal	tests/memory/fnptr_tab_matrix_auto.c	30	8	internal check: well-formedness of the trusted contract of the allocation of an array of `pointer to `int (int)`[3]`
+35	postcondition.violated	internal	tests/memory/fnptr_tab_matrix_auto.c	30	8	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pointer to `int (int)`[3]`
+36	not.wellformed	internal	tests/memory/fnptr_tab_matrix_auto.c	30	8	internal check: well-formedness of the trusted contract of the allocation of an array of `pointer to `int (int)`[3]`
+36	postcondition.violated	internal	tests/memory/fnptr_tab_matrix_auto.c	30	8	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pointer to `int (int)`[3]`
+41	not.wellformed	internal	tests/memory/fnptr_tab_matrix_auto.c	12	12	internal check: well-formedness of the contract of `inc`
+42	not.wellformed	internal	tests/memory/fnptr_tab_matrix_auto.c	12	12	internal check: well-formedness of the contract of `inc`
+42	postcondition.violated	internal	tests/memory/fnptr_tab_matrix_auto.c	12	12	internal check: Silicon's own check of the postcondition of `inc`
+47	assert.failed	overflow	tests/memory/fnptr_tab_matrix_auto.c	14	26	signed `int` addition may overflow
+50	assert.failed	missing-return	tests/memory/fnptr_tab_matrix_auto.c	15	1	control may reach the end of `inc` without returning a value
+56	not.wellformed	internal	tests/memory/fnptr_tab_matrix_auto.c	17	12	internal check: well-formedness of the contract of `dec`
+57	not.wellformed	internal	tests/memory/fnptr_tab_matrix_auto.c	17	12	internal check: well-formedness of the contract of `dec`
+57	postcondition.violated	internal	tests/memory/fnptr_tab_matrix_auto.c	17	12	internal check: Silicon's own check of the postcondition of `dec`
+62	assert.failed	overflow	tests/memory/fnptr_tab_matrix_auto.c	19	14	negating the smallest value of `int` overflows
+63	assert.failed	overflow	tests/memory/fnptr_tab_matrix_auto.c	19	14	signed `int` subtraction may overflow
+64	assert.failed	overflow	tests/memory/fnptr_tab_matrix_auto.c	19	26	signed `int` subtraction may overflow
+67	assert.failed	missing-return	tests/memory/fnptr_tab_matrix_auto.c	20	1	control may reach the end of `dec` without returning a value
+73	not.wellformed	internal	tests/memory/fnptr_tab_matrix_auto.c	22	12	internal check: well-formedness of the contract of `neg`
+74	not.wellformed	internal	tests/memory/fnptr_tab_matrix_auto.c	22	12	internal check: well-formedness of the contract of `neg`
+74	postcondition.violated	internal	tests/memory/fnptr_tab_matrix_auto.c	22	12	internal check: Silicon's own check of the postcondition of `neg`
+79	assert.failed	overflow	tests/memory/fnptr_tab_matrix_auto.c	24	14	negating the smallest value of `int` overflows
+80	assert.failed	overflow	tests/memory/fnptr_tab_matrix_auto.c	24	14	signed `int` subtraction may overflow
+81	assert.failed	overflow	tests/memory/fnptr_tab_matrix_auto.c	24	24	negating the smallest value of `int` overflows
+84	assert.failed	missing-return	tests/memory/fnptr_tab_matrix_auto.c	25	1	control may reach the end of `neg` without returning a value
+90	not.wellformed	internal	tests/memory/fnptr_tab_matrix_auto.c	27	5	internal check: well-formedness of the contract of `step`
+91	not.wellformed	internal	tests/memory/fnptr_tab_matrix_auto.c	27	5	internal check: well-formedness of the contract of `step`
+92	not.wellformed	internal	tests/memory/fnptr_tab_matrix_auto.c	27	5	internal check: well-formedness of the contract of `step`
+93	not.wellformed	internal	tests/memory/fnptr_tab_matrix_auto.c	28	5	internal check: well-formedness of the contract of `step`
+94	not.wellformed	internal	tests/memory/fnptr_tab_matrix_auto.c	27	5	internal check: well-formedness of the contract of `step`
+94	postcondition.violated	internal	tests/memory/fnptr_tab_matrix_auto.c	27	5	internal check: Silicon's own check of the postcondition of `step`
+112	call.precondition	internal	tests/memory/fnptr_tab_matrix_auto.c	30	8	internal check: Silicon's own check of the allocation of `t`
+113	assert.failed	out-of-bounds	tests/memory/fnptr_tab_matrix_auto.c	30	20	writes `t[0][0]`, whose first index may be outside `t`
+114	assert.failed	out-of-bounds	tests/memory/fnptr_tab_matrix_auto.c	30	20	writes `t[0][0]`, whose second index may be outside `t[0]`
+116	assert.failed	permission	tests/memory/fnptr_tab_matrix_auto.c	30	20	writes `t[0][0]` without owning it: a callee may have kept its object
+119	assert.failed	out-of-bounds	tests/memory/fnptr_tab_matrix_auto.c	30	25	writes `t[0][1]`, whose first index may be outside `t`
+120	assert.failed	out-of-bounds	tests/memory/fnptr_tab_matrix_auto.c	30	25	writes `t[0][1]`, whose second index may be outside `t[0]`
+122	assert.failed	permission	tests/memory/fnptr_tab_matrix_auto.c	30	25	writes `t[0][1]` without owning it: a callee may have kept its object
+125	assert.failed	out-of-bounds	tests/memory/fnptr_tab_matrix_auto.c	30	30	writes `t[0][2]`, whose first index may be outside `t`
+126	assert.failed	out-of-bounds	tests/memory/fnptr_tab_matrix_auto.c	30	30	writes `t[0][2]`, whose second index may be outside `t[0]`
+128	assert.failed	permission	tests/memory/fnptr_tab_matrix_auto.c	30	30	writes `t[0][2]` without owning it: a callee may have kept its object
+131	assert.failed	out-of-bounds	tests/memory/fnptr_tab_matrix_auto.c	30	37	writes `t[1][0]`, whose first index may be outside `t`
+132	assert.failed	out-of-bounds	tests/memory/fnptr_tab_matrix_auto.c	30	37	writes `t[1][0]`, whose second index may be outside `t[1]`
+134	assert.failed	permission	tests/memory/fnptr_tab_matrix_auto.c	30	37	writes `t[1][0]` without owning it: a callee may have kept its object
+137	assert.failed	out-of-bounds	tests/memory/fnptr_tab_matrix_auto.c	30	42	writes `t[1][1]`, whose first index may be outside `t`
+138	assert.failed	out-of-bounds	tests/memory/fnptr_tab_matrix_auto.c	30	42	writes `t[1][1]`, whose second index may be outside `t[1]`
+140	assert.failed	permission	tests/memory/fnptr_tab_matrix_auto.c	30	42	writes `t[1][1]` without owning it: a callee may have kept its object
+143	assert.failed	out-of-bounds	tests/memory/fnptr_tab_matrix_auto.c	30	47	writes `t[1][2]`, whose first index may be outside `t`
+144	assert.failed	out-of-bounds	tests/memory/fnptr_tab_matrix_auto.c	30	47	writes `t[1][2]`, whose second index may be outside `t[1]`
+146	assert.failed	permission	tests/memory/fnptr_tab_matrix_auto.c	30	47	writes `t[1][2]` without owning it: a callee may have kept its object
+149	assert.failed	out-of-bounds	tests/memory/fnptr_tab_matrix_auto.c	31	11	writes `t[1][0]`, whose first index may be outside `t`
+150	assert.failed	out-of-bounds	tests/memory/fnptr_tab_matrix_auto.c	31	11	writes `t[1][0]`, whose second index may be outside `t[1]`
+152	assert.failed	permission	tests/memory/fnptr_tab_matrix_auto.c	31	11	writes `t[1][0]` without owning it: a callee may have kept its object
+155	assert.failed	out-of-bounds	tests/memory/fnptr_tab_matrix_auto.c	32	22	reads `t[1][0]`, whose first index may be outside `t`
+156	assert.failed	out-of-bounds	tests/memory/fnptr_tab_matrix_auto.c	32	22	reads `t[1][0]`, whose second index may be outside `t[1]`
+157	assert.failed	permission	tests/memory/fnptr_tab_matrix_auto.c	32	22	reads `t[1][0]` without owning it: a callee may have kept its object
+158	assert.failed	uninitialized	tests/memory/fnptr_tab_matrix_auto.c	32	22	`t[1][0]` may be read here before it is given a value
+159	assert.failed	out-of-bounds	tests/memory/fnptr_tab_matrix_auto.c	32	40	reads `t[0][1]`, whose first index may be outside `t`
+160	assert.failed	out-of-bounds	tests/memory/fnptr_tab_matrix_auto.c	32	40	reads `t[0][1]`, whose second index may be outside `t[0]`
+161	assert.failed	permission	tests/memory/fnptr_tab_matrix_auto.c	32	40	reads `t[0][1]` without owning it: a callee may have kept its object
+162	assert.failed	uninitialized	tests/memory/fnptr_tab_matrix_auto.c	32	40	`t[0][1]` may be read here before it is given a value
+163	assert.failed	check	tests/memory/fnptr_tab_matrix_auto.c	32	51	this `check` may not hold
+164	assert.failed	out-of-bounds	tests/memory/fnptr_tab_matrix_auto.c	33	14	reads `t[s][e]`, whose first index may be outside `t`
+165	assert.failed	out-of-bounds	tests/memory/fnptr_tab_matrix_auto.c	33	14	reads `t[s][e]`, whose second index may be outside `t[s]`
+166	assert.failed	permission	tests/memory/fnptr_tab_matrix_auto.c	33	14	reads `t[s][e]` without owning it: a callee may have kept its object
+167	assert.failed	uninitialized	tests/memory/fnptr_tab_matrix_auto.c	33	14	`t[s][e]` may be read here before it is given a value
+168	assert.failed	null-dereference	tests/memory/fnptr_tab_matrix_auto.c	33	17	calls `t[s][e]`, which may be null	tests/memory/fnptr_tab_matrix_auto.c:33:a call through a function pointer needs it to be non-null
+169	call.precondition	internal	tests/memory/fnptr_tab_matrix_auto.c	33	17	internal check: Silicon's own check of the precondition of `int (int)`
+171	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_tab_matrix_auto.c	33	3	the address of an element of `t` may still be in use when its lifetime ends
+172	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_tab_matrix_auto.c	33	3	the address of an element of `t` may still be in use when its lifetime ends
+173	assert.failed	lifetime	tests/memory/fnptr_tab_matrix_auto.c	33	3	the address of `t` may still be in use when its lifetime ends
+178	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_tab_matrix_auto.c	34	1	the address of an element of `t` may still be in use when its lifetime ends
+179	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_tab_matrix_auto.c	34	1	the address of an element of `t` may still be in use when its lifetime ends
+180	assert.failed	lifetime	tests/memory/fnptr_tab_matrix_auto.c	34	1	the address of `t` may still be in use when its lifetime ends
+184	assert.failed	missing-return	tests/memory/fnptr_tab_matrix_auto.c	34	1	control may reach the end of `step` without returning a value
+191	not.wellformed	internal	tests/memory/fnptr_tab_matrix_auto.c	30	3	internal check: well-formedness of the contract of `int (int)`
+192	not.wellformed	internal	tests/memory/fnptr_tab_matrix_auto.c	30	3	internal check: well-formedness of the contract of `int (int)`
+192	postcondition.violated	internal	tests/memory/fnptr_tab_matrix_auto.c	30	3	internal check: Silicon's own check of the postcondition of `int (int)`
+197	not.wellformed	internal	tests/memory/fnptr_tab_matrix_auto.c	30	3	internal check: well-formedness of the contract of `int (int)`
+198	not.wellformed	internal	tests/memory/fnptr_tab_matrix_auto.c	30	3	internal check: well-formedness of the contract of `int (int)`
+199	not.wellformed	internal	tests/memory/fnptr_tab_matrix_auto.c	30	3	internal check: well-formedness of the contract of `int (int)`
+199	postcondition.violated	internal	tests/memory/fnptr_tab_matrix_auto.c	30	3	internal check: Silicon's own check of the postcondition of `int (int)`
+211	call.precondition	internal	tests/memory/fnptr_tab_matrix_auto.c	30	20	internal check: Silicon's own check of the precondition of `inc`
+216	call.precondition	internal	tests/memory/fnptr_tab_matrix_auto.c	30	25	internal check: Silicon's own check of the precondition of `dec`
+221	call.precondition	internal	tests/memory/fnptr_tab_matrix_auto.c	30	30	internal check: Silicon's own check of the precondition of `neg`
+225	call.precondition	internal	tests/memory/fnptr_tab_matrix_auto.c	30	3	internal check: Silicon's own check of the precondition of `int (int)`
+228	assert.failed	internal	tests/memory/fnptr_tab_matrix_auto.c	30	3	control may reach the end of `int (int)` without returning a value
+234	not.wellformed	internal	tests/memory/fnptr_tab_matrix_auto.c	27	5	internal check: well-formedness of the contract of `step (well-formedness)`
+235	not.wellformed	internal	tests/memory/fnptr_tab_matrix_auto.c	27	5	internal check: well-formedness of the contract of `step (well-formedness)`
+236	not.wellformed	internal	tests/memory/fnptr_tab_matrix_auto.c	27	5	internal check: well-formedness of the contract of `step (well-formedness)`
+237	not.wellformed	internal	tests/memory/fnptr_tab_matrix_auto.c	27	5	internal check: well-formedness of the contract of `step (well-formedness)`

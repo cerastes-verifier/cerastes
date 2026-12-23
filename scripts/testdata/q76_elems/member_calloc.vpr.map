@@ -1,0 +1,78 @@
+31	not.wellformed	internal	tests/memory/fnptr_tab_member_calloc.c	18	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct ops`
+31	postcondition.violated	internal	tests/memory/fnptr_tab_member_calloc.c	18	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct ops`
+32	not.wellformed	internal	tests/memory/fnptr_tab_member_calloc.c	18	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct ops`
+32	postcondition.violated	internal	tests/memory/fnptr_tab_member_calloc.c	18	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct ops`
+33	not.wellformed	internal	tests/memory/fnptr_tab_member_calloc.c	18	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct ops`
+33	postcondition.violated	internal	tests/memory/fnptr_tab_member_calloc.c	18	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct ops`
+34	not.wellformed	internal	tests/memory/fnptr_tab_member_calloc.c	18	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct ops`
+34	postcondition.violated	internal	tests/memory/fnptr_tab_member_calloc.c	18	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct ops`
+35	not.wellformed	internal	tests/memory/fnptr_tab_member_calloc.c	18	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct ops`
+35	postcondition.violated	internal	tests/memory/fnptr_tab_member_calloc.c	18	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct ops`
+36	not.wellformed	internal	tests/memory/fnptr_tab_member_calloc.c	18	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct ops`
+36	postcondition.violated	internal	tests/memory/fnptr_tab_member_calloc.c	18	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct ops`
+41	not.wellformed	internal	tests/memory/fnptr_tab_member_calloc.c	13	12	internal check: well-formedness of the contract of `inc`
+42	not.wellformed	internal	tests/memory/fnptr_tab_member_calloc.c	13	12	internal check: well-formedness of the contract of `inc`
+42	postcondition.violated	internal	tests/memory/fnptr_tab_member_calloc.c	13	12	internal check: Silicon's own check of the postcondition of `inc`
+47	assert.failed	overflow	tests/memory/fnptr_tab_member_calloc.c	15	26	signed `int` addition may overflow
+50	assert.failed	missing-return	tests/memory/fnptr_tab_member_calloc.c	16	1	control may reach the end of `inc` without returning a value
+52	assert.failed	leak	tests/memory/fnptr_tab_member_calloc.c	16	1	`inc` may return while it still owns an allocation that its `ensures` does not hand back
+57	not.wellformed	internal	tests/memory/fnptr_tab_member_calloc.c	23	5	internal check: well-formedness of the contract of `use`
+58	not.wellformed	internal	tests/memory/fnptr_tab_member_calloc.c	23	5	internal check: well-formedness of the contract of `use`
+58	postcondition.violated	internal	tests/memory/fnptr_tab_member_calloc.c	23	5	internal check: Silicon's own check of the postcondition of `use`
+71	call.precondition	internal	tests/memory/fnptr_tab_member_calloc.c	25	39	internal check: Silicon's own check of the precondition of `calloc`
+72	assert.failed	lifetime	tests/memory/fnptr_tab_member_calloc.c	25	39	uses the pointer after the object it points to may have ended
+74	assert.failed	lifetime	tests/memory/fnptr_tab_member_calloc.c	26	7	uses `s` after the object it points to may have ended
+79	assert.failed	null-dereference	tests/memory/fnptr_tab_member_calloc.c	30	13	dereferences `s`, which may be null
+80	assert.failed	out-of-bounds	tests/memory/fnptr_tab_member_calloc.c	30	13	writes `s->tab[0]`, whose index may be outside `s->tab`
+82	assert.failed	permission	tests/memory/fnptr_tab_member_calloc.c	30	13	writes `s->tab[0]` without owning it: the object it points to may have ended
+85	assert.failed	null-dereference	tests/memory/fnptr_tab_member_calloc.c	31	17	dereferences `s`, which may be null
+86	assert.failed	out-of-bounds	tests/memory/fnptr_tab_member_calloc.c	31	17	reads `s->tab[0]`, whose index may be outside `s->tab`
+87	assert.failed	permission	tests/memory/fnptr_tab_member_calloc.c	31	17	reads `s->tab[0]` without owning it: the object it points to may have ended
+88	assert.failed	uninitialized	tests/memory/fnptr_tab_member_calloc.c	31	17	`s->tab[0]` may be read here before it is given a value
+89	assert.failed	null-dereference	tests/memory/fnptr_tab_member_calloc.c	31	20	calls `s->tab[0]`, which may be null	tests/memory/fnptr_tab_member_calloc.c:31:a call through a function pointer needs it to be non-null
+90	call.precondition	internal	tests/memory/fnptr_tab_member_calloc.c	31	20	internal check: Silicon's own check of the precondition of `int (int)`
+92	assert.failed	null-dereference	tests/memory/fnptr_tab_member_calloc.c	32	13	dereferences `s`, which may be null
+93	assert.failed	out-of-bounds	tests/memory/fnptr_tab_member_calloc.c	32	13	reads `s->tab[1]`, whose index may be outside `s->tab`
+94	assert.failed	permission	tests/memory/fnptr_tab_member_calloc.c	32	13	reads `s->tab[1]` without owning it: the object it points to may have ended
+95	assert.failed	uninitialized	tests/memory/fnptr_tab_member_calloc.c	32	13	`s->tab[1]` may be read here before it is given a value
+97	assert.failed	null-dereference	tests/memory/fnptr_tab_member_calloc.c	34	15	dereferences `s`, which may be null
+98	assert.failed	out-of-bounds	tests/memory/fnptr_tab_member_calloc.c	34	15	reads `s->tab[1]`, whose index may be outside `s->tab`
+99	assert.failed	permission	tests/memory/fnptr_tab_member_calloc.c	34	15	reads `s->tab[1]` without owning it: the object it points to may have ended
+100	assert.failed	uninitialized	tests/memory/fnptr_tab_member_calloc.c	34	15	`s->tab[1]` may be read here before it is given a value
+101	assert.failed	null-dereference	tests/memory/fnptr_tab_member_calloc.c	34	18	calls `s->tab[1]`, which may be null	tests/memory/fnptr_tab_member_calloc.c:34:a call through a function pointer needs it to be non-null
+102	call.precondition	internal	tests/memory/fnptr_tab_member_calloc.c	34	18	internal check: Silicon's own check of the precondition of `int (int)`
+105	assert.failed	permission	tests/memory/fnptr_tab_member_calloc.c	36	7	passes `s`, which may point outside the structures this function holds
+106	assert.failed	internal	tests/memory/fnptr_tab_member_calloc.c	36	7	frees `s`, which may not point to an allocation
+107	assert.failed	invalid-free	tests/memory/fnptr_tab_member_calloc.c	36	7	frees `s`, which may already be freed or may not be an allocation (a local, a global or a member)
+108	assert.failed	invalid-free	tests/memory/fnptr_tab_member_calloc.c	36	7	frees `s`, which may not be the start of an allocation
+109	assert.failed	internal	tests/memory/fnptr_tab_member_calloc.c	36	7	the liveness cell of a block is at slot -2
+110	assert.failed	invalid-free	tests/memory/fnptr_tab_member_calloc.c	36	7	frees `s` while a pointer to it may still be in use elsewhere
+111	assert.failed	internal	tests/memory/fnptr_tab_member_calloc.c	36	7	the lengths of a block
+116	assert.failed[insufficient.permission]	invalid-free	tests/memory/fnptr_tab_member_calloc.c	36	7	frees `s` without owning all of it: `s->tab` is not owned here
+122	assert.failed[insufficient.permission]	invalid-free	tests/memory/fnptr_tab_member_calloc.c	36	7	frees `s` without owning all of it: `s->tab` is not owned here
+124	call.precondition	internal	tests/memory/fnptr_tab_member_calloc.c	36	7	internal check: Silicon's own check of the precondition of `free`
+127	assert.failed	missing-return	tests/memory/fnptr_tab_member_calloc.c	38	1	control may reach the end of `use` without returning a value
+129	assert.failed	leak	tests/memory/fnptr_tab_member_calloc.c	38	1	`use` may return while it still owns an allocation that its `ensures` does not hand back
+135	not.wellformed	internal	/cerastes/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc`
+135	postcondition.violated	internal	/cerastes/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: Silicon's own check of the postcondition of `calloc`
+136	not.wellformed	internal	/cerastes/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc`
+136	postcondition.violated	internal	/cerastes/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: Silicon's own check of the postcondition of `calloc`
+142	not.wellformed	internal	tests/memory/fnptr_tab_member_calloc.c	20	8	internal check: well-formedness of the contract of `int (int)`
+143	not.wellformed	internal	tests/memory/fnptr_tab_member_calloc.c	20	8	internal check: well-formedness of the contract of `int (int)`
+143	postcondition.violated	internal	tests/memory/fnptr_tab_member_calloc.c	20	8	internal check: Silicon's own check of the postcondition of `int (int)`
+148	not.wellformed	internal	tests/memory/fnptr_tab_member_calloc.c	20	8	internal check: well-formedness of the contract of `int (int)`
+149	not.wellformed	internal	tests/memory/fnptr_tab_member_calloc.c	20	8	internal check: well-formedness of the contract of `int (int)`
+150	not.wellformed	internal	tests/memory/fnptr_tab_member_calloc.c	20	8	internal check: well-formedness of the contract of `int (int)`
+150	postcondition.violated	internal	tests/memory/fnptr_tab_member_calloc.c	20	8	internal check: Silicon's own check of the postcondition of `int (int)`
+160	call.precondition	internal	tests/memory/fnptr_tab_member_calloc.c	30	15	internal check: Silicon's own check of the precondition of `inc`
+162	assert.failed	function-type	tests/memory/fnptr_tab_member_calloc.c	30	15	`inc` does not satisfy `int (int)`: [leak] `int (int)` may return while it still owns an allocation that its `ensures` does not hand back	tests/memory/fnptr_tab_member_calloc.c:13:`inc` is declared here
+165	call.precondition	internal	tests/memory/fnptr_tab_member_calloc.c	20	8	internal check: Silicon's own check of the precondition of `int (int)`
+167	assert.failed	internal	tests/memory/fnptr_tab_member_calloc.c	20	8	`int (int)` may return while it still owns an allocation that its `ensures` does not hand back
+169	assert.failed	internal	tests/memory/fnptr_tab_member_calloc.c	20	8	control may reach the end of `int (int)` without returning a value
+176	not.wellformed	internal	/cerastes/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+177	not.wellformed	internal	/cerastes/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+182	not.wellformed	internal	/cerastes/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc (well-formedness)`
+183	not.wellformed	internal	/cerastes/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc (well-formedness)`
+186	assert.failed	permission	/cerastes/third_party/vlibc/include/vlibc/stdlib.h	48	7	the contract of `calloc` reads an element of a pointer without owning it
+187	assert.failed	permission	/cerastes/third_party/vlibc/include/vlibc/stdlib.h	48	7	the contract of `calloc` reads an element of a pointer without owning it
+192	not.wellformed	internal	/cerastes/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

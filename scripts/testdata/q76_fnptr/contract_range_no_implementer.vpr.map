@@ -1,0 +1,146 @@
+31	not.wellformed	internal	t.c	3	13	internal check: well-formedness of the contract of `first_fn`
+32	not.wellformed	internal	t.c	3	13	internal check: well-formedness of the contract of `first_fn`
+33	not.wellformed	internal	t.c	3	13	internal check: well-formedness of the contract of `first_fn`
+34	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `first_fn`
+35	not.wellformed	internal	t.c	5	5	internal check: well-formedness of the contract of `first_fn`
+36	not.wellformed	internal	t.c	5	5	internal check: well-formedness of the contract of `first_fn`
+37	not.wellformed	internal	t.c	5	5	internal check: well-formedness of the contract of `first_fn`
+38	not.wellformed	internal	t.c	5	5	internal check: well-formedness of the contract of `first_fn`
+39	not.wellformed	internal	t.c	5	5	internal check: well-formedness of the contract of `first_fn`
+40	not.wellformed	internal	t.c	5	5	internal check: well-formedness of the contract of `first_fn`
+41	not.wellformed	internal	t.c	5	5	internal check: well-formedness of the contract of `first_fn`
+42	not.wellformed	internal	t.c	5	5	internal check: well-formedness of the contract of `first_fn`
+43	not.wellformed	internal	t.c	5	5	internal check: well-formedness of the contract of `first_fn`
+44	not.wellformed	internal	t.c	3	13	internal check: well-formedness of the contract of `first_fn`
+44	postcondition.violated	internal	t.c	3	13	internal check: Silicon's own check of the postcondition of `first_fn`
+45	not.wellformed	internal	t.c	6	5	internal check: well-formedness of the contract of `first_fn`
+45	postcondition.violated	internal	t.c	6	5	internal check: Silicon's own check of the postcondition of `first_fn`
+46	not.wellformed	internal	t.c	6	5	internal check: well-formedness of the contract of `first_fn`
+46	postcondition.violated	internal	t.c	6	5	internal check: Silicon's own check of the postcondition of `first_fn`
+47	not.wellformed	internal	t.c	6	5	internal check: well-formedness of the contract of `first_fn`
+47	postcondition.violated	internal	t.c	6	5	internal check: Silicon's own check of the postcondition of `first_fn`
+48	not.wellformed	internal	t.c	6	5	internal check: well-formedness of the contract of `first_fn`
+48	postcondition.violated	internal	t.c	6	5	internal check: Silicon's own check of the postcondition of `first_fn`
+49	not.wellformed	internal	t.c	6	5	internal check: well-formedness of the contract of `first_fn`
+49	postcondition.violated	internal	t.c	6	5	internal check: Silicon's own check of the postcondition of `first_fn`
+50	not.wellformed	internal	t.c	6	5	internal check: well-formedness of the contract of `first_fn`
+50	postcondition.violated	internal	t.c	6	5	internal check: Silicon's own check of the postcondition of `first_fn`
+51	not.wellformed	internal	t.c	6	5	internal check: well-formedness of the contract of `first_fn`
+51	postcondition.violated	internal	t.c	6	5	internal check: Silicon's own check of the postcondition of `first_fn`
+52	not.wellformed	internal	t.c	6	5	internal check: well-formedness of the contract of `first_fn`
+52	postcondition.violated	internal	t.c	6	5	internal check: Silicon's own check of the postcondition of `first_fn`
+53	not.wellformed	internal	t.c	6	5	internal check: well-formedness of the contract of `first_fn`
+53	postcondition.violated	internal	t.c	6	5	internal check: Silicon's own check of the postcondition of `first_fn`
+58	not.wellformed	internal	t.c	3	13	internal check: well-formedness of the contract of `first_fn`
+59	not.wellformed	internal	t.c	3	13	internal check: well-formedness of the contract of `first_fn`
+60	not.wellformed	internal	t.c	3	13	internal check: well-formedness of the contract of `first_fn`
+61	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `first_fn`
+62	not.wellformed	internal	t.c	5	5	internal check: well-formedness of the contract of `first_fn`
+63	not.wellformed	internal	t.c	5	5	internal check: well-formedness of the contract of `first_fn`
+64	not.wellformed	internal	t.c	5	5	internal check: well-formedness of the contract of `first_fn`
+65	not.wellformed	internal	t.c	5	5	internal check: well-formedness of the contract of `first_fn`
+66	not.wellformed	internal	t.c	5	5	internal check: well-formedness of the contract of `first_fn`
+67	not.wellformed	internal	t.c	5	5	internal check: well-formedness of the contract of `first_fn`
+68	not.wellformed	internal	t.c	5	5	internal check: well-formedness of the contract of `first_fn`
+69	not.wellformed	internal	t.c	5	5	internal check: well-formedness of the contract of `first_fn`
+70	not.wellformed	internal	t.c	5	5	internal check: well-formedness of the contract of `first_fn`
+71	not.wellformed	internal	t.c	3	13	internal check: well-formedness of the contract of `first_fn`
+72	not.wellformed	internal	t.c	3	13	internal check: well-formedness of the contract of `first_fn`
+72	postcondition.violated	internal	t.c	3	13	internal check: Silicon's own check of the postcondition of `first_fn`
+73	not.wellformed	internal	t.c	6	5	internal check: well-formedness of the contract of `first_fn`
+73	postcondition.violated	internal	t.c	6	5	internal check: Silicon's own check of the postcondition of `first_fn`
+74	not.wellformed	internal	t.c	6	5	internal check: well-formedness of the contract of `first_fn`
+74	postcondition.violated	internal	t.c	6	5	internal check: Silicon's own check of the postcondition of `first_fn`
+75	not.wellformed	internal	t.c	6	5	internal check: well-formedness of the contract of `first_fn`
+75	postcondition.violated	internal	t.c	6	5	internal check: Silicon's own check of the postcondition of `first_fn`
+76	not.wellformed	internal	t.c	6	5	internal check: well-formedness of the contract of `first_fn`
+76	postcondition.violated	internal	t.c	6	5	internal check: Silicon's own check of the postcondition of `first_fn`
+77	not.wellformed	internal	t.c	6	5	internal check: well-formedness of the contract of `first_fn`
+77	postcondition.violated	internal	t.c	6	5	internal check: Silicon's own check of the postcondition of `first_fn`
+78	not.wellformed	internal	t.c	6	5	internal check: well-formedness of the contract of `first_fn`
+78	postcondition.violated	internal	t.c	6	5	internal check: Silicon's own check of the postcondition of `first_fn`
+79	not.wellformed	internal	t.c	6	5	internal check: well-formedness of the contract of `first_fn`
+79	postcondition.violated	internal	t.c	6	5	internal check: Silicon's own check of the postcondition of `first_fn`
+80	not.wellformed	internal	t.c	6	5	internal check: well-formedness of the contract of `first_fn`
+80	postcondition.violated	internal	t.c	6	5	internal check: Silicon's own check of the postcondition of `first_fn`
+81	not.wellformed	internal	t.c	6	5	internal check: well-formedness of the contract of `first_fn`
+81	postcondition.violated	internal	t.c	6	5	internal check: Silicon's own check of the postcondition of `first_fn`
+96	assert.failed	internal	t.c	3	13	calls `first_fn`, which needs to read the range the pointer points to, without the permission to read it
+97	assert.failed	internal	t.c	3	13	calls `first_fn`, which needs to read the range the pointer points to, without the permission to read it
+98	assert.failed	internal	t.c	3	13	calls `first_fn`, which needs to read the range the pointer points to, without the permission to read it
+100	assert.failed	internal	t.c	3	13	calls `first_fn`, which needs to read the range the pointer points to, without the permission to read it
+101	assert.failed	internal	t.c	3	13	calls `first_fn`, which needs to read the range the pointer points to, without the permission to read it
+102	assert.failed[insufficient.permission]	internal	t.c	3	13	calls `first_fn`, which needs to read the range the pointer points to, without the permission to read it
+103	assert.failed[insufficient.permission]	internal	t.c	3	13	calls `first_fn`, which needs to read the range the pointer points to, without the permission to read it
+104	assert.failed	internal	t.c	3	13	passes a pointer to `first_fn`, whose parameter `a` needs every element of `a[0..n)` to have a value; it may not have one here
+105	assert.failed	internal	t.c	3	13	calls `first_fn`, which needs to read the range the pointer points to, without the permission to read it
+106	assert.failed	internal	t.c	3	13	calls `first_fn`, which needs to read the range the pointer points to, without the permission to read it
+107	assert.failed	internal	t.c	3	13	the precondition of `first_fn` may not hold	t.c:4:this is the requirement of `first_fn`
+108	call.precondition	internal	t.c	3	13	internal check: Silicon's own check of the precondition of `first_fn`
+110	assert.failed[insufficient.permission]	internal	t.c	3	13	returns without the permission to read `a[0..n)` it borrowed	t.c:6:this is the postcondition
+111	assert.failed[insufficient.permission]	internal	t.c	3	13	returns without the permission to read `a[0..n)` it borrowed	t.c:6:this is the postcondition
+112	assert.failed	internal	t.c	3	13	returns without the permission to read `a[0..n)` it borrowed	t.c:6:this is the postcondition
+113	assert.failed	internal	t.c	3	13	returns without the permission to read `a[0..n)` it borrowed	t.c:6:this is the postcondition
+114	assert.failed	internal	t.c	3	13	returns without the permission to read `a[0..n)` it borrowed	t.c:6:this is the postcondition
+115	assert.failed	internal	t.c	3	13	returns without the permission to read `a[0..n)` it borrowed	t.c:6:this is the postcondition
+117	assert.failed	internal	t.c	3	13	control may reach the end of `first_fn` without returning a value
+123	not.wellformed	internal	t.c	8	5	internal check: well-formedness of the contract of `use`
+124	not.wellformed	internal	t.c	8	5	internal check: well-formedness of the contract of `use`
+125	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `use`
+126	not.wellformed	internal	t.c	10	5	internal check: well-formedness of the contract of `use`
+127	not.wellformed	internal	t.c	10	5	internal check: well-formedness of the contract of `use`
+128	not.wellformed	internal	t.c	10	5	internal check: well-formedness of the contract of `use`
+129	not.wellformed	internal	t.c	10	5	internal check: well-formedness of the contract of `use`
+130	not.wellformed	internal	t.c	10	5	internal check: well-formedness of the contract of `use`
+131	not.wellformed	internal	t.c	10	5	internal check: well-formedness of the contract of `use`
+132	not.wellformed	internal	t.c	10	5	internal check: well-formedness of the contract of `use`
+133	not.wellformed	internal	t.c	10	5	internal check: well-formedness of the contract of `use`
+134	not.wellformed	internal	t.c	10	5	internal check: well-formedness of the contract of `use`
+135	not.wellformed	internal	t.c	8	5	internal check: well-formedness of the contract of `use`
+135	postcondition.violated	internal	t.c	8	5	internal check: Silicon's own check of the postcondition of `use`
+136	not.wellformed	internal	t.c	11	5	internal check: well-formedness of the contract of `use`
+136	postcondition.violated	internal	t.c	11	5	internal check: Silicon's own check of the postcondition of `use`
+137	not.wellformed	internal	t.c	11	5	internal check: well-formedness of the contract of `use`
+137	postcondition.violated	internal	t.c	11	5	internal check: Silicon's own check of the postcondition of `use`
+138	not.wellformed	internal	t.c	11	5	internal check: well-formedness of the contract of `use`
+138	postcondition.violated	internal	t.c	11	5	internal check: Silicon's own check of the postcondition of `use`
+139	not.wellformed	internal	t.c	11	5	internal check: well-formedness of the contract of `use`
+139	postcondition.violated	internal	t.c	11	5	internal check: Silicon's own check of the postcondition of `use`
+140	not.wellformed	internal	t.c	11	5	internal check: well-formedness of the contract of `use`
+140	postcondition.violated	internal	t.c	11	5	internal check: Silicon's own check of the postcondition of `use`
+141	not.wellformed	internal	t.c	11	5	internal check: well-formedness of the contract of `use`
+141	postcondition.violated	internal	t.c	11	5	internal check: Silicon's own check of the postcondition of `use`
+142	not.wellformed	internal	t.c	11	5	internal check: well-formedness of the contract of `use`
+142	postcondition.violated	internal	t.c	11	5	internal check: Silicon's own check of the postcondition of `use`
+143	not.wellformed	internal	t.c	11	5	internal check: well-formedness of the contract of `use`
+143	postcondition.violated	internal	t.c	11	5	internal check: Silicon's own check of the postcondition of `use`
+144	not.wellformed	internal	t.c	11	5	internal check: well-formedness of the contract of `use`
+144	postcondition.violated	internal	t.c	11	5	internal check: Silicon's own check of the postcondition of `use`
+157	assert.failed	permission	t.c	13	12	calls `first_fn`, which needs to read `a[0..2)`, without the permission to read it
+158	assert.failed	permission	t.c	13	12	calls `first_fn`, which needs to read `a[0..2)`, without the permission to read it
+159	assert.failed	permission	t.c	13	12	calls `first_fn`, which needs to read `a[0..2)`, without the permission to read it
+161	assert.failed	permission	t.c	13	12	calls `first_fn`, which needs to read `a[0..2)`, without the permission to read it
+162	assert.failed	permission	t.c	13	12	calls `first_fn`, which needs to read `a[0..2)`, without the permission to read it
+163	assert.failed[insufficient.permission]	permission	t.c	13	12	calls `first_fn`, which needs to read `a[0..2)`, without the permission to read it
+164	assert.failed[insufficient.permission]	permission	t.c	13	12	calls `first_fn`, which needs to read `a[0..2)`, without the permission to read it
+165	assert.failed	uninitialized	t.c	13	12	passes `a` to `first_fn`, whose parameter `a` needs every element of `a[0..n)` to have a value; it may not have one here
+166	assert.failed	permission	t.c	13	12	calls `first_fn`, which needs to read `a[0..2)`, without the permission to read it
+167	assert.failed	permission	t.c	13	12	calls `first_fn`, which needs to read `a[0..2)`, without the permission to read it
+168	assert.failed	lifetime	t.c	13	13	uses `a` after the object it points to may have ended
+169	assert.failed	precondition	t.c	13	12	the precondition of `first_fn` may not hold	t.c:4:this is the requirement of `first_fn`
+170	assert.failed	null-dereference	t.c	13	12	calls `fp`, which may be null	t.c:13:a call through a function pointer needs it to be non-null
+171	call.precondition	internal	t.c	13	12	internal check: Silicon's own check of the precondition of `first_fn`
+173	assert.failed[insufficient.permission]	permission	t.c	13	3	returns without the permission to read `a[0..2)` it borrowed	t.c:11:this is the postcondition
+174	assert.failed[insufficient.permission]	permission	t.c	13	3	returns without the permission to read `a[0..2)` it borrowed	t.c:11:this is the postcondition
+175	assert.failed	permission	t.c	13	3	returns without the permission to read `a[0..2)` it borrowed	t.c:11:this is the postcondition
+176	assert.failed	permission	t.c	13	3	returns without the permission to read `a[0..2)` it borrowed	t.c:11:this is the postcondition
+177	assert.failed	permission	t.c	13	3	returns without the permission to read `a[0..2)` it borrowed	t.c:11:this is the postcondition
+178	assert.failed	permission	t.c	13	3	returns without the permission to read `a[0..2)` it borrowed	t.c:11:this is the postcondition
+180	assert.failed	missing-return	t.c	14	1	control may reach the end of `use` without returning a value
+186	not.wellformed	internal	t.c	3	13	internal check: well-formedness of the contract of `first_fn (well-formedness)`
+187	not.wellformed	internal	t.c	3	13	internal check: well-formedness of the contract of `first_fn (well-formedness)`
+188	not.wellformed	internal	t.c	3	13	internal check: well-formedness of the contract of `first_fn (well-formedness)`
+189	not.wellformed	internal	t.c	3	13	internal check: well-formedness of the contract of `first_fn (well-formedness)`
+197	not.wellformed	internal	t.c	8	5	internal check: well-formedness of the contract of `use (well-formedness)`
+198	not.wellformed	internal	t.c	8	5	internal check: well-formedness of the contract of `use (well-formedness)`
+199	not.wellformed	internal	t.c	8	5	internal check: well-formedness of the contract of `use (well-formedness)`

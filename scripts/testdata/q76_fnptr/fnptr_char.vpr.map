@@ -1,0 +1,15 @@
+5	not.wellformed	internal	fnptr_char.c	5	26	internal check: well-formedness of the contract of `use`
+6	not.wellformed	internal	fnptr_char.c	5	5	internal check: well-formedness of the contract of `use`
+6	postcondition.violated	internal	fnptr_char.c	5	5	internal check: Silicon's own check of the postcondition of `use`
+13	assert.failed	null-dereference	fnptr_char.c	5	67	calls `p`, which may be null	fnptr_char.c:5:a call through a function pointer needs it to be non-null
+14	call.precondition	internal	fnptr_char.c	5	67	internal check: Silicon's own check of the precondition of `char (void)`
+16	assert.failed	check	fnptr_char.c	5	93	this `check` may not hold
+19	assert.failed	missing-return	fnptr_char.c	5	105	control may reach the end of `use` without returning a value
+26	not.wellformed	internal	fnptr_char.c	5	5	internal check: well-formedness of the contract of `char (void)`
+26	postcondition.violated	internal	fnptr_char.c	5	5	internal check: Silicon's own check of the postcondition of `char (void)`
+31	not.wellformed	internal	fnptr_char.c	5	5	internal check: well-formedness of the contract of `char (void)`
+32	not.wellformed	internal	fnptr_char.c	5	5	internal check: well-formedness of the contract of `char (void)`
+32	postcondition.violated	internal	fnptr_char.c	5	5	internal check: Silicon's own check of the postcondition of `char (void)`
+38	call.precondition	internal	fnptr_char.c	5	5	internal check: Silicon's own check of the precondition of `char (void)`
+41	assert.failed	internal	fnptr_char.c	5	5	control may reach the end of `char (void)` without returning a value
+47	not.wellformed	internal	fnptr_char.c	5	5	internal check: well-formedness of the contract of `use (well-formedness)`

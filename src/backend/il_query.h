@@ -107,6 +107,8 @@ struct IlEntities
     // Decision 0054 item 5 (P75 (a)): the attribute list of each such secondary declaration (`attributes`, il_def.h:2164), in the order of
     // `variable_secondary_decls`: a variable's own `source_corresp.attributes` is the union over every declaration, and EDG raises no mismatch.
     std::map<a_variable_ptr, std::vector<an_attribute_ptr>> variable_secondary_attrs;
+    // Record 0076 item 9: the type of each such secondary declaration as it wrote it (`declared_type`, block-scope `extern` ones included), in the same order.
+    std::map<a_variable_ptr, std::vector<a_type_ptr>> variable_secondary_types;
     // Decision 0041 item 5 (P63 H6): the initializer of a `static` local whose `init_kind` is `initk_function_local` is the
     // local-static-variable-init entry of its scope, not the variable's own; the entries by variable.
     std::map<a_variable_ptr, a_local_static_variable_init_ptr> static_local_inits;

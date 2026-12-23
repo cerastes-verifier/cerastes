@@ -1,0 +1,53 @@
+31	not.wellformed	internal	static_atoms_noreturn.c	11	14	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+31	postcondition.violated	internal	static_atoms_noreturn.c	11	14	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+32	not.wellformed	internal	static_atoms_noreturn.c	11	14	internal check: well-formedness of the trusted contract of program_start for `n`
+32	postcondition.violated	internal	static_atoms_noreturn.c	11	14	internal check: Silicon's own check of the trusted contract of program_start for `n`
+37	not.wellformed	internal	static_atoms_noreturn.c	9	5	internal check: well-formedness of the contract of `g`
+38	not.wellformed	internal	static_atoms_noreturn.c	9	5	internal check: well-formedness of the contract of `g`
+39	not.wellformed	internal	static_atoms_noreturn.c	9	5	internal check: well-formedness of the contract of `g`
+40	not.wellformed	internal	static_atoms_noreturn.c	9	5	internal check: well-formedness of the contract of `g`
+41	not.wellformed	internal	static_atoms_noreturn.c	9	5	internal check: well-formedness of the contract of `g`
+41	postcondition.violated	internal	static_atoms_noreturn.c	9	5	internal check: Silicon's own check of the postcondition of `g`
+42	not.wellformed	internal	static_atoms_noreturn.c	9	5	internal check: well-formedness of the contract of `g`
+42	postcondition.violated	internal	static_atoms_noreturn.c	9	5	internal check: Silicon's own check of the postcondition of `g`
+49	assert.failed	null-dereference	static_atoms_noreturn.c	12	5	dereferences `&n`, which may be null
+50	assert.failed	permission	static_atoms_noreturn.c	12	5	writes `n` without owning it: `g` needs `owns(n)` in its contract
+54	assert.failed	permission	static_atoms_noreturn.c	15	8	calls `die`, which needs to own the `static` local `n` of `g`, without owning it
+55	assert.failed	permission	static_atoms_noreturn.c	15	8	calls `die`, which needs to own the `static` local `n` of `g`, without owning it
+56	assert.failed	permission	static_atoms_noreturn.c	15	8	calls `die`, which needs to own the `static` local `n` of `g`, without owning it
+57	assert.failed	permission	static_atoms_noreturn.c	15	8	calls `die`, which needs to own the `static` local `n` of `g`, without owning it
+58	assert.failed	permission	static_atoms_noreturn.c	15	8	calls `die`, which needs to own the `static` local `n` of `g`, without owning it
+59	assert.failed	uninitialized	static_atoms_noreturn.c	15	8	calls `die`, which needs the `static` local `n` of `g` to have a value
+60	assert.failed	permission	static_atoms_noreturn.c	15	8	calls `die`, which needs to own the `static` local `n` of `g`, without owning it
+61	assert.failed	permission	static_atoms_noreturn.c	15	8	calls `die`, which needs to own the `static` local `n` of `g`, without owning it
+62	assert.failed	permission	static_atoms_noreturn.c	15	8	calls `die`, which needs to own the `static` local `n` of `g`, without owning it
+63	assert.failed	permission	static_atoms_noreturn.c	15	8	calls `die`, which needs to own the `static` local `n` of `g`, without owning it
+64	assert.failed	permission	static_atoms_noreturn.c	15	8	calls `die`, which needs to own the `static` local `n` of `g`, without owning it
+65	call.precondition	internal	static_atoms_noreturn.c	15	8	internal check: Silicon's own check of the precondition of `die`
+67	assert.failed	null-dereference	static_atoms_noreturn.c	17	18	dereferences `&n`, which may be null
+68	assert.failed	permission	static_atoms_noreturn.c	17	18	reads `n` without owning it: `g` needs `reads(n)` or `owns(n)` in its contract
+69	assert.failed	uninitialized	static_atoms_noreturn.c	17	18	`n` may be read here before it is given a value
+70	assert.failed	check	static_atoms_noreturn.c	17	25	this `check` may not hold
+71	assert.failed	null-dereference	static_atoms_noreturn.c	18	10	dereferences `&n`, which may be null
+72	assert.failed	permission	static_atoms_noreturn.c	18	10	reads `n` without owning it: `g` needs `reads(n)` or `owns(n)` in its contract
+73	assert.failed	uninitialized	static_atoms_noreturn.c	18	10	`n` may be read here before it is given a value
+75	assert.failed	permission	static_atoms_noreturn.c	18	3	returns without owning the `static` local `n` of `g`, which its contract promises	static_atoms_noreturn.c:9:this is the postcondition
+76	assert.failed	internal	static_atoms_noreturn.c	18	3	internal check: WF of a pointer parameter
+77	assert.failed	internal	static_atoms_noreturn.c	18	3	internal check: a pointer parameter points into its block
+78	assert.failed	permission	static_atoms_noreturn.c	18	3	returns without owning the `static` local `n` of `g`, which its contract promises	static_atoms_noreturn.c:9:this is the postcondition
+79	assert.failed	permission	static_atoms_noreturn.c	18	3	returns without owning the `static` local `n` of `g`, which its contract promises	static_atoms_noreturn.c:9:this is the postcondition
+80	assert.failed	permission	static_atoms_noreturn.c	18	3	returns without owning the `static` local `n` of `g`, which its contract promises	static_atoms_noreturn.c:9:this is the postcondition
+81	assert.failed	permission	static_atoms_noreturn.c	18	3	returns without owning the `static` local `n` of `g`, which its contract promises	static_atoms_noreturn.c:9:this is the postcondition
+82	assert.failed	permission	static_atoms_noreturn.c	18	3	returns without owning the `static` local `n` of `g`, which its contract promises	static_atoms_noreturn.c:9:this is the postcondition
+84	assert.failed	missing-return	static_atoms_noreturn.c	19	1	control may reach the end of `g` without returning a value
+91	not.wellformed	internal	static_atoms_noreturn.c	7	19	internal check: well-formedness of the contract of `die`
+92	not.wellformed	internal	static_atoms_noreturn.c	7	19	internal check: well-formedness of the contract of `die`
+93	not.wellformed	internal	static_atoms_noreturn.c	7	19	internal check: well-formedness of the contract of `die`
+94	not.wellformed	internal	static_atoms_noreturn.c	7	19	internal check: well-formedness of the contract of `die`
+94	postcondition.violated	internal	static_atoms_noreturn.c	7	19	internal check: Silicon's own check of the postcondition of `die`
+99	not.wellformed	internal	static_atoms_noreturn.c	9	5	internal check: well-formedness of the contract of `g (well-formedness)`
+100	not.wellformed	internal	static_atoms_noreturn.c	9	5	internal check: well-formedness of the contract of `g (well-formedness)`
+101	not.wellformed	internal	static_atoms_noreturn.c	9	5	internal check: well-formedness of the contract of `g (well-formedness)`
+102	not.wellformed	internal	static_atoms_noreturn.c	9	5	internal check: well-formedness of the contract of `g (well-formedness)`
+110	not.wellformed	internal	static_atoms_noreturn.c	7	19	internal check: well-formedness of the contract of `die (well-formedness)`
+111	not.wellformed	internal	static_atoms_noreturn.c	7	19	internal check: well-formedness of the contract of `die (well-formedness)`

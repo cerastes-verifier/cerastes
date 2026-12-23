@@ -1,0 +1,63 @@
+33	not.wellformed	internal	tests/u_arr_of_struct_member.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct ops`
+33	postcondition.violated	internal	tests/u_arr_of_struct_member.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct ops`
+34	not.wellformed	internal	tests/u_arr_of_struct_member.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct ops`
+34	postcondition.violated	internal	tests/u_arr_of_struct_member.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct ops`
+35	not.wellformed	internal	tests/u_arr_of_struct_member.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct ops`
+35	postcondition.violated	internal	tests/u_arr_of_struct_member.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct ops`
+36	not.wellformed	internal	tests/u_arr_of_struct_member.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct ops`
+36	postcondition.violated	internal	tests/u_arr_of_struct_member.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct ops`
+37	not.wellformed	internal	tests/u_arr_of_struct_member.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct ops`
+37	postcondition.violated	internal	tests/u_arr_of_struct_member.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct ops`
+38	not.wellformed	internal	tests/u_arr_of_struct_member.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct ops`
+38	postcondition.violated	internal	tests/u_arr_of_struct_member.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct ops`
+39	not.wellformed	internal	tests/u_arr_of_struct_member.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct ops`
+39	postcondition.violated	internal	tests/u_arr_of_struct_member.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct ops`
+44	not.wellformed	internal	tests/u_arr_of_struct_member.c	3	48	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+44	postcondition.violated	internal	tests/u_arr_of_struct_member.c	3	48	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+45	not.wellformed	internal	tests/u_arr_of_struct_member.c	3	48	internal check: well-formedness of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+45	postcondition.violated	internal	tests/u_arr_of_struct_member.c	3	48	internal check: Silicon's own check of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+46	not.wellformed	internal	tests/u_arr_of_struct_member.c	3	48	internal check: well-formedness of the trusted contract of program_start for `gs`
+46	postcondition.violated	internal	tests/u_arr_of_struct_member.c	3	48	internal check: Silicon's own check of the trusted contract of program_start for `gs`
+47	not.wellformed	internal	tests/u_arr_of_struct_member.c	3	48	internal check: well-formedness of the trusted contract of program_start for `gs`
+47	postcondition.violated	internal	tests/u_arr_of_struct_member.c	3	48	internal check: Silicon's own check of the trusted contract of program_start for `gs`
+48	not.wellformed	internal	tests/u_arr_of_struct_member.c	3	48	internal check: well-formedness of the trusted contract of program_start for `gs`
+48	postcondition.violated	internal	tests/u_arr_of_struct_member.c	3	48	internal check: Silicon's own check of the trusted contract of program_start for `gs`
+49	not.wellformed	internal	tests/u_arr_of_struct_member.c	3	48	internal check: well-formedness of the trusted contract of program_start for `gs`
+49	postcondition.violated	internal	tests/u_arr_of_struct_member.c	3	48	internal check: Silicon's own check of the trusted contract of program_start for `gs`
+50	not.wellformed	internal	tests/u_arr_of_struct_member.c	3	48	internal check: well-formedness of the trusted contract of program_start for `gs`
+50	postcondition.violated	internal	tests/u_arr_of_struct_member.c	3	48	internal check: Silicon's own check of the trusted contract of program_start for `gs`
+51	not.wellformed	internal	tests/u_arr_of_struct_member.c	3	48	internal check: well-formedness of the trusted contract of program_start for `gs`
+51	postcondition.violated	internal	tests/u_arr_of_struct_member.c	3	48	internal check: Silicon's own check of the trusted contract of program_start for `gs`
+52	not.wellformed	internal	tests/u_arr_of_struct_member.c	3	48	internal check: well-formedness of the trusted contract of program_start for `gs`
+52	postcondition.violated	internal	tests/u_arr_of_struct_member.c	3	48	internal check: Silicon's own check of the trusted contract of program_start for `gs`
+53	not.wellformed	internal	tests/u_arr_of_struct_member.c	3	48	internal check: well-formedness of the trusted contract of program_start for `gs`
+53	postcondition.violated	internal	tests/u_arr_of_struct_member.c	3	48	internal check: Silicon's own check of the trusted contract of program_start for `gs`
+58	not.wellformed	internal	tests/u_arr_of_struct_member.c	3	59	internal check: well-formedness of the contract of `f`
+59	not.wellformed	internal	tests/u_arr_of_struct_member.c	3	59	internal check: well-formedness of the contract of `f`
+60	not.wellformed	internal	tests/u_arr_of_struct_member.c	3	59	internal check: well-formedness of the contract of `f`
+61	not.wellformed	internal	tests/u_arr_of_struct_member.c	3	59	internal check: well-formedness of the contract of `f`
+61	postcondition.violated	internal	tests/u_arr_of_struct_member.c	3	59	internal check: Silicon's own check of the postcondition of `f`
+69	assert.failed	out-of-bounds	tests/u_arr_of_struct_member.c	3	83	reads `gs[1]`, whose index may be outside `gs`
+70	assert.failed	out-of-bounds	tests/u_arr_of_struct_member.c	3	83	reads `tab[1]`, whose index may be outside `gs[1].tab`
+71	assert.failed	permission	tests/u_arr_of_struct_member.c	3	83	reads `tab[1]` without owning it: the object it points to may have ended
+72	assert.failed	uninitialized	tests/u_arr_of_struct_member.c	3	83	`tab[1]` may be read here before it is given a value
+74	assert.failed	out-of-bounds	tests/u_arr_of_struct_member.c	3	114	reads `gs[1]`, whose index may be outside `gs`
+75	assert.failed	out-of-bounds	tests/u_arr_of_struct_member.c	3	114	reads `tab[1]`, whose index may be outside `gs[1].tab`
+76	assert.failed	permission	tests/u_arr_of_struct_member.c	3	114	reads `tab[1]` without owning it: the object it points to may have ended
+77	assert.failed	uninitialized	tests/u_arr_of_struct_member.c	3	114	`tab[1]` may be read here before it is given a value
+78	assert.failed	null-dereference	tests/u_arr_of_struct_member.c	3	117	calls `tab[1]`, which may be null	tests/u_arr_of_struct_member.c:3:a call through a function pointer needs it to be non-null
+79	call.precondition	internal	tests/u_arr_of_struct_member.c	3	117	internal check: Silicon's own check of the precondition of `int (int)`
+85	assert.failed	missing-return	tests/u_arr_of_struct_member.c	3	134	control may reach the end of `f` without returning a value
+92	not.wellformed	internal	tests/u_arr_of_struct_member.c	3	19	internal check: well-formedness of the contract of `int (int)`
+93	not.wellformed	internal	tests/u_arr_of_struct_member.c	3	19	internal check: well-formedness of the contract of `int (int)`
+94	not.wellformed	internal	tests/u_arr_of_struct_member.c	3	19	internal check: well-formedness of the contract of `int (int)`
+95	not.wellformed	internal	tests/u_arr_of_struct_member.c	3	19	internal check: well-formedness of the contract of `int (int)`
+95	postcondition.violated	internal	tests/u_arr_of_struct_member.c	3	19	internal check: Silicon's own check of the postcondition of `int (int)`
+100	not.wellformed	internal	tests/u_arr_of_struct_member.c	3	19	internal check: well-formedness of the contract of `int (int)`
+101	not.wellformed	internal	tests/u_arr_of_struct_member.c	3	19	internal check: well-formedness of the contract of `int (int)`
+102	not.wellformed	internal	tests/u_arr_of_struct_member.c	3	19	internal check: well-formedness of the contract of `int (int)`
+103	not.wellformed	internal	tests/u_arr_of_struct_member.c	3	19	internal check: well-formedness of the contract of `int (int)`
+104	not.wellformed	internal	tests/u_arr_of_struct_member.c	3	19	internal check: well-formedness of the contract of `int (int)`
+104	postcondition.violated	internal	tests/u_arr_of_struct_member.c	3	19	internal check: Silicon's own check of the postcondition of `int (int)`
+114	call.precondition	internal	tests/u_arr_of_struct_member.c	3	19	internal check: Silicon's own check of the precondition of `int (int)`
+117	assert.failed	internal	tests/u_arr_of_struct_member.c	3	19	control may reach the end of `int (int)` without returning a value

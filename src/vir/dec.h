@@ -7,6 +7,7 @@
 #pragma once
 
 #include <algorithm>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -131,6 +132,11 @@ struct Range
 // range (decision 0018 item 3).
 inline Range range_of(const IntType& t)
 {
+    // record 0076 item 2: a pointer to a function type has no bounds; a reader of one is a bug, never an unbounded range
+    if (t.is_fn)
+    {
+        throw std::logic_error("dec::range_of: a pointer to a function type has no range (record 0076 item 2)");
+    }
     if (t.is_enum)
     {
         return Range {t.lo, t.hi};

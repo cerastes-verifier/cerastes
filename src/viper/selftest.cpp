@@ -1623,6 +1623,13 @@ void define_quantifier_loops();
 #include "selftest_cases77.inc"
 #include "selftest_cases78.inc"
 #include "selftest_cases79.inc"
+#include "selftest_cases80.inc"
+#include "selftest_cases81.inc"
+#include "selftest_cases82.inc"
+#include "selftest_cases83.inc"
+#include "selftest_cases84.inc"
+#include "selftest_cases85.inc"
+#include "selftest_cases86.inc"
 
 namespace {
 
@@ -2124,6 +2131,13 @@ int main(int argc, char** argv)
     define_pe_cases();
     define_mc_cases();
     define_s16c_cases();
+    define_fnptr_cases();
+    define_fnptr_predicate_cases();
+    define_fnptr_str_cases();
+    define_fnptr_array_cases();
+    define_fnptr_kconst_cases();
+    define_place_instance_cases();
+    define_local_instance_cases();
     int bad {0};
     for (const Case& c : lowering_cases())
     {

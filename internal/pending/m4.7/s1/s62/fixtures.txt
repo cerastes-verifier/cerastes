@@ -1,0 +1,37 @@
+s62_a_decl_fail.vpr 76
+
+s62_a_int_false_after_ext_fail.vpr 74
+s62_a_int_false_b1_fail.vpr 57
+s62_a_int_false_b2_fail.vpr 64
+s62_a_int_false_caller_fail.vpr 99
+s62_a_int_false_entry_fail.vpr 56
+s62_a_int_false_ext_fail.vpr 70
+s62_a_int_no_nonnull_fail.vpr 94
+s62_a_int_strong_req_fail.vpr 64
+
+s62_a_int_weak_ens_fail.vpr 60
+s62_a_old_down_fail.vpr 122
+
+s62_a_ptr_drops_atom_fail.vpr 134
+s62_a_ptr_false_k2_b1_fail.vpr 116
+s62_a_ptr_false_k2_b2_fail.vpr 141
+s62_a_ptr_false_k2_caller_fail.vpr 208
+s62_a_ptr_false_k2_entry_fail.vpr 101
+s62_a_ptr_false_k2_ext_fail.vpr 166
+s62_a_ptr_false_k3_b1_fail.vpr 303
+s62_a_ptr_false_k3_b2_fail.vpr 332
+s62_a_ptr_false_k3_caller_fail.vpr 426
+s62_a_ptr_false_k3_ext_fail.vpr 360
+s62_a_ptr_false_k4_b1_fail.vpr 494
+s62_a_ptr_false_k4_caller_fail.vpr 546
+s62_a_ptr_false_k4_ext_fail.vpr 508
+s62_a_ptr_leak_fail.vpr 511
+s62_a_ptr_needs_perm_fail.vpr 335
+s62_a_ptr_no_nonnull_fail.vpr 205
+
+s62_a_ptr_strong_req_fail.vpr 140
+s62_a_ptr_value_lost_fail.vpr 211
+
+s62_a_ptr_weak_ens_fail.vpr 123
+s62_a_target_fail.vpr 124
+

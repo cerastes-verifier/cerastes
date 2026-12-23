@@ -1681,6 +1681,14 @@ checks that the definition satisfies it. The success line says so. The
 definition is checked when the file that contains it is verified; a library
 function that is never verified is trusted for good.
 
+[#trusted-function-pointers]
+A function pointer that this file did not make (a parameter of a function other files call, a pointer that a function
+defined elsewhere returns or stores, a variable that other files can write) is trusted in the same way: it is null, or it points
+to a function that meets the contract of its type. The file that turned the function into a pointer proves that,
+when it is verified. Where this file does so itself, cerastes compares the function's _contract_ with
+the type's; whether the function keeps its contract is proved where its body is verified
+(xref:memory.adoc#function-pointers[Function pointers]).
+
 The same holds for the file's global variables
 (xref:memory.adoc#globals[Memory and ownership]): a function defined elsewhere
 changes only the globals its contract names; code that runs before `main` in
@@ -1688,7 +1696,26 @@ another file (in pass:[C++], the initialization of its globals; in C, a GNU
 `constructor` function) calls none of this file's functions and changes none of
 its globals; and no other file calls `main`. Where another file could set a
 global's initial value through its own definition or initialization, `main`
-does not know it.
+does not know it. A `static` local has no name a contract could use: a function defined
+elsewhere may change it by calling back into this file, so its value is unknown after
+such a call (xref:memory.adoc#static-locals-callbacks[Calls that may come back]).
+
+[#one-static-two-files]
+*A `static` local handed out to another file is a known gap: a wrong program can be reported as verified.*
+A function may return the address of its `static` local (`static struct s v; return &v;` under
+`CERASTES_ENSURES(r, r != NULL && cerastes_owns(*r))`), and every call returns the same object. Its own file
+knows that. A file that only declares the function does not: it reads the contract as a new object for each
+call, so after `a = where(); b = where();` it proves `a != b`, and that a write to `*a` leaves `*b` as it was.
+Both are false when the program runs. The file that defines `where` has the same gap in the other direction:
+in a function that owns what its parameter points to, it takes the parameter to be another object than the one
+`where` returns, although the other file may pass `where()` itself. Until cerastes compares the contracts of several
+files, call such a function from its own file only (declare it `static`), or make the variable a file-scope one that the
+contracts name.
+
+A function defined elsewhere that returns a pointer is trusted to return the address of an object of the type
+it declares. One that converts another object's address on the way, by a cast or through a `+void *+`
+(`+void *p = where(); return p;+`), breaks that trust without a word from the compilers. cerastes refuses such a
+function where it verifies its file.
 
 A function defined elsewhere with a `cerastes::ref_to_uninit` parameter is also
 trusted to leave an object that had a value with one
@@ -1750,6 +1777,15 @@ was verified in another run: each file verifies, and the program does not
 terminate. A recursion cycle that passes through a function defined in another
 translation unit is not detected.
 
+[#callbacks-that-come-back]
+One case is refused where this file shows it: a function that is only declared here, or that a function pointer leads to, is given a
+callback that comes back to its caller (`cerastes-function_pointer_recursion`). Whether it is given one goes by its contract: it can
+call a function pointer that it takes as a parameter, or that lies in an object its `requires` lets it read. A function of another
+file is trusted to read nothing that its contract does not name, as everywhere on this page, so a callback in
+an object that the contract leaves out is not counted, and neither is one that it was handed in an earlier call: with `set_hook(again); fire();`, where
+`fire` calls the stored callback and `again` calls `fire`, the file verifies and the program may never end. A table with an external name
+(`+step_fn *const steps[]+` without `static`) is such an object: another file can call what stands in it, as it can call any function by its name.
+
 A parameter in a postcondition denotes the value it had on entry, as the
 xref:annotations.adoc[Annotations] page describes. `CERASTES_CHECK` and a loop
 invariant see its current value.
@@ -1803,9 +1839,20 @@ The constructs that are rejected in this version are:
   `bool` underlying type or an enumerator outside the range of `int`, an
   enumeration declared without its enumerators and without an underlying type,
   lambdas, templates, `constexpr` and `consteval` functions,
-  variadic functions, function pointers, `CERASTES_REQUIRES` on `main`, a
-  `main` declared not to return, and `CERASTES_ENSURES` on a function declared
-  not to return.
+  variadic functions, `CERASTES_REQUIRES` on `main`, a
+  `main` declared not to return, `CERASTES_ENSURES` on a function declared
+  not to return, and some `static` locals whose address the file hands out
+  (xref:memory.adoc#static-locals-callbacks[Calls that may come back]).
+* *Function pointers* in some places (xref:memory.adoc#function-pointers[Function pointers]): a `const` object other than a table, a
+  parameter or a local whose address is not taken; an
+  allocated block of several; a conversion of a pointer to one (`+step_fn **+`) to another type, and a copy of its bytes;
+  a function type with a function pointer
+  among its parameters or as its result, with a parameter written as an array (`int a[]`: write `int *a`) or with `owning` on a parameter, or a variadic one; a function declared through a typedef that has a
+  contract, and what such a contract may not hold (xref:annotations.adoc#function-types[Contracts on function types]);
+  a conversion to another type, a cast, an order comparison (`==`, `!=` and tests against
+  null are accepted); a call through a pointer dereferenced twice (`+(**f)(x)+`); a function's name anywhere but where a function pointer is
+  expected; as a callback, `main`, a function of the C library, and one declared `pure` or not to return; and a call that could come back to its caller through a function pointer that the called
+  function's contract lets it read (`cerastes-function_pointer_recursion`).
 * *Calls:* of a function with no body in the file and no contract (a `requires`, an `ensures`, or
   `cerastes::owning` on a parameter or on the function; a marker or a `decreases` alone is none), among them
   the functions of the C library that <<vlibc,vlibc>> does not cover yet (for
@@ -1823,7 +1870,7 @@ The constructs that are rejected in this version are:
   argument of `free` and a `char *` given to the functions of <<string-h>>,
   `restrict` (on a parameter of your own: cerastes does not model it; drop the
   keyword),
-  and pointers to unions, to functions and to structures that are not supported
+  and pointers to unions and to structures that are not supported
   are rejected, and so are
   pointer conversions other than adding `const` to the object pointed to; its
   xref:memory.adoc#not-yet[list] names the rest, such as `+owns(*r.q)+` of a

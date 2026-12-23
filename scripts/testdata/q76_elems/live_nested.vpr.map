@@ -1,0 +1,93 @@
+32	not.wellformed	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	35	12	internal check: well-formedness of the trusted contract of the allocation of an array of `pointer to `int (int)``
+33	not.wellformed	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	35	12	internal check: well-formedness of the trusted contract of the allocation of an array of `pointer to `int (int)``
+33	postcondition.violated	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	35	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pointer to `int (int)``
+34	not.wellformed	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	35	12	internal check: well-formedness of the trusted contract of the allocation of an array of `pointer to `int (int)``
+34	postcondition.violated	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	35	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pointer to `int (int)``
+35	not.wellformed	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	35	12	internal check: well-formedness of the trusted contract of the allocation of an array of `pointer to `int (int)``
+35	postcondition.violated	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	35	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pointer to `int (int)``
+36	not.wellformed	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	35	12	internal check: well-formedness of the trusted contract of the allocation of an array of `pointer to `int (int)``
+36	postcondition.violated	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	35	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pointer to `int (int)``
+37	not.wellformed	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	35	12	internal check: well-formedness of the trusted contract of the allocation of an array of `pointer to `int (int)``
+37	postcondition.violated	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	35	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pointer to `int (int)``
+42	not.wellformed	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	18	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct holder`
+42	postcondition.violated	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	18	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct holder`
+43	not.wellformed	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	18	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct holder`
+43	postcondition.violated	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	18	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct holder`
+44	not.wellformed	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	18	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct holder`
+44	postcondition.violated	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	18	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct holder`
+45	not.wellformed	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	18	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct holder`
+45	postcondition.violated	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	18	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct holder`
+46	not.wellformed	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	18	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct holder`
+46	postcondition.violated	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	18	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct holder`
+47	not.wellformed	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	18	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct holder`
+47	postcondition.violated	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	18	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct holder`
+48	not.wellformed	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	18	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct holder`
+48	postcondition.violated	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	18	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct holder`
+49	not.wellformed	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	18	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct holder`
+49	postcondition.violated	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	18	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct holder`
+50	not.wellformed	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	18	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct holder`
+50	postcondition.violated	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	18	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct holder`
+51	not.wellformed	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	18	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct holder`
+51	postcondition.violated	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	18	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct holder`
+57	not.wellformed	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	23	6	internal check: well-formedness of the contract of `fire`
+58	not.wellformed	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	23	6	internal check: well-formedness of the contract of `fire`
+59	not.wellformed	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	24	5	internal check: well-formedness of the contract of `fire`
+64	not.wellformed	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	26	12	internal check: well-formedness of the contract of `handler`
+65	not.wellformed	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	26	12	internal check: well-formedness of the contract of `handler`
+65	postcondition.violated	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	26	12	internal check: Silicon's own check of the postcondition of `handler`
+77	call.precondition	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	28	17	internal check: Silicon's own check of the allocation of `o`
+78	assert.failed	out-of-bounds	tests/memory/fnptr_tab_grant_nested_nothing.c	28	24	writes `o.c[0]`, whose index may be outside `o.c`
+80	assert.failed	permission	tests/memory/fnptr_tab_grant_nested_nothing.c	28	24	writes `o.c[0].id` without owning it: the object it points to may have ended
+83	assert.failed	out-of-bounds	tests/memory/fnptr_tab_grant_nested_nothing.c	28	27	writes `o.c[0]`, whose index may be outside `o.c`
+85	assert.failed	permission	tests/memory/fnptr_tab_grant_nested_nothing.c	28	27	writes `o.c[0].run` without owning it: the object it points to may have ended
+88	assert.failed	out-of-bounds	tests/memory/fnptr_tab_grant_nested_nothing.c	28	35	writes `o.c[1]`, whose index may be outside `o.c`
+90	assert.failed	permission	tests/memory/fnptr_tab_grant_nested_nothing.c	28	35	writes `o.c[1].id` without owning it: the object it points to may have ended
+93	assert.failed	out-of-bounds	tests/memory/fnptr_tab_grant_nested_nothing.c	28	38	writes `o.c[1]`, whose index may be outside `o.c`
+95	assert.failed	permission	tests/memory/fnptr_tab_grant_nested_nothing.c	28	38	writes `o.c[1].run` without owning it: the object it points to may have ended
+98	assert.failed	permission	tests/memory/fnptr_tab_grant_nested_nothing.c	29	7	passes `&o`, which may point outside the structures this function holds
+99	assert.failed	permission	tests/memory/fnptr_tab_grant_nested_nothing.c	29	7	calls `fire`, which needs `&o` to point to a live object
+100	assert.failed	permission	tests/memory/fnptr_tab_grant_nested_nothing.c	29	7	calls `fire`, which needs `&o` to point to a live object
+101	assert.failed	permission	tests/memory/fnptr_tab_grant_nested_nothing.c	29	7	calls `fire`, which needs `&o` to point to a live object
+102	assert.failed	permission	tests/memory/fnptr_tab_grant_nested_nothing.c	29	7	calls `fire`, which needs `&o` to point to a live object
+103	assert.failed	permission	tests/memory/fnptr_tab_grant_nested_nothing.c	29	7	calls `fire`, which needs `&o` to point to a live object
+104	assert.failed	permission	tests/memory/fnptr_tab_grant_nested_nothing.c	29	7	calls `fire`, which needs `&o` to point to a live object
+105	assert.failed	permission	tests/memory/fnptr_tab_grant_nested_nothing.c	29	7	calls `fire`, which needs `&o` to point to a live object
+106	call.precondition	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	29	7	internal check: Silicon's own check of the precondition of `fire`
+109	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_tab_grant_nested_nothing.c	30	3	the address of an element of `o.c` may still be in use when its lifetime ends
+110	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_tab_grant_nested_nothing.c	30	3	the address of an element of `o.c` may still be in use when its lifetime ends
+111	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_tab_grant_nested_nothing.c	30	3	the address of an element of `o.c` may still be in use when its lifetime ends
+112	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_tab_grant_nested_nothing.c	30	3	the address of an element of `o.c` may still be in use when its lifetime ends
+113	assert.failed	lifetime	tests/memory/fnptr_tab_grant_nested_nothing.c	30	3	the address of `o` may still be in use when its lifetime ends
+121	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_tab_grant_nested_nothing.c	31	1	the address of an element of `o.c` may still be in use when its lifetime ends
+122	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_tab_grant_nested_nothing.c	31	1	the address of an element of `o.c` may still be in use when its lifetime ends
+123	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_tab_grant_nested_nothing.c	31	1	the address of an element of `o.c` may still be in use when its lifetime ends
+124	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_tab_grant_nested_nothing.c	31	1	the address of an element of `o.c` may still be in use when its lifetime ends
+125	assert.failed	lifetime	tests/memory/fnptr_tab_grant_nested_nothing.c	31	1	the address of `o` may still be in use when its lifetime ends
+131	assert.failed	missing-return	tests/memory/fnptr_tab_grant_nested_nothing.c	31	1	control may reach the end of `handler` without returning a value
+137	not.wellformed	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	33	5	internal check: well-formedness of the contract of `use`
+137	postcondition.violated	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	33	5	internal check: Silicon's own check of the postcondition of `use`
+142	call.precondition	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	35	12	internal check: Silicon's own check of the allocation of `h`
+143	assert.failed	out-of-bounds	tests/memory/fnptr_tab_grant_nested_nothing.c	35	20	writes `h[0]`, whose index may be outside `h`
+145	assert.failed	permission	tests/memory/fnptr_tab_grant_nested_nothing.c	35	20	writes `h[0]` without owning it: a callee may have kept its object
+148	assert.failed	out-of-bounds	tests/memory/fnptr_tab_grant_nested_nothing.c	36	11	reads `h[0]`, whose index may be outside `h`
+149	assert.failed	permission	tests/memory/fnptr_tab_grant_nested_nothing.c	36	11	reads `h[0]` without owning it: a callee may have kept its object
+150	assert.failed	uninitialized	tests/memory/fnptr_tab_grant_nested_nothing.c	36	11	`h[0]` may be read here before it is given a value
+152	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_tab_grant_nested_nothing.c	36	3	the address of an element of `h` may still be in use when its lifetime ends
+153	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_tab_grant_nested_nothing.c	36	3	the address of an element of `h` may still be in use when its lifetime ends
+154	assert.failed	lifetime	tests/memory/fnptr_tab_grant_nested_nothing.c	36	3	the address of `h` may still be in use when its lifetime ends
+159	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_tab_grant_nested_nothing.c	37	1	the address of an element of `h` may still be in use when its lifetime ends
+160	assert.failed[insufficient.permission]	lifetime	tests/memory/fnptr_tab_grant_nested_nothing.c	37	1	the address of an element of `h` may still be in use when its lifetime ends
+161	assert.failed	lifetime	tests/memory/fnptr_tab_grant_nested_nothing.c	37	1	the address of `h` may still be in use when its lifetime ends
+165	assert.failed	missing-return	tests/memory/fnptr_tab_grant_nested_nothing.c	37	1	control may reach the end of `use` without returning a value
+172	not.wellformed	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	15	12	internal check: well-formedness of the contract of `int (int)`
+173	not.wellformed	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	15	12	internal check: well-formedness of the contract of `int (int)`
+173	postcondition.violated	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	15	12	internal check: Silicon's own check of the postcondition of `int (int)`
+178	not.wellformed	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	15	12	internal check: well-formedness of the contract of `int (int)`
+179	not.wellformed	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	15	12	internal check: well-formedness of the contract of `int (int)`
+180	not.wellformed	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	15	12	internal check: well-formedness of the contract of `int (int)`
+180	postcondition.violated	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	15	12	internal check: Silicon's own check of the postcondition of `int (int)`
+190	call.precondition	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	35	20	internal check: Silicon's own check of the precondition of `handler`
+194	call.precondition	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	15	12	internal check: Silicon's own check of the precondition of `int (int)`
+197	assert.failed	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	15	12	control may reach the end of `int (int)` without returning a value
+203	not.wellformed	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	23	6	internal check: well-formedness of the contract of `fire (well-formedness)`
+204	not.wellformed	internal	tests/memory/fnptr_tab_grant_nested_nothing.c	23	6	internal check: well-formedness of the contract of `fire (well-formedness)`

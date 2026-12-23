@@ -209,7 +209,7 @@ keeps raw storage out of the profile. cerastes checks raw storage (0047).
        above stays for a carried cover only.
      - *C not empty, a function with a verified body:* where every term carries b the conjunct stays `true` (the first
        build's cost, 170 s for two calls in one caller, was the callers') and the leak row exempts nothing, as before (a
-       verified body has C or a null pointer there: the false alarm above, pinned by `owning_field_cover_fresh_leak.c`);
+       verified body has C or a null pointer there: the false alarm above, pinned by `owning_field_cover_fresh_leak.c`; since M4.7 by `owning_field_cover_static_leak.c`);
        else the conjunct is `!C ==> <the clause>` and the leak row exempts the site under `<the site's guard> && !C`. **The
        site's return rows** (it holds the block; it is apart from every other `ensures` site and atom) stand under `<the
        site's guard> && !C`, where they stood under `false`. The mixed case is reached by a leaf cover over a structure with

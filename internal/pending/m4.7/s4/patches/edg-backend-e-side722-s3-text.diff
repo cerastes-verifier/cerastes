@@ -1,0 +1,57 @@
+--- a/src/backend/encode.cpp
++++ b/src/backend/encode.cpp
+@@ -27835,6 +27835,8 @@
+             a_routine_ptr through {
+                 nullptr};       // the function without a body the call is of, null for a call through a pointer
+             std::string called; // the type the pointer called has, where it is only its signature that leads to `type`
++            // whether the signature of `through`, or of `called`, leads to `type`: otherwise only what its contract gives it does (a global it names)
++            bool in_signature {true};
+         };
+         std::vector<Marked> marked;
+         for (const auto& [caller, types] : fn_callers_)
+@@ -27850,11 +27852,21 @@
+                         edges_[caller].insert(to);
+                         auto via {through.find({caller, id})};
+                         auto signature {by_signature.find({caller, id})};
+-                        marked.push_back(Marked {
+-                            fn_sites_.at({id, to}), caller, to, k.c_name, via == through.end() ? nullptr : via->second,
+-                            signature == by_signature.end()
+-                                ? std::string()
+-                                : prog_.fn_types()[static_cast<size_t>(signature->second - 1)].c_name});
++                        std::string called;
++                        bool in_signature {true};
++                        if (via != through.end())
++                        {
++                            const vir::Function* tf {fns_.at(via->second)};
++                            in_signature = signature_fn_types(tf->params, tf->ret).count(id) != 0U;
++                        }
++                        else if (signature != by_signature.end())
++                        {
++                            const vir::FnType& c {prog_.fn_types()[static_cast<size_t>(signature->second - 1)]};
++                            called = c.c_name;
++                            in_signature = signature_fn_types(c.params, c.ret).count(id) != 0U;
++                        }
++                        marked.push_back(Marked {fn_sites_.at({id, to}), caller, to, k.c_name,
++                                                 via == through.end() ? nullptr : via->second, called, in_signature});
+                     }
+                 }
+             }
+@@ -27893,12 +27905,13 @@
+             cx_ = Ctx();
+             cx_.routine = m.from;
+             const std::string how {
+-                m.through != nullptr
+-                    ? "` calls `" + rname(m.through) + "`, which has no body here and takes or returns a pointer to `" +
+-                          m.type + "`, and `"
++                m.through != nullptr ? "` calls `" + rname(m.through) + "`, which has no body here and " +
++                                           (m.in_signature ? "takes or returns" : "whose contract leads to") +
++                                           " a pointer to `" + m.type + "`, and `"
+                 : !m.called.empty()
+-                    ? "` calls through a pointer to `" + m.called +
+-                          "`, a function whose parameters or result lead to a pointer to `" + m.type + "`, and `"
++                    ? "` calls through a pointer to `" + m.called + "`, a function " +
++                          (m.in_signature ? "whose parameters or result lead" : "type whose contract leads") +
++                          " to a pointer to `" + m.type + "`, and `"
+                     : "` calls through a pointer to `" + m.type + "`, and `"};
+             reject(Diag::function_pointer_recursion, m.pos,
+                    "`" + rname(m.from) + how + rname(m.to) + "`, converted to that type here, reaches `" +

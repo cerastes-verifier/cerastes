@@ -39,18 +39,26 @@ extern a_function_pointer function_pointers[]; // EDG's table of handler functio
 // clang-format on
 #endif
 
+#if !EDG_TYPEDEF_FUNCTION_TYPE_ATTRIBUTES
+// clang-format off
+#error "cerastes M4.7 needs the EDG fork's attributes on a typedef of a function type (RAF_TYPEDEF_FUNCTION_TYPE): pin the fork series (decision 0076 item 12)"
+// clang-format on
+#endif
+
 namespace cerastes {
 namespace {
 
 constexpr an_attr_registration_flag_set kContract {RAF_ENTITY_ATTACHED | RAF_MUST_MATCH};
+// Record 0076 item 12: `requires` and `ensures` may also stand after the parameter list of a typedef of a function type (a contract type); the other contract, `decreases`, may not.
+constexpr an_attr_registration_flag_set kTypeContract {kContract | RAF_TYPEDEF_FUNCTION_TYPE};
 
 // The table lives for the life of the program (register_attribute_namespace
 // keeps the pointer).
 const an_attr_registration kAttributes[] {
-    {"requires", "(Xb)", "r", kContract},
+    {"requires", "(Xb)", "r", kTypeContract},
     // "R": an optional first argument names the function's result (the fork's
     // result-name signature code, decision 0007 item 6); it needs RAF_ENTITY_ATTACHED.
-    {"ensures", "(R,Xb)", "r", kContract},
+    {"ensures", "(R,Xb)", "r", kTypeContract},
     {"invariant", "(Xb)", "s:+i!", RAF_NO_FLAGS},
     // decreases (decision 0013): the termination measure, a list of integer expressions; written before a loop
     // (like `invariant`) or after the parameter list (a contract, like `requires`).  One name with two targets: the

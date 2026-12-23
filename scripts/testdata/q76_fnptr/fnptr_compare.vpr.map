@@ -1,0 +1,35 @@
+5	not.wellformed	internal	fnptr_compare.c	4	5	internal check: well-formedness of the contract of `needs`
+6	not.wellformed	internal	fnptr_compare.c	4	18	internal check: well-formedness of the contract of `needs`
+7	not.wellformed	internal	fnptr_compare.c	4	5	internal check: well-formedness of the contract of `needs`
+7	postcondition.violated	internal	fnptr_compare.c	4	5	internal check: Silicon's own check of the postcondition of `needs`
+14	assert.failed	missing-return	fnptr_compare.c	4	55	control may reach the end of `needs` without returning a value
+20	not.wellformed	internal	fnptr_compare.c	5	5	internal check: well-formedness of the contract of `fine`
+21	not.wellformed	internal	fnptr_compare.c	5	5	internal check: well-formedness of the contract of `fine`
+21	postcondition.violated	internal	fnptr_compare.c	5	5	internal check: Silicon's own check of the postcondition of `fine`
+28	assert.failed	missing-return	fnptr_compare.c	5	29	control may reach the end of `fine` without returning a value
+34	not.wellformed	internal	fnptr_compare.c	6	32	internal check: well-formedness of the contract of `call`
+35	not.wellformed	internal	fnptr_compare.c	6	12	internal check: well-formedness of the contract of `call`
+35	postcondition.violated	internal	fnptr_compare.c	6	12	internal check: Silicon's own check of the postcondition of `call`
+44	assert.failed	null-dereference	fnptr_compare.c	10	13	calls `p`, which may be null	fnptr_compare.c:10:a call through a function pointer needs it to be non-null
+45	call.precondition	internal	fnptr_compare.c	10	13	internal check: Silicon's own check of the precondition of `int (int)`
+51	assert.failed	missing-return	fnptr_compare.c	13	1	control may reach the end of `call` without returning a value
+57	not.wellformed	internal	fnptr_compare.c	14	5	internal check: well-formedness of the contract of `use`
+57	postcondition.violated	internal	fnptr_compare.c	14	5	internal check: Silicon's own check of the postcondition of `use`
+61	assert.failed	precondition	fnptr_compare.c	14	28	the precondition of `call` may not hold	fnptr_compare.c:6:this is the requirement of `call`
+62	call.precondition	internal	fnptr_compare.c	14	28	internal check: Silicon's own check of the precondition of `call`
+65	assert.failed	missing-return	fnptr_compare.c	14	36	control may reach the end of `use` without returning a value
+72	not.wellformed	internal	fnptr_compare.c	6	12	internal check: well-formedness of the contract of `int (int)`
+73	not.wellformed	internal	fnptr_compare.c	6	12	internal check: well-formedness of the contract of `int (int)`
+73	postcondition.violated	internal	fnptr_compare.c	6	12	internal check: Silicon's own check of the postcondition of `int (int)`
+78	not.wellformed	internal	fnptr_compare.c	6	12	internal check: well-formedness of the contract of `int (int)`
+79	not.wellformed	internal	fnptr_compare.c	6	12	internal check: well-formedness of the contract of `int (int)`
+80	not.wellformed	internal	fnptr_compare.c	6	12	internal check: well-formedness of the contract of `int (int)`
+80	postcondition.violated	internal	fnptr_compare.c	6	12	internal check: Silicon's own check of the postcondition of `int (int)`
+91	assert.failed	function-type	fnptr_compare.c	8	17	`needs` does not satisfy `int (int)`: [precondition] the precondition of `needs` may not hold	fnptr_compare.c:4:this is the requirement of `needs`
+92	call.precondition	internal	fnptr_compare.c	8	17	internal check: Silicon's own check of the precondition of `needs`
+97	call.precondition	internal	fnptr_compare.c	14	29	internal check: Silicon's own check of the precondition of `fine`
+101	call.precondition	internal	fnptr_compare.c	6	12	internal check: Silicon's own check of the precondition of `int (int)`
+104	assert.failed	internal	fnptr_compare.c	6	12	control may reach the end of `int (int)` without returning a value
+110	not.wellformed	internal	fnptr_compare.c	4	5	internal check: well-formedness of the contract of `needs (well-formedness)`
+111	not.wellformed	internal	fnptr_compare.c	4	5	internal check: well-formedness of the contract of `needs (well-formedness)`
+119	not.wellformed	internal	fnptr_compare.c	6	12	internal check: well-formedness of the contract of `call (well-formedness)`

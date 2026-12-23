@@ -1,0 +1,166 @@
+#### static initializers of variables
+== s1 line 7
+  const ck_address address.kind=abk_routine routine=f implicit_cast=TRUE : F * [null_pointer_constant_ruled_out=]
+    from expr:
+      enk_operation eok_cast : F *
+        enk_operation eok_cast : void *
+          enk_routine f : int (*)(int)
+== s2 line 8
+  const ck_address address.kind=abk_routine routine=f implicit_cast=TRUE : F * [null_pointer_constant_ruled_out=]
+    from expr:
+      enk_operation eok_cast : F *
+        enk_operation eok_cast : long
+          enk_constant {ck_address address.kind=abk_routine routine=f type=int (*)(int)} : int (*)(int)
+            <constant.expr>
+              enk_routine f : int (*)(int)
+== s3 line 9
+  const ck_address address.kind=abk_routine routine=f implicit_cast=TRUE : F * [null_pointer_constant_ruled_out=]
+    from expr:
+      enk_operation eok_cast : F *
+        enk_operation eok_cast : G *
+          enk_routine f : int (*)(int)
+== s4 line 10
+  const ck_address address.kind=abk_routine routine=h implicit_cast=TRUE : F * [null_pointer_constant_ruled_out=]
+    from expr:
+      enk_operation eok_cast : F *
+        enk_routine h : long (*)(long)
+== s5 line 11
+  const ck_address address.kind=abk_routine routine=f : F * [null_pointer_constant_ruled_out=]
+    from expr:
+      enk_operation eok_question : int (*)(int)
+        enk_constant {ck_integer integer_value=1 type=int} : int
+        enk_constant {ck_address address.kind=abk_routine routine=f type=int (*)(int)} : int (*)(int)
+          <constant.expr>
+            enk_routine f : int (*)(int)
+        enk_constant {ck_address address.kind=abk_routine routine=g type=int (*)(int)} : int (*)(int)
+          <constant.expr>
+            enk_routine g : int (*)(int)
+== s7 line 12
+  const ck_address address.kind=abk_routine routine=f : F * [null_pointer_constant_ruled_out=]
+    from expr:
+      enk_builtin_choose_expr : int (*)(int)
+== s8 line 13
+  const ck_address address.kind=abk_routine routine=f : F * [null_pointer_constant_ruled_out=]
+    from expr:
+      enk_c11_generic : int (*)(int)
+== s9 line 14
+  const ck_address address.kind=abk_routine routine=f : F * [null_pointer_constant_ruled_out=]
+    from expr:
+      enk_routine f : int (*)(int)
+== s10 line 15
+  const ck_address address.kind=abk_routine routine=f implicit_cast=TRUE : F * [null_pointer_constant_ruled_out=]
+    from expr:
+      enk_operation eok_cast : F * [compiler_generated]
+        enk_operation eok_cast : void *
+          enk_routine f : int (*)(int)
+== s11 line 16
+  const ck_address address.kind=abk_routine routine=f : F * [null_pointer_constant_ruled_out=]
+    from expr:
+      enk_routine f : int (*)(int)
+#### static local initializers
+#### statements
+== line ? col ? stmk_return
+
+== line 19 col 5 stmk_expr
+  enk_operation eok_call : void [result_is_not_used]
+    enk_routine take : void (*)(F *)
+    enk_operation eok_cast : F *
+      enk_constant {ck_address address.kind=abk_routine routine=f implicit_cast=TRUE type=void *} : void *
+        <constant.expr>
+          enk_operation eok_cast : void *
+            enk_routine f : int (*)(int)
+== line 20 col 5 stmk_expr
+  enk_operation eok_call : void [result_is_not_used]
+    enk_routine take : void (*)(F *)
+    enk_operation eok_cast : F *
+      enk_constant {ck_address address.kind=abk_routine routine=f implicit_cast=TRUE type=long} : long
+        <constant.expr>
+          enk_operation eok_cast : long
+            enk_constant {ck_address address.kind=abk_routine routine=f type=int (*)(int)} : int (*)(int)
+              <constant.expr>
+                enk_routine f : int (*)(int)
+== line 21 col 5 stmk_expr
+  enk_operation eok_call : void [result_is_not_used]
+    enk_routine take : void (*)(F *)
+    enk_operation eok_cast : F *
+      enk_operation eok_cast : G *
+        enk_constant {ck_address address.kind=abk_routine routine=f type=int (*)(int)} : int (*)(int)
+          <constant.expr>
+            enk_routine f : int (*)(int)
+== line 22 col 5 stmk_expr
+  enk_operation eok_call : void [result_is_not_used]
+    enk_routine take : void (*)(F *)
+    enk_operation eok_cast : F *
+      enk_constant {ck_address address.kind=abk_routine routine=h type=long (*)(long)} : long (*)(long)
+        <constant.expr>
+          enk_routine h : long (*)(long)
+== line 23 col 5 stmk_expr
+  enk_operation eok_call : void [result_is_not_used]
+    enk_routine take : void (*)(F *)
+    enk_constant {ck_address address.kind=abk_routine routine=f type=F *} : F *
+      <constant.expr>
+        enk_operation eok_question : int (*)(int)
+          enk_constant {ck_integer integer_value=1 type=int} : int
+          enk_constant {ck_address address.kind=abk_routine routine=f type=int (*)(int)} : int (*)(int)
+            <constant.expr>
+              enk_routine f : int (*)(int)
+          enk_constant {ck_address address.kind=abk_routine routine=g type=int (*)(int)} : int (*)(int)
+            <constant.expr>
+              enk_routine g : int (*)(int)
+== line 24 col 5 stmk_expr
+  enk_operation eok_call : void [result_is_not_used]
+    enk_routine take : void (*)(F *)
+    enk_constant {ck_address address.kind=abk_routine routine=f type=int (*)(int)} : int (*)(int)
+      <constant.expr>
+        enk_builtin_choose_expr : int (*)(int)
+== line 25 col 5 stmk_expr
+  enk_operation eok_call : void [result_is_not_used]
+    enk_routine take : void (*)(F *)
+    enk_c11_generic : int (*)(int)
+== line 26 col 5 stmk_expr
+  enk_operation eok_call : void [result_is_not_used]
+    enk_routine take : void (*)(F *)
+    enk_temp_init : F *
+== line 27 col 5 stmk_expr
+  enk_operation eok_call : void [result_is_not_used]
+    enk_routine take : void (*)(F *)
+    enk_constant {ck_address address.kind=abk_routine routine=f implicit_cast=TRUE type=F *} : F *
+      <constant.expr>
+        enk_operation eok_cast : F * [compiler_generated]
+          enk_operation eok_cast : void *
+            enk_routine f : int (*)(int)
+== line 28 col 5 stmk_expr
+  enk_operation eok_call : void [result_is_not_used]
+    enk_routine take : void (*)(F *)
+    enk_constant {ck_address address.kind=abk_routine routine=f type=int (*)(int)} : int (*)(int)
+      <constant.expr>
+        enk_routine f : int (*)(int)
+== line 29 col 5 stmk_expr
+  enk_operation eok_assign : F * [result_is_not_used]
+    enk_variable p : F * [is_lvalue]
+    enk_constant {ck_address address.kind=abk_routine routine=f type=F *} : F *
+      <constant.expr>
+        enk_operation eok_comma : int (*)(int) [is_parenthesized]
+          enk_constant {ck_integer integer_value=0 type=int} : int [result_is_not_used]
+          enk_constant {ck_address address.kind=abk_routine routine=f type=int (*)(int)} : int (*)(int)
+            <constant.expr>
+              enk_routine f : int (*)(int)
+== line 30 col 5 stmk_expr
+  enk_operation eok_assign : F * [result_is_not_used]
+    enk_variable p : F * [is_lvalue]
+    enk_constant {ck_address address.kind=abk_routine routine=f type=F *} : F *
+      <constant.expr>
+        enk_statement : int (*)(int)
+== line 31 col 5 stmk_expr
+  enk_operation eok_assign : F * [result_is_not_used]
+    enk_variable p : F * [is_lvalue]
+    enk_operation eok_cast : F * [compiler_generated]
+      enk_operation eok_call : long
+        enk_routine __builtin_expect : long (*)(long, long)
+        enk_operation eok_cast : long [compiler_generated]
+          enk_routine f : int (*)(int)
+        enk_operation eok_cast : long [compiler_generated]
+          enk_routine f : int (*)(int)
+== line 32 col 5 stmk_expr
+  enk_operation eok_cast : void [result_is_not_used]
+    enk_variable p : F * [result_is_not_used]

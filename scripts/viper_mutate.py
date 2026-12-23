@@ -124,7 +124,15 @@ def parse_map(text: str) -> list[MapRow]:
         if "[" in viper_id:
             viper_id, _, rest = viper_id.partition("[")
             reason = rest.rstrip("]")
-        rows.append(MapRow(int(f[0]), viper_id, f[2], f[3], int(f[4]), reason))
+        category = f[2]
+        if category == rt.FUNCTION_TYPE:
+            # record 0076 item 5: the row's own category is in the message's brackets; with it a lost `function-type:leak` is not a
+            # kept `function-type:precondition` at the same conversion
+            row = rt.function_type_row(f[6])
+            if row is None:
+                raise ValueError(f"the position map line {n} is a `{category}` entry without its message grammar")
+            category = f"{category}:{row}"
+        rows.append(MapRow(int(f[0]), viper_id, category, f[3], int(f[4]), reason))
     return rows
 
 
@@ -562,7 +570,8 @@ def judge_measure(base: set[Mapped], run: Run, rows: list[MapRow]) -> tuple[str,
 
 
 def expected_mapped(exp: rt.Expectation, test_path: str) -> set[Mapped]:
-    return {(e.category, e.file or test_path, e.line) for e in exp.errors}
+    return {(f"{e.category}:{e.reason}" if e.category == rt.FUNCTION_TYPE else e.category, e.file or test_path, e.line)
+            for e in exp.errors}
 
 
 @dataclasses.dataclass

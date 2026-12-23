@@ -1,0 +1,29 @@
+void
+int
+int, int
+unsigned
+long
+long long
+unsigned long
+double
+long double
+int *
+char *
+float *
+char[3]
+const int
+struct S
+struct S *
+int (*)(int)
+int (*)(char)
+enum E
+char
+signed char
+unsigned char
+short
+unsigned short
+_Bool
+float
+int, char
+int, ...
+int *, ...

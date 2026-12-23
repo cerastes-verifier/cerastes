@@ -1,0 +1,11 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 4 errors in 8.35s:
+  [0] Assert might fail. Assertion false might not hold. (vac_guard.vpr@49.10--49.15)
+
+  [1] Assert might fail. Assertion false might not hold. (vac_guard.vpr@79.10--79.15)
+
+  [2] Assert might fail. Assertion false might not hold. (vac_guard.vpr@129.10--129.15)
+
+  [3] Assert might fail. Assertion false might not hold. (vac_guard.vpr@209.10--209.15)
+
+rc=1 wall=8.777789105

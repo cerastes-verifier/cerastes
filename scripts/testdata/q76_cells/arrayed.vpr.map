@@ -1,0 +1,63 @@
+33	not.wellformed	internal	arrayed.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct a`
+33	postcondition.violated	internal	arrayed.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct a`
+34	not.wellformed	internal	arrayed.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct a`
+34	postcondition.violated	internal	arrayed.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct a`
+35	not.wellformed	internal	arrayed.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct a`
+35	postcondition.violated	internal	arrayed.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct a`
+36	not.wellformed	internal	arrayed.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct a`
+36	postcondition.violated	internal	arrayed.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct a`
+37	not.wellformed	internal	arrayed.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct a`
+37	postcondition.violated	internal	arrayed.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct a`
+38	not.wellformed	internal	arrayed.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct a`
+38	postcondition.violated	internal	arrayed.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct a`
+39	not.wellformed	internal	arrayed.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct a`
+39	postcondition.violated	internal	arrayed.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct a`
+44	not.wellformed	internal	arrayed.c	5	5	internal check: well-formedness of the contract of `f`
+44	postcondition.violated	internal	arrayed.c	5	5	internal check: Silicon's own check of the postcondition of `f`
+57	call.precondition	internal	arrayed.c	7	23	internal check: Silicon's own check of the precondition of `malloc`
+58	assert.failed	lifetime	arrayed.c	7	23	uses the pointer after the object it points to may have ended
+60	call.precondition	internal	arrayed.c	8	23	internal check: Silicon's own check of the precondition of `calloc`
+61	assert.failed	lifetime	arrayed.c	8	23	uses the pointer after the object it points to may have ended
+63	assert.failed	permission	arrayed.c	9	7	passes `m`, which may point outside the structures this function holds
+64	assert.failed	internal	arrayed.c	9	7	frees `m`, which may not point to an allocation
+65	assert.failed	invalid-free	arrayed.c	9	7	frees `m`, which may already be freed or may not be an allocation (a local, a global or a member)
+66	assert.failed	invalid-free	arrayed.c	9	7	frees `m`, which may not be the start of an allocation
+67	assert.failed	internal	arrayed.c	9	7	the liveness cell of a block is at slot -2
+68	assert.failed	invalid-free	arrayed.c	9	7	frees `m` while a pointer to it may still be in use elsewhere
+69	assert.failed	internal	arrayed.c	9	7	the lengths of a block
+70	assert.failed	invalid-free	arrayed.c	9	7	frees `m` without owning all of it: `m->v` is not owned here
+71	assert.failed	internal	arrayed.c	9	7	the range of the value under its flag
+76	assert.failed[insufficient.permission]	invalid-free	arrayed.c	9	7	frees `m` without owning all of it: `m->t` is not owned here
+82	assert.failed[insufficient.permission]	invalid-free	arrayed.c	9	7	frees `m` without owning all of it: `m->t` is not owned here
+87	call.precondition	internal	arrayed.c	9	7	internal check: Silicon's own check of the precondition of `free`
+88	assert.failed	permission	arrayed.c	10	7	passes `c`, which may point outside the structures this function holds
+89	assert.failed	internal	arrayed.c	10	7	frees `c`, which may not point to an allocation
+90	assert.failed	invalid-free	arrayed.c	10	7	frees `c`, which may already be freed or may not be an allocation (a local, a global or a member)
+91	assert.failed	invalid-free	arrayed.c	10	7	frees `c`, which may not be the start of an allocation
+92	assert.failed	internal	arrayed.c	10	7	the liveness cell of a block is at slot -2
+93	assert.failed	invalid-free	arrayed.c	10	7	frees `c` while a pointer to it may still be in use elsewhere
+94	assert.failed	internal	arrayed.c	10	7	the lengths of a block
+95	assert.failed	invalid-free	arrayed.c	10	7	frees `c` without owning all of it: `c->v` is not owned here
+96	assert.failed	internal	arrayed.c	10	7	the range of the value under its flag
+101	assert.failed[insufficient.permission]	invalid-free	arrayed.c	10	7	frees `c` without owning all of it: `c->t` is not owned here
+107	assert.failed[insufficient.permission]	invalid-free	arrayed.c	10	7	frees `c` without owning all of it: `c->t` is not owned here
+112	call.precondition	internal	arrayed.c	10	7	internal check: Silicon's own check of the precondition of `free`
+115	assert.failed	missing-return	arrayed.c	12	1	control may reach the end of `f` without returning a value
+117	assert.failed	leak	arrayed.c	12	1	`f` may return while it still owns an allocation that its `ensures` does not hand back
+123	not.wellformed	internal	stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+123	postcondition.violated	internal	stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+124	not.wellformed	internal	stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+124	postcondition.violated	internal	stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+130	not.wellformed	internal	stdlib.h	48	7	internal check: well-formedness of the contract of `calloc`
+130	postcondition.violated	internal	stdlib.h	48	7	internal check: Silicon's own check of the postcondition of `calloc`
+131	not.wellformed	internal	stdlib.h	48	7	internal check: well-formedness of the contract of `calloc`
+131	postcondition.violated	internal	stdlib.h	48	7	internal check: Silicon's own check of the postcondition of `calloc`
+137	not.wellformed	internal	stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+138	not.wellformed	internal	stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+143	not.wellformed	internal	stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+151	not.wellformed	internal	stdlib.h	48	7	internal check: well-formedness of the contract of `calloc (well-formedness)`
+152	not.wellformed	internal	stdlib.h	48	7	internal check: well-formedness of the contract of `calloc (well-formedness)`
+153	not.wellformed	internal	stdlib.h	48	7	internal check: well-formedness of the contract of `calloc (well-formedness)`
+156	assert.failed	permission	stdlib.h	48	7	the contract of `calloc` reads an element of a pointer without owning it
+157	assert.failed	permission	stdlib.h	48	7	the contract of `calloc` reads an element of a pointer without owning it
+162	not.wellformed	internal	stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

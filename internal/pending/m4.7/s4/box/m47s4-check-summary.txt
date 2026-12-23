@@ -1,0 +1,9 @@
+2:==== edg tree
+5:==== vlibc tree
+8:==== build
+32:==== lint
+41:==== edg configuration
+46:==== harness self-test
+130:==== tests
+11838:FAIL  tests/memory/negative/fnptr_str_declared_only_weaker.c [c23]
+34919:34772 passed, 1 failed, 12 skipped, native-ok runs: clang 6684, GCC 6684
