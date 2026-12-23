@@ -61,7 +61,7 @@ self-test cases of the `*-selftest.txt` files beside them. M4.6's sessions 10 an
    then push `main`. If `main` has moved again and git refuses, say so to any session: it is a merge of documents.
 2. **Then tell the M4.7 session to merge `main` again:** its branch merged the older `main` (`b0b4fb58`) and reports the wrong programs of 727 and 792 as
    verified until it does. What that merge needs is in `internal/notes/m4.7.md`, "From S16, for Merge M" (its branch's handoff names the list, and S16 told its session on 2026-12-23). M5b changes no cerastes code and only merges documents.
-3. **Decide how the fix of question 747 reaches `main`** (§8, first question; unsound until it does).
+3. **Decide how the fix of question 747 reaches `main`** (§8, first question; unsound until it does), **and answer M5b's question 1010** (§5, second item; unsound too; its options: `git show m5b:internal/handoff.md`, §8).
 4. **Delete when you like:** on GitHub the working branches `s16-c` and `s16-next` (all of it is in `s16`): `git push origin --delete s16-c s16-next`, and `s16` (an
    older state) once `main` is pushed;
    once `main` holds `s16`, the worktree `.claude/worktrees/s16` and the branch `s16`.
@@ -184,6 +184,7 @@ in `main`; S12, S13, S14 and S15 at any time before M4.8, each with a planning s
 `m4.8.md`, `m4.7.md`, `s12.md`, `s13.md`, `s9.md`, `m5.md`, `m4.5f3.md`. M4.6's "Not built" list with its homes is record 0075's; what M4.7
 carries is in its branch's handoff. On this branch's code:
 - **Unsound, open on `main` and `s16`:** a call of a function without a contract whose signature has a structure (question 747; closed on `m4.7`, §2 step 3).
+- **Unsound, open on `main` and `s16`, and by M5b's handoff at `m4.7`'s pin (question 1010, found by M5b):** EDG drops the contract `P` of `bb` in `CERASTES_REQUIRES(P) void aa(void), bb(void) CERASTES_ENSURES(1);` when `aa` was already declared with `P`; a caller of `bb` that breaks `P` verifies (branch `m5b`, `internal/pending/m5b/s1/probes/lead-hole2/`; run again on `s16`'s build, C23 and C++20). Fixed in the EDG fork, so closed by M5b's pin move.
 - **Unsound in principle, stated:** two files can hold one `static` structure (question 726, found by M4.7: the page is M4.7's, the fix
   M6's contract manifest).
 - **The two readings of a program** (decisions 0074 item 18 and 0011 item 4; **unsound in principle, no known case**): the refusals rest on a

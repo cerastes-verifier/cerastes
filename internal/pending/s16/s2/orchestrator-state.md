@@ -44,3 +44,5 @@
 - 06:31Z box cleaned (box.sh cleanup row): container s16-check, lane and bundle removed
 - 06:31Z local: worktrees base-wt, lane-c, lint-wt removed; branches s16-c, s16-next (src/ and tests/ equal to Commit 3; same commits on origin) and refs/tmp/s16-* deleted; logs, rest.sh, two s1 reports, the 747 programs copied to internal/pending/s16
 - 06:34Z local build/s16 cleaned (s1 and the heavy directories of s2 deleted by literal paths, after a first command with a variable path was refused by the harness's safety check and did not run); slice stopped; no process, 0 zombies. Close documents assembled: handoff 249 lines, status entry 43, plan.md 44.7 KB. Next: the close-out commit; build/s16 goes after it.
+- 07:45Z (after the close) M5b's session reported question 1010 (unsound on `main` and `s16`: EDG drops a contract silently). Run again on `build/cerastes`
+  under a memory limit: `h1.c` (c23) and `h1.cpp` (c++20) verified, exit 0; `h1_twin.c` refused, `precondition`, exit 1. Added to the handoff, §5 and §2 step 3. No code changed.
