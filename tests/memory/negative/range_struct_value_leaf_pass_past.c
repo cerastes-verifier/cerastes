@@ -15,7 +15,7 @@ struct H {
   int k;
 };
 
-void takes(struct H h);
+void takes(struct H h) CERASTES_ENSURES(true);
 
 void pass_past(struct P *p, int n)
     CERASTES_REQUIRES(cerastes_owns_range(p, n))

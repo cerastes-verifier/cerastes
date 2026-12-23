@@ -361,6 +361,11 @@ Decision 0002 fixed the integration: EDG's front end compiled into our binary, w
    call is rejected (`call_without_contract`, 0006 item 6). A function in a system file is used only through its
    cerastes contract, never through its body. A function with a body and no contract has the contract
    "parameters and result are in their types' ranges".
+   *As built since question 747 (2026-12-23):* the test is made at every call and every conversion of a function without a body here, one
+   that cerastes read early included (a structure, a marker or a block atom in its signature: decision 0043's forced declarations). Until then `void
+   touch(struct pt *p);` without a contract could be called, and the caller kept what it knew of `*p` and of its globals: a wrong `check` verified. A
+   contract is a `requires` or an `ensures`, a declaration not to return (0015 item 4), an `owning` parameter (0040 item 3) or an `owning` function
+   (0047 item 5: it is an `ensures`), or vlibc's trust (0046); a marker on a parameter, `not_invalidating` and a `decreases` alone are none.
 6. **The single-unit assumption.** A result is for one translation unit. It assumes that every function declared
    here with a contract and defined elsewhere satisfies that contract (0006 item 6), and the success line says
    so. Such a contract is *trusted*: if the definition is in a verified file of another unit, that unit's run

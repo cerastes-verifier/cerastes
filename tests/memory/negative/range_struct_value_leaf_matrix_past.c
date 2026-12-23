@@ -14,7 +14,7 @@ struct M {
   struct P *m[2][2];
 };
 
-void takes_m(struct M m);
+void takes_m(struct M m) CERASTES_ENSURES(true);
 
 void matrix_past(struct P *p, int n)
     CERASTES_REQUIRES(cerastes_owns_range(p, n))
