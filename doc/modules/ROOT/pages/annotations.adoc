@@ -404,8 +404,15 @@ defined elsewhere is trusted to meet its own (xref:verifying.adoc#one-unit[The s
 The rules:
 
 * The contract follows the rules of a contract on a function that is only declared: it may use `cerastes_owns`,
-  `cerastes_reads`, `cerastes_old` and the result's name, and it may not hold a predicate instance, a string
-  (`cerastes_string`), `decreases` or a marker on a parameter.
+  `cerastes_reads`, `cerastes_old`, the strings (`cerastes_string`, `cerastes_owns_string`, `cerastes_strlen`:
+  <<strings,Strings>>) and the result's name, and it may not hold a predicate instance, `decreases` or a marker on a parameter.
+* A function that becomes a pointer to a type with strings may ask for the same kind of string on the same parameter, or for none; the
+  length it sees is the caller's:
++
+[source,c]
+----
+include::example$annotations/function_type_strings.c[tag=type]
+----
 * Each typedef with a contract is a type of its own. A pointer to one is not accepted where a pointer to another is expected, nor
   where the type has the same parameters and result and no contract, although the compilers take it: a function's name can be
   converted to each.

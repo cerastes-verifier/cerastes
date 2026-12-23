@@ -386,8 +386,7 @@ Each form is refused at its C line and pinned; its home is M8 unless said.
   recursion through a pointer); a contract on a typedef of a pointer to a function, on an alias-declaration, at block
   scope or in a template (the fork's refusals; M5, M7); a function declared through a contract type (`int_predicate
   f;`); a variadic function type; `functions.c`'s predicate families and predicate constructors.
-- **A function whose contract holds a string atom** where the type gives none on that parameter (a plain type gives none): refused at the conversion, M8 (an implementer that needs no string of a type that has one is accepted). Until the commit
-  that builds item 5's last paragraph: every string in a contract type's contract too.
+- **A function whose contract holds a string atom** where the type gives none on that parameter (a plain type gives none): refused at the conversion, M8 (an implementer that needs no string of a type that has one is accepted).
 - **Values:** a conversion between function types, to or from `void *` or an integer, a cast, `*f`; ordering and
   arithmetic; a designator of `main` (record 0041: `program_start` is reached once), of a `pure` function, a
   predicate, a lemma, a spec function, a library routine, a variadic or `noreturn` function, a function whose contract

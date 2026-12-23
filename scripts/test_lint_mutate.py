@@ -1730,7 +1730,7 @@ class FnptrClassTests(unittest.TestCase):
     each class changes what it says, and the real lint refuses every mutant."""
 
     DATA = Path(__file__).resolve().parent / "testdata" / "q76_fnptr"
-    COUNTS = {"fnptr-ext-ensures-changed": 2, "fnptr-ext-tag-dropped": 1, "function-type-moved": 18, "fnptr-branch-dropped": 2, "fn-range-added": 1, "fnptr-contract-stronger": 2, "fnptr-contract-differs": 10, "fnptr-type-clause": 3, "fnptr-result-replaced": 15, "static-atom-bodiless": 0}
+    COUNTS = {"fnptr-ext-ensures-changed": 2, "fnptr-ext-tag-dropped": 1, "function-type-moved": 18, "fnptr-branch-dropped": 2, "fn-range-added": 1, "fnptr-contract-stronger": 2, "fnptr-contract-differs": 10, "fnptr-type-clause": 3, "fnptr-result-replaced": 15, "static-atom-bodiless": 0, "fnptr-string-ghost": 0, "fnptr-string-bound": 0}
 
     def read(self):
         return (self.DATA / "fnptr_int.vpr").read_text().split("\n"), (self.DATA / "fnptr_int.vpr.map").read_text()
@@ -1797,6 +1797,20 @@ class FnptrClassTests(unittest.TestCase):
         with mock.patch.object(lv, "lint_static_atoms", lambda *args: None):
             got = self.mutants("static_atoms_declared", {"static-atom-bodiless"})
         self.assertTrue([d for d, clean in got if clean and d.startswith("f_fire__1")], got)
+
+    def test_a_string_of_a_contract_type_is_not_lost_or_taken_from_another_parameter(self):
+        # record 0076 item 5, on emitted text (`str_*`): the ghost length of every call of a dispatcher and the bound rows; and the clause classes over a type with a string (its marked rows among them)
+        for name, ghost, bound in (("str_compare", 14, 8), ("str_no_implementer", 7, 8), ("str_owned", 6, 4)):
+            with self.subTest(name):
+                got = self.mutants(name, {"fnptr-string-ghost"})
+                self.assertGreaterEqual(len(got), ghost, got)
+                self.assertFalse([d for d, clean in got if clean])
+                got = self.mutants(name, {"fnptr-string-bound"})
+                self.assertGreaterEqual(len(got), bound, got)
+                self.assertFalse([d for d, clean in got if clean])
+        got = self.mutants("str_owned", set(self.CLAUSE_CLASSES))
+        self.assertGreaterEqual(len(got), 26, got)
+        self.assertFalse([d for d, clean in got if clean])
 
     CONTRACT_FILES = ("contract_int", "contract_old", "contract_no_implementer", "fnptr_two_types", "contract_range")
     CLAUSE_CLASSES = ("fnptr-contract-differs", "fnptr-type-clause", "fnptr-contract-stronger")
@@ -1972,6 +1986,42 @@ class ClauseClassTests(unittest.TestCase):
             mutants = lm.generate(lines, rows, "contracts", map_text)
             clean = {m.cls for m in mutants if not lv.lint_vpr(*lm.apply(lines, map_text, m), "t.vpr", "t.vpr.map")}
         self.assertEqual(clean, set(rows), clean)
+class WindowClassTests(unittest.TestCase):
+    """Audit S1's classes (M4.7) over emitted files (the fixtures of test_lint_viper.py's StringCallWindowTests and ReadOnlyComputedUseTests): each class changes what it says, and the real lint refuses every mutant."""
+
+    DATA = Path(__file__).resolve().parent / "testdata"
+    COUNTS = {
+        "part_s/emitted_str_reads_place": {"str-window-line": 4, "str-row-guarded": 2},
+        "part_s/emitted_str_splits": {"str-window-line": 11, "str-row-guarded": 6},
+        "q76_fnptr/str_reads": {"str-window-line": 4, "str-row-guarded": 4},
+        "part_c2/emitted_ro_offset": {"ro-use-row": 5},
+        "part_c2/emitted_ro_computed": {"ro-use-row": 70},
+    }
+
+    def test_the_classes_are_the_three_of_the_two_readings(self):
+        self.assertEqual(sorted(lm.WINDOW_CLASSES), ["ro-use-row", "str-row-guarded", "str-window-line"])
+        self.assertFalse(lm.WINDOW_CLASSES & lm.CLAUSE_CLASSES)
+
+    def test_the_counts_and_the_real_lint_refuses_every_mutant(self):
+        import lint_viper as lv
+        from unittest import mock
+        for name, counts in self.COUNTS.items():
+            with self.subTest(name):
+                lines = (self.DATA / f"{name}.vpr").read_text().split("\n")
+                map_text = (self.DATA / f"{name}.vpr.map").read_text()
+                mutants = lm.generate(lines, lm.WINDOW_CLASSES, "contracts", map_text)
+                got: dict[str, int] = {}
+                for m in mutants:
+                    got[m.cls] = got.get(m.cls, 0) + 1
+                self.assertEqual(got, counts)
+                with mock.patch.object(lv, "TOKEN_CHECK", False):
+                    self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "t.vpr", "t.vpr.map"), [])
+                    for m in mutants:
+                        mt, mm = lm.apply(lines, map_text, m)
+                        self.assertNotEqual(mt, "\n".join(lines), (m.cls, m.desc))
+                        self.assertTrue(lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map"), (m.cls, m.line, m.desc))
+
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -389,7 +389,7 @@ new R rule): the row `assert sq_in(<argument>, lo, hi)` before a call and the ca
 
 Function pointers (record 0076 items 2 and 5 to 8, M4.7 Part A; `lint_fnptr`).  A function type K has the two methods `fnptr_call_<k>`, the dispatcher (a body, no trusted tag), and `fnptr_ext_<k>`, the
 trusted method (bodiless, `// cerastes:trusted-contract a function this unit did not convert to `<K>`: another unit's proof`, and `fnptr_ext_<k>__wf`); any other name that starts `fnptr_` is refused.  Their formals, results, `requires` and `ensures` are equal clause for clause but the
-dispatcher's one `requires <fp> != 0` (and the groups of string literals and read-only arrays, which a method with a body alone holds); `<fp>`, the last formal that is no `Perm`, is in no other clause.  The body is the
+dispatcher's one `requires <fp> != 0` (and the groups of string literals and read-only arrays, which a method with a body alone holds); `<fp>`, the formal `p_fp__<k>: Int` that stands after the type's `k` parameters and before the ghost lengths `sl_<stem>` and the amounts (`_fnptr_pointer`), is in no other clause.  The body is the
 locals that hold the formals, one `if (<fp> == N) { ... goto l_end }` per implementer (one call of a C function on the dispatcher's own arguments, each as its local or, for a range parameter, a temporary that the path
 gives it once and names nowhere else (`passed_through`); checks and assignments of other variables; an inner `if` is an empty case split or holds `assert false` alone, with no `else`), the call of the trusted
 method of the same type on all the arguments, and `label l_end` last; a result is what its path's call gave (`path_results`: each result of the callee goes to a temporary `t__N` of its own; on that path, after the
@@ -402,6 +402,9 @@ type has a branch for.  A method without a body may return a function pointer: i
 Not seen, a stated limit: a dropped branch whose number is written only where no pointer that the unit calls, passes to a dispatcher or compares flows (`q = f;` with `q` unused, `f` as an ignored
 argument), since the text does not say that a variable holds a function pointer (`check.cpp`, which holds one branch per implementer, is the guard).  A map entry of a branch is `internal` or `function-type` with the message "`f` does not satisfy `K`: [<category>] <message>" (`f` the branch's function, `K` the trusted method's, one position per branch), and
 every other rule reads it with that category and message; a row of a dispatcher outside its branches is `internal`, and `function-type` stands nowhere else.
+A string in a contract type's contract (record 0076 item 5): each string parameter of the type adds its ghost length `sl_<stem>` to both methods.  Its rows are the string rules' (`lint_string_atoms`, on both methods and on every call); here, both methods hold
+its bound row once without a mark and no other unmarked clause names it; and each call of the dispatcher (a branch's and the trusted method's) gives a callee's string parameter the dispatcher's own ghost length of the same parameter as the pointer it
+passes there, bound once on that path (`string_lengths`): a callee may have no string where the type gives one, never one where the type gives none.
 
 A cell of a function pointer (record 0076 items 2 and 9, M4.7 Part C; `lint_fn_fields`, `lint_fn_cells`).  Its fields are `v_fn_<n>_<c>: Int` and `d_fn_<n>_<c>: Bool` (the leaf kind `fn`, by the suffix's exact
 shape), a pointer to one `v_ptr_fn_..: Ref`.  It stands wherever a scalar cell does and no range or other fact is stated of its value, on any line, the clauses of a method without a body included: the value
@@ -18865,12 +18868,49 @@ def _literal_const_problem(src: Source, d: Decl, bind: int, a: str, n: int, lite
     return "no line above the ghost length binds the pointer to a literal's address"
 
 
+# Audit S1, F1: what the lowering writes among the rows of a call besides `assert` lines and bindings.  A case split (`emit.cpp`, `CaseSplit`: `if (<condition>) { }`, one line) makes Silicon branch on whether two terms
+# are equal: `call_atoms` writes one per pair of liveness cells or of cells that may be one (of the callee's atoms among themselves, against the caller's `reads` places and the loops'), `result_splits` after a call
+# that returns a pointer.  Each is one equality of two terms (no space outside parentheses in either).  A guarded range's marked rows are written as `if (<guard>) {`, one `assert` per line, `}`.
+CASE_SPLIT_RE = re.compile(r"if \((?P<c>.+)\) \{ \}")
+ASSERT_BLOCK_CLOSE_RE = re.compile(r"^(?P<ind>(?: {2})+)\}$")
+
+
+def _is_case_split(code: str) -> bool:
+    """Whether the line `code` is `if (a == b) { }` as the lowering writes a case split: an empty branch on one equality of two terms."""
+    m = CASE_SPLIT_RE.fullmatch(code.strip())
+    if m is None or not _balanced(m.group("c")):
+        return False
+    sides = _split_top(m.group("c"), " == ")
+    return len(sides) == 2 and all(side and len(_split_top(side, " ")) == 1 for side in sides)
+
+
+def _assert_block_start(src: Source, close: int, floor: int) -> int:
+    """The line of the `if (<guard>) {` that the line `close` (a `}`) closes, where every line between them is an `assert` one level deeper (or blank) and there is at least one; else 0.  Nothing else stands in such
+    a block, so passing over it passes over no assignment, no call, no `else` and no heap effect.  `floor` is the line of the body's own brace."""
+    m = ASSERT_BLOCK_CLOSE_RE.match(src.code[close - 1])
+    if m is None:
+        return 0
+    ind, rows = m.group("ind"), 0
+    for n in range(close - 1, floor, -1):
+        code = src.code[n - 1]
+        if not code.strip():
+            continue
+        if code.startswith(f"{ind}  assert "):
+            rows += 1
+            continue
+        om = re.fullmatch(rf"{ind}if \((?P<g>.+)\) \{{", code)
+        return n if rows and om is not None and _balanced(om.group("g")) else 0
+    return 0
+
+
 def _string_call_problem(src: Source, d: Decl, line: int, g: str, a: str, cell: str | None, own: list[tuple[str, str]], method_names: set[str],
                          literals: dict[int, tuple[int, tuple[int, ...]]] | None = None) -> str | None:
     """Why the string argument (pointer temporary `a`, ghost-length temporary `g`) of the call at `line` of `d` does not carry the rows the lowering writes, or None (audit BL items 2 and 3; part-b-vir.md 3.3).
 
-    Searching up from the call, the lines are the call's row list: `assert` lines, assignments to other temporaries and the call lines of other calls of the full expression (`_foreign_call_ok`), nothing else (no branch, label, `goto`, heap write, `var`; no write of `g` or `a`, and no call that passes or writes either; a comment or blank line says nothing), until the
-    line that binds `g`, the method's own body being the whole search.  That line is `g := str_fz_<cell>(block_of(a), offset_of(a), E) - offset_of(a)` (case iii; the permission row NEW-P stands right above it, read by the
+    Searching up from the call, the lines are the call's row list: `assert` lines, assignments to other temporaries, the call lines of other calls of the full expression (`_foreign_call_ok`), a case split (`_is_case_split`:
+    `if (a == b) { }`, the trigger line of a place) and a guarded block of `assert` lines (`_assert_block_start`: the marked rows of a guarded range), nothing else (no other branch, label, `goto`, heap write, `var`; no write of `g` or
+    `a`, and no call that passes or writes either; a comment or blank line says nothing), until the line that binds `g`, the method's own body being the whole search.  An `assert` inside a guarded block is checked only where the guard
+    holds, so none of them is one of the rows asked for below.  That line is `g := str_fz_<cell>(block_of(a), offset_of(a), E) - offset_of(a)` (case iii; the permission row NEW-P stands right above it, read by the
     `wildcard` rule) or `g := (offset_of(P) + SL) - offset_of(a)` (case ii) with `SL` the ghost formal of the string parameter `P` of the caller (the same stem) and NEW-Q, `!((offset_of(a) < offset_of(P)) || ((offset_of(P) + SL) < offset_of(a)))`,
     right above it.  Between the binding and the call stand NEW-B `!((g < 0) || (SIZE_MAX < (g + 1)))`, NEW-T (the terminator row of `g` over `a` and the callee's cell) and NEW-N (the nonzero row, one top-level implication)."""
     if re.fullmatch(r"t__[0-9]+", g) is None or re.fullmatch(r"t__[0-9]+", a) is None:
@@ -18878,14 +18918,19 @@ def _string_call_problem(src: Source, d: Decl, line: int, g: str, a: str, cell: 
     rows: set[str] = set()
     exact: set[str] = set()  # the asserts as written, whitespace out and every parenthesis kept: a negation's grouping (`!(X || Y)` against `(!X) || Y`) is part of the text
     bind = 0
-    for ln in range(line - 1, d.body_line, -1):
+    ln = line
+    while ln - 1 > d.body_line:
+        ln -= 1
         code = src.code[ln - 1]
         lhs = re.match(r"^\s*(t__[0-9]+) := ", code)
         if lhs is not None and lhs.group(1) == g:
             bind = ln
             break
-        if not code.strip():
-            continue  # a comment or a blank line: the code view of it is empty, and it says nothing
+        if not code.strip() or _is_case_split(code):
+            continue  # a comment or a blank line (the code view of it is empty, and it says nothing), or an empty branch: it assigns nothing and assumes nothing
+        if (opening := _assert_block_start(src, ln, d.body_line)) != 0:
+            ln = opening  # skipped as a whole: its rows stand under a guard and count for nothing here
+            continue
         if STR_ASSERT_RE.match(code):
             rows.add(str_row_norm(STR_ASSERT_RE.match(code).group("e")))
             exact.add(re.sub(r"\s+", "", STR_ASSERT_RE.match(code).group("e")))
@@ -18895,7 +18940,8 @@ def _string_call_problem(src: Source, d: Decl, line: int, g: str, a: str, cell: 
             continue
         if c is not None and c.group("name") in method_names and _foreign_call_ok(code, c, g, a):
             continue  # another call of the full expression (the lowering hoists the rows of every call and then writes the calls in order): its own call line, over temporaries of its own
-        return f"line {ln} stands between the binding of the ghost length and the call and is no row of the call (an `assert`, or an assignment to another temporary, is)"
+        return (f"line {ln} stands between the binding of the ghost length and the call and is no row of the call (an `assert`, an assignment to another temporary, a case split `if (a == b) {{ }}` "
+                "or a guarded `if` block of `assert` lines is)")
     if bind == 0:
         return "no line of this method's body above the call binds the ghost length as the lowering does"
     code = src.code[bind - 1]
@@ -20521,6 +20567,71 @@ RO_DIVISION_RE = re.compile(r"write\s*/")
 RO_LEND_TEXT = "cerastes cannot lend and hold one read-only array"
 RO_GOTO_TARGET_RE = re.compile(r"l_end|l_brk__[0-9]+|l_cont__[0-9]+|l_case__[0-9]+_[0-9]+|l_default__[0-9]+|l_user_[\w$']+__[0-9]+")
 RO_LVLOC_DISJUNCT_RE = re.compile(r"\(lvloc\(block_of\([A-Za-z_$][\w$']*\)\) == lvloc\(GB_[\w$']+\(\)\)\)")
+# Audit S1, F2: the same disjunct in the use row of a COMPUTED pointer value (`s + i`, `&s[i]`, `&"lit"[1]`, a stepped local's sum), which the lowering writes as the cell term itself (`elem_addr` in lower.cpp):
+# `loc(block_of(B), offset_of(B) + I)` or `- I` for a pointer `B`, `loc(member(R, K), I)` for an array that is a member or a row.  Such a disjunct is read in the whole use row alone (`ro_mask_computed_use`), over the
+# row's own term: a row that names another term there would be one that a block which never ends makes true whatever the pointer is.
+RO_POINTER_LEAF_RE = re.compile(r"[A-Za-z_$][\w$']*|LIT_[0-9]+\(\)")
+RO_GLOBAL_SLOT_RE = re.compile(r"loc\(GB_[\w$']+\(\), [0-9]+\)")
+
+
+def ro_computed_pointer(x: str) -> bool:
+    """Whether `x` is a computed pointer as the lowering writes one: `loc(block_of(B), offset_of(B) + I)`, `loc(block_of(B), offset_of(B) - I)` or `loc(member(R, K), I)`, `B` and `R` a name, `LIT_<k>()`, a slot
+    `loc(GB_<g>(), N)` of a global or such a computed pointer again, `K` a number and `I` any one balanced term (the row is compared with itself for it)."""
+    if not x.startswith("loc(") or _group_end(x, 3) != len(x) - 1:
+        return False
+    args = _split_top(x[4:-1], ", ")
+    if len(args) != 2 or not all(a and _balanced(a) for a in args):
+        return False
+    block, index = args
+
+    def pointer(b: str) -> bool:
+        return RO_POINTER_LEAF_RE.fullmatch(b) is not None or RO_GLOBAL_SLOT_RE.fullmatch(b) is not None or ro_computed_pointer(b)
+
+    if block.startswith("block_of(") and _group_end(block, 8) == len(block) - 1:
+        base = block[9:-1]
+        head = f"offset_of({base}) "
+        return pointer(base) and index.startswith((head + "+ ", head + "- ")) and len(index) > len(head) + 2
+    if block.startswith("member(") and _group_end(block, 6) == len(block) - 1:
+        inner = _split_top(block[7:-1], ", ")
+        return len(inner) == 2 and re.fullmatch(r"[0-9]+", inner[1]) is not None and pointer(inner[0])
+    return False
+
+
+def ro_mask_computed_use(code: str, repl: str) -> str:
+    """`code` with the disjuncts `(lvloc(block_of(X)) == lvloc(GB_g()))` replaced by `repl` where `code` is a use row of the computed pointer `X` (`ptr_use`): `assert [<path condition> ==>] (X != null) ==> <live>`,
+    `<live>` the lowering's text built from `X` (the plain form or `with_wf`'s store form, with or without the entry's `ARGV_LIVE` disjunct: `use_live_forms`).  Any other line comes back as it is."""
+    s = code.strip()
+    if not s.startswith("assert ") or "lvloc(GB_" not in s:
+        return code
+    parts = _split_top_implies(s[len("assert "):].strip())
+    while parts is not None and len(parts) >= 2 and parts[-1].startswith("(") and parts[-1].endswith(")") and _balanced(parts[-1][1:-1]):  # the lowering nests `PC ==> (G ==> L)`
+        inner = _split_top_implies(parts[-1][1:-1])
+        if inner is None or len(inner) < 2:
+            break
+        parts = parts[:-1] + inner
+    if parts is None or len(parts) < 2:
+        return code
+    guard, live = parts[-2], parts[-1]
+    m = re.fullmatch(r"\((?P<x>.+) != null\)", guard)
+    if m is None or not _balanced(m.group("x")) or not ro_computed_pointer(m.group("x")):
+        return code
+    x = m.group("x")
+    head = f"(lvloc(block_of({x})) == lvloc("
+    gbs = [g.group(1) for g in re.finditer(re.escape(head) + r"(GB_[\w$']+)\(\)\)", live)]
+    if not gbs or _exact(live) not in {_exact(f) for argv in (False, True) for f in use_live_forms(x, gbs, argv)}:
+        return code
+    at = code.rfind(live)
+    if at < 0:
+        return code
+    masked = live
+    for g in gbs:
+        masked = masked.replace(f"{head}{g}()))", repl)
+    return code[:at] + masked + code[at + len(live):]
+
+
+def ro_mask_disjuncts(code: str, repl: str) -> str:
+    """`code` with the disjunct of a use row that says the pointer lies in a global's block replaced by `repl`: over a variable wherever it stands, over a computed pointer in the whole use row alone."""
+    return RO_LVLOC_DISJUNCT_RE.sub(repl, ro_mask_computed_use(code, repl))
 
 
 @dataclasses.dataclass
@@ -20820,7 +20931,7 @@ def lint_read_only(src: Source, decls: list[Decl], add: Callable[[int, str], Non
                     continue
             if CLAUSE_START_RE.match(code) and ro_is_facts_row(CLAUSE_START_RE.sub("", code, count=1)):
                 continue
-            s = RO_LVLOC_DISJUNCT_RE.sub("", code)
+            s = ro_mask_disjuncts(code, "")
             if re.fullmatch(r"\s*ga_[\w$']+ := loc\(GB_[\w$']+\(\), 0\)\s*", s) or re.fullmatch(r"\s*var ga_[\w$']+: Ref\s*", s):
                 continue
             for t, rx in names_in.items():
@@ -20992,7 +21103,7 @@ def ro_body(src: Source, d: Decl, end: int, table: dict[str, ROBlock], tagged: l
             assigned.append(({v.strip() for v in am.group("l").split(",")}, am.group("r")))
     # Audit CL4 SF2: a local compared equal or unequal with a block's address (or with a local tied to one) in a condition could be that address under the branch: it is tied to the block too
     for x in lines:
-        code = RO_LVLOC_DISJUNCT_RE.sub("@gl", src.code[x - 1])
+        code = ro_mask_disjuncts(src.code[x - 1], "@gl")
         if x in out.masked or ("==" not in code and "!=" not in code):
             continue
         if any(rx.search(code) for rx in names_in.values()) or any(re.search(rf"(?<![\w$']){re.escape(v)}(?![\w$'])", code) for v in tainted):
@@ -21010,7 +21121,7 @@ def ro_body(src: Source, d: Decl, end: int, table: dict[str, ROBlock], tagged: l
         code = src.code[x - 1]
         if x in out.masked:
             continue
-        s = RO_LVLOC_DISJUNCT_RE.sub("@gl", code) if code.lstrip().startswith("assert ") else code
+        s = ro_mask_disjuncts(code, "@gl") if code.lstrip().startswith("assert ") else code
         hits = [t for t, rx in names_in.items() if rx.search(s)]
         stripped = s.strip()
         if re.match(r"^(?:in|ex)hale\b|^assume\b", stripped) and hits:
@@ -21267,6 +21378,11 @@ def _split_top_implies(text: str) -> list[str] | None:
 def argv_live_forms(x: str, gbs: list[str]) -> tuple[str, str]:
     """The two texts of the liveness conjunct of a use row of the pointer value `x` in the entry's body that holds the disjunct (`ptr_use`'s plain form and `with_wf`'s store form), as the lowering writes
     them: the guarded `(P || <G disjuncts>) || ARGV_LIVE(block_of(x))`, the globals' disjuncts `(lvloc(block_of(x)) == lvloc(GB_g()))` joined as the lowering joins them."""
+    return use_live_forms(x, gbs, True)
+
+
+def use_live_forms(x: str, gbs: list[str], argv: bool) -> tuple[str, str]:
+    """(`ptr_use`'s plain liveness conjunct of the pointer value `x`, `with_wf`'s store form): `P`, or `P || <G disjuncts>` where the unit has globals `gbs`, and then `|| ARGV_LIVE(block_of(x))` where `argv`."""
     p = f"(perm(lvloc(block_of({x})).lv) > none)"
     inner = p
     if gbs:
@@ -21275,7 +21391,7 @@ def argv_live_forms(x: str, gbs: list[str]) -> tuple[str, str]:
         for leaf in leaves[1:]:
             joined = f"({joined} || {leaf})"
         inner = f"({p} || {joined})"
-    live = f"({inner} || ARGV_LIVE(block_of({x})))"
+    live = f"({inner} || ARGV_LIVE(block_of({x})))" if argv else inner
     wf = f"({x} == null) || ((({x} == loc(block_of({x}), offset_of({x}))) && (0 <= offset_of({x}))) && (offset_of({x}) <= len(block_of({x}))))"
     return live, f"(!((!{live}) || (!({wf}))))"
 
@@ -22889,9 +23005,45 @@ _FNPTR_BARE_RANGE_RE = re.compile(r"^(?:\(\(?-?[0-9]+\)? <= (?P<a>[\w$']+)\) && 
 _FNPTR_STATIC_BLOCK_RE = re.compile(r"^GB_[\w$']+__[\w$']+__[0-9]+$")
 
 
+def _fnptr_ghost_lengths(head: FnHead) -> dict[str, str]:
+    """The ghost lengths of a method's string parameters, each with its pointer formal: an `Int` formal `sl_<stem>` beside the `Ref` formal `p_<stem>` (record 0075 item 5; a contract type's string is one too, record 0076 item 5)."""
+    kinds = dict(head.formals)
+    return {n: f"p_{n[len('sl_'):]}" for n, t in head.formals if n.startswith("sl_") and t == "Int" and kinds.get(f"p_{n[len('sl_'):]}") == "Ref"}
+
+
+def _fnptr_value_formals(head: FnHead) -> list[str]:
+    """The names of a method's formals that are values of its signature, in order: no ghost amount (`Perm`) and no ghost length."""
+    ghosts = _fnptr_ghost_lengths(head)
+    return [n for n, t in head.formals if t != "Perm" and n not in ghosts]
+
+
+# a formal of a method of a function type that is one of the type's own parameters, or a leaf of one (a structure by value): `p_<name>__<i>`, a leaf with the steps of its cell (`_m1_e0`)
+_FNPTR_OWN_FORMAL_RE = re.compile(r"^p_[\w$']*__(?P<i>[0-9]+)(?P<leaf>(?:_[me][0-9]+)*)$")
+
+
+def _fnptr_pointer(head: FnHead) -> str | None:
+    """The formal of a method of a function type that is the function pointer, by what it is (record 0076 item 5), else None: the formals are the type's own parameters in order (`p_<name>__<i>`, `i` from 0; the
+    leaves of one structure share it), then the pointer `p_fp__<k>: Int` with `k` the number of those parameters, then the ghost lengths, then the amounts, and nothing else."""
+    ghosts = _fnptr_ghost_lengths(head)
+    ranks = [1 if n in ghosts else 2 if t == "Perm" else 0 for n, t in head.formals]
+    names = _fnptr_value_formals(head)
+    if ranks != sorted(ranks) or not names:
+        return None
+    k = 0  # the parameters read so far
+    for n in names[:-1]:
+        if (m := _FNPTR_OWN_FORMAL_RE.match(n)) is None:
+            return None
+        i = int(m.group("i"))
+        if i == k:
+            k += 1
+        elif i != k - 1 or not m.group("leaf"):
+            return None
+    return names[-1] if names[-1] == f"p_fp__{k}" and dict(head.formals)[names[-1]] == "Int" else None
+
+
 def _fnptr_positions(head: FnHead) -> list[str]:
     """The names of a method's value formals and results, in order."""
-    return [n for n, t in head.formals if t != "Perm"] + [r.partition(":")[0].strip() for r in _split_top(head.returns, ",") if r.strip()]
+    return _fnptr_value_formals(head) + [r.partition(":")[0].strip() for r in _split_top(head.returns, ",") if r.strip()]
 
 
 def _fnptr_type_ranges(implementers: list[FnHead]) -> dict[int, set[tuple[int, int]]]:
@@ -23142,6 +23294,8 @@ def lint_fnptr_contract(src: Source, info: FnDispatch, ext: FnHead, implementers
     by their own rules) is read by `_FnptrClause`; an `ensures` is, further, one of the result's own range or well-formedness, or a clause that the `requires` hold too (the frame of an atom).
     `marked` (lines of the dispatcher): the clauses the typedef writes (`FNPTR_CLAUSE_MARK`), which this rule does not read: they are the type's own contract, trusted as a declared-only
     function's are, and every rule over a method without a body judges them on the trusted method.  A contract type (`marked` not empty) may state the bounds of an output amount beside them.
+    A string parameter of the type adds its ghost length `sl_<stem>`, which is no value of the signature: its one clause without a mark is its bound `requires (0 <= SL) && ((SL + 1) <= SIZE_MAX)`, once (its atom's rows are
+    the type's clauses, marked; record 0075 items 3 and 5, record 0076 item 5).
     A marked clause says nothing of a `static` local (`statics`; a written contract names none).
     A `requires` that names a global block is one an `f_` method with a body `requires` too (`atoms`).  The methods of a type with no branch may also state, in `program_start`'s words (`layout`,
     `fnptr_global_layout`), the layout of the globals: a unit whose only function with a body is the entry has no `requires` that says it (the entry gets it from `program_start`), and the lowering states
@@ -23155,7 +23309,8 @@ def lint_fnptr_contract(src: Source, info: FnDispatch, ext: FnHead, implementers
                 add(n, f"the head of `{d.name}` holds `requires`, `ensures` and `decreases` lines alone, each clause on one line (record 0076 item 5)")
     head = info.head
     returns = _fn_results(head)
-    values = [(n, t) for n, t in head.formals if t != "Perm" and n != info.fp]
+    plain = frozenset(_fnptr_value_formals(head))
+    values = [(n, t) for n, t in head.formals if n in plain and n != info.fp]
     ints = {n: FNPTR_RANGES for n, t in values + returns if t == "Int"}
     ret, params = _fnptr_spelled(info.type_name)
     if len(params) == len(values) and not any(re.search(r"__[0-9]+_m[0-9]+$", n) for n, _t in values):
@@ -23175,6 +23330,8 @@ def lint_fnptr_contract(src: Source, info: FnDispatch, ext: FnHead, implementers
     required: set[str] = set()
     # record 0052 item 5: the amount a partnerless output atom of the type's contract gives back, a `Perm` result, and its one bound
     out_bounds = frozenset(canon_viper(f"(none < {n}) && ({n} <= write)") for n, t in returns if t == "Perm") if marked else frozenset()
+    ghost_bounds = {canon_viper(f"(0 <= {sl}) && (({sl} + 1) <= {STR_SIZE_MAX})"): sl for sl in _fnptr_ghost_lengths(head)}
+    bounded = {sl: 0 for sl in ghost_bounds.values()}  # the unmarked bound rows found
 
     def refuse(n: int, why) -> None:
         add(n, f"a clause of `{head.decl.name}` states more than its function type: what the lowering states on the two methods is the type's ranges and well-formedness, the block and amount "
@@ -23190,6 +23347,9 @@ def lint_fnptr_contract(src: Source, info: FnDispatch, ext: FnHead, implementers
             continue
         text = _canon_or_none(clause)
         if text is not None and kw == "ensures" and (text in required or text in out_bounds):
+            continue
+        if kw == "requires" and text in ghost_bounds:
+            bounded[ghost_bounds[text]] += 1
             continue
         # what is said of a global block is said by the function that owns it, in the same words: a narrowed range or a value fact on both methods has no such witness
         if kw == "requires" and "GB_" in clause:
@@ -23221,6 +23381,10 @@ def lint_fnptr_contract(src: Source, info: FnDispatch, ext: FnHead, implementers
             results.conjuncts(node)
         except ValueError as why:
             refuse(n, why)
+    for sl, found in bounded.items():
+        if found != 1:
+            add(head.decl.line, f"`method {head.decl.name}`: the ghost length `{sl}` of a string parameter of a function type has exactly one `requires (0 <= {sl}) && (({sl} + 1) <= {STR_SIZE_MAX})` without a mark, found {found} "
+                                "(record 0076 item 5: the two methods state it beside the type's marked rows)")
     for r in (reader, results):
         for n, why in r.ranges():
             refuse(n, why)
@@ -23230,11 +23394,13 @@ def lint_fnptr_body(src: Source, info: FnDispatch, ext_name: str, heads: dict[st
                     add: Callable[[int, str], None]) -> None:
     """The dispatcher's body is exactly record 0076 item 5's chain: the locals' prologue, one `if (fp == N)` for each implementer, each with one call of it on the dispatcher's own
     arguments and a last `goto l_end`, then the call of `fnptr_ext_<k>` on all of them.  Nothing that could skip a branch, assume a result or change an argument stands in it.
+    A string parameter of a callee takes the dispatcher's OWN ghost length of the SAME parameter as the pointer it is given (`string_lengths`); the rows of the call are `lint_string_atoms`'.
     A result is what its path's call gave (`path_results`).  A `var` line is a declaration alone, of a name that is declared once.
     The leak rows (record 0067 item 16) stand on every path, as the last statements before its jump (the tail of a `void` type: before the label), and nowhere else."""
     d = info.head.decl
     what = f"the dispatcher `{d.name}`"
     values = [n for n, t in info.head.formals if t != "Perm"]
+    plain = _fnptr_value_formals(info.head)  # the arguments the callees take in order; the ghost lengths are judged apart (`string_lengths`)
     items, other = fn_body_items(src, d)
     for n in other:
         add(n, f"{what} has no block but its branches and case splits (record 0076 item 5)")
@@ -23390,14 +23556,34 @@ def lint_fnptr_body(src: Source, info: FnDispatch, ext_name: str, heads: dict[st
             if done.get(name, 0) != 1:
                 add(at, f"{what}: each path assigns the result `{name}` once, after its call (found {done.get(name, 0)})")
 
-    def arguments(n: int, callee: str, args: list[str], want: list[str], through: dict[str, str]) -> None:
+    def string_lengths(n: int, callee: str, head: FnHead, args: list[str], want: list[str], block: list, end: int) -> None:
+        """The ghost length that the call at line `n` of the path `block` gives each string parameter of its callee (record 0076 item 5: the dispatcher's own, record 0075 item 6 (ii) without an offset): with `p` the
+        dispatcher's formal passed at that place, a temporary that a statement of the path binds once as `t := (offset_of(p) + sl_<stem of p>) - offset_of(a)`, `a` the pointer passed, and names nowhere outside it."""
+        ghosts, mine = _fnptr_ghost_lengths(head), _fnptr_ghost_lengths(info.head)
+        given = dict(zip([name for name, _t in head.formals], (norm_viper(a) for a in args)))
+        places = _fnptr_value_formals(head)
+        for sl, p in ghosts.items():
+            own = want[places.index(p)]
+            own_sl = f"sl_{own[len('p_'):]}"
+            ghost, pointer = given[sl], given[p]
+            word = re.compile(rf"(?<![\w$']){re.escape(ghost)}(?![\w$'])")
+            bound = [(x[1], m) for x in block if x[0] == "stmt" and (m := STR_OWN_GHOST_RE.match(src.code[x[1] - 1])) is not None and m.group("g") == ghost]
+            if (mine.get(own_sl) != own or assigned.get(ghost) != 1 or not bound or bound[0][1].group("p", "sl", "t") != (own, own_sl, pointer)
+                    or any(word.search(src.code[k - 1]) and not (bound[0][0] <= k <= end or src.code[k - 1].strip().startswith("var ")) for k in range(d.body_line + 1, d.end_line + 1))):
+                add(n, f"{what}: `{callee}` is given for its string parameter `{p}` a ghost length that is not the dispatcher's own of the parameter `{own}` that it passes there: a temporary of the path, "
+                       f"`t := (offset_of({own}) + {own_sl}) - offset_of(<the pointer passed>)`, bound once (record 0076 item 5; record 0075 item 6 (ii))")
+
+    def arguments(n: int, callee: str, args: list[str], want: list[str], block: list, end: int) -> None:
         head = heads.get(callee)
         if head is None or len(args) != len(head.formals):
             add(n, f"{what}: the call of `{callee}` does not give one argument for each of its formals")
             return
-        got = [through.get(norm_viper(a), names.get(norm_viper(a))) for a, (_name, t) in zip(args, head.formals) if t != "Perm"]
+        through, ghosts = passed_through(block, end), _fnptr_ghost_lengths(head)
+        got = [through.get(norm_viper(a), names.get(norm_viper(a))) for a, (name, t) in zip(args, head.formals) if t != "Perm" and name not in ghosts]
         if got != want:
             add(n, f"{what}: `{callee}` is not called on the dispatcher's own arguments, each in its place (record 0076 item 5)")
+            return
+        string_lengths(n, callee, head, args, want, block, end)
 
     index = 0
     seen_branch = False
@@ -23432,7 +23618,7 @@ def lint_fnptr_body(src: Source, info: FnDispatch, ext_name: str, heads: dict[st
                 n, (_targets, callee, args) = calls[0]
                 if not callee.startswith("f_") or callee.endswith("__wf"):
                     add(n, f"{what}: a branch calls a C function, not `{callee}`")
-                arguments(n, callee, args, [f for f in values if f != info.fp], passed_through(then, item[5]))
+                arguments(n, callee, args, [f for f in plain if f != info.fp], then, item[5])
                 stop = next((i for i, x in enumerate(then) if x[0] == "stmt" and x[2] == "goto l_end"), len(then))
                 path_results(then, stop, item[1], calls[0])
                 info.branches.append(FnBranch(number, callee, range(item[1], item[5] + 1)))
@@ -23487,7 +23673,8 @@ def lint_fnptr_body(src: Source, info: FnDispatch, ext_name: str, heads: dict[st
         add(d.line, f"{what}: after its branches stands one call, of `{ext_name}`, the trusted method of the same type (record 0076 item 5)")
     else:
         n, (_targets, callee, args) = calls[0]
-        arguments(n, callee, args, values, passed_through(tail, d.end_line))
+        # where no branch stands, the statements before the call are the trusted method's path too (the prologue loop above ran over them)
+        arguments(n, callee, args, plain, tail if seen_branch else items, d.end_line)
         path_results(tail, end, d.line, calls[0])
 
 
@@ -24126,11 +24313,11 @@ def lint_fnptr(src: Source, decls: list[Decl], map_text: str | None, map_name: s
         if ch is None or eh is None:
             add(call.line, f"the head of `{call.name}` or `{ext.name}` is not `method NAME(..) returns (..)` on one line")
             continue
-        values = [n for n, t in ch.formals if t != "Perm"]
-        if not values or dict(ch.formals)[values[-1]] != "Int":
-            add(call.line, f"the last formal of `{call.name}` that is no `Perm` is the pointer, an `Int` (record 0076 item 5)")
+        fp = _fnptr_pointer(ch)
+        if fp is None:
+            add(call.line, f"the formals of `{call.name}` are the type's parameters `p_<name>__<i>` in order, then the pointer `p_fp__<k>: Int` with `k` their number, then the ghost lengths `sl_<name>` and the amounts, "
+                           "and nothing else (record 0076 item 5)")
             continue
-        fp = values[-1]
         tag = trusted_tag(src, ext.line)
         reason = FNPTR_EXT_REASON_RE.match((tag.group("reason") or "").strip()) if tag else None
         info = FnDispatch(ch, k, fp, reason.group("type") if reason else None)

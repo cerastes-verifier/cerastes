@@ -53,6 +53,11 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   static-atom-bodiless       a method without a body (a function used only through its contract, `fnptr_ext_<k>`) keeps less or states more of a `static` local (record 0076 item 8): the atom's
                              `requires` or its `ensures` dropped, or a value of the local conjoined to its `ensures` (a method that returns not: its `ensures` alone, a dropped `requires` there changes no verdict)
 
+  The classes of record 0076 item 5 for a type whose pointer parameters carry a string (each mutates a dispatcher and, for the bound rows, the trusted method; both scopes):
+  fnptr-string-ghost         the ghost length a dispatcher gives a callee's string: made the parameter's own `sl_<stem>` (the offset left out) or 0, bound from ANOTHER parameter's pointer and ghost length (the row
+                             above it too, so that every row of a string call is there), or the first two ghost arguments of one call exchanged
+  fnptr-string-bound         the unmarked bound row of a ghost length: dropped from one method, dropped from both, marked in both
+
   The classes of record 0076 item 9 (M4.7 Part C, a cell of a function pointer; the rows of the methods of the requested scope, with `contracts` also the `invariant` and `assert` lines):
   fn-cell-fact           a fact about the value of the line's first cell conjoined to the line: a lower or an upper bound, a range under the cell's flag, `!= -1`
   fn-cell-literal        a known value of a cell (`== N`, `:= N`) made `-1`
@@ -64,6 +69,11 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   fn-clause-row-moved    the row exchanged with the `fold` (after it), or with the row of the next clause
   fn-clause-row-category the map entry of the row given the category `internal`
   fn-clause-body         the clause in the predicate's body made `== 0`, `!= -1` or `>= 0`, stated twice, or put over the next member
+
+  The classes of Audit S1's two readings (M4.7: what may stand between the binding of a ghost length and its call, and the use row of a computed pointer; method bodies, whatever the scope):
+  str-window-line        a case split between a binding and its call made `!=`, given a second conjunct, a write in its branch or a `goto`; a write, a `goto` or an `else` put into a guarded block of rows there
+  str-row-guarded        the terminator row or the nonzero row of a ghost length put into a block under `false` before the call
+  ro-use-row             in the use row of a computed pointer with a read-only block's disjunct: the disjunct, the permission or the `!= null` over another term, the disjunct with `|| true`, or joined with `&&`
 
   Part B's string classes (record 0075 items 3, 5 and 18; they mutate the rows of a string atom, the clauses of a method with a ghost formal `sl_<stem>: Int`, in every method of the requested scope: run them with
   --scope contracts, and --scope trusted for the rows a bodyless method assumes):
@@ -253,9 +263,10 @@ CLAUSE_OR_ROW_RE = re.compile(r"^\s*(requires|ensures|invariant|assert) ")
 CLASSES = ("ensures-false", "row-dropped", "row-doubled", "count-restated", "clause-regrouped", "clause-regrouped-equiv",
            "witness-entry-renamed", "witness-type-bogus", "witness-ref-bogus", "witness-entry-dropped", "witness-entry-doubled",
            "witness-comment-dropped", "loaded-restated", "witness-added-head", "witness-added-formal",
-           "fnptr-ext-ensures-changed", "fnptr-ext-tag-dropped", "function-type-moved", "fnptr-branch-dropped", "fn-range-added", "fnptr-contract-stronger", "fnptr-contract-differs", "fnptr-type-clause", "fnptr-result-replaced", "static-atom-bodiless",
+           "fnptr-ext-ensures-changed", "fnptr-string-ghost", "fnptr-string-bound", "fnptr-ext-tag-dropped", "function-type-moved", "fnptr-branch-dropped", "fn-range-added", "fnptr-contract-stronger", "fnptr-contract-differs", "fnptr-type-clause", "fnptr-result-replaced", "static-atom-bodiless",
            "fn-cell-fact", "fn-cell-literal",
            "fn-clause-row-dropped", "fn-clause-row-weakened", "fn-clause-row-cell", "fn-clause-row-moved", "fn-clause-row-category", "fn-clause-body",
+           "str-window-line", "str-row-guarded", "ro-use-row",
            "offset-dropped-hi", "offset-dropped-lo", "offsets-differing", "offset-count-dropped", "shape-line-dropped", "shape-bound-lt", "shape-k-swapped",
            "partner-offset-changed", "partner-count-changed", "partner-amount-changed", "row-offset-moved",
            "call-row-offset-dropped-lo", "call-row-offset-dropped-hi", "call-row-count-dropped", "call-row-bounds-differing", "call-row-zero-form",
@@ -375,7 +386,8 @@ HELD_CLASSES = frozenset(CLASSES[CLASSES.index("held-term-dropped"):CLASSES.inde
 LEND_CLASSES = frozenset(CLASSES[CLASSES.index("lend-term-dropped"):])
 FNPTR_CLASSES = frozenset(CLASSES[CLASSES.index("fnptr-ext-ensures-changed"):CLASSES.index("fn-cell-fact")])
 CELL_CLASSES = frozenset(CLASSES[CLASSES.index("fn-cell-fact"):CLASSES.index("fn-clause-row-dropped")])
-CLAUSE_CLASSES = frozenset(CLASSES[CLASSES.index("fn-clause-row-dropped"):CLASSES.index("offset-dropped-hi")])
+CLAUSE_CLASSES = frozenset(CLASSES[CLASSES.index("fn-clause-row-dropped"):CLASSES.index("str-window-line")])
+WINDOW_CLASSES = frozenset(CLASSES[CLASSES.index("str-window-line"):CLASSES.index("offset-dropped-hi")])
 CONTROLS = frozenset({"clause-regrouped-equiv", "arg-live-comment"})
 DROPPED = "  // dropped by lint_mutate"
 # the families of trusted methods the audits reported by (a method's kind is its name's longest matching prefix)
@@ -2390,6 +2402,54 @@ def fnptr_results(lines: list[str], meth: Method) -> list[Mutant]:
     return out
 
 
+_FNPTR_GHOST_BIND = re.compile(r"^(?P<ind>\s+)(?P<g>t__[0-9]+) := \(offset_of\((?P<p>p_[\w$']+)\) \+ (?P<sl>sl_[\w$']+)\) - offset_of\((?P<t>t__[0-9]+)\)$")
+_FNPTR_GHOST_BOUND = re.compile(r"^  requires \(0 <= (?P<sl>sl_[\w$']+)\) && \(\((?P=sl) \+ 1\) <= [0-9]+\)$")
+_FNPTR_PASSED_CALL = re.compile(r"^(?P<head>\s+(?:t__[0-9]+ := )?(?:f_|fnptr_ext_)[\w$']+\()(?P<args>.*)\)$")
+
+
+def fnptr_strings(lines: list[str], call: Method, ext: Method, classes: frozenset[str]) -> list[Mutant]:
+    """The mutants of classes `fnptr-string-ghost` and `fnptr-string-bound` for one type."""
+    stems = re.findall(r"(?<![\w$'.])sl_([\w$']+): Int", lines[call.line - 1])
+    out: list[Mutant] = []
+    if not stems:
+        return out
+    end = next((k + 1 for k in range(call.line, len(lines)) if METHOD_RE.match(lines[k])), len(lines) + 1)
+    if "fnptr-string-ghost" in classes:
+        cls = "fnptr-string-ghost"
+        bound_names = set()
+        for n in range(call.line, end):
+            if (m := _FNPTR_GHOST_BIND.match(lines[n - 1])) is None:
+                continue
+            ind, g, p, sl = m.group("ind", "g", "p", "sl")
+            bound_names.add(g)
+            out.append(Mutant(cls, n, f"{call.name}: `{g}` the whole string's length, `{sl}`", {n: f"{ind}{g} := {sl}"}))
+            out.append(Mutant(cls, n, f"{call.name}: `{g}` the constant 0", {n: f"{ind}{g} := 0"}))
+            for stem in stems:
+                if f"sl_{stem}" != sl:
+                    edits = {k: re.sub(rf"(?<![\w$']){re.escape(p)}(?![\w$'])", f"p_{stem}", lines[k - 1]).replace(sl, f"sl_{stem}") for k in (n, n - 1) if p in lines[k - 1] and sl in lines[k - 1]}
+                    out.append(Mutant(cls, n, f"{call.name}: `{g}` bound from the string `p_{stem}`, not `{p}`", edits))
+        for n in range(call.line, end):
+            if (cm := _FNPTR_PASSED_CALL.match(lines[n - 1])) is None:
+                continue
+            args = cm.group("args").split(", ")
+            at = [k for k, a in enumerate(args) if a in bound_names]
+            if len(at) >= 2:
+                args[at[0]], args[at[1]] = args[at[1]], args[at[0]]
+                out.append(Mutant(cls, n, f"{call.name}: two ghost lengths exchanged at a call", {n: f"{cm.group('head')}{', '.join(args)})"}))
+    if "fnptr-string-bound" in classes:
+        cls = "fnptr-string-bound"
+        rows = {meth.name: {m.group("sl"): n for n in meth.rows if (m := _FNPTR_GHOST_BOUND.match(lines[n - 1])) is not None} for meth in (call, ext)}
+        for sl, n in rows[call.name].items():
+            other = rows[ext.name].get(sl)
+            out.append(Mutant(cls, n, f"{call.name}: the bound row of `{sl}` dropped", drops={n}))
+            if other is None:
+                continue
+            out.append(Mutant(cls, other, f"{ext.name}: the bound row of `{sl}` dropped", drops={other}))
+            out.append(Mutant(cls, n, f"{call.name}: the bound row of `{sl}` dropped from both methods", drops={n, other}))
+            out.append(Mutant(cls, n, f"{call.name}: the bound row of `{sl}` marked in both methods", {k: f"{lines[k - 1]} {TYPE_CLAUSE_MARK}" for k in (n, other)}))
+    return out
+
+
 def fnptr_mutants(lines: list[str], meths: list[Method], classes: frozenset[str], map_text: str | None) -> list[Mutant]:
     out: list[Mutant] = []
     entries: dict[int, list[str]] = {}
@@ -2419,6 +2479,8 @@ def fnptr_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]
                     out += fnptr_differs(lines, meth, ext)
                 if "fnptr-type-clause" in classes:
                     out += fnptr_type_clauses(lines, meth, ext)
+                if classes & {"fnptr-string-ghost", "fnptr-string-bound"}:
+                    out += fnptr_strings(lines, meth, ext, classes)
         if meth.name.startswith("fnptr_ext_"):
             if "fnptr-ext-ensures-changed" in classes:
                 for n in meth.rows:
@@ -2568,6 +2630,77 @@ def clause_mutants(lines: list[str], classes: frozenset[str], map_text: str | No
     return out
 
 
+_GHOST_BIND_RE = re.compile(r"^\s*t__[0-9]+ := (?:\(offset_of\(p_|str_fz_)")
+_CALL_LINE_RE = re.compile(r"^\s*(?:t__[0-9]+(?:, t__[0-9]+)* := )?(?:f|fnptr)_[\w$']+\(")
+_SPLIT_LINE_RE = re.compile(r"^(?P<ind>\s*)if \((?P<l>.+) == (?P<r>.+)\) \{ \}$")
+_BLOCK_OPEN_RE = re.compile(r"^(?P<ind>\s*)if \(.+\) \{$")
+_TERMINATOR_ROW_RE = re.compile(r"^\s*assert loc\(block_of\(t__[0-9]+\), offset_of\(t__[0-9]+\) \+ t__[0-9]+\)\.v_(?:schar|uchar) == 0$")
+_NONZERO_ROW_RE = re.compile(r"^\s*assert forall k: Int :: \{ loc\(block_of\(t__[0-9]+\), k\) \} .*\.v_(?:schar|uchar) != 0\)$")
+_RO_TAG_RE = re.compile(r"cerastes:read-only-global\s+(GB_[\w$']+)")
+
+
+def window_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
+    """The classes `str-window-line` and `str-row-guarded`: the lines from the binding of a ghost length to the next call."""
+    out: list[Mutant] = []
+    seen: set[int] = set()
+    for b, line in enumerate(lines, start=1):
+        if _GHOST_BIND_RE.match(line) is None:
+            continue
+        n = b + 1
+        while n <= len(lines) and _CALL_LINE_RE.match(lines[n - 1]) is None and not lines[n - 1].startswith("method "):
+            text = lines[n - 1]
+            if n not in seen:
+                seen.add(n)
+                sm = _SPLIT_LINE_RE.match(text)
+                bm = _BLOCK_OPEN_RE.match(text)
+                if "str-window-line" in classes and sm is not None:
+                    ind, l, r = sm.group("ind"), sm.group("l"), sm.group("r")
+                    for what, new in (("made `!=`", f"{ind}if ({l} != {r}) {{ }}"), ("given a second conjunct", f"{ind}if (({l} == {r}) && (true)) {{ }}"),
+                                      ("given a write", f"{ind}if ({l} == {r}) {{ t__999 := 0 }}"), ("made a `goto`", f"{ind}goto l_end")):
+                        out.append(Mutant("str-window-line", n, f"the case split {what}", {n: new}))
+                if "str-window-line" in classes and bm is not None and n < len(lines) and lines[n].lstrip().startswith("assert "):
+                    ind = bm.group("ind")
+                    close = next((c for c in range(n + 1, len(lines) + 1) if lines[c - 1] == f"{ind}}}"), 0)
+                    if close:
+                        for what, inserts in (("a write at its head", [(n, f"{ind}  t__999 := 0", 0)]), ("a `goto` at its end", [(close - 1, f"{ind}  goto l_end", 0)]),
+                                              ("an `else`", [(close - 1, f"{ind}}} else {{", 0), (close - 1, f"{ind}  t__999 := 0", 0)])):
+                            out.append(Mutant("str-window-line", n, f"the guarded block with {what}", inserts=inserts))
+                if "str-row-guarded" in classes and (_TERMINATOR_ROW_RE.match(text) or _NONZERO_ROW_RE.match(text)):
+                    ind = text[:len(text) - len(text.lstrip())]
+                    out.append(Mutant("str-row-guarded", n, "a row of the ghost length under `false`", {n: "  " + text}, inserts=[(n - 1, f"{ind}if (false) {{", 0), (n, f"{ind}}}", 0)]))
+            n += 1
+    return out
+
+
+def ro_use_mutants(lines: list[str]) -> list[Mutant]:
+    """The class `ro-use-row`: each use row of a computed pointer that holds the disjunct of a tagged read-only block."""
+    tags = [m.group(1) for line in lines for m in _RO_TAG_RE.finditer(line)]
+    out: list[Mutant] = []
+    for n, line in enumerate(lines, start=1):
+        if not line.lstrip().startswith("assert "):
+            continue
+        for tag in tags:
+            tail = f")) == lvloc({tag}()))"
+            end = line.find(tail)
+            if end < 0:
+                continue
+            start = line.rfind("(lvloc(block_of(", 0, end)
+            x = line[start + len("(lvloc(block_of("):end]
+            if not x.startswith("loc("):
+                continue
+            disjunct = f"(lvloc(block_of({x})) == lvloc({tag}()))"
+            other = f"loc(block_of({x}), offset_of({x}) + 1)"
+            over = f"(lvloc(block_of({other})) == lvloc({tag}()))"
+            for what, new in (("the disjunct over another term", line.replace(disjunct, over)),
+                              ("the permission over another term", line.replace(f"perm(lvloc(block_of({x})).lv)", f"perm(lvloc(block_of({other})).lv)")),
+                              ("the `!= null` over another term", line.replace(f"({x} != null)", f"({other} != null)")),
+                              ("the disjunct with `|| true`", line.replace(disjunct, f"({disjunct} || true)")),
+                              ("the disjunct joined with `&&`", line.replace(f" || {disjunct}", f" && {disjunct}").replace(f" || ({disjunct}", f" && ({disjunct}"))):
+                if new != line:
+                    out.append(Mutant("ro-use-row", n, f"the use row of a computed pointer: {what}", {n: new}))
+    return out
+
+
 def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: str | None = None) -> list[Mutant]:
     """Every mutant of the requested classes of one file, in a deterministic order."""
     meths = methods_of(lines)
@@ -2580,6 +2713,10 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
         out += cell_mutants(lines, meths, classes, scope)
     if classes & CLAUSE_CLASSES:
         out += clause_mutants(lines, classes, map_text)
+    if classes & {"str-window-line", "str-row-guarded"}:
+        out += window_mutants(lines, classes)
+    if "ro-use-row" in classes:
+        out += ro_use_mutants(lines)
     if classes & OFFSET_CLASSES:
         for meth in in_scope:
             out += offset_mutants(lines, meth, classes)

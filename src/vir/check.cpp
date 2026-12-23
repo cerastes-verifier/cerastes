@@ -2435,6 +2435,44 @@ private:
         return true;
     }
 
+    // Record 0076 item 5 ("A string in a contract type's contract"): the strings the call `c` of the dispatcher `f` passes on to `callee`.  One `StrArg` per string parameter of the callee, in
+    // order, each the dispatcher's OWN string of the SAME parameter (case (ii) of record 0075 item 6 without an offset: the root is the formal itself), of the same kind of atom.  Nothing
+    // else: a wrong pairing would give the callee another `cerastes_strlen` than the one the caller's proof spoke of
+    static bool passes_strings(const Function& f, const Expr& c, const Function& callee, std::string& why)
+    {
+        const std::vector<int> sp {string_params(callee)};
+        if (c.str_args.size() != sp.size())
+        {
+            why = "does not pass one string for each string parameter of `" + callee.c_name + "`";
+            return false;
+        }
+        for (size_t i {0U}; i < sp.size(); ++i)
+        {
+            const int j {sp[i]};
+            if (j < 0 || static_cast<size_t>(j) >= f.params.size())
+            {
+                why = "passes a string of a parameter that does not exist";
+                return false;
+            }
+            const Expr* mine {string_atom_of(f, j)};
+            if (mine == nullptr || mine->atom != string_atom_of(callee, j)->atom)
+            {
+                why = "calls `" + callee.c_name +
+                      "`, which needs a string on a parameter on which the type gives none, or another kind of string";
+                return false;
+            }
+            const StrArg& a {c.str_args[i]};
+            const Expr* r {a.root};
+            if (a.param != j || a.kind != StrRoot::OwnParam || r == nullptr || r->kind != Expr::Kind::Formal ||
+                r->index != j || r->type != f.params[static_cast<size_t>(j)].type)
+            {
+                why = "passes another string than its own of the same parameter to `" + callee.c_name + "`";
+                return false;
+            }
+        }
+        return true;
+    }
+
     // Record 0076 item 5: `if (fp == f1) return f1(args); ... if (fp == fN) return fN(args); return fnptr_ext_<k>(args, fp);`, one branch per implementer, in their order
     void dispatcher_body(const FnType& k)
     {
@@ -2477,6 +2515,13 @@ private:
             {
                 err(f.loc, "a branch of the dispatcher of `" + k.c_name +
                                "` is not `if (fp == f) return f(...)` for its function (record 0076 item 5)");
+                continue;
+            }
+            const Stmt* t {void_k ? s->then_body->stmts[0U] : s->then_body};
+            std::string why;
+            if (!passes_strings(f, *t->expr, *impl.f, why))
+            {
+                err(impl.site, "a branch of the dispatcher of `" + k.c_name + "` " + why + " (record 0076 item 5)");
             }
         }
         const Stmt* last {body->stmts.back()};
@@ -2485,6 +2530,14 @@ private:
         {
             err(f.loc, "the dispatcher of `" + k.c_name +
                            "` does not end with the call of its trusted method (record 0076 item 5)");
+            return;
+        }
+        std::string why;
+        if (!passes_strings(f, *last->expr, *k.ext, why) || string_params(*k.ext) != string_params(f))
+        {
+            err(f.loc, "the trusted call of the dispatcher of `" + k.c_name + "` " +
+                           (why.empty() ? std::string("has other string parameters than the dispatcher") : why) +
+                           " (record 0076 item 5)");
         }
     }
 

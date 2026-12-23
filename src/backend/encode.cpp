@@ -26423,23 +26423,10 @@ private:
     }
 
     // Record 0076 items 1 and 5: the contract of a contract type, read by the reader of a function's contract, under the rules of a function without a body (`check.cpp`
-    // compares the two lists node for node): into the trusted method and into the dispatcher.  A string atom in it is refused: no function type holds a string.
+    // compares the two lists node for node): into the trusted method and into the dispatcher.  A string atom is read as a function without a body reads it (record 0075
+    // item 3).
     void read_type_contract(vir::FnType* k, a_type_ptr f)
     {
-        for (an_attribute_ptr a : type_contracts_of(f))
-        {
-            for (const AnnotArg& g : arguments_of(a))
-            {
-                if (g.kind == AnnotArg::Kind::expression && g.expr != nullptr && mentions_string_spec(g.expr))
-                {
-                    reject(
-                        Diag::unsupported_annotation, a->position,
-                        "`cerastes_string`, `cerastes_owns_string` or `cerastes_strlen` in the contract of the function type `" +
-                            k->c_name + "` (M8, record 0076)");
-                    return;
-                }
-            }
-        }
         const size_t before {rejected_.size()};
         encode_contract(nullptr, k->ext, f);
         if (rejected_.size() != before)
@@ -26451,11 +26438,6 @@ private:
         {
             same_bound_ids(k->ext->requires_, k->call->requires_);
             same_bound_ids(k->ext->ensures_, k->call->ensures_);
-        }
-        if (rejected_.size() == before && !vir::string_params(*k->ext).empty())
-        {
-            reject_loc(Diag::unsupported_annotation, k->loc,
-                       "a string in the contract of the function type `" + k->c_name + "` (M8, record 0076)");
         }
     }
 
@@ -26481,30 +26463,6 @@ private:
         {
             walk(from[i].expr, to[i].expr);
         }
-    }
-
-    static bool mentions_string_spec(an_expr_node_ptr e)
-    {
-        if (e == nullptr || e->kind != enk_operation)
-        {
-            return false;
-        }
-        if (a_routine_ptr c {direct_callee(e)}; c != nullptr)
-        {
-            const SpecFn fn {spec_fn(c)};
-            if (fn == SpecFn::string_atom || fn == SpecFn::owns_string_atom || fn == SpecFn::strlen_term)
-            {
-                return true;
-            }
-        }
-        for (an_expr_node_ptr o {e->variant.operation.operands}; o != nullptr; o = o->next)
-        {
-            if (mentions_string_spec(o))
-            {
-                return true;
-            }
-        }
-        return false;
     }
 
     // Whether the typedef `t`, which names the routine type entry `f`, is the declaration that wrote `f`'s contract: each clause stands after the name (a contract stands after
@@ -27330,12 +27288,6 @@ private:
         {
             return nullptr;
         }
-        if (!vir::string_params(*f).empty())
-        {
-            reject(Diag::unsupported_expression, n->position,
-                   what + " (its contract holds `cerastes_string`, which a function type does not: M8, record 0076)");
-            return nullptr;
-        }
         bool same {f->ret == k->ret && f->params.size() == k->params.size()};
         for (size_t i {0U}; same && i < k->params.size(); ++i)
         {
@@ -27486,6 +27438,22 @@ private:
             }
             return args;
         };
+        // record 0076 item 5 ("A string in a contract type's contract"): a callee's string of its parameter `j` is the dispatcher's own string of the SAME parameter (case (ii)
+        // of record 0075 item 6 without an offset), so the ghost length the implementer's proof speaks of is the one its caller supplied
+        auto pass = [&](const vir::Function* callee, std::vector<const Expr*> args, const SrcLoc& l)
+        {
+            std::vector<vir::StrArg> strings;
+            for (const int j : vir::string_params(*callee))
+            {
+                vir::StrArg sa;
+                sa.param = j;
+                sa.kind = vir::StrRoot::OwnParam;
+                sa.root = b_.formal(*f, j, l);
+                strings.push_back(sa);
+            }
+            return strings.empty() ? b_.call(callee, std::move(args), l)
+                                   : b_.call(callee, std::move(args), l, std::move(strings));
+        };
         std::vector<const Stmt*> out;
         for (const vir::FnType::Implementer& impl : k.implementers)
         {
@@ -27494,7 +27462,7 @@ private:
             const Expr* cond {b_.binary(vir::BinaryOp::Eq, fp,
                                         b_.int_const(vir::Type::integer(k.value_type), std::to_string(impl.number), s),
                                         s)};
-            const Expr* c {b_.call(impl.f, args_at(s), s)};
+            const Expr* c {pass(impl.f, args_at(s), s)};
             const Stmt* then_body {nullptr};
             if (void_k)
             {
@@ -27511,7 +27479,7 @@ private:
         }
         std::vector<const Expr*> args {args_at(k.loc)};
         args.push_back(b_.text(b_.local(f->param_var(n), k.loc), "fp"));
-        const Expr* last {b_.call(k.ext, std::move(args), k.loc)};
+        const Expr* last {pass(k.ext, std::move(args), k.loc)};
         out.push_back(void_k ? b_.expr_stmt(last, k.loc) : b_.return_stmt(last, k.loc));
         f->body = b_.block(std::move(out), k.loc, k.loc);
     }
@@ -27722,6 +27690,47 @@ private:
         return ids;
     }
 
+    // Record 0076 item 5 ("A string in a contract type's contract"): each string parameter of an implementer is one of the type's, with the same atom (`cerastes_string` for
+    // `cerastes_string`, `cerastes_owns_string` for `cerastes_owns_string`); a plain type has none.  An implementer may have none where the type has one.  Judged at the
+    // completion point, where every contract is read (a function can be converted while its own contract, or the type's, is still being read), and reported at the function's
+    // first conversion to the type.  `check.cpp` judges every branch of a dispatcher again.
+    void check_implementer_strings()
+    {
+        for (const vir::FnType& k : prog_.fn_types())
+        {
+            if (k.call == nullptr)
+            {
+                continue;
+            }
+            for (const vir::FnType::Implementer& impl : k.implementers)
+            {
+                for (const int j : vir::string_params(*impl.f))
+                {
+                    const Expr* needs {vir::string_atom_of(*impl.f, j)};
+                    const Expr* gives {vir::string_atom_of(*k.call, j)};
+                    if (gives != nullptr && gives->atom == needs->atom)
+                    {
+                        continue;
+                    }
+                    a_routine_ptr r {fn_routines_.at(impl.f)};
+                    const std::string& pname {impl.f->params[static_cast<size_t>(j)].name};
+                    cx_ = Ctx();
+                    cx_.routine = r;
+                    reject(Diag::unsupported_expression, fn_sites_.at({k.id, r}),
+                           "the name of the function \"" + rname(r) + "\" as a value (its contract holds `" +
+                               string_atom_name(*needs) + "` on its parameter " +
+                               (pname.empty() ? std::to_string(j + 1) : "`" + pname + "`") +
+                               ", where the function type `" + k.c_name + "` " +
+                               (gives == nullptr ? std::string("gives no string")
+                                                 : "gives `" + string_atom_name(*gives) + "`") +
+                               ": M8, record 0076 item 5)");
+                    break;
+                }
+            }
+        }
+        cx_ = Ctx();
+    }
+
     // The completion point (record 0076 item 7): after the last body is read, before any reader of the call graph.  The dispatchers' bodies are written, each caller
     // through `k` gets a marked edge to every implementer of `k` that has a body, and a cycle that holds a marked edge is refused.  For the implicit atoms of
     // `static` locals alone (item 8), every `fnptr_ext_<k>`, its dispatcher, every caller through a pointer and every function used only through its contract
@@ -27736,6 +27745,7 @@ private:
                 fn_dispatcher(&prog_.fn_types()[i]);
             }
         }
+        check_implementer_strings();
         const std::set<a_routine_ptr> escaped {escaped_functions()};
         // item 8: a call of a function without a body whose contract gives it a pointer to `k` (`granted_fn_types`) counts as a call through `k` by the caller:
         // that function may call the pointer it is given, or hands one back.  Here `atom_edges_` holds those direct calls alone.  An implementer of a type takes and

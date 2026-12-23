@@ -37973,6 +37973,158 @@ class FnptrEmittedTests(unittest.TestCase):
         self.refused("every path of a dispatcher has exactly one token leak row", name, "  assert forperm t: Ref [t.tok] :: false\n  goto l_end\n  assert false", "  assert true\n  goto l_end\n  assert false")
 
 
+class FnptrStringEmittedTests(unittest.TestCase):
+    """A string in a contract type's contract (record 0076 item 5) on text cerastes emitted (`testdata/q76_fnptr/str_*`: the VIR self-test's `fnptr_str_compare`, two strings, one implementer that takes both and
+    one that takes none; `fnptr_str_compare_no_implementer`, no branch at all; `fnptr_str_owned`, an owned string of a `void` type): the pointer is no ghost length, both methods hold each ghost length's bound row,
+    and every call of a dispatcher gives a string parameter the dispatcher's own ghost length of the same parameter."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "q76_fnptr"
+    NAMES = ("str_compare", "str_no_implementer", "str_owned")
+    PAIR = "a ghost length that is not the dispatcher's own of the parameter"
+    ARGS = "not called on the dispatcher's own arguments"
+    BOUND = "  requires (0 <= sl_a0__0) && ((sl_a0__0 + 1) <= 18446744073709551615)\n"
+    MARK = " // cerastes:type-clause"
+
+    def problems(self, name, *edits):
+        """The lint's problems of the file `name` after the edits `(old, new, nth)`, each of the `nth` occurrence of `old`."""
+        text = (self.DATA / f"{name}.vpr").read_text(encoding="utf-8")
+        for old, new, nth in edits:
+            at = -1
+            for _ in range(nth + 1):
+                at = text.find(old, at + 1)
+                self.assertGreaterEqual(at, 0, (old, nth))
+            text = text[:at] + new + text[at + len(old):]
+        with mock.patch.object(lv, "TOKEN_CHECK", False):
+            return lv.lint_vpr(text, (self.DATA / f"{name}.vpr.map").read_text(encoding="utf-8"), "t.vpr", "t.vpr.map")
+
+    def refused(self, why, name, *edits):
+        probs = self.problems(name, *edits)
+        self.assertTrue(any(why in p for p in probs), (why, probs))
+        return probs
+
+    @staticmethod
+    def string_of(pointer, ghost, own):
+        """The two lines that bind the ghost length `ghost` of the pointer temporary `pointer` from the dispatcher's string `own` (`a0__0`)."""
+        return [f"assert !((offset_of({pointer}) < offset_of(p_{own})) || ((offset_of(p_{own}) + sl_{own}) < offset_of({pointer})))\n",
+                f"{ghost} := (offset_of(p_{own}) + sl_{own}) - offset_of({pointer})\n"]
+
+    def test_the_files_are_clean(self):
+        for name in self.NAMES:
+            with self.subTest(name):
+                self.assertEqual(self.problems(name), [])
+
+    def test_the_pointer_is_found_by_its_name_and_its_place(self):
+        # `p_fp__<k>: Int`, `k` the number of the type's own parameters, before the ghost lengths and the amounts; the same head on both methods, so that only this rule is asked
+        why = "then the pointer `p_fp__<k>: Int`"
+        head = "(p_a0__0: Ref, p_a1__1: Ref, p_fp__2: Int, sl_a0__0: Int, sl_a1__1: Int, amt_0: Perm, amt_1: Perm)"
+        for what, new in (("another name", head.replace("p_fp__2", "p_q__2")),
+                          ("another number", head.replace("p_fp__2", "p_fp__3")),
+                          ("before a parameter of the type", "(p_a0__0: Ref, p_fp__2: Int, p_a1__1: Ref, sl_a0__0: Int, sl_a1__1: Int, amt_0: Perm, amt_1: Perm)"),
+                          ("after a ghost length", "(p_a0__0: Ref, p_a1__1: Ref, sl_a0__0: Int, p_fp__2: Int, sl_a1__1: Int, amt_0: Perm, amt_1: Perm)"),
+                          ("after an amount", "(p_a0__0: Ref, p_a1__1: Ref, sl_a0__0: Int, sl_a1__1: Int, amt_0: Perm, p_fp__2: Int, amt_1: Perm)"),
+                          ("twice", head.replace("p_fp__2: Int", "p_fp__2: Int, p_fp__2: Int")),
+                          ("twice, the second numbered on", head.replace("p_fp__2: Int", "p_fp__2: Int, p_fp__2: Int, p_fp__3: Int")),
+                          ("a `Bool`", head.replace("p_fp__2: Int", "p_fp__2: Bool")),
+                          ("none", head.replace("p_fp__2: Int, ", ""))):
+            with self.subTest(what):
+                self.refused(why, "str_compare", (head, new, 0), (head, new, 0))
+
+    def test_without_a_branch_a_range_parameters_temporary_is_the_trusted_calls_own(self):
+        # a contract type with a range parameter and no implementer in the unit: the dispatcher is the trusted call alone, and `t__0 := v_a__0` stands before it where the statements of every path stand
+        name = "contract_range_no_implementer"
+        self.assertEqual(self.problems(name), [])
+        for what, new in (("the other argument", "  t__0 := v_n__1\n"), ("no argument", "  t__0 := null\n")):
+            with self.subTest(what):
+                self.refused(self.ARGS, name, ("  t__0 := v_a__0\n", new, 0))
+
+    def test_the_ghost_length_of_another_parameter_is_refused_by_this_rule_alone(self):
+        # the row that places the pointer in the string and the binding both over the OTHER parameter of the dispatcher: every row of a string call is there, so only the pairing sees it
+        for name, pointer, ghost, own, other in (("str_compare", "t__2", "t__0", "a0__0", "a1__1"), ("str_compare", "t__4", "t__1", "a1__1", "a0__0"),
+                                                 ("str_compare", "t__12", "t__10", "a0__0", "a1__1"), ("str_compare", "t__14", "t__11", "a1__1", "a0__0"),
+                                                 ("str_no_implementer", "t__2", "t__0", "a0__0", "a1__1"), ("str_no_implementer", "t__4", "t__1", "a1__1", "a0__0")):
+            with self.subTest((name, pointer)):
+                edits = [(a, b, 0) for a, b in zip(self.string_of(pointer, ghost, own), self.string_of(pointer, ghost, other))]
+                probs = self.refused(self.PAIR, name, *edits)
+                self.assertEqual([p for p in probs if self.PAIR not in p], [], probs)
+
+    def test_the_ghost_lengths_of_two_parameters_swapped_at_a_call(self):
+        for name, call, swapped in (("str_compare", "f_same__3(t__2, t__4, t__0, t__1,", "f_same__3(t__2, t__4, t__1, t__0,"),
+                                    ("str_compare", "fnptr_ext_1(t__12, t__14, v_fp__2, t__10, t__11,", "fnptr_ext_1(t__12, t__14, v_fp__2, t__11, t__10,"),
+                                    ("str_no_implementer", "fnptr_ext_1(t__2, t__4, v_fp__2, t__0, t__1,", "fnptr_ext_1(t__2, t__4, v_fp__2, t__1, t__0,")):
+            with self.subTest(call):
+                self.refused(self.PAIR, name, (call, swapped, 0))
+
+    def test_a_dispatchers_ghost_length_is_its_own_and_bound_once_on_its_path(self):
+        branch = "    t__0 := (offset_of(p_a0__0) + sl_a0__0) - offset_of(t__2)\n"
+        row = "  if (lvloc(block_of(p_a0__0)) == lvloc(block_of(p_a1__1))) { }\n"
+        # the last two are refused by the rule of the pointer argument: the other binding names a pointer temporary outside its own run
+        for what, why, edits in (("the whole string, the offset left out", self.PAIR, [(branch, "    t__0 := sl_a0__0\n", 0)]),
+                                 ("a constant", self.PAIR, [(branch, "    t__0 := 3\n", 0)]),
+                                 ("assigned again", self.PAIR, [("    t__3 := t__0 + 1\n", "    t__0 := 0\n", 0)]),
+                                 ("named on another path", self.PAIR, [(row, "  assert t__0 >= 0\n", 0)]),
+                                 ("the second string's over the first pointer", self.PAIR, [("    t__1 := (offset_of(p_a1__1) + sl_a1__1) - offset_of(t__4)\n", "    t__1 := (offset_of(p_a1__1) + sl_a1__1) - offset_of(t__2)\n", 0)]),
+                                 ("over another pointer", self.ARGS, [(branch, "    t__0 := (offset_of(p_a0__0) + sl_a0__0) - offset_of(t__4)\n", 0)]),
+                                 ("bound before the branch", self.ARGS, [(row, branch[2:], 0), (branch, "\n", 0)])):
+            with self.subTest(what):
+                self.refused(why, "str_compare", *edits)
+        owned = "    t__0 := (offset_of(p_a0__0) + sl_a0__0) - offset_of(t__1)\n"
+        for what, new in (("a constant", "    t__0 := 0\n"), ("the whole string", "    t__0 := sl_a0__0\n")):
+            with self.subTest(("owned", what)):
+                self.refused(self.PAIR, "str_owned", (owned, new, 0))
+
+    def test_the_pointer_and_its_ghost_length_of_another_parameter_are_another_argument(self):
+        edits = [("    t__2 := v_a0__0\n", "    t__2 := v_a1__1\n", 0)] + [(a, b, 0) for a, b in zip(self.string_of("t__2", "t__0", "a0__0"), self.string_of("t__2", "t__0", "a1__1"))]
+        self.refused(self.ARGS, "str_compare", *edits)
+
+    def test_where_a_branch_stands_the_trusted_calls_temporaries_are_bound_after_the_last(self):
+        # without a branch the statements before the call are the whole path (`str_no_implementer`, clean above); with one they are not the trusted call's
+        row = "  if (lvloc(block_of(p_a0__0)) == lvloc(block_of(p_a1__1))) { }\n"
+        self.refused(self.ARGS, "str_compare", (row, "  t__12 := v_a0__0\n", 0), ("\n  t__12 := v_a0__0\n  assert", "\n\n  assert", 0))
+        bind = "  t__10 := (offset_of(p_a0__0) + sl_a0__0) - offset_of(t__12)\n"
+        self.refused(self.ARGS, "str_compare", (row, bind, 0), ("\n" + bind + "  assert", "\n\n  assert", 0))
+
+    def test_a_callee_may_take_no_string_where_the_type_gives_one(self):
+        # record 0076 item 5: `same` with a string on `y` alone, then on `x` alone (the pairing is by the place of the parameter, not by the order of the ghost lengths); the other rules of the file are not asked here
+        for dropped, argument in (("sl_x__0: Int, ", "t__0, "), ("sl_y__1: Int, ", "t__1, ")):
+            with self.subTest(dropped):
+                head = "method f_same__3(p_x__0: Ref, p_y__1: Ref, sl_x__0: Int, sl_y__1: Int,"
+                probs = self.problems("str_compare", (head, head.replace(dropped, ""), 0),
+                                      ("f_same__3(t__2, t__4, t__0, t__1,", "f_same__3(t__2, t__4, t__0, t__1,".replace(argument, ""), 0))
+                self.assertEqual([p for p in probs if "the dispatcher `fnptr_call_1`" in p], [], probs)
+
+    def test_a_callee_takes_no_string_where_the_type_gives_none(self):
+        head = "method fnptr_call_1(p_a0__0: Ref, p_a1__1: Ref, p_fp__2: Int, sl_a0__0: Int, sl_a1__1: Int,"
+        # the dispatcher's head with no ghost length for `a1` (the formal stands there as an amount, so that nothing else moves): `same` takes a string on `y`, which the dispatcher then has none for
+        probs = self.refused(self.PAIR, "str_compare", (head, head.replace("sl_a1__1: Int", "sl_a1__1: Perm"), 0))
+        self.assertTrue(any(self.PAIR in p and "`f_same__3` is given for its string parameter `p_y__1`" in p for p in probs), probs)
+
+    def test_each_method_holds_the_bound_row_of_each_ghost_length_once_and_without_a_mark(self):
+        one = "exactly one `requires (0 <= sl_a0__0)"
+        for name in self.NAMES:
+            # the trusted method's head stands first, the dispatcher's second
+            for what, edits, why in (("dropped from the trusted method", [(self.BOUND, "\n", 0)], "of `fnptr_ext_1` are not those"),
+                                     ("dropped from the dispatcher", [(self.BOUND, "\n", 1)], one),
+                                     ("dropped from both", [(self.BOUND, "\n", 0), (self.BOUND, "\n", 0)], one),
+                                     ("marked in both", [(self.BOUND, self.BOUND[:-1] + self.MARK + "\n", 1), (self.BOUND, self.BOUND[:-1] + self.MARK + "\n", 0)], one)):
+                with self.subTest((name, what)):
+                    self.refused(why, name, *edits)
+
+    def test_no_other_clause_without_a_mark_names_a_ghost_length(self):
+        for name in self.NAMES:
+            for what, clause in (("a value", "sl_a0__0 == 0"), ("a narrower bound", "(0 <= sl_a0__0) && ((sl_a0__0 + 1) <= 4)"), ("a length of the block", "len(block_of(p_a0__0)) == (sl_a0__0 + 1)")):
+                with self.subTest((name, what)):
+                    stated = self.BOUND + f"  requires {clause}\n"
+                    self.refused("states more than its function type", name, (self.BOUND, stated, 1), (self.BOUND, stated, 0))
+
+    def test_the_string_rows_are_on_both_methods_alike(self):
+        term = "  requires loc(block_of(p_a0__0), offset_of(p_a0__0) + sl_a0__0).v_schar == 0 // cerastes:type-clause\n"
+        for name in self.NAMES:
+            for nth in (0, 1):
+                for what, new in (("dropped", "\n"), ("moved by one", term.replace("+ sl_a0__0)", "+ sl_a0__0 + 1)"))):
+                    with self.subTest((name, nth, what)):
+                        self.refused("of `fnptr_ext_1` are not those", name, (term, new, nth))
+
+
 class CellPlaceChainTests(unittest.TestCase):
     """Record 0065 item 19a (S11 Part A): `lint_cell_place_chains`, a G rule. The read chain of a user row reads the one cell of a pointer local under the negated token ghost of
     that pointer; a value arm that is off while its framing disjunct is on would make the clause a statement about the chain's dummy 0, which Silicon cannot see. The fixture is
@@ -39229,6 +39381,190 @@ class GetterNullArgumentTests(unittest.TestCase):
         self.assertIsNotNone(lv.getter_guard_problem("null == null", inst, ["null"], held))
         self.assertIsNotNone(lv.getter_guard_problem("v_a__0 == null", inst, ["v_a__0"], held, True))
         self.assertIsNotNone(lv.getter_guard_problem("null == null", inst, ["v_a__0"], held, True))
+
+
+class StringCallWindowTests(unittest.TestCase):
+    """Audit S1, F1 (M4.7): what may stand between the binding of a string argument's ghost length and its call, besides `assert` lines and bindings: a case split `if (a == b) { }` and a guarded block of `assert` lines.
+    The files are the encoder's own text: `part_s/emitted_str_reads_place` (a plain call: a `reads` pointer of the caller's own beside a string), `part_s/emitted_str_splits` (plain calls: splits on liveness cells, on a
+    cell against a `reads` place, after a call that returns a pointer, and a guarded range's marked rows) and `q76_fnptr/str_reads` (the same through a contract type: the dispatcher passes its own two)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata"
+    FILES = ("part_s/emitted_str_reads_place", "part_s/emitted_str_splits", "q76_fnptr/str_reads")
+    WINDOW = "stands between the binding of the ghost length and the call"
+    MISSING = "missing between the binding and the call"
+
+    def read(self, name):
+        return (self.DATA / f"{name}.vpr").read_text(encoding="utf-8")
+
+    def problems(self, name, lines=None):
+        text = self.read(name) if lines is None else "\n".join(lines)
+        return lv.lint_vpr(text, (self.DATA / f"{name}.vpr.map").read_text(encoding="utf-8"), "t.vpr", "t.vpr.map")
+
+    def at(self, lines, want, after=0):
+        """The index of the first line equal to `want` from `after` on."""
+        return next(i for i in range(after, len(lines)) if lines[i] == want)
+
+    def refused(self, why, name, lines):
+        probs = self.problems(name, lines)
+        self.assertTrue(any(why in p for p in probs), (why, probs[:6]))
+
+    def test_the_files_are_clean_and_hold_the_shapes(self):
+        for name in self.FILES:
+            with self.subTest(name):
+                self.assertEqual(self.problems(name), [])
+        splits = self.read("part_s/emitted_str_splits")
+        for shape in ("  if (lvloc(block_of(v_a__1)) == lvloc(block_of(v_b__2))) { }\n", "  if (t__0 == p_w__0) { }\n", "  if (v_w__0 == p_w__0) { }\n",
+                      "  if (!(((v_n__2 == 0) ? 1 : 0) != 0)) {\n    assert forall k: Int :: "):
+            with self.subTest(shape):
+                self.assertIn(shape, splits)
+        for name in ("part_s/emitted_str_reads_place", "q76_fnptr/str_reads"):
+            with self.subTest(name):
+                self.assertIn("  if (v_w__0 == p_w__0) { }\n", self.read(name))
+
+    def test_the_case_split_predicate_takes_one_equality_of_two_terms_and_an_empty_branch(self):
+        for yes in ("  if (v_w__0 == p_w__0) { }", "if (lvloc(block_of(p_a__1)) == lvloc(block_of(p_b__2))) { }", "    if (loc(GB_g__0(), 0) == p_v__2) { }"):
+            with self.subTest(yes):
+                self.assertTrue(lv._is_case_split(yes))
+        for no in ("  if (v_w__0 != p_w__0) { }", "  if (v_w__0 == p_w__0) { v_w__0 := null }", "  if (v_w__0 == p_w__0) {", "  if ((v_w__0 == p_w__0) && (true)) { }", "  if (v_w__0 == p_w__0 && true) { }",
+                   "  if (v_w__0 == p_w__0 == true) { }", "  if (true) { }", "  if (v_w__0 == ) { }", "  if (v_w__0 == p_w__0) { } else { }", "  while (v_w__0 == p_w__0) { }"):
+            with self.subTest(no):
+                self.assertFalse(lv._is_case_split(no))
+
+    def test_a_case_split_that_is_not_an_empty_branch_on_one_equality_is_refused(self):
+        for name, split in (("part_s/emitted_str_reads_place", "  if (v_w__0 == p_w__0) { }"), ("q76_fnptr/str_reads", "  if (v_w__0 == p_w__0) { }"),
+                            ("part_s/emitted_str_splits", "  if (lvloc(block_of(v_a__1)) == lvloc(block_of(v_b__2))) { }")):
+            lines = self.read(name).split("\n")
+            at = self.at(lines, split)
+            for what, new in (("a write in the branch", [split.replace("{ }", "{ t__999 := 0 }")]), ("another condition", [split.replace(" == ", " != ")]),
+                              ("a write of a local", ["  v_w__0 := null"]), ("a jump", ["  goto l_end"]), ("a label", ["  label l_x"]), ("a heap effect", ["  exhale acc(v_w__0.v_int, write)"]),
+                              ("an empty block over two lines", [split.replace("{ }", "{"), "  }"])):
+                with self.subTest((name, what)):
+                    self.refused(self.WINDOW, name, lines[:at] + new + lines[at + 1:])
+
+    def test_a_guarded_block_holds_asserts_and_nothing_else(self):
+        name = "part_s/emitted_str_splits"
+        lines = self.read(name).split("\n")
+        head = self.at(lines, "  if (!(((v_n__2 == 0) ? 1 : 0) != 0)) {")
+        close = self.at(lines, "  }", head)
+        for what, new in (("a write at its head", lines[:head + 1] + ["    t__999 := 0"] + lines[head + 1:]),
+                          ("a write at its end", lines[:close] + ["    v_a__1 := null"] + lines[close:]),
+                          ("an `inhale`", lines[:close] + ["    inhale false // cerastes:inhale-ok test"] + lines[close:]),
+                          ("an `else`", lines[:close] + ["  } else {", "    t__999 := 0"] + lines[close:]),
+                          ("a nested branch", lines[:close] + ["    if (true) {", "    }"] + lines[close:]),
+                          ("nothing", lines[:head + 1] + lines[close:]),
+                          ("a loop for a head", lines[:head] + [lines[head].replace("if (", "while (", 1)] + lines[head + 1:])):
+            with self.subTest(what):
+                self.refused(self.WINDOW, name, new)
+
+    def test_a_row_of_the_ghost_length_under_a_guard_is_not_one(self):
+        # the block is passed over whole: its rows are checked where the guard holds, so the terminator row and the nonzero row under one are missing rows
+        for name in self.FILES:
+            lines = self.read(name).split("\n")
+            bind = next(i for i, line in enumerate(lines) if re.match(r"^\s*t__[0-9]+ := \(offset_of\(p_", line))
+            for what, pattern in (("the terminator row", r"^\s*assert loc\(block_of\(t__[0-9]+\), offset_of\(t__[0-9]+\) \+ t__[0-9]+\)\.v_schar == 0$"),
+                                  ("the nonzero row", r"^\s*assert forall k: Int :: .*\.v_schar != 0\)$")):
+                with self.subTest((name, what)):
+                    at = next(i for i in range(bind, len(lines)) if re.match(pattern, lines[i]))
+                    self.refused(self.MISSING, name, lines[:at] + ["  if (false) {", "  " + lines[at], "  }"] + lines[at + 1:])
+
+
+class ReadOnlyComputedUseTests(unittest.TestCase):
+    """Audit S1, F2 (M4.7): the use row of a COMPUTED pointer value holds the disjunct of a global's block over the pointer's own term, in a method that does not hold the read-only array too.  The files are the
+    encoder's own text: `part_c2/emitted_ro_offset` (a plain call `first(s + i, n - i)` beside a `const` array) and `part_c2/emitted_ro_computed` (`s + i`, `&s[i]`, `&"lit"[1]`, a stepped local, a sum of a sum, a
+    difference, an array member's, under a path condition, stored into a pointer cell, and the entry's `argv + 1`)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_c2"
+    FILES = ("emitted_ro_offset", "emitted_ro_computed")
+    WHY = "uses a read-only block's address in a place the lowering does not write it"
+
+    def read(self, name):
+        return (self.DATA / f"{name}.vpr").read_text(encoding="utf-8")
+
+    def problems(self, name, text=None):
+        return lv.lint_vpr(self.read(name) if text is None else text, (self.DATA / f"{name}.vpr.map").read_text(encoding="utf-8"), "t.vpr", "t.vpr.map")
+
+    def rows(self, name):
+        """The lines of the use rows of a computed pointer in the file, with the row's term."""
+        out = []
+        for n, line in enumerate(self.read(name).split("\n"), start=1):
+            m = re.search(r"\(lvloc\(block_of\((loc\(.*?)\)\) == lvloc\(GB_NAME__0\(\)\)\)", line)
+            if line.lstrip().startswith("assert ") and m:
+                end = line.find(")) == lvloc(GB_NAME__0()))")
+                out.append((n, line, line[line.rfind("(lvloc(block_of(", 0, end) + len("(lvloc(block_of("):end]))
+        return out
+
+    def test_the_files_are_clean_and_hold_the_forms(self):
+        for name in self.FILES:
+            with self.subTest(name):
+                self.assertEqual(self.problems(name), [])
+                self.assertTrue(self.rows(name))
+        terms = [x for _n, _line, x in self.rows("emitted_ro_computed")]
+        for what, pattern in (("a parameter's sum", r"loc\(block_of\(v_s__0\), offset_of\(v_s__0\) \+ v_i__1\)"), ("a literal's", r"loc\(block_of\(LIT_1\(\)\), offset_of\(LIT_1\(\)\) \+ 1\)"),
+                              ("a difference", r"loc\(block_of\(loc\(.*\), offset_of\(loc\(.*\)\) - 1\)"), ("a sum of a sum", r"loc\(block_of\(loc\(block_of\(v_s__0\).*\+ 1\)"),
+                              ("an array member's", r"loc\(block_of\(loc\(member\(v_h__0, 0\), 1\)\), .*"), ("the entry's", r"loc\(block_of\(v_argv__1\), offset_of\(v_argv__1\) \+ 1\)")):
+            with self.subTest(what):
+                self.assertTrue(any(re.fullmatch(pattern, x) for x in terms), (what, terms))
+        text = self.read("emitted_ro_computed")
+        for what, shape in (("a path condition", "!= 0) ==> ((loc(block_of(v_s__0)"), ("the store form", ") != null) ==> (!((!((perm("), ("the entry's disjunct", "ARGV_LIVE(block_of(loc(")):
+            with self.subTest(what):
+                self.assertIn(shape, text)
+
+    def test_every_computed_row_is_read_over_its_own_term_alone(self):
+        for name in self.FILES:
+            text = self.read(name)
+            lines = text.split("\n")
+            for n, line, x in self.rows(name):
+                other = f"loc(block_of({x}), offset_of({x}) + 1)"
+                disjunct = f"(lvloc(block_of({x})) == lvloc(GB_NAME__0()))"
+                for what, new in (("the disjunct over another term", line.replace(disjunct, f"(lvloc(block_of({other})) == lvloc(GB_NAME__0()))")),
+                                  ("the permission over another term", line.replace(f"perm(lvloc(block_of({x})).lv)", f"perm(lvloc(block_of({other})).lv)")),
+                                  ("the `!= null` over another term", line.replace(f"({x} != null)", f"({other} != null)")),
+                                  ("the disjunct weakened", line.replace(disjunct, f"({disjunct} || true)")),
+                                  ("the disjunct alone", line[:len(line) - len(line.lstrip())] + f"assert {disjunct}"),
+                                  ("a variable's `!= null`", line.replace(f"({x} != null)", "(v_x__9 != null)"))):
+                    with self.subTest((name, n, what)):
+                        self.assertNotEqual(new, line)
+                        probs = self.problems(name, "\n".join(lines[:n - 1] + [new] + lines[n:]))
+                        self.assertTrue(any(self.WHY in p and f".vpr:{n}:" in p for p in probs), (what, probs[:4]))
+
+    def test_the_computed_pointers_the_rule_reads(self):
+        base = "loc(block_of(v_s__0), offset_of(v_s__0) + v_i__2)"
+        for yes in (base, "loc(block_of(LIT_2()), offset_of(LIT_2()) + 1)", "loc(block_of(t__7), offset_of(t__7) - 1)", "loc(block_of(v_s__0), offset_of(v_s__0) + c_div(v_c__3, 2))",
+                    f"loc(block_of({base}), offset_of({base}) + 1)", "loc(member(v_h__1, 1), 1)", "loc(block_of(loc(member(v_h__1, 1), 1)), offset_of(loc(member(v_h__1, 1), 1)) + 1)",
+                    "loc(member(loc(GB_gs__1(), 0), 0), v_i__1)"):
+            with self.subTest(yes):
+                self.assertTrue(lv.ro_computed_pointer(yes))
+        for no in ("v_s__0", "LIT_2()", "loc(v_s__0, 1)", "loc(GB_g__0(), 1)", "loc(block_of(v_s__0), offset_of(v_t__1) + 1)", "loc(block_of(v_s__0), 1)", "loc(block_of(v_s__0), offset_of(v_s__0))",
+                   "loc(block_of(v_s__0), offset_of(v_s__0) * 2)", "loc(block_of(v_s__0), offset_of(v_s__0) + 1, 2)", "loc(member(v_h__1, v_k__2), 1)", "loc(member(v_h__1.v_ptr_int, 1), 1)",
+                   "loc(block_of(v_s__0.v_ptr_schar), offset_of(v_s__0.v_ptr_schar) + 1)", f"{base} == null", "member(v_h__1, 1)"):
+            with self.subTest(no):
+                self.assertFalse(lv.ro_computed_pointer(no))
+
+    def test_a_line_that_is_no_use_row_keeps_its_disjunct(self):
+        x = "loc(block_of(v_s__0), offset_of(v_s__0) + 1)"
+        d = f"(lvloc(block_of({x})) == lvloc(GB_NAME__0()))"
+        p = f"(perm(lvloc(block_of({x})).lv) > none)"
+        row = f"  assert ({x} != null) ==> ({p} || {d})"
+        self.assertEqual(lv.ro_mask_computed_use(row, "@"), f"  assert ({x} != null) ==> ({p} || @)")
+        two = f"({p} || ({d} || (lvloc(block_of({x})) == lvloc(GB_g__1()))))"
+        self.assertEqual(lv.ro_mask_computed_use(f"  assert ({x} != null) ==> {two}", "@"), f"  assert ({x} != null) ==> ({p} || (@ || @))")
+        for what, line in (("assumed", row.replace("assert", "assume")), ("in a clause", row.replace("assert", "requires")), ("no antecedent", f"  assert ({p} || {d})"),
+                           ("a conjunction", row.replace(" || ", " && ")), ("something more", row[:-1] + " || true)"), ("another permission", row.replace("> none", ">= none"))):
+            with self.subTest(what):
+                self.assertEqual(lv.ro_mask_computed_use(line, "@"), line)
+        # the whole row over a term that is no computed pointer (every occurrence the same): it is not read, and the block's name stays in it
+        for what, term in (("another cell term", "loc(v_s__0, 1)"), ("a member block", "member(v_s__0, 1)"), ("a field read", "v_h__0.v_ptr_schar"), ("a global's slot", "loc(GB_NAME__0(), 1)")):
+            with self.subTest(what):
+                line = row.replace(x, term)
+                self.assertEqual(lv.ro_mask_computed_use(line, "@"), line)
+        for name in self.FILES:
+            text = self.read(name)
+            n, line, term = self.rows(name)[0]
+            lines = text.split("\n")
+            lines[n - 1] = line.replace(term, "loc(v_s__0, 1)")
+            with self.subTest(name):
+                self.assertTrue(any(self.WHY in p and f".vpr:{n}:" in p for p in self.problems(name, "\n".join(lines))))
+
 
 if __name__ == "__main__":
     unittest.main()
