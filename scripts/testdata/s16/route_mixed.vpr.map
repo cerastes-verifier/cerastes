@@ -1,0 +1,88 @@
+33	not.wellformed	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	22	15	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pair`
+33	postcondition.violated	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	22	15	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pair`
+34	not.wellformed	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	22	15	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pair`
+34	postcondition.violated	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	22	15	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pair`
+35	not.wellformed	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	22	15	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pair`
+35	postcondition.violated	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	22	15	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pair`
+36	not.wellformed	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	22	15	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pair`
+36	postcondition.violated	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	22	15	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pair`
+42	not.wellformed	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	14	7	internal check: well-formedness of the contract of `make`
+43	not.wellformed	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	14	7	internal check: well-formedness of the contract of `make`
+44	not.wellformed	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	15	5	internal check: well-formedness of the contract of `make`
+45	not.wellformed	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	14	7	internal check: well-formedness of the contract of `make`
+45	postcondition.violated	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	14	7	internal check: Silicon's own check of the postcondition of `make`
+46	not.wellformed	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	14	7	internal check: well-formedness of the contract of `make`
+46	postcondition.violated	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	14	7	internal check: Silicon's own check of the postcondition of `make`
+47	not.wellformed	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	16	5	internal check: well-formedness of the contract of `make`
+47	postcondition.violated	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	16	5	internal check: Silicon's own check of the postcondition of `make`
+48	not.wellformed	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	17	5	internal check: well-formedness of the contract of `make`
+48	postcondition.violated	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	17	5	internal check: Silicon's own check of the postcondition of `make`
+49	not.wellformed	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	18	5	internal check: well-formedness of the contract of `make`
+49	postcondition.violated	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	18	5	internal check: Silicon's own check of the postcondition of `make`
+67	call.precondition	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	22	15	internal check: Silicon's own check of the allocation of `v`
+70	assert.failed	permission	tests/memory/negative/owning_cover_mixed_nobody_leak.c	22	20	writes `v.a` without owning it: the object it points to may have ended
+73	assert.failed	leak	tests/memory/negative/owning_cover_mixed_nobody_leak.c	22	20	assigning to owning field `v.a` still holds its block
+76	assert.failed	permission	tests/memory/negative/owning_cover_mixed_nobody_leak.c	22	20	owning field `v.a` receives a pointer that is not the start of a block the function holds
+82	assert.failed	permission	tests/memory/negative/owning_cover_mixed_nobody_leak.c	22	26	writes `v.b` without owning it: the object it points to may have ended
+85	assert.failed	permission	tests/memory/negative/owning_cover_mixed_nobody_leak.c	23	17	passes `&v`, which may point outside the structures this function holds
+86	assert.failed	permission	tests/memory/negative/owning_cover_mixed_nobody_leak.c	23	17	calls `make`, which needs to own `v`, without owning it
+87	assert.failed	permission	tests/memory/negative/owning_cover_mixed_nobody_leak.c	23	17	calls `make`, which needs to own `v`, without owning it
+88	assert.failed	permission	tests/memory/negative/owning_cover_mixed_nobody_leak.c	23	17	calls `make`, which needs to own `v`, without owning it
+89	assert.failed	permission	tests/memory/negative/owning_cover_mixed_nobody_leak.c	23	17	calls `make`, which needs to own `v`, without owning it
+90	assert.failed	permission	tests/memory/negative/owning_cover_mixed_nobody_leak.c	23	17	calls `make`, which needs to own `v`, without owning it
+91	assert.failed	uninitialized	tests/memory/negative/owning_cover_mixed_nobody_leak.c	23	17	passes `&v` to `make`, whose parameter `s` needs `v.a` to have a value; it may not have one here
+92	assert.failed	permission	tests/memory/negative/owning_cover_mixed_nobody_leak.c	23	17	calls `make`, which needs to own `v`, without owning it
+93	assert.failed	permission	tests/memory/negative/owning_cover_mixed_nobody_leak.c	23	17	calls `make`, which needs to own `v`, without owning it
+94	assert.failed	permission	tests/memory/negative/owning_cover_mixed_nobody_leak.c	23	17	calls `make`, which needs to own `v`, without owning it
+95	assert.failed	uninitialized	tests/memory/negative/owning_cover_mixed_nobody_leak.c	23	17	passes `&v` to `make`, whose parameter `s` needs `v.b` to have a value; it may not have one here
+96	assert.failed	permission	tests/memory/negative/owning_cover_mixed_nobody_leak.c	23	17	calls `make`, which needs to own `v`, without owning it
+97	assert.failed	permission	tests/memory/negative/owning_cover_mixed_nobody_leak.c	23	17	calls `make`, which needs to own `v`, without owning it
+98	assert.failed	permission	tests/memory/negative/owning_cover_mixed_nobody_leak.c	23	17	calls `make`, which needs to own `v`, without owning it
+99	assert.failed	permission	tests/memory/negative/owning_cover_mixed_nobody_leak.c	23	17	calls `make`, which needs to own `v`, without owning it
+100	assert.failed	permission	tests/memory/negative/owning_cover_mixed_nobody_leak.c	23	17	calls `make`, which needs to own `v`, without owning it
+101	assert.failed	permission	tests/memory/negative/owning_cover_mixed_nobody_leak.c	23	17	passes `s->a` and `v` to `make`, which needs to own the whole allocation of the first, but they may be the same object
+102	assert.failed	permission	tests/memory/negative/owning_cover_mixed_nobody_leak.c	23	17	calls `make`, which needs to own the whole allocation `s->a` points to, without owning it
+103	assert.failed	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	23	17	calls `make`, which needs to own the whole allocation `s->a` points to, without owning it
+104	assert.failed	permission	tests/memory/negative/owning_cover_mixed_nobody_leak.c	23	17	calls `make`, which needs to own the whole allocation `s->a` points to, without owning it
+105	assert.failed	permission	tests/memory/negative/owning_cover_mixed_nobody_leak.c	23	17	calls `make`, which needs to own the whole allocation `s->a` points to, without owning it
+106	assert.failed	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	23	17	the liveness cell of a block is at slot -2
+107	assert.failed	permission	tests/memory/negative/owning_cover_mixed_nobody_leak.c	23	17	calls `make`, which needs to own the whole allocation `s->a` points to, without owning it
+108	assert.failed	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	23	17	the lengths of a block
+109	assert.failed	permission	tests/memory/negative/owning_cover_mixed_nobody_leak.c	23	17	calls `make`, which needs to own the whole allocation `s->a` points to, without owning it
+110	assert.failed	uninitialized	tests/memory/negative/owning_cover_mixed_nobody_leak.c	23	17	calls `make`, which needs `*s->a` to have a value; it may not have one here
+111	assert.failed	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	23	17	the range of the value under its flag
+112	assert.failed	precondition	tests/memory/negative/owning_cover_mixed_nobody_leak.c	23	17	the precondition of `make` may not hold	tests/memory/negative/owning_cover_mixed_nobody_leak.c:15:this is the requirement of `make`
+114	call.precondition	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	23	17	internal check: Silicon's own check of the precondition of `make`
+124	assert.failed	lifetime	tests/memory/negative/owning_cover_mixed_nobody_leak.c	23	17	uses the pointer after the object it points to may have ended
+126	assert.failed	lifetime	tests/memory/negative/owning_cover_mixed_nobody_leak.c	24	7	uses `p` after the object it points to may have ended
+127	assert.failed	pointer-comparison	tests/memory/negative/owning_cover_mixed_nobody_leak.c	24	9	compares `p` and `&v.b`, which may point into different objects, one of them one past its end
+129	assert.failed	null-dereference	tests/memory/negative/owning_cover_mixed_nobody_leak.c	25	10	dereferences `p`, which may be null
+130	assert.failed	permission	tests/memory/negative/owning_cover_mixed_nobody_leak.c	25	10	reads `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+131	assert.failed	uninitialized	tests/memory/negative/owning_cover_mixed_nobody_leak.c	25	10	`*p` may be read here before it is given a value
+133	assert.failed	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	25	9	frees `*p`, which may not point to an allocation
+134	assert.failed	invalid-free	tests/memory/negative/owning_cover_mixed_nobody_leak.c	25	9	frees `*p`, which may already be freed or may not be an allocation (a local, a global or a member)
+135	assert.failed	invalid-free	tests/memory/negative/owning_cover_mixed_nobody_leak.c	25	9	frees `*p`, which may not be the start of an allocation
+136	assert.failed	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	25	9	the liveness cell of a block is at slot -2
+137	assert.failed	invalid-free	tests/memory/negative/owning_cover_mixed_nobody_leak.c	25	9	frees `*p` while a pointer to it may still be in use elsewhere
+138	assert.failed	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	25	9	the lengths of a block
+139	assert.failed	invalid-free	tests/memory/negative/owning_cover_mixed_nobody_leak.c	25	9	frees `*p` without owning all of it: `**p` is not owned here
+140	assert.failed	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	25	9	the range of the value under its flag
+141	call.precondition	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	25	9	internal check: Silicon's own check of the precondition of `free`
+145	assert.failed	leak	tests/memory/negative/owning_cover_mixed_nobody_leak.c	27	1	owning field `v.a` still holds its block
+147	assert.failed	lifetime	tests/memory/negative/owning_cover_mixed_nobody_leak.c	27	1	the address of `v.a` may still be in use when its lifetime ends
+148	assert.failed	lifetime	tests/memory/negative/owning_cover_mixed_nobody_leak.c	27	1	the address of `v.b` may still be in use when its lifetime ends
+149	assert.failed	lifetime	tests/memory/negative/owning_cover_mixed_nobody_leak.c	27	1	the address of `v` may still be in use when its lifetime ends
+152	assert.failed	leak	tests/memory/negative/owning_cover_mixed_nobody_leak.c	27	1	`use` may return while it still owns an allocation that its `ensures` does not hand back
+158	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s16/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+159	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s16/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+164	not.wellformed	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	14	7	internal check: well-formedness of the contract of `make (well-formedness)`
+165	not.wellformed	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	14	7	internal check: well-formedness of the contract of `make (well-formedness)`
+166	not.wellformed	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	14	7	internal check: well-formedness of the contract of `make (well-formedness)`
+167	not.wellformed	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	14	7	internal check: well-formedness of the contract of `make (well-formedness)`
+168	not.wellformed	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	14	7	internal check: well-formedness of the contract of `make (well-formedness)`
+169	not.wellformed	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	14	7	internal check: well-formedness of the contract of `make (well-formedness)`
+170	not.wellformed	internal	tests/memory/negative/owning_cover_mixed_nobody_leak.c	14	7	internal check: well-formedness of the contract of `make (well-formedness)`
+173	assert.failed	permission	tests/memory/negative/owning_cover_mixed_nobody_leak.c	16	5	the contract of `make` returns the block of `s->a` without saying it is the one its `requires` took (write `s->a == old(s->a)`)
+174	assert.failed	permission	tests/memory/negative/owning_cover_mixed_nobody_leak.c	16	5	the contract of `make` returns the block of `s->a` on a path where its `requires` did not take it
+175	assert.failed	permission	tests/memory/negative/owning_cover_mixed_nobody_leak.c	18	58	the contract of `make` returns `s->a` and `*r` as owned blocks, but they may be the same block
+180	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s16/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

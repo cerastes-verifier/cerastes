@@ -1722,6 +1722,44 @@ class LendClassTests(unittest.TestCase):
 
 
 
+
+class S16ClassTests(unittest.TestCase):
+    """S16's classes on `testdata/s16/`: the real lint refuses every mutant at its line, and each is one edit of one line."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "s16"
+    GUARD = {"s16-cover-antecedent": 2, "s16-cover-dropped": 1, "s16-cover-positive": 1, "s16-cover-false": 1, "s16-second-same": 1, "s16-second-respelled": 1, "s16-second-conditional": 1}
+    COUNTS = {"cond_wf.vpr": {"s16-cond-wf-regrouped": 1, **GUARD, "s16-carrier-respelled": 3, "s16-route-chain": 2, "s16-route-then": 1, "s16-route-cell": 1, "s16-route-leaf": 4},
+              "carried.vpr": {**GUARD, "s16-carrier-respelled": 6, "s16-cover-ungrouped": 1, "s16-cover-regrouped": 1}, "uncarried.vpr": {},
+              "share_sum.vpr": {"s16-share-held": 4, "s16-share-form": 8, "s16-route-chain": 2, "s16-route-leaf": 4},
+              "route_cell.vpr": {"s16-route-chain": 2, "s16-route-then": 1, "s16-route-cell": 1, "s16-route-leaf": 2, "s16-route-null-test": 1},
+              "route_two.vpr": {"s16-route-chain": 2, "s16-route-then": 1, "s16-route-cell": 1, "s16-route-leaf": 2, "s16-route-null-test": 2},
+              "then_cell.vpr": {"s16-route-chain": 2, "s16-route-then": 1, "s16-route-cell": 1, "s16-route-leaf": 2, "s16-route-null-test": 1},
+              "collapsed.vpr": {"s16-route-chain": 2, "s16-route-then": 1, "s16-route-cell": 1, "s16-route-leaf": 2, "s16-route-null-test": 1},
+              "ro_split.vpr": {"s16-split-filled": 1, "s16-split-operand": 1}, "ro_split_wrong.vpr": {"s16-split-filled": 1, "s16-split-operand": 1}}
+
+    def test_the_classes_their_counts_and_the_refusals(self):
+        import lint_viper as lv
+        self.assertEqual(sorted(lm.S16_CLASSES), ["s16-carrier-respelled", "s16-cond-wf-regrouped", "s16-cover-antecedent", "s16-cover-dropped", "s16-cover-false", "s16-cover-positive", "s16-cover-regrouped", "s16-cover-ungrouped",
+                                                  "s16-route-cell", "s16-route-chain", "s16-route-leaf", "s16-route-null-test", "s16-route-then", "s16-second-conditional", "s16-second-respelled", "s16-second-same",
+                                                  "s16-share-form", "s16-share-held", "s16-split-filled", "s16-split-operand"])
+        self.assertFalse(lm.S16_CLASSES & lm.LEND_CLASSES)
+        for name, want in self.COUNTS.items():
+            lines = (self.DATA / name).read_text().split("\n")
+            map_text = (self.DATA / f"{name}.map").read_text()
+            got: dict[str, int] = {}
+            for m in lm.generate(lines, lm.S16_CLASSES, "contracts"):
+                got[m.cls] = got.get(m.cls, 0) + 1
+                self.assertEqual((len(m.edits), m.drops, m.double_after, m.inserts), (1, set(), 0, []))
+                (n, text), = m.edits.items()
+                self.assertNotEqual(text, lines[n - 1])
+                mt, mm = lm.apply(lines, map_text, m)
+                probs = lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map")
+                # a case split that is no longer the empty one is reported at the rows it stands below
+                where = [p for p in probs if (int(p.split(":")[1]) < n and "rows of a read-only block's group" in p) or int(p.split(":")[1]) == n] if m.cls.startswith("s16-split-") else [p for p in probs if int(p.split(":")[1]) == n]
+                self.assertTrue(where, (name, m.cls, [p[:150] for p in probs]))
+            self.assertEqual(got, want, name)
+
+
 ZERO_SCHAR = " && (forall k: Int :: { loc(block_of(res), k) } ((0 <= k) && (k < p_n__0)) ==> (loc(block_of(res), k).d_schar && (loc(block_of(res), k).v_schar == 0)))"
 
 

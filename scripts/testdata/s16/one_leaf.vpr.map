@@ -1,0 +1,54 @@
+32	not.wellformed	internal	scripts/testdata/s16/one_leaf.c	11	14	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct one`
+32	postcondition.violated	internal	scripts/testdata/s16/one_leaf.c	11	14	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct one`
+33	not.wellformed	internal	scripts/testdata/s16/one_leaf.c	11	14	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct one`
+33	postcondition.violated	internal	scripts/testdata/s16/one_leaf.c	11	14	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct one`
+34	not.wellformed	internal	scripts/testdata/s16/one_leaf.c	11	14	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct one`
+34	postcondition.violated	internal	scripts/testdata/s16/one_leaf.c	11	14	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct one`
+35	not.wellformed	internal	scripts/testdata/s16/one_leaf.c	11	14	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct one`
+35	postcondition.violated	internal	scripts/testdata/s16/one_leaf.c	11	14	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct one`
+41	not.wellformed	internal	scripts/testdata/s16/one_leaf.c	5	6	internal check: well-formedness of the contract of `make`
+42	not.wellformed	internal	scripts/testdata/s16/one_leaf.c	5	6	internal check: well-formedness of the contract of `make`
+43	not.wellformed	internal	scripts/testdata/s16/one_leaf.c	5	6	internal check: well-formedness of the contract of `make`
+44	not.wellformed	internal	scripts/testdata/s16/one_leaf.c	5	11	internal check: well-formedness of the contract of `make`
+45	not.wellformed	internal	scripts/testdata/s16/one_leaf.c	6	5	internal check: well-formedness of the contract of `make`
+46	not.wellformed	internal	scripts/testdata/s16/one_leaf.c	5	6	internal check: well-formedness of the contract of `make`
+46	postcondition.violated	internal	scripts/testdata/s16/one_leaf.c	5	6	internal check: Silicon's own check of the postcondition of `make`
+47	not.wellformed	internal	scripts/testdata/s16/one_leaf.c	5	6	internal check: well-formedness of the contract of `make`
+47	postcondition.violated	internal	scripts/testdata/s16/one_leaf.c	5	6	internal check: Silicon's own check of the postcondition of `make`
+48	not.wellformed	internal	scripts/testdata/s16/one_leaf.c	5	11	internal check: well-formedness of the contract of `make`
+48	postcondition.violated	internal	scripts/testdata/s16/one_leaf.c	5	11	internal check: Silicon's own check of the postcondition of `make`
+49	not.wellformed	internal	scripts/testdata/s16/one_leaf.c	7	5	internal check: well-formedness of the contract of `make`
+49	postcondition.violated	internal	scripts/testdata/s16/one_leaf.c	7	5	internal check: Silicon's own check of the postcondition of `make`
+50	not.wellformed	internal	scripts/testdata/s16/one_leaf.c	8	5	internal check: well-formedness of the contract of `make`
+50	postcondition.violated	internal	scripts/testdata/s16/one_leaf.c	8	5	internal check: Silicon's own check of the postcondition of `make`
+63	call.precondition	internal	scripts/testdata/s16/one_leaf.c	11	14	internal check: Silicon's own check of the allocation of `v`
+65	assert.failed	permission	scripts/testdata/s16/one_leaf.c	11	19	writes `v.a` without owning it: the object it points to may have ended
+68	assert.failed	conversion	scripts/testdata/s16/one_leaf.c	11	22	the value may not fit in `char` (a conversion to a signed type must be exact)
+70	assert.failed	permission	scripts/testdata/s16/one_leaf.c	11	22	writes `v.b` without owning it: the object it points to may have ended
+73	assert.failed	permission	scripts/testdata/s16/one_leaf.c	12	16	passes `&v`, which may point outside the structures this function holds
+74	assert.failed	permission	scripts/testdata/s16/one_leaf.c	12	16	calls `make`, which needs to own `v`, without owning it
+75	assert.failed	permission	scripts/testdata/s16/one_leaf.c	12	16	calls `make`, which needs to own `v`, without owning it
+76	assert.failed	permission	scripts/testdata/s16/one_leaf.c	12	16	calls `make`, which needs to own `v`, without owning it
+77	assert.failed	permission	scripts/testdata/s16/one_leaf.c	12	16	calls `make`, which needs to own `v`, without owning it
+78	assert.failed	permission	scripts/testdata/s16/one_leaf.c	12	16	calls `make`, which needs to own `v`, without owning it
+79	assert.failed	uninitialized	scripts/testdata/s16/one_leaf.c	12	16	passes `&v` to `make`, whose parameter `s` needs `v.a` to have a value; it may not have one here
+80	assert.failed	permission	scripts/testdata/s16/one_leaf.c	12	16	calls `make`, which needs to own `v`, without owning it
+81	assert.failed	permission	scripts/testdata/s16/one_leaf.c	12	16	calls `make`, which needs to own `v`, without owning it
+82	assert.failed	permission	scripts/testdata/s16/one_leaf.c	12	16	calls `make`, which needs to own `v`, without owning it
+83	assert.failed	uninitialized	scripts/testdata/s16/one_leaf.c	12	16	passes `&v` to `make`, whose parameter `s` needs `v.b` to have a value; it may not have one here
+84	assert.failed	permission	scripts/testdata/s16/one_leaf.c	12	16	calls `make`, which needs to own `v`, without owning it
+85	assert.failed	permission	scripts/testdata/s16/one_leaf.c	12	16	calls `make`, which needs to own `v`, without owning it
+86	assert.failed	permission	scripts/testdata/s16/one_leaf.c	12	16	calls `make`, which needs to own `v`, without owning it
+87	assert.failed	permission	scripts/testdata/s16/one_leaf.c	12	16	calls `make`, which needs to own `v`, without owning it
+88	assert.failed	permission	scripts/testdata/s16/one_leaf.c	12	16	calls `make`, which needs to own `v`, without owning it
+89	assert.failed	precondition	scripts/testdata/s16/one_leaf.c	12	16	the precondition of `make` may not hold	scripts/testdata/s16/one_leaf.c:6:this is the requirement of `make`
+90	call.precondition	internal	scripts/testdata/s16/one_leaf.c	12	16	internal check: Silicon's own check of the precondition of `make`
+94	assert.failed	lifetime	scripts/testdata/s16/one_leaf.c	12	16	uses the pointer after the object it points to may have ended
+96	assert.failed	lifetime	scripts/testdata/s16/one_leaf.c	13	1	the address of `v.a` may still be in use when its lifetime ends
+97	assert.failed	lifetime	scripts/testdata/s16/one_leaf.c	13	1	the address of `v.b` may still be in use when its lifetime ends
+98	assert.failed	lifetime	scripts/testdata/s16/one_leaf.c	13	1	the address of `v` may still be in use when its lifetime ends
+105	not.wellformed	internal	scripts/testdata/s16/one_leaf.c	5	6	internal check: well-formedness of the contract of `make (well-formedness)`
+106	not.wellformed	internal	scripts/testdata/s16/one_leaf.c	5	6	internal check: well-formedness of the contract of `make (well-formedness)`
+107	not.wellformed	internal	scripts/testdata/s16/one_leaf.c	5	6	internal check: well-formedness of the contract of `make (well-formedness)`
+108	not.wellformed	internal	scripts/testdata/s16/one_leaf.c	5	6	internal check: well-formedness of the contract of `make (well-formedness)`
+109	not.wellformed	internal	scripts/testdata/s16/one_leaf.c	5	6	internal check: well-formedness of the contract of `make (well-formedness)`

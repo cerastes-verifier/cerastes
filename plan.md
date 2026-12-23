@@ -7,7 +7,8 @@ plan (`.claude/plans/`), `internal/handoff.md` and the record items its plan nam
 row's notes (`internal/notes/<session>.md`).
 
 This file holds what is live, at most about 45 KB; `CLAUDE.md` names it without importing it (owner, 2026-12-04), so
-planning sessions and the orchestrator read it and agents do not. The last change is M4.7's session 4
+planning sessions and the orchestrator read it and agents do not. The last change is the merge of S16's `main` into the
+branch `m4.7` (2026-12-23, session 5: S16's row done, its scope row moved to `internal/notes/done.md`); before it, M4.7's session 4
 (2026-12-23: its row; Merge M took M4.6's and S11's rows as `main` has them); before it, the merge of M4.6's sessions 10 and 11 into
 `main` (2026-12-22: the row closed after eleven sessions), M4.7's session 3 (2026-12-22: its row, three sessions used, the
 parts of four done), the planning of S16 and S11's close (both 2026-12-22: S11's row done, its scope row moved to
@@ -169,6 +170,7 @@ The finished milestones in short; the full table with each result is `internal/n
 | M4.5f3 Lemmas and ghost sequences (six sessions) | 2026-12-10/15 | 0074 |
 | M4.6 Chars and strings (eleven sessions) | 2026-12-15/22 | 0075 (0011, 0016, 0028, 0037, 0038, 0041, 0046, 0047, 0048, 0059, 0060, 0061, 0063, 0064, 0065, 0067, 0074 amended) |
 | S11 The loop place of a pointer into a heap structure's member, the loop place's guard residuals (one session) | 2026-12-21/22 | 0065 item 19 amended (0047 item 10 pointed) |
+| S16 Three older holes: a leak beside an `owning` parameter, a loop beside a null structure pointer, the category of a lend (two sessions) | 2026-12-22/23 | 0054 item 7, 0055 item 3, 0065 item 19, 0075 item 9 amended |
 
 ## M4 — The rest of C
 
@@ -204,7 +206,11 @@ rows and scope sentences as they stood: `internal/notes/done.md`).
 | 7 | **S14 Walks that keep their structure (magic wands)** | done sessions only (any time before row 9; strings do not use wands: the owner, 2026-12-14) | 2 (3), sized at its planning |
 | 8 | **S15 `const` objects** | M4.6 (before row 9) | sized at its planning |
 | 9 | **M4.8 C parity close-out** | rows 1 to 8 and 10, M4.5e1f | 1 (2) |
-| 10 | **S16 Three older holes** (questions 727, 763 and 671) | done sessions only (before row 9; no row waits for it) | 1 (2); planned 2026-12-22 (`.claude/plans/s16-leak-receiver-lend.md`) |
+| 10 | **S16 Three older holes** (questions 727, 763 and 671) | done sessions only | **done** (2026-12-23; its full check red on two Silicon timeouts under load, each passed alone, every other stage green): 2 sessions, the likely figure of its row (`.claude/plans/s16-leak-receiver-lend.md`); records 0054 item 7, 0055 item 3, 0065 item 19d and 0075 item 9 amended; Commits R, 1, 2, 3, 1m, 2m; an older unsound form found and fixed on the way (792); left: `internal/notes/m8.md` and `m4.8.md`, "From S16" |
+
+**Row 11, M5b's pin move** (the owner, 2026-12-22, question 1001; a table row once `m4.7` and `s16`, which edit the
+rows beside it, are merged): the EDG pin to the merged fork, with the cerastes side of M5b's fork rules. Needs row 2
+merged and M5b's fork sessions; rows 3 and 9 need it; 1 (2), planned when M4.7 is in `main`.
 
 Any time, blocking nothing: **M4.5e1f** (M4.6's planning found no port that meets question 238), the vlibc
 `<stdlib.h>` shim session, the vlibc `<string.h>` side session of M4.6 (`.claude/plans/m4-6-vlibc-string.md`: done, on
@@ -224,7 +230,6 @@ item 17); the row freeze stays parked (`internal/notes/s9.md`).
 | **S13 Deeper automatic folds** | the owner's row of 2026-12-08 ("a row of its own"): the fold on demand made recursive after Klose and Müller's fold rule, so that fewer written `CERASTES_FOLD`s are needed; an annotation-burden change, sized and costed at its planning (`internal/notes/s13.md`) |
 | **S14 Walks that keep their structure (magic wands)** | the owner's row of 2026-12-10 (question 571): a loop that walks a list or tree and keeps it, encoded with Viper's magic wands by an encoder rule (spiked at M4.5f3's planning: lists, trees, a leak row per wand); the port `push_all.c`, whose count must ride on the wand; the pinned `leak` of a kept walk (`internal/notes/s14.md`) |
 | **S15 `const` objects** | the owner's row of 2026-12-15 (question 580): what question 78 named and M4.6 does not build, on M4.6's read-only storage: `const` structure objects and members, `const` array members and compound literals, `&K` of a `const` global, `static const` scalars, `owns`/`owning` of a `const` place, pointer conversions that change qualifiers and a result that points into an argument (`strchr`); sized at its planning (`internal/notes/s15.md`) |
-| **S16 Three older holes** | the owner's answers of 2026-12-22 to three questions about defects older than the rows that found them, built in three lanes of one side session: **727** (unsound: a leak is not reported when a function without a body hands back a block beside an `owning` parameter of the same type; the dropped clause is kept in such a contract and proved at the returns of a function with a body: record 0055 item 3), **763** (a false `permission` in a loop beside a structure pointer that may be null: S11's null test at the receiver disjointness, record 0065 item 19d), **671** (wrong programs outside the suite that end in the internal check instead of `permission` after question 668's lend: record 0075 item 9) |
 | **S10 Security evaluation** | a Claude Mythos 5.2 agent evaluates the whole application, the analysis of pointers and memory management first; its findings are fixed in M4.8 or a session of their own. Candidate outside reference: Krebbers' C semantics (CH2O), whose example programs could be ported as tests (`internal/notes/references.md`) |
 | **M4.8 C parity close-out** | the VeriFast C differential set, the M4 mutation run (record 0067's check over the whole corpus), the Memory and ownership page complete, M4's acceptance, the deferred list for M8; the internal errors and false alarms of `internal/notes/m4.8.md`, to which its planning applies the consumer rule (the owner, question 499: "we are deferring too much to M4.8"); question 529 against CH2O's semantics of `<`; S10's fixes |
 
@@ -329,12 +334,13 @@ Also before M5 (owner, 2026-10-27, handoff §8 question 11): `mutate.py`'s class
 - A tutorial chapter on generic templates (record 0049 item 4): a template verified once, and one that falls back.
 
 **Sessions** (owner, 2026-10-20; designed in the M4.1 session, details in `internal/notes/m5.md`). The critical path
-is M5a → M5c → M5d → M5e → M5f → M5g; M5b needs the box and can run any time before M5g, best just before it.
+is M5a → M5c → M5d → M5e → M5f → M5g. M5b's fork half needs the box and runs beside M4; its pin move is M4's row 11
+(the owner, 2026-12-22, question 1001); upstream is merged once more before M5g only if G2 needs something from it.
 
 | Session | Scope |
 |---|---|
 | **M5a Eligibility** | the fail-closed checker on prototype IL; a verdict per template (eligible; each parameter opaque or integral; the first offending construct); a `cerastes-fe` listing (`--cerastes_generic`) with golden tests (`// golden-options:`); verification results unchanged |
-| **M5b EDG (box)** | fork commits: the first-declaration rule for `predicate`/`pure`; EDG diagnosing the error node series L leaves for a `decltype(p)` lambda parameter; the full box suites before the pin moves |
+| **M5b EDG (box)** | planned 2026-12-22 (`.claude/plans/m5b-edg-fork.md`; `internal/notes/m5b.md`): three fork sessions (likely four), no cerastes code: the upstream merge; fork commits Q (the first-declaration rule for `predicate`/`pure`) and R (EDG diagnosing the error a `decltype(p)` lambda parameter leaves); what later sessions owed to it (question 1000: preprocessing events, attribute-declarations, the `#if` diagnostic, spec-only routines in overload resolution); the box suites; a rehearsal that lists what the pin move changes |
 | **M5c Generic infrastructure and opaque `T`** | a generic Viper method per eligible template, verified even when never instantiated; an opaque `T` as an empty Viper domain (a tagged lint rule); VeriFast in Docker and the recorded outcomes of the six originals |
 | **M5d Integral `T`** | the limits as ghost formal arguments with VeriFast's linear constraints as `requires` (no axiom, no assume); every symbolic operation checked as signed with symbolic bounds |
 | **M5e Instances, call sites, fallback** | callers call each instance's method; one Silicon run holds the generic method and the instances; the driver decides per template and reports fallbacks as notes |

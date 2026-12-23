@@ -1,0 +1,116 @@
+33	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	22	7	internal check: well-formedness of the trusted contract of the allocation of a variable of type `int` whose address is taken
+33	postcondition.violated	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	22	7	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `int` whose address is taken
+34	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	22	7	internal check: well-formedness of the trusted contract of the allocation of a variable of type `int` whose address is taken
+34	postcondition.violated	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	22	7	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `int` whose address is taken
+39	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	23	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `int*` whose address is taken
+39	postcondition.violated	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	23	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `int*` whose address is taken
+40	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	23	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `int*` whose address is taken
+40	postcondition.violated	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	23	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `int*` whose address is taken
+45	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	24	15	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct cell`
+45	postcondition.violated	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	24	15	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct cell`
+46	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	24	15	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct cell`
+46	postcondition.violated	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	24	15	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct cell`
+47	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	24	15	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct cell`
+47	postcondition.violated	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	24	15	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct cell`
+48	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	24	15	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct cell`
+48	postcondition.violated	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	24	15	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct cell`
+54	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	14	7	internal check: well-formedness of the contract of `make`
+55	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	14	7	internal check: well-formedness of the contract of `make`
+56	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	14	7	internal check: well-formedness of the contract of `make`
+57	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	14	7	internal check: well-formedness of the contract of `make`
+58	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	14	12	internal check: well-formedness of the contract of `make`
+59	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	15	5	internal check: well-formedness of the contract of `make`
+60	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	14	7	internal check: well-formedness of the contract of `make`
+60	postcondition.violated	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	14	7	internal check: Silicon's own check of the postcondition of `make`
+61	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	14	7	internal check: well-formedness of the contract of `make`
+61	postcondition.violated	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	14	7	internal check: Silicon's own check of the postcondition of `make`
+62	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	14	12	internal check: well-formedness of the contract of `make`
+62	postcondition.violated	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	14	12	internal check: Silicon's own check of the postcondition of `make`
+63	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	16	5	internal check: well-formedness of the contract of `make`
+63	postcondition.violated	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	16	5	internal check: Silicon's own check of the postcondition of `make`
+64	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	17	5	internal check: well-formedness of the contract of `make`
+64	postcondition.violated	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	17	5	internal check: Silicon's own check of the postcondition of `make`
+65	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	18	5	internal check: well-formedness of the contract of `make`
+65	postcondition.violated	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	18	5	internal check: Silicon's own check of the postcondition of `make`
+83	call.precondition	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	22	7	internal check: Silicon's own check of the allocation of `x`
+84	call.precondition	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	23	8	internal check: Silicon's own check of the allocation of `c`
+85	call.precondition	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	24	15	internal check: Silicon's own check of the allocation of `v`
+86	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_member_free.c	22	9	writes `x` without owning it: a callee may have kept its object
+89	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_member_free.c	23	10	writes `c` without owning it: a callee may have kept its object
+94	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_member_free.c	24	20	writes `v.m` without owning it: the object it points to may have ended
+97	assert.failed	lifetime	tests/memory/negative/owning_param_nobody_route_member_free.c	24	26	uses the pointer after the object it points to may have ended
+99	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_member_free.c	24	26	writes `v.k` without owning it: the object it points to may have ended
+102	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_member_free.c	25	17	passes `&v`, which may point outside the structures this function holds
+103	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_member_free.c	25	17	calls `make`, which needs to own `c`, without owning it
+104	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_member_free.c	25	17	calls `make`, which needs to own `c`, without owning it
+105	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_member_free.c	25	17	calls `make`, which needs to own `c`, without owning it
+106	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_member_free.c	25	17	calls `make`, which needs to own `c`, without owning it
+107	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_member_free.c	25	17	calls `make`, which needs to own `c`, without owning it
+108	assert.failed	uninitialized	tests/memory/negative/owning_param_nobody_route_member_free.c	25	17	passes `&c` to `make`, whose parameter `p` needs `*p` to have a value; it may not have one here
+109	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_member_free.c	25	17	calls `make`, which needs to own `c`, without owning it
+110	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_member_free.c	25	17	calls `make`, which needs to own `c`, without owning it
+111	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_member_free.c	25	17	calls `make`, which needs to own `v`, without owning it
+112	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_member_free.c	25	17	calls `make`, which needs to own `v`, without owning it
+113	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_member_free.c	25	17	calls `make`, which needs to own `v`, without owning it
+114	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_member_free.c	25	17	calls `make`, which needs to own `v`, without owning it
+115	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_member_free.c	25	17	calls `make`, which needs to own `v`, without owning it
+116	assert.failed	uninitialized	tests/memory/negative/owning_param_nobody_route_member_free.c	25	17	passes `&v` to `make`, whose parameter `s` needs `v.m` to have a value; it may not have one here
+117	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_member_free.c	25	17	calls `make`, which needs to own `v`, without owning it
+118	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_member_free.c	25	17	calls `make`, which needs to own `v`, without owning it
+119	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_member_free.c	25	17	calls `make`, which needs to own `v`, without owning it
+120	assert.failed	uninitialized	tests/memory/negative/owning_param_nobody_route_member_free.c	25	17	passes `&v` to `make`, whose parameter `s` needs `v.k` to have a value; it may not have one here
+121	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_member_free.c	25	17	calls `make`, which needs to own `v`, without owning it
+122	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_member_free.c	25	17	calls `make`, which needs to own `v`, without owning it
+123	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_member_free.c	25	17	passes `c` to `make` twice, but one of the two places is to be owned and they may be the same object
+124	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_member_free.c	25	17	passes `c` to `make` twice, but one of the two places is to be owned and they may be the same object
+126	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_member_free.c	25	17	calls `make`, which needs to own `c`, without owning it
+127	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_member_free.c	25	17	calls `make`, which needs to own `c`, without owning it
+128	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_member_free.c	25	17	calls `make`, which needs to own `v`, without owning it
+129	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_member_free.c	25	17	calls `make`, which needs to own `v`, without owning it
+130	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_member_free.c	25	17	calls `make`, which needs to own `c`, without owning it
+131	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_member_free.c	25	17	calls `make`, which needs to own `v`, without owning it
+132	call.precondition	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	25	17	internal check: Silicon's own check of the precondition of `make`
+145	assert.failed	lifetime	tests/memory/negative/owning_param_nobody_route_member_free.c	25	17	uses the pointer after the object it points to may have ended
+147	assert.failed	null-dereference	tests/memory/negative/owning_param_nobody_route_member_free.c	26	8	dereferences `q`, which may be null
+148	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_member_free.c	26	8	reads `*q` without owning it: the object it points to may have ended, or `q` may be one past the end of its object
+149	assert.failed	uninitialized	tests/memory/negative/owning_param_nobody_route_member_free.c	26	8	`*q` may be read here before it is given a value
+152	assert.failed	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	26	7	frees `*q`, which may not point to an allocation
+153	assert.failed	invalid-free	tests/memory/negative/owning_param_nobody_route_member_free.c	26	7	frees `*q`, which may already be freed or may not be an allocation (a local, a global or a member)
+154	assert.failed	invalid-free	tests/memory/negative/owning_param_nobody_route_member_free.c	26	7	frees `*q`, which may not be the start of an allocation
+155	assert.failed	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	26	7	the liveness cell of a block is at slot -2
+156	assert.failed	invalid-free	tests/memory/negative/owning_param_nobody_route_member_free.c	26	7	frees `*q` while a pointer to it may still be in use elsewhere
+157	assert.failed	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	26	7	the lengths of a block
+158	assert.failed	invalid-free	tests/memory/negative/owning_param_nobody_route_member_free.c	26	7	frees `*q` without owning all of it: `**q` is not owned here
+159	assert.failed	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	26	7	the range of the value under its flag
+160	call.precondition	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	26	7	internal check: Silicon's own check of the precondition of `free`
+161	assert.failed	lifetime	tests/memory/negative/owning_param_nobody_route_member_free.c	27	7	uses `q` after the object it points to may have ended
+162	assert.failed	pointer-comparison	tests/memory/negative/owning_param_nobody_route_member_free.c	27	9	compares `q` and `&c`, which may point into different objects, one of them one past its end
+164	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_member_free.c	28	11	reads `v.k` without owning it: the object it points to may have ended
+165	assert.failed	uninitialized	tests/memory/negative/owning_param_nobody_route_member_free.c	28	11	`v.k` may be read here before it is given a value
+168	assert.failed	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	28	9	frees `v.k`, which may not point to an allocation
+169	assert.failed	invalid-free	tests/memory/negative/owning_param_nobody_route_member_free.c	28	9	frees `v.k`, which may already be freed or may not be an allocation (a local, a global or a member)
+170	assert.failed	invalid-free	tests/memory/negative/owning_param_nobody_route_member_free.c	28	9	frees `v.k`, which may not be the start of an allocation
+171	assert.failed	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	28	9	the liveness cell of a block is at slot -2
+172	assert.failed	invalid-free	tests/memory/negative/owning_param_nobody_route_member_free.c	28	9	frees `v.k` while a pointer to it may still be in use elsewhere
+173	assert.failed	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	28	9	the lengths of a block
+174	assert.failed	invalid-free	tests/memory/negative/owning_param_nobody_route_member_free.c	28	9	frees `v.k` without owning all of it: `*v.k` is not owned here
+175	assert.failed	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	28	9	the range of the value under its flag
+176	call.precondition	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	28	9	internal check: Silicon's own check of the precondition of `free`
+178	assert.failed	lifetime	tests/memory/negative/owning_param_nobody_route_member_free.c	30	1	the address of `v.m` may still be in use when its lifetime ends
+179	assert.failed	lifetime	tests/memory/negative/owning_param_nobody_route_member_free.c	30	1	the address of `v.k` may still be in use when its lifetime ends
+180	assert.failed	lifetime	tests/memory/negative/owning_param_nobody_route_member_free.c	30	1	the address of `v` may still be in use when its lifetime ends
+182	assert.failed	lifetime	tests/memory/negative/owning_param_nobody_route_member_free.c	30	1	the address of `c` may still be in use when its lifetime ends
+184	assert.failed	lifetime	tests/memory/negative/owning_param_nobody_route_member_free.c	30	1	the address of `x` may still be in use when its lifetime ends
+187	assert.failed	leak	tests/memory/negative/owning_param_nobody_route_member_free.c	30	1	`use` may return while it still owns an allocation that its `ensures` does not hand back
+193	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s16/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+194	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s16/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+199	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	14	7	internal check: well-formedness of the contract of `make (well-formedness)`
+200	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	14	7	internal check: well-formedness of the contract of `make (well-formedness)`
+201	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	14	7	internal check: well-formedness of the contract of `make (well-formedness)`
+202	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	14	7	internal check: well-formedness of the contract of `make (well-formedness)`
+203	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	14	7	internal check: well-formedness of the contract of `make (well-formedness)`
+204	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	14	7	internal check: well-formedness of the contract of `make (well-formedness)`
+205	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	14	7	internal check: well-formedness of the contract of `make (well-formedness)`
+206	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	14	7	internal check: well-formedness of the contract of `make (well-formedness)`
+207	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_member_free.c	14	7	internal check: well-formedness of the contract of `make (well-formedness)`
+215	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s16/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

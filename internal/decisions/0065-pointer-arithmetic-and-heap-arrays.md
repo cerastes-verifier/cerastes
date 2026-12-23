@@ -1181,6 +1181,46 @@ rest. One program gains a false alarm (`ptr_step_global_alias_loop_wrong.c`: a r
 block an owning global holds by an interior pointer). Fourteen of the fifteen change the same way on the tree before S11
 (compared in C23). None is a site of table T-A and none was fixed: `internal/notes/m4.8.md` and `m8.md`, "From S11".
 
+**Amended by S16 (2026-12-22, before code; question 763, the owner's answer (a)): 19b's last sentence, "What it does not",
+is lifted; its pin becomes the positive `tests/memory/heap_loop_null_root_receiver.c` (S16's plan, flip F1).**
+
+**19d. A null test on the other root in the receiver disjointness.** Wherever the value guard of a loop's place says that
+its receiver is not the receiver of a value place of **another** root O with the same field suffix, it reads `O != null ==>
+recv != recv_O`, O being that place's root. *The sites (table T-B of S16's plan;
+`internal/pending/s16/s1/il-analyst-b-report-1.md`):* `add_place`'s conjunct (a parameter's, a global's or a loaded root's
+place against an earlier one of another root) and the heap place's (a pointer local's place, 19a's cell place included,
+against every earlier value place that is not a local's cell). Unchanged: O a global's own address, an array or a local cell
+(never null); two places of one root; a conjunct that stands under the other place's own guard (the written sites' rows,
+which gain the test through the place's guard).
+*Sound because* the conjunct says only "the other place is not on this cell": where `O == null` every value place of O is
+off (its guard begins with `O != null` on the very expression the conjunct tests, a pointer local's entry ghost included,
+and is only ever conjoined: read site by site, table T-B), so no cell is held twice, and where `O != null` the conjunct is
+the old one; the place adds no permission (its amounts are what the function holds at the entry, and Silicon proves the
+invariant at the entry and at the back edge). *What it gives back:* an access of a cell in a loop while a structure pointer
+that comes before it (earlier in the order of the places: a parameter, a loaded root, a pointer local declared earlier;
+probes `g1`, `l3`) is null at the loop's entry.
+
+*The Viper it may change (V-B, what the build is held to).* New and base files have the same number of lines, and each
+changed line is its base line with `(O != null) ==> ` set in front of one or more conjuncts `(X != Y)` of two receivers, O
+the root of the other place; a conjunct null-tested in the base is unchanged. The conjunct may be the whole guard of a
+global's place, and a changed line may be any row that repeats the guard (an invariant, a back-edge row, a written site's
+row). The list is cut by rule from the base before the code (on this base 125 programs: 120 tests, 2 doc examples, 3 long
+tests; and 57 self-test cases; 9 programs and 2 cases in the form where an outcome could change; the other 116 text only by
+the axioms `member_inv` and `loc_nonnull`, which is inferred, not run).
+
+**As built (S16, session 1, 2026-12-22).** One helper, `apart_receivers`, at the two sites. **V-B held:** 106 programs (204
+files with both modes, 2,380 lines, 3,714 conjuncts) and 51 self-test cases, none outside the list cut before the code, no
+map changed, every line its base line with the test set in front of a conjunct (`recvtest_pairs.py`); every other program's
+Viper and every rejection byte for byte. The list was too wide by 19 programs and 6 cases: conjuncts against a local's cell,
+which stay bare (and one comparison a user wrote). Of the 106, 9 are in the form where an outcome could change; the other 97
+are text only. Every one keeps its `expect:` lines on both binaries, back to back, within 1.5 times and 10 s (S16's plan,
+§4). F1 (`heap_loop_null_root_receiver.c`) and six more programs of the shape verify, each a `permission` before: a cell, a
+`char`, a global and a loaded root beside a structure parameter that may be null, two such parameters, a pointer local under
+a user invariant (exit 3 before). Audit B passed (44 programs on the build, 33 of them wrong, none verified; for all 534 tested
+conjuncts of the 204 files the other place's guard begins with the tested root's null test). *Cost:* a maybe-null root beside
+an `int` array's range place in one loop can be slow (a program of the audit: 261 s, 27 s without the array; a false alarm
+before): `internal/notes/m8.md`.
+
 **20. Heap arrays of structures.** `malloc(n * sizeof(struct S))` and `calloc(n, sizeof(struct S))` for a
 structure whose leaves are scalars and pointers: the block part quantifies each leaf over the slots, with
 the member-length facts per slot (the shape of `alloc_arr_<struct>`, with the token, `0 <= n` and the flags

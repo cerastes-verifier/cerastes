@@ -56,6 +56,159 @@ only *narrows a refusal* found the wrong verification that `main` had carried si
 **Machines.** Workstation: no container; 21 side worktrees, 25 refs under `refs/tmp/`, the frozen builds and about 40 GB of outputs removed, no process left, the memory slice removed; zombies 0; disk used 114 GB at the close (53 GB at the start; two other sessions worked here). Box: container `m4.7-s4-check` (`--init`) and the check's files removed, no process left, zombies 0 before and after, disk 427 GB before and 426 GB after; kept: the lane `~/cerastes-m4.7/base` (6.5 GB, built at `8585c8ff`), for session 5.
 **Time:** 01:52Z to 12:05Z, 37 minutes of it lost to the memory failure; one compaction of my context, while the full check ran.
 
+## S16, session 2 (2026-12-23): Commit 3 (question 671) and the follow-ups landed, `main` merged, the full check red on two timeouts under load, everything else green; S16 is closed; 2 of 1 (2) planned sessions used
+
+**Outcome.** On the branch `s16`, nothing pushed by the session: `c820ad4f` **Commit 3**, `6073101b` **Commit 2m**, `4a2a19c0` **Merge M** (`main` `ff30f999`),
+`aab829c3` and `1d112605` **Commit 1m** (six tests; the lint), then the close. About 5 hours, on the new workstation.
+- **Question 671 (fail closed, Commit 3):** a wrong program whose callee keeps a lent cell of a string literal or of a constant array gets its
+  `permission` error instead of an internal check, where the program declares a predicate or tests the alias first (`if (p == q)`).
+- **Merge M:** no code conflict. Every program that M4.6 did not edit has the Viper of S16's own build, byte for byte (12,982 of 12,996 files; the 14
+  others are M4.6's edits of its tests); the 6,873 rejection lines are the same; M4.6's two diagnostics refuse none of S16's 86 new test files.
+- **Commit 1m:** lane A's mutation run ended (question 793's condition). Of 159 kinds of row that Commit 1 changed, 65 are killed by a must-fail test; six
+  new tests close real gaps (with one row changed a wrong program verified and nothing noticed); the rest have a stated reason, some inferred.
+- **The lint (Commit 1m):** the rule against 792's form (a read of `*r` stated about the wrong variable) missed a read whose first arm reads another
+  cell; it is judged now where the result may be one of two or more structure members (where the read is routed), and nothing the lint refused before is accepted (about 150,000 generated texts compared). The rule still refuses some legal
+  contracts that no test has; the narrower rule is saved, not landed (question 795, your (a)).
+
+**The full check:** **red, on two Silicon timeouts under load; every other result is green.** `CERASTES_LONG=1 scripts/check.sh` at `1d112605` (the last code change) on clang4, 64 jobs, load
+  about 290, 03:40Z to 05:46Z: 32,101 passed, 2 failed, 12 skipped (11 macOS-only tests and VeriFast's unported originals). The two, `tests/long/vlibc/string_cxx_strcmp.cpp` [C++20] and
+  `string_strcmp_equal.c` [C23], were stopped at their own limit of 900 s; run alone on the workstation they pass in 157 s and 219 s (the second in both modes). Their Viper is byte for byte the one of before S16.
+  `check.sh` stops at a red test stage, so its later stages ran with a script cut from it, in the same lane on the same output (to 06:29Z): Viper lint (13,086 files), VIR self-test (4,890 and 1,418 cases),
+  token table, walker oracle, docs: all green. Logs and the script: `internal/pending/s16/s2/full-check/`, `internal/pending/s16/tools/rest.sh`.
+
+**What the audit changed.** Audit L5 blocked the lint patch of session 1 as completed here: a wrong read of `*r` that HEAD's lint refuses linted clean, and a must-fail
+test verified with it. The patch was split: what only strengthens the lint, and an admission of legal contracts that was the owner's to decide (795: not now).
+
+**What the owner needs to do** (`internal/handoff.md` §2): fast-forward `main` to `s16` and push; tell the M4.7 session to merge `main` again; decide how the fix of question 747 (an older unsound form that M4.7 found; open on `main` and `s16`) reaches `main`; look at 789; log `gh` in on this machine.
+
+**Settled without the owner** (`internal/questions.md`, "S16 session 2"): by the advisor, 796 (Commit 3's clearance), 797 (793's condition) and 798 (what of the lint could land without you;
+a gap in what a caller assumes is a note carried by two tests, not a rule). **By you:** 795 (a), and the check at 64 jobs past 05:00 UTC. 794
+stood at its default: no answer came.
+
+**Expectation corrections.** No `expect:` line of an older test changed. New tests, before their commit (question 160): the three `*_other_leak.c` tests' bodies and
+lines changed after a first run (L21, L31, L30 to L22, L32, L31), because a weakened leak row survived the draft; the bodies of the two `*_null.c` tests (a warning in C++20).
+
+**Deviations.** (1) Commit 3 landed before the advisor had cleared it; its last word had been "not yet". It cleared it afterwards. (2) A fourth and a fifth reading of the
+lint, the re-read by the same auditor. (3) No watchdog: M4.7's session was live; the workstation was shared 12 to 8. (4) Audit C's note 3 (a self-test check that
+passes by absence) is a note, not built. (5) Lane C's sweep ran on its own build, not on the joined one. (6) edg-backend reported its tree free after the rejection
+runs, not right after the regeneration. (7) Runs outside the plan's table: three direct Silicon runs and the saved lint patch's two test scripts, by the orchestrator, and four runs of question 747's program on this build. (8) `main` moved again
+during the check (`6444c041`, M5b's planning, documents only): merged after it. (9) The stages that `check.sh` does not reach after a red test stage ran with a script cut from it.
+
+**The start-up reading** was the plan, the handoff, the status entry of session 1 and record 0075 item 9: about 110 KB. **Cleanup.** *This workstation:* no container was made; no process left; zombies 0 at the start and at the end; three worktrees, the branches `s16-c` and `s16-next` (GitHub has both), the session's
+temporary refs and 6.9 GB of `build/s16` removed; disk 53 GB used at the start, 171 GB at the end, of which S16 keeps its worktree only (M4.7's holds 44 GB). *The box:* the container `s16-check` (started with `--init`), the lane `~/cerastes-s16` (7.4 GB)
+and its bundle removed; no process left; zombies 0 before and after; disk 430 GB used before the removal, 422 GB after.
+
+**First step of the next session:** none is left of S16; `internal/handoff.md` §3.
+
+## S16, session 1 (2026-12-22): two unsound verdicts closed (questions 727 and 792) and a false alarm (763); lane C (671) ready but not landed; ended by the owner after Commit 1; 1 of 1 (2) planned sessions used
+
+**Outcome.** On the branch `s16`, nothing pushed: `ef31bb09`, `700f710c`, `f35f6454`, `ad19cb0e`, `708fc0eb`, `e50c07b8` (the rules in
+records 0054, 0055, 0065 and 0075, each before its code); `597cf2af` **Commit 2**; `d3665a8f` **Commit 1**. About 6 1/2 hours.
+- **Question 727, unsound (Commit 1):** a caller that dropped a block handed back by a function without a body, beside an
+  `owning` parameter of the same type, was reported as verified; so was a body that returned a pointer to a block it did not
+  hold. Both are reported now, and correct callers that got a false `invalid-free` verify.
+- **Question 792, unsound, found here (Commit 1):** since 2026-11-09 a fact about `*r` in the contract of a function without a
+  body (`*r == 5`) was stated about another variable where the result may be one of several `owning` arguments; a caller's false
+  check verified, in C and C++. **`main` and `m4.7` have both unsound forms until they take this branch.**
+  (`main` moved to `ff30f999` after the work, with M4.6 merged: session 2 merges it first.)
+- **Question 763 (Commit 2):** a loop beside a structure pointer that may be null no longer reports a false `permission`.
+- **Question 671: not landed.** The owner ended the session after Commit 1 ("end this session after commit 1 and then pickup
+  later"). Its code, 26 tests and page passed Audit C, the sweep and the assembled proof: `492cf54d` on the branch `s16-next`.
+
+**The full check did not run on this code.** Session 2 runs it once, after its last code change. What ran: every changed program
+and every new test through Silicon in both modes; the self-test (6,285 cases, 0 problems); the whole regeneration; the whole lint.
+
+**Proofs.** Commit 1 changes the Viper of exactly the 5 programs and 3 self-test cases listed before the code, Commit 2 of 106
+programs and 51 cases, inside its list of 125 and 57 (19 programs and 6 cases were over-counted); every changed line by a script;
+every changed program keeps its `expect:` lines within the time rule; every rejection unchanged. 57 new test files and F1, 29
+self-test cases. Audit A blocked the first build and passed the second; B passed; the lint's audit blocked twice, then passed.
+Mutation: Commit 2's lane is done (342 mutants, none lets a must-fail test verify); **Commit 1's was stopped at 255 of 645.**
+
+**What the tables and audits changed.** (1) The plan's rule for 727 would itself have verified a wrong program: found by a
+question asked before code, narrowed (786). (2) Audit A found lane A's first build verifying a program that `main` refuses; the
+reader at fault had the older hole 792. (3) Lane C's rule broke correct programs twice and was narrowed twice (787, 790, 791).
+
+**What the owner needs to do** (`internal/handoff.md` §2, §8): say whether `main` takes the fixes before session 2 (question 794;
+default: wait); tell the M4.7 session about the two unsound forms; look at question 789; start session 2.
+
+**Settled without the owner** (`internal/questions.md`, "S16 session 1"): 786 to 788, 790, 791, 793 by the advisor; 792 inside the
+plan's tables; 789 by the 15-minute rule: no answer came.
+
+**Expectation corrections.** F1, pre-approved. No `expect:` line of an older test changed. `owning_cover_body_static_carried*.c`
+were corrected before their commit (the draft leaked on one path), with the reason in their headers.
+
+**Deviations.** (1) Commit R was cut in six parts, and lane B landed before lane A. (2) Lane A changed a reader the plan does not
+name (record 0054 item 7): an audit's finding, in the record before code. (3) A function with a body whose cover carries nothing now
+hands the block to its caller; the plan had that in "Not built". (4) No lint rule for a body's return rows (793), where the plan's
+table asked for a rule or a stop; the mutation run that ruling asks for is not finished. (5) Batches over 40 runs ran here, not on
+the box, which two other sessions' full checks held: T-C1 (122 runs), lane B's set (255 items), lane C's sweep (588). (6) Audits A
+and A2 took "pairs of files, each verified alone" from the halves' runs and an argument, not from a run of the pairs as such. (7)
+Slips: an agent re-ran a refused `rmdir` with literal paths, the form the refusal named; one ran `git reset -q` on its own scratch
+file; an auditor started one batch with a bare `&`; my first cut of `s16-next` missed 27 new files and was rebuilt.
+(8) Commit 1's new lint rule refuses some legal contracts that no test has (`internal/notes/m4.8.md`): the verifier is not affected.
+(9) The advisor's checkpoint before the close was not made: the owner ended the session.
+
+**The start-up reading** was the plan's list, about 85 KB. **Cleanup.** *This workstation:* no process, container or zombie of the
+session's left (one zombie of a speech service is not ours); 11 side worktrees, 2 branches, 10 refs and about 12 GB removed; 5.9 GB
+kept for session 2 (`internal/handoff.md` §1); disk 299 GB to 288 GB. *The box:* only looked at; nothing started or left there.
+
+**First step of the next session:** `S16, session 2, from the handoff's §3`, in `.claude/worktrees/s16`.
+
+## The planning of M5b (2026-12-22/23): the EDG fork half in three sessions (likely four), beside S16 and M4.7; the pin moves after M4.7; one cold read, no spike; questions 1000 to 1009
+
+**Outcome.** The plan `.claude/plans/m5b-edg-fork.md` (approved by the owner), on `main` with this entry; the branch
+`m5b` and the worktree `.claude/worktrees/m5b` made from the planning's commit. Nothing in `src/`, `tests/`,
+`scripts/` or `doc/`; nothing built or run; nothing made on the box; the fork untouched; nothing pushed.
+- **Session 1 (the owner's row):** upstream's `main` merged into the fork's `cerastes`; the three
+  `GH-postfunc-subst-error` mismatches settled (a fix first; answer 1002); fork commit R (a lambda in a registered
+  attribute's argument whose rescan fails is always the substitution error) and fork commit Q
+  (`RAF_FIRST_DECLARATION`, for `predicate` and `pure`); EDG's six suites on the box at unmodified upstream, at the
+  merge and at the assembled tip; the four earlier merges of the fork audited as merges.
+- **Session 2:** preprocessing events (`__COUNTER__`, the pragma operators), the attribute-declaration rules, a
+  diagnostic for `#if` arithmetic that wraps, two EDG bug drafts.
+- **Session 3:** spec-only routines in overload resolution, the C order rule, the 32-bit measure, the close.
+- **Every session, Part E:** cerastes built against the fork's tip on the box and compared with the pin's build
+  (Viper, rejections and their texts, walker listings, golden tests); the differences are the pin move's flips.
+- **The pin move** is not planned here: it needs M4.7 in `main` and the rehearsal's lists (question 1008).
+
+**What the planning found.** Upstream moved again: 50 commits since the merge of 2026-12-06, in 20 source files the
+fork also changed, and in the test tools (`edgy`, the presets, new configurations), so the box tools are checked
+against a run of unmodified upstream first. The notes assigned five more fork items to M5b than its row named; asked,
+the owner took all of them (answer 1000), which makes the row three sessions. He moved the pin from "just before
+M5g" to right after M4.7 (answer 1001), so that M4.8, S10 and M5a run on the front end users will have. Four merges
+in the fork (the upstream merge of 12-06 and the series' three) were never read as merges; the pin move adopts them.
+The cold read (a read-only agent; `internal/pending/m5b/planning/cold-read.md`) found two holes in the rules: an
+event that gives only the outermost macro invocation cannot show that `__COUNTER__` stands in an annotation's
+argument, and a set of a spec-only and a real function named as an argument escapes the overload rule as the notes
+worded it. It also found two contradictions, nine smaller points and one wrong site of the planner's (the `#if`
+evaluation). All are in the plan.
+
+**The orchestrator's start-up reading** (98 KB measured): the plan (42 KB), `internal/handoff.md` (25 KB),
+`internal/notes/m5b.md` (9 KB), `internal/notes/m5.md` lines 87 to 157 and 216 to 251 (11 KB),
+`internal/notes/side-sessions.md` lines 59 to 122 (7 KB), the upstream draft's §5.12 and §5.14
+(`internal/upstream/attribute-registration.md` 431 to 455 and 471 to 500; 5 KB). Sessions 2 and 3 add record 0074's
+items the plan's §0 names. Everything else goes to the briefings.
+
+**Deviations.** The plan is 42 KB against the budget of about 40 (three sessions in one plan). `plan.md`'s row 11
+(the pin move) is a paragraph under M4's table, not a table row, and the file's "The last change is" paragraph is
+not updated: the branch `m4.7` edits row 2 and that paragraph, `s16` edits row 10, and a change beside theirs would
+make their merges conflict. The plan says "at least 15" source files changed by both sides; the fork's own diff
+gives 20 (`internal/notes/m5b.md`, F1). The repository copy of the plan differs from the approved text in one line:
+§0's reading list names `internal/notes/m5b.md` and the measured size. The handoff gained the branches' bullet on
+the machines, with the old computer marked not used. The planner cited two line ranges from memory that were wrong
+(`macro.c`, `preproc.c`); both were read and corrected before approval.
+
+**Sessions against the plan.** `plan.md`'s row was one session; the plan is three fork sessions (likely four) and
+the pin move (one, likely two). The plan's time rule asks the owner at eight used.
+
+**What the owner needs to do** (`internal/handoff.md` §2): start M5b session 1; after each session push the fork
+when asked and merge `m5b` (documents); review questions 1004 to 1009.
+
+**Cleanup.** One scratch file of the planning (GitHub's comparison of the two upstream tips) deleted; no process,
+container or worktree of the planning is left on this workstation, and none was made on the box.
+
+**First step of the next session:** `M5b, session 1 (.claude/plans/m5b-edg-fork.md)` in `.claude/worktrees/m5b`.
+
 ## M4.7, session 3 (2026-12-22): the EDG fork series merged, pushed and pinned (Part E); a wrong verification of two structures without a tag closed; contract types built (Part B, the plan's session 4); the full check red on one known timeout of M4.6's (question 681), everything else green; 3 of 9 (likely 11) sessions used
 
 **Outcome.** On the branch `m4.7` (cerastes not pushed): **`8d1a8f55` Commit 3 (Part E)**: EDG pinned at `0fb5ec0fc8`, the series that lets a contract

@@ -1803,8 +1803,8 @@ enum class StaticRefusal
     Unclear     // (C): an output atom of `f` could be the local or a part of it and the cover cannot say so
 };
 StaticRefusal static_refused_on(const Function& f, const Global& s);
-// (B) alone: the closure of an owning field, or a written `owns_block`, below an output `owns` atom of `f` that the implicit atom of `s` can cover: the lowering never gives
-// such a block (record 0055 item 3), which is sound only for a function whose body still holds it.
+// (B) alone: the closure of an owning field, or a written `owns_block`, below an output `owns` atom of `f` that the implicit atom of `s` can cover.  Where the covering atom carries
+// such a block the lowering does not give it (record 0055 item 3, "Amended by S16"), which is sound only for a function whose body still holds it; the refusal does not ask who carries.
 bool static_can_hide_block(const Function& f, const Global& s);
 // (C) alone, the allow-list: the first output atom of `f` whose pointee type is the type of `s` or of a sub-object of it and which is reached through a load, is a range
 // atom, or does not have every sub-object of that type covered by the implicit atom of `s`; null when none.  "The type" here reads any two integer types of one width as

@@ -235,8 +235,10 @@ nothing is written about a value.
      local brings a block: its address is in other hands, which may write it while they hold the atom, and in another
      unit nothing proves the clause (question 725, the owner's (a)). (B) Whether or not it brings one, its atom can
      cover an output atom of the method without a body itself, whose contract hands over a block under that output
-     (`owns(*r) && owns_block(*r)`, or an owning field of `*r`): the lowering drops the block of a covered output, and
-     a method without a body has no return at which it would be reported. (C) **An output atom of the method could be
+     (`owns(*r) && owns_block(*r)`, or an owning field of `*r`): the lowering drops the block of an output that an atom
+     carrying the block covers, and a method without a body has no return at which it would be reported. (Since S16 it drops no
+     other: record 0055 item 3, "Amended by S16". Where the local's atom carries no block the clause now stands, so there the
+     refusal is wider than it must be; it is kept, fail closed, M8.) (C) **An output atom of the method could be
      the local or a part of it, and the cover cannot say so**, stated as an allow-list: for each output atom of the
      method whose pointee type is the type of the local or of any sub-object of it (at any depth, elements of arrays
      included), the atom is reached through no load, and `cov_of` lists every sub-object of that type (the whole

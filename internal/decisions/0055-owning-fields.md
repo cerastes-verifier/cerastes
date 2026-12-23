@@ -188,6 +188,96 @@ keeps raw storage out of the profile. cerastes checks raw storage (0047).
      return and is reported (a false alarm for that rare shape; recorded for the owner, handoff question 194). The
      caller of a function that returns `&s` neither receives nor frees `r->q`'s block: the static owner keeps it, and
      `main` may end holding it.
+     **Amended by S16 (2026-12-22, before code; question 727; the owner's answer 781, both sides; question 786).** The
+     reason above holds only where the covering atom carries the block, so the clause is dropped only there.
+     *Why the paragraph above was not enough.* The drop also reached covers whose implicit atom has **no** closure: an
+     `owning` parameter of type `int **` holds the cell `*p`, not a block, and a `static` whose field is not `owning` holds
+     the field's cell only. There nobody received the block and nobody reported it. For a function without a body the caller
+     that dropped it was reported as verified (question 727); a body whose result pointed to a block it did not hold verified
+     too (S16's probes `b1`, `b1o`, `st2`), so a second file that only declares it could free that block. The plan's first
+     form of this amendment (`!cov ==> <the clause>` for every cover) still let a wrong program verify (on hand-edited
+     Viper; no build had the form): a caller that frees the block only where the result is not its own cell (probe `p2`).
+     *The rule.* Let b be the block site under an output `owns` atom o. Each term of `cov_of(o)` is an implicit atom j (for a
+     leaf cover: j and one leaf l). **j carries b** iff the `ensures` holds a block site b' of the same place, that is b' =
+     (j's root, j's path, then l's path, then b's steps after o's path), whose guards are exactly j's own guards followed by
+     the null test of each pointer loaded on the way, its own last: the shape `close_source` writes, and the only one it lets
+     a user's clause take in its place. b' is identified positively from the `ensures` sites, never from the type; any other
+     site is no carrier. C is the disjunction of the carrying terms.
+     - *C empty* (no term carries b): b is an ordinary block site. The contract states the clause as written, the return
+       rows prove it under the site's guard, the leak row exempts it. A body under such a cover therefore hands the block to
+       its caller, whose contract carries the clause (`b2`, `b3`, `st1`: `leak` before); the false alarm of the paragraph
+       above stays for a carried cover only.
+     - *C not empty, a function with a verified body:* where every term carries b the conjunct stays `true` (the first
+       build's cost, 170 s for two calls in one caller, was the callers') and the leak row exempts nothing, as before (a
+       verified body has C or a null pointer there: the false alarm above, pinned by `owning_field_cover_fresh_leak.c`; since M4.7 by `owning_field_cover_static_leak.c`);
+       else the conjunct is `!C ==> <the clause>` and the leak row exempts the site under `<the site's guard> && !C`. **The
+       site's return rows** (it holds the block; it is apart from every other `ensures` site and atom) stand under `<the
+       site's guard> && !C`, where they stood under `false`. The mixed case is reached by a leaf cover over a structure with
+       one owning and one plain leaf of the result's type; it has its own pairs of tests, and two calls of such a function in
+       one caller take about 40 s (hand-edited Viper, one run, against 24 s; the rows of 170 s above do not come back).
+     - *C not empty, no verified body:* the conjunct is `!C ==> <the clause>`. On this base a contract whose `owning`
+       parameter carries fails its own pairwise row unless its `requires` rules the cover out (`requires(p == NULL)`: a pair of
+       tests; for a mixed cover, that the owning member is null, with its tie); the wider consumer is M4.7's handed-out
+       `static`, record 0076 item 8, at its Merge M.
+     - *A user's block clause on the covering place in another shape:* where j closes, the closure pass refuses it; where j
+       has no closure it is no carrier, both clauses stand, and the pair is reported by the pairwise row of a contract
+       without a body, or at a body's return on the paths where the result is the covered object. Such a body verifies today
+       because the drop hid the pair (fail closed; M8).
+     *Sound.* Each block is accounted for once. Where C holds it travels with the carrier's own clause b' (back to the caller
+     for an `owning` parameter, kept by the owner of a `static`) and b gives nothing. Where C does not hold: a contract
+     without a body states the clause, so the caller holds a token its leak row sees; a body whose contract states it proves
+     at each return that it holds the block and hands it over (rows, exemption and conjunct under the one condition `<the
+     site's guard> && !C`); a body whose conjunct stays `true` is held to the rows and exempts nothing, so a verified one has
+     C or a null pointer there, and its callers, who receive nothing, lose nothing. Across two files, for a cover the
+     declaration can see (an `owning` parameter's): a verified body has at each return C (and the carrier's own rows) or the
+     clause's facts, and the declaring file assumes exactly that. A `static` local's cover seen from another file is question
+     726's; for a `static` whose field is not `owning` the body now proves the clause (`st2`: `permission` at its return) and
+     the declaration sees the same empty C, so that pair of files is closed (`st2`, `st2d`). No `inhale`, no axiom, no new
+     kind of row.
+     *The read of a covered place (0054 item 7), amended with this rule (Audit A of S16, finding 1; unsound before the fix).* A
+     read of `*r` in the `ensures`, after an output atom that a structure's leaves can cover, is routed through the covering
+     leaf. The first build of this rule kept the older routing, which stood under the **whole** cover but chose among the
+     structures' leaves only: where a cell (an `owning int **p`, a `static int *g`) covers beside a structure with two leaves
+     of the result's type, the clause named the structure's last leaf instead of `*r`, so a caller that freed that plain
+     member and dropped the block of `*r` verified (`z1_two_params_route.c`; no commit had it). *The rule:* the routing stands
+     under the condition of the terms it chooses among, the structure atoms' leaf terms (each with its atom's guards), and
+     under no other; where a cell covers, and where nothing covers, the read is the direct one. A cover of leaf terms only
+     keeps its text. The same holds for every read of `*r` in the `ensures` (a value fact as well as the clause's pointer and
+     its null test: for value facts the older routing was unsound before S16 too, see 0054 item 7), and the contract's
+     conjunct, the return rows and the leak row then name one pointer in every case.
+     *Where **two** cells cover beside such a structure* a contract that reads `*r` now ends in its own internal check (exit 3,
+     fail closed): the direct read is unframed under two cells, as it is for two cells alone; before S16 that contract was
+     well formed and stated the wrong place (probe `w4_two_cells_struct.c`; M8).
+     *Sites* (table T-A, `internal/pending/s16/s1/il-analyst-a-report-1.md` §2, §5): `closure_cover` gives C and whether a
+     term does not carry; its three readers are the contract's conjunct, the leak row's exemption and `block_returns`' guard.
+     C is stated in the method's postcondition and at the return; `block_atom` returns before the conjunct in the other
+     modes. The other readers of `cov_of` drop no block and are unchanged (read, not attacked: `m8.md`).
+     *Unchanged:* the pairwise row of a contract without a body does not stand under `!C`, so a contract with an owning field
+     on both the parameter's and the result's structure fails its own check, as before (fail closed; pinned by
+     `tests/memory/negative/owning_param_nobody_wf_two_fields.c`). Two `owning` parameters that can each cover one result end
+     in the contract's internal check, as before (fail closed; M8).
+     *The Viper it may change (V-A):* (1) a function without a body with such a site: its postcondition (no program of the
+     suite); (2) a function with a body and such a site: five tests in both modes and three self-test cases, each a `static`
+     structure with an owning field (every term carries), so only the site's return rows change, `false` becoming
+     `<guard> && !C`. A changed program outside the list is classified by the same kinds and listed; one whose `expect:` line
+     would change is a stop (answer 781).
+     **As built (S16, session 1).** `closure_cover` gives C and whether a term does not carry, from the terms `cov_of`
+     lists; the carrier is found by `carries_block` and `closure_shape` among the `ensures` block sites. **V-A held
+     exactly:** the five tests (both modes, 182 lines, 13 for each return: the separation from the covering atom's own
+     cell too) and the three self-test cases, no map changed, every `expect:` line kept, within 1.5 times and 10 s; every
+     other program's Viper and every rejection byte for byte. 42 new tests, 19 self-test cases. *Two builds:* Audit A
+     found the first one's clause naming a structure's last leaf where a cell covered (unsound; "The read of a covered
+     place" above), and the same routing unsound for value facts on the code before S16 (0054 item 7, question 792); the
+     second build closes both and leaves the first one's text of every other program unchanged; Audit A's second round
+     passed (68 runs, no wrong program verified). *Cost* (one machine under other load, minima of three): two calls of a
+     function without a body on real cells 34 s, of a mixed cover 32 to 39 s; **three calls on real cells 121 s**, against
+     40 s for the same three calls where nothing can cover (question 789: the test is parked, `m8.md`). *The lint* holds
+     the assumed text of a method without a body: the clause of a carried block stands under exactly `!C`
+     (`lint_cover_guards`) and a routed read under exactly its own leaf terms (`lint_routed_reads`, which the text of 0054
+     item 7 before S16 fails). A body's return rows have no rule (question 793): with `C` or `false` in the place of `!C`
+     they would let a wrong body verify, and a must-fail test for each kind of carrier notices it
+     (`owning_cover_body_carried_freed.c`, `owning_cover_body_static_carried_freed.c`,
+     `owning_cover_mixed_body_interior.c`).
 
 4. **Stores to an owning field through a pointer** (`p->q = x`, `p->t.q = x`, `(*pp)->q = x`, inside an expression
    too; amends 0043 item 9).

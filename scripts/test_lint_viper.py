@@ -39566,5 +39566,649 @@ class ReadOnlyComputedUseTests(unittest.TestCase):
                 self.assertTrue(any(self.WHY in p and f".vpr:{n}:" in p for p in self.problems(name, "\n".join(lines))))
 
 
+S16_DATA = Path(__file__).resolve().parent / "testdata" / "s16"
+
+
+class S16ConditionalPointerTests(unittest.TestCase):
+    """S16 (question 727; record 0055 item 3, "Amended by S16"): a bodiless method's block clause under `!C` holds the well-formedness of a leaf cover's `*r`, a CONDITIONAL pointer (record 0054 item 7), which the printer
+    writes `(c?a:b) == null` and `block_of(c?a:b)` (a function's whole argument has no parentheses of its own).  `testdata/s16/cond_wf.vpr` is the lowering's own Viper of `owning_cover_mixed_nobody.c` (C23)."""
+
+    WHAT = "the pointer's well-formedness is not written as the emitter writes it"
+
+    def setUp(self):
+        self.text = (S16_DATA / "cond_wf.vpr").read_text(encoding="utf-8")
+        self.map = (S16_DATA / "cond_wf.vpr.map").read_text(encoding="utf-8")
+        lines = self.text.split("\n")
+        self.n = next(i for i, l in enumerate(lines, start=1) if l.lstrip().startswith("ensures") and "offset_of(((res == " in l)
+        line = lines[self.n - 1]
+        start = line.index("offset_of(((res == ") + len("offset_of(")
+        self.t = line[start:lv._group_end(line, start - 1)]
+
+    def problems(self, text):
+        return lv.lint_vpr(text, self.map, "cond_wf.vpr", "cond_wf.vpr.map")
+
+    def wf(self, t):
+        return f"(({t}) == null) || (((({t}) == loc(block_of({t}), offset_of({t}))) && (0 <= offset_of({t}))) && (offset_of({t}) <= len(block_of({t}))))"
+
+    def test_the_lowerings_clause_is_clean_and_was_refused_without_the_argument_reading(self):
+        self.assertIn(self.wf(self.t), self.text.split("\n")[self.n - 1])
+        self.assertEqual(self.problems(self.text), [])
+        with mock.patch.object(lv, "_paren_conditional_args", lambda exact: exact):
+            probs = self.problems(self.text)
+        self.assertTrue([p for p in probs if f":{self.n}: " in p and self.WHAT in p], probs)
+
+    def test_a_regrouped_well_formedness_of_the_conditional_pointer_is_refused(self):
+        t = self.t
+        regrouped = f"((({t}) == null) || (({t}) == loc(block_of({t}), offset_of({t})))) && ((0 <= offset_of({t})) && (offset_of({t}) <= len(block_of({t}))))"
+        outer = f"((({t}) == null) || ((({t}) == loc(block_of({t}), offset_of({t}))) && (0 <= offset_of({t})))) && (offset_of({t}) <= len(block_of({t})))"
+        for label, new in (("the offsets of a null pointer", regrouped), ("the upper bound of a null pointer", outer)):
+            with self.subTest(label):
+                lines = self.text.split("\n")
+                lines[self.n - 1] = lines[self.n - 1].replace(self.wf(t), new, 1)
+                probs = self.problems("\n".join(lines))
+                self.assertTrue([p for p in probs if f":{self.n}: " in p and self.WHAT in p], (label, probs))
+
+    def test_only_an_argument_with_its_own_conditional_is_read_again(self):
+        self.assertEqual(lv._paren_conditional_args("block_of(c?a:b)"), "block_of((c?a:b))")
+        self.assertEqual(lv._paren_conditional_args("offset_of((c?a:b))"), "offset_of((c?a:b))")
+        self.assertEqual(lv._paren_conditional_args("block_of(loc((c?a:b),0))"), "block_of(loc((c?a:b),0))")
+        self.assertEqual(lv._paren_conditional_args("len(block_of(x))==offset_of(c?offset_of(d?e:f):g)"), "len(block_of(x))==offset_of((c?offset_of((d?e:f)):g))")
+
+
+class S16ReturnShareSumTests(unittest.TestCase):
+    """S16: a body that returns under two static covers gives back `(perm(..) - ((none + T1) + T2)) / (..)` of an output amount, each `T` a `((C) ? amt_N : none)`: the shares its implicit atoms keep, no lend of a held
+    group (an older false refusal of `lint_held_lends`, found by lane A's self-test case `s16a_body_two_atoms`).  `testdata/s16/share_sum.vpr` is the lowering's own Viper of a program with two `static` structures."""
+
+    WHAT = "the method holds no group"
+
+    def setUp(self):
+        self.text = (S16_DATA / "share_sum.vpr").read_text(encoding="utf-8")
+        self.map = (S16_DATA / "share_sum.vpr.map").read_text(encoding="utf-8")
+        self.at = [n for n, l in enumerate(self.text.split("\n"), start=1) if "- ((none + ((" in l and "? amt_0 : none)) + ((" in l]
+
+    def problems(self, text):
+        return lv.lint_vpr(text, self.map, "share_sum.vpr", "share_sum.vpr.map")
+
+    def test_the_lowerings_returns_are_clean_and_were_refused_without_the_share_reading(self):
+        self.assertEqual(len(self.at), 2)
+        self.assertEqual(self.problems(self.text), [])
+        with mock.patch.object(lv, "_lend_share_sum", lambda group, place, amts: False):
+            probs = self.problems(self.text)
+        for n in self.at:
+            self.assertTrue([p for p in probs if f":{n}: " in p and self.WHAT in p], (n, probs))
+
+    def test_a_held_groups_term_in_the_sum_is_still_refused(self):
+        for n in self.at:
+            for k in (0, 1):
+                with self.subTest(line=n, share=k):
+                    lines = self.text.split("\n")
+                    self.assertIn(f"? amt_{k} : none)", lines[n - 1])
+                    lines[n - 1] = lines[n - 1].replace(f"? amt_{k} : none)", "? (write / 2) : none)", 1)
+                    probs = self.problems("\n".join(lines))
+                    self.assertTrue([p for p in probs if f":{n}: " in p and "Amended in session 9" in p], probs)
+
+    def test_a_sum_in_another_form_is_refused(self):
+        """Audit L, finding 3: each of these was refused by the base lint (with the lowering's own line) and clean under a reading of the sum's shape alone."""
+        a, b = "? amt_0 : none)", "? amt_1 : none)"
+        forms = {"`+` for the `-`": lambda l: l.replace("lv) - ((none + ", "lv) + ((none + ", 1),
+                 "a condition `true`": lambda l: l.replace("((lvloc(block_of(res)) == lvloc(block_of(loc(GB_pick__s__0(), 0)))) " + a, "((true) " + a, 1),
+                 "a nested arm": lambda l: l.replace(b, "? (write / 2) : (false) " + b, 1),
+                 "an amount the method has not": lambda l: l.replace(b, "? amt_7 : none)", 1),
+                 "another place": lambda l: l.replace("(lvloc(block_of(res)) == lvloc(block_of(loc(GB_pick__s__0(), 0))))", "(lvloc(block_of(res.v_ptr_int)) == lvloc(block_of(loc(GB_pick__s__0(), 0))))", 1),
+                 "another base": lambda l: l.replace("((none + ", "((write + ", 1),
+                 "a subtraction inside": lambda l: l.replace(a + ") + ((", a + ") - ((", 1),
+                 "no quotient": lambda l: l.replace(")) / (0 + ", ")) * (0 + ", 1)}
+        for n in self.at:
+            for label, change in forms.items():
+                with self.subTest(line=n, form=label):
+                    lines = self.text.split("\n")
+                    changed = change(lines[n - 1])
+                    self.assertNotEqual(changed, lines[n - 1])
+                    lines[n - 1] = changed
+                    probs = self.problems("\n".join(lines))
+                    self.assertTrue([p for p in probs if f":{n}: " in p and self.WHAT in p], probs)
+
+    def test_only_a_left_nested_sum_of_shares_from_none_is_one(self):
+        eq = lambda e: f"lvloc(block_of(res)) == lvloc(block_of({e}))"
+        a, b = f"(({eq('x')}) ? amt_0 : none)", f"(((!(p_p__0 == null)) && ({eq('p_p__0')})) ? amt_1 : none)"
+        amts = frozenset(("amt_0", "amt_1"))
+        one = lambda group: lv._lend_share_sum(group, "res", amts)
+        for yes in (f"(none + {a})", f"(none + {b})", f"((none + {a}) + {b})"):
+            self.assertTrue(one(yes), yes)
+        for no in (a, f"({a} + {b})", f"(none + (none + {a}))", f"((none + {a}) - {b})", f"(none + (({eq('x')}) ? (write / 2) : none))", f"(none + (({eq('x')}) ? amt_0 : write))", f"(none + {a}) + {b}",
+                   f"(none + ((({eq('x')}) ? amt_0 : none) + amt_1))", "(none + ((x == y) ? amt_0 : none))", "(none + (x ? amt_0 : none))", "(none + ((true) ? amt_0 : none))",
+                   f"(none + (({eq('x')}) ? amt_2 : none))", f"(none + ((({eq('x')}) && (p_c__0 == 0)) ? amt_0 : none))", f"(none + ((((k != 0) ? 1 : 0) != 0) && ({eq('x')}) ? amt_0 : none))",
+                   f"(none + ((lvloc(block_of(x)) == lvloc(block_of(res))) ? amt_0 : none))", f"(none + (({eq('x')} || (k == 0)) ? amt_0 : none))"):
+            self.assertFalse(one(no), no)
+        self.assertEqual(lv._held_lend_line(f"  out_0 := ((perm(lvloc(block_of(res)).lv) - ((none + {a}) + {b})) / (0 + 1))", [], [], amts), (None, []))
+        # no amount of the method: the sum is no share sum, and a chain of terms the method has no group for
+        self.assertTrue(lv._held_lend_line(f"  out_0 := ((perm(lvloc(block_of(res)).lv) - ((none + {a}) + {b})) / (0 + 1))", [], [])[1])
+
+
+class StaticShareSumTests(unittest.TestCase):
+    """Merge M: S16's share sum (`_lend_share_sum`, the shape) where a term tests the address of a `static` local keeps what record 0076 item 8 asks of it (`_held_static_shares_ok`): an `out_<n> :=` line, and each such
+    term with the amount of that local's atom, each local once.  A parameter's term beside it, and a term under its atom's guard, stay the shape's alone."""
+
+    STATICS = frozenset({"GB_f__a__0", "GB_f__b__1"})
+    CARRIED = {("l", "loc(GB_f__a__0(), 0)"): "amt_0", ("l", "loc(GB_f__b__1(), 0)"): "amt_1"}
+    AMTS = frozenset({"amt_0", "amt_1", "amt_2"})
+
+    def term(self, at, amt, guard=""):
+        test = f"lvloc(block_of(res)) == lvloc(block_of({at}))"
+        return f"(({guard} && ({test})) ? {amt} : none)" if guard else f"(({test}) ? {amt} : none)"
+
+    def why(self, *terms, target="out_0"):
+        group = "none"
+        for t in terms:
+            group = f"({group} + {t})"
+        return lv._held_lend_line(f"  {target} := ((perm(lvloc(block_of(res)).lv) - {group}) / (0 + 1))", [], [], self.AMTS, self.CARRIED, self.STATICS)[1]
+
+    def setUp(self):
+        self.a = self.term("loc(GB_f__a__0(), 0)", "amt_0")
+        self.b = self.term("loc(GB_f__b__1(), 0)", "amt_1")
+        self.p = self.term("p_p__0", "amt_2", "(!(p_p__0 == null))")
+
+    def test_the_lowerings_sums_are_accepted(self):
+        for what, terms in (("two locals", (self.a, self.b)), ("a local and a parameter", (self.a, self.p)), ("a guarded local", (self.term("loc(GB_f__a__0(), 0)", "amt_0", "(!(res == null))"), self.b))):
+            with self.subTest(what):
+                self.assertEqual(self.why(*terms), [])
+
+    def test_a_term_of_a_static_local_is_that_locals_atom_once_on_the_output_amount(self):
+        other = self.b.replace("amt_1", "amt_0")
+        unheld = self.term("loc(GB_f__c__2(), 0)", "amt_1")
+        statics = self.STATICS | {"GB_f__c__2"}
+        for what, terms, target in (("one local twice", (self.a, self.a), "out_0"), ("the other local's amount", (self.a, other), "out_0"),
+                                    ("beside a parameter, another amount", (self.a.replace("amt_0", "amt_2"), self.p), "out_0"), ("outside the output amount", (self.a, self.b), "t__0")):
+            with self.subTest(what):
+                self.assertTrue(any("the method holds no group" in w for w in self.why(*terms, target=target)), what)
+                # the shape alone accepts each: the condition on a `static` local's term is what refuses it
+                with mock.patch.object(lv, "_held_static_shares_ok", lambda code, end, place, carried, statics: True):
+                    self.assertEqual(self.why(*terms, target=target), [])
+        with self.subTest("a local whose atom the method does not carry"):
+            with mock.patch.object(self, "STATICS", statics):
+                self.assertTrue(any("the method holds no group" in w for w in self.why(self.a, unheld)))
+
+
+class S16CoverGuardTests(unittest.TestCase):
+    """S16 (question 727; record 0055 item 3, "Amended by S16"): in a method without a body, the block clause that a carrier of the `ensures` hands over where the output object's cover holds stands directly under `!(C)`.
+    `testdata/s16/carried.vpr` (`owning_param_nobody_carried.c`), `cond_wf.vpr` (the mixed leaf cover, `owning_cover_mixed_nobody.c`) and `uncarried.vpr` (`owning_param_nobody_free.c`: no carrier, the clause as
+    written) are the lowering's own Viper (C23).  `positive` and `false` make `owning_param_nobody_carried_drop.c` verify (Silicon), so a lowering with either would report a leaking program as verified."""
+
+    FRAGMENT = "does not stand directly under"
+    FILES = ("carried", "cond_wf")
+
+    def pair(self, name):
+        return (S16_DATA / f"{name}.vpr").read_text(encoding="utf-8"), (S16_DATA / f"{name}.vpr.map").read_text(encoding="utf-8")
+
+    def problems(self, name, text):
+        return lv.lint_vpr(text, self.pair(name)[1], f"{name}.vpr", f"{name}.vpr.map")
+
+    COVERS = {"carried": "(!(p_p__0 == null)) && (p_p__0 == res)", "cond_wf": "res == loc(member(p_s__0, 0), 0)"}
+
+    def site(self, name):
+        """(line, the antecedent `(!(C)) ==> ` directly above the carried block clause (the one not above the cells' permissions), C)."""
+        c = self.COVERS[name]
+        ante = f"(!({c})) ==> "
+        found = [(n, ante) for n, line in enumerate(self.pair(name)[0].split("\n"), start=1) if line.lstrip().startswith("ensures")
+                 for m in re.finditer(re.escape(ante), line) if not line[m.end():].lstrip("(").startswith("none < out_")]
+        self.assertEqual(len(found), 1, name)
+        return found[0][0], ante, c
+
+    def mutant(self, name, new_antecedent):
+        n, ante, c = self.site(name)
+        lines = self.pair(name)[0].split("\n")
+        at = [m.start() for m in re.finditer(re.escape(ante), lines[n - 1]) if not lines[n - 1][m.end():].lstrip("(").startswith("none < out_")][0]
+        lines[n - 1] = lines[n - 1][:at] + new_antecedent(c) + lines[n - 1][at + len(ante):]
+        return n, "\n".join(lines)
+
+    def test_the_lowerings_clauses_are_clean(self):
+        for name in self.FILES + ("uncarried",):
+            with self.subTest(name):
+                self.assertEqual(self.problems(name, self.pair(name)[0]), [])
+
+    def test_a_carried_clause_without_its_cover_or_under_another_is_refused(self):
+        for name in self.FILES:
+            for label, ante in (("dropped", lambda c: ""), ("the cover in place of its negation", lambda c: f"({c}) ==> "), ("false", lambda c: "(false) ==> "), ("another cover", lambda c: "(!(res == null)) ==> ")):
+                with self.subTest(name=name, form=label):
+                    n, text = self.mutant(name, ante)
+                    self.assertTrue([p for p in self.problems(name, text) if f":{n}: " in p and self.FRAGMENT in p], label)
+                    with mock.patch.object(lv, "lint_cover_guards", lambda src, decls, add: None):
+                        self.assertFalse([p for p in self.problems(name, text) if self.FRAGMENT in p])
+
+    def carried_line(self, change):
+        """`carried.vpr` with `change` applied to its line that holds the carried block clause."""
+        n, _ante, _c = self.site("carried")
+        lines = self.pair("carried")[0].split("\n")
+        changed = change(lines[n - 1])
+        self.assertNotEqual(changed, lines[n - 1])
+        lines[n - 1] = changed
+        return n, "\n".join(lines)
+
+    def refused(self, text, n, fragment, name="carried"):
+        probs = self.problems(name, text)
+        self.assertTrue([p for p in probs if f":{n}: " in p and fragment in p], (fragment, [p[:300] for p in probs]))
+
+    def test_a_negation_that_is_not_of_the_whole_cover_is_refused(self):
+        """Audit L, finding 1: each makes the must-fail twin `owning_param_nobody_carried_drop` verify, and `norm_viper` reads each as the lowering's guard."""
+        ungrouped = "(!(!(p_p__0 == null)) && (p_p__0 == res)) ==> "
+        regrouped = "(!(!((p_p__0 == null) && (p_p__0 == res)))) ==> "
+        for label, ante in (("ungrouped", ungrouped), ("regrouped", regrouped)):
+            with self.subTest(label):
+                n, text = self.mutant("carried", lambda c, ante=ante: ante)
+                self.refused(text, n, self.FRAGMENT)
+        # each of the two readings carries one of the two: the whole negation the first, the exact comparison the second
+        n, text = self.mutant("carried", lambda c: ungrouped)
+        with mock.patch.object(lv, "_cover_negated", lambda a: a[1:] if a.startswith("!") else None):
+            self.assertFalse([p for p in self.problems("carried", text) if f":{n}: " in p and self.FRAGMENT in p])
+        n, text = self.mutant("carried", lambda c: regrouped)
+        with mock.patch.object(lv, "_cover_key", lambda parts: sorted(lv.norm_viper(p) for p in parts)):
+            self.assertFalse([p for p in self.problems("carried", text) if f":{n}: " in p and self.FRAGMENT in p])
+
+    def test_a_second_block_clause_is_refused(self):
+        """Audit L, finding 2: the block twice is an inconsistent state, so every check after the call passes."""
+        p = "loc(member(res, 0), 0).v_ptr_int"
+        c = self.COVERS["carried"]
+        second = lambda clause: lambda line: f"  ensures ({line[len('  ensures '):]}) && ((!({p} == null)) ==> {clause})"
+        token = lambda q: f"acc(loc(block_of({q}), (-1)).tok)"
+        for label, clause, fragment in (("the same spelling", token(p), "a second block clause"), ("respelled", token("loc(member(res, 0), (0)).v_ptr_int"), "a second block clause"),
+                                        ("under the cover", f"(({c}) ==> {token(p)})", "a second block clause"), ("under the right guard", f"((!({c})) ==> {token(p)})", "a second block clause"),
+                                        ("inside a conditional", f"(({c}) ? {token(p)} : true)", "accessibilities of a block's token"),
+                                        ("with an amount", f"acc(loc(block_of({p}), (-1)).tok, write)", "accessibilities of a block's token"),
+                                        ("a pointer that is no place", token("loc(member(res, 0), 0 + 0).v_ptr_int"), "is not a place"),
+                                        ("an element", token("loc(res, 1).v_ptr_int"), "is not a place")):
+            with self.subTest(label):
+                n, text = self.carried_line(second(clause))
+                self.refused(text, n, fragment)
+                with mock.patch.object(lv, "lint_cover_guards", lambda src, decls, add: None):
+                    self.assertFalse([p for p in self.problems("carried", text) if fragment in p])
+
+    def test_what_the_rule_cannot_read_is_refused(self):
+        n, text = self.carried_line(lambda line: f"{line} && true || false")
+        self.refused(text, n, "cannot read this `ensures`")
+        n, text = self.carried_line(lambda line: line.replace("(p_p__0 == res)", "(p_p__0 == res) && (p_p__0 != res)", 1))
+        self.refused(text, n, "cover `")
+        lines = self.pair("cond_wf")[0].split("\n")
+        old = "(!((res == loc(member(p_s__0, 0), 0)) || (res == loc(member(p_s__0, 1), 0)))) ==> "
+        at = next(i for i, line in enumerate(lines) if old in line)
+        lines[at] = lines[at].replace(old, "(!(res == loc(member(p_s__0, 0), 0)) || (res == loc(member(p_s__0, 1), 0))) ==> ", 1)
+        self.refused("\n".join(lines), at + 1, "is not written as the lowering writes it", "cond_wf")
+
+    def test_the_covers_terms_and_the_guard_of_a_partial_and_a_full_carrier(self):
+        tok = lambda p: f"(({p} != null) && acc(loc(block_of({p}), (-1)).tok))"
+        guard = "(!(p_s__0 == null))"
+        e0, e1, q = "(res == loc(member(p_s__0, 0), 0))", "(res == loc(member(p_s__0, 1), 0))", "(p_q__1 == res)"
+        cover = f"((({q}) || ({guard} && ({e0} || {e1}))) || (p_u__2 == res))"
+        cells = f"(!{cover}) ==> (acc(res.v_ptr_int) && acc(lvloc(block_of(res)).lv, out_0))"
+        carrier = lambda place: f"(!({place} == null)) ==> ({tok(place)})"
+        block = lambda c: f"(!(res.v_ptr_int == null)) ==> ((!{c}) ==> ({tok('res.v_ptr_int')}))"
+        found = lambda places, c: [w for _n, w in lv.cover_guard_problems(list(enumerate([cells] + [carrier(x) for x in places] + [block(c)], start=1)))]
+        leaf0 = "loc(member(p_s__0, 0), 0).v_ptr_int"
+        # one term of a guarded structure's leaves carries: C is that term alone, under the structure's null test
+        self.assertEqual(found([leaf0], f"({guard} && {e0})"), [])
+        self.assertEqual(len(found([leaf0], f"({guard} && ({e0} || {e1}))")), 1)
+        self.assertEqual(len(found([leaf0], e0)), 1)
+        self.assertEqual(len(found([leaf0], f"((!(p_t__3 == null)) && {e0})")), 1)
+        # two of four: the left-nested `||` the lowering writes, in either order
+        self.assertEqual(found(["p_q__1.v_ptr_int", leaf0], f"(({q}) || ({guard} && {e0}))"), [])
+        self.assertEqual(found(["p_q__1.v_ptr_int", leaf0], f"(({guard} && {e0}) || ({q}))"), [])
+        self.assertEqual(len(found(["p_q__1.v_ptr_int", leaf0], f"({q})")), 1)
+        # every term carries: C is the cover as the object's permissions print it
+        every = ["p_q__1.v_ptr_int", leaf0, "loc(member(p_s__0, 1), 0).v_ptr_int", "p_u__2.v_ptr_int"]
+        self.assertEqual(found(every, cover), [])
+        self.assertEqual(len(found(every, f"(({q}) || (p_u__2 == res))")), 1)
+
+    def test_a_carried_clause_under_more_than_its_null_test_and_the_cover_is_refused(self):
+        """Audit L2, finding 2: under `(false)` above the cover the caller receives nothing and the drop is not reported."""
+        p = "loc(member(res, 0), 0).v_ptr_int"
+        c = self.COVERS["carried"]
+        nt = f"(!({p} == null)) ==> "
+        for label, above in (("false above", f"(false) ==> ({nt}"), ("the cover above", f"({c}) ==> ({nt}"), ("another pointer's null test", "(!(p_p__0 == null)) ==> ("),
+                             ("a null test and false", f"((!({p} == null)) && false) ==> (")):
+            with self.subTest(label):
+                if label.startswith(("false above", "the cover")):
+                    n, text = self.carried_line(lambda line: line.replace(nt, above, 1) + ")")
+                else:
+                    n, text = self.carried_line(lambda line: line.replace(nt, above[:-1], 1))
+                self.refused(text, n, "does not stand directly under `!(C)` below its own null test")
+                with mock.patch.object(lv, "_carried_under_more", lambda chain, pointer: False):
+                    self.assertFalse([x for x in self.problems("carried", text) if "does not stand directly under" in x])
+
+    def test_a_carrier_respelled_or_stated_twice_is_refused(self):
+        """Audit L2, finding 3: with the carrier's null test respelled the rule saw no carrier, judged nothing, and `(false)` above the carried clause verified."""
+        e = "loc(member(p_p__0, 0), 0).v_ptr_int"
+        own = f"(!({e} == null)) ==> "
+        lines = self.pair("carried")[0].split("\n")
+        at = next(i for i, line in enumerate(lines) if line.lstrip().startswith("ensures (!(p_p__0 == null)) ==> (") and own in line)
+        def changed(old, new):
+            self.assertIn(old, lines[at])
+            return "\n".join(lines[:at] + [lines[at].replace(old, new, 1)] + lines[at + 1:])
+        for label, old, new in (("`!=`", own, f"({e} != null) ==> "), ("`null == X`", own, f"(!(null == {e})) ==> "), ("false", own, "(false) ==> "),
+                                ("the outer guard respelled", "ensures (!(p_p__0 == null)) ==> (", "ensures (p_p__0 != null) ==> (")):
+            with self.subTest(label):
+                text = changed(old, new)
+                self.refused(text, at + 1, "the pointer of a covering place, stands under a condition that is no null test")
+                with mock.patch.object(lv, "_carrier_clause_problems", lambda blocks, terms: []):
+                    self.assertFalse([x for x in self.problems("carried", text) if "covering place" in x])
+        tok = lambda x: f"(({x} != null) && acc(loc(block_of({x}), (-1)).tok))"
+        cells = "(!(p == res)) ==> (acc(res.v_t) && acc(lvloc(block_of(res)).lv, out_0))"
+        clause = f"(!(res.v_t == null)) ==> ((!(p == res)) ==> ({tok('res.v_t')}))"
+        carrier = f"(!(p == null)) ==> ((!(p.v_t == null)) ==> ({tok('p.v_t')}))"
+        found = [w for _n, w in lv.cover_guard_problems(list(enumerate([cells, carrier, carrier, clause], start=1)))]
+        self.assertEqual(len(found), 1)
+        self.assertIn("a second block clause of `p.v_t`, the pointer of a covering place", found[0])
+        with mock.patch.object(lv, "_carrier_clause_problems", lambda blocks, terms: []):
+            self.assertEqual(lv.cover_guard_problems(list(enumerate([cells, carrier, carrier, clause], start=1))), [])
+
+    def test_two_covers_are_refused(self):
+        a = "(!(p_p__0 == res)) ==> (acc(res.v_int) && acc(lvloc(block_of(res)).lv, out_0))"
+        b = "(!(p_q__1 == res)) ==> (acc(res.v_int) && acc(lvloc(block_of(res)).lv, out_1))"
+        self.assertEqual(lv.cover_guard_problems([(1, a), (2, a)]), [])
+        self.assertIn("two different covers", lv.cover_guard_problems([(1, a), (2, b)])[0][1])
+
+    def test_only_a_clause_with_a_carrier_is_judged(self):
+        tok = lambda p: f"(({p} != null) && acc(loc(block_of({p}), (-1)).tok))"
+        cells = "(!(p == res)) ==> (acc(res.v_t) && acc(lvloc(block_of(res)).lv, out_0))"
+        clause = f"(!(res.v_t == null)) ==> ({tok('res.v_t')})"
+        carrier = f"(!(p == null)) ==> ((!(p.v_t == null)) ==> ({tok('p.v_t')}))"
+        refused = lambda clauses: [w for _n, w in lv.cover_guard_problems(list(enumerate(clauses, start=1)))]
+        self.assertEqual(len(refused([cells, carrier, clause])), 1)
+        self.assertEqual(refused([cells, carrier, f"(!(res.v_t == null)) ==> ((!(p == res)) ==> ({tok('res.v_t')}))"]), [])
+        # no carrier: the clause is an ordinary one (`int **`, the drop is reported)
+        self.assertEqual(refused([cells, clause]), [])
+        # the carrier's place under a condition that is no null test is refused (the lowering writes none), and a clause of another place is no carrier
+        self.assertEqual(len(refused([cells, f"(k != 0) ==> ({carrier})", clause])), 1)
+        self.assertEqual(refused([cells, f"(!(p.v_u == null)) ==> ({tok('p.v_u')})", clause]), [])
+        # no cover on the output object: nothing to judge
+        self.assertEqual(refused([carrier, clause]), [])
+
+
+class S16RoutedReadTests(unittest.TestCase):
+    """S16 (record 0055 item 3, "The read of a covered place"; decision 0054 item 7): the read of `*r` in an `ensures` is routed over the covering structures' leaves under the leaf terms' own condition.  `testdata/s16/route_*.vpr`
+    are the lowering's own Viper (C23): `_first` of the session's first build, which put the whole cover in the condition (a cell's term in it: the wrong fact of the program verified, the lint was clean), the others of the
+    build that routes under the leaf terms (`route_cell`: a parameter's structure beside a cell; `route_two`: two parameters' structures; `route_leak`, `route_mixed`: a pointer-valued `*r`, read inside `block_of` and
+    `offset_of`; `route_body`: a `static` structure in a method with a body)."""
+
+    CLEAN = ("route_cell", "route_two", "route_leak", "route_body", "route_mixed", "cond_wf", "share_sum")
+    FIRST = ("route_cell_first", "route_two_first", "route_leak_first", "route_member_first")
+
+    def pair(self, name):
+        return (S16_DATA / f"{name}.vpr").read_text(encoding="utf-8"), (S16_DATA / f"{name}.vpr.map").read_text(encoding="utf-8")
+
+    def problems(self, name, text):
+        return lv.lint_vpr(text, self.pair(name)[1], f"{name}.vpr", f"{name}.vpr.map")
+
+    def lines(self, name):
+        return [n for n, l in enumerate(self.pair(name)[0].split("\n"), start=1) if l.startswith("  ensures ") and " ? ((res == loc(member(" in l]
+
+    def test_the_lowerings_routed_reads_are_clean(self):
+        for name in self.CLEAN:
+            with self.subTest(name):
+                self.assertTrue(self.lines(name))
+                self.assertEqual(self.problems(name, self.pair(name)[0]), [])
+
+    def test_the_first_builds_texts_are_refused(self):
+        for name in self.FIRST:
+            with self.subTest(name):
+                probs = self.problems(name, self.pair(name)[0])
+                self.assertTrue([p for p in probs if "a routed read of `*r` stands under" in p and int(p.split(":")[1]) in self.lines(name)], [p[:200] for p in probs])
+                with mock.patch.object(lv, "lint_routed_reads", lambda src, decls, add: None):
+                    self.assertEqual(self.problems(name, self.pair(name)[0]), [])
+
+    def mutant(self, name, old, new):
+        """Every `old` of `name`'s routed line replaced by `new`."""
+        n = self.lines(name)[-1]
+        lines = self.pair(name)[0].split("\n")
+        at = lines[n - 1].index(" ? ((res == loc(member(")
+        self.assertIn(old, lines[n - 1][:at], "the condition of the first routed read")
+        cond = lv._route_conditionals(lines[n - 1])
+        cond = next(c for _q, c, a, b in cond if b.startswith("res.v_") and lv._split_conditional(a) is not None)
+        self.assertIn(old, cond)
+        before = f"({cond}) ? ((res == "
+        self.assertIn(before, lines[n - 1])
+        lines[n - 1] = lines[n - 1].replace(before, f"({cond.replace(old, new, 1)}) ? ((res == ")
+        return n, "\n".join(lines)
+
+    def assert_refused(self, name, n, text, fragment="a routed read of `*r`"):
+        probs = self.problems(name, text)
+        self.assertTrue([p for p in probs if f":{n}: " in p and fragment in p], (fragment, [p[:250] for p in probs]))
+        with mock.patch.object(lv, "lint_routed_reads", lambda src, decls, add: None):
+            self.assertFalse([p for p in self.problems(name, text) if "routed read" in p])
+
+    def test_a_cells_term_a_missing_leaf_and_another_null_test_are_refused(self):
+        a, b = "(res == loc(member(p_s__1, 0), 0))", "(res == loc(member(p_s__1, 1), 0))"
+        guard = "(!(p_s__1 == null)) && "
+        cell = "((!(p_p__0 == null)) && (p_p__0 == res))"
+        both = f"({a} || {b})"
+        for label, old, new in (("a cell's term added", guard + both, f"{cell} || ({guard}{both})"),
+                                ("a leaf's term missing", both, a),
+                                ("another structure's null test", "(!(p_s__1 == null))", "(!(p_p__0 == null))"),
+                                ("a leaf of another structure", b, "(res == loc(member(p_p__0, 1), 0))"),
+                                ("no null test", guard, ""),
+                                ("a second guard", guard, f"{guard}(p_k__2 != 0) && "),
+                                ("the cell's equality among the leaves", both, f"({a} || {b} || (p_p__0 == res))")):
+            with self.subTest(label):
+                n, text = self.mutant("route_cell", old, new)
+                self.assert_refused("route_cell", n, text)
+        s, t = "((!(p_s__1 == null)) && (res == loc(member(p_s__1, 0), 0)))", "((!(p_t__2 == null)) && (res == loc(member(p_t__2, 0), 0)))"
+        for label, old, new in (("another structure's null test", "(!(p_t__2 == null))", "(!(p_s__1 == null))"), ("a structure's term missing", f"{s} || {t}", s),
+                                ("a leaf twice", t, f"{t} || {t}")):
+            with self.subTest(label):
+                n, text = self.mutant("route_two", old, new)
+                self.assert_refused("route_two", n, text)
+
+    def test_the_condition_is_the_leaf_disjuncts_of_the_objects_cover(self):
+        """A parameter's structure that the contract owns without a null guard has none in the condition either, so the null test is pinned by the cover, not by the shape."""
+        n, text = self.mutant("route_cell", "(!(p_s__1 == null)) && ", "")
+        with mock.patch.object(lv, "_route_cover", lambda clauses: lv._cover_disjuncts("(res == loc(member(p_s__1, 0), 0)) || (res == loc(member(p_s__1, 1), 0))")):
+            self.assertFalse([p for p in self.problems("route_cell", text) if "routed read" in p])
+        self.assert_refused("route_cell", n, text, "which is not the condition of the leaf terms")
+
+    def test_a_chain_collapsed_to_one_leaf_is_refused(self):
+        """Audit L2, finding 1: a then-arm that is no conditional was not judged, and the collapsed read verified a wrong fact of `*r`.  `collapsed.vpr` is the lowering's own Viper of that wrong program, `collapsed_wrong.vpr`
+        with the chain replaced by its last leaf."""
+        right, wrong = self.pair("collapsed")[0], self.pair("collapsed_wrong")[0]
+        self.assertEqual(self.problems("collapsed", right), [])
+        differ = [n for n, (a, b) in enumerate(zip(right.split("\n"), wrong.split("\n")), start=1) if a != b]
+        self.assertEqual(len(differ), 1)
+        self.assert_refused("collapsed_wrong", differ[0], wrong, "are the same leaves")
+        x, y, cell = "loc(member(p_s__1, 0), 0)", "loc(member(p_s__1, 1), 0)", "(p_p__0 == res)"
+        leaves = f"(!(p_s__1 == null)) && ((res == {x}) || (res == {y}))"
+        cover = lv._cover_disjuncts(f"{cell} || ({leaves})")
+        read = lambda c, then, other="res.v_int": f"(({c}) ? {then} : {other}) == 5"
+        for label, text in (("the last leaf", read(leaves, f"{y}.v_int")), ("the first leaf", read(leaves, f"{x}.v_int")), ("the whole cover, the first build's condition", read(f"{cell} || ({leaves})", f"{y}.v_int")),
+                            ("no leaf condition", read("true", f"{y}.v_int")), ("a chain inside a sum", read(leaves, f"(0 + ((res == {x}) ? {x}.v_int : {y}.v_int))"))):
+            with self.subTest(label):
+                self.assertTrue(lv.routed_read_problems(text, cover), text)
+        # a chain of no link is right where the cover has that one leaf
+        one = f"res == {x}"
+        self.assertEqual(lv.routed_read_problems(read(one, f"{x}.v_int"), lv._cover_disjuncts(f"{cell} || ({one})")), [])
+
+    def test_every_conditional_over_the_read_of_res_is_a_routed_read(self):
+        """Audit L3, finding 1: a then-arm that read no leaf was not judged.  `then_cell.vpr` is `collapsed.vpr` with the caller's check changed by hand to `c == 5`, `then_cell_wrong.vpr` the same with the chain replaced
+        by the read of the parameter's cell: Silicon reports the check in the first and verifies the second."""
+        right, wrong = self.pair("then_cell")[0], self.pair("then_cell_wrong")[0]
+        self.assertEqual(self.problems("then_cell", right), [])
+        differ = [n for n, (a, b) in enumerate(zip(right.split("\n"), wrong.split("\n")), start=1) if a != b]
+        self.assertEqual(len(differ), 1)
+        self.assert_refused("then_cell_wrong", differ[0], wrong, "which is no chain")
+        with mock.patch.object(lv, "_route_cover_leaves", lambda cover: 1):
+            self.assertEqual(self.problems("then_cell_wrong", wrong), [])
+        x, y = "loc(member(p_s__1, 0), 0)", "loc(member(p_s__1, 1), 0)"
+        one = lv._cover_disjuncts(f"(p_p__0 == res) || (res == {x})")
+        two = lv._cover_disjuncts(f"(p_p__0 == res) || (res == {x}) || (res == {y})")
+        guarded = lv._cover_disjuncts(f"(!(p_s__1 == null)) && ((res == {x}) || (res == {y}))")
+        cell = lv._cover_disjuncts("(!(p_p__0 == null)) && (p_p__0 == res)")
+        # where the leaf terms name two leaves or more, one disjunct each or one for both, the read of `res` is routed whatever the other arm reads
+        for then in ("p_p__0.v_int", "6", f"({x}).v_int", "loc(member(p_s__1, 0),0).v_int", "(true) ? p_p__0.v_int : p_p__0.v_int"):
+            for over in (two, guarded):
+                with self.subTest(then, over=over):
+                    self.assertTrue(lv.routed_read_problems(f"(((res == {x})) ? {then} : res.v_int) == 5", over))
+        # another last arm than the read of `res` is no routed read
+        self.assertEqual(lv.routed_read_problems("((p_c__2 != 0) ? p_p__0.v_int : 0) == 5", two), [])
+        # where no leaf covers the result, or one does, the read of `*r` is `res.f` itself and `c ? x : *r` is the user's
+        for over in (None, cell, one):
+            for then in ("p_p__0.v_int", "6"):
+                self.assertEqual(lv.routed_read_problems(f"((p_c__2 != 0) ? {then} : res.v_int) == 5", over), [])
+
+    def test_the_shape_of_the_chain(self):
+        g = "(!(p_s__0 == null))"
+        x, y, z = ("loc(member(p_s__0, 0), 0)", "loc(member(p_s__0, 1), 0)", "loc(member(loc(member(p_s__0, 2), 0), 0), 0)")
+        cond = f"{g} && (((res == {x}) || (res == {y})) || (res == {z}))"
+        chain = f"((res == {x}) ? {x}.v_int : ((res == {y}) ? {y}.v_int : {z}.v_int))"
+        cover = lv._cover_disjuncts(f"(p_q__1 == res) || ({cond})")
+        read = lambda c, ch, other="res.v_int": f"(({c}) ? {ch} : {other}) == 5"
+        clean = lambda text, over=cover: lv.routed_read_problems(text, over) == []
+        self.assertTrue(clean(read(cond, chain)))
+        # a routed pointer as the whole argument of a function has no parentheses of its own
+        self.assertTrue(clean(f"len(block_of(({cond}) ? {chain} : res.v_int)) == 1"))
+        for label, text in (("a leaf twice", read(cond, chain.replace(f"{y}.v_int", f"{x}.v_int").replace(f"(res == {y})", f"(res == {x})"))),
+                            ("another leaf's value", read(cond, chain.replace(f": {z}.v_int", f": {x}.v_int"))),
+                            ("another field", read(cond, chain.replace(f": {z}.v_int", f": {z}.d_int"))),
+                            ("no leaf at the end", read(cond, chain.replace(f": {z}.v_int", ": res.v_int"))),
+                            ("a chain link whose value is another leaf's", read(cond, chain.replace(f"{y}.v_int : ", f"{x}.v_int : "))),
+                            ("a chain outside a routed read", f"{chain} == 5"), ("a routed read over another read", read(cond, chain, "0")),
+                            ("a condition that is no disjunction of equalities", read("true", chain)),
+                            ("a chain that picks on something else", read(cond, f"((p_k__2 != 0) ? {x}.v_int : {z}.v_int)"))):
+            with self.subTest(label):
+                self.assertFalse(clean(text), text)
+        self.assertFalse(clean(read(cond, chain), None))
+        # a `static` structure's leaves stand under no guard
+        s0, s1 = "loc(member(loc(GB_f__s__0(), 0), 0), 0)", "loc(member(loc(GB_f__s__0(), 0), 1), 0)"
+        static = f"(res == {s0}) || (res == {s1})"
+        picked = f"((res == {s0}) ? {s0}.v_int : {s1}.v_int)"
+        self.assertTrue(clean(read(static, picked), lv._cover_disjuncts(static)))
+        self.assertFalse(clean(read(f"(!(loc(GB_f__s__0(), 0) == null)) && ({static})", picked), lv._cover_disjuncts(static)))
+        # no conditional on a leaf: a user's conditional on `*r` is no routed read
+        self.assertTrue(clean("((p_c__0 != 0) ? (res.v_int == 1) : (res.v_int == 2))", None))
+
+
+class S16RoutedReadLeafCountTests(unittest.TestCase):
+    """S16, Audit L3 finding 1 and Audit L5: the lowering routes a read of `*r` where two or more leaves cover the result, and under one writes `res.f` itself.  `testdata/s16/one_leaf.vpr` is its own Viper of
+    `(c ? 1 : *r) == 5` beside a parameter's structure with one leaf of the result's type."""
+
+    def pair(self):
+        return (S16_DATA / "one_leaf.vpr").read_text(encoding="utf-8"), (S16_DATA / "one_leaf.vpr.map").read_text(encoding="utf-8")
+
+    def test_a_users_conditional_over_the_read_is_clean_under_one_covering_leaf(self):
+        text, map_text = self.pair()
+        self.assertIn("? 1 : res.v_int) == 5", text)
+        self.assertEqual(lv.lint_vpr(text, map_text, "one_leaf.vpr", "one_leaf.vpr.map"), [])
+        with mock.patch.object(lv, "_route_cover_leaves", lambda cover: 2):
+            self.assertTrue([p for p in lv.lint_vpr(text, map_text, "one_leaf.vpr", "one_leaf.vpr.map") if "which is no chain" in p])
+
+    def test_a_conditional_that_picks_on_res_is_judged_where_it_reads_no_leaf(self):
+        """Audit L5, finding 2: cells on both sides of a condition on `res`, under no covering leaf."""
+        text = "((p_c__2 != 0) ? ((res == p_p__1) ? p_p__1.v_int : p_q__2.v_int) : res.v_int) == 5"
+        for over in (None, lv._cover_disjuncts("(!(p_p__1 == null)) && (p_p__1 == res)")):
+            with self.subTest(over=over):
+                self.assertTrue([p for p in lv.routed_read_problems(text, over) if "which is no chain" in p])
+
+    def test_a_members_framing_read_stays_refused(self):
+        """Admitting a contract's read of a member that may be the result (`s->a`) is a later decision: its text, and the framing of another member in the place of `*r`, are refused."""
+        x, y = "loc(member(p_s__0, 0), 0)", "loc(member(p_s__0, 1), 0)"
+        g = "(!(p_s__0 == null))"
+        cover = lv._cover_disjuncts(f"{g} && ((res == {x}) || (res == {y}))")
+        for over in (None, cover):
+            for text in (f"((res == {x}) ? {x}.v_int : 0) == 5", f"({g} ? {y}.v_int : ((res == {y}) ? {y}.v_int : 0)) == 5"):
+                with self.subTest(text, over=over):
+                    self.assertTrue([p for p in lv.routed_read_problems(text, over) if "outside a routed read" in p])
+
+
+class S16EmptySplitTests(unittest.TestCase):
+    """S16 (question 671's lane): the lowering writes an empty case split `if (a == p) { }` of an argument against a parameter between a holder's rows and its call; the lend/hold rule read it as a branch and refused the rows
+    and the call.  `testdata/s16/ro_split.vpr` (`heldgroup_alias_reads_holder_callee.c`) and `ro_split_wrong.vpr` (its twin) are the lowering's own Viper (C23)."""
+
+    WINDOW = "rows of a read-only block's group stand at a `return`"
+    FILES = ("ro_split", "ro_split_wrong")
+
+    def pair(self, name):
+        return (S16_DATA / f"{name}.vpr").read_text(encoding="utf-8"), (S16_DATA / f"{name}.vpr.map").read_text(encoding="utf-8")
+
+    def problems(self, name, text):
+        return lv.lint_vpr(text, self.pair(name)[1], f"{name}.vpr", f"{name}.vpr.map")
+
+    def split(self, name):
+        found = [n for n, line in enumerate(self.pair(name)[0].split("\n"), start=1) if line.strip() == "if (v_p__0 == p_p__0) { }"]
+        self.assertEqual(len(found), 1, name)
+        return found[0]
+
+    def test_the_lowerings_split_is_no_branch(self):
+        for name in self.FILES:
+            with self.subTest(name):
+                self.split(name)
+                self.assertEqual(self.problems(name, self.pair(name)[0]), [])
+                with mock.patch.object(lv, "ro_empty_split", lambda code, refs: False):
+                    self.assertTrue([p for p in self.problems(name, self.pair(name)[0]) if self.WINDOW in p])
+
+    def test_any_other_if_between_the_rows_and_the_call_is_refused(self):
+        for name in self.FILES:
+            n = self.split(name)
+            for label, line in (("a body", "if (v_p__0 == p_p__0) { assert false }"), ("a body that assumes nothing", "if (v_p__0 == p_p__0) { assert true }"), ("a condition `true`", "if (true) { }"),
+                                ("`null`", "if (v_p__0 == null) { }"), ("`!=`", "if (v_p__0 != p_p__0) { }"), ("an `Int`", "if (t__0 == t__0) { }"), ("an undeclared name", "if (v_q__9 == p_p__0) { }"),
+                                ("an expression", "if (lvloc(block_of(v_p__0)) == lvloc(block_of(p_p__0))) { }")):
+                with self.subTest(name=name, form=label):
+                    lines = self.pair(name)[0].split("\n")
+                    lines[n - 1] = lines[n - 1].replace("if (v_p__0 == p_p__0) { }", line)
+                    self.assertTrue([p for p in self.problems(name, "\n".join(lines)) if self.WINDOW in p], label)
+
+    def test_the_shape_of_an_empty_split(self):
+        refs = {"v_p__0", "p_p__0", "res"}
+        for yes in ("    if (v_p__0 == p_p__0) { }", "if (res == v_p__0) { }"):
+            self.assertTrue(lv.ro_empty_split(yes, refs), yes)
+        for no in ("if (v_p__0 == p_p__0) {", "if (v_p__0 == p_p__0) { x := 1 }", "if (v_p__0 == p_p__0) { } else { }", "while (v_p__0 == p_p__0) { }", "if (v_p__0 == p_p__0) { } assert false",
+                   "if (v_p__0 == p_p__0 && false) { }", "if (v_p__0 == amt_0) { }", "if ((v_p__0) == p_p__0) { }", "if (v_p__0.v_int == p_p__0) { }"):
+            self.assertFalse(lv.ro_empty_split(no, refs), no)
+
+    def test_the_methods_reference_names(self):
+        src, decls, _p, _b = lv.masked_source(self.pair("ro_split")[0])
+        d = next(d for d in decls if d.name == "f_f__1")
+        names = lv.ro_ref_names(src, d)
+        self.assertTrue({"p_p__0", "v_p__0", "v_k__1", "ga_K__0"} <= names, names)
+        # the method's `Int`s, and a quantifier's variable, are no reference of it
+        self.assertFalse(names & {"t__0", "res", "k", "x"}, names)
+
+
+class S16BlankedLoopTests(unittest.TestCase):
+    """S16: `lint_predicate_loops` reads a loop whose rows of a literal's group another rule has read and blanked, as the other loop rules do; before, a program that names a predicate and holds a loop beside a literal
+    was refused.  `testdata/s16/loop_blank.vpr` is the self-test case `s16c_t_loop_continues`, `loop_blank_literal.vpr` a C program with a predicate, a literal and a loop (no lend)."""
+
+    UNREAD = "a `while` the lint cannot read"
+    FILES = ("loop_blank", "loop_blank_literal")
+
+    def pair(self, name):
+        return (S16_DATA / f"{name}.vpr").read_text(encoding="utf-8"), (S16_DATA / f"{name}.vpr.map").read_text(encoding="utf-8")
+
+    def problems(self, name, text):
+        return lv.lint_vpr(text, self.pair(name)[1], f"{name}.vpr", f"{name}.vpr.map")
+
+    def head(self, name):
+        return next(n for n, line in enumerate(self.pair(name)[0].split("\n"), start=1) if line.startswith("  while ("))
+
+    def changed(self, name, old, new):
+        lines = self.pair(name)[0].split("\n")
+        at = next(i for i, line in enumerate(lines) if i >= self.head(name) and line.strip().startswith(old))
+        lines[at] = new
+        return at + 1, "\n".join(lines)
+
+    def test_a_loop_with_blanked_rows_is_read(self):
+        original = lv.viper_loops
+        for name in self.FILES:
+            with self.subTest(name):
+                self.assertEqual(self.problems(name, self.pair(name)[0]), [])
+                with mock.patch.object(lv, "viper_loops", lambda src, d, blank_ok=False: original(src, d)):
+                    self.assertTrue([p for p in self.problems(name, self.pair(name)[0]) if f":{self.head(name)}: " in p and self.UNREAD in p])
+
+    def test_a_header_line_that_is_no_row_still_stops_the_reading(self):
+        for name in self.FILES:
+            with self.subTest(name):
+                _n, text = self.changed(name, "invariant ((-2147483648)", "    assert true")
+                self.assertTrue([p for p in self.problems(name, text) if f":{self.head(name)}: " in p and self.UNREAD in p])
+
+    def test_the_predicate_rules_judge_the_loop(self):
+        n, text = self.changed("loop_blank", "invariant ((-2147483648)", "    invariant acc(P_cell__2(v_p__0), write)")
+        probs = self.problems("loop_blank", text)
+        self.assertTrue([p for p in probs if f":{n}: " in p and "is exactly the unit of an instance" in p], [p[:200] for p in probs])
+
+
 if __name__ == "__main__":
     unittest.main()

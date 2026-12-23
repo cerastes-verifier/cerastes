@@ -433,7 +433,8 @@ such clause of that local is there, none twice; the `ensures` are exactly the `r
 names no `static` local, except to test its address where an output atom states its permissions (the antecedent of an implication over an `acc`, the condition of a `?:` in an `acc`'s amount) and to
 read a covered result at the leaf it is (`(TEST) ? <the leaves> : <the result's own cell>`, record 0054 item 7).  Not judged: which locals such a cover test names - a method without a body covers with
 handed-out locals alone (record 0076 item 8), and the lint does not judge that a guard is there or whom it names (the lowering's `cov_of` writes it; the tests are the guard).  In a method with a body, the output amount beside two `static` locals or more that cover one
-output, `perm(x) - ((none + T1) + T2)` on an `out_<n> :=` line, is no lend of a held group (`_held_static_sum`): each term is the address test of a local whose atom the method `requires`, once each.
+output, `perm(x) - ((none + T1) + T2)` on an `out_<n> :=` line, is no lend of a held group: each term is the address test of a local whose atom the method `requires`, once each (a cell's sum: `_held_static_sum`; the
+liveness amount's, whose terms may also stand under their atoms' guards and beside a parameter's share: `_lend_share_sum` under `_held_static_shares_ok`, with that atom's own amount).
 The lend of an atom that a callee KEEPS (`lint_kept_static_lends`; the lowering's `less_kept_statics`): the callee carries `static` locals' atoms, with or without a body, and a cell or range atom of it has no
 `ensures` partner; the caller lends `perm(lv(p)).. - T1 - ..`, then `/ k`, `T` being `((lvloc(block_of(p)) == lvloc(GB_s())) ? amt_s : none)`: one term for each local whose atom the caller and the callee both
 `requires`, in the caller's order, with the caller's amount, after the held groups' terms.  Accepted in the lines since the last call up to the call: a temporary, a row (under its atom's guard or not) and the
@@ -7923,7 +7924,8 @@ def lint_predicate_loops(src: Source, decls: list[Decl], entries: list[MapEntry]
         if d.kind != "method" or not d.has_body or d.name.endswith("__wf"):
             continue
         blocks = method_blocks(src, d)
-        loops = viper_loops(src, d)
+        # a loop whose rows of the literals' and read-only blocks' groups another rule has read and blanked is a loop (`viper_loops`)
+        loops = viper_loops(src, d, blank_ok=True)
         head = set(_formal_names(src, d)) | {n for n, _t in method_results(src, d)}
         locals_ = set(head)
         for ln in range(d.line, d.end_line + 1):
@@ -16780,10 +16782,27 @@ GROUPING_FORMS = {
 GUARD_WRITTEN_RE = re.compile(r"\(\((?P<x>[^&|=?]+?)!=null\)&&\(offset_of\((?P=x)\)<len\(block_of\((?P=x)\)\)\)\)==>\(")
 
 
+def _paren_conditional_args(exact: str) -> str:
+    """`exact` with `block_of(c?a:b)` and `offset_of(c?a:b)` written `block_of((c?a:b))` and `offset_of((c?a:b))`: the printer omits the parentheses of a function's whole argument, so a CONDITIONAL pointer (a
+    leaf cover's `*r`, routed by record 0054 item 7; a bodiless method's block clause under `!C`, record 0055 item 3 "Amended by S16") stands as `(c?a:b)==null` and `block_of(c?a:b)` in one well-formedness, and
+    `GROUPING_FORMS` asks for one text.  Parentheses around a whole argument change no formula; only an argument with a `?` at its own depth is touched."""
+    for m in reversed(list(re.finditer(r"(?<![\w$'])(?:block_of|offset_of)\(", exact))):
+        end = _group_end(exact, m.end() - 1)
+        if end < 0:
+            continue
+        depth = 0
+        for c in exact[m.end():end]:
+            if c == "?" and depth == 0:
+                exact = f"{exact[:m.end()]}({exact[m.end():end]}){exact[end:]}"
+                break
+            depth += (c == "(") - (c == ")")
+    return exact
+
+
 def grouping_form_problem(text: str) -> str | None:
     """The first of `GROUPING_FORMS` that `text` (what follows `requires` or `ensures`) holds as tokens more often than as written, or None."""
     flat = norm_viper(text)
-    exact = _exact(text)
+    exact = _paren_conditional_args(_exact(text))
     for what, (tokens, written) in GROUPING_FORMS.items():
         if len(tokens.findall(flat)) > len(written.findall(exact)):
             return what
@@ -16810,6 +16829,386 @@ def lint_grouping_forms(src: Source, decls: list[Decl], add: Callable[[int, str]
             if what is not None:
                 add(n, f"`{d.name}`: {what} is not written as the emitter writes it (the grouping of the `&&`, `||` and `==>` is part of the formula: a regrouped clause is another formula that "
                        "`norm_viper` reads as this one)")
+
+
+COVER_TOK_RE = re.compile(r"^acc\(loc\(block_of\((?P<p>.+)\), \(-1\)\)\.tok\)$")
+COVER_LIVE_RE = re.compile(r"^acc\(lvloc\(block_of\(res\)\)\.lv, out_[0-9]+\)$")
+COVER_RES_RE = re.compile(r"(?<![\w$'.])res(?![\w$'])")
+# an equality of `res` with something other than `null`, either way round: what an antecedent of the output object's permissions holds when it is a cover
+COVER_EQ_RE = re.compile(r"(?<![\w$'.])res == (?!null(?![\w$']))|(?<!\bnull) == res(?![\w$'.(])")
+COVER_ACC_RE = re.compile(r"(?<![\w$'.])acc\(")
+
+
+def _clause_atoms(text: str, chain: tuple[str, ...], out: list[tuple[tuple[str, ...], str]]) -> None:
+    """Every conjunct of `text` that is neither a conjunction nor an implication, with the antecedents it stands under, outermost first.  A text that is not fully parenthesized raises `ValueError`."""
+    text = _strip_wrap(text)
+    sides = _split_top(text, "==>")
+    if len(sides) > 1:
+        _clause_atoms("==>".join(sides[1:]), chain + (_strip_wrap(sides[0]),), out)
+        return
+    parts = _flatten_and(text)
+    if len(parts) == 1:
+        out.append((chain, parts[0]))
+        return
+    for part in parts:
+        _clause_atoms(part, chain, out)
+
+
+def _cover_null_test(antecedent: str) -> bool:
+    return antecedent.startswith("!(") and _group_end(antecedent, 1) == len(antecedent) - 1 and antecedent.endswith(" == null)")
+
+
+def _cover_negated(antecedent: str) -> str | None:
+    """`D` where `antecedent` is `!(D)` and the `!` negates the whole of it, else None (`!(A) && B` is no negation of `A && B`)."""
+    return antecedent[2:-1] if antecedent.startswith("!(") and _group_end(antecedent, 1) == len(antecedent) - 1 else None
+
+
+def _cover_disjuncts(text: str) -> list[str]:
+    """The disjuncts of a `||` chain, nested parentheses of the chain flattened (`||` is associative: the lowering nests three terms as `((a || b) || c)`)."""
+    text = _strip_wrap(text)
+    parts = _split_top(text, "||")
+    if len(parts) == 1:
+        return [text]
+    return [d for part in parts for d in _cover_disjuncts(part)]
+
+
+def _cover_key(parts: list[str]) -> list[str]:
+    """The canonical forms of `parts`, sorted (`canon_viper` drops redundant parentheses only, never a grouping that is part of the formula)."""
+    return sorted(_canon_key(part) for part in parts)
+
+
+def _cover_terms(disjunct: str) -> list[tuple[str, str]] | None:
+    """The terms of one disjunct of a cover, `[G &&] res == E` or `[G &&] (res == E0 || res == E1 || ...)`: (the term as the lowering writes it alone, `G && res == E`; its `E`).  None when the disjunct is not that shape."""
+    try:
+        conj = _flatten_and(disjunct)
+    except ValueError:
+        return None
+    out: list[tuple[str, str]] = []
+    for eq in _cover_disjuncts(conj[-1]):
+        sides = [_strip_wrap(x) for x in _split_top(eq, "==")]
+        if len(sides) != 2 or sides.count("res") != 1:
+            return None
+        other = sides[1 - sides.index("res")]
+        if other == "null":
+            return None
+        out.append((" && ".join(f"({c})" for c in conj[:-1] + [eq]), other))
+    return out
+
+
+def _cover_place(text: str) -> bool:
+    """Whether `text` (canonical) is a place read from `res` as the lowering writes one: `res`, a leaf `P.v_F` of a place, or `loc(member(M, k), i)` with `M` a place or a member term."""
+    if text == "res":
+        return True
+    if (m := re.fullmatch(r"(?P<p>.+)\.v_[\w$']+", text, re.S)) is not None:
+        return _cover_place(m.group("p"))
+    m = re.fullmatch(r"loc\(member\((?P<m>.+),[0-9]+\),[0-9]+\)", text, re.S)
+    if m is None:
+        return False
+    inner = m.group("m")
+    while (n := re.fullmatch(r"member\((?P<m>.+),[0-9]+\)", inner, re.S)) is not None:
+        inner = n.group("m")
+    return _cover_place(inner)
+
+
+def _cover_accessibilities(text: str) -> int:
+    """The number of `acc(..)` of a block's token in `text`, wherever they stand (a conjunct, a conditional, a quantifier)."""
+    n = 0
+    for m in COVER_ACC_RE.finditer(text):
+        end = _group_end(text, m.end() - 1)
+        if end >= 0 and _split_args(text[m.end():end])[0].strip().endswith(".tok"):
+            n += 1
+    return n
+
+
+def _cover_last_arm(pointer: str) -> str:
+    """A routed pointer `c ? a : b` read as its last arm."""
+    while (arms := _split_conditional(pointer)) is not None:
+        pointer = _strip_wrap(arms[2])
+    return pointer
+
+
+def _carrier_clause_problems(blocks: list[tuple[int, tuple[str, ...], str]], terms: list[tuple[str, str]]) -> list[tuple[int, str]]:
+    """The block clause of a covering place's pointer is the carrier: one clause, under null tests only, or `cover_guard_problems` would not see it."""
+    out: list[tuple[int, str]] = []
+    places = {_canon_key(COVER_RES_RE.sub(lambda _m, e=e: e, read)) for _n, _chain, p in blocks if COVER_RES_RE.search(read := _cover_last_arm(p)) is not None for _t, e in terms}
+    once: set[str] = set()
+    for n, chain, p in blocks:
+        if (key := _canon_key(p)) not in places:
+            continue
+        if not all(_cover_null_test(c) for c in chain):
+            out.append((n, f"the block clause of `{_clip_text(p)}`, the pointer of a covering place, stands under a condition that is no null test as the lowering writes one, `!(X == null)` (record 0055 item 3, "
+                           "\"Amended by S16\")"))
+        elif key in once:
+            out.append((n, f"a second block clause of `{_clip_text(p)}`, the pointer of a covering place: the caller would receive that block twice (record 0055 item 3, \"Amended by S16\")"))
+        once.add(key)
+    return out
+
+
+def _carried_under_more(chain: tuple[str, ...], pointer: str) -> bool:
+    """Whether a carried clause of `pointer` stands under anything but its own null test above `!(C)`."""
+    return len(chain) != 2 or _canon_key(chain[0]) != _canon_key(f"!(({pointer}) == null)")
+
+
+def cover_guard_problems(clauses: list[tuple[int, str]]) -> list[tuple[int, str]]:
+    """Record 0055 item 3, "Amended by S16", in a method without a body (`clauses`: its `ensures`, (line, text)).  The output object's permissions stand under `!(d1 || ... || dn)`, the cover, each `d` `[G &&] res == E` or `[G &&]
+    (res == E0 || res == E1)`; a TERM is one `G && res == E`.  The block clause of a pointer `P` read from `res` has a CARRIER for a term where the `ensures` holds a block clause, under null tests only, of the same pointer read
+    from `E` (`P` with `res` turned into `E`; a routed `P`, `c ? a : b`, is read as its last arm).  Where a carrier exists the clause of `P` stands directly under `!(C)`, C the cover itself when every term is carried and the
+    carried terms otherwise: without it the caller receives the block twice, under `C` or `false` it receives none and the drop is not reported.  Above `!(C)` stands the null test of `P` and nothing else.  A `P` with no
+    carrier is an ordinary clause (its guard is not judged); the block clause of a covering place's pointer stands under null tests only, once, so that no carrier is lost from view.
+
+    Positive identification: the two guards are compared as whole negations of the same disjuncts (`canon_viper`, never `norm_viper`); an `ensures` that holds a block's token or the output object's liveness and cannot be
+    read is refused; and in a method whose output object is covered the cover is one, in the emitted shape, every accessibility of a block's token is a clause of its own, the pointer of a clause read from `res` is a place
+    as the lowering writes one and has one block clause."""
+    out: list[tuple[int, str]] = []
+    atoms: list[tuple[int, tuple[str, ...], str]] = []
+    for n, text in clauses:
+        here: list[tuple[tuple[str, ...], str]] = []
+        try:
+            _clause_atoms(text, (), here)
+        except ValueError:
+            if ".tok)" in text or "acc(lvloc(block_of(res)).lv, out_" in text:
+                out.append((n, "the lint cannot read this `ensures` (not fully parenthesized): the cover and the block clauses in it cannot be judged (record 0055 item 3, \"Amended by S16\")"))
+            continue
+        atoms += [(n, chain, a) for chain, a in here]
+    covers: list[tuple[int, str]] = [(n, chain[-1]) for n, chain, a in atoms
+                                     if COVER_LIVE_RE.match(a) and chain and chain[-1].startswith("!") and COVER_EQ_RE.search(chain[-1])]
+    if not covers:
+        return out
+    line, first = covers[0]
+    cover = _cover_disjuncts(_cover_negated(first) or "")
+    terms: list[tuple[str, str]] = []
+    for d in cover:
+        got_terms = _cover_terms(d)
+        if _cover_negated(first) is None or got_terms is None:
+            out.append((line, f"the output object's cover `{_clip_text(first)}` is not written as the lowering writes it, `!(d1 || ...)` with each `d` `[G &&] res == E` (record 0055 item 3, \"Amended by S16\")"))
+            return out
+        terms += got_terms
+    for n, under in covers[1:]:
+        if _canon_key(under) != _canon_key(first):
+            out.append((n, "the output object's permissions stand under two different covers (record 0055 item 3, \"Amended by S16\")"))
+            return out
+    blocks = [(n, chain, m.group("p")) for n, chain, a in atoms if (m := COVER_TOK_RE.match(a)) is not None]
+    for n, text in clauses:
+        held, own = _cover_accessibilities(text), sum(1 for m, _chain, _p in blocks if m == n)
+        if held != own:
+            out.append((n, f"the `ensures` holds {held} accessibilities of a block's token and {own} of them are clauses of their own: one inside a conditional or a quantifier, or with an amount, is not judged "
+                           "(record 0055 item 3, \"Amended by S16\")"))
+    carriers = {_canon_key(p) for _n, chain, p in blocks if all(_cover_null_test(c) for c in chain)}
+    out += _carrier_clause_problems(blocks, terms)
+    seen: set[str] = set()
+    for n, chain, p in blocks:
+        read = _cover_last_arm(p)
+        if COVER_RES_RE.search(read) is None:
+            continue
+        key = _canon_key(read)
+        if not _cover_place(key):
+            out.append((n, f"the pointer `{_clip_text(read)}` of a block clause is read from `res` and is not a place as the lowering writes one (record 0055 item 3, \"Amended by S16\")"))
+            continue
+        if key in seen:
+            out.append((n, f"a second block clause of `{_clip_text(read)}`: the caller would receive that block twice (record 0055 item 3, \"Amended by S16\")"))
+        seen.add(key)
+        carried = [t for t, e in terms if _canon_key(COVER_RES_RE.sub(lambda _m, e=e: e, read)) in carriers]
+        if not carried:
+            continue
+        # every term carried: C is the cover as the object's permissions print it
+        if len(carried) == len(terms):
+            carried = cover
+        inner = _cover_negated(chain[-1]) if chain else None
+        if inner is None or _cover_key(_cover_disjuncts(inner)) != _cover_key(carried):
+            out.append((n, f"the block clause of `{_clip_text(read)}` does not stand directly under `!({_clip_text(' || '.join(carried))})`: the `ensures` hands that block over where the cover holds (record 0055 item 3, "
+                           "\"Amended by S16\")"))
+        elif _carried_under_more(chain, p):
+            out.append((n, f"the block clause of `{_clip_text(read)}` does not stand directly under `!(C)` below its own null test and nothing else (record 0055 item 3, \"Amended by S16\")"))
+    return out
+
+
+def lint_cover_guards(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
+    """`cover_guard_problems` on the `ensures` of each method without a body."""
+    for d in decls:
+        if d.kind != "method" or d.has_body:
+            continue
+        clauses = [(n, m.group(1)) for n in range(d.line, d.end_line + 1) if (m := re.match(r"^\s*ensures\s+(.*?)\s*$", src.code[n - 1])) is not None]
+        for n, why in cover_guard_problems(clauses):
+            add(n, f"`{d.name}`: {why}")
+
+
+ROUTE_FIELD_RE = re.compile(r"(?P<x>.+)\.(?P<f>v_[\w$']+)", re.S)
+ROUTE_STATIC_RE = re.compile(r"loc\(GB_[\w$']+\(\), 0\)")
+ROUTE_PARAM_RE = re.compile(r"p_[\w$']+")
+
+
+def _route_conditionals(text: str) -> list[tuple[int, str, str, str]]:
+    """Each conditional of `text`: (the position of its `?`, condition, then, else), parentheses around the three taken off.  A conditional ends at the parenthesis, the bracket or the comma of a call that encloses it (the
+    printer omits the parentheses of a function's whole argument)."""
+    out: list[tuple[int, str, str, str]] = []
+    for q, ch in enumerate(text):
+        if ch != "?":
+            continue
+        bounds = []
+        for step, opening, closing in ((-1, ")]}", "([{"), (1, "([{", ")]}")):
+            depth, i = 0, q + step
+            while 0 <= i < len(text):
+                c = text[i]
+                if c in opening:
+                    depth += 1
+                elif c in closing:
+                    if depth == 0:
+                        break
+                    depth -= 1
+                elif c == "," and depth == 0:
+                    break
+                i += step
+            bounds.append(i)
+        arms = _split_conditional(text[bounds[0] + 1:bounds[1]].strip())
+        if arms is not None:
+            out.append((q, _strip_wrap(arms[0]), _strip_wrap(arms[1]), _strip_wrap(arms[2])))
+    return out
+
+
+def _route_equality(text: str) -> str | None:
+    """`X` where `text` is `res == X`, else None."""
+    sides = _split_top(_strip_wrap(text), "==")
+    return sides[1].strip() if len(sides) == 2 and sides[0].strip() == "res" else None
+
+
+def _route_leaf_root(text: str) -> str | None:
+    """The root of the structure whose leaf `text` is, `loc(member(M, k), i)` with `M` the root, `member(M, k)` or `loc(member(M, k), i)` again; None when `text` is no leaf."""
+    root = None
+    while True:
+        m = re.fullmatch(r"loc\(member\((?P<m>.+), [0-9]+\), [0-9]+\)", text, re.S)
+        if m is None:
+            break
+        text = m.group("m")
+        while (n := re.fullmatch(r"member\((?P<m>.+), [0-9]+\)", text, re.S)) is not None:
+            text = n.group("m")
+        root = text
+    return root
+
+
+def _route_reads_leaf(text: str) -> bool:
+    """Whether `text` reads the value of a structure's leaf, `loc(member(M, k), i).v_F`, anywhere in it."""
+    for m in re.finditer(r"(?<![\w$'.])loc\(member\(", text):
+        end = _group_end(text, m.start() + 3)
+        if end >= 0 and text.startswith(".v_", end + 1) and _route_leaf_root(text[m.start():end + 1]) is not None:
+            return True
+    return False
+
+
+def _route_cover_leaves(cover: list[str] | None) -> int:
+    """How many leaf cells the leaf terms of the output object's cover name.  The lowering routes a read of `*r` where there are two or more; under one, the read is `res.f` itself."""
+    return sum(len(got[1]) for d in cover or [] if (got := _route_disjunct(d)) is not None)
+
+
+def _route_disjunct(text: str) -> tuple[list[str], list[str]] | None:
+    """(guards, the `X` of each `res == X`) where `text` is `[G &&] (res == L1 || ...)` over structure leaves, else None."""
+    try:
+        conj = _flatten_and(text)
+    except ValueError:
+        return None
+    named = [_route_equality(e) for e in _cover_disjuncts(conj[-1])]
+    if any(x is None or _route_leaf_root(x) is None for x in named):
+        return None
+    return conj[:-1], named
+
+
+def routed_read_problems(text: str, cover: list[str] | None) -> list[str]:
+    """Record 0055 item 3, "The read of a covered place" (decision 0054 item 7), in an `ensures` clause: the read of `*r` routed over the covering structures' leaves is `(COND ? CHAIN : res.f)`, `CHAIN` picking among the leaf
+    cells `res == L_i ? L_i.f : ... : L_n.f`, and `COND` is the condition of the LEAF terms only: a disjunction with `res == L` for exactly the chain's leaves (the last one included), and these disjuncts are the leaf disjuncts
+    of the output object's cover as that stands (`cover`: its disjuncts, None when the method states none), each under no other guard than its structure's own null test.  With a cell's term in `COND` the clause reads the
+    last leaf where the cell covers, and a wrong fact of `*r` verifies (the lowering's first build).  Positive identification: a conditional with `res.f` as its last arm whose other arm reads a leaf cell, or is itself a
+    conditional on `res`, is a routed read and has that shape, a chain of no link included (`(COND ? L.f : res.f)`); where two or more leaves cover the result every conditional with that last arm is one, whatever its other
+    arm reads.  A conditional `res == L ? L.f : ..` stands nowhere else."""
+    conds = _route_conditionals(text)
+    if not conds:
+        return []
+    why: list[str] = []
+    inside: set[tuple[str, str, str]] = set()
+    links = {(c, a, b) for _q, c, a, b in conds if (x := _route_equality(c)) is not None and _route_leaf_root(x) is not None and (m := ROUTE_FIELD_RE.fullmatch(a)) is not None and m.group("x") == x}
+    where = "(record 0055 item 3, \"The read of a covered place\")"
+    for _q, cond, then, other in conds:
+        last = ROUTE_FIELD_RE.fullmatch(other)
+        if last is None or last.group("x") != "res":
+            continue
+        # a routed read picks a leaf cell or picks on `res`: either marks it, so that one changed condition or a collapsed chain does not hide it.  Under two leaves or more every read of `*r` is routed: the other arm
+        # may read anything
+        head = _split_conditional(then)
+        if _route_cover_leaves(cover) < 2 and not _route_reads_leaf(then) and (head is None or _route_equality(_strip_wrap(head[0])) is None):
+            continue
+        # a chain of no link under `res == L` alone reads as a link: it is this routed read
+        inside.add((cond, then, other))
+        field = last.group("f")
+        leaves: list[str] = []
+        chain = then
+        while (arms := _split_conditional(chain)) is not None:
+            c, a, b = (_strip_wrap(x) for x in arms)
+            x = _route_equality(c)
+            if x is None or a != f"{x}.{field}" or _route_leaf_root(x) is None:
+                break
+            inside.add((c, a, b))
+            leaves.append(x)
+            chain = b
+        end = ROUTE_FIELD_RE.fullmatch(chain)
+        if end is None or end.group("f") != field or _route_leaf_root(end.group("x")) is None or len(set(leaves + [end.group("x")])) != len(leaves) + 1:
+            why.append(f"a routed read of `*r` picks among `{_clip_text(then)}`, which is no chain `res == L_i ? L_i.{field} : ... : L_n.{field}` of distinct leaf cells {where}")
+            continue
+        leaves.append(end.group("x"))
+        named: list[str] = []
+        disjuncts = _cover_disjuncts(cond)
+        for d in disjuncts:
+            got = _route_disjunct(d)
+            roots = {_route_leaf_root(x) for x in got[1]} if got is not None else set()
+            root = next(iter(roots)) if len(roots) == 1 else ""
+            if got is None:
+                ok = False
+            elif not got[0]:
+                ok = all(ROUTE_STATIC_RE.fullmatch(r) or ROUTE_PARAM_RE.fullmatch(r) for r in (_route_leaf_root(x) for x in got[1]))
+            else:
+                ok = len(got[0]) == 1 and ROUTE_PARAM_RE.fullmatch(root) is not None and got[0][0] == f"!({root} == null)"
+            if not ok:
+                why.append(f"a routed read of `*r` stands under `{_clip_text(d)}`: the condition holds the covering structures' leaf terms only, `!(s == null) && (res == s.a || res == s.b)` of a parameter's structure, "
+                           f"`res == s.a` of a `static` one {where}")
+                break
+            named += got[1]
+        else:
+            if sorted(named) != sorted(leaves):
+                why.append(f"a routed read of `*r` stands under the leaf terms of `{_clip_text(', '.join(named))}` and picks among `{_clip_text(', '.join(leaves))}`: the two are the same leaves {where}")
+                continue
+            own = None if cover is None else [d for d in cover if _route_disjunct(d) is not None]
+            if own is None or _cover_key(own) != _cover_key(disjuncts):
+                why.append(f"a routed read of `*r` stands under `{_clip_text(cond)}`, which is not the condition of the leaf terms of the output object's cover, `{_clip_text(' || '.join(own or []) or 'none')}` {where}")
+    for c, a, _b in sorted(links - inside):
+        why.append(f"`{_clip_text(c)} ? {_clip_text(a)} : ..` picks a leaf cell of `*r` outside a routed read `(COND ? <chain> : res.f)` {where}")
+    # one clause reads `*r` many times: each fault once
+    return list(dict.fromkeys(why))
+
+
+def _route_cover(clauses: list[str]) -> list[str] | None:
+    """The disjuncts of the cover the output object's permissions stand under in these `ensures`, None when they state none."""
+    for text in clauses:
+        atoms: list[tuple[tuple[str, ...], str]] = []
+        try:
+            _clause_atoms(text, (), atoms)
+        except ValueError:
+            continue
+        for chain, a in atoms:
+            if COVER_LIVE_RE.match(a) and chain and COVER_EQ_RE.search(chain[-1]) and (inner := _cover_negated(chain[-1])) is not None:
+                return _cover_disjuncts(inner)
+    return None
+
+
+def lint_routed_reads(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
+    """`routed_read_problems` on the `ensures` of each method."""
+    for d in decls:
+        if d.kind != "method":
+            continue
+        clauses = [(n, m.group(1)) for n in range(d.line, d.end_line + 1) if (m := re.match(r"^\s*ensures\s+(.*?)\s*$", src.code[n - 1])) is not None]
+        routed = [(n, text) for n, text in clauses if " ? " in text]
+        if not routed:
+            continue
+        cover = _route_cover([text for _n, text in clauses])
+        for n, text in routed:
+            for why in routed_read_problems(text, cover):
+                add(n, f"`{d.name}`: {why}")
 
 
 def lint_prelude_closure(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
@@ -20792,6 +21191,24 @@ def ro_scan_rows(rows: list[tuple[int, str]], table: dict[str, ROBlock], add: Ca
     return found, consumed
 
 
+RO_EMPTY_SPLIT_RE = re.compile(r"if \((?P<a>[A-Za-z_$][\w$']*) == (?P<b>[A-Za-z_$][\w$']*)\) \{ \}")
+RO_REF_VAR_RE = re.compile(r"\s*var (?P<v>[A-Za-z_$][\w$']*): Ref")
+
+
+def ro_ref_names(src: Source, d: Decl) -> set[str]:
+    """The method's `Ref` formals, results and locals (its signature, and its `var x: Ref` lines; a quantifier's variable of its contract is none)."""
+    head = "\n".join(itertools.takewhile(lambda code: not re.match(r"\s*(?:requires|ensures|decreases|\{)", code), src.code[d.line - 1:d.end_line]))
+    names = set(re.findall(r"(?<![\w$'.])([A-Za-z_$][\w$']*): Ref(?![\w$'\[])", head))
+    return names | {m.group("v") for n in range(d.body_line + 1, d.end_line + 1) if (m := RO_REF_VAR_RE.fullmatch(src.code[n - 1])) is not None}
+
+
+def ro_empty_split(code: str, refs: set[str]) -> bool:
+    """`if (a == b) { }`, the body empty and both operands `Ref` variables of the method: the case split that the lowering writes of an argument against a parameter before it computes a lend's amount.  It assumes and
+    runs nothing, so it may stand between a holder's rows and its call."""
+    m = RO_EMPTY_SPLIT_RE.fullmatch(code.strip())
+    return m is not None and m.group("a") in refs and m.group("b") in refs
+
+
 def ro_boundary(code: str) -> bool:
     """A line that ends the straight-line window of a call's rows: a brace, a label, a jump, a loop or a branch, a declaration, or a statement that is not an assertion, an assignment or a call."""
     s = code.strip()
@@ -21038,6 +21455,7 @@ def ro_body(src: Source, d: Decl, end: int, table: dict[str, ROBlock], tagged: l
             add(start, f"`method {d.name}`: rows of a read-only block's group stand at a `return` or before a call of a function that holds the block, with no brace, label, jump, loop or branch between, and nowhere else (record 0075 item 11)")
         pending.clear()
 
+    refs = ro_ref_names(src, d)
     n = d.body_line + 1
     while n <= end:
         code = src.code[n - 1]
@@ -21076,7 +21494,7 @@ def ro_body(src: Source, d: Decl, end: int, table: dict[str, ROBlock], tagged: l
                     start, names = pending.pop(0)
                     if names != need:
                         add(start, f"`method {d.name}`: the rows before the call of `{c.group('name')}` are those of the read-only blocks it holds, in tag order (here {need}, found {names}; record 0075 item 11)")
-        elif ro_boundary(code):
+        elif ro_boundary(code) and not (pending and ro_empty_split(code, refs)):
             drop_pending()
         n += 1
     drop_pending()
@@ -21819,6 +22237,8 @@ def lint_held_snapshots(src: Source, decls: list[Decl], add: Callable[[int, str]
 LEND_FIELD_RE = re.compile(r"^(?P<c>.+)\.(?P<k>[vd])_(?P<f>[\w$']+)$", re.S)
 LEND_PLACE_RE = re.compile(r"^[\w$'(), +.\-]+$")
 LEND_TERM_SHAPE_RE = re.compile(r"^\(\(.*\) \? .*\)$", re.S)
+LEND_SHARE_TAIL_RE = re.compile(r" \? (?P<amt>amt_[0-9]+) : none\)")
+LEND_AMT_DECL_RE = re.compile(r"(?<![\w$'.])(?P<amt>amt_[0-9]+): Perm(?![\w$'])")
 LEND_REMNANT_RE = re.compile(r"\? \(write(?: / [0-9]+)?\) : none\)")
 LEND_FRAGMENT = "less one term per held group the method holds"
 
@@ -21869,9 +22289,44 @@ def _lend_heads(code: str) -> list[tuple[int, int, str, str, str]]:
     return out
 
 
-def _lend_chain_parse(code: str, start: int, end: int) -> tuple[int, int, int]:
+def _lend_share_sum(group: str, place: str, amts: frozenset[str]) -> bool:
+    """Whether `group` is, as the lowering writes it, the sum of the shares that a method's implicit atoms keep of the output amount of `place`: `(none + T1)`, `((none + T1) + T2)`, ..., each `T` `((C) ? amt_N : none)` with
+    `amt_N` one of the method's amounts (`amts`) and `C` `lvloc(block_of(place)) == lvloc(block_of(E))`, alone or as the last conjunct after the atom's guard, with no second ` ? `.  A body that returns under two static covers
+    writes `(perm(..) - ((none + T1) + T2)) / (..)` there (never a held group's `write / D`, which `_held_lend_remnant` still reads): no lend of a group, so no chain of terms."""
+    if not (group.startswith("(") and group.endswith(")")) or _lend_group_end(group, 0) != len(group):
+        return False
+    inner = group[1:-1]
+    depth, cut = 0, -1
+    for i, c in enumerate(inner):
+        depth += (c == "(") - (c == ")")
+        if depth == 0 and inner.startswith(" + ", i):
+            cut = i
+    if cut < 0:
+        return False
+    left, right = inner[:cut], inner[cut + 3:]
+    if not right.startswith("((") or _lend_group_end(right, 0) != len(right):
+        return False
+    mid = _lend_group_end(right, 1)
+    tail = LEND_SHARE_TAIL_RE.fullmatch(right[mid:]) if mid > 0 else None
+    cond = right[2:mid - 1]
+    if tail is None or tail.group("amt") not in amts or " ? " in cond:
+        return False
+    parts = _split_top(cond, " && ")
+    last = parts[-1]
+    if len(parts) > 2 or (len(parts) == 2 and not (parts[0].startswith("(") and _lend_group_end(parts[0], 0) == len(parts[0]) and last.startswith("(") and _lend_group_end(last, 0) == len(last))):
+        return False
+    if len(parts) == 2:
+        last = last[1:-1]
+    head = f"lvloc(block_of({place})) == lvloc(block_of("
+    if not (last.startswith(head) and last.endswith("))") and _lend_place_ok(last[len(head):-2])):
+        return False
+    return left == "none" or _lend_share_sum(left, place, amts)
+
+
+def _lend_chain_parse(code: str, start: int, end: int, share: tuple[str, frozenset[str]] | None = None) -> tuple[int, int, int]:
     """The chain that starts at the head `code[start:end]`: (first index, end index, number of terms), or (start, end, 0) when the head is not followed by ` - ` or ` + ` and a term-shaped group.  The first term follows
-    the head; each later one follows `) - ` of the chain's own parentheses (one `(` before the head per later term)."""
+    the head; each later one follows `) - ` of the chain's own parentheses (one `(` before the head per later term).  `share` (the place and the method's amounts) is given for a liveness head: a head `(perm(..) - S) / (..)` whose `S`
+    is `_lend_share_sum` starts no chain."""
     opens = 0
     while start - opens > 0 and code[start - opens - 1] == "(":
         opens += 1
@@ -21884,6 +22339,8 @@ def _lend_chain_parse(code: str, start: int, end: int) -> tuple[int, int, int]:
             break
         ge = _lend_group_end(code, j + 3)
         if ge < 0 or LEND_TERM_SHAPE_RE.match(code[j + 3:ge]) is None:
+            break
+        if terms == 0 and share is not None and gap == " - " and opens and code.startswith(") / (", ge) and _lend_share_sum(code[j + 3:ge], *share):
             break
         terms += 1
         j = ge
@@ -22019,45 +22476,74 @@ def _held_static_atoms(src: Source, d: Decl, statics: frozenset[str]) -> dict:
     return out
 
 
-def _held_static_sum(group: str, kind: str, place: str, field: str, carried: dict) -> bool:
-    """Whether `group` is `((none + T1) + T2) ..`, two terms or more, each the address test of a `static` local whose atom the method carries, against the amount's own place, each local's cell once:
-    `((lvloc(block_of(x)) == lvloc(block_of(C))) ? amt_j : none)` for the liveness amount of `x`, `((x == C) ? write : none)` for a value or flag cell of `x`."""
-    seen: set[str] = set()
+def _held_sum_terms(group: str) -> list[str] | None:
+    """The terms of a sum nested to the left from `none`, `((none + T1) + T2) ..`, last first; None where `group` is no such sum."""
+    terms: list[str] = []
     rest = group
-    x = re.escape(place)
     while rest != "none":
         if not (rest.startswith("(") and _lend_group_end(rest, 0) == len(rest)):
-            return False
+            return None
         inner, depth, at = rest[1:-1], 0, -1
         for i, c in enumerate(inner):
             depth += (c == "(") - (c == ")")
             if depth == 0 and inner.startswith(" + ", i):
                 at = i
         if at < 0:
-            return False
+            return None
         rest, term = inner[:at], inner[at + 3:]
-        if kind == "l":
-            m = re.fullmatch(rf"\(\(lvloc\(block_of\({x}\)\) == lvloc\(block_of\((?P<c>.+)\)\)\) \? (?P<a>amt_[0-9]+) : none\)", term)
-            if m is None or carried.get(("l", m.group("c"))) != m.group("a"):
-                return False
-        else:
-            m = re.fullmatch(rf"\(\({x} == (?P<c>.+)\) \? write : none\)", term)
-            if m is None or (kind, field, m.group("c")) not in carried:
-                return False
-        if m.group("c") in seen:
+        terms.append(term)
+    return terms
+
+
+def _held_static_sum(group: str, kind: str, place: str, field: str, carried: dict) -> bool:
+    """Whether `group` is `((none + T1) + T2) ..`, two terms or more, each `((x == C) ? write : none)` for a value or flag cell of the `static` local's `x` that the method carries, against the amount's own place, each cell
+    once.  (The liveness amount's sum is `_lend_share_sum`'s, under `_held_static_shares_ok`.)"""
+    terms = _held_sum_terms(group)
+    seen: set[str] = set()
+    x = re.escape(place)
+    for term in terms or []:
+        m = re.fullmatch(rf"\(\({x} == (?P<c>.+)\) \? write : none\)", term)
+        if m is None or (kind, field, m.group("c")) not in carried or m.group("c") in seen:
             return False
         seen.add(m.group("c"))
     return len(seen) >= 2
 
 
-def _held_lend_line(code: str, live: list[tuple[str, str]], cells: list[tuple[str, str, str, str, str]], carried: dict | None = None) -> tuple[str | None, list[str]]:
-    """One body line: (its text with every accepted chain rewritten, or None when there is none), and the reasons it is refused."""
+def _held_static_shares_ok(code: str, end: int, place: str, carried: dict, statics: frozenset[str]) -> bool:
+    """What a sum of shares of the liveness amount of `place` (`_lend_share_sum`, which reads its shape) must also be where it has two terms or more and one tests the address of a `static` local (record 0076 item 8): it
+    stands on an `out_<n> :=` line, and each such term's amount is the one the method `requires` of that local's atom, each local once.  True where no term names a `static` local."""
+    ge = _lend_group_end(code, end + 3) if code[end:end + 3] == " - " else -1
+    terms = _held_sum_terms(code[end + 3:ge]) if ge >= 0 else None
+    if terms is None or len(terms) < 2:
+        return True
+    head = f"lvloc(block_of({place})) == lvloc(block_of("
+    seen: set[str] = set()
+    for term in terms:
+        at = term.rfind(head)
+        close = _lend_group_end(term, at + len(head) - 1) if at >= 0 else -1
+        if close < 0:
+            continue
+        local = term[at + len(head):close - 1]
+        if not any(g.group("name") in statics for g in GB_CALL_RE.finditer(local)):
+            continue
+        tail = LEND_SHARE_TAIL_RE.search(term)
+        if re.match(r"^\s*out_[0-9]+ := ", code) is None or tail is None or carried.get(("l", local)) != tail.group("amt") or local in seen:
+            return False
+        seen.add(local)
+    return True
+
+
+def _held_lend_line(code: str, live: list[tuple[str, str]], cells: list[tuple[str, str, str, str, str]], amts: frozenset[str] = frozenset(), carried: dict | None = None,
+                    statics: frozenset[str] = frozenset()) -> tuple[str | None, list[str]]:
+    """One body line: (its text with every accepted chain rewritten, or None when there is none), and the reasons it is refused.  `amts` are the method's amounts (`_lend_share_sum`); `carried` and `statics` what it `requires`
+    of `static` locals and their blocks (`_held_static_atoms`, `static_local_blocks`)."""
     spans: list[tuple[int, int, str, bool]] = []
     why: list[str] = []
     bare: list[tuple[int, int, str, str, str]] = []
     chained: set[str] = set()
     for start, end, kind, x, field in _lend_heads(code):
-        first, last, terms = _lend_chain_parse(code, start, end)
+        share = (x, amts) if kind == "l" and _held_static_shares_ok(code, end, x, carried or {}, statics) else None
+        first, last, terms = _lend_chain_parse(code, start, end, share)
         if not terms:
             bare.append((start, end, kind, x, field))
             continue
@@ -22072,7 +22558,7 @@ def _held_lend_line(code: str, live: list[tuple[str, str]], cells: list[tuple[st
             ids = [b for b, _lo, _hi, _s in groups]
         found = code[first:last]
         # the output amount beside two `static` locals or more that cover it: no lend, and left as it stands for the rules that follow
-        if terms == 1 and carried and re.match(r"^\s*out_[0-9]+ := ", code) is not None and code[end:end + 3] == " - " and _held_static_sum(code[end + 3:last], kind, x, field, carried):
+        if terms == 1 and kind != "l" and carried and re.match(r"^\s*out_[0-9]+ := ", code) is not None and code[end:end + 3] == " - " and _held_static_sum(code[end + 3:last], kind, x, field, carried):
             continue
         if _held_lend_unheld(expected_terms):
             why.append(f"`{found[:80]}`: the method holds no group " + ("(no `acc(lvloc(G).lv, S)` row in its `requires`)" if kind == "l" else f"with the field `{field}` (no cell row of that field in its `requires`)")
@@ -22315,12 +22801,13 @@ def lint_held_lends(src: Source, decls: list[Decl], add: Callable[[int, str], No
         if d.kind != "method" or not d.has_body:
             continue
         live, cells = _held_lend_rows(src, d)
+        amts = frozenset(m.group("amt") for code in src.code[d.line - 1:d.end_line] for m in LEND_AMT_DECL_RE.finditer(code))
         carried = _held_static_atoms(src, d, statics) if statics else {}
         for n in range(d.body_line + 1, d.end_line + 1):
             code = src.code[n - 1]
             if ("perm(" not in code and "? (write" not in code) or SNAPSHOT_ASSIGN_RE.match(code) is not None:
                 continue
-            new, why = _held_lend_line(code, live, cells, carried)
+            new, why = _held_lend_line(code, live, cells, amts, carried, statics)
             for w in why:
                 add(n, w)
             if new is not None and not why:
@@ -22607,6 +23094,8 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     lint_prelude_decreases(src, decls, add)
     lint_prelude_closure(src, decls, add)
     lint_grouping_forms(src, decls, add)
+    lint_cover_guards(src, decls, add)
+    lint_routed_reads(src, decls, add)
     lint_pf_wf_methods(src, decls, add)
     lint_pf_result_tags(src, decls, add)
     pf_requires = lint_pf_requires(src, decls, add)

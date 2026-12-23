@@ -235,6 +235,17 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   tg-view           a typed view `f_malloc__n`, `f_calloc__n`, `f_free__n` (one cell, a structure, a counted array: the first clause and the block part), and the `vlibc_` ones
   tg-trusted-other  every other bodiless method (`alloc_*`, `zero_*`, `program_start`, `f_*` with a contract, ...)
 
+S16's classes (question 727's lane: two older false refusals, and the guard of a carried block clause):
+  s16-cond-wf-regrouped  a conditional pointer's well-formedness regrouped
+  s16-share-held         a share of a return's share sum turned into a held group's
+  s16-cover-*            the `(!(C)) ==>` above a carried block clause of a method without a body dropped, `(C)` in its place, `(false)`; `-ungrouped` and `-regrouped`: the `!` no longer negates the whole of `C`
+  s16-second-*           a second block clause of a carried pointer under its null test alone: the same spelling, a respelled pointer, inside a conditional
+  s16-share-form         a return's share sum not in the emitted form: `+` for its `-`, a condition `true`, a nested arm, an amount the method has not
+  s16-route-*            the condition of a routed read of `*r`: a cell's term added, a leaf's term dropped, another structure's null test; `-chain`: a link of its chain of leaf cells dropped; `-then`: the chain replaced by the read of a cell
+  s16-cover-antecedent   another antecedent above the `(!(C)) ==>` of a carried block clause
+  s16-carrier-respelled  a null test above the carrier of a carried block clause (the clause of the covering place's pointer) written another way, or `(false)`
+  s16-split-*            the empty case split between a holder's rows and its call given a body, or an operand that is no reference
+
 With --base, a mutant clean under NEW and refused under BASE on a file that both lints judge clean is a REGRESSION: the NEW lint lets a
 mutant pass that the previous lint refused.  --expect-refused lists the classes of the rule under test: a clean mutant of one is a
 failure.  Exit status: 0 when there is no regression and no clean mutant of an expected class, 1 otherwise, 2 for usage.  The job count
@@ -267,6 +278,9 @@ CLASSES = ("ensures-false", "row-dropped", "row-doubled", "count-restated", "cla
            "fn-cell-fact", "fn-cell-literal",
            "fn-clause-row-dropped", "fn-clause-row-weakened", "fn-clause-row-cell", "fn-clause-row-moved", "fn-clause-row-category", "fn-clause-body",
            "str-window-line", "str-row-guarded", "ro-use-row",
+           "s16-cond-wf-regrouped", "s16-share-held", "s16-cover-dropped", "s16-cover-positive", "s16-cover-false",
+           "s16-cover-ungrouped", "s16-cover-regrouped", "s16-second-same", "s16-second-respelled", "s16-second-conditional", "s16-share-form",
+           "s16-route-cell", "s16-route-leaf", "s16-route-null-test", "s16-route-chain", "s16-route-then", "s16-cover-antecedent", "s16-carrier-respelled", "s16-split-filled", "s16-split-operand",
            "offset-dropped-hi", "offset-dropped-lo", "offsets-differing", "offset-count-dropped", "shape-line-dropped", "shape-bound-lt", "shape-k-swapped",
            "partner-offset-changed", "partner-count-changed", "partner-amount-changed", "row-offset-moved",
            "call-row-offset-dropped-lo", "call-row-offset-dropped-hi", "call-row-count-dropped", "call-row-bounds-differing", "call-row-zero-form",
@@ -387,7 +401,8 @@ LEND_CLASSES = frozenset(CLASSES[CLASSES.index("lend-term-dropped"):])
 FNPTR_CLASSES = frozenset(CLASSES[CLASSES.index("fnptr-ext-ensures-changed"):CLASSES.index("fn-cell-fact")])
 CELL_CLASSES = frozenset(CLASSES[CLASSES.index("fn-cell-fact"):CLASSES.index("fn-clause-row-dropped")])
 CLAUSE_CLASSES = frozenset(CLASSES[CLASSES.index("fn-clause-row-dropped"):CLASSES.index("str-window-line")])
-WINDOW_CLASSES = frozenset(CLASSES[CLASSES.index("str-window-line"):CLASSES.index("offset-dropped-hi")])
+WINDOW_CLASSES = frozenset(CLASSES[CLASSES.index("str-window-line"):CLASSES.index("s16-cond-wf-regrouped")])
+S16_CLASSES = frozenset(CLASSES[CLASSES.index("s16-cond-wf-regrouped"):CLASSES.index("offset-dropped-hi")])
 CONTROLS = frozenset({"clause-regrouped-equiv", "arg-live-comment"})
 DROPPED = "  // dropped by lint_mutate"
 # the families of trusted methods the audits reported by (a method's kind is its name's longest matching prefix)
@@ -2109,6 +2124,203 @@ def lend_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
     return out
 
 
+def s16_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -> list[Mutant]:
+    """S16's classes.  `s16-cover-dropped`, `-positive`, `-false`: in a method without a body, the `(!(C)) ==> ` directly above a carried block clause (`C` names `res`; the one above the output object's own permissions is
+    not it) dropped, turned into `(C) ==> ` or into `(false) ==> ` (record 0055 item 3, "Amended by S16"); `-ungrouped` and `-regrouped`, where `C` is `(!(X)) && (Y)`, turned into `(!(!(X)) && (Y)) ==> ` and into
+    `(!(!((X) && (Y)))) ==> `, the two forms whose `!` no longer negates `C`.  `s16-second-same`, `-respelled`, `-conditional`: the `ensures` with a second block clause of the same pointer under its null test alone.  And
+    three readings: `s16-cond-wf-regrouped`, the well-formedness `(p == null) || (((A) && (B)) && (C))` of a conditional pointer (`p` printed `(c ? a : b)`, a function's argument without its parentheses) regrouped as
+    `((p == null) || (A)) && ((B) && (C))`; `s16-share-held`, one share `amt_N` of the sum a return gives back under two static covers turned into a held group's `write / 2`; `s16-share-form`, that sum in another form.
+    `s16-cover-antecedent`: `(false)` or `(C)` put above that `(!(C)) ==> `.  `s16-carrier-respelled`: in the same method, on the line of the block clause of a covering place's pointer (the carried pointer with `res` turned into `E` of
+    a `res == E` of `C`), one `!(X == null)` written `X != null` or `!(null == X)`, or replaced by `false`."""
+    out: list[Mutant] = []
+    # the grouping rule reads the clauses of a method without a body (question 654)
+    bodiless = {n for meth in meths if not meth.has_body for n in meth.rows}
+    for n, text in enumerate(lines, start=1):
+        if "s16-cond-wf-regrouped" in classes and n in bodiless:
+            seen: set[str] = set()
+            for m in re.finditer(r"(?<![\w$'])offset_of\(", text):
+                end = _paren_end(text, m.end() - 1)
+                t = text[m.end():end]
+                if t in seen or top_split(t, "?") < 0:
+                    continue
+                seen.add(t)
+                wf = f"(({t}) == null) || (((({t}) == loc(block_of({t}), offset_of({t}))) && (0 <= offset_of({t}))) && (offset_of({t}) <= len(block_of({t}))))"
+                if wf in text:
+                    new = f"((({t}) == null) || (({t}) == loc(block_of({t}), offset_of({t})))) && ((0 <= offset_of({t})) && (offset_of({t}) <= len(block_of({t}))))"
+                    out.append(Mutant("s16-cond-wf-regrouped", n, "a conditional pointer's well-formedness regrouped", {n: text.replace(wf, new, 1)}))
+        if n in bodiless:
+            for m in re.finditer(r"\(!\(", text):
+                end = _paren_end(text, m.start())
+                c = text[m.start() + 3:end - 1]
+                after = text[end + 1:]
+                if not re.search(r"(?<![\w$'])res(?![\w$'])", c) or c.endswith("== null") or not after.startswith(" ==> ") or after[5:].lstrip("(").startswith("none < out_"):
+                    continue
+                new_guards = [("s16-cover-dropped", ""), ("s16-cover-positive", f"({c}) ==> "), ("s16-cover-false", "(false) ==> ")]
+                if c.startswith("(!(") and (x_end := _paren_end(c, 0)) > 0 and c.startswith(" && (", x_end + 1) and c.endswith(")"):
+                    x, y = c[1:x_end], c[x_end + 6:-1]
+                    new_guards += [("s16-cover-ungrouped", f"(!({x}) && ({y})) ==> "), ("s16-cover-regrouped", f"(!(!(({x[2:-1]}) && ({y})))) ==> ")]
+                for cls, new in new_guards:
+                    if cls in classes:
+                        out.append(Mutant(cls, n, "the guard of a carried block clause", {n: text[:m.start()] + new + after[5:]}))
+                tok = re.search(r"acc\(loc\(block_of\(", after)
+                if tok is None or not text.startswith("  ensures "):
+                    continue
+                p_end = _paren_end(after, tok.end() - 1)
+                pointer = after[tok.end():p_end]
+                if not after.startswith(", (-1)).tok)", p_end + 1):
+                    continue
+                token = f"acc(loc(block_of({pointer}), (-1)).tok)"
+                respelled = re.sub(r", ([0-9]+)\)", r", (\1))", pointer)
+                seconds = [("s16-second-same", token), ("s16-second-conditional", f"(({c}) ? {token} : true)")]
+                if respelled != pointer:
+                    seconds.append(("s16-second-respelled", f"acc(loc(block_of({respelled}), (-1)).tok)"))
+                for cls, clause in seconds:
+                    if cls in classes:
+                        second = f"  ensures ({text[len('  ensures '):]}) && ((!({pointer} == null)) ==> {clause})"
+                        out.append(Mutant(cls, n, "a second block clause of a carried pointer", {n: second}))
+                cstart = end + 1 + len(" ==> ")
+                cend = _paren_end(text, cstart) if text.startswith("(", cstart) else -1
+                if "s16-cover-antecedent" in classes and cend >= 0:
+                    out += [Mutant("s16-cover-antecedent", n, "another antecedent above a carried block clause", {n: f"{text[:m.start()]}{above} ==> ({text[m.start():cend + 1]}){text[cend + 1:]}"})
+                            for above in ("(false)", f"({c})")]
+                if "s16-carrier-respelled" in classes:
+                    out += _s16_carrier_mutants(lines, meths, n, c, pointer)
+        if "s16-share-held" in classes and " - ((none + " in text:
+            for m in re.finditer(r"\? amt_[0-9]+ : none\)", text):
+                out.append(Mutant("s16-share-held", n, "a share turned into a held group's", {n: text[:m.start()] + "? (write / 2) : none)" + text[m.end():]}))
+        if "s16-share-form" in classes and " - ((none + " in text:
+            share = re.search(r"\? amt_[0-9]+ : none\)\)\) / \(", text)
+            start = text.index(" - ((none + ")
+            if share is None:
+                continue
+            first = text.index("((lvloc(", start) if "((lvloc(" in text[start:share.start()] else -1
+            forms = [("`+` for the `-` of the sum", text[:start] + " + " + text[start + 3:]),
+                     ("a nested arm", text[:share.start()] + "? (write / 2) : (false) " + text[share.start():]),
+                     ("an amount the method has not", text[:share.start()] + "? amt_99" + text[text.index(" : none", share.start()):])]
+            if first >= 0:
+                forms.append(("a condition `true`", text[:first] + "((true)" + text[_paren_end(text, first + 1) + 1:]))
+            out += [Mutant("s16-share-form", n, desc, {n: new}) for desc, new in forms]
+    return out
+
+
+def _s16_carrier_mutants(lines: list[str], meths: list[Method], at: int, cover: str, pointer: str) -> list[Mutant]:
+    """`s16-carrier-respelled` for the carried block clause of `pointer` under `!(cover)` at line `at`."""
+    while (q := top_split(pointer, "?")) >= 0:
+        rest = pointer[q + 3:]
+        pointer = rest[top_split(rest, ":") + 3:]
+    ends = [cover] + [cover[m.start() + 1:_paren_end(cover, m.start())] for m in re.finditer(r"\(", cover)]
+    carriers: set[str] = set()
+    for eq in ends:
+        if (i := top_split(eq, "==")) >= 0 and "res" in (sides := (eq[:i], eq[i + 4:])):
+            other = sides[1 - sides.index("res")]
+            carriers.add(f"acc(loc(block_of({re.sub(r"(?<![\w$'])res(?![\w$'])", lambda _m: other, pointer)}), (-1)).tok)")
+    out: dict[tuple[int, str], Mutant] = {}
+    for meth in meths:
+        if meth.has_body or at not in meth.rows:
+            continue
+        for n in meth.rows:
+            text = lines[n - 1]
+            if not text.startswith("  ensures ") or not any(token in text for token in carriers):
+                continue
+            for m in re.finditer(r"\(!\(", text):
+                end = _paren_end(text, m.start())
+                test = text[m.start() + 3:end - 1]
+                if not test.endswith(" == null") or not text.startswith(" ==> ", end + 1):
+                    continue
+                x = test[:-len(" == null")]
+                for new in (f"({x} != null)", f"(!(null == {x}))", "(false)"):
+                    new_text = text[:m.start()] + new + text[end + 1:]
+                    out[(n, new_text)] = Mutant("s16-carrier-respelled", n, "the null test above a carrier written another way", {n: new_text})
+    return list(out.values())
+
+
+def s16_route_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -> list[Mutant]:
+    """S16's classes on a routed read `(COND ? <leaf chain> : res.f)` of an `ensures` line, every read of the line changed alike (one lowering writes them all): `s16-route-cell`, a cell's term `p == res` in `COND`;
+    `s16-route-leaf`, one `res == L` of `COND` dropped; `s16-route-null-test`, a leaf term's null test on another structure; `s16-route-chain`, the chain's first link replaced by either of its arms; `s16-route-then`, the whole chain
+    replaced by the read of the same field of a parameter's cell."""
+    out: list[Mutant] = []
+    for n, text in enumerate(lines, start=1):
+        if not text.startswith("  ensures "):
+            continue
+        conds: list[str] = []
+        for m in re.finditer(r" \? (?=\(\(res == loc\(member\()", text):
+            # the condition is the parenthesized group that ends where the `?` stands, inside the conditional's own parentheses
+            depth, i = 0, m.start() - 1
+            while i >= 0:
+                depth += (text[i] == ")") - (text[i] == "(")
+                if depth == 0:
+                    break
+                i -= 1
+            cond = text[i:m.start()]
+            if cond.startswith("(") and "res == loc(member(" in cond and cond not in conds:
+                conds.append(cond)
+        for cond in conds:
+            read = f"{cond} ? ((res == loc("
+
+            def changed(new: str, cond: str = cond, read: str = read, text: str = text) -> str:
+                return text.replace(read, f"{new} ? ((res == loc(")
+
+            start = text.index(f"{cond} ? ") + len(cond) + 3
+            if "s16-route-chain" in classes and text.startswith("((res == ", start) and (cend := _paren_end(text, start)) >= 0:
+                chain = text[start:cend + 1]
+                inner = chain[1:-1]
+                if (q := top_split(inner, "?")) >= 0:
+                    rest = inner[q + 3:]
+                    colon = top_split(rest, ":")
+                    out += [Mutant("s16-route-chain", n, "a link of the chain of a routed read dropped", {n: text.replace(f"{cond} ? {chain}", f"{cond} ? {arm}")})
+                            for arm in (rest[:colon], rest[colon + 3:])]
+
+            formal = re.search(r"(?<![\w$'])p_[\w$']+", text)
+            last = re.compile(r" : res\.(v_[\w$']+)\)").search(text, _paren_end(text, start) + 1 if text.startswith("(", start) else start)
+            if "s16-route-then" in classes and formal is not None and last is not None and text.startswith("((res == ", start) and (cend := _paren_end(text, start)) >= 0:
+                out.append(Mutant("s16-route-then", n, "the chain of a routed read replaced by the read of a cell", {n: text.replace(f"{cond} ? {text[start:cend + 1]}", f"{cond} ? {formal.group()}.{last.group(1)}")}))
+
+            roots = re.findall(r"\(!\((p_[\w$']+) == null\)\)", cond)
+            formal = re.search(r"(?<![\w$'])p_[\w$']+", text)
+            if "s16-route-cell" in classes and formal is not None:
+                out.append(Mutant("s16-route-cell", n, "a cell's term in the condition of a routed read", {n: changed(f"(((!({formal.group()} == null)) && ({formal.group()} == res)) || {cond})")}))
+            if "s16-route-leaf" in classes:
+                fewer: list[str] = []
+                # a structure's whole disjunct, or one equality with the `||` that joins it
+                if (cut := _paren_end(cond, 1)) > 0 and cond.startswith(" || ", cut + 1):
+                    fewer += [cond[1:cut + 1], cond[cut + 5:-1]]
+                for m in re.finditer(r"\(res == loc\(member\(", cond):
+                    end = _paren_end(cond, m.start())
+                    if cond.startswith(" || ", end + 1):
+                        fewer.append(cond[:m.start()] + cond[end + 5:])
+                    elif cond[:m.start()].endswith(" || "):
+                        fewer.append(cond[:m.start() - 4] + cond[end + 1:])
+                out += [Mutant("s16-route-leaf", n, "a leaf's term missing from the condition of a routed read", {n: changed(new)}) for new in dict.fromkeys(fewer)]
+            if "s16-route-null-test" in classes and roots:
+                for root in sorted(set(roots)):
+                    others = [r for r in re.findall(r"(?<![\w$'])p_[\w$']+", text) if r != root]
+                    if others:
+                        new = cond.replace(f"(!({root} == null))", f"(!({others[0]} == null))", 1)
+                        out.append(Mutant("s16-route-null-test", n, "a leaf term under another structure's null test", {n: changed(new)}))
+    return out
+
+
+def s16_split_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
+    """S16's classes on an empty case split `if (a == b) { }` that stands between a holder's rows and its call (the liveness row of a read-only group among the `assert` rows above it): `s16-split-filled`, its body
+    `assert false`; `s16-split-operand`, its condition `a == null`."""
+    out: list[Mutant] = []
+    for n, text in enumerate(lines, start=1):
+        m = re.fullmatch(r"(?P<i>\s*)if \((?P<a>[\w$']+) == (?P<b>[\w$']+)\) \{ \}", text)
+        if m is None:
+            continue
+        above = n - 1
+        while above >= 1 and lines[above - 1].lstrip().startswith("assert ") and not re.match(r"\s*assert perm\(lvloc\(GB_[\w$']+\(\)\)\.lv\) >= ", lines[above - 1]):
+            above -= 1
+        if above < 1 or not re.match(r"\s*assert perm\(lvloc\(GB_", lines[above - 1]):
+            continue
+        indent, a, b = m.group("i"), m.group("a"), m.group("b")
+        for cls, desc, new in (("s16-split-filled", "the case split given a body", f"{indent}if ({a} == {b}) {{ assert false }}"),
+                               ("s16-split-operand", "the case split on an operand that is no reference", f"{indent}if ({a} == null) {{ }}")):
+            if cls in classes:
+                out.append(Mutant(cls, n, desc, {n: new}))
+    return out
+
+
 def arg_mutants(lines: list[str], classes: frozenset[str], scope: str) -> list[Mutant]:
     """Part M's classes (record 0075 items 17 and 18): one change of the entry's arguments at a time.  The rows, the head and the domain's lines are reached by every scope; the entry's body, by `contracts`."""
     out: list[Mutant] = []
@@ -2731,6 +2943,10 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
         out += ch_mutants(lines, meths, classes)
     if classes & AV_CLASSES:
         out += av_mutants(lines, meths, classes)
+    if classes & S16_CLASSES:
+        out += s16_mutants(lines, meths, classes)
+        out += s16_route_mutants(lines, meths, classes)
+        out += s16_split_mutants(lines, classes)
     if classes & TG_CLASSES and scope == "trusted":
         out += tg_mutants(lines, meths, classes)
     if classes & ARG_CLASSES:

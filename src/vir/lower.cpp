@@ -2727,6 +2727,10 @@ private:
         std::map<int, size_t> label_depth;
         // Decision 0038 item 3: the pointer parameters (by index) the function assigns; their formal's place is not automatic.
         std::set<int> assigned_params;
+        // Record 0075 item 9, "Amended in S16" (question 671, C2): the variables that the `if`s whose then-branches are being lowered equate with a pointer rooted in a held group (one entry per `if`)
+        std::multiset<const Var*> equated;
+        // Record 0075 item 9, "Amended in S16" (question 671, (T)): the calls of the body after which no call and no loop can run before the function returns (`calls_run_last`)
+        std::set<const Expr*> runs_last;
         // Record 0075 item 9, "Amended in session 9" (question 668, the owner's answer to 670): the ids of the Vars the body writes (`assigned_vars`), and, for each pointer local the body declares with an
         // initializer exactly once, that initializer (null for a variable declared more than once).  A call's lent place that is a pointer local reads its initializer from here
         std::set<int> assigned_vars;
@@ -9565,10 +9569,12 @@ private:
         }
         E conj {block_conj(p, block_ptr_type(site), e.a->c_text, block_mode(*cf_, site), kept,
                            cf_->allocator == Allocator::Vlibc || e.vlibc_block, count.e, whole, true, e.zero_line)};
-        if (closure_cover(atoms_of(*cf_), site, env))
+        if (const ClosureCarry carry {closure_cover(atoms_of(*cf_), site, env)}; carry.carried)
         {
-            // decision 0055 item 3 (audit S6, S3): the closure of an output atom that an implicit atom can cover is the implicit atom's own closure, and is not given again
-            conj = low::bool_lit(true);
+            // decision 0055 item 3 (audit S6, S3; "Amended by S16"): the closure of an output atom that an implicit atom can cover is given again only where no carrier holds.  A verified body
+            // every term of whose cover carries the block states `true` (the `!C ==>` clause made two calls in one caller time out); every other contract states `!C ==> <the clause>`
+            conj = cf_->body != nullptr && !carry.uncarried ? low::bool_lit(true)
+                                                            : low::implies(low::not_(carry.carried), conj);
         }
         return {conj, count.dep};
     }
@@ -12606,11 +12612,24 @@ private:
     // cell of `k`), a `live` by the liveness cell.  A written atom never covers; a place reached through a step is
     // never covered (it is given); null: never covered.
     // Decision 0054 item 7: an implicit `owns(s)` of a `static` struct also covers an atom on a leaf place of `s` (`ensures(r, owns(*r))` returning `&s.x`): `res == leaf_0 ||
-    // res == leaf_1 || ...` over the leaves whose type is the atom's pointee type only (a leaf of another type would give the caller a case it cannot frame).  `*leaf` says
-    // that some term is such a leaf cover, or that two `static` locals or more cover: the atom's facts then stand under `!cov` (a disjunctive cover cannot frame them).
+    // res == leaf_1 || ...` over the leaves whose type is the atom's pointee type only (a leaf of another type would give the caller a case it cannot frame).
     // WHETHER `j` can cover `k` at all, and how, is `implicit_cover`'s answer (vir.h), which also decides which `static` locals are handed out (record 0076 item 8): on a
     // function without a body and on a dispatcher only a handed-out local covers (`may_cover`), since no one else's permission on a local can come from such a function.
-    E cov_of(const FnAtoms& fa, const AtomSite& k, const Env& env, bool* leaf = nullptr)
+    // Besides the cover itself, three answers, each for its own reader (null: not asked):
+    // `by_leaf` receives the disjunction of the structure atoms' leaf terms alone, each with its atom's guard, and stays null where no term is a leaf cover.  It is the condition of
+    // `leaf_cover_read`'s routing, so a cell's term is never in it: the routed value is not `*res` where a cell covers (record 0055 item 3, "The read of a covered place").
+    // `two_statics` is set where two `static` locals or more cover (record 0076 item 8).  Where it is set, or `by_leaf` is, the atom's facts stand under `!cov` (a disjunctive
+    // cover cannot frame them).
+    // `terms` receives one term of the disjunction each, in its order (record 0055 item 3, "Amended by S16": the implicit atom `j`, its leaf's member path, empty where `j`'s own cell
+    // covers, and the condition under which the term covers), for `closure_cover`, which asks each term whether it hands over a block; an atom that `may_cover` refuses has no term.
+    struct CovTerm
+    {
+        const AtomSite* j {nullptr};
+        std::vector<int> leaf;
+        E cond;
+    };
+    E cov_of(const FnAtoms& fa, const AtomSite& k, const Env& env, E* by_leaf = nullptr,
+             std::vector<CovTerm>* terms = nullptr, bool* two_statics = nullptr)
     {
         if (!k.via.empty())
         {
@@ -12626,18 +12645,20 @@ private:
             }
             const Cover how {implicit_cover(k, j)};
             E same;
+            // a leaf cover's leaves and the equality of each, for `terms`
+            std::vector<std::pair<std::vector<int>, E>> leaf_eqs;
             if (how == Cover::Live)
             {
                 same = low::bin(
                     low::BinOp::Eq,
                     live_cell(site_root(
                         j,
-                        false /* GUARD: `k` is an output atom (every call of cov_of tests is_output first: its six calls) and `j` an implicit atom (a `static` local's owns(s)): neither is a range atom (case e2c3g1_partnerless_ensures_range_refused) */
+                        false /* GUARD: `k` is an output atom (every call of cov_of tests is_output first: its five calls) and `j` an implicit atom (a `static` local's owns(s)): neither is a range atom (case e2c3g1_partnerless_ensures_range_refused) */
                         ,
                         env)),
                     live_cell(site_root(
                         k,
-                        false /* GUARD: `k` is an output atom (every call of cov_of tests is_output first: its six calls) and `j` an implicit atom (a `static` local's owns(s)): neither is a range atom (case e2c3g1_partnerless_ensures_range_refused) */
+                        false /* GUARD: `k` is an output atom (every call of cov_of tests is_output first: its five calls) and `j` an implicit atom (a `static` local's owns(s)): neither is a range atom (case e2c3g1_partnerless_ensures_range_refused) */
                         ,
                         env)));
             }
@@ -12663,11 +12684,12 @@ private:
                                          env),
                                 l.path))};
                         same = same ? low::bin(low::BinOp::Or, same, t) : t;
+                        leaf_eqs.emplace_back(l.path, t);
                     }
                 }
-                if (leaf != nullptr)
+                if (!same)
                 {
-                    *leaf = true;
+                    continue;
                 }
             }
             else
@@ -12677,16 +12699,33 @@ private:
             const E g {site_guard(j, env)};
             const E term {g ? low::and_(g, same) : same};
             r = r ? low::bin(low::BinOp::Or, r, term) : term;
-            if (static_of_implicit(*j.atom) != nullptr && ++statics > 1 && leaf != nullptr)
+            if (static_of_implicit(*j.atom) != nullptr && ++statics > 1 && two_statics != nullptr)
             {
-                *leaf = true;
+                *two_statics = true;
+            }
+            if (by_leaf != nullptr && !leaf_eqs.empty())
+            {
+                *by_leaf = *by_leaf ? low::bin(low::BinOp::Or, *by_leaf, term) : term;
+            }
+            if (terms != nullptr)
+            {
+                if (leaf_eqs.empty())
+                {
+                    terms->push_back(CovTerm {&j, {}, term});
+                }
+                for (const auto& [path, eq] : leaf_eqs)
+                {
+                    terms->push_back(CovTerm {&j, path, low::and_(g, eq)});
+                }
             }
         }
         return r;
     }
     // Decision 0054 item 7 (reads of a covered place): the value `*res` read in an `ensures` after an output atom `k` that a leaf cover covers, routed through the covering
     // leaf, `res == leaf_0 ? leaf_0.v : res == leaf_1 ? leaf_1.v : ... : leaf_n.v`, since the plain read is unframed under a disjunctive cover (the contract would not be well
-    // formed).  Null when no implicit atom covers it by two or more leaves (one leaf: the plain read is framed).
+    // formed).  Null when no implicit atom covers it by two or more leaves (one leaf: the plain read is framed).  The routed value is `*res` only where one of these leaf terms
+    // holds, so the caller of this function stands it under `cov_of`'s `by_leaf` and never under the whole cover, which a cell may also make (record 0055 item 3, "The read
+    // of a covered place").
     E leaf_cover_read(const FnAtoms& fa, const AtomSite& k, const Env& env, const Type& t)
     {
         if (!k.via.empty() || site_pointee(k).is_struct() || !(site_pointee(k) == t))
@@ -13334,12 +13373,13 @@ private:
         if (outp)
         {
             const E bound {low::bin(low::BinOp::Lt, low::no_perm(), low::var(out_name(site.atom->amount - fa.nreq)))};
-            bool leaf_cover {false};
-            const E cov {cov_of(fa, site, env, &leaf_cover)};
+            E by_leaf;
+            bool two_statics {false};
+            const E cov {cov_of(fa, site, env, &by_leaf, nullptr, &two_statics)};
             const E given {low::and_(bound, perms)};
-            if (leaf_cover && facts)
+            if ((by_leaf || two_statics) && facts)
             {
-                // decision 0054 item 7: a disjunctive cover cannot frame the facts, so they stand under `!cov` with the permissions
+                // decision 0054 item 7 and record 0076 item 8: a disjunctive cover (a leaf cover, or two `static` locals) cannot frame the facts, so they stand under `!cov` with the permissions
                 r = low::and_(r, low::implies(low::not_(cov), low::and_(given, facts)));
             }
             else
@@ -13983,6 +14023,274 @@ private:
         const Expr* init {place_chain_root(it->second)};
         return init == nullptr ? -1 : param_root(init);
     }
+    // Record 0075 item 9, "Amended in S16" (question 671, (T)), from here to `calls_run_last`.  The number of the calls in `e` and below (`Call`, and `Apply`, a `pure` function's application: any doubt is
+    // a call); where it is one, `last` is that call
+    static int calls_in(const Expr* e, const Expr*& last)
+    {
+        if (e == nullptr)
+        {
+            return 0;
+        }
+        int n {calls_in(e->a, last) + calls_in(e->b, last) + calls_in(e->c, last)};
+        for (const Expr* x : e->args)
+        {
+            n += calls_in(x, last);
+        }
+        if (e->kind == Expr::Kind::Call || e->kind == Expr::Kind::Apply)
+        {
+            ++n;
+            last = e;
+        }
+        return n;
+    }
+    // Walks the statement `s` from its end.  `after`: no call and no loop can run from what follows `s` to the return; the result says the same for what precedes it.  `found` gets each call that is the only
+    // one among its statement's expressions (so it stands in no other call's argument) and has nothing after it.  `refused` is set by a label, a `goto` or a `switch`
+    static bool nothing_runs(const Stmt* s, bool after, std::set<const Expr*>& found, bool& refused)
+    {
+        if (s == nullptr)
+        {
+            return after;
+        }
+        auto exprs = [&](const Expr* x, const Expr* y, bool rest) -> bool
+        {
+            const Expr* call {nullptr};
+            const int n {calls_in(x, call) + calls_in(y, call)};
+            if (n == 1 && rest)
+            {
+                found.insert(call);
+            }
+            return rest && n == 0;
+        };
+        switch (s->kind)
+        {
+            case Stmt::Kind::Decl:
+            case Stmt::Kind::Assign:
+            case Stmt::Kind::ExprStmt:
+            case Stmt::Kind::Store:
+            case Stmt::Kind::Check:
+            case Stmt::Kind::Fold:
+            case Stmt::Kind::Unfold:
+            case Stmt::Kind::GhostDecl:
+            case Stmt::Kind::GhostAssign:
+                return exprs(s->expr, s->addr, after);
+            case Stmt::Kind::Return:
+                // a path ends here, whatever follows the statement in the tree
+                return exprs(s->expr, nullptr, true);
+            case Stmt::Kind::If:
+            {
+                const bool then_clean {nothing_runs(s->then_body, after, found, refused)};
+                const bool else_clean {nothing_runs(s->else_body, after, found, refused)};
+                return exprs(s->expr, nullptr, then_clean && else_clean);
+            }
+            case Stmt::Kind::Block:
+                for (auto it {s->stmts.rbegin()}; it != s->stmts.rend(); ++it)
+                {
+                    after = nothing_runs(*it, after, found, refused);
+                }
+                return after;
+            case Stmt::Kind::While:
+                if (s->form == LoopForm::DoOnce)
+                {
+                    // `do { } while (0)` is no loop (`do_once`): its invariants, its body, its condition, in that order
+                    bool rest {nothing_runs(s->body, exprs(s->expr, nullptr, after), found, refused)};
+                    for (const std::vector<Clause>* clauses : {&s->measure, &s->invariants})
+                    {
+                        for (const Clause& c : *clauses)
+                        {
+                            rest = exprs(c.expr, nullptr, rest);
+                        }
+                    }
+                    return rest;
+                }
+                // a loop: the end of its body and of its step runs into the back edge, and what precedes it runs into the entry
+                nothing_runs(s->body, false, found, refused);
+                nothing_runs(s->step, false, found, refused);
+                return false;
+            case Stmt::Kind::Switch:
+            case Stmt::Kind::Case:
+            case Stmt::Kind::Goto:
+            case Stmt::Kind::Label:
+                refused = true;
+                return false;
+            case Stmt::Kind::Break:
+            case Stmt::Kind::Continue:
+            // the array fill and copy are method calls, a lemma call is a call
+            case Stmt::Kind::ArrayZero:
+            case Stmt::Kind::ArrayCopy:
+            case Stmt::Kind::GhostCall:
+                return false;
+        }
+        return false;
+    }
+    static std::set<const Expr*> calls_run_last(const Stmt& body)
+    {
+        std::set<const Expr*> found;
+        bool refused {false};
+        nothing_runs(&body, true, found, refused);
+        if (refused)
+        {
+            found.clear();
+        }
+        return found;
+    }
+    // Record 0075 item 9, "Amended in S16" (question 671): whether the function's own contract gives back what it holds by `reads` of the place of its parameter `k`: it has at least one `reads` cell atom
+    // of that place in its `requires`, and each of them is unguarded and has an unguarded `reads` cell atom of the same place as its partner in the `ensures`
+    bool gives_back_reads(int k)
+    {
+        const FnAtoms& own {atoms_of(*fn_.f)};
+        auto on_place = [&](const AtomSite& s)
+        {
+            return s.atom->atom == AtomKind::Reads && s.via.empty() && s.path.empty() && site_key(s) == k;
+        };
+        bool found {false};
+        for (int j {0}; j < own.nreq; ++j)
+        {
+            const AtomSite& held {own.sites[static_cast<size_t>(j)]};
+            if (!on_place(held))
+            {
+                continue;
+            }
+            bool returned {false};
+            for (size_t z {static_cast<size_t>(own.nreq)}; z < own.sites.size(); ++z)
+            {
+                const AtomSite& back {own.sites[z]};
+                returned = returned || (on_place(back) && back.atom->amount == j && back.guards.empty());
+            }
+            if (!returned || !held.guards.empty())
+            {
+                return false;
+            }
+            found = true;
+        }
+        return found;
+    }
+    // Record 0075 item 9, "Amended in S16" (question 671, C2), from here to `Equated`.  `a` without its `ReportAt` wrappers
+    static const Expr* past_reports(const Expr* a)
+    {
+        while (a != nullptr && a->kind == Expr::Kind::ReportAt)
+        {
+            a = a->a;
+        }
+        return a;
+    }
+    // The variable `a` names where `a` is a parameter itself or the pointer local of question 670, with no element, row or member step (both as `formal_param_of_place` names them), else null
+    const Var* bare_param_var(const Expr* a) const
+    {
+        const Expr* r {past_reports(a)};
+        if (r == nullptr || r->kind != Expr::Kind::Local || formal_param_of_place(r) < 0)
+        {
+            return nullptr;
+        }
+        if (r->var->is_param_copy)
+        {
+            return r->var;
+        }
+        const Expr* init {past_reports(fn_.local_init.at(r->var))};
+        return init->kind == Expr::Kind::Local && init->var->is_param_copy ? r->var : nullptr;
+    }
+    // Whether the pointer `b` is rooted in a group: a string literal, the decay of a read-only array, or a pointer local that is never assigned, whose address is never taken and whose one initializer is
+    // rooted in a group (`depth` caps the chain of locals).  No other element step
+    bool group_rooted(const Expr* b, int depth) const
+    {
+        const Expr* r {past_reports(b)};
+        if (r == nullptr)
+        {
+            return false;
+        }
+        if (r->kind == Expr::Kind::LiteralAddr)
+        {
+            return r->literal != nullptr;
+        }
+        if (r->kind == Expr::Kind::ElemAddr)
+        {
+            // the decay of a read-only array: `ElemAddr(GlobalAddr(K), 0)`
+            const Global* g {array_global_of(past_reports(r->a))};
+            const Expr* ix {past_reports(r->b)};
+            return r->elem_form == ElemForm::Subscript && g != nullptr && g->read_only && ix != nullptr &&
+                   ix->kind == Expr::Kind::Const && ix->value == "0";
+        }
+        if (r->kind != Expr::Kind::Local || r->var == nullptr)
+        {
+            return false;
+        }
+        const Var* v {r->var};
+        if (depth <= 0 || v->is_param_copy || !v->type.is_ptr() || v->address_taken || v->owning || v->ref_to_uninit ||
+            v->compound_literal || v->ghost || fn_.assigned_vars.count(v->id) != 0U)
+        {
+            return false;
+        }
+        const auto it {fn_.local_init.find(v)};
+        return it != fn_.local_init.end() && it->second != nullptr && group_rooted(it->second, depth - 1);
+    }
+    // The variables (`bare_param_var`) that the condition `c` equates with a group-rooted pointer: `c` is `a == b`, or has it as a conjunct of `&&`
+    void equated_by(const Expr* c, std::vector<const Var*>& out) const
+    {
+        c = past_reports(c);
+        // C's wrapper of a condition, `ToBool(BoolToInt(x))`
+        while (c != nullptr && c->kind == Expr::Kind::ToBool && past_reports(c->a)->kind == Expr::Kind::BoolToInt)
+        {
+            c = past_reports(past_reports(c->a)->a);
+        }
+        if (c == nullptr || c->kind != Expr::Kind::Binary)
+        {
+            return;
+        }
+        if (c->bop == BinaryOp::LAnd)
+        {
+            equated_by(c->a, out);
+            equated_by(c->b, out);
+            return;
+        }
+        if (c->bop != BinaryOp::Eq)
+        {
+            return;
+        }
+        constexpr int depth {8};
+        if (const Var* v {bare_param_var(c->a)}; v != nullptr && group_rooted(c->b, depth))
+        {
+            out.push_back(v);
+        }
+        if (const Var* v {bare_param_var(c->b)}; v != nullptr && group_rooted(c->a, depth))
+        {
+            out.push_back(v);
+        }
+    }
+    // What the then-branch of the `if` `s` may assume equated: nothing where the branch holds a label (a `goto` into it is not under the condition)
+    std::vector<const Var*> equated_in_then(const Stmt& s) const
+    {
+        std::vector<const Var*> out;
+        bool has_return {false};
+        std::set<int> gotos;
+        std::set<int> labels;
+        exits_of(s.then_body, has_return, gotos, labels);
+        if (labels.empty())
+        {
+            equated_by(s.expr, out);
+        }
+        return out;
+    }
+    // `vars` stand in `fn_.equated` while one of these lives: the destructor takes them out again, on an early return of the lowering too
+    class Equated
+    {
+    public:
+        Equated(std::multiset<const Var*>& set, std::vector<const Var*> vars) : set_ {set}, vars_ {std::move(vars)}
+        {
+            set_.insert(vars_.begin(), vars_.end());
+        }
+        ~Equated()
+        {
+            for (const Var* v : vars_)
+            {
+                set_.erase(set_.find(v));
+            }
+        }
+        Equated(const Equated&) = delete;
+        Equated& operator=(const Equated&) = delete;
+
+    private:
+        std::multiset<const Var*>& set_;
+        std::vector<const Var*> vars_;
+    };
     // A unit with literals says that the object a store's pointer reaches may be one (`p = "abc"; p[0] = 'x'`: the lowering does not know the pointer); a unit without them keeps its text
     std::string literal_unit_suffix() const
     {
@@ -15644,13 +15952,14 @@ private:
             for (size_t i {0U}; i < fa.sites.size() && i < cseen_; ++i)
             {
                 const AtomSite& s {fa.sites[i]};
-                bool leaf {false};
+                E by_leaf;
                 if (s.in_ensures && is_output(fa, s) && site_key(s) == -1 && s.path.empty() &&
-                    cov_of(fa, s, env, &leaf) != nullptr && leaf)
+                    cov_of(fa, s, env, &by_leaf) != nullptr && by_leaf)
                 {
                     if (const E routed = leaf_cover_read(fa, s, env, t))
                     {
-                        read = low::ite(cov_of(fa, s, env), routed, read);
+                        // where only a cell covers, and where nothing covers, the read is the direct one
+                        read = low::ite(by_leaf, routed, read);
                     }
                     break;
                 }
@@ -19173,6 +19482,50 @@ private:
         // cannot draw.  `own_param` is the positive identification (the argument is, as written, an unassigned parameter's place, or a pointer local whose one initializer is such a place:
         // formal_param_of_place); a plain `requires` site of the callee only (no derived place, no member path, no array part, no string argument).  Where it does not hold the text is as it was.
         const std::vector<HeldGroup> held_now {held_groups(*fn_.f)};
+        // Record 0075 item 9, "Amended in S16" (question 671): two lends of a `reads` cell keep the text from before question 668, and both only where the argument is a bare parameter or its pointer local
+        // (`bare_param_var`), of a pointee that is no structure, whose place the function's own `ensures` gives back (there a callee that keeps the cell is wrong on every path that returns), where
+        // nothing runs after the call but the return ((T): `fn_.runs_last`) and the callee holds no group ((H): its own precondition would take the group's share on top of the lent one).  C2: the argument is a variable that an enclosing `if` equated with a
+        // group-rooted pointer (`fn_.equated`).  C1: in a program that declares a predicate (which Silicon gets in exhale mode 2), the cell is of a held group's field and the function holds the
+        // place by no `owns` or `owns_range` atom
+        auto older_text = [&](const S& x, const Expr* arg, int k) -> bool
+        {
+            if (x.site->atom->atom != AtomKind::Reads || fn_.runs_last.count(&e) == 0U || holds_blocks(callee))
+            {
+                return false;
+            }
+            const Var* bare {bare_param_var(arg)};
+            if (bare == nullptr || bare->type.pointee->is_struct() || !gives_back_reads(k))
+            {
+                return false;
+            }
+            if (fn_.equated.count(bare) != 0U)
+            {
+                return true;
+            }
+            if (out_.predicates.empty())
+            {
+                return false;
+            }
+            bool group_field {false};
+            for (const Cell& c : x.cells)
+            {
+                for (const HeldGroup& h : held_now)
+                {
+                    group_field = group_field || h.sfx == cell_suffix(c.type);
+                }
+            }
+            const FnAtoms& caller {atoms_of(*fn_.f)};
+            for (int j {0}; j < caller.nreq; ++j)
+            {
+                const AtomSite& cs {caller.sites[static_cast<size_t>(j)]};
+                if ((cs.atom->atom == AtomKind::Owns || cs.atom->atom == AtomKind::OwnsRange) && cs.via.empty() &&
+                    cs.path.empty() && site_key(cs) == k)
+                {
+                    return false;
+                }
+            }
+            return group_field;
+        };
         auto own_param = [&](const S& x) -> int
         {
             if (held_now.empty() || x.synth || !x.site->via.empty() || !x.site->path.empty() ||
@@ -19192,7 +19545,9 @@ private:
                     return -1;
                 }
             }
-            return formal_param_of_place(e.args[static_cast<size_t>(param)]);
+            const Expr* arg {e.args[static_cast<size_t>(param)]};
+            const int k {formal_param_of_place(arg)};
+            return k >= 0 && older_text(x, arg, k) ? -1 : k;
         };
         for (size_t xi {0U}; xi < n; ++xi)
         {
@@ -22086,6 +22441,8 @@ private:
                 i.expr = c.e;
                 if (s.then_body != nullptr)
                 {
+                    // question 671, C2: what the condition equates holds in the then-branch alone
+                    const Equated equated {fn_.equated, equated_in_then(s)};
                     stmt(*s.then_body, i.then_body);
                 }
                 if (s.else_body != nullptr)
@@ -24272,9 +24629,11 @@ private:
             {
                 continue;
             }
-            // decision 0055 item 3 (final audit B1): the closure site of an output atom that an implicit `owns(s)` can cover is never given back by `block_returns` (its
-            // guard is `false` there), so it exempts nothing here either: a path that returns another structure loses the field's block, which the row reports
-            if (closure_cover_ret(f, s, env))
+            // decision 0055 item 3 (final audit B1; "Amended by S16"): where every term of the cover carries the block, the closure site of an output atom exempts nothing here (a verified
+            // body has C or a null pointer there: a path that returns another structure loses the field's block, which the row reports); where a term does not, it exempts under `!C`,
+            // as `block_returns` holds it
+            const ClosureCarry carry {closure_cover_ret(f, s, env)};
+            if (carry.carried && !carry.uncarried)
             {
                 continue;
             }
@@ -24282,7 +24641,12 @@ private:
             const E bp {block_ptr_ret(s, env)};
             E term {low::and_(low::bin(low::BinOp::Eq, low::dom("offset_of", {bp}), low::int_lit("0")),
                               low::bin(low::BinOp::Eq, low::var("t"), tok_slot(bp)))};
-            if (const E g = site_guard(s, env))
+            E g {site_guard(s, env)};
+            if (carry.carried)
+            {
+                g = low::and_(g, low::not_(carry.carried));
+            }
+            if (g)
             {
                 term = low::and_(g, term);
             }
@@ -24591,39 +24955,204 @@ private:
         }
     }
 
-    // The condition under which the `ensures` block site `b` is the closure of an output `owns` atom that an implicit `owns(s)` covers (decision 0055 item 3, audit S6), or
-    // null.  The closure's site names a pointer read from a cell of the atom's object: its steps are the atom's member path, then members and loads, ending in a load.
-    E closure_cover(const FnAtoms& fa, const AtomSite& b, const Env& env)
+    // Record 0055 item 3, "Amended by S16": what `closure_cover` tells its three readers about the `ensures` block site `b`.
+    struct ClosureCarry
+    {
+        // C, the disjunction of the terms of the output atom's cover that carry `b`; null: no term carries it, so `b` is an ordinary block site
+        E carried;
+        // some term of the cover does not carry `b`
+        bool uncarried {false};
+    };
+    // The structural equality of two expressions of contract sites (`same_pure_expr` refuses a null constant and a load): the kinds `close_source` writes; anything else is unequal.
+    static bool same_site_tree(const Expr* a, const Expr* b)
+    {
+        if (a == b)
+        {
+            return true;
+        }
+        if (a == nullptr || b == nullptr || a->kind != b->kind || a->type != b->type)
+        {
+            return false;
+        }
+        switch (a->kind)
+        {
+            case Expr::Kind::Const:
+                if (a->value != b->value)
+                {
+                    return false;
+                }
+                break;
+            case Expr::Kind::GlobalAddr:
+                if (a->global != b->global)
+                {
+                    return false;
+                }
+                break;
+            case Expr::Kind::Formal:
+            case Expr::Kind::MemberAddr:
+            case Expr::Kind::Field:
+                if (a->index != b->index)
+                {
+                    return false;
+                }
+                break;
+            case Expr::Kind::Unary:
+                if (a->uop != b->uop)
+                {
+                    return false;
+                }
+                break;
+            case Expr::Kind::Binary:
+                if (a->bop != b->bop)
+                {
+                    return false;
+                }
+                break;
+            case Expr::Kind::Result:
+            case Expr::Kind::Old:
+            case Expr::Kind::Cond:
+            case Expr::Kind::Convert:
+            case Expr::Kind::ToBool:
+            case Expr::Kind::BoolToInt:
+            case Expr::Kind::Null:
+            case Expr::Kind::Deref:
+                break;
+            default:
+                return false;
+        }
+        return same_site_tree(a->a, b->a) && same_site_tree(a->b, b->b) && same_site_tree(a->c, b->c);
+    }
+    // Whether `g` says that `ptr == NULL` is false (either order; C's `to_bool`/`bool_to_int` wrapping).
+    static bool is_null_test_of(const AtomGuard& g, const Expr& ptr)
+    {
+        if (g.holds)
+        {
+            return false;
+        }
+        const Expr* c {g.cond};
+        while (c != nullptr && (c->kind == Expr::Kind::ToBool || c->kind == Expr::Kind::BoolToInt))
+        {
+            c = c->a;
+        }
+        if (c == nullptr || c->kind != Expr::Kind::Binary || c->bop != BinaryOp::Eq)
+        {
+            return false;
+        }
+        const Expr* l {c->a};
+        const Expr* r {c->b};
+        if (l != nullptr && l->kind == Expr::Kind::Null)
+        {
+            std::swap(l, r);
+        }
+        return r != nullptr && r->kind == Expr::Kind::Null && same_site_tree(l, &ptr);
+    }
+    // The closure's shape (`close_source`): the guards of the block site `c` are exactly `j`'s own, then the null test of each pointer loaded on the way to `c`'s pointer, its own last.
+    static bool closure_shape(const AtomSite& c, const AtomSite& j)
+    {
+        // the loaded pointers of `c`'s pointer, its own first
+        std::vector<const Expr*> loaded;
+        for (const Expr* e {c.atom->a}; e != nullptr; e = e->a)
+        {
+            if (e->kind == Expr::Kind::Deref)
+            {
+                loaded.push_back(e);
+            }
+            else if (e->kind != Expr::Kind::MemberAddr && e->kind != Expr::Kind::Field)
+            {
+                break;
+            }
+        }
+        if (c.guards.size() != j.guards.size() + loaded.size())
+        {
+            return false;
+        }
+        for (size_t i {0U}; i < j.guards.size(); ++i)
+        {
+            if (c.guards[i].holds != j.guards[i].holds || !same_site_tree(c.guards[i].cond, j.guards[i].cond))
+            {
+                return false;
+            }
+        }
+        for (size_t i {0U}; i < loaded.size(); ++i)
+        {
+            if (!is_null_test_of(c.guards[j.guards.size() + i], *loaded[loaded.size() - 1U - i]))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+    // Whether the cover's term `t` hands over the block of `b`, a site under an output atom whose path has `olen` members: the `ensures` holds a block site of the same place under
+    // `t.j` (`j`'s root; `j`'s path, the leaf's, then `b`'s steps after the output atom's path) in the closure's shape.  Identified from the sites, never from the type.
+    bool carries_block(const AtomSite& b, const CovTerm& t, size_t olen)
+    {
+        PlaceKey want {atom_place(*t.j->atom)};
+        std::vector<int> via {want.path};
+        via.insert(via.end(), t.leaf.begin(), t.leaf.end());
+        via.insert(via.end(), b.via.begin() + static_cast<std::ptrdiff_t>(olen), b.via.end());
+        want.via = std::move(via);
+        want.path.clear();
+        for (const AtomSite& c : blocks_of(*cf_).sites)
+        {
+            if (c.in_ensures && &c != &b && atom_place(*c.atom) == want && closure_shape(c, *t.j))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    // The `ensures` block site `b` under an output `owns` atom that an implicit `owns(s)` covers (decision 0055 item 3, audit S6): the condition under which an implicit atom hands the block
+    // over instead (C).  The closure's site names a pointer read from a cell of the atom's object: its steps are the atom's member path, then members and loads, ending in a load.
+    ClosureCarry closure_cover(const FnAtoms& fa, const AtomSite& b, const Env& env)
     {
         if (!b.in_ensures || b.via.empty() || b.via.back() != kLoadStep)
         {
-            return nullptr;
+            return {};
         }
         const PlaceKey pb {atom_place(*b.atom)};
-        for (const AtomSite& j : fa.sites)
+        for (const AtomSite& o : fa.sites)
         {
-            if (!j.in_ensures || j.atom->atom != AtomKind::Owns || !j.via.empty() || !is_output(fa, j) ||
-                j.atom->implicit_atom)
+            if (!o.in_ensures || o.atom->atom != AtomKind::Owns || !o.via.empty() || !is_output(fa, o) ||
+                o.atom->implicit_atom)
             {
                 continue;
             }
-            const PlaceKey pj {atom_place(*j.atom)};
-            if (pj.root != pb.root || pj.root == kNoPlaceKey || pb.via.size() <= pj.path.size() ||
-                !std::equal(pj.path.begin(), pj.path.end(), pb.via.begin()))
+            const PlaceKey po {atom_place(*o.atom)};
+            if (po.root != pb.root || po.root == kNoPlaceKey || pb.via.size() <= po.path.size() ||
+                !std::equal(po.path.begin(), po.path.end(), pb.via.begin()))
             {
                 continue;
             }
-            if (cov_of(fa, j, env))
+            std::vector<CovTerm> terms;
+            const E cov {cov_of(fa, o, env, nullptr, &terms)};
+            if (!cov)
             {
-                // an implicit atom can cover the output atom (r == &s): the clause is never given (decision 0055 item 3, audit S3: the cover's own `!cov ==>` clause made two
-                // calls of such a function time out, and a covered result's block is the implicit atom's closure's)
-                return low::bool_lit(true);
+                continue;
             }
+            // an implicit atom can cover the output atom (r == &s): the block is given by the clause only where no carrying term holds (record 0055 item 3, "Amended by S16")
+            ClosureCarry r;
+            for (const CovTerm& t : terms)
+            {
+                if (carries_block(b, t, po.path.size()))
+                {
+                    r.carried = r.carried ? low::bin(low::BinOp::Or, r.carried, t.cond) : t.cond;
+                }
+                else
+                {
+                    r.uncarried = true;
+                }
+            }
+            if (!r.uncarried)
+            {
+                // every term carries: C is the cover itself, as `cov_of` states it
+                r.carried = cov;
+            }
+            return r;
         }
-        return nullptr;
+        return {};
     }
     // closure_cover in the return context (what `block_returns` evaluates it in), for callers outside it (the leak row).
-    E closure_cover_ret(const Function& f, const AtomSite& b, const Env& env)
+    ClosureCarry closure_cover_ret(const Function& f, const AtomSite& b, const Env& env)
     {
         CtxSave save(*this);
         cmode_ = CMode::Ret;
@@ -24655,11 +25184,11 @@ private:
         {
             const AtomSite& s {fb.sites[i]};
             E g {site_guard(s, env)};
-            // decision 0055 item 3 (audit S6, S3): the block of an owning field that an output `owns` atom closes over is returned by the implicit `owns(s)` of the `static`
-            // struct that can cover the atom, so the clause has no row of its own
-            if (closure_cover(fa, s, env))
+            // decision 0055 item 3 (audit S6, S3; "Amended by S16"): the block of an owning field that an output `owns` atom closes over is returned by the implicit atom that carries it, so
+            // the clause's rows stand only where no carrier holds (`<guard> && !C`)
+            if (const ClosureCarry carry {closure_cover(fa, s, env)}; carry.carried)
             {
-                g = low::bool_lit(false);
+                g = low::and_(g, low::not_(carry.carried));
             }
             rs.push_back(R {&s, block_ptr(s, env), g});
         }
@@ -26228,6 +26757,22 @@ private:
                             low::bin(low::BinOp::Ne, block_of(mine), block_of(theirs)));
     }
 
+    // (S16, 19d) "the receiver of `pl` is not the receiver of `o`", a value place of ANOTHER root O: `O != null ==> pl.recv != o.recv`.  The conjunct says only that O's
+    // place is not on this cell, so it has nothing to say where O is null, since every value place of a root is off there: a parameter's or a derived key's value guard
+    // begins with `O != null` (`add_place`), a pointer local's with `gnull` (its entry ghost where the loop assigns it), and every later pass only narrows a guard.  So
+    // no cell is held twice.  Nothing proves a member of a null structure apart from another cell: without the test a null O turns off the place that asks.
+    // Bare where O is never null (a global's own address; a local's cell, not asked here) and where the two places have one root.
+    E apart_receivers(const Place& pl, const Place& o)
+    {
+        E apart {low::bin(low::BinOp::Ne, pl.recv, o.recv)};
+        const bool nullable_root {o.heap || (!o.cell && !key_is_global(o.param))};
+        if (!nullable_root || same_expr(pl.lroot, o.lroot))
+        {
+            return apart;
+        }
+        return low::implies(low::bin(low::BinOp::Ne, o.lroot, low::null_()), std::move(apart));
+    }
+
     // The places a loop frames (decision 0038 item 3), in order: the parameters' places (the formal's value and flag cells of an `owns`/`reads` atom of
     // the `requires`, and one liveness cell per parameter with an atom) of the parameters the function never assigns, then every cell of every open
     // block.  `with_atoms` lists every parameter with an atom (assigned or not), for the case splits.
@@ -26479,7 +27024,7 @@ private:
                     }
                     if (pl.value && o.value && o.suffix == pl.suffix && o.param != k)
                     {
-                        pl.gv = low::and_(pl.gv, low::bin(low::BinOp::Ne, pl.recv, o.recv));
+                        pl.gv = low::and_(pl.gv, apart_receivers(pl, o));
                     }
                     if (live && o.live && o.param != k)
                     {
@@ -26829,7 +27374,7 @@ private:
                         }
                         if (o.value && o.suffix == pl.suffix)
                         {
-                            pl.gv = low::and_(pl.gv, low::bin(low::BinOp::Ne, pl.recv, o.recv));
+                            pl.gv = low::and_(pl.gv, apart_receivers(pl, o));
                         }
                         if (pl.live && o.live)
                         {
@@ -34216,6 +34761,7 @@ private:
         fn_.assigned_params = assigned_params(f);
         fn_.assigned_vars = assigned_vars(f);
         collect_local_inits(*f.body);
+        fn_.runs_last = calls_run_last(*f.body);
         {
             // record 0074 item 16: every expression of a lemma's body is an annotation expression, lowered as a `check`'s (rows at its nodes' positions, a getter's held row says "this ghost statement")
             const bool saved_annot {annot_};

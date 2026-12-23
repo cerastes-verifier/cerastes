@@ -1620,6 +1620,9 @@ void define_quantifier_loops();
 #include "selftest_cases74.inc"
 #include "selftest_cases75.inc"
 #include "selftest_cases76.inc"
+#include "selftest_cases77.inc"
+#include "selftest_cases78.inc"
+#include "selftest_cases79.inc"
 #include "selftest_cases80.inc"
 #include "selftest_cases81.inc"
 #include "selftest_cases82.inc"
@@ -2090,6 +2093,8 @@ int main(int argc, char** argv)
     define_h1c_cases();
     define_s11a_cases();
     define_s11b_cases();
+    define_s16a_cases();
+    define_s16b_cases();
     define_predicate_cases();
     define_getter_cases();
     define_predicate_body_cases();
@@ -2121,6 +2126,7 @@ int main(int argc, char** argv)
     define_mb_cases();
     define_pe_cases();
     define_mc_cases();
+    define_s16c_cases();
     define_fnptr_cases();
     define_fnptr_predicate_cases();
     define_fnptr_str_cases();

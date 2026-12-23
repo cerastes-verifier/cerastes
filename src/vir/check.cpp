@@ -5695,7 +5695,7 @@ private:
     // (a `noreturn` function has the `requires` alone, `atoms`), and a block site of such a local stands in the clause the encoder writes after an implicit atom and in no
     // other.  A HANDED-OUT local (`static_handed_out`: a function with a body can cover one of its output atoms with the local's implicit atom) is refused here in three
     // cases (`static_refused_on`): it brings a block (its address is then in other hands, and in another unit nothing proves the clause), its atom can hide a block of this
-    // contract (the lowering never gives a covered output's block, record 0055 item 3), or an output atom could be the local or a part of it that no cover lists.
+    // contract (the lowering does not give a block that a covering atom carries, record 0055 item 3), or an output atom could be the local or a part of it that no cover lists.
     void bodiless_statics(const Function& f)
     {
         if (f.body != nullptr || f.pure || f.predicate || f.lemma)

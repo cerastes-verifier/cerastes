@@ -1,0 +1,3 @@
+owning_cover_closure_dropped.vpr
+owning_cover_closure_once.vpr
+owning_cover_pick_leak.vpr

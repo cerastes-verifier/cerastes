@@ -1,0 +1,1372 @@
+diff -ruN a/scripts/lint_mutate.py b/scripts/lint_mutate.py
+--- a/scripts/lint_mutate.py	2026-12-22 22:02:15.634829633 -0500
++++ b/scripts/lint_mutate.py	2026-12-22 22:02:15.688242728 -0500
+@@ -202,7 +202,7 @@
+   s16-cover-*            the `(!(C)) ==>` above a carried block clause of a method without a body dropped, `(C)` in its place, `(false)`; `-ungrouped` and `-regrouped`: the `!` no longer negates the whole of `C`
+   s16-second-*           a second block clause of a carried pointer under its null test alone: the same spelling, a respelled pointer, inside a conditional
+   s16-share-form         a return's share sum not in the emitted form: `+` for its `-`, a condition `true`, a nested arm, an amount the method has not
+-  s16-route-*            the condition of a routed read of `*r`: a cell's term added, a leaf's term dropped, another structure's null test; `-chain`: a link of its chain of leaf cells dropped; `-then`: the chain replaced by the read of a cell
++  s16-route-*            the condition of a routed read of `*r`: a cell's term added, a leaf's term dropped, another structure's null test; `-chain`: a link of its chain of leaf cells dropped; `-then`: the chain replaced by the read of a cell; `-last`: the chain's last arm replaced by the constant of a contract's read; `-whole`: the whole routed read replaced by a covered leaf's framing link
+   s16-cover-antecedent   another antecedent above the `(!(C)) ==>` of a carried block clause
+   s16-carrier-respelled  a null test above the carrier of a carried block clause (the clause of the covering place's pointer) written another way, or `(false)`
+   s16-split-*            the empty case split between a holder's rows and its call given a body, or an operand that is no reference
+@@ -237,7 +237,7 @@
+            "witness-comment-dropped", "loaded-restated", "witness-added-head", "witness-added-formal",
+            "s16-cond-wf-regrouped", "s16-share-held", "s16-cover-dropped", "s16-cover-positive", "s16-cover-false",
+            "s16-cover-ungrouped", "s16-cover-regrouped", "s16-second-same", "s16-second-respelled", "s16-second-conditional", "s16-share-form",
+-           "s16-route-cell", "s16-route-leaf", "s16-route-null-test", "s16-route-chain", "s16-route-then", "s16-cover-antecedent", "s16-carrier-respelled", "s16-split-filled", "s16-split-operand",
++           "s16-route-cell", "s16-route-leaf", "s16-route-null-test", "s16-route-chain", "s16-route-then", "s16-route-last", "s16-route-whole", "s16-cover-antecedent", "s16-carrier-respelled", "s16-split-filled", "s16-split-operand",
+            "offset-dropped-hi", "offset-dropped-lo", "offsets-differing", "offset-count-dropped", "shape-line-dropped", "shape-bound-lt", "shape-k-swapped",
+            "partner-offset-changed", "partner-count-changed", "partner-amount-changed", "row-offset-moved",
+            "call-row-offset-dropped-lo", "call-row-offset-dropped-hi", "call-row-count-dropped", "call-row-bounds-differing", "call-row-zero-form",
+@@ -2189,7 +2189,7 @@
+ def s16_route_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -> list[Mutant]:
+     """S16's classes on a routed read `(COND ? <leaf chain> : res.f)` of an `ensures` line, every read of the line changed alike (one lowering writes them all): `s16-route-cell`, a cell's term `p == res` in `COND`;
+     `s16-route-leaf`, one `res == L` of `COND` dropped; `s16-route-null-test`, a leaf term's null test on another structure; `s16-route-chain`, the chain's first link replaced by either of its arms; `s16-route-then`, the whole chain
+-    replaced by the read of the same field of a parameter's cell."""
++    replaced by the read of the same field of a parameter's cell; `s16-route-last`, the chain's last arm replaced by the constant a contract's read ends in (`0`, `null`, `false`); `s16-route-whole`, the whole `(COND ? chain : res.f)` replaced by `(res == L ? L.f : d)`, one mutant for each leaf `L` of the chain."""
+     out: list[Mutant] = []
+     for n, text in enumerate(lines, start=1):
+         if not text.startswith("  ensures "):
+@@ -2222,6 +2222,25 @@
+                     out += [Mutant("s16-route-chain", n, "a link of the chain of a routed read dropped", {n: text.replace(f"{cond} ? {chain}", f"{cond} ? {arm}")})
+                             for arm in (rest[:colon], rest[colon + 3:])]
+ 
++            if "s16-route-last" in classes and text.startswith("((res == ", start) and (cend := _paren_end(text, start)) >= 0:
++                chain = text[start:cend + 1]
++                arm = chain
++                while arm.startswith("((res == ") and (q := top_split(arm[1:-1], "?")) >= 0:
++                    rest = arm[1:-1][q + 3:]
++                    arm = rest[top_split(rest, ":") + 3:]
++                if (m := re.fullmatch(r"loc\(.+\)\.(?P<f>v_[\w$']+)", arm)) is not None:
++                    f = m.group("f")
++                    dummy = "null" if f.startswith("v_ptr_") else "false" if f == "v_bool" else "0"
++                    out.append(Mutant("s16-route-last", n, "the last arm of the chain of a routed read replaced by the constant", {n: text.replace(f"{cond} ? {chain}", f"{cond} ? " + f" : {dummy}".join(chain.rsplit(f" : {arm}", 1)))}))
++
++            if "s16-route-whole" in classes and (head := text.find(f"{cond} ? ((res == ")) > 0 and text[head - 1] == "(" and (end := _paren_end(text, head - 1)) >= 0:
++                routed = text[head - 1:end + 1]
++                for leaf in dict.fromkeys(re.findall(r"res == (loc\((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*\))", cond)):
++                    if (m := re.search(re.escape(leaf) + r"\.(v_[\w$']+)", routed)) is not None:
++                        f = m.group(1)
++                        dummy = "null" if f.startswith("v_ptr_") else "false" if f == "v_bool" else "0"
++                        out.append(Mutant("s16-route-whole", n, "a routed read replaced by one covered leaf's framing link", {n: text.replace(routed, f"((res == {leaf}) ? {leaf}.{f} : {dummy})")}))
++
+             formal = re.search(r"(?<![\w$'])p_[\w$']+", text)
+             last = re.compile(r" : res\.(v_[\w$']+)\)").search(text, _paren_end(text, start) + 1 if text.startswith("(", start) else start)
+             if "s16-route-then" in classes and formal is not None and last is not None and text.startswith("((res == ", start) and (cend := _paren_end(text, start)) >= 0:
+diff -ruN a/scripts/lint_viper.py b/scripts/lint_viper.py
+--- a/scripts/lint_viper.py	2026-12-22 22:02:15.636449437 -0500
++++ b/scripts/lint_viper.py	2026-12-22 22:02:15.687448852 -0500
+@@ -16954,20 +16954,66 @@
+     return root
+ 
+ 
+-def _route_reads_leaf(text: str) -> bool:
+-    """Whether `text` reads the value of a structure's leaf, `loc(member(M, k), i).v_F`, anywhere in it."""
+-    for m in re.finditer(r"(?<![\w$'.])loc\(member\(", text):
+-        end = _group_end(text, m.start() + 3)
+-        if end >= 0 and text.startswith(".v_", end + 1) and _route_leaf_root(text[m.start():end + 1]) is not None:
+-            return True
+-    return False
+-
+-
+ def _route_cover_leaves(cover: list[str] | None) -> int:
+     """How many leaf cells the leaf terms of the output object's cover name.  The lowering routes a read of `*r` where there are two or more; under one, the read is `res.f` itself."""
+     return sum(len(got[1]) for d in cover or [] if (got := _route_disjunct(d)) is not None)
+ 
+ 
++def _route_framing_tail(text: str, read: str, field: str) -> bool:
++    """Whether `text` is what may follow one disjunct of a contract read's framing: the lowering writes such a read as `D1 ? read : D2 ? read : ... : d`, `d` the constant of the read's type (`null` of a pointer, `false` of a
++    `bool`, else `0`)."""
++    while (arms := _split_conditional(text)) is not None:
++        _c, a, b = (_strip_wrap(x) for x in arms)
++        if a != read:
++            return False
++        text = b
++    return text == ("null" if field.startswith("v_ptr_") else "false" if field == "v_bool" else "0")
++
++
++def _route_framing_link(cond: str, then: str, other: str) -> bool:
++    """Whether the conditional is `res == L ? L.f : <rest of a framing>`, a contract's read of the leaf cell `L` (`s->a`) that may be the result.  It is no link of a routed read, whose last arm is a leaf cell."""
++    x = _route_equality(cond)
++    m = ROUTE_FIELD_RE.fullmatch(then)
++    return x is not None and _route_leaf_root(x) is not None and m is not None and m.group("x") == x and _route_framing_tail(other, then, m.group("f"))
++
++
++def _route_leaf_guards(cover: list[str] | None) -> dict[str, list[list[str]]]:
++    """For each leaf cell the output object's cover names (canonical text): the canonical conjuncts of the guard of each leaf term that names it, none for a term with no guard."""
++    out: dict[str, list[list[str]]] = {}
++    for d in cover or []:
++        if (got := _route_disjunct(d)) is not None:
++            for x in got[1]:
++                guards = out.setdefault(_canon_key(x), [])
++                if got[0]:
++                    guards.append(_cover_key(got[0]))
++    return out
++
++
++def _route_behind_guard(conds: list[tuple[int, str, str, str]], guards: dict[str, list[list[str]]]) -> set[int]:
++    """The indexes in `conds` of the conditionals that stand in the else-arms below a disjunct `G ? L.f : ...` of the same read, `G` the guard of a leaf term of the cover that names `L`: the disjunct of the atom that covers
++    `L`, which the lowering writes before the one of the result (`res == L`).  An atom that covers `L` with no guard frames the read of `L` outright, so that no framing of `L` is written at all."""
++    behind: set[int] = set()
++    for i, (_q, cond, then, other) in enumerate(conds):
++        m = ROUTE_FIELD_RE.fullmatch(then)
++        if m is None or (wanted := guards.get(_canon_key(m.group("x")))) is None:
++            continue
++        try:
++            held = _cover_key(_flatten_and(cond))
++        except ValueError:
++            continue
++        if held not in wanted:
++            continue
++        at, rest = i, other
++        while (arms := _split_conditional(rest)) is not None:
++            parts = tuple(_strip_wrap(x) for x in arms)
++            below = next((k for k in range(at + 1, len(conds)) if conds[k][1:] == parts), None)
++            if parts[1] != then or below is None:
++                break
++            behind.add(below)
++            at, rest = below, parts[2]
++    return behind
++
++
+ def _route_disjunct(text: str) -> tuple[list[str], list[str]] | None:
+     """(guards, the `X` of each `res == X`) where `text` is `[G &&] (res == L1 || ...)` over structure leaves, else None."""
+     try:
+@@ -16984,24 +17030,30 @@
+     """Record 0055 item 3, "The read of a covered place" (decision 0054 item 7), in an `ensures` clause: the read of `*r` routed over the covering structures' leaves is `(COND ? CHAIN : res.f)`, `CHAIN` picking among the leaf
+     cells `res == L_i ? L_i.f : ... : L_n.f`, and `COND` is the condition of the LEAF terms only: a disjunction with `res == L` for exactly the chain's leaves (the last one included), and these disjuncts are the leaf disjuncts
+     of the output object's cover as that stands (`cover`: its disjuncts, None when the method states none), each under no other guard than its structure's own null test.  With a cell's term in `COND` the clause reads the
+-    last leaf where the cell covers, and a wrong fact of `*r` verifies (the lowering's first build).  Positive identification: a conditional with `res.f` as its last arm whose other arm reads a leaf cell, or is itself a
+-    conditional on `res`, is a routed read and has that shape, a chain of no link included (`(COND ? L.f : res.f)`); where two or more leaves cover the result every conditional with that last arm is one, whatever its other
+-    arm reads.  A conditional `res == L ? L.f : ..` stands nowhere else."""
++    last leaf where the cell covers, and a wrong fact of `*r` verifies (the lowering's first build).  Positive identification of a routed read, a conditional with `res.f` as its last arm: every one where two or more leaves
++    cover the result, whatever its other arm reads; one whose condition is leaf terms only (a contract cannot take a member's address, so no user writes such a condition); and one over a conditional on `res` that is no
++    framing read of a leaf.  Elsewhere `c ? x : *r` is the user's.  A conditional `res == L ? L.f : ..` stands inside a routed read, or is a framing read of the
++    leaf `L` (`_route_framing_link`), which where the cover names `L` follows the disjunct of the covering atom, `G ? L.f : ... : (res == L ? L.f : d)` (`_route_behind_guard`)."""
+     conds = _route_conditionals(text)
+     if not conds:
+         return []
+     why: list[str] = []
+     inside: set[tuple[str, str, str]] = set()
+-    links = {(c, a, b) for _q, c, a, b in conds if (x := _route_equality(c)) is not None and _route_leaf_root(x) is not None and (m := ROUTE_FIELD_RE.fullmatch(a)) is not None and m.group("x") == x}
++    # a framing read of a leaf the cover names is admitted only behind the disjunct of the atom that covers it: bare, it stands where a routed read was
++    guards = _route_leaf_guards(cover)
++    behind = _route_behind_guard(conds, guards)
++    links = {(c, a, b) for i, (_q, c, a, b) in enumerate(conds) if (x := _route_equality(c)) is not None and _route_leaf_root(x) is not None and (m := ROUTE_FIELD_RE.fullmatch(a)) is not None and m.group("x") == x
++             and (not _route_framing_link(c, a, b) or (_canon_key(x) in guards and i not in behind))}
+     where = "(record 0055 item 3, \"The read of a covered place\")"
+     for _q, cond, then, other in conds:
+         last = ROUTE_FIELD_RE.fullmatch(other)
+         if last is None or last.group("x") != "res":
+             continue
+-        # a routed read picks a leaf cell or picks on `res`: either marks it, so that one changed condition or a collapsed chain does not hide it.  Under two leaves or more every read of `*r` is routed: the other arm
+-        # may read anything
+-        head = _split_conditional(then)
+-        if _route_cover_leaves(cover) < 2 and not _route_reads_leaf(then) and (head is None or _route_equality(_strip_wrap(head[0])) is None):
++        # two leaves or more: every read of `*r` is routed.  Else `c ? x : *r` is the user's unless `c` is a routed read's condition, or `x` picks on `res` and is no framing read
++        head = None if (arms := _split_conditional(then)) is None else tuple(_strip_wrap(x) for x in arms)
++        leaf_terms = all(_route_disjunct(d) is not None for d in _cover_disjuncts(cond))
++        picks = head is not None and _route_equality(head[0]) is not None and not _route_framing_link(*head)
++        if not (_route_cover_leaves(cover) >= 2 or leaf_terms or picks):
+             continue
+         # a chain of no link under `res == L` alone reads as a link: it is this routed read
+         inside.add((cond, then, other))
+diff -ruN a/scripts/testdata/s16/member_read.c b/scripts/testdata/s16/member_read.c
+--- a/scripts/testdata/s16/member_read.c	1969-12-31 19:00:00.000000000 -0500
++++ b/scripts/testdata/s16/member_read.c	2026-12-22 22:02:15.691936723 -0500
+@@ -0,0 +1,69 @@
++/* A contract's read of a structure's member that may be the result, `res == s.a ? s.a.v : 0` in the Viper, beside the read of `*r` (scripts/test_lint_viper.py, S16MemberReadTests). */
++#include <cerastes.h>
++#include <stdlib.h>
++
++struct two {
++  int a;
++  int b;
++};
++
++struct one {
++  int a;
++  char b;
++};
++
++struct pp {
++  int *p;
++  int *q;
++};
++
++struct bb {
++  _Bool p;
++  _Bool q;
++};
++
++int *uncovered(struct two *s, int c)
++    CERASTES_REQUIRES(s != NULL && cerastes_owns(*s))
++    CERASTES_ENSURES(r, r != NULL && cerastes_owns(*r))
++    CERASTES_ENSURES(r, (c ? s->a : *r) == 5);
++
++int *two_leaves(CERASTES_OWNING struct two *s)
++    CERASTES_REQUIRES(s != NULL)
++    CERASTES_ENSURES(r, r != NULL && cerastes_owns(*r))
++    CERASTES_ENSURES(r, (s->a == 1 ? s->a : *r) == 5)
++    CERASTES_ENSURES(r, s->b == 1);
++
++int *one_leaf(CERASTES_OWNING struct one *s, int c)
++    CERASTES_REQUIRES(s != NULL)
++    CERASTES_ENSURES(r, r != NULL && cerastes_owns(*r))
++    CERASTES_ENSURES(r, (c ? 1 : *r) == 5)
++    CERASTES_ENSURES(r, (c ? s->a : *r) == 5);
++
++int **a_pointer(struct pp *s, int c)
++    CERASTES_REQUIRES(s != NULL && cerastes_owns(*s))
++    CERASTES_ENSURES(r, r != NULL && cerastes_owns(*r))
++    CERASTES_ENSURES(r, (c ? s->p : *r) == NULL)
++{
++  static int *g;
++  g = NULL;
++  return &g;
++}
++
++_Bool *a_bool(struct bb *s, int c)
++    CERASTES_REQUIRES(s != NULL && cerastes_owns(*s))
++    CERASTES_ENSURES(r, r != NULL && cerastes_owns(*r))
++    CERASTES_ENSURES(r, (c ? s->p : *r) == 0)
++{
++  static _Bool g;
++  g = 0;
++  return &g;
++}
++
++void use(void)
++{
++  struct two v = {0, 0};
++  struct one w = {0, 0};
++  int *x = uncovered(&v, 0);
++  int *y = two_leaves(&v);
++  int *z = one_leaf(&w, 0);
++}
+diff -ruN a/scripts/testdata/s16/member_read.vpr b/scripts/testdata/s16/member_read.vpr
+--- a/scripts/testdata/s16/member_read.vpr	1969-12-31 19:00:00.000000000 -0500
++++ b/scripts/testdata/s16/member_read.vpr	2026-12-22 22:02:15.691971088 -0500
+@@ -0,0 +1,430 @@
++// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
++
++// the memory model (decision 0032 item 5, decision 0028 item 2): one value field and one flag field per cell type, the liveness cell
++field v_bool: Bool
++field d_bool: Bool
++field v_int: Int
++field d_int: Bool
++field v_ptr_int: Ref
++field d_ptr_int: Bool
++field v_schar: Int
++field d_schar: Bool
++field lv: Bool
++
++// cerastes:domain-ok 0028
++domain Block {
++  function loc(b: Block, i: Int): Ref
++  function len(b: Block): Int
++  function block_of(r: Ref): Block
++  function offset_of(r: Ref): Int
++  function member(r: Ref, k: Int): Block
++  function parent_of(b: Block): Ref
++  function index_of(b: Block): Int
++  function lvloc(b: Block): Ref
++  unique function GB_a_pointer__g__0(): Block
++  unique function GB_a_bool__g__1(): Block
++  // cerastes:axiom-ok 0033
++  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
++  // cerastes:axiom-ok 0034
++  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
++  // cerastes:axiom-ok 0035
++  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
++  // cerastes:axiom-ok 0036
++  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
++}
++
++// cerastes:trusted-contract allocation of a local of type struct two: a fresh one-slot block whose members are blocks of length 1, every leaf uninitialized with full permission, and the block's liveness token (decision 0043 item 4)
++method alloc_struct_0_two() returns (r: Ref)
++  ensures ((r != null) && (r == loc(block_of(r), 0))) && (len(block_of(r)) == 1)
++  ensures (((len(member(r, 0)) == 1) && acc(loc(member(r, 0), 0).v_int)) && acc(loc(member(r, 0), 0).d_int)) && (!loc(member(r, 0), 0).d_int)
++  ensures (((len(member(r, 1)) == 1) && acc(loc(member(r, 1), 0).v_int)) && acc(loc(member(r, 1), 0).d_int)) && (!loc(member(r, 1), 0).d_int)
++  ensures (lvloc(block_of(r)) == loc(block_of(r), (-2))) && acc(lvloc(block_of(r)).lv)
++  decreases _
++
++// cerastes:trusted-contract allocation of a local of type struct one: a fresh one-slot block whose members are blocks of length 1, every leaf uninitialized with full permission, and the block's liveness token (decision 0043 item 4)
++method alloc_struct_1_one() returns (r: Ref)
++  ensures ((r != null) && (r == loc(block_of(r), 0))) && (len(block_of(r)) == 1)
++  ensures (((len(member(r, 0)) == 1) && acc(loc(member(r, 0), 0).v_int)) && acc(loc(member(r, 0), 0).d_int)) && (!loc(member(r, 0), 0).d_int)
++  ensures (((len(member(r, 1)) == 1) && acc(loc(member(r, 1), 0).v_schar)) && acc(loc(member(r, 1), 0).d_schar)) && (!loc(member(r, 1), 0).d_schar)
++  ensures (lvloc(block_of(r)) == loc(block_of(r), (-2))) && acc(lvloc(block_of(r)).lv)
++  decreases _
++
++// cerastes:trusted-contract program start: every global and static local holds its initial value with full permission, and its liveness cell (decision 0041 item 4); the pure facts first
++method program_start()
++  ensures ((len(GB_a_pointer__g__0()) == 1) && (lvloc(GB_a_pointer__g__0()) == loc(GB_a_pointer__g__0(), (-2)))) && ((len(GB_a_bool__g__1()) == 1) && (lvloc(GB_a_bool__g__1()) == loc(GB_a_bool__g__1(), (-2))))
++  ensures (((acc(loc(GB_a_pointer__g__0(), 0).v_ptr_int) && acc(loc(GB_a_pointer__g__0(), 0).d_ptr_int)) && loc(GB_a_pointer__g__0(), 0).d_ptr_int) && (loc(GB_a_pointer__g__0(), 0).v_ptr_int == null)) && acc(lvloc(GB_a_pointer__g__0()).lv)
++  ensures (((acc(loc(GB_a_bool__g__1(), 0).v_bool) && acc(loc(GB_a_bool__g__1(), 0).d_bool)) && loc(GB_a_bool__g__1(), 0).d_bool) && (loc(GB_a_bool__g__1(), 0).v_bool == false)) && acc(lvloc(GB_a_bool__g__1()).lv)
++  decreases _
++
++// C/C++ function `uncovered`
++// cerastes:trusted-contract declared here, defined in another unit
++method f_uncovered__0(p_s__0: Ref, p_c__1: Int, amt_0: Perm) returns (res: Ref, out_0: Perm) // cerastes:struct-types p_s__0=struct_0_two
++  requires ((len(GB_a_pointer__g__0()) == 1) && (lvloc(GB_a_pointer__g__0()) == loc(GB_a_pointer__g__0(), (-2)))) && ((len(GB_a_bool__g__1()) == 1) && (lvloc(GB_a_bool__g__1()) == loc(GB_a_bool__g__1(), (-2))))
++  requires ((-2147483648) <= p_c__1) && (p_c__1 <= 2147483647)
++  requires (none < amt_0) && (amt_0 < write)
++  requires ((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1)))
++  requires (((p_s__0 != null) ? 1 : 0) != 0) && (((((((((((((p_s__0 != null) && (((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1))))) && (offset_of(p_s__0) < len(block_of(p_s__0)))) && ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1))) && acc(loc(member(p_s__0, 0), 0).v_int)) && acc(loc(member(p_s__0, 0), 0).d_int)) && loc(member(p_s__0, 0), 0).d_int) && (((-2147483648) <= loc(member(p_s__0, 0), 0).v_int) && (loc(member(p_s__0, 0), 0).v_int <= 2147483647))) && acc(loc(member(p_s__0, 1), 0).v_int)) && acc(loc(member(p_s__0, 1), 0).d_int)) && loc(member(p_s__0, 1), 0).d_int) && (((-2147483648) <= loc(member(p_s__0, 1), 0).v_int) && (loc(member(p_s__0, 1), 0).v_int <= 2147483647))) && acc(lvloc(block_of(p_s__0)).lv, amt_0))
++  ensures (res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))
++  ensures (none < out_0) && (out_0 <= write)
++  ensures (((res != null) ? 1 : 0) != 0) && (((((res != null) && ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res)))))) && (offset_of(res) < len(block_of(res)))) && ((none < out_0) && ((acc(res.v_int) && acc(res.d_int)) && acc(lvloc(block_of(res)).lv, out_0)))) && (res.d_int && (((-2147483648) <= res.v_int) && (res.v_int <= 2147483647))))
++  ensures ((p_c__1 != 0) ? ((res == loc(member(p_s__0, 0), 0)) ? loc(member(p_s__0, 0), 0).v_int : 0) : res.v_int) == 5
++  decreases _
++
++// C/C++ function `two_leaves`
++// cerastes:trusted-contract declared here, defined in another unit
++method f_two_leaves__1(p_s__0: Ref, amt_0: Perm) returns (res: Ref, out_0: Perm) // cerastes:struct-types p_s__0=struct_0_two
++  requires ((len(GB_a_pointer__g__0()) == 1) && (lvloc(GB_a_pointer__g__0()) == loc(GB_a_pointer__g__0(), (-2)))) && ((len(GB_a_bool__g__1()) == 1) && (lvloc(GB_a_bool__g__1()) == loc(GB_a_bool__g__1(), (-2))))
++  requires (none < amt_0) && (amt_0 < write)
++  requires ((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1)))
++  requires (!(p_s__0 == null)) ==> (((((((((((((p_s__0 != null) && (((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1))))) && (offset_of(p_s__0) < len(block_of(p_s__0)))) && ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1))) && acc(loc(member(p_s__0, 0), 0).v_int)) && acc(loc(member(p_s__0, 0), 0).d_int)) && loc(member(p_s__0, 0), 0).d_int) && (((-2147483648) <= loc(member(p_s__0, 0), 0).v_int) && (loc(member(p_s__0, 0), 0).v_int <= 2147483647))) && acc(loc(member(p_s__0, 1), 0).v_int)) && acc(loc(member(p_s__0, 1), 0).d_int)) && loc(member(p_s__0, 1), 0).d_int) && (((-2147483648) <= loc(member(p_s__0, 1), 0).v_int) && (loc(member(p_s__0, 1), 0).v_int <= 2147483647))) && acc(lvloc(block_of(p_s__0)).lv, amt_0))
++  requires ((p_s__0 != null) ? 1 : 0) != 0
++  ensures (res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))
++  ensures (none < out_0) && (out_0 <= write)
++  ensures (!(p_s__0 == null)) ==> (((((((((((((p_s__0 != null) && (((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1))))) && (offset_of(p_s__0) < len(block_of(p_s__0)))) && ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1))) && acc(loc(member(p_s__0, 0), 0).v_int)) && acc(loc(member(p_s__0, 0), 0).d_int)) && loc(member(p_s__0, 0), 0).d_int) && (((-2147483648) <= loc(member(p_s__0, 0), 0).v_int) && (loc(member(p_s__0, 0), 0).v_int <= 2147483647))) && acc(loc(member(p_s__0, 1), 0).v_int)) && acc(loc(member(p_s__0, 1), 0).d_int)) && loc(member(p_s__0, 1), 0).d_int) && (((-2147483648) <= loc(member(p_s__0, 1), 0).v_int) && (loc(member(p_s__0, 1), 0).v_int <= 2147483647))) && acc(lvloc(block_of(p_s__0)).lv, amt_0))
++  ensures (((res != null) ? 1 : 0) != 0) && ((((res != null) && ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res)))))) && (offset_of(res) < len(block_of(res)))) && ((!((!(p_s__0 == null)) && ((res == loc(member(p_s__0, 0), 0)) || (res == loc(member(p_s__0, 1), 0))))) ==> (((none < out_0) && ((acc(res.v_int) && acc(res.d_int)) && acc(lvloc(block_of(res)).lv, out_0))) && (res.d_int && (((-2147483648) <= res.v_int) && (res.v_int <= 2147483647))))))
++  ensures ((((!(p_s__0 == null)) ? loc(member(p_s__0, 0), 0).v_int : (((!(p_s__0 == null)) && (loc(member(p_s__0, 1), 0) == loc(member(p_s__0, 0), 0))) ? loc(member(p_s__0, 0), 0).v_int : ((res == loc(member(p_s__0, 0), 0)) ? loc(member(p_s__0, 0), 0).v_int : 0))) == 1) ? ((!(p_s__0 == null)) ? loc(member(p_s__0, 0), 0).v_int : (((!(p_s__0 == null)) && (loc(member(p_s__0, 1), 0) == loc(member(p_s__0, 0), 0))) ? loc(member(p_s__0, 0), 0).v_int : ((res == loc(member(p_s__0, 0), 0)) ? loc(member(p_s__0, 0), 0).v_int : 0))) : (((!(p_s__0 == null)) && ((res == loc(member(p_s__0, 0), 0)) || (res == loc(member(p_s__0, 1), 0)))) ? ((res == loc(member(p_s__0, 0), 0)) ? loc(member(p_s__0, 0), 0).v_int : loc(member(p_s__0, 1), 0).v_int) : res.v_int)) == 5
++  ensures (((!(p_s__0 == null)) && (loc(member(p_s__0, 0), 0) == loc(member(p_s__0, 1), 0))) ? loc(member(p_s__0, 1), 0).v_int : ((!(p_s__0 == null)) ? loc(member(p_s__0, 1), 0).v_int : ((res == loc(member(p_s__0, 1), 0)) ? loc(member(p_s__0, 1), 0).v_int : 0))) == 1
++  decreases _
++
++// C/C++ function `one_leaf`
++// cerastes:trusted-contract declared here, defined in another unit
++method f_one_leaf__2(p_s__0: Ref, p_c__1: Int, amt_0: Perm) returns (res: Ref, out_0: Perm) // cerastes:struct-types p_s__0=struct_1_one
++  requires ((len(GB_a_pointer__g__0()) == 1) && (lvloc(GB_a_pointer__g__0()) == loc(GB_a_pointer__g__0(), (-2)))) && ((len(GB_a_bool__g__1()) == 1) && (lvloc(GB_a_bool__g__1()) == loc(GB_a_bool__g__1(), (-2))))
++  requires ((-2147483648) <= p_c__1) && (p_c__1 <= 2147483647)
++  requires (none < amt_0) && (amt_0 < write)
++  requires ((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1)))
++  requires (!(p_s__0 == null)) ==> (((((((((((((p_s__0 != null) && (((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1))))) && (offset_of(p_s__0) < len(block_of(p_s__0)))) && ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1))) && acc(loc(member(p_s__0, 0), 0).v_int)) && acc(loc(member(p_s__0, 0), 0).d_int)) && loc(member(p_s__0, 0), 0).d_int) && (((-2147483648) <= loc(member(p_s__0, 0), 0).v_int) && (loc(member(p_s__0, 0), 0).v_int <= 2147483647))) && acc(loc(member(p_s__0, 1), 0).v_schar)) && acc(loc(member(p_s__0, 1), 0).d_schar)) && loc(member(p_s__0, 1), 0).d_schar) && (((-128) <= loc(member(p_s__0, 1), 0).v_schar) && (loc(member(p_s__0, 1), 0).v_schar <= 127))) && acc(lvloc(block_of(p_s__0)).lv, amt_0))
++  requires ((p_s__0 != null) ? 1 : 0) != 0
++  ensures (res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))
++  ensures (none < out_0) && (out_0 <= write)
++  ensures (!(p_s__0 == null)) ==> (((((((((((((p_s__0 != null) && (((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1))))) && (offset_of(p_s__0) < len(block_of(p_s__0)))) && ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1))) && acc(loc(member(p_s__0, 0), 0).v_int)) && acc(loc(member(p_s__0, 0), 0).d_int)) && loc(member(p_s__0, 0), 0).d_int) && (((-2147483648) <= loc(member(p_s__0, 0), 0).v_int) && (loc(member(p_s__0, 0), 0).v_int <= 2147483647))) && acc(loc(member(p_s__0, 1), 0).v_schar)) && acc(loc(member(p_s__0, 1), 0).d_schar)) && loc(member(p_s__0, 1), 0).d_schar) && (((-128) <= loc(member(p_s__0, 1), 0).v_schar) && (loc(member(p_s__0, 1), 0).v_schar <= 127))) && acc(lvloc(block_of(p_s__0)).lv, amt_0))
++  ensures (((res != null) ? 1 : 0) != 0) && ((((res != null) && ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res)))))) && (offset_of(res) < len(block_of(res)))) && ((!((!(p_s__0 == null)) && (res == loc(member(p_s__0, 0), 0)))) ==> (((none < out_0) && ((acc(res.v_int) && acc(res.d_int)) && acc(lvloc(block_of(res)).lv, out_0))) && (res.d_int && (((-2147483648) <= res.v_int) && (res.v_int <= 2147483647))))))
++  ensures ((p_c__1 != 0) ? 1 : res.v_int) == 5
++  ensures ((p_c__1 != 0) ? ((!(p_s__0 == null)) ? loc(member(p_s__0, 0), 0).v_int : ((res == loc(member(p_s__0, 0), 0)) ? loc(member(p_s__0, 0), 0).v_int : 0)) : res.v_int) == 5
++  decreases _
++
++// C/C++ function `a_pointer`
++method f_a_pointer__3(p_s__0: Ref, p_c__1: Int, amt_0: Perm, amt_1: Perm) returns (res: Ref, out_0: Perm) // cerastes:struct-types p_s__0=struct_2_pp
++  requires ((len(GB_a_pointer__g__0()) == 1) && (lvloc(GB_a_pointer__g__0()) == loc(GB_a_pointer__g__0(), (-2)))) && ((len(GB_a_bool__g__1()) == 1) && (lvloc(GB_a_bool__g__1()) == loc(GB_a_bool__g__1(), (-2))))
++  requires ((-2147483648) <= p_c__1) && (p_c__1 <= 2147483647)
++  requires (none < amt_0) && (amt_0 < write)
++  requires (none < amt_1) && (amt_1 < write)
++  requires ((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1)))
++  requires (((p_s__0 != null) ? 1 : 0) != 0) && (((((((((((((p_s__0 != null) && (((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1))))) && (offset_of(p_s__0) < len(block_of(p_s__0)))) && ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1))) && acc(loc(member(p_s__0, 0), 0).v_ptr_int)) && acc(loc(member(p_s__0, 0), 0).d_ptr_int)) && loc(member(p_s__0, 0), 0).d_ptr_int) && ((loc(member(p_s__0, 0), 0).v_ptr_int == null) || (((loc(member(p_s__0, 0), 0).v_ptr_int == loc(block_of(loc(member(p_s__0, 0), 0).v_ptr_int), offset_of(loc(member(p_s__0, 0), 0).v_ptr_int))) && (0 <= offset_of(loc(member(p_s__0, 0), 0).v_ptr_int))) && (offset_of(loc(member(p_s__0, 0), 0).v_ptr_int) <= len(block_of(loc(member(p_s__0, 0), 0).v_ptr_int)))))) && acc(loc(member(p_s__0, 1), 0).v_ptr_int)) && acc(loc(member(p_s__0, 1), 0).d_ptr_int)) && loc(member(p_s__0, 1), 0).d_ptr_int) && ((loc(member(p_s__0, 1), 0).v_ptr_int == null) || (((loc(member(p_s__0, 1), 0).v_ptr_int == loc(block_of(loc(member(p_s__0, 1), 0).v_ptr_int), offset_of(loc(member(p_s__0, 1), 0).v_ptr_int))) && (0 <= offset_of(loc(member(p_s__0, 1), 0).v_ptr_int))) && (offset_of(loc(member(p_s__0, 1), 0).v_ptr_int) <= len(block_of(loc(member(p_s__0, 1), 0).v_ptr_int)))))) && acc(lvloc(block_of(p_s__0)).lv, amt_0))
++  requires (((((((loc(GB_a_pointer__g__0(), 0) != null) && ((loc(GB_a_pointer__g__0(), 0) == null) || (((loc(GB_a_pointer__g__0(), 0) == loc(block_of(loc(GB_a_pointer__g__0(), 0)), offset_of(loc(GB_a_pointer__g__0(), 0)))) && (0 <= offset_of(loc(GB_a_pointer__g__0(), 0)))) && (offset_of(loc(GB_a_pointer__g__0(), 0)) <= len(block_of(loc(GB_a_pointer__g__0(), 0))))))) && (offset_of(loc(GB_a_pointer__g__0(), 0)) < len(block_of(loc(GB_a_pointer__g__0(), 0))))) && acc(loc(GB_a_pointer__g__0(), 0).v_ptr_int)) && acc(loc(GB_a_pointer__g__0(), 0).d_ptr_int)) && loc(GB_a_pointer__g__0(), 0).d_ptr_int) && ((loc(GB_a_pointer__g__0(), 0).v_ptr_int == null) || (((loc(GB_a_pointer__g__0(), 0).v_ptr_int == loc(block_of(loc(GB_a_pointer__g__0(), 0).v_ptr_int), offset_of(loc(GB_a_pointer__g__0(), 0).v_ptr_int))) && (0 <= offset_of(loc(GB_a_pointer__g__0(), 0).v_ptr_int))) && (offset_of(loc(GB_a_pointer__g__0(), 0).v_ptr_int) <= len(block_of(loc(GB_a_pointer__g__0(), 0).v_ptr_int)))))) && acc(lvloc(block_of(loc(GB_a_pointer__g__0(), 0))).lv, amt_1)
++  ensures (res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))
++  ensures (none < out_0) && (out_0 <= write)
++  ensures (((((((loc(GB_a_pointer__g__0(), 0) != null) && ((loc(GB_a_pointer__g__0(), 0) == null) || (((loc(GB_a_pointer__g__0(), 0) == loc(block_of(loc(GB_a_pointer__g__0(), 0)), offset_of(loc(GB_a_pointer__g__0(), 0)))) && (0 <= offset_of(loc(GB_a_pointer__g__0(), 0)))) && (offset_of(loc(GB_a_pointer__g__0(), 0)) <= len(block_of(loc(GB_a_pointer__g__0(), 0))))))) && (offset_of(loc(GB_a_pointer__g__0(), 0)) < len(block_of(loc(GB_a_pointer__g__0(), 0))))) && acc(loc(GB_a_pointer__g__0(), 0).v_ptr_int)) && acc(loc(GB_a_pointer__g__0(), 0).d_ptr_int)) && loc(GB_a_pointer__g__0(), 0).d_ptr_int) && ((loc(GB_a_pointer__g__0(), 0).v_ptr_int == null) || (((loc(GB_a_pointer__g__0(), 0).v_ptr_int == loc(block_of(loc(GB_a_pointer__g__0(), 0).v_ptr_int), offset_of(loc(GB_a_pointer__g__0(), 0).v_ptr_int))) && (0 <= offset_of(loc(GB_a_pointer__g__0(), 0).v_ptr_int))) && (offset_of(loc(GB_a_pointer__g__0(), 0).v_ptr_int) <= len(block_of(loc(GB_a_pointer__g__0(), 0).v_ptr_int)))))) && acc(lvloc(block_of(loc(GB_a_pointer__g__0(), 0))).lv, amt_1)
++  ensures (((res != null) ? 1 : 0) != 0) && (((((res != null) && ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res)))))) && (offset_of(res) < len(block_of(res)))) && ((!(loc(GB_a_pointer__g__0(), 0) == res)) ==> ((none < out_0) && ((acc(res.v_ptr_int) && acc(res.d_ptr_int)) && acc(lvloc(block_of(res)).lv, out_0))))) && (res.d_ptr_int && ((res.v_ptr_int == null) || (((res.v_ptr_int == loc(block_of(res.v_ptr_int), offset_of(res.v_ptr_int))) && (0 <= offset_of(res.v_ptr_int))) && (offset_of(res.v_ptr_int) <= len(block_of(res.v_ptr_int)))))))
++  ensures ((p_c__1 != 0) ? ((loc(GB_a_pointer__g__0(), 0) == loc(member(p_s__0, 0), 0)) ? loc(member(p_s__0, 0), 0).v_ptr_int : ((res == loc(member(p_s__0, 0), 0)) ? loc(member(p_s__0, 0), 0).v_ptr_int : null)) : res.v_ptr_int) == null
++  decreases
++{
++  var v_s__0: Ref
++  var v_c__1: Int
++  var t__0: Ref
++  v_s__0 := p_s__0
++  v_c__1 := p_c__1
++  if (lvloc(block_of(p_s__0)) == lvloc(block_of(loc(GB_a_pointer__g__0(), 0)))) { }
++  assert loc(member(p_s__0, 0), 0) != loc(GB_a_pointer__g__0(), 0)
++  assert loc(member(p_s__0, 1), 0) != loc(GB_a_pointer__g__0(), 0)
++  t__0 := loc(GB_a_pointer__g__0(), 0)
++  assert t__0 != null
++  assert !((perm(t__0.v_ptr_int) != write) || (perm(t__0.d_ptr_int) != write))
++  t__0.v_ptr_int := null
++  t__0.d_ptr_int := true
++  res := loc(GB_a_pointer__g__0(), 0)
++  out_0 := (loc(GB_a_pointer__g__0(), 0) == res) ? write : ((perm(lvloc(block_of(res)).lv) - (none + ((lvloc(block_of(res)) == lvloc(block_of(loc(GB_a_pointer__g__0(), 0)))) ? amt_1 : none))) / (0 + ((!(loc(GB_a_pointer__g__0(), 0) == res)) ? 1 : 0)))
++  if (!((res != null) && ((loc(GB_a_pointer__g__0(), 0) == res) || ((out_0 > none) && (perm(res.v_ptr_int) > none))))) {
++    assert false
++  }
++  assert (!(loc(GB_a_pointer__g__0(), 0) == res)) ==> (loc(GB_a_pointer__g__0(), 0) != res)
++  assert loc(GB_a_pointer__g__0(), 0) != null
++  assert (loc(GB_a_pointer__g__0(), 0) == null) || (((loc(GB_a_pointer__g__0(), 0) == loc(block_of(loc(GB_a_pointer__g__0(), 0)), offset_of(loc(GB_a_pointer__g__0(), 0)))) && (0 <= offset_of(loc(GB_a_pointer__g__0(), 0)))) && (offset_of(loc(GB_a_pointer__g__0(), 0)) <= len(block_of(loc(GB_a_pointer__g__0(), 0)))))
++  assert offset_of(loc(GB_a_pointer__g__0(), 0)) < len(block_of(loc(GB_a_pointer__g__0(), 0)))
++  assert perm(loc(GB_a_pointer__g__0(), 0).v_ptr_int) == write
++  assert perm(loc(GB_a_pointer__g__0(), 0).d_ptr_int) == write
++  assert loc(GB_a_pointer__g__0(), 0).d_ptr_int
++  assert (loc(GB_a_pointer__g__0(), 0).v_ptr_int == null) || (((loc(GB_a_pointer__g__0(), 0).v_ptr_int == loc(block_of(loc(GB_a_pointer__g__0(), 0).v_ptr_int), offset_of(loc(GB_a_pointer__g__0(), 0).v_ptr_int))) && (0 <= offset_of(loc(GB_a_pointer__g__0(), 0).v_ptr_int))) && (offset_of(loc(GB_a_pointer__g__0(), 0).v_ptr_int) <= len(block_of(loc(GB_a_pointer__g__0(), 0).v_ptr_int))))
++  assert perm(lvloc(block_of(loc(GB_a_pointer__g__0(), 0))).lv) >= (amt_1 + (((!(loc(GB_a_pointer__g__0(), 0) == res)) && (lvloc(block_of(loc(GB_a_pointer__g__0(), 0))) == lvloc(block_of(res)))) ? out_0 : none))
++  assert (res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))
++  assert offset_of(res) < len(block_of(res))
++  assert (!(loc(GB_a_pointer__g__0(), 0) == res)) ==> (perm(res.v_ptr_int) == write)
++  assert (!(loc(GB_a_pointer__g__0(), 0) == res)) ==> (perm(res.d_ptr_int) == write)
++  assert (!(loc(GB_a_pointer__g__0(), 0) == res)) ==> res.d_ptr_int
++  assert (!(loc(GB_a_pointer__g__0(), 0) == res)) ==> ((res.v_ptr_int == null) || (((res.v_ptr_int == loc(block_of(res.v_ptr_int), offset_of(res.v_ptr_int))) && (0 <= offset_of(res.v_ptr_int))) && (offset_of(res.v_ptr_int) <= len(block_of(res.v_ptr_int)))))
++  assert (!(loc(GB_a_pointer__g__0(), 0) == res)) ==> (perm(lvloc(block_of(res)).lv) >= (out_0 + ((lvloc(block_of(res)) == lvloc(block_of(loc(GB_a_pointer__g__0(), 0)))) ? amt_1 : none)))
++  assert (res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))
++  assert ((res != null) ? 1 : 0) != 0
++  assert ((p_c__1 != 0) ? ((loc(GB_a_pointer__g__0(), 0) == loc(member(p_s__0, 0), 0)) ? loc(member(p_s__0, 0), 0).v_ptr_int : ((res == loc(member(p_s__0, 0), 0)) ? loc(member(p_s__0, 0), 0).v_ptr_int : null)) : res.v_ptr_int) == null
++  goto l_end
++  assert false
++  label l_end
++}
++
++// C/C++ function `a_bool`
++method f_a_bool__4(p_s__0: Ref, p_c__1: Int, amt_0: Perm, amt_1: Perm) returns (res: Ref, out_0: Perm) // cerastes:struct-types p_s__0=struct_3_bb
++  requires ((len(GB_a_pointer__g__0()) == 1) && (lvloc(GB_a_pointer__g__0()) == loc(GB_a_pointer__g__0(), (-2)))) && ((len(GB_a_bool__g__1()) == 1) && (lvloc(GB_a_bool__g__1()) == loc(GB_a_bool__g__1(), (-2))))
++  requires ((-2147483648) <= p_c__1) && (p_c__1 <= 2147483647)
++  requires (none < amt_0) && (amt_0 < write)
++  requires (none < amt_1) && (amt_1 < write)
++  requires ((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1)))
++  requires (((p_s__0 != null) ? 1 : 0) != 0) && (((((((((((p_s__0 != null) && (((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1))))) && (offset_of(p_s__0) < len(block_of(p_s__0)))) && ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1))) && acc(loc(member(p_s__0, 0), 0).v_bool)) && acc(loc(member(p_s__0, 0), 0).d_bool)) && loc(member(p_s__0, 0), 0).d_bool) && acc(loc(member(p_s__0, 1), 0).v_bool)) && acc(loc(member(p_s__0, 1), 0).d_bool)) && loc(member(p_s__0, 1), 0).d_bool) && acc(lvloc(block_of(p_s__0)).lv, amt_0))
++  requires ((((((loc(GB_a_bool__g__1(), 0) != null) && ((loc(GB_a_bool__g__1(), 0) == null) || (((loc(GB_a_bool__g__1(), 0) == loc(block_of(loc(GB_a_bool__g__1(), 0)), offset_of(loc(GB_a_bool__g__1(), 0)))) && (0 <= offset_of(loc(GB_a_bool__g__1(), 0)))) && (offset_of(loc(GB_a_bool__g__1(), 0)) <= len(block_of(loc(GB_a_bool__g__1(), 0))))))) && (offset_of(loc(GB_a_bool__g__1(), 0)) < len(block_of(loc(GB_a_bool__g__1(), 0))))) && acc(loc(GB_a_bool__g__1(), 0).v_bool)) && acc(loc(GB_a_bool__g__1(), 0).d_bool)) && loc(GB_a_bool__g__1(), 0).d_bool) && acc(lvloc(block_of(loc(GB_a_bool__g__1(), 0))).lv, amt_1)
++  ensures (res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))
++  ensures (none < out_0) && (out_0 <= write)
++  ensures ((((((loc(GB_a_bool__g__1(), 0) != null) && ((loc(GB_a_bool__g__1(), 0) == null) || (((loc(GB_a_bool__g__1(), 0) == loc(block_of(loc(GB_a_bool__g__1(), 0)), offset_of(loc(GB_a_bool__g__1(), 0)))) && (0 <= offset_of(loc(GB_a_bool__g__1(), 0)))) && (offset_of(loc(GB_a_bool__g__1(), 0)) <= len(block_of(loc(GB_a_bool__g__1(), 0))))))) && (offset_of(loc(GB_a_bool__g__1(), 0)) < len(block_of(loc(GB_a_bool__g__1(), 0))))) && acc(loc(GB_a_bool__g__1(), 0).v_bool)) && acc(loc(GB_a_bool__g__1(), 0).d_bool)) && loc(GB_a_bool__g__1(), 0).d_bool) && acc(lvloc(block_of(loc(GB_a_bool__g__1(), 0))).lv, amt_1)
++  ensures (((res != null) ? 1 : 0) != 0) && (((((res != null) && ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res)))))) && (offset_of(res) < len(block_of(res)))) && ((!(loc(GB_a_bool__g__1(), 0) == res)) ==> ((none < out_0) && ((acc(res.v_bool) && acc(res.d_bool)) && acc(lvloc(block_of(res)).lv, out_0))))) && res.d_bool)
++  ensures ((p_c__1 != 0) ? (((loc(GB_a_bool__g__1(), 0) == loc(member(p_s__0, 0), 0)) ? loc(member(p_s__0, 0), 0).v_bool : ((res == loc(member(p_s__0, 0), 0)) ? loc(member(p_s__0, 0), 0).v_bool : false)) ? 1 : 0) : (res.v_bool ? 1 : 0)) == 0
++  decreases
++{
++  var v_s__0: Ref
++  var v_c__1: Int
++  var t__0: Ref
++  v_s__0 := p_s__0
++  v_c__1 := p_c__1
++  if (lvloc(block_of(p_s__0)) == lvloc(block_of(loc(GB_a_bool__g__1(), 0)))) { }
++  assert loc(member(p_s__0, 0), 0) != loc(GB_a_bool__g__1(), 0)
++  assert loc(member(p_s__0, 1), 0) != loc(GB_a_bool__g__1(), 0)
++  t__0 := loc(GB_a_bool__g__1(), 0)
++  assert t__0 != null
++  assert !((perm(t__0.v_bool) != write) || (perm(t__0.d_bool) != write))
++  t__0.v_bool := 0 != 0
++  t__0.d_bool := true
++  res := loc(GB_a_bool__g__1(), 0)
++  out_0 := (loc(GB_a_bool__g__1(), 0) == res) ? write : ((perm(lvloc(block_of(res)).lv) - (none + ((lvloc(block_of(res)) == lvloc(block_of(loc(GB_a_bool__g__1(), 0)))) ? amt_1 : none))) / (0 + ((!(loc(GB_a_bool__g__1(), 0) == res)) ? 1 : 0)))
++  if (!((res != null) && ((loc(GB_a_bool__g__1(), 0) == res) || ((out_0 > none) && (perm(res.v_bool) > none))))) {
++    assert false
++  }
++  assert (!(loc(GB_a_bool__g__1(), 0) == res)) ==> (loc(GB_a_bool__g__1(), 0) != res)
++  assert loc(GB_a_bool__g__1(), 0) != null
++  assert (loc(GB_a_bool__g__1(), 0) == null) || (((loc(GB_a_bool__g__1(), 0) == loc(block_of(loc(GB_a_bool__g__1(), 0)), offset_of(loc(GB_a_bool__g__1(), 0)))) && (0 <= offset_of(loc(GB_a_bool__g__1(), 0)))) && (offset_of(loc(GB_a_bool__g__1(), 0)) <= len(block_of(loc(GB_a_bool__g__1(), 0)))))
++  assert offset_of(loc(GB_a_bool__g__1(), 0)) < len(block_of(loc(GB_a_bool__g__1(), 0)))
++  assert perm(loc(GB_a_bool__g__1(), 0).v_bool) == write
++  assert perm(loc(GB_a_bool__g__1(), 0).d_bool) == write
++  assert loc(GB_a_bool__g__1(), 0).d_bool
++  assert perm(lvloc(block_of(loc(GB_a_bool__g__1(), 0))).lv) >= (amt_1 + (((!(loc(GB_a_bool__g__1(), 0) == res)) && (lvloc(block_of(loc(GB_a_bool__g__1(), 0))) == lvloc(block_of(res)))) ? out_0 : none))
++  assert (res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))
++  assert offset_of(res) < len(block_of(res))
++  assert (!(loc(GB_a_bool__g__1(), 0) == res)) ==> (perm(res.v_bool) == write)
++  assert (!(loc(GB_a_bool__g__1(), 0) == res)) ==> (perm(res.d_bool) == write)
++  assert (!(loc(GB_a_bool__g__1(), 0) == res)) ==> res.d_bool
++  assert (!(loc(GB_a_bool__g__1(), 0) == res)) ==> (perm(lvloc(block_of(res)).lv) >= (out_0 + ((lvloc(block_of(res)) == lvloc(block_of(loc(GB_a_bool__g__1(), 0)))) ? amt_1 : none)))
++  assert (res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))
++  assert ((res != null) ? 1 : 0) != 0
++  assert ((p_c__1 != 0) ? (((loc(GB_a_bool__g__1(), 0) == loc(member(p_s__0, 0), 0)) ? loc(member(p_s__0, 0), 0).v_bool : ((res == loc(member(p_s__0, 0), 0)) ? loc(member(p_s__0, 0), 0).v_bool : false)) ? 1 : 0) : (res.v_bool ? 1 : 0)) == 0
++  goto l_end
++  assert false
++  label l_end
++}
++
++// C/C++ function `use`
++method f_use__5()
++  requires ((len(GB_a_pointer__g__0()) == 1) && (lvloc(GB_a_pointer__g__0()) == loc(GB_a_pointer__g__0(), (-2)))) && ((len(GB_a_bool__g__1()) == 1) && (lvloc(GB_a_bool__g__1()) == loc(GB_a_bool__g__1(), (-2))))
++  decreases
++{
++  var v_v__0: Ref
++  var v_w__1: Ref
++  var v_x__2: Ref
++  var v_y__3: Ref
++  var v_z__4: Ref
++  var t__0: Ref
++  var t__1: Ref
++  var t__2: Ref
++  var t__3: Ref
++  var t__4: Ref
++  var t__5: Perm
++  var t__6: Ref
++  var t__7: Perm
++  var t__8: Ref
++  var t__9: Perm
++  v_v__0 := alloc_struct_0_two()
++  v_w__1 := alloc_struct_1_one()
++  t__0 := loc(member(v_v__0, 0), 0)
++  assert !((perm(t__0.v_int) != write) || (perm(t__0.d_int) != write))
++  t__0.v_int := 0
++  t__0.d_int := true
++  t__1 := loc(member(v_v__0, 1), 0)
++  assert !((perm(t__1.v_int) != write) || (perm(t__1.d_int) != write))
++  t__1.v_int := 0
++  t__1.d_int := true
++  t__2 := loc(member(v_w__1, 0), 0)
++  assert !((perm(t__2.v_int) != write) || (perm(t__2.d_int) != write))
++  t__2.v_int := 0
++  t__2.d_int := true
++  assert !((0 < (-128)) || (127 < 0))
++  t__3 := loc(member(v_w__1, 1), 0)
++  assert !((perm(t__3.v_schar) != write) || (perm(t__3.d_schar) != write))
++  t__3.v_schar := 0
++  t__3.d_schar := true
++  assert ((v_v__0 == null) || (((v_v__0 == loc(block_of(v_v__0), offset_of(v_v__0))) && (0 <= offset_of(v_v__0))) && (offset_of(v_v__0) <= len(block_of(v_v__0))))) && (((v_v__0 != null) && (offset_of(v_v__0) < len(block_of(v_v__0)))) ==> ((len(member(v_v__0, 0)) == 1) && (len(member(v_v__0, 1)) == 1)))
++  assert v_v__0 != null
++  assert ((v_v__0 == null) || (((v_v__0 == loc(block_of(v_v__0), offset_of(v_v__0))) && (0 <= offset_of(v_v__0))) && (offset_of(v_v__0) <= len(block_of(v_v__0))))) && (((v_v__0 != null) && (offset_of(v_v__0) < len(block_of(v_v__0)))) ==> ((len(member(v_v__0, 0)) == 1) && (len(member(v_v__0, 1)) == 1)))
++  assert offset_of(v_v__0) < len(block_of(v_v__0))
++  assert perm(loc(member(v_v__0, 0), 0).v_int) == write
++  assert perm(loc(member(v_v__0, 0), 0).d_int) == write
++  assert loc(member(v_v__0, 0), 0).d_int
++  assert !((loc(member(v_v__0, 0), 0).v_int < (-2147483648)) || (2147483647 < loc(member(v_v__0, 0), 0).v_int))
++  assert perm(loc(member(v_v__0, 1), 0).v_int) == write
++  assert perm(loc(member(v_v__0, 1), 0).d_int) == write
++  assert loc(member(v_v__0, 1), 0).d_int
++  assert !((loc(member(v_v__0, 1), 0).v_int < (-2147483648)) || (2147483647 < loc(member(v_v__0, 1), 0).v_int))
++  assert perm(lvloc(block_of(v_v__0)).lv) > none
++  assert none < (perm(lvloc(block_of(v_v__0)).lv) / 2)
++  assert (perm(lvloc(block_of(v_v__0)).lv) / 2) < write
++  assert perm(lvloc(block_of(v_v__0)).lv) >= (perm(lvloc(block_of(v_v__0)).lv) / 2)
++  assert ((v_v__0 != null) ? 1 : 0) != 0
++  t__4, t__5 := f_uncovered__0(v_v__0, 0, perm(lvloc(block_of(v_v__0)).lv) / 2)
++  if (t__4 == loc(member(v_v__0, 0), 0)) { }
++  if (t__4 == loc(member(v_v__0, 1), 0)) { }
++  if (t__4 == loc(member(v_w__1, 0), 0)) { }
++  if (lvloc(block_of(t__4)) == lvloc(block_of(v_v__0))) { }
++  if (lvloc(block_of(t__4)) == lvloc(block_of(v_w__1))) { }
++  if (t__4 == loc(member(v_v__0, 0), 0)) { }
++  if (t__4 == loc(member(v_v__0, 1), 0)) { }
++  if (t__4 == loc(member(v_w__1, 0), 0)) { }
++  assert (t__4 != null) ==> ((perm(lvloc(block_of(t__4)).lv) > none) || ((lvloc(block_of(t__4)) == lvloc(GB_a_pointer__g__0())) || (lvloc(block_of(t__4)) == lvloc(GB_a_bool__g__1()))))
++  v_x__2 := t__4
++  assert ((v_v__0 == null) || (((v_v__0 == loc(block_of(v_v__0), offset_of(v_v__0))) && (0 <= offset_of(v_v__0))) && (offset_of(v_v__0) <= len(block_of(v_v__0))))) && (((v_v__0 != null) && (offset_of(v_v__0) < len(block_of(v_v__0)))) ==> ((len(member(v_v__0, 0)) == 1) && (len(member(v_v__0, 1)) == 1)))
++  assert (!(v_v__0 == null)) ==> (v_v__0 != null)
++  assert (!(v_v__0 == null)) ==> (((v_v__0 == null) || (((v_v__0 == loc(block_of(v_v__0), offset_of(v_v__0))) && (0 <= offset_of(v_v__0))) && (offset_of(v_v__0) <= len(block_of(v_v__0))))) && (((v_v__0 != null) && (offset_of(v_v__0) < len(block_of(v_v__0)))) ==> ((len(member(v_v__0, 0)) == 1) && (len(member(v_v__0, 1)) == 1))))
++  assert (!(v_v__0 == null)) ==> (offset_of(v_v__0) < len(block_of(v_v__0)))
++  assert (!(v_v__0 == null)) ==> (perm(loc(member(v_v__0, 0), 0).v_int) == write)
++  assert (!(v_v__0 == null)) ==> (perm(loc(member(v_v__0, 0), 0).d_int) == write)
++  assert (!(v_v__0 == null)) ==> loc(member(v_v__0, 0), 0).d_int
++  assert (!(v_v__0 == null)) ==> (!((loc(member(v_v__0, 0), 0).v_int < (-2147483648)) || (2147483647 < loc(member(v_v__0, 0), 0).v_int)))
++  assert (!(v_v__0 == null)) ==> (perm(loc(member(v_v__0, 1), 0).v_int) == write)
++  assert (!(v_v__0 == null)) ==> (perm(loc(member(v_v__0, 1), 0).d_int) == write)
++  assert (!(v_v__0 == null)) ==> loc(member(v_v__0, 1), 0).d_int
++  assert (!(v_v__0 == null)) ==> (!((loc(member(v_v__0, 1), 0).v_int < (-2147483648)) || (2147483647 < loc(member(v_v__0, 1), 0).v_int)))
++  assert (!(v_v__0 == null)) ==> (perm(lvloc(block_of(v_v__0)).lv) > none)
++  assert none < (((!(v_v__0 == null)) ? perm(lvloc(block_of(v_v__0)).lv) : write) / 2)
++  assert (((!(v_v__0 == null)) ? perm(lvloc(block_of(v_v__0)).lv) : write) / 2) < write
++  assert (!(v_v__0 == null)) ==> (perm(lvloc(block_of(v_v__0)).lv) >= (((!(v_v__0 == null)) ? perm(lvloc(block_of(v_v__0)).lv) : write) / 2))
++  assert ((v_v__0 != null) ? 1 : 0) != 0
++  t__6, t__7 := f_two_leaves__1(v_v__0, ((!(v_v__0 == null)) ? perm(lvloc(block_of(v_v__0)).lv) : write) / 2)
++  if (t__6 == loc(member(v_v__0, 0), 0)) { }
++  if (t__6 == loc(member(v_v__0, 1), 0)) { }
++  if (t__6 == loc(member(v_w__1, 0), 0)) { }
++  if (lvloc(block_of(t__6)) == lvloc(block_of(v_v__0))) { }
++  if (lvloc(block_of(t__6)) == lvloc(block_of(v_w__1))) { }
++  if (t__6 == loc(member(v_v__0, 0), 0)) { }
++  if (t__6 == loc(member(v_v__0, 1), 0)) { }
++  if (t__6 == loc(member(v_w__1, 0), 0)) { }
++  assert (t__6 != null) ==> ((perm(lvloc(block_of(t__6)).lv) > none) || ((lvloc(block_of(t__6)) == lvloc(GB_a_pointer__g__0())) || (lvloc(block_of(t__6)) == lvloc(GB_a_bool__g__1()))))
++  v_y__3 := t__6
++  assert ((v_w__1 == null) || (((v_w__1 == loc(block_of(v_w__1), offset_of(v_w__1))) && (0 <= offset_of(v_w__1))) && (offset_of(v_w__1) <= len(block_of(v_w__1))))) && (((v_w__1 != null) && (offset_of(v_w__1) < len(block_of(v_w__1)))) ==> ((len(member(v_w__1, 0)) == 1) && (len(member(v_w__1, 1)) == 1)))
++  assert (!(v_w__1 == null)) ==> (v_w__1 != null)
++  assert (!(v_w__1 == null)) ==> (((v_w__1 == null) || (((v_w__1 == loc(block_of(v_w__1), offset_of(v_w__1))) && (0 <= offset_of(v_w__1))) && (offset_of(v_w__1) <= len(block_of(v_w__1))))) && (((v_w__1 != null) && (offset_of(v_w__1) < len(block_of(v_w__1)))) ==> ((len(member(v_w__1, 0)) == 1) && (len(member(v_w__1, 1)) == 1))))
++  assert (!(v_w__1 == null)) ==> (offset_of(v_w__1) < len(block_of(v_w__1)))
++  assert (!(v_w__1 == null)) ==> (perm(loc(member(v_w__1, 0), 0).v_int) == write)
++  assert (!(v_w__1 == null)) ==> (perm(loc(member(v_w__1, 0), 0).d_int) == write)
++  assert (!(v_w__1 == null)) ==> loc(member(v_w__1, 0), 0).d_int
++  assert (!(v_w__1 == null)) ==> (!((loc(member(v_w__1, 0), 0).v_int < (-2147483648)) || (2147483647 < loc(member(v_w__1, 0), 0).v_int)))
++  assert (!(v_w__1 == null)) ==> (perm(loc(member(v_w__1, 1), 0).v_schar) == write)
++  assert (!(v_w__1 == null)) ==> (perm(loc(member(v_w__1, 1), 0).d_schar) == write)
++  assert (!(v_w__1 == null)) ==> loc(member(v_w__1, 1), 0).d_schar
++  assert (!(v_w__1 == null)) ==> (!((loc(member(v_w__1, 1), 0).v_schar < (-128)) || (127 < loc(member(v_w__1, 1), 0).v_schar)))
++  assert (!(v_w__1 == null)) ==> (perm(lvloc(block_of(v_w__1)).lv) > none)
++  assert none < (((!(v_w__1 == null)) ? perm(lvloc(block_of(v_w__1)).lv) : write) / 2)
++  assert (((!(v_w__1 == null)) ? perm(lvloc(block_of(v_w__1)).lv) : write) / 2) < write
++  assert (!(v_w__1 == null)) ==> (perm(lvloc(block_of(v_w__1)).lv) >= (((!(v_w__1 == null)) ? perm(lvloc(block_of(v_w__1)).lv) : write) / 2))
++  assert ((v_w__1 != null) ? 1 : 0) != 0
++  t__8, t__9 := f_one_leaf__2(v_w__1, 0, ((!(v_w__1 == null)) ? perm(lvloc(block_of(v_w__1)).lv) : write) / 2)
++  if (t__8 == loc(member(v_v__0, 0), 0)) { }
++  if (t__8 == loc(member(v_v__0, 1), 0)) { }
++  if (t__8 == loc(member(v_w__1, 0), 0)) { }
++  if (lvloc(block_of(t__8)) == lvloc(block_of(v_w__1))) { }
++  if (lvloc(block_of(t__8)) == lvloc(block_of(v_v__0))) { }
++  if (t__8 == loc(member(v_v__0, 0), 0)) { }
++  if (t__8 == loc(member(v_v__0, 1), 0)) { }
++  if (t__8 == loc(member(v_w__1, 0), 0)) { }
++  assert (t__8 != null) ==> ((perm(lvloc(block_of(t__8)).lv) > none) || ((lvloc(block_of(t__8)) == lvloc(GB_a_pointer__g__0())) || (lvloc(block_of(t__8)) == lvloc(GB_a_bool__g__1()))))
++  v_z__4 := t__8
++  assert !((perm(loc(member(v_w__1, 0), 0).v_int) != write) || (perm(loc(member(v_w__1, 0), 0).d_int) != write))
++  assert !((perm(loc(member(v_w__1, 1), 0).v_schar) != write) || (perm(loc(member(v_w__1, 1), 0).d_schar) != write))
++  assert perm(lvloc(block_of(v_w__1)).lv) == write
++  exhale ((acc(loc(member(v_w__1, 0), 0).v_int) && acc(loc(member(v_w__1, 0), 0).d_int)) && (acc(loc(member(v_w__1, 1), 0).v_schar) && acc(loc(member(v_w__1, 1), 0).d_schar))) && acc(lvloc(block_of(v_w__1)).lv)
++  assert !((perm(loc(member(v_v__0, 0), 0).v_int) != write) || (perm(loc(member(v_v__0, 0), 0).d_int) != write))
++  assert !((perm(loc(member(v_v__0, 1), 0).v_int) != write) || (perm(loc(member(v_v__0, 1), 0).d_int) != write))
++  assert perm(lvloc(block_of(v_v__0)).lv) == write
++  exhale ((acc(loc(member(v_v__0, 0), 0).v_int) && acc(loc(member(v_v__0, 0), 0).d_int)) && (acc(loc(member(v_v__0, 1), 0).v_int) && acc(loc(member(v_v__0, 1), 0).d_int))) && acc(lvloc(block_of(v_v__0)).lv)
++  label l_end
++}
++
++// well-formedness of the contract of C/C++ function `uncovered`
++method f_uncovered__0__wf(p_s__0: Ref, p_c__1: Int, amt_0: Perm, res: Ref, hv_r_post: Int, hv_0_m0_post: Int) // cerastes:struct-types p_s__0=struct_0_two
++  requires ((len(GB_a_pointer__g__0()) == 1) && (lvloc(GB_a_pointer__g__0()) == loc(GB_a_pointer__g__0(), (-2)))) && ((len(GB_a_bool__g__1()) == 1) && (lvloc(GB_a_bool__g__1()) == loc(GB_a_bool__g__1(), (-2))))
++  requires (none < amt_0) && (amt_0 < write)
++  requires ((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1)))
++  requires ((-2147483648) <= p_c__1) && (p_c__1 <= 2147483647)
++  requires (res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))
++  requires ((-2147483648) <= hv_r_post) && (hv_r_post <= 2147483647)
++  requires ((-2147483648) <= hv_0_m0_post) && (hv_0_m0_post <= 2147483647)
++  requires (res == loc(member(p_s__0, 0), 0)) ==> (hv_r_post == hv_0_m0_post)
++  decreases
++{
++  assert ((((((p_s__0 != null) ? 1 : 0) != 0) && (((p_s__0 != null) && (((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1))))) && (offset_of(p_s__0) < len(block_of(p_s__0))))) && ((((res != null) ? 1 : 0) != 0) && (((res != null) && ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res)))))) && (offset_of(res) < len(block_of(res)))))) && (p_c__1 != 0)) ==> (res == loc(member(p_s__0, 0), 0))
++}
++
++// well-formedness of the contract of C/C++ function `two_leaves`
++method f_two_leaves__1__wf(p_s__0: Ref, amt_0: Perm, res: Ref, hv_r_post: Int, hv_0_m0_post: Int, hv_0_m1_post: Int) // cerastes:struct-types p_s__0=struct_0_two
++  requires ((len(GB_a_pointer__g__0()) == 1) && (lvloc(GB_a_pointer__g__0()) == loc(GB_a_pointer__g__0(), (-2)))) && ((len(GB_a_bool__g__1()) == 1) && (lvloc(GB_a_bool__g__1()) == loc(GB_a_bool__g__1(), (-2))))
++  requires (none < amt_0) && (amt_0 < write)
++  requires ((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1)))
++  requires (res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))
++  requires ((-2147483648) <= hv_r_post) && (hv_r_post <= 2147483647)
++  requires ((-2147483648) <= hv_0_m0_post) && (hv_0_m0_post <= 2147483647)
++  requires ((-2147483648) <= hv_0_m1_post) && (hv_0_m1_post <= 2147483647)
++  requires (res == loc(member(p_s__0, 0), 0)) ==> (hv_r_post == hv_0_m0_post)
++  requires (res == loc(member(p_s__0, 1), 0)) ==> (hv_r_post == hv_0_m1_post)
++  decreases
++{
++  assert (((((p_s__0 == null) || (((p_s__0 != null) && (((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1))))) && (offset_of(p_s__0) < len(block_of(p_s__0))))) && (((p_s__0 != null) ? 1 : 0) != 0)) && ((p_s__0 == null) || (((p_s__0 != null) && (((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1))))) && (offset_of(p_s__0) < len(block_of(p_s__0)))))) && ((((res != null) ? 1 : 0) != 0) && ((((res != null) && ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res)))))) && (offset_of(res) < len(block_of(res)))) && ((!((!(p_s__0 == null)) && ((res == loc(member(p_s__0, 0), 0)) || (res == loc(member(p_s__0, 1), 0))))) ==> (((!(p_s__0 == null)) ==> (loc(member(p_s__0, 0), 0) != res)) && ((!(p_s__0 == null)) ==> (loc(member(p_s__0, 1), 0) != res))))))) ==> (((!(p_s__0 == null)) || ((!(p_s__0 == null)) && (loc(member(p_s__0, 1), 0) == loc(member(p_s__0, 0), 0)))) || (res == loc(member(p_s__0, 0), 0)))
++  assert ((((((p_s__0 == null) || (((p_s__0 != null) && (((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1))))) && (offset_of(p_s__0) < len(block_of(p_s__0))))) && (((p_s__0 != null) ? 1 : 0) != 0)) && ((p_s__0 == null) || (((p_s__0 != null) && (((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1))))) && (offset_of(p_s__0) < len(block_of(p_s__0)))))) && ((((res != null) ? 1 : 0) != 0) && ((((res != null) && ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res)))))) && (offset_of(res) < len(block_of(res)))) && ((!((!(p_s__0 == null)) && ((res == loc(member(p_s__0, 0), 0)) || (res == loc(member(p_s__0, 1), 0))))) ==> (((!(p_s__0 == null)) ==> (loc(member(p_s__0, 0), 0) != res)) && ((!(p_s__0 == null)) ==> (loc(member(p_s__0, 1), 0) != res))))))) && (hv_0_m0_post == 1)) ==> (((!(p_s__0 == null)) || ((!(p_s__0 == null)) && (loc(member(p_s__0, 1), 0) == loc(member(p_s__0, 0), 0)))) || (res == loc(member(p_s__0, 0), 0)))
++  assert ((((((p_s__0 == null) || (((p_s__0 != null) && (((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1))))) && (offset_of(p_s__0) < len(block_of(p_s__0))))) && (((p_s__0 != null) ? 1 : 0) != 0)) && ((p_s__0 == null) || (((p_s__0 != null) && (((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1))))) && (offset_of(p_s__0) < len(block_of(p_s__0)))))) && ((((res != null) ? 1 : 0) != 0) && ((((res != null) && ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res)))))) && (offset_of(res) < len(block_of(res)))) && ((!((!(p_s__0 == null)) && ((res == loc(member(p_s__0, 0), 0)) || (res == loc(member(p_s__0, 1), 0))))) ==> (((!(p_s__0 == null)) ==> (loc(member(p_s__0, 0), 0) != res)) && ((!(p_s__0 == null)) ==> (loc(member(p_s__0, 1), 0) != res))))))) && (((hv_0_m0_post == 1) ? hv_0_m0_post : hv_r_post) == 5)) ==> ((((!(p_s__0 == null)) && (loc(member(p_s__0, 0), 0) == loc(member(p_s__0, 1), 0))) || (!(p_s__0 == null))) || (res == loc(member(p_s__0, 1), 0)))
++}
++
++// well-formedness of the contract of C/C++ function `one_leaf`
++method f_one_leaf__2__wf(p_s__0: Ref, p_c__1: Int, amt_0: Perm, res: Ref, hv_r_post: Int, hv_0_m0_post: Int) // cerastes:struct-types p_s__0=struct_1_one
++  requires ((len(GB_a_pointer__g__0()) == 1) && (lvloc(GB_a_pointer__g__0()) == loc(GB_a_pointer__g__0(), (-2)))) && ((len(GB_a_bool__g__1()) == 1) && (lvloc(GB_a_bool__g__1()) == loc(GB_a_bool__g__1(), (-2))))
++  requires (none < amt_0) && (amt_0 < write)
++  requires ((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1)))
++  requires ((-2147483648) <= p_c__1) && (p_c__1 <= 2147483647)
++  requires (res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))
++  requires ((-2147483648) <= hv_r_post) && (hv_r_post <= 2147483647)
++  requires ((-2147483648) <= hv_0_m0_post) && (hv_0_m0_post <= 2147483647)
++  requires (res == loc(member(p_s__0, 0), 0)) ==> (hv_r_post == hv_0_m0_post)
++  decreases
++{
++  assert (((((((p_s__0 == null) || (((p_s__0 != null) && (((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1))))) && (offset_of(p_s__0) < len(block_of(p_s__0))))) && (((p_s__0 != null) ? 1 : 0) != 0)) && ((p_s__0 == null) || (((p_s__0 != null) && (((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1))))) && (offset_of(p_s__0) < len(block_of(p_s__0)))))) && ((((res != null) ? 1 : 0) != 0) && ((((res != null) && ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res)))))) && (offset_of(res) < len(block_of(res)))) && ((!((!(p_s__0 == null)) && (res == loc(member(p_s__0, 0), 0)))) ==> ((!(p_s__0 == null)) ==> (loc(member(p_s__0, 0), 0) != res)))))) && (((p_c__1 != 0) ? 1 : hv_r_post) == 5)) && (p_c__1 != 0)) ==> ((!(p_s__0 == null)) || (res == loc(member(p_s__0, 0), 0)))
++}
++
++// well-formedness of the contract of C/C++ function `a_pointer`
++method f_a_pointer__3__wf(p_s__0: Ref, p_c__1: Int, amt_0: Perm, amt_1: Perm, res: Ref, hv_r_post: Ref, hv_0_m0_post: Ref) // cerastes:struct-types p_s__0=struct_2_pp
++  requires ((len(GB_a_pointer__g__0()) == 1) && (lvloc(GB_a_pointer__g__0()) == loc(GB_a_pointer__g__0(), (-2)))) && ((len(GB_a_bool__g__1()) == 1) && (lvloc(GB_a_bool__g__1()) == loc(GB_a_bool__g__1(), (-2))))
++  requires (none < amt_0) && (amt_0 < write)
++  requires (none < amt_1) && (amt_1 < write)
++  requires ((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1)))
++  requires ((-2147483648) <= p_c__1) && (p_c__1 <= 2147483647)
++  requires (res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))
++  requires (hv_r_post == null) || (((hv_r_post == loc(block_of(hv_r_post), offset_of(hv_r_post))) && (0 <= offset_of(hv_r_post))) && (offset_of(hv_r_post) <= len(block_of(hv_r_post))))
++  requires (hv_0_m0_post == null) || (((hv_0_m0_post == loc(block_of(hv_0_m0_post), offset_of(hv_0_m0_post))) && (0 <= offset_of(hv_0_m0_post))) && (offset_of(hv_0_m0_post) <= len(block_of(hv_0_m0_post))))
++  requires (res == loc(member(p_s__0, 0), 0)) ==> (hv_r_post == hv_0_m0_post)
++  decreases
++{
++  assert ((((((((p_s__0 != null) ? 1 : 0) != 0) && (((p_s__0 != null) && (((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1))))) && (offset_of(p_s__0) < len(block_of(p_s__0))))) && (((((loc(GB_a_pointer__g__0(), 0) != null) && ((loc(GB_a_pointer__g__0(), 0) == null) || (((loc(GB_a_pointer__g__0(), 0) == loc(block_of(loc(GB_a_pointer__g__0(), 0)), offset_of(loc(GB_a_pointer__g__0(), 0)))) && (0 <= offset_of(loc(GB_a_pointer__g__0(), 0)))) && (offset_of(loc(GB_a_pointer__g__0(), 0)) <= len(block_of(loc(GB_a_pointer__g__0(), 0))))))) && (offset_of(loc(GB_a_pointer__g__0(), 0)) < len(block_of(loc(GB_a_pointer__g__0(), 0))))) && (loc(member(p_s__0, 0), 0) != loc(GB_a_pointer__g__0(), 0))) && (loc(member(p_s__0, 1), 0) != loc(GB_a_pointer__g__0(), 0)))) && (((loc(GB_a_pointer__g__0(), 0) != null) && ((loc(GB_a_pointer__g__0(), 0) == null) || (((loc(GB_a_pointer__g__0(), 0) == loc(block_of(loc(GB_a_pointer__g__0(), 0)), offset_of(loc(GB_a_pointer__g__0(), 0)))) && (0 <= offset_of(loc(GB_a_pointer__g__0(), 0)))) && (offset_of(loc(GB_a_pointer__g__0(), 0)) <= len(block_of(loc(GB_a_pointer__g__0(), 0))))))) && (offset_of(loc(GB_a_pointer__g__0(), 0)) < len(block_of(loc(GB_a_pointer__g__0(), 0)))))) && ((((res != null) ? 1 : 0) != 0) && ((((res != null) && ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res)))))) && (offset_of(res) < len(block_of(res)))) && ((!(loc(GB_a_pointer__g__0(), 0) == res)) ==> (loc(GB_a_pointer__g__0(), 0) != res))))) && (p_c__1 != 0)) ==> ((loc(GB_a_pointer__g__0(), 0) == loc(member(p_s__0, 0), 0)) || (res == loc(member(p_s__0, 0), 0)))
++}
++
++// well-formedness of the contract of C/C++ function `a_bool`
++method f_a_bool__4__wf(p_s__0: Ref, p_c__1: Int, amt_0: Perm, amt_1: Perm, res: Ref, hv_r_post: Bool, hv_0_m0_post: Bool) // cerastes:struct-types p_s__0=struct_3_bb
++  requires ((len(GB_a_pointer__g__0()) == 1) && (lvloc(GB_a_pointer__g__0()) == loc(GB_a_pointer__g__0(), (-2)))) && ((len(GB_a_bool__g__1()) == 1) && (lvloc(GB_a_bool__g__1()) == loc(GB_a_bool__g__1(), (-2))))
++  requires (none < amt_0) && (amt_0 < write)
++  requires (none < amt_1) && (amt_1 < write)
++  requires ((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1)))
++  requires ((-2147483648) <= p_c__1) && (p_c__1 <= 2147483647)
++  requires (res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))
++  requires (res == loc(member(p_s__0, 0), 0)) ==> (hv_r_post == hv_0_m0_post)
++  decreases
++{
++  assert ((((((((p_s__0 != null) ? 1 : 0) != 0) && (((p_s__0 != null) && (((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1))))) && (offset_of(p_s__0) < len(block_of(p_s__0))))) && (((((loc(GB_a_bool__g__1(), 0) != null) && ((loc(GB_a_bool__g__1(), 0) == null) || (((loc(GB_a_bool__g__1(), 0) == loc(block_of(loc(GB_a_bool__g__1(), 0)), offset_of(loc(GB_a_bool__g__1(), 0)))) && (0 <= offset_of(loc(GB_a_bool__g__1(), 0)))) && (offset_of(loc(GB_a_bool__g__1(), 0)) <= len(block_of(loc(GB_a_bool__g__1(), 0))))))) && (offset_of(loc(GB_a_bool__g__1(), 0)) < len(block_of(loc(GB_a_bool__g__1(), 0))))) && (loc(member(p_s__0, 0), 0) != loc(GB_a_bool__g__1(), 0))) && (loc(member(p_s__0, 1), 0) != loc(GB_a_bool__g__1(), 0)))) && (((loc(GB_a_bool__g__1(), 0) != null) && ((loc(GB_a_bool__g__1(), 0) == null) || (((loc(GB_a_bool__g__1(), 0) == loc(block_of(loc(GB_a_bool__g__1(), 0)), offset_of(loc(GB_a_bool__g__1(), 0)))) && (0 <= offset_of(loc(GB_a_bool__g__1(), 0)))) && (offset_of(loc(GB_a_bool__g__1(), 0)) <= len(block_of(loc(GB_a_bool__g__1(), 0))))))) && (offset_of(loc(GB_a_bool__g__1(), 0)) < len(block_of(loc(GB_a_bool__g__1(), 0)))))) && ((((res != null) ? 1 : 0) != 0) && ((((res != null) && ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res)))))) && (offset_of(res) < len(block_of(res)))) && ((!(loc(GB_a_bool__g__1(), 0) == res)) ==> (loc(GB_a_bool__g__1(), 0) != res))))) && (p_c__1 != 0)) ==> ((loc(GB_a_bool__g__1(), 0) == loc(member(p_s__0, 0), 0)) || (res == loc(member(p_s__0, 0), 0)))
++}
+diff -ruN a/scripts/testdata/s16/member_read.vpr.map b/scripts/testdata/s16/member_read.vpr.map
+--- a/scripts/testdata/s16/member_read.vpr.map	1969-12-31 19:00:00.000000000 -0500
++++ b/scripts/testdata/s16/member_read.vpr.map	2026-12-22 22:02:15.692017103 -0500
+@@ -0,0 +1,271 @@
++38	not.wellformed	internal	scripts/testdata/s16/member_read.c	64	14	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct two`
++38	postcondition.violated	internal	scripts/testdata/s16/member_read.c	64	14	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct two`
++39	not.wellformed	internal	scripts/testdata/s16/member_read.c	64	14	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct two`
++39	postcondition.violated	internal	scripts/testdata/s16/member_read.c	64	14	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct two`
++40	not.wellformed	internal	scripts/testdata/s16/member_read.c	64	14	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct two`
++40	postcondition.violated	internal	scripts/testdata/s16/member_read.c	64	14	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct two`
++41	not.wellformed	internal	scripts/testdata/s16/member_read.c	64	14	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct two`
++41	postcondition.violated	internal	scripts/testdata/s16/member_read.c	64	14	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct two`
++46	not.wellformed	internal	scripts/testdata/s16/member_read.c	65	14	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct one`
++46	postcondition.violated	internal	scripts/testdata/s16/member_read.c	65	14	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct one`
++47	not.wellformed	internal	scripts/testdata/s16/member_read.c	65	14	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct one`
++47	postcondition.violated	internal	scripts/testdata/s16/member_read.c	65	14	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct one`
++48	not.wellformed	internal	scripts/testdata/s16/member_read.c	65	14	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct one`
++48	postcondition.violated	internal	scripts/testdata/s16/member_read.c	65	14	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct one`
++49	not.wellformed	internal	scripts/testdata/s16/member_read.c	65	14	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct one`
++49	postcondition.violated	internal	scripts/testdata/s16/member_read.c	65	14	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct one`
++54	not.wellformed	internal	scripts/testdata/s16/member_read.c	47	15	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
++54	postcondition.violated	internal	scripts/testdata/s16/member_read.c	47	15	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
++55	not.wellformed	internal	scripts/testdata/s16/member_read.c	47	15	internal check: well-formedness of the trusted contract of program_start for `g`
++55	postcondition.violated	internal	scripts/testdata/s16/member_read.c	47	15	internal check: Silicon's own check of the trusted contract of program_start for `g`
++56	not.wellformed	internal	scripts/testdata/s16/member_read.c	57	16	internal check: well-formedness of the trusted contract of program_start for `g`
++56	postcondition.violated	internal	scripts/testdata/s16/member_read.c	57	16	internal check: Silicon's own check of the trusted contract of program_start for `g`
++62	not.wellformed	internal	scripts/testdata/s16/member_read.c	25	6	internal check: well-formedness of the contract of `uncovered`
++63	not.wellformed	internal	scripts/testdata/s16/member_read.c	25	6	internal check: well-formedness of the contract of `uncovered`
++64	not.wellformed	internal	scripts/testdata/s16/member_read.c	25	6	internal check: well-formedness of the contract of `uncovered`
++65	not.wellformed	internal	scripts/testdata/s16/member_read.c	25	6	internal check: well-formedness of the contract of `uncovered`
++66	not.wellformed	internal	scripts/testdata/s16/member_read.c	26	5	internal check: well-formedness of the contract of `uncovered`
++67	not.wellformed	internal	scripts/testdata/s16/member_read.c	25	6	internal check: well-formedness of the contract of `uncovered`
++67	postcondition.violated	internal	scripts/testdata/s16/member_read.c	25	6	internal check: Silicon's own check of the postcondition of `uncovered`
++68	not.wellformed	internal	scripts/testdata/s16/member_read.c	25	6	internal check: well-formedness of the contract of `uncovered`
++68	postcondition.violated	internal	scripts/testdata/s16/member_read.c	25	6	internal check: Silicon's own check of the postcondition of `uncovered`
++69	not.wellformed	internal	scripts/testdata/s16/member_read.c	27	5	internal check: well-formedness of the contract of `uncovered`
++69	postcondition.violated	internal	scripts/testdata/s16/member_read.c	27	5	internal check: Silicon's own check of the postcondition of `uncovered`
++70	not.wellformed	internal	scripts/testdata/s16/member_read.c	28	5	internal check: well-formedness of the contract of `uncovered`
++70	postcondition.violated	internal	scripts/testdata/s16/member_read.c	28	5	internal check: Silicon's own check of the postcondition of `uncovered`
++76	not.wellformed	internal	scripts/testdata/s16/member_read.c	30	6	internal check: well-formedness of the contract of `two_leaves`
++77	not.wellformed	internal	scripts/testdata/s16/member_read.c	30	6	internal check: well-formedness of the contract of `two_leaves`
++78	not.wellformed	internal	scripts/testdata/s16/member_read.c	30	6	internal check: well-formedness of the contract of `two_leaves`
++79	not.wellformed	internal	scripts/testdata/s16/member_read.c	30	17	internal check: well-formedness of the contract of `two_leaves`
++80	not.wellformed	internal	scripts/testdata/s16/member_read.c	31	5	internal check: well-formedness of the contract of `two_leaves`
++81	not.wellformed	internal	scripts/testdata/s16/member_read.c	30	6	internal check: well-formedness of the contract of `two_leaves`
++81	postcondition.violated	internal	scripts/testdata/s16/member_read.c	30	6	internal check: Silicon's own check of the postcondition of `two_leaves`
++82	not.wellformed	internal	scripts/testdata/s16/member_read.c	30	6	internal check: well-formedness of the contract of `two_leaves`
++82	postcondition.violated	internal	scripts/testdata/s16/member_read.c	30	6	internal check: Silicon's own check of the postcondition of `two_leaves`
++83	not.wellformed	internal	scripts/testdata/s16/member_read.c	30	17	internal check: well-formedness of the contract of `two_leaves`
++83	postcondition.violated	internal	scripts/testdata/s16/member_read.c	30	17	internal check: Silicon's own check of the postcondition of `two_leaves`
++84	not.wellformed	internal	scripts/testdata/s16/member_read.c	32	5	internal check: well-formedness of the contract of `two_leaves`
++84	postcondition.violated	internal	scripts/testdata/s16/member_read.c	32	5	internal check: Silicon's own check of the postcondition of `two_leaves`
++85	not.wellformed	internal	scripts/testdata/s16/member_read.c	33	5	internal check: well-formedness of the contract of `two_leaves`
++85	postcondition.violated	internal	scripts/testdata/s16/member_read.c	33	5	internal check: Silicon's own check of the postcondition of `two_leaves`
++86	not.wellformed	internal	scripts/testdata/s16/member_read.c	34	5	internal check: well-formedness of the contract of `two_leaves`
++86	postcondition.violated	internal	scripts/testdata/s16/member_read.c	34	5	internal check: Silicon's own check of the postcondition of `two_leaves`
++92	not.wellformed	internal	scripts/testdata/s16/member_read.c	36	6	internal check: well-formedness of the contract of `one_leaf`
++93	not.wellformed	internal	scripts/testdata/s16/member_read.c	36	6	internal check: well-formedness of the contract of `one_leaf`
++94	not.wellformed	internal	scripts/testdata/s16/member_read.c	36	6	internal check: well-formedness of the contract of `one_leaf`
++95	not.wellformed	internal	scripts/testdata/s16/member_read.c	36	6	internal check: well-formedness of the contract of `one_leaf`
++96	not.wellformed	internal	scripts/testdata/s16/member_read.c	36	15	internal check: well-formedness of the contract of `one_leaf`
++97	not.wellformed	internal	scripts/testdata/s16/member_read.c	37	5	internal check: well-formedness of the contract of `one_leaf`
++98	not.wellformed	internal	scripts/testdata/s16/member_read.c	36	6	internal check: well-formedness of the contract of `one_leaf`
++98	postcondition.violated	internal	scripts/testdata/s16/member_read.c	36	6	internal check: Silicon's own check of the postcondition of `one_leaf`
++99	not.wellformed	internal	scripts/testdata/s16/member_read.c	36	6	internal check: well-formedness of the contract of `one_leaf`
++99	postcondition.violated	internal	scripts/testdata/s16/member_read.c	36	6	internal check: Silicon's own check of the postcondition of `one_leaf`
++100	not.wellformed	internal	scripts/testdata/s16/member_read.c	36	15	internal check: well-formedness of the contract of `one_leaf`
++100	postcondition.violated	internal	scripts/testdata/s16/member_read.c	36	15	internal check: Silicon's own check of the postcondition of `one_leaf`
++101	not.wellformed	internal	scripts/testdata/s16/member_read.c	38	5	internal check: well-formedness of the contract of `one_leaf`
++101	postcondition.violated	internal	scripts/testdata/s16/member_read.c	38	5	internal check: Silicon's own check of the postcondition of `one_leaf`
++102	not.wellformed	internal	scripts/testdata/s16/member_read.c	39	5	internal check: well-formedness of the contract of `one_leaf`
++102	postcondition.violated	internal	scripts/testdata/s16/member_read.c	39	5	internal check: Silicon's own check of the postcondition of `one_leaf`
++103	not.wellformed	internal	scripts/testdata/s16/member_read.c	40	5	internal check: well-formedness of the contract of `one_leaf`
++103	postcondition.violated	internal	scripts/testdata/s16/member_read.c	40	5	internal check: Silicon's own check of the postcondition of `one_leaf`
++108	not.wellformed	internal	scripts/testdata/s16/member_read.c	42	7	internal check: well-formedness of the contract of `a_pointer`
++109	not.wellformed	internal	scripts/testdata/s16/member_read.c	42	7	internal check: well-formedness of the contract of `a_pointer`
++110	not.wellformed	internal	scripts/testdata/s16/member_read.c	42	7	internal check: well-formedness of the contract of `a_pointer`
++111	not.wellformed	internal	scripts/testdata/s16/member_read.c	42	7	internal check: well-formedness of the contract of `a_pointer`
++112	not.wellformed	internal	scripts/testdata/s16/member_read.c	42	7	internal check: well-formedness of the contract of `a_pointer`
++113	not.wellformed	internal	scripts/testdata/s16/member_read.c	43	5	internal check: well-formedness of the contract of `a_pointer`
++114	not.wellformed	internal	scripts/testdata/s16/member_read.c	42	7	internal check: well-formedness of the contract of `a_pointer`
++115	not.wellformed	internal	scripts/testdata/s16/member_read.c	42	7	internal check: well-formedness of the contract of `a_pointer`
++115	postcondition.violated	internal	scripts/testdata/s16/member_read.c	42	7	internal check: Silicon's own check of the postcondition of `a_pointer`
++116	not.wellformed	internal	scripts/testdata/s16/member_read.c	42	7	internal check: well-formedness of the contract of `a_pointer`
++116	postcondition.violated	internal	scripts/testdata/s16/member_read.c	42	7	internal check: Silicon's own check of the postcondition of `a_pointer`
++117	not.wellformed	internal	scripts/testdata/s16/member_read.c	42	7	internal check: well-formedness of the contract of `a_pointer`
++117	postcondition.violated	internal	scripts/testdata/s16/member_read.c	42	7	internal check: Silicon's own check of the postcondition of `a_pointer`
++118	not.wellformed	internal	scripts/testdata/s16/member_read.c	44	5	internal check: well-formedness of the contract of `a_pointer`
++118	postcondition.violated	internal	scripts/testdata/s16/member_read.c	44	5	internal check: Silicon's own check of the postcondition of `a_pointer`
++119	not.wellformed	internal	scripts/testdata/s16/member_read.c	45	5	internal check: well-formedness of the contract of `a_pointer`
++119	postcondition.violated	internal	scripts/testdata/s16/member_read.c	45	5	internal check: Silicon's own check of the postcondition of `a_pointer`
++128	assert.failed	internal	scripts/testdata/s16/member_read.c	42	7	internal check: two places the contract of `a_pointer` owns are different
++129	assert.failed	internal	scripts/testdata/s16/member_read.c	42	7	internal check: two places the contract of `a_pointer` owns are different
++131	assert.failed	null-dereference	scripts/testdata/s16/member_read.c	48	5	dereferences `&g`, which may be null
++132	assert.failed	permission	scripts/testdata/s16/member_read.c	48	5	writes `g` without owning it: `a_pointer` needs `owns(g)` in its contract
++138	assert.failed	permission	scripts/testdata/s16/member_read.c	49	3	returns `*r` without holding it	scripts/testdata/s16/member_read.c:44:this is the postcondition
++140	assert.failed	permission	scripts/testdata/s16/member_read.c	49	3	returns `g` and `*r` as owned places, but they may be the same object	scripts/testdata/s16/member_read.c:42:this is the postcondition
++141	assert.failed	permission	scripts/testdata/s16/member_read.c	49	3	returns without owning the `static` local `g` of `a_pointer`, which its contract promises	scripts/testdata/s16/member_read.c:42:this is the postcondition
++142	assert.failed	internal	scripts/testdata/s16/member_read.c	49	3	internal check: WF of a pointer parameter
++143	assert.failed	internal	scripts/testdata/s16/member_read.c	49	3	internal check: a pointer parameter points into its block
++144	assert.failed	permission	scripts/testdata/s16/member_read.c	49	3	returns without owning the `static` local `g` of `a_pointer`, which its contract promises	scripts/testdata/s16/member_read.c:42:this is the postcondition
++145	assert.failed	permission	scripts/testdata/s16/member_read.c	49	3	returns without owning the `static` local `g` of `a_pointer`, which its contract promises	scripts/testdata/s16/member_read.c:42:this is the postcondition
++146	assert.failed	permission	scripts/testdata/s16/member_read.c	49	3	returns without owning the `static` local `g` of `a_pointer`, which its contract promises	scripts/testdata/s16/member_read.c:42:this is the postcondition
++147	assert.failed	permission	scripts/testdata/s16/member_read.c	49	3	returns without owning the `static` local `g` of `a_pointer`, which its contract promises	scripts/testdata/s16/member_read.c:42:this is the postcondition
++148	assert.failed	permission	scripts/testdata/s16/member_read.c	49	3	returns without owning the `static` local `g` of `a_pointer`, which its contract promises	scripts/testdata/s16/member_read.c:42:this is the postcondition
++149	assert.failed	internal	scripts/testdata/s16/member_read.c	49	3	internal check: WF of a pointer parameter
++150	assert.failed	permission	scripts/testdata/s16/member_read.c	49	3	returns without owning `*r`, which its contract promises	scripts/testdata/s16/member_read.c:44:this is the postcondition
++151	assert.failed	permission	scripts/testdata/s16/member_read.c	49	3	returns without owning `*r`, which its contract promises	scripts/testdata/s16/member_read.c:44:this is the postcondition
++152	assert.failed	permission	scripts/testdata/s16/member_read.c	49	3	returns without owning `*r`, which its contract promises	scripts/testdata/s16/member_read.c:44:this is the postcondition
++153	assert.failed	permission	scripts/testdata/s16/member_read.c	49	3	returns without owning `*r`, which its contract promises	scripts/testdata/s16/member_read.c:44:this is the postcondition
++154	assert.failed	permission	scripts/testdata/s16/member_read.c	49	3	returns without owning `*r`, which its contract promises	scripts/testdata/s16/member_read.c:44:this is the postcondition
++155	assert.failed	permission	scripts/testdata/s16/member_read.c	49	3	returns without owning `*r`, which its contract promises	scripts/testdata/s16/member_read.c:44:this is the postcondition
++156	assert.failed	internal	scripts/testdata/s16/member_read.c	49	3	internal check: the pointer a function returns is well-formed
++157	assert.failed	postcondition	scripts/testdata/s16/member_read.c	49	3	the postcondition of `a_pointer` may not hold	scripts/testdata/s16/member_read.c:44:this is the postcondition
++158	assert.failed	postcondition	scripts/testdata/s16/member_read.c	49	3	the postcondition of `a_pointer` may not hold	scripts/testdata/s16/member_read.c:45:this is the postcondition
++160	assert.failed	missing-return	scripts/testdata/s16/member_read.c	50	1	control may reach the end of `a_pointer` without returning a value
++166	not.wellformed	internal	scripts/testdata/s16/member_read.c	52	8	internal check: well-formedness of the contract of `a_bool`
++167	not.wellformed	internal	scripts/testdata/s16/member_read.c	52	8	internal check: well-formedness of the contract of `a_bool`
++168	not.wellformed	internal	scripts/testdata/s16/member_read.c	52	8	internal check: well-formedness of the contract of `a_bool`
++169	not.wellformed	internal	scripts/testdata/s16/member_read.c	52	8	internal check: well-formedness of the contract of `a_bool`
++170	not.wellformed	internal	scripts/testdata/s16/member_read.c	52	8	internal check: well-formedness of the contract of `a_bool`
++171	not.wellformed	internal	scripts/testdata/s16/member_read.c	53	5	internal check: well-formedness of the contract of `a_bool`
++172	not.wellformed	internal	scripts/testdata/s16/member_read.c	52	8	internal check: well-formedness of the contract of `a_bool`
++173	not.wellformed	internal	scripts/testdata/s16/member_read.c	52	8	internal check: well-formedness of the contract of `a_bool`
++173	postcondition.violated	internal	scripts/testdata/s16/member_read.c	52	8	internal check: Silicon's own check of the postcondition of `a_bool`
++174	not.wellformed	internal	scripts/testdata/s16/member_read.c	52	8	internal check: well-formedness of the contract of `a_bool`
++174	postcondition.violated	internal	scripts/testdata/s16/member_read.c	52	8	internal check: Silicon's own check of the postcondition of `a_bool`
++175	not.wellformed	internal	scripts/testdata/s16/member_read.c	52	8	internal check: well-formedness of the contract of `a_bool`
++175	postcondition.violated	internal	scripts/testdata/s16/member_read.c	52	8	internal check: Silicon's own check of the postcondition of `a_bool`
++176	not.wellformed	internal	scripts/testdata/s16/member_read.c	54	5	internal check: well-formedness of the contract of `a_bool`
++176	postcondition.violated	internal	scripts/testdata/s16/member_read.c	54	5	internal check: Silicon's own check of the postcondition of `a_bool`
++177	not.wellformed	internal	scripts/testdata/s16/member_read.c	55	5	internal check: well-formedness of the contract of `a_bool`
++177	postcondition.violated	internal	scripts/testdata/s16/member_read.c	55	5	internal check: Silicon's own check of the postcondition of `a_bool`
++186	assert.failed	internal	scripts/testdata/s16/member_read.c	52	8	internal check: two places the contract of `a_bool` owns are different
++187	assert.failed	internal	scripts/testdata/s16/member_read.c	52	8	internal check: two places the contract of `a_bool` owns are different
++189	assert.failed	null-dereference	scripts/testdata/s16/member_read.c	58	5	dereferences `&g`, which may be null
++190	assert.failed	permission	scripts/testdata/s16/member_read.c	58	5	writes `g` without owning it: `a_bool` needs `owns(g)` in its contract
++196	assert.failed	permission	scripts/testdata/s16/member_read.c	59	3	returns `*r` without holding it	scripts/testdata/s16/member_read.c:54:this is the postcondition
++198	assert.failed	permission	scripts/testdata/s16/member_read.c	59	3	returns `g` and `*r` as owned places, but they may be the same object	scripts/testdata/s16/member_read.c:52:this is the postcondition
++199	assert.failed	permission	scripts/testdata/s16/member_read.c	59	3	returns without owning the `static` local `g` of `a_bool`, which its contract promises	scripts/testdata/s16/member_read.c:52:this is the postcondition
++200	assert.failed	internal	scripts/testdata/s16/member_read.c	59	3	internal check: WF of a pointer parameter
++201	assert.failed	internal	scripts/testdata/s16/member_read.c	59	3	internal check: a pointer parameter points into its block
++202	assert.failed	permission	scripts/testdata/s16/member_read.c	59	3	returns without owning the `static` local `g` of `a_bool`, which its contract promises	scripts/testdata/s16/member_read.c:52:this is the postcondition
++203	assert.failed	permission	scripts/testdata/s16/member_read.c	59	3	returns without owning the `static` local `g` of `a_bool`, which its contract promises	scripts/testdata/s16/member_read.c:52:this is the postcondition
++204	assert.failed	permission	scripts/testdata/s16/member_read.c	59	3	returns without owning the `static` local `g` of `a_bool`, which its contract promises	scripts/testdata/s16/member_read.c:52:this is the postcondition
++205	assert.failed	permission	scripts/testdata/s16/member_read.c	59	3	returns without owning the `static` local `g` of `a_bool`, which its contract promises	scripts/testdata/s16/member_read.c:52:this is the postcondition
++206	assert.failed	internal	scripts/testdata/s16/member_read.c	59	3	internal check: WF of a pointer parameter
++207	assert.failed	permission	scripts/testdata/s16/member_read.c	59	3	returns without owning `*r`, which its contract promises	scripts/testdata/s16/member_read.c:54:this is the postcondition
++208	assert.failed	permission	scripts/testdata/s16/member_read.c	59	3	returns without owning `*r`, which its contract promises	scripts/testdata/s16/member_read.c:54:this is the postcondition
++209	assert.failed	permission	scripts/testdata/s16/member_read.c	59	3	returns without owning `*r`, which its contract promises	scripts/testdata/s16/member_read.c:54:this is the postcondition
++210	assert.failed	permission	scripts/testdata/s16/member_read.c	59	3	returns without owning `*r`, which its contract promises	scripts/testdata/s16/member_read.c:54:this is the postcondition
++211	assert.failed	permission	scripts/testdata/s16/member_read.c	59	3	returns without owning `*r`, which its contract promises	scripts/testdata/s16/member_read.c:54:this is the postcondition
++212	assert.failed	internal	scripts/testdata/s16/member_read.c	59	3	internal check: the pointer a function returns is well-formed
++213	assert.failed	postcondition	scripts/testdata/s16/member_read.c	59	3	the postcondition of `a_bool` may not hold	scripts/testdata/s16/member_read.c:54:this is the postcondition
++214	assert.failed	postcondition	scripts/testdata/s16/member_read.c	59	3	the postcondition of `a_bool` may not hold	scripts/testdata/s16/member_read.c:55:this is the postcondition
++216	assert.failed	missing-return	scripts/testdata/s16/member_read.c	60	1	control may reach the end of `a_bool` without returning a value
++222	not.wellformed	internal	scripts/testdata/s16/member_read.c	62	6	internal check: well-formedness of the contract of `use`
++240	call.precondition	internal	scripts/testdata/s16/member_read.c	64	14	internal check: Silicon's own check of the allocation of `v`
++241	call.precondition	internal	scripts/testdata/s16/member_read.c	65	14	internal check: Silicon's own check of the allocation of `w`
++243	assert.failed	permission	scripts/testdata/s16/member_read.c	64	19	writes `v.a` without owning it: the object it points to may have ended
++247	assert.failed	permission	scripts/testdata/s16/member_read.c	64	22	writes `v.b` without owning it: the object it points to may have ended
++251	assert.failed	permission	scripts/testdata/s16/member_read.c	65	19	writes `w.a` without owning it: the object it points to may have ended
++254	assert.failed	conversion	scripts/testdata/s16/member_read.c	65	22	the value may not fit in `char` (a conversion to a signed type must be exact)
++256	assert.failed	permission	scripts/testdata/s16/member_read.c	65	22	writes `w.b` without owning it: the object it points to may have ended
++259	assert.failed	permission	scripts/testdata/s16/member_read.c	66	21	passes `&v`, which may point outside the structures this function holds
++260	assert.failed	permission	scripts/testdata/s16/member_read.c	66	21	calls `uncovered`, which needs to own `v`, without owning it
++261	assert.failed	permission	scripts/testdata/s16/member_read.c	66	21	calls `uncovered`, which needs to own `v`, without owning it
++262	assert.failed	permission	scripts/testdata/s16/member_read.c	66	21	calls `uncovered`, which needs to own `v`, without owning it
++263	assert.failed	permission	scripts/testdata/s16/member_read.c	66	21	calls `uncovered`, which needs to own `v`, without owning it
++264	assert.failed	permission	scripts/testdata/s16/member_read.c	66	21	calls `uncovered`, which needs to own `v`, without owning it
++265	assert.failed	uninitialized	scripts/testdata/s16/member_read.c	66	21	passes `&v` to `uncovered`, whose parameter `s` needs `v.a` to have a value; it may not have one here
++266	assert.failed	permission	scripts/testdata/s16/member_read.c	66	21	calls `uncovered`, which needs to own `v`, without owning it
++267	assert.failed	permission	scripts/testdata/s16/member_read.c	66	21	calls `uncovered`, which needs to own `v`, without owning it
++268	assert.failed	permission	scripts/testdata/s16/member_read.c	66	21	calls `uncovered`, which needs to own `v`, without owning it
++269	assert.failed	uninitialized	scripts/testdata/s16/member_read.c	66	21	passes `&v` to `uncovered`, whose parameter `s` needs `v.b` to have a value; it may not have one here
++270	assert.failed	permission	scripts/testdata/s16/member_read.c	66	21	calls `uncovered`, which needs to own `v`, without owning it
++271	assert.failed	permission	scripts/testdata/s16/member_read.c	66	21	calls `uncovered`, which needs to own `v`, without owning it
++272	assert.failed	permission	scripts/testdata/s16/member_read.c	66	21	calls `uncovered`, which needs to own `v`, without owning it
++273	assert.failed	permission	scripts/testdata/s16/member_read.c	66	21	calls `uncovered`, which needs to own `v`, without owning it
++274	assert.failed	permission	scripts/testdata/s16/member_read.c	66	21	calls `uncovered`, which needs to own `v`, without owning it
++275	assert.failed	precondition	scripts/testdata/s16/member_read.c	66	21	the precondition of `uncovered` may not hold	scripts/testdata/s16/member_read.c:26:this is the requirement of `uncovered`
++276	call.precondition	internal	scripts/testdata/s16/member_read.c	66	21	internal check: Silicon's own check of the precondition of `uncovered`
++285	assert.failed	lifetime	scripts/testdata/s16/member_read.c	66	21	uses the pointer after the object it points to may have ended
++287	assert.failed	permission	scripts/testdata/s16/member_read.c	67	22	passes `&v`, which may point outside the structures this function holds
++288	assert.failed	permission	scripts/testdata/s16/member_read.c	67	22	calls `two_leaves`, which needs to own `v`, without owning it
++289	assert.failed	permission	scripts/testdata/s16/member_read.c	67	22	calls `two_leaves`, which needs to own `v`, without owning it
++290	assert.failed	permission	scripts/testdata/s16/member_read.c	67	22	calls `two_leaves`, which needs to own `v`, without owning it
++291	assert.failed	permission	scripts/testdata/s16/member_read.c	67	22	calls `two_leaves`, which needs to own `v`, without owning it
++292	assert.failed	permission	scripts/testdata/s16/member_read.c	67	22	calls `two_leaves`, which needs to own `v`, without owning it
++293	assert.failed	uninitialized	scripts/testdata/s16/member_read.c	67	22	passes `&v` to `two_leaves`, whose parameter `s` needs `v.a` to have a value; it may not have one here
++294	assert.failed	permission	scripts/testdata/s16/member_read.c	67	22	calls `two_leaves`, which needs to own `v`, without owning it
++295	assert.failed	permission	scripts/testdata/s16/member_read.c	67	22	calls `two_leaves`, which needs to own `v`, without owning it
++296	assert.failed	permission	scripts/testdata/s16/member_read.c	67	22	calls `two_leaves`, which needs to own `v`, without owning it
++297	assert.failed	uninitialized	scripts/testdata/s16/member_read.c	67	22	passes `&v` to `two_leaves`, whose parameter `s` needs `v.b` to have a value; it may not have one here
++298	assert.failed	permission	scripts/testdata/s16/member_read.c	67	22	calls `two_leaves`, which needs to own `v`, without owning it
++299	assert.failed	permission	scripts/testdata/s16/member_read.c	67	22	calls `two_leaves`, which needs to own `v`, without owning it
++300	assert.failed	permission	scripts/testdata/s16/member_read.c	67	22	calls `two_leaves`, which needs to own `v`, without owning it
++301	assert.failed	permission	scripts/testdata/s16/member_read.c	67	22	calls `two_leaves`, which needs to own `v`, without owning it
++302	assert.failed	permission	scripts/testdata/s16/member_read.c	67	22	calls `two_leaves`, which needs to own `v`, without owning it
++303	assert.failed	precondition	scripts/testdata/s16/member_read.c	67	22	the precondition of `two_leaves` may not hold	scripts/testdata/s16/member_read.c:31:this is the requirement of `two_leaves`
++304	call.precondition	internal	scripts/testdata/s16/member_read.c	67	22	internal check: Silicon's own check of the precondition of `two_leaves`
++313	assert.failed	lifetime	scripts/testdata/s16/member_read.c	67	22	uses the pointer after the object it points to may have ended
++315	assert.failed	permission	scripts/testdata/s16/member_read.c	68	20	passes `&w`, which may point outside the structures this function holds
++316	assert.failed	permission	scripts/testdata/s16/member_read.c	68	20	calls `one_leaf`, which needs to own `w`, without owning it
++317	assert.failed	permission	scripts/testdata/s16/member_read.c	68	20	calls `one_leaf`, which needs to own `w`, without owning it
++318	assert.failed	permission	scripts/testdata/s16/member_read.c	68	20	calls `one_leaf`, which needs to own `w`, without owning it
++319	assert.failed	permission	scripts/testdata/s16/member_read.c	68	20	calls `one_leaf`, which needs to own `w`, without owning it
++320	assert.failed	permission	scripts/testdata/s16/member_read.c	68	20	calls `one_leaf`, which needs to own `w`, without owning it
++321	assert.failed	uninitialized	scripts/testdata/s16/member_read.c	68	20	passes `&w` to `one_leaf`, whose parameter `s` needs `w.a` to have a value; it may not have one here
++322	assert.failed	permission	scripts/testdata/s16/member_read.c	68	20	calls `one_leaf`, which needs to own `w`, without owning it
++323	assert.failed	permission	scripts/testdata/s16/member_read.c	68	20	calls `one_leaf`, which needs to own `w`, without owning it
++324	assert.failed	permission	scripts/testdata/s16/member_read.c	68	20	calls `one_leaf`, which needs to own `w`, without owning it
++325	assert.failed	uninitialized	scripts/testdata/s16/member_read.c	68	20	passes `&w` to `one_leaf`, whose parameter `s` needs `w.b` to have a value; it may not have one here
++326	assert.failed	permission	scripts/testdata/s16/member_read.c	68	20	calls `one_leaf`, which needs to own `w`, without owning it
++327	assert.failed	permission	scripts/testdata/s16/member_read.c	68	20	calls `one_leaf`, which needs to own `w`, without owning it
++328	assert.failed	permission	scripts/testdata/s16/member_read.c	68	20	calls `one_leaf`, which needs to own `w`, without owning it
++329	assert.failed	permission	scripts/testdata/s16/member_read.c	68	20	calls `one_leaf`, which needs to own `w`, without owning it
++330	assert.failed	permission	scripts/testdata/s16/member_read.c	68	20	calls `one_leaf`, which needs to own `w`, without owning it
++331	assert.failed	precondition	scripts/testdata/s16/member_read.c	68	20	the precondition of `one_leaf` may not hold	scripts/testdata/s16/member_read.c:37:this is the requirement of `one_leaf`
++332	call.precondition	internal	scripts/testdata/s16/member_read.c	68	20	internal check: Silicon's own check of the precondition of `one_leaf`
++341	assert.failed	lifetime	scripts/testdata/s16/member_read.c	68	20	uses the pointer after the object it points to may have ended
++343	assert.failed	lifetime	scripts/testdata/s16/member_read.c	69	1	the address of `w.a` may still be in use when its lifetime ends
++344	assert.failed	lifetime	scripts/testdata/s16/member_read.c	69	1	the address of `w.b` may still be in use when its lifetime ends
++345	assert.failed	lifetime	scripts/testdata/s16/member_read.c	69	1	the address of `w` may still be in use when its lifetime ends
++347	assert.failed	lifetime	scripts/testdata/s16/member_read.c	69	1	the address of `v.a` may still be in use when its lifetime ends
++348	assert.failed	lifetime	scripts/testdata/s16/member_read.c	69	1	the address of `v.b` may still be in use when its lifetime ends
++349	assert.failed	lifetime	scripts/testdata/s16/member_read.c	69	1	the address of `v` may still be in use when its lifetime ends
++356	not.wellformed	internal	scripts/testdata/s16/member_read.c	25	6	internal check: well-formedness of the contract of `uncovered (well-formedness)`
++357	not.wellformed	internal	scripts/testdata/s16/member_read.c	25	6	internal check: well-formedness of the contract of `uncovered (well-formedness)`
++358	not.wellformed	internal	scripts/testdata/s16/member_read.c	25	6	internal check: well-formedness of the contract of `uncovered (well-formedness)`
++359	not.wellformed	internal	scripts/testdata/s16/member_read.c	25	6	internal check: well-formedness of the contract of `uncovered (well-formedness)`
++360	not.wellformed	internal	scripts/testdata/s16/member_read.c	25	6	internal check: well-formedness of the contract of `uncovered (well-formedness)`
++361	not.wellformed	internal	scripts/testdata/s16/member_read.c	25	6	internal check: well-formedness of the contract of `uncovered (well-formedness)`
++362	not.wellformed	internal	scripts/testdata/s16/member_read.c	25	6	internal check: well-formedness of the contract of `uncovered (well-formedness)`
++363	not.wellformed	internal	scripts/testdata/s16/member_read.c	25	6	internal check: well-formedness of the contract of `uncovered (well-formedness)`
++366	assert.failed	permission	scripts/testdata/s16/member_read.c	28	31	the contract of `uncovered` reads `s->a` without owning it
++371	not.wellformed	internal	scripts/testdata/s16/member_read.c	30	6	internal check: well-formedness of the contract of `two_leaves (well-formedness)`
++372	not.wellformed	internal	scripts/testdata/s16/member_read.c	30	6	internal check: well-formedness of the contract of `two_leaves (well-formedness)`
++373	not.wellformed	internal	scripts/testdata/s16/member_read.c	30	6	internal check: well-formedness of the contract of `two_leaves (well-formedness)`
++374	not.wellformed	internal	scripts/testdata/s16/member_read.c	30	6	internal check: well-formedness of the contract of `two_leaves (well-formedness)`
++375	not.wellformed	internal	scripts/testdata/s16/member_read.c	30	6	internal check: well-formedness of the contract of `two_leaves (well-formedness)`
++376	not.wellformed	internal	scripts/testdata/s16/member_read.c	30	6	internal check: well-formedness of the contract of `two_leaves (well-formedness)`
++377	not.wellformed	internal	scripts/testdata/s16/member_read.c	30	6	internal check: well-formedness of the contract of `two_leaves (well-formedness)`
++378	not.wellformed	internal	scripts/testdata/s16/member_read.c	30	6	internal check: well-formedness of the contract of `two_leaves (well-formedness)`
++379	not.wellformed	internal	scripts/testdata/s16/member_read.c	30	6	internal check: well-formedness of the contract of `two_leaves (well-formedness)`
++382	assert.failed	permission	scripts/testdata/s16/member_read.c	33	27	the contract of `two_leaves` reads `s->a` without owning it
++383	assert.failed	permission	scripts/testdata/s16/member_read.c	33	39	the contract of `two_leaves` reads `s->a` without owning it
++384	assert.failed	permission	scripts/testdata/s16/member_read.c	34	26	the contract of `two_leaves` reads `s->b` without owning it
++389	not.wellformed	internal	scripts/testdata/s16/member_read.c	36	6	internal check: well-formedness of the contract of `one_leaf (well-formedness)`
++390	not.wellformed	internal	scripts/testdata/s16/member_read.c	36	6	internal check: well-formedness of the contract of `one_leaf (well-formedness)`
++391	not.wellformed	internal	scripts/testdata/s16/member_read.c	36	6	internal check: well-formedness of the contract of `one_leaf (well-formedness)`
++392	not.wellformed	internal	scripts/testdata/s16/member_read.c	36	6	internal check: well-formedness of the contract of `one_leaf (well-formedness)`
++393	not.wellformed	internal	scripts/testdata/s16/member_read.c	36	6	internal check: well-formedness of the contract of `one_leaf (well-formedness)`
++394	not.wellformed	internal	scripts/testdata/s16/member_read.c	36	6	internal check: well-formedness of the contract of `one_leaf (well-formedness)`
++395	not.wellformed	internal	scripts/testdata/s16/member_read.c	36	6	internal check: well-formedness of the contract of `one_leaf (well-formedness)`
++396	not.wellformed	internal	scripts/testdata/s16/member_read.c	36	6	internal check: well-formedness of the contract of `one_leaf (well-formedness)`
++399	assert.failed	permission	scripts/testdata/s16/member_read.c	40	31	the contract of `one_leaf` reads `s->a` without owning it
++404	not.wellformed	internal	scripts/testdata/s16/member_read.c	42	7	internal check: well-formedness of the contract of `a_pointer (well-formedness)`
++405	not.wellformed	internal	scripts/testdata/s16/member_read.c	42	7	internal check: well-formedness of the contract of `a_pointer (well-formedness)`
++406	not.wellformed	internal	scripts/testdata/s16/member_read.c	42	7	internal check: well-formedness of the contract of `a_pointer (well-formedness)`
++407	not.wellformed	internal	scripts/testdata/s16/member_read.c	42	7	internal check: well-formedness of the contract of `a_pointer (well-formedness)`
++408	not.wellformed	internal	scripts/testdata/s16/member_read.c	42	7	internal check: well-formedness of the contract of `a_pointer (well-formedness)`
++409	not.wellformed	internal	scripts/testdata/s16/member_read.c	42	7	internal check: well-formedness of the contract of `a_pointer (well-formedness)`
++410	not.wellformed	internal	scripts/testdata/s16/member_read.c	42	7	internal check: well-formedness of the contract of `a_pointer (well-formedness)`
++411	not.wellformed	internal	scripts/testdata/s16/member_read.c	42	7	internal check: well-formedness of the contract of `a_pointer (well-formedness)`
++412	not.wellformed	internal	scripts/testdata/s16/member_read.c	42	7	internal check: well-formedness of the contract of `a_pointer (well-formedness)`
++415	assert.failed	permission	scripts/testdata/s16/member_read.c	45	31	the contract of `a_pointer` reads `s->p` without owning it
++420	not.wellformed	internal	scripts/testdata/s16/member_read.c	52	8	internal check: well-formedness of the contract of `a_bool (well-formedness)`
++421	not.wellformed	internal	scripts/testdata/s16/member_read.c	52	8	internal check: well-formedness of the contract of `a_bool (well-formedness)`
++422	not.wellformed	internal	scripts/testdata/s16/member_read.c	52	8	internal check: well-formedness of the contract of `a_bool (well-formedness)`
++423	not.wellformed	internal	scripts/testdata/s16/member_read.c	52	8	internal check: well-formedness of the contract of `a_bool (well-formedness)`
++424	not.wellformed	internal	scripts/testdata/s16/member_read.c	52	8	internal check: well-formedness of the contract of `a_bool (well-formedness)`
++425	not.wellformed	internal	scripts/testdata/s16/member_read.c	52	8	internal check: well-formedness of the contract of `a_bool (well-formedness)`
++426	not.wellformed	internal	scripts/testdata/s16/member_read.c	52	8	internal check: well-formedness of the contract of `a_bool (well-formedness)`
++429	assert.failed	permission	scripts/testdata/s16/member_read.c	55	31	the contract of `a_bool` reads `s->p` without owning it
+diff -ruN a/scripts/testdata/s16/route_cell_whole_wrong.vpr b/scripts/testdata/s16/route_cell_whole_wrong.vpr
+--- a/scripts/testdata/s16/route_cell_whole_wrong.vpr	1969-12-31 19:00:00.000000000 -0500
++++ b/scripts/testdata/s16/route_cell_whole_wrong.vpr	2026-12-22 22:02:15.692053571 -0500
+@@ -0,0 +1,152 @@
++// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
++
++// the memory model (decision 0032 item 5, decision 0028 item 2): one value field and one flag field per cell type, the liveness cell
++field v_int: Int
++field d_int: Bool
++field lv: Bool
++
++// cerastes:domain-ok 0028
++domain Block {
++  function loc(b: Block, i: Int): Ref
++  function len(b: Block): Int
++  function block_of(r: Ref): Block
++  function offset_of(r: Ref): Int
++  function member(r: Ref, k: Int): Block
++  function parent_of(b: Block): Ref
++  function index_of(b: Block): Int
++  function lvloc(b: Block): Ref
++  // cerastes:axiom-ok 0033
++  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
++  // cerastes:axiom-ok 0034
++  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
++  // cerastes:axiom-ok 0035
++  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
++  // cerastes:axiom-ok 0036
++  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
++}
++
++// cerastes:trusted-contract allocation of an address-taken local of type int: a fresh one-slot block, the cell uninitialized and the block's liveness token, full permission (decision 0032 item 4)
++method alloc_int() returns (r: Ref)
++  ensures ((r != null) && (r == loc(block_of(r), 0))) && (len(block_of(r)) == 1)
++  ensures ((((lvloc(block_of(r)) == loc(block_of(r), (-2))) && acc(r.v_int)) && acc(r.d_int)) && (!r.d_int)) && acc(lvloc(block_of(r)).lv)
++  decreases _
++
++// cerastes:trusted-contract allocation of a local of type struct two: a fresh one-slot block whose members are blocks of length 1, every leaf uninitialized with full permission, and the block's liveness token (decision 0043 item 4)
++method alloc_struct_0_two() returns (r: Ref)
++  ensures ((r != null) && (r == loc(block_of(r), 0))) && (len(block_of(r)) == 1)
++  ensures (((len(member(r, 0)) == 1) && acc(loc(member(r, 0), 0).v_int)) && acc(loc(member(r, 0), 0).d_int)) && (!loc(member(r, 0), 0).d_int)
++  ensures (((len(member(r, 1)) == 1) && acc(loc(member(r, 1), 0).v_int)) && acc(loc(member(r, 1), 0).d_int)) && (!loc(member(r, 1), 0).d_int)
++  ensures (lvloc(block_of(r)) == loc(block_of(r), (-2))) && acc(lvloc(block_of(r)).lv)
++  decreases _
++
++// C/C++ function `make`
++// cerastes:trusted-contract declared here, defined in another unit
++method f_make__0(p_p__0: Ref, p_s__1: Ref, amt_0: Perm, amt_1: Perm) returns (res: Ref, out_0: Perm) // cerastes:struct-types p_s__1=struct_0_two
++  requires (none < amt_0) && (amt_0 < write)
++  requires (none < amt_1) && (amt_1 < write)
++  requires (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
++  requires ((p_s__1 == null) || (((p_s__1 == loc(block_of(p_s__1), offset_of(p_s__1))) && (0 <= offset_of(p_s__1))) && (offset_of(p_s__1) <= len(block_of(p_s__1))))) && (((p_s__1 != null) && (offset_of(p_s__1) < len(block_of(p_s__1)))) ==> ((len(member(p_s__1, 0)) == 1) && (len(member(p_s__1, 1)) == 1)))
++  requires (!(p_p__0 == null)) ==> ((((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (offset_of(p_p__0) < len(block_of(p_p__0)))) && acc(p_p__0.v_int)) && acc(p_p__0.d_int)) && p_p__0.d_int) && (((-2147483648) <= p_p__0.v_int) && (p_p__0.v_int <= 2147483647))) && acc(lvloc(block_of(p_p__0)).lv, amt_0))
++  requires (!(p_s__1 == null)) ==> (((((((((((((p_s__1 != null) && (((p_s__1 == null) || (((p_s__1 == loc(block_of(p_s__1), offset_of(p_s__1))) && (0 <= offset_of(p_s__1))) && (offset_of(p_s__1) <= len(block_of(p_s__1))))) && (((p_s__1 != null) && (offset_of(p_s__1) < len(block_of(p_s__1)))) ==> ((len(member(p_s__1, 0)) == 1) && (len(member(p_s__1, 1)) == 1))))) && (offset_of(p_s__1) < len(block_of(p_s__1)))) && ((len(member(p_s__1, 0)) == 1) && (len(member(p_s__1, 1)) == 1))) && acc(loc(member(p_s__1, 0), 0).v_int)) && acc(loc(member(p_s__1, 0), 0).d_int)) && loc(member(p_s__1, 0), 0).d_int) && (((-2147483648) <= loc(member(p_s__1, 0), 0).v_int) && (loc(member(p_s__1, 0), 0).v_int <= 2147483647))) && acc(loc(member(p_s__1, 1), 0).v_int)) && acc(loc(member(p_s__1, 1), 0).d_int)) && loc(member(p_s__1, 1), 0).d_int) && (((-2147483648) <= loc(member(p_s__1, 1), 0).v_int) && (loc(member(p_s__1, 1), 0).v_int <= 2147483647))) && acc(lvloc(block_of(p_s__1)).lv, amt_1))
++  requires (((((p_p__0 != null) ? 1 : 0) != 0) && (((p_s__1 != null) ? 1 : 0) != 0)) ? 1 : 0) != 0
++  ensures (res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))
++  ensures (none < out_0) && (out_0 <= write)
++  ensures (!(p_p__0 == null)) ==> ((((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (offset_of(p_p__0) < len(block_of(p_p__0)))) && acc(p_p__0.v_int)) && acc(p_p__0.d_int)) && p_p__0.d_int) && (((-2147483648) <= p_p__0.v_int) && (p_p__0.v_int <= 2147483647))) && acc(lvloc(block_of(p_p__0)).lv, amt_0))
++  ensures (!(p_s__1 == null)) ==> (((((((((((((p_s__1 != null) && (((p_s__1 == null) || (((p_s__1 == loc(block_of(p_s__1), offset_of(p_s__1))) && (0 <= offset_of(p_s__1))) && (offset_of(p_s__1) <= len(block_of(p_s__1))))) && (((p_s__1 != null) && (offset_of(p_s__1) < len(block_of(p_s__1)))) ==> ((len(member(p_s__1, 0)) == 1) && (len(member(p_s__1, 1)) == 1))))) && (offset_of(p_s__1) < len(block_of(p_s__1)))) && ((len(member(p_s__1, 0)) == 1) && (len(member(p_s__1, 1)) == 1))) && acc(loc(member(p_s__1, 0), 0).v_int)) && acc(loc(member(p_s__1, 0), 0).d_int)) && loc(member(p_s__1, 0), 0).d_int) && (((-2147483648) <= loc(member(p_s__1, 0), 0).v_int) && (loc(member(p_s__1, 0), 0).v_int <= 2147483647))) && acc(loc(member(p_s__1, 1), 0).v_int)) && acc(loc(member(p_s__1, 1), 0).d_int)) && loc(member(p_s__1, 1), 0).d_int) && (((-2147483648) <= loc(member(p_s__1, 1), 0).v_int) && (loc(member(p_s__1, 1), 0).v_int <= 2147483647))) && acc(lvloc(block_of(p_s__1)).lv, amt_1))
++  ensures ((((res != null) ? 1 : 0) != 0) && ((((res != null) && ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res)))))) && (offset_of(res) < len(block_of(res)))) && ((!(((!(p_p__0 == null)) && (p_p__0 == res)) || ((!(p_s__1 == null)) && ((res == loc(member(p_s__1, 0), 0)) || (res == loc(member(p_s__1, 1), 0)))))) ==> (((none < out_0) && ((acc(res.v_int) && acc(res.d_int)) && acc(lvloc(block_of(res)).lv, out_0))) && (res.d_int && (((-2147483648) <= res.v_int) && (res.v_int <= 2147483647))))))) && (((res == loc(member(p_s__1, 0), 0)) ? loc(member(p_s__1, 0), 0).v_int : 0) == 5)
++  decreases _
++
++// C/C++ function `use`
++method f_use__1()
++  decreases
++{
++  var v_c__0: Ref
++  var v_v__1: Ref
++  var v_q__2: Ref
++  var t__0: Ref
++  var t__1: Ref
++  var t__2: Ref
++  var t__3: Perm
++  v_c__0 := alloc_int()
++  v_v__1 := alloc_struct_0_two()
++  assert !((perm(v_c__0.v_int) != write) || (perm(v_c__0.d_int) != write))
++  v_c__0.v_int := 0
++  v_c__0.d_int := true
++  t__0 := loc(member(v_v__1, 0), 0)
++  assert !((perm(t__0.v_int) != write) || (perm(t__0.d_int) != write))
++  t__0.v_int := 0
++  t__0.d_int := true
++  t__1 := loc(member(v_v__1, 1), 0)
++  assert !((perm(t__1.v_int) != write) || (perm(t__1.d_int) != write))
++  t__1.v_int := 0
++  t__1.d_int := true
++  assert ((v_v__1 == null) || (((v_v__1 == loc(block_of(v_v__1), offset_of(v_v__1))) && (0 <= offset_of(v_v__1))) && (offset_of(v_v__1) <= len(block_of(v_v__1))))) && (((v_v__1 != null) && (offset_of(v_v__1) < len(block_of(v_v__1)))) ==> ((len(member(v_v__1, 0)) == 1) && (len(member(v_v__1, 1)) == 1)))
++  assert (!(v_c__0 == null)) ==> (v_c__0 != null)
++  assert (!(v_c__0 == null)) ==> ((v_c__0 == null) || (((v_c__0 == loc(block_of(v_c__0), offset_of(v_c__0))) && (0 <= offset_of(v_c__0))) && (offset_of(v_c__0) <= len(block_of(v_c__0)))))
++  assert (!(v_c__0 == null)) ==> (offset_of(v_c__0) < len(block_of(v_c__0)))
++  assert (!(v_c__0 == null)) ==> (perm(v_c__0.v_int) == write)
++  assert (!(v_c__0 == null)) ==> (perm(v_c__0.d_int) == write)
++  assert (!(v_c__0 == null)) ==> v_c__0.d_int
++  assert (!(v_c__0 == null)) ==> (!((v_c__0.v_int < (-2147483648)) || (2147483647 < v_c__0.v_int)))
++  assert (!(v_c__0 == null)) ==> (perm(lvloc(block_of(v_c__0)).lv) > none)
++  assert (!(v_v__1 == null)) ==> (v_v__1 != null)
++  assert (!(v_v__1 == null)) ==> (((v_v__1 == null) || (((v_v__1 == loc(block_of(v_v__1), offset_of(v_v__1))) && (0 <= offset_of(v_v__1))) && (offset_of(v_v__1) <= len(block_of(v_v__1))))) && (((v_v__1 != null) && (offset_of(v_v__1) < len(block_of(v_v__1)))) ==> ((len(member(v_v__1, 0)) == 1) && (len(member(v_v__1, 1)) == 1))))
++  assert (!(v_v__1 == null)) ==> (offset_of(v_v__1) < len(block_of(v_v__1)))
++  assert (!(v_v__1 == null)) ==> (perm(loc(member(v_v__1, 0), 0).v_int) == write)
++  assert (!(v_v__1 == null)) ==> (perm(loc(member(v_v__1, 0), 0).d_int) == write)
++  assert (!(v_v__1 == null)) ==> loc(member(v_v__1, 0), 0).d_int
++  assert (!(v_v__1 == null)) ==> (!((loc(member(v_v__1, 0), 0).v_int < (-2147483648)) || (2147483647 < loc(member(v_v__1, 0), 0).v_int)))
++  assert (!(v_v__1 == null)) ==> (perm(loc(member(v_v__1, 1), 0).v_int) == write)
++  assert (!(v_v__1 == null)) ==> (perm(loc(member(v_v__1, 1), 0).d_int) == write)
++  assert (!(v_v__1 == null)) ==> loc(member(v_v__1, 1), 0).d_int
++  assert (!(v_v__1 == null)) ==> (!((loc(member(v_v__1, 1), 0).v_int < (-2147483648)) || (2147483647 < loc(member(v_v__1, 1), 0).v_int)))
++  assert (!(v_v__1 == null)) ==> (perm(lvloc(block_of(v_v__1)).lv) > none)
++  assert ((!(v_c__0 == null)) && (!(v_v__1 == null))) ==> (v_c__0 != loc(member(v_v__1, 0), 0))
++  assert ((!(v_c__0 == null)) && (!(v_v__1 == null))) ==> (v_c__0 != loc(member(v_v__1, 1), 0))
++  if (lvloc(block_of(v_c__0)) == lvloc(block_of(v_v__1))) { }
++  assert none < (((!(v_c__0 == null)) ? perm(lvloc(block_of(v_c__0)).lv) : write) / 3)
++  assert (((!(v_c__0 == null)) ? perm(lvloc(block_of(v_c__0)).lv) : write) / 3) < write
++  assert none < (((!(v_v__1 == null)) ? perm(lvloc(block_of(v_v__1)).lv) : write) / 3)
++  assert (((!(v_v__1 == null)) ? perm(lvloc(block_of(v_v__1)).lv) : write) / 3) < write
++  assert (!(v_c__0 == null)) ==> (perm(lvloc(block_of(v_c__0)).lv) >= ((((!(v_c__0 == null)) ? perm(lvloc(block_of(v_c__0)).lv) : write) / 3) + (((!(v_v__1 == null)) && (lvloc(block_of(v_c__0)) == lvloc(block_of(v_v__1)))) ? (((!(v_v__1 == null)) ? perm(lvloc(block_of(v_v__1)).lv) : write) / 3) : none)))
++  assert (!(v_v__1 == null)) ==> (perm(lvloc(block_of(v_v__1)).lv) >= ((((!(v_v__1 == null)) ? perm(lvloc(block_of(v_v__1)).lv) : write) / 3) + (((!(v_c__0 == null)) && (lvloc(block_of(v_v__1)) == lvloc(block_of(v_c__0)))) ? (((!(v_c__0 == null)) ? perm(lvloc(block_of(v_c__0)).lv) : write) / 3) : none)))
++  assert (((((v_c__0 != null) ? 1 : 0) != 0) && (((v_v__1 != null) ? 1 : 0) != 0)) ? 1 : 0) != 0
++  t__2, t__3 := f_make__0(v_c__0, v_v__1, ((!(v_c__0 == null)) ? perm(lvloc(block_of(v_c__0)).lv) : write) / 3, ((!(v_v__1 == null)) ? perm(lvloc(block_of(v_v__1)).lv) : write) / 3)
++  if (t__2 == v_c__0) { }
++  if (t__2 == loc(member(v_v__1, 0), 0)) { }
++  if (t__2 == loc(member(v_v__1, 1), 0)) { }
++  if (lvloc(block_of(t__2)) == lvloc(block_of(v_c__0))) { }
++  if (lvloc(block_of(t__2)) == lvloc(block_of(v_v__1))) { }
++  if (t__2 == v_c__0) { }
++  if (t__2 == loc(member(v_v__1, 0), 0)) { }
++  if (t__2 == loc(member(v_v__1, 1), 0)) { }
++  assert (t__2 != null) ==> (perm(lvloc(block_of(t__2)).lv) > none)
++  v_q__2 := t__2
++  assert (v_q__2 != null) ==> (perm(lvloc(block_of(v_q__2)).lv) > none)
++  assert !((((v_q__2 != null) && (v_c__0 != null)) && (block_of(v_q__2) != block_of(v_c__0))) && ((offset_of(v_q__2) == len(block_of(v_q__2))) || (offset_of(v_c__0) == len(block_of(v_c__0)))))
++  if (((v_q__2 == v_c__0) ? 1 : 0) != 0) {
++    assert perm(loc(member(v_v__1, 1), 0).v_int) > none
++    assert loc(member(v_v__1, 1), 0).d_int
++    assert ((loc(member(v_v__1, 1), 0).v_int == 5) ? 1 : 0) != 0
++  }
++  assert !((perm(loc(member(v_v__1, 0), 0).v_int) != write) || (perm(loc(member(v_v__1, 0), 0).d_int) != write))
++  assert !((perm(loc(member(v_v__1, 1), 0).v_int) != write) || (perm(loc(member(v_v__1, 1), 0).d_int) != write))
++  assert perm(lvloc(block_of(v_v__1)).lv) == write
++  exhale ((acc(loc(member(v_v__1, 0), 0).v_int) && acc(loc(member(v_v__1, 0), 0).d_int)) && (acc(loc(member(v_v__1, 1), 0).v_int) && acc(loc(member(v_v__1, 1), 0).d_int))) && acc(lvloc(block_of(v_v__1)).lv)
++  assert !(((perm(v_c__0.v_int) != write) || (perm(v_c__0.d_int) != write)) || (perm(lvloc(block_of(v_c__0)).lv) != write))
++  exhale (acc(v_c__0.v_int) && acc(v_c__0.d_int)) && acc(lvloc(block_of(v_c__0)).lv)
++  label l_end
++}
++
++// well-formedness of the contract of C/C++ function `make`
++method f_make__0__wf(p_p__0: Ref, p_s__1: Ref, amt_0: Perm, amt_1: Perm, res: Ref, hv_r_post: Int) // cerastes:struct-types p_s__1=struct_0_two
++  requires (none < amt_0) && (amt_0 < write)
++  requires (none < amt_1) && (amt_1 < write)
++  requires (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
++  requires ((p_s__1 == null) || (((p_s__1 == loc(block_of(p_s__1), offset_of(p_s__1))) && (0 <= offset_of(p_s__1))) && (offset_of(p_s__1) <= len(block_of(p_s__1))))) && (((p_s__1 != null) && (offset_of(p_s__1) < len(block_of(p_s__1)))) ==> ((len(member(p_s__1, 0)) == 1) && (len(member(p_s__1, 1)) == 1)))
++  requires (res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))
++  requires ((-2147483648) <= hv_r_post) && (hv_r_post <= 2147483647)
++  decreases
++{
++  // the contract has nothing that can be undefined
++}
+diff -ruN a/scripts/testdata/s16/route_cell_whole_wrong.vpr.map b/scripts/testdata/s16/route_cell_whole_wrong.vpr.map
+--- a/scripts/testdata/s16/route_cell_whole_wrong.vpr.map	1969-12-31 19:00:00.000000000 -0500
++++ b/scripts/testdata/s16/route_cell_whole_wrong.vpr.map	2026-12-22 22:02:15.692081574 -0500
+@@ -0,0 +1,81 @@
++30	not.wellformed	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	20	7	internal check: well-formedness of the trusted contract of the allocation of a variable of type `int` whose address is taken
++30	postcondition.violated	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	20	7	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `int` whose address is taken
++31	not.wellformed	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	20	7	internal check: well-formedness of the trusted contract of the allocation of a variable of type `int` whose address is taken
++31	postcondition.violated	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	20	7	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `int` whose address is taken
++36	not.wellformed	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	21	14	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct two`
++36	postcondition.violated	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	21	14	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct two`
++37	not.wellformed	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	21	14	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct two`
++37	postcondition.violated	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	21	14	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct two`
++38	not.wellformed	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	21	14	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct two`
++38	postcondition.violated	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	21	14	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct two`
++39	not.wellformed	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	21	14	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct two`
++39	postcondition.violated	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	21	14	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct two`
++45	not.wellformed	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	14	6	internal check: well-formedness of the contract of `make`
++46	not.wellformed	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	14	6	internal check: well-formedness of the contract of `make`
++47	not.wellformed	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	14	6	internal check: well-formedness of the contract of `make`
++48	not.wellformed	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	14	6	internal check: well-formedness of the contract of `make`
++49	not.wellformed	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	14	11	internal check: well-formedness of the contract of `make`
++50	not.wellformed	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	14	35	internal check: well-formedness of the contract of `make`
++51	not.wellformed	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	15	5	internal check: well-formedness of the contract of `make`
++52	not.wellformed	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	14	6	internal check: well-formedness of the contract of `make`
++52	postcondition.violated	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	14	6	internal check: Silicon's own check of the postcondition of `make`
++53	not.wellformed	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	14	6	internal check: well-formedness of the contract of `make`
++53	postcondition.violated	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	14	6	internal check: Silicon's own check of the postcondition of `make`
++54	not.wellformed	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	14	11	internal check: well-formedness of the contract of `make`
++54	postcondition.violated	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	14	11	internal check: Silicon's own check of the postcondition of `make`
++55	not.wellformed	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	14	35	internal check: well-formedness of the contract of `make`
++55	postcondition.violated	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	14	35	internal check: Silicon's own check of the postcondition of `make`
++56	not.wellformed	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	16	5	internal check: well-formedness of the contract of `make`
++56	postcondition.violated	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	16	5	internal check: Silicon's own check of the postcondition of `make`
++70	call.precondition	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	20	7	internal check: Silicon's own check of the allocation of `c`
++71	call.precondition	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	21	14	internal check: Silicon's own check of the allocation of `v`
++72	assert.failed	permission	tests/memory/negative/cover_read_nobody_cell_wrong.c	20	9	writes `c` without owning it: a callee may have kept its object
++76	assert.failed	permission	tests/memory/negative/cover_read_nobody_cell_wrong.c	21	19	writes `v.a` without owning it: the object it points to may have ended
++80	assert.failed	permission	tests/memory/negative/cover_read_nobody_cell_wrong.c	21	22	writes `v.b` without owning it: the object it points to may have ended
++83	assert.failed	permission	tests/memory/negative/cover_read_nobody_cell_wrong.c	22	16	passes `&v`, which may point outside the structures this function holds
++84	assert.failed	permission	tests/memory/negative/cover_read_nobody_cell_wrong.c	22	16	calls `make`, which needs to own `c`, without owning it
++85	assert.failed	permission	tests/memory/negative/cover_read_nobody_cell_wrong.c	22	16	calls `make`, which needs to own `c`, without owning it
++86	assert.failed	permission	tests/memory/negative/cover_read_nobody_cell_wrong.c	22	16	calls `make`, which needs to own `c`, without owning it
++87	assert.failed	permission	tests/memory/negative/cover_read_nobody_cell_wrong.c	22	16	calls `make`, which needs to own `c`, without owning it
++88	assert.failed	permission	tests/memory/negative/cover_read_nobody_cell_wrong.c	22	16	calls `make`, which needs to own `c`, without owning it
++89	assert.failed	uninitialized	tests/memory/negative/cover_read_nobody_cell_wrong.c	22	16	passes `&c` to `make`, whose parameter `p` needs `*p` to have a value; it may not have one here
++90	assert.failed	permission	tests/memory/negative/cover_read_nobody_cell_wrong.c	22	16	calls `make`, which needs to own `c`, without owning it
++91	assert.failed	permission	tests/memory/negative/cover_read_nobody_cell_wrong.c	22	16	calls `make`, which needs to own `c`, without owning it
++92	assert.failed	permission	tests/memory/negative/cover_read_nobody_cell_wrong.c	22	16	calls `make`, which needs to own `v`, without owning it
++93	assert.failed	permission	tests/memory/negative/cover_read_nobody_cell_wrong.c	22	16	calls `make`, which needs to own `v`, without owning it
++94	assert.failed	permission	tests/memory/negative/cover_read_nobody_cell_wrong.c	22	16	calls `make`, which needs to own `v`, without owning it
++95	assert.failed	permission	tests/memory/negative/cover_read_nobody_cell_wrong.c	22	16	calls `make`, which needs to own `v`, without owning it
++96	assert.failed	permission	tests/memory/negative/cover_read_nobody_cell_wrong.c	22	16	calls `make`, which needs to own `v`, without owning it
++97	assert.failed	uninitialized	tests/memory/negative/cover_read_nobody_cell_wrong.c	22	16	passes `&v` to `make`, whose parameter `s` needs `v.a` to have a value; it may not have one here
++98	assert.failed	permission	tests/memory/negative/cover_read_nobody_cell_wrong.c	22	16	calls `make`, which needs to own `v`, without owning it
++99	assert.failed	permission	tests/memory/negative/cover_read_nobody_cell_wrong.c	22	16	calls `make`, which needs to own `v`, without owning it
++100	assert.failed	permission	tests/memory/negative/cover_read_nobody_cell_wrong.c	22	16	calls `make`, which needs to own `v`, without owning it
++101	assert.failed	uninitialized	tests/memory/negative/cover_read_nobody_cell_wrong.c	22	16	passes `&v` to `make`, whose parameter `s` needs `v.b` to have a value; it may not have one here
++102	assert.failed	permission	tests/memory/negative/cover_read_nobody_cell_wrong.c	22	16	calls `make`, which needs to own `v`, without owning it
++103	assert.failed	permission	tests/memory/negative/cover_read_nobody_cell_wrong.c	22	16	calls `make`, which needs to own `v`, without owning it
++104	assert.failed	permission	tests/memory/negative/cover_read_nobody_cell_wrong.c	22	16	passes `c` to `make` twice, but one of the two places is to be owned and they may be the same object
++105	assert.failed	permission	tests/memory/negative/cover_read_nobody_cell_wrong.c	22	16	passes `c` to `make` twice, but one of the two places is to be owned and they may be the same object
++107	assert.failed	permission	tests/memory/negative/cover_read_nobody_cell_wrong.c	22	16	calls `make`, which needs to own `c`, without owning it
++108	assert.failed	permission	tests/memory/negative/cover_read_nobody_cell_wrong.c	22	16	calls `make`, which needs to own `c`, without owning it
++109	assert.failed	permission	tests/memory/negative/cover_read_nobody_cell_wrong.c	22	16	calls `make`, which needs to own `v`, without owning it
++110	assert.failed	permission	tests/memory/negative/cover_read_nobody_cell_wrong.c	22	16	calls `make`, which needs to own `v`, without owning it
++111	assert.failed	permission	tests/memory/negative/cover_read_nobody_cell_wrong.c	22	16	calls `make`, which needs to own `c`, without owning it
++112	assert.failed	permission	tests/memory/negative/cover_read_nobody_cell_wrong.c	22	16	calls `make`, which needs to own `v`, without owning it
++113	assert.failed	precondition	tests/memory/negative/cover_read_nobody_cell_wrong.c	22	16	the precondition of `make` may not hold	tests/memory/negative/cover_read_nobody_cell_wrong.c:15:this is the requirement of `make`
++114	call.precondition	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	22	16	internal check: Silicon's own check of the precondition of `make`
++123	assert.failed	lifetime	tests/memory/negative/cover_read_nobody_cell_wrong.c	22	16	uses the pointer after the object it points to may have ended
++125	assert.failed	lifetime	tests/memory/negative/cover_read_nobody_cell_wrong.c	23	7	uses `q` after the object it points to may have ended
++126	assert.failed	pointer-comparison	tests/memory/negative/cover_read_nobody_cell_wrong.c	23	9	compares `q` and `&c`, which may point into different objects, one of them one past its end
++128	assert.failed	permission	tests/memory/negative/cover_read_nobody_cell_wrong.c	24	21	reads `v.b` without owning it: the object it points to may have ended
++129	assert.failed	uninitialized	tests/memory/negative/cover_read_nobody_cell_wrong.c	24	21	`v.b` may be read here before it is given a value
++130	assert.failed	check	tests/memory/negative/cover_read_nobody_cell_wrong.c	24	29	this `check` may not hold
++132	assert.failed	lifetime	tests/memory/negative/cover_read_nobody_cell_wrong.c	26	1	the address of `v.a` may still be in use when its lifetime ends
++133	assert.failed	lifetime	tests/memory/negative/cover_read_nobody_cell_wrong.c	26	1	the address of `v.b` may still be in use when its lifetime ends
++134	assert.failed	lifetime	tests/memory/negative/cover_read_nobody_cell_wrong.c	26	1	the address of `v` may still be in use when its lifetime ends
++136	assert.failed	lifetime	tests/memory/negative/cover_read_nobody_cell_wrong.c	26	1	the address of `c` may still be in use when its lifetime ends
++143	not.wellformed	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	14	6	internal check: well-formedness of the contract of `make (well-formedness)`
++144	not.wellformed	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	14	6	internal check: well-formedness of the contract of `make (well-formedness)`
++145	not.wellformed	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	14	6	internal check: well-formedness of the contract of `make (well-formedness)`
++146	not.wellformed	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	14	6	internal check: well-formedness of the contract of `make (well-formedness)`
++147	not.wellformed	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	14	6	internal check: well-formedness of the contract of `make (well-formedness)`
++148	not.wellformed	internal	tests/memory/negative/cover_read_nobody_cell_wrong.c	14	6	internal check: well-formedness of the contract of `make (well-formedness)`
+diff -ruN a/scripts/test_lint_mutate.py b/scripts/test_lint_mutate.py
+--- a/scripts/test_lint_mutate.py	2026-12-22 22:02:15.637685944 -0500
++++ b/scripts/test_lint_mutate.py	2026-12-22 22:02:15.690031547 -0500
+@@ -1727,19 +1727,20 @@
+ 
+     DATA = Path(__file__).resolve().parent / "testdata" / "s16"
+     GUARD = {"s16-cover-antecedent": 2, "s16-cover-dropped": 1, "s16-cover-positive": 1, "s16-cover-false": 1, "s16-second-same": 1, "s16-second-respelled": 1, "s16-second-conditional": 1}
+-    COUNTS = {"cond_wf.vpr": {"s16-cond-wf-regrouped": 1, **GUARD, "s16-carrier-respelled": 3, "s16-route-chain": 2, "s16-route-then": 1, "s16-route-cell": 1, "s16-route-leaf": 4},
++    COUNTS = {"cond_wf.vpr": {"s16-cond-wf-regrouped": 1, **GUARD, "s16-carrier-respelled": 3, "s16-route-chain": 2, "s16-route-then": 1, "s16-route-last": 1, "s16-route-whole": 2, "s16-route-cell": 1, "s16-route-leaf": 4},
+               "carried.vpr": {**GUARD, "s16-carrier-respelled": 6, "s16-cover-ungrouped": 1, "s16-cover-regrouped": 1}, "uncarried.vpr": {},
+-              "share_sum.vpr": {"s16-share-held": 4, "s16-share-form": 8, "s16-route-chain": 2, "s16-route-leaf": 4},
+-              "route_cell.vpr": {"s16-route-chain": 2, "s16-route-then": 1, "s16-route-cell": 1, "s16-route-leaf": 2, "s16-route-null-test": 1},
+-              "route_two.vpr": {"s16-route-chain": 2, "s16-route-then": 1, "s16-route-cell": 1, "s16-route-leaf": 2, "s16-route-null-test": 2},
+-              "then_cell.vpr": {"s16-route-chain": 2, "s16-route-then": 1, "s16-route-cell": 1, "s16-route-leaf": 2, "s16-route-null-test": 1},
+-              "collapsed.vpr": {"s16-route-chain": 2, "s16-route-then": 1, "s16-route-cell": 1, "s16-route-leaf": 2, "s16-route-null-test": 1},
++              "share_sum.vpr": {"s16-share-held": 4, "s16-share-form": 8, "s16-route-chain": 2, "s16-route-last": 1, "s16-route-whole": 2, "s16-route-leaf": 4},
++              "route_cell.vpr": {"s16-route-chain": 2, "s16-route-then": 1, "s16-route-last": 1, "s16-route-whole": 2, "s16-route-cell": 1, "s16-route-leaf": 2, "s16-route-null-test": 1},
++              "route_two.vpr": {"s16-route-chain": 2, "s16-route-then": 1, "s16-route-last": 1, "s16-route-whole": 2, "s16-route-cell": 1, "s16-route-leaf": 2, "s16-route-null-test": 2},
++              "then_cell.vpr": {"s16-route-chain": 2, "s16-route-then": 1, "s16-route-last": 1, "s16-route-whole": 2, "s16-route-cell": 1, "s16-route-leaf": 2, "s16-route-null-test": 1},
++              "collapsed.vpr": {"s16-route-chain": 2, "s16-route-then": 1, "s16-route-last": 1, "s16-route-whole": 2, "s16-route-cell": 1, "s16-route-leaf": 2, "s16-route-null-test": 1},
++              "member_read.vpr": {"s16-route-chain": 2, "s16-route-then": 1, "s16-route-last": 1, "s16-route-whole": 2, "s16-route-cell": 1, "s16-route-leaf": 2},
+               "ro_split.vpr": {"s16-split-filled": 1, "s16-split-operand": 1}, "ro_split_wrong.vpr": {"s16-split-filled": 1, "s16-split-operand": 1}}
+ 
+     def test_the_classes_their_counts_and_the_refusals(self):
+         import lint_viper as lv
+         self.assertEqual(sorted(lm.S16_CLASSES), ["s16-carrier-respelled", "s16-cond-wf-regrouped", "s16-cover-antecedent", "s16-cover-dropped", "s16-cover-false", "s16-cover-positive", "s16-cover-regrouped", "s16-cover-ungrouped",
+-                                                  "s16-route-cell", "s16-route-chain", "s16-route-leaf", "s16-route-null-test", "s16-route-then", "s16-second-conditional", "s16-second-respelled", "s16-second-same",
++                                                  "s16-route-cell", "s16-route-chain", "s16-route-last", "s16-route-leaf", "s16-route-null-test", "s16-route-then", "s16-route-whole", "s16-second-conditional", "s16-second-respelled", "s16-second-same",
+                                                   "s16-share-form", "s16-share-held", "s16-split-filled", "s16-split-operand"])
+         self.assertFalse(lm.S16_CLASSES & lm.LEND_CLASSES)
+         for name, want in self.COUNTS.items():
+diff -ruN a/scripts/test_lint_viper.py b/scripts/test_lint_viper.py
+--- a/scripts/test_lint_viper.py	2026-12-22 22:02:15.640449391 -0500
++++ b/scripts/test_lint_viper.py	2026-12-22 22:02:15.688534513 -0500
+@@ -37618,8 +37618,6 @@
+         differ = [n for n, (a, b) in enumerate(zip(right.split("\n"), wrong.split("\n")), start=1) if a != b]
+         self.assertEqual(len(differ), 1)
+         self.assert_refused("then_cell_wrong", differ[0], wrong, "which is no chain")
+-        with mock.patch.object(lv, "_route_cover_leaves", lambda cover: 1):
+-            self.assertEqual(self.problems("then_cell_wrong", wrong), [])
+         x, y = "loc(member(p_s__1, 0), 0)", "loc(member(p_s__1, 1), 0)"
+         one = lv._cover_disjuncts(f"(p_p__0 == res) || (res == {x})")
+         two = lv._cover_disjuncts(f"(p_p__0 == res) || (res == {x}) || (res == {y})")
+@@ -37690,15 +37688,122 @@
+             with self.subTest(over=over):
+                 self.assertTrue([p for p in lv.routed_read_problems(text, over) if "which is no chain" in p])
+ 
+-    def test_a_members_framing_read_stays_refused(self):
+-        """Admitting a contract's read of a member that may be the result (`s->a`) is a later decision: its text, and the framing of another member in the place of `*r`, are refused."""
+-        x, y = "loc(member(p_s__0, 0), 0)", "loc(member(p_s__0, 1), 0)"
+-        g = "(!(p_s__0 == null))"
+-        cover = lv._cover_disjuncts(f"{g} && ((res == {x}) || (res == {y}))")
+-        for over in (None, cover):
+-            for text in (f"((res == {x}) ? {x}.v_int : 0) == 5", f"({g} ? {y}.v_int : ((res == {y}) ? {y}.v_int : 0)) == 5"):
+-                with self.subTest(text, over=over):
+-                    self.assertTrue([p for p in lv.routed_read_problems(text, over) if "outside a routed read" in p])
++
++class S16MemberReadTests(unittest.TestCase):
++    """S16: a contract's read of a structure's member that may be the result, `res == s.a ? s.a.v : 0`, is no link of a routed read of `*r`.  `testdata/s16/member_read.vpr` is the lowering's own Viper of the `.c` beside it:
++    `*r` beside `s->a` where no leaf covers the result, where two do and where one does, of an `int`, a pointer and a `bool`."""
++
++    X, Y = "loc(member(p_s__0, 0), 0)", "loc(member(p_s__0, 1), 0)"
++    def pair(self):
++        return (S16_DATA / "member_read.vpr").read_text(encoding="utf-8"), (S16_DATA / "member_read.vpr.map").read_text(encoding="utf-8")
++
++    def problems(self):
++        return lv.lint_vpr(*self.pair(), "member_read.vpr", "member_read.vpr.map")
++
++    def leaves(self, *names):
++        return lv._cover_disjuncts("(!(p_s__0 == null)) && (" + " || ".join(f"(res == {x})" for x in names) + ")")
++
++    def test_the_lowerings_member_reads_are_clean(self):
++        text = self.pair()[0]
++        for read in (f"(res == {self.X}) ? {self.X}.v_int : 0", f"(res == {self.X}) ? {self.X}.v_ptr_int : null", f"(res == {self.X}) ? {self.X}.v_bool : false", "? 1 : res.v_int"):
++            self.assertIn(read, text, "the testdata holds the form")
++        self.assertEqual(self.problems(), [])
++        with mock.patch.object(lv, "_route_framing_link", lambda cond, then, other: False):
++            probs = self.problems()
++            for field in ("v_int", "v_ptr_int", "v_bool"):
++                self.assertTrue([p for p in probs if "outside a routed read" in p and f".{field} : ..`" in p], (field, [p[:200] for p in probs]))
++
++    def test_the_framing_read_of_a_leaf_is_known_by_its_constant_its_place_and_its_field(self):
++        x, y = self.X, self.Y
++        read = lambda other, then=f"{x}.v_int", head=x: f"((res == {head}) ? {then} : {other}) == 5"
++        for text in (read("0"), read("null", f"{x}.v_ptr_int"), read("false", f"{x}.v_bool"), f"((p_b__1 != 0) ? {x}.v_int : ((res == {x}) ? {x}.v_int : 0)) == 5", read(f"((p_b__1 != 0) ? {x}.v_int : 0)"),
++                     f"((p_c__2 != 0) ? ((res == {x}) ? {x}.v_int : 0) : res.v_int) == 5", f"(((res == {x}) ? {x}.v_int : 0) == res.v_int)"):
++            with self.subTest(text):
++                self.assertEqual(lv.routed_read_problems(text, None), [])
++        for label, text in (("another constant", read("1")), ("no constant of a pointer", read("0", f"{x}.v_ptr_int")), ("a pointer's constant", read("null")), ("another leaf at the end", read(f"{y}.v_int")),
++                            ("the read of `res` at the end", read("res.v_int")), ("a link of another leaf below it", read(f"((res == {y}) ? {y}.v_int : 0)")),
++                            ("another value below the next disjunct", read(f"((p_b__1 != 0) ? {y}.v_int : 0)"))):
++            with self.subTest(label):
++                self.assertTrue(lv.routed_read_problems(text, None), text)
++
++    def test_a_routed_read_whose_last_arm_is_the_constant_is_refused(self):
++        x, y = self.X, self.Y
++        cover = self.leaves(x, y)
++        cond = f"(!(p_s__0 == null)) && ((res == {x}) || (res == {y}))"
++        read = lambda chain, c=cond: f"(({c}) ? {chain} : res.v_int) == 5"
++        self.assertEqual(lv.routed_read_problems(read(f"((res == {x}) ? {x}.v_int : {y}.v_int)"), cover), [])
++        constant = f"((res == {x}) ? {x}.v_int : 0)"
++        # under no cover, and under a cover that lost its leaf terms, the condition of a routed read still marks it: no user writes it, a contract takes no member's address
++        for over in (cover, self.leaves(x), None, lv._cover_disjuncts("(!(p_p__1 == null)) && (p_p__1 == res)")):
++            with self.subTest(over=over):
++                self.assertTrue([p for p in lv.routed_read_problems(read(constant), over) if "which is no chain" in p])
++        # the collapsed chain (Audit L4, point 3) is refused there too: no leaf of the cover is left to mark it by
++        self.assertTrue(lv.routed_read_problems(read(f"{y}.v_int"), lv._cover_disjuncts("(!(p_p__1 == null)) && (p_p__1 == res)")))
++
++    def test_under_one_covering_leaf_the_read_of_res_is_the_direct_one(self):
++        x, y = self.X, self.Y
++        text = "((p_c__1 != 0) ? 1 : res.v_int) == 5"
++        for over, clean in ((None, True), (self.leaves(x), True), (self.leaves(x, y), False), (self.leaves(x) + self.leaves(y), False)):
++            with self.subTest(over=over):
++                self.assertEqual(lv.routed_read_problems(text, over) == [], clean)
++
++
++class S16BareFramingLinkTests(unittest.TestCase):
++    """Audit L5, finding 1: where the output object's cover names the leaf `X`, a routed read of `*r` replaced whole by `(res == X ? X.f : d)` is no read of the member `X`: the lowering writes that one behind the disjunct
++    of the atom that covers `X`, `G ? X.f : ... : (res == X ? X.f : d)`.  `route_cell.vpr` is the lowering's own Viper of `cover_read_nobody_cell_wrong.c`; `route_cell_whole_wrong.vpr` is it with the routed read of the
++    postcondition replaced by the link of the first leaf, which Silicon verifies (the test expects a `check` error)."""
++
++    X, Y = "loc(member(p_s__1, 0), 0)", "loc(member(p_s__1, 1), 0)"
++
++    def pair(self, name):
++        return (S16_DATA / f"{name}.vpr").read_text(encoding="utf-8"), (S16_DATA / f"{name}.vpr.map").read_text(encoding="utf-8")
++
++    def problems(self, name):
++        return lv.lint_vpr(*self.pair(name), f"{name}.vpr", f"{name}.vpr.map")
++
++    def test_a_routed_read_replaced_by_one_leafs_framing_link_is_refused(self):
++        right, wrong = self.pair("route_cell")[0], self.pair("route_cell_whole_wrong")[0]
++        self.assertEqual(self.problems("route_cell"), [])
++        differ = [n for n, (a, b) in enumerate(zip(right.split("\n"), wrong.split("\n")), start=1) if a != b]
++        self.assertEqual(len(differ), 1)
++        self.assertIn(f"((res == {self.X}) ? {self.X}.v_int : 0)", wrong.split("\n")[differ[0] - 1])
++        probs = self.problems("route_cell_whole_wrong")
++        self.assertTrue([p for p in probs if f":{differ[0]}: " in p and "outside a routed read" in p], [p[:250] for p in probs])
++        with mock.patch.object(lv, "_route_leaf_guards", lambda cover: {}):
++            self.assertEqual(self.problems("route_cell_whole_wrong"), [])
++
++    def test_the_link_of_a_covered_leaf_stands_behind_the_covering_atoms_disjunct(self):
++        x, y = self.X, self.Y
++        g = "(!(p_s__1 == null))"
++        cond = f"{g} && ((res == {x}) || (res == {y}))"
++        cover = lv._cover_disjuncts(f"(p_p__0 == res) || ({cond})")
++        link = lambda of: f"((res == {of}) ? {of}.v_int : 0)"
++        clean = lambda text, over=cover: lv.routed_read_problems(text, over) == []
++        full = f"({g} ? {x}.v_int : {link(x)})"
++        # as the lowering writes the read of `s->a` beside two covered leaves: other disjuncts of the atom may stand between
++        self.assertTrue(clean(f"{full} == 5"))
++        self.assertTrue(clean(f"({g} ? {x}.v_int : (({g} && ({y} == {x})) ? {x}.v_int : {link(x)})) == 5"))
++        self.assertTrue(clean(f"(({g} && ({x} == {y})) ? {y}.v_int : ({g} ? {y}.v_int : {link(y)})) == 5"))
++        for label, text in (("bare", f"{link(x)} == 5"), ("bare, the other leaf", f"{link(y)} == 5"), ("under the routed read's condition", f"(({cond}) ? {link(x)} : 0) == 5"),
++                            ("behind the other leaf's link", f"((res == {x}) ? {x}.v_int : ((res == {y}) ? {x}.v_int : 0)) == 5"), ("behind a constant condition", f"((res == {x}) ? {x}.v_int : (true ? {x}.v_int : 0)) == 5"),
++                            ("behind a user's condition", f"((p_c__2 != 0) ? {x}.v_int : {link(x)}) == 5"), ("behind the routed read's condition", f"(({cond}) ? {x}.v_int : {link(x)}) == 5"),
++                            ("behind the guard over another leaf", f"({g} ? {y}.v_int : {link(x)}) == 5"), ("one bare beside one behind", f"(({full} == 5) && ({link(x)} == 5))")):
++            with self.subTest(label):
++                self.assertFalse(clean(text), text)
++        # a leaf the cover does not name stands bare, under no cover and beside a cell's cover
++        for over in (None, lv._cover_disjuncts("(!(p_p__0 == null)) && (p_p__0 == res)")):
++            self.assertTrue(clean(f"{link(x)} == 5", over))
++        # an unguarded atom frames the read of its leaf outright: the lowering writes no link of it
++        self.assertFalse(clean(f"{full} == 5", lv._cover_disjuncts(f"(res == {x}) || (res == {y})")))
++
++    def test_a_conditional_that_picks_on_res_is_judged_where_no_leaf_covers(self):
++        """Audit L5, finding 2: then-arms that pick on `res` and are no framing read of a leaf.  The last one, `res == p` with `p` no leaf, is also the text of the cell's read `c ? *p : *r`, which is refused though right
++        (the m4.8 note on that form)."""
++        x, y = self.X, self.Y
++        for then in (f"(res == p_p__0) ? p_p__0.v_int : {x}.v_int", f"(res == {x}) ? {y}.v_int : {x}.v_int", "(res == p_p__0) ? p_p__0.v_int : 0"):
++            with self.subTest(then):
++                probs = lv.routed_read_problems(f"((p_c__2 != 0) ? ({then}) : res.v_int) == 5", None)
++                self.assertTrue([p for p in probs if "which is no chain" in p], (then, probs))
+ 
+ 
+ class S16EmptySplitTests(unittest.TestCase):

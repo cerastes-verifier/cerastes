@@ -417,6 +417,14 @@ Written block invariants and owners in memory use the same carriers.
      *r == 1)`) is routed through the covering leaf, `(cov ? (res == &s.x ? s.x : s.y) : res.v_int)`, since under a
      disjunctive cover `res.v_int` is unframed (the contract would not be well-formed). With one leaf of the type, the
      plain read is framed.
+     Amended by S16 (record 0055 item 3, "The read of a covered place"): `cov` here is the condition of the structure
+     atoms' leaf terms only; where another implicit atom covers by its own cell the read is the direct one. **Unsound
+     before that, from this item's first build (2026-11-09) on:** with the whole cover as the condition, the trusted
+     postcondition of a function **without a body** stated a value fact of `*r` (`ensures(r, owns(*r) && *r == 5)`) about the
+     last leaf where the result was another parameter's cell (`owning int *p` beside `owning struct two *s`, or a cell beside
+     two one-leaf structures), so a caller's false `check(v.b == 5)` verified and the true `check(*q == 5)` failed. A function
+     with a body failed closed (its return rows read `*r` directly). Found by S16's Audit A and il-analyst (question 792);
+     tests `cover_read_*`.
 
 8. **The lint** (`lint_viper.py`):
    - token reads in block sites through loads;

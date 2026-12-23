@@ -1,0 +1,150 @@
+32	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	9	18	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+32	postcondition.violated	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	9	18	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+33	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	9	18	internal check: well-formedness of the trusted contract of program_start for `K`
+33	postcondition.violated	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	9	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+34	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	9	18	internal check: well-formedness of the trusted contract of program_start for `K`
+34	postcondition.violated	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	9	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+35	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	9	18	internal check: well-formedness of the trusted contract of program_start for `K`
+35	postcondition.violated	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	9	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+36	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	9	18	internal check: well-formedness of the trusted contract of program_start for `K`
+36	postcondition.violated	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	9	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+37	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	9	18	internal check: well-formedness of the trusted contract of program_start for `K`
+37	postcondition.violated	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	9	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+38	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	9	18	internal check: well-formedness of the trusted contract of program_start for `K`
+38	postcondition.violated	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	9	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+43	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	11	5	internal check: well-formedness of the contract of `getk`
+44	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	11	5	internal check: well-formedness of the contract of `getk`
+45	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	11	5	internal check: well-formedness of the contract of `getk`
+46	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	11	5	internal check: well-formedness of the contract of `getk`
+47	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	11	5	internal check: well-formedness of the contract of `getk`
+48	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	11	5	internal check: well-formedness of the contract of `getk`
+49	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	11	5	internal check: well-formedness of the contract of `getk`
+50	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	11	5	internal check: well-formedness of the contract of `getk`
+51	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	11	5	internal check: well-formedness of the contract of `getk`
+52	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	12	5	internal check: well-formedness of the contract of `getk`
+53	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	11	5	internal check: well-formedness of the contract of `getk`
+53	postcondition.violated	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	11	5	internal check: Silicon's own check of the postcondition of `getk`
+54	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	11	5	internal check: well-formedness of the contract of `getk`
+54	postcondition.violated	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	11	5	internal check: Silicon's own check of the postcondition of `getk`
+55	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	11	5	internal check: well-formedness of the contract of `getk`
+55	postcondition.violated	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	11	5	internal check: Silicon's own check of the postcondition of `getk`
+56	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	11	5	internal check: well-formedness of the contract of `getk`
+56	postcondition.violated	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	11	5	internal check: Silicon's own check of the postcondition of `getk`
+57	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	11	5	internal check: well-formedness of the contract of `getk`
+57	postcondition.violated	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	11	5	internal check: Silicon's own check of the postcondition of `getk`
+58	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	11	5	internal check: well-formedness of the contract of `getk`
+58	postcondition.violated	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	11	5	internal check: Silicon's own check of the postcondition of `getk`
+59	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	11	5	internal check: well-formedness of the contract of `getk`
+59	postcondition.violated	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	11	5	internal check: Silicon's own check of the postcondition of `getk`
+60	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	13	5	internal check: well-formedness of the contract of `getk`
+60	postcondition.violated	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	13	5	internal check: Silicon's own check of the postcondition of `getk`
+69	assert.failed	out-of-bounds	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	16	10	reads `K[i]`, whose index may be outside `K`
+70	assert.failed	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	16	10	reads `K[i]` without owning it: `getk` needs `reads(K)` or `owns(K)` in its contract
+71	assert.failed	uninitialized	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	16	10	`K[i]` may be read here before it is given a value
+72	assert.failed	null-dereference	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	17	10	dereferences `p`, which may be null
+73	assert.failed	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	17	10	reads `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+74	assert.failed	uninitialized	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	17	10	`*p` may be read here before it is given a value
+76	assert.failed[insufficient.permission]	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	17	3	`getk` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+77	assert.failed[insufficient.permission]	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	17	3	`getk` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+78	assert.failed	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	17	3	`getk` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+79	assert.failed	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	17	3	returns without the permission to read `*p`, which it borrowed	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c:13:this is the postcondition
+80	assert.failed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	17	3	internal check: WF of a pointer parameter
+81	assert.failed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	17	3	internal check: a pointer parameter points into its block
+82	assert.failed	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	17	3	returns without the permission to read `*p`, which it borrowed	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c:13:this is the postcondition
+83	assert.failed	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	17	3	returns without the permission to read `*p`, which it borrowed	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c:13:this is the postcondition
+84	assert.failed	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	17	3	returns without the permission to read `*p`, which it borrowed	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c:13:this is the postcondition
+85	assert.failed	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	17	3	returns without the permission to read `*p`, which it borrowed	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c:13:this is the postcondition
+86	assert.failed	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	17	3	returns without the permission to read `*p`, which it borrowed	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c:13:this is the postcondition
+87	assert.failed	postcondition	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	17	3	the postcondition of `getk` may not hold	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c:13:this is the postcondition
+89	assert.failed	missing-return	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	18	1	control may reach the end of `getk` without returning a value
+95	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	20	5	internal check: well-formedness of the contract of `f`
+96	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	20	5	internal check: well-formedness of the contract of `f`
+97	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	20	5	internal check: well-formedness of the contract of `f`
+98	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	20	5	internal check: well-formedness of the contract of `f`
+99	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	20	5	internal check: well-formedness of the contract of `f`
+100	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	20	5	internal check: well-formedness of the contract of `f`
+101	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	20	5	internal check: well-formedness of the contract of `f`
+102	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	20	5	internal check: well-formedness of the contract of `f`
+103	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	20	5	internal check: well-formedness of the contract of `f`
+104	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	21	5	internal check: well-formedness of the contract of `f`
+105	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	20	5	internal check: well-formedness of the contract of `f`
+105	postcondition.violated	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	20	5	internal check: Silicon's own check of the postcondition of `f`
+106	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	20	5	internal check: well-formedness of the contract of `f`
+106	postcondition.violated	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	20	5	internal check: Silicon's own check of the postcondition of `f`
+107	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	20	5	internal check: well-formedness of the contract of `f`
+107	postcondition.violated	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	20	5	internal check: Silicon's own check of the postcondition of `f`
+108	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	20	5	internal check: well-formedness of the contract of `f`
+108	postcondition.violated	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	20	5	internal check: Silicon's own check of the postcondition of `f`
+109	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	20	5	internal check: well-formedness of the contract of `f`
+109	postcondition.violated	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	20	5	internal check: Silicon's own check of the postcondition of `f`
+110	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	20	5	internal check: well-formedness of the contract of `f`
+110	postcondition.violated	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	20	5	internal check: Silicon's own check of the postcondition of `f`
+111	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	20	5	internal check: well-formedness of the contract of `f`
+111	postcondition.violated	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	20	5	internal check: Silicon's own check of the postcondition of `f`
+112	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	22	5	internal check: well-formedness of the contract of `f`
+112	postcondition.violated	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	22	5	internal check: Silicon's own check of the postcondition of `f`
+122	assert.failed	out-of-bounds	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	24	18	forms `&K[0]` beyond one past the end of `K`
+124	assert.failed	lifetime	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	25	7	uses `p` after the object it points to may have ended
+125	assert.failed	lifetime	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	25	12	uses `k` after the object it points to may have ended
+126	assert.failed	pointer-comparison	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	25	9	compares `p` and `k`, which may point into different objects, one of them one past its end
+128	assert.failed[insufficient.permission]	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	26	17	the call of `getk` needs the share of the read-only array `K` that `f` holds, but a callee may have kept part of it (record 0075 item 9)
+129	assert.failed[insufficient.permission]	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	26	17	the call of `getk` needs the share of the read-only array `K` that `f` holds, but a callee may have kept part of it (record 0075 item 9)
+130	assert.failed	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	26	17	the call of `getk` needs the share of the read-only array `K` that `f` holds, but a callee may have kept part of it (record 0075 item 9)
+131	assert.failed	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	26	17	calls `getk`, which needs to read `*p`, without the permission to read it
+132	assert.failed	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	26	17	calls `getk`, which needs to read `*p`, without the permission to read it
+133	assert.failed	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	26	17	calls `getk`, which needs to read `*p`, without the permission to read it
+134	assert.failed	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	26	17	calls `getk`, which needs to read `*p`, without the permission to read it
+135	assert.failed	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	26	17	calls `getk`, which needs to read `*p`, without the permission to read it
+136	assert.failed	uninitialized	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	26	17	passes `p` to `getk`, whose parameter `p` needs `*p` to have a value; it may not have one here
+137	assert.failed	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	26	17	calls `getk`, which needs to read `*p`, without the permission to read it
+138	assert.failed	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	26	17	calls `getk`, which needs to read `*p`, without the permission to read it
+140	assert.failed	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	26	17	calls `getk`, which needs to read `*p`, without the permission to read it
+141	assert.failed	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	26	17	calls `getk`, which needs to read `*p`, without the permission to read it
+142	assert.failed	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	26	17	calls `getk`, which needs to read `*p`, without the permission to read it
+143	assert.failed	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	26	17	calls `getk`, which needs to read `*p`, without the permission to read it
+144	assert.failed	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	26	17	calls `getk`, which needs to read `*p`, without the permission to read it
+145	assert.failed	lifetime	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	26	18	uses `p` after the object it points to may have ended
+146	call.precondition	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	26	17	internal check: Silicon's own check of the precondition of `getk`
+148	assert.failed	check	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	27	27	this `check` may not hold
+150	assert.failed[insufficient.permission]	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	28	5	`f` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+151	assert.failed[insufficient.permission]	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	28	5	`f` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+152	assert.failed	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	28	5	`f` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+153	assert.failed	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	28	5	returns without the permission to read `*p`, which it borrowed	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c:22:this is the postcondition
+154	assert.failed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	28	5	internal check: WF of a pointer parameter
+155	assert.failed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	28	5	internal check: a pointer parameter points into its block
+156	assert.failed	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	28	5	returns without the permission to read `*p`, which it borrowed	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c:22:this is the postcondition
+157	assert.failed	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	28	5	returns without the permission to read `*p`, which it borrowed	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c:22:this is the postcondition
+158	assert.failed	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	28	5	returns without the permission to read `*p`, which it borrowed	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c:22:this is the postcondition
+159	assert.failed	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	28	5	returns without the permission to read `*p`, which it borrowed	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c:22:this is the postcondition
+160	assert.failed	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	28	5	returns without the permission to read `*p`, which it borrowed	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c:22:this is the postcondition
+161	assert.failed	postcondition	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	28	5	the postcondition of `f` may not hold	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c:22:this is the postcondition
+164	assert.failed	null-dereference	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	30	10	dereferences `p`, which may be null
+165	assert.failed	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	30	10	reads `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+166	assert.failed	uninitialized	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	30	10	`*p` may be read here before it is given a value
+168	assert.failed[insufficient.permission]	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	30	3	`f` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+169	assert.failed[insufficient.permission]	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	30	3	`f` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+170	assert.failed	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	30	3	`f` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+171	assert.failed	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	30	3	returns without the permission to read `*p`, which it borrowed	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c:22:this is the postcondition
+172	assert.failed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	30	3	internal check: WF of a pointer parameter
+173	assert.failed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	30	3	internal check: a pointer parameter points into its block
+174	assert.failed	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	30	3	returns without the permission to read `*p`, which it borrowed	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c:22:this is the postcondition
+175	assert.failed	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	30	3	returns without the permission to read `*p`, which it borrowed	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c:22:this is the postcondition
+176	assert.failed	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	30	3	returns without the permission to read `*p`, which it borrowed	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c:22:this is the postcondition
+177	assert.failed	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	30	3	returns without the permission to read `*p`, which it borrowed	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c:22:this is the postcondition
+178	assert.failed	permission	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	30	3	returns without the permission to read `*p`, which it borrowed	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c:22:this is the postcondition
+179	assert.failed	postcondition	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	30	3	the postcondition of `f` may not hold	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c:22:this is the postcondition
+181	assert.failed	missing-return	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	31	1	control may reach the end of `f` without returning a value
+187	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	33	5	internal check: well-formedness of the contract of `main`
+187	postcondition.violated	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	33	5	internal check: Silicon's own check of the postcondition of `main`
+191	call.precondition	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	33	5	internal check: Silicon's own check of the call of program_start
+195	assert.failed	missing-return	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	36	1	control may reach the end of `main` without returning a value
+201	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	11	5	internal check: well-formedness of the contract of `getk (well-formedness)`
+202	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	11	5	internal check: well-formedness of the contract of `getk (well-formedness)`
+203	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	11	5	internal check: well-formedness of the contract of `getk (well-formedness)`
+204	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	11	5	internal check: well-formedness of the contract of `getk (well-formedness)`
+205	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	11	5	internal check: well-formedness of the contract of `getk (well-formedness)`
+213	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	20	5	internal check: well-formedness of the contract of `f (well-formedness)`
+214	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	20	5	internal check: well-formedness of the contract of `f (well-formedness)`
+215	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	20	5	internal check: well-formedness of the contract of `f (well-formedness)`
+216	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	20	5	internal check: well-formedness of the contract of `f (well-formedness)`
+217	not.wellformed	internal	tests/memory/negative/heldgroup_alias_reads_holder_callee_wrong.c	20	5	internal check: well-formedness of the contract of `f (well-formedness)`
