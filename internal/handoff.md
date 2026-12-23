@@ -5,15 +5,15 @@ most 250 lines; it holds the state, the next session's first steps, the owner's 
 Everything else is in `internal/notes/` (`internal/notes/README.md` lists the files), `internal/questions.md` (every
 settled question) and in git. A session adds nothing here but its own state, steps and open questions.
 
-**This file becomes `main`'s when you merge `m5b`** (§2, step 1). M4.7's is on its branch (`git show m4.7:internal/handoff.md`) and wins for its row. S16 is closed and in `main` (its own text:
+**`main` holds this branch since 2026-12-23, 18:06Z** (pushed; this file's last corrections are on `m5b` only). M4.7's is on its branch (`git show m4.7:internal/handoff.md`) and wins for its row. S16 is closed and in `main` (its own text:
 `git show 6fb22192:internal/handoff.md`).
 
-**This branch closes two unsound forms that `main` still has:**
+**M5b closed two unsound forms on `main`:**
 - **Question 747** (since decision 0043; found by M4.7, whose commit for `main`'s pins this branch merges): a call of a function that has **no contract** was accepted where its signature has a structure, and
   the caller kept what it knew: with `void touch(struct pt *p);`, `a.x = 1; touch(&a); CERASTES_CHECK(a.x == 1);` verified. It is refused now.
 - **Question 1010** (your (c); every version since record 0006): EDG dropped a contract written in front of a declaration of several functions (`CERASTES_REQUIRES(P) void aa(void), bb(void) ...;`, `aa` declared before with it), and
   a caller of `bb` that broke `P` verified. The pin is now the old one with this one fix (`76cfd06573`; records 0007 and 0001).
-**`main` and `m4.7` have 1010, and `main` has 747, until they take this branch.** For `m4.7` the pin of that merge is `23c58997bf` (the same fix on its own pin).
+**`m4.7` has 1010 and `s12` has both until they merge `main`** (both sessions were told on 2026-12-23). For `m4.7` the pin of that merge is `23c58997bf` (the same fix on its own pin).
 
 **M5b** (`.claude/plans/m5b-edg-fork.md`; three fork sessions, a fourth close to certain, then the pin move). Session 1 is done (upstream merged, fork commits R and Q). On your answer to 1011, two more fork changes are in the fork's
 `cerastes`, each audited: **744** (a typedef, or an alias template, declared again keeps every contract inside its type, or it is an error) and **745** (in C, a contract can name a structure that is completed later: `cerastes_owns(*self)`). They
@@ -26,7 +26,7 @@ self-test cases of the `*-selftest.txt` files beside them; for question 747, the
 
 ## 1. State
 
-- **Git.** `main` = `196d9db9` (S16, M5b session 1, the planning of S12 and notes for M5, 2026-12-23; not pushed). `m5b` = `main` + `q747-main` (`036bf98a`) + `c47904e1` (the pin, 12 tests) + `4a364151` (three test headers) + `e2ef3ab2` (`CLAUDE.md`, question 1016) + documents.
+- **Git.** `main` = `a2c6abbe`, pushed: S16, M5b session 1, the planning of S12, notes for M5, and M5b on your answers (`q747-main` `036bf98a`; `c47904e1`, the pin and 12 tests; `4a364151`, three test headers; `e2ef3ab2`, `CLAUDE.md`, question 1016). The first CI run of all of it is that push's.
 - **The full check of this branch** (`e2ef3ab2`, the last code change; clang4, 64 jobs, load up to 340; 2026-12-23, 14:51Z to 17:38Z): **red on three Silicon time limits under load; every other result is green.** Tests, the long tier in: 32,217 passed, 0 failed, 12 skipped; the lint
   clean. In the VIR self-test 4,887 of 4,890 passed; `bit_xor_chain_eight_range_s32`, `_s64` and `_s128` were stopped at 600 s: they pass in about 100 s each on the quiet workstation, and on the box once its load had fallen; nothing under `src/vir` or `src/viper` differs from `main`. `check.sh` stops there, so the later stages (lint of the
   self-test, token table, walker oracle, docs) ran on the same output from a script: green (`internal/pending/m5b/s1b/full-check/`, `tools/rest2.sh`).
@@ -35,8 +35,8 @@ self-test cases of the `*-selftest.txt` files beside them; for question 747, the
 - **CI, read on 2026-12-23** (`gh` is logged in on this machine now): the push run of `ff30f999` (51188309442): `macos-27-tests-3-of-4` **failed**, three macOS jobs cancelled, 8 of 12 passed;
   its cause was `tests/annotations/negative/config_read_cpp_isascii.cpp` (`isascii` is a macro in glibc only; it runs on Linux only from `4a364151` on). The other macOS test jobs got no runner: most of the `config_read_*` tests have never run on a
   Mac. The nightly of `119d3d93` (51086830365, before M4.6's merge): Silicon's 300 s limit on Linux (three tests), a 600 s limit and three `merge_sort_array*.c` compile errors on macOS; WSL lost its runner.
-- **Pins:** EDG **`76cfd06573`** (`main`: `f6ef17b29e`; `m4.7`: `0fb5ec0fc8`), Silicon `6b540aa45e`, vlibc `3e4d20f`.
-- **The EDG fork:** the local `cerastes` = `088182e8b1` (**to be pushed**, §2 step 1; GitHub has `7ca74c058a`): session 1's tip, a merge that makes the two pins with 1010's fix its ancestors, 744 and 745. **No session pins this tip before M5b's pin move:** without a refusal of
+- **Pins:** EDG **`76cfd06573`** (`m4.7`: `0fb5ec0fc8`, `s12`: `f6ef17b29e`, until they merge `main`), Silicon `6b540aa45e`, vlibc `3e4d20f`.
+- **The EDG fork:** `cerastes` = `088182e8b1`, pushed: session 1's tip, a merge that makes the two pins with 1010's fix its ancestors, 744 and 745. **No session pins this tip before M5b's pin move:** without a refusal of
   `#pragma GCC ivdep` it is unsound (`internal/notes/m5b.md`, "Owed by the pin move" 1). EDG's suites at the tip: the six and five cases in which unmodified upstream differs from its own expectations, and nothing else (`edg_x86_64`, `edg_x86_64_cp`; the box, 2026-12-23). The clone is `/home/matt/Documents/cerastes/edg-compiler` (`~/Documents/compiler` links to it; its own checkout, `main` at `034385ba0a`, is yours and untouched);
   remotes `cerastes-verifier`, `origin` (the fork) and `edgcpp` (upstream, push address disabled).
 - **Machines.** S16 and the planning of S12 left nothing. M5b keeps, here, the worktree `.claude/worktrees/m5b-fork` (branch `cerastes-m5b`) and, in `.claude/worktrees/m5b`, its first own `build/`; on the box `~/cerastes-m5b/` (`base`, at this branch's `e2ef3ab2`, built; `compiler`;
@@ -46,12 +46,11 @@ self-test cases of the `*-selftest.txt` files beside them; for question 747, the
 
 ## 2. Owner steps
 
-1. **In this order:** push the fork (`git -C ~/Documents/compiler push cerastes-verifier cerastes`: the new pin is not on GitHub yet), merge this branch (`git -C /home/matt/Documents/cerastes/cerastes merge --ff-only m5b`), push `main`
-   (`git -C /home/matt/Documents/cerastes/cerastes push origin main`; it holds S16's fixes and the planning of S12 too).
-2. **The branches then merge `main`:** M4.7 (it resolves `third_party/edg` to `23c58997bf` and has 747's fix already; its session knows both) and S12 (§3, "S12 session 1"; it takes the new pin and 747's refusal: a merge before its first proof saves it a second base).
+1. (Done on your word, 2026-12-23: the fork and `main` are pushed.)
+2. **M4.7 and S12 merge `main`** at a clean point of their own: M4.7 resolves `third_party/edg` to `23c58997bf`; what each merge meets was sent to their sessions.
 3. (Done: question 1019, "Leave it": a contract cannot read a member of a structure completed later.)
-4. **Delete when you like,** on GitHub: `git push origin --delete s16-c s16-next`, and `s16` (an older state) once `main` is pushed; here the branch `q747-main`, once `main` holds this branch.
-5. **Look at macOS CI** after the push: `tests/scalar/negative/config_read_linux_identifier.c` probably fails there too (macOS defines no `linux`; by reading, not seen); the cure is `; platform: linux` on its `mode:` line, as for `isascii`.
+4. **Delete when you like,** on GitHub: `git push origin --delete s16-c s16-next`, and `s16` (an older state) now that `main` is pushed; here the branch `q747-main` (`main` holds it).
+5. **Look at the CI run of the push of `a2c6abbe`**, macOS above all: `tests/scalar/negative/config_read_linux_identifier.c` probably fails there too (macOS defines no `linux`; by reading, not seen); the cure is `; platform: linux` on its `mode:` line, as for `isascii`.
 6. **Review** `internal/questions.md`: "M5b, on the owner's answers" and "M5b session 1", 1012 to 1018 (settled with the advisor); "S16 session 1", above all **789** (§8), and "S16 session 2"; "The planning of M5b", 1004 to 1009
    and its last two items; "M4.6 session 11" (682, and the exact form of question 679's rule); "The planning of S16", 782 to 785; "The planning of S12", 1104 to 1111.
 7. **After each M5b session:** push the fork when the session asks (`git -C ~/Documents/compiler push cerastes-verifier cerastes`) and merge `m5b` into `main`.
