@@ -1726,6 +1726,12 @@ was verified in another run: each file verifies, and the program does not
 terminate. A recursion cycle that passes through a function defined in another
 translation unit is not detected.
 
+One case is refused where this file shows it: a function that is only declared here, or that a function pointer leads to, is given a
+callback that comes back to its caller (`cerastes-function_pointer_recursion`). Whether it is given one goes by its contract: it can
+call a function pointer that it takes as a parameter, or that lies in an object its `requires` lets it read. A function of another
+file is trusted to read nothing that its contract does not name, as everywhere on this page, so a callback in
+an object that the contract leaves out is not counted, and neither is one that it was handed in an earlier call.
+
 A parameter in a postcondition denotes the value it had on entry, as the
 xref:annotations.adoc[Annotations] page describes. `CERASTES_CHECK` and a loop
 invariant see its current value.
@@ -1791,8 +1797,8 @@ The constructs that are rejected in this version are:
   contract, and what such a contract may not hold (xref:annotations.adoc#function-types[Contracts on function types]);
   a conversion to another type, a cast, an order comparison (`==`, `!=` and tests against
   null are accepted); a function's name anywhere but where a function pointer is
-  expected; and a call that could come back to its caller through a function pointer
-  (`cerastes-function_pointer_recursion`).
+  expected; and a call that could come back to its caller through a function pointer that the called
+  function's contract lets it read (`cerastes-function_pointer_recursion`).
 * *Calls:* of a function with no body in the file and no contract (a `requires`, an `ensures`, or
   `cerastes::owning` on a parameter or on the function; a marker or a `decreases` alone is none), among them
   the functions of the C library that <<vlibc,vlibc>> does not cover yet (for

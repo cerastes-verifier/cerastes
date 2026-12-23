@@ -27591,6 +27591,137 @@ private:
         return ids;
     }
 
+    // Record 0076 item 8, what a contract grants: a function without a body can call a function pointer only if it can read it.  The function types of the cells
+    // that an object of the type `t` holds by value, added to `ids`; never through a pointer, except an `owning` or `ref_to_uninit` member, whose pointee the
+    // holder of the object holds too (records 0054 item 2, 0058 item 4).
+    static void held_fn_types(const vir::Type& t, std::set<const vir::StructType*>& structs, std::set<int>& ids)
+    {
+        if (is_fn_type(t))
+        {
+            ids.insert(t.int_type->fn->id);
+            return;
+        }
+        if (t.is_array() && t.element != nullptr)
+        {
+            held_fn_types(*t.element, structs, ids);
+            return;
+        }
+        if (!t.is_struct() || t.struct_type == nullptr || !structs.insert(t.struct_type).second)
+        {
+            return;
+        }
+        for (const vir::StructMember& m : t.struct_type->members)
+        {
+            const bool held {(m.owning || m.ref_to_uninit) && m.type.is_ptr() && m.type.pointee != nullptr};
+            held_fn_types(held ? *m.type.pointee : m.type, structs, ids);
+        }
+    }
+
+    // The same for the objects that the atoms under `e` give (every Atom node, under any guard: more than the contract grants in one state, never less).  False
+    // when an object cannot be read off the node: the caller then counts by the signature.  `live` gives no read; a string atom's pointee is a character.
+    static bool granted_objects(const vir::Expr* e, std::set<const vir::StructType*>& structs, std::set<int>& ids,
+                                std::set<const vir::Expr*>& seen)
+    {
+        if (e == nullptr || !seen.insert(e).second)
+        {
+            return true;
+        }
+        bool read {true};
+        if (e->kind == vir::Expr::Kind::Instance)
+        {
+            return false;
+        }
+        if (e->kind == vir::Expr::Kind::Atom && e->atom != vir::AtomKind::Live)
+        {
+            if (e->a != nullptr && e->a->type.is_ptr() && e->a->type.pointee != nullptr &&
+                !e->a->type.pointee->is_void())
+            {
+                held_fn_types(*e->a->type.pointee, structs, ids);
+            }
+            else
+            {
+                read = false;
+            }
+        }
+        for (const vir::Expr* x : {e->a, e->b, e->c})
+        {
+            read = granted_objects(x, structs, ids, seen) && read;
+        }
+        for (const vir::Expr* x : e->args)
+        {
+            read = granted_objects(x, structs, ids, seen) && read;
+        }
+        return read;
+    }
+    static bool granted_objects(const std::vector<vir::Clause>& clauses, std::set<const vir::StructType*>& structs,
+                                std::set<int>& ids)
+    {
+        std::set<const vir::Expr*> seen;
+        bool read {true};
+        for (const vir::Clause& c : clauses)
+        {
+            read = granted_objects(c.expr, structs, ids, seen) && read;
+        }
+        return read;
+    }
+
+    // The function types a function without a body may call through, from what its contract grants: `f` is the VIR function that holds the contract (a
+    // declared-only function, or a type's trusted method; null for a plain type, which grants nothing), `params` and `ret` its signature, `marked` the parameters
+    // whose whole pointee it holds (`owning`, `ref_to_uninit`, `must_init`).  What it can call it can call with what it holds, and an implementer may store a
+    // function there: the objects a found type's `requires` and `ensures` give count in turn.  A result counts one level, as in `signature_fn_types`.  A contract
+    // that cannot be read positively counts by the signature.
+    std::set<int> granted_fn_types(const vir::Function* f, const std::vector<vir::Param>& params, const vir::Type& ret,
+                                   const std::set<size_t>& marked)
+    {
+        std::set<const vir::StructType*> structs;
+        std::set<int> ids;
+        bool read {f == nullptr || granted_objects(f->requires_, structs, ids)};
+        for (size_t i {0U}; i < params.size(); ++i)
+        {
+            const vir::Type& pt {params[i].type};
+            held_fn_types(pt, structs, ids);
+            if ((params[i].init != vir::InitMarker::None || marked.count(i) != 0U) && pt.is_ptr() &&
+                pt.pointee != nullptr)
+            {
+                held_fn_types(*pt.pointee, structs, ids);
+            }
+        }
+        std::set<int> done;
+        for (bool more {true}; more;)
+        {
+            more = false;
+            const std::set<int> found {ids};
+            for (const int id : found)
+            {
+                if (!done.insert(id).second)
+                {
+                    continue;
+                }
+                more = true;
+                const vir::FnType& k {prog_.fn_types()[static_cast<size_t>(id - 1)]};
+                held_fn_types(k.ret, structs, ids);
+                if (!k.contracted)
+                {
+                    continue;
+                }
+                if (k.ext == nullptr || !granted_objects(k.ext->requires_, structs, ids) ||
+                    !granted_objects(k.ext->ensures_, structs, ids))
+                {
+                    const std::set<int> by_type {signature_fn_types(k.params, k.ret)};
+                    ids.insert(by_type.begin(), by_type.end());
+                }
+            }
+        }
+        std::set<const vir::StructType*> result_structs;
+        reached_fn_types(ret, false, result_structs, ids);
+        if (!read)
+        {
+            const std::set<int> by_type {signature_fn_types(params, ret)};
+            ids.insert(by_type.begin(), by_type.end());
+        }
+        return ids;
+    }
+
     // The completion point (record 0076 item 7): after the last body is read, before any reader of the call graph.  The dispatchers' bodies are written, each caller
     // through `k` gets a marked edge to every implementer of `k` that has a body, and a cycle that holds a marked edge is refused.  For the implicit atoms of
     // `static` locals alone (item 8), every `fnptr_ext_<k>`, its dispatcher, every caller through a pointer and every function used only through its contract
@@ -27606,7 +27737,7 @@ private:
             }
         }
         const std::set<a_routine_ptr> escaped {escaped_functions()};
-        // item 8: a call of a function without a body whose signature leads to a pointer to `k` (`signature_fn_types`) counts as a call through `k` by the caller:
+        // item 8: a call of a function without a body whose contract gives it a pointer to `k` (`granted_fn_types`) counts as a call through `k` by the caller:
         // that function may call the pointer it is given, or hands one back.  Here `atom_edges_` holds those direct calls alone.  An implementer of a type takes and
         // returns no function pointer by value, so no function without a body in a branch of a dispatcher does.
         // The calls written through a pointer, before the callees add theirs.
@@ -27621,7 +27752,15 @@ private:
                 {
                     continue;
                 }
-                for (const int id : signature_fn_types(f->params, f->ret))
+                std::set<size_t> owned;
+                if (auto ow {owning_.find(d)}; ow != owning_.end())
+                {
+                    for (const OwningParam& o : ow->second)
+                    {
+                        owned.insert(static_cast<size_t>(o.index));
+                    }
+                }
+                for (const int id : granted_fn_types(f, f->params, f->ret, owned))
                 {
                     fn_callers_[caller].insert(id);
                     auto [at, added] = through.emplace(std::make_pair(caller, id), d);
@@ -27632,15 +27771,15 @@ private:
                 }
             }
         }
-        // item 8: `k`'s own trusted method is a function without a body with `k`'s signature, so a call through `k` counts as a call through every type that
-        // signature leads to.  `by_signature` holds the type called, for the message of an edge that nothing else gives.
+        // item 8: `k`'s own trusted method is a function without a body with `k`'s signature and contract, so a call through `k` counts as a call through every type
+        // that contract gives it.  `by_signature` holds the type called, for the message of an edge that nothing else gives.
         std::map<std::pair<a_routine_ptr, int>, int> by_signature;
         for (const auto& [caller, types] : indirect)
         {
             for (const int called : types)
             {
                 const vir::FnType& k {prog_.fn_types()[static_cast<size_t>(called - 1)]};
-                for (const int id : signature_fn_types(k.params, k.ret))
+                for (const int id : granted_fn_types(k.ext, k.params, k.ret, {}))
                 {
                     if (fn_callers_[caller].insert(id).second)
                     {
@@ -27696,6 +27835,8 @@ private:
             a_routine_ptr through {
                 nullptr};       // the function without a body the call is of, null for a call through a pointer
             std::string called; // the type the pointer called has, where it is only its signature that leads to `type`
+            // whether the signature of `through`, or of `called`, leads to `type`: otherwise only what its contract gives it does (a global it names)
+            bool in_signature {true};
         };
         std::vector<Marked> marked;
         for (const auto& [caller, types] : fn_callers_)
@@ -27711,11 +27852,21 @@ private:
                         edges_[caller].insert(to);
                         auto via {through.find({caller, id})};
                         auto signature {by_signature.find({caller, id})};
-                        marked.push_back(Marked {
-                            fn_sites_.at({id, to}), caller, to, k.c_name, via == through.end() ? nullptr : via->second,
-                            signature == by_signature.end()
-                                ? std::string()
-                                : prog_.fn_types()[static_cast<size_t>(signature->second - 1)].c_name});
+                        std::string called;
+                        bool in_signature {true};
+                        if (via != through.end())
+                        {
+                            const vir::Function* tf {fns_.at(via->second)};
+                            in_signature = signature_fn_types(tf->params, tf->ret).count(id) != 0U;
+                        }
+                        else if (signature != by_signature.end())
+                        {
+                            const vir::FnType& c {prog_.fn_types()[static_cast<size_t>(signature->second - 1)]};
+                            called = c.c_name;
+                            in_signature = signature_fn_types(c.params, c.ret).count(id) != 0U;
+                        }
+                        marked.push_back(Marked {fn_sites_.at({id, to}), caller, to, k.c_name,
+                                                 via == through.end() ? nullptr : via->second, called, in_signature});
                     }
                 }
             }
@@ -27754,12 +27905,13 @@ private:
             cx_ = Ctx();
             cx_.routine = m.from;
             const std::string how {
-                m.through != nullptr
-                    ? "` calls `" + rname(m.through) + "`, which has no body here and takes or returns a pointer to `" +
-                          m.type + "`, and `"
+                m.through != nullptr ? "` calls `" + rname(m.through) + "`, which has no body here and " +
+                                           (m.in_signature ? "takes or returns" : "whose contract leads to") +
+                                           " a pointer to `" + m.type + "`, and `"
                 : !m.called.empty()
-                    ? "` calls through a pointer to `" + m.called +
-                          "`, a function whose parameters or result lead to a pointer to `" + m.type + "`, and `"
+                    ? "` calls through a pointer to `" + m.called + "`, a function " +
+                          (m.in_signature ? "whose parameters or result lead" : "type whose contract leads") +
+                          " to a pointer to `" + m.type + "`, and `"
                     : "` calls through a pointer to `" + m.type + "`, and `"};
             reject(Diag::function_pointer_recursion, m.pos,
                    "`" + rname(m.from) + how + rname(m.to) + "`, converted to that type here, reaches `" +

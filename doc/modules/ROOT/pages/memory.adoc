@@ -1839,8 +1839,10 @@ The rules:
 * A function other than `main` does not know what its `static` local holds when it is called, also where the declaration starts it with a function (`static struct
   ops table = { add_one };`): it tests the callback before the call. A function that other files can call tests a second `static` callback again after it called
   the first (<<static-locals-callbacks,Calls that may come back>>).
-* An operation that calls a sibling through its object (`o->status(d)`, where `d` leads to a table that holds the operation itself) is refused as a
-  possible recursion (`cerastes-function_pointer_recursion`) even where the sibling's contract does not let it read the table.
+* A call that could come back to its caller through a function pointer is refused
+  (`cerastes-function_pointer_recursion`). What a function of another file, or the function a pointer leads to, can call goes by its
+  contract: a callback in an object that its `requires` lets it read. An operation of a table may call another one through
+  the object (`o->status(d)`) when that one's contract does not hand it the table.
 * Not supported yet: arrays of function pointers, and of structures that hold one (`table[0].cb` through a pointer too); a function with a
   body that returns a function pointer; a `const` function-pointer object, except a local or a parameter whose address is not taken; copying the
   bytes of a function pointer or of a structure that holds one (`memcpy`, `memset`: assign the structure instead); an allocated block of several;

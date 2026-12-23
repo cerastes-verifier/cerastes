@@ -1,9 +1,9 @@
-// expect: rejected cerastes-function_pointer_recursion @ L36
+// expect: verified
+// expect: native-ok
 // mode: c23, c++20
-// twin: tests/memory/fnptr_node_bodiless.c
-// Pins: record 0076 items 7, 8 and 9 (D5): a function without a body whose signature reaches a list node's callback, called by an implementer: refused until the walk goes by what the contract grants
+// Pins: G1: a contract without an atom on a function that takes a list's holder gives no node's cell
+// Pre-registered from briefings/grants.md (G1 to G5) and edg-backend-c-report-3 before the runs of M4.7 session 4; checked against them
 #include <cerastes.h>
-#include <limits.h>
 #include <stddef.h>
 #include <stdlib.h>
 
@@ -33,6 +33,6 @@ void push(struct stack *s)
     abort();
   }
   n->next = s->head;
-  n->cb = handler;  // <- here
+  n->cb = handler;
   s->head = n;
 }
