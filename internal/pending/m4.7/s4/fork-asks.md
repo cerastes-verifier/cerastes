@@ -1,0 +1,17 @@
+# Two changes of the EDG fork asked by M4.7 session 4 (questions 744 and 745; the owner's (b) to both, 2026-12-23)
+
+Both extend the typedef series (`cerastes-fntype`, five commits, tip `0fb5ec0fc8`; record 0076 item 12; `internal/upstream/attribute-registration.md` §5.16; flag `RAF_TYPEDEF_FUNCTION_TYPE`; macro `EDG_TYPEDEF_FUNCTION_TYPE_ATTRIBUTES`). As that series: small commits, tests in C23 and C++20 under a test
+attribute, no `cerastes` string in EDG, a feature macro each (or one for both), the suites. The programs: `orch/` beside this file.
+
+**A. Question 744: a typedef declared twice whose types differ in a flagged attribute behind a pointer.** `typedef int (*FP)(int x); typedef first_fn *FP;` with `typedef int first_fn(int x) [[test::attr(…)]];`, in either order (`fp1.c`, `fp2.c`). Today silent; the first declaration's type is kept, the other's list vanishes. Wanted: the
+error that a *function* typedef gets today (#3607, "does not match the attributes of an earlier declaration": `al1.c`, `al2.c`, `al3.c`) whenever the two declared types, walked in parallel through pointers, references, arrays, parameter and result types, and typedefs, reach at one place two routine types whose flagged lists are not
+equivalent (one with a list and one without included). Not wanted: an error for two spellings of the same entry (`typedef first_fn *FP; typedef first_fn *FP;`, or through an alias of it).
+Worth asking at the same time, same walk, not measured: a redeclared *variable, function parameter or structure member type* is cerastes's own check already (it reads each declaration's `declared_type`); only typedefs keep no second declaration in the IL.
+
+**B. Question 745: an operand of incomplete structure type in a contract's place functions.** `struct w; typedef void cb_fn(struct w *self) CERASTES_REQUIRES(cerastes_owns(*self)); struct w { cb_fn *cb; int n; };` (`inc1.c`), and the same on a declared function (`inc2.c`). Today: "incomplete type `struct w` is not allowed" at the operand: `cerastes_owns`,
+`cerastes_reads`, `cerastes_live` and `cerastes_old` are declared `_Bool cerastes_owns(...)` (`include/cerastes.h`), and an lvalue of incomplete type may not be passed to `...`. Wanted: inside the argument of an attribute with the flag, an lvalue `*p` (or a longer place) of a class or structure type that is incomplete **at that point** is
+accepted as an operand of a function that the registration marks as taking places (a marking of its own; the annotation calls are never evaluated), with the type kept, so that the IL is the one of the same contract written after the completion. If the type is still incomplete at the end of the unit: the same error as today, at the operand. A member access through the
+incomplete type (`self->n > 0`) needs the members and stays an error (say so in a test), unless the fork has a way to parse the argument late (as a class's in-class contracts are): then that is the better form, since `CERASTES_REQUIRES(cerastes_owns(*self) && self->n > 0)` is what a user writes. **Report which of the two is possible before building the first.**
+cerastes reads every contract after every structure is complete already (Part C, M4.7 session 4), so nothing of cerastes is needed but the pin's move.
+
+When the pin moves: `tests/annotations/negative/fn_type_contract_owns_incomplete.c` (745) and the two tests of 744 (`fnptr_*` "the second declaration's contract is not read") flip; the owner approved the change; the Memory page's two rules go.

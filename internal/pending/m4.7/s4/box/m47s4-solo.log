@@ -1,0 +1,5 @@
+build/vpr: run 20261223T105116Z-97e3846f, 2 files expected
+PASS  tests/memory/negative/fnptr_str_declared_only_weaker.c [c23]
+PASS  tests/memory/negative/fnptr_str_declared_only_weaker.c [c++20]
+
+2 passed, 0 failed, 0 skipped

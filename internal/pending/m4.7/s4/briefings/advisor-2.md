@@ -1,0 +1,15 @@
+# Advisor call 2 (M4.7 session 4): the checkpoint before Commits 6 (predicates, nodes), 7 (what a contract grants) and 8 (strings), and question 747
+
+Session: M4.7 session 4, started 2026-12-23T01:52Z; the workstation ran out of memory at 03:25Z and the session was resumed at 04:02Z (the transcript whole, no compaction). `W=/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.7`, `S=$W/build/m4.7/s4`; plan, record, state log as in call 1 (`$S/briefings/advisor-1.md`, your report `$S/advisor-report-1.md`). Your report: `$S/advisor-report-2.md` as well as handing it back.
+**Landed:** Merge M `b0b4fb58`; `eeaa315d` (question 747: an older unsound form, on `main` too, closed; Audit 747 `$S/auditor-report-7.md`). **Commit 5 (Part C)** is cut on it (`refs/tmp/m4.7-s4-c5f`): your two blocking points are done (re-read R1 `$S/auditor-report-4.md`: no blocking; the fences, question 746); its proofs and tests are read before it lands.
+
+## Q1. Commits 6, 7, 8: may each be cut as described, in this order?
+- **6** (722 (b), D5): rule `$S/briefings/part-c2.md`, record 0076 item 9; Audit P1 `$S/auditor-report-3.md` (no blocking; S1 to S4 done: `$S/il-analyst-d-report-1.md`, record).
+- **7** (the grants rule): `$S/briefings/grants.md`, record item 8 ("What such a function or type can call goes by what its contract grants"), report `$S/edg-backend-c-report-3.md`, Audit G1 `$S/auditor-report-6.md`: B1 rested on B2, which `eeaa315d` closes (the program is `call_without_contract` now); S3's message text was written after the audit (`$S/edg-backend-e/side722-s3-text.diff`: text only). A refusal becomes narrower: what is at stake is termination only. Is the rule complete (G1 to G5), and is it right to build it in this session rather than leave the over-refusal pinned?
+- **8** (740 (a), strings): record item 5's last paragraph; Audit S1 `$S/auditor-report-5.md` (no blocking, no soundness defect; two older lint rules too narrow: `$S/lint-owner-d-report-1.md`).
+Each has its tests (61, 28, 53 files, green on the side builds), its mutation lane (test-mutator-e's reports 3 and 4), and its own proofs against the commit before it. **Recommended:** yes.
+## Q2 (747). How `main` gets the fix, and what the handoff must say
+The hole is on `main` and on `s16`. The commit applies to `main` alone (not built there). **Recommended:** the handoff names it first under "Owner steps": M4.7 is merged into `main` only at the row's end (sessions away), so the owner may cherry-pick `eeaa315d` onto `main` after S16's merge; S16's and M5b's sessions are told. Is a cherry-pick beside a later merge of the branch a trap (the same change twice; the tests)? Is anything missing in the default taken (the owner did not answer within 15 minutes; 11 test programs changed, no `expect:` line)?
+## Q3. The close
+The full check runs on the box after S16's (expected end 06:00Z to 08:00Z), about 2.5 hours; the session is at about hour 4. Part R is session 5's (after the merge of S16's `main`, as you ruled). **Recommended:** after Commit 8 no new part; the close documents while the check runs.
+Look past the questions.

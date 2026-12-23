@@ -1,0 +1,17 @@
+build/m47s4-vpr: run 20261223T112720Z-589f0bb4, 14281 files expected, -j 48
+
+files expected 14281, written 14281, missing 0 (77 s at -j 48)
+viper files: 14281
+== viper lint
+lint_viper: 14281 files clean (run 20261223T112720Z-589f0bb4)
+== token table
+.
+----------------------------------------------------------------------
+Ran 1 test in 25.581s
+
+OK
+== the single test, kept by its real run, against the regeneration
+same tests/memory/negative/fnptr_str_declared_only_weaker.c.c++20.vpr
+same tests/memory/negative/fnptr_str_declared_only_weaker.c.c23.vpr
+exit 0
+Wed Dec 23 11:52:03 AM UTC 2026

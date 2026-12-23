@@ -364,3 +364,19 @@ Finished sessions: `plan.md`'s Done table has a row each, `.claude/plans/` their
 - **Look at `docker ps` before every run on the box, not only at the session's start.** M4.6's full check began while our proofs ran; they overlapped for an hour.
 - An agent that rebuilds `build/cerastes` breaks another's running comparison (exit 126 on 15 runs): every comparison runs on a copy of the binary.
 - `test_lint_viper.py` takes about an hour in one process under `nice`; three shards of the discovered order (`internal/pending/m4.7/s3/tools/shard.py`) take twenty minutes.
+
+## From M4.7 session 4 (2026-12-22/23)
+
+- **A cap on the number of provers does not bound memory.** Four Silicon runs of one audit took 12 to 14 GB each (a JVM's default heap is 25% of the RAM); the workstation ran out of memory and the session's process died. Every prover run goes through a memory-limited slice (`internal/pending/m4.7/s4/tools/memrun`); a run past its
+  limit is killed alone. Resuming with `--resume` kept the transcript; the agents' transcripts too: one message each brought them back.
+- **An audit of a change that only accepts more** (5c) found a wrong verification that `main` had carried for six weeks (747): the auditor asked why the refused program could be written at all.
+- **Read the record on every form that a "missing contract" fix refuses**: the first fix of 747 refused `owning` functions, which record 0047 calls an `ensures`; the scratch patch had measured 13 tests, two of them wrongly.
+- **The next parts can be built beside the one under audit**: side worktrees from a snapshot, a VIR, an encoder and a lint agent in disjoint files, joined at the end by `git merge-file` with the snapshot as base; then the diff that lands is compared with the diff that was audited, line by line (`diff` of the two diffs' `+` and `-` lines). Four commits landed this way in one session.
+- **A fence for one commit** (746): a refusal that the next commit lifts still gets its test, else the committed state between the two refuses without a pin.
+- **`git diff --name-only --diff-filter=AM` hides moved tests** (rename detection): use `--no-renames` for lists of new files. **A test runner given an empty list runs everything:** guard the script.
+- **The owner's 15 minutes run from the question**: read the timer's end before using the default (this session was 40 seconds early once).
+- The machine of 2026-12-22: a regeneration of 14,000 programs takes 3 to 4 minutes at 14 jobs, the rejection record 1 to 2, a frozen build 2, the lint's suites 5 to 8 in six shards: the proofs of a commit cost 8 minutes here, not a box run.
+- **Any harness run empties `build/vpr`**, which `check.sh`'s Viper lint and token table read. After a red tests stage run the later stages first and the failed test alone last (`tools/box-rest.sh`, corrected): this session did it the other way round, and the lint said "2 files clean" with exit 0. **Read the lint's file count against the check's
+  "files expected".** The repair: `regen_vpr.py --out <dir>`, `lint_viper.py <dir>`, the token table with `CERASTES_TOKEN_CORPUS=<dir>:build/vir-selftest` (on the box at 48 jobs: 77 s for the regeneration, about 23 minutes for the lint).
+- **A local full check needs more memory than its job count suggests:** the long tier runs first and together: three merge sorts of 7 GB each beside eleven other provers passed 50 GB, the slice killed them, and the check was red for that alone. It was stopped and run on the box (251 GB, 24 jobs). A wrapper must record `check.sh`'s own exit code: ours wrote 0 for
+  a run that was stopped.
