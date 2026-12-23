@@ -1,0 +1,39 @@
+30	not.wellformed	internal	tests/memory/negative/loop_reassigned_param_return_no_atom.c	7	5	internal check: well-formedness of the contract of `moved`
+31	not.wellformed	internal	tests/memory/negative/loop_reassigned_param_return_no_atom.c	7	5	internal check: well-formedness of the contract of `moved`
+32	not.wellformed	internal	tests/memory/negative/loop_reassigned_param_return_no_atom.c	7	5	internal check: well-formedness of the contract of `moved`
+33	not.wellformed	internal	tests/memory/negative/loop_reassigned_param_return_no_atom.c	8	5	internal check: well-formedness of the contract of `moved`
+34	not.wellformed	internal	tests/memory/negative/loop_reassigned_param_return_no_atom.c	7	5	internal check: well-formedness of the contract of `moved`
+34	postcondition.violated	internal	tests/memory/negative/loop_reassigned_param_return_no_atom.c	7	5	internal check: Silicon's own check of the postcondition of `moved`
+35	not.wellformed	internal	tests/memory/negative/loop_reassigned_param_return_no_atom.c	9	5	internal check: well-formedness of the contract of `moved`
+35	postcondition.violated	internal	tests/memory/negative/loop_reassigned_param_return_no_atom.c	9	5	internal check: Silicon's own check of the postcondition of `moved`
+44	assert.failed	lifetime	tests/memory/negative/loop_reassigned_param_return_no_atom.c	11	12	uses `p` after the object it points to may have ended
+46	assert.failed	lifetime	tests/memory/negative/loop_reassigned_param_return_no_atom.c	12	7	uses `q` after the object it points to may have ended
+50	invariant.not.established	internal	tests/memory/negative/loop_reassigned_param_return_no_atom.c	16	3	internal check: automatic range invariant of `i`
+50	invariant.not.preserved	internal	tests/memory/negative/loop_reassigned_param_return_no_atom.c	16	3	internal check: automatic range invariant of `i`
+51	invariant.not.established	invariant-entry	tests/memory/negative/loop_reassigned_param_return_no_atom.c	14	3	this loop invariant may not hold on entry
+51	invariant.not.preserved	invariant-preserved	tests/memory/negative/loop_reassigned_param_return_no_atom.c	14	3	this loop invariant may not be preserved by an iteration
+52	invariant.not.established	overflow	tests/memory/negative/loop_reassigned_param_return_no_atom.c	15	24	signed `int` subtraction may overflow
+52	invariant.not.preserved	overflow	tests/memory/negative/loop_reassigned_param_return_no_atom.c	15	24	signed `int` subtraction may overflow
+53	termination.failed	termination	tests/memory/negative/loop_reassigned_param_return_no_atom.c	15	3	the measure of this loop may not decrease, or may not be bounded below by zero
+57	assert.failed	permission	tests/memory/negative/loop_reassigned_param_return_no_atom.c	18	7	returns without owning `*p`, which its contract promises	tests/memory/negative/loop_reassigned_param_return_no_atom.c:9:this is the postcondition
+58	assert.failed	internal	tests/memory/negative/loop_reassigned_param_return_no_atom.c	18	7	internal check: WF of a pointer parameter
+59	assert.failed	internal	tests/memory/negative/loop_reassigned_param_return_no_atom.c	18	7	internal check: a pointer parameter points into its block
+60	assert.failed	permission	tests/memory/negative/loop_reassigned_param_return_no_atom.c	18	7	returns without owning `*p`, which its contract promises	tests/memory/negative/loop_reassigned_param_return_no_atom.c:9:this is the postcondition
+61	assert.failed	permission	tests/memory/negative/loop_reassigned_param_return_no_atom.c	18	7	returns without owning `*p`, which its contract promises	tests/memory/negative/loop_reassigned_param_return_no_atom.c:9:this is the postcondition
+62	assert.failed	permission	tests/memory/negative/loop_reassigned_param_return_no_atom.c	18	7	returns without owning `*p`, which its contract promises	tests/memory/negative/loop_reassigned_param_return_no_atom.c:9:this is the postcondition
+63	assert.failed	permission	tests/memory/negative/loop_reassigned_param_return_no_atom.c	18	7	returns without owning `*p`, which its contract promises	tests/memory/negative/loop_reassigned_param_return_no_atom.c:9:this is the postcondition
+64	assert.failed	permission	tests/memory/negative/loop_reassigned_param_return_no_atom.c	18	7	returns without owning `*p`, which its contract promises	tests/memory/negative/loop_reassigned_param_return_no_atom.c:9:this is the postcondition
+67	assert.failed	overflow	tests/memory/negative/loop_reassigned_param_return_no_atom.c	20	7	signed `int` addition may overflow
+71	assert.failed	permission	tests/memory/negative/loop_reassigned_param_return_no_atom.c	22	3	returns without owning `*p`, which its contract promises	tests/memory/negative/loop_reassigned_param_return_no_atom.c:9:this is the postcondition
+72	assert.failed	internal	tests/memory/negative/loop_reassigned_param_return_no_atom.c	22	3	internal check: WF of a pointer parameter
+73	assert.failed	internal	tests/memory/negative/loop_reassigned_param_return_no_atom.c	22	3	internal check: a pointer parameter points into its block
+74	assert.failed	permission	tests/memory/negative/loop_reassigned_param_return_no_atom.c	22	3	returns without owning `*p`, which its contract promises	tests/memory/negative/loop_reassigned_param_return_no_atom.c:9:this is the postcondition
+75	assert.failed	permission	tests/memory/negative/loop_reassigned_param_return_no_atom.c	22	3	returns without owning `*p`, which its contract promises	tests/memory/negative/loop_reassigned_param_return_no_atom.c:9:this is the postcondition
+76	assert.failed	permission	tests/memory/negative/loop_reassigned_param_return_no_atom.c	22	3	returns without owning `*p`, which its contract promises	tests/memory/negative/loop_reassigned_param_return_no_atom.c:9:this is the postcondition
+77	assert.failed	permission	tests/memory/negative/loop_reassigned_param_return_no_atom.c	22	3	returns without owning `*p`, which its contract promises	tests/memory/negative/loop_reassigned_param_return_no_atom.c:9:this is the postcondition
+78	assert.failed	permission	tests/memory/negative/loop_reassigned_param_return_no_atom.c	22	3	returns without owning `*p`, which its contract promises	tests/memory/negative/loop_reassigned_param_return_no_atom.c:9:this is the postcondition
+80	assert.failed	missing-return	tests/memory/negative/loop_reassigned_param_return_no_atom.c	23	1	control may reach the end of `moved` without returning a value
+86	not.wellformed	internal	tests/memory/negative/loop_reassigned_param_return_no_atom.c	7	5	internal check: well-formedness of the contract of `moved (well-formedness)`
+87	not.wellformed	internal	tests/memory/negative/loop_reassigned_param_return_no_atom.c	7	5	internal check: well-formedness of the contract of `moved (well-formedness)`
+88	not.wellformed	internal	tests/memory/negative/loop_reassigned_param_return_no_atom.c	7	5	internal check: well-formedness of the contract of `moved (well-formedness)`
+89	not.wellformed	internal	tests/memory/negative/loop_reassigned_param_return_no_atom.c	7	5	internal check: well-formedness of the contract of `moved (well-formedness)`

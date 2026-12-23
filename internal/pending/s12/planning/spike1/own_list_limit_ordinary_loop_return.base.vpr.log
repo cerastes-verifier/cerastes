@@ -1,0 +1,4 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 6.52s:
+  [0] Assert might fail. Assertion !(perm(loc(block_of(p_s__0), -1).tok) != write || !loc(block_of(p_s__0), -1).tok) might not hold. (own_list_limit_ordinary_loop_return.base.vpr@62.14--62.103)
+
