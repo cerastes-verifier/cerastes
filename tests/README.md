@@ -675,10 +675,11 @@ valid for cerastes and must be written without it. A shape the compilers refuse 
 ## Time limits
 
 Each run of the front end (`cerastes-fe`, `cpfe`) has a limit of ten minutes, `FRONTEND_TIMEOUT_S` in
-`scripts/run_tests.py`, and a run of Silicon through `.vpr` the same (`SILICON_TIMEOUT_S`). The largest front-end
+`scripts/run_tests.py`. The largest front-end
 test, `edg-smoke/libcxx_headers_cerastes_fe.cpp` (the libc++ headers in the cerastes configuration), takes about
 70 seconds of CPU, which a loaded machine (a parallel build, other test runs) stretches well past the two minutes
-that the limit used to be.
+that the limit used to be. A run of Silicon through `.vpr` has a limit of thirty minutes (`SILICON_TIMEOUT_S`):
+a loaded machine has stretched VIR self-test cases of about 100 seconds past ten.
 
 A run of `cerastes verify` has two limits, and the driver's is the one a test meets first. The harness passes no
 `--timeout`, so the driver stops Silicon after its own default of 300 seconds (`--timeout=<n>`, 1 to 86400; reaching

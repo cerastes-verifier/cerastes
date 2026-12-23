@@ -174,7 +174,9 @@ DOC_EXAMPLES = Path("doc/modules/ROOT/examples")
 DEFAULT_PATHS = (Path("tests"), DOC_EXAMPLES)
 # The PR tier's fixed sample (decision 0016 item 14): 1 in PR_SAMPLE of the tests that reach Silicon.
 PR_SAMPLE = 8
-SILICON_TIMEOUT_S = 600
+# A run of Silicon on a `.vpr` file.  Reaching the limit fails the test whatever it expects, so the limit only decides how long a loaded machine
+# may take: VIR self-test cases that take about 100 s on a quiet machine passed 600 s on a loaded one.
+SILICON_TIMEOUT_S = 1800
 # The largest front-end test (the libc++ headers in the cerastes configuration) takes about 70 s of CPU, which a
 # loaded machine stretches past 120 s; a hang still fails, after ten minutes.
 FRONTEND_TIMEOUT_S = 600
