@@ -52,6 +52,10 @@ void report(Diag d, const a_source_position& at, const std::vector<std::string>&
 void report_at(Diag d, const DiagPos& at, const std::vector<std::string>& args = {},
                const std::string& context = std::string());
 
+// The text of one error as flush_diagnostics() would print it, without recording it: for a refusal that the driver prints
+// after its own comparisons (record 0076 item 8).
+std::string rendered_error(Diag d, const DiagPos& at, const std::vector<std::string>& args);
+
 // Number of distinct diagnostics recorded so far.
 size_t reported_count();
 

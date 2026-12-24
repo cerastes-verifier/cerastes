@@ -49479,6 +49479,52 @@ void reject_line_directives_pass()
     }
 }
 
+// One error for a pragma of a verified file, with the key that orders them as flush_diagnostics() orders its errors.
+using PragmaError = std::pair<std::tuple<unsigned long, unsigned long, unsigned long>, std::string>;
+
+// Adds to `errors` one error for every pragma of `sites` that stands in a verified file, at the pragma; `what` names it.
+void add_pragma_errors(const std::vector<a_source_position>& sites, const char* what, std::vector<PragmaError>& errors)
+{
+    std::set<unsigned long> seen;
+    for (const a_source_position& p : sites)
+    {
+        // a pragma that cannot be placed is refused too (fail closed, decision 0011 item 4)
+        DiagPos at;
+        if (p.seq != 0U)
+        {
+            if (!in_verified_file(p) || !seen.insert(static_cast<unsigned long>(p.seq)).second)
+            {
+                continue;
+            }
+            at = diag_position(p);
+        }
+        errors.push_back({{at.seq, at.line, at.col}, rendered_error(Diag::unsupported_declaration, at, {what})});
+    }
+}
+
+// Record 0076 item 8 (question 832): the errors of every `#pragma weak` and `#pragma redefine_extname` of a verified file, in
+// source order.
+void collect_refused_pragmas(VerifyOutput& out)
+{
+    std::vector<PragmaError> errors;
+    add_pragma_errors(
+        weak_pragma_sites(),
+        "a `#pragma weak` (it can give an entity a second name, under which another unit could call it, or "
+        "let another unit replace its definition: M8)",
+        errors);
+    add_pragma_errors(
+        extname_pragma_sites(),
+        "a `#pragma redefine_extname` (it gives an entity another symbol, and the compilers expand macros "
+        "in it that cerastes does not: M8)",
+        errors);
+    std::sort(errors.begin(), errors.end());
+    for (const PragmaError& e : errors)
+    {
+        out.refused_pragmas += e.second;
+    }
+    out.refused_pragma_count = static_cast<int>(errors.size());
+}
+
 } // namespace
 
 void verify_encode()
@@ -49494,6 +49540,11 @@ void verify_encode()
     }
 
     reject_line_directives_pass();
+    // Record 0076 item 8 (question 832): no `#pragma weak` or `#pragma redefine_extname` is accepted.  The first can give an
+    // entity a second name, under which another unit calls it (a `static` function, and so its `static` locals, unseen), or
+    // make a definition one that another unit replaces; the second gives it another symbol.  Each is read otherwise by some
+    // compiler than by the front end (a macro, a mangled name), so no form is read.
+    collect_refused_pragmas(cfg.out);
     // EDG's own diagnostic pragmas could turn off the front-end errors that the verifier relies on (decision 0017 item 2).
     {
         std::set<unsigned long> seen;

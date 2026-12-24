@@ -267,6 +267,11 @@ void report(Diag d, const a_source_position& at, const std::vector<std::string>&
     report_at(d, diag_position(at), args, context);
 }
 
+std::string rendered_error(Diag d, const DiagPos& at, const std::vector<std::string>& args)
+{
+    return render(Entry {d, at, substitute(template_of(d), args), std::string()});
+}
+
 size_t reported_count()
 {
     return entries().size();

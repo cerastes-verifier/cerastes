@@ -795,6 +795,7 @@ int verify_command(int argc, char** argv)
     install_terminate_handlers();
     cerastes::register_cerastes_annotations();
     cerastes::install_diag_pragma_recorder();
+    cerastes::install_refused_pragma_recorders();
     const int edg_status {edg_main(static_cast<int>(edg_argv.size()) - 1, edg_argv.data())};
     std::fflush(stderr);
     const std::string diagnostics {slurp(diag_file)};
@@ -854,6 +855,17 @@ int verify_command(int argc, char** argv)
         std::fputs(r.err.c_str(), stderr);
         std::fflush(stderr);
         return r.exit_code;
+    }
+    // Record 0076 item 8: a pragma that no verified file may hold.  Last, so that a program refused for another reason keeps
+    // that error alone.
+    if (!cfg.out.refused_pragmas.empty())
+    {
+        std::fputs(cfg.out.refused_pragmas.c_str(), stderr);
+        // the front end's summary line, which these errors come too late for
+        std::fprintf(stderr, "%d error%s detected in the compilation of \"%s\".\n", cfg.out.refused_pragma_count,
+                     cfg.out.refused_pragma_count == 1 ? "" : "s", a.file.c_str());
+        std::fflush(stderr);
+        return 2;
     }
 
     cerastes::PipelineOptions po;

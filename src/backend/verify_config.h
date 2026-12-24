@@ -18,6 +18,11 @@ struct VerifyOutput
     std::string vpr;      // the Viper program
     std::string map;      // its position map (internal/encoding.md section 5)
     int functions {0};    // functions whose bodies were verified
+    // The errors of the pragmas that no verified file may hold (record 0076 item 8), as text.  Not reported in the front
+    // end: the driver refuses the program with them last, when nothing else did, so that a refusal of its own comparison of
+    // the two compilers' readings keeps its error.
+    std::string refused_pragmas;
+    int refused_pragma_count {0}; // the errors that `refused_pragmas` holds
     // Decision 0022 item 12: lowering's internal errors, the emitter's problems or the encoder's "encoded twice" guard fired.  The
     // diagnostics are shown as usual, but the run is a tool failure (exit status 3), never a rejection (2).
     bool internal_inconsistency {false};

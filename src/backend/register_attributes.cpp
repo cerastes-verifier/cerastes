@@ -23,6 +23,7 @@
 #include "il_query.h"
 #include "error.h"
 #include "pragma.h"
+#include "decls.h"
 
 extern a_function_pointer function_pointers[]; // EDG's table of handler functions (see install_diag_pragma_recorder)
 
@@ -132,8 +133,10 @@ void register_cerastes_annotations()
 // mem_manage.h declares it already, and the declaration above only restates it.
 namespace {
 std::vector<a_source_position> g_diag_pragma_sites;
+std::vector<a_source_position> g_weak_pragma_sites;
+std::vector<a_source_position> g_extname_pragma_sites;
 
-void record_diag_pragma(a_pending_pragma_ptr ppp)
+void record_pragma(std::vector<a_source_position>& sites, a_pending_pragma_ptr ppp)
 {
     // the start of the directive (for _Pragma, its string literal is id_position)
     a_source_position p {ppp->pragma_position};
@@ -141,17 +144,27 @@ void record_diag_pragma(a_pending_pragma_ptr ppp)
     {
         p = ppp->id_position;
     }
-    g_diag_pragma_sites.push_back(p);
+    sites.push_back(p);
 }
 void diag_pragma_recorder(a_pending_pragma_ptr ppp)
 {
-    record_diag_pragma(ppp);
+    record_pragma(g_diag_pragma_sites, ppp);
     diag_pragma(ppp); // EDG's handler, unchanged
 }
 void diagnostic_pragma_recorder(a_pending_pragma_ptr ppp)
 {
-    record_diag_pragma(ppp);
+    record_pragma(g_diag_pragma_sites, ppp);
     diagnostic_pragma(ppp);
+}
+void weak_pragma_recorder(a_pending_pragma_ptr ppp)
+{
+    record_pragma(g_weak_pragma_sites, ppp);
+    weak_pragma(ppp);
+}
+void redefine_extname_pragma_recorder(a_pending_pragma_ptr ppp)
+{
+    record_pragma(g_extname_pragma_sites, ppp);
+    redefine_extname_pragma(ppp);
 }
 } // namespace
 
@@ -162,9 +175,26 @@ void install_diag_pragma_recorder()
         reinterpret_cast<a_function_pointer>(&diagnostic_pragma_recorder);
 }
 
+void install_refused_pragma_recorders()
+{
+    function_pointers[fn_for_function(weak_pragma)] = reinterpret_cast<a_function_pointer>(&weak_pragma_recorder);
+    function_pointers[fn_for_function(redefine_extname_pragma)] =
+        reinterpret_cast<a_function_pointer>(&redefine_extname_pragma_recorder);
+}
+
 const std::vector<a_source_position>& diag_pragma_sites()
 {
     return g_diag_pragma_sites;
+}
+
+const std::vector<a_source_position>& weak_pragma_sites()
+{
+    return g_weak_pragma_sites;
+}
+
+const std::vector<a_source_position>& extname_pragma_sites()
+{
+    return g_extname_pragma_sites;
 }
 
 } // namespace cerastes

@@ -321,6 +321,8 @@ Decision 0002 fixed the integration: EDG's front end compiled into our binary, w
      the program (`_POSIX_C_SOURCE`; Audit B's H1 and H2, both verified) (`#if u'a' - 98 > 0` is false here and true there); reported at
      the macro's `#define`, a system macro's constant at the condition that reaches it;
      (e) `#pragma push_macro` and `#pragma pop_macro` whose argument is not one plain string literal in parentheses;
+     (e2) every `#pragma weak` and every `#pragma redefine_extname` (question 832, M4.7 session 7), at the end of the run where nothing else was reported. Both change which function a name stands for at link time, and the front end does not see all of it: it does not expand a macro in them and the compilers do, it marks nothing for a name that is declared later or is a C++ mangled name, and it gives a name to a
+     function with internal linkage without a word (`#pragma weak pub = count`; wrong `check`s verified: record 0076 item 8). Read by cerastes's recorder on the front end's pragma handler, which runs in every position, inside bodies too;
      (f) a paste (`##`) reached from an `#if` or `#elif` line, but for three forms: a function-like macro of a system file whose argument on
      the line is one plain number (ASCII letters and digits after a digit: `UINT64_C(5)`), when nothing it reaches pastes written text
      onto the LEFT of a parameter (`u ## c`); an object-like system macro whose replacement list stands in parentheses (`SIZE_MAX`,

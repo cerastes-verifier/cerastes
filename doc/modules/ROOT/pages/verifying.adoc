@@ -1953,7 +1953,8 @@ include::example$verifying/enum_arithmetic_rejected.c[tag=source]
   `#pragma clang attribute`, which applies attributes the verifier would not
   see, and `#pragma clang diagnostic` or `#pragma GCC diagnostic`), and the
   front end's own `#pragma diag_suppress` and its relatives, which could turn the
-  errors cerastes relies on into warnings.
+  errors cerastes relies on into warnings. Every `#pragma weak` and `#pragma redefine_extname` in your own files: they give a function another
+  name, or another file's definition, when the program is linked (`+#pragma weak pub = f+` lets another file call a `static` function `f`).
 
 A function with a body but no contract is verified against the default
 contract: its parameters and its result are in the range of their types.
