@@ -1,0 +1,50 @@
+"""The handoff of the joined tree: handoff.py's text, with S13's and S17's parts (their own handoffs' words). Writes joined/internal/handoff.md."""
+import subprocess,re
+W='/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.7/'; J='/home/matt/Documents/cerastes/cerastes/.claude/worktrees/joined/'; S=W+'build/m4.7/s7/'
+subprocess.run(['python3',S+'tools/handoff.py'],check=True,stdout=subprocess.DEVNULL)
+t=open(W+'internal/handoff.md').read(); s13=open(S+'join/handoff-s13.md').read()
+def r(a,b):
+    global t
+    assert t.count(a)==1,(t.count(a),a[:100]); t=t.replace(a,b)
+def line(prefix,b,inline=True):
+    """replaces the one line that starts with prefix"""
+    global t
+    L=t.split('\n'); k=[i for i,x in enumerate(L) if x.startswith(prefix)]; assert len(k)==1,(len(k),prefix); L[k[0]]=b; t='\n'.join(L)
+line('# Handoff after',"# Handoff after M4.7 session 7, S13 and S17 (2026-12-24, UTC): three sessions on one branch, `joined`, with one full check; lists built in loops by `push(&head, i)`; every node a function opened is closed by itself; contracts that also run; thirteen ways a wrong program could verify closed; next: M4.7 session 8 (the row's last)")
+line('**This file is written on the branch `m4.7`**',"**This file is written on the branch `joined`** (your decision of 2026-12-24: one full check for the three): `m4.7` (session 7), `s13` and `s17`, each finished and left as it was, merged over `main` as of `0becf236`. **`joined` is what goes into `main`,** not one of the three by itself. M5b's fork half is done; its pin move comes after M4.7's session 8 (§3).")
+r('''## 1. State
+''','''**What S13 gives a user:** rotations, a swap of two nodes, `n->next->value = 3`, `s->head->value`, `free(t->left)`, `switch (n->value)` with nothing written but the contracts. **What S17 gives:** `g++-16 -std=c++26 -fcontracts -DCERASTES_RUN_CONTRACTS=1` (or `=2`, with postconditions) checks an annotated program's contracts while it runs; `cerastes verify` is unchanged by it.
+
+## 1. State
+''')
+line('- **Git.** `m4.7` holds',"- **Git.** `joined` = `m4.7` (`957de575`) + `s13` (`9148a26b`) + `s17` (`9a04db4c`), then documents. **Not pushed, not in `main`.** M4.7's session 7 (`git log --first-parent 6064d2ed..m4.7`): B1 `5b447159`, 832 `06f2e7a9`, 833 `6c6fa907`, B2 `1e33b45f`, 834 and 835 `e9ac057c`, S2 `5e4801d9`, 836 `c7b33450`, 838 `5cfea18c`, 839 `957de575`. S13: `6d1f43fe` (record 0073 items 17 and 18), `ef2ed867`, `ef4b2dab`, `3cc26a41`. S17: up to `c9ae1b60`.")
+line('- **The proofs:**',"- **The proofs:** `internal/status.md`, the three entries. The joined tree's own: of 32,164 regenerated Viper and map files each is byte for byte what one side alone gives, but for S17's and 839's new tests and one new test of M4.7's whose function also holds an `owning` list (`pred_place_loop_owning_framed_leak.c`: S13's deeper hand-over; run, as expected); every refusal of either side stands; the VIR self-test's counts are the sums, 5282 and 1642; @@AUDITJ@@")
+line('- **CI:** nothing',"- **CI:** nothing of the three has run there; `6064d2ed`, the tip of `origin/main`, corrects the macOS failure of the run before it. **Pins:** EDG `c8a18a5c47` (on GitHub), Silicon `6b540aa45e`, vlibc `3e4d20f`.")
+line('1. **Bring `m4.7` into `main` and push**',"1. **Bring `joined` into `main` and push** when you like (a fast-forward: it holds `main` as of `0becf236`): `git -C /home/matt/Documents/cerastes/cerastes merge --ff-only joined`, then `git -C /home/matt/Documents/cerastes/cerastes push origin main`.")
+line('2. **Answer 837**',"2. **Answer 837** (§8) before session 8 if you want its form there; without an answer it stays M8. 1210 and 1208, S13's, wait beside it; neither blocks.")
+line('3. **Start session 8**',"3. **Start session 8** once `main` holds `joined`: `git -C /home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.7 merge --ff-only main`, then in that worktree `claude --agent orchestrator --model opus --effort xhigh`, first message \"M4.7 session 8\". Its read of B1 and B2 is Fable's (your 829): from December 28, 03:00 New York time.\n   **Start S14 when you like,** beside it (planned 2026-12-24; its branch `s14` is cut from `joined`, so it waits for nothing): `cd /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s14 && claude --agent orchestrator --model opus --effort xhigh`, first message `S14, session 1, from Step 0 (.claude/plans/s14-kept-walks.md)`. Its plan, its questions 1400 to 1413 (1413 first) and the new agent `counsel` are on `s14` only until that branch is merged.")
+r("823, 825 and 827 of session 6; S13's 1204 to 1207 and S17's 1304 to 1310 (their plannings).","823, 825 and 827 of session 6. **S17's 1313 first of its questions:** four rare forms of correct programs that the run-time checks stop or crash, listed on the page, where your 1301 says \"never stopped\"; then 1304 to 1312, and S13's 1204 to 1213.")
+r("none blocks cerastes.","none blocks cerastes; and a GCC bug if you like: `internal/pending/s17/gcc-client-check-ice.cpp`.")
+r("(keep `m4.7`, `m5b`, `vlibc-more`, `s13`, `s17` and their worktrees)","(keep `m4.7`, `m5b`, `vlibc-more` and their worktrees); `joined`, `s13` and `s17` with their worktrees once `main` holds `joined`")
+line('7. **Question numbers:**',"7. **Question numbers:** M4.7 used up to 840; M5b has 1037 to 1049 left, S12 1119 to 1149, S13 1214 to 1249; S17 used up to 1313.")
+r("M5b's pin move, S13 (running), S14, S15 at any time before M4.8 (each with a planning session first)","M5b's pin move, S14 (planned, on its branch `s14`), S15 at any time before M4.8 (the pin move and S15 with a planning session first)")
+r("At any time: S17 (row 12, running).","S13 (row 6) and S17 (row 12) are done.")
+r("**and one read of B1 and B2 by Fable** (your answer 829).","**and one read of B1 and B2 by Fable** (your answer 829).\n**Fable, from now on** (your answer 1401, in S14's planning, on `s14`): twice a session at most, one read of a record before it is filed and one audit of the riskiest new semantics; every other audit, re-read and checkpoint is Opus. It is later than 807 (\"Part Q's audits are Fable's\") and stands in its place. As I read it for session 8: its two Fable calls are the advisor's read of record 0076 item 24 and the read of B1 and B2; Part Q's three audits are Opus. Until `s14` is in `main` there is no `counsel` agent in this tree: call `advisor` with `model: opus` in its place.")
+r("merge `main` if it moved (S13 and S17 may have landed: S13 changes `src/vir/lower.cpp` and the lint too; conflicts in `scripts/check.sh` are the two counts, take the sum of the new cases)","`m4.7` brought to `main` (§2 step 3), which holds S13 and S17: read record 0073 items 17 and 18 before a change to `lower.cpp` (`fold_on_demand` takes a depth and the clause list's block sites now, and every loop pushes to `cx_.loop_stack` around its body)")
+i=t.index('**S13 Deeper automatic folds** (`'); j=t.index('\n\n',i)
+t=t[:i]+"""**S13: one Fable read of its whole diff is owed before M4.8** (your 1202), on or after December 28, 03:00 New York time, by a session that has one of its two Fable calls left (1401): `git diff 76b9c7b7..3cc26a41 -- src scripts include`; where to look first: `internal/notes/m4.8.md`, "From S13 session 1". Its audits so far were Opus's.
+
+**S17 Contracts that also run** (record 0008, "Amended by S17"; the page "Building annotated code with ordinary compilers"; what it leaves: `internal/notes/m8.md`, "From S17"). A session that adds a macro or a function to `cerastes.h` adds it to `cerastes_run.h` too: `scripts/test_run_contracts.py` fails otherwise. `scripts/run_contracts.py --sweep --level 1` and `--level 2` run every verified program that has a `main` with its contracts on (minutes, no Silicon): **a verified program that stops there is a mistake of that header or a wrong verification**; M4.8 and S10 can use it."""+t[j:]
+r("\"Owed by the pin move\" 1 to 21","\"Owed by the pin move\" 1 to 23")
+m=re.search(r'^- \*\*What S13 leaves\*\*.*$',s13,flags=re.M).group(0)
+r('- **What S12 leaves** (fail closed)',m+'\n- **What S12 leaves** (fail closed)')
+r('one full check: §1' if 'one full check: §1' in t else 'the full check: §1 (after it documents only).',"the full check: §1, the joint one (after it documents only). S13's, by its plan's §7: the ten approved programs verify in both modes with no written fold; every new kind of row is killed by a test or has its reason (record 0073, \"As built (S13)\"); the inverse transform is exact; Audits F, FL and U and two re-reads passed; the full check is the joint one. S17's: five items, the last the joint check.")
+q=s13[s13.index('**1210. A correct program'):].split('\n\nYour answers')[0].rstrip('\n'); q=q[:q.rindex('- **(b) No:** the exit 3 stays, listed in `m8.md`.')+len('- **(b) No:** the exit 3 stays, listed in `m8.md`.')]
+r('Your answers of 2026-12-24 (828 to 831, 839) are in',q+'\n- Until you answer, nothing changes.\n\nYour answers of 2026-12-24 (828 to 831, 839, 840; 1213 to S13, 1303 to S17) are in')
+r('"M4.7 session 7".\n' if t.endswith('"M4.7 session 7".\n') else 'XX','"M4.7 session 7", "S13 session 1" and "S17 session 1".\n') if t.count('"M4.7 session 7".\n')==1 else None
+r(" Part Q's audits are Fable's by your answer 807.","")
+r("(Fable at `xhigh`, a fresh instance per\n  round)","(a fresh instance per round; Fable for the\n  one audit a plan names, `model: opus` on the call for the others: 1401, §3)")
+r("- **Questions:** the advisor first; a question","- **Questions:** the Opus advisor first (§3), an unsound one to the owner at once; a question")
+r("- **(a) Yes, in S14 (recommended),** which works on the same function: one","- **(a) Yes (recommended);** S13 meant it for S14, which works on the same function, but S14's plan, approved since, does not name it: your yes adds it there, or gives it to S15. One")
+for k,f in (('@@AUDITJ@@','close/auditj.txt'),): r(k,open(S+f).read().rstrip('\n'))
+open(J+'internal/handoff.md','w').write(t); print(t.count('\n'),'lines')

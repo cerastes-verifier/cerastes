@@ -1,0 +1,7 @@
+# The joined tree (m4.7 + s13 + s17): what S13's and S17's sessions told (19:46Z to 19:55Z), for whoever merges
+- s17 c6804beb33: clean with both; no src/; check.sh gains the stage "run-time contracts" after "walker oracle" (102 passed, 0 failed expected). Merge s13 first, s17 last.
+- s13 f984442918 (code 3cc26a41f6): conflicts, all additive: encode.cpp (Ctx fields), selftest.cpp (include, define calls), check.sh (counts), questions.md.
+- Counts: ours 5247 / 1634, plus S13's 35 and 8: **5282 / 1642**. S13's cases: selftest_cases100.inc.
+- lower.cpp, no conflict but look by hand: `fold_on_demand` has new parameters (depth, the clause list's block sites, the words of a nested separation row) and is `fold_node` recursively: every NEW call of it on our side must pass them; an `InstRow` over a place: only a node predicate reaches the fold on demand. encode.cpp: `list_derefs` takes a `NodeAccess`; every loop pushes to `cx_.loop_stack` around its body (a new loop reader must too).
+- S13's tests beside loops: own_deep_loop_return, own_list_loop_entry_two_deep_missing, own_list_loop_backedge_two_deep_missing, own_via_loop_peek, own_via_switch_loop, own_via_switch_loop_open, own_via_loop_value_before with twins; all own_deep_* and own_via_*: about 230 results, 10 minutes at 10 jobs.
+- Proof without Silicon: every existing program: byte-identical to 3cc26a41's Viper for what S13 changed (98 + 4 programs), to ours for the rest. unnest.py --both in S13's worktree build/s13/s1/tools. The lint over the joined regeneration before the box, with build/env.sh sourced.

@@ -1,0 +1,37 @@
+# Handoff after M4.7 session 7 (2026-12-24, UTC): a list built by `push(&head, i)` in a loop, also at `*n`; questions 824 and 828 are closed, and eleven older ways a wrong program could verify were found beside them and closed; next: M4.7 session 8 (the row's last)
+
+**Who reads this:** every session, all of it, after `CLAUDE.md`. It is kept short on purpose (owner, 2026-12-04: at most 250 lines; it holds the state, the next session's first steps, the owner's steps and the open owner
+questions). Everything else is in `internal/notes/` (`internal/notes/README.md` lists the files), `internal/questions.md` (every settled question) and in git. A session adds nothing here but its own state, steps and open questions.
+
+**This file is written on the branch `m4.7`** (which holds `main` as of `0becf236`). M5b's fork half is done; its pin move comes after M4.7's session 8 (§3). **S13** (deeper automatic folds, branch `s13`) and **S17** (contracts that also run, branch `s17`) ran beside this session, each in its own worktree: read their branches' handoffs before a merge.
+
+**What session 7 gives a user:**
+- **A list built in a loop:** `push(&head, i)` with `nodes(head) && nodes_count(head) == i` in the invariant, also while the loop walks another list; the same in a function that takes the link, `fill(struct node **n, int k)`; and `nodes_count(head)` in a `CERASTES_CHECK`.
+- **Wrong verifications closed** (each verified a false `check` that clang or gcc contradicts): a `static` local that comes back as a heap block (824) or whose address left the file without a permission (828); and, all older, found by the advisor, an agent and two audits: a private function's second name through `#pragma weak`, a renamed call through `#pragma redefine_extname` (832), a structure laid out otherwise through `#pragma pack` (833), the body of a `pure` function that nothing applies (834),
+  a C `inline` function whose other definition runs (835), a `register` variable with an asm label, `#ident`, and names reserved for the compiler (836), a program's own `memmove`, which clang calls for an ordinary loop (838), and its own `abs`, `isdigit` or `toupper`, in whose place gcc and clang use the library's (839, your answer (a)).
+- **What a user may now have to change:** `static inline` for a plain C `inline` function with a body; no `#pragma pack`, `#pragma weak`, `#pragma redefine_extname` or `#ident` in his own files; no function or file-scope variable named `__x` or `_X`, and no definition of a library function that compilers call or know (`memmove`, `abs`, `isdigit`, `printf`): give yours another name; a `static` local at file scope where its address goes to a function of another file and the file also calls one that returns a permission or heap memory; and no library constant, `assert` or `errno` in the body of a `pure` function.
+
+## 1. State
+
+@@STATE@@
+
+## 2. Owner steps
+
+@@OWNER@@
+
+## 3. The next session's first steps
+
+`plan.md`'s order: **M4.7's session 8** (`.claude/plans/m4-7-sessions-6-to-8.md`, §4), M5b's pin move, S13 (running), S14, S15 at any time before M4.8 (each with a planning session first), M4.8, then S10 Security evaluation, the last of M4 (deferred, the owner, 2026-12-24): **this session's family of holes (record 0076 item 8, from question 832 on) is an input for it.** At any time: S17 (row 12, running).
+
+**M4.7 session 8: Part Q** (three commits: what a predicate says about a callback, question 740), **the slow programs' diagnosis, Part D** (the pages read as a whole, the tutorial's example of a list built in a loop, record 0076 "As built", the row's close) **and one read of B1 and B2 by Fable** (your answer 829).
+- **Start:** the plan's §0: merge `main` if it moved (S13 and S17 may have landed: S13 changes `src/vir/lower.cpp` and the lint too; conflicts in `scripts/check.sh` are the two counts, take the sum of the new cases); the frozen base and baseline (`internal/pending/m4.7/s7/tools/baseline.sh`; its tools name session 7's directory: copy and rename, also in `savereport.py`, which takes an agent's report from its transcript).
+- **Read beyond the plan's list:** record 0076 items 8, 19 and 23 as they stand; `internal/pending/m4.7/s7/auditor-report-1.md` and `-4.md` (Audits B1 and B2: what held), for the Fable read: the commits `5b447159` (B1) and @@C16@@ (B2), with the "leaves" helper of @@CS2@@ (`AddressFlow`, `src/vir/vir.cpp`), and two small things that only the orchestrator and the advisor read: `symbol_is_name` (`src/backend/encode.cpp`, 836) and `unit_occurrences` with `owed_below` (`scripts/lint_viper.py`).
+- **File record 0076 item 24 before code** (the plan's §2 has its text), after the advisor's read; the three parts and their files: `internal/pending/m4.7/s4/il-analyst-b-report-1.md`.
+- **Fable's weekly limit** resets on December 28 at 03:00 New York time; until then Opus stands in its place (829: "Yes until Fable is reset"). Part Q's audits are Fable's by your answer 807.
+- **Part D's own list,** from this session: the tutorial example can start from `doc/modules/ROOT/examples/memory/predicate_loop_reference.c`; `memory.adoc`'s "Calls that may come back" and `verifying.adoc`'s "The single-unit assumption" were edited five times in two sessions: read them as one text; the list in `internal/notes/m4.8.md`, "From M4.7 session 7", last point.
+- **The tools that let six parts land in a day:** `sidecut.sh`, `stack.sh` (a stack of commits with their record and page scripts), `land.sh` (it runs the page and path checks now), `postland.sh`, `prove.sh`, `cmptexts.py` (it normalizes every side tree's path).
+- **Traps:** `git commit -a` in a shared worktree takes other agents' files: name the paths. `run_selftests.py`, and `test_run_tests.py` whole, rebuild `build/`: only under `flock build/m4.7/build.lock`.
+
+**S13 Deeper automatic folds** (`.claude/plans/s13-deeper-folds.md`; branch `s13`): it goes without Fable by the owner's answer 1202; **one Fable read of its whole diff is owed before M4.8**, on or after December 28, 03:00 New York time, by whichever session then runs. **S17 Contracts that also run** (`.claude/plans/s17-contracts-that-also-run.md`; branch `s17`): header, tests and a page, no `src/`.
+
+**M5b's pin move** (a planning session first, after M4.7's session 8; the last part of M5b in M4's order). It starts from `internal/notes/m5b.md`: "What the pin move changes" (made again on the tree of that day), "Owed by the pin move" 1 to 21, and `internal/pending/m5b/record-drafts.md` (thirteen drafts to file). Its size as seen now: the refusal of `#pragma GCC ivdep`, the reader of the fork's events with its audit, the flags of 744, 745 and commit Q, the flips, the vlibc pin; one session, likely two, with a full check.

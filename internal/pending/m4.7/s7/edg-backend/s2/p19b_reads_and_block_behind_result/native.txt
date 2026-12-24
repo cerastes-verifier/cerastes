@@ -1,0 +1,2 @@
+gcc: exit 1: s == NULL: 0 (the check says 1)
+clang: exit 1: s == NULL: 0 (the check says 1)

@@ -1,0 +1,49 @@
+"""Assembles internal/handoff.md from close/handoff.{head,s4,s5,s6}; the check's and the machines' texts from close/{check,machines}.txt."""
+W='/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.7/'; C=W+'build/m4.7/s7/close/'
+R=lambda n: open(C+n).read().rstrip('\n')
+head,s4,s5,s6=R('handoff.head'),R('handoff.s4'),R('handoff.s5'),R('handoff.s6')
+def r(t,a,b,n=1):
+    assert t.count(a)==n,(t.count(a),a[:90]); return t.replace(a,b)
+state='''- **Git.** `m4.7` holds `main` as of `0becf236` + this session's commits (`git log --first-parent 6064d2ed..m4.7`): B1 `5b447159`, 832 `06f2e7a9`, 833 `6c6fa907`, B2 `1e33b45f`, 834 and 835 `e9ac057c`, S2 `5e4801d9`, 836 `c7b33450`, 838 `5cfea18c`, 839 '''+R('c839.txt')+'''; the rest documents. **Not pushed, not in `main`.**
+- **The full check:** '''+R('check.txt')+'''
+- **The proofs:** `internal/status.md`, the entry's "The proofs": no existing program's Viper changed; five existing files changed their outcome, each approved.
+- **CI:** nothing of this session has run there; `6064d2ed`, the tip of `origin/main`, corrects the macOS failure of the run before it. **Pins:** EDG `c8a18a5c47` (on GitHub), Silicon `6b540aa45e`, vlibc `3e4d20f`.
+- **The EDG fork:** `cerastes` = `9a224d16f2`, on GitHub: upstream `main` of 2026-12-23 (`6c9d69db9f`), the pin, and every fork rule M5b owed (sessions 1 to 3). **No session pins this tip before M5b's pin move** (`internal/notes/m5b.md`, "Owed by the pin move" 1, 14 and 15: unsound without them). The clone is `/home/matt/Documents/cerastes/edg-compiler` (`~/Documents/compiler` links to it; its own checkout is yours); remotes `cerastes-verifier`, `origin` (the fork), `edgcpp` (upstream, push address disabled).
+- **vlibc:** five new functions (`abs`, `labs`, `llabs`, `strncpy`, `strncmp`) wait on vlibc's branch `more-functions` (`3d992b4`, worktree `/home/matt/Documents/cerastes/vlibc-more`) and cerastes's branch `vlibc-more` (`1362c7eb`); **the two land together, with the pin move** (your 1028; `internal/notes/m5b.md`, "Owed by the pin move" 19).
+- **Machines.** '''+R('machines.txt')
+owner='''1. **Bring `m4.7` into `main` and push** when you like (it holds `main` as of `0becf236`: a fast-forward, unless S13 or S17 landed first): `git -C /home/matt/Documents/cerastes/cerastes merge --ff-only m4.7`, then `git -C /home/matt/Documents/cerastes/cerastes push origin main`. The branches `s13` and `s17` run beside it: whichever lands second merges the first (the two counts in `scripts/check.sh` add up; `src/viper/selftest.cpp`'s include list; `src/vir/lower.cpp` with S13).
+2. **Answer 837** (§8) before session 8 if you want its form there; without an answer it stays M8.
+3. **Start session 8** in the worktree `m4.7`: `claude --agent orchestrator --model opus --effort xhigh`, first message "M4.7 session 8". One read in it is Fable's (your 829): from December 28, 03:00 New York time.
+4. **Review when you like,** in `internal/questions.md`, "M4.7 session 7": **833, 835 and 836 can refuse ordinary code** (every `#pragma pack` in your own files; a C `inline` function with a body and without `static`; a function named `__x`). Each closes a wrong verification, so the choice is a narrower rule: for 833 the literal forms that gcc, clang and the front end read alike (M8, needs a scan of the source text), for 835 `extern inline` (sound, M8). Beside them 832, 834 and 838; **839 was read as "refused under the standard name, a `vlibc_` twin beside it"**: `vlibc_abs`, `vlibc_labs` and `vlibc_llabs` land with the pin move, twins for `<ctype.h>` are asked for there (`internal/notes/m5b.md`, "Owed by the pin move" 22): say so if you meant something else; a file-private `static` helper of such a name is refused too, which the compilers leave alone: easy to narrow; 823, 825 and 827 of session 6; S13's 1204 to 1207 and S17's 1304 to 1310 (their plannings).
+5. **After M4.7's session 8, the planning of M5b's pin move** (your answer 1001), from `internal/notes/m5b.md`: it asks your word for the `expect:` lines of 16 test files and a page example, brings 744 and 745, and takes the vlibc branches with it: **please do not merge `more-functions` into vlibc's `main` before** (every worktree's check reads that clone).
+   **Two small answers of M5b's are open to change** (1031 and 1032; `internal/questions.md`, "M5b session 3"); review 1033 to 1036, 1022 to 1026, 1112 to 1118 and 802 beside them. **File** the EDG bugs upstream when you like: `internal/edg_bugs/0024` to `0034`; none blocks cerastes.
+6. **Delete when you like:** the branches `q747-main`, `q1020-main`, `q1020-m47` and `mutate-locals` (with its worktree), all in `main` (keep `m4.7`, `m5b`, `vlibc-more`, `s13`, `s17` and their worktrees); on GitHub `s16-c`, `s16-next`, `s16` if they are still there.
+7. **Question numbers:** M4.7 used up to 839; M5b has 1037 to 1049 left, S12 1119 to 1149; S13 uses 1200 on, S17 1311 on.'''
+head=r(r(head,'@@STATE@@',state),'@@OWNER@@',owner); head=r(head,'@@C16@@','`1e33b45f`'); head=r(head,'@@CS2@@','`5e4801d9`')
+s5=r(s5,'''(`cerastes_owns_block(r)`, an `owning` result) and returns such a local (question 824; your answer: close it, session 7);** an address handed out without a permission that comes back under one (828, §8);''','''XX''') if '''XX''' in s5 else s5
+import re
+i=s5.index('- **Unsound where another file breaks its contract, stated on the pages:**'); j=s5.index('\n- ',i+5)
+s5=s5[:i]+'''- **Unsound where another file breaks its contract, stated on the pages:** a `static` local handed out and seen from two files (726), also when the other file passes the local back in as an argument or to a callback, with a permission or without (P3 of record 0076, Table S3); a write of another file through an address it was given no right to; a `static const` array's address; a function typedef whose table parameter the two files spell with different element types (Audit T; `m8.md`; with 744 in the pin move). 824 and 828 are closed (session 7), 738, 821, 823 and 827 before.
+- **What reaches the linker is compared with nothing:** the forms shown to give, take or replace a name, a register or a layout unseen are refused (832, 833, 835, 836, 838, 839: ten found in one day), and nothing shows that the list is complete. The lasting answer is M8's (`m8.md`, "From M4.7 session 7").
+- **A `CERASTES_CHECK` in the body of a `pure` function that nothing applies is not proved, and the file is reported verified** (older; the page says that such a body is not checked): `m8.md`.
+- **Trusted in C++:** an `inline` function has one definition (a file that breaks the rule can run another body).'''+s5[j:]
+s5=r(s5,'`internal/notes/m8.md` and `m4.8.md` (their last blocks, "From M4.7 session 6", the newest)','`internal/notes/m8.md` and `m4.8.md` (their last blocks, "From M4.7 session 7", the newest)')
+s6=r(s6,"`internal/notes/process.md`. From M4.7 session 6 (its block there):","`internal/notes/process.md`. From M4.7 session 7 (its block there): [ask \"who else can call this, and by which name?\"]; [write a closing rule as what is accepted: three that listed what is dangerous each missed one spelling]; [a second flip in a survey can mean that the rule is wrong, not the test]; [never `git commit -a` in a shared worktree]; [look at the test server's HEAD before the start]. From M4.7 session 6:")
+s7='''## 7. Acceptance
+
+M4.7 session 7's, by its plan's §8: record 0076 item 23 filed; Commits 15 and 16 landed, Part S2 landed; the full check: §1 (after it documents only). Session 8's is in the same plan: item 24, Commits 17 to 20, record 0076 "As built", the row closed in `plan.md` and `internal/notes/done.md`, the lane `~/cerastes-m4.7/base` removed.
+'''
+s8='''## 8. Questions for the owner
+
+**837. May session 8 also build a getter over a list held by reference as a loop's measure?** Fail closed: today such a loop is refused, no wrong program verifies. It blocks nothing.
+- **The facts.** Since session 7 a loop can build a list with `push(&head, i)`. The loop that empties one, `while (head != NULL) { int v = pop(&head); ... }`, needs a measure that says the list gets shorter, `CERASTES_DECREASES(nodes_count(head))`, and that form is refused (pinned `tests/memory/negative/pred_addr_loop_reject_measure.c`); a user must carry a count in an integer beside it. The approved plan did not name the form, so it was pinned for M8. The advisor found no reason of soundness against it: a loop's
+  measure may read memory already (record 0038 item 6); that is by reading only, no spike has run it. A user will meet it soon after the tutorial's example of a list built in a loop.
+- **(a) Build it in session 8 (recommended),** for the local `head` and for `*n`: a short spike first (if it fails, the form stays refused), the reader's and the checker's refusal lifted, a lint rule, about eight tests and an audit round. Session 8 already has Part Q, a diagnosis, Part D and the Fable read, so it may need a second sitting. **Your yes covers two `expect:` lines:** `pred_addr_loop_reject_measure.c` and `pred_place_loop_reject_measure.c`, both under `tests/memory/negative/`, become accepted programs.
+- **(b) The same, and two such lists in one loop** (`push(&evens, i); push(&odds, i);`), whose rows exist for contracts since session 6. More of the same work, so the second sitting is likelier; it also changes `pred_addr_loop_reject_two_locals.c`, `pred_place_loop_reject_two_places_one_loop.c` and perhaps `pred_place_loop_reject_place_and_local.c`.
+- **(c) Leave both for M8.**
+- Until you answer, (c) stands: the `expect:` lines need your word.
+
+Your answers of 2026-12-24 (828 to 831, 839) are in `internal/questions.md`, "M4.7 session 7".
+'''
+out='\n'.join([head.rstrip('\n'),'',s4.rstrip('\n'),'',s5.rstrip('\n'),'',s6.rstrip('\n'),'',s7,s8])
+open(W+'internal/handoff.md','w').write(out.rstrip('\n')+'\n'); print(out.count('\n'),'lines')

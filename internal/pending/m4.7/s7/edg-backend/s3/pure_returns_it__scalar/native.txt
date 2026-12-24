@@ -1,0 +1,6 @@
+gcc: BUILD FAILED: /usr/bin/x86_64-linux-gnu-ld.bfd: /tmp/ccoKYY2L.o: in function `where':
+this.c:(.text+0x34): undefined reference to `idp'
+collect2: error: ld returned 1 exit status
+clang: BUILD FAILED: /usr/bin/x86_64-linux-gnu-ld.bfd: /tmp/this-c40d92.o: in function `where':
+this.c:(.text+0x2d): undefined reference to `idp'
+clang-21: error: linker command failed with exit code 1 (use -v to see invocation)
