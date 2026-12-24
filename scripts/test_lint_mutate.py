@@ -1760,6 +1760,55 @@ class S16ClassTests(unittest.TestCase):
             self.assertEqual(got, want, name)
 
 
+class LandingClassTests(unittest.TestCase):
+    """S12's classes on `testdata/returns/` (record 0038 item 9a): each class generates its mutants, each is the change its name says, and the real lint refuses every one."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "returns"
+    COUNTS = {"two_returns.vpr": {"landing-jump-swapped": 2, "landing-jump-doubled": 2, "landing-label-dropped": 3, "landing-end-dropped": 3, "landing-fall-dropped": 1, "landing-statement-added": 9},
+              "literal.vpr": {"landing-label-dropped": 1, "landing-end-dropped": 1, "landing-fall-dropped": 1, "landing-statement-added": 3, "landing-return-rows-dropped": 1},
+              "read_only.vpr": {"landing-label-dropped": 1, "landing-end-dropped": 1, "landing-fall-dropped": 1, "landing-statement-added": 3, "landing-return-rows-dropped": 1},
+              "aggregate_array_body.vpr": {"landing-label-dropped": 1, "landing-end-dropped": 1, "landing-fall-dropped": 1, "landing-statement-added": 3, "landing-exit-dropped": 1}}
+
+    def test_the_classes_and_their_counts(self):
+        self.assertEqual(sorted(lm.LANDING_CLASSES), ["landing-end-dropped", "landing-exit-dropped", "landing-fall-dropped", "landing-jump-doubled", "landing-jump-swapped", "landing-label-dropped",
+                                                      "landing-return-rows-dropped", "landing-statement-added"])
+        self.assertFalse(lm.LANDING_CLASSES & lm.LEND_CLASSES)
+        for name, want in self.COUNTS.items():
+            lines = (self.DATA / name).read_text().split("\n")
+            got: dict[str, int] = {}
+            for m in lm.generate(lines, lm.LANDING_CLASSES, "contracts"):
+                got[m.cls] = got.get(m.cls, 0) + 1
+                self.assertNotEqual(lm.apply(lines, None, m)[0], "\n".join(lines), (name, m.cls, m.desc))
+            self.assertEqual(got, want, name)
+            self.assertEqual(lm.generate(lines, lm.LANDING_CLASSES, "trusted"), [], name)
+
+    def test_what_each_class_changes(self):
+        lines = (self.DATA / "two_returns.vpr").read_text().split("\n")
+        by_class: dict[str, list] = {}
+        for m in lm.generate(lines, lm.LANDING_CLASSES, "contracts"):
+            by_class.setdefault(m.cls, []).append(m)
+        swapped = by_class["landing-jump-swapped"][0]
+        a, b = sorted(swapped.edits)
+        self.assertEqual((swapped.edits[a].strip(), swapped.edits[b].strip()), ("goto l_ret__2", "goto l_ret__1"))
+        doubled = by_class["landing-jump-doubled"][0]
+        self.assertEqual([t.strip() for t in doubled.edits.values()], ["goto l_ret__1"])
+        for cls, text in (("landing-label-dropped", "  label l_ret__1"), ("landing-end-dropped", "  goto l_end"), ("landing-fall-dropped", "  goto l_end")):
+            (n,) = by_class[cls][0].drops
+            self.assertEqual(lines[n - 1], text, cls)
+        ((after, _text, _map),) = by_class["landing-statement-added"][0].inserts
+        self.assertEqual(lines[after], "  goto l_end")
+
+    def test_the_real_lint_refuses_every_mutant(self):
+        import lint_viper as lv
+        for name in self.COUNTS:
+            lines = (self.DATA / name).read_text().split("\n")
+            map_text = (self.DATA / f"{name}.map").read_text()
+            self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "t.vpr"), [], name)
+            for m in lm.generate(lines, lm.LANDING_CLASSES, "contracts"):
+                text, mm = lm.apply(lines, map_text, m)
+                self.assertTrue(lv.lint_vpr(text, mm, "t.vpr"), (name, m.cls, m.desc))
+
+
 ZERO_SCHAR = " && (forall k: Int :: { loc(block_of(res), k) } ((0 <= k) && (k < p_n__0)) ==> (loc(block_of(res), k).d_schar && (loc(block_of(res), k).v_schar == 0)))"
 
 

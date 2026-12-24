@@ -11,7 +11,7 @@
 52	assert.failed	permission	two_exits.c	21	1	returns without owning `*p`, which its contract promises	two_exits.c:19:this is the postcondition
 53	assert.failed	permission	two_exits.c	21	1	returns without owning `*p`, which its contract promises	two_exits.c:19:this is the postcondition
 54	assert.failed	permission	two_exits.c	21	1	returns without owning `*p`, which its contract promises	two_exits.c:19:this is the postcondition
-55	assert.failed	permission	two_exits.c	21	1	promises `boxed(*p)` on return, but `*p` may point to the object that holds it	two_exits.c:19:this is the postcondition
+55	assert.failed	permission	two_exits.c	21	1	promises `boxed(*p)` on return, but `*p` may point to the object that holds it, or `boxed(*p)` is not held here	two_exits.c:19:this is the postcondition
 56	assert.failed	permission	two_exits.c	21	1	promises `boxed(*p)` on return, but this function does not hold it	two_exits.c:19:this is the postcondition
 57	assert.failed	permission	two_exits.c	21	1	promises `boxed(*p)` on return, but the pointer may be null	two_exits.c:19:this is the postcondition
 58	assert.failed	permission	two_exits.c	21	1	promises `boxed(*p)` on return, but this function does not hold the whole liveness cell of its allocation	two_exits.c:19:this is the postcondition
@@ -34,7 +34,7 @@
 94	assert.failed	permission	two_exits.c	28	10	calls `touch`, which needs to own `*p`, without owning it
 95	assert.failed	permission	two_exits.c	28	10	calls `touch`, which needs to own `*p`, without owning it
 96	assert.failed	permission	two_exits.c	28	10	calls `touch`, which needs to own `*p`, without owning it
-97	assert.failed	permission	two_exits.c	28	10	calls `touch`, which needs `boxed(*p)`, but `*p` may point to the object that holds it
+97	assert.failed	permission	two_exits.c	28	10	calls `touch`, which needs `boxed(*p)`, but `*p` may point to the object that holds it, or `boxed(*p)` is not held here
 98	assert.failed	permission	two_exits.c	28	10	calls `touch`, which needs `boxed(*p)`, which this function does not hold
 99	assert.failed	permission	two_exits.c	28	10	calls `touch`, which needs `boxed(*p)`, but the pointer may be null
 100	assert.failed	permission	two_exits.c	28	10	calls `touch`, which needs `boxed(*p)`, but this function does not hold the whole liveness cell of its allocation
@@ -48,7 +48,7 @@
 108	assert.failed	permission	two_exits.c	29	5	returns without owning `*p`, which its contract promises	two_exits.c:25:this is the postcondition
 109	assert.failed	permission	two_exits.c	29	5	returns without owning `*p`, which its contract promises	two_exits.c:25:this is the postcondition
 110	assert.failed	permission	two_exits.c	29	5	returns without owning `*p`, which its contract promises	two_exits.c:25:this is the postcondition
-111	assert.failed	permission	two_exits.c	29	5	promises `boxed(*p)` on return, but `*p` may point to the object that holds it	two_exits.c:25:this is the postcondition
+111	assert.failed	permission	two_exits.c	29	5	promises `boxed(*p)` on return, but `*p` may point to the object that holds it, or `boxed(*p)` is not held here	two_exits.c:25:this is the postcondition
 112	assert.failed	permission	two_exits.c	29	5	promises `boxed(*p)` on return, but this function does not hold it	two_exits.c:25:this is the postcondition
 113	assert.failed	permission	two_exits.c	29	5	promises `boxed(*p)` on return, but the pointer may be null	two_exits.c:25:this is the postcondition
 114	assert.failed	permission	two_exits.c	29	5	promises `boxed(*p)` on return, but this function does not hold the whole liveness cell of its allocation	two_exits.c:25:this is the postcondition
@@ -69,58 +69,58 @@
 137	invariant.not.established	overflow	two_exits.c	33	24	signed `int` subtraction may overflow
 137	invariant.not.preserved	overflow	two_exits.c	33	24	signed `int` subtraction may overflow
 138	termination.failed	termination	two_exits.c	33	3	the measure of this loop may not decrease, or may not be bounded below by zero
-141	assert.failed	permission	two_exits.c	36	7	returns without owning `*p`, which its contract promises	two_exits.c:25:this is the postcondition
-142	assert.failed	internal	two_exits.c	36	7	internal check: WF of a pointer parameter
-143	assert.failed	internal	two_exits.c	36	7	internal check: a pointer parameter points into its block
-144	assert.failed	permission	two_exits.c	36	7	returns without owning `*p`, which its contract promises	two_exits.c:25:this is the postcondition
-145	assert.failed	permission	two_exits.c	36	7	returns without owning `*p`, which its contract promises	two_exits.c:25:this is the postcondition
-146	assert.failed	permission	two_exits.c	36	7	returns without owning `*p`, which its contract promises	two_exits.c:25:this is the postcondition
-147	assert.failed	permission	two_exits.c	36	7	returns without owning `*p`, which its contract promises	two_exits.c:25:this is the postcondition
-148	assert.failed	permission	two_exits.c	36	7	returns without owning `*p`, which its contract promises	two_exits.c:25:this is the postcondition
-149	assert.failed	permission	two_exits.c	36	7	promises `boxed(*p)` on return, but `*p` may point to the object that holds it	two_exits.c:25:this is the postcondition
-150	assert.failed	permission	two_exits.c	36	7	promises `boxed(*p)` on return, but this function does not hold it	two_exits.c:25:this is the postcondition
-151	assert.failed	permission	two_exits.c	36	7	promises `boxed(*p)` on return, but the pointer may be null	two_exits.c:25:this is the postcondition
-152	assert.failed	permission	two_exits.c	36	7	promises `boxed(*p)` on return, but this function does not hold the whole liveness cell of its allocation	two_exits.c:25:this is the postcondition
-156	assert.failed	overflow	two_exits.c	38	5	signed `int` addition may overflow
-158	assert.failed	permission	two_exits.c	39	3	an iteration of this loop ends without the permission to `*p` that it began with
-159	assert.failed	permission	two_exits.c	39	3	an iteration of this loop ends without the permission to `*p` that it began with
-161	assert.failed	permission	two_exits.c	40	8	calls `touch`, which needs to own `*p`, without owning it
-162	assert.failed	permission	two_exits.c	40	8	calls `touch`, which needs to own `*p`, without owning it
-163	assert.failed	permission	two_exits.c	40	8	calls `touch`, which needs to own `*p`, without owning it
-164	assert.failed	permission	two_exits.c	40	8	calls `touch`, which needs to own `*p`, without owning it
-165	assert.failed	permission	two_exits.c	40	8	calls `touch`, which needs to own `*p`, without owning it
-166	assert.failed	uninitialized	two_exits.c	40	8	passes `p` to `touch`, whose parameter `p` needs `*p` to have a value; it may not have one here
-167	assert.failed	permission	two_exits.c	40	8	calls `touch`, which needs to own `*p`, without owning it
-168	assert.failed	permission	two_exits.c	40	8	calls `touch`, which needs to own `*p`, without owning it
-169	assert.failed	permission	two_exits.c	40	8	calls `touch`, which needs to own `*p`, without owning it
-170	assert.failed	permission	two_exits.c	40	8	calls `touch`, which needs to own `*p`, without owning it
-171	assert.failed	permission	two_exits.c	40	8	calls `touch`, which needs to own `*p`, without owning it
-172	assert.failed	permission	two_exits.c	40	8	calls `touch`, which needs `boxed(*p)`, but `*p` may point to the object that holds it
-173	assert.failed	permission	two_exits.c	40	8	calls `touch`, which needs `boxed(*p)`, which this function does not hold
-174	assert.failed	permission	two_exits.c	40	8	calls `touch`, which needs `boxed(*p)`, but the pointer may be null
-175	assert.failed	permission	two_exits.c	40	8	calls `touch`, which needs `boxed(*p)`, but this function does not hold the whole liveness cell of its allocation
-176	assert.failed	lifetime	two_exits.c	40	9	uses `p` after the object it points to may have ended
-177	call.precondition	internal	two_exits.c	40	8	internal check: Silicon's own check of the precondition of `touch`
-178	assert.failed	permission	two_exits.c	41	1	returns without owning `*p`, which its contract promises	two_exits.c:25:this is the postcondition
-179	assert.failed	internal	two_exits.c	41	1	internal check: WF of a pointer parameter
-180	assert.failed	internal	two_exits.c	41	1	internal check: a pointer parameter points into its block
-181	assert.failed	permission	two_exits.c	41	1	returns without owning `*p`, which its contract promises	two_exits.c:25:this is the postcondition
-182	assert.failed	permission	two_exits.c	41	1	returns without owning `*p`, which its contract promises	two_exits.c:25:this is the postcondition
-183	assert.failed	permission	two_exits.c	41	1	returns without owning `*p`, which its contract promises	two_exits.c:25:this is the postcondition
-184	assert.failed	permission	two_exits.c	41	1	returns without owning `*p`, which its contract promises	two_exits.c:25:this is the postcondition
-185	assert.failed	permission	two_exits.c	41	1	returns without owning `*p`, which its contract promises	two_exits.c:25:this is the postcondition
-186	assert.failed	permission	two_exits.c	41	1	promises `boxed(*p)` on return, but `*p` may point to the object that holds it	two_exits.c:25:this is the postcondition
-187	assert.failed	permission	two_exits.c	41	1	promises `boxed(*p)` on return, but this function does not hold it	two_exits.c:25:this is the postcondition
-188	assert.failed	permission	two_exits.c	41	1	promises `boxed(*p)` on return, but the pointer may be null	two_exits.c:25:this is the postcondition
-189	assert.failed	permission	two_exits.c	41	1	promises `boxed(*p)` on return, but this function does not hold the whole liveness cell of its allocation	two_exits.c:25:this is the postcondition
-192	assert.failed	leak	two_exits.c	41	1	`twice` may return while it still owns an allocation that its `ensures` does not hand back
-193	assert.failed	leak	two_exits.c	41	1	`twice` may return while it still holds a `boxed`, which owns an allocation that its `ensures` does not hand back
-198	not.wellformed	internal	two_exits.c	17	6	internal check: well-formedness of the contract of `touch (well-formedness)`
-199	not.wellformed	internal	two_exits.c	17	6	internal check: well-formedness of the contract of `touch (well-formedness)`
-200	not.wellformed	internal	two_exits.c	17	6	internal check: well-formedness of the contract of `touch (well-formedness)`
+143	assert.failed	overflow	two_exits.c	38	6	signed `int` addition may overflow
+145	assert.failed	permission	two_exits.c	39	3	an iteration of this loop ends without the permission to `*p` that it began with
+146	assert.failed	permission	two_exits.c	39	3	an iteration of this loop ends without the permission to `*p` that it began with
+148	assert.failed	permission	two_exits.c	40	8	calls `touch`, which needs to own `*p`, without owning it
+149	assert.failed	permission	two_exits.c	40	8	calls `touch`, which needs to own `*p`, without owning it
+150	assert.failed	permission	two_exits.c	40	8	calls `touch`, which needs to own `*p`, without owning it
+151	assert.failed	permission	two_exits.c	40	8	calls `touch`, which needs to own `*p`, without owning it
+152	assert.failed	permission	two_exits.c	40	8	calls `touch`, which needs to own `*p`, without owning it
+153	assert.failed	uninitialized	two_exits.c	40	8	passes `p` to `touch`, whose parameter `p` needs `*p` to have a value; it may not have one here
+154	assert.failed	permission	two_exits.c	40	8	calls `touch`, which needs to own `*p`, without owning it
+155	assert.failed	permission	two_exits.c	40	8	calls `touch`, which needs to own `*p`, without owning it
+156	assert.failed	permission	two_exits.c	40	8	calls `touch`, which needs to own `*p`, without owning it
+157	assert.failed	permission	two_exits.c	40	8	calls `touch`, which needs to own `*p`, without owning it
+158	assert.failed	permission	two_exits.c	40	8	calls `touch`, which needs to own `*p`, without owning it
+159	assert.failed	permission	two_exits.c	40	8	calls `touch`, which needs `boxed(*p)`, but `*p` may point to the object that holds it, or `boxed(*p)` is not held here
+160	assert.failed	permission	two_exits.c	40	8	calls `touch`, which needs `boxed(*p)`, which this function does not hold
+161	assert.failed	permission	two_exits.c	40	8	calls `touch`, which needs `boxed(*p)`, but the pointer may be null
+162	assert.failed	permission	two_exits.c	40	8	calls `touch`, which needs `boxed(*p)`, but this function does not hold the whole liveness cell of its allocation
+163	assert.failed	lifetime	two_exits.c	40	9	uses `p` after the object it points to may have ended
+164	call.precondition	internal	two_exits.c	40	8	internal check: Silicon's own check of the precondition of `touch`
+165	assert.failed	permission	two_exits.c	41	1	returns without owning `*p`, which its contract promises	two_exits.c:25:this is the postcondition
+166	assert.failed	internal	two_exits.c	41	1	internal check: WF of a pointer parameter
+167	assert.failed	internal	two_exits.c	41	1	internal check: a pointer parameter points into its block
+168	assert.failed	permission	two_exits.c	41	1	returns without owning `*p`, which its contract promises	two_exits.c:25:this is the postcondition
+169	assert.failed	permission	two_exits.c	41	1	returns without owning `*p`, which its contract promises	two_exits.c:25:this is the postcondition
+170	assert.failed	permission	two_exits.c	41	1	returns without owning `*p`, which its contract promises	two_exits.c:25:this is the postcondition
+171	assert.failed	permission	two_exits.c	41	1	returns without owning `*p`, which its contract promises	two_exits.c:25:this is the postcondition
+172	assert.failed	permission	two_exits.c	41	1	returns without owning `*p`, which its contract promises	two_exits.c:25:this is the postcondition
+173	assert.failed	permission	two_exits.c	41	1	promises `boxed(*p)` on return, but `*p` may point to the object that holds it, or `boxed(*p)` is not held here	two_exits.c:25:this is the postcondition
+174	assert.failed	permission	two_exits.c	41	1	promises `boxed(*p)` on return, but this function does not hold it	two_exits.c:25:this is the postcondition
+175	assert.failed	permission	two_exits.c	41	1	promises `boxed(*p)` on return, but the pointer may be null	two_exits.c:25:this is the postcondition
+176	assert.failed	permission	two_exits.c	41	1	promises `boxed(*p)` on return, but this function does not hold the whole liveness cell of its allocation	two_exits.c:25:this is the postcondition
+180	assert.failed	permission	two_exits.c	36	7	returns without owning `*p`, which its contract promises	two_exits.c:25:this is the postcondition
+181	assert.failed	internal	two_exits.c	36	7	internal check: WF of a pointer parameter
+182	assert.failed	internal	two_exits.c	36	7	internal check: a pointer parameter points into its block
+183	assert.failed	permission	two_exits.c	36	7	returns without owning `*p`, which its contract promises	two_exits.c:25:this is the postcondition
+184	assert.failed	permission	two_exits.c	36	7	returns without owning `*p`, which its contract promises	two_exits.c:25:this is the postcondition
+185	assert.failed	permission	two_exits.c	36	7	returns without owning `*p`, which its contract promises	two_exits.c:25:this is the postcondition
+186	assert.failed	permission	two_exits.c	36	7	returns without owning `*p`, which its contract promises	two_exits.c:25:this is the postcondition
+187	assert.failed	permission	two_exits.c	36	7	returns without owning `*p`, which its contract promises	two_exits.c:25:this is the postcondition
+188	assert.failed	permission	two_exits.c	36	7	promises `boxed(*p)` on return, but `*p` may point to the object that holds it, or `boxed(*p)` is not held here	two_exits.c:25:this is the postcondition
+189	assert.failed	permission	two_exits.c	36	7	promises `boxed(*p)` on return, but this function does not hold it	two_exits.c:25:this is the postcondition
+190	assert.failed	permission	two_exits.c	36	7	promises `boxed(*p)` on return, but the pointer may be null	two_exits.c:25:this is the postcondition
+191	assert.failed	permission	two_exits.c	36	7	promises `boxed(*p)` on return, but this function does not hold the whole liveness cell of its allocation	two_exits.c:25:this is the postcondition
+195	assert.failed	leak	two_exits.c	41	1	`twice` may return while it still owns an allocation that its `ensures` does not hand back
+196	assert.failed	leak	two_exits.c	41	1	`twice` may return while it still holds a `boxed`, which owns an allocation that its `ensures` does not hand back
 201	not.wellformed	internal	two_exits.c	17	6	internal check: well-formedness of the contract of `touch (well-formedness)`
-209	not.wellformed	internal	two_exits.c	23	6	internal check: well-formedness of the contract of `twice (well-formedness)`
-210	not.wellformed	internal	two_exits.c	23	6	internal check: well-formedness of the contract of `twice (well-formedness)`
-211	not.wellformed	internal	two_exits.c	23	6	internal check: well-formedness of the contract of `twice (well-formedness)`
+202	not.wellformed	internal	two_exits.c	17	6	internal check: well-formedness of the contract of `touch (well-formedness)`
+203	not.wellformed	internal	two_exits.c	17	6	internal check: well-formedness of the contract of `touch (well-formedness)`
+204	not.wellformed	internal	two_exits.c	17	6	internal check: well-formedness of the contract of `touch (well-formedness)`
 212	not.wellformed	internal	two_exits.c	23	6	internal check: well-formedness of the contract of `twice (well-formedness)`
 213	not.wellformed	internal	two_exits.c	23	6	internal check: well-formedness of the contract of `twice (well-formedness)`
+214	not.wellformed	internal	two_exits.c	23	6	internal check: well-formedness of the contract of `twice (well-formedness)`
+215	not.wellformed	internal	two_exits.c	23	6	internal check: well-formedness of the contract of `twice (well-formedness)`
+216	not.wellformed	internal	two_exits.c	23	6	internal check: well-formedness of the contract of `twice (well-formedness)`

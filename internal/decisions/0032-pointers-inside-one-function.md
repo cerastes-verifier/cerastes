@@ -200,3 +200,5 @@ object pointer types (#42, #144, #513, #167), and `int *q = v;` from a `void*` i
 *2026-10-29, amended by 0039 (M4.5b1c2): item 9 — a cell may be written inside an expression (`AssignE` on a cell, `StoreE`; 0039 item 2); item 10 — the row "a write to a cell inside an expression" is lifted.*
 
 *2026-11-11, amended by 0059 (M4.5e1a): items 3, 4 and 8 — the driver's `--diag_error` list gains EDG's #1162 and #138 in C and #175 in both modes (0059 items 2–4); an array local is always a block, whether or not the front end flags it address-taken (0059 item 2); its scope exit is a marked range row per field, the liveness row, then the `exhale` (0059 item 6).*
+
+*2026-12-23, amended by 0038's S12 amendment (item 7a): item 8 — a `return` inside a loop computes its value in the loop, then leaves the scopes and checks the postconditions in its landing after the loop, in the same order.*

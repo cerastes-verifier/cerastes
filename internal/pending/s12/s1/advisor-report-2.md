@@ -1,0 +1,49 @@
+# Advisor report 2 (S12 session 1): checkpoints before Commit L and Commit 1, questions 1116 and 1117
+
+**Verdict: Commit L: proceed. Commit 1: proceed after the changes, when conditions C1 to C9 hold. 2 questions settled (1116 NOT as recommended; 1117 as recommended, with conditions), 0 the owner's now; 1116 becomes the owner's if its measurement fails; D7 is a matter of the owner's words that I do not settle.**
+
+## Commit L: proceed
+1. note. Content checked: `refs/tmp/s12-s1-L2` = f8a4dec7, parent 78f6abca, 31 files, all under `scripts/`; no `expect:` line, golden, `src/` or `doc/`; no untagged `inhale` in the fixtures. The working tree's `scripts/` equals L2 except `scripts/check.sh` (`VIR_CASES_MIN`, Commit 1's). Cut from the ref: `check.sh`, the intent-to-add `.inc` and the tests' deletions stay out; after the cut `git diff refs/tmp/s12-s1-L2 HEAD` is empty; no Claude trailer.
+2. note. Audit L's F1 is closed: +3 -3 at `lint_viper.py:10097`, fixture and twin, re-read PASS (auditor-L2 sections 1 and 3). The fix is reached only with landings (`lint_viper.py:10027`, `if landings is not None`), so I accept the base corpus's result (13,086 and 4,890, report 2) without a rerun.
+3. should fix, at the cut. Report 4 reran `test_lint_viper` and `test_lint_mutate` only: `test_viper_tokens` and `test_lintcmp` run on the detached checkout of the assembled tree (plan 368 to 369 asks for that check anyway).
+4. should fix, by Commit 1. The battery survivor "a permission row dropped" was not run (lint-owner-report-2 section 4, inferred); T-L row 3 says "listed with what was run". One Silicon run of a Part T `lifetime` twin with that landing row dropped, or the status says "not run, inferred". If it verifies it is 1116's family (a row neither lint reads; its own twin is the guard): a line beside 1116.
+5. note. The eight `landing-*` classes of `lint_mutate.py` were read by neither audit (auditor-L "Not checked"). Tooling that admits nothing; give them to the re-read of Commit 1's lint step.
+6. 1116 does not block Commit L (below).
+
+## 1116
+- **Soundness:** no wrong program verifies: the lowering writes the row, T-U proves the move, four must-fail tests catch a drop. The lint admits unsound text here, on main too; S12 widens nothing (auditor-L "row-4 finding", [R]).
+- **Ruling: settled, as the auditor's gated form of (b), not (a).** In Commit 1's lint step, first the in-memory measurement of the narrow rule (every local whose liveness cell some exit of the method exhales is exhaled in each landing whose jump it is in scope at) over regen1's 113, the 37 moved and 38 `s12_*` self-test texts, the new tests' texts and the fixtures; no prover run. If 0 correct texts are refused and the mutants of `dangling.c` and `mutants4/` are refused: the rule lands in that step with a fixture and a dropped-exhale twin, inside the re-read. If refusals remain after one narrowing attempt: no rule in S12, which is T-L row 4's "stop": the owner's, asked at once by section 7 (text, push, 15-minute timer), default (a) = the tests and `m4.8.md` with the measured refusals, fixed by M4.8; Commit 1 does not wait past the timer. Commit L does not wait either way: no emitted text has a landing before Commit 1 (1110) and the in-place gap is main's. List as a deviation: row 4's remedy lands in Commit 1, not L.
+- **Why:** plan 263 ("blocking: a rule, or a stop if none can be written"); `auditor-L/report.md` 41 to 43: "I would take the tests in S12 and the rule only if that run shows 0 refusals; F1 shows the cost of leaving exits to the lowering alone". The brief's summary left that sentence out. A cut of a table row is not on the plan's list, so (a) outright is not mine to give (questions.md 37 to 40).
+- **The alternative:** (a) saves one lint run and about 30 lines; it leaves the plain locals of 113 programs' landings to four tests of four shapes. (c) is M4.8's.
+- **Agrees with the caller:** no.
+
+## 1117
+- **Soundness:** fails closed (the suite's lint only). But each mend widens the reader where F1 was found: a wrong mend is a new lint hole.
+- **Ruling: settled, (a) with the limit,** after the plan's own step and 1116's measurement, in this order: G2 (T-L row 1 by its words, plan 260), G1 (S12's own, `left_before` 10076), G3 only if G1's reader gives it. Each mend: positive identification only (G2: a row over an array bound in block B is admitted in a landing only when that landing's one jump stands in B after the binding); an admit fixture from the emitter's text (p10/p11; p12 to p15) and a dropped-exit twin refused for the exit's own reason; F1's table (`blockexit`, p01 to p09) and the L2 fixture's twin still refused; read by the re-read. A mend that fails one of these is reverted, not iterated, and goes to `m4.8.md` and the handoff with its programs. G2 left unmended is a deviation from T-L row 1 to list.
+- **Why:** auditor-L2 section 2 ("no evidence of closure"; "no fixture pins the admit side"); `.claude/agents/orchestrator.md` 106 to 115 (a should-fix not taken goes to the handoff with its reason).
+- **The alternative:** (b), all three noted: another session's first such test turns its check red, and G2 is something the plan says is built.
+- **Agrees with the caller:** yes, with the order and the conditions.
+
+## N1 (should fix)
+The note in `m4.8.md` is right for the rule; more is owed for the guard. As for 1116 (D6), the guard is a test: the test-mutator checks whether an existing must-fail test catches a dropped array exit at a loop `break` (`array_exit_switch_break_keep.c` is a switch's); if none, p19 (S12's shape: a `return` and a `break` in one loop) and p21 become must-fail tests in Commit 1 (new files, both modes). Name N1 in the status and in the handoff's lint notes.
+
+## Commit 1, conditional: proceed when all hold; otherwise a follow-up message to me with the failing fact
+- C1. Merge M is a commit of its own after L; the EDG submodule updated, never staged at the old pin (1010); rebuilt. (Checked: since 8ad68eb3, main changes `src/backend/encode.cpp` only under `src/` and `scripts/`; none of its 16 modified tests is in V-1 or among S12's files.)
+- C2. T-U on the merged build against `frozen/base2`: every text and map identical but V-1 (113 and 37 by the pure move, maps by renumbering), 0 refused, 0 listed. Any other difference is section 7's stop.
+- C3. The Silicon set may be skipped (settled, test mechanics; list it as a deviation from Merge M's "section 3's proofs again") only where BOTH the `.vpr` and the `.vpr.map` of the merged build are byte-identical to the text that was run on new1; everything else runs on both binaries. The same rule for the 38 self-test cases and the new and flipped tests.
+- C4. `rejections.py --base` against base2 on the merged build: no difference. The brief's list omits it; plan 345 and Merge M name it; it needs no prover.
+- C5. Self-test 0 problems; changed cases = `v2-selftest.txt` and the 38 new; `VIR_CASES_MIN` 4928 on the merged tree.
+- C6. The lint step's whole diff (9a (1), the exception gone, 1116's rule or its question, 1117's mends, finding 5's classes) re-read: PASS, blocking list empty. Then 0 refused over the merged regeneration, the self-test output and the new tests' texts (the stale `freed_in_loop` text in `new-tests/vpr` replaced); the old-shape 113 and 37 all refused by (1); the three scripts, `test_lintcmp`, the battery.
+- C7. In the staged diff against Merge M no `expect:` line changes but F1 to F3 (`git mv` staged at the cut, not before) and no golden. Today's tree holds: the only changed `expect:` lines are the three deleted files', and the three modified tests change none. The status lists the corrected predictions and the rewrite of `loop_return_frame_freed_in_loop.c` (a new program, permission@25 to @23, to pass main's lint) with its reason.
+- C8. `--check-headers`, `format.sh --check`, `build_docs.sh`, `check_doc_examples.py` on the assembled tree; the Memory page's bullet with D4's correction; `internal/encoding.md`.
+- C9. No Claude trailer. Audit A's findings 1 and 3 are in; finding 4 (silver `LoopDetector.scala` 337, "not determined") goes to `m8.md` and the handoff with the two-loop probe that settles it.
+
+## D7 and the owner's words (should fix; not mine to settle)
+Plan 111 names checkpoints before Commit 1 and before the close. The state log (75, 76) has the owner asking to limit advisor calls BY SUBAGENTS (there were none), then "No. Keep going as normal", read there as "the audits stay". If that "No" answered the orchestrator's cut as a whole, D7 stands against the owner's last word, and the owner's words win. No list makes a checkpoint a cut. Default: this call serves L and, by C1 to C9, Commit 1; the close keeps its checkpoint (I cannot check a close that does not exist), as a short message to this agent, unless the owner's words cut it. List D7 in the status either way.
+
+## Checked
+In the sources: the plan (T-L's table, Part L, the proofs, Merge M, section 7); record 0038 9a; the state log; auditor-L, auditor-L2 and auditor-A (findings, "Not checked"); lint-owner reports 2 (section 4) and 4; test-mutator report 4; briefing lint-owner-3; L2's stat, parent and the L1 to L2 lint diff; `git diff HEAD -- src/vir/lower.cpp` (+25 -4, as described); the `expect:` lines of the working tree; main's diff since the branch point.
+From the brief, unverified: the Silicon set's result, T-U's result, the rejection proof, the 260-program search, G1 to G3 and N1 beyond the auditor's report. I did not read the eight `lint_mutate.py` classes, the nine fixtures or the 37 new tests.
+
+## Needs
+Nothing before Commit L. For Commit 1: 1116's measurement (the lint-owner, in memory), the survivor's one Silicon run or its "not run" line, the N1 search by the test-mutator, and what the owner's "No" at 18:26Z answered (the orchestrator knows; I do not).

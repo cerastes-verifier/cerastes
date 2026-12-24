@@ -169,6 +169,8 @@ correctness (0013).
     deleting an `assert(…);` statement whose condition has no call, increment, assignment or comma only removes a check,
     so such a surviving mutant is in the safe-direction bucket; one with a call is not (re-audit: a callee's `ensures`
     can hold only because the callee ends the program otherwise, so deleting the call can make the program wrong).
+    From 2026-12-23 `assert` counts as the macro there only when the file includes `<assert.h>` or `<cassert>` and
+    neither declares nor defines `assert` itself (`tests/README.md`, "Typed locals in a `check`", rule 7).
 11. **Amends** 0011 items 5, 6, 7 and 10; 0012 items 3, 6, 9 and 12; 0013 items 5 and 6; 0014 items 1, 2, 3, 9 and 11
     (#546 stays suppressed: cerastes now rejects every jump past a declaration, `goto` included, item 2); and
     `internal/encoding.md` §2, §3, §7 and §8.
@@ -186,3 +188,5 @@ correctness (0013).
 *2026-10-23, amended by 0021 (M4.3b): item 6 — an `assert` condition may hold calls in guarded operands and unsequenced calls, under 0021's dependency-chain rule; side effects stay refused in it.*
 
 *2026-10-27, amended by 0030 (M4.5a, effective from M4.5d1): item 5 — the trusted table moves to vlibc's `<stdlib.h>`: a C library function's contract comes from a vlibc declaration, and `noreturn` from vlibc, not the SDK's attributes (0030 item 4).*
+
+*2026-12-23, amended by 0038's S12 amendment (items 7a and 9a): item 3 — the lint's list of gotos gains `goto l_ret__<k>`, outward and forward like the others; item 4 — the `assert false` of a `return` inside a loop of a function that does not return stands in the `return`'s landing.*

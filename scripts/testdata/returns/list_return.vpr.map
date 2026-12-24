@@ -1,0 +1,75 @@
+38	not.wellformed	internal	scripts/testdata/returns/list_return.c	16	6	internal check: well-formedness of the contract of `spin`
+39	not.wellformed	internal	scripts/testdata/returns/list_return.c	16	6	internal check: well-formedness of the contract of `spin`
+40	not.wellformed	internal	scripts/testdata/returns/list_return.c	17	5	internal check: well-formedness of the contract of `spin`
+41	not.wellformed	internal	scripts/testdata/returns/list_return.c	18	5	internal check: well-formedness of the contract of `spin`
+41	postcondition.violated	internal	scripts/testdata/returns/list_return.c	18	5	internal check: Silicon's own check of the postcondition of `spin`
+52	invariant.not.established	internal	scripts/testdata/returns/list_return.c	23	3	internal check: automatic range invariant of `i`
+52	invariant.not.preserved	internal	scripts/testdata/returns/list_return.c	23	3	internal check: automatic range invariant of `i`
+53	invariant.not.established	invariant-entry	scripts/testdata/returns/list_return.c	21	3	this loop invariant may not hold on entry
+53	invariant.not.preserved	invariant-preserved	scripts/testdata/returns/list_return.c	21	3	this loop invariant may not be preserved by an iteration
+54	invariant.not.established	overflow	scripts/testdata/returns/list_return.c	22	24	signed `int` subtraction may overflow
+54	invariant.not.preserved	overflow	scripts/testdata/returns/list_return.c	22	24	signed `int` subtraction may overflow
+55	termination.failed	termination	scripts/testdata/returns/list_return.c	22	3	the measure of this loop may not decrease, or may not be bounded below by zero
+60	assert.failed	overflow	scripts/testdata/returns/list_return.c	27	7	signed `int` addition may overflow
+63	assert.failed	permission	scripts/testdata/returns/list_return.c	29	1	returns without owning the whole allocation `s` points to, which its contract promises	scripts/testdata/returns/list_return.c:18:this is the postcondition
+64	assert.failed	internal	scripts/testdata/returns/list_return.c	29	1	returns without owning the whole allocation `s` points to, which its contract promises	scripts/testdata/returns/list_return.c:18:this is the postcondition
+65	assert.failed	permission	scripts/testdata/returns/list_return.c	29	1	returns without owning the whole allocation `s` points to, which its contract promises	scripts/testdata/returns/list_return.c:18:this is the postcondition
+66	assert.failed	permission	scripts/testdata/returns/list_return.c	29	1	returns without owning the whole allocation `s` points to, which its contract promises	scripts/testdata/returns/list_return.c:18:this is the postcondition
+67	assert.failed	internal	scripts/testdata/returns/list_return.c	29	1	the liveness cell of a block is at slot -2	scripts/testdata/returns/list_return.c:18:this is the postcondition
+68	assert.failed	permission	scripts/testdata/returns/list_return.c	29	1	returns without owning the whole allocation `s` points to, which its contract promises	scripts/testdata/returns/list_return.c:18:this is the postcondition
+69	assert.failed	internal	scripts/testdata/returns/list_return.c	29	1	the lengths of a block	scripts/testdata/returns/list_return.c:18:this is the postcondition
+70	assert.failed	permission	scripts/testdata/returns/list_return.c	29	1	returns without owning the whole allocation `s` points to, which its contract promises	scripts/testdata/returns/list_return.c:18:this is the postcondition
+71	assert.failed	uninitialized	scripts/testdata/returns/list_return.c	29	1	returns `s->head` without a value, but its contract promises the whole allocation with its contents	scripts/testdata/returns/list_return.c:18:this is the postcondition
+72	assert.failed	internal	scripts/testdata/returns/list_return.c	29	1	the range of the value under its flag	scripts/testdata/returns/list_return.c:18:this is the postcondition
+73	assert.failed	permission	scripts/testdata/returns/list_return.c	29	1	promises the list `s->head` owns on return, but it may share a block with a block site of the `ensures`	scripts/testdata/returns/list_return.c:18:this is the postcondition
+75	assert.failed	internal	scripts/testdata/returns/list_return.c	29	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+76	assert.failed	permission	scripts/testdata/returns/list_return.c	29	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+77	assert.failed	permission	scripts/testdata/returns/list_return.c	29	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+78	assert.failed	internal	scripts/testdata/returns/list_return.c	29	1	the liveness cell of a block is at slot -2
+79	assert.failed	internal	scripts/testdata/returns/list_return.c	29	1	the lengths of a block
+80	assert.failed	permission	scripts/testdata/returns/list_return.c	29	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+81	assert.failed	uninitialized	scripts/testdata/returns/list_return.c	29	1	returns `s->head->next` without a value, but its contract promises the whole allocation with its contents
+82	assert.failed	internal	scripts/testdata/returns/list_return.c	29	1	the range of the value under its flag
+83	assert.failed	permission	scripts/testdata/returns/list_return.c	29	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+84	assert.failed	uninitialized	scripts/testdata/returns/list_return.c	29	1	returns `s->head->value` without a value, but its contract promises the whole allocation with its contents
+85	assert.failed	internal	scripts/testdata/returns/list_return.c	29	1	the range of the value under its flag
+87	fold.failed	internal	scripts/testdata/returns/list_return.c	29	1	internal check: Viper's own fold of the empty list that ends the list `s->head` owns
+89	assert.failed	permission	scripts/testdata/returns/list_return.c	29	1	`spin` returns without holding the list `s->head->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+90	assert.failed	permission	scripts/testdata/returns/list_return.c	29	1	`spin` returns, but this function does not hold the whole liveness cell of the allocation the list `s->head->next` owns points to
+91	fold.failed	internal	scripts/testdata/returns/list_return.c	29	1	internal check: Viper's own fold of the list `s->head` owns
+93	assert.failed	permission	scripts/testdata/returns/list_return.c	29	1	promises the list `s->head` owns on return, but this function does not hold it	scripts/testdata/returns/list_return.c:18:this is the postcondition
+94	assert.failed	permission	scripts/testdata/returns/list_return.c	29	1	promises the list `s->head` owns on return, but this function does not hold the whole liveness cell of its allocation	scripts/testdata/returns/list_return.c:18:this is the postcondition
+98	assert.failed	permission	scripts/testdata/returns/list_return.c	25	7	returns without owning the whole allocation `s` points to, which its contract promises	scripts/testdata/returns/list_return.c:18:this is the postcondition
+99	assert.failed	internal	scripts/testdata/returns/list_return.c	25	7	returns without owning the whole allocation `s` points to, which its contract promises	scripts/testdata/returns/list_return.c:18:this is the postcondition
+100	assert.failed	permission	scripts/testdata/returns/list_return.c	25	7	returns without owning the whole allocation `s` points to, which its contract promises	scripts/testdata/returns/list_return.c:18:this is the postcondition
+101	assert.failed	permission	scripts/testdata/returns/list_return.c	25	7	returns without owning the whole allocation `s` points to, which its contract promises	scripts/testdata/returns/list_return.c:18:this is the postcondition
+102	assert.failed	internal	scripts/testdata/returns/list_return.c	25	7	the liveness cell of a block is at slot -2	scripts/testdata/returns/list_return.c:18:this is the postcondition
+103	assert.failed	permission	scripts/testdata/returns/list_return.c	25	7	returns without owning the whole allocation `s` points to, which its contract promises	scripts/testdata/returns/list_return.c:18:this is the postcondition
+104	assert.failed	internal	scripts/testdata/returns/list_return.c	25	7	the lengths of a block	scripts/testdata/returns/list_return.c:18:this is the postcondition
+105	assert.failed	permission	scripts/testdata/returns/list_return.c	25	7	returns without owning the whole allocation `s` points to, which its contract promises	scripts/testdata/returns/list_return.c:18:this is the postcondition
+106	assert.failed	uninitialized	scripts/testdata/returns/list_return.c	25	7	returns `s->head` without a value, but its contract promises the whole allocation with its contents	scripts/testdata/returns/list_return.c:18:this is the postcondition
+107	assert.failed	internal	scripts/testdata/returns/list_return.c	25	7	the range of the value under its flag	scripts/testdata/returns/list_return.c:18:this is the postcondition
+108	assert.failed	permission	scripts/testdata/returns/list_return.c	25	7	promises the list `s->head` owns on return, but it may share a block with a block site of the `ensures`	scripts/testdata/returns/list_return.c:18:this is the postcondition
+110	assert.failed	internal	scripts/testdata/returns/list_return.c	25	7	returns without owning the whole allocation `s->head` points to, which its contract promises
+111	assert.failed	permission	scripts/testdata/returns/list_return.c	25	7	returns without owning the whole allocation `s->head` points to, which its contract promises
+112	assert.failed	permission	scripts/testdata/returns/list_return.c	25	7	returns without owning the whole allocation `s->head` points to, which its contract promises
+113	assert.failed	internal	scripts/testdata/returns/list_return.c	25	7	the liveness cell of a block is at slot -2
+114	assert.failed	internal	scripts/testdata/returns/list_return.c	25	7	the lengths of a block
+115	assert.failed	permission	scripts/testdata/returns/list_return.c	25	7	returns without owning the whole allocation `s->head` points to, which its contract promises
+116	assert.failed	uninitialized	scripts/testdata/returns/list_return.c	25	7	returns `s->head->next` without a value, but its contract promises the whole allocation with its contents
+117	assert.failed	internal	scripts/testdata/returns/list_return.c	25	7	the range of the value under its flag
+118	assert.failed	permission	scripts/testdata/returns/list_return.c	25	7	returns without owning the whole allocation `s->head` points to, which its contract promises
+119	assert.failed	uninitialized	scripts/testdata/returns/list_return.c	25	7	returns `s->head->value` without a value, but its contract promises the whole allocation with its contents
+120	assert.failed	internal	scripts/testdata/returns/list_return.c	25	7	the range of the value under its flag
+122	fold.failed	internal	scripts/testdata/returns/list_return.c	25	7	internal check: Viper's own fold of the empty list that ends the list `s->head` owns
+124	assert.failed	permission	scripts/testdata/returns/list_return.c	25	7	`spin` returns without holding the list `s->head->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+125	assert.failed	permission	scripts/testdata/returns/list_return.c	25	7	`spin` returns, but this function does not hold the whole liveness cell of the allocation the list `s->head->next` owns points to
+126	fold.failed	internal	scripts/testdata/returns/list_return.c	25	7	internal check: Viper's own fold of the list `s->head` owns
+128	assert.failed	permission	scripts/testdata/returns/list_return.c	25	7	promises the list `s->head` owns on return, but this function does not hold it	scripts/testdata/returns/list_return.c:18:this is the postcondition
+129	assert.failed	permission	scripts/testdata/returns/list_return.c	25	7	promises the list `s->head` owns on return, but this function does not hold the whole liveness cell of its allocation	scripts/testdata/returns/list_return.c:18:this is the postcondition
+133	assert.failed	leak	scripts/testdata/returns/list_return.c	29	1	`spin` may return while it still owns an allocation that its `ensures` does not hand back
+134	assert.failed	leak	scripts/testdata/returns/list_return.c	29	1	`spin` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+139	not.wellformed	internal	scripts/testdata/returns/list_return.c	16	6	internal check: well-formedness of the contract of `spin (well-formedness)`
+140	not.wellformed	internal	scripts/testdata/returns/list_return.c	16	6	internal check: well-formedness of the contract of `spin (well-formedness)`
+141	not.wellformed	internal	scripts/testdata/returns/list_return.c	16	6	internal check: well-formedness of the contract of `spin (well-formedness)`
+142	not.wellformed	internal	scripts/testdata/returns/list_return.c	16	6	internal check: well-formedness of the contract of `spin (well-formedness)`

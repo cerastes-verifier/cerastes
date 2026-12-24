@@ -1,0 +1,80 @@
+30	not.wellformed	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	14	17	internal check: well-formedness of the trusted contract of the allocation of an array of `struct pt`
+31	not.wellformed	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	14	17	internal check: well-formedness of the trusted contract of the allocation of an array of `struct pt`
+31	postcondition.violated	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	14	17	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct pt`
+32	not.wellformed	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	14	17	internal check: well-formedness of the trusted contract of the allocation of an array of `struct pt`
+32	postcondition.violated	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	14	17	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct pt`
+33	not.wellformed	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	14	17	internal check: well-formedness of the trusted contract of the allocation of an array of `struct pt`
+33	postcondition.violated	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	14	17	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct pt`
+34	not.wellformed	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	14	17	internal check: well-formedness of the trusted contract of the allocation of an array of `struct pt`
+34	postcondition.violated	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	14	17	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct pt`
+35	not.wellformed	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	14	17	internal check: well-formedness of the trusted contract of the allocation of an array of `struct pt`
+35	postcondition.violated	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	14	17	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct pt`
+36	not.wellformed	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	14	17	internal check: well-formedness of the trusted contract of the allocation of an array of `struct pt`
+36	postcondition.violated	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	14	17	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct pt`
+37	not.wellformed	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	14	17	internal check: well-formedness of the trusted contract of the allocation of an array of `struct pt`
+37	postcondition.violated	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	14	17	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct pt`
+38	not.wellformed	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	14	17	internal check: well-formedness of the trusted contract of the allocation of an array of `struct pt`
+38	postcondition.violated	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	14	17	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct pt`
+39	not.wellformed	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	14	17	internal check: well-formedness of the trusted contract of the allocation of an array of `struct pt`
+39	postcondition.violated	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	14	17	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct pt`
+44	not.wellformed	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	5	6	internal check: well-formedness of the contract of `probe`
+45	not.wellformed	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	5	6	internal check: well-formedness of the contract of `probe`
+46	not.wellformed	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	6	5	internal check: well-formedness of the contract of `probe`
+47	not.wellformed	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	5	6	internal check: well-formedness of the contract of `probe`
+47	postcondition.violated	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	5	6	internal check: Silicon's own check of the postcondition of `probe`
+48	not.wellformed	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	5	6	internal check: well-formedness of the contract of `probe`
+48	postcondition.violated	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	5	6	internal check: Silicon's own check of the postcondition of `probe`
+49	not.wellformed	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	7	5	internal check: well-formedness of the contract of `probe`
+49	postcondition.violated	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	7	5	internal check: Silicon's own check of the postcondition of `probe`
+62	invariant.not.established	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	12	3	internal check: automatic range invariant of `i`
+62	invariant.not.preserved	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	12	3	internal check: automatic range invariant of `i`
+63	invariant.not.established	invariant-entry	scripts/testdata/returns/exits_dropped_label_after_return.c	10	3	this loop invariant may not hold on entry
+63	invariant.not.preserved	invariant-preserved	scripts/testdata/returns/exits_dropped_label_after_return.c	10	3	this loop invariant may not be preserved by an iteration
+64	invariant.not.established	overflow	scripts/testdata/returns/exits_dropped_label_after_return.c	11	24	signed `int` subtraction may overflow
+64	invariant.not.preserved	overflow	scripts/testdata/returns/exits_dropped_label_after_return.c	11	24	signed `int` subtraction may overflow
+65	termination.failed	termination	scripts/testdata/returns/exits_dropped_label_after_return.c	11	3	the measure of this loop may not decrease, or may not be bounded below by zero
+67	call.precondition	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	14	17	internal check: Silicon's own check of the allocation of `a`
+68	assert.failed	out-of-bounds	scripts/testdata/returns/exits_dropped_label_after_return.c	15	14	writes `a[0]`, whose index may be outside `a`
+70	assert.failed	permission	scripts/testdata/returns/exits_dropped_label_after_return.c	15	14	writes `a[0].x` without owning it: the object it points to may have ended
+73	assert.failed	out-of-bounds	scripts/testdata/returns/exits_dropped_label_after_return.c	16	21	forms `&a[0]`, whose index may be outside `a`
+78	assert.failed	out-of-bounds	scripts/testdata/returns/exits_dropped_label_after_return.c	20	19	reads `a[0]`, whose index may be outside `a`
+79	assert.failed	permission	scripts/testdata/returns/exits_dropped_label_after_return.c	20	19	reads `a[0].x` without owning it: the object it points to may have ended
+80	assert.failed	uninitialized	scripts/testdata/returns/exits_dropped_label_after_return.c	20	19	`a[0].x` may be read here before it is given a value
+81	assert.failed	overflow	scripts/testdata/returns/exits_dropped_label_after_return.c	20	13	signed `int` addition may overflow
+84	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/exits_dropped_label_after_return.c	24	5	the address of an element of `a` may still be in use when its lifetime ends
+85	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/exits_dropped_label_after_return.c	24	5	the address of an element of `a` may still be in use when its lifetime ends
+86	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/exits_dropped_label_after_return.c	24	5	the address of an element of `a` may still be in use when its lifetime ends
+87	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/exits_dropped_label_after_return.c	24	5	the address of an element of `a` may still be in use when its lifetime ends
+88	assert.failed	lifetime	scripts/testdata/returns/exits_dropped_label_after_return.c	24	5	the address of `a` may still be in use when its lifetime ends
+96	assert.failed	lifetime	scripts/testdata/returns/exits_dropped_label_after_return.c	23	14	uses `p` after the object it points to may have ended
+103	assert.failed	permission	scripts/testdata/returns/exits_dropped_label_after_return.c	26	3	returns `*r` without holding it	scripts/testdata/returns/exits_dropped_label_after_return.c:7:this is the postcondition
+105	assert.failed	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	26	3	internal check: WF of a pointer parameter
+106	assert.failed	permission	scripts/testdata/returns/exits_dropped_label_after_return.c	26	3	returns without owning `*r`, which its contract promises	scripts/testdata/returns/exits_dropped_label_after_return.c:7:this is the postcondition
+107	assert.failed	permission	scripts/testdata/returns/exits_dropped_label_after_return.c	26	3	returns without owning `*r`, which its contract promises	scripts/testdata/returns/exits_dropped_label_after_return.c:7:this is the postcondition
+108	assert.failed	permission	scripts/testdata/returns/exits_dropped_label_after_return.c	26	3	returns without owning `*r`, which its contract promises	scripts/testdata/returns/exits_dropped_label_after_return.c:7:this is the postcondition
+109	assert.failed	permission	scripts/testdata/returns/exits_dropped_label_after_return.c	26	3	returns without owning `*r`, which its contract promises	scripts/testdata/returns/exits_dropped_label_after_return.c:7:this is the postcondition
+110	assert.failed	permission	scripts/testdata/returns/exits_dropped_label_after_return.c	26	3	returns without owning `*r`, which its contract promises	scripts/testdata/returns/exits_dropped_label_after_return.c:7:this is the postcondition
+111	assert.failed	permission	scripts/testdata/returns/exits_dropped_label_after_return.c	26	3	returns without owning `*r`, which its contract promises	scripts/testdata/returns/exits_dropped_label_after_return.c:7:this is the postcondition
+112	assert.failed	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	26	3	internal check: the pointer a function returns is well-formed
+114	assert.failed	missing-return	scripts/testdata/returns/exits_dropped_label_after_return.c	27	1	control may reach the end of `probe` without returning a value
+119	assert.failed	permission	scripts/testdata/returns/exits_dropped_label_after_return.c	21	7	returns `*r` without holding it	scripts/testdata/returns/exits_dropped_label_after_return.c:7:this is the postcondition
+121	assert.failed	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	21	7	internal check: WF of a pointer parameter
+122	assert.failed	permission	scripts/testdata/returns/exits_dropped_label_after_return.c	21	7	returns without owning `*r`, which its contract promises	scripts/testdata/returns/exits_dropped_label_after_return.c:7:this is the postcondition
+123	assert.failed	permission	scripts/testdata/returns/exits_dropped_label_after_return.c	21	7	returns without owning `*r`, which its contract promises	scripts/testdata/returns/exits_dropped_label_after_return.c:7:this is the postcondition
+124	assert.failed	permission	scripts/testdata/returns/exits_dropped_label_after_return.c	21	7	returns without owning `*r`, which its contract promises	scripts/testdata/returns/exits_dropped_label_after_return.c:7:this is the postcondition
+125	assert.failed	permission	scripts/testdata/returns/exits_dropped_label_after_return.c	21	7	returns without owning `*r`, which its contract promises	scripts/testdata/returns/exits_dropped_label_after_return.c:7:this is the postcondition
+126	assert.failed	permission	scripts/testdata/returns/exits_dropped_label_after_return.c	21	7	returns without owning `*r`, which its contract promises	scripts/testdata/returns/exits_dropped_label_after_return.c:7:this is the postcondition
+127	assert.failed	permission	scripts/testdata/returns/exits_dropped_label_after_return.c	21	7	returns without owning `*r`, which its contract promises	scripts/testdata/returns/exits_dropped_label_after_return.c:7:this is the postcondition
+128	assert.failed	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	21	7	internal check: the pointer a function returns is well-formed
+133	assert.failed	permission	scripts/testdata/returns/exits_dropped_label_after_return.c	23	7	returns `*r` without holding it	scripts/testdata/returns/exits_dropped_label_after_return.c:7:this is the postcondition
+135	assert.failed	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	23	7	internal check: WF of a pointer parameter
+136	assert.failed	permission	scripts/testdata/returns/exits_dropped_label_after_return.c	23	7	returns without owning `*r`, which its contract promises	scripts/testdata/returns/exits_dropped_label_after_return.c:7:this is the postcondition
+137	assert.failed	permission	scripts/testdata/returns/exits_dropped_label_after_return.c	23	7	returns without owning `*r`, which its contract promises	scripts/testdata/returns/exits_dropped_label_after_return.c:7:this is the postcondition
+138	assert.failed	permission	scripts/testdata/returns/exits_dropped_label_after_return.c	23	7	returns without owning `*r`, which its contract promises	scripts/testdata/returns/exits_dropped_label_after_return.c:7:this is the postcondition
+139	assert.failed	permission	scripts/testdata/returns/exits_dropped_label_after_return.c	23	7	returns without owning `*r`, which its contract promises	scripts/testdata/returns/exits_dropped_label_after_return.c:7:this is the postcondition
+140	assert.failed	permission	scripts/testdata/returns/exits_dropped_label_after_return.c	23	7	returns without owning `*r`, which its contract promises	scripts/testdata/returns/exits_dropped_label_after_return.c:7:this is the postcondition
+141	assert.failed	permission	scripts/testdata/returns/exits_dropped_label_after_return.c	23	7	returns without owning `*r`, which its contract promises	scripts/testdata/returns/exits_dropped_label_after_return.c:7:this is the postcondition
+142	assert.failed	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	23	7	internal check: the pointer a function returns is well-formed
+149	not.wellformed	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	5	6	internal check: well-formedness of the contract of `probe (well-formedness)`
+150	not.wellformed	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	5	6	internal check: well-formedness of the contract of `probe (well-formedness)`
+151	not.wellformed	internal	scripts/testdata/returns/exits_dropped_label_after_return.c	5	6	internal check: well-formedness of the contract of `probe (well-formedness)`

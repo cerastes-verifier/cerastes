@@ -1,0 +1,74 @@
+30	not.wellformed	internal	scripts/testdata/returns/aggregate_array_body.c	9	13	internal check: well-formedness of the trusted contract of the allocation of an array of `pt`
+31	not.wellformed	internal	scripts/testdata/returns/aggregate_array_body.c	9	13	internal check: well-formedness of the trusted contract of the allocation of an array of `pt`
+31	postcondition.violated	internal	scripts/testdata/returns/aggregate_array_body.c	9	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pt`
+32	not.wellformed	internal	scripts/testdata/returns/aggregate_array_body.c	9	13	internal check: well-formedness of the trusted contract of the allocation of an array of `pt`
+32	postcondition.violated	internal	scripts/testdata/returns/aggregate_array_body.c	9	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pt`
+33	not.wellformed	internal	scripts/testdata/returns/aggregate_array_body.c	9	13	internal check: well-formedness of the trusted contract of the allocation of an array of `pt`
+33	postcondition.violated	internal	scripts/testdata/returns/aggregate_array_body.c	9	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pt`
+34	not.wellformed	internal	scripts/testdata/returns/aggregate_array_body.c	9	13	internal check: well-formedness of the trusted contract of the allocation of an array of `pt`
+34	postcondition.violated	internal	scripts/testdata/returns/aggregate_array_body.c	9	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pt`
+35	not.wellformed	internal	scripts/testdata/returns/aggregate_array_body.c	9	13	internal check: well-formedness of the trusted contract of the allocation of an array of `pt`
+35	postcondition.violated	internal	scripts/testdata/returns/aggregate_array_body.c	9	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pt`
+36	not.wellformed	internal	scripts/testdata/returns/aggregate_array_body.c	9	13	internal check: well-formedness of the trusted contract of the allocation of an array of `pt`
+36	postcondition.violated	internal	scripts/testdata/returns/aggregate_array_body.c	9	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pt`
+37	not.wellformed	internal	scripts/testdata/returns/aggregate_array_body.c	9	13	internal check: well-formedness of the trusted contract of the allocation of an array of `pt`
+37	postcondition.violated	internal	scripts/testdata/returns/aggregate_array_body.c	9	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pt`
+38	not.wellformed	internal	scripts/testdata/returns/aggregate_array_body.c	9	13	internal check: well-formedness of the trusted contract of the allocation of an array of `pt`
+38	postcondition.violated	internal	scripts/testdata/returns/aggregate_array_body.c	9	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pt`
+39	not.wellformed	internal	scripts/testdata/returns/aggregate_array_body.c	9	13	internal check: well-formedness of the trusted contract of the allocation of an array of `pt`
+39	postcondition.violated	internal	scripts/testdata/returns/aggregate_array_body.c	9	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pt`
+44	not.wellformed	internal	scripts/testdata/returns/aggregate_array_body.c	6	6	internal check: well-formedness of the contract of `probe`
+45	not.wellformed	internal	scripts/testdata/returns/aggregate_array_body.c	7	5	internal check: well-formedness of the contract of `probe`
+54	call.precondition	internal	scripts/testdata/returns/aggregate_array_body.c	9	13	internal check: Silicon's own check of the allocation of `a`
+55	assert.failed	out-of-bounds	scripts/testdata/returns/aggregate_array_body.c	10	10	writes `a[0]`, whose index may be outside `a`
+57	assert.failed	permission	scripts/testdata/returns/aggregate_array_body.c	10	10	writes `a[0].x` without owning it: the object it points to may have ended
+61	assert.failed[insufficient.permission]	permission	scripts/testdata/returns/aggregate_array_body.c	14	3	this loop begins without the permission to the member `x` of every element of `a`
+62	assert.failed[insufficient.permission]	permission	scripts/testdata/returns/aggregate_array_body.c	14	3	this loop begins without the permission to the member `x` of every element of `a`
+64	assert.failed[insufficient.permission]	permission	scripts/testdata/returns/aggregate_array_body.c	14	3	this loop begins without the permission to the member `y` of every element of `a`
+65	assert.failed[insufficient.permission]	permission	scripts/testdata/returns/aggregate_array_body.c	14	3	this loop begins without the permission to the member `y` of every element of `a`
+68	invariant.not.established	internal	scripts/testdata/returns/aggregate_array_body.c	12	3	internal check: automatic range invariant of `i`
+68	invariant.not.preserved	internal	scripts/testdata/returns/aggregate_array_body.c	12	3	internal check: automatic range invariant of `i`
+69	invariant.not.established	internal	scripts/testdata/returns/aggregate_array_body.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+69	invariant.not.preserved	internal	scripts/testdata/returns/aggregate_array_body.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+70	invariant.not.established	internal	scripts/testdata/returns/aggregate_array_body.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+70	invariant.not.preserved	internal	scripts/testdata/returns/aggregate_array_body.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+71	invariant.not.established	internal	scripts/testdata/returns/aggregate_array_body.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+71	invariant.not.preserved	internal	scripts/testdata/returns/aggregate_array_body.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+72	invariant.not.established	internal	scripts/testdata/returns/aggregate_array_body.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+72	invariant.not.preserved	internal	scripts/testdata/returns/aggregate_array_body.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+73	invariant.not.established	internal	scripts/testdata/returns/aggregate_array_body.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+73	invariant.not.preserved	internal	scripts/testdata/returns/aggregate_array_body.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+74	invariant.not.established	internal	scripts/testdata/returns/aggregate_array_body.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+74	invariant.not.preserved	internal	scripts/testdata/returns/aggregate_array_body.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+75	invariant.not.established	internal	scripts/testdata/returns/aggregate_array_body.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+75	invariant.not.preserved	internal	scripts/testdata/returns/aggregate_array_body.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+76	invariant.not.established	internal	scripts/testdata/returns/aggregate_array_body.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+76	invariant.not.preserved	internal	scripts/testdata/returns/aggregate_array_body.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+77	invariant.not.established	internal	scripts/testdata/returns/aggregate_array_body.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+77	invariant.not.preserved	internal	scripts/testdata/returns/aggregate_array_body.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+78	invariant.not.established	internal	scripts/testdata/returns/aggregate_array_body.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+78	invariant.not.preserved	internal	scripts/testdata/returns/aggregate_array_body.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+79	invariant.not.established	internal	scripts/testdata/returns/aggregate_array_body.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+79	invariant.not.preserved	internal	scripts/testdata/returns/aggregate_array_body.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+80	invariant.not.established	invariant-entry	scripts/testdata/returns/aggregate_array_body.c	12	3	this loop invariant may not hold on entry
+80	invariant.not.preserved	invariant-preserved	scripts/testdata/returns/aggregate_array_body.c	12	3	this loop invariant may not be preserved by an iteration
+81	invariant.not.established	overflow	scripts/testdata/returns/aggregate_array_body.c	13	24	signed `int` subtraction may overflow
+81	invariant.not.preserved	overflow	scripts/testdata/returns/aggregate_array_body.c	13	24	signed `int` subtraction may overflow
+82	termination.failed	termination	scripts/testdata/returns/aggregate_array_body.c	13	3	the measure of this loop may not decrease, or may not be bounded below by zero
+87	assert.failed	overflow	scripts/testdata/returns/aggregate_array_body.c	18	6	signed `int` addition may overflow
+89	assert.failed[insufficient.permission]	permission	scripts/testdata/returns/aggregate_array_body.c	19	3	an iteration of this loop ends without the permission to the member `x` of every element of `a` that it began with
+90	assert.failed[insufficient.permission]	permission	scripts/testdata/returns/aggregate_array_body.c	19	3	an iteration of this loop ends without the permission to the member `x` of every element of `a` that it began with
+91	assert.failed	permission	scripts/testdata/returns/aggregate_array_body.c	19	3	an iteration of this loop ends without the permission to the member `x` of every element of `a` that it began with
+92	assert.failed[insufficient.permission]	permission	scripts/testdata/returns/aggregate_array_body.c	19	3	an iteration of this loop ends without the permission to the member `y` of every element of `a` that it began with
+93	assert.failed[insufficient.permission]	permission	scripts/testdata/returns/aggregate_array_body.c	19	3	an iteration of this loop ends without the permission to the member `y` of every element of `a` that it began with
+95	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/aggregate_array_body.c	20	1	the address of an element of `a` may still be in use when its lifetime ends
+96	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/aggregate_array_body.c	20	1	the address of an element of `a` may still be in use when its lifetime ends
+97	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/aggregate_array_body.c	20	1	the address of an element of `a` may still be in use when its lifetime ends
+98	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/aggregate_array_body.c	20	1	the address of an element of `a` may still be in use when its lifetime ends
+99	assert.failed	lifetime	scripts/testdata/returns/aggregate_array_body.c	20	1	the address of `a` may still be in use when its lifetime ends
+107	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/aggregate_array_body.c	16	7	the address of an element of `a` may still be in use when its lifetime ends
+108	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/aggregate_array_body.c	16	7	the address of an element of `a` may still be in use when its lifetime ends
+109	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/aggregate_array_body.c	16	7	the address of an element of `a` may still be in use when its lifetime ends
+110	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/aggregate_array_body.c	16	7	the address of an element of `a` may still be in use when its lifetime ends
+111	assert.failed	lifetime	scripts/testdata/returns/aggregate_array_body.c	16	7	the address of `a` may still be in use when its lifetime ends
+123	not.wellformed	internal	scripts/testdata/returns/aggregate_array_body.c	6	6	internal check: well-formedness of the contract of `probe (well-formedness)`

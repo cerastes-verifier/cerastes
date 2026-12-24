@@ -1,0 +1,172 @@
+31	not.wellformed	internal	scripts/testdata/returns/two_returns.c	5	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `s`
+31	postcondition.violated	internal	scripts/testdata/returns/two_returns.c	5	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `s`
+32	not.wellformed	internal	scripts/testdata/returns/two_returns.c	5	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `s`
+32	postcondition.violated	internal	scripts/testdata/returns/two_returns.c	5	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `s`
+33	not.wellformed	internal	scripts/testdata/returns/two_returns.c	5	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `s`
+33	postcondition.violated	internal	scripts/testdata/returns/two_returns.c	5	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `s`
+34	not.wellformed	internal	scripts/testdata/returns/two_returns.c	5	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `s`
+34	postcondition.violated	internal	scripts/testdata/returns/two_returns.c	5	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `s`
+35	not.wellformed	internal	scripts/testdata/returns/two_returns.c	5	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `s`
+35	postcondition.violated	internal	scripts/testdata/returns/two_returns.c	5	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `s`
+36	not.wellformed	internal	scripts/testdata/returns/two_returns.c	5	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `s`
+36	postcondition.violated	internal	scripts/testdata/returns/two_returns.c	5	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `s`
+37	not.wellformed	internal	scripts/testdata/returns/two_returns.c	5	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `s`
+37	postcondition.violated	internal	scripts/testdata/returns/two_returns.c	5	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `s`
+42	not.wellformed	internal	scripts/testdata/returns/two_returns.c	6	5	internal check: well-formedness of the contract of `probe`
+43	not.wellformed	internal	scripts/testdata/returns/two_returns.c	6	5	internal check: well-formedness of the contract of `probe`
+44	not.wellformed	internal	scripts/testdata/returns/two_returns.c	6	5	internal check: well-formedness of the contract of `probe`
+45	not.wellformed	internal	scripts/testdata/returns/two_returns.c	7	5	internal check: well-formedness of the contract of `probe`
+46	not.wellformed	internal	scripts/testdata/returns/two_returns.c	6	5	internal check: well-formedness of the contract of `probe`
+46	postcondition.violated	internal	scripts/testdata/returns/two_returns.c	6	5	internal check: Silicon's own check of the postcondition of `probe`
+47	not.wellformed	internal	scripts/testdata/returns/two_returns.c	8	5	internal check: well-formedness of the contract of `probe`
+47	postcondition.violated	internal	scripts/testdata/returns/two_returns.c	8	5	internal check: Silicon's own check of the postcondition of `probe`
+81	call.precondition	internal	scripts/testdata/returns/two_returns.c	11	12	internal check: Silicon's own check of the allocation of `v`
+82	assert.failed	lifetime	scripts/testdata/returns/two_returns.c	10	9	uses `b` after the object it points to may have ended
+83	assert.failed	out-of-bounds	scripts/testdata/returns/two_returns.c	11	18	writes `v.a[0]`, whose index may be outside `v.a`
+85	assert.failed	permission	scripts/testdata/returns/two_returns.c	11	18	writes `v.a[0]` without owning it: a callee may have kept its object
+88	assert.failed	out-of-bounds	scripts/testdata/returns/two_returns.c	11	21	writes `v.a[1]`, whose index may be outside `v.a`
+90	assert.failed	permission	scripts/testdata/returns/two_returns.c	11	21	writes `v.a[1]` without owning it: a callee may have kept its object
+93	assert.failed	out-of-bounds	scripts/testdata/returns/two_returns.c	11	24	writes `v.a[2]`, whose index may be outside `v.a`
+95	assert.failed	permission	scripts/testdata/returns/two_returns.c	11	24	writes `v.a[2]` without owning it: a callee may have kept its object
+98	assert.failed	out-of-bounds	scripts/testdata/returns/two_returns.c	11	27	writes `v.a[3]`, whose index may be outside `v.a`
+100	assert.failed	permission	scripts/testdata/returns/two_returns.c	11	27	writes `v.a[3]` without owning it: a callee may have kept its object
+104	assert.failed	permission	scripts/testdata/returns/two_returns.c	11	31	writes `v.n` without owning it: the object it points to may have ended
+119	assert.failed[insufficient.permission]	permission	scripts/testdata/returns/two_returns.c	15	3	this loop begins without the permission to every element of `v.a`
+120	assert.failed[insufficient.permission]	permission	scripts/testdata/returns/two_returns.c	15	3	this loop begins without the permission to every element of `v.a`
+123	invariant.not.established	internal	scripts/testdata/returns/two_returns.c	13	3	internal check: automatic range invariant of `i`
+123	invariant.not.preserved	internal	scripts/testdata/returns/two_returns.c	13	3	internal check: automatic range invariant of `i`
+124	invariant.not.established	internal	scripts/testdata/returns/two_returns.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+124	invariant.not.preserved	internal	scripts/testdata/returns/two_returns.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+125	invariant.not.established	internal	scripts/testdata/returns/two_returns.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+125	invariant.not.preserved	internal	scripts/testdata/returns/two_returns.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+126	invariant.not.established	internal	scripts/testdata/returns/two_returns.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+126	invariant.not.preserved	internal	scripts/testdata/returns/two_returns.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+127	invariant.not.established	internal	scripts/testdata/returns/two_returns.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+127	invariant.not.preserved	internal	scripts/testdata/returns/two_returns.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+128	invariant.not.established	internal	scripts/testdata/returns/two_returns.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+128	invariant.not.preserved	internal	scripts/testdata/returns/two_returns.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+129	invariant.not.established	internal	scripts/testdata/returns/two_returns.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+129	invariant.not.preserved	internal	scripts/testdata/returns/two_returns.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+130	invariant.not.established	internal	scripts/testdata/returns/two_returns.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+130	invariant.not.preserved	internal	scripts/testdata/returns/two_returns.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+131	invariant.not.established	internal	scripts/testdata/returns/two_returns.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+131	invariant.not.preserved	internal	scripts/testdata/returns/two_returns.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+132	invariant.not.established	internal	scripts/testdata/returns/two_returns.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+132	invariant.not.preserved	internal	scripts/testdata/returns/two_returns.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+133	invariant.not.established	internal	scripts/testdata/returns/two_returns.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+133	invariant.not.preserved	internal	scripts/testdata/returns/two_returns.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+134	invariant.not.established	invariant-entry	scripts/testdata/returns/two_returns.c	13	3	this loop invariant may not hold on entry
+134	invariant.not.preserved	invariant-preserved	scripts/testdata/returns/two_returns.c	13	3	this loop invariant may not be preserved by an iteration
+135	invariant.not.established	overflow	scripts/testdata/returns/two_returns.c	14	24	signed `int` subtraction may overflow
+135	invariant.not.preserved	overflow	scripts/testdata/returns/two_returns.c	14	24	signed `int` subtraction may overflow
+136	termination.failed	termination	scripts/testdata/returns/two_returns.c	14	3	the measure of this loop may not decrease, or may not be bounded below by zero
+143	assert.failed	permission	scripts/testdata/returns/two_returns.c	20	15	reads `v.n` without owning it: the object it points to may have ended
+144	assert.failed	uninitialized	scripts/testdata/returns/two_returns.c	20	15	`v.n` may be read here before it is given a value
+145	assert.failed	overflow	scripts/testdata/returns/two_returns.c	20	18	signed `int` addition may overflow
+149	assert.failed	overflow	scripts/testdata/returns/two_returns.c	22	6	signed `int` addition may overflow
+151	assert.failed	permission	scripts/testdata/returns/two_returns.c	23	3	an iteration of this loop ends without the permission to `v.n` that it began with
+152	assert.failed[insufficient.permission]	permission	scripts/testdata/returns/two_returns.c	23	3	an iteration of this loop ends without the permission to `v.a` that it began with
+153	assert.failed[insufficient.permission]	permission	scripts/testdata/returns/two_returns.c	23	3	an iteration of this loop ends without the permission to `v.a` that it began with
+167	assert.failed[insufficient.permission]	permission	scripts/testdata/returns/two_returns.c	27	3	this loop begins without the permission to every element of `v.a`
+168	assert.failed[insufficient.permission]	permission	scripts/testdata/returns/two_returns.c	27	3	this loop begins without the permission to every element of `v.a`
+171	invariant.not.established	internal	scripts/testdata/returns/two_returns.c	25	3	internal check: automatic range invariant of `j`
+171	invariant.not.preserved	internal	scripts/testdata/returns/two_returns.c	25	3	internal check: automatic range invariant of `j`
+172	invariant.not.established	internal	scripts/testdata/returns/two_returns.c	25	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+172	invariant.not.preserved	internal	scripts/testdata/returns/two_returns.c	25	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+173	invariant.not.established	internal	scripts/testdata/returns/two_returns.c	25	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+173	invariant.not.preserved	internal	scripts/testdata/returns/two_returns.c	25	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+174	invariant.not.established	internal	scripts/testdata/returns/two_returns.c	25	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+174	invariant.not.preserved	internal	scripts/testdata/returns/two_returns.c	25	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+175	invariant.not.established	internal	scripts/testdata/returns/two_returns.c	25	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+175	invariant.not.preserved	internal	scripts/testdata/returns/two_returns.c	25	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+176	invariant.not.established	internal	scripts/testdata/returns/two_returns.c	25	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+176	invariant.not.preserved	internal	scripts/testdata/returns/two_returns.c	25	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+177	invariant.not.established	internal	scripts/testdata/returns/two_returns.c	25	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+177	invariant.not.preserved	internal	scripts/testdata/returns/two_returns.c	25	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+178	invariant.not.established	internal	scripts/testdata/returns/two_returns.c	25	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+178	invariant.not.preserved	internal	scripts/testdata/returns/two_returns.c	25	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+179	invariant.not.established	internal	scripts/testdata/returns/two_returns.c	25	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+179	invariant.not.preserved	internal	scripts/testdata/returns/two_returns.c	25	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+180	invariant.not.established	internal	scripts/testdata/returns/two_returns.c	25	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+180	invariant.not.preserved	internal	scripts/testdata/returns/two_returns.c	25	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+181	invariant.not.established	internal	scripts/testdata/returns/two_returns.c	25	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+181	invariant.not.preserved	internal	scripts/testdata/returns/two_returns.c	25	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+182	invariant.not.established	invariant-entry	scripts/testdata/returns/two_returns.c	25	3	this loop invariant may not hold on entry
+182	invariant.not.preserved	invariant-preserved	scripts/testdata/returns/two_returns.c	25	3	this loop invariant may not be preserved by an iteration
+183	invariant.not.established	overflow	scripts/testdata/returns/two_returns.c	26	24	signed `int` subtraction may overflow
+183	invariant.not.preserved	overflow	scripts/testdata/returns/two_returns.c	26	24	signed `int` subtraction may overflow
+184	termination.failed	termination	scripts/testdata/returns/two_returns.c	26	3	the measure of this loop may not decrease, or may not be bounded below by zero
+190	assert.failed	overflow	scripts/testdata/returns/two_returns.c	31	6	signed `int` addition may overflow
+192	assert.failed	permission	scripts/testdata/returns/two_returns.c	32	3	an iteration of this loop ends without the permission to `v.n` that it began with
+193	assert.failed[insufficient.permission]	permission	scripts/testdata/returns/two_returns.c	32	3	an iteration of this loop ends without the permission to `v.a` that it began with
+194	assert.failed[insufficient.permission]	permission	scripts/testdata/returns/two_returns.c	32	3	an iteration of this loop ends without the permission to `v.a` that it began with
+197	assert.failed	lifetime	scripts/testdata/returns/two_returns.c	33	3	the address of `v.n` may still be in use when its lifetime ends
+199	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/two_returns.c	33	3	the address of an element of `v.a` may still be in use when its lifetime ends
+200	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/two_returns.c	33	3	the address of an element of `v.a` may still be in use when its lifetime ends
+201	assert.failed	lifetime	scripts/testdata/returns/two_returns.c	33	3	the address of `v` may still be in use when its lifetime ends
+206	assert.failed	permission	scripts/testdata/returns/two_returns.c	33	3	returns without owning the whole allocation `b` points to, which its contract promises	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+207	assert.failed	internal	scripts/testdata/returns/two_returns.c	33	3	returns without owning the whole allocation `b` points to, which its contract promises	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+208	assert.failed	permission	scripts/testdata/returns/two_returns.c	33	3	returns without owning the whole allocation `b` points to, which its contract promises	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+209	assert.failed	permission	scripts/testdata/returns/two_returns.c	33	3	returns without owning the whole allocation `b` points to, which its contract promises	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+210	assert.failed	internal	scripts/testdata/returns/two_returns.c	33	3	the liveness cell of a block is at slot -2	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+211	assert.failed	permission	scripts/testdata/returns/two_returns.c	33	3	returns without owning the whole allocation `b` points to, which its contract promises	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+212	assert.failed	internal	scripts/testdata/returns/two_returns.c	33	3	the lengths of a block	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+213	assert.failed	permission	scripts/testdata/returns/two_returns.c	33	3	returns without owning the whole allocation `b` points to, which its contract promises	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+214	assert.failed	uninitialized	scripts/testdata/returns/two_returns.c	33	3	returns `*b` without a value, but its contract promises the whole allocation with its contents	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+215	assert.failed	internal	scripts/testdata/returns/two_returns.c	33	3	the range of the value under its flag	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+216	assert.failed	postcondition	scripts/testdata/returns/two_returns.c	33	3	the postcondition of `probe` may not hold	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+218	assert.failed	lifetime	scripts/testdata/returns/two_returns.c	34	1	the address of `v.n` may still be in use when its lifetime ends
+220	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/two_returns.c	34	1	the address of an element of `v.a` may still be in use when its lifetime ends
+221	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/two_returns.c	34	1	the address of an element of `v.a` may still be in use when its lifetime ends
+222	assert.failed	lifetime	scripts/testdata/returns/two_returns.c	34	1	the address of `v` may still be in use when its lifetime ends
+227	assert.failed	missing-return	scripts/testdata/returns/two_returns.c	34	1	control may reach the end of `probe` without returning a value
+230	assert.failed	lifetime	scripts/testdata/returns/two_returns.c	17	7	the address of `v.n` may still be in use when its lifetime ends
+232	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/two_returns.c	17	7	the address of an element of `v.a` may still be in use when its lifetime ends
+233	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/two_returns.c	17	7	the address of an element of `v.a` may still be in use when its lifetime ends
+234	assert.failed	lifetime	scripts/testdata/returns/two_returns.c	17	7	the address of `v` may still be in use when its lifetime ends
+239	assert.failed	permission	scripts/testdata/returns/two_returns.c	17	7	returns without owning the whole allocation `b` points to, which its contract promises	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+240	assert.failed	internal	scripts/testdata/returns/two_returns.c	17	7	returns without owning the whole allocation `b` points to, which its contract promises	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+241	assert.failed	permission	scripts/testdata/returns/two_returns.c	17	7	returns without owning the whole allocation `b` points to, which its contract promises	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+242	assert.failed	permission	scripts/testdata/returns/two_returns.c	17	7	returns without owning the whole allocation `b` points to, which its contract promises	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+243	assert.failed	internal	scripts/testdata/returns/two_returns.c	17	7	the liveness cell of a block is at slot -2	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+244	assert.failed	permission	scripts/testdata/returns/two_returns.c	17	7	returns without owning the whole allocation `b` points to, which its contract promises	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+245	assert.failed	internal	scripts/testdata/returns/two_returns.c	17	7	the lengths of a block	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+246	assert.failed	permission	scripts/testdata/returns/two_returns.c	17	7	returns without owning the whole allocation `b` points to, which its contract promises	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+247	assert.failed	uninitialized	scripts/testdata/returns/two_returns.c	17	7	returns `*b` without a value, but its contract promises the whole allocation with its contents	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+248	assert.failed	internal	scripts/testdata/returns/two_returns.c	17	7	the range of the value under its flag	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+249	assert.failed	postcondition	scripts/testdata/returns/two_returns.c	17	7	the postcondition of `probe` may not hold	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+252	assert.failed	lifetime	scripts/testdata/returns/two_returns.c	20	7	the address of `v.n` may still be in use when its lifetime ends
+254	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/two_returns.c	20	7	the address of an element of `v.a` may still be in use when its lifetime ends
+255	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/two_returns.c	20	7	the address of an element of `v.a` may still be in use when its lifetime ends
+256	assert.failed	lifetime	scripts/testdata/returns/two_returns.c	20	7	the address of `v` may still be in use when its lifetime ends
+261	assert.failed	permission	scripts/testdata/returns/two_returns.c	20	7	returns without owning the whole allocation `b` points to, which its contract promises	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+262	assert.failed	internal	scripts/testdata/returns/two_returns.c	20	7	returns without owning the whole allocation `b` points to, which its contract promises	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+263	assert.failed	permission	scripts/testdata/returns/two_returns.c	20	7	returns without owning the whole allocation `b` points to, which its contract promises	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+264	assert.failed	permission	scripts/testdata/returns/two_returns.c	20	7	returns without owning the whole allocation `b` points to, which its contract promises	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+265	assert.failed	internal	scripts/testdata/returns/two_returns.c	20	7	the liveness cell of a block is at slot -2	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+266	assert.failed	permission	scripts/testdata/returns/two_returns.c	20	7	returns without owning the whole allocation `b` points to, which its contract promises	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+267	assert.failed	internal	scripts/testdata/returns/two_returns.c	20	7	the lengths of a block	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+268	assert.failed	permission	scripts/testdata/returns/two_returns.c	20	7	returns without owning the whole allocation `b` points to, which its contract promises	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+269	assert.failed	uninitialized	scripts/testdata/returns/two_returns.c	20	7	returns `*b` without a value, but its contract promises the whole allocation with its contents	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+270	assert.failed	internal	scripts/testdata/returns/two_returns.c	20	7	the range of the value under its flag	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+271	assert.failed	postcondition	scripts/testdata/returns/two_returns.c	20	7	the postcondition of `probe` may not hold	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+274	assert.failed	lifetime	scripts/testdata/returns/two_returns.c	29	7	the address of `v.n` may still be in use when its lifetime ends
+276	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/two_returns.c	29	7	the address of an element of `v.a` may still be in use when its lifetime ends
+277	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/two_returns.c	29	7	the address of an element of `v.a` may still be in use when its lifetime ends
+278	assert.failed	lifetime	scripts/testdata/returns/two_returns.c	29	7	the address of `v` may still be in use when its lifetime ends
+283	assert.failed	permission	scripts/testdata/returns/two_returns.c	29	7	returns without owning the whole allocation `b` points to, which its contract promises	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+284	assert.failed	internal	scripts/testdata/returns/two_returns.c	29	7	returns without owning the whole allocation `b` points to, which its contract promises	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+285	assert.failed	permission	scripts/testdata/returns/two_returns.c	29	7	returns without owning the whole allocation `b` points to, which its contract promises	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+286	assert.failed	permission	scripts/testdata/returns/two_returns.c	29	7	returns without owning the whole allocation `b` points to, which its contract promises	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+287	assert.failed	internal	scripts/testdata/returns/two_returns.c	29	7	the liveness cell of a block is at slot -2	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+288	assert.failed	permission	scripts/testdata/returns/two_returns.c	29	7	returns without owning the whole allocation `b` points to, which its contract promises	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+289	assert.failed	internal	scripts/testdata/returns/two_returns.c	29	7	the lengths of a block	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+290	assert.failed	permission	scripts/testdata/returns/two_returns.c	29	7	returns without owning the whole allocation `b` points to, which its contract promises	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+291	assert.failed	uninitialized	scripts/testdata/returns/two_returns.c	29	7	returns `*b` without a value, but its contract promises the whole allocation with its contents	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+292	assert.failed	internal	scripts/testdata/returns/two_returns.c	29	7	the range of the value under its flag	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+293	assert.failed	postcondition	scripts/testdata/returns/two_returns.c	29	7	the postcondition of `probe` may not hold	scripts/testdata/returns/two_returns.c:8:this is the postcondition
+296	assert.failed	leak	scripts/testdata/returns/two_returns.c	34	1	`probe` may return while it still owns an allocation that its `ensures` does not hand back
+301	not.wellformed	internal	scripts/testdata/returns/two_returns.c	6	5	internal check: well-formedness of the contract of `probe (well-formedness)`
+302	not.wellformed	internal	scripts/testdata/returns/two_returns.c	6	5	internal check: well-formedness of the contract of `probe (well-formedness)`
+303	not.wellformed	internal	scripts/testdata/returns/two_returns.c	6	5	internal check: well-formedness of the contract of `probe (well-formedness)`
+304	not.wellformed	internal	scripts/testdata/returns/two_returns.c	6	5	internal check: well-formedness of the contract of `probe (well-formedness)`

@@ -3989,3 +3989,42 @@ program to verify through the rule): the inverse transform renumbers a self-test
 map's first column; the lint's rule says where a method's fall-through ends once it has landings; F3's twin
 keeps `*p` before the loop; the full check and the close run past the ten-hour mark by plan, with an outcome
 for a box that is not free; Merge M at the start if `main` moved; 1110 and 1111.
+
+## S12 session 1 (2026-12-23): questions 1112 to 1117 settled without the owner, for review; 1118 and three requests answered by him
+
+Each fails closed or has no soundness content for a user's verdict; the advisor's two reports: `internal/pending/s12/s1/advisor-report-1.md`, `-2.md`.
+- **1112** Does T-A's first row apply although two spellings name a local that a path did not assign (a guarded block site's `t__<n>` under a
+  false guard; `out_<n>` and `exm_L<n>__0` after an `assert false`)? *Yes* (the advisor): the first is vacuous, on the second the path has failed
+  or is infeasible; both are the texts from before. *Not taken:* a stop for the owner over two unchanged texts.
+- **1113** Does the lint admit a loop's own node variable named in a landing, as the plan's 9a said? *No* (the advisor): no row of a `return`
+  names one; a text that needs it gets its admission then (`internal/notes/m4.8.md`). *Not taken:* an admission no text needs.
+- **1114** Is a method that names a landing's label refused for a `goto l_end` inside a `while` from the lint's first commit on? *Yes* (the
+  advisor): stricter than the plan's split. *Not taken:* a half-landed method unread between the two commits.
+- **1115** Three self-test cases more than the plan's list, each with a failing twin, for the locals the moved rows assign, which none of the
+  113 changed programs exercises? *Yes* (the advisor). *Not taken:* the lowering's three `t__` paths and `out_` untested in a landing.
+- **1116** No lint rule read the scope exit of a plain local at a `return`: dropped from the emitted text, a function that hands back the address of
+  its dead local lints clean and verifies (the lowering writes the row; on `main` before S12 too). *The orchestrator recommended* tests and a note;
+  *the advisor ruled otherwise:* measure a narrow rule for landings first, and build it if it refuses no correct text. It does not (0 of the
+  corpus's landings; all 102 dropped exits refused): **built** in Commit 1's lint, beside five must-fail tests. *Not taken:* the rule for every
+  method (the whole corpus: `internal/notes/m4.8.md`); a stop for the owner.
+- **1117** Three shapes of correct programs whose landing text the lint refused (no test had one). *The advisor:* mend each at most once, and take a
+  mend that fails its audit out again. **G2 built** (an array bound in an `if` with the `return` in it). **G1 built, audited and taken out** (a
+  plain block that ends in a `return` or `continue`: the reader let two or three dropped exits lint clean together). **G3 not built** (arrays in
+  braced `switch` cases). G1 and G3 are in `internal/notes/m4.8.md`.
+- **The owner's words on the full check** (2026-12-23): "Can we do the check on the other SSH box instead of waiting several hours?" (the old computer reset five minutes into the tests: that run is
+  void); "Can we combine the full check for this and M4.7 then to avoid losing an entire day?" (`m4.7` merged into `s12`); "You can merge and push what needs to be done to handle this combined check"
+  (the EDG branch `cerastes-1021-fntype` pushed to the organization's fork); "You can merge and push main for this combination of things".
+- **1118** Does the joint check also take M5b's fixes of questions 1020 and 1021 (`q1020-m47`)? *The owner:* "Yes." *Not taken:* a check of S12 and M4.7 alone, then another merge and another full check
+  for whichever branch came second.
+- **A correction to 1111:** `return s->count;` in a loop over the list of `s` is not reported as `permission` at the read: the loop is refused
+  (`unsupported_statement`, record 0070 item 11), before S12 too. The Memory page names the assigned parameter alone.
+
+## `mutate.py` reads typed locals (2026-12-23, a side session; the owner's question 11 of 2026-10-27)
+
+No numbers are used here: three other sessions are live and number their own. Both answers were given in the planning dialog.
+
+- **Which check closes the session?** (Fail closed either way: the change is in the mutation tooling, no `src/` file and no emitted Viper changes.) **The owner: the PR tier** (`CERASTES_CHECK_BASE` at the
+  branch point) instead of `CLAUDE.md`'s full check. An exception for this session, not a change of the rule.
+- **Which model audits it?** **The owner: Opus for all rounds** (the `soundness-auditor` file says Fable; the weekly Fable meter stood at 88%).
+- *Settled on the way, fail closed:* a file that includes a header of its own, and a function that names a macro of its file, get no typed names (two mutants of `tests/annotations/lemma_own_header.c` leave the bucket);
+  `f(x);` in a nested block makes `x` unknown unless `f` can only be a function; `assert` counts as the macro only with `<assert.h>` or `<cassert>`.

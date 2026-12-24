@@ -1,0 +1,13 @@
+The joint full check of 2107d8544d (S12 + m4.7 + q1020-m47), clang4, 64 jobs, CERASTES_LONG=1, 2026-12-23 23:09Z to 2026-12-24 01:46Z: the stages, every FAIL with its reason, the last line.
+==== edg tree
+==== vlibc tree
+==== build
+==== lint
+==== edg configuration
+==== harness self-test
+==== tests
+FAIL  tests/memory/negative/pred_addr_two_alias.c [c23]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 300 seconds (--timeout)
+37152 passed, 1 failed, 12 skipped, native-ok runs: clang 7186, GCC 7186
+
+The same test alone on the same build, 01:47Z: 2 passed, 0 failed (c23, c++20; 325 s together).
