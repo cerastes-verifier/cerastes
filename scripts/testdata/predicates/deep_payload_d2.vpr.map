@@ -1,0 +1,258 @@
+40	not.wellformed	internal	deep_payload_d2.c	6	6	internal check: well-formedness of the contract of `take`
+41	not.wellformed	internal	deep_payload_d2.c	6	6	internal check: well-formedness of the contract of `take`
+42	not.wellformed	internal	deep_payload_d2.c	7	5	internal check: well-formedness of the contract of `take`
+43	not.wellformed	internal	deep_payload_d2.c	8	5	internal check: well-formedness of the contract of `take`
+43	postcondition.violated	internal	deep_payload_d2.c	8	5	internal check: Silicon's own check of the postcondition of `take`
+51	assert.failed	internal	deep_payload_d2.c	6	6	internal check: two blocks the contract of `take` owns are different
+52	assert.failed	permission	deep_payload_d2.c	10	1	returns without owning the whole allocation `s` points to, which its contract promises	deep_payload_d2.c:8:this is the postcondition
+53	assert.failed	internal	deep_payload_d2.c	10	1	returns without owning the whole allocation `s` points to, which its contract promises	deep_payload_d2.c:8:this is the postcondition
+54	assert.failed	permission	deep_payload_d2.c	10	1	returns without owning the whole allocation `s` points to, which its contract promises	deep_payload_d2.c:8:this is the postcondition
+55	assert.failed	permission	deep_payload_d2.c	10	1	returns without owning the whole allocation `s` points to, which its contract promises	deep_payload_d2.c:8:this is the postcondition
+56	assert.failed	internal	deep_payload_d2.c	10	1	the liveness cell of a block is at slot -2	deep_payload_d2.c:8:this is the postcondition
+57	assert.failed	permission	deep_payload_d2.c	10	1	returns without owning the whole allocation `s` points to, which its contract promises	deep_payload_d2.c:8:this is the postcondition
+58	assert.failed	internal	deep_payload_d2.c	10	1	the lengths of a block	deep_payload_d2.c:8:this is the postcondition
+59	assert.failed	permission	deep_payload_d2.c	10	1	returns without owning the whole allocation `s` points to, which its contract promises	deep_payload_d2.c:8:this is the postcondition
+60	assert.failed	uninitialized	deep_payload_d2.c	10	1	returns `s->entries` without a value, but its contract promises the whole allocation with its contents	deep_payload_d2.c:8:this is the postcondition
+61	assert.failed	internal	deep_payload_d2.c	10	1	the range of the value under its flag	deep_payload_d2.c:8:this is the postcondition
+62	assert.failed	permission	deep_payload_d2.c	10	1	returns without owning the whole allocation `r` points to, which its contract promises	deep_payload_d2.c:8:this is the postcondition
+63	assert.failed	internal	deep_payload_d2.c	10	1	returns without owning the whole allocation `r` points to, which its contract promises	deep_payload_d2.c:8:this is the postcondition
+64	assert.failed	permission	deep_payload_d2.c	10	1	returns without owning the whole allocation `r` points to, which its contract promises	deep_payload_d2.c:8:this is the postcondition
+65	assert.failed	permission	deep_payload_d2.c	10	1	returns without owning the whole allocation `r` points to, which its contract promises	deep_payload_d2.c:8:this is the postcondition
+66	assert.failed	internal	deep_payload_d2.c	10	1	the liveness cell of a block is at slot -2	deep_payload_d2.c:8:this is the postcondition
+67	assert.failed	permission	deep_payload_d2.c	10	1	returns without owning the whole allocation `r` points to, which its contract promises	deep_payload_d2.c:8:this is the postcondition
+68	assert.failed	internal	deep_payload_d2.c	10	1	the lengths of a block	deep_payload_d2.c:8:this is the postcondition
+69	assert.failed	permission	deep_payload_d2.c	10	1	returns without owning the whole allocation `r` points to, which its contract promises	deep_payload_d2.c:8:this is the postcondition
+70	assert.failed	uninitialized	deep_payload_d2.c	10	1	returns `r->id` without a value, but its contract promises the whole allocation with its contents	deep_payload_d2.c:8:this is the postcondition
+71	assert.failed	internal	deep_payload_d2.c	10	1	the range of the value under its flag	deep_payload_d2.c:8:this is the postcondition
+72	assert.failed	permission	deep_payload_d2.c	10	1	returns `s` and `r` as owned allocations, but they may be the same object	deep_payload_d2.c:8:this is the postcondition
+73	assert.failed	permission	deep_payload_d2.c	10	1	promises the list `s->entries` owns on return, but it may share a block with a block site of the `ensures`	deep_payload_d2.c:8:this is the postcondition
+74	assert.failed	permission	deep_payload_d2.c	10	1	promises the list `s->entries` owns on return, but it may share a block with a block site of the `ensures`	deep_payload_d2.c:8:this is the postcondition
+76	assert.failed	internal	deep_payload_d2.c	10	1	returns without owning the whole allocation `s->entries` points to, which its contract promises
+77	assert.failed	permission	deep_payload_d2.c	10	1	returns without owning the whole allocation `s->entries` points to, which its contract promises
+78	assert.failed	permission	deep_payload_d2.c	10	1	returns without owning the whole allocation `s->entries` points to, which its contract promises
+79	assert.failed	internal	deep_payload_d2.c	10	1	the liveness cell of a block is at slot -2
+80	assert.failed	internal	deep_payload_d2.c	10	1	the lengths of a block
+81	assert.failed	permission	deep_payload_d2.c	10	1	returns without owning the whole allocation `s->entries` points to, which its contract promises
+82	assert.failed	uninitialized	deep_payload_d2.c	10	1	returns `s->entries->next` without a value, but its contract promises the whole allocation with its contents
+83	assert.failed	internal	deep_payload_d2.c	10	1	the range of the value under its flag
+84	assert.failed	permission	deep_payload_d2.c	10	1	returns without owning the whole allocation `s->entries` points to, which its contract promises
+85	assert.failed	uninitialized	deep_payload_d2.c	10	1	returns `s->entries->rec` without a value, but its contract promises the whole allocation with its contents
+86	assert.failed	internal	deep_payload_d2.c	10	1	the range of the value under its flag
+88	fold.failed	internal	deep_payload_d2.c	10	1	internal check: Viper's own fold of the empty list that ends the list `s->entries` owns
+90	assert.failed	permission	deep_payload_d2.c	10	1	`take` returns without holding the list `s->entries->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+91	assert.failed	permission	deep_payload_d2.c	10	1	`take` returns, but this function does not hold the whole liveness cell of the allocation the list `s->entries->next` owns points to
+92	assert.failed	internal	deep_payload_d2.c	10	1	returns without owning the whole allocation `s->entries->rec` points to, which its contract promises
+93	assert.failed	permission	deep_payload_d2.c	10	1	returns without owning the whole allocation `s->entries->rec` points to, which its contract promises
+94	assert.failed	permission	deep_payload_d2.c	10	1	returns without owning the whole allocation `s->entries->rec` points to, which its contract promises
+95	assert.failed	internal	deep_payload_d2.c	10	1	the liveness cell of a block is at slot -2
+96	assert.failed	permission	deep_payload_d2.c	10	1	returns without owning the whole allocation `s->entries->rec` points to, which its contract promises
+97	assert.failed	internal	deep_payload_d2.c	10	1	the lengths of a block
+98	assert.failed	permission	deep_payload_d2.c	10	1	returns without owning the whole allocation `s->entries->rec` points to, which its contract promises
+99	assert.failed	uninitialized	deep_payload_d2.c	10	1	returns `s->entries->rec->id` without a value, but its contract promises the whole allocation with its contents
+100	assert.failed	internal	deep_payload_d2.c	10	1	the range of the value under its flag
+101	fold.failed	internal	deep_payload_d2.c	10	1	internal check: Viper's own fold of the list `s->entries` owns
+103	assert.failed	permission	deep_payload_d2.c	10	1	promises the list `s->entries` owns on return, but this function does not hold it	deep_payload_d2.c:8:this is the postcondition
+104	assert.failed	permission	deep_payload_d2.c	10	1	promises the list `s->entries` owns on return, but this function does not hold the whole liveness cell of its allocation	deep_payload_d2.c:8:this is the postcondition
+107	assert.failed	leak	deep_payload_d2.c	10	1	`take` may return while it still owns an allocation that its `ensures` does not hand back
+108	assert.failed	leak	deep_payload_d2.c	10	1	`take` may return while it still owns a list of `struct entry`, which its `ensures` does not hand back
+113	not.wellformed	internal	deep_payload_d2.c	11	6	internal check: well-formedness of the contract of `fresh`
+114	not.wellformed	internal	deep_payload_d2.c	11	6	internal check: well-formedness of the contract of `fresh`
+115	not.wellformed	internal	deep_payload_d2.c	12	5	internal check: well-formedness of the contract of `fresh`
+116	not.wellformed	internal	deep_payload_d2.c	13	5	internal check: well-formedness of the contract of `fresh`
+116	postcondition.violated	internal	deep_payload_d2.c	13	5	internal check: Silicon's own check of the postcondition of `fresh`
+131	assert.failed	internal	deep_payload_d2.c	11	6	internal check: two blocks the contract of `fresh` owns are different
+132	assert.failed	null-dereference	deep_payload_d2.c	15	22	dereferences `s`, which may be null
+133	assert.failed	permission	deep_payload_d2.c	15	22	reads `s->entries` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+134	assert.failed	uninitialized	deep_payload_d2.c	15	22	`s->entries` may be read here before it is given a value
+136	assert.failed	lifetime	deep_payload_d2.c	15	22	uses `s->entries` after the object it points to may have ended
+139	unfold.failed	internal	deep_payload_d2.c	16	19	internal check: Viper's own unfold of the list `h` owns
+141	assert.failed	null-dereference	deep_payload_d2.c	16	22	dereferences `h`, which may be null
+142	assert.failed	permission	deep_payload_d2.c	16	22	reads `h->next` without owning it: the object it points to may have ended, or `h` may be one past the end of its object
+143	assert.failed	uninitialized	deep_payload_d2.c	16	22	`h->next` may be read here before it is given a value
+145	assert.failed	lifetime	deep_payload_d2.c	16	22	uses `h->next` after the object it points to may have ended
+147	assert.failed	lifetime	deep_payload_d2.c	17	7	uses `m` after the object it points to may have ended
+149	call.precondition	internal	deep_payload_d2.c	17	25	internal check: Silicon's own check of the precondition of `abort`
+152	unfold.failed	internal	deep_payload_d2.c	18	20	internal check: Viper's own unfold of the list `m` owns
+154	assert.failed	null-dereference	deep_payload_d2.c	18	23	dereferences `m`, which may be null
+155	assert.failed	permission	deep_payload_d2.c	18	23	reads `m->rec` without owning it: the object it points to may have ended, or `m` may be one past the end of its object
+156	assert.failed	uninitialized	deep_payload_d2.c	18	23	`m->rec` may be read here before it is given a value
+158	assert.failed	lifetime	deep_payload_d2.c	18	23	uses `m->rec` after the object it points to may have ended
+160	assert.failed	lifetime	deep_payload_d2.c	19	7	uses `r` after the object it points to may have ended
+162	call.precondition	internal	deep_payload_d2.c	19	25	internal check: Silicon's own check of the precondition of `abort`
+164	assert.failed	null-dereference	deep_payload_d2.c	20	9	dereferences `r`, which may be null
+166	assert.failed	permission	deep_payload_d2.c	20	9	writes `r->id` without owning it: the object it points to may have ended, or `r` may be one past the end of its object
+169	assert.failed	permission	deep_payload_d2.c	21	7	passes `s`, which may point outside the structures this function holds
+170	assert.failed	permission	deep_payload_d2.c	21	7	passes `x`, which may point outside the structures this function holds
+171	assert.failed	permission	deep_payload_d2.c	21	7	passes `s` and `x` to `take`, which needs to own the whole allocation of both, but they may be the same object
+172	assert.failed	permission	deep_payload_d2.c	21	7	calls `take`, which needs to own the whole allocation `s` points to, without owning it
+173	assert.failed	internal	deep_payload_d2.c	21	7	calls `take`, which needs to own the whole allocation `s` points to, without owning it
+174	assert.failed	permission	deep_payload_d2.c	21	7	calls `take`, which needs to own the whole allocation `s` points to, without owning it
+175	assert.failed	permission	deep_payload_d2.c	21	7	calls `take`, which needs to own the whole allocation `s` points to, without owning it
+176	assert.failed	internal	deep_payload_d2.c	21	7	the liveness cell of a block is at slot -2
+177	assert.failed	permission	deep_payload_d2.c	21	7	calls `take`, which needs to own the whole allocation `s` points to, without owning it
+178	assert.failed	internal	deep_payload_d2.c	21	7	the lengths of a block
+179	assert.failed	permission	deep_payload_d2.c	21	7	calls `take`, which needs to own the whole allocation `s` points to, without owning it
+180	assert.failed	uninitialized	deep_payload_d2.c	21	7	calls `take`, which needs `s->entries` to have a value; it may not have one here
+181	assert.failed	internal	deep_payload_d2.c	21	7	the range of the value under its flag
+182	assert.failed	permission	deep_payload_d2.c	21	7	calls `take`, which needs to own the whole allocation `x` points to, without owning it
+183	assert.failed	internal	deep_payload_d2.c	21	7	calls `take`, which needs to own the whole allocation `x` points to, without owning it
+184	assert.failed	permission	deep_payload_d2.c	21	7	calls `take`, which needs to own the whole allocation `x` points to, without owning it
+185	assert.failed	permission	deep_payload_d2.c	21	7	calls `take`, which needs to own the whole allocation `x` points to, without owning it
+186	assert.failed	internal	deep_payload_d2.c	21	7	the liveness cell of a block is at slot -2
+187	assert.failed	permission	deep_payload_d2.c	21	7	calls `take`, which needs to own the whole allocation `x` points to, without owning it
+188	assert.failed	internal	deep_payload_d2.c	21	7	the lengths of a block
+189	assert.failed	permission	deep_payload_d2.c	21	7	calls `take`, which needs to own the whole allocation `x` points to, without owning it
+190	assert.failed	uninitialized	deep_payload_d2.c	21	7	calls `take`, which needs `x->id` to have a value; it may not have one here
+191	assert.failed	internal	deep_payload_d2.c	21	7	the range of the value under its flag
+192	assert.failed	permission	deep_payload_d2.c	21	7	calls `take` with the list `s->entries` owns, but it may share a block with a block site of its `requires`
+193	assert.failed	permission	deep_payload_d2.c	21	7	calls `take` with the list `s->entries` owns, but it may share a block with a block site of its `requires`
+195	assert.failed	internal	deep_payload_d2.c	21	7	calls `take` without owning the whole allocation `s->entries` points to: `take` needs the list `s->entries` owns, and cerastes folds the open nodes back on demand
+196	assert.failed	permission	deep_payload_d2.c	21	7	calls `take` without owning the whole allocation `s->entries` points to: `take` needs the list `s->entries` owns, and cerastes folds the open nodes back on demand
+197	assert.failed	permission	deep_payload_d2.c	21	7	calls `take` without owning the whole allocation `s->entries` points to: `take` needs the list `s->entries` owns, and cerastes folds the open nodes back on demand
+198	assert.failed	internal	deep_payload_d2.c	21	7	the liveness cell of a block is at slot -2
+199	assert.failed	internal	deep_payload_d2.c	21	7	the lengths of a block
+200	assert.failed	permission	deep_payload_d2.c	21	7	calls `take` without owning the whole allocation `s->entries` points to: `take` needs the list `s->entries` owns, and cerastes folds the open nodes back on demand
+201	assert.failed	uninitialized	deep_payload_d2.c	21	7	calls `take`, which needs the list `s->entries` owns, while `s->entries->next` has no value
+202	assert.failed	internal	deep_payload_d2.c	21	7	the range of the value under its flag
+203	assert.failed	permission	deep_payload_d2.c	21	7	calls `take` without owning the whole allocation `s->entries` points to: `take` needs the list `s->entries` owns, and cerastes folds the open nodes back on demand
+204	assert.failed	uninitialized	deep_payload_d2.c	21	7	calls `take`, which needs the list `s->entries` owns, while `s->entries->rec` has no value
+205	assert.failed	internal	deep_payload_d2.c	21	7	the range of the value under its flag
+207	fold.failed	internal	deep_payload_d2.c	21	7	internal check: Viper's own fold of the empty list that ends the list `s->entries` owns
+210	assert.failed	permission	deep_payload_d2.c	21	7	calls `take` with the list `s->entries->next` owns, but it may share a block with a block site of its `requires`
+211	assert.failed	permission	deep_payload_d2.c	21	7	calls `take` with the list `s->entries->next` owns, but it may share a block with a block site of its `requires`
+212	assert.failed	internal	deep_payload_d2.c	21	7	calls `take` without owning the whole allocation `s->entries->next` points to: `take` needs the list `s->entries` owns, and cerastes folds the open nodes back on demand
+213	assert.failed	permission	deep_payload_d2.c	21	7	calls `take` without owning the whole allocation `s->entries->next` points to: `take` needs the list `s->entries` owns, and cerastes folds the open nodes back on demand
+214	assert.failed	permission	deep_payload_d2.c	21	7	calls `take` without owning the whole allocation `s->entries->next` points to: `take` needs the list `s->entries` owns, and cerastes folds the open nodes back on demand
+215	assert.failed	internal	deep_payload_d2.c	21	7	the liveness cell of a block is at slot -2
+216	assert.failed	internal	deep_payload_d2.c	21	7	the lengths of a block
+217	assert.failed	permission	deep_payload_d2.c	21	7	calls `take` without owning the whole allocation `s->entries->next` points to: `take` needs the list `s->entries` owns, and cerastes folds the open nodes back on demand
+218	assert.failed	uninitialized	deep_payload_d2.c	21	7	calls `take`, which needs the list `s->entries` owns, while `s->entries->next->next` has no value
+219	assert.failed	internal	deep_payload_d2.c	21	7	the range of the value under its flag
+220	assert.failed	permission	deep_payload_d2.c	21	7	calls `take` without owning the whole allocation `s->entries->next` points to: `take` needs the list `s->entries` owns, and cerastes folds the open nodes back on demand
+221	assert.failed	uninitialized	deep_payload_d2.c	21	7	calls `take`, which needs the list `s->entries` owns, while `s->entries->next->rec` has no value
+222	assert.failed	internal	deep_payload_d2.c	21	7	the range of the value under its flag
+224	fold.failed	internal	deep_payload_d2.c	21	7	internal check: Viper's own fold of the empty list that ends the list `s->entries->next` owns
+226	assert.failed	permission	deep_payload_d2.c	21	7	calls `take` without holding the list `s->entries->next->next` owns: cerastes folds 2 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+227	assert.failed	permission	deep_payload_d2.c	21	7	calls `take`, but this function does not hold the whole liveness cell of the allocation the list `s->entries->next->next` owns points to
+228	assert.failed	internal	deep_payload_d2.c	21	7	calls `take` without owning the whole allocation `s->entries->next->rec` points to: `take` needs the list `s->entries` owns, and cerastes folds the open nodes back on demand
+229	assert.failed	permission	deep_payload_d2.c	21	7	calls `take` without owning the whole allocation `s->entries->next->rec` points to: `take` needs the list `s->entries` owns, and cerastes folds the open nodes back on demand
+230	assert.failed	permission	deep_payload_d2.c	21	7	calls `take` without owning the whole allocation `s->entries->next->rec` points to: `take` needs the list `s->entries` owns, and cerastes folds the open nodes back on demand
+231	assert.failed	internal	deep_payload_d2.c	21	7	the liveness cell of a block is at slot -2
+232	assert.failed	permission	deep_payload_d2.c	21	7	calls `take` without owning the whole allocation `s->entries->next->rec` points to: `take` needs the list `s->entries` owns, and cerastes folds the open nodes back on demand
+233	assert.failed	internal	deep_payload_d2.c	21	7	the lengths of a block
+234	assert.failed	permission	deep_payload_d2.c	21	7	calls `take` without owning the whole allocation `s->entries->next->rec` points to: `take` needs the list `s->entries` owns, and cerastes folds the open nodes back on demand
+235	assert.failed	uninitialized	deep_payload_d2.c	21	7	calls `take`, which needs the list `s->entries` owns, while `s->entries->next->rec->id` has no value
+236	assert.failed	internal	deep_payload_d2.c	21	7	the range of the value under its flag
+237	assert.failed	permission	deep_payload_d2.c	21	7	calls `take` with the allocation `s->entries->next->rec` points to, but it may share a block with a block site of its `requires`
+238	assert.failed	permission	deep_payload_d2.c	21	7	calls `take` with the allocation `s->entries->next->rec` points to, but it may share a block with a block site of its `requires`
+239	fold.failed	internal	deep_payload_d2.c	21	7	internal check: Viper's own fold of the list `s->entries->next` owns
+241	assert.failed	permission	deep_payload_d2.c	21	7	calls `take` without holding the list `s->entries->next` owns
+242	assert.failed	permission	deep_payload_d2.c	21	7	calls `take`, but this function does not hold the whole liveness cell of the allocation the list `s->entries->next` owns points to
+243	assert.failed	internal	deep_payload_d2.c	21	7	calls `take` without owning the whole allocation `s->entries->rec` points to: `take` needs the list `s->entries` owns, and cerastes folds the open nodes back on demand
+244	assert.failed	permission	deep_payload_d2.c	21	7	calls `take` without owning the whole allocation `s->entries->rec` points to: `take` needs the list `s->entries` owns, and cerastes folds the open nodes back on demand
+245	assert.failed	permission	deep_payload_d2.c	21	7	calls `take` without owning the whole allocation `s->entries->rec` points to: `take` needs the list `s->entries` owns, and cerastes folds the open nodes back on demand
+246	assert.failed	internal	deep_payload_d2.c	21	7	the liveness cell of a block is at slot -2
+247	assert.failed	permission	deep_payload_d2.c	21	7	calls `take` without owning the whole allocation `s->entries->rec` points to: `take` needs the list `s->entries` owns, and cerastes folds the open nodes back on demand
+248	assert.failed	internal	deep_payload_d2.c	21	7	the lengths of a block
+249	assert.failed	permission	deep_payload_d2.c	21	7	calls `take` without owning the whole allocation `s->entries->rec` points to: `take` needs the list `s->entries` owns, and cerastes folds the open nodes back on demand
+250	assert.failed	uninitialized	deep_payload_d2.c	21	7	calls `take`, which needs the list `s->entries` owns, while `s->entries->rec->id` has no value
+251	assert.failed	internal	deep_payload_d2.c	21	7	the range of the value under its flag
+252	assert.failed	permission	deep_payload_d2.c	21	7	calls `take` with the allocation `s->entries->rec` points to, but it may share a block with a block site of its `requires`
+253	assert.failed	permission	deep_payload_d2.c	21	7	calls `take` with the allocation `s->entries->rec` points to, but it may share a block with a block site of its `requires`
+254	fold.failed	internal	deep_payload_d2.c	21	7	internal check: Viper's own fold of the list `s->entries` owns
+256	assert.failed	permission	deep_payload_d2.c	21	7	calls `take`, which needs the list `s->entries` owns, which this function does not hold
+257	assert.failed	permission	deep_payload_d2.c	21	7	calls `take`, which needs the list `s->entries` owns, but this function does not hold the whole liveness cell of its allocation
+258	assert.failed	lifetime	deep_payload_d2.c	21	8	uses `s` after the object it points to may have ended
+259	assert.failed	lifetime	deep_payload_d2.c	21	11	uses `x` after the object it points to may have ended
+260	call.precondition	internal	deep_payload_d2.c	21	7	internal check: Silicon's own check of the precondition of `take`
+261	assert.failed	permission	deep_payload_d2.c	22	1	returns without owning the whole allocation `s` points to, which its contract promises	deep_payload_d2.c:13:this is the postcondition
+262	assert.failed	internal	deep_payload_d2.c	22	1	returns without owning the whole allocation `s` points to, which its contract promises	deep_payload_d2.c:13:this is the postcondition
+263	assert.failed	permission	deep_payload_d2.c	22	1	returns without owning the whole allocation `s` points to, which its contract promises	deep_payload_d2.c:13:this is the postcondition
+264	assert.failed	permission	deep_payload_d2.c	22	1	returns without owning the whole allocation `s` points to, which its contract promises	deep_payload_d2.c:13:this is the postcondition
+265	assert.failed	internal	deep_payload_d2.c	22	1	the liveness cell of a block is at slot -2	deep_payload_d2.c:13:this is the postcondition
+266	assert.failed	permission	deep_payload_d2.c	22	1	returns without owning the whole allocation `s` points to, which its contract promises	deep_payload_d2.c:13:this is the postcondition
+267	assert.failed	internal	deep_payload_d2.c	22	1	the lengths of a block	deep_payload_d2.c:13:this is the postcondition
+268	assert.failed	permission	deep_payload_d2.c	22	1	returns without owning the whole allocation `s` points to, which its contract promises	deep_payload_d2.c:13:this is the postcondition
+269	assert.failed	uninitialized	deep_payload_d2.c	22	1	returns `s->entries` without a value, but its contract promises the whole allocation with its contents	deep_payload_d2.c:13:this is the postcondition
+270	assert.failed	internal	deep_payload_d2.c	22	1	the range of the value under its flag	deep_payload_d2.c:13:this is the postcondition
+271	assert.failed	permission	deep_payload_d2.c	22	1	returns without owning the whole allocation `x` points to, which its contract promises	deep_payload_d2.c:13:this is the postcondition
+272	assert.failed	internal	deep_payload_d2.c	22	1	returns without owning the whole allocation `x` points to, which its contract promises	deep_payload_d2.c:13:this is the postcondition
+273	assert.failed	permission	deep_payload_d2.c	22	1	returns without owning the whole allocation `x` points to, which its contract promises	deep_payload_d2.c:13:this is the postcondition
+274	assert.failed	permission	deep_payload_d2.c	22	1	returns without owning the whole allocation `x` points to, which its contract promises	deep_payload_d2.c:13:this is the postcondition
+275	assert.failed	internal	deep_payload_d2.c	22	1	the liveness cell of a block is at slot -2	deep_payload_d2.c:13:this is the postcondition
+276	assert.failed	permission	deep_payload_d2.c	22	1	returns without owning the whole allocation `x` points to, which its contract promises	deep_payload_d2.c:13:this is the postcondition
+277	assert.failed	internal	deep_payload_d2.c	22	1	the lengths of a block	deep_payload_d2.c:13:this is the postcondition
+278	assert.failed	permission	deep_payload_d2.c	22	1	returns without owning the whole allocation `x` points to, which its contract promises	deep_payload_d2.c:13:this is the postcondition
+279	assert.failed	uninitialized	deep_payload_d2.c	22	1	returns `x->id` without a value, but its contract promises the whole allocation with its contents	deep_payload_d2.c:13:this is the postcondition
+280	assert.failed	internal	deep_payload_d2.c	22	1	the range of the value under its flag	deep_payload_d2.c:13:this is the postcondition
+281	assert.failed	permission	deep_payload_d2.c	22	1	returns `s` and `x` as owned allocations, but they may be the same object	deep_payload_d2.c:13:this is the postcondition
+282	assert.failed	permission	deep_payload_d2.c	22	1	promises the list `s->entries` owns on return, but it may share a block with a block site of the `ensures`	deep_payload_d2.c:13:this is the postcondition
+283	assert.failed	permission	deep_payload_d2.c	22	1	promises the list `s->entries` owns on return, but it may share a block with a block site of the `ensures`	deep_payload_d2.c:13:this is the postcondition
+285	assert.failed	internal	deep_payload_d2.c	22	1	returns without owning the whole allocation `s->entries` points to, which its contract promises
+286	assert.failed	permission	deep_payload_d2.c	22	1	returns without owning the whole allocation `s->entries` points to, which its contract promises
+287	assert.failed	permission	deep_payload_d2.c	22	1	returns without owning the whole allocation `s->entries` points to, which its contract promises
+288	assert.failed	internal	deep_payload_d2.c	22	1	the liveness cell of a block is at slot -2
+289	assert.failed	internal	deep_payload_d2.c	22	1	the lengths of a block
+290	assert.failed	permission	deep_payload_d2.c	22	1	returns without owning the whole allocation `s->entries` points to, which its contract promises
+291	assert.failed	uninitialized	deep_payload_d2.c	22	1	returns `s->entries->next` without a value, but its contract promises the whole allocation with its contents
+292	assert.failed	internal	deep_payload_d2.c	22	1	the range of the value under its flag
+293	assert.failed	permission	deep_payload_d2.c	22	1	returns without owning the whole allocation `s->entries` points to, which its contract promises
+294	assert.failed	uninitialized	deep_payload_d2.c	22	1	returns `s->entries->rec` without a value, but its contract promises the whole allocation with its contents
+295	assert.failed	internal	deep_payload_d2.c	22	1	the range of the value under its flag
+297	fold.failed	internal	deep_payload_d2.c	22	1	internal check: Viper's own fold of the empty list that ends the list `s->entries` owns
+300	assert.failed	permission	deep_payload_d2.c	22	1	promises the list `s->entries->next` owns on return, but it may share a block with a block site of the `ensures`	deep_payload_d2.c:13:this is the postcondition
+301	assert.failed	permission	deep_payload_d2.c	22	1	promises the list `s->entries->next` owns on return, but it may share a block with a block site of the `ensures`	deep_payload_d2.c:13:this is the postcondition
+302	assert.failed	internal	deep_payload_d2.c	22	1	returns without owning the whole allocation `s->entries->next` points to, which its contract promises
+303	assert.failed	permission	deep_payload_d2.c	22	1	returns without owning the whole allocation `s->entries->next` points to, which its contract promises
+304	assert.failed	permission	deep_payload_d2.c	22	1	returns without owning the whole allocation `s->entries->next` points to, which its contract promises
+305	assert.failed	internal	deep_payload_d2.c	22	1	the liveness cell of a block is at slot -2
+306	assert.failed	internal	deep_payload_d2.c	22	1	the lengths of a block
+307	assert.failed	permission	deep_payload_d2.c	22	1	returns without owning the whole allocation `s->entries->next` points to, which its contract promises
+308	assert.failed	uninitialized	deep_payload_d2.c	22	1	returns `s->entries->next->next` without a value, but its contract promises the whole allocation with its contents
+309	assert.failed	internal	deep_payload_d2.c	22	1	the range of the value under its flag
+310	assert.failed	permission	deep_payload_d2.c	22	1	returns without owning the whole allocation `s->entries->next` points to, which its contract promises
+311	assert.failed	uninitialized	deep_payload_d2.c	22	1	returns `s->entries->next->rec` without a value, but its contract promises the whole allocation with its contents
+312	assert.failed	internal	deep_payload_d2.c	22	1	the range of the value under its flag
+314	fold.failed	internal	deep_payload_d2.c	22	1	internal check: Viper's own fold of the empty list that ends the list `s->entries->next` owns
+316	assert.failed	permission	deep_payload_d2.c	22	1	`fresh` returns without holding the list `s->entries->next->next` owns: cerastes folds 2 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+317	assert.failed	permission	deep_payload_d2.c	22	1	`fresh` returns, but this function does not hold the whole liveness cell of the allocation the list `s->entries->next->next` owns points to
+318	assert.failed	internal	deep_payload_d2.c	22	1	returns without owning the whole allocation `s->entries->next->rec` points to, which its contract promises
+319	assert.failed	permission	deep_payload_d2.c	22	1	returns without owning the whole allocation `s->entries->next->rec` points to, which its contract promises
+320	assert.failed	permission	deep_payload_d2.c	22	1	returns without owning the whole allocation `s->entries->next->rec` points to, which its contract promises
+321	assert.failed	internal	deep_payload_d2.c	22	1	the liveness cell of a block is at slot -2
+322	assert.failed	permission	deep_payload_d2.c	22	1	returns without owning the whole allocation `s->entries->next->rec` points to, which its contract promises
+323	assert.failed	internal	deep_payload_d2.c	22	1	the lengths of a block
+324	assert.failed	permission	deep_payload_d2.c	22	1	returns without owning the whole allocation `s->entries->next->rec` points to, which its contract promises
+325	assert.failed	uninitialized	deep_payload_d2.c	22	1	returns `s->entries->next->rec->id` without a value, but its contract promises the whole allocation with its contents
+326	assert.failed	internal	deep_payload_d2.c	22	1	the range of the value under its flag
+327	assert.failed	permission	deep_payload_d2.c	22	1	promises the allocation `s->entries->next->rec` points to on return, but it may share a block with a block site of the `ensures`	deep_payload_d2.c:13:this is the postcondition
+328	assert.failed	permission	deep_payload_d2.c	22	1	promises the allocation `s->entries->next->rec` points to on return, but it may share a block with a block site of the `ensures`	deep_payload_d2.c:13:this is the postcondition
+329	fold.failed	internal	deep_payload_d2.c	22	1	internal check: Viper's own fold of the list `s->entries->next` owns
+331	assert.failed	permission	deep_payload_d2.c	22	1	`fresh` returns without holding the list `s->entries->next` owns
+332	assert.failed	permission	deep_payload_d2.c	22	1	`fresh` returns, but this function does not hold the whole liveness cell of the allocation the list `s->entries->next` owns points to
+333	assert.failed	internal	deep_payload_d2.c	22	1	returns without owning the whole allocation `s->entries->rec` points to, which its contract promises
+334	assert.failed	permission	deep_payload_d2.c	22	1	returns without owning the whole allocation `s->entries->rec` points to, which its contract promises
+335	assert.failed	permission	deep_payload_d2.c	22	1	returns without owning the whole allocation `s->entries->rec` points to, which its contract promises
+336	assert.failed	internal	deep_payload_d2.c	22	1	the liveness cell of a block is at slot -2
+337	assert.failed	permission	deep_payload_d2.c	22	1	returns without owning the whole allocation `s->entries->rec` points to, which its contract promises
+338	assert.failed	internal	deep_payload_d2.c	22	1	the lengths of a block
+339	assert.failed	permission	deep_payload_d2.c	22	1	returns without owning the whole allocation `s->entries->rec` points to, which its contract promises
+340	assert.failed	uninitialized	deep_payload_d2.c	22	1	returns `s->entries->rec->id` without a value, but its contract promises the whole allocation with its contents
+341	assert.failed	internal	deep_payload_d2.c	22	1	the range of the value under its flag
+342	assert.failed	permission	deep_payload_d2.c	22	1	promises the allocation `s->entries->rec` points to on return, but it may share a block with a block site of the `ensures`	deep_payload_d2.c:13:this is the postcondition
+343	assert.failed	permission	deep_payload_d2.c	22	1	promises the allocation `s->entries->rec` points to on return, but it may share a block with a block site of the `ensures`	deep_payload_d2.c:13:this is the postcondition
+344	fold.failed	internal	deep_payload_d2.c	22	1	internal check: Viper's own fold of the list `s->entries` owns
+346	assert.failed	permission	deep_payload_d2.c	22	1	promises the list `s->entries` owns on return, but this function does not hold it	deep_payload_d2.c:13:this is the postcondition
+347	assert.failed	permission	deep_payload_d2.c	22	1	promises the list `s->entries` owns on return, but this function does not hold the whole liveness cell of its allocation	deep_payload_d2.c:13:this is the postcondition
+350	assert.failed	leak	deep_payload_d2.c	22	1	`fresh` may return while it still owns an allocation that its `ensures` does not hand back
+351	assert.failed	leak	deep_payload_d2.c	22	1	`fresh` may return while it still owns a list of `struct entry`, which its `ensures` does not hand back
+357	not.wellformed	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s13/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
+357	postcondition.violated	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s13/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
+362	not.wellformed	internal	deep_payload_d2.c	6	6	internal check: well-formedness of the contract of `take (well-formedness)`
+363	not.wellformed	internal	deep_payload_d2.c	6	6	internal check: well-formedness of the contract of `take (well-formedness)`
+364	not.wellformed	internal	deep_payload_d2.c	6	6	internal check: well-formedness of the contract of `take (well-formedness)`
+365	not.wellformed	internal	deep_payload_d2.c	6	6	internal check: well-formedness of the contract of `take (well-formedness)`
+373	not.wellformed	internal	deep_payload_d2.c	11	6	internal check: well-formedness of the contract of `fresh (well-formedness)`
+374	not.wellformed	internal	deep_payload_d2.c	11	6	internal check: well-formedness of the contract of `fresh (well-formedness)`
+375	not.wellformed	internal	deep_payload_d2.c	11	6	internal check: well-formedness of the contract of `fresh (well-formedness)`
+376	not.wellformed	internal	deep_payload_d2.c	11	6	internal check: well-formedness of the contract of `fresh (well-formedness)`

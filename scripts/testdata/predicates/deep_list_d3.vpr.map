@@ -1,0 +1,92 @@
+38	not.wellformed	internal	deep_list_d3.c	5	6	internal check: well-formedness of the contract of `third`
+39	not.wellformed	internal	deep_list_d3.c	6	5	internal check: well-formedness of the contract of `third`
+40	not.wellformed	internal	deep_list_d3.c	7	5	internal check: well-formedness of the contract of `third`
+40	postcondition.violated	internal	deep_list_d3.c	7	5	internal check: Silicon's own check of the postcondition of `third`
+53	assert.failed	null-dereference	deep_list_d3.c	9	21	dereferences `s`, which may be null
+54	assert.failed	permission	deep_list_d3.c	9	21	reads `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+55	assert.failed	uninitialized	deep_list_d3.c	9	21	`s->head` may be read here before it is given a value
+57	assert.failed	lifetime	deep_list_d3.c	9	21	uses `s->head` after the object it points to may have ended
+60	unfold.failed	internal	deep_list_d3.c	10	18	internal check: Viper's own unfold of the list `a` owns
+62	assert.failed	null-dereference	deep_list_d3.c	10	21	dereferences `a`, which may be null
+63	assert.failed	permission	deep_list_d3.c	10	21	reads `a->next` without owning it: the object it points to may have ended, or `a` may be one past the end of its object
+64	assert.failed	uninitialized	deep_list_d3.c	10	21	`a->next` may be read here before it is given a value
+66	assert.failed	lifetime	deep_list_d3.c	10	21	uses `a->next` after the object it points to may have ended
+68	assert.failed	lifetime	deep_list_d3.c	11	7	uses `b` after the object it points to may have ended
+70	call.precondition	internal	deep_list_d3.c	11	25	internal check: Silicon's own check of the precondition of `abort`
+73	unfold.failed	internal	deep_list_d3.c	12	18	internal check: Viper's own unfold of the list `b` owns
+75	assert.failed	null-dereference	deep_list_d3.c	12	21	dereferences `b`, which may be null
+76	assert.failed	permission	deep_list_d3.c	12	21	reads `b->next` without owning it: the object it points to may have ended, or `b` may be one past the end of its object
+77	assert.failed	uninitialized	deep_list_d3.c	12	21	`b->next` may be read here before it is given a value
+79	assert.failed	lifetime	deep_list_d3.c	12	21	uses `b->next` after the object it points to may have ended
+81	assert.failed	lifetime	deep_list_d3.c	13	7	uses `c` after the object it points to may have ended
+83	call.precondition	internal	deep_list_d3.c	13	25	internal check: Silicon's own check of the precondition of `abort`
+86	unfold.failed	internal	deep_list_d3.c	14	3	internal check: Viper's own unfold of the list `c` owns
+88	assert.failed	null-dereference	deep_list_d3.c	14	12	dereferences `c`, which may be null
+90	assert.failed	permission	deep_list_d3.c	14	12	writes `c->value` without owning it: the object it points to may have ended, or `c` may be one past the end of its object
+93	assert.failed	permission	deep_list_d3.c	15	1	returns without owning the whole allocation `s` points to, which its contract promises	deep_list_d3.c:7:this is the postcondition
+94	assert.failed	internal	deep_list_d3.c	15	1	returns without owning the whole allocation `s` points to, which its contract promises	deep_list_d3.c:7:this is the postcondition
+95	assert.failed	permission	deep_list_d3.c	15	1	returns without owning the whole allocation `s` points to, which its contract promises	deep_list_d3.c:7:this is the postcondition
+96	assert.failed	permission	deep_list_d3.c	15	1	returns without owning the whole allocation `s` points to, which its contract promises	deep_list_d3.c:7:this is the postcondition
+97	assert.failed	internal	deep_list_d3.c	15	1	the liveness cell of a block is at slot -2	deep_list_d3.c:7:this is the postcondition
+98	assert.failed	permission	deep_list_d3.c	15	1	returns without owning the whole allocation `s` points to, which its contract promises	deep_list_d3.c:7:this is the postcondition
+99	assert.failed	internal	deep_list_d3.c	15	1	the lengths of a block	deep_list_d3.c:7:this is the postcondition
+100	assert.failed	permission	deep_list_d3.c	15	1	returns without owning the whole allocation `s` points to, which its contract promises	deep_list_d3.c:7:this is the postcondition
+101	assert.failed	uninitialized	deep_list_d3.c	15	1	returns `s->head` without a value, but its contract promises the whole allocation with its contents	deep_list_d3.c:7:this is the postcondition
+102	assert.failed	internal	deep_list_d3.c	15	1	the range of the value under its flag	deep_list_d3.c:7:this is the postcondition
+103	assert.failed	permission	deep_list_d3.c	15	1	promises the list `s->head` owns on return, but it may share a block with a block site of the `ensures`	deep_list_d3.c:7:this is the postcondition
+105	assert.failed	internal	deep_list_d3.c	15	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+106	assert.failed	permission	deep_list_d3.c	15	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+107	assert.failed	permission	deep_list_d3.c	15	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+108	assert.failed	internal	deep_list_d3.c	15	1	the liveness cell of a block is at slot -2
+109	assert.failed	internal	deep_list_d3.c	15	1	the lengths of a block
+110	assert.failed	permission	deep_list_d3.c	15	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+111	assert.failed	uninitialized	deep_list_d3.c	15	1	returns `s->head->next` without a value, but its contract promises the whole allocation with its contents
+112	assert.failed	internal	deep_list_d3.c	15	1	the range of the value under its flag
+113	assert.failed	permission	deep_list_d3.c	15	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+114	assert.failed	uninitialized	deep_list_d3.c	15	1	returns `s->head->value` without a value, but its contract promises the whole allocation with its contents
+115	assert.failed	internal	deep_list_d3.c	15	1	the range of the value under its flag
+117	fold.failed	internal	deep_list_d3.c	15	1	internal check: Viper's own fold of the empty list that ends the list `s->head` owns
+120	assert.failed	permission	deep_list_d3.c	15	1	promises the list `s->head->next` owns on return, but it may share a block with a block site of the `ensures`	deep_list_d3.c:7:this is the postcondition
+121	assert.failed	internal	deep_list_d3.c	15	1	returns without owning the whole allocation `s->head->next` points to, which its contract promises
+122	assert.failed	permission	deep_list_d3.c	15	1	returns without owning the whole allocation `s->head->next` points to, which its contract promises
+123	assert.failed	permission	deep_list_d3.c	15	1	returns without owning the whole allocation `s->head->next` points to, which its contract promises
+124	assert.failed	internal	deep_list_d3.c	15	1	the liveness cell of a block is at slot -2
+125	assert.failed	internal	deep_list_d3.c	15	1	the lengths of a block
+126	assert.failed	permission	deep_list_d3.c	15	1	returns without owning the whole allocation `s->head->next` points to, which its contract promises
+127	assert.failed	uninitialized	deep_list_d3.c	15	1	returns `s->head->next->next` without a value, but its contract promises the whole allocation with its contents
+128	assert.failed	internal	deep_list_d3.c	15	1	the range of the value under its flag
+129	assert.failed	permission	deep_list_d3.c	15	1	returns without owning the whole allocation `s->head->next` points to, which its contract promises
+130	assert.failed	uninitialized	deep_list_d3.c	15	1	returns `s->head->next->value` without a value, but its contract promises the whole allocation with its contents
+131	assert.failed	internal	deep_list_d3.c	15	1	the range of the value under its flag
+133	fold.failed	internal	deep_list_d3.c	15	1	internal check: Viper's own fold of the empty list that ends the list `s->head->next` owns
+136	assert.failed	permission	deep_list_d3.c	15	1	promises the list `s->head->next->next` owns on return, but it may share a block with a block site of the `ensures`	deep_list_d3.c:7:this is the postcondition
+137	assert.failed	internal	deep_list_d3.c	15	1	returns without owning the whole allocation `s->head->next->next` points to, which its contract promises
+138	assert.failed	permission	deep_list_d3.c	15	1	returns without owning the whole allocation `s->head->next->next` points to, which its contract promises
+139	assert.failed	permission	deep_list_d3.c	15	1	returns without owning the whole allocation `s->head->next->next` points to, which its contract promises
+140	assert.failed	internal	deep_list_d3.c	15	1	the liveness cell of a block is at slot -2
+141	assert.failed	internal	deep_list_d3.c	15	1	the lengths of a block
+142	assert.failed	permission	deep_list_d3.c	15	1	returns without owning the whole allocation `s->head->next->next` points to, which its contract promises
+143	assert.failed	uninitialized	deep_list_d3.c	15	1	returns `s->head->next->next->next` without a value, but its contract promises the whole allocation with its contents
+144	assert.failed	internal	deep_list_d3.c	15	1	the range of the value under its flag
+145	assert.failed	permission	deep_list_d3.c	15	1	returns without owning the whole allocation `s->head->next->next` points to, which its contract promises
+146	assert.failed	uninitialized	deep_list_d3.c	15	1	returns `s->head->next->next->value` without a value, but its contract promises the whole allocation with its contents
+147	assert.failed	internal	deep_list_d3.c	15	1	the range of the value under its flag
+149	fold.failed	internal	deep_list_d3.c	15	1	internal check: Viper's own fold of the empty list that ends the list `s->head->next->next` owns
+151	assert.failed	permission	deep_list_d3.c	15	1	`third` returns without holding the list `s->head->next->next->next` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+152	assert.failed	permission	deep_list_d3.c	15	1	`third` returns, but this function does not hold the whole liveness cell of the allocation the list `s->head->next->next->next` owns points to
+153	fold.failed	internal	deep_list_d3.c	15	1	internal check: Viper's own fold of the list `s->head->next->next` owns
+155	assert.failed	permission	deep_list_d3.c	15	1	`third` returns without holding the list `s->head->next->next` owns
+156	assert.failed	permission	deep_list_d3.c	15	1	`third` returns, but this function does not hold the whole liveness cell of the allocation the list `s->head->next->next` owns points to
+157	fold.failed	internal	deep_list_d3.c	15	1	internal check: Viper's own fold of the list `s->head->next` owns
+159	assert.failed	permission	deep_list_d3.c	15	1	`third` returns without holding the list `s->head->next` owns
+160	assert.failed	permission	deep_list_d3.c	15	1	`third` returns, but this function does not hold the whole liveness cell of the allocation the list `s->head->next` owns points to
+161	fold.failed	internal	deep_list_d3.c	15	1	internal check: Viper's own fold of the list `s->head` owns
+163	assert.failed	permission	deep_list_d3.c	15	1	promises the list `s->head` owns on return, but this function does not hold it	deep_list_d3.c:7:this is the postcondition
+164	assert.failed	permission	deep_list_d3.c	15	1	promises the list `s->head` owns on return, but this function does not hold the whole liveness cell of its allocation	deep_list_d3.c:7:this is the postcondition
+167	assert.failed	leak	deep_list_d3.c	15	1	`third` may return while it still owns an allocation that its `ensures` does not hand back
+168	assert.failed	leak	deep_list_d3.c	15	1	`third` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+174	not.wellformed	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s13/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
+174	postcondition.violated	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s13/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
+179	not.wellformed	internal	deep_list_d3.c	5	6	internal check: well-formedness of the contract of `third (well-formedness)`
+180	not.wellformed	internal	deep_list_d3.c	5	6	internal check: well-formedness of the contract of `third (well-formedness)`
+181	not.wellformed	internal	deep_list_d3.c	5	6	internal check: well-formedness of the contract of `third (well-formedness)`

@@ -1,0 +1,53 @@
+38	not.wellformed	internal	chain_node.c	4	6	internal check: well-formedness of the contract of `set_second`
+39	not.wellformed	internal	chain_node.c	4	6	internal check: well-formedness of the contract of `set_second`
+40	not.wellformed	internal	chain_node.c	5	5	internal check: well-formedness of the contract of `set_second`
+41	not.wellformed	internal	chain_node.c	6	5	internal check: well-formedness of the contract of `set_second`
+41	postcondition.violated	internal	chain_node.c	6	5	internal check: Silicon's own check of the postcondition of `set_second`
+52	unfold.failed	internal	chain_node.c	8	3	internal check: Viper's own unfold of the list `n` owns
+54	assert.failed	null-dereference	chain_node.c	8	8	dereferences `n`, which may be null
+55	assert.failed	permission	chain_node.c	8	8	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+56	assert.failed	uninitialized	chain_node.c	8	8	`n->next` may be read here before it is given a value
+58	assert.failed	lifetime	chain_node.c	8	8	uses `n->next` after the object it points to may have ended
+61	unfold.failed	internal	chain_node.c	9	5	internal check: Viper's own unfold of the list `n` owns
+64	unfold.failed	internal	chain_node.c	9	5	internal check: Viper's own unfold of the list `n->next` owns
+66	assert.failed	null-dereference	chain_node.c	9	6	dereferences `n`, which may be null
+67	assert.failed	permission	chain_node.c	9	6	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+68	assert.failed	uninitialized	chain_node.c	9	6	`n->next` may be read here before it is given a value
+70	assert.failed	null-dereference	chain_node.c	9	20	dereferences `n->next`, which may be null
+72	assert.failed	permission	chain_node.c	9	20	writes `(n->next)->value` without owning it: the object it points to may have ended, or `n->next` may be one past the end of its object
+77	assert.failed	internal	chain_node.c	11	1	returns without owning the whole allocation `n` points to, which its contract promises
+78	assert.failed	permission	chain_node.c	11	1	returns without owning the whole allocation `n` points to, which its contract promises
+79	assert.failed	permission	chain_node.c	11	1	returns without owning the whole allocation `n` points to, which its contract promises
+80	assert.failed	internal	chain_node.c	11	1	the liveness cell of a block is at slot -2
+81	assert.failed	internal	chain_node.c	11	1	the lengths of a block
+82	assert.failed	permission	chain_node.c	11	1	returns without owning the whole allocation `n` points to, which its contract promises
+83	assert.failed	uninitialized	chain_node.c	11	1	returns `n->next` without a value, but its contract promises the whole allocation with its contents
+84	assert.failed	internal	chain_node.c	11	1	the range of the value under its flag
+85	assert.failed	permission	chain_node.c	11	1	returns without owning the whole allocation `n` points to, which its contract promises
+86	assert.failed	uninitialized	chain_node.c	11	1	returns `n->value` without a value, but its contract promises the whole allocation with its contents
+87	assert.failed	internal	chain_node.c	11	1	the range of the value under its flag
+89	fold.failed	internal	chain_node.c	11	1	internal check: Viper's own fold of the empty list that ends the list `n` owns
+92	assert.failed	internal	chain_node.c	11	1	returns without owning the whole allocation `n->next` points to, which its contract promises
+93	assert.failed	permission	chain_node.c	11	1	returns without owning the whole allocation `n->next` points to, which its contract promises
+94	assert.failed	permission	chain_node.c	11	1	returns without owning the whole allocation `n->next` points to, which its contract promises
+95	assert.failed	internal	chain_node.c	11	1	the liveness cell of a block is at slot -2
+96	assert.failed	internal	chain_node.c	11	1	the lengths of a block
+97	assert.failed	permission	chain_node.c	11	1	returns without owning the whole allocation `n->next` points to, which its contract promises
+98	assert.failed	uninitialized	chain_node.c	11	1	returns `n->next->next` without a value, but its contract promises the whole allocation with its contents
+99	assert.failed	internal	chain_node.c	11	1	the range of the value under its flag
+100	assert.failed	permission	chain_node.c	11	1	returns without owning the whole allocation `n->next` points to, which its contract promises
+101	assert.failed	uninitialized	chain_node.c	11	1	returns `n->next->value` without a value, but its contract promises the whole allocation with its contents
+102	assert.failed	internal	chain_node.c	11	1	the range of the value under its flag
+104	fold.failed	internal	chain_node.c	11	1	internal check: Viper's own fold of the empty list that ends the list `n->next` owns
+106	assert.failed	permission	chain_node.c	11	1	`set_second` returns without holding the list `n->next->next` owns: cerastes folds 2 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+107	assert.failed	permission	chain_node.c	11	1	`set_second` returns, but this function does not hold the whole liveness cell of the allocation the list `n->next->next` owns points to
+108	fold.failed	internal	chain_node.c	11	1	internal check: Viper's own fold of the list `n->next` owns
+110	assert.failed	permission	chain_node.c	11	1	`set_second` returns without holding the list `n->next` owns
+111	assert.failed	permission	chain_node.c	11	1	`set_second` returns, but this function does not hold the whole liveness cell of the allocation the list `n->next` owns points to
+112	fold.failed	internal	chain_node.c	11	1	internal check: Viper's own fold of the list `n` owns
+114	assert.failed	permission	chain_node.c	11	1	promises the list `n` owns on return, but this function does not hold it	chain_node.c:6:this is the postcondition
+115	assert.failed	permission	chain_node.c	11	1	promises the list `n` owns on return, but this function does not hold the whole liveness cell of its allocation	chain_node.c:6:this is the postcondition
+117	assert.failed	leak	chain_node.c	11	1	`set_second` may return while it still owns an allocation that its `ensures` does not hand back
+118	assert.failed	leak	chain_node.c	11	1	`set_second` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+123	not.wellformed	internal	chain_node.c	4	6	internal check: well-formedness of the contract of `set_second (well-formedness)`
+124	not.wellformed	internal	chain_node.c	4	6	internal check: well-formedness of the contract of `set_second (well-formedness)`

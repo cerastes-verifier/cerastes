@@ -1,0 +1,76 @@
+45	not.wellformed	internal	deep_mutual_d2.c	7	6	internal check: well-formedness of the contract of `second`
+46	not.wellformed	internal	deep_mutual_d2.c	8	5	internal check: well-formedness of the contract of `second`
+47	not.wellformed	internal	deep_mutual_d2.c	9	5	internal check: well-formedness of the contract of `second`
+47	postcondition.violated	internal	deep_mutual_d2.c	9	5	internal check: Silicon's own check of the postcondition of `second`
+58	assert.failed	null-dereference	deep_mutual_d2.c	11	23	dereferences `c`, which may be null
+59	assert.failed	permission	deep_mutual_d2.c	11	23	reads `c->root` without owning it: the object it points to may have ended, or `c` may be one past the end of its object
+60	assert.failed	uninitialized	deep_mutual_d2.c	11	23	`c->root` may be read here before it is given a value
+62	assert.failed	lifetime	deep_mutual_d2.c	11	23	uses `c->root` after the object it points to may have ended
+65	unfold.failed	internal	deep_mutual_d2.c	12	18	internal check: Viper's own unfold of the nodes `f` owns
+67	assert.failed	null-dereference	deep_mutual_d2.c	12	21	dereferences `f`, which may be null
+68	assert.failed	permission	deep_mutual_d2.c	12	21	reads `f->items` without owning it: the object it points to may have ended, or `f` may be one past the end of its object
+69	assert.failed	uninitialized	deep_mutual_d2.c	12	21	`f->items` may be read here before it is given a value
+71	assert.failed	lifetime	deep_mutual_d2.c	12	21	uses `f->items` after the object it points to may have ended
+73	assert.failed	lifetime	deep_mutual_d2.c	13	7	uses `i` after the object it points to may have ended
+75	call.precondition	internal	deep_mutual_d2.c	13	25	internal check: Silicon's own check of the precondition of `abort`
+78	unfold.failed	internal	deep_mutual_d2.c	14	3	internal check: Viper's own unfold of the nodes `i` owns
+80	assert.failed	null-dereference	deep_mutual_d2.c	14	11	dereferences `i`, which may be null
+82	assert.failed	permission	deep_mutual_d2.c	14	11	writes `i->size` without owning it: the object it points to may have ended, or `i` may be one past the end of its object
+85	assert.failed	permission	deep_mutual_d2.c	15	1	returns without owning the whole allocation `c` points to, which its contract promises	deep_mutual_d2.c:9:this is the postcondition
+86	assert.failed	internal	deep_mutual_d2.c	15	1	returns without owning the whole allocation `c` points to, which its contract promises	deep_mutual_d2.c:9:this is the postcondition
+87	assert.failed	permission	deep_mutual_d2.c	15	1	returns without owning the whole allocation `c` points to, which its contract promises	deep_mutual_d2.c:9:this is the postcondition
+88	assert.failed	permission	deep_mutual_d2.c	15	1	returns without owning the whole allocation `c` points to, which its contract promises	deep_mutual_d2.c:9:this is the postcondition
+89	assert.failed	internal	deep_mutual_d2.c	15	1	the liveness cell of a block is at slot -2	deep_mutual_d2.c:9:this is the postcondition
+90	assert.failed	permission	deep_mutual_d2.c	15	1	returns without owning the whole allocation `c` points to, which its contract promises	deep_mutual_d2.c:9:this is the postcondition
+91	assert.failed	internal	deep_mutual_d2.c	15	1	the lengths of a block	deep_mutual_d2.c:9:this is the postcondition
+92	assert.failed	permission	deep_mutual_d2.c	15	1	returns without owning the whole allocation `c` points to, which its contract promises	deep_mutual_d2.c:9:this is the postcondition
+93	assert.failed	uninitialized	deep_mutual_d2.c	15	1	returns `c->root` without a value, but its contract promises the whole allocation with its contents	deep_mutual_d2.c:9:this is the postcondition
+94	assert.failed	internal	deep_mutual_d2.c	15	1	the range of the value under its flag	deep_mutual_d2.c:9:this is the postcondition
+95	assert.failed	permission	deep_mutual_d2.c	15	1	promises the nodes `c->root` owns on return, but it may share a block with a block site of the `ensures`	deep_mutual_d2.c:9:this is the postcondition
+97	assert.failed	internal	deep_mutual_d2.c	15	1	returns without owning the whole allocation `c->root` points to, which its contract promises
+98	assert.failed	permission	deep_mutual_d2.c	15	1	returns without owning the whole allocation `c->root` points to, which its contract promises
+99	assert.failed	permission	deep_mutual_d2.c	15	1	returns without owning the whole allocation `c->root` points to, which its contract promises
+100	assert.failed	internal	deep_mutual_d2.c	15	1	the liveness cell of a block is at slot -2
+101	assert.failed	internal	deep_mutual_d2.c	15	1	the lengths of a block
+102	assert.failed	permission	deep_mutual_d2.c	15	1	returns without owning the whole allocation `c->root` points to, which its contract promises
+103	assert.failed	uninitialized	deep_mutual_d2.c	15	1	returns `c->root->items` without a value, but its contract promises the whole allocation with its contents
+104	assert.failed	internal	deep_mutual_d2.c	15	1	the range of the value under its flag
+105	assert.failed	permission	deep_mutual_d2.c	15	1	returns without owning the whole allocation `c->root` points to, which its contract promises
+106	assert.failed	uninitialized	deep_mutual_d2.c	15	1	returns `c->root->id` without a value, but its contract promises the whole allocation with its contents
+107	assert.failed	internal	deep_mutual_d2.c	15	1	the range of the value under its flag
+109	fold.failed	internal	deep_mutual_d2.c	15	1	internal check: Viper's own fold of the empty nodes that ends the nodes `c->root` owns
+112	assert.failed	permission	deep_mutual_d2.c	15	1	promises the nodes `c->root->items` owns on return, but it may share a block with a block site of the `ensures`	deep_mutual_d2.c:9:this is the postcondition
+113	assert.failed	internal	deep_mutual_d2.c	15	1	returns without owning the whole allocation `c->root->items` points to, which its contract promises
+114	assert.failed	permission	deep_mutual_d2.c	15	1	returns without owning the whole allocation `c->root->items` points to, which its contract promises
+115	assert.failed	permission	deep_mutual_d2.c	15	1	returns without owning the whole allocation `c->root->items` points to, which its contract promises
+116	assert.failed	internal	deep_mutual_d2.c	15	1	the liveness cell of a block is at slot -2
+117	assert.failed	internal	deep_mutual_d2.c	15	1	the lengths of a block
+118	assert.failed	permission	deep_mutual_d2.c	15	1	returns without owning the whole allocation `c->root->items` points to, which its contract promises
+119	assert.failed	uninitialized	deep_mutual_d2.c	15	1	returns `c->root->items->next` without a value, but its contract promises the whole allocation with its contents
+120	assert.failed	internal	deep_mutual_d2.c	15	1	the range of the value under its flag
+121	assert.failed	permission	deep_mutual_d2.c	15	1	returns without owning the whole allocation `c->root->items` points to, which its contract promises
+122	assert.failed	uninitialized	deep_mutual_d2.c	15	1	returns `c->root->items->sub` without a value, but its contract promises the whole allocation with its contents
+123	assert.failed	internal	deep_mutual_d2.c	15	1	the range of the value under its flag
+124	assert.failed	permission	deep_mutual_d2.c	15	1	returns without owning the whole allocation `c->root->items` points to, which its contract promises
+125	assert.failed	uninitialized	deep_mutual_d2.c	15	1	returns `c->root->items->size` without a value, but its contract promises the whole allocation with its contents
+126	assert.failed	internal	deep_mutual_d2.c	15	1	the range of the value under its flag
+128	fold.failed	internal	deep_mutual_d2.c	15	1	internal check: Viper's own fold of the empty nodes that ends the nodes `c->root->items` owns
+130	assert.failed	permission	deep_mutual_d2.c	15	1	`second` returns without holding the nodes `c->root->items->next` owns: cerastes folds 2 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+131	assert.failed	permission	deep_mutual_d2.c	15	1	`second` returns, but this function does not hold the whole liveness cell of the allocation the nodes `c->root->items->next` owns points to
+133	fold.failed	internal	deep_mutual_d2.c	15	1	internal check: Viper's own fold of the empty nodes that ends the nodes `c->root->items` owns
+135	assert.failed	permission	deep_mutual_d2.c	15	1	`second` returns without holding the nodes `c->root->items->sub` owns: cerastes folds 2 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+136	assert.failed	permission	deep_mutual_d2.c	15	1	`second` returns, but this function does not hold the whole liveness cell of the allocation the nodes `c->root->items->sub` owns points to
+137	fold.failed	internal	deep_mutual_d2.c	15	1	internal check: Viper's own fold of the nodes `c->root->items` owns
+139	assert.failed	permission	deep_mutual_d2.c	15	1	`second` returns without holding the nodes `c->root->items` owns
+140	assert.failed	permission	deep_mutual_d2.c	15	1	`second` returns, but this function does not hold the whole liveness cell of the allocation the nodes `c->root->items` owns points to
+141	fold.failed	internal	deep_mutual_d2.c	15	1	internal check: Viper's own fold of the nodes `c->root` owns
+143	assert.failed	permission	deep_mutual_d2.c	15	1	promises the nodes `c->root` owns on return, but this function does not hold it	deep_mutual_d2.c:9:this is the postcondition
+144	assert.failed	permission	deep_mutual_d2.c	15	1	promises the nodes `c->root` owns on return, but this function does not hold the whole liveness cell of its allocation	deep_mutual_d2.c:9:this is the postcondition
+147	assert.failed	leak	deep_mutual_d2.c	15	1	`second` may return while it still owns an allocation that its `ensures` does not hand back
+148	assert.failed	leak	deep_mutual_d2.c	15	1	`second` may return while it still owns nodes of `struct item`, which its `ensures` does not hand back
+149	assert.failed	leak	deep_mutual_d2.c	15	1	`second` may return while it still owns nodes of `struct folder`, which its `ensures` does not hand back
+155	not.wellformed	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s13/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
+155	postcondition.violated	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s13/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
+160	not.wellformed	internal	deep_mutual_d2.c	7	6	internal check: well-formedness of the contract of `second (well-formedness)`
+161	not.wellformed	internal	deep_mutual_d2.c	7	6	internal check: well-formedness of the contract of `second (well-formedness)`
+162	not.wellformed	internal	deep_mutual_d2.c	7	6	internal check: well-formedness of the contract of `second (well-formedness)`

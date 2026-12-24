@@ -406,3 +406,12 @@ Finished sessions: `plan.md`'s Done table has a row each, `.claude/plans/` their
   of which only the HTML half had been run.
 - **A page sentence that settles a wrong program by trust is a question for the owner** (828): the re-read called it one, the page got its sentence, and only the close's reader saw that nobody had asked.
 - **A commit cut from named directories leaves out a file at the root** (`CLAUDE.md`): list what the plan names, and compare.
+
+## From S13 session 1 (2026-12-24)
+
+- **A backstop that hides behind an error disappears when the error is lifted:** the record of the first node beside its own block site ended in exit 3 before S13, but only with one node open; with two, the `permission` of the second node stood in front. Ask of each lifted error: which older failure did it cover (Audit F, B1; question 1208)?
+- **A statement that is inserted needs a list of every place where such a statement is refused** (a loop, a lemma): the planning looked at loops, the lemma came up while the developer notes were written (question 1212).
+- **Two readings of a "must-fail that should verify":** the plan's "through a cast" was a limit that did not exist; an auditor's run of the draft pin showed it (question 1211). Run the pins of "Not built" as soon as there is a build.
+- **A green test run says nothing about the lint:** the lemma pair passed its 30 runs and would have turned `check.sh`'s Viper lint red (re-read 2, R2-1). Lint the regeneration of the final cut before the commit, with `build/env.sh` sourced and the self-test's files named one by one (`lintf.sh`, `lintst.sh`).
+- **Look at the parts of a script's result, not at its last status:** `lintf.sh` ended with 0 while one of its two lints had not.
+- **An inverse transform pays off twice** (`tools/unnest.py`): it proves the corpus and it found a missing note on a new row; test it with dropped rows, and close the cases it only notes.

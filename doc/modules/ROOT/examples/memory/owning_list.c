@@ -46,7 +46,6 @@ int main(void)
   }
   b->next = a;
   b->value = 2;
-  CERASTES_FOLD(cerastes_owns_block(a));
   list_first(b, 0);
   nodes_dispose(b);
   return 0;

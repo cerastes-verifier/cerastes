@@ -1,0 +1,221 @@
+38	not.wellformed	internal	deep_tree_d2.c	4	6	internal check: well-formedness of the contract of `second`
+39	not.wellformed	internal	deep_tree_d2.c	5	5	internal check: well-formedness of the contract of `second`
+40	not.wellformed	internal	deep_tree_d2.c	6	5	internal check: well-formedness of the contract of `second`
+40	postcondition.violated	internal	deep_tree_d2.c	6	5	internal check: Silicon's own check of the postcondition of `second`
+48	assert.failed	lifetime	deep_tree_d2.c	8	7	uses `t` after the object it points to may have ended
+51	assert.failed	internal	deep_tree_d2.c	8	20	returns without owning the whole allocation `t` points to, which its contract promises
+52	assert.failed	permission	deep_tree_d2.c	8	20	returns without owning the whole allocation `t` points to, which its contract promises
+53	assert.failed	permission	deep_tree_d2.c	8	20	returns without owning the whole allocation `t` points to, which its contract promises
+54	assert.failed	internal	deep_tree_d2.c	8	20	the liveness cell of a block is at slot -2
+55	assert.failed	internal	deep_tree_d2.c	8	20	the lengths of a block
+56	assert.failed	permission	deep_tree_d2.c	8	20	returns without owning the whole allocation `t` points to, which its contract promises
+57	assert.failed	uninitialized	deep_tree_d2.c	8	20	returns `t->left` without a value, but its contract promises the whole allocation with its contents
+58	assert.failed	internal	deep_tree_d2.c	8	20	the range of the value under its flag
+59	assert.failed	permission	deep_tree_d2.c	8	20	returns without owning the whole allocation `t` points to, which its contract promises
+60	assert.failed	uninitialized	deep_tree_d2.c	8	20	returns `t->right` without a value, but its contract promises the whole allocation with its contents
+61	assert.failed	internal	deep_tree_d2.c	8	20	the range of the value under its flag
+62	assert.failed	permission	deep_tree_d2.c	8	20	returns without owning the whole allocation `t` points to, which its contract promises
+63	assert.failed	uninitialized	deep_tree_d2.c	8	20	returns `t->value` without a value, but its contract promises the whole allocation with its contents
+64	assert.failed	internal	deep_tree_d2.c	8	20	the range of the value under its flag
+66	fold.failed	internal	deep_tree_d2.c	8	20	internal check: Viper's own fold of the empty tree that ends the tree `t` owns
+69	assert.failed	internal	deep_tree_d2.c	8	20	returns without owning the whole allocation `t->left` points to, which its contract promises
+70	assert.failed	permission	deep_tree_d2.c	8	20	returns without owning the whole allocation `t->left` points to, which its contract promises
+71	assert.failed	permission	deep_tree_d2.c	8	20	returns without owning the whole allocation `t->left` points to, which its contract promises
+72	assert.failed	internal	deep_tree_d2.c	8	20	the liveness cell of a block is at slot -2
+73	assert.failed	internal	deep_tree_d2.c	8	20	the lengths of a block
+74	assert.failed	permission	deep_tree_d2.c	8	20	returns without owning the whole allocation `t->left` points to, which its contract promises
+75	assert.failed	uninitialized	deep_tree_d2.c	8	20	returns `t->left->left` without a value, but its contract promises the whole allocation with its contents
+76	assert.failed	internal	deep_tree_d2.c	8	20	the range of the value under its flag
+77	assert.failed	permission	deep_tree_d2.c	8	20	returns without owning the whole allocation `t->left` points to, which its contract promises
+78	assert.failed	uninitialized	deep_tree_d2.c	8	20	returns `t->left->right` without a value, but its contract promises the whole allocation with its contents
+79	assert.failed	internal	deep_tree_d2.c	8	20	the range of the value under its flag
+80	assert.failed	permission	deep_tree_d2.c	8	20	returns without owning the whole allocation `t->left` points to, which its contract promises
+81	assert.failed	uninitialized	deep_tree_d2.c	8	20	returns `t->left->value` without a value, but its contract promises the whole allocation with its contents
+82	assert.failed	internal	deep_tree_d2.c	8	20	the range of the value under its flag
+84	fold.failed	internal	deep_tree_d2.c	8	20	internal check: Viper's own fold of the empty tree that ends the tree `t->left` owns
+86	assert.failed	permission	deep_tree_d2.c	8	20	`second` returns without holding the tree `t->left->left` owns: cerastes folds 2 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+87	assert.failed	permission	deep_tree_d2.c	8	20	`second` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->left->left` owns points to
+89	fold.failed	internal	deep_tree_d2.c	8	20	internal check: Viper's own fold of the empty tree that ends the tree `t->left` owns
+91	assert.failed	permission	deep_tree_d2.c	8	20	`second` returns without holding the tree `t->left->right` owns: cerastes folds 2 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+92	assert.failed	permission	deep_tree_d2.c	8	20	`second` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->left->right` owns points to
+93	assert.failed	permission	deep_tree_d2.c	8	20	`second` returns while `t->left->left` and `t->left->right` point to the same node
+94	fold.failed	internal	deep_tree_d2.c	8	20	internal check: Viper's own fold of the tree `t->left` owns
+97	fold.failed	internal	deep_tree_d2.c	8	20	internal check: Viper's own fold of the empty tree that ends the tree `t` owns
+100	assert.failed	internal	deep_tree_d2.c	8	20	returns without owning the whole allocation `t->right` points to, which its contract promises
+101	assert.failed	permission	deep_tree_d2.c	8	20	returns without owning the whole allocation `t->right` points to, which its contract promises
+102	assert.failed	permission	deep_tree_d2.c	8	20	returns without owning the whole allocation `t->right` points to, which its contract promises
+103	assert.failed	internal	deep_tree_d2.c	8	20	the liveness cell of a block is at slot -2
+104	assert.failed	internal	deep_tree_d2.c	8	20	the lengths of a block
+105	assert.failed	permission	deep_tree_d2.c	8	20	returns without owning the whole allocation `t->right` points to, which its contract promises
+106	assert.failed	uninitialized	deep_tree_d2.c	8	20	returns `t->right->left` without a value, but its contract promises the whole allocation with its contents
+107	assert.failed	internal	deep_tree_d2.c	8	20	the range of the value under its flag
+108	assert.failed	permission	deep_tree_d2.c	8	20	returns without owning the whole allocation `t->right` points to, which its contract promises
+109	assert.failed	uninitialized	deep_tree_d2.c	8	20	returns `t->right->right` without a value, but its contract promises the whole allocation with its contents
+110	assert.failed	internal	deep_tree_d2.c	8	20	the range of the value under its flag
+111	assert.failed	permission	deep_tree_d2.c	8	20	returns without owning the whole allocation `t->right` points to, which its contract promises
+112	assert.failed	uninitialized	deep_tree_d2.c	8	20	returns `t->right->value` without a value, but its contract promises the whole allocation with its contents
+113	assert.failed	internal	deep_tree_d2.c	8	20	the range of the value under its flag
+115	fold.failed	internal	deep_tree_d2.c	8	20	internal check: Viper's own fold of the empty tree that ends the tree `t->right` owns
+117	assert.failed	permission	deep_tree_d2.c	8	20	`second` returns without holding the tree `t->right->left` owns: cerastes folds 2 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+118	assert.failed	permission	deep_tree_d2.c	8	20	`second` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->right->left` owns points to
+120	fold.failed	internal	deep_tree_d2.c	8	20	internal check: Viper's own fold of the empty tree that ends the tree `t->right` owns
+122	assert.failed	permission	deep_tree_d2.c	8	20	`second` returns without holding the tree `t->right->right` owns: cerastes folds 2 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+123	assert.failed	permission	deep_tree_d2.c	8	20	`second` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->right->right` owns points to
+124	assert.failed	permission	deep_tree_d2.c	8	20	`second` returns while `t->right->left` and `t->right->right` point to the same node
+125	fold.failed	internal	deep_tree_d2.c	8	20	internal check: Viper's own fold of the tree `t->right` owns
+127	assert.failed	permission	deep_tree_d2.c	8	20	`second` returns without holding the tree `t->left` owns
+128	assert.failed	permission	deep_tree_d2.c	8	20	`second` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->left` owns points to
+129	assert.failed	permission	deep_tree_d2.c	8	20	`second` returns without holding the tree `t->right` owns
+130	assert.failed	permission	deep_tree_d2.c	8	20	`second` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->right` owns points to
+131	assert.failed	permission	deep_tree_d2.c	8	20	`second` returns while `t->left` and `t->right` point to the same node
+132	fold.failed	internal	deep_tree_d2.c	8	20	internal check: Viper's own fold of the tree `t` owns
+134	assert.failed	permission	deep_tree_d2.c	8	20	promises the tree `t` owns on return, but this function does not hold it	deep_tree_d2.c:6:this is the postcondition
+135	assert.failed	permission	deep_tree_d2.c	8	20	promises the tree `t` owns on return, but this function does not hold the whole liveness cell of its allocation	deep_tree_d2.c:6:this is the postcondition
+139	unfold.failed	internal	deep_tree_d2.c	9	18	internal check: Viper's own unfold of the tree `t` owns
+141	assert.failed	null-dereference	deep_tree_d2.c	9	21	dereferences `t`, which may be null
+142	assert.failed	permission	deep_tree_d2.c	9	21	reads `t->left` without owning it: the object it points to may have ended, or `t` may be one past the end of its object
+143	assert.failed	uninitialized	deep_tree_d2.c	9	21	`t->left` may be read here before it is given a value
+145	assert.failed	lifetime	deep_tree_d2.c	9	21	uses `t->left` after the object it points to may have ended
+147	assert.failed	lifetime	deep_tree_d2.c	10	7	uses `l` after the object it points to may have ended
+150	assert.failed	internal	deep_tree_d2.c	10	20	returns without owning the whole allocation `t` points to, which its contract promises
+151	assert.failed	permission	deep_tree_d2.c	10	20	returns without owning the whole allocation `t` points to, which its contract promises
+152	assert.failed	permission	deep_tree_d2.c	10	20	returns without owning the whole allocation `t` points to, which its contract promises
+153	assert.failed	internal	deep_tree_d2.c	10	20	the liveness cell of a block is at slot -2
+154	assert.failed	internal	deep_tree_d2.c	10	20	the lengths of a block
+155	assert.failed	permission	deep_tree_d2.c	10	20	returns without owning the whole allocation `t` points to, which its contract promises
+156	assert.failed	uninitialized	deep_tree_d2.c	10	20	returns `t->left` without a value, but its contract promises the whole allocation with its contents
+157	assert.failed	internal	deep_tree_d2.c	10	20	the range of the value under its flag
+158	assert.failed	permission	deep_tree_d2.c	10	20	returns without owning the whole allocation `t` points to, which its contract promises
+159	assert.failed	uninitialized	deep_tree_d2.c	10	20	returns `t->right` without a value, but its contract promises the whole allocation with its contents
+160	assert.failed	internal	deep_tree_d2.c	10	20	the range of the value under its flag
+161	assert.failed	permission	deep_tree_d2.c	10	20	returns without owning the whole allocation `t` points to, which its contract promises
+162	assert.failed	uninitialized	deep_tree_d2.c	10	20	returns `t->value` without a value, but its contract promises the whole allocation with its contents
+163	assert.failed	internal	deep_tree_d2.c	10	20	the range of the value under its flag
+165	fold.failed	internal	deep_tree_d2.c	10	20	internal check: Viper's own fold of the empty tree that ends the tree `t` owns
+168	assert.failed	internal	deep_tree_d2.c	10	20	returns without owning the whole allocation `t->left` points to, which its contract promises
+169	assert.failed	permission	deep_tree_d2.c	10	20	returns without owning the whole allocation `t->left` points to, which its contract promises
+170	assert.failed	permission	deep_tree_d2.c	10	20	returns without owning the whole allocation `t->left` points to, which its contract promises
+171	assert.failed	internal	deep_tree_d2.c	10	20	the liveness cell of a block is at slot -2
+172	assert.failed	internal	deep_tree_d2.c	10	20	the lengths of a block
+173	assert.failed	permission	deep_tree_d2.c	10	20	returns without owning the whole allocation `t->left` points to, which its contract promises
+174	assert.failed	uninitialized	deep_tree_d2.c	10	20	returns `t->left->left` without a value, but its contract promises the whole allocation with its contents
+175	assert.failed	internal	deep_tree_d2.c	10	20	the range of the value under its flag
+176	assert.failed	permission	deep_tree_d2.c	10	20	returns without owning the whole allocation `t->left` points to, which its contract promises
+177	assert.failed	uninitialized	deep_tree_d2.c	10	20	returns `t->left->right` without a value, but its contract promises the whole allocation with its contents
+178	assert.failed	internal	deep_tree_d2.c	10	20	the range of the value under its flag
+179	assert.failed	permission	deep_tree_d2.c	10	20	returns without owning the whole allocation `t->left` points to, which its contract promises
+180	assert.failed	uninitialized	deep_tree_d2.c	10	20	returns `t->left->value` without a value, but its contract promises the whole allocation with its contents
+181	assert.failed	internal	deep_tree_d2.c	10	20	the range of the value under its flag
+183	fold.failed	internal	deep_tree_d2.c	10	20	internal check: Viper's own fold of the empty tree that ends the tree `t->left` owns
+185	assert.failed	permission	deep_tree_d2.c	10	20	`second` returns without holding the tree `t->left->left` owns: cerastes folds 2 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+186	assert.failed	permission	deep_tree_d2.c	10	20	`second` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->left->left` owns points to
+188	fold.failed	internal	deep_tree_d2.c	10	20	internal check: Viper's own fold of the empty tree that ends the tree `t->left` owns
+190	assert.failed	permission	deep_tree_d2.c	10	20	`second` returns without holding the tree `t->left->right` owns: cerastes folds 2 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+191	assert.failed	permission	deep_tree_d2.c	10	20	`second` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->left->right` owns points to
+192	assert.failed	permission	deep_tree_d2.c	10	20	`second` returns while `t->left->left` and `t->left->right` point to the same node
+193	fold.failed	internal	deep_tree_d2.c	10	20	internal check: Viper's own fold of the tree `t->left` owns
+196	fold.failed	internal	deep_tree_d2.c	10	20	internal check: Viper's own fold of the empty tree that ends the tree `t` owns
+199	assert.failed	internal	deep_tree_d2.c	10	20	returns without owning the whole allocation `t->right` points to, which its contract promises
+200	assert.failed	permission	deep_tree_d2.c	10	20	returns without owning the whole allocation `t->right` points to, which its contract promises
+201	assert.failed	permission	deep_tree_d2.c	10	20	returns without owning the whole allocation `t->right` points to, which its contract promises
+202	assert.failed	internal	deep_tree_d2.c	10	20	the liveness cell of a block is at slot -2
+203	assert.failed	internal	deep_tree_d2.c	10	20	the lengths of a block
+204	assert.failed	permission	deep_tree_d2.c	10	20	returns without owning the whole allocation `t->right` points to, which its contract promises
+205	assert.failed	uninitialized	deep_tree_d2.c	10	20	returns `t->right->left` without a value, but its contract promises the whole allocation with its contents
+206	assert.failed	internal	deep_tree_d2.c	10	20	the range of the value under its flag
+207	assert.failed	permission	deep_tree_d2.c	10	20	returns without owning the whole allocation `t->right` points to, which its contract promises
+208	assert.failed	uninitialized	deep_tree_d2.c	10	20	returns `t->right->right` without a value, but its contract promises the whole allocation with its contents
+209	assert.failed	internal	deep_tree_d2.c	10	20	the range of the value under its flag
+210	assert.failed	permission	deep_tree_d2.c	10	20	returns without owning the whole allocation `t->right` points to, which its contract promises
+211	assert.failed	uninitialized	deep_tree_d2.c	10	20	returns `t->right->value` without a value, but its contract promises the whole allocation with its contents
+212	assert.failed	internal	deep_tree_d2.c	10	20	the range of the value under its flag
+214	fold.failed	internal	deep_tree_d2.c	10	20	internal check: Viper's own fold of the empty tree that ends the tree `t->right` owns
+216	assert.failed	permission	deep_tree_d2.c	10	20	`second` returns without holding the tree `t->right->left` owns: cerastes folds 2 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+217	assert.failed	permission	deep_tree_d2.c	10	20	`second` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->right->left` owns points to
+219	fold.failed	internal	deep_tree_d2.c	10	20	internal check: Viper's own fold of the empty tree that ends the tree `t->right` owns
+221	assert.failed	permission	deep_tree_d2.c	10	20	`second` returns without holding the tree `t->right->right` owns: cerastes folds 2 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+222	assert.failed	permission	deep_tree_d2.c	10	20	`second` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->right->right` owns points to
+223	assert.failed	permission	deep_tree_d2.c	10	20	`second` returns while `t->right->left` and `t->right->right` point to the same node
+224	fold.failed	internal	deep_tree_d2.c	10	20	internal check: Viper's own fold of the tree `t->right` owns
+226	assert.failed	permission	deep_tree_d2.c	10	20	`second` returns without holding the tree `t->left` owns
+227	assert.failed	permission	deep_tree_d2.c	10	20	`second` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->left` owns points to
+228	assert.failed	permission	deep_tree_d2.c	10	20	`second` returns without holding the tree `t->right` owns
+229	assert.failed	permission	deep_tree_d2.c	10	20	`second` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->right` owns points to
+230	assert.failed	permission	deep_tree_d2.c	10	20	`second` returns while `t->left` and `t->right` point to the same node
+231	fold.failed	internal	deep_tree_d2.c	10	20	internal check: Viper's own fold of the tree `t` owns
+233	assert.failed	permission	deep_tree_d2.c	10	20	promises the tree `t` owns on return, but this function does not hold it	deep_tree_d2.c:6:this is the postcondition
+234	assert.failed	permission	deep_tree_d2.c	10	20	promises the tree `t` owns on return, but this function does not hold the whole liveness cell of its allocation	deep_tree_d2.c:6:this is the postcondition
+238	unfold.failed	internal	deep_tree_d2.c	11	3	internal check: Viper's own unfold of the tree `l` owns
+240	assert.failed	null-dereference	deep_tree_d2.c	11	12	dereferences `l`, which may be null
+242	assert.failed	permission	deep_tree_d2.c	11	12	writes `l->value` without owning it: the object it points to may have ended, or `l` may be one past the end of its object
+246	assert.failed	internal	deep_tree_d2.c	12	1	returns without owning the whole allocation `t` points to, which its contract promises
+247	assert.failed	permission	deep_tree_d2.c	12	1	returns without owning the whole allocation `t` points to, which its contract promises
+248	assert.failed	permission	deep_tree_d2.c	12	1	returns without owning the whole allocation `t` points to, which its contract promises
+249	assert.failed	internal	deep_tree_d2.c	12	1	the liveness cell of a block is at slot -2
+250	assert.failed	internal	deep_tree_d2.c	12	1	the lengths of a block
+251	assert.failed	permission	deep_tree_d2.c	12	1	returns without owning the whole allocation `t` points to, which its contract promises
+252	assert.failed	uninitialized	deep_tree_d2.c	12	1	returns `t->left` without a value, but its contract promises the whole allocation with its contents
+253	assert.failed	internal	deep_tree_d2.c	12	1	the range of the value under its flag
+254	assert.failed	permission	deep_tree_d2.c	12	1	returns without owning the whole allocation `t` points to, which its contract promises
+255	assert.failed	uninitialized	deep_tree_d2.c	12	1	returns `t->right` without a value, but its contract promises the whole allocation with its contents
+256	assert.failed	internal	deep_tree_d2.c	12	1	the range of the value under its flag
+257	assert.failed	permission	deep_tree_d2.c	12	1	returns without owning the whole allocation `t` points to, which its contract promises
+258	assert.failed	uninitialized	deep_tree_d2.c	12	1	returns `t->value` without a value, but its contract promises the whole allocation with its contents
+259	assert.failed	internal	deep_tree_d2.c	12	1	the range of the value under its flag
+261	fold.failed	internal	deep_tree_d2.c	12	1	internal check: Viper's own fold of the empty tree that ends the tree `t` owns
+264	assert.failed	internal	deep_tree_d2.c	12	1	returns without owning the whole allocation `t->left` points to, which its contract promises
+265	assert.failed	permission	deep_tree_d2.c	12	1	returns without owning the whole allocation `t->left` points to, which its contract promises
+266	assert.failed	permission	deep_tree_d2.c	12	1	returns without owning the whole allocation `t->left` points to, which its contract promises
+267	assert.failed	internal	deep_tree_d2.c	12	1	the liveness cell of a block is at slot -2
+268	assert.failed	internal	deep_tree_d2.c	12	1	the lengths of a block
+269	assert.failed	permission	deep_tree_d2.c	12	1	returns without owning the whole allocation `t->left` points to, which its contract promises
+270	assert.failed	uninitialized	deep_tree_d2.c	12	1	returns `t->left->left` without a value, but its contract promises the whole allocation with its contents
+271	assert.failed	internal	deep_tree_d2.c	12	1	the range of the value under its flag
+272	assert.failed	permission	deep_tree_d2.c	12	1	returns without owning the whole allocation `t->left` points to, which its contract promises
+273	assert.failed	uninitialized	deep_tree_d2.c	12	1	returns `t->left->right` without a value, but its contract promises the whole allocation with its contents
+274	assert.failed	internal	deep_tree_d2.c	12	1	the range of the value under its flag
+275	assert.failed	permission	deep_tree_d2.c	12	1	returns without owning the whole allocation `t->left` points to, which its contract promises
+276	assert.failed	uninitialized	deep_tree_d2.c	12	1	returns `t->left->value` without a value, but its contract promises the whole allocation with its contents
+277	assert.failed	internal	deep_tree_d2.c	12	1	the range of the value under its flag
+279	fold.failed	internal	deep_tree_d2.c	12	1	internal check: Viper's own fold of the empty tree that ends the tree `t->left` owns
+281	assert.failed	permission	deep_tree_d2.c	12	1	`second` returns without holding the tree `t->left->left` owns: cerastes folds 2 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+282	assert.failed	permission	deep_tree_d2.c	12	1	`second` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->left->left` owns points to
+284	fold.failed	internal	deep_tree_d2.c	12	1	internal check: Viper's own fold of the empty tree that ends the tree `t->left` owns
+286	assert.failed	permission	deep_tree_d2.c	12	1	`second` returns without holding the tree `t->left->right` owns: cerastes folds 2 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+287	assert.failed	permission	deep_tree_d2.c	12	1	`second` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->left->right` owns points to
+288	assert.failed	permission	deep_tree_d2.c	12	1	`second` returns while `t->left->left` and `t->left->right` point to the same node
+289	fold.failed	internal	deep_tree_d2.c	12	1	internal check: Viper's own fold of the tree `t->left` owns
+292	fold.failed	internal	deep_tree_d2.c	12	1	internal check: Viper's own fold of the empty tree that ends the tree `t` owns
+295	assert.failed	internal	deep_tree_d2.c	12	1	returns without owning the whole allocation `t->right` points to, which its contract promises
+296	assert.failed	permission	deep_tree_d2.c	12	1	returns without owning the whole allocation `t->right` points to, which its contract promises
+297	assert.failed	permission	deep_tree_d2.c	12	1	returns without owning the whole allocation `t->right` points to, which its contract promises
+298	assert.failed	internal	deep_tree_d2.c	12	1	the liveness cell of a block is at slot -2
+299	assert.failed	internal	deep_tree_d2.c	12	1	the lengths of a block
+300	assert.failed	permission	deep_tree_d2.c	12	1	returns without owning the whole allocation `t->right` points to, which its contract promises
+301	assert.failed	uninitialized	deep_tree_d2.c	12	1	returns `t->right->left` without a value, but its contract promises the whole allocation with its contents
+302	assert.failed	internal	deep_tree_d2.c	12	1	the range of the value under its flag
+303	assert.failed	permission	deep_tree_d2.c	12	1	returns without owning the whole allocation `t->right` points to, which its contract promises
+304	assert.failed	uninitialized	deep_tree_d2.c	12	1	returns `t->right->right` without a value, but its contract promises the whole allocation with its contents
+305	assert.failed	internal	deep_tree_d2.c	12	1	the range of the value under its flag
+306	assert.failed	permission	deep_tree_d2.c	12	1	returns without owning the whole allocation `t->right` points to, which its contract promises
+307	assert.failed	uninitialized	deep_tree_d2.c	12	1	returns `t->right->value` without a value, but its contract promises the whole allocation with its contents
+308	assert.failed	internal	deep_tree_d2.c	12	1	the range of the value under its flag
+310	fold.failed	internal	deep_tree_d2.c	12	1	internal check: Viper's own fold of the empty tree that ends the tree `t->right` owns
+312	assert.failed	permission	deep_tree_d2.c	12	1	`second` returns without holding the tree `t->right->left` owns: cerastes folds 2 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+313	assert.failed	permission	deep_tree_d2.c	12	1	`second` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->right->left` owns points to
+315	fold.failed	internal	deep_tree_d2.c	12	1	internal check: Viper's own fold of the empty tree that ends the tree `t->right` owns
+317	assert.failed	permission	deep_tree_d2.c	12	1	`second` returns without holding the tree `t->right->right` owns: cerastes folds 2 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+318	assert.failed	permission	deep_tree_d2.c	12	1	`second` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->right->right` owns points to
+319	assert.failed	permission	deep_tree_d2.c	12	1	`second` returns while `t->right->left` and `t->right->right` point to the same node
+320	fold.failed	internal	deep_tree_d2.c	12	1	internal check: Viper's own fold of the tree `t->right` owns
+322	assert.failed	permission	deep_tree_d2.c	12	1	`second` returns without holding the tree `t->left` owns
+323	assert.failed	permission	deep_tree_d2.c	12	1	`second` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->left` owns points to
+324	assert.failed	permission	deep_tree_d2.c	12	1	`second` returns without holding the tree `t->right` owns
+325	assert.failed	permission	deep_tree_d2.c	12	1	`second` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->right` owns points to
+326	assert.failed	permission	deep_tree_d2.c	12	1	`second` returns while `t->left` and `t->right` point to the same node
+327	fold.failed	internal	deep_tree_d2.c	12	1	internal check: Viper's own fold of the tree `t` owns
+329	assert.failed	permission	deep_tree_d2.c	12	1	promises the tree `t` owns on return, but this function does not hold it	deep_tree_d2.c:6:this is the postcondition
+330	assert.failed	permission	deep_tree_d2.c	12	1	promises the tree `t` owns on return, but this function does not hold the whole liveness cell of its allocation	deep_tree_d2.c:6:this is the postcondition
+332	assert.failed	leak	deep_tree_d2.c	12	1	`second` may return while it still owns an allocation that its `ensures` does not hand back
+333	assert.failed	leak	deep_tree_d2.c	12	1	`second` may return while it still owns a tree of `struct tree`, which its `ensures` does not hand back
+338	not.wellformed	internal	deep_tree_d2.c	4	6	internal check: well-formedness of the contract of `second (well-formedness)`

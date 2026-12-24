@@ -1,0 +1,232 @@
+38	not.wellformed	internal	chain_tree.c	4	6	internal check: well-formedness of the contract of `set_left_right`
+39	not.wellformed	internal	chain_tree.c	5	5	internal check: well-formedness of the contract of `set_left_right`
+40	not.wellformed	internal	chain_tree.c	6	5	internal check: well-formedness of the contract of `set_left_right`
+40	postcondition.violated	internal	chain_tree.c	6	5	internal check: Silicon's own check of the postcondition of `set_left_right`
+59	unfold.failed	internal	chain_tree.c	8	3	internal check: Viper's own unfold of the tree `t` owns
+62	unfold.failed	internal	chain_tree.c	8	3	internal check: Viper's own unfold of the tree `t->left` owns
+64	assert.failed	null-dereference	chain_tree.c	8	8	dereferences `t`, which may be null
+65	assert.failed	permission	chain_tree.c	8	8	reads `t->left` without owning it: the object it points to may have ended, or `t` may be one past the end of its object
+66	assert.failed	uninitialized	chain_tree.c	8	8	`t->left` may be read here before it is given a value
+68	assert.failed	lifetime	chain_tree.c	8	8	uses `t->left` after the object it points to may have ended
+69	assert.failed	null-dereference	chain_tree.c	8	27	dereferences `t`, which may be null
+70	assert.failed	permission	chain_tree.c	8	27	reads `t->left` without owning it: the object it points to may have ended, or `t` may be one past the end of its object
+71	assert.failed	uninitialized	chain_tree.c	8	27	`t->left` may be read here before it is given a value
+73	assert.failed	null-dereference	chain_tree.c	8	33	dereferences `t->left`, which may be null
+74	assert.failed	permission	chain_tree.c	8	33	reads `(t->left)->right` without owning it: the object it points to may have ended, or `t->left` may be one past the end of its object
+75	assert.failed	uninitialized	chain_tree.c	8	33	`(t->left)->right` may be read here before it is given a value
+77	assert.failed	lifetime	chain_tree.c	8	33	uses `(t->left)->right` after the object it points to may have ended
+80	unfold.failed	internal	chain_tree.c	9	5	internal check: Viper's own unfold of the tree `t` owns
+83	unfold.failed	internal	chain_tree.c	9	5	internal check: Viper's own unfold of the tree `t->left` owns
+86	unfold.failed	internal	chain_tree.c	9	5	internal check: Viper's own unfold of the tree `t->left->right` owns
+88	assert.failed	null-dereference	chain_tree.c	9	6	dereferences `t`, which may be null
+89	assert.failed	permission	chain_tree.c	9	6	reads `t->left` without owning it: the object it points to may have ended, or `t` may be one past the end of its object
+90	assert.failed	uninitialized	chain_tree.c	9	6	`t->left` may be read here before it is given a value
+92	assert.failed	null-dereference	chain_tree.c	9	12	dereferences `t->left`, which may be null
+93	assert.failed	permission	chain_tree.c	9	12	reads `(t->left)->right` without owning it: the object it points to may have ended, or `t->left` may be one past the end of its object
+94	assert.failed	uninitialized	chain_tree.c	9	12	`(t->left)->right` may be read here before it is given a value
+96	assert.failed	null-dereference	chain_tree.c	9	27	dereferences `(t->left)->right`, which may be null
+98	assert.failed	permission	chain_tree.c	9	27	writes `((t->left)->right)->value` without owning it: the object it points to may have ended, or `(t->left)->right` may be one past the end of its object
+103	unfold.failed	internal	chain_tree.c	11	3	internal check: Viper's own unfold of the tree `t` owns
+106	unfold.failed	internal	chain_tree.c	11	3	internal check: Viper's own unfold of the tree `t->left` owns
+108	assert.failed	null-dereference	chain_tree.c	11	8	dereferences `t`, which may be null
+109	assert.failed	permission	chain_tree.c	11	8	reads `t->left` without owning it: the object it points to may have ended, or `t` may be one past the end of its object
+110	assert.failed	uninitialized	chain_tree.c	11	8	`t->left` may be read here before it is given a value
+112	assert.failed	lifetime	chain_tree.c	11	8	uses `t->left` after the object it points to may have ended
+113	assert.failed	null-dereference	chain_tree.c	11	27	dereferences `t`, which may be null
+114	assert.failed	permission	chain_tree.c	11	27	reads `t->left` without owning it: the object it points to may have ended, or `t` may be one past the end of its object
+115	assert.failed	uninitialized	chain_tree.c	11	27	`t->left` may be read here before it is given a value
+117	assert.failed	null-dereference	chain_tree.c	11	33	dereferences `t->left`, which may be null
+118	assert.failed	permission	chain_tree.c	11	33	reads `(t->left)->left` without owning it: the object it points to may have ended, or `t->left` may be one past the end of its object
+119	assert.failed	uninitialized	chain_tree.c	11	33	`(t->left)->left` may be read here before it is given a value
+121	assert.failed	lifetime	chain_tree.c	11	33	uses `(t->left)->left` after the object it points to may have ended
+122	assert.failed	null-dereference	chain_tree.c	11	52	dereferences `t`, which may be null
+123	assert.failed	permission	chain_tree.c	11	52	reads `t->left` without owning it: the object it points to may have ended, or `t` may be one past the end of its object
+124	assert.failed	uninitialized	chain_tree.c	11	52	`t->left` may be read here before it is given a value
+126	assert.failed	null-dereference	chain_tree.c	11	58	dereferences `t->left`, which may be null
+127	assert.failed	permission	chain_tree.c	11	58	reads `(t->left)->right` without owning it: the object it points to may have ended, or `t->left` may be one past the end of its object
+128	assert.failed	uninitialized	chain_tree.c	11	58	`(t->left)->right` may be read here before it is given a value
+130	assert.failed	lifetime	chain_tree.c	11	58	uses `(t->left)->right` after the object it points to may have ended
+133	unfold.failed	internal	chain_tree.c	12	5	internal check: Viper's own unfold of the tree `t` owns
+136	unfold.failed	internal	chain_tree.c	12	5	internal check: Viper's own unfold of the tree `t->left` owns
+138	assert.failed	null-dereference	chain_tree.c	12	11	dereferences `t`, which may be null
+139	assert.failed	permission	chain_tree.c	12	11	reads `t->left` without owning it: the object it points to may have ended, or `t` may be one past the end of its object
+140	assert.failed	uninitialized	chain_tree.c	12	11	`t->left` may be read here before it is given a value
+142	assert.failed	permission	chain_tree.c	12	9	passes `t->left`, which may point outside the structures this function holds
+143	assert.failed	internal	chain_tree.c	12	9	frees `t->left`, which may not point to an allocation
+144	assert.failed	invalid-free	chain_tree.c	12	9	frees `t->left`, which may already be freed or may not be an allocation (a local, a global or a member)
+145	assert.failed	invalid-free	chain_tree.c	12	9	frees `t->left`, which may not be the start of an allocation
+146	assert.failed	internal	chain_tree.c	12	9	the liveness cell of a block is at slot -2
+147	assert.failed	invalid-free	chain_tree.c	12	9	frees `t->left` while a pointer to it may still be in use elsewhere
+148	assert.failed	internal	chain_tree.c	12	9	the lengths of a block
+149	assert.failed	invalid-free	chain_tree.c	12	9	frees `t->left` without owning all of it: `t->left->left` is not owned here
+150	assert.failed	internal	chain_tree.c	12	9	the range of the value under its flag
+151	assert.failed	invalid-free	chain_tree.c	12	9	frees `t->left` without owning all of it: `t->left->right` is not owned here
+152	assert.failed	internal	chain_tree.c	12	9	the range of the value under its flag
+153	assert.failed	invalid-free	chain_tree.c	12	9	frees `t->left` without owning all of it: `t->left->value` is not owned here
+154	assert.failed	internal	chain_tree.c	12	9	the range of the value under its flag
+155	call.precondition	internal	chain_tree.c	12	9	internal check: Silicon's own check of the precondition of `free`
+157	unfold.failed	internal	chain_tree.c	13	5	internal check: Viper's own unfold of the tree `t` owns
+159	assert.failed	null-dereference	chain_tree.c	13	13	dereferences `t`, which may be null
+161	assert.failed	permission	chain_tree.c	13	13	writes `t->left` without owning it: the object it points to may have ended, or `t` may be one past the end of its object
+166	assert.failed	internal	chain_tree.c	15	1	returns without owning the whole allocation `t` points to, which its contract promises
+167	assert.failed	permission	chain_tree.c	15	1	returns without owning the whole allocation `t` points to, which its contract promises
+168	assert.failed	permission	chain_tree.c	15	1	returns without owning the whole allocation `t` points to, which its contract promises
+169	assert.failed	internal	chain_tree.c	15	1	the liveness cell of a block is at slot -2
+170	assert.failed	internal	chain_tree.c	15	1	the lengths of a block
+171	assert.failed	permission	chain_tree.c	15	1	returns without owning the whole allocation `t` points to, which its contract promises
+172	assert.failed	uninitialized	chain_tree.c	15	1	returns `t->left` without a value, but its contract promises the whole allocation with its contents
+173	assert.failed	internal	chain_tree.c	15	1	the range of the value under its flag
+174	assert.failed	permission	chain_tree.c	15	1	returns without owning the whole allocation `t` points to, which its contract promises
+175	assert.failed	uninitialized	chain_tree.c	15	1	returns `t->right` without a value, but its contract promises the whole allocation with its contents
+176	assert.failed	internal	chain_tree.c	15	1	the range of the value under its flag
+177	assert.failed	permission	chain_tree.c	15	1	returns without owning the whole allocation `t` points to, which its contract promises
+178	assert.failed	uninitialized	chain_tree.c	15	1	returns `t->value` without a value, but its contract promises the whole allocation with its contents
+179	assert.failed	internal	chain_tree.c	15	1	the range of the value under its flag
+181	fold.failed	internal	chain_tree.c	15	1	internal check: Viper's own fold of the empty tree that ends the tree `t` owns
+184	assert.failed	internal	chain_tree.c	15	1	returns without owning the whole allocation `t->left` points to, which its contract promises
+185	assert.failed	permission	chain_tree.c	15	1	returns without owning the whole allocation `t->left` points to, which its contract promises
+186	assert.failed	permission	chain_tree.c	15	1	returns without owning the whole allocation `t->left` points to, which its contract promises
+187	assert.failed	internal	chain_tree.c	15	1	the liveness cell of a block is at slot -2
+188	assert.failed	internal	chain_tree.c	15	1	the lengths of a block
+189	assert.failed	permission	chain_tree.c	15	1	returns without owning the whole allocation `t->left` points to, which its contract promises
+190	assert.failed	uninitialized	chain_tree.c	15	1	returns `t->left->left` without a value, but its contract promises the whole allocation with its contents
+191	assert.failed	internal	chain_tree.c	15	1	the range of the value under its flag
+192	assert.failed	permission	chain_tree.c	15	1	returns without owning the whole allocation `t->left` points to, which its contract promises
+193	assert.failed	uninitialized	chain_tree.c	15	1	returns `t->left->right` without a value, but its contract promises the whole allocation with its contents
+194	assert.failed	internal	chain_tree.c	15	1	the range of the value under its flag
+195	assert.failed	permission	chain_tree.c	15	1	returns without owning the whole allocation `t->left` points to, which its contract promises
+196	assert.failed	uninitialized	chain_tree.c	15	1	returns `t->left->value` without a value, but its contract promises the whole allocation with its contents
+197	assert.failed	internal	chain_tree.c	15	1	the range of the value under its flag
+199	fold.failed	internal	chain_tree.c	15	1	internal check: Viper's own fold of the empty tree that ends the tree `t->left` owns
+202	assert.failed	internal	chain_tree.c	15	1	returns without owning the whole allocation `t->left->left` points to, which its contract promises
+203	assert.failed	permission	chain_tree.c	15	1	returns without owning the whole allocation `t->left->left` points to, which its contract promises
+204	assert.failed	permission	chain_tree.c	15	1	returns without owning the whole allocation `t->left->left` points to, which its contract promises
+205	assert.failed	internal	chain_tree.c	15	1	the liveness cell of a block is at slot -2
+206	assert.failed	internal	chain_tree.c	15	1	the lengths of a block
+207	assert.failed	permission	chain_tree.c	15	1	returns without owning the whole allocation `t->left->left` points to, which its contract promises
+208	assert.failed	uninitialized	chain_tree.c	15	1	returns `t->left->left->left` without a value, but its contract promises the whole allocation with its contents
+209	assert.failed	internal	chain_tree.c	15	1	the range of the value under its flag
+210	assert.failed	permission	chain_tree.c	15	1	returns without owning the whole allocation `t->left->left` points to, which its contract promises
+211	assert.failed	uninitialized	chain_tree.c	15	1	returns `t->left->left->right` without a value, but its contract promises the whole allocation with its contents
+212	assert.failed	internal	chain_tree.c	15	1	the range of the value under its flag
+213	assert.failed	permission	chain_tree.c	15	1	returns without owning the whole allocation `t->left->left` points to, which its contract promises
+214	assert.failed	uninitialized	chain_tree.c	15	1	returns `t->left->left->value` without a value, but its contract promises the whole allocation with its contents
+215	assert.failed	internal	chain_tree.c	15	1	the range of the value under its flag
+217	fold.failed	internal	chain_tree.c	15	1	internal check: Viper's own fold of the empty tree that ends the tree `t->left->left` owns
+219	assert.failed	permission	chain_tree.c	15	1	`set_left_right` returns without holding the tree `t->left->left->left` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+220	assert.failed	permission	chain_tree.c	15	1	`set_left_right` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->left->left->left` owns points to
+222	fold.failed	internal	chain_tree.c	15	1	internal check: Viper's own fold of the empty tree that ends the tree `t->left->left` owns
+224	assert.failed	permission	chain_tree.c	15	1	`set_left_right` returns without holding the tree `t->left->left->right` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+225	assert.failed	permission	chain_tree.c	15	1	`set_left_right` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->left->left->right` owns points to
+226	assert.failed	permission	chain_tree.c	15	1	`set_left_right` returns while `t->left->left->left` and `t->left->left->right` point to the same node
+227	fold.failed	internal	chain_tree.c	15	1	internal check: Viper's own fold of the tree `t->left->left` owns
+230	fold.failed	internal	chain_tree.c	15	1	internal check: Viper's own fold of the empty tree that ends the tree `t->left` owns
+233	assert.failed	internal	chain_tree.c	15	1	returns without owning the whole allocation `t->left->right` points to, which its contract promises
+234	assert.failed	permission	chain_tree.c	15	1	returns without owning the whole allocation `t->left->right` points to, which its contract promises
+235	assert.failed	permission	chain_tree.c	15	1	returns without owning the whole allocation `t->left->right` points to, which its contract promises
+236	assert.failed	internal	chain_tree.c	15	1	the liveness cell of a block is at slot -2
+237	assert.failed	internal	chain_tree.c	15	1	the lengths of a block
+238	assert.failed	permission	chain_tree.c	15	1	returns without owning the whole allocation `t->left->right` points to, which its contract promises
+239	assert.failed	uninitialized	chain_tree.c	15	1	returns `t->left->right->left` without a value, but its contract promises the whole allocation with its contents
+240	assert.failed	internal	chain_tree.c	15	1	the range of the value under its flag
+241	assert.failed	permission	chain_tree.c	15	1	returns without owning the whole allocation `t->left->right` points to, which its contract promises
+242	assert.failed	uninitialized	chain_tree.c	15	1	returns `t->left->right->right` without a value, but its contract promises the whole allocation with its contents
+243	assert.failed	internal	chain_tree.c	15	1	the range of the value under its flag
+244	assert.failed	permission	chain_tree.c	15	1	returns without owning the whole allocation `t->left->right` points to, which its contract promises
+245	assert.failed	uninitialized	chain_tree.c	15	1	returns `t->left->right->value` without a value, but its contract promises the whole allocation with its contents
+246	assert.failed	internal	chain_tree.c	15	1	the range of the value under its flag
+248	fold.failed	internal	chain_tree.c	15	1	internal check: Viper's own fold of the empty tree that ends the tree `t->left->right` owns
+250	assert.failed	permission	chain_tree.c	15	1	`set_left_right` returns without holding the tree `t->left->right->left` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+251	assert.failed	permission	chain_tree.c	15	1	`set_left_right` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->left->right->left` owns points to
+253	fold.failed	internal	chain_tree.c	15	1	internal check: Viper's own fold of the empty tree that ends the tree `t->left->right` owns
+255	assert.failed	permission	chain_tree.c	15	1	`set_left_right` returns without holding the tree `t->left->right->right` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+256	assert.failed	permission	chain_tree.c	15	1	`set_left_right` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->left->right->right` owns points to
+257	assert.failed	permission	chain_tree.c	15	1	`set_left_right` returns while `t->left->right->left` and `t->left->right->right` point to the same node
+258	fold.failed	internal	chain_tree.c	15	1	internal check: Viper's own fold of the tree `t->left->right` owns
+260	assert.failed	permission	chain_tree.c	15	1	`set_left_right` returns without holding the tree `t->left->left` owns
+261	assert.failed	permission	chain_tree.c	15	1	`set_left_right` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->left->left` owns points to
+262	assert.failed	permission	chain_tree.c	15	1	`set_left_right` returns without holding the tree `t->left->right` owns
+263	assert.failed	permission	chain_tree.c	15	1	`set_left_right` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->left->right` owns points to
+264	assert.failed	permission	chain_tree.c	15	1	`set_left_right` returns while `t->left->left` and `t->left->right` point to the same node
+265	fold.failed	internal	chain_tree.c	15	1	internal check: Viper's own fold of the tree `t->left` owns
+268	fold.failed	internal	chain_tree.c	15	1	internal check: Viper's own fold of the empty tree that ends the tree `t` owns
+271	assert.failed	internal	chain_tree.c	15	1	returns without owning the whole allocation `t->right` points to, which its contract promises
+272	assert.failed	permission	chain_tree.c	15	1	returns without owning the whole allocation `t->right` points to, which its contract promises
+273	assert.failed	permission	chain_tree.c	15	1	returns without owning the whole allocation `t->right` points to, which its contract promises
+274	assert.failed	internal	chain_tree.c	15	1	the liveness cell of a block is at slot -2
+275	assert.failed	internal	chain_tree.c	15	1	the lengths of a block
+276	assert.failed	permission	chain_tree.c	15	1	returns without owning the whole allocation `t->right` points to, which its contract promises
+277	assert.failed	uninitialized	chain_tree.c	15	1	returns `t->right->left` without a value, but its contract promises the whole allocation with its contents
+278	assert.failed	internal	chain_tree.c	15	1	the range of the value under its flag
+279	assert.failed	permission	chain_tree.c	15	1	returns without owning the whole allocation `t->right` points to, which its contract promises
+280	assert.failed	uninitialized	chain_tree.c	15	1	returns `t->right->right` without a value, but its contract promises the whole allocation with its contents
+281	assert.failed	internal	chain_tree.c	15	1	the range of the value under its flag
+282	assert.failed	permission	chain_tree.c	15	1	returns without owning the whole allocation `t->right` points to, which its contract promises
+283	assert.failed	uninitialized	chain_tree.c	15	1	returns `t->right->value` without a value, but its contract promises the whole allocation with its contents
+284	assert.failed	internal	chain_tree.c	15	1	the range of the value under its flag
+286	fold.failed	internal	chain_tree.c	15	1	internal check: Viper's own fold of the empty tree that ends the tree `t->right` owns
+289	assert.failed	internal	chain_tree.c	15	1	returns without owning the whole allocation `t->right->left` points to, which its contract promises
+290	assert.failed	permission	chain_tree.c	15	1	returns without owning the whole allocation `t->right->left` points to, which its contract promises
+291	assert.failed	permission	chain_tree.c	15	1	returns without owning the whole allocation `t->right->left` points to, which its contract promises
+292	assert.failed	internal	chain_tree.c	15	1	the liveness cell of a block is at slot -2
+293	assert.failed	internal	chain_tree.c	15	1	the lengths of a block
+294	assert.failed	permission	chain_tree.c	15	1	returns without owning the whole allocation `t->right->left` points to, which its contract promises
+295	assert.failed	uninitialized	chain_tree.c	15	1	returns `t->right->left->left` without a value, but its contract promises the whole allocation with its contents
+296	assert.failed	internal	chain_tree.c	15	1	the range of the value under its flag
+297	assert.failed	permission	chain_tree.c	15	1	returns without owning the whole allocation `t->right->left` points to, which its contract promises
+298	assert.failed	uninitialized	chain_tree.c	15	1	returns `t->right->left->right` without a value, but its contract promises the whole allocation with its contents
+299	assert.failed	internal	chain_tree.c	15	1	the range of the value under its flag
+300	assert.failed	permission	chain_tree.c	15	1	returns without owning the whole allocation `t->right->left` points to, which its contract promises
+301	assert.failed	uninitialized	chain_tree.c	15	1	returns `t->right->left->value` without a value, but its contract promises the whole allocation with its contents
+302	assert.failed	internal	chain_tree.c	15	1	the range of the value under its flag
+304	fold.failed	internal	chain_tree.c	15	1	internal check: Viper's own fold of the empty tree that ends the tree `t->right->left` owns
+306	assert.failed	permission	chain_tree.c	15	1	`set_left_right` returns without holding the tree `t->right->left->left` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+307	assert.failed	permission	chain_tree.c	15	1	`set_left_right` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->right->left->left` owns points to
+309	fold.failed	internal	chain_tree.c	15	1	internal check: Viper's own fold of the empty tree that ends the tree `t->right->left` owns
+311	assert.failed	permission	chain_tree.c	15	1	`set_left_right` returns without holding the tree `t->right->left->right` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+312	assert.failed	permission	chain_tree.c	15	1	`set_left_right` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->right->left->right` owns points to
+313	assert.failed	permission	chain_tree.c	15	1	`set_left_right` returns while `t->right->left->left` and `t->right->left->right` point to the same node
+314	fold.failed	internal	chain_tree.c	15	1	internal check: Viper's own fold of the tree `t->right->left` owns
+317	fold.failed	internal	chain_tree.c	15	1	internal check: Viper's own fold of the empty tree that ends the tree `t->right` owns
+320	assert.failed	internal	chain_tree.c	15	1	returns without owning the whole allocation `t->right->right` points to, which its contract promises
+321	assert.failed	permission	chain_tree.c	15	1	returns without owning the whole allocation `t->right->right` points to, which its contract promises
+322	assert.failed	permission	chain_tree.c	15	1	returns without owning the whole allocation `t->right->right` points to, which its contract promises
+323	assert.failed	internal	chain_tree.c	15	1	the liveness cell of a block is at slot -2
+324	assert.failed	internal	chain_tree.c	15	1	the lengths of a block
+325	assert.failed	permission	chain_tree.c	15	1	returns without owning the whole allocation `t->right->right` points to, which its contract promises
+326	assert.failed	uninitialized	chain_tree.c	15	1	returns `t->right->right->left` without a value, but its contract promises the whole allocation with its contents
+327	assert.failed	internal	chain_tree.c	15	1	the range of the value under its flag
+328	assert.failed	permission	chain_tree.c	15	1	returns without owning the whole allocation `t->right->right` points to, which its contract promises
+329	assert.failed	uninitialized	chain_tree.c	15	1	returns `t->right->right->right` without a value, but its contract promises the whole allocation with its contents
+330	assert.failed	internal	chain_tree.c	15	1	the range of the value under its flag
+331	assert.failed	permission	chain_tree.c	15	1	returns without owning the whole allocation `t->right->right` points to, which its contract promises
+332	assert.failed	uninitialized	chain_tree.c	15	1	returns `t->right->right->value` without a value, but its contract promises the whole allocation with its contents
+333	assert.failed	internal	chain_tree.c	15	1	the range of the value under its flag
+335	fold.failed	internal	chain_tree.c	15	1	internal check: Viper's own fold of the empty tree that ends the tree `t->right->right` owns
+337	assert.failed	permission	chain_tree.c	15	1	`set_left_right` returns without holding the tree `t->right->right->left` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+338	assert.failed	permission	chain_tree.c	15	1	`set_left_right` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->right->right->left` owns points to
+340	fold.failed	internal	chain_tree.c	15	1	internal check: Viper's own fold of the empty tree that ends the tree `t->right->right` owns
+342	assert.failed	permission	chain_tree.c	15	1	`set_left_right` returns without holding the tree `t->right->right->right` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+343	assert.failed	permission	chain_tree.c	15	1	`set_left_right` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->right->right->right` owns points to
+344	assert.failed	permission	chain_tree.c	15	1	`set_left_right` returns while `t->right->right->left` and `t->right->right->right` point to the same node
+345	fold.failed	internal	chain_tree.c	15	1	internal check: Viper's own fold of the tree `t->right->right` owns
+347	assert.failed	permission	chain_tree.c	15	1	`set_left_right` returns without holding the tree `t->right->left` owns
+348	assert.failed	permission	chain_tree.c	15	1	`set_left_right` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->right->left` owns points to
+349	assert.failed	permission	chain_tree.c	15	1	`set_left_right` returns without holding the tree `t->right->right` owns
+350	assert.failed	permission	chain_tree.c	15	1	`set_left_right` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->right->right` owns points to
+351	assert.failed	permission	chain_tree.c	15	1	`set_left_right` returns while `t->right->left` and `t->right->right` point to the same node
+352	fold.failed	internal	chain_tree.c	15	1	internal check: Viper's own fold of the tree `t->right` owns
+354	assert.failed	permission	chain_tree.c	15	1	`set_left_right` returns without holding the tree `t->left` owns
+355	assert.failed	permission	chain_tree.c	15	1	`set_left_right` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->left` owns points to
+356	assert.failed	permission	chain_tree.c	15	1	`set_left_right` returns without holding the tree `t->right` owns
+357	assert.failed	permission	chain_tree.c	15	1	`set_left_right` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->right` owns points to
+358	assert.failed	permission	chain_tree.c	15	1	`set_left_right` returns while `t->left` and `t->right` point to the same node
+359	fold.failed	internal	chain_tree.c	15	1	internal check: Viper's own fold of the tree `t` owns
+361	assert.failed	permission	chain_tree.c	15	1	promises the tree `t` owns on return, but this function does not hold it	chain_tree.c:6:this is the postcondition
+362	assert.failed	permission	chain_tree.c	15	1	promises the tree `t` owns on return, but this function does not hold the whole liveness cell of its allocation	chain_tree.c:6:this is the postcondition
+364	assert.failed	leak	chain_tree.c	15	1	`set_left_right` may return while it still owns an allocation that its `ensures` does not hand back
+365	assert.failed	leak	chain_tree.c	15	1	`set_left_right` may return while it still owns a tree of `struct tree`, which its `ensures` does not hand back
+371	not.wellformed	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s13/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+372	not.wellformed	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s13/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+377	not.wellformed	internal	chain_tree.c	4	6	internal check: well-formedness of the contract of `set_left_right (well-formedness)`
+385	not.wellformed	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s13/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

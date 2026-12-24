@@ -95,7 +95,7 @@ table at the end maps each outcome to the branch taken.
    10 as built). The conversion happens when the clause is read, before the atom rules. Over the result: M4.5f5. A
    bare `cerastes_owns_block(p)` over a list node in a contract is item 4's site (the node and the list its `next`
    owns).
-6. **Access: the inserted `unfold`.** Before a statement (an expression statement, a declaration with an
+6. **Access: the inserted `unfold`** (through a chain of links, and in a `switch`'s condition: record 0073 item 18, S13). Before a statement (an expression statement, a declaration with an
    initializer, a `return`, a `check`, the condition of an `if`) the reader inserts, for each pointer variable `v`
    to a list node (a local or a parameter, unmarked, address not taken) that the statement's own expressions
    dereference (`v->m`, `*v`, `free(v)`, `v` as the argument of a parameter that carries an atom in the callee's
@@ -123,7 +123,7 @@ table at the end maps each outcome to the branch taken.
    `owning.md` section 11 is reached with a folded block (named owners are refused; `free` and a callee's atom get
    item 6's `unfold` first). A store through an alias of the member (`struct node **pp = &s->head; *pp = m;`)
    gets no value row, as 0055 item 4 has it for every owning field; the hand-over's rows report it.
-8. **Hand-over: `fold` on demand** (amends 0070 items 4 and 10). Before the held row of a list instance over `a`,
+8. **Hand-over: `fold` on demand** (amends 0070 items 4 and 10; every open node below the one handed over: record 0073 item 17, S13). Before the held row of a list instance over `a`,
    at a call, a return, a loop's entry and a back edge: `if (perm(P(a)) < write) { <the rows of 0070 item 6's fold>
    ; fold acc(P(a), write) }`. The rows speak of the hand-over ("`stack_push` returns without owning the node
    `s->head` points to"; "… while `n->value` has no value"; "… without holding the list `n->next` owns: cerastes
@@ -234,7 +234,7 @@ table at the end maps each outcome to the branch taken.
 - **M4.8:** a written clause on a non-list owning member beside a site that also covers a list, and a non-list
   owning sibling of a list leaf under any site (merging closures: Audit A, SF3, and deviation D8 of session 1).
 
-**Listed limits** (not rejected; each pinned as it behaves; fail closed): a dereference that item 6 does not name
+**Listed limits** (not rejected; each pinned as it behaves; fail closed; record 0073 items 17 and 18, S13, lift a dereference through a chain of links, the `switch`'s condition (in a loop only over what its invariant holds) and, up to a cap, the second open node at a hand-over): a dereference that item 6 does not name
 (through a loaded pointer, `s->head->value`; in a `switch`'s condition; through a pointer expression that is not a
 bare variable, `(c ? n : m)->value`, `free(c ? h : h)`, a comma expression: session 2's decision O2; through a node
 variable whose address is taken, or a global) gets no `unfold`: the ordinary error at the read (`permission`; at a

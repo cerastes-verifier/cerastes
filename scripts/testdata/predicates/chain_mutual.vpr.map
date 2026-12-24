@@ -1,0 +1,228 @@
+45	not.wellformed	internal	chain_mutual.c	7	5	internal check: well-formedness of the contract of `deep`
+46	not.wellformed	internal	chain_mutual.c	8	5	internal check: well-formedness of the contract of `deep`
+47	not.wellformed	internal	chain_mutual.c	7	5	internal check: well-formedness of the contract of `deep`
+47	postcondition.violated	internal	chain_mutual.c	7	5	internal check: Silicon's own check of the postcondition of `deep`
+48	not.wellformed	internal	chain_mutual.c	9	5	internal check: well-formedness of the contract of `deep`
+48	postcondition.violated	internal	chain_mutual.c	9	5	internal check: Silicon's own check of the postcondition of `deep`
+64	unfold.failed	internal	chain_mutual.c	11	3	internal check: Viper's own unfold of the nodes `c->root` owns
+67	unfold.failed	internal	chain_mutual.c	11	3	internal check: Viper's own unfold of the nodes `c->root->items` owns
+69	assert.failed	null-dereference	chain_mutual.c	11	8	dereferences `c`, which may be null
+70	assert.failed	permission	chain_mutual.c	11	8	reads `c->root` without owning it: the object it points to may have ended, or `c` may be one past the end of its object
+71	assert.failed	uninitialized	chain_mutual.c	11	8	`c->root` may be read here before it is given a value
+73	assert.failed	lifetime	chain_mutual.c	11	8	uses `c->root` after the object it points to may have ended
+74	assert.failed	null-dereference	chain_mutual.c	11	27	dereferences `c`, which may be null
+75	assert.failed	permission	chain_mutual.c	11	27	reads `c->root` without owning it: the object it points to may have ended, or `c` may be one past the end of its object
+76	assert.failed	uninitialized	chain_mutual.c	11	27	`c->root` may be read here before it is given a value
+78	assert.failed	null-dereference	chain_mutual.c	11	33	dereferences `c->root`, which may be null
+79	assert.failed	permission	chain_mutual.c	11	33	reads `(c->root)->items` without owning it: the object it points to may have ended, or `c->root` may be one past the end of its object
+80	assert.failed	uninitialized	chain_mutual.c	11	33	`(c->root)->items` may be read here before it is given a value
+82	assert.failed	lifetime	chain_mutual.c	11	33	uses `(c->root)->items` after the object it points to may have ended
+83	assert.failed	null-dereference	chain_mutual.c	11	53	dereferences `c`, which may be null
+84	assert.failed	permission	chain_mutual.c	11	53	reads `c->root` without owning it: the object it points to may have ended, or `c` may be one past the end of its object
+85	assert.failed	uninitialized	chain_mutual.c	11	53	`c->root` may be read here before it is given a value
+87	assert.failed	null-dereference	chain_mutual.c	11	59	dereferences `c->root`, which may be null
+88	assert.failed	permission	chain_mutual.c	11	59	reads `(c->root)->items` without owning it: the object it points to may have ended, or `c->root` may be one past the end of its object
+89	assert.failed	uninitialized	chain_mutual.c	11	59	`(c->root)->items` may be read here before it is given a value
+91	assert.failed	null-dereference	chain_mutual.c	11	66	dereferences `(c->root)->items`, which may be null
+92	assert.failed	permission	chain_mutual.c	11	66	reads `((c->root)->items)->sub` without owning it: the object it points to may have ended, or `(c->root)->items` may be one past the end of its object
+93	assert.failed	uninitialized	chain_mutual.c	11	66	`((c->root)->items)->sub` may be read here before it is given a value
+95	assert.failed	lifetime	chain_mutual.c	11	66	uses `((c->root)->items)->sub` after the object it points to may have ended
+98	unfold.failed	internal	chain_mutual.c	12	5	internal check: Viper's own unfold of the nodes `c->root` owns
+101	unfold.failed	internal	chain_mutual.c	12	5	internal check: Viper's own unfold of the nodes `c->root->items` owns
+104	unfold.failed	internal	chain_mutual.c	12	5	internal check: Viper's own unfold of the nodes `c->root->items->sub` owns
+106	assert.failed	null-dereference	chain_mutual.c	12	13	dereferences `c`, which may be null
+107	assert.failed	permission	chain_mutual.c	12	13	reads `c->root` without owning it: the object it points to may have ended, or `c` may be one past the end of its object
+108	assert.failed	uninitialized	chain_mutual.c	12	13	`c->root` may be read here before it is given a value
+110	assert.failed	null-dereference	chain_mutual.c	12	19	dereferences `c->root`, which may be null
+111	assert.failed	permission	chain_mutual.c	12	19	reads `(c->root)->items` without owning it: the object it points to may have ended, or `c->root` may be one past the end of its object
+112	assert.failed	uninitialized	chain_mutual.c	12	19	`(c->root)->items` may be read here before it is given a value
+114	assert.failed	null-dereference	chain_mutual.c	12	26	dereferences `(c->root)->items`, which may be null
+115	assert.failed	permission	chain_mutual.c	12	26	reads `((c->root)->items)->sub` without owning it: the object it points to may have ended, or `(c->root)->items` may be one past the end of its object
+116	assert.failed	uninitialized	chain_mutual.c	12	26	`((c->root)->items)->sub` may be read here before it is given a value
+118	assert.failed	null-dereference	chain_mutual.c	12	31	dereferences `((c->root)->items)->sub`, which may be null
+119	assert.failed	permission	chain_mutual.c	12	31	reads `(((c->root)->items)->sub)->id` without owning it: the object it points to may have ended, or `((c->root)->items)->sub` may be one past the end of its object
+120	assert.failed	uninitialized	chain_mutual.c	12	31	`(((c->root)->items)->sub)->id` may be read here before it is given a value
+122	assert.failed	permission	chain_mutual.c	12	5	returns without owning the whole allocation `c` points to, which its contract promises	chain_mutual.c:9:this is the postcondition
+123	assert.failed	internal	chain_mutual.c	12	5	returns without owning the whole allocation `c` points to, which its contract promises	chain_mutual.c:9:this is the postcondition
+124	assert.failed	permission	chain_mutual.c	12	5	returns without owning the whole allocation `c` points to, which its contract promises	chain_mutual.c:9:this is the postcondition
+125	assert.failed	permission	chain_mutual.c	12	5	returns without owning the whole allocation `c` points to, which its contract promises	chain_mutual.c:9:this is the postcondition
+126	assert.failed	internal	chain_mutual.c	12	5	the liveness cell of a block is at slot -2	chain_mutual.c:9:this is the postcondition
+127	assert.failed	permission	chain_mutual.c	12	5	returns without owning the whole allocation `c` points to, which its contract promises	chain_mutual.c:9:this is the postcondition
+128	assert.failed	internal	chain_mutual.c	12	5	the lengths of a block	chain_mutual.c:9:this is the postcondition
+129	assert.failed	permission	chain_mutual.c	12	5	returns without owning the whole allocation `c` points to, which its contract promises	chain_mutual.c:9:this is the postcondition
+130	assert.failed	uninitialized	chain_mutual.c	12	5	returns `c->root` without a value, but its contract promises the whole allocation with its contents	chain_mutual.c:9:this is the postcondition
+131	assert.failed	internal	chain_mutual.c	12	5	the range of the value under its flag	chain_mutual.c:9:this is the postcondition
+132	assert.failed	permission	chain_mutual.c	12	5	promises the nodes `c->root` owns on return, but it may share a block with a block site of the `ensures`	chain_mutual.c:9:this is the postcondition
+134	assert.failed	internal	chain_mutual.c	12	5	returns without owning the whole allocation `c->root` points to, which its contract promises
+135	assert.failed	permission	chain_mutual.c	12	5	returns without owning the whole allocation `c->root` points to, which its contract promises
+136	assert.failed	permission	chain_mutual.c	12	5	returns without owning the whole allocation `c->root` points to, which its contract promises
+137	assert.failed	internal	chain_mutual.c	12	5	the liveness cell of a block is at slot -2
+138	assert.failed	internal	chain_mutual.c	12	5	the lengths of a block
+139	assert.failed	permission	chain_mutual.c	12	5	returns without owning the whole allocation `c->root` points to, which its contract promises
+140	assert.failed	uninitialized	chain_mutual.c	12	5	returns `c->root->items` without a value, but its contract promises the whole allocation with its contents
+141	assert.failed	internal	chain_mutual.c	12	5	the range of the value under its flag
+142	assert.failed	permission	chain_mutual.c	12	5	returns without owning the whole allocation `c->root` points to, which its contract promises
+143	assert.failed	uninitialized	chain_mutual.c	12	5	returns `c->root->id` without a value, but its contract promises the whole allocation with its contents
+144	assert.failed	internal	chain_mutual.c	12	5	the range of the value under its flag
+146	fold.failed	internal	chain_mutual.c	12	5	internal check: Viper's own fold of the empty nodes that ends the nodes `c->root` owns
+149	assert.failed	permission	chain_mutual.c	12	5	promises the nodes `c->root->items` owns on return, but it may share a block with a block site of the `ensures`	chain_mutual.c:9:this is the postcondition
+150	assert.failed	internal	chain_mutual.c	12	5	returns without owning the whole allocation `c->root->items` points to, which its contract promises
+151	assert.failed	permission	chain_mutual.c	12	5	returns without owning the whole allocation `c->root->items` points to, which its contract promises
+152	assert.failed	permission	chain_mutual.c	12	5	returns without owning the whole allocation `c->root->items` points to, which its contract promises
+153	assert.failed	internal	chain_mutual.c	12	5	the liveness cell of a block is at slot -2
+154	assert.failed	internal	chain_mutual.c	12	5	the lengths of a block
+155	assert.failed	permission	chain_mutual.c	12	5	returns without owning the whole allocation `c->root->items` points to, which its contract promises
+156	assert.failed	uninitialized	chain_mutual.c	12	5	returns `c->root->items->next` without a value, but its contract promises the whole allocation with its contents
+157	assert.failed	internal	chain_mutual.c	12	5	the range of the value under its flag
+158	assert.failed	permission	chain_mutual.c	12	5	returns without owning the whole allocation `c->root->items` points to, which its contract promises
+159	assert.failed	uninitialized	chain_mutual.c	12	5	returns `c->root->items->sub` without a value, but its contract promises the whole allocation with its contents
+160	assert.failed	internal	chain_mutual.c	12	5	the range of the value under its flag
+161	assert.failed	permission	chain_mutual.c	12	5	returns without owning the whole allocation `c->root->items` points to, which its contract promises
+162	assert.failed	uninitialized	chain_mutual.c	12	5	returns `c->root->items->size` without a value, but its contract promises the whole allocation with its contents
+163	assert.failed	internal	chain_mutual.c	12	5	the range of the value under its flag
+165	fold.failed	internal	chain_mutual.c	12	5	internal check: Viper's own fold of the empty nodes that ends the nodes `c->root->items` owns
+168	assert.failed	permission	chain_mutual.c	12	5	promises the nodes `c->root->items->next` owns on return, but it may share a block with a block site of the `ensures`	chain_mutual.c:9:this is the postcondition
+169	assert.failed	internal	chain_mutual.c	12	5	returns without owning the whole allocation `c->root->items->next` points to, which its contract promises
+170	assert.failed	permission	chain_mutual.c	12	5	returns without owning the whole allocation `c->root->items->next` points to, which its contract promises
+171	assert.failed	permission	chain_mutual.c	12	5	returns without owning the whole allocation `c->root->items->next` points to, which its contract promises
+172	assert.failed	internal	chain_mutual.c	12	5	the liveness cell of a block is at slot -2
+173	assert.failed	internal	chain_mutual.c	12	5	the lengths of a block
+174	assert.failed	permission	chain_mutual.c	12	5	returns without owning the whole allocation `c->root->items->next` points to, which its contract promises
+175	assert.failed	uninitialized	chain_mutual.c	12	5	returns `c->root->items->next->next` without a value, but its contract promises the whole allocation with its contents
+176	assert.failed	internal	chain_mutual.c	12	5	the range of the value under its flag
+177	assert.failed	permission	chain_mutual.c	12	5	returns without owning the whole allocation `c->root->items->next` points to, which its contract promises
+178	assert.failed	uninitialized	chain_mutual.c	12	5	returns `c->root->items->next->sub` without a value, but its contract promises the whole allocation with its contents
+179	assert.failed	internal	chain_mutual.c	12	5	the range of the value under its flag
+180	assert.failed	permission	chain_mutual.c	12	5	returns without owning the whole allocation `c->root->items->next` points to, which its contract promises
+181	assert.failed	uninitialized	chain_mutual.c	12	5	returns `c->root->items->next->size` without a value, but its contract promises the whole allocation with its contents
+182	assert.failed	internal	chain_mutual.c	12	5	the range of the value under its flag
+184	fold.failed	internal	chain_mutual.c	12	5	internal check: Viper's own fold of the empty nodes that ends the nodes `c->root->items->next` owns
+186	assert.failed	permission	chain_mutual.c	12	5	`deep` returns without holding the nodes `c->root->items->next->next` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+187	assert.failed	permission	chain_mutual.c	12	5	`deep` returns, but this function does not hold the whole liveness cell of the allocation the nodes `c->root->items->next->next` owns points to
+189	fold.failed	internal	chain_mutual.c	12	5	internal check: Viper's own fold of the empty nodes that ends the nodes `c->root->items->next` owns
+191	assert.failed	permission	chain_mutual.c	12	5	`deep` returns without holding the nodes `c->root->items->next->sub` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+192	assert.failed	permission	chain_mutual.c	12	5	`deep` returns, but this function does not hold the whole liveness cell of the allocation the nodes `c->root->items->next->sub` owns points to
+193	fold.failed	internal	chain_mutual.c	12	5	internal check: Viper's own fold of the nodes `c->root->items->next` owns
+196	fold.failed	internal	chain_mutual.c	12	5	internal check: Viper's own fold of the empty nodes that ends the nodes `c->root->items` owns
+199	assert.failed	permission	chain_mutual.c	12	5	promises the nodes `c->root->items->sub` owns on return, but it may share a block with a block site of the `ensures`	chain_mutual.c:9:this is the postcondition
+200	assert.failed	internal	chain_mutual.c	12	5	returns without owning the whole allocation `c->root->items->sub` points to, which its contract promises
+201	assert.failed	permission	chain_mutual.c	12	5	returns without owning the whole allocation `c->root->items->sub` points to, which its contract promises
+202	assert.failed	permission	chain_mutual.c	12	5	returns without owning the whole allocation `c->root->items->sub` points to, which its contract promises
+203	assert.failed	internal	chain_mutual.c	12	5	the liveness cell of a block is at slot -2
+204	assert.failed	internal	chain_mutual.c	12	5	the lengths of a block
+205	assert.failed	permission	chain_mutual.c	12	5	returns without owning the whole allocation `c->root->items->sub` points to, which its contract promises
+206	assert.failed	uninitialized	chain_mutual.c	12	5	returns `c->root->items->sub->items` without a value, but its contract promises the whole allocation with its contents
+207	assert.failed	internal	chain_mutual.c	12	5	the range of the value under its flag
+208	assert.failed	permission	chain_mutual.c	12	5	returns without owning the whole allocation `c->root->items->sub` points to, which its contract promises
+209	assert.failed	uninitialized	chain_mutual.c	12	5	returns `c->root->items->sub->id` without a value, but its contract promises the whole allocation with its contents
+210	assert.failed	internal	chain_mutual.c	12	5	the range of the value under its flag
+212	fold.failed	internal	chain_mutual.c	12	5	internal check: Viper's own fold of the empty nodes that ends the nodes `c->root->items->sub` owns
+214	assert.failed	permission	chain_mutual.c	12	5	`deep` returns without holding the nodes `c->root->items->sub->items` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+215	assert.failed	permission	chain_mutual.c	12	5	`deep` returns, but this function does not hold the whole liveness cell of the allocation the nodes `c->root->items->sub->items` owns points to
+216	fold.failed	internal	chain_mutual.c	12	5	internal check: Viper's own fold of the nodes `c->root->items->sub` owns
+218	assert.failed	permission	chain_mutual.c	12	5	`deep` returns without holding the nodes `c->root->items->next` owns
+219	assert.failed	permission	chain_mutual.c	12	5	`deep` returns, but this function does not hold the whole liveness cell of the allocation the nodes `c->root->items->next` owns points to
+220	assert.failed	permission	chain_mutual.c	12	5	`deep` returns without holding the nodes `c->root->items->sub` owns
+221	assert.failed	permission	chain_mutual.c	12	5	`deep` returns, but this function does not hold the whole liveness cell of the allocation the nodes `c->root->items->sub` owns points to
+222	fold.failed	internal	chain_mutual.c	12	5	internal check: Viper's own fold of the nodes `c->root->items` owns
+224	assert.failed	permission	chain_mutual.c	12	5	`deep` returns without holding the nodes `c->root->items` owns
+225	assert.failed	permission	chain_mutual.c	12	5	`deep` returns, but this function does not hold the whole liveness cell of the allocation the nodes `c->root->items` owns points to
+226	fold.failed	internal	chain_mutual.c	12	5	internal check: Viper's own fold of the nodes `c->root` owns
+228	assert.failed	permission	chain_mutual.c	12	5	promises the nodes `c->root` owns on return, but this function does not hold it	chain_mutual.c:9:this is the postcondition
+229	assert.failed	permission	chain_mutual.c	12	5	promises the nodes `c->root` owns on return, but this function does not hold the whole liveness cell of its allocation	chain_mutual.c:9:this is the postcondition
+234	assert.failed	permission	chain_mutual.c	14	3	returns without owning the whole allocation `c` points to, which its contract promises	chain_mutual.c:9:this is the postcondition
+235	assert.failed	internal	chain_mutual.c	14	3	returns without owning the whole allocation `c` points to, which its contract promises	chain_mutual.c:9:this is the postcondition
+236	assert.failed	permission	chain_mutual.c	14	3	returns without owning the whole allocation `c` points to, which its contract promises	chain_mutual.c:9:this is the postcondition
+237	assert.failed	permission	chain_mutual.c	14	3	returns without owning the whole allocation `c` points to, which its contract promises	chain_mutual.c:9:this is the postcondition
+238	assert.failed	internal	chain_mutual.c	14	3	the liveness cell of a block is at slot -2	chain_mutual.c:9:this is the postcondition
+239	assert.failed	permission	chain_mutual.c	14	3	returns without owning the whole allocation `c` points to, which its contract promises	chain_mutual.c:9:this is the postcondition
+240	assert.failed	internal	chain_mutual.c	14	3	the lengths of a block	chain_mutual.c:9:this is the postcondition
+241	assert.failed	permission	chain_mutual.c	14	3	returns without owning the whole allocation `c` points to, which its contract promises	chain_mutual.c:9:this is the postcondition
+242	assert.failed	uninitialized	chain_mutual.c	14	3	returns `c->root` without a value, but its contract promises the whole allocation with its contents	chain_mutual.c:9:this is the postcondition
+243	assert.failed	internal	chain_mutual.c	14	3	the range of the value under its flag	chain_mutual.c:9:this is the postcondition
+244	assert.failed	permission	chain_mutual.c	14	3	promises the nodes `c->root` owns on return, but it may share a block with a block site of the `ensures`	chain_mutual.c:9:this is the postcondition
+246	assert.failed	internal	chain_mutual.c	14	3	returns without owning the whole allocation `c->root` points to, which its contract promises
+247	assert.failed	permission	chain_mutual.c	14	3	returns without owning the whole allocation `c->root` points to, which its contract promises
+248	assert.failed	permission	chain_mutual.c	14	3	returns without owning the whole allocation `c->root` points to, which its contract promises
+249	assert.failed	internal	chain_mutual.c	14	3	the liveness cell of a block is at slot -2
+250	assert.failed	internal	chain_mutual.c	14	3	the lengths of a block
+251	assert.failed	permission	chain_mutual.c	14	3	returns without owning the whole allocation `c->root` points to, which its contract promises
+252	assert.failed	uninitialized	chain_mutual.c	14	3	returns `c->root->items` without a value, but its contract promises the whole allocation with its contents
+253	assert.failed	internal	chain_mutual.c	14	3	the range of the value under its flag
+254	assert.failed	permission	chain_mutual.c	14	3	returns without owning the whole allocation `c->root` points to, which its contract promises
+255	assert.failed	uninitialized	chain_mutual.c	14	3	returns `c->root->id` without a value, but its contract promises the whole allocation with its contents
+256	assert.failed	internal	chain_mutual.c	14	3	the range of the value under its flag
+258	fold.failed	internal	chain_mutual.c	14	3	internal check: Viper's own fold of the empty nodes that ends the nodes `c->root` owns
+261	assert.failed	permission	chain_mutual.c	14	3	promises the nodes `c->root->items` owns on return, but it may share a block with a block site of the `ensures`	chain_mutual.c:9:this is the postcondition
+262	assert.failed	internal	chain_mutual.c	14	3	returns without owning the whole allocation `c->root->items` points to, which its contract promises
+263	assert.failed	permission	chain_mutual.c	14	3	returns without owning the whole allocation `c->root->items` points to, which its contract promises
+264	assert.failed	permission	chain_mutual.c	14	3	returns without owning the whole allocation `c->root->items` points to, which its contract promises
+265	assert.failed	internal	chain_mutual.c	14	3	the liveness cell of a block is at slot -2
+266	assert.failed	internal	chain_mutual.c	14	3	the lengths of a block
+267	assert.failed	permission	chain_mutual.c	14	3	returns without owning the whole allocation `c->root->items` points to, which its contract promises
+268	assert.failed	uninitialized	chain_mutual.c	14	3	returns `c->root->items->next` without a value, but its contract promises the whole allocation with its contents
+269	assert.failed	internal	chain_mutual.c	14	3	the range of the value under its flag
+270	assert.failed	permission	chain_mutual.c	14	3	returns without owning the whole allocation `c->root->items` points to, which its contract promises
+271	assert.failed	uninitialized	chain_mutual.c	14	3	returns `c->root->items->sub` without a value, but its contract promises the whole allocation with its contents
+272	assert.failed	internal	chain_mutual.c	14	3	the range of the value under its flag
+273	assert.failed	permission	chain_mutual.c	14	3	returns without owning the whole allocation `c->root->items` points to, which its contract promises
+274	assert.failed	uninitialized	chain_mutual.c	14	3	returns `c->root->items->size` without a value, but its contract promises the whole allocation with its contents
+275	assert.failed	internal	chain_mutual.c	14	3	the range of the value under its flag
+277	fold.failed	internal	chain_mutual.c	14	3	internal check: Viper's own fold of the empty nodes that ends the nodes `c->root->items` owns
+280	assert.failed	permission	chain_mutual.c	14	3	promises the nodes `c->root->items->next` owns on return, but it may share a block with a block site of the `ensures`	chain_mutual.c:9:this is the postcondition
+281	assert.failed	internal	chain_mutual.c	14	3	returns without owning the whole allocation `c->root->items->next` points to, which its contract promises
+282	assert.failed	permission	chain_mutual.c	14	3	returns without owning the whole allocation `c->root->items->next` points to, which its contract promises
+283	assert.failed	permission	chain_mutual.c	14	3	returns without owning the whole allocation `c->root->items->next` points to, which its contract promises
+284	assert.failed	internal	chain_mutual.c	14	3	the liveness cell of a block is at slot -2
+285	assert.failed	internal	chain_mutual.c	14	3	the lengths of a block
+286	assert.failed	permission	chain_mutual.c	14	3	returns without owning the whole allocation `c->root->items->next` points to, which its contract promises
+287	assert.failed	uninitialized	chain_mutual.c	14	3	returns `c->root->items->next->next` without a value, but its contract promises the whole allocation with its contents
+288	assert.failed	internal	chain_mutual.c	14	3	the range of the value under its flag
+289	assert.failed	permission	chain_mutual.c	14	3	returns without owning the whole allocation `c->root->items->next` points to, which its contract promises
+290	assert.failed	uninitialized	chain_mutual.c	14	3	returns `c->root->items->next->sub` without a value, but its contract promises the whole allocation with its contents
+291	assert.failed	internal	chain_mutual.c	14	3	the range of the value under its flag
+292	assert.failed	permission	chain_mutual.c	14	3	returns without owning the whole allocation `c->root->items->next` points to, which its contract promises
+293	assert.failed	uninitialized	chain_mutual.c	14	3	returns `c->root->items->next->size` without a value, but its contract promises the whole allocation with its contents
+294	assert.failed	internal	chain_mutual.c	14	3	the range of the value under its flag
+296	fold.failed	internal	chain_mutual.c	14	3	internal check: Viper's own fold of the empty nodes that ends the nodes `c->root->items->next` owns
+298	assert.failed	permission	chain_mutual.c	14	3	`deep` returns without holding the nodes `c->root->items->next->next` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+299	assert.failed	permission	chain_mutual.c	14	3	`deep` returns, but this function does not hold the whole liveness cell of the allocation the nodes `c->root->items->next->next` owns points to
+301	fold.failed	internal	chain_mutual.c	14	3	internal check: Viper's own fold of the empty nodes that ends the nodes `c->root->items->next` owns
+303	assert.failed	permission	chain_mutual.c	14	3	`deep` returns without holding the nodes `c->root->items->next->sub` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+304	assert.failed	permission	chain_mutual.c	14	3	`deep` returns, but this function does not hold the whole liveness cell of the allocation the nodes `c->root->items->next->sub` owns points to
+305	fold.failed	internal	chain_mutual.c	14	3	internal check: Viper's own fold of the nodes `c->root->items->next` owns
+308	fold.failed	internal	chain_mutual.c	14	3	internal check: Viper's own fold of the empty nodes that ends the nodes `c->root->items` owns
+311	assert.failed	permission	chain_mutual.c	14	3	promises the nodes `c->root->items->sub` owns on return, but it may share a block with a block site of the `ensures`	chain_mutual.c:9:this is the postcondition
+312	assert.failed	internal	chain_mutual.c	14	3	returns without owning the whole allocation `c->root->items->sub` points to, which its contract promises
+313	assert.failed	permission	chain_mutual.c	14	3	returns without owning the whole allocation `c->root->items->sub` points to, which its contract promises
+314	assert.failed	permission	chain_mutual.c	14	3	returns without owning the whole allocation `c->root->items->sub` points to, which its contract promises
+315	assert.failed	internal	chain_mutual.c	14	3	the liveness cell of a block is at slot -2
+316	assert.failed	internal	chain_mutual.c	14	3	the lengths of a block
+317	assert.failed	permission	chain_mutual.c	14	3	returns without owning the whole allocation `c->root->items->sub` points to, which its contract promises
+318	assert.failed	uninitialized	chain_mutual.c	14	3	returns `c->root->items->sub->items` without a value, but its contract promises the whole allocation with its contents
+319	assert.failed	internal	chain_mutual.c	14	3	the range of the value under its flag
+320	assert.failed	permission	chain_mutual.c	14	3	returns without owning the whole allocation `c->root->items->sub` points to, which its contract promises
+321	assert.failed	uninitialized	chain_mutual.c	14	3	returns `c->root->items->sub->id` without a value, but its contract promises the whole allocation with its contents
+322	assert.failed	internal	chain_mutual.c	14	3	the range of the value under its flag
+324	fold.failed	internal	chain_mutual.c	14	3	internal check: Viper's own fold of the empty nodes that ends the nodes `c->root->items->sub` owns
+326	assert.failed	permission	chain_mutual.c	14	3	`deep` returns without holding the nodes `c->root->items->sub->items` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+327	assert.failed	permission	chain_mutual.c	14	3	`deep` returns, but this function does not hold the whole liveness cell of the allocation the nodes `c->root->items->sub->items` owns points to
+328	fold.failed	internal	chain_mutual.c	14	3	internal check: Viper's own fold of the nodes `c->root->items->sub` owns
+330	assert.failed	permission	chain_mutual.c	14	3	`deep` returns without holding the nodes `c->root->items->next` owns
+331	assert.failed	permission	chain_mutual.c	14	3	`deep` returns, but this function does not hold the whole liveness cell of the allocation the nodes `c->root->items->next` owns points to
+332	assert.failed	permission	chain_mutual.c	14	3	`deep` returns without holding the nodes `c->root->items->sub` owns
+333	assert.failed	permission	chain_mutual.c	14	3	`deep` returns, but this function does not hold the whole liveness cell of the allocation the nodes `c->root->items->sub` owns points to
+334	fold.failed	internal	chain_mutual.c	14	3	internal check: Viper's own fold of the nodes `c->root->items` owns
+336	assert.failed	permission	chain_mutual.c	14	3	`deep` returns without holding the nodes `c->root->items` owns
+337	assert.failed	permission	chain_mutual.c	14	3	`deep` returns, but this function does not hold the whole liveness cell of the allocation the nodes `c->root->items` owns points to
+338	fold.failed	internal	chain_mutual.c	14	3	internal check: Viper's own fold of the nodes `c->root` owns
+340	assert.failed	permission	chain_mutual.c	14	3	promises the nodes `c->root` owns on return, but this function does not hold it	chain_mutual.c:9:this is the postcondition
+341	assert.failed	permission	chain_mutual.c	14	3	promises the nodes `c->root` owns on return, but this function does not hold the whole liveness cell of its allocation	chain_mutual.c:9:this is the postcondition
+344	assert.failed	missing-return	chain_mutual.c	15	1	control may reach the end of `deep` without returning a value
+346	assert.failed	leak	chain_mutual.c	15	1	`deep` may return while it still owns an allocation that its `ensures` does not hand back
+347	assert.failed	leak	chain_mutual.c	15	1	`deep` may return while it still owns nodes of `struct item`, which its `ensures` does not hand back
+348	assert.failed	leak	chain_mutual.c	15	1	`deep` may return while it still owns nodes of `struct folder`, which its `ensures` does not hand back
+353	not.wellformed	internal	chain_mutual.c	7	5	internal check: well-formedness of the contract of `deep (well-formedness)`
+354	not.wellformed	internal	chain_mutual.c	7	5	internal check: well-formedness of the contract of `deep (well-formedness)`
+355	not.wellformed	internal	chain_mutual.c	7	5	internal check: well-formedness of the contract of `deep (well-formedness)`
+356	not.wellformed	internal	chain_mutual.c	7	5	internal check: well-formedness of the contract of `deep (well-formedness)`

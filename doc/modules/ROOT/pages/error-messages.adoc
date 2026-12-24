@@ -772,10 +772,15 @@ right is missing:
   allocation `+s->head+` points to, which its contract promises") and at a loop ("this
   loop begins without owning the whole allocation `n` points to: the loop's invariant
   needs the list `n` owns, and cerastes folds one node back on demand", or "an
-  iteration of this loop ends without owning ..."); when a second node is still open
-  there (`stack_second` "returns without holding the list `+s->head->next+` owns:
-  cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond", and the same at a
-  call, where a loop begins and where an iteration ends); when a list and a block of
+  iteration of this loop ends without owning ..."); the same of a deeper node that the
+  function opened, by its path from the one handed over ("returns without owning the whole
+  allocation `+s->head->next+` points to"; at a call and at a loop "... and cerastes folds the
+  open nodes back on demand"); when a node below them is neither open nor held as a list
+  ("returns without holding the list `+s->head->next+` owns: cerastes folds one node back,
+  write `CERASTES_FOLD` for the nodes beyond", or "cerastes folds 2 nodes back here, ..." in a
+  function that can have two nodes open; the same at a call, where a loop begins and where
+  an iteration ends: a `next` that points to a freed node or back into the list, a node
+  that the function no longer holds, or more open nodes than cerastes closes); when a list and a block of
   the same contract may share a block ("calls `stack_pop` with the list `+s->head+`
   owns, but it may share a block with a block site of its `requires`{empty}", and at a
   `return`, "promises the list `+s->head+` owns on return, but it may share a block with
@@ -796,7 +801,8 @@ right is missing:
   loop begins, where an iteration ends, and at a written `fold`, "folds the tree `n` owns while
   ..."); and for a node's payload, a record it owns: where cerastes closes the node without the
   whole record ("calls `f` without owning the whole allocation `+e->rec+` points to: `f` needs
-  the list `e` owns, and cerastes folds one node back on demand", and the same at a `return`
+  the list `e` owns, and cerastes folds one node back on demand", or "... folds the open nodes
+  back on demand", and the same at a `return`
   and at a loop), or with two payloads of one node that point to the same record ("... while
   `+e->a+` and `+e->b+` point to the same object"). A payload's cell without a value is
   `uninitialized` (xref:memory.adoc#owning-lists[A structure that owns more of its own kind]).
@@ -854,7 +860,7 @@ include::example$error-messages/permission_payload_shared_error.c[tag=source]
 
 [source,console]
 ----
-permission_payload_shared_error.c:62: error: permission: calls `entries_dispose` without owning the whole allocation `b->rec` points to: `entries_dispose` needs the list `b` owns, and cerastes folds one node back on demand
+permission_payload_shared_error.c:62: error: permission: calls `entries_dispose` without owning the whole allocation `b->rec` points to: `entries_dispose` needs the list `b` owns, and cerastes folds the open nodes back on demand
 ----
 
 *How to fix it.* Give each entry a record of its own, or set the moved member to a null pointer
@@ -986,6 +992,12 @@ After its object ends, the value of a pointer is indeterminate in C and
 pass:[C++], and *any* use of it is undefined, not only a dereference: a
 comparison (even with `NULL`), a copy, or a test of its truth. Look for a
 pointer that is still used after the block of the variable it points to.
+
+A pointer to a node of a list or tree is reported the same way once a call has taken
+the list it is in, even where the call gives the list back and the program is correct:
+the node is inside the list again
+(xref:memory.adoc#owning-lists[A structure that owns more of its own kind]). Load it once
+more after the call (`+m = n->next+`).
 
 [source,c]
 ----

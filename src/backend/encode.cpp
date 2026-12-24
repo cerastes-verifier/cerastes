@@ -380,6 +380,9 @@ private:
         std::set<a_variable_ptr> loop_owned;
         std::set<an_expr_node_ptr> loop_licensed;
         std::vector<std::pair<const vir::Function*, a_variable_ptr>> loop_places_prior;
+        // record 0073 item 18: one entry per loop around the statement being read (a `do { } while (0)` is none), innermost last, with the pointer variables over which
+        // that loop's invariants hold a node instance.  `loop_inst_vars` cannot serve: an inner loop's clauses clear it.
+        std::vector<std::set<const vir::Var*>> loop_stack;
         // record 0071 item 10 (Part C): the measure of the loop being read.  `list_measure_atoms_ok`: the written `v == NULL || cerastes_owns_block(v)` of a loop's `decreases` is
         // being read, so its atom is read (the list spelling takes it off at once; any other use of it is refused); `list_measures` the list instances the written measures
         // hold, by variable and the position of their clause (checked against `loop_prior` once every clause is read, whatever the order of the attributes)
@@ -38059,9 +38062,9 @@ private:
     //   - `Deref` of a place whose root, through `MemberAddr` and `ElemAddr` nodes, is the variable (`v->m`, `*v`, `v->t.x`): unfold inserted;
     //   - the address of a `Store` and the address `c` of a `StoreE` with such a root (`v->m = e`, `v->m++`): unfold inserted;
     //   - the argument `v` itself of a call whose callee's contract (`requires` or `ensures`) holds an atom on that parameter (`free(v)`, `node_value(v)`): unfold inserted;
-    //   - a `MemberAddr` that is no place access (`&v->m`), a dereference through a loaded pointer (`v->next->value`: the root of the outer `Deref` is a `Deref`; the inner one
-    //     unfolds `v` alone) and the controlling expression of a `switch`: a listed limit of the record (no unfold; the ordinary `permission` at the read);
+    //   - a `MemberAddr` that is no place access (`&v->m`, `&v->next->value`): no unfold (the ordinary `permission` at the access through the pointer it formed);
     //   - a loop's condition and step: `loop_dereferences_list_node` refuses (`unsupported_statement`, M8).
+    // Record 0073 item 18 (S13) adds the CHAINS (`v->next->value`, `s->head->value`, below) and the controlling expression of a `switch`.
     // A variable that is marked, address-taken or a compound literal is none of these (it is no pointer variable the instance may be over: `fold_statement`'s argument rule).
     bool list_access_var(const vir::Var* x) const
     {
@@ -38107,8 +38110,96 @@ private:
         }
         return a != nullptr && a->kind == Expr::Kind::Local && list_access_var(a->var) ? a->var : nullptr;
     }
-    // The pointer variables to a list node that the expression `e` dereferences (item 6), in the order of first appearance, appended to `out`.
-    void list_derefs(const Expr* e, std::vector<const vir::Var*>& out) const
+    // ---- record 0073 item 18 (S13): a node reached through links is opened ---------------------------------------------------------------------------------------
+    // A CHAIN is `r->m1`, `r->m1->m2`, ...: `r` a node variable (`list_access_var`) and `m1` a link of its node, or `r` a holder variable (`holder_access_var`) and `m1` a
+    // link leaf of its structure; every later `m` is a link of the node before it.  A statement of item 6's (and the controlling expression of a `switch`) that reads or
+    // writes through a chain (`chain->x`, `*chain`), or passes one to a parameter that carries an atom of a function whose contract holds no instance (`free(t->left)`), gets
+    // one inserted `unfold` per prefix of the chain, shortest first, each prefix once per statement, behind the root variable's own (item 6's).  Positive identification: the
+    // value `Deref(MemberAddr(q, m))` with `q` the root variable or a chain itself; nothing else is a chain (a `?:`, a comma, a global, an address `&n->next->value`, a
+    // holder reached through a holder).
+    struct LinkPrefix
+    {
+        const vir::Var* root {nullptr};
+        std::vector<int> members; // the link member of each step, from the root
+        bool holder {false};      // `root` is a holder variable: see `holder_chain_opens`
+    };
+    // What the expressions of one statement dereference: the node variables (item 6), in the order of first appearance, and the prefixes of its chains (item 18), each once,
+    // a chain's shortest first.
+    struct NodeAccess
+    {
+        std::vector<const vir::Var*> vars;
+        std::vector<LinkPrefix> chains;
+    };
+    // Whether the value `p` is a chain; `out` is then its root and links.
+    bool link_chain(const Expr* p, LinkPrefix& out) const
+    {
+        if (p == nullptr || p->kind != Expr::Kind::Deref || p->a == nullptr || p->a->kind != Expr::Kind::MemberAddr ||
+            p->a->a == nullptr)
+        {
+            return false;
+        }
+        const Expr* place {p->a};
+        if (place->a->kind == Expr::Kind::Local)
+        {
+            const bool node {node_link_place(place)};
+            if (!node && !holder_link_place(place))
+            {
+                return false;
+            }
+            out = LinkPrefix {place->a->var, {place->index}, !node};
+            return true;
+        }
+        if (!link_chain(place->a, out))
+        {
+            return false;
+        }
+        const vir::StructType* st {list_node_of(place->a->type)};
+        if (st == nullptr || place->index < 0 || static_cast<size_t>(place->index) >= st->members.size() ||
+            !vir::is_node_link(*st, st->members[static_cast<size_t>(place->index)]))
+        {
+            return false;
+        }
+        out.members.push_back(place->index);
+        return true;
+    }
+    // The prefixes of the value `p`, if it is a chain, appended to `out`, shortest first, each once.
+    void note_chain(const Expr* p, NodeAccess& out) const
+    {
+        LinkPrefix chain;
+        if (!link_chain(p, chain))
+        {
+            return;
+        }
+        LinkPrefix prefix {chain.root, {}, chain.holder};
+        for (const int m : chain.members)
+        {
+            prefix.members.push_back(m);
+            bool known {false};
+            for (const LinkPrefix& o : out.chains)
+            {
+                known = known || (o.root == prefix.root && o.members == prefix.members);
+            }
+            if (!known)
+            {
+                out.chains.push_back(prefix);
+            }
+        }
+    }
+    // A place that is read or written: its root when that is a node variable (item 6), and the chain the place is reached through, if it is one (item 18).
+    void note_place(const Expr* a, NodeAccess& out) const
+    {
+        if (const vir::Var* v {list_place_root(a)}; v != nullptr)
+        {
+            note_list_var(v, out.vars);
+        }
+        while (a != nullptr && (a->kind == Expr::Kind::MemberAddr || a->kind == Expr::Kind::ElemAddr))
+        {
+            a = a->a;
+        }
+        note_chain(a, out);
+    }
+    // What the expression `e` dereferences (items 6 and 18), appended to `out`.
+    void list_derefs(const Expr* e, NodeAccess& out) const
     {
         if (e == nullptr)
         {
@@ -38116,20 +38207,26 @@ private:
         }
         if (e->kind == Expr::Kind::Deref || e->kind == Expr::Kind::StoreE)
         {
-            if (const vir::Var* v {list_place_root(e->kind == Expr::Kind::Deref ? e->a : e->c)}; v != nullptr)
-            {
-                note_list_var(v, out);
-            }
+            note_place(e->kind == Expr::Kind::Deref ? e->a : e->c, out);
         }
         else if (e->kind == Expr::Kind::Call && e->callee != nullptr)
         {
+            // item 18 (a chain as an argument) is for a callee whose contract holds no instance: a call whose contract holds one has item 11's local
+            const bool instances {vir::holds_instance(*e->callee)};
             for (size_t k {0U}; k < e->args.size(); ++k)
             {
                 const Expr* a {e->args[k]};
-                if (a != nullptr && a->kind == Expr::Kind::Local && list_access_var(a->var) &&
-                    callee_atom_on_param(*e->callee, static_cast<int>(k)))
+                if (a == nullptr || !callee_atom_on_param(*e->callee, static_cast<int>(k)))
                 {
-                    note_list_var(a->var, out);
+                    continue;
+                }
+                if (a->kind == Expr::Kind::Local && list_access_var(a->var))
+                {
+                    note_list_var(a->var, out.vars);
+                }
+                else if (!instances)
+                {
+                    note_chain(a, out);
                 }
             }
         }
@@ -38144,7 +38241,7 @@ private:
     }
     // The same for the expressions a statement `s` carries itself.  `descend`: the bodies of an `If` and the statements of a `Block` too (what an expression statement that is a
     // conditional or a comma makes); a loop, a `switch` and the statements of any other kind carry nothing here (they are not a statement of item 6's list).
-    void list_derefs_stmt(const Stmt* s, bool descend, std::vector<const vir::Var*>& out) const
+    void list_derefs_stmt(const Stmt* s, bool descend, NodeAccess& out) const
     {
         if (s == nullptr)
         {
@@ -38168,17 +38265,11 @@ private:
             case Stmt::Kind::Store:
             case Stmt::Kind::ArrayZero:
             case Stmt::Kind::ArrayCopy:
-                if (const vir::Var* v {list_place_root(s->addr)}; v != nullptr)
-                {
-                    note_list_var(v, out);
-                }
+                note_place(s->addr, out);
                 list_derefs(s->addr, out);
                 if (s->kind == Stmt::Kind::ArrayCopy)
                 {
-                    if (const vir::Var* v {list_place_root(s->expr)}; v != nullptr)
-                    {
-                        note_list_var(v, out);
-                    }
+                    note_place(s->expr, out);
                 }
                 list_derefs(s->expr, out);
                 return;
@@ -38204,19 +38295,92 @@ private:
                 return;
         }
     }
-    // The `Unfold` statements to stand before a statement at `pos` for `vars`, in order.
-    Out inserted_unfolds(const std::vector<const vir::Var*>& vars, const a_source_position& pos)
+    // Record 0073 item 18 (questions 1207 and 1212): whether a chain that starts at a holder is opened where the reader stands.  Not inside a loop, so that no loop becomes a
+    // predicate loop by item 18, and not in a lemma, which holds no `fold` or `unfold` of a node predicate (record 0074 item 16 (f)); a chain that starts at a node variable
+    // stands beside the variable's own `unfold`, which decides for both.
+    bool holder_chain_opens() const
+    {
+        return cx_.loop_stack.empty() && !(cx_.fn != nullptr && cx_.fn->lemma);
+    }
+    // The `Unfold` statements to stand before a statement at `pos`: one per node variable of `access`, in order (item 6), then one per prefix of its chains (item 18), over
+    // the instance whose argument is the chain.
+    Out inserted_unfolds(const NodeAccess& access, const a_source_position& pos)
     {
         Out ins;
         const SrcLoc l {loc_of(pos)};
-        for (const vir::Var* v : vars)
+        for (const vir::Var* v : access.vars)
         {
             const Expr* local {b_.local(v, l)};
             b_.text(local, v->name);
             ins.push_back(b_.unfold_stmt(b_.instance(list_pred_of(list_node_of(v->type)), local, v->name, l), l,
                                          /*inserted=*/true));
         }
+        for (const LinkPrefix& c : access.chains)
+        {
+            if (c.holder && !holder_chain_opens())
+            {
+                continue;
+            }
+            // the chain as the rows of record 0073 item 17 spell it (`s->head->next`); the builder's own text of a member of a `Deref` would be `(s->head)->next`
+            std::string text {c.root->name};
+            const Expr* p {b_.local(c.root, l)};
+            b_.text(p, text);
+            for (const int m : c.members)
+            {
+                text += "->" + p->type.pointee->struct_type->members[static_cast<size_t>(m)].name;
+                const Expr* place {b_.member_addr(p, m, l)};
+                b_.text(place, "&" + text);
+                p = b_.deref(place, l);
+                b_.text(p, text);
+            }
+            ins.push_back(b_.unfold_stmt(b_.instance(list_pred_of(list_node_of(p->type)), p, text, l), l,
+                                         /*inserted=*/true));
+        }
         return ins;
+    }
+    // Record 0073 item 18: the pointer variables over which the invariants of the loop just read (`cx_.loop_prior`) hold a node instance.
+    std::set<const vir::Var*> loop_held_nodes() const
+    {
+        std::set<const vir::Var*> held;
+        for (const Ctx::LoopHeld& h : cx_.loop_prior)
+        {
+            if (h.predicate != nullptr && h.predicate->list_predicate)
+            {
+                held.insert(h.var);
+            }
+        }
+        return held;
+    }
+    // Record 0073 item 18 (question 1207): the controlling expression of a `switch` opens what an `if`'s condition would.  Inside a loop only a node variable that the
+    // innermost loop's invariant already holds, and the chains that start at one: anywhere else the `unfold` would make an accepted loop a predicate loop.
+    void switch_unfolds(const Expr* scrut, const a_source_position& pos, Out& out)
+    {
+        if (list_preds_.empty())
+        {
+            return;
+        }
+        NodeAccess access;
+        list_derefs(scrut, access);
+        if (!cx_.loop_stack.empty())
+        {
+            const std::set<const vir::Var*>& held {cx_.loop_stack.back()};
+            access.vars.erase(std::remove_if(access.vars.begin(), access.vars.end(),
+                                             [&](const vir::Var* v)
+                                             {
+                                                 return held.count(v) == 0U;
+                                             }),
+                              access.vars.end());
+            access.chains.erase(std::remove_if(access.chains.begin(), access.chains.end(),
+                                               [&](const LinkPrefix& c)
+                                               {
+                                                   return c.holder || held.count(c.root) == 0U;
+                                               }),
+                                access.chains.end());
+        }
+        for (const Stmt* u : inserted_unfolds(access, pos))
+        {
+            out.push_back(u);
+        }
     }
     // Item 6 for the statements pushed to `out` from `mark` on (one statement of the user's): the `Unfold`s are inserted at `mark`.  A program with no list node has none.
     void insert_unfolds(Out& out, size_t mark, const a_source_position& pos, bool descend)
@@ -38225,12 +38389,12 @@ private:
         {
             return;
         }
-        std::vector<const vir::Var*> vars;
+        NodeAccess access;
         for (size_t i {mark}; i < out.size(); ++i)
         {
-            list_derefs_stmt(out[i], descend, vars);
+            list_derefs_stmt(out[i], descend, access);
         }
-        const Out ins {inserted_unfolds(vars, pos)};
+        const Out ins {inserted_unfolds(access, pos)};
         out.insert(out.begin() + static_cast<std::ptrdiff_t>(mark), ins.begin(), ins.end());
     }
     // A loop's condition `cond` and step `step`: a dereference of a list node pointer there is refused (item 6, home M8), once, at the loop's keyword.  True after a report.
@@ -38240,17 +38404,18 @@ private:
         {
             return false;
         }
-        std::vector<const vir::Var*> vars;
-        list_derefs(cond, vars);
-        list_derefs_stmt(step, /*descend=*/true, vars);
-        if (vars.empty())
+        // (the node variables only: a chain that starts at a holder gets no `unfold` here either, and fails at the read as before item 18)
+        NodeAccess access;
+        list_derefs(cond, access);
+        list_derefs_stmt(step, /*descend=*/true, access);
+        if (access.vars.empty())
         {
             return false;
         }
         reject_at(
             Diag::unsupported_statement, loop_keyword_position(s),
-            "a loop whose condition or step dereferences the pointer \"" + vars.front()->name + "\" to a " +
-                node_phrase_of(vars.front()->type) +
+            "a loop whose condition or step dereferences the pointer \"" + access.vars.front()->name + "\" to a " +
+                node_phrase_of(access.vars.front()->type) +
                 " (record 0071 item 6: the `unfold` that access needs is not inserted in a loop's condition or step: M8)");
         return true;
     }
@@ -39821,9 +39986,9 @@ private:
             if (!list_preds_.empty())
             {
                 // record 0071 item 6: the `unfold`s of the list nodes the `check` dereferences stand before it
-                std::vector<const vir::Var*> vars;
-                list_derefs(c, vars);
-                for (const Stmt* u : inserted_unfolds(vars, spos))
+                NodeAccess access;
+                list_derefs(c, access);
+                for (const Stmt* u : inserted_unfolds(access, spos))
                 {
                     out.push_back(u);
                 }
@@ -45504,6 +45669,11 @@ private:
                 }
             }
         }
+        if (ok)
+        {
+            // record 0073 item 18: before the `switch` itself, as before an `if`
+            switch_unfolds(scrut, s->position, out);
+        }
         const int id {b_.jump_id()};
         cx_.targets.push_back(make_target(s, true, id, nullptr));
         Out inner;
@@ -45917,9 +46087,9 @@ private:
                     if (!list_preds_.empty())
                     {
                         // record 0071 item 6: the condition's `unfold`s stand before the `if`
-                        std::vector<const vir::Var*> vars;
-                        list_derefs(c, vars);
-                        for (const Stmt* u : inserted_unfolds(vars, s->position))
+                        NodeAccess access;
+                        list_derefs(c, access);
+                        for (const Stmt* u : inserted_unfolds(access, s->position))
                         {
                             out.push_back(u);
                         }
@@ -45938,13 +46108,16 @@ private:
                 std::vector<vir::Clause> inv;
                 std::vector<vir::Clause> measure;
                 const bool inv_ok {encode_loop_clauses(s, inv, measure)};
+                const std::set<const vir::Var*> held {loop_held_nodes()};
                 check_condition(s->expr);
                 cx_.in_loop_cond = true;
                 const Expr* c {as_bool(expr(s->expr), s->expr->position)};
                 cx_.in_loop_cond = false;
                 const int id {b_.jump_id()};
                 cx_.targets.push_back(make_target(s, false, id, s->variant.loop_statement));
+                cx_.loop_stack.push_back(held);
                 const Stmt* body {sub_statement(s->variant.loop_statement, s->position, /*loop_body=*/true)};
+                cx_.loop_stack.pop_back();
                 cx_.targets.pop_back();
                 if (c != nullptr && inv_ok && !loop_dereferences_list_node(s, c, nullptr))
                 {
@@ -45972,13 +46145,23 @@ private:
                 std::vector<vir::Clause> measure;
                 const bool inv_ok {encode_loop_clauses(s, inv, measure, !once, /*atoms_ok=*/!once,
                                                        once ? vir::LoopForm::DoOnce : vir::LoopForm::DoWhile)};
+                const std::set<const vir::Var*> held {loop_held_nodes()};
                 check_condition(s->expr);
                 cx_.in_loop_cond = true;
                 const Expr* c {as_bool(expr(s->expr), s->expr->position)};
                 cx_.in_loop_cond = false;
                 const int id {b_.jump_id()};
                 cx_.targets.push_back(make_target(s, false, id, s->variant.loop_statement));
+                // a `do { } while (0)` is no loop (record 0071 item 6)
+                if (!once)
+                {
+                    cx_.loop_stack.push_back(held);
+                }
                 const Stmt* body {sub_statement(s->variant.loop_statement, s->position, /*loop_body=*/true)};
+                if (!once)
+                {
+                    cx_.loop_stack.pop_back();
+                }
                 cx_.targets.pop_back();
                 if (c != nullptr && inv_ok && !loop_dereferences_list_node(s, c, nullptr))
                 {
@@ -46017,6 +46200,7 @@ private:
                 std::vector<vir::Clause> inv;
                 std::vector<vir::Clause> measure;
                 const bool inv_ok {encode_loop_clauses(s, inv, measure)};
+                const std::set<const vir::Var*> held {loop_held_nodes()};
                 if (s->expr != nullptr)
                 {
                     check_condition(s->expr);
@@ -46029,6 +46213,8 @@ private:
                 Out step;
                 const int id {b_.jump_id()};
                 cx_.targets.push_back(make_target(s, false, id, s->variant.for_loop.statement));
+                // record 0073 item 18: the body and the step are inside the loop (the initialization, read above, is not)
+                cx_.loop_stack.push_back(held);
                 if (s->variant.for_loop.statement != nullptr)
                 {
                     statement(s->variant.for_loop.statement, body);
@@ -46041,6 +46227,7 @@ private:
                     expression_statement(fl->increment, fl->increment->position, step);
                 }
                 cx_.in_for_step = false;
+                cx_.loop_stack.pop_back();
                 const Stmt* step_stmt {step.empty()        ? nullptr
                                        : step.size() == 1U ? step[0U]
                                                            : block_of(std::move(step), fl->increment->position)};

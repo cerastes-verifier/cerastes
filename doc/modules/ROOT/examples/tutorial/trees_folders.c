@@ -68,7 +68,6 @@ struct folder *folder_wrap(struct folder *inner, int id)
   i->size = 0;
   f->items = i;
   f->id = id;
-  CERASTES_FOLD(cerastes_owns_block(i));
   return f;
 }
 // end::wrap[]

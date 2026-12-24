@@ -144,9 +144,8 @@ and the nodes its `items` owns:
 include::example$tutorial/trees_folders.c[tag=add]
 ----
 
-cerastes closes one node back where nodes are handed over, not two. `folder_wrap` makes a
-folder and an item and returns with both open, so it closes the item itself, with
-`CERASTES_FOLD(cerastes_owns_block(i))`, and cerastes closes `f`:
+`folder_wrap` makes a folder and an item and returns with both open. cerastes closes them where
+they are handed over, the item first, into the nodes `+f->items+` owns, and then the folder:
 
 [source,c]
 ----

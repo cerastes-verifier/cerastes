@@ -1,0 +1,123 @@
+38	not.wellformed	internal	chain_loop.c	4	5	internal check: well-formedness of the contract of `count_neg`
+39	not.wellformed	internal	chain_loop.c	5	5	internal check: well-formedness of the contract of `count_neg`
+40	not.wellformed	internal	chain_loop.c	4	5	internal check: well-formedness of the contract of `count_neg`
+40	postcondition.violated	internal	chain_loop.c	4	5	internal check: Silicon's own check of the postcondition of `count_neg`
+41	not.wellformed	internal	chain_loop.c	6	5	internal check: well-formedness of the contract of `count_neg`
+41	postcondition.violated	internal	chain_loop.c	6	5	internal check: Silicon's own check of the postcondition of `count_neg`
+53	assert.failed	internal	chain_loop.c	9	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand
+54	assert.failed	permission	chain_loop.c	9	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand
+55	assert.failed	permission	chain_loop.c	9	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand
+56	assert.failed	internal	chain_loop.c	9	32	the liveness cell of a block is at slot -2
+57	assert.failed	internal	chain_loop.c	9	32	the lengths of a block
+58	assert.failed	permission	chain_loop.c	9	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand
+59	assert.failed	uninitialized	chain_loop.c	9	32	this loop's invariant needs the list `n` owns when the loop begins, while `n->next` has no value
+60	assert.failed	internal	chain_loop.c	9	32	the range of the value under its flag
+61	assert.failed	permission	chain_loop.c	9	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand
+62	assert.failed	uninitialized	chain_loop.c	9	32	this loop's invariant needs the list `n` owns when the loop begins, while `n->value` has no value
+63	assert.failed	internal	chain_loop.c	9	32	the range of the value under its flag
+65	fold.failed	internal	chain_loop.c	9	32	internal check: Viper's own fold of the empty list that ends the list `n` owns
+68	assert.failed	internal	chain_loop.c	9	32	this loop begins without owning the whole allocation `n->next` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand
+69	assert.failed	permission	chain_loop.c	9	32	this loop begins without owning the whole allocation `n->next` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand
+70	assert.failed	permission	chain_loop.c	9	32	this loop begins without owning the whole allocation `n->next` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand
+71	assert.failed	internal	chain_loop.c	9	32	the liveness cell of a block is at slot -2
+72	assert.failed	internal	chain_loop.c	9	32	the lengths of a block
+73	assert.failed	permission	chain_loop.c	9	32	this loop begins without owning the whole allocation `n->next` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand
+74	assert.failed	uninitialized	chain_loop.c	9	32	this loop's invariant needs the list `n` owns when the loop begins, while `n->next->next` has no value
+75	assert.failed	internal	chain_loop.c	9	32	the range of the value under its flag
+76	assert.failed	permission	chain_loop.c	9	32	this loop begins without owning the whole allocation `n->next` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand
+77	assert.failed	uninitialized	chain_loop.c	9	32	this loop's invariant needs the list `n` owns when the loop begins, while `n->next->value` has no value
+78	assert.failed	internal	chain_loop.c	9	32	the range of the value under its flag
+80	fold.failed	internal	chain_loop.c	9	32	internal check: Viper's own fold of the empty list that ends the list `n->next` owns
+82	assert.failed	permission	chain_loop.c	9	32	this loop begins without holding the list `n->next->next` owns: cerastes folds 2 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+83	assert.failed	permission	chain_loop.c	9	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `n->next->next` owns points to
+84	fold.failed	internal	chain_loop.c	9	32	internal check: Viper's own fold of the list `n->next` owns
+86	assert.failed	permission	chain_loop.c	9	32	this loop begins without holding the list `n->next` owns
+87	assert.failed	permission	chain_loop.c	9	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `n->next` owns points to
+88	fold.failed	internal	chain_loop.c	9	32	internal check: Viper's own fold of the list `n` owns
+90	assert.failed	permission	chain_loop.c	9	32	this loop's invariant needs the list `n` owns, which the function does not hold when the loop begins
+91	assert.failed	permission	chain_loop.c	9	32	this loop's invariant needs the list `n` owns, but this function does not hold the whole liveness cell of its allocation when the loop begins
+93	invariant.not.established	internal	chain_loop.c	11	3	internal check: automatic range invariant of `c`
+93	invariant.not.preserved	internal	chain_loop.c	11	3	internal check: automatic range invariant of `c`
+94	invariant.not.established	internal	chain_loop.c	11	3	internal check: the loop keeps `n` well-formed
+94	invariant.not.preserved	internal	chain_loop.c	11	3	internal check: the loop keeps `n` well-formed
+95	invariant.not.established	internal	chain_loop.c	9	32	internal check: the unit of `the list `n` owns` in this loop invariant
+95	invariant.not.preserved	internal	chain_loop.c	9	32	internal check: the unit of `the list `n` owns` in this loop invariant
+96	invariant.not.established	invariant-entry	chain_loop.c	10	3	this loop invariant may not hold on entry
+96	invariant.not.preserved	invariant-preserved	chain_loop.c	10	3	this loop invariant may not be preserved by an iteration
+97	termination.failed	termination	chain_loop.c	11	3	the list `n` owns may not get shorter in this loop
+97	predicateinstance.no.access	termination	chain_loop.c	11	3	at a recursive call the list or tree this measure counts is open, or is not the one passed on, so the call cannot be shown to descend
+99	assert.failed	lifetime	chain_loop.c	11	10	uses `n` after the object it points to may have ended
+104	unfold.failed	internal	chain_loop.c	12	5	internal check: Viper's own unfold of the list `n` owns
+107	unfold.failed	internal	chain_loop.c	12	5	internal check: Viper's own unfold of the list `n->next` owns
+109	assert.failed	null-dereference	chain_loop.c	12	10	dereferences `n`, which may be null
+110	assert.failed	permission	chain_loop.c	12	10	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+111	assert.failed	uninitialized	chain_loop.c	12	10	`n->next` may be read here before it is given a value
+113	assert.failed	lifetime	chain_loop.c	12	10	uses `n->next` after the object it points to may have ended
+114	assert.failed	null-dereference	chain_loop.c	12	29	dereferences `n`, which may be null
+115	assert.failed	permission	chain_loop.c	12	29	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+116	assert.failed	uninitialized	chain_loop.c	12	29	`n->next` may be read here before it is given a value
+118	assert.failed	null-dereference	chain_loop.c	12	35	dereferences `n->next`, which may be null
+119	assert.failed	permission	chain_loop.c	12	35	reads `(n->next)->value` without owning it: the object it points to may have ended, or `n->next` may be one past the end of its object
+120	assert.failed	uninitialized	chain_loop.c	12	35	`(n->next)->value` may be read here before it is given a value
+125	unfold.failed	internal	chain_loop.c	15	23	internal check: Viper's own unfold of the list `n` owns
+127	assert.failed	null-dereference	chain_loop.c	15	26	dereferences `n`, which may be null
+128	assert.failed	permission	chain_loop.c	15	26	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+129	assert.failed	uninitialized	chain_loop.c	15	26	`n->next` may be read here before it is given a value
+131	assert.failed	lifetime	chain_loop.c	15	26	uses `n->next` after the object it points to may have ended
+134	unfold.failed	internal	chain_loop.c	16	5	internal check: Viper's own unfold of the list `n` owns
+136	assert.failed	permission	chain_loop.c	16	9	passes `n`, which may point outside the structures this function holds
+137	assert.failed	internal	chain_loop.c	16	9	frees `n`, which may not point to an allocation
+138	assert.failed	invalid-free	chain_loop.c	16	9	frees `n`, which may already be freed or may not be an allocation (a local, a global or a member)
+139	assert.failed	invalid-free	chain_loop.c	16	9	frees `n`, which may not be the start of an allocation
+140	assert.failed	internal	chain_loop.c	16	9	the liveness cell of a block is at slot -2
+141	assert.failed	invalid-free	chain_loop.c	16	9	frees `n` while a pointer to it may still be in use elsewhere
+142	assert.failed	internal	chain_loop.c	16	9	the lengths of a block
+143	assert.failed	invalid-free	chain_loop.c	16	9	frees `n` without owning all of it: `n->next` is not owned here
+144	assert.failed	internal	chain_loop.c	16	9	the range of the value under its flag
+145	assert.failed	invalid-free	chain_loop.c	16	9	frees `n` without owning all of it: `n->value` is not owned here
+146	assert.failed	internal	chain_loop.c	16	9	the range of the value under its flag
+147	call.precondition	internal	chain_loop.c	16	9	internal check: Silicon's own check of the precondition of `free`
+148	assert.failed	lifetime	chain_loop.c	17	9	uses `next` after the object it points to may have ended
+151	assert.failed	internal	chain_loop.c	18	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand	chain_loop.c:9:this is the loop invariant
+152	assert.failed	permission	chain_loop.c	18	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand	chain_loop.c:9:this is the loop invariant
+153	assert.failed	permission	chain_loop.c	18	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand	chain_loop.c:9:this is the loop invariant
+154	assert.failed	internal	chain_loop.c	18	3	the liveness cell of a block is at slot -2	chain_loop.c:9:this is the loop invariant
+155	assert.failed	internal	chain_loop.c	18	3	the lengths of a block	chain_loop.c:9:this is the loop invariant
+156	assert.failed	permission	chain_loop.c	18	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand	chain_loop.c:9:this is the loop invariant
+157	assert.failed	uninitialized	chain_loop.c	18	3	this loop's invariant needs the list `n` owns when an iteration ends, while `n->next` has no value	chain_loop.c:9:this is the loop invariant
+158	assert.failed	internal	chain_loop.c	18	3	the range of the value under its flag	chain_loop.c:9:this is the loop invariant
+159	assert.failed	permission	chain_loop.c	18	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand	chain_loop.c:9:this is the loop invariant
+160	assert.failed	uninitialized	chain_loop.c	18	3	this loop's invariant needs the list `n` owns when an iteration ends, while `n->value` has no value	chain_loop.c:9:this is the loop invariant
+161	assert.failed	internal	chain_loop.c	18	3	the range of the value under its flag	chain_loop.c:9:this is the loop invariant
+163	fold.failed	internal	chain_loop.c	18	3	internal check: Viper's own fold of the empty list that ends the list `n` owns
+166	assert.failed	internal	chain_loop.c	18	3	an iteration of this loop ends without owning the whole allocation `n->next` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand	chain_loop.c:9:this is the loop invariant
+167	assert.failed	permission	chain_loop.c	18	3	an iteration of this loop ends without owning the whole allocation `n->next` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand	chain_loop.c:9:this is the loop invariant
+168	assert.failed	permission	chain_loop.c	18	3	an iteration of this loop ends without owning the whole allocation `n->next` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand	chain_loop.c:9:this is the loop invariant
+169	assert.failed	internal	chain_loop.c	18	3	the liveness cell of a block is at slot -2	chain_loop.c:9:this is the loop invariant
+170	assert.failed	internal	chain_loop.c	18	3	the lengths of a block	chain_loop.c:9:this is the loop invariant
+171	assert.failed	permission	chain_loop.c	18	3	an iteration of this loop ends without owning the whole allocation `n->next` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand	chain_loop.c:9:this is the loop invariant
+172	assert.failed	uninitialized	chain_loop.c	18	3	this loop's invariant needs the list `n` owns when an iteration ends, while `n->next->next` has no value	chain_loop.c:9:this is the loop invariant
+173	assert.failed	internal	chain_loop.c	18	3	the range of the value under its flag	chain_loop.c:9:this is the loop invariant
+174	assert.failed	permission	chain_loop.c	18	3	an iteration of this loop ends without owning the whole allocation `n->next` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand	chain_loop.c:9:this is the loop invariant
+175	assert.failed	uninitialized	chain_loop.c	18	3	this loop's invariant needs the list `n` owns when an iteration ends, while `n->next->value` has no value	chain_loop.c:9:this is the loop invariant
+176	assert.failed	internal	chain_loop.c	18	3	the range of the value under its flag	chain_loop.c:9:this is the loop invariant
+178	fold.failed	internal	chain_loop.c	18	3	internal check: Viper's own fold of the empty list that ends the list `n->next` owns
+180	assert.failed	permission	chain_loop.c	18	3	an iteration of this loop ends without holding the list `n->next->next` owns: cerastes folds 2 nodes back here, write `CERASTES_FOLD` for the nodes beyond	chain_loop.c:9:this is the loop invariant
+181	assert.failed	permission	chain_loop.c	18	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `n->next->next` owns points to	chain_loop.c:9:this is the loop invariant
+182	fold.failed	internal	chain_loop.c	18	3	internal check: Viper's own fold of the list `n->next` owns
+184	assert.failed	permission	chain_loop.c	18	3	an iteration of this loop ends without holding the list `n->next` owns	chain_loop.c:9:this is the loop invariant
+185	assert.failed	permission	chain_loop.c	18	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `n->next` owns points to	chain_loop.c:9:this is the loop invariant
+186	fold.failed	internal	chain_loop.c	18	3	internal check: Viper's own fold of the list `n` owns
+188	assert.failed	permission	chain_loop.c	18	3	this loop's invariant needs the list `n` owns, which the function does not hold when an iteration ends	chain_loop.c:9:this is the loop invariant
+189	assert.failed	permission	chain_loop.c	18	3	this loop's invariant needs the list `n` owns, but this function does not hold the whole liveness cell of its allocation when an iteration ends	chain_loop.c:9:this is the loop invariant
+190	assert.failed	leak	chain_loop.c	18	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+191	assert.failed	leak	chain_loop.c	18	3	an iteration of this loop may end while it still holds a list of `struct node` that the loop does not carry to the next iteration
+195	assert.failed	postcondition	chain_loop.c	19	3	the postcondition of `count_neg` may not hold	chain_loop.c:6:this is the postcondition
+197	assert.failed	missing-return	chain_loop.c	20	1	control may reach the end of `count_neg` without returning a value
+199	assert.failed	leak	chain_loop.c	20	1	`count_neg` may return while it still owns an allocation that its `ensures` does not hand back
+200	assert.failed	leak	chain_loop.c	20	1	`count_neg` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+206	not.wellformed	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s13/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+207	not.wellformed	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s13/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+212	not.wellformed	internal	chain_loop.c	4	5	internal check: well-formedness of the contract of `count_neg (well-formedness)`
+213	not.wellformed	internal	chain_loop.c	4	5	internal check: well-formedness of the contract of `count_neg (well-formedness)`
+221	not.wellformed	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s13/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

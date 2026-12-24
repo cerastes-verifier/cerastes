@@ -1628,6 +1628,11 @@ bool loop_holds_list_instance(const Stmt& loop);
 bool requires_site_stays_in_frame(const Function& f, const AtomSite& site);
 bool requires_sites_loop_ok(const Function& f);
 bool stmt_holds_inserted_fold(const Stmt* s);
+// Record 0073 item 17 (S13): how many nodes `f` can have open, counted over the whole body with no flow analysis.  For each pointer variable to a node that (i) an `unfold` statement of `f` names, inserted or written,
+// or (ii) is a parameter on which `f`'s `requires` has a block site, or (iii) takes its value from a call whose `ensures` has a block site over the result: the number of its definitions (a parameter's
+// entry, an initializer, an assignment), where a definition inside a loop whose body also calls `free(v)` counts nothing; at least 1.  Plus one per (iv) store of a call's result into a link, and one per distinct chain of an inserted `unfold` (record 0073 item 18: the root and the members).  A `do ... while (0)`
+// is no loop; a function without a body has none.  IT HAS NO SOUNDNESS CONTENT: too low, a hand-over reports what a fold of fewer nodes reports; too high, a guard is evaluated for nothing.
+int open_nodes(const Function& f);
 // Record 0073 item 3: THE definition of a node and of what holds one.  The owning graph has an edge from a structure to the pointee structure of each of its owning pointer members (a by-value member and a non-owning
 // pointer are no edge); `is_node(st)` is "`st` lies on a cycle of it" (a self-loop is a cycle: a list node, a tree; a mutual pair, a cycle of three or more; a node on a cycle of its own that another cycle's node links to), found by a
 // walk that expands each structure once, so it ends on any graph.  A LINK is an owning member of a node whose pointee is a node (`is_node_link(st, m)`: its own type, another node of its cycle, a node of another cycle); `node_links(st)`
@@ -1636,6 +1641,17 @@ bool stmt_holds_inserted_fold(const Stmt* s);
 // as they are NOW: ask it of a finished program, never of one under construction.
 bool is_node_link(const StructType& st, const StructMember& m);
 std::vector<const StructMember*> node_links(const StructType& st);
+// Record 0073 item 18 (S13): a CHAIN of links, `r->m1`, `r->m1->m2`, ..., as the reader builds the argument of an inserted `unfold`: `Deref(MemberAddr(q, m))` with `q` a `Local` or again a chain.  The first
+// step is from the variable `root`, a pointer to a node with `m1` a link (`is_node_link`), or a HOLDER (a pointer to a structure that is no node) with `m1` an owning member, not `ref_to_uninit`, whose
+// pointee is a node; every later step is a link of the node before it.  `members` lists the member of each step from the root, so a chain and its prefixes are told apart.  THE one definition the checker, the
+// lowering and `open_nodes` share: positive identification, any other expression is no chain.  It asks nothing of the variable (the marks are the checker's).
+struct LinkChain
+{
+    const Var* root {nullptr};
+    std::vector<int> members;
+    bool holder {false}; // `root` points to a structure that is no node
+};
+bool link_chain(const Expr& e, LinkChain& out);
 // Record 0073 items 1 and 2 (Part P): a PAYLOAD is an owning member of a node that is no link (its pointee is no node: an integer type, or a structure that is no node); `node_payloads(st)` lists them in declaration
 // order.  A holder has none.  check_program requires a node predicate's `PredicateBody::payloads` to be exactly these (`list_predicate_rules`)
 bool is_node_payload(const StructType& st, const StructMember& m);

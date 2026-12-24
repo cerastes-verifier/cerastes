@@ -1,0 +1,256 @@
+49	call.precondition	internal	deep_loop_d2.c	6	41	internal check: Silicon's own check of the precondition of `calloc`
+50	assert.failed	lifetime	deep_loop_d2.c	6	41	uses the pointer after the object it points to may have ended
+52	assert.failed	lifetime	deep_loop_d2.c	7	7	uses `a` after the object it points to may have ended
+54	call.precondition	internal	deep_loop_d2.c	7	25	internal check: Silicon's own check of the precondition of `abort`
+56	call.precondition	internal	deep_loop_d2.c	8	41	internal check: Silicon's own check of the precondition of `calloc`
+57	assert.failed	lifetime	deep_loop_d2.c	8	41	uses the pointer after the object it points to may have ended
+59	assert.failed	lifetime	deep_loop_d2.c	9	7	uses `b` after the object it points to may have ended
+61	call.precondition	internal	deep_loop_d2.c	9	25	internal check: Silicon's own check of the precondition of `abort`
+64	unfold.failed	internal	deep_loop_d2.c	10	3	internal check: Viper's own unfold of the list `a` owns
+66	assert.failed	null-dereference	deep_loop_d2.c	10	11	dereferences `a`, which may be null
+67	assert.failed	lifetime	deep_loop_d2.c	10	13	uses `b` after the object it points to may have ended
+69	assert.failed	permission	deep_loop_d2.c	10	11	writes `a->next` without owning it: the object it points to may have ended, or `a` may be one past the end of its object
+71	assert.failed	permission	deep_loop_d2.c	10	11	owning field `a->next` receives a pointer that is neither the start of a block the function holds nor a list it holds
+75	assert.failed	lifetime	deep_loop_d2.c	11	20	uses `a` after the object it points to may have ended
+79	assert.failed	internal	deep_loop_d2.c	13	53	this loop begins without owning the whole allocation `h` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand
+80	assert.failed	permission	deep_loop_d2.c	13	53	this loop begins without owning the whole allocation `h` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand
+81	assert.failed	permission	deep_loop_d2.c	13	53	this loop begins without owning the whole allocation `h` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand
+82	assert.failed	internal	deep_loop_d2.c	13	53	the liveness cell of a block is at slot -2
+83	assert.failed	internal	deep_loop_d2.c	13	53	the lengths of a block
+84	assert.failed	permission	deep_loop_d2.c	13	53	this loop begins without owning the whole allocation `h` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand
+85	assert.failed	uninitialized	deep_loop_d2.c	13	53	this loop's invariant needs the list `h` owns when the loop begins, while `h->next` has no value
+86	assert.failed	internal	deep_loop_d2.c	13	53	the range of the value under its flag
+87	assert.failed	permission	deep_loop_d2.c	13	53	this loop begins without owning the whole allocation `h` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand
+88	assert.failed	uninitialized	deep_loop_d2.c	13	53	this loop's invariant needs the list `h` owns when the loop begins, while `h->value` has no value
+89	assert.failed	internal	deep_loop_d2.c	13	53	the range of the value under its flag
+91	fold.failed	internal	deep_loop_d2.c	13	53	internal check: Viper's own fold of the empty list that ends the list `h` owns
+94	assert.failed	internal	deep_loop_d2.c	13	53	this loop begins without owning the whole allocation `h->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand
+95	assert.failed	permission	deep_loop_d2.c	13	53	this loop begins without owning the whole allocation `h->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand
+96	assert.failed	permission	deep_loop_d2.c	13	53	this loop begins without owning the whole allocation `h->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand
+97	assert.failed	internal	deep_loop_d2.c	13	53	the liveness cell of a block is at slot -2
+98	assert.failed	internal	deep_loop_d2.c	13	53	the lengths of a block
+99	assert.failed	permission	deep_loop_d2.c	13	53	this loop begins without owning the whole allocation `h->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand
+100	assert.failed	uninitialized	deep_loop_d2.c	13	53	this loop's invariant needs the list `h` owns when the loop begins, while `h->next->next` has no value
+101	assert.failed	internal	deep_loop_d2.c	13	53	the range of the value under its flag
+102	assert.failed	permission	deep_loop_d2.c	13	53	this loop begins without owning the whole allocation `h->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand
+103	assert.failed	uninitialized	deep_loop_d2.c	13	53	this loop's invariant needs the list `h` owns when the loop begins, while `h->next->value` has no value
+104	assert.failed	internal	deep_loop_d2.c	13	53	the range of the value under its flag
+106	fold.failed	internal	deep_loop_d2.c	13	53	internal check: Viper's own fold of the empty list that ends the list `h->next` owns
+109	assert.failed	internal	deep_loop_d2.c	13	53	this loop begins without owning the whole allocation `h->next->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand
+110	assert.failed	permission	deep_loop_d2.c	13	53	this loop begins without owning the whole allocation `h->next->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand
+111	assert.failed	permission	deep_loop_d2.c	13	53	this loop begins without owning the whole allocation `h->next->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand
+112	assert.failed	internal	deep_loop_d2.c	13	53	the liveness cell of a block is at slot -2
+113	assert.failed	internal	deep_loop_d2.c	13	53	the lengths of a block
+114	assert.failed	permission	deep_loop_d2.c	13	53	this loop begins without owning the whole allocation `h->next->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand
+115	assert.failed	uninitialized	deep_loop_d2.c	13	53	this loop's invariant needs the list `h` owns when the loop begins, while `h->next->next->next` has no value
+116	assert.failed	internal	deep_loop_d2.c	13	53	the range of the value under its flag
+117	assert.failed	permission	deep_loop_d2.c	13	53	this loop begins without owning the whole allocation `h->next->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand
+118	assert.failed	uninitialized	deep_loop_d2.c	13	53	this loop's invariant needs the list `h` owns when the loop begins, while `h->next->next->value` has no value
+119	assert.failed	internal	deep_loop_d2.c	13	53	the range of the value under its flag
+121	fold.failed	internal	deep_loop_d2.c	13	53	internal check: Viper's own fold of the empty list that ends the list `h->next->next` owns
+123	assert.failed	permission	deep_loop_d2.c	13	53	this loop begins without holding the list `h->next->next->next` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+124	assert.failed	permission	deep_loop_d2.c	13	53	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `h->next->next->next` owns points to
+125	fold.failed	internal	deep_loop_d2.c	13	53	internal check: Viper's own fold of the list `h->next->next` owns
+127	assert.failed	permission	deep_loop_d2.c	13	53	this loop begins without holding the list `h->next->next` owns
+128	assert.failed	permission	deep_loop_d2.c	13	53	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `h->next->next` owns points to
+129	fold.failed	internal	deep_loop_d2.c	13	53	internal check: Viper's own fold of the list `h->next` owns
+131	assert.failed	permission	deep_loop_d2.c	13	53	this loop begins without holding the list `h->next` owns
+132	assert.failed	permission	deep_loop_d2.c	13	53	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `h->next` owns points to
+133	fold.failed	internal	deep_loop_d2.c	13	53	internal check: Viper's own fold of the list `h` owns
+135	assert.failed	permission	deep_loop_d2.c	13	53	this loop's invariant needs the list `h` owns, which the function does not hold when the loop begins
+136	assert.failed	permission	deep_loop_d2.c	13	53	this loop's invariant needs the list `h` owns, but this function does not hold the whole liveness cell of its allocation when the loop begins
+138	invariant.not.established	internal	deep_loop_d2.c	15	3	internal check: automatic range invariant of `i`
+138	invariant.not.preserved	internal	deep_loop_d2.c	15	3	internal check: automatic range invariant of `i`
+139	invariant.not.established	internal	deep_loop_d2.c	13	53	internal check: the unit of `the list `h` owns` in this loop invariant
+139	invariant.not.preserved	internal	deep_loop_d2.c	13	53	internal check: the unit of `the list `h` owns` in this loop invariant
+140	invariant.not.established	invariant-entry	deep_loop_d2.c	13	3	this loop invariant may not hold on entry
+140	invariant.not.preserved	invariant-preserved	deep_loop_d2.c	13	3	this loop invariant may not be preserved by an iteration
+141	invariant.not.established	overflow	deep_loop_d2.c	14	24	signed `int` subtraction may overflow
+141	invariant.not.preserved	overflow	deep_loop_d2.c	14	24	signed `int` subtraction may overflow
+142	termination.failed	termination	deep_loop_d2.c	14	3	the measure of this loop may not decrease, or may not be bounded below by zero
+144	assert.failed	overflow	deep_loop_d2.c	15	25	signed `int` addition may overflow
+147	assert.failed	internal	deep_loop_d2.c	15	30	an iteration of this loop ends without owning the whole allocation `h` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand	deep_loop_d2.c:13:this is the loop invariant
+148	assert.failed	permission	deep_loop_d2.c	15	30	an iteration of this loop ends without owning the whole allocation `h` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand	deep_loop_d2.c:13:this is the loop invariant
+149	assert.failed	permission	deep_loop_d2.c	15	30	an iteration of this loop ends without owning the whole allocation `h` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand	deep_loop_d2.c:13:this is the loop invariant
+150	assert.failed	internal	deep_loop_d2.c	15	30	the liveness cell of a block is at slot -2	deep_loop_d2.c:13:this is the loop invariant
+151	assert.failed	internal	deep_loop_d2.c	15	30	the lengths of a block	deep_loop_d2.c:13:this is the loop invariant
+152	assert.failed	permission	deep_loop_d2.c	15	30	an iteration of this loop ends without owning the whole allocation `h` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand	deep_loop_d2.c:13:this is the loop invariant
+153	assert.failed	uninitialized	deep_loop_d2.c	15	30	this loop's invariant needs the list `h` owns when an iteration ends, while `h->next` has no value	deep_loop_d2.c:13:this is the loop invariant
+154	assert.failed	internal	deep_loop_d2.c	15	30	the range of the value under its flag	deep_loop_d2.c:13:this is the loop invariant
+155	assert.failed	permission	deep_loop_d2.c	15	30	an iteration of this loop ends without owning the whole allocation `h` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand	deep_loop_d2.c:13:this is the loop invariant
+156	assert.failed	uninitialized	deep_loop_d2.c	15	30	this loop's invariant needs the list `h` owns when an iteration ends, while `h->value` has no value	deep_loop_d2.c:13:this is the loop invariant
+157	assert.failed	internal	deep_loop_d2.c	15	30	the range of the value under its flag	deep_loop_d2.c:13:this is the loop invariant
+159	fold.failed	internal	deep_loop_d2.c	15	30	internal check: Viper's own fold of the empty list that ends the list `h` owns
+162	assert.failed	internal	deep_loop_d2.c	15	30	an iteration of this loop ends without owning the whole allocation `h->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand	deep_loop_d2.c:13:this is the loop invariant
+163	assert.failed	permission	deep_loop_d2.c	15	30	an iteration of this loop ends without owning the whole allocation `h->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand	deep_loop_d2.c:13:this is the loop invariant
+164	assert.failed	permission	deep_loop_d2.c	15	30	an iteration of this loop ends without owning the whole allocation `h->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand	deep_loop_d2.c:13:this is the loop invariant
+165	assert.failed	internal	deep_loop_d2.c	15	30	the liveness cell of a block is at slot -2	deep_loop_d2.c:13:this is the loop invariant
+166	assert.failed	internal	deep_loop_d2.c	15	30	the lengths of a block	deep_loop_d2.c:13:this is the loop invariant
+167	assert.failed	permission	deep_loop_d2.c	15	30	an iteration of this loop ends without owning the whole allocation `h->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand	deep_loop_d2.c:13:this is the loop invariant
+168	assert.failed	uninitialized	deep_loop_d2.c	15	30	this loop's invariant needs the list `h` owns when an iteration ends, while `h->next->next` has no value	deep_loop_d2.c:13:this is the loop invariant
+169	assert.failed	internal	deep_loop_d2.c	15	30	the range of the value under its flag	deep_loop_d2.c:13:this is the loop invariant
+170	assert.failed	permission	deep_loop_d2.c	15	30	an iteration of this loop ends without owning the whole allocation `h->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand	deep_loop_d2.c:13:this is the loop invariant
+171	assert.failed	uninitialized	deep_loop_d2.c	15	30	this loop's invariant needs the list `h` owns when an iteration ends, while `h->next->value` has no value	deep_loop_d2.c:13:this is the loop invariant
+172	assert.failed	internal	deep_loop_d2.c	15	30	the range of the value under its flag	deep_loop_d2.c:13:this is the loop invariant
+174	fold.failed	internal	deep_loop_d2.c	15	30	internal check: Viper's own fold of the empty list that ends the list `h->next` owns
+177	assert.failed	internal	deep_loop_d2.c	15	30	an iteration of this loop ends without owning the whole allocation `h->next->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand	deep_loop_d2.c:13:this is the loop invariant
+178	assert.failed	permission	deep_loop_d2.c	15	30	an iteration of this loop ends without owning the whole allocation `h->next->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand	deep_loop_d2.c:13:this is the loop invariant
+179	assert.failed	permission	deep_loop_d2.c	15	30	an iteration of this loop ends without owning the whole allocation `h->next->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand	deep_loop_d2.c:13:this is the loop invariant
+180	assert.failed	internal	deep_loop_d2.c	15	30	the liveness cell of a block is at slot -2	deep_loop_d2.c:13:this is the loop invariant
+181	assert.failed	internal	deep_loop_d2.c	15	30	the lengths of a block	deep_loop_d2.c:13:this is the loop invariant
+182	assert.failed	permission	deep_loop_d2.c	15	30	an iteration of this loop ends without owning the whole allocation `h->next->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand	deep_loop_d2.c:13:this is the loop invariant
+183	assert.failed	uninitialized	deep_loop_d2.c	15	30	this loop's invariant needs the list `h` owns when an iteration ends, while `h->next->next->next` has no value	deep_loop_d2.c:13:this is the loop invariant
+184	assert.failed	internal	deep_loop_d2.c	15	30	the range of the value under its flag	deep_loop_d2.c:13:this is the loop invariant
+185	assert.failed	permission	deep_loop_d2.c	15	30	an iteration of this loop ends without owning the whole allocation `h->next->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand	deep_loop_d2.c:13:this is the loop invariant
+186	assert.failed	uninitialized	deep_loop_d2.c	15	30	this loop's invariant needs the list `h` owns when an iteration ends, while `h->next->next->value` has no value	deep_loop_d2.c:13:this is the loop invariant
+187	assert.failed	internal	deep_loop_d2.c	15	30	the range of the value under its flag	deep_loop_d2.c:13:this is the loop invariant
+189	fold.failed	internal	deep_loop_d2.c	15	30	internal check: Viper's own fold of the empty list that ends the list `h->next->next` owns
+191	assert.failed	permission	deep_loop_d2.c	15	30	an iteration of this loop ends without holding the list `h->next->next->next` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond	deep_loop_d2.c:13:this is the loop invariant
+192	assert.failed	permission	deep_loop_d2.c	15	30	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `h->next->next->next` owns points to	deep_loop_d2.c:13:this is the loop invariant
+193	fold.failed	internal	deep_loop_d2.c	15	30	internal check: Viper's own fold of the list `h->next->next` owns
+195	assert.failed	permission	deep_loop_d2.c	15	30	an iteration of this loop ends without holding the list `h->next->next` owns	deep_loop_d2.c:13:this is the loop invariant
+196	assert.failed	permission	deep_loop_d2.c	15	30	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `h->next->next` owns points to	deep_loop_d2.c:13:this is the loop invariant
+197	fold.failed	internal	deep_loop_d2.c	15	30	internal check: Viper's own fold of the list `h->next` owns
+199	assert.failed	permission	deep_loop_d2.c	15	30	an iteration of this loop ends without holding the list `h->next` owns	deep_loop_d2.c:13:this is the loop invariant
+200	assert.failed	permission	deep_loop_d2.c	15	30	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `h->next` owns points to	deep_loop_d2.c:13:this is the loop invariant
+201	fold.failed	internal	deep_loop_d2.c	15	30	internal check: Viper's own fold of the list `h` owns
+203	assert.failed	permission	deep_loop_d2.c	15	30	this loop's invariant needs the list `h` owns, which the function does not hold when an iteration ends	deep_loop_d2.c:13:this is the loop invariant
+204	assert.failed	permission	deep_loop_d2.c	15	30	this loop's invariant needs the list `h` owns, but this function does not hold the whole liveness cell of its allocation when an iteration ends	deep_loop_d2.c:13:this is the loop invariant
+205	assert.failed	leak	deep_loop_d2.c	15	30	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+206	assert.failed	leak	deep_loop_d2.c	15	30	an iteration of this loop may end while it still holds a list of `struct node` that the loop does not carry to the next iteration
+209	assert.failed	internal	deep_loop_d2.c	16	32	this loop begins without owning the whole allocation `h` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand
+210	assert.failed	permission	deep_loop_d2.c	16	32	this loop begins without owning the whole allocation `h` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand
+211	assert.failed	permission	deep_loop_d2.c	16	32	this loop begins without owning the whole allocation `h` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand
+212	assert.failed	internal	deep_loop_d2.c	16	32	the liveness cell of a block is at slot -2
+213	assert.failed	internal	deep_loop_d2.c	16	32	the lengths of a block
+214	assert.failed	permission	deep_loop_d2.c	16	32	this loop begins without owning the whole allocation `h` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand
+215	assert.failed	uninitialized	deep_loop_d2.c	16	32	this loop's invariant needs the list `h` owns when the loop begins, while `h->next` has no value
+216	assert.failed	internal	deep_loop_d2.c	16	32	the range of the value under its flag
+217	assert.failed	permission	deep_loop_d2.c	16	32	this loop begins without owning the whole allocation `h` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand
+218	assert.failed	uninitialized	deep_loop_d2.c	16	32	this loop's invariant needs the list `h` owns when the loop begins, while `h->value` has no value
+219	assert.failed	internal	deep_loop_d2.c	16	32	the range of the value under its flag
+221	fold.failed	internal	deep_loop_d2.c	16	32	internal check: Viper's own fold of the empty list that ends the list `h` owns
+224	assert.failed	internal	deep_loop_d2.c	16	32	this loop begins without owning the whole allocation `h->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand
+225	assert.failed	permission	deep_loop_d2.c	16	32	this loop begins without owning the whole allocation `h->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand
+226	assert.failed	permission	deep_loop_d2.c	16	32	this loop begins without owning the whole allocation `h->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand
+227	assert.failed	internal	deep_loop_d2.c	16	32	the liveness cell of a block is at slot -2
+228	assert.failed	internal	deep_loop_d2.c	16	32	the lengths of a block
+229	assert.failed	permission	deep_loop_d2.c	16	32	this loop begins without owning the whole allocation `h->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand
+230	assert.failed	uninitialized	deep_loop_d2.c	16	32	this loop's invariant needs the list `h` owns when the loop begins, while `h->next->next` has no value
+231	assert.failed	internal	deep_loop_d2.c	16	32	the range of the value under its flag
+232	assert.failed	permission	deep_loop_d2.c	16	32	this loop begins without owning the whole allocation `h->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand
+233	assert.failed	uninitialized	deep_loop_d2.c	16	32	this loop's invariant needs the list `h` owns when the loop begins, while `h->next->value` has no value
+234	assert.failed	internal	deep_loop_d2.c	16	32	the range of the value under its flag
+236	fold.failed	internal	deep_loop_d2.c	16	32	internal check: Viper's own fold of the empty list that ends the list `h->next` owns
+239	assert.failed	internal	deep_loop_d2.c	16	32	this loop begins without owning the whole allocation `h->next->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand
+240	assert.failed	permission	deep_loop_d2.c	16	32	this loop begins without owning the whole allocation `h->next->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand
+241	assert.failed	permission	deep_loop_d2.c	16	32	this loop begins without owning the whole allocation `h->next->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand
+242	assert.failed	internal	deep_loop_d2.c	16	32	the liveness cell of a block is at slot -2
+243	assert.failed	internal	deep_loop_d2.c	16	32	the lengths of a block
+244	assert.failed	permission	deep_loop_d2.c	16	32	this loop begins without owning the whole allocation `h->next->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand
+245	assert.failed	uninitialized	deep_loop_d2.c	16	32	this loop's invariant needs the list `h` owns when the loop begins, while `h->next->next->next` has no value
+246	assert.failed	internal	deep_loop_d2.c	16	32	the range of the value under its flag
+247	assert.failed	permission	deep_loop_d2.c	16	32	this loop begins without owning the whole allocation `h->next->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand
+248	assert.failed	uninitialized	deep_loop_d2.c	16	32	this loop's invariant needs the list `h` owns when the loop begins, while `h->next->next->value` has no value
+249	assert.failed	internal	deep_loop_d2.c	16	32	the range of the value under its flag
+251	fold.failed	internal	deep_loop_d2.c	16	32	internal check: Viper's own fold of the empty list that ends the list `h->next->next` owns
+253	assert.failed	permission	deep_loop_d2.c	16	32	this loop begins without holding the list `h->next->next->next` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+254	assert.failed	permission	deep_loop_d2.c	16	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `h->next->next->next` owns points to
+255	fold.failed	internal	deep_loop_d2.c	16	32	internal check: Viper's own fold of the list `h->next->next` owns
+257	assert.failed	permission	deep_loop_d2.c	16	32	this loop begins without holding the list `h->next->next` owns
+258	assert.failed	permission	deep_loop_d2.c	16	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `h->next->next` owns points to
+259	fold.failed	internal	deep_loop_d2.c	16	32	internal check: Viper's own fold of the list `h->next` owns
+261	assert.failed	permission	deep_loop_d2.c	16	32	this loop begins without holding the list `h->next` owns
+262	assert.failed	permission	deep_loop_d2.c	16	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `h->next` owns points to
+263	fold.failed	internal	deep_loop_d2.c	16	32	internal check: Viper's own fold of the list `h` owns
+265	assert.failed	permission	deep_loop_d2.c	16	32	this loop's invariant needs the list `h` owns, which the function does not hold when the loop begins
+266	assert.failed	permission	deep_loop_d2.c	16	32	this loop's invariant needs the list `h` owns, but this function does not hold the whole liveness cell of its allocation when the loop begins
+268	invariant.not.established	internal	deep_loop_d2.c	17	3	internal check: the loop keeps `h` well-formed
+268	invariant.not.preserved	internal	deep_loop_d2.c	17	3	internal check: the loop keeps `h` well-formed
+269	invariant.not.established	internal	deep_loop_d2.c	16	32	internal check: the unit of `the list `h` owns` in this loop invariant
+269	invariant.not.preserved	internal	deep_loop_d2.c	16	32	internal check: the unit of `the list `h` owns` in this loop invariant
+270	termination.failed	termination	deep_loop_d2.c	17	3	the list `h` owns may not get shorter in this loop
+270	predicateinstance.no.access	termination	deep_loop_d2.c	17	3	at a recursive call the list or tree this measure counts is open, or is not the one passed on, so the call cannot be shown to descend
+272	assert.failed	lifetime	deep_loop_d2.c	17	10	uses `h` after the object it points to may have ended
+277	unfold.failed	internal	deep_loop_d2.c	17	38	internal check: Viper's own unfold of the list `h` owns
+279	assert.failed	null-dereference	deep_loop_d2.c	17	41	dereferences `h`, which may be null
+280	assert.failed	permission	deep_loop_d2.c	17	41	reads `h->next` without owning it: the object it points to may have ended, or `h` may be one past the end of its object
+281	assert.failed	uninitialized	deep_loop_d2.c	17	41	`h->next` may be read here before it is given a value
+283	assert.failed	lifetime	deep_loop_d2.c	17	41	uses `h->next` after the object it points to may have ended
+286	unfold.failed	internal	deep_loop_d2.c	17	49	internal check: Viper's own unfold of the list `h` owns
+288	assert.failed	permission	deep_loop_d2.c	17	53	passes `h`, which may point outside the structures this function holds
+289	assert.failed	internal	deep_loop_d2.c	17	53	frees `h`, which may not point to an allocation
+290	assert.failed	invalid-free	deep_loop_d2.c	17	53	frees `h`, which may already be freed or may not be an allocation (a local, a global or a member)
+291	assert.failed	invalid-free	deep_loop_d2.c	17	53	frees `h`, which may not be the start of an allocation
+292	assert.failed	internal	deep_loop_d2.c	17	53	the liveness cell of a block is at slot -2
+293	assert.failed	invalid-free	deep_loop_d2.c	17	53	frees `h` while a pointer to it may still be in use elsewhere
+294	assert.failed	internal	deep_loop_d2.c	17	53	the lengths of a block
+295	assert.failed	invalid-free	deep_loop_d2.c	17	53	frees `h` without owning all of it: `h->next` is not owned here
+296	assert.failed	internal	deep_loop_d2.c	17	53	the range of the value under its flag
+297	assert.failed	invalid-free	deep_loop_d2.c	17	53	frees `h` without owning all of it: `h->value` is not owned here
+298	assert.failed	internal	deep_loop_d2.c	17	53	the range of the value under its flag
+299	call.precondition	internal	deep_loop_d2.c	17	53	internal check: Silicon's own check of the precondition of `free`
+300	assert.failed	lifetime	deep_loop_d2.c	17	62	uses `x` after the object it points to may have ended
+303	assert.failed	internal	deep_loop_d2.c	17	65	an iteration of this loop ends without owning the whole allocation `h` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand	deep_loop_d2.c:16:this is the loop invariant
+304	assert.failed	permission	deep_loop_d2.c	17	65	an iteration of this loop ends without owning the whole allocation `h` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand	deep_loop_d2.c:16:this is the loop invariant
+305	assert.failed	permission	deep_loop_d2.c	17	65	an iteration of this loop ends without owning the whole allocation `h` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand	deep_loop_d2.c:16:this is the loop invariant
+306	assert.failed	internal	deep_loop_d2.c	17	65	the liveness cell of a block is at slot -2	deep_loop_d2.c:16:this is the loop invariant
+307	assert.failed	internal	deep_loop_d2.c	17	65	the lengths of a block	deep_loop_d2.c:16:this is the loop invariant
+308	assert.failed	permission	deep_loop_d2.c	17	65	an iteration of this loop ends without owning the whole allocation `h` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand	deep_loop_d2.c:16:this is the loop invariant
+309	assert.failed	uninitialized	deep_loop_d2.c	17	65	this loop's invariant needs the list `h` owns when an iteration ends, while `h->next` has no value	deep_loop_d2.c:16:this is the loop invariant
+310	assert.failed	internal	deep_loop_d2.c	17	65	the range of the value under its flag	deep_loop_d2.c:16:this is the loop invariant
+311	assert.failed	permission	deep_loop_d2.c	17	65	an iteration of this loop ends without owning the whole allocation `h` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand	deep_loop_d2.c:16:this is the loop invariant
+312	assert.failed	uninitialized	deep_loop_d2.c	17	65	this loop's invariant needs the list `h` owns when an iteration ends, while `h->value` has no value	deep_loop_d2.c:16:this is the loop invariant
+313	assert.failed	internal	deep_loop_d2.c	17	65	the range of the value under its flag	deep_loop_d2.c:16:this is the loop invariant
+315	fold.failed	internal	deep_loop_d2.c	17	65	internal check: Viper's own fold of the empty list that ends the list `h` owns
+318	assert.failed	internal	deep_loop_d2.c	17	65	an iteration of this loop ends without owning the whole allocation `h->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand	deep_loop_d2.c:16:this is the loop invariant
+319	assert.failed	permission	deep_loop_d2.c	17	65	an iteration of this loop ends without owning the whole allocation `h->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand	deep_loop_d2.c:16:this is the loop invariant
+320	assert.failed	permission	deep_loop_d2.c	17	65	an iteration of this loop ends without owning the whole allocation `h->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand	deep_loop_d2.c:16:this is the loop invariant
+321	assert.failed	internal	deep_loop_d2.c	17	65	the liveness cell of a block is at slot -2	deep_loop_d2.c:16:this is the loop invariant
+322	assert.failed	internal	deep_loop_d2.c	17	65	the lengths of a block	deep_loop_d2.c:16:this is the loop invariant
+323	assert.failed	permission	deep_loop_d2.c	17	65	an iteration of this loop ends without owning the whole allocation `h->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand	deep_loop_d2.c:16:this is the loop invariant
+324	assert.failed	uninitialized	deep_loop_d2.c	17	65	this loop's invariant needs the list `h` owns when an iteration ends, while `h->next->next` has no value	deep_loop_d2.c:16:this is the loop invariant
+325	assert.failed	internal	deep_loop_d2.c	17	65	the range of the value under its flag	deep_loop_d2.c:16:this is the loop invariant
+326	assert.failed	permission	deep_loop_d2.c	17	65	an iteration of this loop ends without owning the whole allocation `h->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand	deep_loop_d2.c:16:this is the loop invariant
+327	assert.failed	uninitialized	deep_loop_d2.c	17	65	this loop's invariant needs the list `h` owns when an iteration ends, while `h->next->value` has no value	deep_loop_d2.c:16:this is the loop invariant
+328	assert.failed	internal	deep_loop_d2.c	17	65	the range of the value under its flag	deep_loop_d2.c:16:this is the loop invariant
+330	fold.failed	internal	deep_loop_d2.c	17	65	internal check: Viper's own fold of the empty list that ends the list `h->next` owns
+333	assert.failed	internal	deep_loop_d2.c	17	65	an iteration of this loop ends without owning the whole allocation `h->next->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand	deep_loop_d2.c:16:this is the loop invariant
+334	assert.failed	permission	deep_loop_d2.c	17	65	an iteration of this loop ends without owning the whole allocation `h->next->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand	deep_loop_d2.c:16:this is the loop invariant
+335	assert.failed	permission	deep_loop_d2.c	17	65	an iteration of this loop ends without owning the whole allocation `h->next->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand	deep_loop_d2.c:16:this is the loop invariant
+336	assert.failed	internal	deep_loop_d2.c	17	65	the liveness cell of a block is at slot -2	deep_loop_d2.c:16:this is the loop invariant
+337	assert.failed	internal	deep_loop_d2.c	17	65	the lengths of a block	deep_loop_d2.c:16:this is the loop invariant
+338	assert.failed	permission	deep_loop_d2.c	17	65	an iteration of this loop ends without owning the whole allocation `h->next->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand	deep_loop_d2.c:16:this is the loop invariant
+339	assert.failed	uninitialized	deep_loop_d2.c	17	65	this loop's invariant needs the list `h` owns when an iteration ends, while `h->next->next->next` has no value	deep_loop_d2.c:16:this is the loop invariant
+340	assert.failed	internal	deep_loop_d2.c	17	65	the range of the value under its flag	deep_loop_d2.c:16:this is the loop invariant
+341	assert.failed	permission	deep_loop_d2.c	17	65	an iteration of this loop ends without owning the whole allocation `h->next->next` points to: the loop's invariant needs the list `h` owns, and cerastes folds the open nodes back on demand	deep_loop_d2.c:16:this is the loop invariant
+342	assert.failed	uninitialized	deep_loop_d2.c	17	65	this loop's invariant needs the list `h` owns when an iteration ends, while `h->next->next->value` has no value	deep_loop_d2.c:16:this is the loop invariant
+343	assert.failed	internal	deep_loop_d2.c	17	65	the range of the value under its flag	deep_loop_d2.c:16:this is the loop invariant
+345	fold.failed	internal	deep_loop_d2.c	17	65	internal check: Viper's own fold of the empty list that ends the list `h->next->next` owns
+347	assert.failed	permission	deep_loop_d2.c	17	65	an iteration of this loop ends without holding the list `h->next->next->next` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond	deep_loop_d2.c:16:this is the loop invariant
+348	assert.failed	permission	deep_loop_d2.c	17	65	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `h->next->next->next` owns points to	deep_loop_d2.c:16:this is the loop invariant
+349	fold.failed	internal	deep_loop_d2.c	17	65	internal check: Viper's own fold of the list `h->next->next` owns
+351	assert.failed	permission	deep_loop_d2.c	17	65	an iteration of this loop ends without holding the list `h->next->next` owns	deep_loop_d2.c:16:this is the loop invariant
+352	assert.failed	permission	deep_loop_d2.c	17	65	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `h->next->next` owns points to	deep_loop_d2.c:16:this is the loop invariant
+353	fold.failed	internal	deep_loop_d2.c	17	65	internal check: Viper's own fold of the list `h->next` owns
+355	assert.failed	permission	deep_loop_d2.c	17	65	an iteration of this loop ends without holding the list `h->next` owns	deep_loop_d2.c:16:this is the loop invariant
+356	assert.failed	permission	deep_loop_d2.c	17	65	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `h->next` owns points to	deep_loop_d2.c:16:this is the loop invariant
+357	fold.failed	internal	deep_loop_d2.c	17	65	internal check: Viper's own fold of the list `h` owns
+359	assert.failed	permission	deep_loop_d2.c	17	65	this loop's invariant needs the list `h` owns, which the function does not hold when an iteration ends	deep_loop_d2.c:16:this is the loop invariant
+360	assert.failed	permission	deep_loop_d2.c	17	65	this loop's invariant needs the list `h` owns, but this function does not hold the whole liveness cell of its allocation when an iteration ends	deep_loop_d2.c:16:this is the loop invariant
+361	assert.failed	leak	deep_loop_d2.c	17	65	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+362	assert.failed	leak	deep_loop_d2.c	17	65	an iteration of this loop may end while it still holds a list of `struct node` that the loop does not carry to the next iteration
+366	assert.failed	leak	deep_loop_d2.c	18	1	`loop2` may return while it still owns an allocation that its `ensures` does not hand back
+367	assert.failed	leak	deep_loop_d2.c	18	1	`loop2` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+373	not.wellformed	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s13/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc`
+373	postcondition.violated	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s13/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: Silicon's own check of the postcondition of `calloc`
+374	not.wellformed	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s13/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc`
+374	postcondition.violated	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s13/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: Silicon's own check of the postcondition of `calloc`
+380	not.wellformed	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s13/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
+380	postcondition.violated	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s13/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
+386	not.wellformed	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s13/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+387	not.wellformed	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s13/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+392	not.wellformed	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s13/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc (well-formedness)`
+393	not.wellformed	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s13/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc (well-formedness)`
+394	not.wellformed	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s13/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc (well-formedness)`
+409	not.wellformed	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s13/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

@@ -86,6 +86,9 @@ public:
     // Position-map rows that must exist without failing (category, message substring): for the checks that cannot be made
     // to fail from VIR (an internal backstop).
     std::vector<std::pair<std::string, std::string>> map_requires;
+    std::vector<std::string> map_forbids; // no position-map message may contain any of these
+    std::vector<std::pair<std::string, int>>
+        map_notes; // every position-map message that contains the first has a note at the line of the second, and one does
     // How many position-map rows of a category sit at a line (decision 0021: whether an explicit check was written), without failing.
     struct RowCount
     {
@@ -363,6 +366,14 @@ public:
     void require_map(const std::string& category, const std::string& msg)
     {
         map_requires.emplace_back(category, msg);
+    }
+    void require_note(const std::string& msg, int line)
+    {
+        map_notes.emplace_back(msg, line);
+    }
+    void forbid_map(const std::string& msg)
+    {
+        map_forbids.push_back(msg);
     }
     void rows(const std::string& category, const SrcLoc& l, size_t n)
     {
@@ -1636,6 +1647,7 @@ void define_quantifier_loops();
 #include "selftest_cases95.inc"
 #include "selftest_cases96.inc"
 #include "selftest_cases97.inc"
+#include "selftest_cases100.inc"
 
 namespace {
 
@@ -1879,6 +1891,40 @@ bool run_lowering_case(const Case& c, const std::string& dir, std::string& probl
             problem = "expected " + std::to_string(want.count) + " position-map row(s) of category " + want.category +
                       " at line " + std::to_string(want.line) + ", found " + std::to_string(n);
             return false;
+        }
+    }
+    for (const auto& [msg, note] : k.map_notes)
+    {
+        bool found {false};
+        for (const MapRow& r : rows)
+        {
+            if (r.msg.find(msg) == std::string::npos)
+            {
+                continue;
+            }
+            found = true;
+            if (r.note_line != note)
+            {
+                problem = "a message containing \"" + msg + "\" has its note at line " + std::to_string(r.note_line) +
+                          ", not " + std::to_string(note);
+                return false;
+            }
+        }
+        if (!found)
+        {
+            problem = "the position map has no message containing \"" + msg + "\"";
+            return false;
+        }
+    }
+    for (const std::string& msg : k.map_forbids)
+    {
+        for (const MapRow& r : rows)
+        {
+            if (r.msg.find(msg) != std::string::npos)
+            {
+                problem = "the position map has a message containing \"" + msg + "\"";
+                return false;
+            }
         }
     }
     for (const auto& [category, msg] : k.map_requires)
@@ -2150,6 +2196,8 @@ int main(int argc, char** argv)
     define_fnptr_table_param_cases();
     define_two_instance_cases();
     define_static_leaks();
+    define_s13f_cases();
+    define_s13v_cases();
     int bad {0};
     for (const Case& c : lowering_cases())
     {
