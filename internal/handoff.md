@@ -1,55 +1,57 @@
-# Handoff of `main` after M5b session 3 (2026-12-24, UTC): the EDG fork half is done; the pin moves after M4.7's sessions 7 and 8, with vlibc's new functions; M4.7 session 6 is closing on its branch
+# Handoff after M4.7 session 6 (2026-12-24, UTC): the full check runs in parallel; question 738 and three holes of its kind are closed, a fourth (824, unsound) is session 7's first part; arguments beside a list and tables in callback types; two lists in one contract; next: M4.7 session 7 (a list built in a loop)
 
 **Who reads this:** every session, all of it, after `CLAUDE.md`. It is kept short on purpose (owner, 2026-12-04: at most 250 lines; it holds the state, the next session's first steps, the owner's steps and the open owner
 questions). Everything else is in `internal/notes/` (`internal/notes/README.md` lists the files), `internal/questions.md` (every settled question) and in git. A session adds nothing here but its own state, steps and open questions.
 
-**This file is M4.7 session 5's, S12's and M5b session 2's with M5b session 3's lines.** M4.7 session 6 (branch `m4.7`; its last code commit `788cb96544`, its full check running on clang4 since 06:39Z, until about 10:00Z) writes its own: that one wins for its row.
+**This file is written on the branch `m4.7`** (which holds `main` as of `c77b51e2`) and reaches `main` with it (§2, step 1). M5b's fork half is done (its session 3, 2026-12-24, documents of `main`); its pin move comes after M4.7's session 8 (§3).
 
-**M5b session 3 changed the EDG fork only** (no code, test, page or pin of cerastes): ghost code can no longer change what real code calls, in every way three audit rounds could find (record drafts 10 to 13), an undeclared call before a lemma is an error in C, and one rule of session 2 now fires in 32-bit builds too. The fork is ready for the pin move but for what `internal/notes/m5b.md`, "Owed by the pin move", lists.
-
-**What S12 gives a user:** a `return` inside a loop no longer reports a false `permission` when the function's `ensures` hands back something the loop does not carry: a block of the `requires`, a list, the place of a parameter the function assigns (record 0038, "Amended by S12").
-**What M5b session 2 closed, both unsound on every earlier version** (1020, 1021 and 1027; record 0011 item 4): a macro of the program that can see that an annotation is nothing to another compiler (`verify` now compares the program's two readings, `annotation_changes_program`), and `#if` arithmetic at the width of `int` (three small fork commits in the pin, one a diagnostic that `verify` makes an error).
-
-**What M4.7 gives a user:** C callbacks are verifiable. A function type carries a contract on its typedef; a call through a pointer is checked against it; the place where a function becomes a pointer proves that it meets the type. The tutorial chapter "Function pointers" shows it; the rule is record 0076 (accepted). This session built:
-- **arrays of function pointers** in every storage, `const` dispatch tables (`table[op](x)` needs an index in range, no null test), quantifiers over a table, functions that return a callback (`a40a667e`); a `const` table passed to a function, your 749 (`93c75ed0`);
-- **a list taken by reference**: `cerastes_owns(*n) && nodes(*n)` for `struct node **n` (`017e865e`), with `&node->next`, `&s->head` and a local's `&head` as the argument (`8fa828d7`);
-- **VeriFast's `byref.c` and `functions.c`** ported (`79df8bde`); the chapter (`e29ce979`).
-- **Two merges of `main`** closed three wrong verifications on this branch: 727 and 792 (`8f347dde`), 1010 (`4121e306`, with the EDG pin `23c58997bf`). `accbd32e` is S12's longer time limit for the harness's Silicon runs (`3a7d461d`).
+**What session 6 gives a user:**
+- **A wrong verification closed** (738, unsound; and 821, 823, 827, found beside it): a `static` local that this file hands out is refused where a function of another file could return it as something else. The way out is a file-scope variable. One neighbour is closed in session 7: 824 (§5).
+- **`push(&head, -1)`, `f(list, i - 1)`, `f(list, p->value)`, `f(list, a[i])`, `nodes_dispose(n->next)`:** an argument beside a list may be a value that is only read (no call, no address, no pointer arithmetic; the page has the list).
+- **A callback type may take a table of callbacks** (`step_fn *const *table`).
+- **Two lists in one contract,** each by value or by reference (`append(&a, &b)`, `swap(&a, &b)`); both may be empty. Over places both are of one predicate.
+- **For developers:** `scripts/run_selftests.py` in place of the twelve self-test lines of `check.sh`; the Viper lint in a pool; the times: §1.
 
 ## 1. State
 
-- **Git.** `main` = S12 (`78f6abca` record, `b53510b4` lint, `3a7d461d` the 1800 s limit, `b1683511` lowering), `m4.7` (`f472e4b3`, merged in `b86eb423`), `q1020-m47` (`876c57f6`, merged in `0ec3a0de`), `2107d854` (the lint of the join), S12's close, and the branch `mutate-locals` (`bd9f17a1`: `mutate.py` reads typed locals; the tool, three tests, `tests/README.md` and the list of equivalents; not in the full check below, checked on the joined tree by itself).
-- **The full check, one for S12, M4.7 and questions 1020 and 1021:** clang4, 64 jobs, the long tier in, 23:09Z to 01:46Z: **37,152 passed, 1 failed, 12 skipped.** The failure is `tests/memory/negative/pred_addr_two_alias.c` [c23] (M4.7's), Silicon's 300 s at a load of about 300; alone on the same build both modes pass. `check.sh` stops at a red stage and so never printed "all green"; its later stages ran from a script on the same build (`internal/pending/s12/s1/full-check/`), all green: the lint over a regeneration of all 15,364 programs, the VIR self-test (5,182 passed, 0 failed) and its lint, the token table, the walker oracle, the docs.
-- **After that check,** documents only: S12's close, then M5b session 2's (`m5b`).
-- **M4.7's own full check** at `e29ce979` (the box, 24 jobs, the long tier in): 36,732 passed, 1 failed, 12 skipped (`fnptr_str_compare_claims.c` [c23], Silicon's 300 s under load; it passes alone); every later stage green.
-- **The proofs**, commit by commit: no existing program's Viper changed but where a merge or the plan says so (the status entry); no wrong program is known to verify through this row's forms.
-- **CI:** the push of this `main` starts its first run of all three; read it. **Pins:** EDG `c8a18a5c47` (on GitHub in the fork: `cerastes` and `cerastes-1021-fntype`), Silicon `6b540aa45e`, vlibc `3e4d20f`. **Look at macOS first:** nothing of 1020 or 1021 has run there; if a header of its SDK defines `_Static_assert`, every program that includes it is refused (fail closed; `annotation_checks.cpp`, `fixed[]`).
+- **Git.** `m4.7` = `main` (`c77b51e2`) + this session's commits (`git log --first-parent 1bce471d..m4.7`): Part S `fa3dcfe7`, `21de9762`, `86a8ba2b`; A `2cd4eb1b`; T `24d3c678`; K `192a661e` to `e2565f05`; tests `ca07ae71`; L `788cb965`; a page fix `ade5b775`. **Not pushed.**
+- **The full check:** **all green** at `ade5b775` (Part L's commit and one page fix; after it documents only): clang4, 24 jobs, the long tier in, 2026-12-24, 06:50Z to 09:07Z: **37,525 passed, 0 failed, 12 skipped** (native-ok: clang 7,235, GCC 7,235); the lint 15,534 files clean, the VIR self-test 5,200 passed and 1,597 rejection cases, the token table, the walker oracle, the docs. **2 h 17 min; session 5's took 4 h.** By stage: lint and configuration 1 min, the self-tests 7 min 54 s (68 min before), the tests 1 h 40 min, the Viper lint 2 min, the VIR self-test with its Silicon runs and lint 25 min, the rest 1 min (`internal/pending/m4.7/s6/full-check/check.txt`).
+- **The proofs**, commit by commit: no existing program's Viper changed but Part L's 15, each by the one row replacement of record 0076 item 22 (`rowdiff.py`); the wrong programs known to verify through this row's forms all need another file that breaks its contract or declares a type differently: 824, 726, an address handed out without a permission (828), 744, and a function typedef whose table parameter has another element type in the other file (Audit T; `m8.md`).
+- **CI:** nothing of this branch has run there; `main`'s first run after S12's push is the one to read, macOS first (`annotation_checks.cpp`, `fixed[]`: if a header of its SDK defines `_Static_assert`, every program that includes it is refused, fail closed). **Pins:** EDG `c8a18a5c47` (on GitHub), Silicon `6b540aa45e`, vlibc `3e4d20f`.
 - **The EDG fork:** `cerastes` = `9a224d16f2`, on GitHub: upstream `main` of 2026-12-23 (`6c9d69db9f`), the pin, and every fork rule M5b owed (sessions 1 to 3). EDG's six suites there show upstream's own differences only. **No session pins this tip before M5b's pin move** (`internal/notes/m5b.md`, "Owed by the pin move" 1, 14 and 15: unsound without them). The clone is
   `/home/matt/Documents/cerastes/edg-compiler` (`~/Documents/compiler` links to it; its own checkout is yours); remotes `cerastes-verifier`, `origin` (the fork), `edgcpp` (upstream, push address disabled).
 - **vlibc:** five new functions (`abs`, `labs`, `llabs`, `strncpy`, `strncmp`) wait on vlibc's branch `more-functions` (`3d992b4`, worktree `/home/matt/Documents/cerastes/vlibc-more`) and cerastes's branch `vlibc-more` (`1362c7eb`, worktree `.claude/worktrees/vlibc-more`); **the two land together, with the pin move** (your 1028; `internal/notes/m5b.md`, "Owed by the pin move" 19).
-- **Machines.** S12 and M5b left nothing running anywhere. M4.7 keeps `~/cerastes-m4.7/base` on clang4 (its full check). M5b keeps the worktrees `.claude/worktrees/m5b` and `m5b-fork` (branch `cerastes-m5b` = the fork's `cerastes`), for the pin move; its place on clang4 (`~/cerastes-m5b`) is gone.
+- **Machines.** M4.7 keeps `~/cerastes-m4.7/base` on clang4 (7.4 GB, at `ade5b775`, built) for sessions 7 and 8; nothing of session 6 runs or lies anywhere else. M5b keeps the worktrees `.claude/worktrees/m5b` and `m5b-fork`, vlibc's functions `vlibc-more`, all for the pin move; nothing on clang4.
 
 ## 2. Owner steps
 
-1. **Done on your word (2026-12-23/24):** `main` holds S12, M4.7 session 5, the fixes of 1020 and 1021, `mutate-locals` and M5b's documents, and is pushed; the EDG fork too. A branch that merges this `main` expects these older programs to change their Viper: `internal/pending/s12/s1/v-list.txt` (127) and `v-selftest.txt` (37), each by a move that `tools/unland.py` there undoes. Look at "S12 session 1", 1112 to 1118, in `internal/questions.md`, when you like.
-2. **Two small answers of yours are open to change, neither blocks anything** (`internal/questions.md`, "M5b session 3", 1031 and 1032: what two existing tests of the EDG fork record; built as the plan's default after 15 minutes): the simpler rule of 1032 is ten minutes of work, best in the pin move. Review 1033 to 1036 beside them, 802 ("M4.7 session 5") and 1022 to 1026 ("M5b session 2").
-3. **After M4.7's sessions 7 and 8, the planning of M5b's pin move** (your answer 1001), from `internal/notes/m5b.md`. It asks your word for the `expect:` lines of 16 test files and a page example (the table there; one is a must-verify that question 744's rule refuses, `tests/memory/fnptr_typedef_repeated.c`), brings 744 and 745, and takes the vlibc branches with it: **please do not merge `more-functions` into vlibc's `main` before** (every worktree's check reads that clone).
-   **File** the EDG bugs upstream when you like: `internal/edg_bugs/0025` to `0034`; 0032 to 0034 are new, none blocks cerastes (0033 binds M5, 0034 M7).
-4. **Delete when you like:** the branches `q747-main`, `q1020-main`, `q1020-m47` and `mutate-locals` with its worktree (all in `main`; keep `m4.7`, `m5b`, `vlibc-more` and their worktrees); on GitHub `s16-c`, `s16-next`, `s16` if they are still there.
-5. **Carried from `main`'s handoff** (`git show a2c6abbe:internal/handoff.md`, §2): the review of the questions it lists (step 6), macOS CI after the push (step 5), `internal/edg_bugs/0024` upstream (step 10), the parallel lint as a side session (step 11).
-6. **Question numbers:** M4.7 used up to 827 (its handoff says); M5b has 1037 to 1049 left, S12 1119 to 1149.
+1. **Bring this branch into `main`** when you like (a fast-forward while `main` stands at `c77b51e2`): `git -C /home/matt/Documents/cerastes/cerastes merge --ff-only m4.7`, then `git -C /home/matt/Documents/cerastes/cerastes push origin main`. Session 7 can start before or after it.
+2. **Answer 828** when you like (§8; it does not block). Session 7 brings you one list at its start: the tests that 824's fix changes, and 828's if you want that closed too.
+3. **Start session 7** in the worktree `m4.7`: `claude --agent orchestrator --model opus --effort xhigh`, first message "M4.7 session 7".
+4. **Review when you like,** in `internal/questions.md`, "M4.7 session 6": 823, 825 and 827 (settled with the advisor or by an audit; you can reverse 823 with 824), and 808 to 813.
+5. **After M4.7's session 8, the planning of M5b's pin move** (your answer 1001), from `internal/notes/m5b.md`: it asks your word for the `expect:` lines of 16 test files and a page example (one is a must-verify that question 744's rule refuses, `tests/memory/fnptr_typedef_repeated.c`), brings 744 and 745, and takes the vlibc branches with it: **please do not merge `more-functions` into vlibc's `main` before** (every worktree's check reads that clone).
+   **Two small answers of M5b's are open to change** (1031 and 1032; `internal/questions.md`, "M5b session 3"); review 1033 to 1036 beside them, 1022 to 1026 ("M5b session 2"), 1112 to 1118 ("S12 session 1") and 802 ("M4.7 session 5"). **File** the EDG bugs upstream when you like: `internal/edg_bugs/0024` to `0034`; none blocks cerastes.
+6. **Delete when you like:** the branches `q747-main`, `q1020-main`, `q1020-m47` and `mutate-locals` (with its worktree), all in `main` (keep `m4.7`, `m5b`, `vlibc-more` and their worktrees); on GitHub `s16-c`, `s16-next`, `s16` if they are still there.
+7. **Question numbers:** M4.7 used up to 827; M5b has 1037 to 1049 left, S12 1119 to 1149.
 
 ## 3. The next session's first steps
 
-`plan.md`'s order: **M4.7's sessions 6 to 8** (running; question 738, unsound, is in them), M5b's pin move, S10 Security evaluation, S13, S14, S15 at any time before M4.8 (each with a planning session first), M4.8. Whichever session reads this first:
-- **`main` holds question 1020's and 1021's fixes and S12:** merge it before any proof.
-- **S12 is joined with M4.7** (the lint admits `exm_P<n>__<m>` in a `return`'s landing; Audit J: pass).
-- **CI** after the push, macOS included (`git show a2c6abbe:internal/handoff.md`, §1 and §2 step 5).
-- **A full check on a loaded box** can still lose a test to `cerastes verify`'s own 300 s for Silicon (a `.vpr` self-test case has 1800 s since `accbd32e`): run such a test alone before you look further.
-- **A user meets two limits of this row at once** (fail closed; `internal/notes/m8.md`, "From M4.7 session 5"): `push(&head, -1)` (a negative literal is no constant beside a list) and no list built by `push(&head, i)` in a loop. Both go to sessions 6 and 7 (question 803).
+`plan.md`'s order: **M4.7's sessions 7 and 8** (`.claude/plans/m4-7-sessions-6-to-8.md`, §4), M5b's pin move, S10 Security evaluation, S13, S14, S15 at any time before M4.8 (each with a planning session first), M4.8.
+
+**M4.7 session 7: Part S2** (question 824, unsound: a promised heap block that is this file's `static` local; the plan's §4), **then Parts B1 and B2** (a list built by `push(&head, i)` in a loop; the loop in a function that holds `nodes(*n)`).
+- **Start:** the plan's §0: merge `main` if it moved; the build; the frozen base and baseline (`internal/pending/m4.7/s6/tools/baseline.sh`; its tools name session 6's directory: copy and rename). The tools that let four parts be written at once: `sidecut.sh`, `land.sh`, `postland.sh`, `prove.sh`, `testwt.sh`, `devwt.sh`.
+- **Part S2 first** (the plan's §4 has its facts, code places and tests): the table of block sites and the survey of the tests, doc examples and VIR self-test cases that change go to the owner before any code; **the 15-minute rule does not cover its flips:** while he reads the list, file item 23 and go on with B1. If the 10-hour point comes first, B2 moves, never S2: a fourth session of the three is likelier now (tell him so at the start).
+- **Read beyond the plan's list:** record 0076 items 19, 20 and 22 (B2 leans on "the two lists name the same places"); `internal/pending/m4.7/s6/auditor-report-6.md`, item 12 (a loop that touches `*a` in a two-place function is a false `lifetime`: next to B2's form); S63's generators: `il-analyst-2/s63` there.
+- **Then file record 0076 item 23** from the plan's §2 and spike S63 (`internal/pending/m4.7/s6/il-analyst-2-report-2.md`: the table of rows per form, the fixtures, the tests to write), with its open points decided: B2 refuses such a loop in a function that assigns `n` or takes `&n` (his recommendation); the separation row stands at the loop in B1 too; dropping it is killed by no program (a self-test case or a `.vpr` pin); a
+  predicate loop that only reads `head` without `nodes(head)` in its invariant was not spiked. Not run by the spike: C++20, `do`, `break`, `continue`, nested loops.
+- **Survey the VIR self-test's cases with the flips** (`src/viper/selftest_cases*.inc`), and put any that the plan's lists lack to the owner at the start: twice in session 6 a commit waited for that.
+- **The watchdog:** `internal/pending/m4.7/s6/tools/watchdog-m47.sh` (this worktree's provers only; the plan's names one that would kill other sessions'). `tools/static-stages.sh` runs every stage of `check.sh` that needs neither Silicon nor a self-test: run it before the box; name the commit of the box's run, and look that its container is up.
+- **Traps:** `run_selftests.py`, and `test_run_tests.py` whole, rebuild `build/`: only under `flock build/m4.7/build.lock`. Session 6's agents held 34 GB in the slice `cerastes-m47s6.slice`: give the session its own name.
+- **A full check on a loaded box** can still lose a test to `cerastes verify`'s own 300 s for Silicon: run such a test alone before you look further.
+
+- **Fable's weekly limit** was reached on 2026-12-24 at 05:03Z and resets on December 28 at 03:00 New York time. Session 7's audits of S2, B1 and B2 are Fable's by your answer 807: if session 7 starts earlier, ask first; your word for Opus in its place was for session 6.
 
 **M5b's pin move** (a planning session first, after M4.7's session 8; the last part of M5b in M4's order). It starts from `internal/notes/m5b.md`: "What the pin move changes" (made again on the tree of that day), "Owed by the pin move" 1 to 21, and `internal/pending/m5b/record-drafts.md` (thirteen drafts to file). Its size as seen now: the refusal of `#pragma GCC ivdep`, the reader of the fork's events with its audit, the flags of 744, 745 and commit Q, the flips, the vlibc pin; one session, likely two, with a full check.
-- **Fable's limit** was reached on 2026-12-24 at 05:03Z and resets on December 28, 03:00 New York time; you allowed Opus in its place until then (M5b session 3's word; ask again for another session).
 
 ## 4. Rules for every session
 
@@ -144,15 +146,17 @@ questions). Everything else is in `internal/notes/` (`internal/notes/README.md` 
 
 ## 5. Known gaps carried
 
-`internal/notes/m8.md` and `m4.8.md` (their last blocks, "From M4.7 session 5", the newest), `s14.md`, `s15.md`, `m4.7.md`, `s12.md`, `s13.md`, `s9.md`, `m5.md`, `m4.5f3.md`. The "Not built" lists with their homes: record 0075's (M4.6), record 0076's (M4.7).
+`internal/notes/m8.md` and `m4.8.md` (their last blocks, "From M4.7 session 6", the newest), `s14.md`, `s15.md`, `m4.7.md`, `s12.md`, `s13.md`, `s9.md`, `m5.md`, `m4.5f3.md`. The "Not built" lists with their homes: record 0075's (M4.6), record 0076's (M4.7).
 - **Unsound for a program built with clang, found by M5b session 2, no test:** `sizeof(int __attribute__((mode(__QI__))))` is 1 for EDG and gcc and 4 for clang. EDG keeps nothing of an attribute on a type-id, nor in about thirty other places (`[[omp::directive(...)]];`, before `static_assert`, on `(void)`, of a `using`), so cerastes accepts
   each unseen. The fork reports them now; the pin move refuses them (`internal/notes/m5b.md`, "Owed by the pin move" 15).
 - **Ghost code and contracts can change real code in ways the front end does not refuse** (`internal/pending/m5b/record-drafts.md` 13; M5b session 3): an instantiation that a contract makes first, an attribute on `struct Y *` before `Y` is defined, a few more. No wrong program is known to verify through them (120 tried): the refusals of templates, of library globals, of a type with a computed template argument (record 0024 item 6) and of packed structures stand in the way. **M5 and M7 lift some of these: a rule is owed first** (`internal/notes/m5b.md`, "Owed by M5" 6 and 8).
 - **What question 1020's comparison leans on and does not close:** record 0011 item 4, "What it does not close" and "What it leans on"; two of its failure paths (a signal, the time limit of 300 s) have no test (M4.8).
-- **Unsound where another file breaks the trust, stated on the pages:** a `static` local handed out and seen from two files (726); a function of another file that returns the wrong object through a `void *` (738; your "Fix it now": M4.7's session 6).
+- **Unsound where another file breaks its contract, stated on the pages:** a `static` local handed out and seen from two files (726); **a function of another file that promises a heap block (`cerastes_owns_block(r)`, an `owning` result) and returns such a local (question 824; your answer: close it, session 7);** an address handed out without a permission that comes back under one (828, §8); a function typedef whose table parameter the two files spell with different element types (Audit T; `m8.md`; with 744 in the pin move). 738 and its three neighbours (821, 823, 827) are closed.
+- **An over-refusal of 738's rule** (fail closed; 825; M8): a `static int` counter that nobody hands out, beside a function with a body that returns an `int *` and a declared-only function that returns another object.
 - **Termination:** a recursion that closes only through another file (by an earlier call, by name, or through a `const` table with an external name) is not detected (record 0076 items 8 and 10; the page).
 - **A typedef of a function pointer declared twice, once over a contract type** (744): the second contract is asked of nobody; the pin move refuses it.
-- **Slow or out of memory, fail closed:** many `static` locals beside functions without a body; ten by-reference calls on one list in one function (no answer in 290 s; `internal/pending/m4.7/s5/slow/`).
+- **Slow or out of memory, fail closed:** many `static` locals beside functions without a body; ten by-reference calls on one list in one function (no answer in 290 s; `internal/pending/m4.7/s5/slow/`; a diagnosis is session 8's).
+- **"cerastes bug" (exit 3) on a correct program** (older; `m8.md`, "From M4.7 session 6"): a local array lent to a function while a `static` local of another type is in play.
 - **Unsound in principle, stated:** two files can hold one `static` structure (question 726, found by M4.7: the page is M4.7's, the fix
   M6's contract manifest).
 - **The two readings of a program** (decisions 0074 item 18 and 0011 item 4; **unsound in principle, no known case**): the refusals rest on a
@@ -175,7 +179,7 @@ questions). Everything else is in `internal/notes/` (`internal/notes/README.md` 
   copied again; a place through a loaded or global pointer; a structure with an array member lent whole; an owned range lent to a `reads_range`
   callee beside another read of the field; a `cerastes_live` site; two places lent in one call with no group; a slow wrong `strcpy` pair.
 - **S11's false alarms left with M8** (`m8.md`, "From S11").
-- **The lint** (lint layer only; `m4.8.md`): Audit QL2's D1, D2, N1; two parked tests; the grouping pass (your answer 659); the read chains' range
+- **The lint** (lint layer only; `m4.8.md`): a loop's instance rows can be dropped unseen (Audit L); Audit QL2's D1, D2, N1; two parked tests; the grouping pass (your answer 659); the read chains' range
   arms and the `offset_of == 0` terms (S11); S16's list, first of all: the lint refuses a legal read of a structure's member beside a result that may be an argument's cell (no
   test has one; the narrower rule is saved and is yours to allow, question 795).
 - **Part M:** `argv[i]` outside `main` fails `lifetime`; the argument strings are not modelled (581).
@@ -185,7 +189,7 @@ questions). Everything else is in `internal/notes/` (`internal/notes/README.md` 
 
 ## 6. Process notes
 
-`internal/notes/process.md`. From M4.7 session 5 (its block there): [a cut of the whole tree takes other agents' half-written files]; [name in a merge's briefing the flag that has two meanings: git merges its readers without a conflict]; [prove a pin move in a tree with its own EDG checkout]; [let the auditor run the lint in progress over its probes]; [run VeriFast on an original before writing what it does]. From M4.6 session 11: test a rule about text against a generated comparison before its code exists, and write it as
+`internal/notes/process.md`. From M4.7 session 6 (its block there): [a flip survey reads the VIR self-test too]; [ask of a soundness fix which addresses can still come back under what stays accepted]; [cut commits in side trees, tests as drafts, each part a patch against a named state]; [a front-end flag is evidence for a refusal, not for an acceptance]; [name the commit of a remote run, never `HEAD`, and look that its container runs]. From M4.7 session 5: [a cut of the whole tree takes other agents' half-written files]; [name in a merge's briefing the flag that has two meanings: git merges its readers without a conflict]; [prove a pin move in a tree with its own EDG checkout]; [let the auditor run the lint in progress over its probes]; [run VeriFast on an original before writing what it does]. From M4.6 session 11: test a rule about text against a generated comparison before its code exists, and write it as
 what is accepted. From S16: [a rule that drops something on the caller's side needs one question before code: who holds it where the drop's reason
 is TRUE? It found the plan's rule unsound]; [an audit of a changed rule must also attack the older readers the rule now leans on: that found a
 six-week-old unsound form]; [a new category rule needs the correct program whose callee is right to keep, and the one whose path does not return];
@@ -200,8 +204,15 @@ From M5b session 2: [before a rule that lists bad forms is built, try whether th
 
 ## 7. Acceptance
 
-M4.7's is in its own handoff. M5b session 3's, by its plan's §9: met (its status entry says what ran at which tip). The next session's is in its own plan.
+M4.7 session 6's, by its plan's §8: record 0016 item 16 and record 0076 items 19 to 22 filed; Commits K1 to K4, 11, 11b, 12, 13, 14 and `86a8ba2b` (823, 827) landed; S63's report; the full check: §1. The next session's is in the same plan.
 
 ## 8. Questions for the owner
 
-None is open. Your answers of 2026-12-24 (1028 to 1030, on vlibc) are in `internal/questions.md`, "M5b session 3", with 1031 and 1032, which went to the plan's default without an answer (§2 step 2). M4.7's (738 to 827) are in its own files.
+**828. May a `static` local whose address this file hands out without a permission be refused too?** Unsound where another file breaks its contract; older than session 6; stated on the page "Verifying a program" since session 6. It blocks nothing.
+- **The facts.** `struct pair *where(void)` promises only `r != NULL` and returns `&s`, `s` a `static` local. A function of another file keeps that address, and its `get()`, which promises `cerastes_owns(*r)`, returns it. In the file that verifies, `s.a = 3; g->a = 5; CERASTES_CHECK(s.a == 3);` is `verified`; the binary has 5 (`internal/pending/m4.7/s6/audit-s3/d/d04_noperm_hand.c`; no compiler warns).
+  Record 0076 item 8 counts a local as handed out only where a permission goes with the address, because only then may another file use it.
+- **(a) Refuse it too (recommended).** Such a return counts as handing the local out, so the local is refused beside a function of another file that hands back a permission. Fail closed. The tests that change join 824's survey at the start of session 7 and come to you before any code; a file with such a function and an ordinary constructor of another file would then need a file-scope variable.
+- **(b) Keep the trust,** as the page says: the other file was never given the right to the object. Nothing is built.
+- Until you answer, (b) stands as today.
+
+Your answers of 2026-12-24 (820 to 822, 824, 826) are in `internal/questions.md`, "M4.7 session 6"; 824 is session 7's first part.

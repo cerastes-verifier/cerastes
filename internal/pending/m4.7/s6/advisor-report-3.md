@@ -1,0 +1,48 @@
+# Advisor report 3, M4.7 session 6: the close
+
+**Proceed after the changes.** Questions 1 to 3 are settled; one new item (828, below) is the owner's and does not block the close.
+No code finding: the check is green at `ade5b775`, only documents changed after it, and no `expect:` line of an existing test changed outside the owner's words and the plan's Flips.
+`St` = `close/status.md`, `Ho` = `close/handoff.md`.
+
+## Blocking (false or not done as the drafts stand)
+1. **Ho 19 is false:** "no wrong program is known to verify through this row's forms but 824's and 726's". Re-read S3 (should-fix 1) has a third: `audit-s3/d/d04_noperm_hand.c` is `verified`, and gcc and clang print `s.a = 5`. Audit T (should-fix 2) has a pair of files, `audit-t/p/e1_unit_{a,b}.c`. Write: "the wrong programs known to verify through this row's forms all need another file that breaks its contract or declares a type differently: 824, 726, an address handed out without a permission (828), 744, and a function typedef whose table parameter has another element type in the other file (Audit T)." Add the last and 828 to Ho §5, line 152. **St 5** needs after "all reported)": "An address handed out **without** a permission is still trusted not to come back (828; older, on the page)."
+2. **The cleanup in St 25 and Ho 24 has not happened here:** the watchdog runs (pid 290783), 19 `refs/tmp/m4.7-s6-*` exist, `l2-wt` is a registered worktree, `frozen/l2` and 4.4 GB of `build/m4.7/s6` are there, `@@DISK@@` is open. The state log has no cleanup entry for either machine. Do it, log it, then write what was found. Look also at nine `/tmp/cerastes-{diag,readings}-*` (some may be another session's).
+3. **Owed by the plan and not said: `CLAUDE.md`'s command list does not name `run_selftests.py`** (plan §3, K1; Audit K, N5). The text is in `harness-owner-report-1.md`, line 91. The owner approved that plan, but this report is no permission to edit `CLAUDE.md`: if you do not have it, make it a step in Ho §2 and a deviation in St 21.
+4. **Ho 28:** `main` (and `origin/main`) is at `c77b51e2`, not `37b53ac6`. The fast-forward works.
+
+## Should fix: status
+5. **Title:** 821 was found by the advisor, not by an audit, and 824 is missing. "question 738 is closed with three holes of its kind found on the way (821, 823, 827); a fourth (824, unsound) is session 7's first part". The same in Ho 1.
+6. **St 13, Ho 18:** session 5's check took **4 h 0 min** (19:38:44Z to 23:38:36Z, its log and `s5/box/m47s5-rest.out`); 4 h 4 min counts the later single rerun. The plan asks for the old time per stage; its log has no stamps, so add: "session 5's, from its state log: self-tests 68 min, tests about 1 h 50 min, the later stages 61 min together."
+7. **St 13:** "the row's first check that lost no test to a time limit" is false: session 2's was green in one run (`c17d04a6`). Delete it, or write "the first since session 2's".
+8. **St 13:** the 12 minutes leave out the whole VIR stage, not only its Silicon runs. "everything but the tests and the VIR self-test stage took 11 min 51 s; that stage's own writing and lint were not timed apart, so the plan's target of 20 is not shown exactly".
+9. **St 6:** 506 s is the best of three runs (1,598, 778, 506 s, by load), and the 68 minutes are clang4's. Add the serial reference as it was: "each suite's counts equal a serial run of that suite; `--serial` as a whole was not run, and the serial `test_run_tests.py` was red on relinked binaries, its three classes rerun: 93 OK". This is a deviation too.
+10. **St 15, proofs:** Part K touches no file of `src/`; its proof is equal counts and a byte-identical lint, not a regeneration. **Audits:** L3 is missing, and L and L2 each had one blocking item in the lint. "L (Fable; one blocking item in the lint), re-reads A2, S2 (failed: 827), S3, L2 (one blocking item in the lint), L3 (Opus)".
+11. **St 15, mutants:** add "Part L's separation rows are killed only by the number of errors at a line, which `viper_mutate.py` does not count; the `.vpr` pin holds the row's text, not its emission" (`test-mutator-d-report-2.md`).
+12. **St 17:** add: the kept lines of `pred_reject_call_stand_alone_forms.c` moved with the deleted ones; one of 805's two programs also got an `unfold`; the self-test case `pl_rej("second_instance")` is retired (the plan's). The corrected predictions must stand here (plan §8, Ho §4), not in reports: "A: `pred_arg_` `arithmetic_overflow` L58 to L67, `arithmetic_shift` L57 to L66, `assigned_source_wrong` L77 to L76, `member_freed` `lifetime` to `permission`, `pointer_twice` L99 to L103, `pointer_leak` L113 to L117, `reject_forms` 14 lines to 13, `own_initializer` L79, L87 to L77, L85, `reject_default_argument` L30 to L20. T: `fnptr_tab_param_no_atom` `permission` to `lifetime`, `fnptr_tab_reject_recursion_implementer` L35 to L27, `fnptr_tab_param_reject_depth` to L17, L20. L: `pred_pair_two_predicates_extra_unit` L105 to L129, `pred_pair_places_apart_first_holds_second` L105 to L104."
+13. **St 21, missing deviations:** "two lists of two **different** predicates over places (`nodes(*a) && marks(*b)`) are refused, M8: no spike ran them" (advisor report 1, Q4, asked for this line; it bounds 805); Part S2 added to session 7; the re-reads S3, L2 and L3. **St 8 and Ho 12** promise too much: add "over places, two of one predicate". **Ho 10:** "any value that is only read" becomes "a value that is only read (no call, address or pointer arithmetic; the page has the list)".
+
+## Should fix: handoff and the committed documents
+14. **Ho 17:** `9911a16c..m4.7` leaves out six commits (the four record commits before the code among them). Use `git log --first-parent 1bce471d..m4.7`. **Ho 34:** `s12` and `s16` no longer exist as local branches. **Ho 205:** add K4, 11b and `86a8ba2b`.
+15. **`plan.md` row 2, "left":** 824 is missing: "left: 824 (unsound, first) and 803's loops (7), 740's third form (8)".
+16. **`internal/notes/m8.md`, "From M4.7 session 6 ... each fail closed"** is wrong for the redeclared function typedef: Audit T's two files verify and `go()` returns -1. Mark that item "unsound between two files".
+17. **Ho 190 quotes a note that `process.md` does not have** ("name the commit of a remote run, never `HEAD`"). Add it there. The saved state log ends before the check: copy it again, with this report and `full-check/`.
+
+## Question 2: a cold start of session 7
+Good enough to start; these would have to be looked up. Add to Ho §3:
+- **The watchdog:** the plan's §0 names `m4.6/s3/watchdog.sh`, which matches every cerastes worktree and could kill another session's provers. The narrowed copy is only in `build/m4.7/s6/watchdog/`, which the cleanup deletes. Save it and `static-stages.sh` in `internal/pending/m4.7/s6/tools/` and name them. The saved `memrun` has this session's slice name in it.
+- **S2:** the probe `internal/pending/m4.7/s6/audit-s/b1`; the code `output_sites`, `output_listed`, `static_unclear_output` in `src/vir/vir.cpp`; vlibc's allocators carry no atom and stay accepted. The plan names no tests for S2; invariant 2 needs them: `b1` rejected, one `owning` result and one out-parameter rejected, and two that still verify (a block the `requires` holds too, a local nobody hands out). "The 15-minute rule does not cover its flips: while the owner reads the list, file item 23 and go on with B1."
+- **Reading beyond the plan's list:** record 0076 items 19, 20 and 22 (B2 leans on item 22's "the two lists name the same places"), and `auditor-report-6.md` item 12: a loop that touches `*a` in a two-place function is a false `lifetime`, next to B2's form. S63's generators: `internal/pending/m4.7/s6/il-analyst-2/s63`.
+- **Size:** S2 came after the plan was sized. Say which part moves if the 10-hour point comes first (I propose B2, never S2), and tell the owner that a fourth session is now more likely (the plan's "Estimate" asks for that).
+
+## Question 3: owed by the plan's §8
+Done: the records, Commits K1 to K3 and 11 to 14, S63's report, the green check. Not done or not said: findings 2, 3, 6 (old stage times), 9 (serial counts), 12 (corrected expectations).
+
+## The owner's: 828, for Ho §8 in place of "None is open" (also Ho 29, and St 11 to review)
+"**828. An address handed out without a permission** (unsound where another file breaks its contract; older than session 6; on the page). `where()` promises only `r != NULL` and returns `&s`; another file keeps the address, and its `get()`, which promises `cerastes_owns(*r)`, returns it: a wrong `check` verifies. Record 0076 item 8 counts a local as handed out only under a permission. (a) Count such a return too: fail closed; its flips join S2's survey and come to you before any code. (b) Keep the trust, as stated. Recommended: (a), measured in S2's survey; until you answer, (b) stands as today. Session 7."
+Why his: the re-read calls it "a new question", the page sentence settled it by trust, and nobody told him; accepting that risk is not yours or mine.
+
+## Checked
+Git (ranges, refs, worktrees, `main`), `check.txt` (every count and stage time in the drafts matches), every changed `expect:` and `twin:` line since `2107d854` (23 twins; no golden file), the changed VIR self-test cases of 805 and 826, no new `inhale`, `assume` or `axiom` in `src/`, no Claude trailer, the verdicts of the ten audit reports, records 0076 items 19 and 22, both notes, `plan.md`'s row. "No existing program's Viper changed but Part L's 15" holds by the state log's proofs s1, s2, a1, t1, s3, s4, l2.
+**Unverified:** everything on clang4 (lane, container, zombies, disk), "15 side worktrees" and "27 GB", CI. I ran no build, test or prover.
+## Needs
+The cleanup's output on both machines, before St 25 is written.

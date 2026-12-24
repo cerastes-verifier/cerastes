@@ -19,7 +19,8 @@ User docs: doc/ (Antora) → https://cerastes.dev/cerastes/doc/ (decision 0004):
   nightly at 07:00 UTC and on workflow_dispatch
 - Tests only: python3 scripts/run_tests.py [file|dir ...]   (-v shows tool output; --long adds tests/long/,
   the long-running tier, decision 0057; CERASTES_LONG=1 scripts/check.sh runs it in the full check)
-- Harness self-test: python3 scripts/test_run_tests.py
+- Script self-tests: python3 scripts/run_selftests.py   (every scripts/test_*.py suite in a pool, --jobs N or CERASTES_JOBS; --serial;
+  it rebuilds build/, so no other build beside it; one suite or class: python3 scripts/test_run_tests.py [Class])
 - EDG front end (stock): scripts/cpfe.sh --c++20 [cpfe options] <file>   (adds system headers)
 - EDG in the cerastes configuration (decision 0002) + our back end:
   scripts/cerastes-fe.sh --c++20 [--cerastes_walk | --il_display] <file>

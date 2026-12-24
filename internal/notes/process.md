@@ -402,3 +402,7 @@ Finished sessions: `plan.md`'s Done table has a row each, `.claude/plans/` their
   (`cerastes.h` is found under two paths).
 - **A flag of the front end is evidence for a refusal, not for an acceptance**: table its value for every form first (`address_taken`, question 825).
 - **"Share: 3 verifier runs"** was read as three in total by one auditor and three at a time by another: say "at a time".
+- **Name the commit of a remote run, never `HEAD`, and look that its container runs**: a documents commit moved the head after the lane was prepared, the start command refused without a word, and 87 minutes went by. Run every static stage of `check.sh` locally before (`tools/static-stages.sh`): the first real run fell on a page's source check
+  of which only the HTML half had been run.
+- **A page sentence that settles a wrong program by trust is a question for the owner** (828): the re-read called it one, the page got its sentence, and only the close's reader saw that nobody had asked.
+- **A commit cut from named directories leaves out a file at the root** (`CLAUDE.md`): list what the plan names, and compare.

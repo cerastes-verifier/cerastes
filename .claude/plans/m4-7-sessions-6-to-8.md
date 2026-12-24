@@ -319,7 +319,8 @@ that verifies and has no fix inside the part: B2 is pinned, M8, and committed as
 
 **Part S2 (added on 2026-12-24 by the owner's answer 824 (a); session 7, first, a commit of its own).** A handed-out `static` local is refused beside a method without a body (a dispatcher, a `fnptr_ext_<k>`) whose `ensures` holds a block site that its `requires` does not hold: `owns_block(r)`, an `owning` result, a new
 block behind an out-parameter, an `owning` member of a partnered object. First: a table of block sites (as Table S0) and a survey of the tests, the doc examples **and the VIR self-test's cases** that change, put to the owner before any code (invariant 1); then the record's rule (0076 item 19), the code in `vir.cpp`'s refusal, a Fable
-audit round (60 minutes), the pages (the known gap goes). Facts: `internal/pending/m4.7/s6/advisor-report-2.md`, Q2; `auditor-report-1.md`, B2.
+audit round (60 minutes), the pages (the known gap goes). Facts: `internal/pending/m4.7/s6/advisor-report-2.md`, Q2; `auditor-report-1.md`, B2; the probe `audit-s/b1`; the code `output_sites`, `output_listed`, `static_unclear_output` in `src/vir/vir.cpp`; vlibc's allocators carry no atom and stay accepted.
+Tests: rejected: `b1`, an `owning` result, an out-parameter's new block; still verified: a block that the `requires` holds too, a local that nobody hands out. If the owner answers question 828 with (a), its flips join the survey. While he reads the list, item 23 is filed and B1 goes on. **If the 10-hour point comes first, B2 moves to a session of its own, never S2;** a fourth session is likelier than the estimate above says.
 
 **Part Q (Commits 17 to 19, one per form; 740).** From `internal/pending/m4.7/s4/il-analyst-b-report-1.md`, "740,
 the three forms" (what each part needs, what each audit looks at). (i) `== NULL`: il-analyst (`MemberClause::op`,

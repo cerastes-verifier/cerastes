@@ -1,0 +1,107 @@
+
+==== edg tree  [06:50:50]
+EDG tree: fork third_party/edg @ c8a18a5c (gitlink, clean)
+
+==== vlibc tree  [06:50:51]
+vlibc tree: third_party/vlibc @ 3e4d20f8 (gitlink, clean)
+
+==== build  [06:50:51]
+==> ninja -C build/edg
+==> silicon.jar is current (third_party/silicon/target/scala-2.13/silicon.jar)
+==> viper-tokens.jar is current (build/tools/viper-tokens.jar)
+warning: node v22.22.1 found; doc/.node-version asks for 26 (CI uses it)
+==> doc dependencies are current (doc/node_modules)
+==> cmake -S . -B build/cmake
+==> ninja -C build/cmake
+==> toolchain ready; source build/env.sh to use it
+    java     openjdk version "17.0.20.1" 2026-08-18
+    z3       Z3 version 4.16.0 - 64 bit
+    clang-format clang-format version 23.1.3
+    edg      upstream /work/cerastes/third_party/edg
+    vlibc    pinned /work/cerastes/third_party/vlibc
+    cpfe     build/edg/bin/cpfe
+    cerastes-fe build/cerastes-fe
+    cerastes build/cerastes
+    clang    /usr/bin/clang++-21
+    gcc      /usr/bin/g++-16
+    build    clang (/usr/bin/clang++-21)
+    silicon  third_party/silicon/target/scala-2.13/silicon.jar
+    node     v22.22.1, npm 9.2.0
+    antora   3.2.3
+
+==== lint  [06:50:56]
+format.sh: 158 files conform
+check_paths.py: 144252 paths checked (115636 in submodules), none that Windows or a case-insensitive file system refuses
+SKIP  tests/differential/verifast: Unmodified VeriFast originals with //@ annotations and no expect headers; ported to [[cerastes::]] syntax in M4.
+13054 of 13054 headers ok, 0 orphan golden files, 1 skipped
+check_doc_examples: OK: 31 pages, 622 source blocks, 623 example includes, 557 examples, 0 problems
+mutate: 415 tests, 13250 mutants generated, 838 reviewed equivalents, 1495 in the safe-direction bucket if they survive (8 more files named by the list were generated too)
+check_parts.py: 13054 test files, 39 long: a partition for N in [1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+==== edg configuration  [06:51:43]
+edg configuration: ok
+edg options: 387 options match /work/cerastes/third_party/edg/src/cmd_line.c (compiled into the front end)
+check_vlibc_headers.sh: 11 compilations as non-system files, no diagnostics: vlibc's headers (C23 and C++20); vlibc source files compiled: src/alloc_core.c src/alloc_glue_posix.c src/string.c
+
+==== harness self-test  [06:51:52]
+
+test_run_tests: 1487 of 1487 tests run, 0 failures, 0 errors, 1 skipped, 0 expected failures, 0 unexpected successes, 177 units, 1332 s
+test_walker_oracle: 84 of 84 tests run, 0 failures, 0 errors, 0 skipped, 1 expected failures, 0 unexpected successes, 14 units, 41 s
+test_lint_viper: 2899 of 2899 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 242 units, 1914 s
+test_viper_tokens: 121 of 121 tests run, 0 failures, 0 errors, 1 skipped, 0 expected failures, 0 unexpected successes, 10 units, 98 s
+test_lint_mutate: 135 of 135 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 37 units, 1078 s
+test_lintcmp: 13 of 13 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 1 units, 0 s
+test_viper_mutate: 76 of 76 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 11 units, 26 s
+test_mutate: 392 of 392 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 26 units, 30 s
+test_vlibc_contracts: 190 of 190 tests run, 0 failures, 0 errors, 5 skipped, 0 expected failures, 0 unexpected successes, 13 units, 2 s
+test_object_identity: 45 of 45 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 12 units, 8 s
+test_check_paths: 33 of 33 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 11 units, 6 s
+test_check_parts: 51 of 51 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 7 units, 139 s
+test_run_selftests: 46 of 46 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 8 units, 21 s
+run_selftests: OK: 13 suites, 5572 tests in 569 units, 475 s at 24 jobs
+
+==== tests  [06:59:46]
+SKIP  tests/differential/verifast: Unmodified VeriFast originals with //@ annotations and no expect headers; ported to [[cerastes::]] syntax in M4.
+SKIP  tests/memory/negative/matrix_row_truth_const_assert_c_macos.c: runs on macos only (decision 0031)
+SKIP  tests/memory/negative/matrix_row_truth_const_assert_macos.cpp: runs on macos only (decision 0031)
+SKIP  tests/memory/negative/reject_malloc_discarded.c: runs on macos only (decision 0031)
+SKIP  tests/scalar/negative/reject_assert_shape_no_not.c: runs on macos only (decision 0031)
+SKIP  tests/scalar/negative/reject_assert_shape_second_arg.c: runs on macos only (decision 0031)
+SKIP  tests/scalar/negative/reject_assert_shape_third.c: runs on macos only (decision 0031)
+SKIP  tests/scalar/negative/reject_enum_system.c: runs on macos only (decision 0031)
+SKIP  tests/scalar/negative/reject_enum_system_use.c: runs on macos only (decision 0031)
+SKIP  tests/scalar/negative/reject_global_system_const.c: runs on macos only (decision 0031)
+SKIP  tests/scalar/negative/reject_noreturn_not_first.c: runs on macos only (decision 0031)
+SKIP  tests/scalar/negative/reject_quick_exit_user_declared.c: runs on macos only (decision 0031)
+build/vpr: run 20261224T070009Z-1b282208, 15534 files expected
+
+37525 passed, 0 failed, 12 skipped, native-ok runs: clang 7235, GCC 7235
+
+==== viper lint  [08:39:25]
+lint_viper: 15534 files clean (run 20261224T070009Z-1b282208)
+
+==== vir self-test  [08:41:26]
+cerastes-vir-selftest: 5200 lowering cases written to build/vir-selftest, 1597 rejection cases checked, 0 problems
+
+5200 passed, 0 failed, 0 skipped
+lint_viper: 5200 files clean
+
+==== token table  [09:06:31]
+.
+----------------------------------------------------------------------
+Ran 1 test in 40.118s
+
+OK
+
+==== walker oracle  [09:07:11]
+walker_oracle: 136 goldens, 1924 facts checked, 0 failed; unverifiable by il_display: attribute-entry-not-dumped=6, constant-entry-not-dumped (kind of tconst)=8, constant-entry-not-dumped (kind, value, operand)=1, dependent-type-kind (<tptk_*>)=246, listing-warning-line=2, statement-attribute-name-and-arg-lines=66, statement-attribute-tokens=57, unnamed-type-attribute-owner (the type has no position in il_display)=4; 12.7s
+
+==== docs  [09:07:24]
+==> antora doc/local-playbook.yml
+check_doc_examples --html: OK: 32 html files, 622 code blocks in a cerastes language, 0 problems
+EDG tree: fork third_party/edg @ c8a18a5c (gitlink, clean)
+vlibc tree: third_party/vlibc @ 3e4d20f8 (gitlink, clean)
+
+check.sh: all green
+check.sh: long tier: ran (CERASTES_LONG=1)
+END [09:07:31]
