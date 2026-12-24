@@ -178,7 +178,7 @@ nothing is written about a value.
    - **The escaped functions** are (a) every function the unit converts (every function that has a number: item 2) and
      (b) every function with a verified body whose name has no internal linkage, `main` apart (record 0041 item 3 (d)).
      A second name for a function with internal linkage would make it escape unseen: `#pragma weak pub = count` was accepted, and a wrong `check` of a `static` local verified
-     (question 832; `internal/pending/m4.7/s7/orch/weak`). **Every `#pragma weak` in a verified file is refused,** in every form and position (a macro in it, which clang expands and the front end does not, one before the definition, a C++ mangled name: each gave or replaced a name unseen), as an alias attribute and an `asm` are.
+     (question 832; `internal/pending/m4.7/s7/orch/weak`). **Every `#pragma weak` in a verified file is refused,** in every form and position (a macro in it, which clang expands and the front end does not, one before the definition, a C++ mangled name: each gave or replaced a name unseen), and so is every `#pragma redefine_extname` (without a macro it was refused; `#define F one` and `#pragma redefine_extname F two` renamed the call unseen, and a wrong `check` verified), as an alias attribute and an `asm` are.
    - **`fnptr_ext_<k>`, for every K,** counts, for atoms, as calling every escaped function: it, the dispatcher and
      every caller through K carry their implicit atoms (each function's whole set: its own `static` locals and those of
      all it reaches). So a call through a pointer never leaves such a local's value known.
