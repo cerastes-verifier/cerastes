@@ -3906,7 +3906,8 @@ The plan: `.claude/plans/m4-7-sessions-6-to-8.md`. The execution sessions number
   array). (b) Trust: the other function promises bytes outside the local. **Settled with the advisor: (a)**, inside the owner's answers to 738 and 821, provided that no committed expectation changes (else the list is the owner's first); for his review: he
   can reverse it with 824.
 - **825. A `static` local whose address nobody takes** (fail closed). Item 19's widening refused a `static int` counter beside a wrapper with a body that returns an `int *` and any declared-only function with an output of another type, with an untrue
-  message ("whose address `pick` hands out"). **Settled with the advisor:** in rule (C) only, a scalar or pointer local whose address no expression takes is accepted (a commit of its own; not in the plan: a deviation). *Alternative:* pinned for M8.
+  message ("whose address `pick` hands out"). **Settled with the advisor:** accept, in rule (C) only, a scalar or pointer local whose address no expression takes. **Not built, by the evidence before its code:** the front end's mark `address_taken` is clear in
+  forms where a pointer to the variable exists, and a rule that accepts programs must not rest on it. So the advisor's alternative stands: the over-refusal is pinned, its message made true, M8.
 
 ## M5b session 1 (2026-12-23; numbers 1010 on)
 
