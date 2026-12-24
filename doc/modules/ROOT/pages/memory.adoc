@@ -3076,8 +3076,7 @@ stores the tree it gets back; `set_dispose` hands it to `tree_dispose` and frees
 *Reported although correct* (false alarms):
 
 * a dereference that cerastes does not open the node for: in a loop, through the first link
-  of a structure (`+s->head->value+`; read the value before the loop), and the same in a lemma
-  (which holds what it reads by `cerastes_reads`); in the condition of a
+  of a structure (`+s->head->value+`; read the value before the loop), and in the condition of a
   `switch` whose loop does not hold the node's list in its invariant; through a structure
   reached from another one (`+a->s->head->value+`); through an expression that is
   not a variable or a path of links from one (`+(c ? n : m)->value+`, `free(c ? h : k)`, a

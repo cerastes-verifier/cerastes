@@ -1,0 +1,13 @@
+# lint-owner, briefing 2: the lint of Part V (record 0073 item 18)
+
+The same rules and files as briefing 1. Item 18's inserted `if` (record 0073, "Amended by S13", item 18 "Viper", "Loops" and "The lint"); the emitted text: `$S/part-v-rows.md`; the VIR shape: `$S/part-v-shape.md`.
+1. The `if` over a chain: its head built conjunct by conjunct from the path (`link_path`; the root a variable of the method, never `null`, never a loaded value of another kind), the cells in the path's order, the first link cell of the last node's predicate, the pointee's predicate at `write`; its body exactly the one `unfold` over the same path; its map entry `unfold.failed`/`internal`.
+2. Its place: anywhere an inserted `unfold` over a variable may stand (before a statement); in a loop only over a root that the innermost loop holds or its body declares (as the rule for a variable), and never over a holder's path in a loop: the lint knows a holder from a node by the first link's owner structure, if the text gives it; say if it does not.
+3. The new place of an inserted `unfold` over a variable: before a `switch` (its text is the chain of `if`s a `switch` lowers to): see whether any rule read "what stands behind an `unfold`".
+4. `lint_mutate.py`: two classes: a conjunct of a chain's head dropped or its order changed; the `unfold` over another path than its head's. Tests and testdata as in briefing 1.
+Work in `$W/scripts` only when I say that Commit 1 has landed; until then in a copy (`$S/lint-owner/v/`). Report `$S/lint-owner-report-2.md`.
+
+**For `lint-owner-b`** (you replace `lint-owner`; his report 1 `$S/lint-owner-report-1.md` and his state file are where you start; read briefing 1 too, `$S/briefings/lint-owner-1.md`). Two more points:
+5. The plain block site beside a list (`names_node_link_cell`, Audit FL's FL-1): make it tighter, by the advisor's report 2, Q3: refuse a plain site with ANY `v_ptr_struct_*` cell (a holder whose only unit was lost beside a list of another type could pass today). The record's clause changes with Commit 2: "only where no member of its structure is a pointer to a structure".
+6. Input: Part V's emitted text over the corpus: `$S/v1/vpr` (complete; made BEFORE Audit F's fix B1, so 20 payload files of it lack a root row that today's lint requires: expected); the self-test's `s13v_*` files: `$S/v1/st`. A regeneration with both (snapshot v2) follows after Commit 1: its lint is your proof.
+Work in `$S/lint-owner-b/v/` (a copy of `$W/scripts`, or a side checkout of `refs/tmp/s13-s1-f2`), deliver a patch against f2's `scripts/`. Report `$S/lint-owner-b-report-1.md`, state `$S/lint-owner-b-state.md`.

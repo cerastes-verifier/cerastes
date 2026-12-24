@@ -1,0 +1,13 @@
+exit: not ended
+start 2026-12-24T19:03:40Z commit 3cc26a41f6ba79de345668b1a86426ab8dae163e
+==== edg tree  [19:06:20]
+EDG tree: fork third_party/edg @ c8a18a5c (gitlink, clean)
+==== vlibc tree  [19:06:21]
+vlibc tree: third_party/vlibc @ 3e4d20f8 (gitlink, clean)
+==== build  [19:06:22]
+==== lint  [19:06:25]
+check_doc_examples: OK: 31 pages, 622 source blocks, 623 example includes, 557 examples, 0 problems
+==== edg configuration  [19:07:17]
+==== harness self-test  [19:07:23]
+==== tests  [19:15:42]
+FAIL lines: 0

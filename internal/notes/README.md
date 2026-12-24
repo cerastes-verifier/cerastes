@@ -24,7 +24,7 @@ to the handoff.
 | `m5.md`, `m6-m7.md` | M5.0, M5 (the session designs of 2026-10-20), M6, M7 |
 | `m5b.md` | M5b The EDG fork and the pin move (written at its planning, 2026-12-22: the facts behind its plan; its sessions add what upstream changed for cerastes and what the pin move changes) |
 | `m8.md` | M8: the known entries, the forms deferred from M4.5e2, M4.5e3 and M4.5e4 (moved by decision 2), known gaps |
-| `s13.md` | S13 Deeper automatic folds: a pointer to its plan (planned 2026-12-24) |
+| `s13.md` | S13 Deeper automatic folds: done (2026-12-24) but for the joint full check; a pointer to its plan and record |
 | `s14.md` | S14 Walks that keep their structure (magic wands; the owner, 2026-12-10: a row of its own, after M4.5f3), with what the planning of M4.5f3 ran |
 | `s15.md` | S15 `const` objects (the owner, 2026-12-15: what question 78 named and M4.6 does not build), with the sites and pins that name it |
 | `s9.md` | the Viper lint's open list (S9 as planned before record 0067) |

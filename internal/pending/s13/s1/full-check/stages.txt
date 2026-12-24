@@ -1,0 +1,21 @@
+==== edg tree  [19:06:20]
+==== vlibc tree  [19:06:21]
+==== build  [19:06:22]
+==== lint  [19:06:25]
+==== edg configuration  [19:07:17]
+==== harness self-test  [19:07:23]
+test_run_tests: 1487 of 1487 tests run, 0 failures, 0 errors, 2 skipped, 0 expected failures, 0 unexpected successes, 177 units, 1107 s
+test_walker_oracle: 84 of 84 tests run, 0 failures, 0 errors, 0 skipped, 1 expected failures, 0 unexpected successes, 14 units, 39 s
+test_lint_viper: 2941 of 2941 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 245 units, 2152 s
+test_viper_tokens: 121 of 121 tests run, 0 failures, 0 errors, 1 skipped, 0 expected failures, 0 unexpected successes, 10 units, 84 s
+test_lint_mutate: 141 of 141 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 39 units, 1288 s
+test_lintcmp: 13 of 13 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 1 units, 0 s
+test_viper_mutate: 76 of 76 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 11 units, 20 s
+test_mutate: 392 of 392 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 26 units, 26 s
+test_vlibc_contracts: 190 of 190 tests run, 0 failures, 0 errors, 5 skipped, 0 expected failures, 0 unexpected successes, 13 units, 1 s
+test_object_identity: 45 of 45 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 12 units, 5 s
+test_check_paths: 33 of 33 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 11 units, 5 s
+test_check_parts: 51 of 51 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 7 units, 131 s
+test_run_selftests: 46 of 46 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 8 units, 18 s
+run_selftests: OK: 13 suites, 5620 tests in 574 units, 499 s at 24 jobs
+==== tests  [19:15:42]

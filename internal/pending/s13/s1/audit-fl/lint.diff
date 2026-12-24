@@ -1,0 +1,634 @@
+diff --git a/scripts/lint_viper.py b/scripts/lint_viper.py
+index 4c772166c3..7adcd15203 100644
+--- a/scripts/lint_viper.py
++++ b/scripts/lint_viper.py
+@@ -257,10 +257,16 @@ The list predicate (record 0071 item 14, M4.5f4 Part A; the rules by positive id
+ node (a user's is `P_<name>__<id>`, which no `PL_` name equals); every G rule above reads it as it reads `P_` except: its declaration is nullable, nested over ITSELF and has no value clause: one unit per link of a TREE node, each of the predicate itself, in member order, one right after the other, last in the body (record 0073 item 2); a
+ contract's unit over a loaded leaf is a SEGMENT of the one clause that the encoder writes for the block site of the formal or result `F`: the site's conjuncts from `F != null` on (`_is_block_site_of`),
+ then `acc(PL(loc(member(F, k), 0).v_ptr_struct_T), write)` and its guarded liveness permission, with the user's own conjuncts around the segments (they hold no permission; a clause may hold several
+-segments; `T` the predicate's own link; the member `k` of the owning leaf is NOT checkable from the Viper text: a listed limit); the fold on demand `if (perm(PL(a)) < write) { rows; [if (...) { fold
++segments; `T` the predicate's own link; the member `k` of the owning leaf is NOT checkable from the Viper text: a listed limit); the PLAIN block site of another formal or result
++may stand beside the units (`plain_block_site_atoms`: record 0071 item 4, record 0073 "Amended by S13", `take(s, r)`); the fold on demand `if (perm(PL(a)) < write) { rows; [if (...) { fold
+ acc(PL(null), write) }]; the nested held row; fold acc(PL(a), write) }` with the fold of the null instance below the node (question 563) in one spelling (`lint_list_blocks`); a node of several links (record 0073 item 8) has per link, in member order, the fold of its null instance (all of them), then its held row, exactly those held rows; the later instance's null fold of a pair of instances (item 6), `if (a == null) { fold acc(PL(null), write) }`, stands right before the fold on demand over the same `a` (`guarded_null_fold`), and a fold on demand may be over the constant `null` (two empty trees at a call); the guarded inserted `unfold` of item 6, `if (((v != null) && (perm(<v's owning cell>) == none)) && (perm(PL(v)) >= write)) { unfold acc(PL(v), write) }` in one spelling, no row; the
+ written list `unfold` (item 9) right after its row `assert perm(PL(v)) >= write`, and the written list `fold` (items 8 and 9) ending a run of rows that holds the null instance's fold (three lines, one spelling) right before
+-the nested instance's held row, once, and no other row that names a predicate (`lint_list_blocks`); the value rule `if (!((x != null) ==> ((offset_of(x) == 0 && tok == write) || perm(PL(x)) >= write))) { assert false }`; the held row `assert perm(PL(F->m)) >= write`; the leak row
++the nested instance's held row, once, and no other row that names a predicate (`lint_list_blocks`); record 0073 item 17's NESTED blocks of a fold on demand (`read_fold_block`, recursive): right behind
++the fold of each link's null instance, `if (((((a != null) && (perm(V) > none)) && D) && (V != null)) && (perm(Q(V)) < write)) {` (V the link's value, D its flag cell, Q its pointee predicate) around
++the (C2) separation rows of V against the block sites of the hand-over, the fold on demand of `Q(V)` by this same rule, the (C2) rows of its payloads and `fold acc(Q(V), write)`; every link has one,
++the pairs stand together, the rows of the links behind all of them (C1), one depth below every link, at most `fold_depth_cap`, none over `null`; the map entry of a `fold` and of an `unfold` over a
++link path of any depth (`link_path`); the value rule `if (!((x != null) ==> ((offset_of(x) == 0 && tok == write) || perm(PL(x)) >= write))) { assert false }`; the held row `assert perm(PL(F->m)) >=
++write`; the leak row
+ `forperm x [PL(x)] :: x == null`, or `(x == null) || (x == e0)`, `((x == null) || (x == e0)) || (x == e1)`, ... (the terms fold to the left: `list_exemption_terms`; a user's row never exempts null) and no
+ `<= write` row (`exemption_tail`), whose `E` may name a leaf snapshot `exm_L<n>__<m> := (perm(<leaf>) > none) ? <leaf> : null` (`list_snapshots`, `lint_list_snapshots`).  The separation, pair, non-null and
+ liveness rows at a call are no lint rule (Silicon's own checks back them; `viper_mutate.py` keeps their presence).
+@@ -5707,6 +5713,8 @@ PG_BODY_RE = re.compile(rf"^\s*unfolding acc\((?P<pred>{PRED_ID})\((?P<x>{_IDENT
+ PRED_PERM_LE_ROW_RE = re.compile(rf"^\s*assert perm\((?P<pred>{PRED_ID})\((?P<a>{_IDENT})\)\) <= (?:write|\(\((?P<c>{_IDENT}) == (?P<d>{_IDENT})\) \? \(2 \* write\) : write\))\s*$", re.A)
+ EMPTY_IF_RE = re.compile(r"^if \([^{}]*\) \{ \}$")
+ PRED_FOLD_RE = re.compile(rf"^\s*(?P<kw>fold|unfold) acc\((?P<pred>{PRED_ID})\((?P<a>{_IDENT})\), write\)\s*$", re.A)
++# a `fold` or `unfold` over any argument: the map entry of one over a link path (`link_path`) of any depth is checked by `lint_predicates`
++PRED_FOLD_PATH_RE = re.compile(rf"^\s*(?P<kw>fold|unfold) acc\((?P<pred>{PRED_ID})\((?P<a>.+)\), write\)\s*$", re.A)
+ # the `fold` of a fold on demand over a loaded leaf (record 0071 item 8): read only as the last line of such a block (`lint_list_blocks`)
+ LIST_FOLD_LINK_RE = re.compile(rf"^\s*fold acc\((?P<pred>{PRED_ID})\((?P<a>{_LINK1})\), write\)\s*$", re.A)
+ # a binder on a line that names a predicate: a `let` or a quantifier scopes over the rest of the line and can make a name stand for anything (audit A12r: `let x == (a) in ... acc(P(x), write)`)
+@@ -5772,6 +5780,41 @@ def pred_arg_root(pred: str, arg: str) -> str | None:
+     return m.group("root") if m is not None and is_list_pred(pred) else None
+ 
+ 
++_LINK_STEP_RE = re.compile(rf"^loc\(member\((?P<inner>.+), (?P<k>{_NAT})\), 0\)\.(?P<f>v_ptr_struct_[A-Za-z0-9_]+)$", re.A)
++
++
++def link_path(text: str) -> tuple[str, tuple[tuple[str, str], ...]] | None:
++    """Record 0073, "Amended by S13", "The lint": a link path of ANY depth over an identifier, `loc(member(loc(member(a, 1), 0).v_ptr_struct_T, 2), 0).v_ptr_struct_T`, read by positive identification:
++    (`a`, ((`1`, `v_ptr_struct_T`), (`2`, `v_ptr_struct_T`))), the steps in order from the identifier; an identifier is the path of no step; None for any other text.  Whether each step is a link of the
++    node it is read on is the caller's (the recursive reader builds the paths it expects from the predicates' bodies)."""
++    steps: list[tuple[str, str]] = []
++    while (m := _LINK_STEP_RE.match(text)) is not None:
++        steps.append((m.group("k"), m.group("f")))
++        text = m.group("inner")
++    if re.fullmatch(_IDENT, text) is None:
++        return None
++    return text, tuple(reversed(steps))
++
++
++# record 0073 item 17: the cap of the depth of a fold on demand, by the most links a node predicate that the hand-over reaches has (1: 8, 2: 4, 3: 3, more: 2)
++_FOLD_DEPTH_CAP = {1: 8, 2: 4, 3: 3}
++
++
++def fold_depth_cap(shapes: dict[str, PredShape], pred: str) -> int:
++    """The cap of the depth of a fold on demand of `pred` (record 0073 item 17): by the most links any node predicate that `pred` reaches (itself included) has."""
++    seen: set[str] = set()
++    todo = [pred]
++    most = 1
++    while todo:
++        q = todo.pop()
++        if q in seen or q not in shapes:
++            continue
++        seen.add(q)
++        most = max(most, len(shapes[q].nested))
++        todo.extend(e.callee for e in shapes[q].nested)
++    return _FOLD_DEPTH_CAP.get(most, 2)
++
++
+ LIST_NULL_EXEMPTION = "(x == null) || "
+ LIST_SNAP_NAME = r"exm_L[0-9]+__[0-9]+"
+ LIST_SNAP_ASSIGN_RE = re.compile(rf"^\s*(?P<e>{LIST_SNAP_NAME}) := \(perm\((?P<c>{_LINK1})\) > none\) \? (?P<l>{_LINK1}) : null\s*$", re.A)
+@@ -5922,7 +5965,8 @@ class PredShape:
+     none; record 0073 item 2: a node holds one per link, the lenient reader keeps them all, the strict reader `pred_body_problem` still admits at most one until Part A2) `clauses` (its
+     value clauses, each `(lhs, op, rhs)` with an operand `("int", text)` or `("app", getter)`: the argument of an application is the nested instance's, record 0070 item 1) and `payloads` (record 0073 item 2,
+     Part P: each payload entry `(R != null) ==> (CLAUSE)` as `(the field type of R, CLAUSE with R written `R`)`, in body order) and `member_clauses` (record 0076 item 9: the trailing
+-    `loc(member(p, k), 0).v_fn_.. != 0` conjuncts as `(k, the field type)`, in body order)."""
++    `loc(member(p, k), 0).v_fn_.. != 0` conjuncts as `(k, the field type)`, in body order) and `payload_members` (record 0073 item 17: each payload entry's `(k, the field type of R)`, in body order,
++    which is member order: the nested (C2) rows are one per payload member)."""
+     nullable: bool
+     members: int | None
+     nested: tuple[Nested, ...]
+@@ -5930,6 +5974,7 @@ class PredShape:
+     clauses: tuple[tuple[tuple[str, ...], str, tuple[str, ...]], ...] = ()
+     payloads: tuple[tuple[str, str], ...] = ()
+     member_clauses: tuple[tuple[str, str], ...] = ()
++    payload_members: tuple[tuple[str, str], ...] = ()
+ 
+ 
+ def own_link_types(sh: PredShape) -> frozenset[str]:
+@@ -6090,7 +6135,8 @@ def pred_shape_of(body: str) -> PredShape | None:
+             clauses.append((cl[0][:2], cl[1], cl[2][:2]))
+     payloads = tuple((pm.group("t"), norm_viper(pm.group("c").replace(pm.group("r"), "R"))) for pm in _payload_entries(leaves).values())
+     member_clauses = tuple((m.group("k"), m.group("t")) for m in _member_clause_tail(leaves))
+-    return PredShape(nullable, members or None, tuple(nested), True, tuple(clauses), payloads, member_clauses)
++    payload_members = tuple((pm.group("k"), pm.group("t")) for pm in _payload_entries(leaves).values())
++    return PredShape(nullable, members or None, tuple(nested), True, tuple(clauses), payloads, member_clauses, payload_members)
+ 
+ 
+ def _ptr_wf_text(v: str) -> str:
+@@ -6546,6 +6592,33 @@ def _is_block_site_of(leaves: list[str] | None, root: str, leaf: str) -> bool:
+     return True
+ 
+ 
++def plain_block_site_atoms(leaves: list[str], root: str) -> set[int]:
++    """The indices, among the conjuncts `leaves` of one clause, of the permission atoms of the plain block site of `root` (record 0071 item 4: an unguarded block site over a parameter or the result may
++    stand beside a list; record 0073 "Amended by S13", (C2) for payloads: `take(s, r)`): the six core lines in their order right after `root != null` (the well-formedness, offset 0, the token's `acc` and
++    value, the liveness cell's place and its `acc`), then, one right after another, the block's lengths and cells (a member's `loc(member(root, k), 0)` or `root` itself: `acc` of a value or a flag cell, the
++    flag and its range).  Returned: the token's and the liveness cell's `acc` and the cells'.  Empty when `root` has no such site: the atoms then stay atoms beside an instance."""
++    core = [f"({root} == null) || ((({root} == loc(block_of({root}), offset_of({root}))) && (0 <= offset_of({root}))) && (offset_of({root}) <= len(block_of({root}))))",
++            f"offset_of({root}) == 0", f"acc(loc(block_of({root}), (-1)).tok)", f"loc(block_of({root}), (-1)).tok", f"lvloc(block_of({root})) == loc(block_of({root}), (-2))", f"acc(lvloc(block_of({root})).lv)"]
++    want = [norm_viper(c) for c in core]
++    normed = [norm_viper(c) for c in leaves]
++    first = norm_viper(f"{root} != null")
++    at = next((i for i, n in enumerate(normed) if n == first and normed[i + 1:i + 7] == want), None)
++    if at is None:
++        return set()
++    r = re.escape(root)
++    cell = rf"(?:loc\(member\({r}, [0-9]+\), 0\)|{r})\.[vd]_[A-Za-z0-9_]+"
++    atoms = {at + 3, at + 6}
++    k = at + 7
++    while k < len(leaves):
++        c = leaves[k].strip()
++        if re.fullmatch(rf"acc\({cell}\)", c):
++            atoms.add(k)
++        elif not (re.match(rf"\(?len\((?:block_of|member)\({r}[,)]", c) or re.match(cell, c) and ACC_OR_PERM_RE.search(c) is None):
++            break
++        k += 1
++    return atoms
++
++
+ LIST_WORD_RE = re.compile(r"(?<![\w$'])PL_[A-Za-z0-9_]*__[0-9]+(?![\w$'])", re.A)
+ _LIST_IF_FOLD_RE = re.compile(rf"^\s*if \(perm\((?P<pred>{PRED_ID})\((?P<a>{_IDENT}|{_LINK1})\)\) < write\) \{{\s*$", re.A)
+ _LIST_IF_RE = re.compile(r"^\s*if \((?P<cond>.+)\) \{\s*$")
+@@ -6568,10 +6641,246 @@ def guarded_null_fold(src: Source, n: int) -> tuple[str, str] | None:
+     return gm.group("a"), fm.group("pred")
+ 
+ 
++class FoldItem(NamedTuple):
++    """One direct item of the block of a fold on demand: a line with no brace (`first == last`) or an `if` with its whole block (`first` its head, `last` its closing brace)."""
++    first: int
++    last: int
++    is_if: bool
++
++
++def fold_block_items(src: Source, head: int) -> tuple[list[FoldItem], int] | None:
++    """The direct items of the block the `{` at the end of line `head` opens, and the line of its closing `}`; None when a line of the block holds a brace in another way (`} else {`, a brace on a
++    statement) or the block is not closed."""
++    items: list[FoldItem] = []
++    k = head + 1
++    while k <= len(src.code):
++        text = src.code[k - 1].strip()
++        if text == "}":
++            return items, k
++        if "{" not in text and "}" not in text:
++            items.append(FoldItem(k, k, False))
++            k += 1
++        elif text.startswith("if (") and text.endswith("{") and "}" not in text:
++            after = skip_block(src, k)
++            if after > len(src.code) + 1 or src.code[after - 2].strip() != "}":
++                return None
++            items.append(FoldItem(k, after - 1, True))
++            k = after
++        else:
++            return None
++    return None
++
++
++class FoldProblem(Exception):
++    """The first line of a fold on demand that is not of record 0071 item 8 or record 0073 item 17, and why."""
++
++    def __init__(self, line: int, why: str):
++        super().__init__(why)
++        self.line = line
++        self.why = why
++
++
++class FoldRead(NamedTuple):
++    """What the recursive reader classified of one fold on demand: the lines (`done`), the separation rows of the nested blocks among them, and the depth of its tree of blocks."""
++    done: frozenset[int]
++    separation: frozenset[int]
++    depth: int
++
++
++_SEP_WORD = "!= block_of("
++
++
++def read_fold_block(src: Source, head: int, pred: str, a: str, shapes: dict[str, PredShape], sites: list[str], cap: int, level: int = 1) -> FoldRead:
++    """Record 0071 item 8, record 0073 items 8 and 17: the block whose head is line `head`, the fold of `pred` over `a`, at `level` (1: the root, the block `if (perm(PL(a)) < write) {`; deeper: a nested
++    block); `sites` are the block sites of the hand-over (the separation rows before the run of blocks), `cap` the depth cap.  Returns what it classified, or raises `FoldProblem` at the first line that is
++    not of the record's form.  Positive identification: every line of the block is one of the record's, a line with a predicate name among them in exactly its place."""
++    if pred not in shapes or not is_list_pred(pred) or not shapes[pred].nested:
++        raise FoldProblem(head, f"a fold on demand is over a list predicate declared in the file (record 0071 item 8): `{pred}` is not one")
++    found = fold_block_items(src, head)
++    ends = f"the block of a fold on demand ends with `fold acc({pred}({_clip_text(a)}), write)` of the same instance as its guard, then `}}`, and holds no brace besides the null instances' folds (record 0071 item 8) and the nested blocks of its links (record 0073 item 17)"
++    if found is None or not found[0]:
++        raise FoldProblem(head, ends)
++    items, close = found
++    links = shapes[pred].nested
++    lks = [f"loc(member({a}, {e.k}), 0).v_{e.t}" for e in links]
++    null_ifs = [f"if ((({a} != null) && (perm({lk}) > none)) && ({lk} == null)) {{" for lk in lks]
++    null_folds = [f"fold acc({e.callee}(null), write)" for e in links]  # (record 0073 items 8 and 16: the empty instance of each link is of its pointee's predicate)
++    null_fold = null_folds[0]
++    nested_ifs = [f"if ((((({a} != null) && (perm({lk}) > none)) && {_flag_of(lk)}) && ({lk} != null)) && (perm({e.callee}({lk})) < write)) {{" for e, lk in zip(links, lks)]
++
++    def text(it: FoldItem) -> str:
++        return src.code[it.first - 1].strip()
++
++    def null_index(it: FoldItem) -> int | None:
++        """The link whose null instance's fold (three lines) the item is, else None."""
++        if not it.is_if or it.last != it.first + 2 or text(it) not in null_ifs:
++            return None
++        i = null_ifs.index(text(it))
++        return i if src.code[it.first].strip() == null_folds[i] else None
++
++    def nested_index(it: FoldItem) -> int | None:
++        return nested_ifs.index(text(it)) if it.is_if and text(it) in nested_ifs else None
++
++    last = items[-1]
++    if last.is_if or text(last) != f"fold acc({pred}({a}), write)" or any(it.is_if and null_index(it) is None and nested_index(it) is None for it in items):
++        raise FoldProblem(head, ends)
++    body = items[:-1]
++    separation: set[int] = set()
++    # record 0073 item 17, (C2): a NESTED block starts with one separation row per block site of the hand-over over its own `a`, and ends, right before the `fold`, with one per payload member of its node
++    # and per site; the root holds neither (its rows stand before the run of blocks: `lint_list_separation`)
++    if level > 1:
++        want = [f"assert ({a} != null) ==> (block_of({a}) != block_of({q}))" for q in sites]
++        for k, w in enumerate(want):
++            if k >= len(body) or body[k].is_if or text(body[k]) != w:
++                raise FoldProblem(body[k].first if k < len(body) else head, f"a nested block of a fold on demand starts with the separation rows of its node, one per block site of the hand-over, in order: `{_clip_text(w, 200)}` (record 0073 item 17, (C2))")
++        separation.update(it.first for it in body[:len(want)])
++        body = body[len(want):]
++        payload_want = [f"assert ({a} != null) ==> ((loc(member({a}, {k}), 0).v_{t} != null) ==> (block_of(loc(member({a}, {k}), 0).v_{t}) != block_of({q})))" for k, t in shapes[pred].payload_members for q in sites]
++        if payload_want:
++            tail = body[-len(payload_want):]
++            if len(body) < len(payload_want) or [it.is_if for it in tail] != [False] * len(payload_want) or [text(it) for it in tail] != payload_want:
++                raise FoldProblem(tail[0].first if tail else head, "a nested block of a fold on demand has, right before its `fold`, the separation rows of its node's payloads, one per payload member and per block site of the hand-over, in order: "
++                                                                   f"`{_clip_text(payload_want[0], 200)}` (record 0073 item 17, (C2) for payloads)")
++            separation.update(it.first for it in tail)
++            body = body[:-len(payload_want)]
++    for it in body:
++        if not it.is_if and _SEP_WORD in text(it):
++            raise FoldProblem(it.first, "a separation row stands in a nested block of a fold on demand alone, at its place (record 0073 item 17, (C2)): the root's stand before the run of blocks (record 0071 item 4)")
++    held_rows = [norm_viper(f"assert ({a} != null) ==> (perm({e.callee}({lk})) >= write)") for e, lk in zip(links, lks)]
++    one_row = (f"a fold on demand's one row that names a predicate is the nested instance's held row `assert ({_clip_text(a)} != null) ==> (perm({pred}(<its own link>)) >= write)`, once "
++               "(record 0071 item 8, record 0070 item 6)") if len(links) == 1 else \
++              (f"a fold on demand's rows that name a predicate are the held rows `assert ({_clip_text(a)} != null) ==> (perm({pred}(<its own link>)) >= write)`, one per link in member order, "
++               "and no other (record 0073 item 8)")
++
++    def only_rows(rows: list[FoldItem]) -> list[FoldItem]:
++        bad = [it for it in rows if it.is_if or not text(it).startswith("assert ")]
++        if bad:
++            raise FoldProblem(bad[0].first, "a fold on demand holds only `assert` rows before its `fold` (no statement, call, `exhale` or block: record 0071 item 8)")
++        return [it for it in rows if PRED_WORD_RE.search(text(it))]
++
++    done: set[int] = {head, close, last.first}
++    done.update(it.first for it in body if not it.is_if)
++    for it in body:
++        if null_index(it) is not None:
++            done.update(range(it.first, it.last + 1))
++    done.update(separation)
++    if not any(nested_index(it) is not None for it in body):
++        null_blocks: dict[int, FoldItem] = {}
++        rows: list[FoldItem] = []
++        for it in body:
++            i = null_index(it)
++            if i is not None and i not in null_blocks:
++                null_blocks[i] = it
++            else:
++                rows.append(it)
++        if any(it.is_if for it in rows):
++            raise FoldProblem(head, ends)
++        named = only_rows(rows)
++        if [norm_viper(text(it)) for it in named] != held_rows:
++            raise FoldProblem(named[0].first if named else head, one_row)
++        if len(links) > 1 and len(null_blocks) != len(links):
++            raise FoldProblem(head, f"a fold on demand of a node with several links folds the null instance of EACH link before its held row, `{null_ifs[0]}`, `{null_fold}` (of the link's pointee predicate), `}}` (record 0073 item 8)")
++        if any(it.last + 1 != named[i].first for i, it in null_blocks.items()):
++            raise FoldProblem(min(it.first for it in null_blocks.values()), "the fold of the null instance stands right before the nested instance's held row, after the rows of the block (record 0071 item 8, question 563; record 0073 item 8: of each link, before its own held row)")
++        return FoldRead(frozenset(done), frozenset(separation), 1)
++    # record 0073 item 17: with nested blocks, per link in member order the fold of its null instance and right after it the nested block, those pairs one right after another; behind all of them the rows of
++    # the links (C1): first the held row of the first link
++    if a == "null":
++        raise FoldProblem(head, "a fold on demand over the literal `null` has no nested block (record 0073 item 17)")
++    first = next(k for k, it in enumerate(body) if it.is_if)
++    pairs = body[first:first + 2 * len(links)]
++    order = ("a fold on demand with nested blocks has, for each link in member order, the fold of its null instance and right after it the nested block "
++             f"`if ((((({_clip_text(a)} != null) && (perm(V) > none)) && D) && (V != null)) && (perm(Q(V)) < write)) {{`, those pairs one right after another, all of them, and the rows of the links behind them (record 0073 item 17)")
++    if len(pairs) != 2 * len(links) or any(null_index(pairs[2 * i]) != i or nested_index(pairs[2 * i + 1]) != i for i in range(len(links))):
++        raise FoldProblem(body[first].first, order)
++    before, after = body[:first], body[first + 2 * len(links):]
++    stray = [it for it in after if it.is_if]
++    if stray:
++        raise FoldProblem(stray[0].first, order)
++    early = only_rows(before)
++    if early:
++        raise FoldProblem(early[0].first, order)
++    liveness = {norm_viper(f"assert ({a} != null) ==> (({lk} != null) ==> (perm(lvloc(block_of({lk})).lv) == write))") for lk in lks}
++    early = [it for it in before if norm_viper(text(it)) in liveness]
++    if early:
++        raise FoldProblem(early[0].first, "the liveness row of a link stands after the nested blocks of the fold on demand, with its held row (record 0073 item 17, (C1))")
++    named = only_rows(after)
++    if [norm_viper(text(it)) for it in named] != held_rows:
++        raise FoldProblem(named[0].first if named else head, one_row)
++    if after[0] != named[0]:
++        raise FoldProblem(after[0].first, "the row right after the nested blocks of a fold on demand is the held row of the first link (record 0073 item 17, (C1))")
++    if level >= cap:
++        raise FoldProblem(pairs[1].first, f"a fold on demand of `{pred}` closes at most {cap} nodes deep (record 0073 item 17: at most 8 for nodes of one link, 4 of two, 3 of three, 2 of more): this block is at level {level + 1}")
++    depths = []
++    for i, e in enumerate(links):
++        child = read_fold_block(src, pairs[2 * i + 1].first, e.callee, lks[i], shapes, sites, cap, level + 1)
++        done.update(child.done)
++        separation.update(child.separation)
++        depths.append(child.depth)
++    if len(set(depths)) != 1:
++        raise FoldProblem(head, "the nested blocks of a fold on demand have one depth (record 0073 item 17: the depth is the function's, the same below every link)")
++    return FoldRead(frozenset(done), frozenset(separation), 1 + depths[0])
++
++
++def _flag_of(link: str) -> str:
++    """The flag cell of the link's value `loc(member(x, k), 0).v_T`: `loc(member(x, k), 0).d_T`."""
++    head_, _dot, tail = link.rpartition(".v_")
++    return f"{head_}.d_{tail}"
++
++
++def separation_runs(src: Source, d: Decl, rows: list[int]) -> list[tuple[list[int], list[tuple[int, str]]]]:
++    """The runs of consecutive lines among `rows` (separation rows), each with the fold on demand blocks that follow it at once (the later instance's null fold counts with the block it stands before): (the
++    run, the (head line, argument) of each following block)."""
++    runs: list[list[int]] = []
++    for n in rows:
++        if runs and runs[-1][-1] == n - 1:
++            runs[-1].append(n)
++        else:
++            runs.append([n])
++    out = []
++    for run in runs:
++        followers: list[tuple[int, str]] = []
++        j = run[-1] + 1
++        while j <= d.end_line:
++            if guarded_null_fold(src, j) is not None:
++                j += 3  # the later instance's null fold (record 0073 item 6) stands right before its block
++                continue
++            if (fm := _LIST_IF_FOLD_RE.match(src.code[j - 1])) is None:
++                break
++            followers.append((j, fm.group("a")))
++            indent = len(src.code[j - 1]) - len(src.code[j - 1].lstrip())
++            k = j + 1
++            while k <= d.end_line and not (src.code[k - 1].strip() == "}" and len(src.code[k - 1]) - len(src.code[k - 1].lstrip()) == indent):
++                k += 1
++            j = k + 1
++        out.append((run, followers))
++    return out
++
++
++def separation_sites(src: Source, d: Decl) -> dict[int, list[str]]:
++    """{the head line of a fold on demand: the block sites of its hand-over}: the `q` of the separation rows over its argument in the run of rows before its run of blocks, in order (record 0071 item 4;
++    record 0073 item 17 repeats them in every nested block)."""
++    rows = [n for n in range(d.body_line + 1, d.end_line) if LIST_SEP_ROW_RE.match(src.code[n - 1]) is not None]
++    out: dict[int, list[str]] = {}
++    for run, followers in separation_runs(src, d, rows):
++        for head, a in followers:
++            qs = [m.group("q") for n in run if (m := LIST_SEP_ROW_RE.match(src.code[n - 1])).group("a") == a]
++            # the same argument twice in one hand-over has its rows twice
++            count = sum(1 for _h, x in followers if x == a)
++            if count > 1 and len(qs) % count == 0 and qs == qs[:len(qs) // count] * count:
++                qs = qs[:len(qs) // count]
++            out[head] = qs
++    return out
++
++
+ def lint_list_blocks(src: Source, decls: list[Decl], shapes: dict[str, PredShape], names: Callable[[Decl], tuple[set[str], set[str]]],
+-                     by_line: dict[int, list[MapEntry]], entries: list[MapEntry] | None, add: Callable[[int, str], None]) -> set[int]:
++                     by_line: dict[int, list[MapEntry]], entries: list[MapEntry] | None, add: Callable[[int, str], None]) -> tuple[set[int], set[int]]:
+     """Record 0071 items 6, 7 and 8: the statements of a list predicate that stand inside an `if` or an `if`'s condition, each by positive identification of its whole text (every other line that
+-    names a predicate stays refused by `lint_predicates`' net).  Returns the lines it has classified.
++    names a predicate stays refused by `lint_predicates`' net).  Returns (the lines it has classified, the separation rows of nested blocks among them).
++      * record 0073 item 17, the nested blocks of a fold on demand (`read_fold_block`): behind the fold of each link's null instance, `if (((((a != null) && (perm(V) > none)) && D) && (V != null)) &&
++        (perm(Q(V)) < write)) {` (V the link's value, D its flag cell, Q its pointee predicate), the (C2) separation rows of V per block site of the hand-over, the fold on demand of `Q(V)` by this same
++        rule, its (C2) payload rows and `fold acc(Q(V), write)`; every link has one, in member order, the pairs one right after another, the links' held and liveness rows behind all of them (C1); the
++        depth is the same below every link and at most `fold_depth_cap`; no nested block over `null`.
+       * the fold on demand: `if (perm(PL(a)) < write) {`, then only `assert` lines (the rows of 0070 item 6's fold; the one that names the predicate is the nested instance's held row
+         `assert (a != null) ==> (perm(PL(loc(member(a, k), 0).v_ptr_struct_T)) >= write)`, once, over the list predicate's own link), then `fold acc(PL(a), write)` of the SAME `a`, then `}`; `PL` a declared
+         list predicate and `a` an identifier of the method or a depth-1 link of one whose field type is the predicate's own link.  Question 563: before the nested held row, once, the three lines
+@@ -6584,13 +6893,17 @@ def lint_list_blocks(src: Source, decls: list[Decl], shapes: dict[str, PredShape
+     item 15, `lint_leak_row_placement`: so no fold or unfold runs after a row; one written before `label l_end` (audit BL atk1c) runs before the check, which still reports the leak); (2) after the first leak row of a PREDICATE loop's back edge only leak
+     rows (`lint_predicate_loops`); (3) after the first row of an ORDINARY loop's back edge only `assert` lines (`lint_loop_row_presence`)."""
+     done: set[int] = set()
++    separation: set[int] = set()
+ 
+     for d in decls:
+         if d.kind != "method" or not d.has_body or d.name.endswith("__wf"):
+             continue
+         formals_locals = names(d)[1]
++        sites = separation_sites(src, d)
+         for n in range(d.body_line + 1, d.end_line):
+             code = src.code[n - 1]
++            if n in done:
++                continue
+             if LIST_WORD_RE.search(code) is None:
+                 continue  # a line that names no LIST predicate is `lint_predicates`' (a user's predicate in these shapes stays refused by its net)
+             fm = _LIST_IF_FOLD_RE.match(code)
+@@ -6604,56 +6917,13 @@ def lint_list_blocks(src: Source, decls: list[Decl], shapes: dict[str, PredShape
+                 if a != "null" and (root is None or root not in formals_locals or (root != a and not pointee_link_field(shapes, pred, _LINK1_RE.match(a).group("f")))):
+                     add(n, f"a fold on demand is over a formal, result or local `a` of the method, or a depth-1 link of one whose field type is a link to the node predicate's nodes, or `null` (record 0071 item 8): `{_clip_text(a)}`")
+                     continue
+-                # record 0071 item 8 (question 563), record 0073 item 8: per link in member order, before its held row, the fold of the null instance below the node, three lines of exactly one spelling
+-                links = shapes[pred].nested
+-                lks = [f"loc(member({a}, {e.k}), 0).v_{e.t}" for e in links]
+-                null_ifs = [f"if ((({a} != null) && (perm({lk}) > none)) && ({lk} == null)) {{" for lk in lks]
+-                null_folds = [f"fold acc({e.callee}(null), write)" for e in links]  # (record 0073 items 8 and 16: the empty instance of each link is of its pointee's predicate)
+-                null_fold = null_folds[0]
+-                body = []
+-                null_blocks: dict[int, list[int]] = {}
+-                end = None
+-                k = n + 1
+-                while k <= len(src.code):
+-                    text_k = src.code[k - 1].strip()
+-                    if text_k == "}":
+-                        end = k + 1
+-                        break
+-                    i_null = null_ifs.index(text_k) if text_k in null_ifs else None
+-                    if i_null is not None and i_null not in null_blocks and k + 2 <= len(src.code) and src.code[k].strip() == null_folds[i_null] and src.code[k + 1].strip() == "}":
+-                        null_blocks[i_null] = [k, k + 1, k + 2]
+-                        k += 3
+-                        continue
+-                    body.append(k)
+-                    k += 1
+-                if end is None or not body or src.code[body[-1] - 1].strip() != f"fold acc({pred}({a}), write)" or any("{" in src.code[k - 1] or "}" in src.code[k - 1] for k in body):
+-                    add(n, f"the block of a fold on demand ends with `fold acc({pred}({_clip_text(a)}), write)` of the same instance as its guard, then `}}`, and holds no brace besides the null instances' folds (record 0071 item 8)")
++                try:
++                    read = read_fold_block(src, n, pred, a, shapes, sites.get(n, []), fold_depth_cap(shapes, pred))
++                except FoldProblem as p:
++                    add(p.line, p.why)
+                     continue
+-                for blk in null_blocks.values():
+-                    done.update(blk)
+-                held_rows = [norm_viper(f"assert ({a} != null) ==> (perm({e.callee}({lk})) >= write)") for e, lk in zip(links, lks)]
+-                named = [k for k in body[:-1] if PRED_WORD_RE.search(src.code[k - 1])]
+-                bad = [k for k in body[:-1] if not src.code[k - 1].lstrip().startswith("assert ")]
+-                if bad:
+-                    add(bad[0], "a fold on demand holds only `assert` rows before its `fold` (no statement, call, `exhale` or block: record 0071 item 8)")
+-                elif [norm_viper(src.code[k - 1].strip()) for k in named] != held_rows:
+-                    add(named[0] if named else n, (f"a fold on demand's one row that names a predicate is the nested instance's held row `assert ({_clip_text(a)} != null) ==> (perm({pred}(<its own link>)) >= write)`, once "
+-                                                   "(record 0071 item 8, record 0070 item 6)") if len(links) == 1 else
+-                                                  (f"a fold on demand's rows that name a predicate are the held rows `assert ({_clip_text(a)} != null) ==> (perm({pred}(<its own link>)) >= write)`, one per link in member order, "
+-                                                   "and no other (record 0073 item 8)"))
+-                elif len(links) > 1 and len(null_blocks) != len(links):
+-                    add(n, f"a fold on demand of a node with several links folds the null instance of EACH link before its held row, `{null_ifs[0]}`, `{null_fold}` (of the link's pointee predicate), `}}` (record 0073 item 8)")
+-                elif any(blk[-1] + 1 != named[i_blk] for i_blk, blk in null_blocks.items()):
+-                    first_blk = min(null_blocks.values())
+-                    add(first_blk[0], "the fold of the null instance stands right before the nested instance's held row, after the rows of the block (record 0071 item 8, question 563; record 0073 item 8: of each link, before its own held row)")
+-                else:
+-                    done.update([n] + named)
+-                    last = body[-1]
+-                    done.add(last)
+-                    if entries is not None and LIST_FOLD_LINK_RE.match(src.code[last - 1]) is not None:
+-                        es = by_line.get(last, [])
+-                        if not es or any(e.error_id != "fold.failed" or e.category != "internal" for e in es):
+-                            add(last, "the map entry of a `fold` line is `fold.failed` with the category `internal` (record 0069 item 12)")
++                done.update(read.done)
++                separation.update(read.separation)
+                 continue
+             vm = IF_NOT_RE.match(code)
+             if vm is not None:
+@@ -6748,47 +7018,29 @@ def lint_list_blocks(src: Source, decls: list[Decl], shapes: dict[str, PredShape
+                     continue
+                 for h in named:
+                     done.update([h - 3, h - 2, h - 1, h])
+-    return done
++    return done, separation
+ 
+ 
+ LIST_SEP_ROW_RE = re.compile(rf"^\s*assert \((?P<a>{_IDENT}|{_LINK1}) != null\) ==> \(block_of\((?P=a)\) != block_of\((?P<q>{_IDENT})\)\)\s*$", re.A)
+ 
+ 
+-def lint_list_separation(src: Source, decls: list[Decl], names: Callable[[Decl], tuple[set[str], set[str]]], add: Callable[[int, str], None]) -> None:
++def lint_list_separation(src: Source, decls: list[Decl], names: Callable[[Decl], tuple[set[str], set[str]]], add: Callable[[int, str], None], nested: set[int] | frozenset[int] = frozenset()) -> None:
+     """Record 0071 item 4 (audit A SF1): the separation rows `assert (a != null) ==> (block_of(a) != block_of(q))` of the list instances of a hand-over stand in ONE run, right BEFORE the fold on demand
+     blocks of that hand-over: the run is followed at once by the consecutive blocks `if (perm(PL(a')) < write) { ... }` (each closed by a `}` of its own indentation), and the `a` of every row of the run is one of
+     the `a'` of those blocks.  A fold consumes the block of a site that the same clause list holds, so a node handed over twice must fail at a row of ours, not inside Silicon.  Only rows over an `a` that the method
+-    names as the argument of a list predicate are read; `q` is a name of the method.  A row after its fold (the order of Commit 1a), a statement between the run and the blocks, and a row without a block behind it are refused."""
++    names as the argument of a list predicate are read; `q` is a name of the method.  A row after its fold (the order of Commit 1a), a statement between the run and the blocks, and a row without a block behind it are refused.
++    The rows of the nested blocks (record 0073 item 17, (C2)) that `lint_list_blocks` classified (`nested`) are its, not read here."""
+     for d in decls:
+         if d.kind != "method" or not d.has_body or d.name.endswith("__wf"):
+             continue
+         body = range(d.body_line + 1, d.end_line)
+         list_args = {m.group("a") for n in body for m in LIST_ARG_RE.finditer(src.code[n - 1])}
+-        rows = [n for n in body if (m := LIST_SEP_ROW_RE.match(src.code[n - 1])) is not None and m.group("a") in list_args]
+-        runs: list[list[int]] = []
+-        for n in rows:
+-            if runs and runs[-1][-1] == n - 1:
+-                runs[-1].append(n)
+-            else:
+-                runs.append([n])
+-        for run in runs:
+-            followers: set[str] = set()
+-            j = run[-1] + 1
+-            while j <= d.end_line:
+-                if guarded_null_fold(src, j) is not None:
+-                    j += 3  # the later instance's null fold (record 0073 item 6) stands right before its block
+-                    continue
+-                if (fm := _LIST_IF_FOLD_RE.match(src.code[j - 1])) is None:
+-                    break
+-                followers.add(fm.group("a"))
+-                indent = len(src.code[j - 1]) - len(src.code[j - 1].lstrip())
+-                k = j + 1
+-                while k <= d.end_line and not (src.code[k - 1].strip() == "}" and len(src.code[k - 1]) - len(src.code[k - 1].lstrip()) == indent):
+-                    k += 1
+-                j = k + 1
++        rows = [n for n in body if n not in nested and (m := LIST_SEP_ROW_RE.match(src.code[n - 1])) is not None and m.group("a") in list_args]
++        for run, followers in separation_runs(src, d, rows):
++            followed = {a for _h, a in followers}
+             for n in run:
+                 m = LIST_SEP_ROW_RE.match(src.code[n - 1])
+-                if m.group("a") not in followers or m.group("q") not in names(d)[1]:
++                if m.group("a") not in followed or m.group("q") not in names(d)[1]:
+                     add(n, "a separation row of a list instance stands in the run of such rows right before the fold on demand blocks of its hand-over (`if (perm(PL(a)) < write) {` over the same `a`), "
+                            "and over a name of the method (record 0071 item 4)")
+ 
+@@ -6958,10 +7210,10 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
+ 
+     clause_instances: dict[int, list[tuple[str, str]]] = {}
+     measure_notes: dict[int, str] = {}
+-    block_lines = lint_list_blocks(src, decls, shapes, names, by_line, entries, add)
++    block_lines, nested_rows = lint_list_blocks(src, decls, shapes, names, by_line, entries, add)
+     classified |= block_lines
+     classified |= lint_list_loops(src, decls, shapes, by_line, entries, add, instance_measures)
+-    lint_list_separation(src, decls, names, add)
++    lint_list_separation(src, decls, names, add, nested_rows)
+     lint_null_fold_runs(src, decls, add)
+     contract_instances: dict[tuple[int, str], list[tuple[str, str]]] = {}
+ 
+@@ -7196,6 +7448,12 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
+                 if not es or any(e.category != "leak" or e.error_id != "assert.failed" for e in es):
+                     add(lineno, "the map entry of the row `assert perm(P(a)) <= write` is `assert.failed` with the category `leak` (record 0070 item 7)")
+             continue
++        lf = PRED_FOLD_PATH_RE.match(code)
++        if lf is not None and (lp := link_path(lf.group("a"))) is not None and lp[1] and entries is not None:
++            # record 0073, "Amended by S13": the map entry of a `fold` and of an `unfold` over a link path of any depth (a line that no rule classifies stays refused by the net below)
++            es = by_line.get(lineno, [])
++            if not es or any(e.error_id != f"{lf.group('kw')}.failed" or e.category != "internal" for e in es):
++                add(lineno, f"the map entry of a `{lf.group('kw')}` line is `{lf.group('kw')}.failed` with the category `internal` (record 0069 item 12)")
+         fm = PRED_FOLD_RE.match(code)
+         if fm is not None:
+             classified.add(lineno)
+@@ -7363,6 +7621,8 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
+                 if len(where) > 1:
+                     # record 0073 item 4: ONE site per root in the list: every unit of the root follows the same `R != null` (a second site written between the units holds every cell twice)
+                     add(min(ln for ln, _st in where), f"the units over the leaves of `{root_s}` in the `{kw}` of the method follow different block sites of `{root_s}`: a list holds one site per root, the units one right after it (record 0073 item 4)")
++            # record 0071 item 4: the plain block site of another formal or result (one that no unit of the list is over or follows) stands beside the instances
++            others = [r for r in sorted(site_roots & set(names(d)[0])) if r not in site_starts and all(pred_arg_root(pred, x) != r for pred, x in insts)]
+             have: dict[str, list[int]] = {}
+             for line, text, ls in parsed:
+                 for _a, _b, key_seg in segments.get(line, []):
+@@ -7372,6 +7632,8 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
+                         add(line, f"a `{kw}` of a method that holds an instance mixes `&&` with an operator that binds weaker around an `acc` or a liveness permission (record 0070 item 3)")
+                     continue
+                 inside = {n for a, b, _k in segments.get(line, []) for n in range(a, b + 1)}
++                for r in others:
++                    inside |= plain_block_site_atoms(ls, r)
+                 for n_c, c in enumerate(ls):
+                     if n_c in inside:
+                         continue
+@@ -26233,6 +26495,8 @@ LANDING_TEMP_RE = re.compile(r"(?P<l>t__[0-9]+) := (?P<e>.+)\Z", re.S)
+ LANDING_ASSIGN_RE = re.compile(r"(?:t__[0-9]+|out_[0-9]+|exm_L[0-9]+__[0-9]+) := (?P<e>.+)\Z", re.S)
+ LANDING_IF_RE = re.compile(r"if \((?P<g>.+)\) \{\Z", re.S)
+ LANDING_NULL_FOLD_RE = re.compile(rf"fold acc\({PRED_ID}\(null\), write\)\Z")
++# the head of a nested block of a fold on demand (record 0073 item 17): its statement kind alone is read here
++_LANDING_NESTED_RE = re.compile(rf"if \(.+ && \(perm\((?P<pred>{PRED_ID})\((?P<a>loc\(member\(.+, {_NAT}\), 0\)\.v_ptr_struct_[A-Za-z0-9_]+)\)\) < write\)\) \{{\Z", re.S)
+ 
+ 
+ def landing_expr_ok(text: str, methods: re.Pattern[str] | None) -> bool:
+@@ -26288,24 +26552,43 @@ def landing_statement_problem(lines: list[tuple[int, str]], methods: re.Pattern[
+             continue  # the one assignment of a guarded temporary (`assign_guarded`)
+         if len(body) == 1 and body[0][1] == 4 and LANDING_NULL_FOLD_RE.match(body[0][2]):
+             continue  # the null instance's fold
+-        # the block of a fold on demand: its rows and null instance's folds, and last the fold of the instance its head names
++        # the block of a fold on demand: its rows, null instance's folds and nested blocks, and last the fold of the instance its head names
+         head = _LIST_IF_FOLD_RE.match("  " + text)
+         if head is None:
+             return refused(n, text)
+-        last = body[-1]
+-        if last[1] != 4 or last[2] != f"fold acc({head.group('pred')}({head.group('a')}), write)":
+-            return refused(last[0], last[2])
+-        k = 0
+-        while k < len(body) - 1:
+-            n2, ind, t = body[k]
+-            gm = LANDING_IF_RE.match(t)
+-            if ind == 4 and gm is None and row(t, LANDING_ASSERT_RE):
+-                k += 1
+-            elif ind == 4 and gm is not None and landing_expr_ok(gm.group("g"), methods) and k + 2 < len(body) - 1 and body[k + 1][1] == 6 and LANDING_NULL_FOLD_RE.match(body[k + 1][2]) \
+-                    and body[k + 2][1] == 4 and body[k + 2][2] == "}":
+-                k += 3
+-            else:
+-                return refused(n2, t)
++        bad = _landing_fold_body(body, 4, head.group("pred"), head.group("a"), methods, 1)
++        if bad is not None:
++            return refused(*bad)
++    return None
++
++
++def _landing_fold_body(body: list[tuple[int, int, str]], ind: int, pred: str, a: str, methods: re.Pattern[str] | None, level: int) -> tuple[int, str] | None:
++    """(line, the text) of the first statement of the block of a fold on demand in a landing that no fold on demand has, else None.  `body` are the block's lines (line, indent, text) without its head and its
++    closing brace, at indent `ind`: `assert` rows, the three lines of a null instance's fold, the nested blocks of record 0073 item 17 (their head's shape; `lint_list_blocks` reads them exactly; at most
++    8 levels), and last the `fold` of the block's own instance."""
++    last = body[-1]
++    if last[1] != ind or last[2] != f"fold acc({pred}({a}), write)":
++        return last[0], last[2]
++    k = 0
++    while k < len(body) - 1:
++        n, at, t = body[k]
++        gm = LANDING_IF_RE.match(t)
++        if at == ind and gm is None and (m := LANDING_ASSERT_RE.match(t)) is not None and landing_expr_ok(m.group("e"), methods):
++            k += 1
++            continue
++        if at != ind or gm is None or not landing_expr_ok(gm.group("g"), methods):
++            return n, t
++        if k + 2 < len(body) - 1 and body[k + 1][1] == ind + 2 and LANDING_NULL_FOLD_RE.match(body[k + 1][2]) and body[k + 2][1] == ind and body[k + 2][2] == "}":
++            k += 3
++            continue
++        nm = _LANDING_NESTED_RE.match(t)
++        j = next((j for j in range(k + 1, len(body) - 1) if body[j][1] == ind and body[j][2] == "}"), None)
++        if nm is None or level >= 8 or j is None or j == k + 1:
++            return n, t
++        bad = _landing_fold_body(body[k + 1:j], ind + 2, nm.group("pred"), nm.group("a"), methods, level + 1)
++        if bad is not None:
++            return bad
++        k = j + 1
+     return None
+ 
+ 
