@@ -208,7 +208,7 @@ rows and scope sentences as they stood: `internal/notes/done.md`).
 rows beside it, are merged): the EDG pin to the merged fork, with the cerastes side of M5b's fork rules. Needs row 2
 merged and M5b's fork sessions (done); rows 3 and 9 need it; 1 (2), planned when M4.7 is in `main` (after its session 8).
 
-**Row 12, S17 Contracts that also run** (the owner, 2026-12-24): **done** (2026-12-24): 1 session of the planned 1; record 0008, "Amended by S17".
+**Row 12, S17 Contracts that also run** (the owner, 2026-12-24): **done** (2026-12-24) but for its full check, joined with M4.7's and S13's: 1 session of the planned 1; record 0008, "Amended by S17".
 
 Any time, blocking nothing: **M4.5e1f** (M4.6's planning found no port that meets question 238), the vlibc
 `<stdlib.h>` shim session, the vlibc `<string.h>` side session of M4.6 (`.claude/plans/m4-6-vlibc-string.md`: done, on
