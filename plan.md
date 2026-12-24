@@ -236,6 +236,9 @@ It contains formalizations of parts of C++ in ROCq which we can then translate i
 License", LGPL-2.1 with an AGPL-style network clause; two files AGPL-3.0-or-later), and its C++ semantics is mostly
 axioms; ideas only, for M7's records, like VerCors. The owner, 2026-12-04: ideas only.*
 
+**Reference: Safe C** (owner, 2026-12-24): https://github.com/safe-c-project/safe-c, https://safe-c-project.github.io/.
+*Assessed the same day: our licence; attack programs for S10 (`internal/notes/references.md` section 10).*
+
 **Reference: C formalized in Coq**: https://robbertkrebbers.nl/research/thesis.pdf . This formalization of C should help.
 *Assessed 2026-12-04: CH2O (Coq code BSD-3-Clause, four CompCert files GPL-2.0) is the reference semantics for
 cerastes's C memory model; it bears on question 529 (M4.8), unions and effective types (M8), and S10.*

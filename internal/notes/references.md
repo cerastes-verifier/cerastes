@@ -1,4 +1,4 @@
-# External references for cerastes: Vermilion, FloatLib, BRiCk, Krebbers' thesis (CH2O), (section 7) DiVincenzo's thesis, and (section 8) fold and unfold synthesis and magic wands, and (section 9) Rocq and C++: Crane, OxCaml's Lean back end, Ramananandro's thesis
+# External references for cerastes: Vermilion, FloatLib, BRiCk, Krebbers' thesis (CH2O), (section 7) DiVincenzo's thesis, and (section 8) fold and unfold synthesis and magic wands, and (section 9) Rocq and C++: Crane, OxCaml's Lean back end, Ramananandro's thesis, and (section 10) Safe C
 
 Researched 2026-12-04. Sources:
 - the blog post, via WebFetch;
@@ -366,3 +366,42 @@ Nothing was built or run. [read] and [inferred] are as above.
   point of needing to handle floating point semantics", so it is weighed against Lean when M8's floats are planned
   (`internal/notes/m8.md`). Reading 3 was not chosen; it stays a candidate for M9's evaluation. Nothing in M4.6
   changes.
+
+## 10. Safe C and Safe C++ (given by the owner, 2026-12-24; read the same day)
+
+The owner, 2026-12-24: "an additional reference that has a compatible license in case we can learn anything from it":
+https://github.com/safe-c-project/safe-c and https://safe-c-project.github.io/. **Sources:** a shallow clone at `d63276dbc`
+(2026-12-24, `safe-c-v0.5.28`): its README, licence files, `safe-c-lean/README.md` and `OWNERSHIP.md`, a few test programs;
+and the site's home, trust model, evidence, comparison and annotations pages. **Not read:** the checker's sources (an LLVM fork), the Lean files
+themselves, the ports. Nothing was built or run. [read] and [inferred] are as above; counts of programs are text matches.
+
+**What it is [read].** A checker built on Clang that accepts a subset of ISO C and C++ and refuses the rest: a borrow checker,
+ownership and null checks at compile time, bounds proved or else trapped at run time. In alpha, by one main author (Chad
+Smith). It has no functional contracts: it shows the absence of memory errors, not what a function computes. Its results
+(CVEs, NIST Juliet, ports) are the project's own claims.
+
+**Licence [read]: compatible.** Apache-2.0 WITH LLVM-exception, the same as cerastes's, so its own files may be ported with their
+notice. **Exceptions to check file by file:** the ported libraries under `safe-c-notes/ports/`, `clang/utils/safe-cxx/ports/`
+and `safe-c-std/programs/` keep their authors' licences (MIT and BSD-3-Clause among them), and the Juliet and Magma cases
+derive from other projects.
+
+**What could serve cerastes [inferred].**
+1. **Adversarial C programs, the best of it.** `clang/utils/safe-c/holes/` has 605 `.c` files, kept as regression tests from the
+   rounds that attacked the checker; many are memory errors it once accepted. 477 name no thread, atomic, floating type or
+   union. They are candidates for must-fail tests and an input for **S10**; `cve/` (30 files) and `everyday/` (35, for false
+   alarms) beside them. Each needs work: 406 use Safe C's annotations, 254 `printf` or other variadic calls (M8), and cerastes
+   needs contracts. Confirm the error in each before it becomes a test: some files are controls that are correct.
+2. **The method:** blind attack rounds by agents who do not see the rules' authors' reasoning, judged, with every hole kept as a
+   test. A model for S10, whose method is not designed.
+3. **The Lean models** (`safe-c-lean/`, Lean 4.36.0, no Mathlib, no `sorry` by its README): ownership with `free`, `realloc`,
+   scopes and borrows, and for each rule a program that goes wrong without it. The second half is invariant 2's idea, proved.
+   To read when `internal/soundness/` is written (M5). It models the rules, not the compiler, and leaks are allowed there; cerastes
+   reports them.
+4. **Annotations to compare,** never to copy as syntax (specs stay C++ expressions): `_Until_next_call` (a result valid until
+   the next call: the `static` cache of question 194), `_Owned_by(f)` (a block that a named function frees: vlibc's
+   allocators), `_Tagged_by` (a union with its tag: M8), `__counted_by(n)` beside `owns_range(p, n)`.
+5. **C++ cases for M6 and M7:** `clang/utils/safe-cxx/p4415/`, the test cases of P4415R0 (C++ Profiles) with the project's results.
+6. **M9's evaluation:** a tool to compare with on the same programs, beside VeriFast.
+
+**What it does not change.** Nothing in M4's plan. Its answer to pointer arithmetic, `new` and mutable globals is to refuse them,
+where cerastes verifies the C forms; a bound it cannot prove becomes a run-time trap, which cerastes does not have.
