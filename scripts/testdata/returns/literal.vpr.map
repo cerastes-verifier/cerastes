@@ -1,0 +1,89 @@
+31	not.wellformed	internal	scripts/testdata/returns/literal.c	9	19	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+31	postcondition.violated	internal	scripts/testdata/returns/literal.c	9	19	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+32	not.wellformed	internal	scripts/testdata/returns/literal.c	9	19	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+32	postcondition.violated	internal	scripts/testdata/returns/literal.c	9	19	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+33	not.wellformed	internal	scripts/testdata/returns/literal.c	9	19	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+33	postcondition.violated	internal	scripts/testdata/returns/literal.c	9	19	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+34	not.wellformed	internal	scripts/testdata/returns/literal.c	9	19	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+34	postcondition.violated	internal	scripts/testdata/returns/literal.c	9	19	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+35	not.wellformed	internal	scripts/testdata/returns/literal.c	9	19	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+35	postcondition.violated	internal	scripts/testdata/returns/literal.c	9	19	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+36	not.wellformed	internal	scripts/testdata/returns/literal.c	9	19	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+36	postcondition.violated	internal	scripts/testdata/returns/literal.c	9	19	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+37	not.wellformed	internal	scripts/testdata/returns/literal.c	9	19	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+37	postcondition.violated	internal	scripts/testdata/returns/literal.c	9	19	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+38	not.wellformed	internal	scripts/testdata/returns/literal.c	9	19	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+38	postcondition.violated	internal	scripts/testdata/returns/literal.c	9	19	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+39	not.wellformed	internal	scripts/testdata/returns/literal.c	9	19	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+39	postcondition.violated	internal	scripts/testdata/returns/literal.c	9	19	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+44	not.wellformed	internal	scripts/testdata/returns/literal.c	5	5	internal check: well-formedness of the contract of `probe`
+45	not.wellformed	internal	scripts/testdata/returns/literal.c	5	5	internal check: well-formedness of the contract of `probe`
+46	not.wellformed	internal	scripts/testdata/returns/literal.c	5	5	internal check: well-formedness of the contract of `probe`
+47	not.wellformed	internal	scripts/testdata/returns/literal.c	5	5	internal check: well-formedness of the contract of `probe`
+48	not.wellformed	internal	scripts/testdata/returns/literal.c	5	5	internal check: well-formedness of the contract of `probe`
+49	not.wellformed	internal	scripts/testdata/returns/literal.c	5	5	internal check: well-formedness of the contract of `probe`
+50	not.wellformed	internal	scripts/testdata/returns/literal.c	5	5	internal check: well-formedness of the contract of `probe`
+51	not.wellformed	internal	scripts/testdata/returns/literal.c	5	5	internal check: well-formedness of the contract of `probe`
+52	not.wellformed	internal	scripts/testdata/returns/literal.c	5	5	internal check: well-formedness of the contract of `probe`
+53	not.wellformed	internal	scripts/testdata/returns/literal.c	5	5	internal check: well-formedness of the contract of `probe`
+54	not.wellformed	internal	scripts/testdata/returns/literal.c	6	5	internal check: well-formedness of the contract of `probe`
+55	not.wellformed	internal	scripts/testdata/returns/literal.c	5	5	internal check: well-formedness of the contract of `probe`
+55	postcondition.violated	internal	scripts/testdata/returns/literal.c	5	5	internal check: Silicon's own check of the postcondition of `probe`
+56	not.wellformed	internal	scripts/testdata/returns/literal.c	5	5	internal check: well-formedness of the contract of `probe`
+56	postcondition.violated	internal	scripts/testdata/returns/literal.c	5	5	internal check: Silicon's own check of the postcondition of `probe`
+57	not.wellformed	internal	scripts/testdata/returns/literal.c	5	5	internal check: well-formedness of the contract of `probe`
+57	postcondition.violated	internal	scripts/testdata/returns/literal.c	5	5	internal check: Silicon's own check of the postcondition of `probe`
+58	not.wellformed	internal	scripts/testdata/returns/literal.c	5	5	internal check: well-formedness of the contract of `probe`
+58	postcondition.violated	internal	scripts/testdata/returns/literal.c	5	5	internal check: Silicon's own check of the postcondition of `probe`
+59	not.wellformed	internal	scripts/testdata/returns/literal.c	5	5	internal check: well-formedness of the contract of `probe`
+59	postcondition.violated	internal	scripts/testdata/returns/literal.c	5	5	internal check: Silicon's own check of the postcondition of `probe`
+60	not.wellformed	internal	scripts/testdata/returns/literal.c	5	5	internal check: well-formedness of the contract of `probe`
+60	postcondition.violated	internal	scripts/testdata/returns/literal.c	5	5	internal check: Silicon's own check of the postcondition of `probe`
+61	not.wellformed	internal	scripts/testdata/returns/literal.c	5	5	internal check: well-formedness of the contract of `probe`
+61	postcondition.violated	internal	scripts/testdata/returns/literal.c	5	5	internal check: Silicon's own check of the postcondition of `probe`
+62	not.wellformed	internal	scripts/testdata/returns/literal.c	5	5	internal check: well-formedness of the contract of `probe`
+62	postcondition.violated	internal	scripts/testdata/returns/literal.c	5	5	internal check: Silicon's own check of the postcondition of `probe`
+63	not.wellformed	internal	scripts/testdata/returns/literal.c	5	5	internal check: well-formedness of the contract of `probe`
+63	postcondition.violated	internal	scripts/testdata/returns/literal.c	5	5	internal check: Silicon's own check of the postcondition of `probe`
+64	not.wellformed	internal	scripts/testdata/returns/literal.c	7	5	internal check: well-formedness of the contract of `probe`
+64	postcondition.violated	internal	scripts/testdata/returns/literal.c	7	5	internal check: Silicon's own check of the postcondition of `probe`
+74	invariant.not.established	internal	scripts/testdata/returns/literal.c	11	3	internal check: automatic range invariant of `i`
+74	invariant.not.preserved	internal	scripts/testdata/returns/literal.c	11	3	internal check: automatic range invariant of `i`
+75	invariant.not.established	internal	scripts/testdata/returns/literal.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+75	invariant.not.preserved	internal	scripts/testdata/returns/literal.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+76	invariant.not.established	internal	scripts/testdata/returns/literal.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+76	invariant.not.preserved	internal	scripts/testdata/returns/literal.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+77	invariant.not.established	internal	scripts/testdata/returns/literal.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+77	invariant.not.preserved	internal	scripts/testdata/returns/literal.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+78	invariant.not.established	internal	scripts/testdata/returns/literal.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+78	invariant.not.preserved	internal	scripts/testdata/returns/literal.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+79	invariant.not.established	internal	scripts/testdata/returns/literal.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+79	invariant.not.preserved	internal	scripts/testdata/returns/literal.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+80	invariant.not.established	internal	scripts/testdata/returns/literal.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+80	invariant.not.preserved	internal	scripts/testdata/returns/literal.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+81	invariant.not.established	internal	scripts/testdata/returns/literal.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+81	invariant.not.preserved	internal	scripts/testdata/returns/literal.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+82	invariant.not.established	internal	scripts/testdata/returns/literal.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+82	invariant.not.preserved	internal	scripts/testdata/returns/literal.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+83	invariant.not.established	invariant-entry	scripts/testdata/returns/literal.c	11	3	this loop invariant may not hold on entry
+83	invariant.not.preserved	invariant-preserved	scripts/testdata/returns/literal.c	11	3	this loop invariant may not be preserved by an iteration
+84	invariant.not.established	overflow	scripts/testdata/returns/literal.c	12	24	signed `int` subtraction may overflow
+84	invariant.not.preserved	overflow	scripts/testdata/returns/literal.c	12	24	signed `int` subtraction may overflow
+85	termination.failed	termination	scripts/testdata/returns/literal.c	12	3	the measure of this loop may not decrease, or may not be bounded below by zero
+87	assert.failed	null-dereference	scripts/testdata/returns/literal.c	14	10	dereferences `s`, which may be null
+88	assert.failed	lifetime	scripts/testdata/returns/literal.c	14	10	uses `s` after the object it points to may have ended
+89	assert.failed	out-of-bounds	scripts/testdata/returns/literal.c	14	10	reads `s[0]` outside the object `s` points into
+90	assert.failed	permission	scripts/testdata/returns/literal.c	14	10	reads `s[0]` without owning it: the object it points to may have ended
+91	assert.failed	uninitialized	scripts/testdata/returns/literal.c	14	10	`s[0]` may be read here before it is given a value
+96	assert.failed	overflow	scripts/testdata/returns/literal.c	17	6	signed `int` addition may overflow
+100	assert.failed[insufficient.permission]	permission	scripts/testdata/returns/literal.c	19	3	`probe` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+101	assert.failed[insufficient.permission]	permission	scripts/testdata/returns/literal.c	19	3	`probe` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+102	assert.failed	permission	scripts/testdata/returns/literal.c	19	3	`probe` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+103	assert.failed	postcondition	scripts/testdata/returns/literal.c	19	3	the postcondition of `probe` may not hold	scripts/testdata/returns/literal.c:7:this is the postcondition
+105	assert.failed	missing-return	scripts/testdata/returns/literal.c	20	1	control may reach the end of `probe` without returning a value
+108	assert.failed[insufficient.permission]	permission	scripts/testdata/returns/literal.c	15	7	`probe` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+109	assert.failed[insufficient.permission]	permission	scripts/testdata/returns/literal.c	15	7	`probe` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+110	assert.failed	permission	scripts/testdata/returns/literal.c	15	7	`probe` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+111	assert.failed	postcondition	scripts/testdata/returns/literal.c	15	7	the postcondition of `probe` may not hold	scripts/testdata/returns/literal.c:7:this is the postcondition
+118	not.wellformed	internal	scripts/testdata/returns/literal.c	5	5	internal check: well-formedness of the contract of `probe (well-formedness)`
+119	not.wellformed	internal	scripts/testdata/returns/literal.c	5	5	internal check: well-formedness of the contract of `probe (well-formedness)`

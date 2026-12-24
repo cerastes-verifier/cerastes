@@ -1,0 +1,76 @@
+38	not.wellformed	internal	loop_returns.c	20	5	internal check: well-formedness of the contract of `seek`
+39	not.wellformed	internal	loop_returns.c	20	5	internal check: well-formedness of the contract of `seek`
+40	not.wellformed	internal	loop_returns.c	20	5	internal check: well-formedness of the contract of `seek`
+41	not.wellformed	internal	loop_returns.c	21	5	internal check: well-formedness of the contract of `seek`
+42	not.wellformed	internal	loop_returns.c	20	5	internal check: well-formedness of the contract of `seek`
+42	postcondition.violated	internal	loop_returns.c	20	5	internal check: Silicon's own check of the postcondition of `seek`
+43	not.wellformed	internal	loop_returns.c	22	5	internal check: well-formedness of the contract of `seek`
+43	postcondition.violated	internal	loop_returns.c	22	5	internal check: Silicon's own check of the postcondition of `seek`
+44	not.wellformed	internal	loop_returns.c	23	5	internal check: well-formedness of the contract of `seek`
+44	postcondition.violated	internal	loop_returns.c	23	5	internal check: Silicon's own check of the postcondition of `seek`
+70	invariant.not.established	internal	loop_returns.c	28	3	internal check: automatic range invariant of `i`
+70	invariant.not.preserved	internal	loop_returns.c	28	3	internal check: automatic range invariant of `i`
+71	invariant.not.established	internal	loop_returns.c	28	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+71	invariant.not.preserved	internal	loop_returns.c	28	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+72	invariant.not.established	internal	loop_returns.c	28	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+72	invariant.not.preserved	internal	loop_returns.c	28	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+73	invariant.not.established	internal	loop_returns.c	28	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+73	invariant.not.preserved	internal	loop_returns.c	28	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+74	invariant.not.established	internal	loop_returns.c	28	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+74	invariant.not.preserved	internal	loop_returns.c	28	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+75	invariant.not.established	internal	loop_returns.c	28	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+75	invariant.not.preserved	internal	loop_returns.c	28	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+76	invariant.not.established	invariant-entry	loop_returns.c	26	3	this loop invariant may not hold on entry
+76	invariant.not.preserved	invariant-preserved	loop_returns.c	26	3	this loop invariant may not be preserved by an iteration
+77	invariant.not.established	overflow	loop_returns.c	27	24	signed `int` subtraction may overflow
+77	invariant.not.preserved	overflow	loop_returns.c	27	24	signed `int` subtraction may overflow
+78	termination.failed	termination	loop_returns.c	27	3	the measure of this loop may not decrease, or may not be bounded below by zero
+88	assert.failed	overflow	loop_returns.c	35	6	signed `int` addition may overflow
+90	assert.failed	permission	loop_returns.c	36	3	an iteration of this loop ends without the permission to `*n` that it began with
+91	assert.failed	permission	loop_returns.c	36	3	an iteration of this loop ends without the permission to `*n` that it began with
+94	assert.failed	permission	loop_returns.c	37	3	returns without owning `*n`, which its contract promises	loop_returns.c:23:this is the postcondition
+95	assert.failed	internal	loop_returns.c	37	3	internal check: WF of a pointer parameter
+96	assert.failed	internal	loop_returns.c	37	3	internal check: a pointer parameter points into its block
+97	assert.failed	permission	loop_returns.c	37	3	returns without owning `*n`, which its contract promises	loop_returns.c:23:this is the postcondition
+98	assert.failed	permission	loop_returns.c	37	3	returns without owning `*n`, which its contract promises	loop_returns.c:23:this is the postcondition
+99	assert.failed	permission	loop_returns.c	37	3	returns without owning `*n`, which its contract promises	loop_returns.c:23:this is the postcondition
+100	assert.failed	permission	loop_returns.c	37	3	returns without owning `*n`, which its contract promises	loop_returns.c:23:this is the postcondition
+101	assert.failed	permission	loop_returns.c	37	3	returns without owning `*n`, which its contract promises	loop_returns.c:23:this is the postcondition
+102	assert.failed	permission	loop_returns.c	37	3	promises `nodes(*n)` on return, but `*n` may point to the object that holds it, or `nodes(*n)` is not held here	loop_returns.c:23:this is the postcondition
+103	assert.failed	permission	loop_returns.c	37	3	promises `nodes(*n)` on return, but this function does not hold it	loop_returns.c:23:this is the postcondition
+104	assert.failed	permission	loop_returns.c	37	3	promises `nodes(*n)` on return, but this function does not hold the whole liveness cell of its allocation	loop_returns.c:23:this is the postcondition
+106	assert.failed	postcondition	loop_returns.c	37	3	the postcondition of `seek` may not hold	loop_returns.c:22:this is the postcondition
+108	assert.failed	missing-return	loop_returns.c	38	1	control may reach the end of `seek` without returning a value
+111	assert.failed	permission	loop_returns.c	30	7	returns without owning `*n`, which its contract promises	loop_returns.c:23:this is the postcondition
+112	assert.failed	internal	loop_returns.c	30	7	internal check: WF of a pointer parameter
+113	assert.failed	internal	loop_returns.c	30	7	internal check: a pointer parameter points into its block
+114	assert.failed	permission	loop_returns.c	30	7	returns without owning `*n`, which its contract promises	loop_returns.c:23:this is the postcondition
+115	assert.failed	permission	loop_returns.c	30	7	returns without owning `*n`, which its contract promises	loop_returns.c:23:this is the postcondition
+116	assert.failed	permission	loop_returns.c	30	7	returns without owning `*n`, which its contract promises	loop_returns.c:23:this is the postcondition
+117	assert.failed	permission	loop_returns.c	30	7	returns without owning `*n`, which its contract promises	loop_returns.c:23:this is the postcondition
+118	assert.failed	permission	loop_returns.c	30	7	returns without owning `*n`, which its contract promises	loop_returns.c:23:this is the postcondition
+119	assert.failed	permission	loop_returns.c	30	7	promises `nodes(*n)` on return, but `*n` may point to the object that holds it, or `nodes(*n)` is not held here	loop_returns.c:23:this is the postcondition
+120	assert.failed	permission	loop_returns.c	30	7	promises `nodes(*n)` on return, but this function does not hold it	loop_returns.c:23:this is the postcondition
+121	assert.failed	permission	loop_returns.c	30	7	promises `nodes(*n)` on return, but this function does not hold the whole liveness cell of its allocation	loop_returns.c:23:this is the postcondition
+123	assert.failed	postcondition	loop_returns.c	30	7	the postcondition of `seek` may not hold	loop_returns.c:22:this is the postcondition
+126	assert.failed	permission	loop_returns.c	33	7	returns without owning `*n`, which its contract promises	loop_returns.c:23:this is the postcondition
+127	assert.failed	internal	loop_returns.c	33	7	internal check: WF of a pointer parameter
+128	assert.failed	internal	loop_returns.c	33	7	internal check: a pointer parameter points into its block
+129	assert.failed	permission	loop_returns.c	33	7	returns without owning `*n`, which its contract promises	loop_returns.c:23:this is the postcondition
+130	assert.failed	permission	loop_returns.c	33	7	returns without owning `*n`, which its contract promises	loop_returns.c:23:this is the postcondition
+131	assert.failed	permission	loop_returns.c	33	7	returns without owning `*n`, which its contract promises	loop_returns.c:23:this is the postcondition
+132	assert.failed	permission	loop_returns.c	33	7	returns without owning `*n`, which its contract promises	loop_returns.c:23:this is the postcondition
+133	assert.failed	permission	loop_returns.c	33	7	returns without owning `*n`, which its contract promises	loop_returns.c:23:this is the postcondition
+134	assert.failed	permission	loop_returns.c	33	7	promises `nodes(*n)` on return, but `*n` may point to the object that holds it, or `nodes(*n)` is not held here	loop_returns.c:23:this is the postcondition
+135	assert.failed	permission	loop_returns.c	33	7	promises `nodes(*n)` on return, but this function does not hold it	loop_returns.c:23:this is the postcondition
+136	assert.failed	permission	loop_returns.c	33	7	promises `nodes(*n)` on return, but this function does not hold the whole liveness cell of its allocation	loop_returns.c:23:this is the postcondition
+138	assert.failed	postcondition	loop_returns.c	33	7	the postcondition of `seek` may not hold	loop_returns.c:22:this is the postcondition
+141	assert.failed	leak	loop_returns.c	38	1	`seek` may return while it still owns an allocation that its `ensures` does not hand back
+142	assert.failed	leak	loop_returns.c	38	1	`seek` may return while it still holds a second `nodes` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)
+143	assert.failed	leak	loop_returns.c	38	1	`seek` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+148	not.wellformed	internal	loop_returns.c	20	5	internal check: well-formedness of the contract of `seek (well-formedness)`
+149	not.wellformed	internal	loop_returns.c	20	5	internal check: well-formedness of the contract of `seek (well-formedness)`
+150	not.wellformed	internal	loop_returns.c	20	5	internal check: well-formedness of the contract of `seek (well-formedness)`
+151	not.wellformed	internal	loop_returns.c	20	5	internal check: well-formedness of the contract of `seek (well-formedness)`
+152	not.wellformed	internal	loop_returns.c	20	5	internal check: well-formedness of the contract of `seek (well-formedness)`
+153	not.wellformed	internal	loop_returns.c	20	5	internal check: well-formedness of the contract of `seek (well-formedness)`

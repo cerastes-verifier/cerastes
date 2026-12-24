@@ -41,16 +41,16 @@
 #  endif
 #endif
 
-// Fails closed (decision 0008 item 2): under the cerastes front end the attributes must be available, or every
-// macro below would expand to nothing and the contracts would silently vanish (for example after `-U__cplusplus`
-// or `#undef __cplusplus` before this include).  Ordinary compilers never define __CERASTES__.
+// Fails closed (0008 item 2): without these attributes refuse the program.  Not #error: verify preprocesses so (0011).
 #if defined(__CERASTES__) && !defined(CERASTES_ATTRIBUTES_)
-// A #error message is one line, over 120 columns here: the formatter would continue it after a backslash.
 // clang-format off
-#  error "cerastes.h: the cerastes front end is running (__CERASTES__ is defined) but the cerastes attributes are not available (check that __cplusplus, __STDC_VERSION__ and __has_cpp_attribute / __has_c_attribute were not changed); contracts would be dropped"
+#  ifdef __cplusplus
+static_assert(false, "cerastes.h: the cerastes front end is running (__CERASTES__ is defined) but the cerastes attributes are not available (check that __cplusplus, __STDC_VERSION__ and __has_cpp_attribute / __has_c_attribute were not changed); contracts would be dropped");
+#  else
+_Static_assert(0, "cerastes.h: the cerastes front end is running (__CERASTES__ is defined) but the cerastes attributes are not available (check that __cplusplus, __STDC_VERSION__ and __has_cpp_attribute / __has_c_attribute were not changed); contracts would be dropped");
+#  endif
 // clang-format on
 #endif
-
 #ifdef CERASTES_ATTRIBUTES_
 #  define CERASTES_REQUIRES(...) [[cerastes::requires(__VA_ARGS__)]]
 #  define CERASTES_PRE(...) [[cerastes::requires(__VA_ARGS__)]]

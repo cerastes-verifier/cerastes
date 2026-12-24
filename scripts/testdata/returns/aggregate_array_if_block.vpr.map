@@ -1,0 +1,48 @@
+30	not.wellformed	internal	scripts/testdata/returns/aggregate_array_if_block.c	16	17	internal check: well-formedness of the trusted contract of the allocation of an array of `pt`
+31	not.wellformed	internal	scripts/testdata/returns/aggregate_array_if_block.c	16	17	internal check: well-formedness of the trusted contract of the allocation of an array of `pt`
+31	postcondition.violated	internal	scripts/testdata/returns/aggregate_array_if_block.c	16	17	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pt`
+32	not.wellformed	internal	scripts/testdata/returns/aggregate_array_if_block.c	16	17	internal check: well-formedness of the trusted contract of the allocation of an array of `pt`
+32	postcondition.violated	internal	scripts/testdata/returns/aggregate_array_if_block.c	16	17	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pt`
+33	not.wellformed	internal	scripts/testdata/returns/aggregate_array_if_block.c	16	17	internal check: well-formedness of the trusted contract of the allocation of an array of `pt`
+33	postcondition.violated	internal	scripts/testdata/returns/aggregate_array_if_block.c	16	17	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pt`
+34	not.wellformed	internal	scripts/testdata/returns/aggregate_array_if_block.c	16	17	internal check: well-formedness of the trusted contract of the allocation of an array of `pt`
+34	postcondition.violated	internal	scripts/testdata/returns/aggregate_array_if_block.c	16	17	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pt`
+35	not.wellformed	internal	scripts/testdata/returns/aggregate_array_if_block.c	16	17	internal check: well-formedness of the trusted contract of the allocation of an array of `pt`
+35	postcondition.violated	internal	scripts/testdata/returns/aggregate_array_if_block.c	16	17	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pt`
+36	not.wellformed	internal	scripts/testdata/returns/aggregate_array_if_block.c	16	17	internal check: well-formedness of the trusted contract of the allocation of an array of `pt`
+36	postcondition.violated	internal	scripts/testdata/returns/aggregate_array_if_block.c	16	17	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pt`
+37	not.wellformed	internal	scripts/testdata/returns/aggregate_array_if_block.c	16	17	internal check: well-formedness of the trusted contract of the allocation of an array of `pt`
+37	postcondition.violated	internal	scripts/testdata/returns/aggregate_array_if_block.c	16	17	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pt`
+38	not.wellformed	internal	scripts/testdata/returns/aggregate_array_if_block.c	16	17	internal check: well-formedness of the trusted contract of the allocation of an array of `pt`
+38	postcondition.violated	internal	scripts/testdata/returns/aggregate_array_if_block.c	16	17	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pt`
+39	not.wellformed	internal	scripts/testdata/returns/aggregate_array_if_block.c	16	17	internal check: well-formedness of the trusted contract of the allocation of an array of `pt`
+39	postcondition.violated	internal	scripts/testdata/returns/aggregate_array_if_block.c	16	17	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pt`
+44	not.wellformed	internal	scripts/testdata/returns/aggregate_array_if_block.c	6	5	internal check: well-formedness of the contract of `probe`
+45	not.wellformed	internal	scripts/testdata/returns/aggregate_array_if_block.c	7	5	internal check: well-formedness of the contract of `probe`
+46	not.wellformed	internal	scripts/testdata/returns/aggregate_array_if_block.c	6	5	internal check: well-formedness of the contract of `probe`
+46	postcondition.violated	internal	scripts/testdata/returns/aggregate_array_if_block.c	6	5	internal check: Silicon's own check of the postcondition of `probe`
+47	not.wellformed	internal	scripts/testdata/returns/aggregate_array_if_block.c	8	5	internal check: well-formedness of the contract of `probe`
+47	postcondition.violated	internal	scripts/testdata/returns/aggregate_array_if_block.c	8	5	internal check: Silicon's own check of the postcondition of `probe`
+58	invariant.not.established	internal	scripts/testdata/returns/aggregate_array_if_block.c	11	3	internal check: automatic range invariant of `i`
+58	invariant.not.preserved	internal	scripts/testdata/returns/aggregate_array_if_block.c	11	3	internal check: automatic range invariant of `i`
+59	invariant.not.established	invariant-entry	scripts/testdata/returns/aggregate_array_if_block.c	11	3	this loop invariant may not hold on entry
+59	invariant.not.preserved	invariant-preserved	scripts/testdata/returns/aggregate_array_if_block.c	11	3	this loop invariant may not be preserved by an iteration
+60	invariant.not.established	overflow	scripts/testdata/returns/aggregate_array_if_block.c	12	24	signed `int` subtraction may overflow
+60	invariant.not.preserved	overflow	scripts/testdata/returns/aggregate_array_if_block.c	12	24	signed `int` subtraction may overflow
+61	termination.failed	termination	scripts/testdata/returns/aggregate_array_if_block.c	12	3	the measure of this loop may not decrease, or may not be bounded below by zero
+65	call.precondition	internal	scripts/testdata/returns/aggregate_array_if_block.c	16	17	internal check: Silicon's own check of the allocation of `a`
+66	assert.failed	out-of-bounds	scripts/testdata/returns/aggregate_array_if_block.c	17	14	writes `a[0]`, whose index may be outside `a`
+68	assert.failed	permission	scripts/testdata/returns/aggregate_array_if_block.c	17	14	writes `a[0].x` without owning it: the object it points to may have ended
+71	assert.failed	out-of-bounds	scripts/testdata/returns/aggregate_array_if_block.c	18	15	reads `a[0]`, whose index may be outside `a`
+72	assert.failed	permission	scripts/testdata/returns/aggregate_array_if_block.c	18	15	reads `a[0].x` without owning it: the object it points to may have ended
+73	assert.failed	uninitialized	scripts/testdata/returns/aggregate_array_if_block.c	18	15	`a[0].x` may be read here before it is given a value
+75	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/aggregate_array_if_block.c	19	5	the address of an element of `a` may still be in use when its lifetime ends
+76	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/aggregate_array_if_block.c	19	5	the address of an element of `a` may still be in use when its lifetime ends
+77	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/aggregate_array_if_block.c	19	5	the address of an element of `a` may still be in use when its lifetime ends
+78	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/aggregate_array_if_block.c	19	5	the address of an element of `a` may still be in use when its lifetime ends
+79	assert.failed	lifetime	scripts/testdata/returns/aggregate_array_if_block.c	19	5	the address of `a` may still be in use when its lifetime ends
+90	assert.failed	overflow	scripts/testdata/returns/aggregate_array_if_block.c	23	6	signed `int` addition may overflow
+93	assert.failed	missing-return	scripts/testdata/returns/aggregate_array_if_block.c	25	1	control may reach the end of `probe` without returning a value
+96	assert.failed	postcondition	scripts/testdata/returns/aggregate_array_if_block.c	21	7	the postcondition of `probe` may not hold	scripts/testdata/returns/aggregate_array_if_block.c:8:this is the postcondition
+103	not.wellformed	internal	scripts/testdata/returns/aggregate_array_if_block.c	6	5	internal check: well-formedness of the contract of `probe (well-formedness)`
+104	not.wellformed	internal	scripts/testdata/returns/aggregate_array_if_block.c	6	5	internal check: well-formedness of the contract of `probe (well-formedness)`

@@ -1,0 +1,90 @@
+30	not.wellformed	internal	scripts/testdata/returns/if_bound_array_outside.c	11	15	internal check: well-formedness of the trusted contract of the allocation of an array of `struct pt`
+31	not.wellformed	internal	scripts/testdata/returns/if_bound_array_outside.c	11	15	internal check: well-formedness of the trusted contract of the allocation of an array of `struct pt`
+31	postcondition.violated	internal	scripts/testdata/returns/if_bound_array_outside.c	11	15	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct pt`
+32	not.wellformed	internal	scripts/testdata/returns/if_bound_array_outside.c	11	15	internal check: well-formedness of the trusted contract of the allocation of an array of `struct pt`
+32	postcondition.violated	internal	scripts/testdata/returns/if_bound_array_outside.c	11	15	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct pt`
+33	not.wellformed	internal	scripts/testdata/returns/if_bound_array_outside.c	11	15	internal check: well-formedness of the trusted contract of the allocation of an array of `struct pt`
+33	postcondition.violated	internal	scripts/testdata/returns/if_bound_array_outside.c	11	15	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct pt`
+34	not.wellformed	internal	scripts/testdata/returns/if_bound_array_outside.c	11	15	internal check: well-formedness of the trusted contract of the allocation of an array of `struct pt`
+34	postcondition.violated	internal	scripts/testdata/returns/if_bound_array_outside.c	11	15	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct pt`
+35	not.wellformed	internal	scripts/testdata/returns/if_bound_array_outside.c	11	15	internal check: well-formedness of the trusted contract of the allocation of an array of `struct pt`
+35	postcondition.violated	internal	scripts/testdata/returns/if_bound_array_outside.c	11	15	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct pt`
+36	not.wellformed	internal	scripts/testdata/returns/if_bound_array_outside.c	11	15	internal check: well-formedness of the trusted contract of the allocation of an array of `struct pt`
+36	postcondition.violated	internal	scripts/testdata/returns/if_bound_array_outside.c	11	15	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct pt`
+37	not.wellformed	internal	scripts/testdata/returns/if_bound_array_outside.c	11	15	internal check: well-formedness of the trusted contract of the allocation of an array of `struct pt`
+37	postcondition.violated	internal	scripts/testdata/returns/if_bound_array_outside.c	11	15	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct pt`
+38	not.wellformed	internal	scripts/testdata/returns/if_bound_array_outside.c	11	15	internal check: well-formedness of the trusted contract of the allocation of an array of `struct pt`
+38	postcondition.violated	internal	scripts/testdata/returns/if_bound_array_outside.c	11	15	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct pt`
+39	not.wellformed	internal	scripts/testdata/returns/if_bound_array_outside.c	11	15	internal check: well-formedness of the trusted contract of the allocation of an array of `struct pt`
+39	postcondition.violated	internal	scripts/testdata/returns/if_bound_array_outside.c	11	15	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct pt`
+44	not.wellformed	internal	scripts/testdata/returns/if_bound_array_outside.c	6	5	internal check: well-formedness of the contract of `probe`
+45	not.wellformed	internal	scripts/testdata/returns/if_bound_array_outside.c	7	5	internal check: well-formedness of the contract of `probe`
+46	not.wellformed	internal	scripts/testdata/returns/if_bound_array_outside.c	6	5	internal check: well-formedness of the contract of `probe`
+46	postcondition.violated	internal	scripts/testdata/returns/if_bound_array_outside.c	6	5	internal check: Silicon's own check of the postcondition of `probe`
+47	not.wellformed	internal	scripts/testdata/returns/if_bound_array_outside.c	8	5	internal check: well-formedness of the contract of `probe`
+47	postcondition.violated	internal	scripts/testdata/returns/if_bound_array_outside.c	8	5	internal check: Silicon's own check of the postcondition of `probe`
+57	call.precondition	internal	scripts/testdata/returns/if_bound_array_outside.c	11	15	internal check: Silicon's own check of the allocation of `a`
+58	assert.failed	out-of-bounds	scripts/testdata/returns/if_bound_array_outside.c	12	12	writes `a[0]`, whose index may be outside `a`
+60	assert.failed	permission	scripts/testdata/returns/if_bound_array_outside.c	12	12	writes `a[0].x` without owning it: the object it points to may have ended
+65	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/if_bound_array_outside.c	14	7	the address of an element of `a` may still be in use when its lifetime ends
+66	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/if_bound_array_outside.c	14	7	the address of an element of `a` may still be in use when its lifetime ends
+67	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/if_bound_array_outside.c	14	7	the address of an element of `a` may still be in use when its lifetime ends
+68	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/if_bound_array_outside.c	14	7	the address of an element of `a` may still be in use when its lifetime ends
+69	assert.failed	lifetime	scripts/testdata/returns/if_bound_array_outside.c	14	7	the address of `a` may still be in use when its lifetime ends
+75	assert.failed	postcondition	scripts/testdata/returns/if_bound_array_outside.c	14	7	the postcondition of `probe` may not hold	scripts/testdata/returns/if_bound_array_outside.c:8:this is the postcondition
+79	assert.failed[insufficient.permission]	permission	scripts/testdata/returns/if_bound_array_outside.c	19	5	this loop begins without the permission to the member `x` of every element of `a`
+80	assert.failed[insufficient.permission]	permission	scripts/testdata/returns/if_bound_array_outside.c	19	5	this loop begins without the permission to the member `x` of every element of `a`
+82	assert.failed[insufficient.permission]	permission	scripts/testdata/returns/if_bound_array_outside.c	19	5	this loop begins without the permission to the member `y` of every element of `a`
+83	assert.failed[insufficient.permission]	permission	scripts/testdata/returns/if_bound_array_outside.c	19	5	this loop begins without the permission to the member `y` of every element of `a`
+86	invariant.not.established	internal	scripts/testdata/returns/if_bound_array_outside.c	19	5	internal check: automatic range invariant of `i`
+86	invariant.not.preserved	internal	scripts/testdata/returns/if_bound_array_outside.c	19	5	internal check: automatic range invariant of `i`
+87	invariant.not.established	internal	scripts/testdata/returns/if_bound_array_outside.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+87	invariant.not.preserved	internal	scripts/testdata/returns/if_bound_array_outside.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+88	invariant.not.established	internal	scripts/testdata/returns/if_bound_array_outside.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+88	invariant.not.preserved	internal	scripts/testdata/returns/if_bound_array_outside.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+89	invariant.not.established	internal	scripts/testdata/returns/if_bound_array_outside.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+89	invariant.not.preserved	internal	scripts/testdata/returns/if_bound_array_outside.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+90	invariant.not.established	internal	scripts/testdata/returns/if_bound_array_outside.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+90	invariant.not.preserved	internal	scripts/testdata/returns/if_bound_array_outside.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+91	invariant.not.established	internal	scripts/testdata/returns/if_bound_array_outside.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+91	invariant.not.preserved	internal	scripts/testdata/returns/if_bound_array_outside.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+92	invariant.not.established	internal	scripts/testdata/returns/if_bound_array_outside.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+92	invariant.not.preserved	internal	scripts/testdata/returns/if_bound_array_outside.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+93	invariant.not.established	internal	scripts/testdata/returns/if_bound_array_outside.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+93	invariant.not.preserved	internal	scripts/testdata/returns/if_bound_array_outside.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+94	invariant.not.established	internal	scripts/testdata/returns/if_bound_array_outside.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+94	invariant.not.preserved	internal	scripts/testdata/returns/if_bound_array_outside.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+95	invariant.not.established	internal	scripts/testdata/returns/if_bound_array_outside.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+95	invariant.not.preserved	internal	scripts/testdata/returns/if_bound_array_outside.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+96	invariant.not.established	internal	scripts/testdata/returns/if_bound_array_outside.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+96	invariant.not.preserved	internal	scripts/testdata/returns/if_bound_array_outside.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+97	invariant.not.established	internal	scripts/testdata/returns/if_bound_array_outside.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+97	invariant.not.preserved	internal	scripts/testdata/returns/if_bound_array_outside.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+98	invariant.not.established	invariant-entry	scripts/testdata/returns/if_bound_array_outside.c	17	5	this loop invariant may not hold on entry
+98	invariant.not.preserved	invariant-preserved	scripts/testdata/returns/if_bound_array_outside.c	17	5	this loop invariant may not be preserved by an iteration
+99	invariant.not.established	overflow	scripts/testdata/returns/if_bound_array_outside.c	18	26	signed `int` subtraction may overflow
+99	invariant.not.preserved	overflow	scripts/testdata/returns/if_bound_array_outside.c	18	26	signed `int` subtraction may overflow
+100	termination.failed	termination	scripts/testdata/returns/if_bound_array_outside.c	18	5	the measure of this loop may not decrease, or may not be bounded below by zero
+103	assert.failed	out-of-bounds	scripts/testdata/returns/if_bound_array_outside.c	21	20	reads `a[0]`, whose index may be outside `a`
+104	assert.failed	permission	scripts/testdata/returns/if_bound_array_outside.c	21	20	reads `a[0].x` without owning it: the object it points to may have ended
+105	assert.failed	uninitialized	scripts/testdata/returns/if_bound_array_outside.c	21	20	`a[0].x` may be read here before it is given a value
+109	assert.failed	overflow	scripts/testdata/returns/if_bound_array_outside.c	23	8	signed `int` addition may overflow
+111	assert.failed[insufficient.permission]	permission	scripts/testdata/returns/if_bound_array_outside.c	24	5	an iteration of this loop ends without the permission to the member `x` of every element of `a` that it began with
+112	assert.failed[insufficient.permission]	permission	scripts/testdata/returns/if_bound_array_outside.c	24	5	an iteration of this loop ends without the permission to the member `x` of every element of `a` that it began with
+113	assert.failed	permission	scripts/testdata/returns/if_bound_array_outside.c	24	5	an iteration of this loop ends without the permission to the member `x` of every element of `a` that it began with
+114	assert.failed[insufficient.permission]	permission	scripts/testdata/returns/if_bound_array_outside.c	24	5	an iteration of this loop ends without the permission to the member `y` of every element of `a` that it began with
+115	assert.failed[insufficient.permission]	permission	scripts/testdata/returns/if_bound_array_outside.c	24	5	an iteration of this loop ends without the permission to the member `y` of every element of `a` that it began with
+117	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/if_bound_array_outside.c	25	3	the address of an element of `a` may still be in use when its lifetime ends
+118	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/if_bound_array_outside.c	25	3	the address of an element of `a` may still be in use when its lifetime ends
+119	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/if_bound_array_outside.c	25	3	the address of an element of `a` may still be in use when its lifetime ends
+120	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/if_bound_array_outside.c	25	3	the address of an element of `a` may still be in use when its lifetime ends
+121	assert.failed	lifetime	scripts/testdata/returns/if_bound_array_outside.c	25	3	the address of `a` may still be in use when its lifetime ends
+128	assert.failed	missing-return	scripts/testdata/returns/if_bound_array_outside.c	26	1	control may reach the end of `probe` without returning a value
+131	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/if_bound_array_outside.c	21	9	the address of an element of `a` may still be in use when its lifetime ends
+132	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/if_bound_array_outside.c	21	9	the address of an element of `a` may still be in use when its lifetime ends
+133	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/if_bound_array_outside.c	21	9	the address of an element of `a` may still be in use when its lifetime ends
+134	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/if_bound_array_outside.c	21	9	the address of an element of `a` may still be in use when its lifetime ends
+135	assert.failed	lifetime	scripts/testdata/returns/if_bound_array_outside.c	21	9	the address of `a` may still be in use when its lifetime ends
+141	assert.failed	postcondition	scripts/testdata/returns/if_bound_array_outside.c	21	9	the postcondition of `probe` may not hold	scripts/testdata/returns/if_bound_array_outside.c:8:this is the postcondition
+148	not.wellformed	internal	scripts/testdata/returns/if_bound_array_outside.c	6	5	internal check: well-formedness of the contract of `probe (well-formedness)`
+149	not.wellformed	internal	scripts/testdata/returns/if_bound_array_outside.c	6	5	internal check: well-formedness of the contract of `probe (well-formedness)`

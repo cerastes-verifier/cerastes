@@ -74,7 +74,7 @@ S28 (Silicon's loops with permissions, frames at out-edges, scope exits at jumps
    - **When.** A loop **touches memory** when its condition, body, step, invariants or measure hold a pointer-typed
      node, a cell, `&`, `*` or a store; and also when the function holds a place (item 3's places are not empty) and
      the loop's body holds a `return` or a `goto` to a label outside the loop (S28 F3, audit B4: their scope exits and
-     the `ensures` permission checks of 0037 item 10 run inside the Viper loop body, which sees only the invariant).
+     the `ensures` permission checks of 0037 item 10 run inside the Viper loop body, which sees only the invariant; for a `return` amended by S12, item 7a below: they no longer do).
      A loop that does not touch memory gets no automatic invariant: the frame keeps every place with its value (S28 P1:
      Silicon merges the frame back at every out-edge), nothing in the loop reaches one, and the Viper of every program
      accepted before b1c1 is unchanged (`cell_across_loop.c`).
@@ -172,7 +172,8 @@ S28 (Silicon's loops with permissions, frames at out-edges, scope exits at jumps
    address of `x` may still be in use when its lifetime ends"). In the IL a `continue` leaves the loop body's block and
    every block inside it, a switch body's included (P59); a `break` out of a `switch` lands before the switch body's
    own scope exit (as since b1a), which runs once at the label, so the jump exits only the blocks nested inside the
-   body. A `return` exits every open block (0032 item 8). S28 P7: the exit at the jump is the first and only failure of
+   body. A `return` exits every open block (0032 item 8); inside a loop its rows
+   stand in a landing after the loop (S12, item 7a below). S28 P7: the exit at the jump is the first and only failure of
    its path, innermost cell first.
 
 8. **A function's measure that reads memory: cut to b1c2** (plan cut 1). `decreases(*p)` stays rejected
@@ -223,7 +224,8 @@ S28 (Silicon's loops with permissions, frames at out-edges, scope exits at jumps
   cell's value, which states that it holds one (item 6; S28 F2; pinned both ways).
 - A parameter the function reassigns keeps its contract place outside every loop until b1c3's written atoms: an access
   to it inside a loop, and a `return` inside a loop whose `ensures` returns it, are reported (`permission`), a false
-  alarm documented on the Memory and ownership page (audit N2).
+  alarm documented on the Memory and ownership page (audit N2). *Lifted for the `return` by S12 (item 7a below); an
+  access inside the loop stays reported.*
 - Each loop that touches memory carries one conjunct per place in scope; aliasing `reads`/`live` parameters add case
   splits like a call's (S28 P3: four parameters with a loop took about 50 s under load; record 0037, Consequences;
   M4.8 fixes their cost). Tests stay at three or fewer such parameters in a loop.
@@ -236,3 +238,125 @@ S28 (Silicon's loops with permissions, frames at out-edges, scope exits at jumps
 *2026-11-12, amended by 0060 (M4.5e1b): item 3 — the `requires` ranges of a parameter the function never assigns are loop places, beside cell places guarded by "not inside the range" (0060 item 11). Item 6 — `p[e]` of any pointer and an array used as a pointer are read in invariants and measures, framed by range, array and cell places.*
 
 *2026-11-24, amended by 0061 (M4.5e1c): item 6 — a loop invariant may hold a quantified read: framing asserted at entry and back edge, bound and flag lines per read class, the clause split per top-level conjunct (0061 item 9).*
+
+## Amended by S12 (2026-12-23): a `return` inside a loop lands outside it
+
+Filed before code (invariant 6). The row S12 (`plan.md`, "The order of what is left", row 5; question Q-4 of record 0073); the owner's answers
+1101 to 1103 and the planner's 1104 to 1111 (`internal/questions.md`, "The planning of S12"); the evidence in `internal/pending/s12/planning/`
+(`spikes.md` first). From its filing on, this text wins over the plan `.claude/plans/s12-return-in-loop.md`.
+
+**The defect it mends** (fail closed). Item 3 answered S28 F3 by making a loop with a `return` carry the automatic invariant, because the
+`return`'s end rows run inside the Viper loop body. Block sites (0047), lists (0071) and the place of a parameter the function assigns (0040)
+are not in that invariant: a correct function whose `ensures` hands one of them back reported `permission` at a `return` inside a loop.
+
+**7a. A `return` inside a loop lands outside it** (amends items 3 and 7). A `return` that stands inside at least one loop lowered as a Viper
+`while` (`while`, `for`, `do … while`; not `do { } while (0)`, which is no `while`) is lowered as:
+1. **in place, as before:** the rows of its value and the assignment of the result (`res`, or the result's leaves);
+2. **then `goto l_ret__<k>`**, k counting the method's such returns from 1 in lowering order;
+3. **at the end of the method's body,** after the fall-through's rows (the `missing-return` or `noreturn` row, or a `void` function's own end
+   rows): one `goto l_end`; then for each k in order `label l_ret__<k>`, **the rows a `return` writes after its value, unchanged in text and in
+   order** (the scope exit of every block open at the `return`, innermost first; the `noreturn` row, or the result's well-formedness rows and
+   the rows of the postconditions), and `goto l_end`; then `label l_end` and the leak rows, as before.
+
+A `return` outside every loop, and a method without such a `return`, are lowered as before, byte for byte. The rows are built while the
+`return` is lowered (they read the scopes open there) and keep their positions: every error is reported where it was, at the `return`.
+
+*Sound because* the rows are only moved, to a state that is the function's state at the `return`. Viper checks a loop body in the invariant's
+state; at an edge that leaves the loop the state is the body's state joined with what was framed out at the loop's entry, one join per loop
+left (Silicon: `rules/Executor.scala` 96 to 104, `handleOutEdge`; silver: `cfg/utility/LoopDetector.scala` 296 to 345 splits an edge that leaves
+several loops into one out-edge per loop). No statement of the loop can have changed what was framed out: the loop held none of that share, and
+where it carries a fraction of a place whose rest stays in the frame it held less than `write`, so it read the place and never wrote, freed or
+handed over the whole. The join adds the amounts and takes the two values of such a place as equal (`rules/StateConsolidator.scala` 134 to 139),
+which they are for that reason: a landing may know more than the loop's body did, and no more than is true at the `return`. That is the state a
+`return` after the loop sees, and the state in which the leak row after `l_end` and Silicon's own check of the method's postcondition already
+run (0047 item 7). No row is dropped, weakened or reordered; no `inhale`, no axiom; the loop's invariants, places, back-edge rows and what it
+carries are unchanged.
+
+*Read before code (T-A, the il-analyst's `build/s12/s1/il-analyst-report-1.md`, kept in `internal/pending/s12/s1/`):* no row's text depends
+on loop state (none of the functions reads `loop_stack_`, `cur_loop_` or another member a loop's lowering sets and leaves set; two edges of
+the call graph are cut by argument, not by reading: `call()`, because a contract holds no call that is lowered as one, `check.cpp` 9655 to
+9657, and `result_splits`, which `mem_read` reaches only past `track_mem()`, false at a statement and in a contract, `lower.cpp` 15889 to
+15892), there is one writer of `goto l_end`, no pass over the finished tree depends on a row's place, and every row has the `return`'s
+position.
+- **The functions:** `ret`; `scope_end`, `scope_exit`, `array_scope_exit`, `owners_exit` with `ending_row` and `returned_owners`; the two
+  well-formedness blocks of `ret`; `postconditions` with `literal_returns`, `atom_returns`, `range_returns`, `block_returns` (`block_rows`),
+  `instance_returns` (`separation_rows`, `instance_rows`, `fold_on_demand`, `null_instance_fold`, `payload_rows`), `getter_frame_rows` and the
+  clause rows.
+- **The locals the moved rows assign,** which leave the loop's set of assigned variables: a row's temporary `t__<n>` (an array member's or an
+  array block's first slot; read by the rows after it, in the same landing), `out_<n>` (a partnerless output amount; read by the next row and by
+  the method's `ensures`), `exm_L<n>__0` (a list's leak ghost; read by the leak row after `l_end`). Each is assigned before it is read on every
+  path that reads its value. Two spellings stand as before: a guarded block site assigns `t__<n>` under its guard `g` and names it in `g ==> …`
+  rows, vacuous where it is not assigned; and `out_<n>` and `exm_L<n>__0` are not assigned after the `assert false` of a `return` of a function
+  that does not return, nor after the `missing-return` row of a fall-through: a path that reaches the rows that name them has failed at
+  `assert false` or is infeasible. (After that fall-through the leak ghost was a havocked loop target and is now an unassigned local: both are
+  unconstrained.)
+- **Read by the moved rows, assigned in the loop:** `res` and its leaves, and the variables, ghosts and cells the function's body assigns. The edge
+  out of the loop changes the heap only, never the store.
+- **An empty landing** (a `return` with no end rows, as in many predicate loops) is written all the same: its label and its `goto l_end`.
+
+*What it gives back:* a `return` inside a loop of a function whose end rows need what the loop does not carry: a `requires` block site, a list
+(0071's deviation D4), the place of a parameter the function assigns (0040), and whatever a later record adds to a function's end. A wrong
+program is reported with its own error where the false `permission` stood before it (a leak that the false alarm hid is now `leak`).
+
+*Unchanged:* what a loop carries (item 3's trigger "the body holds a `return`" stays, now redundant for the rows; 0056 item 11; 0075 item 10;
+question 1105: dropping it is a matter of speed only, M8); `break`, `continue` and `goto` (item 7: their scope exits stay at the jump, and what an
+outward `goto`'s exits need the loop still carries); the value's evaluation (question 1104: an access in the `return`'s expression is an
+access inside the loop, so a read there of what the loop does not carry is still reported at the read; a local set before the loop mends it).
+
+**9a. The lint** (default deny; amends item 9 and record 0071 item 14). In every method of every linted file (the emitted programs and the
+self-test cases; the hand-written `tests/viper-smoke/memory/` files, 23 of which have the old shape, are not linted and stay as they are):
+1. no `goto l_end` stands inside a `while`;
+2. the labels `l_ret__<k>` are numbered 1 to n, each stands once, at the method's top level, in one region that begins after one `goto l_end`
+   following the fall-through's rows and ends at `label l_end`;
+3. each label has exactly one `goto`, inside at least one `while`, and the gotos stand in the order of their labels;
+4. a landing ends in `goto l_end` and holds only the statement kinds a `return`'s rows have, never a `while`, a call, a store, an `inhale`,
+   a written `unfold`, a label or another `goto`. The kinds, as read in the base `return` tails (T-L; the corpus's by the advisor's count)
+   and in `ret()`: `assert` (never `assert forperm`); `exhale`; an assignment to `t__<n>`, `out_<n>` or `exm_L<n>__<m>` (never of a call of
+   a method); an `if` that holds only `assert` lines, or the one assignment of a guarded temporary `t__<n>` (an array block's site under its
+   guard); the block of a fold on demand and the null instance's fold. A landing may be empty;
+5. the rows of one landing have one C position. (Every row of a `return` has the `return`'s, T-A; the emitted text does not give the `return`'s
+   own position, because neither a `goto` nor the result's assignment has a map entry, so the lint can ask for one position and not for the
+   right one. Two landings whose bodies are exchanged therefore lint clean; a program with three returns, the second wrong, must fail at that
+   `return`'s line alone, and is a test.)
+
+A method that names a landing's label anywhere is held to the whole shape at once: in it, a `goto l_end` inside a `while` is refused from the
+lint's first commit on, before (1) holds for every method.
+
+**Every rule that reads the rows before a `goto l_end` reads a landing as the tail of its own `return`:** the
+scope-exit rule of arrays of aggregates judges each landing by the arrays in scope at its jump; the literal and
+read-only holders' return rows, whose run must now be followed by `goto l_end` or `label l_end` and by no other
+`goto`. **In a method with landings the fall-through ends at the one `goto l_end` before the first landing:** every
+rule about the end of the body reads that line in place of `label l_end`, its `assert false` exemption included (where
+that exemption asks for a `return` seen before it, a jump to a landing is one); `label l_end` is then reached only
+from `goto l_end` lines and needs no rows of its own. **The exception that admitted a `return`'s fold on demand inside
+an ordinary loop (`return_tail_reaches_end`) goes,** with (1), in the commit that changes the lowering; until then,
+the lint admits both shapes (question 1110: no emitted program has a landing before that commit).
+
+**Added during the session** (questions 1116 and 1117; the advisor; each measured over the corpus's landings first, 0 correct texts refused):
+- **the scope exits of plain locals and structure locals.** A local whose liveness cell some scope exit of the method exhales is exhaled, once, in
+  the landing of every jump it is certainly in scope at. Before S12 no lint rule read these exits at a `return` at all: with one dropped, a
+  function that hands back the address of its dead local lints clean and verifies. Outside landings that is still so (tests guard it;
+  `internal/notes/m4.8.md`), and in a landing where another exit line of the same local stands between its allocation and the jump, or where no exit
+  line of the local is left in the method;
+- **a row over an array of structures bound in a block** may stand in a landing whose one jump stands in that block after the binding (the array
+  bound in an `if` with the `return` in it). Still refused though right: a plain block with such an array that ends in a `return`, a `continue`
+  or a `break`, and arrays in braced `switch` cases. A rule for the first two was built, read and taken out again: it read a jump's scope from the
+  order of the text, which is wrong behind a label, and let a text with two or three exits dropped together lint clean (`internal/notes/m4.8.md`).
+
+*Not built:* a loop's own node variable named in a landing (the plan's 9a admitted it). No row of a `return` names one (its rows are over formals,
+the result, holders, cells, ghosts and temporaries: T-A, T-L), so the lint keeps refusing such a text (`body_local_of`); home
+`internal/notes/m4.8.md`. A program that needs one is T-L's first row: the admission is built from that text.
+
+**As built (S12, session 1, 2026-12-23).**
+- **7a** in `ret()` and the function's epilogue (`src/vir/lower.cpp`, `Fn::landings`; +25 -4 lines): the rows are built where they always were and
+  the finished run is moved into the landing, so their text, order, positions and the numbering of temporaries are the old ones by construction.
+- **Proof that they only moved:** on `main` at `a2c6abbe`, 113 of 13,122 regenerated programs and 37 of 4,890 self-test cases change, and for each
+  an inverse transform gives the old text and map byte for byte; every other text, map and rejection output is identical. Each of the 113 programs
+  was run through Silicon on both binaries: 107 with the same outcome, 6 are the three flips in both modes; no time cost (1,019 s and 1,014 s).
+- **Three pinned false alarms verify** (answer 1102): `own_list_loop_return_in_ordinary.c`, `own_list_loop_return_frame.c`,
+  `loop_reassigned_param_return_no_atom.c`.
+- **A correction to the "Unchanged" paragraph and to question 1111:** in a loop over a list, `return s->count;` with `s` the list's holder is not
+  reported as `permission` at the read: such a loop is refused with a diagnostic (0070 item 11), before S12 too. What is reported at the read is an
+  access through a parameter the function assigns.
+- **The audits:** A (the lowering) passed, no wrong program found; L (the lint) found one hole in the new lint, mended and read again; the last
+  re-read found another in an addition, which was taken out. Each was a text the lowering does not write.

@@ -3094,9 +3094,11 @@ stores the tree it gets back; `set_dispose` hands it to `tree_dispose` and frees
   items in a loop and calling `folder_dispose(i->sub)` for each): `termination` at the
   call (the fact reaches only the first node; write the walk as recursion, one function
   calling the other);
-* a `return` inside a loop, when the function's `ensures` hands back something the loop
-  does not carry (a list, or a block of the `requires`): `permission` at the `return`;
-  return after the loop instead.
+* a `return` inside a loop that reads, in its own expression, through a parameter that the
+  function assigns (`+return *p;+`, where the function assigns `p`): `permission` at the
+  read, as for any access inside the loop; read it into a local before the loop and return
+  the local, or write `+cerastes_owns(*p)+` in the invariant. What the function's `ensures`
+  hands back at that `return` needs nothing in the loop.
 
 [#marked-owning-fields]
 === Marked owning members

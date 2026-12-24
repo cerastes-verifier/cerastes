@@ -377,6 +377,27 @@ tag `declared noreturn here, defined in another unit`). The C library's `abort`,
 is vlibc's (`vlibc: abort never returns (C23 7.24.4.1)`). A call of such a function is an
 ordinary call: its `ensures false` ends the path.
 
+A `return` inside a Viper `while` (`while`, `for`, `do … while`; `do { } while (0)` is none) **lands outside the loop** (record 0038,
+"Amended by S12", 7a). In place it keeps the value's rows and `res := …`, then `goto l_ret__<k>` (k from 1 in each method, in lowering order). The rows
+a `return` writes after its value (scope exits, then the `noreturn` row, or the result's well-formedness and `ensures` rows) stand, unchanged and in order, in a *landing* (possibly empty) at
+the method's end. Leaving a loop gives back what it framed out, so they run with the function's state at the `return`, and each error stays at the
+`return`. What the loop carries and its invariants are unchanged, and an access in `e` is still inside the loop.
+
+```
+  while (…)
+  {
+    res := <value>
+    goto l_ret__1
+  }
+  …                      // the fall-through's rows
+  goto l_end
+  label l_ret__1
+  …                      // the rows of this `return`
+  goto l_end
+  label l_end
+  …                      // the leak rows
+```
+
 **Well-formedness.** Each function with a contract also gets `f__wf`, a method with only the type ranges as
 preconditions, that asserts the obligations of each `requires` clause under the clauses before it, and of each
 `ensures` under all `requires` and the earlier `ensures`.
@@ -402,7 +423,7 @@ holding the address of a one-slot block; `find_flagged` skips cells, whose 0019 
 | read `*p` | `p != null` (`null-dereference`), `perm(p.v_<t>) > none` (`permission`), the flag (`uninitialized`); value `p.v_<t>` |
 | `Store` | the address and the value in one full expression; after `flush` a non-variable address is copied to a `Ref` temporary; `!= null` (skipped after a compound store's own read), write permission on both fields (`permission`), then the field writes |
 | use of a pointer value (`==`, `!=`, truth test, copy) | `p != null ==> perm(lvloc(block_of(p)).lv) > none` (`lifetime`), skipped for `&x`, a null constant and a `?:` of only those; after `==`/`!=` the one-past-the-end row (`internal`), skipped when an operand is null |
-| scope exit (fall-through at the block's `end_loc`, `return` after its value and before the postconditions) | per cell, in reverse order: `!(perm(v) != write \|\| perm(d) != write \|\| perm(lv) != write)` (`lifetime`), `exhale acc(v) && acc(d) && acc(lvloc(block_of(x)).lv)` |
+| scope exit (fall-through at the block's `end_loc`, `return` after its value and before the postconditions, inside a loop in its landing: **Returns** above) | per cell, in reverse order: `!(perm(v) != write \|\| perm(d) != write \|\| perm(lv) != write)` (`lifetime`), `exhale acc(v) && acc(d) && acc(lvloc(block_of(x)).lv)` |
 
 A pointer-typed `?:` is lowered as an `if` assigning a `Ref` temporary, never a Viper `ite`: Silicon does not accept an
 `ite` term as a field receiver (it reports insufficient permission even after `perm == write` asserts). Heap reads are
@@ -440,7 +461,7 @@ the cell fields a store by name, a store through a pointer, or a call whose `req
 reaches, over the condition, body, step and every nested statement). The places are the `requires` atoms' places of
 the pointer parameters the function never assigns (value and flag cells for `owns`/`reads`, one liveness cell per
 parameter, through the formal) and every cell of `fn_.scopes`, `&param` copies included. When the loop touches memory,
-or the function holds a place and the body has a `return` or a `goto` out of the loop, lowering writes right before the
+or the function holds a place and the body has a `return` or a `goto` out of the loop (a `goto`'s scope exits stand at the jump; a `return`'s rows stand in its landing since S12, so its half is redundant and kept), lowering writes right before the
 Viper `while`: case splits of each parameter place against every other parameter with an atom of its field (value and
 liveness cell), then the ghost snapshots `kv_<n>`, `kd_<n>`, `kl_<n>` (`perm(...)`), `ds_<n>` (under `kd > none`) and
 `vs_<n>` (under `kv > none`), then the entry framing asserts. The automatic invariants (all `internal` rows) come first:
@@ -463,7 +484,8 @@ no memory, and has no `return`/outward `goto` while the function holds a place, 
 Jumps: `leave_to()` writes the scope exits of every block a `break`, `continue` or `goto` leaves, innermost first, at the
 jump; `Fn::jump_depth` records the scope depth at each loop (a `continue` through a `switch` also leaves the switch
 body's block) and inside each switch body (a switch `break` lands before the body's own exit), and `label_depths()`
-the depth of each user label. A `return` exits every open scope as before.
+the depth of each user label. A `return` exits every open scope; inside a loop its exits stand in its landing
+(**Returns** above), while those of `break`, `continue` and `goto` stay at the jump.
 
 **Sequencing and placement over memory (M4.5b1c2, decision 0039).** A cell written inside an expression is an
 `AssignE` on an address-taken `Var` or a `StoreE` (`*c := a`; with `yields_old` its value is the `Deref` `b` of the shared
@@ -2442,8 +2464,8 @@ What `encode.cpp` reads and refuses for a structure whose `owning` member points
 
 Three limits that sessions 1 and 2 pinned in tests and in the record's "Not built" list but that this file did not describe. Each is refused, none is approximated (invariant 3), and each has a must-fail test under `tests/memory/negative`.
 - **The vlibc spelling over a list** (record 0071 items 4 and 5, "Not built", Audit C SF1). A list is held only through the plain `cerastes_owns_block`: a vlibc block token cannot satisfy the platform list predicate, and the vlibc atom has the same shape. `list_site_pointer` reads the spelling `v == NULL || <block atom>` and sets its `vlibc` out-argument from the atom's `vlibc_block` flag, so that the callers refuse the vlibc atom by positive identification and never read it as the list instance. `convert_list_sites` refuses `v == NULL || cerastes_owns_vlibc_block(v)` over a list node in a contract (a `requires` or an `ensures`), `convert_list_loop_sites` refuses it in a loop invariant, `list_measure_instance` (a written measure) refuses it as any other spelling that is not the plain one, and `close_source` refuses a plain `cerastes_owns_vlibc_block(s)` site over a list node or over a holder of a list (its `why` text: "the atom is `cerastes_owns_vlibc_block`, not a plain `cerastes_owns_block` site"). Every one is `unsupported_annotation` at the clause, home M8, and C only (the C++ front end rejects the vlibc atom first). Tests: `own_list_reject_vlibc_list_contract.c`, `own_list_reject_vlibc_list_invariant.c`, `own_list_reject_vlibc_site_over_list.c`.
-- **D7: a hand-over of a block site inside a loop** (record 0071 item 8 "Loops" and "Not built"; the re-read of Audit CL, SF1). A call inside a loop (its condition, body or step, at any depth) whose callee's `requires` holds a block site whose closure covers a list leaf of a parameter (`cerastes_owns_block(s)` for a `struct stack` that owns a list through `head`) is refused by `list_site_handover_in_loop` in `check.cpp`, called from the call rules of `check_program`; the message names the callee and record 0071 item 8, and the checker counts loops with `loop_depth_`. The reason is the lowering's: the fold on demand of that hand-over stands over the loaded leaf `s->head`, and the lint admits a fold on demand in a loop only over a bare variable the loop holds or declares, or in a `return`'s tail. The instance is identified positively (`list_leaf_root` of a `contract_instances` site of the `requires`, rooted at a `Formal`); a callee whose list instances are over bare parameters (`consume(n)`) is not refused, and the same call outside a loop verifies. Home M8; tests `own_list_reject_loop_site_handover.c` and its `_for`, `_node` and `_after_inner` variants.
-- **The lint's loop rule** (record 0071 item 14, "As built (session 2)"; `lint_list_loops`, `is_predicate_loop`, `lint_predicate_loops` of `scripts/lint_viper.py`). Inside a loop, a guarded inserted `unfold`, a written `fold` and a written `unfold` of `v` are admitted only when the innermost loop's invariant holds `v`'s unit, or when the method declares `v` and every other mention of it is inside the loop's braces (`body_local_of`: an allocating loop's own node, whose names the encoder makes unique). A fold on demand is admitted in a loop only over a bare variable the innermost loop holds or declares (the back edge, a call's hand-over of a holder or of a node the body declares), or in the tail of a `return` (only rows, leaf snapshots and further blocks up to `goto l_end`, `return_tail_reaches_end`). A fold on demand on the path of a `return` inside an ordinary loop does not make that loop a predicate loop, because it leaves the loop (Audit A-2, S3); every other fold on demand the encoder writes in a loop is a call's hand-over or a nested loop's entry or back edge, and makes the loop a predicate loop (record 0071 item 8 "Loops"; Audit CL, B1). What the lint does not see is Silicon's, and stays with `viper_mutate.py`: that a holder is not overwritten between its unit and the loop's rows, that the rows of a fold on demand hold, and that its presence at an entry or a back edge is there.
+- **D7: a hand-over of a block site inside a loop** (record 0071 item 8 "Loops" and "Not built"; the re-read of Audit CL, SF1). A call inside a loop (its condition, body or step, at any depth) whose callee's `requires` holds a block site whose closure covers a list leaf of a parameter (`cerastes_owns_block(s)` for a `struct stack` that owns a list through `head`) is refused by `list_site_handover_in_loop` in `check.cpp`, called from the call rules of `check_program`; the message names the callee and record 0071 item 8, and the checker counts loops with `loop_depth_`. The reason is the lowering's: the fold on demand of that hand-over stands over the loaded leaf `s->head`, and the lint admits a fold on demand in a loop only over a bare variable the loop holds or declares (a `return`'s rows stand in its landing, outside every loop). The instance is identified positively (`list_leaf_root` of a `contract_instances` site of the `requires`, rooted at a `Formal`); a callee whose list instances are over bare parameters (`consume(n)`) is not refused, and the same call outside a loop verifies. Home M8; tests `own_list_reject_loop_site_handover.c` and its `_for`, `_node` and `_after_inner` variants.
+- **The lint's loop rule** (record 0071 item 14, "As built (session 2)"; `lint_list_loops`, `is_predicate_loop`, `lint_predicate_loops` of `scripts/lint_viper.py`). Inside a loop, a guarded inserted `unfold`, a written `fold` and a written `unfold` of `v` are admitted only when the innermost loop's invariant holds `v`'s unit, or when the method declares `v` and every other mention of it is inside the loop's braces (`body_local_of`: an allocating loop's own node, whose names the encoder makes unique). A fold on demand is admitted in a loop only over a bare variable the innermost loop holds or declares (the back edge, a call's hand-over of a holder or of a node the body declares). A `return`'s fold on demand stands in its landing, outside every loop, so it makes no loop a predicate loop (Audit A-2, S3; the exception for a `return`'s tail went with S12); every other fold on demand the encoder writes in a loop is a call's hand-over or a nested loop's entry or back edge, and makes the loop a predicate loop (record 0071 item 8 "Loops"; Audit CL, B1). What the lint does not see is Silicon's, and stays with `viper_mutate.py`: that a holder is not overwritten between its unit and the loop's rows, that the rows of a fold on demand hold, and that its presence at an entry or a back edge is there. **Landings** (record 0038, 9a; `lint_return_landings`): no `goto l_end` stands in a `while`; the labels `l_ret__1..n` stand at the method's level after one `goto l_end`, each with its one `goto` inside a `while`, in order; a landing ends in `goto l_end`, holds only a `return`'s statement kinds (no `while`, call, store, `inhale`, written `unfold`, label or `goto`) and has one C position; every rule that reads the rows before a `goto l_end` reads a landing as its own `return`'s tail.
 
 **M4.5f5 Part C: nodes on any cycle of the owning graph (record 0073 items 1 to 3 and 11, session 3; reader half).**
 - *The node test* (`Encoder::edg_node`): on the front end's field lists, `S` is a node when `S` is reachable from itself through `owning` pointer
