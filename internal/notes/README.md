@@ -20,6 +20,7 @@ to the handoff.
 | `m4.6.md`, `m4.7.md` | M4.6 Chars and strings (rewritten at its planning, 2026-12-15: the facts behind its plan), M4.7 Function pointers (its planned parts closed on 2026-12-23; the input of its sessions 6 and 7, and how it is built, by session; written at its planning: the facts behind its plan; the full reports in `internal/pending/m4.7/planning/`) |
 | `s10.md` | S10 Security evaluation |
 | `m4.8.md` | M4.8 C parity close-out: its full list of internal errors, false alarms and deferred forms |
+| `m4.8-triage.md` | the triage of `m4.8.md` (2026-12-24, by reading only): each entry done, M4.8, M8, S9 or the owner's to say; what to run again; read it first when M4.8 is planned |
 | `m5.md`, `m6-m7.md` | M5.0, M5 (the session designs of 2026-10-20), M6, M7 |
 | `m5b.md` | M5b The EDG fork and the pin move (written at its planning, 2026-12-22: the facts behind its plan; its sessions add what upstream changed for cerastes and what the pin move changes) |
 | `m8.md` | M8: the known entries, the forms deferred from M4.5e2, M4.5e3 and M4.5e4 (moved by decision 2), known gaps |
