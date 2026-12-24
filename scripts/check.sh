@@ -152,7 +152,10 @@ step "vir self-test"
 # The case count is pinned twice: the tool must state at least VIR_CASES_MIN cases (a smaller
 # set must not pass), and the harness must pass exactly the number it stated (a case lost on
 # the way, or a file that is not run, must not pass either).
+# The rejection cases are checked inside the tool and leave no file, so the number it states is
+# pinned from below too: a dropped rejection case must not pass.
 VIR_CASES_MIN=5176
+VIR_REJECTIONS_MIN=1586
 rm -rf build/vir-selftest
 mkdir -p build/vir-selftest
 vir_out="$(build/cerastes-vir-selftest build/vir-selftest)"
@@ -160,6 +163,11 @@ printf '%s\n' "$vir_out"
 vir_cases="$(printf '%s\n' "$vir_out" | sed -n 's/^cerastes-vir-selftest: \([0-9][0-9]*\) lowering cases written to .*, 0 problems$/\1/p')"
 if [[ ! "$vir_cases" =~ ^[0-9]+$ ]] || (( vir_cases < VIR_CASES_MIN )); then
   echo "check.sh: the VIR self-test stated ${vir_cases:-no number of} cases; at least $VIR_CASES_MIN are expected" >&2
+  exit 1
+fi
+vir_rejections="$(printf '%s\n' "$vir_out" | sed -n 's/^cerastes-vir-selftest: [0-9][0-9]* lowering cases written to .*, \([1-9][0-9]*\) rejection cases checked, 0 problems$/\1/p')"
+if [[ ! "$vir_rejections" =~ ^[0-9]+$ ]] || (( vir_rejections < VIR_REJECTIONS_MIN )); then
+  echo "check.sh: the VIR self-test stated ${vir_rejections:-no number of} rejection cases; at least $VIR_REJECTIONS_MIN are expected" >&2
   exit 1
 fi
 # a part runs its share of the cases (the same harness and lint; the shares partition the cases)

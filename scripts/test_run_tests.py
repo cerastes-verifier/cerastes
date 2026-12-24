@@ -4310,6 +4310,10 @@ EVASIONS = ("||", "; true", ";true", "set +e", "continue-on-error", "if:")
 # pin was added, 1493 with M4.5c2b's selftest_cases16.inc, 2448 with M4.5e1e1's); the pin only goes up.
 VIR_CASES_FLOOR = 2448
 
+# The fewest rejection cases VIR_REJECTIONS_MIN may be pinned to (1571 when the pin was added);
+# the pin only goes up.
+VIR_REJECTIONS_FLOOR = 1571
+
 # Decision 0016 item 14: check.sh reads its tier from CERASTES_CHECK_BASE once, into pr_base, and
 # these are the only active lines (stripped) that may name either; the final lines print "all
 # green" only when pr_base is empty, so a PR-tier run never reads as the full check.
@@ -4520,6 +4524,36 @@ def check_sh_problems(text):
         if not (len(rest) >= 3 and rest[0].startswith('echo "check.sh: ') and rest[0].endswith(">&2")
                 and rest[1] == "exit 1" and rest[2] == "fi"):
             problems.append("the VIR case-count check must print to stderr, `exit 1` and end with `fi`")
+    # the rejection cases leave no file: the number the tool states is pinned from below too, read from the whole line (another
+    # form of the line gives no number), and checked right after the case count, so that no condition stands between them
+    rej_count = index(r"^vir_rejections=\"\$\(printf '%s\\n' \"\$vir_out\" \| sed -n "
+                      r"'s/\^cerastes-vir-selftest: \[0-9\]\[0-9\]\* lowering cases written to \.\*, "
+                      r"\\\(\[1-9\]\[0-9\]\*\\\) rejection cases checked, 0 problems\$/\\1/p'\)\"$",
+                      "the reading of the VIR rejection count")
+    rej_min = index(r"^VIR_REJECTIONS_MIN=\d+$", "the floor of the VIR rejection count")
+    if rej_min is not None:
+        floor = int(re.search(r"=(\d+)", lines[rej_min]).group(1))
+        if floor < VIR_REJECTIONS_FLOOR:
+            problems.append(f"VIR_REJECTIONS_MIN is {floor}, below the {VIR_REJECTIONS_FLOOR} rejection cases the "
+                            "tool stated when it was pinned (raise it with the tool, never lower it)")
+    rej_check = None
+    for i, l in enumerate(lines):
+        if l == 'if [[ ! "$vir_rejections" =~ ^[0-9]+$ ]] || (( vir_rejections < VIR_REJECTIONS_MIN )); then':
+            rej_check = i
+    if rej_check is None:
+        problems.append("no active line checks the VIR rejection count against VIR_REJECTIONS_MIN")
+    else:
+        rest = [l.strip() for l in lines[rej_check + 1:rej_check + 8] if l.strip()]
+        if not (len(rest) >= 3 and rest[0].startswith('echo "check.sh: ') and rest[0].endswith(">&2")
+                and rest[1] == "exit 1" and rest[2] == "fi"):
+            problems.append("the VIR rejection-count check must print to stderr, `exit 1` and end with `fi`")
+    if None not in (vir_check, rej_count, rej_check, vir_run):
+        after_check = [i for i in range(vir_check + 1, len(lines)) if lines[i].strip()]
+        if not (rej_count < rej_check < vir_run and len(after_check) > 3 and after_check[3] == rej_count):
+            problems.append("the VIR rejection count must be read right after the case-count check, then checked, before "
+                            "the cases run")
+    if None not in (rej_min, vir_gen) and not rej_min < vir_gen:
+        problems.append("VIR_REJECTIONS_MIN must be set before the VIR self-test runs")
     steps = (vir_rm, vir_mkdir, vir_min, vir_gen, vir_print, vir_count, vir_check, vir_run, vir_lint)
     if None not in steps + (tests, oracle):
         if not tests < vir_rm < vir_mkdir < vir_gen < vir_print < vir_count < vir_check < vir_run \
@@ -4628,6 +4662,7 @@ step "viper lint"
 python3 scripts/lint_viper.py
 step "vir self-test"
 VIR_CASES_MIN=2448
+VIR_REJECTIONS_MIN=1571
 rm -rf build/vir-selftest
 mkdir -p build/vir-selftest
 vir_out="$(build/cerastes-vir-selftest build/vir-selftest)"
@@ -4635,6 +4670,11 @@ printf '%s\\n' "$vir_out"
 vir_cases="$(printf '%s\\n' "$vir_out" | sed -n 's/^cerastes-vir-selftest: \\([0-9][0-9]*\\) lowering cases written to .*, 0 problems$/\\1/p')"
 if [[ ! "$vir_cases" =~ ^[0-9]+$ ]] || (( vir_cases < VIR_CASES_MIN )); then
   echo "check.sh: the VIR self-test stated too few cases" >&2
+  exit 1
+fi
+vir_rejections="$(printf '%s\\n' "$vir_out" | sed -n 's/^cerastes-vir-selftest: [0-9][0-9]* lowering cases written to .*, \\([1-9][0-9]*\\) rejection cases checked, 0 problems$/\\1/p')"
+if [[ ! "$vir_rejections" =~ ^[0-9]+$ ]] || (( vir_rejections < VIR_REJECTIONS_MIN )); then
+  echo "check.sh: the VIR self-test stated too few rejection cases" >&2
   exit 1
 fi
 python3 scripts/run_tests.py --pr-base="$pr_base" --expect-passed "$vir_cases" build/vir-selftest
@@ -4927,6 +4967,7 @@ jobs:
         out["vir steps before the tests"] = self.SH.replace(block, "").replace(tests, block + tests)
         out["vir steps after the oracle"] = self.SH.replace(block, "").replace(oracle, oracle + block)
         out.update(self.vir_count_pin_mutations())
+        out.update(self.vir_rejection_pin_mutations())
         out["lint with a path"] = self.SH.replace(lint, "python3 scripts/lint_viper.py tests/viper-smoke\n")
         out["lint before the tests"] = self.SH.replace(lint, "").replace(tests, lint + tests)
         out["lint after the oracle"] = self.SH.replace(lint, "").replace(oracle, oracle + lint)
@@ -4960,14 +5001,14 @@ jobs:
             "count line removed": self.SH.replace(count, ""),
             "count line commented out": self.SH.replace(count, "# " + count),
             "count read from another pattern": self.SH.replace(
-                "lowering cases written", "cases written"),
+                count, count.replace("lowering cases written", "cases written")),
             "count check removed": self.SH.replace(check + body, ""),
             "count check commented out": self.SH.replace(check, "# " + check),
             "count check with the wrong comparison": self.SH.replace(
                 "vir_cases < VIR_CASES_MIN", "vir_cases > VIR_CASES_MIN"),
             "count check that only warns": self.SH.replace(body, '  echo "check.sh: few" >&2\nfi\n'),
-            "count check that exits 0": self.SH.replace("  exit 1\nfi\n", "  exit 0\nfi\n"),
-            "count check that prints nowhere": self.SH.replace(" >&2\n  exit 1", "\n  exit 1"),
+            "count check that exits 0": self.SH.replace(check + body, check + body.replace("exit 1", "exit 0")),
+            "count check that prints nowhere": self.SH.replace(check + body, check + body.replace(" >&2", "")),
             "count check after the run": self.SH.replace(check + body, "").replace(
                 "python3 scripts/lint_viper.py build/vir-selftest/*.vpr\n",
                 check + body + "python3 scripts/lint_viper.py build/vir-selftest/*.vpr\n"),
@@ -4975,6 +5016,44 @@ jobs:
                 count, check + body + count),
         }
         return out
+
+    def vir_rejection_pin_mutations(self):
+        """Ways to weaken the pin of the VIR self-test's rejection count, which no file of the tool's carries."""
+        floor = "VIR_REJECTIONS_MIN=1571\n"
+        count = next(l + "\n" for l in self.SH.split("\n") if l.startswith("vir_rejections="))
+        check = 'if [[ ! "$vir_rejections" =~ ^[0-9]+$ ]] || (( vir_rejections < VIR_REJECTIONS_MIN )); then\n'
+        body = '  echo "check.sh: the VIR self-test stated too few rejection cases" >&2\n  exit 1\nfi\n'
+        run = 'python3 scripts/run_tests.py --pr-base="$pr_base" --expect-passed "$vir_cases" build/vir-selftest\n'
+        first = next(l + "\n" for l in self.SH.split("\n") if l.startswith("vir_cases="))
+        return {
+            "rejection floor lowered": self.SH.replace(floor, "VIR_REJECTIONS_MIN=1570\n"),
+            "rejection floor zero": self.SH.replace(floor, "VIR_REJECTIONS_MIN=0\n"),
+            "rejection floor removed": self.SH.replace(floor, ""),
+            "rejection floor commented out": self.SH.replace(floor, "# " + floor),
+            "rejection floor not a number": self.SH.replace(floor, "VIR_REJECTIONS_MIN=$vir_rejections\n"),
+            "rejection floor after the generation": self.SH.replace(floor, "").replace(run, floor + run),
+            "rejection count line removed": self.SH.replace(count, ""),
+            "rejection count line commented out": self.SH.replace(count, "# " + count),
+            "rejection count read from any line": self.SH.replace(count, count.replace(
+                "'s/^cerastes-vir-selftest: [0-9][0-9]* lowering cases written to .*, ", "'s/.*, ")),
+            "rejection count read from a line with problems": self.SH.replace(count, count.replace(", 0 problems$", ".*")),
+            "rejection count is the case count": self.SH.replace(count, 'vir_rejections="$vir_cases"\n'),
+            "rejection check removed": self.SH.replace(check + body, ""),
+            "rejection check commented out": self.SH.replace(check, "# " + check),
+            "rejection check turned round": self.SH.replace(
+                "vir_rejections < VIR_REJECTIONS_MIN", "vir_rejections > VIR_REJECTIONS_MIN"),
+            "rejection check that accepts no number": self.SH.replace(check, check.replace(
+                '! "$vir_rejections" =~ ^[0-9]+$ ]] || ((', '"$vir_rejections" =~ ^[0-9]+$ ]] && ((')),
+            "rejection check that only warns": self.SH.replace(body, '  echo "check.sh: few" >&2\nfi\n'),
+            "rejection check that exits 0": self.SH.replace(body, body.replace("exit 1", "exit 0")),
+            "rejection check that prints nowhere": self.SH.replace(body, body.replace(" >&2", "")),
+            "rejection check after the run": self.SH.replace(check + body, "").replace(run, run + check + body),
+            "rejection check before its count is read": self.SH.replace(check + body, "").replace(count, check + body + count),
+            "rejection check before the case count": self.SH.replace(count + check + body, "").replace(
+                first, count + check + body + first),
+            "rejection check under a condition": self.SH.replace(
+                count + check + body, 'if [[ -z "$part" ]]; then\n' + count + check + body + "fi\n"),
+        }
 
     def test_the_edg_tree_lines_sit_between_the_right_neighbours(self):
         lines = [l for l in active_lines(self.SH) if l.strip()]

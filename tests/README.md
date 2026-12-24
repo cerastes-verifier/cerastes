@@ -1017,7 +1017,8 @@ whose rule the rejected construct would extend.
 **Pinning the size of a generated directory.** `python3 scripts/run_tests.py --expect-passed N
 <dir>` fails unless exactly `N` tests passed and none failed. `scripts/check.sh` uses it for the
 cases that `build/cerastes-vir-selftest` generates (`N` is the count the tool prints, which must
-be at least `VIR_CASES_MIN`), so a smaller set of cases, or a file that is not run, cannot pass.
+be at least `VIR_CASES_MIN`), so a smaller set of cases, or a file that is not run, cannot pass. The tool's
+rejection cases leave no file; the number of them it states must be at least `VIR_REJECTIONS_MIN`.
 
 **What counts as Silicon's verdict.** The harness (and the driver, which must agree with it, see
 `ClassifySiliconAgreementTests`) accepts Silicon's output only as the banner, exactly one verdict

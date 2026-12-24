@@ -312,14 +312,20 @@ sys.exit(0)
     # a stub writes down its command line and, when it is set, the environment variable the harness self-test stage exports
     STUB_SH = '#!/usr/bin/env bash\necho "${0#"$PWD"/}${*:+ $*}${CERASTES_REQUIRE_E2E:+ [E2E=$CERASTES_REQUIRE_E2E]}" >> "$SANDBOX_LOG"\n'
     STUB_VIR = ('#!/usr/bin/env bash\necho "build/cerastes-vir-selftest $*${{CERASTES_REQUIRE_E2E:+ [E2E=$CERASTES_REQUIRE_E2E]}}" >> "$SANDBOX_LOG"\n'
-                'echo "cerastes-vir-selftest: {cases} lowering cases written to $1, 12 rejection cases checked, 0 problems"\n')
+                'echo "{line}"\n')
+    STUB_LINE = "cerastes-vir-selftest: {cases} lowering cases written to $1, {rejections} rejection cases checked, 0 problems"
 
     @staticmethod
     def vir_floor(text):
         return int(re.search(r"^VIR_CASES_MIN=(\d+)$", text, re.M).group(1))
 
-    def run_check(self, text, part=None, long_tier=None, base=None, extra=None):
-        """Run check.sh (the text given) in a sandbox; (exit status, stdout, the commands it ran, in order)."""
+    @staticmethod
+    def vir_rejection_floor(text):
+        return int(re.search(r"^VIR_REJECTIONS_MIN=(\d+)$", text, re.M).group(1))
+
+    def run_check(self, text, part=None, long_tier=None, base=None, extra=None, vir_line=None):
+        """Run check.sh (the text given) in a sandbox; (exit status, stdout, the commands it ran, in order).  `vir_line` is what the
+        stub VIR self-test prints (by default a line that states 3 cases and 3 rejection cases more than check.sh's floors)."""
         with tempfile.TemporaryDirectory() as d:
             t = Path(d)
             (t / "scripts").mkdir()
@@ -333,7 +339,8 @@ sys.exit(0)
             (t / "bin" / "python3").write_text(self.STUB_PYTHON.format(python=sys.executable), encoding="utf-8")
             (t / "bin" / "shellcheck").write_text(self.STUB_SH, encoding="utf-8")
             (t / "build" / "cerastes-vir-selftest").write_text(
-                self.STUB_VIR.format(cases=self.vir_floor(text) + 3), encoding="utf-8")
+                self.STUB_VIR.format(line=vir_line if vir_line is not None else self.STUB_LINE.format(
+                    cases=self.vir_floor(text) + 3, rejections=self.vir_rejection_floor(text) + 3)), encoding="utf-8")
             for f in ((t / "bin" / "python3"), (t / "bin" / "shellcheck"), (t / "build" / "cerastes-vir-selftest"),
                       (t / "scripts" / "check.sh")):
                 f.chmod(0o755)
@@ -409,6 +416,40 @@ sys.exit(0)
         # mark, and otherwise it is taken off, so that runs that differ in it (the parts that skip the stage) compare
         commands = [c for c in run[2] if not c.startswith(("python3 scripts/check_parts.py runs ", "python3 scripts/check_parts.py validate "))]
         return commands if environment else [re.sub(r" \[E2E=1\]$", "", c) for c in commands]
+
+    def test_both_vir_counts_have_a_floor_in_every_part(self):
+        # the cases are generated in every part, so every part checks both numbers, before it runs a case; a line of another
+        # form states no number
+        cases, rejections = self.vir_floor(self.text), self.vir_rejection_floor(self.text)
+        line = self.STUB_LINE.format
+        good = line(cases=cases, rejections=rejections)
+        red = (
+            ("one case short", line(cases=cases - 1, rejections=rejections), "cases"),
+            ("one rejection case short", line(cases=cases, rejections=rejections - 1), "rejection cases"),
+            ("no rejection count", f"cerastes-vir-selftest: {cases} lowering cases written to $1, 0 problems", "rejection cases"),
+            ("another word", good.replace("rejection cases checked", "rejections checked"), "rejection cases"),
+            # bash reads it as octal, fails on the 9 and takes the failed comparison for "not below the floor"
+            ("a leading zero", line(cases=cases, rejections="09999"), "rejection cases"),
+            ("the count on a line of another tool",
+             f"cerastes-vir-selftest: {cases} lowering cases written to $1, 0 problems\nother: x, {rejections} rejection cases checked, "
+             "0 problems", "rejection cases"),
+            ("a problem", good.replace("0 problems", "1 problems"), "cases"),
+            ("the text checks skipped", good + "; THE TEXT CHECKS WERE SKIPPED", "cases"),
+            ("two lines", good + "\n" + good, "cases"),
+        )
+        for part in (None, "static", "tests-1-of-3", "tests-2-of-3", "tests-3-of-3", "long"):
+            long_tier = "1" if part == "long" else None
+            with self.subTest(part=part, what="at the floors"):
+                status, out, _ = self.run_check(self.text, part=part, long_tier=long_tier, vir_line=good)
+                self.assertEqual(status, 0, out)
+            for what, stated, which in red:
+                with self.subTest(part=part, what=what):
+                    status, out, commands = self.run_check(self.text, part=part, long_tier=long_tier, vir_line=stated)
+                    self.assertNotEqual(status, 0, out)
+                    self.assertNotIn("green", out)
+                    self.assertRegex(out, rf"(?m)^check\.sh: the VIR self-test stated (no number of|[0-9\n]+) {which}; at least ")
+                    self.assertEqual([c for c in commands if re.search(r"run_tests\.py .*build/vir-selftest|check_parts\.py vir ", c)],
+                                     [])
 
     def test_the_default_run_is_the_whole_check(self):
         status, out, _ = self.default
