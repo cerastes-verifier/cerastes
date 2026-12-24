@@ -101,10 +101,10 @@ otherwise:
 * every variable of the clause, original and mutant, is a parameter of the enclosing
   function (read from its signature) of a signed builtin integer type (`signed char`,
   `short`, `int`, `long`, `long long`, with an optional `signed` or `const`; not `bool`,
-  plain `char`, anything unsigned, a typedef, a pointer or a reference); the result name
-  of an `ensures` counts only if the return type is one; for a `check`, a name that the
-  body declares again (a local that may shadow the parameter) does not count; a contract
-  of a declaration without a body has no signature to read, so it is `unknown`;
+  plain `char`, anything unsigned, a typedef, a pointer or a reference), or, in a `check`, a
+  local variable of such a type (see "Typed locals" below); the result name of an `ensures`
+  counts only if the return type is one; a contract of a declaration without a body has no
+  signature to read, so it is `unknown`;
 * the clause is linear: only `+ - < <= > >= == != && || !` and parentheses, and decimal
   literals without a `u` suffix (no `*` at all, not even with a literal coefficient: `3 * x + y < 10`
   against `4 * x + y < 10` is incomparable, which a small grid may not show; no `/`, `%`, `<<`, `>>`,
@@ -142,22 +142,32 @@ contract exactly as a drop-conjunct or swap-logic mutant would leave it, one per
 `guard_swapped_requires_overflow.c` (`||` swapped to `&&` in a requires: `x + 1` evaluated for x == INT_MAX),
 `guard_changed_invariant.c` (the guard of a loop invariant changed: division by zero at entry) and
 `measure_loop_overflow_later.c` (a measure whose arithmetic overflows).  Invariants and measures are never
-bucketed; they are pinned because they are clauses too.  A weaker `check` or `assert` never evaluates an operand
-in a state where the original did not (it is judged in the state at its line, where what the original proved is
-still known), so it cannot become ill-defined; `guard_swapped_check.c` and `guard_swapped_assert.c` (`||` swapped
-to `&&`: division by zero) pin the same check for the stronger form that the bucket never accepts, as defence in
-depth.  The argument rests on these tests: a verifier that stopped checking the well-definedness of contract
-arithmetic would fail them, and the bucket would then hide the survivors.
+bucketed; they are pinned because they are clauses too.  A weaker `check` or `assert` can become ill-defined too:
+`x == 5 || y > 0 || x < 6` with the 5 changed to 6 is weaker, and it reads `y` when `x` is 5, which the original did
+not.  With an uninitialized local `y` the mutant is a wrong program, which cerastes reports:
+`guard_changed_check_uninit.c` and `guard_changed_assert_uninit.c` (twin tests/scalar/guard_kept_local.c) pin it, and
+`guard_swapped_check.c` and `guard_swapped_assert.c` (`||` swapped to `&&`: division by zero) pin the same check for the
+stronger form that the bucket never accepts, as defence in depth.  The argument rests on these tests: a
+verifier that stopped checking the well-definedness of contract arithmetic would fail them, and the bucket
+would then hide the survivors.
+
+Typed locals.  The names of a `CERASTES_CHECK(e);` or an `assert(e);` are resolved by a reader of declarations
+(`typed_clauses`) that walks the function body with its scopes and gives, at each such statement, the visible names of
+a signed builtin integer type.  tests/README.md, "Typed locals in a `check`", holds its seven rules; what it does not
+understand is `unknown`: a name in a declaration it cannot parse, a function with a directive or a macro of the file in
+it, a file that includes a header of its own.  `LocalsOracleTests` (scripts/test_mutate.py) compares each typed name
+with EDG's name lookup.
 
 A pair that cannot be evaluated (a construct the grid does not know), or whose grid is larger than
 two million points, is `unknown` too.
 `assert(e);` (the `<assert.h>` macro, decision 0015: a failing assert is a `check`) is a `check`
 clause for the bucket: a mutant inside the argument of an `assert(...);` statement is bucketed when the
-mutated argument is weaker, under exactly the rules of a `check` (every variable a signed builtin integer
-parameter of the enclosing function that the body does not declare again, linear, no `==`/`!=` flip)
+mutated argument is weaker, under exactly the rules of a `check` (every variable a visible signed builtin
+integer parameter or local of the enclosing function, linear, no `==`/`!=` flip)
 and only when the argument is pure by the rule of `is_assert_statement` (no call, `++`, `--`,
 assignment or comma).  A stronger argument is never bucketed; `static_assert` and an identifier that
-merely contains `assert` are not the macro; the statement must start a statement (after `;`, `{`, `}`, `)`,
+merely contains `assert` are not the macro, and neither is an `assert` that the file declares, defines or uses
+without `<assert.h>` or `<cassert>` (`assert_is_macro`); the statement must start a statement (after `;`, `{`, `}`, `)`,
 `:`, `else` or `do`).  A *deleted* `assert(...);` statement whose argument is pure is in the bucket too: the
 program only loses a check, so it is a correct program that a sound verifier must accept, and when it
 survives (the assertion was redundant) that is no hole in the test.  With a call the assert is not only a
@@ -209,8 +219,10 @@ import concurrent.futures
 import dataclasses
 import functools
 import itertools
+import keyword
 import os
 import re
+import shlex
 import shutil
 import sys
 import tempfile
@@ -261,12 +273,12 @@ _NUMBER_RE = re.compile(r"\.?[0-9](?:[eEpP][+-]|[A-Za-z0-9_.'])*")
 _INCLUDE_RE = re.compile(r"#[ \t]*(?:include|include_next|import)\b")
 
 
-def lex(src: str, preprocessor: bool = False) -> list[Token]:
+def lex(src: str, preprocessor: bool = False, directives: list[tuple[int, int]] | None = None) -> list[Token]:
     """Tokens of `src` without comments and preprocessor lines (a `#` line, with
     its backslash continuations, produces nothing: a macro body is never mutated).
     With `preprocessor=True` the tokens of the directive lines are produced too (not the
     `#` that starts one, and not an `#include` line): `has_caller` reads the identifiers of
-    a `#define` body with it."""
+    a `#define` body with it.  `directives`, a list, gets the (start, end) of each directive that is skipped."""
     tokens: list[Token] = []
     i, n = 0, len(src)
     line_start = True  # only whitespace seen since the last newline
@@ -293,6 +305,7 @@ def lex(src: str, preprocessor: bool = False) -> list[Token]:
             i += 1  # the directive's own tokens are lexed like any others
             line_start = False
         elif c == "#" and line_start:
+            first = i
             while i < n:  # to the end of the line, following backslash-newlines
                 j = src.find("\n", i)
                 if j < 0:
@@ -303,6 +316,8 @@ def lex(src: str, preprocessor: bool = False) -> list[Token]:
                     continue
                 i = j
                 break
+            if directives is not None:
+                directives.append((first, i))
         elif c == '"' or c == "'":
             j = i + 1
             while j < n and src[j] != c:
@@ -324,9 +339,9 @@ def lex(src: str, preprocessor: bool = False) -> list[Token]:
             line_start = False
         elif (m := _IDENT_RE.match(src, i)):
             # a string prefix (u8"..", L'x') is part of the literal
-            if m.end() < n and src[m.end()] in "\"'" and m.group() in ("u8", "u", "U", "L", "R"):
-                if m.group() == "R" and src[m.end()] == '"':
-                    raise LexError("raw string literals are not supported")
+            if src.startswith('"', m.end()) and m.group() in ("R", "u8R", "uR", "UR", "LR"):
+                raise LexError("raw string literals are not supported")
+            if m.end() < n and src[m.end()] in "\"'" and m.group() in ("u8", "u", "U", "L"):
                 i = m.end()
                 continue
             tokens.append(Token("ident", m.group(), i, m.end()))
@@ -794,7 +809,7 @@ def c_semantics_ok(tokens: list[Token]) -> bool:
 
 
 def _as_python(clause: str) -> str:
-    c = re.sub(r"(\d)[uUlL]+\b", r"\1", clause)
+    c = re.sub(r"\b(\d+)[uUlL]+\b", r"\1", clause)  # not the `l` of a variable `v1l`
     if "?" in c or "sizeof" in c or "[" in c or "->" in c or "." in re.sub(r"\d\.\d", "", c):
         raise _Unknown(clause)
     try:
@@ -885,8 +900,9 @@ _STORAGE_WORDS = {"static", "inline", "extern", "constexpr", "_Noreturn", "const
 # unknown, and so is every `*`: a literal coefficient is not monotone (`3 * x + y < 10` against
 # `4 * x + y < 10` is incomparable, which the grid may not show), so no product is modelled.
 _LINEAR_OPS = {"+", "-", "<", "<=", ">", ">=", "==", "!=", "&&", "||", "!", "(", ")"}
+# A variable of one of these names is another thing in Python: `not + 5 <= 5` is `not (5 <= 5)` there.
+_PYTHON_WORDS = frozenset(keyword.kwlist) | {"__debug__", "_cdiv", "_cmod"}
 _DECIMAL_RE = re.compile(r"^[0-9]+[lL]{0,2}$")  # no `u` suffix, no hex, no float
-_NOT_A_DECLARATION_PREFIX = {"return", "else", "do", "case", "goto", "sizeof"}
 
 
 def is_signed_builtin(words) -> bool:
@@ -902,13 +918,14 @@ class Signature:
     body_end: int  # offset after the closing brace
     returns_signed: bool
     signed_params: frozenset  # names of the parameters of a signed builtin integer type
-    body_decl_names: frozenset  # identifiers that follow another identifier in the body (`T x`)
+    params: tuple  # (name, of a signed builtin integer type, offset); of an untyped one, every name in it
+    first: int  # token indexes: the first of the declaration, and the braces of the body
+    open_i: int
+    close_i: int
 
 
 def function_signatures(src: str) -> list[Signature]:
-    """The signature of each function that has a body, and the identifiers that its body
-    may declare (a declaration `T name` can shadow a parameter in a nested block).  Read
-    once per source."""
+    """The signature of each function that has a body.  Read once per source."""
     return list(_function_signatures(src))
 
 
@@ -916,11 +933,18 @@ def function_signatures(src: str) -> list[Signature]:
 def _function_signatures(src: str) -> tuple[Signature, ...]:
     tokens = lex(src)
     pair = matching(tokens)
+    rev_pair = {close: opened for opened, close in pair.items()}
     out = []
     for o, c in function_bodies(tokens, pair):
         u = o - 1
         while u >= 0 and not (tokens[u].kind == "op" and tokens[u].text in (";", "}", "{")):
             u -= 1
+        # that `;` or `}` may stand inside a bracket: of a macro before the function (`CERASTES_LEMMA(...)`), or of the
+        # function itself (a `struct { int q; }` in its parameter list), which is then not read
+        around = [k for k in range(u + 1, o) if rev_pair.get(k, o) <= u]
+        if not all(tokens[rev_pair[k] - 1].text.startswith("CERASTES_LEMMA")
+                   or tokens[rev_pair[k] - 1].text in file_facts(src).macros for k in around):
+            continue
         v = next((k for k in range(u + 1, o)
                   if tokens[k].text == "(" and k > 0 and tokens[k - 1].kind == "ident"), None)
         if v is None:
@@ -937,17 +961,16 @@ def _function_signatures(src: str) -> tuple[Signature, ...]:
                 params.append([])
             else:
                 params[-1].append(t)
-        signed = set()
+        signed, untyped = {}, []
         for p in params:
             if len(p) >= 2 and p[-1].kind == "ident" and all(t.kind == "ident" for t in p) \
                     and is_signed_builtin([t.text for t in p[:-1]]):
-                signed.add(p[-1].text)
-        declared = {tokens[k].text for k in range(o + 1, c)
-                    if tokens[k].kind == "ident" and tokens[k - 1].kind == "ident"
-                    and tokens[k - 1].text not in _NOT_A_DECLARATION_PREFIX}
+                signed[p[-1].text] = p[-1].start
+            else:
+                untyped += [(t.text, False, t.start) for t in p if t.kind == "ident" and t.text not in _DECL_KEYWORDS]
         out.append(Signature(tokens[v - 1].text, tokens[u + 1].start, tokens[c].end,
                              is_signed_builtin(ret) and all(w.isidentifier() for w in ret),
-                             frozenset(signed), frozenset(declared)))
+                             frozenset(signed), (*untyped, *((n, True, at) for n, at in signed.items())), u + 1, o, c))
     return tuple(out)
 
 
@@ -990,6 +1013,13 @@ def declarator_indexes(tokens: list[Token], pair: dict[int, int]) -> set[int]:
 
 
 @functools.lru_cache(maxsize=4)
+def _declarators(src: str) -> frozenset:
+    """`declarator_indexes` of the tokens of `src`, read once per source."""
+    tokens = lex(src)
+    return frozenset(declarator_indexes(tokens, matching(tokens)))
+
+
+@functools.lru_cache(maxsize=4)
 def _used_names(src: str):
     """The identifiers that occur anywhere in `src` other than as the name of a function being
     declared or defined (`declarator_indexes`): in a body, a contract, a default argument, an
@@ -997,13 +1027,12 @@ def _used_names(src: str):
     the file does not lex with its directives (then everything counts as used)."""
     try:
         plain = lex(src)
-        pair = matching(plain)
+        declarators = _declarators(src)
         full = lex(src, preprocessor=True)
     except LexError:
         return None
     plain_starts = {t.start for t in plain}
     names = {t.text for t in full if t.kind == "ident" and t.start not in plain_starts}
-    declarators = declarator_indexes(plain, pair)
     names |= {t.text for k, t in enumerate(plain) if t.kind == "ident" and k not in declarators}
     return frozenset(names)
 
@@ -1027,7 +1056,7 @@ def clause_is_modelled(clause: str, allowed: frozenset) -> bool:
         return False
     for t in tokens:
         if t.kind == "ident":
-            if t.text not in allowed and t.text not in ("true", "false"):
+            if t.text not in ("true", "false") and (t.text not in allowed or t.text in _PYTHON_WORDS):
                 return False
         elif t.kind == "number":
             if not _DECIMAL_RE.match(t.text):
@@ -1074,7 +1103,8 @@ def is_safe_direction(m: "Mutant", src: str) -> bool:
     decision 0015).  Never a mutant of code, and never an `invariant` or
     a `decreases`.  Bucketed only when the grid models the clause (see the module
     docstring): every variable a signed builtin integer parameter of the enclosing function (the
-    `ensures` result only if the return type is one), a linear clause, no `==`/`!=` flip,
+    `ensures` result only if the return type is one) or, in a `check`, a visible local of such a type
+    (`typed_clauses`), a linear clause, no `==`/`!=` flip,
     and no use of the function in the file for a stronger `requires` or a weaker `ensures`.  Whether the
     mutated clause is well-defined (a dropped guard) is not asked here: see the module docstring."""
     if m.op in EFFECT_OPS:
@@ -1082,7 +1112,7 @@ def is_safe_direction(m: "Mutant", src: str) -> bool:
     if m.op == "delete-stmt":
         # an `assert(e);` deleted: the program only loses a check, which a sound verifier must
         # accept (a survivor needs no kill and no entry in the equivalence list; decision 0015)
-        return is_assert_statement(src[m.start:m.end])
+        return is_assert_statement(src[m.start:m.end]) and assert_is_macro(src)
     found = contract_clause(src, m.start)
     if found is None:
         found = assert_clause(src, m.start)  # `assert(e);` is a `check`
@@ -1092,18 +1122,22 @@ def is_safe_direction(m: "Mutant", src: str) -> bool:
         return False  # a flip of equality is `unknown`: never bucketed
     if not (found[1] <= m.start and m.end <= found[2]):
         return False  # the change reaches outside the clause (the clause is no longer the same call)
-    sig = next((s for s in _function_signatures(src) if s.decl_start <= found[1] < s.body_end), None)
-    if sig is None:
-        return False  # a contract of a bodyless declaration: no signature to read the types from
-    allowed = set(sig.signed_params)
-    if found[0] == "ENSURES" and sig.returns_signed and found[3] is not None:
-        allowed.add(found[3])
     if found[0] in ("CHECK", "ASSERT"):
-        allowed -= sig.body_decl_names  # a local of the same name may shadow the parameter
-    if found[0] in ("REQUIRES", "ENSURES") and has_caller(src, sig.name):
-        # a caller may fail the stronger precondition, or rely on the postcondition that is now
-        # weaker: the mutant must be killed by a failure at the use, or be listed
-        return False
+        typed = typed_clauses(src).get(found[1])
+        if typed is None:
+            return False  # not a statement whose names the reader of declarations knows
+        allowed = set(typed)
+    else:
+        sig = next((s for s in _function_signatures(src) if s.decl_start <= found[1] < s.body_end), None)
+        if sig is None:
+            return False  # a contract of a bodyless declaration: no signature to read the types from
+        allowed = set(sig.signed_params)
+        if found[0] == "ENSURES" and sig.returns_signed and found[3] is not None:
+            allowed.add(found[3])
+        if has_caller(src, sig.name):
+            # a caller may fail the stronger precondition, or rely on the postcondition that is now
+            # weaker: the mutant must be killed by a failure at the use, or be listed
+            return False
     clause = src[found[1]:found[2]]
     if not clause_is_modelled(clause, frozenset(allowed)):
         return False
@@ -1669,6 +1703,458 @@ def is_deletable(tokens: list[Token], first: int, semi: int) -> bool:
     if t.text in ("if", "while", "for", "switch"):
         return False
     return True
+
+
+# ---------------------------------------------------------------------------
+# Typed locals: which names of a `check` or an `assert` are signed builtin integers
+# ---------------------------------------------------------------------------
+
+# A `check` may name a local variable, so the types of the names that are visible at the statement have to be read
+# (tests/README.md, "Typed locals in a `check`", rules 1 to 7).  This is a reader of tokens, not a front end: what it
+# does not understand it refuses.  `LocalsOracleTests` in scripts/test_mutate.py compares it with EDG's name lookup.
+
+_C_HEADERS = frozenset(f"{h}.h" for h in (
+    "assert", "complex", "ctype", "errno", "fenv", "float", "inttypes", "iso646", "limits", "locale", "math", "setjmp",
+    "signal", "stdalign", "stdarg", "stdatomic", "stdbit", "stdbool", "stdckdint", "stddef", "stdint", "stdio",
+    "stdlib", "stdnoreturn", "string", "tgmath", "threads", "time", "uchar", "wchar", "wctype"))
+_KNOWN_INCLUDE_RE = re.compile(r"#[ \t]*include[ \t]*<(?P<name>[^>]*)>[ \t]*$")
+_CXX_HEADER_RE = re.compile(r"[a-z_]+")  # `<cassert>`: no suffix and no directory, so not a header of the tests
+_DEFINE_RE = re.compile(r"#[ \t]*define[ \t]+(?P<name>[A-Za-z_$][A-Za-z0-9_$]*)(?P<rest>.*)$", re.S)
+_NUMBER_BODY_RE = re.compile(r"[ \t]+[0-9]+[uUlL]*[ \t]*$")  # `#define N 10`: it cannot declare anything
+_COMMENT_RE = re.compile(r"/\*.*?\*/|//[^\n]*", re.S)
+_VERIFY_OPTIONS_LINE_RE = re.compile(r"^//\s*verify-options:(.*)$", re.M)
+# where the compilers may end a comment and `lex` does not: a backslash with blanks (or a CR) before the end of the line
+# continues a `//`, and `*\\<newline>/` ends a `/*`
+_UNSURE_COMMENT_RE = re.compile(r"\\[ \t\r\f\v]+\n|\*(?:\\[ \t\r\f\v]*\n)+/")
+_DIGRAPHS = {("%", ":"), ("<", "%"), ("<", ":")}
+_BESIDE_A_TYPE = {"const", "static", "register", "constexpr"}  # they leave the type a signed builtin one
+_TYPE_DEFINING = {"enum", "struct", "union", "class"}
+_DECLARES_A_TYPE_NAME = {"typedef", "using", "template", "class", "typename"}
+_HARMLESS_ATTRIBUTES = (["maybe_unused"], ["cerastes", "uninit"])
+# the annotations that declare nothing: as `[[cerastes::x(...)]]`, and as `CERASTES_X(...)` with and without a `;`
+_CLAUSE_ATTRIBUTES = {"check", "invariant", "decreases", "fold", "unfold"}
+_ANNOTATION_STATEMENTS = {"CERASTES_FOLD", "CERASTES_UNFOLD", "CERASTES_INVARIANT", "CERASTES_DECREASES"}
+_ANNOTATION_PREFIXES = {"CERASTES_INVARIANT", "CERASTES_DECREASES", "CERASTES_OWNING_N"}
+_ANNOTATION_WORDS = {"CERASTES_UNINIT", "CERASTES_OWNING", "CERASTES_NOT_INVALIDATING"}
+_AFTER_A_VALUE = _ASSIGN_OPS | _COMPARISONS | {"++", "--", ".", "->", "[", ",", "?", "+", "-", "/", "%", "|", "^", "||",
+                                               ">>"}  # `x` and one of these start an expression, never a declaration
+_BEFORE_A_VALUE = {"(", "*", "++", "--", "!", "~", "-", "+"}
+
+
+@dataclasses.dataclass(frozen=True)
+class FileFacts:
+    """What the directives of a file say about its names (rules 6 and 7)."""
+    readable: bool  # only known headers, no macro of the command line, no digraph, every directive understood
+    macros: frozenset  # the macros it defines, but those that stand for one decimal number
+    assert_is_macro: bool  # rule 7
+    annotations: frozenset  # the `CERASTES_X` names of the file that are the macros of <cerastes.h> (rule 7 again)
+    directives: tuple  # the offsets of the directives other than `#pragma`
+
+
+def _defines_on_command_line(src: str) -> bool:
+    """Whether a `// verify-options:` line defines a macro (`-D`, split and unquoted as run_tests.py does)."""
+    for line in _VERIFY_OPTIONS_LINE_RE.findall(src):
+        try:
+            if any(option.startswith("-D") for option in shlex.split(line)):
+                return True
+        except ValueError:
+            return True
+    return False
+
+
+@functools.lru_cache(maxsize=4)
+def file_facts(src: str) -> FileFacts:
+    unreadable = FileFacts(False, frozenset(), False, frozenset(), ())
+    spans: list[tuple[int, int]] = []
+    try:
+        tokens = lex(src, directives=spans)
+        functions = {tokens[k].text for k in _declarators(src)}
+    except LexError:
+        return unreadable
+    if _defines_on_command_line(src) or any((a.text, b.text) in _DIGRAPHS for a, b in zip(tokens, tokens[1:])) \
+            or any(t.kind == "ident" and t.text in ("import", "_Pragma") for t in tokens) \
+            or _UNSURE_COMMENT_RE.search(src):
+        return unreadable
+    macros: set[str] = set()
+    offsets: list[int] = []
+    included: dict[str, int] = {}  # the offset of the first include of each header that no `#if` precedes
+    conditional = False
+    named: set[str] = set()  # every word of a directive that is no include
+    for start, end in spans:
+        text = _COMMENT_RE.sub(" ", src[start:end].replace("\\\n", "")).strip()
+        if "/*" in text:
+            return unreadable  # a comment that runs on after the directive's line
+        word = re.match(r"#[ \t]*([a-z_]*)", text).group(1)
+        if word not in ("include", "include_next", "import"):
+            named.update(_IDENT_RE.findall(text))  # a pragma too: `#pragma pop_macro("assert")`
+        if word == "pragma":
+            continue
+        offsets.append(start)
+        if word in ("include", "include_next", "import"):
+            m = _KNOWN_INCLUDE_RE.match(text)
+            name = m.group("name") if m else ""
+            if not (name in _C_HEADERS or name == "cerastes.h" or name.startswith("vlibc/")
+                    or _CXX_HEADER_RE.fullmatch(name)):
+                return unreadable
+            if not conditional:
+                included.setdefault(name, start)
+            continue
+        conditional |= word in ("if", "ifdef", "ifndef")
+        if word == "define":
+            m = _DEFINE_RE.match(text)
+            if m is None:
+                return unreadable
+            if not _NUMBER_BODY_RE.match(m.group("rest")):
+                macros.add(m.group("name"))
+        elif not word and text != "#":
+            return unreadable
+    declared = "assert" in functions or any(b.text == "assert" and a.kind == "ident" and a.text not in ("else", "do")
+                                            for a, b in zip(tokens, tokens[1:]))  # `void assert(int);`, in a block too
+
+    def macro_of(name, *headers) -> bool:
+        """After the include every `name(` is the macro; before it, or when an `#if` may drop the include or another
+        directive names the macro, it may be a function of the file."""
+        since = min((included[h] for h in headers if h in included), default=None)
+        return since is not None and name not in named \
+            and all(t.start > since for t in tokens if t.kind == "ident" and t.text == name)
+
+    return FileFacts(True, frozenset(macros), macro_of("assert", "assert.h", "cassert") and not declared,
+                     frozenset(t for t in {t.text for t in tokens if t.text.startswith("CERASTES_")}
+                               if macro_of(t, "cerastes.h")), tuple(offsets))
+
+
+def assert_is_macro(src: str) -> bool:
+    """Whether `assert` in `src` is the macro of `<assert.h>` (rule 7)."""
+    return file_facts(src).assert_is_macro
+
+
+class _Unreadable(Exception):
+    """A statement that the reader of declarations does not know: nothing of the function is typed."""
+
+
+@dataclasses.dataclass(frozen=True)
+class _Name:
+    typed: bool  # of a signed builtin integer type
+    offset: int  # of the name in its declaration
+
+
+class _DeclarationReader:
+    """Walks one function body, tokens[open_i..close_i], with the names that are visible at each statement.
+    `clauses` maps the offset of the argument of each `CERASTES_CHECK(e);` and `assert(e);` statement it reaches to
+    the names that are typed there (rules 1 to 5)."""
+
+    def __init__(self, tokens, pair, open_i, close_i, params: dict[str, _Name], functions, facts: FileFacts):
+        self.tokens = tokens
+        self.pair = pair
+        self.functions = functions
+        self.facts = facts
+        self.unknown: set[str] = set()  # names of a declaration that is not understood
+        self.found: dict[int, dict[str, _Name]] = {}
+        self.definitions = [k for k in range(open_i + 1, close_i) if self.defines_a_type(k)]
+        for k in self.definitions:  # its enumerators and members, wherever the definition stands
+            self.refuse(k, self.brace_after(k))
+        self.block(open_i + 1, close_i, dict(params), set(params))
+        self.clauses = {offset: {n: v.offset for n, v in names.items() if v.typed and n not in self.unknown}
+                        for offset, names in self.found.items()}
+
+    # -- tokens -----------------------------------------------------------------------------------------
+
+    def op(self, i, *texts) -> bool:
+        return i < len(self.tokens) and self.tokens[i].kind == "op" and self.tokens[i].text in texts
+
+    def word(self, i, *texts) -> bool:
+        return i < len(self.tokens) and self.tokens[i].kind == "ident" and (not texts or self.tokens[i].text in texts)
+
+    def after(self, i) -> int:
+        """The index after token `i`, or after its closing bracket."""
+        return self.pair[i] + 1 if self.op(i, *_OPEN) else i + 1
+
+    def refuse(self, lo, hi):
+        """No name of tokens[lo..hi) is known in this function."""
+        self.unknown |= {t.text for t in self.tokens[lo:hi] if t.kind == "ident"} - _DECL_KEYWORDS
+
+    def brace_after(self, k) -> int:
+        while not self.op(k, "{"):
+            k = self.after(k)
+        return self.pair[k] + 1
+
+    def defines_a_type(self, k) -> bool:
+        """Whether token `k` is an `enum`, `struct`, `union` or `class` that is followed by its members."""
+        if not self.word(k, *_TYPE_DEFINING):
+            return False
+        bases = False
+        k += 1
+        while self.word(k) or self.op(k, ":", "::", "[", "(") or (bases and self.op(k, ",", "<", ">")):
+            bases |= self.op(k, ":")
+            k = self.after(k)
+        return self.op(k, "{")
+
+    def has_definition(self, lo, hi) -> bool:
+        return any(lo <= k < hi for k in self.definitions)
+
+    def statement_end(self, i, end) -> int:
+        """Index of the `;` of the statement that starts at token `i`."""
+        while i < end:
+            if self.op(i, ";"):
+                return i
+            i = self.after(i)
+        raise _Unreadable("a statement without a `;`")
+
+    # -- statements -------------------------------------------------------------------------------------
+
+    def block(self, i, end, names, here):
+        """The statements tokens[i..end) of one scope; `names` are visible, `here` the ones this scope declares."""
+        while i < end:
+            i = self.statement(i, end, names, here)
+
+    def branch(self, i, end, names) -> int:
+        """The statement that a head, `else` or `do` governs."""
+        if i >= end:
+            raise _Unreadable("a head without a statement")
+        return self.statement(i, end, dict(names), set(), is_branch=True)
+
+    def statement(self, i, end, names, here, is_branch=False) -> int:
+        """Reads the statement at token `i`; returns the index after it."""
+        plain = True  # no attribute that may change the type of what is declared
+        while i < end:
+            if self.op(i, "[") and self.op(i + 1, "["):
+                words = [t.text for t in self.tokens[i:self.pair[i]] if t.kind == "ident"]
+                clause = words[:1] == ["cerastes"] and words[1:2] and words[1] in _CLAUSE_ATTRIBUTES
+                # `[[cerastes::ghost(int g = x)]];` declares g
+                if not clause or any("ghost" in w for w in words):
+                    self.refuse(i, self.pair[i])
+                plain &= words in _HARMLESS_ATTRIBUTES
+                i = self.after(i)
+            elif self.word(i) and self.tokens[i].text.startswith("CERASTES_"):
+                if self.op(i + 1, "("):
+                    close = self.pair[i + 1]
+                    if self.op(close + 1, ";"):
+                        self.annotation(i, close, names, here, is_branch)
+                        return close + 2
+                    if not self.word(i, *_ANNOTATION_PREFIXES):  # `CERASTES_LEMMA(int g = x)` declares g
+                        raise _Unreadable(f"`{self.tokens[i].text}(...)` without a `;`")
+                    i = close + 1  # the annotations before a loop
+                    plain = False
+                elif self.word(i, *_ANNOTATION_WORDS):
+                    plain &= self.word(i, "CERASTES_UNINIT")
+                    i += 1
+                else:
+                    raise _Unreadable(f"`{self.tokens[i].text}`")
+            elif (j := skip_labels(self.tokens, self.pair, i, end)) != i:
+                i = j
+            else:
+                break
+        if i >= end:
+            return i
+        if self.op(i, "{"):
+            self.block(i + 1, self.pair[i], dict(names), set())
+            return self.pair[i] + 1
+        if self.op(i, ";"):
+            return i + 1
+        if self.word(i, "if", "while", "switch", "for"):
+            return self.head(i, end, names)
+        if self.word(i, "do"):
+            i = self.branch(i + 1, end, names)
+            if not (i < end and self.word(i, "while") and self.op(i + 1, "(") and self.op(self.after(i + 1), ";")):
+                raise _Unreadable("a `do` without its `while`")
+            return self.after(i + 1) + 1
+        semi = self.statement_end(i, end)
+        if self.has_definition(i, semi):
+            self.refuse(i, semi)
+        elif self.word(i, "return", "break", "continue", "goto", "static_assert", "_Static_assert"):
+            pass
+        elif self.facts.assert_is_macro and self.word(i, "assert") and self.op(i + 1, "(") \
+                and self.after(i + 1) == semi:
+            self.found[self.tokens[i + 1].end] = dict(names)
+        else:
+            self.simple(i, semi, names, here, is_branch, plain)
+        return semi + 1
+
+    def annotation(self, i, close, names, here, is_branch):
+        """`CERASTES_X(...);`: a check, a ghost statement, or an annotation that declares nothing."""
+        if self.word(i, "CERASTES_CHECK"):
+            self.found[self.tokens[i + 1].end] = dict(names)
+        elif self.word(i, "CERASTES_GHOST"):
+            lo = i + 2
+            if any(self.op(k, ";") for k in range(lo, close)) or lo == close:
+                raise _Unreadable("a ghost statement that is not one declaration or expression")
+            self.simple(lo, close, names, here, is_branch, plain=True)
+        elif not self.word(i, *_ANNOTATION_STATEMENTS):
+            raise _Unreadable(f"`{self.tokens[i].text}(...);`")
+
+    def head(self, i, end, names) -> int:
+        """An `if`, `while`, `switch` or `for` with the statement it governs (and its `else`)."""
+        is_if = self.word(i, "if")
+        o = i + 2 if is_if and self.word(i + 1, "constexpr") else i + 1
+        if not self.op(o, "("):
+            raise _Unreadable("a head without a `(`")
+        close = self.pair[o]
+        names = dict(names)
+        parts, start, k = [], o + 1, o + 1
+        while k < close:
+            if self.op(k, ";"):
+                parts.append((start, k))
+                start = k + 1
+            k = self.after(k)
+        parts.append((start, close))
+        if self.has_definition(o, close):
+            self.refuse(o, close)
+        elif self.word(i, "for") and len(parts) == 3:
+            (lo, hi), condition, _step = parts
+            if lo < hi:
+                self.simple(lo, hi, names, set(), is_branch=False, plain=True)
+            if self.may_declare(*condition):
+                self.refuse(*condition)
+        elif len(parts) > 1 or self.word(i, "for") or self.may_declare(o + 1, close):
+            self.refuse(o, close)  # `if (T x = e; c)`, `for (T x : r)`, `while (T x = e)`
+        i = self.branch(close + 1, end, names)
+        if is_if and i < end and self.word(i, "else"):
+            i = self.branch(i + 1, end, names)
+        return i
+
+    def may_declare(self, lo, hi) -> bool:
+        """Whether the condition tokens[lo..hi) may be a declaration: every one has its `= e` or `{e}` at the top level
+        (`T x = e`, `T(x) = e`, `ns::T x{e}`).  An assignment looks alike and is taken for one."""
+        while lo < hi:
+            if self.op(lo, "=", "{"):
+                return True
+            lo = self.after(lo)
+        return False
+
+    # -- declarations and expressions -------------------------------------------------------------------
+
+    def simple(self, i, end, names, here, is_branch, plain):
+        """The declaration or expression statement tokens[i..end) (without its `;`)."""
+        if any(self.op(k, "[") and self.op(k + 1, "[") for k in range(i, end)):
+            self.refuse(i, end)  # `T [[attribute]] x`, `int x [[attribute]]`
+            return
+        if self.op(i, *_BEFORE_A_VALUE) or self.tokens[i].kind in ("number", "char", "string"):
+            return
+        if self.op(i, "::") or self.word(i, *_DECLARES_A_TYPE_NAME):
+            self.refuse(i, end)
+            return
+        if not self.word(i) or self.word(i, *_COMPOUND_KEYWORDS, "asm", "__asm__", "__asm"):
+            raise _Unreadable(f"a statement that starts with `{self.tokens[i].text}`")
+        if i + 1 == end:
+            return  # `x;`
+        if self.word(i, *_DECL_KEYWORDS) or self.word(i + 1) or self.op(i + 1, "*", "&", "&&"):
+            if is_branch:
+                self.refuse(i, end)  # C++ gives `if (c) int y = 1;` a scope of its own
+            else:
+                self.declaration(i, end, names, here, plain)
+        elif self.op(i + 1, "("):
+            close = self.pair[i + 1]
+            if close + 1 == end:  # `f(x);` is a call, `T(x);` declares x
+                if self.tokens[i].text not in self.functions:
+                    inner = {t.text for t in self.tokens[i + 2:close] if t.kind == "ident"}
+                    self.unknown |= inner - _DECL_KEYWORDS - here
+            elif not self.op(close + 1, ".", "->"):
+                self.refuse(i, end)  # `typeof(e) x = 1`, `T(x), y`, `T(x) = 1`
+        elif self.op(i + 1, "::", "<", "{"):
+            self.refuse(i, end)  # `ns::T x`, `W<int> x`
+        elif not self.op(i + 1, *_AFTER_A_VALUE):
+            raise _Unreadable(f"`{self.tokens[i].text} {self.tokens[i + 1].text}`")
+
+    def declaration(self, i, end, names, here, plain):
+        """`T a = e, *b, c[2];`: each declarator that is just a name is declared with T."""
+        k = i
+        while k < end and self.word(k):
+            k += 1
+        words = [t for t in self.tokens[i:k] if t.text != "CERASTES_UNINIT"]
+        if k < end and self.op(k, "(", "<", "::"):
+            self.refuse(i, end)  # a function, `int x(3)`, `typeof(e) x`, `const W<int> x`, `const ns::T x`
+            return
+        # `T *p`, `auto [a, b]`
+        more_than_a_name = k < end and (self.op(k, "*", "&", "&&")
+                                        or self.op(k, "[") and words and words[-1].text in _DECL_KEYWORDS)
+        if not more_than_a_name:
+            if len(words) < 2 or words[-1].text in _DECL_KEYWORDS or not (k == end or self.op(k, "=", ",", "{", "[")):
+                raise _Unreadable("a declaration without a plain name")
+            name = words.pop()
+        spec = [t.text for t in words]
+        self.unknown |= set(spec) - _DECL_KEYWORDS  # `struct S x`, `T x`, and the x of `int x UNUSED`
+        typed = plain and is_signed_builtin([w for w in spec if w not in _BESIDE_A_TYPE])
+        if more_than_a_name:
+            k = self.declarator(k, end)
+        else:
+            self.declare(names, here, name, typed and not self.op(k, "["))
+        while True:
+            inner_comma = False
+            while k < end and not self.op(k, ","):
+                inner_comma |= self.op(k, "?", "<")  # `c ? a++, x = 1 : 2`, `W<1, x, 2>::v`
+                k = self.after(k)
+            if k >= end:
+                return
+            if inner_comma:
+                self.refuse(k, end)
+                return
+            k += 1
+            if self.word(k) and self.tokens[k].text not in _DECL_KEYWORDS \
+                    and (k + 1 >= end or self.op(k + 1, "=", ",", "{")):
+                self.declare(names, here, self.tokens[k], typed)
+                k += 1
+            else:
+                k = self.declarator(k, end)
+
+    def declarator(self, k, end) -> int:
+        """A declarator that is more than a name (`*p`, `a[3]`, `(*f)(int)`): its names are unknown."""
+        start = k
+        while k < end and not self.op(k, "=", ","):
+            k = end if self.op(k, "<") else self.after(k)  # the commas of `W<1, x, 2>::*p` separate no declarators
+        self.refuse(start, k)
+        return k
+
+    def declare(self, names, here, token, typed):
+        if token.text in here:
+            self.unknown.add(token.text)  # twice in one scope: two branches of an `#if`, or no valid program
+        here.add(token.text)
+        names[token.text] = _Name(typed, token.start)
+
+
+def _only_functions(src: str, tokens: list[Token]) -> set[str]:
+    """The names that can only be functions: declared as one in the file, and followed by a `(` wherever they stand (a
+    `typedef`, a `using` or a tag of the same name is not).  None when the file has namespaces, whose functions may
+    share a name with a type outside."""
+    if any(t.kind == "ident" and t.text == "namespace" for t in tokens):
+        return set()
+    others = {t.text for t, nxt in zip(tokens, tokens[1:]) if t.kind == "ident" and nxt.text != "("}
+    return {tokens[k].text for k in _declarators(src)} - others
+
+
+def typed_clauses(src: str) -> dict[int, dict[str, int]]:
+    """For every `CERASTES_CHECK(e);` and `assert(e);` statement whose names the classifier can read (rules 1 to 7 of
+    tests/README.md, "Typed locals in a `check`"), keyed by the offset of its argument: the visible names of a signed
+    builtin integer type, each with the offset of the name in its declaration.  A statement without a key is not
+    modelled.  Read once per source."""
+    return _typed_clauses(src)
+
+
+@functools.lru_cache(maxsize=4)
+def _typed_clauses(src: str) -> dict[int, dict[str, int]]:
+    facts = file_facts(src)
+    if not facts.readable:
+        return {}
+    tokens = lex(src)
+    pair = matching(tokens)
+    functions = _only_functions(src, tokens)
+    out: dict[int, dict[str, int]] = {}
+    for sig in _function_signatures(src):
+        span = tokens[sig.first:sig.close_i + 1]
+        if span[0].text in (">", ">>", ",") \
+                or any((a.text, b.text) == ("using", "enum") for a, b in zip(span, span[1:])):
+            continue  # the rest of a `template <int N = int{3}>`; `using enum E;` names no enumerator
+        if any(t.kind == "ident" and t.text.startswith("CERASTES_") and t.text not in facts.annotations for t in span):
+            continue  # a function or a type of the file may have the name
+        if any(sig.decl_start <= offset < sig.body_end for offset in facts.directives) \
+                or any(t.kind == "ident" and (t.text in facts.macros or t.text == "template") for t in span):
+            continue
+        params = {name: _Name(typed, offset) for name, typed, offset in sig.params}
+        try:
+            reader = _DeclarationReader(tokens, pair, sig.open_i, sig.close_i, params, functions, facts)
+        except _Unreadable:
+            continue
+        out.update(reader.clauses)
+    return out
 
 
 # ---------------------------------------------------------------------------

@@ -169,6 +169,8 @@ correctness (0013).
     deleting an `assert(…);` statement whose condition has no call, increment, assignment or comma only removes a check,
     so such a surviving mutant is in the safe-direction bucket; one with a call is not (re-audit: a callee's `ensures`
     can hold only because the callee ends the program otherwise, so deleting the call can make the program wrong).
+    From 2026-12-23 `assert` counts as the macro there only when the file includes `<assert.h>` or `<cassert>` and
+    neither declares nor defines `assert` itself (`tests/README.md`, "Typed locals in a `check`", rule 7).
 11. **Amends** 0011 items 5, 6, 7 and 10; 0012 items 3, 6, 9 and 12; 0013 items 5 and 6; 0014 items 1, 2, 3, 9 and 11
     (#546 stays suppressed: cerastes now rejects every jump past a declaration, `goto` included, item 2); and
     `internal/encoding.md` §2, §3, §7 and §8.

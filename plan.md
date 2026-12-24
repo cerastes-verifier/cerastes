@@ -301,8 +301,8 @@ concepts. Add before M5."). This session decides how such conditions are encoded
 `T` and M6's requirement contracts rest on a known reading of type traits. One session, after M4.8 and before
 M5a; its scope is planned at its own planning (`internal/notes/m5.md`).
 
-Also before M5 (owner, 2026-10-27, handoff §8 question 11): `mutate.py`'s classifier learns to read local declarations
-(typed locals), with its own audit, in M5.0 or a session of its own (`internal/notes/m5.md`).
+Also before M5 (owner, 2026-10-27, question 11): **done** (2026-12-23), `mutate.py`'s classifier reads local declarations
+(`.claude/plans/m5-0-mutate-typed-locals.md`).
 
 ---
 

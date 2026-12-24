@@ -3660,3 +3660,13 @@ program to verify through the rule): the inverse transform renumbers a self-test
 map's first column; the lint's rule says where a method's fall-through ends once it has landings; F3's twin
 keeps `*p` before the loop; the full check and the close run past the ten-hour mark by plan, with an outcome
 for a box that is not free; Merge M at the start if `main` moved; 1110 and 1111.
+
+## `mutate.py` reads typed locals (2026-12-23, a side session; the owner's question 11 of 2026-10-27)
+
+No numbers are used here: three other sessions are live and number their own. Both answers were given in the planning dialog.
+
+- **Which check closes the session?** (Fail closed either way: the change is in the mutation tooling, no `src/` file and no emitted Viper changes.) **The owner: the PR tier** (`CERASTES_CHECK_BASE` at the
+  branch point) instead of `CLAUDE.md`'s full check. An exception for this session, not a change of the rule.
+- **Which model audits it?** **The owner: Opus for all rounds** (the `soundness-auditor` file says Fable; the weekly Fable meter stood at 88%).
+- *Settled on the way, fail closed:* a file that includes a header of its own, and a function that names a macro of its file, get no typed names (two mutants of `tests/annotations/lemma_own_header.c` leave the bucket);
+  `f(x);` in a nested block makes `x` unknown unless `f` can only be a function; `assert` counts as the macro only with `<assert.h>` or `<cassert>`.

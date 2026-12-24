@@ -814,9 +814,10 @@ bucketed, and must be killed or listed. A mutant is bucketed only when all of th
 
 - every variable of the clause (original and mutant) is a parameter of the enclosing function whose declared
   type is a signed builtin integer type (`signed char`, `short`, `int`, `long`, `long long`, with an optional
-  `signed` or `const`; not `bool`, plain `char`, anything unsigned, a typedef, a pointer or a reference); the
-  result name of an `ensures` counts only if the return type is one; a `check` name that the body declares
-  again does not count; a contract of a bodyless declaration is `unknown`;
+  `signed` or `const`; not `bool`, plain `char`, anything unsigned, a typedef, a pointer or a reference), or, in a
+  `check`, a local variable of such a type ([below](#typed-locals-in-a-check)); the result name of an `ensures` counts
+  only if the return type is one; a contract of a bodyless declaration is `unknown`;
+- no variable of the clause has a name that is a word of Python (`not`, `True`), in which the grid is evaluated;
 - the clause is linear: no `*` at all (a literal coefficient is not monotone: `3 * x + y < 10` against
   `4 * x + y < 10` is incomparable), no `/`, `%`, `<<`, `>>`, bit operation, `?:`, cast, call, subscript or
   unsigned literal suffix;
@@ -832,7 +833,49 @@ bucketed, and must be killed or listed. A mutant is bucketed only when all of th
 `assert(e);` (decision 0015: a failing assert is a `check`) is a `check` clause: a mutant inside the argument
 of an `assert(...);` statement is bucketed when the argument gets weaker, under the rules above as for a `check`,
 and only when the argument is pure (no call, `++`, `--`, assignment or comma). A stronger argument is never
-bucketed. Only the macro is meant: `static_assert` and names that merely contain `assert` are not.
+bucketed. Only the macro is meant: `static_assert` and names that merely contain `assert` are not, and `assert` is the
+macro only by rule 7 below.
+
+<a id="typed-locals-in-a-check"></a>
+**Typed locals in a `check`** (owner, 2026-10-27, question 11; built 2026-12-23). For a `CERASTES_CHECK(e);` and an
+`assert(e);` the classifier reads the declarations that are visible at the statement (`typed_clauses` in
+`scripts/mutate.py`). It is a reader of tokens, not a front end, so whatever it does not understand is `unknown`:
+
+1. The reader walks the function body statement by statement, with a scope for each block, `for`, `if`, `while` and
+   `switch`. A clause counts only if the walk reached it as a statement of its own, and it sees the names that are
+   visible there (a check inside a lambda, a nested function or a statement expression is not reached).
+2. A name is typed when its innermost visible declaration is a parameter or a local of a signed builtin integer type,
+   by the list above. `const`, `static`, `register` and `constexpr` may stand beside the type, `CERASTES_UNINIT` too,
+   `[[maybe_unused]]` before the declaration, and the declaration may be a ghost one, `CERASTES_GHOST(int g = x);`. Each declarator is
+   read for itself: `int *p = &x, y = 3;` types `y` and not `p`.
+3. Never typed: `bool`, plain `char`, an unsigned type, a typedef name, `auto`, `volatile`, `extern`, `thread_local`, a
+   pointer, a reference, an array, a declaration with another attribute, and a name that is declared later, whose scope
+   has ended, or that the function does not declare (a global).
+4. A name in a declaration that the reader cannot parse is `unknown` in the whole function, wherever the clause is: a
+   structured binding, `typeof` and `decltype`, a template type, `ns::T x`, a declarator in parentheses, every name of a
+   statement or head that defines a type (`enum { x = 3 }`), every name of a condition with an `=` or a `{` at its top
+   level (`if (T x = e)`, `if (T(x) = e)`; an assignment looks alike), a declaration as a branch without braces,
+   every name of an attribute that is no clause, `[[cerastes::ghost(...)]];` among them, and of a statement with an
+   attribute after its first word (`T [[a]] x`), every name after a comma that follows a `?` or a `<` in an initializer
+   (`int a = c ? b++, x = 4 : 2;` declares no `x`) or in a declarator (`W<1, x>::*p`), and a name declared twice in one scope.
+5. `T(x);` may declare `x`. The names in the parentheses are `unknown` in the whole function unless `T` can only be a
+   function (the file declares it as one, writes a `(` after its name everywhere, and has no namespace), or `x` is already
+   declared in that same scope, where the declaration would be an error (the parameters belong to the scope of the
+   function's outermost block).
+6. No clause of the function is modelled when it holds a preprocessor directive other than `#pragma`, names a macro that
+   the file defines (a macro without parameters that stands for one decimal number is fine), is a template, or contains a
+   statement or an annotation that the reader does not know (`try`, `asm`, `using enum`, `CERASTES_LEMMA(...)` and the like). No clause of the file is, when
+   the file includes anything but the C standard headers, a header named in lower case without a suffix or a directory
+   (the C++ standard ones, `<cassert>`), `<cerastes.h>` and `<vlibc/...>`, or its
+   `// verify-options:` define a macro (`-D`): those macros are not seen, and one could declare a variable. The same holds
+   for a file with a digraph or a `_Pragma`, and for one in which the compilers may end a comment elsewhere than the reader
+   does: a backslash with blanks or a CR before the end of the line, and `*\` at the end of a line before a `/`.
+7. `assert` is the macro only when the file includes `<assert.h>` or `<cassert>` before its first `assert` and before any
+   `#if`, includes nothing that rule 6 refuses, and neither declares `assert` nor names it in another directive
+   (`#define`, `#undef`, `#pragma pop_macro`). The same rule, with `<cerastes.h>`, holds for every `CERASTES_...` name in a
+   function, or none of its clauses is modelled: a function or a type of the file may have the name. Without the macro
+   `assert`, neither
+   its argument's mutants nor its deletion are bucketed.
 
 **Why the bucket does not ask whether the mutated clause is well-defined (owner, 2026-10-21: "verifier-checked").**
 A bucketed mutant is a correct program only if its mutated clause is well-defined, and a dropped conjunct, a swapped
@@ -849,10 +892,13 @@ ensures whose guard sat in an earlier ensures that lost it, division by zero in 
 (the same for the later ensures), `guard_swapped_requires_overflow.c` (`||` swapped to `&&` in a requires, overflow),
 `guard_changed_invariant.c` (a loop invariant's guard changed, division by zero at entry) and
 `measure_loop_overflow_later.c` (a measure that overflows; invariants and measures are never bucketed but are clauses
-too). A weaker `check` or `assert` never evaluates an operand in a state where the original did not (they are judged
-in the state at their line, where what the original proved is still known), so it cannot become ill-defined;
-`guard_swapped_check.c` and `guard_swapped_assert.c` (`||` swapped to `&&`, division by zero) pin the same check for
-the stronger form that the bucket never accepts, as defence in depth.
+too). A weaker `check` or `assert` can become ill-defined as well: `x == 5 || y > 0 || x < 6` with the 5 changed to 6 is
+weaker, and yet it reads `y` when `x` is 5, which the original did not. If `y` is an uninitialized local, the mutant is a
+wrong program (with `y + 1 > 0` it also is one when `y` can be the largest `int`); cerastes reports it, so it is killed and
+never reaches the bucket.
+`guard_changed_check_uninit.c` and `guard_changed_assert_uninit.c` (twin `tests/scalar/guard_kept_local.c`) pin that, and
+`guard_swapped_check.c` and `guard_swapped_assert.c` (`||` swapped to `&&`, division by zero) pin the same check for the
+stronger form that the bucket never accepts, as defence in depth.
 
 "Only when the grid models C" is not a proof (the grid is a handful of values per variable), so the rules above
 fail closed: when in doubt a mutant is `unknown` and must be killed or listed.

@@ -60,6 +60,7 @@ self-test cases of the `*-selftest.txt` files beside them; for question 747, the
 10. **File** `internal/edg_bugs/0024` upstream when you like. It blocks nothing: cerastes refuses the text. `internal/notes/m8.md` lists nine more EDG differences, not checked on upstream
    main. M5b's session 2 runs 0023's and 0024's reproducers again on the new upstream and drafts up to two more.
 11. **When you like, a side session: the parallel lint** (your request of 2026-12-19; `git show 119d3d93:internal/handoff.md`, §3, last item).
+12. **Merge the branch `mutate-locals`** when you like (tooling only; no `src/`, no Viper): `mutate.py` reads typed locals, which you wanted before M5. `git -C /home/matt/Documents/cerastes/cerastes merge mutate-locals`.
 
 ## 3. The next session's first steps
 
