@@ -28,6 +28,7 @@ verify, and the function owns the whole structure again afterwards. For a predic
 - **1404** A node dereference in the condition of a kept walk: build it.
 - **1405** A kept walk inside another loop: build it (against the recommendation).
 - **1406** A walked list that the function then drops stays `leak` at the loop's closing brace: no existing `expect:` line changes.
+- **1415** S13's open question 1208 (a record beside the list whose first node owns it): repair it in S14 (Commit Q, §1).
 
 **Settled by the planner, for the owner's review** (each fails closed or has no soundness content):
 - **1407** The list is given back at **fixed places** (right after the loop, or after the last statement that still uses the
@@ -98,18 +99,17 @@ pinned Silicon, `--exhaleMode=2`; `internal/pending/s14/planning/spikes.md`):
 | P | `tests/memory/verifast/push_all.c` with its twins, `internal/differential.md`'s row | M4's owed ports (`m4.8-triage.md`, A1) |
 | D | the pages, a tutorial section on lists ("A loop that keeps its list") and a paragraph on trees, record 0077 "As built", the row's close | invariant 8; record 0049 item 4 |
 
-**Flips: none.** Any `expect:` line or golden that would change is a stop for the owner. The pin
+**Flips: none but Commit Q's two** (below). Any other `expect:` line or golden that would change is a stop for the owner. The pin
 `tests/memory/negative/own_list_loop_walk_keeps.c` keeps its line and gets a new `// Pins:` comment (a walk whose list nobody
 takes); its positive twin is new. A new test's own `expect:` line may be corrected after its first run (question 160).
 
-**Question 1208** (S13's, open, the owner's: the handoff's §8) is in this plan only on the owner's yes: then **Commit Q**,
-alone at the head of the next session to start, before its baseline (about two hours, beside Commit R's writing).
-*il-analyst-L:* record 0073 item 17's (C2, payloads) row also at depth 1 (`lower.cpp`, `h.depth > 1`), the self-test case
-`s13f_root_payload_site_one_level_has_no_row` turned. *test-mutator:* the pin `own_deep_limit_root_payload_site.c` from
-`lifetime` to `permission` (the yes is the word for these two; any other changed `expect:` line is a stop), a new test of
-the `return` form. *lint-owner:* the row at depth 1. *The orchestrator:* the record's sentence, `m8.md`. Proof: the
-regeneration changes the eight tests and four self-test cases of `m8.md`'s entry only. One Opus audit (30 min). With no
-S14 session left: S15's planning.
+**Commit Q: question 1208** (S13's; the owner's yes of 2026-12-24, question 1415), alone at the head of session 1, before
+its baseline (about two hours, beside Commit R's writing). *il-analyst-L:* record 0073 item 17's (C2, payloads) row also at
+depth 1 (`lower.cpp`, `h.depth > 1`), the self-test case `s13f_root_payload_site_one_level_has_no_row` turned.
+*test-mutator:* the pin `own_deep_limit_root_payload_site.c` from `lifetime` to `permission` (the yes is the word for these
+two; any other changed `expect:` line is a stop), a new test of the `return` form. *lint-owner:* the row at depth 1. *The
+orchestrator:* the record's sentence, `m8.md`. Proof: the regeneration changes the eight tests and four self-test cases
+of `m8.md`'s entry only. One Opus audit (Q, 30 min).
 
 **Existing programs whose Viper changes, by rule** (any other is a stop): exactly the programs with a K1 loop (table T-K), by
 the lines §2 inserts; `S/tools/unwand.py` removes them and must give the base text byte for byte. No program over a user's
@@ -262,8 +262,8 @@ Audit K checks the pin against the wand fixes in Silver's release notes (Silicon
 The planning's `vpr/` holds the target Viper of 13 programs: the lowering is compared against it (`S/tools/cmpspike.py`:
 names apart, and but for the differences that `spikes.md` lists) and the lint is developed against it from the first minute.
 
-**Session 1: Commit R, Parts K, N and C, and the reader's half of F.**
-- **Step 0** (edg-backend): build, `S/tools/`, the frozen base (README last), the baseline (`regen_vpr.py`, the self-test's
+**Session 1: Commit Q, Commit R, Parts K, N and C, and the reader's half of F.**
+- **Step 0** (edg-backend): build, `S/tools/`, a regeneration for Commit Q's proof, Commit Q (§1), then the frozen base (README last), the baseline (`regen_vpr.py`, the self-test's
   files, `rejections.py` with raw texts), the watchdog; then, within two hours, `S/tools/unwand.py` (after S13's `unnest.py`)
   and `cmpspike.py`. Meanwhile the orchestrator writes record 0077 from §2 and gets the
   **Fable advisor's read** of it (the one advisor call of the row; a change of rule text after it goes back once, as a message
@@ -352,7 +352,7 @@ would is a stop).
   `expect:` line, or anything whose first line reads "unsound" it sends to the orchestrator; an unsound question goes to the
   owner at once (the handoff's §4), never to a model's ruling.
 - **`soundness-auditor`**, a fresh instance per round: **Fable** for Audit K and Audit F only (no `model` on the Agent call);
-  `model: opus` on the call for KL, C, FL, P and every re-read of a fix (30 min, scoped to the fix's diff). A fix of a finding
+  `model: opus` on the call for Q, KL, C, FL, P and every re-read of a fix (30 min, scoped to the fix's diff). A fix of a finding
   that Audit K called unsound is also in Audit F's brief; one of Audit F's gets one scoped Fable re-read (30 min), session 2's second
   and last Fable call.
 - **Sonnet agents, one owner per file:** edg-backend (build, tools, lanes, `src/backend`, `src/driver`, `include/cerastes.h`,
@@ -386,7 +386,7 @@ No other run. A test lost to the 300 s limit in the full check is run alone befo
 
 ## 7. Questions, stop rules, acceptance, verification
 
-Question numbers 1415 to 1449. A question goes to counsel first; one that blocks a commit or a part goes to the owner at
+Question numbers 1416 to 1449. A question goes to counsel first; one that blocks a commit or a part goes to the owner at
 once by the handoff's §4 (push, the question in text, the 15-minute timer; never the question dialog). **Stop and ask:** an
 `expect:` line or a golden that would change; a change `unwand.py` does not prove; a wrong program that verifies and has no
 fix inside its part; an existing program newly refused; an `inhale`, an axiom or a trusted row; a wand, `package` or `apply`
@@ -394,7 +394,7 @@ outside §2's shapes; an EDG change; a Silicon option; anything of another sessi
 still open after three rounds is pinned with a home and committed. A form the work turns up that is not in §1 is pinned at
 once (M8) and listed as a deviation.
 
-**Acceptance.** Commit R with the advisor's read before code. **Commit 1:** the planning's K and N programs verify in both
+**Acceptance.** Commit Q as §1 says, before the baseline. Commit R with the advisor's read before code. **Commit 1:** the planning's K and N programs verify in both
 modes; every row of items 5 to 7 has a must-fail twin or a listed reason; `unwand.py` exact; no `expect:` line changed;
 Audits K and KL passed. **Commit 2:** the same for item 10, Audit C passed. **Commit 3:** the same for item 11, Audits F and
 FL passed. **Commit 4:** `push_all.c` whole, both modes, `native-ok`; the pages and the tutorial say what is built and what
@@ -414,6 +414,6 @@ scripts/run_tests.py tests/memory` over `own_walk_*` and `pred_walk_*` passes.
   `test-mutator.md` (its `tools:` gains `Agent`) and `soundness-auditor.md` follow §5; so do `plan.md`'s "Session protocol"
   and the handoff's §4.
 - **S14's passages in `internal/handoff.md`** (to put back after a conflict with `main`): "Start S14" in §2 step 3; in §3
-  "S14 Walks that keep their structure" and `counsel` in "Fable, from now on"; `counsel` in §4's two bullets; 1208's (a).
+  "S14 Walks that keep their structure" and `counsel` in "Fable, from now on"; `counsel` in §4's two bullets.
 - `internal/notes/s14.md` points here; `plan.md`'s row 7 says "planned"; the status entry names the start-up reading
   (about 110 KB).
