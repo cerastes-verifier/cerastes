@@ -1,0 +1,707 @@
+0
+2026-12-24T22:53:10Z
+
+==== edg tree  [20:16:14]
+EDG tree: fork third_party/edg @ c8a18a5c (gitlink, clean)
+
+==== vlibc tree  [20:16:15]
+vlibc tree: third_party/vlibc @ 3e4d20f8 (gitlink, clean)
+
+==== build  [20:16:15]
+==> ninja -C build/edg
+==> silicon.jar is current (third_party/silicon/target/scala-2.13/silicon.jar)
+==> viper-tokens.jar is current (build/tools/viper-tokens.jar)
+warning: node v22.22.1 found; doc/.node-version asks for 26 (CI uses it)
+==> doc dependencies are current (doc/node_modules)
+==> cmake -S . -B build/cmake
+==> ninja -C build/cmake
+==> toolchain ready; source build/env.sh to use it
+    java     openjdk version "17.0.20.1" 2026-08-18
+    z3       Z3 version 4.16.0 - 64 bit
+    clang-format clang-format version 23.1.3
+    edg      upstream /work/cerastes/third_party/edg
+    vlibc    pinned /work/cerastes/third_party/vlibc
+    cpfe     build/edg/bin/cpfe
+    cerastes-fe build/cerastes-fe
+    cerastes build/cerastes
+    clang    /usr/bin/clang++-21
+    gcc      /usr/bin/g++-16
+    build    clang (/usr/bin/clang++-21)
+    silicon  third_party/silicon/target/scala-2.13/silicon.jar
+    node     v22.22.1, npm 9.2.0
+    antora   3.2.3
+
+==== lint  [20:16:20]
+format.sh: 163 files conform
+check_paths.py: 145618 paths checked (115636 in submodules), none that Windows or a case-insensitive file system refuses
+SKIP  tests/differential/verifast: Unmodified VeriFast originals with //@ annotations and no expect headers; ported to [[cerastes::]] syntax in M4.
+13519 of 13519 headers ok, 0 orphan golden files, 1 skipped
+check_doc_examples: OK: 31 pages, 628 source blocks, 629 example includes, 562 examples, 0 problems
+mutate: 415 tests, 13250 mutants generated, 838 reviewed equivalents, 1495 in the safe-direction bucket if they survive (8 more files named by the list were generated too)
+check_parts.py: 13519 test files, 41 long: a partition for N in [1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+==== edg configuration  [20:17:14]
+edg configuration: ok
+edg options: 387 options match /work/cerastes/third_party/edg/src/cmd_line.c (compiled into the front end)
+check_vlibc_headers.sh: 11 compilations as non-system files, no diagnostics: vlibc's headers (C23 and C++20); vlibc source files compiled: src/alloc_core.c src/alloc_glue_posix.c src/string.c
+
+==== harness self-test  [20:17:21]
+ok    test_run_tests.AmbiguousSourceTextTests: 5 tests, 0.8 s
+ok    test_run_tests.AxiomatisationWarningTests: 13 tests, 0.2 s
+ok    test_run_tests.BannerTests: 3 tests, 0.2 s
+ok    test_run_tests.BareCppTests: 11 tests, 0.2 s
+ok    test_run_tests.BlockLintTests: 23 tests, 0.2 s
+ok    test_run_tests.COnlyHeaderTests: 2 tests, 0.3 s
+ok    test_run_tests.ChecksSelftestTests: 3 tests, 0.5 s
+ok    test_run_tests.CiGuardTests: 28 tests, 10.2 s
+ok    test_run_tests.CiProfileTests: 17 tests, 0.5 s
+ok    test_run_tests.CiSelectionTests: 18 tests, 1.4 s
+ok    test_run_tests.ClassifyRealSiliconTests: 1 tests, 15.1 s
+ok    test_run_tests.ClassifySamplesTests: 4 tests, 0.2 s
+ok    test_run_tests.ClassifySiliconAgreementTests: 3 tests, 1.3 s
+ok    test_run_tests.ClassifyWarningSamplesTests: 3 tests, 0.2 s
+ok    test_run_tests.CommandLineCommaPasteTests: 2 tests, 7.4 s
+ok    test_run_tests.CompareDiagsTests: 11 tests, 0.2 s
+ok    test_run_tests.CompareGoldenTests: 17 tests, 0.2 s
+ok    test_run_tests.CompareTests: 7 tests, 0.2 s
+ok    test_run_tests.DeadCodeTagTests: 18 tests, 0.6 s
+ok    test_run_tests.DefaultDiscoveryTests: 9 tests, 1.3 s
+ok    test_run_tests.DefaultJobsTests: 10 tests, 0.9 s
+ok    test_run_tests.DefaultPathsTests: 6 tests, 0.3 s
+ok    test_run_tests.DiagCommandTests: 1 tests, 0.2 s
+ok    test_run_tests.DiagRunTests: 18 tests, 2.0 s
+ok    test_run_tests.DocBuildWarningsTests [1/3]: 2 tests, 171.8 s
+ok    test_run_tests.DocBuildWarningsTests [2/3]: 2 tests, 22.3 s
+ok    test_run_tests.DocBuildWarningsTests [3/3]: 2 tests, 80.3 s
+ok    test_run_tests.DocLintCliTests: 4 tests, 0.2 s
+ok    test_run_tests.DocumentationTests: 1 tests, 0.2 s
+ok    test_run_tests.DriverCategoryDocsTests: 4 tests, 0.2 s
+ok    test_run_tests.DualModeTests: 7 tests, 0.3 s
+ok    test_run_tests.E2EGateTests: 6 tests, 0.3 s
+ok    test_run_tests.EdgTreeToolTests [1/2]: 28 tests, 5.5 s
+ok    test_run_tests.EdgTreeToolTests [2/2]: 28 tests, 6.2 s
+ok    test_run_tests.EndToEndTests [1/3]: 3 tests, 7.8 s
+ok    test_run_tests.EndToEndTests [2/3]: 3 tests, 11.1 s
+ok    test_run_tests.EndToEndTests [3/3]: 3 tests, 30.4 s
+ok    test_run_tests.EndWalkLineTests: 9 tests, 0.2 s
+ok    test_run_tests.EnvironmentAuthorityTests: 5 tests, 0.3 s
+ok    test_run_tests.ErrorMessagesPageTests: 22 tests, 4.0 s
+ok    test_run_tests.ErrorTwinTests: 16 tests, 0.2 s
+ok    test_run_tests.EvaluateDiagsTests: 14 tests, 0.2 s
+ok    test_run_tests.EvaluateGoldenTests: 7 tests, 0.2 s
+ok    test_run_tests.EvaluateRefusedTests: 9 tests, 0.2 s
+ok    test_run_tests.EvaluateVerifyTests: 56 tests, 0.3 s
+ok    test_run_tests.EvaluatedOtherwiseLiveTests [1/3]: 1 tests, 0.4 s
+ok    test_run_tests.EvaluatedOtherwiseLiveTests [2/3]: 1 tests, 7.5 s
+ok    test_run_tests.EvaluatedOtherwiseLiveTests [3/3]: 1 tests, 7.6 s
+ok    test_run_tests.ExamplesDirectoryTests: 4 tests, 0.2 s
+ok    test_run_tests.ExpectDiagHeaderTests: 5 tests, 0.2 s
+ok    test_run_tests.FakeGoldenRelativePathTests: 1 tests, 0.2 s
+ok    test_run_tests.FakeGoldenRunTests: 21 tests, 2.1 s
+ok    test_run_tests.FeDiagnosticParseTests: 14 tests, 0.2 s
+ok    test_run_tests.FormattingMarkTests: 8 tests, 0.2 s
+ok    test_run_tests.FunctionTypeTests: 12 tests, 0.2 s
+ok    test_run_tests.GoldenHeaderTests: 2 tests, 0.2 s
+ok    test_run_tests.GoldenListingHtmlTests: 7 tests, 0.3 s
+ok    test_run_tests.GoldenListingLintTests: 15 tests, 0.5 s
+ok    test_run_tests.GoldenNamingTests: 4 tests, 0.2 s
+ok    test_run_tests.GoldenTextTests: 3 tests, 0.2 s
+ok    test_run_tests.HeaderFileGrammarTests: 4 tests, 0.2 s
+ok    test_run_tests.HeaderTests: 4 tests, 0.2 s
+ok    test_run_tests.HelperHeaderTests: 12 tests, 0.3 s
+ok    test_run_tests.HiddenTestTests: 4 tests, 0.6 s
+ok    test_run_tests.HtmlCheckTests: 20 tests, 0.5 s
+ok    test_run_tests.IncludeLintTests: 21 tests, 0.5 s
+ok    test_run_tests.IncludeScanTests: 4 tests, 0.2 s
+ok    test_run_tests.LemmaAnchorTests: 9 tests, 4.6 s
+ok    test_run_tests.LibraryFixtureTests [1/4]: 8 tests, 39.2 s
+ok    test_run_tests.LibraryFixtureTests [2/4]: 8 tests, 16.5 s
+ok    test_run_tests.LibraryFixtureTests [3/4]: 7 tests, 60.3 s
+ok    test_run_tests.LibraryFixtureTests [4/4]: 7 tests, 50.8 s
+ok    test_run_tests.LongTierPlacementTests: 18 tests, 0.2 s
+ok    test_run_tests.LongTierRunTests: 17 tests, 4.3 s
+ok    test_run_tests.LongTierUnitTests: 5 tests, 0.2 s
+ok    test_run_tests.LongTierWiringTests: 7 tests, 0.3 s
+ok    test_run_tests.LongTimeoutHeaderTests: 10 tests, 0.2 s
+ok    test_run_tests.MacroChannelCommandLineTests: 5 tests, 3.3 s
+ok    test_run_tests.MemoisedStampTests: 2 tests, 0.2 s
+ok    test_run_tests.MemoryAreaTests: 7 tests, 0.2 s
+ok    test_run_tests.ModuleAndComponentTests: 4 tests, 0.2 s
+ok    test_run_tests.NativeCanaryTests [1/2]: 5 tests, 2.6 s
+ok    test_run_tests.NativeCanaryTests [2/2]: 5 tests, 2.4 s
+ok    test_run_tests.NativeCommandTests: 5 tests, 0.3 s
+ok    test_run_tests.NativeEnvironmentAuthorityTests: 3 tests, 1.3 s
+ok    test_run_tests.NativeEnvironmentTests: 6 tests, 1.7 s
+ok    test_run_tests.NativeOkHeaderTests: 8 tests, 0.2 s
+ok    test_run_tests.NativePolicyHardeningTests: 6 tests, 2.2 s
+ok    test_run_tests.NativePolicyTests: 9 tests, 0.7 s
+ok    test_run_tests.NativeRunTests [1/2]: 7 tests, 2.6 s
+ok    test_run_tests.NativeRunTests [2/2]: 7 tests, 2.0 s
+ok    test_run_tests.OrXorMaskTextTwinTests: 6 tests, 0.2 s
+ok    test_run_tests.OrphanGoldenTests: 8 tests, 0.7 s
+ok    test_run_tests.OrphanLintTests: 6 tests, 0.2 s
+ok    test_run_tests.ParseVerifyOutputTests: 10 tests, 0.2 s
+ok    test_run_tests.PlatformTagRunTests: 1 tests, 0.8 s
+ok    test_run_tests.PlatformTagTests: 2 tests, 0.2 s
+ok    test_run_tests.PlusPlusTests: 5 tests, 0.2 s
+ok    test_run_tests.PositiveNeedsATwinTests: 10 tests, 0.2 s
+ok    test_run_tests.PrTierTests [1/2]: 3 tests, 0.2 s
+ok    test_run_tests.PrTierTests [2/2]: 2 tests, 26.5 s
+ok    test_run_tests.PreprocessorScanIncompleteTests: 4 tests, 0.5 s
+ok    test_run_tests.PrinterPathTests: 10 tests, 2.2 s
+ok    test_run_tests.ProfileExclusionTests: 13 tests, 0.3 s
+ok    test_run_tests.RealDiagnosticTests: 9 tests, 1.6 s
+ok    test_run_tests.RealDocTreeTests: 7 tests, 3.8 s
+ok    test_run_tests.RealDriverTests [1/4]: 7 tests, 162.6 s
+ok    test_run_tests.RealDriverTests [2/4]: 7 tests, 82.0 s
+ok    test_run_tests.RealDriverTests [3/4]: 7 tests, 71.9 s
+ok    test_run_tests.RealDriverTests [4/4]: 7 tests, 51.4 s
+ok    test_run_tests.RealFrontEndGoldenTests: 3 tests, 1.4 s
+ok    test_run_tests.RealHelperHeaderTests: 1 tests, 3.9 s
+ok    test_run_tests.RealNativeTests: 8 tests, 5.6 s
+ok    test_run_tests.RealRefusedTests: 7 tests, 1.9 s
+ok    test_run_tests.RealTagCoverageTests: 1 tests, 24.0 s
+ok    test_run_tests.RealTagTableTests: 2 tests, 0.2 s
+ok    test_run_tests.RealTreeTests: 1 tests, 1.4 s
+ok    test_run_tests.RefusedHeaderTests: 3 tests, 0.2 s
+ok    test_run_tests.RefusedRunTests: 10 tests, 1.6 s
+ok    test_run_tests.RejectionsBaseTests: 7 tests, 0.8 s
+ok    test_run_tests.RejectionsBinaryTests: 7 tests, 0.5 s
+ok    test_run_tests.RejectionsFailureTests: 19 tests, 1.9 s
+ok    test_run_tests.RejectionsRecordTests: 9 tests, 0.7 s
+ok    test_run_tests.RejectionsToolStaticTests: 3 tests, 0.2 s
+ok    test_run_tests.RenderedTextRuleTests: 7 tests, 0.2 s
+ok    test_run_tests.SameFileTests: 9 tests, 0.2 s
+ok    test_run_tests.ScalarAreaTests: 17 tests, 0.3 s
+ok    test_run_tests.ScriptsNeverUpdateGoldensTests: 1 tests, 0.2 s
+ok    test_run_tests.SequenceHeaderPedanticTests: 6 tests, 0.5 s
+ok    test_run_tests.SiliconExhaleModeTests: 9 tests, 0.2 s
+ok    test_run_tests.SiliconOutputTests: 7 tests, 0.2 s
+ok    test_run_tests.SiliconProverCapTests: 5 tests, 0.2 s
+ok    test_run_tests.SkipAllowlistTests: 10 tests, 0.2 s
+ok    test_run_tests.SkipMarkerTests: 8 tests, 0.5 s
+ok    test_run_tests.SourceBytesOfTestFilesTests: 4 tests, 0.2 s
+ok    test_run_tests.SourceFromStdinTests: 2 tests, 0.3 s
+ok    test_run_tests.SpecMarkerInSystemFileTests: 2 tests, 0.3 s
+ok    test_run_tests.StrictSiliconVerdictTests: 8 tests, 0.2 s
+ok    test_run_tests.SystemFixtureTests: 5 tests, 4.5 s
+ok    test_run_tests.SystemHeaderMacroTests: 11 tests, 1.8 s
+ok    test_run_tests.SystemIncludeRouteTests: 6 tests, 1.1 s
+ok    test_run_tests.TableCellTests: 5 tests, 0.2 s
+ok    test_run_tests.TagCoverageTwinTests: 7 tests, 0.2 s
+ok    test_run_tests.TagRegistryTests: 9 tests, 0.2 s
+ok    test_run_tests.TreeConsistencyTests: 10 tests, 0.2 s
+ok    test_run_tests.TreeGateTests: 7 tests, 0.4 s
+ok    test_run_tests.TwinExemptHeaderTests: 1 tests, 0.2 s
+ok    test_run_tests.TwinHeaderTests: 2 tests, 0.2 s
+ok    test_run_tests.TwinRuleTests: 16 tests, 0.2 s
+ok    test_run_tests.TwoReadingsDriverTests: 5 tests, 4.2 s
+ok    test_run_tests.TwoReadingsHeaderTests: 4 tests, 0.7 s
+ok    test_run_tests.TwoReadingsTokenBoundaryTests: 2 tests, 0.7 s
+ok    test_run_tests.UninitMarkerEmitsNothingTests: 1 tests, 31.4 s
+ok    test_run_tests.UnrecognizedSuffixTests: 8 tests, 1.0 s
+ok    test_run_tests.UsedTagsTwinTests: 3 tests, 0.2 s
+ok    test_run_tests.ValidateTagsTests: 8 tests, 0.2 s
+ok    test_run_tests.VerifyDocExampleTests: 2 tests, 0.2 s
+ok    test_run_tests.VerifyHeaderTests: 14 tests, 0.2 s
+ok    test_run_tests.VerifyNativeTests: 4 tests, 1.7 s
+ok    test_run_tests.VerifyOptionsHeaderTests: 29 tests, 0.2 s
+ok    test_run_tests.VerifyOptionsRunTests: 7 tests, 0.9 s
+ok    test_run_tests.VerifyPathsTests: 7 tests, 0.2 s
+ok    test_run_tests.VerifyRunTests: 48 tests, 5.3 s
+ok    test_run_tests.VerifyTagValidationTests: 4 tests, 0.2 s
+ok    test_run_tests.VlibcAreaTests: 7 tests, 0.2 s
+ok    test_run_tests.VlibcSourceFixtureTests: 9 tests, 2.4 s
+ok    test_run_tests.VlibcTreeToolTests: 35 tests, 5.0 s
+ok    test_run_tests.VprDirectoryTests: 7 tests, 0.2 s
+ok    test_run_tests.WalkerFingerprintHtmlTests: 11 tests, 0.4 s
+ok    test_run_tests.WalkerFingerprintTests: 6 tests, 2.1 s
+ok    test_run_tests.WalkerSelfTestHookTests: 4 tests, 0.6 s
+ok    test_run_tests.WiringCheckTests: 10 tests, 0.3 s
+ok    test_walker_oracle.CommandLineTests: 11 tests, 25.5 s
+ok    test_walker_oracle.DiscoverTests: 9 tests, 0.1 s
+ok    test_walker_oracle.EmptyAttributeTests: 5 tests, 0.8 s
+ok    test_walker_oracle.EndWalkSecondCountTests: 4 tests, 0.7 s
+ok    test_walker_oracle.GoldenMutationTests: 8 tests, 9.6 s
+ok    test_walker_oracle.IlDisplayMutationTests: 4 tests, 1.4 s
+ok    test_walker_oracle.InstanceClosureTests: 6 tests, 0.8 s
+ok    test_walker_oracle.JobsTests: 5 tests, 0.3 s
+ok    test_walker_oracle.MainTests: 11 tests, 0.1 s
+ok    test_walker_oracle.OracleBaselineTests: 3 tests, 0.8 s
+ok    test_walker_oracle.ParseGoldenTests: 5 tests, 0.1 s
+ok    test_walker_oracle.ReportTests: 4 tests, 0.1 s
+ok    test_walker_oracle.RoutineKindTests: 4 tests, 0.6 s
+ok    test_walker_oracle.UnnamedTypeAttributeTests: 5 tests, 0.5 s
+ok    test_lint_viper.AggregateArrayAllocationTests: 20 tests, 0.8 s
+ok    test_lint_viper.AggregateArrayGlobalGroupTests: 7 tests, 1.4 s
+ok    test_lint_viper.AggregateBlockTermRowTests: 10 tests, 0.6 s
+ok    test_lint_viper.AggregateMemberAllocationTests: 3 tests, 0.5 s
+ok    test_lint_viper.AggregateStructGlobalMemberTests: 3 tests, 0.5 s
+ok    test_lint_viper.ApplicationFactAuditTests: 12 tests, 0.4 s
+ok    test_lint_viper.ApplicationGhostTests: 15 tests, 0.6 s
+ok    test_lint_viper.ArrayAllocationTests: 10 tests, 0.5 s
+ok    test_lint_viper.ArrayCopyCallTests: 5 tests, 1.2 s
+ok    test_lint_viper.ArrayCopyTests: 8 tests, 1.2 s
+ok    test_lint_viper.ArrayGlobalRowTests: 15 tests, 1.0 s
+ok    test_lint_viper.ArrayMapReasonTests: 6 tests, 0.3 s
+ok    test_lint_viper.ArrayQuantifierTests: 15 tests, 0.4 s
+ok    test_lint_viper.ArrayStructAllocationTests: 6 tests, 0.7 s
+ok    test_lint_viper.ArrayViewRegroupTests: 6 tests, 14.6 s
+ok    test_lint_viper.ArrayViewTests: 28 tests, 1.0 s
+ok    test_lint_viper.AuditC4OneRowTests: 6 tests, 1.2 s
+ok    test_lint_viper.AuditL3RegroupTests: 4 tests, 3.1 s
+ok    test_lint_viper.AuditL3TwoTableTests: 4 tests, 10.9 s
+ok    test_lint_viper.BitwisePreludeTests: 14 tests, 0.3 s
+ok    test_lint_viper.BlockTermRowTests: 7 tests, 1.1 s
+ok    test_lint_viper.BodylessTests: 13 tests, 0.6 s
+ok    test_lint_viper.BoundLocalRowTests: 14 tests, 4.5 s
+ok    test_lint_viper.CanonViperTests: 4 tests, 0.3 s
+ok    test_lint_viper.CarriedExemptionBindingTests: 15 tests, 0.4 s
+ok    test_lint_viper.CarriedNullTestedAliasTests: 2 tests, 0.3 s
+ok    test_lint_viper.CarriedTermFamilyTests: 4 tests, 0.4 s
+ok    test_lint_viper.CellPlaceChainOccurrenceTests: 15 tests, 10.6 s
+ok    test_lint_viper.CellPlaceChainTests: 11 tests, 2.9 s
+ok    test_lint_viper.ChainUnfoldTests: 12 tests, 14.7 s
+ok    test_lint_viper.CommandLineTests: 7 tests, 0.3 s
+ok    test_lint_viper.CountedHeldRowTests: 23 tests, 19.2 s
+ok    test_lint_viper.DeepFoldTests: 22 tests, 40.8 s
+ok    test_lint_viper.DigitGluedAndDefineTests: 4 tests, 0.4 s
+ok    test_lint_viper.DirectoryTests: 16 tests, 0.6 s
+ok    test_lint_viper.ElementFlagTests: 4 tests, 0.3 s
+ok    test_lint_viper.EmittedNullRootLeakRowTests: 2 tests, 2.4 s
+ok    test_lint_viper.EmittedSequenceGetterTests: 12 tests, 6.5 s
+ok    test_lint_viper.EntryArgsTests: 33 tests, 13.5 s
+ok    test_lint_viper.ExistsConfinementTests: 4 tests, 0.3 s
+ok    test_lint_viper.FlagTests: 27 tests, 0.5 s
+ok    test_lint_viper.FloorDivisionTests: 13 tests, 0.4 s
+ok    test_lint_viper.FnCellFieldTests: 2 tests, 0.3 s
+ok    test_lint_viper.FnCellFlowTests: 4 tests, 0.4 s
+ok    test_lint_viper.FnCellSiteTests: 4 tests, 0.3 s
+ok    test_lint_viper.FnCellUnitTests: 8 tests, 4.7 s
+ok    test_lint_viper.FnCellValueTests: 5 tests, 0.3 s
+ok    test_lint_viper.FnptrComparedTests: 4 tests, 0.3 s
+ok    test_lint_viper.FnptrContractEmittedTests: 7 tests, 2.5 s
+ok    test_lint_viper.FnptrElementTests [1/2]: 12 tests, 79.9 s
+ok    test_lint_viper.FnptrElementTests [2/2]: 12 tests, 71.3 s
+ok    test_lint_viper.FnptrEmittedTests: 17 tests, 27.3 s
+ok    test_lint_viper.FnptrGlobalLayoutTests: 7 tests, 0.8 s
+ok    test_lint_viper.FnptrMethodTests: 46 tests, 3.3 s
+ok    test_lint_viper.FnptrStringEmittedTests: 13 tests, 27.4 s
+ok    test_lint_viper.FramingRowCountTests: 4 tests, 2.7 s
+ok    test_lint_viper.GetterApplicationTests: 9 tests, 4.6 s
+ok    test_lint_viper.GetterNullArgumentTests: 3 tests, 1.5 s
+ok    test_lint_viper.GetterOldValueTests: 5 tests, 2.1 s
+ok    test_lint_viper.GetterRuleTests: 34 tests, 2.8 s
+ok    test_lint_viper.GetterWfRangeTests: 7 tests, 7.3 s
+ok    test_lint_viper.GhostAmountTests: 14 tests, 0.5 s
+ok    test_lint_viper.GhostDomainTests: 5 tests, 0.3 s
+ok    test_lint_viper.GhostLocalTests: 22 tests, 6.7 s
+ok    test_lint_viper.GhostRefTests: 15 tests, 0.3 s
+ok    test_lint_viper.GhostResultTests: 18 tests, 0.4 s
+ok    test_lint_viper.GhostValueTests: 17 tests, 5.4 s
+ok    test_lint_viper.GlobalsTests: 33 tests, 1.4 s
+ok    test_lint_viper.GoodFixtureTests: 3 tests, 0.3 s
+ok    test_lint_viper.GuardedCheckTests: 5 tests, 10.8 s
+ok    test_lint_viper.GuardedUnfoldTests: 5 tests, 6.3 s
+ok    test_lint_viper.HeapTokenTests: 30 tests, 0.5 s
+ok    test_lint_viper.HeapViewTests: 32 tests, 0.9 s
+ok    test_lint_viper.HeldLendTests: 19 tests, 27.5 s
+ok    test_lint_viper.HeldSnapshotTests: 9 tests, 13.6 s
+ok    test_lint_viper.InertFunctionTests: 3 tests, 0.3 s
+ok    test_lint_viper.InhaleExhaleBracketTests: 13 tests, 0.6 s
+ok    test_lint_viper.InhaleTests: 8 tests, 0.4 s
+ok    test_lint_viper.InstanceListTests: 17 tests, 33.2 s
+ok    test_lint_viper.InstanceMeasureRowTests: 11 tests, 12.5 s
+ok    test_lint_viper.InvariantGuardQuantifierTests: 6 tests, 1.3 s
+ok    test_lint_viper.JumpTests: 29 tests, 0.5 s
+ok    test_lint_viper.KeepFactCellTests: 2 tests, 0.8 s
+ok    test_lint_viper.KeepFactTests: 5 tests, 0.4 s
+ok    test_lint_viper.LeafPlaceTests: 12 tests, 13.5 s
+ok    test_lint_viper.LeafRangeAtomTests: 12 tests, 0.8 s
+ok    test_lint_viper.LeafRowTests: 12 tests, 0.5 s
+ok    test_lint_viper.LeakRowOfANullableInstanceTests: 5 tests, 2.5 s
+ok    test_lint_viper.LeakRowPlacementTests: 4 tests, 0.7 s
+ok    test_lint_viper.LeakRowPresenceTests: 8 tests, 4.2 s
+ok    test_lint_viper.LemmaEntrySnapshotTests: 8 tests, 11.5 s
+ok    test_lint_viper.LemmaNodePredicateTests: 8 tests, 4.2 s
+ok    test_lint_viper.LemmaTests: 36 tests, 14.3 s
+ok    test_lint_viper.LemmaWideningTests: 13 tests, 14.8 s
+ok    test_lint_viper.LintStepTaskCTests: 15 tests, 8.0 s
+ok    test_lint_viper.ListLoopTests: 19 tests, 9.7 s
+ok    test_lint_viper.ListPredicateTests: 9 tests, 55.3 s
+ok    test_lint_viper.LiteralBlockTests: 38 tests, 68.6 s
+ok    test_lint_viper.LoopAmountTests: 27 tests, 0.4 s
+ok    test_lint_viper.LoopCarrierGhostTests: 26 tests, 0.6 s
+ok    test_lint_viper.LoopGuardedTermTests: 9 tests, 5.3 s
+ok    test_lint_viper.LoopPlaceTests: 27 tests, 21.2 s
+ok    test_lint_viper.LoopRowPresenceTests: 4 tests, 3.3 s
+ok    test_lint_viper.MapCoverageTests: 9 tests, 0.3 s
+ok    test_lint_viper.MapFormatTests: 11 tests, 0.3 s
+ok    test_lint_viper.MarkedKeptRowTests: 9 tests, 0.3 s
+ok    test_lint_viper.MemberClauseBodyTests: 6 tests, 0.3 s
+ok    test_lint_viper.MemberClauseUnitTests: 7 tests, 13.1 s
+ok    test_lint_viper.MemoryModelTests: 48 tests, 1.0 s
+ok    test_lint_viper.MixedRowAndTagTests: 3 tests, 0.4 s
+ok    test_lint_viper.NegatedQuantifierTests: 7 tests, 14.6 s
+ok    test_lint_viper.NestedLeafPlaceTests: 13 tests, 6.4 s
+ok    test_lint_viper.NestedLengthQuantifierTests: 5 tests, 0.4 s
+ok    test_lint_viper.NestedShapeTests: 8 tests, 3.9 s
+ok    test_lint_viper.NodeCycleTests: 19 tests, 36.0 s
+ok    test_lint_viper.NotInvalidatingRowTests: 10 tests, 0.3 s
+ok    test_lint_viper.OwnLineTests: 11 tests, 0.3 s
+ok    test_lint_viper.OwnerGhostTests: 9 tests, 0.3 s
+ok    test_lint_viper.OwnerLoopTests: 12 tests, 0.4 s
+ok    test_lint_viper.OwningGlobalTagTests: 17 tests, 0.5 s
+ok    test_lint_viper.OwningLeafAgreesAndOwnBlockTests: 55 tests, 2.2 s
+ok    test_lint_viper.OwningLeafEntryAndExemptionTests: 42 tests, 1.4 s
+ok    test_lint_viper.OwningLeafEntrySnapshotTests: 33 tests, 1.9 s
+ok    test_lint_viper.OwningLeafLoopCarryTests: 27 tests, 1.1 s
+ok    test_lint_viper.OwningLeafTests: 23 tests, 0.9 s
+ok    test_lint_viper.PartAPointerArithmeticTests: 8 tests, 1.6 s
+ok    test_lint_viper.PartC2LoweringShapeTests: 9 tests, 0.6 s
+ok    test_lint_viper.PartCApplicationRowTests: 9 tests, 1.5 s
+ok    test_lint_viper.PartCBinderIndexTests: 5 tests, 9.2 s
+ok    test_lint_viper.PartCCallTests: 21 tests, 14.9 s
+ok    test_lint_viper.PartCKGrammarTests: 9 tests, 29.3 s
+ok    test_lint_viper.PartCKeepFactOffsetTests: 7 tests, 4.4 s
+ok    test_lint_viper.PartCLoopTests: 12 tests, 25.6 s
+ok    test_lint_viper.PartCOffsetTests: 21 tests, 19.4 s
+ok    test_lint_viper.PartCScalarTieBelowTests: 7 tests, 21.5 s
+ok    test_lint_viper.PartCSecondPointerTests: 5 tests, 4.5 s
+ok    test_lint_viper.PartCStructAmountTests [1/3]: 1 tests, 222.6 s
+ok    test_lint_viper.PartCStructAmountTests [2/3]: 1 tests, 1.3 s
+ok    test_lint_viper.PartCStructAmountTests [3/3]: 1 tests, 1.3 s
+ok    test_lint_viper.PartCStructShapeTests: 4 tests, 9.7 s
+ok    test_lint_viper.PartCTieTests: 12 tests, 4.5 s
+ok    test_lint_viper.PartDBlockClauseTests: 6 tests, 3.1 s
+ok    test_lint_viper.PartDEmittedOutputTests: 6 tests, 12.9 s
+ok    test_lint_viper.PartDHeapViewTests: 11 tests, 0.7 s
+ok    test_lint_viper.PartDLoopCarrierTests: 6 tests, 7.8 s
+ok    test_lint_viper.PartDLoopPlaceTests: 13 tests, 7.3 s
+ok    test_lint_viper.PartDViewsTests: 4 tests, 1.6 s
+ok    test_lint_viper.PartDWrittenPartTests: 13 tests, 15.6 s
+ok    test_lint_viper.PartEBoolLeafUnknownTests: 2 tests, 0.4 s
+ok    test_lint_viper.PartECLevelStructTTests: 3 tests, 1.9 s
+ok    test_lint_viper.PartECellAtomLeafCountTests: 2 tests, 1.2 s
+ok    test_lint_viper.PartECellConjunctTieTests: 5 tests, 1.3 s
+ok    test_lint_viper.PartECopyLeafTests: 4 tests, 1.8 s
+ok    test_lint_viper.PartECopySourceRootTests: 2 tests, 2.0 s
+ok    test_lint_viper.PartECubeTests: 10 tests, 5.3 s
+ok    test_lint_viper.PartEEnsuresCellClauseTieTests: 2 tests, 0.6 s
+ok    test_lint_viper.PartEFlatRowTests: 10 tests, 2.3 s
+ok    test_lint_viper.PartEGlobalMatrixTests: 26 tests, 5.3 s
+ok    test_lint_viper.PartEMatrixMemberContractTests: 22 tests, 8.1 s
+ok    test_lint_viper.PartEMatrixMemberPlaceTests: 7 tests, 6.0 s
+ok    test_lint_viper.PartEMatrixMemberTests: 6 tests, 0.5 s
+ok    test_lint_viper.PartEMatrixRowTests: 11 tests, 9.7 s
+ok    test_lint_viper.PartEMatrixTests: 28 tests, 5.4 s
+ok    test_lint_viper.PartEMixedUnitTests: 2 tests, 0.7 s
+ok    test_lint_viper.PartENestedMatrixGlobalGroupTests: 2 tests, 0.7 s
+ok    test_lint_viper.PartESarrGlobalTests: 12 tests, 4.3 s
+ok    test_lint_viper.PartESarrTests: 6 tests, 2.7 s
+ok    test_lint_viper.PartESrangeTests: 13 tests, 7.8 s
+ok    test_lint_viper.PartETsarrAllocationTests: 6 tests, 1.1 s
+ok    test_lint_viper.PartETsarrContractTests: 8 tests, 3.3 s
+ok    test_lint_viper.PartETsarrCopyTests: 6 tests, 3.2 s
+ok    test_lint_viper.PartETsarrGlobalGroupTests: 6 tests, 2.2 s
+ok    test_lint_viper.PartETsarrPlaceTests: 8 tests, 10.0 s
+ok    test_lint_viper.PartETwoMatrixTests: 18 tests, 64.8 s
+ok    test_lint_viper.PartEWmatTests: 15 tests, 4.4 s
+ok    test_lint_viper.PartHViewTests: 8 tests, 20.2 s
+ok    test_lint_viper.PartXRowTests: 8 tests, 1.7 s
+ok    test_lint_viper.PayloadTests: 29 tests, 20.9 s
+ok    test_lint_viper.PfEmittedShapeTests: 5 tests, 0.5 s
+ok    test_lint_viper.PlaceInstanceTests: 24 tests, 39.3 s
+ok    test_lint_viper.PointerToStructureLeafRowTests: 5 tests, 0.6 s
+ok    test_lint_viper.PoolTests: 16 tests, 4.5 s
+ok    test_lint_viper.PredicateLeafTypeTests: 8 tests, 1.9 s
+ok    test_lint_viper.PredicateLoopTests: 8 tests, 59.0 s
+ok    test_lint_viper.PredicateRuleTests: 44 tests, 12.6 s
+ok    test_lint_viper.PreludeDecreasesTests: 4 tests, 0.3 s
+ok    test_lint_viper.ProbeTwinTests: 1 tests, 12.9 s
+ok    test_lint_viper.PureFunctionTests: 20 tests, 0.5 s
+ok    test_lint_viper.PureRequiresMinTests: 11 tests, 0.6 s
+ok    test_lint_viper.QuantifiedGuardTests: 5 tests, 0.6 s
+ok    test_lint_viper.QuantifiedLoopHeaderTests: 2 tests, 0.3 s
+ok    test_lint_viper.QuantifierReRead2Tests: 8 tests, 14.3 s
+ok    test_lint_viper.QuantifierReRead3Tests: 9 tests, 15.3 s
+ok    test_lint_viper.QuantifierReReadTests: 14 tests, 39.5 s
+ok    test_lint_viper.RangeAtomQuantifierTests: 33 tests, 1.9 s
+ok    test_lint_viper.ReadOnlyBlockTests: 41 tests, 23.4 s
+ok    test_lint_viper.ReadOnlyComputedUseTests: 4 tests, 52.4 s
+ok    test_lint_viper.RealOutputNestedLengthTests: 3 tests, 0.3 s
+ok    test_lint_viper.RecursiveGetterTests: 25 tests, 58.1 s
+ok    test_lint_viper.RecursivePredicateTests: 30 tests, 50.2 s
+ok    test_lint_viper.RefLoopTests: 14 tests, 26.5 s
+ok    test_lint_viper.RefPlaceLoopTests: 15 tests, 96.0 s
+ok    test_lint_viper.RemainderTests: 12 tests, 0.3 s
+ok    test_lint_viper.ReturnLandingTests: 14 tests, 15.6 s
+ok    test_lint_viper.S16BlankedLoopTests: 3 tests, 0.8 s
+ok    test_lint_viper.S16ConditionalPointerTests: 3 tests, 3.6 s
+ok    test_lint_viper.S16CoverGuardTests: 10 tests, 14.5 s
+ok    test_lint_viper.S16EmptySplitTests: 4 tests, 1.7 s
+ok    test_lint_viper.S16ReturnShareSumTests: 4 tests, 5.9 s
+ok    test_lint_viper.S16RoutedReadLeafCountTests: 3 tests, 0.5 s
+ok    test_lint_viper.S16RoutedReadTests: 7 tests, 12.5 s
+ok    test_lint_viper.ScopeExitTieTests: 13 tests, 0.6 s
+ok    test_lint_viper.SelfTestHygieneTests: 4 tests, 6.4 s
+ok    test_lint_viper.SeqGetterTests: 14 tests, 3.2 s
+ok    test_lint_viper.SequenceApplicationShapeTests: 8 tests, 8.5 s
+ok    test_lint_viper.SequenceGetterValueShapeTests: 6 tests, 6.9 s
+ok    test_lint_viper.SequenceTests: 42 tests, 2.8 s
+ok    test_lint_viper.SequenceValueClauseTests: 4 tests, 2.3 s
+ok    test_lint_viper.SiteGuardQuantifierTests: 5 tests, 0.9 s
+ok    test_lint_viper.Slice4PointerWfTests: 3 tests, 22.3 s
+ok    test_lint_viper.SplitSourceTests: 3 tests, 0.3 s
+ok    test_lint_viper.StaticAtomEmittedTests: 12 tests, 3.9 s
+ok    test_lint_viper.StaticLendEmittedTests: 9 tests, 7.0 s
+ok    test_lint_viper.StaticShareSumTests: 2 tests, 0.3 s
+ok    test_lint_viper.StringAtomTests [1/3]: 14 tests, 69.3 s
+ok    test_lint_viper.StringAtomTests [2/3]: 14 tests, 24.1 s
+ok    test_lint_viper.StringAtomTests [3/3]: 13 tests, 66.8 s
+ok    test_lint_viper.StringCallWindowTests: 5 tests, 9.0 s
+ok    test_lint_viper.StringFzTests: 21 tests, 0.9 s
+ok    test_lint_viper.StructGlobalArrayLeafTests: 9 tests, 0.7 s
+ok    test_lint_viper.StructGlobalTests: 26 tests, 1.3 s
+ok    test_lint_viper.TerminationClauseTests: 29 tests, 0.4 s
+ok    test_lint_viper.TreeNodeTests: 22 tests, 30.7 s
+ok    test_lint_viper.TreeRecursionRealTests: 7 tests, 5.9 s
+ok    test_lint_viper.TreeRecursionTests: 14 tests, 10.1 s
+ok    test_lint_viper.TriggerAndImportTests: 5 tests, 0.3 s
+ok    test_lint_viper.TrustedClauseGroupingTests: 4 tests, 2.3 s
+ok    test_lint_viper.TrustedGroupingTests: 8 tests, 94.6 s
+ok    test_lint_viper.UserQuantifierTests: 15 tests, 1.0 s
+ok    test_lint_viper.ValueClauseLengthTests: 2 tests, 0.4 s
+ok    test_lint_viper.VerifyTestsExpectViperTests: 6 tests, 0.3 s
+ok    test_lint_viper.VlibcTokenTests: 6 tests, 0.3 s
+ok    test_lint_viper.WfFormalsAndGhostNamesTests: 7 tests, 18.6 s
+ok    test_lint_viper.WfQuantifierTests: 14 tests, 4.1 s
+ok    test_lint_viper.WholeBlockRowTests: 11 tests, 1.6 s
+ok    test_lint_viper.WitnessTests: 32 tests, 21.6 s
+ok    test_lint_viper.WrittenListFoldTests: 5 tests, 10.6 s
+ok    test_lint_viper.XorMaskPreludeTests: 13 tests, 0.4 s
+ok    test_viper_tokens.AllowListTests: 5 tests, 0.2 s
+ok    test_viper_tokens.CheckTests: 29 tests, 9.2 s
+ok    test_viper_tokens.CorpusTests: 1 tests, 30.8 s
+ok    test_viper_tokens.DefaultsTests: 8 tests, 1.8 s
+ok    test_viper_tokens.OneThingPerLineTests: 23 tests, 18.8 s
+ok    test_viper_tokens.ReproTests: 19 tests, 10.7 s
+ok    test_viper_tokens.SequenceTokenTests: 8 tests, 5.1 s
+ok    test_viper_tokens.StringTokenTests: 3 tests, 2.6 s
+ok    test_viper_tokens.ToolTests: 8 tests, 6.0 s
+ok    test_lint_mutate.ArgClassTests: 7 tests, 36.8 s
+ok    test_lint_mutate.AvClassTests: 4 tests, 3.2 s
+ok    test_lint_mutate.CallClassTests: 4 tests, 10.3 s
+ok    test_lint_mutate.CellClassTests [1/4]: 1 tests, 215.3 s
+ok    test_lint_mutate.CellClassTests [2/4]: 1 tests, 2.9 s
+ok    test_lint_mutate.CellClassTests [3/4]: 1 tests, 0.2 s
+ok    test_lint_mutate.CellClassTests [4/4]: 1 tests, 3.0 s
+ok    test_lint_mutate.ChClassTests: 4 tests, 16.5 s
+ok    test_lint_mutate.ChainClassTests: 3 tests, 23.7 s
+ok    test_lint_mutate.ClauseClassTests: 2 tests, 21.8 s
+ok    test_lint_mutate.DeepClassTests: 3 tests, 100.3 s
+ok    test_lint_mutate.ElemClassTests [1/4]: 1 tests, 172.8 s
+ok    test_lint_mutate.ElemClassTests [2/4]: 1 tests, 1.9 s
+ok    test_lint_mutate.ElemClassTests [3/4]: 1 tests, 0.5 s
+ok    test_lint_mutate.ElemClassTests [4/4]: 1 tests, 0.1 s
+ok    test_lint_mutate.FnptrClassTests [1/3]: 4 tests, 5.1 s
+ok    test_lint_mutate.FnptrClassTests [2/3]: 4 tests, 57.1 s
+ok    test_lint_mutate.FnptrClassTests [3/3]: 3 tests, 50.1 s
+ok    test_lint_mutate.GenerationTests: 12 tests, 0.1 s
+ok    test_lint_mutate.GuardRowClassTests: 2 tests, 37.5 s
+ok    test_lint_mutate.HeldClassTests: 3 tests, 16.3 s
+ok    test_lint_mutate.KClassTests: 4 tests, 32.5 s
+ok    test_lint_mutate.LandingClassTests: 3 tests, 8.3 s
+ok    test_lint_mutate.LendClassTests: 5 tests, 10.4 s
+ok    test_lint_mutate.LitClassTests: 5 tests, 39.3 s
+ok    test_lint_mutate.LoopClassTests: 4 tests, 24.7 s
+ok    test_lint_mutate.OffsetClassTests: 6 tests, 2.4 s
+ok    test_lint_mutate.PairClassTests: 3 tests, 260.1 s
+ok    test_lint_mutate.PlaceClassTests [1/2]: 1 tests, 98.5 s
+ok    test_lint_mutate.PlaceClassTests [2/2]: 1 tests, 0.1 s
+ok    test_lint_mutate.QuestionFourThirtyThreeTests: 6 tests, 0.1 s
+ok    test_lint_mutate.RefClassTests: 6 tests, 315.1 s
+ok    test_lint_mutate.RoClassTests: 6 tests, 55.1 s
+ok    test_lint_mutate.S16ClassTests: 1 tests, 28.9 s
+ok    test_lint_mutate.ScalarTieClassTests: 4 tests, 3.2 s
+ok    test_lint_mutate.StringClassTests: 5 tests, 52.3 s
+ok    test_lint_mutate.TgClassTests: 5 tests, 5.5 s
+ok    test_lint_mutate.TieClassTests: 4 tests, 1.2 s
+ok    test_lint_mutate.VerdictTests: 12 tests, 0.3 s
+ok    test_lint_mutate.WindowClassTests: 2 tests, 50.3 s
+ok    test_lint_mutate.WitnessClassTests: 3 tests, 0.1 s
+ok    test_lintcmp.LintCmpTests: 13 tests, 0.2 s
+ok    test_viper_mutate.ExhaleModeTests: 3 tests, 0.2 s
+ok    test_viper_mutate.FunctionTypeMapTests: 4 tests, 0.1 s
+ok    test_viper_mutate.GateTests: 6 tests, 0.1 s
+ok    test_viper_mutate.GenerateTests: 7 tests, 0.1 s
+ok    test_viper_mutate.JudgeTests: 7 tests, 0.1 s
+ok    test_viper_mutate.MapTests: 4 tests, 0.1 s
+ok    test_viper_mutate.MeasureTests: 13 tests, 0.1 s
+ok    test_viper_mutate.NewnessTests: 13 tests, 0.1 s
+ok    test_viper_mutate.SiliconTests: 10 tests, 21.1 s
+ok    test_viper_mutate.SummaryTests: 1 tests, 0.1 s
+ok    test_viper_mutate.VariantTests: 8 tests, 0.1 s
+ok    test_mutate.AssertDeletionTests: 10 tests, 0.4 s
+ok    test_mutate.BitwiseOperatorTests: 16 tests, 0.1 s
+ok    test_mutate.ClauseRelationTests: 4 tests, 0.1 s
+ok    test_mutate.EffectOperatorTests: 50 tests, 0.1 s
+ok    test_mutate.EnvironmentTests: 4 tests, 0.2 s
+ok    test_mutate.EquivalentsTests: 8 tests, 0.1 s
+ok    test_mutate.FunctionBodyTests: 6 tests, 0.1 s
+ok    test_mutate.GuardChangedPinTests: 1 tests, 0.1 s
+ok    test_mutate.JobsTests: 6 tests, 1.7 s
+ok    test_mutate.LexTests: 8 tests, 0.1 s
+ok    test_mutate.ListedFilesTests: 9 tests, 0.5 s
+ok    test_mutate.LocalsOracleTests: 9 tests, 6.3 s
+ok    test_mutate.LongTestsAreNotMutatedTests: 7 tests, 0.4 s
+ok    test_mutate.OracleGateTests: 4 tests, 0.1 s
+ok    test_mutate.OracleReaderTests: 3 tests, 0.1 s
+ok    test_mutate.SafeDirectionModelTests: 22 tests, 0.1 s
+ok    test_mutate.SafeDirectionTests: 11 tests, 1.6 s
+ok    test_mutate.SelfTestHygieneTests: 2 tests, 0.2 s
+ok    test_mutate.TargetTests: 54 tests, 0.1 s
+ok    test_mutate.TriageRuleTests: 27 tests, 0.2 s
+ok    test_mutate.TypedClauseOffsetTests: 6 tests, 0.1 s
+ok    test_mutate.TypedLocalsTests: 70 tests, 0.3 s
+ok    test_mutate.ValidateTests: 10 tests, 7.3 s
+ok    test_mutate.ZeroTargetTests: 5 tests, 0.2 s
+ok    test_vlibc_contracts.Check: 9 tests, 0.1 s
+ok    test_vlibc_contracts.CommentsInTrusted: 3 tests, 0.1 s
+ok    test_vlibc_contracts.Conditionals: 8 tests, 0.1 s
+ok    test_vlibc_contracts.Directives: 14 tests, 0.1 s
+ok    test_vlibc_contracts.Literals: 6 tests, 0.1 s
+ok    test_vlibc_contracts.Names: 5 tests, 0.1 s
+ok    test_vlibc_contracts.NotDeclarations: 15 tests, 0.1 s
+ok    test_vlibc_contracts.Pairing: 16 tests, 0.1 s
+ok    test_vlibc_contracts.RealHeader: 5 tests, 0.1 s
+ok    test_vlibc_contracts.ReservedIdentifiers: 20 tests, 0.1 s
+ok    test_vlibc_contracts.Rules: 27 tests, 0.1 s
+ok    test_vlibc_contracts.StringFixture: 48 tests, 0.2 s
+ok    test_vlibc_contracts.VoidPointerShapes: 14 tests, 0.1 s
+ok    test_object_identity.CaseCount: 1 tests, 0.1 s
+ok    test_object_identity.CompilerFound: 2 tests, 0.1 s
+ok    test_object_identity.DepFile: 1 tests, 0.1 s
+ok    test_object_identity.ExternalInputs: 7 tests, 0.7 s
+ok    test_object_identity.FormattedBy: 4 tests, 0.3 s
+ok    test_object_identity.LineNormalisation: 1 tests, 0.1 s
+ok    test_object_identity.NoiseNames: 1 tests, 0.1 s
+ok    test_object_identity.ObjectIdentityAllowList: 6 tests, 1.9 s
+ok    test_object_identity.ObjectIdentityCases: 4 tests, 1.3 s
+ok    test_object_identity.ObjectIdentityGuards: 9 tests, 1.1 s
+ok    test_object_identity.RewriteArgs: 2 tests, 0.2 s
+ok    test_object_identity.TokenPass: 7 tests, 0.4 s
+ok    test_check_paths.Rule1: 2 tests, 0.3 s
+ok    test_check_paths.Rule10: 4 tests, 0.8 s
+ok    test_check_paths.Rule2: 2 tests, 0.2 s
+ok    test_check_paths.Rule3: 2 tests, 0.5 s
+ok    test_check_paths.Rule4: 6 tests, 0.5 s
+ok    test_check_paths.Rule5: 2 tests, 0.2 s
+ok    test_check_paths.Rule6: 2 tests, 0.2 s
+ok    test_check_paths.Rule7: 3 tests, 0.2 s
+ok    test_check_paths.Rule8: 2 tests, 0.2 s
+ok    test_check_paths.Rule9: 3 tests, 0.2 s
+ok    test_check_paths.Script: 5 tests, 2.6 s
+ok    test_check_parts.CiPartsTests: 7 tests, 0.8 s
+ok    test_check_parts.EnvironmentTests: 5 tests, 0.1 s
+ok    test_check_parts.PartNameTests: 3 tests, 0.1 s
+ok    test_check_parts.PartitionTests: 7 tests, 4.4 s
+ok    test_check_parts.PrTierPartsTests: 8 tests, 48.6 s
+ok    test_check_parts.SandboxTests: 16 tests, 84.5 s
+ok    test_check_parts.StageTests: 5 tests, 0.1 s
+ok    test_run_contracts.AvailabilityTests: 7 tests, 1.3 s
+ok    test_run_contracts.CheckShTests: 2 tests, 0.1 s
+ok    test_run_contracts.DirectIncludeTests: 2 tests, 0.1 s
+ok    test_run_contracts.HeaderParserTests: 2 tests, 0.1 s
+ok    test_run_contracts.HeaderWarningTests: 5 tests, 1.8 s
+ok    test_run_contracts.JudgeTests: 4 tests, 0.1 s
+ok    test_run_contracts.LaneTests: 9 tests, 8.3 s
+ok    test_run_contracts.NameTests: 3 tests, 0.2 s
+ok    test_run_contracts.ParsePlanTests: 11 tests, 0.1 s
+ok    test_run_contracts.SelectionTests: 4 tests, 0.1 s
+ok    test_run_contracts.SweepTests: 8 tests, 1.1 s
+ok    test_run_contracts.TwoHeadersTests: 5 tests, 0.2 s
+ok    test_run_contracts.UserMacroTests: 3 tests, 0.5 s
+ok    test_run_contracts.ViolationTextTests: 6 tests, 1.8 s
+ok    test_run_selftests.CommandLineTests: 3 tests, 0.5 s
+ok    test_run_selftests.GreenTests: 8 tests, 4.5 s
+ok    test_run_selftests.OneResultTests: 1 tests, 0.1 s
+ok    test_run_selftests.ProcessTests: 1 tests, 6.5 s
+ok    test_run_selftests.RedTests: 26 tests, 3.1 s
+ok    test_run_selftests.StopTests: 1 tests, 0.4 s
+ok    test_run_selftests.TallyTests: 4 tests, 0.1 s
+ok    test_run_selftests.TheRealTableTests: 2 tests, 3.7 s
+ok    test_run_tests.BootstrapGitEnvironmentTests: 2 tests, 4.1 s (alone)
+ok    test_run_tests.HermeticEnvironmentTests: 3 tests, 5.7 s (alone)
+ok    test_run_tests.NothingLeftBehindTests: 52 tests, 75.1 s (alone)
+ok    test_run_tests.TreeScriptTwinTests: 4 tests, 3.2 s (alone)
+ok    test_run_tests.VprLockTests: 5 tests, 0.4 s (alone)
+ok    test_viper_tokens.FormTests: 17 tests, 6.3 s (alone)
+ok    test_mutate.ProgressTests: 6 tests, 0.9 s (alone)
+ok    test_mutate.RunTests: 34 tests, 4.8 s (alone)
+
+test_run_tests: 1487 of 1487 tests run, 0 failures, 0 errors, 1 skipped, 0 expected failures, 0 unexpected successes, 177 units, 1215 s
+test_walker_oracle: 84 of 84 tests run, 0 failures, 0 errors, 0 skipped, 1 expected failures, 0 unexpected successes, 14 units, 41 s
+test_lint_viper: 2975 of 2975 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 248 units, 2481 s
+test_viper_tokens: 121 of 121 tests run, 0 failures, 0 errors, 1 skipped, 0 expected failures, 0 unexpected successes, 10 units, 92 s
+test_lint_mutate: 149 of 149 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 41 units, 1764 s
+test_lintcmp: 13 of 13 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 1 units, 0 s
+test_viper_mutate: 76 of 76 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 11 units, 23 s
+test_mutate: 392 of 392 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 26 units, 26 s
+test_vlibc_contracts: 190 of 190 tests run, 0 failures, 0 errors, 5 skipped, 0 expected failures, 0 unexpected successes, 13 units, 2 s
+test_object_identity: 45 of 45 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 12 units, 6 s
+test_check_paths: 33 of 33 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 11 units, 6 s
+test_check_parts: 51 of 51 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 7 units, 139 s
+test_run_contracts: 71 of 71 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 14 units, 16 s
+test_run_selftests: 46 of 46 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 8 units, 19 s
+run_selftests: OK: 14 suites, 5733 tests in 593 units, 593 s at 24 jobs
+
+==== tests  [20:27:14]
+SKIP  tests/differential/verifast: Unmodified VeriFast originals with //@ annotations and no expect headers; ported to [[cerastes::]] syntax in M4.
+SKIP  tests/memory/negative/matrix_row_truth_const_assert_c_macos.c: runs on macos only (decision 0031)
+SKIP  tests/memory/negative/matrix_row_truth_const_assert_macos.cpp: runs on macos only (decision 0031)
+SKIP  tests/memory/negative/reject_malloc_discarded.c: runs on macos only (decision 0031)
+SKIP  tests/scalar/negative/reject_assert_shape_no_not.c: runs on macos only (decision 0031)
+SKIP  tests/scalar/negative/reject_assert_shape_second_arg.c: runs on macos only (decision 0031)
+SKIP  tests/scalar/negative/reject_assert_shape_third.c: runs on macos only (decision 0031)
+SKIP  tests/scalar/negative/reject_enum_system.c: runs on macos only (decision 0031)
+SKIP  tests/scalar/negative/reject_enum_system_use.c: runs on macos only (decision 0031)
+SKIP  tests/scalar/negative/reject_global_system_const.c: runs on macos only (decision 0031)
+SKIP  tests/scalar/negative/reject_noreturn_not_first.c: runs on macos only (decision 0031)
+SKIP  tests/scalar/negative/reject_quick_exit_user_declared.c: runs on macos only (decision 0031)
+build/vpr: run 20261224T202739Z-94d69bc0, 16082 files expected
+
+38761 passed, 0 failed, 12 skipped, native-ok runs: clang 7460, GCC 7460
+
+==== viper lint  [22:24:07]
+lint_viper: 16082 files clean (run 20261224T202739Z-94d69bc0)
+
+==== vir self-test  [22:26:24]
+cerastes-vir-selftest: 5282 lowering cases written to build/vir-selftest, 1642 rejection cases checked, 0 problems
+
+5282 passed, 0 failed, 0 skipped
+lint_viper: 5282 files clean
+
+==== token table  [22:51:54]
+.
+----------------------------------------------------------------------
+Ran 1 test in 49.326s
+
+OK
+
+==== walker oracle  [22:52:44]
+walker_oracle: 136 goldens, 1924 facts checked, 0 failed; unverifiable by il_display: attribute-entry-not-dumped=6, constant-entry-not-dumped (kind of tconst)=8, constant-entry-not-dumped (kind, value, operand)=1, dependent-type-kind (<tptk_*>)=246, listing-warning-line=2, statement-attribute-name-and-arg-lines=66, statement-attribute-tokens=57, unnamed-type-attribute-owner (the type has no positi
+
+==== run-time contracts  [22:52:56]
+run_contracts: compiler /usr/bin/g++-16
+102 passed, 0 failed
+
+==== docs  [22:53:01]
+==> antora doc/local-playbook.yml
+check_doc_examples --html: OK: 32 html files, 628 code blocks in a cerastes language, 0 problems
+EDG tree: fork third_party/edg @ c8a18a5c (gitlink, clean)
+vlibc tree: third_party/vlibc @ 3e4d20f8 (gitlink, clean)
+
+check.sh: all green
+check.sh: long tier: ran (CERASTES_LONG=1)
+END [22:53:10]

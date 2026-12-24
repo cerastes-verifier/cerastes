@@ -1,0 +1,8 @@
+# edg-backend-e, briefing: two small things that end Part B2
+
+Audit B2 passed (`$S/auditor-report-4.md`: read "Should fix" 1 and notes 1, 3). Read `$S/briefings/common.md`, record 0076 item 23, `$S/edg-backend-c-report-1.md`, the B2 part of `$S/part-b-rows.md`, `$S/il-analyst-c-report-1.md` ("Built").
+**Your tree:** `$S/tools/devwt.sh b2f-dev refs/tmp/m4.7-s7-b2` makes `$S/b2f-dev`, yours alone.
+1. **The text.** In `predicate_loop_ok` (`src/backend/encode.cpp`) a predicate loop that names a parameter `n` whose `requires` holds the pair, without the pair in its invariant, is refused as "uses the pointer variable "n", which is not the argument of an instance of its invariants (record 0070 item 11: M8)", and an invariant with `cerastes_owns(*n)` alone as one that holds a permission atom. Leave both to `vir::predicate_loop_by_ref`, whose phrase says what to write. Tag, line and verdict of every program stay; only the text changes. Nothing else that this function refuses may pass it: show that by the rejections and texts against `$S/frozen/b2`'s (only the programs you name change their text).
+2. **`internal/encoding.md`, the B2 section** describes the reader only: add the rows before the loop and at the back edge, the framed case, the bare `old(.. p_n.v ..)` read, as B1's section has them.
+3. Self-test: a `refprej_*` case for "beside the instance over `*n`, other than one more instance of the same predicate" (note 1) in `selftest_cases96.inc`.
+Proof: the self-test; the regeneration against `$S/base/vpr` (12 jobs, whole corpus: the auditor reached only two thirds of it); rejections and texts. Patch `$S/part-b2-fix.patch` against `refs/tmp/m4.7-s7-b2`. Report `$S/edg-backend-e-report-1.md`, with the final counts of the self-test.

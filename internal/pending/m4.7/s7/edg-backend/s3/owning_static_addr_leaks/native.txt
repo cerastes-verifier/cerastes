@@ -1,0 +1,2 @@
+gcc: exit 1: v = 3 (the check says 5)
+clang: exit 1: v = 3 (the check says 5)

@@ -1,0 +1,718 @@
+diff --git a/src/backend/encode.cpp b/src/backend/encode.cpp
+index a3c9ffacac..a123a83899 100644
+--- a/src/backend/encode.cpp
++++ b/src/backend/encode.cpp
+@@ -20533,17 +20533,23 @@ private:
+         {
+             const vir::Global* g {&prog_.globals()[static_cast<size_t>(id)]};
+             const vir::Function* hand {vir::static_handed_out(prog_, *g)};
++            std::string s2_shape;
++            if (hand == nullptr)
++            {
++                hand = vir::s2_address_handed_out(prog_, *g, &s2_shape);
++            }
+             if (hand == nullptr)
+             {
+                 continue;
+             }
++            std::string s2_why;
+             const vir::Function* method {nullptr};
+             vir::StaticRefusal refusal {vir::StaticRefusal::None};
+             for (const vir::Function& f : prog_.functions())
+             {
+                 if (at.methods.count(&f) != 0U)
+                 {
+-                    refusal = vir::static_refused_on(f, *g);
++                    refusal = vir::s2_refused_on(prog_, f, *g, &s2_why);
+                     if (refusal != vir::StaticRefusal::None)
+                     {
+                         method = &f;
+@@ -20574,7 +20580,11 @@ private:
+                 "without a body may change, "};
+             // the item of record 0076 that the message cites
+             const char* item {"8"};
+-            if (refusal == vir::StaticRefusal::Block)
++            if (refusal == vir::StaticRefusal::NewBlock || refusal == vir::StaticRefusal::AddressOnly)
++            {
++                why += "S2 prototype: " + s2_why;
++            }
++            else if (refusal == vir::StaticRefusal::Block)
+             {
+                 why += std::string {"owns heap memory ("} + (g->owning ? "`owning`" : "an `owning` member") +
+                        "): whoever has the address may change what it owns, and no contract can say what it owns "
+diff --git a/src/vir/check.cpp b/src/vir/check.cpp
+index 355b9bc8dc..d22719d139 100644
+--- a/src/vir/check.cpp
++++ b/src/vir/check.cpp
+@@ -6132,8 +6132,14 @@ private:
+                 continue;
+             }
+             const char* why {nullptr};
+-            switch (static_refused_on(f, *g))
++            switch (s2_refused_on(prog_, f, *g, nullptr))
+             {
++                case StaticRefusal::NewBlock:
++                    why = "S2 prototype: has a block site in its `ensures` that is not harmless";
++                    break;
++                case StaticRefusal::AddressOnly:
++                    why = "S2 prototype: has its address handed out and an output atom";
++                    break;
+                 case StaticRefusal::Block:
+                     why = "brings a block and is handed out";
+                     break;
+@@ -6163,7 +6169,7 @@ private:
+         {
+             return it->second;
+         }
+-        return handed_out_.emplace(&g, static_handed_out(prog_, g) != nullptr).first->second;
++        return handed_out_.emplace(&g, s2_handed_out(prog_, g)).first->second;
+     }
+ 
+     void atoms(const Function& f)
+diff --git a/src/vir/vir.cpp b/src/vir/vir.cpp
+index 4cf46c04f2..cdbcc092a4 100644
+--- a/src/vir/vir.cpp
++++ b/src/vir/vir.cpp
+@@ -2,6 +2,8 @@
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ #include "vir.h"
+ #include <algorithm>
++#include <cstdio>
++#include <cstdlib>
+ #include <cctype>
+ #include <functional>
+ #include <map>
+@@ -4285,6 +4287,612 @@ StaticRefusal static_refused_on(const Function& f, const Global& s)
+     return static_unclear_output(f, s) != nullptr ? StaticRefusal::Unclear : StaticRefusal::None;
+ }
+ 
++// ---------------- S2 prototype (measuring only, nothing of it lands) ----------------
++int s2_mode()
++{
++    static const int mode = []
++    {
++        const char* e = std::getenv("CERASTES_S2");
++        const std::string v {e == nullptr ? "" : e};
++        const std::map<std::string, int> names {{"824", 1}, {"828r", 2}, {"828v", 4}, {"824r", 8}, {"all", 12}, {"828n", 20}};
++        const auto it {names.find(v)};
++        if (it != names.end())
++        {
++            return it->second;
++        }
++        return 0;
++    }();
++    return mode;
++}
++
++namespace {
++
++using S2Param = std::pair<const Function*, int>;
++
++struct S2Walk
++{
++    const Global* g {nullptr};
++    const Var* pv {nullptr}; // 828n: analysing a parameter of a function with a body instead of a local
++    int pidx {-1};
++    const std::set<S2Param>* leaking {nullptr}; // 828n: the parameters that leak (null: no narrowing)
++    std::vector<S2Param>* edges {nullptr};      // 828n, parameter analysis: the parameters it is passed to
++    bool annot {false}; // walking an annotation: an escape there cannot reach the program
++    std::string shape;  // the first escape in code
++    std::string annot_shape;
++
++    static bool comparison(BinaryOp op)
++    {
++        return op == BinaryOp::Eq || op == BinaryOp::Ne || op == BinaryOp::Lt || op == BinaryOp::Le ||
++               op == BinaryOp::Gt || op == BinaryOp::Ge;
++    }
++
++    void note(const std::string& what, const SrcLoc& l)
++    {
++        std::string& into = annot ? annot_shape : shape;
++        if (into.empty())
++        {
++            into = what + " at line " + std::to_string(l.line);
++        }
++    }
++
++    bool target(const Expr* e) const
++    {
++        if (g != nullptr)
++        {
++            return e->kind == Expr::Kind::GlobalAddr && e->global == g;
++        }
++        return (e->kind == Expr::Kind::Local && e->var == pv) || (e->kind == Expr::Kind::Formal && e->index == pidx);
++    }
++
++    bool rooted(const Expr* e) const
++    {
++        while (e != nullptr && (e->kind == Expr::Kind::MemberAddr || e->kind == Expr::Kind::ElemAddr ||
++                                e->kind == Expr::Kind::ReportAt))
++        {
++            e = e->a;
++        }
++        return e != nullptr && target(e);
++    }
++
++    static bool with_body(const Function* f)
++    {
++        return f != nullptr && f->body != nullptr && f->fn_dispatch == nullptr && !f->pure && !f->predicate;
++    }
++
++    static bool vlibc(const Function* f)
++    {
++        return f != nullptr && f->body == nullptr && (f->loc.file.find("third_party/vlibc/") != std::string::npos ||
++                                                      f->loc.file.find("include/vlibc/") != std::string::npos);
++    }
++
++    void call(const Expr* e, bool discarded)
++    {
++        for (size_t i {0U}; i < e->args.size(); ++i)
++        {
++            const Expr* x {e->args[i]};
++            if (leaking != nullptr && rooted(x))
++            {
++                if (with_body(e->callee))
++                {
++                    if (edges != nullptr)
++                    {
++                        edges->push_back(S2Param {e->callee, static_cast<int>(i)});
++                        walk(x, true, "arg");
++                        continue;
++                    }
++                    if (leaking->count(S2Param {e->callee, static_cast<int>(i)}) == 0U)
++                    {
++                        walk(x, true, "arg");
++                        continue;
++                    }
++                    walk(x, false, ("arg of " + e->callee->c_name + " (its parameter leaks)").c_str());
++                    continue;
++                }
++                if (vlibc(e->callee) && discarded)
++                {
++                    walk(x, true, "arg");
++                    continue;
++                }
++                walk(x, false,
++                     ("arg of " + (e->callee != nullptr ? e->callee->c_name : std::string {"?"}) +
++                      (vlibc(e->callee) ? " (vlibc, result used)" : " (no body)"))
++                         .c_str());
++                continue;
++            }
++            walk(x, false, "call");
++        }
++    }
++
++    // `place`: `e` stands as the base of a read or write in place, an atom, or a comparison operand
++    void walk(const Expr* e, bool place, const char* parent)
++    {
++        if (e == nullptr)
++        {
++            return;
++        }
++        if (target(e))
++        {
++            if (!place)
++            {
++                note(std::string {"value under "} + parent, e->loc);
++            }
++            return;
++        }
++        switch (e->kind)
++        {
++            case Expr::Kind::Call:
++                call(e, false);
++                return;
++            case Expr::Kind::Deref:
++                walk(e->a, true, "deref");
++                return;
++            case Expr::Kind::Atom:
++                walk(e->a, true, "atom");
++                walk(e->b, false, "atom-count");
++                walk(e->c, false, "atom-offset");
++                return;
++            case Expr::Kind::MemberAddr:
++                walk(e->a, place, parent);
++                return;
++            case Expr::Kind::ElemAddr:
++                walk(e->a, place, parent);
++                walk(e->b, false, "index");
++                return;
++            case Expr::Kind::ReportAt:
++                walk(e->a, place, parent);
++                return;
++            case Expr::Kind::StoreE:
++                walk(e->c, true, "store-target");
++                walk(e->a, false, "stored-value");
++                walk(e->b, false, "stored-old");
++                return;
++            case Expr::Kind::Binary:
++                if (comparison(e->bop) && e->a != nullptr && e->a->type.is_ptr())
++                {
++                    walk(e->a, true, "comparison");
++                    walk(e->b, true, "comparison");
++                    return;
++                }
++                break;
++            default:
++                break;
++        }
++        static const char* const names[] = {"const", "local", "formal", "result", "old", "unary", "binary", "cond",
++            "convert", "tobool", "booltoint", "call", "reportat", "assigne", "comma", "null", "addrof", "deref",
++            "atom", "storee", "globaladdr", "memberaddr", "field", "aggregate", "elemaddr", "forall", "bound",
++            "forallarg", "apply", "elemvalue", "ptrdiff", "instance", "unfolding", "oldvalue", "seqempty",
++            "seqone", "seqlen", "seqat", "seqcat", "seqtake", "seqdrop", "seqeq", "strlen", "literaladdr"};
++        const char* me {names[static_cast<int>(e->kind)]};
++        walk(e->a, false, me);
++        walk(e->b, false, me);
++        walk(e->c, false, me);
++        for (const Expr* x : e->args)
++        {
++            walk(x, false, me);
++        }
++    }
++
++    void clauses(const std::vector<Clause>& cs)
++    {
++        const bool before {annot};
++        annot = true;
++        for (const Clause& c : cs)
++        {
++            walk(c.expr, false, "clause");
++        }
++        annot = before;
++    }
++
++    void stmt(const Stmt* s)
++    {
++        if (s == nullptr)
++        {
++            return;
++        }
++        clauses(s->invariants);
++        clauses(s->measure);
++        switch (s->kind)
++        {
++            case Stmt::Kind::Store:
++                walk(s->addr, true, "store-target");
++                walk(s->expr, false, "stored-value");
++                break;
++            case Stmt::Kind::ArrayZero:
++                walk(s->addr, true, "arrayzero");
++                break;
++            case Stmt::Kind::ArrayCopy:
++                walk(s->addr, true, "arraycopy-dst");
++                walk(s->expr, true, "arraycopy-src");
++                break;
++            case Stmt::Kind::Check:
++            case Stmt::Kind::GhostDecl:
++            case Stmt::Kind::GhostAssign:
++            case Stmt::Kind::GhostCall:
++            case Stmt::Kind::Fold:
++            case Stmt::Kind::Unfold:
++            {
++                const bool before {annot};
++                annot = true;
++                walk(s->expr, false, "ghost");
++                annot = before;
++                break;
++            }
++            case Stmt::Kind::Return:
++                walk(s->expr, false, "return");
++                break;
++            case Stmt::Kind::Decl:
++                walk(s->expr, pv != nullptr && s->var == pv, "decl-init");
++                break;
++            case Stmt::Kind::Assign:
++                walk(s->expr, pv != nullptr && s->var == pv, "assigned");
++                break;
++            case Stmt::Kind::ExprStmt:
++            {
++                const Expr* x {s->expr};
++                while (x != nullptr && x->kind == Expr::Kind::ReportAt)
++                {
++                    x = x->a;
++                }
++                if (leaking != nullptr && x != nullptr && x->kind == Expr::Kind::Call)
++                {
++                    call(x, true);
++                }
++                else
++                {
++                    walk(s->expr, false, "statement-expr");
++                }
++                break;
++            }
++            default:
++                walk(s->expr, false, "statement-expr");
++                break;
++        }
++        stmt(s->then_body);
++        stmt(s->else_body);
++        stmt(s->body);
++        stmt(s->step);
++        for (const Stmt* x : s->stmts)
++        {
++            stmt(x);
++        }
++    }
++
++    // 828r: the returned expression is the address of `g`, of a part or an element of it
++    bool returned(const Expr* e) const
++    {
++        if (e == nullptr)
++        {
++            return false;
++        }
++        switch (e->kind)
++        {
++            case Expr::Kind::GlobalAddr:
++                return e->global == g;
++            case Expr::Kind::MemberAddr:
++            case Expr::Kind::ElemAddr:
++            case Expr::Kind::ReportAt:
++                return returned(e->a);
++            case Expr::Kind::Cond:
++                return returned(e->b) || returned(e->c);
++            case Expr::Kind::Comma:
++                return returned(e->b);
++            case Expr::Kind::Aggregate:
++                return std::any_of(e->args.begin(), e->args.end(),
++                                   [&](const Expr* x)
++                                   {
++                                       return returned(x);
++                                   });
++            default:
++                return false;
++        }
++    }
++
++    bool returns(const Stmt* s)
++    {
++        if (s == nullptr)
++        {
++            return false;
++        }
++        if (s->kind == Stmt::Kind::Return && returned(s->expr))
++        {
++            shape = "returned at line " + std::to_string(s->loc.line);
++            return true;
++        }
++        if (returns(s->then_body) || returns(s->else_body) || returns(s->body) || returns(s->step))
++        {
++            return true;
++        }
++        return std::any_of(s->stmts.begin(), s->stmts.end(),
++                           [&](const Stmt* x)
++                           {
++                               return returns(x);
++                           });
++    }
++};
++
++void s2_log(const std::string& line)
++{
++    if (const char* path = std::getenv("CERASTES_S2_LOG"))
++    {
++        if (FILE* f = std::fopen(path, "a"))
++        {
++            std::fputs((line + "\n").c_str(), f);
++            std::fclose(f);
++        }
++    }
++}
++
++} // namespace
++
++// 828n: the parameters of functions with a body whose value leaves them (least fixpoint)
++std::set<S2Param> s2_leaking(const Program& p)
++{
++    std::set<S2Param> leaks;
++    std::vector<std::pair<S2Param, std::vector<S2Param>>> passes;
++    static const std::set<S2Param> none;
++    for (const Function& f : p.functions())
++    {
++        if (!S2Walk::with_body(&f))
++        {
++            continue;
++        }
++        for (size_t k {0U}; k < f.params.size(); ++k)
++        {
++            std::vector<S2Param> edges;
++            S2Walk w;
++            w.pv = f.param_var(static_cast<int>(k));
++            w.pidx = static_cast<int>(k);
++            w.leaking = &none;
++            w.edges = &edges;
++            w.stmt(f.body);
++            const S2Param me {&f, static_cast<int>(k)};
++            if (!w.shape.empty() || w.pv->address_taken)
++            {
++                leaks.insert(me);
++            }
++            passes.emplace_back(me, std::move(edges));
++        }
++    }
++    for (bool more {true}; more;)
++    {
++        more = false;
++        for (const auto& [me, to] : passes)
++        {
++            if (leaks.count(me) == 0U && std::any_of(to.begin(), to.end(),
++                                                     [&](const S2Param& t)
++                                                     {
++                                                         return leaks.count(t) != 0U;
++                                                     }))
++            {
++                leaks.insert(me);
++                more = true;
++            }
++        }
++    }
++    return leaks;
++}
++
++const Function* s2_address_handed_out(const Program& p, const Global& s, std::string* shape)
++{
++    if (s.owner == nullptr || (s2_mode() & 6) == 0)
++    {
++        return nullptr;
++    }
++    std::set<S2Param> leaks;
++    if ((s2_mode() & 16) != 0)
++    {
++        leaks = s2_leaking(p);
++    }
++    for (const Function& f : p.functions())
++    {
++        if (f.body == nullptr || f.fn_dispatch != nullptr)
++        {
++            continue;
++        }
++        S2Walk w;
++        w.g = &s;
++        if ((s2_mode() & 16) != 0)
++        {
++            w.leaking = &leaks;
++        }
++        if ((s2_mode() & 4) != 0)
++        {
++            w.stmt(f.body);
++            if (!w.annot_shape.empty())
++            {
++                s2_log("ANNOT-ONLY " + s.c_name + " in " + f.c_name + " (" + f.loc.file + "): " + w.annot_shape);
++            }
++            if (!w.shape.empty())
++            {
++                if (shape != nullptr)
++                {
++                    *shape = w.shape;
++                }
++                return &f;
++            }
++        }
++        else if (w.returns(f.body))
++        {
++            if (shape != nullptr)
++            {
++                *shape = w.shape;
++            }
++            return &f;
++        }
++    }
++    if ((s2_mode() & 4) != 0)
++    {
++        // another global's initial value is the address: an initializing address
++        for (const Global& o : p.globals())
++        {
++            bool hit {o.target == &s};
++            for (const GlobalLeaf& l : o.leaves)
++            {
++                hit = hit || l.target == &s;
++                for (const GlobalLeaf& m : l.elems)
++                {
++                    hit = hit || m.target == &s;
++                }
++            }
++            for (const GlobalLeaf& l : o.elems)
++            {
++                hit = hit || l.target == &s;
++            }
++            if (hit)
++            {
++                if (shape != nullptr)
++                {
++                    *shape = "the initial value of `" + o.c_name + "`";
++                }
++                for (const Function& f : p.functions())
++                {
++                    if (&f == s.owner)
++                    {
++                        return &f;
++                    }
++                }
++                return s.owner;
++            }
++        }
++    }
++    return nullptr;
++}
++
++bool s2_handed_out(const Program& p, const Global& s)
++{
++    return static_handed_out(p, s) != nullptr || s2_address_handed_out(p, s, nullptr) != nullptr;
++}
++
++namespace {
++std::string s2_site_text(const AtomSite& b)
++{
++    const Expr* a {b.atom->a};
++    std::string root {a == nullptr                        ? "?"
++                      : a->kind == Expr::Kind::Formal     ? "param"
++                      : a->kind == Expr::Kind::Result     ? "result"
++                      : a->kind == Expr::Kind::Deref      ? "load"
++                      : a->kind == Expr::Kind::Field      ? "field"
++                      : a->kind == Expr::Kind::GlobalAddr ? "globaladdr"
++                                                          : "other:" + std::to_string(static_cast<int>(a->kind))};
++    return std::string {b.atom->atom == AtomKind::OwnsBlock ? "owns_block" : "atom"} + " `" + b.atom->c_text +
++           "` root=" + root + " via=" + std::to_string(b.via.size()) + " path=" + std::to_string(b.path.size()) +
++           " guards=" + std::to_string(b.guards.size()) + " line " + std::to_string(b.atom->loc.line);
++}
++
++bool s2_rooted_at_static(const Program& p, const Expr& atom)
++{
++    const int root {atom_place(atom).root};
++    if (!is_global_site_key(root) || root - kGlobalSiteBase >= static_cast<int>(p.globals().size()))
++    {
++        return false;
++    }
++    return p.globals()[static_cast<size_t>(root - kGlobalSiteBase)].owner != nullptr;
++}
++
++// the first block site of `f`'s `ensures` that is not harmless
++const AtomSite* s2_bad_block(const Program& p, const Function& f, std::vector<AtomSite>& sites, bool result_rooted)
++{
++    sites = contract_block_atoms(f);
++    for (const AtomSite& b : sites)
++    {
++        if (!b.in_ensures)
++        {
++            continue;
++        }
++        const Expr* a {b.atom->a};
++        if (result_rooted)
++        {
++            // 824r: harmless only where the site is rooted at a parameter or a global (a `static` local included)
++            const int root {atom_place(*b.atom).root};
++            if ((root >= 0 && root < kGlobalSiteBase) || is_global_site_key(root))
++            {
++                continue;
++            }
++            if (root != kResultSiteKey)
++            {
++                s2_log("OTHER-ROOT " + std::to_string(root) + " " + f.c_name + " (" + f.loc.file + "): " + s2_site_text(b));
++            }
++            return &b;
++        }
++        if (a != nullptr && a->kind == Expr::Kind::Formal && b.via.empty() && b.path.empty() &&
++            std::any_of(sites.begin(), sites.end(),
++                        [&](const AtomSite& r)
++                        {
++                            return !r.in_ensures && r.atom->a != nullptr && r.atom->a->kind == Expr::Kind::Formal &&
++                                   r.atom->a->index == a->index && r.via.empty() && r.path.empty();
++                        }))
++        {
++            s2_log("HARMLESS-PARAM " + f.c_name + " (" + f.loc.file + "): " + s2_site_text(b));
++            continue;
++        }
++        if (s2_rooted_at_static(p, *b.atom))
++        {
++            continue;
++        }
++        return &b;
++    }
++    return nullptr;
++}
++} // namespace
++
++StaticRefusal s2_refused_on(const Program& p, const Function& f, const Global& s, std::string* why)
++{
++    const int mode {s2_mode()};
++    for (const InstanceSite& i : contract_instances(f))
++    {
++        if (i.in_ensures && s2_handed_out(p, s))
++        {
++            s2_log("INSTANCE " + s.c_name + " beside " + f.c_name + " (" + f.loc.file + ")");
++        }
++    }
++    if (static_handed_out(p, s) != nullptr)
++    {
++        const StaticRefusal today {static_refused_on(f, s)};
++        if (today != StaticRefusal::None || (mode & 9) == 0)
++        {
++            return today;
++        }
++        std::vector<AtomSite> sites;
++        if (const AtomSite* b {s2_bad_block(p, f, sites, (mode & 8) != 0)})
++        {
++            if (why != nullptr)
++            {
++                *why = std::string {(mode & 8) != 0 ? "824r" : "824"} + " beside `" + f.c_name + "`: " + s2_site_text(*b);
++            }
++            return StaticRefusal::NewBlock;
++        }
++        return StaticRefusal::None;
++    }
++    std::string shape;
++    const Function* hand {s2_address_handed_out(p, s, &shape)};
++    if (hand == nullptr)
++    {
++        return StaticRefusal::None;
++    }
++    s2_log("ADDRESS " + s.c_name + " from " + hand->c_name + " (" + hand->loc.file + "): " + shape + "; method " +
++           f.c_name);
++    const std::vector<AtomSite> outs {output_sites(f)};
++    if (!outs.empty())
++    {
++        if (why != nullptr)
++        {
++            *why = "828 (" + hand->c_name + ": " + shape + ") beside `" + f.c_name + "`: output " +
++                   s2_site_text(outs.front());
++        }
++        return StaticRefusal::AddressOnly;
++    }
++    std::vector<AtomSite> sites;
++    if (const AtomSite* b {s2_bad_block(p, f, sites, true)})
++    {
++        if (why != nullptr)
++        {
++            *why = "828 (" + hand->c_name + ": " + shape + ") beside `" + f.c_name + "`: block " + s2_site_text(*b);
++        }
++        return StaticRefusal::NewBlock;
++    }
++    return StaticRefusal::None;
++}
++
+ // The functions a statement or expression calls (every Call node, dead code included: Silicon's call graph has an edge for every
+ // MethodCall of a body, silver's MethodCheck.scala).  `skip_nested`: the self-test hook that forgets the calls inside an `if`, a loop
+ // or a block (an under-approximation, which the check against the emitted methods must catch).
+diff --git a/src/vir/vir.h b/src/vir/vir.h
+index 67ba06d49d..6d2aa36c82 100644
+--- a/src/vir/vir.h
++++ b/src/vir/vir.h
+@@ -1804,9 +1804,16 @@ enum class StaticRefusal
+     None,
+     Block,      // (A): the local brings a block with its atom
+     HidesBlock, // (B): its atom can cover an output atom of `f` under which `f` holds a block
++    NewBlock,    // S2 prototype (824): a block site of `f`'s `ensures` that is not harmless
++    AddressOnly, // S2 prototype (828): an address-only handed-out local beside an output atom
+     Unclear // (C): an output atom of `f` is not one the cover lists exactly, so it could be the local's address unsaid
+ };
+ StaticRefusal static_refused_on(const Function& f, const Global& s);
++// ---- S2 prototype (measuring only) ----
++int s2_mode();                                        // bit 1: 824; bit 2: 828r; bit 4: 828v; bit 8: 824r; bit 16: 828n
++const Function* s2_address_handed_out(const Program& p, const Global& s, std::string* shape);
++bool s2_handed_out(const Program& p, const Global& s); // today's test, or (828) the address-only one
++StaticRefusal s2_refused_on(const Program& p, const Function& f, const Global& s, std::string* why);
+ // (B) alone: the closure of an owning field, or a written `owns_block`, below an output `owns` atom of `f` that the implicit atom of `s` can cover.  Where the covering atom carries
+ // such a block the lowering does not give it (record 0055 item 3, "Amended by S16"), which is sound only for a function whose body still holds it; the refusal does not ask who carries.
+ bool static_can_hide_block(const Function& f, const Global& s);

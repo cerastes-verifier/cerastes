@@ -1,8 +1,8 @@
 # S14 Walks that keep their structure: a loop may walk a list or tree and keep it (two sessions, likely three): plan
 
 Planned 2026-12-24 on `joined` (`main` + M4.7 session 7 + S13 + S17), approved by the owner the same day. The branch `s14`
-is cut from `joined` at `8680fa9207`; the spikes ran on the frozen build of `2f6e4825`, and `src/`, `scripts/` and `include/`
-are the same in the two.
+holds `joined`'s close (`ddb338ea0a`; its joint full check is green at `8680fa92`); the spikes ran on the frozen build of
+`2f6e4825`; `src/`, `scripts/` and `include/` are the same in the three.
 
 ## Context
 
@@ -44,21 +44,20 @@ verify, and the function owns the whole structure again afterwards. For a predic
   commit on `main` now would turn the owner's fast-forward of `joined` into a merge.
 - **1413** The cold read's corrections, after the approval (below): the sentences of §2 marked **(C)**.
 
-**The cold read** (Opus, read only, after the approval; `internal/pending/s14/planning/cold-read.md`) found no wrong program
-that the rule lets verify; two places where the first text could not be built (the leak rows of a walk inside a walk; a
-`return` in a loop inside a walk), both failing closed; and eleven smaller faults, some of them correct programs that would
-have been misreported. Each is fixed in §2 or listed in §1; two of the four programs it asked to run were run and fail.
+**The cold read** (Opus, after the approval; `internal/pending/s14/planning/cold-read.md`) found no wrong program that the
+rule lets verify; two places where the first text could not be built (the leak rows of a walk inside a walk; a `return` in
+a loop inside a walk) and eleven smaller faults. Each is fixed in §2 or listed in §1; two of its four programs were run.
 
 **What the spikes showed** (the frozen `joined` build's Viper, rewritten by `tools/kw.py` and `kw2.py` exactly as §2 says,
 pinned Silicon, `--exhaleMode=2`; `internal/pending/s14/planning/spikes.md`):
-- **13 programs verify** in 3 to 16 s: the pin's program with an `ensures`, a holder (`s->head`), a tree descent with a `return`
-  in the loop, a search with `break`, one with `return`, a write into each node, the walk to the last node with a write after
-  it, a read through the head after the walk, a dispose after it, two walks in a row, a walk inside a loop that holds the
-  list, and both loops of `push_all.c` over `nodes(n)` with the count on the wand (`stack_get_count` 3.6 s, `stack_push_all` 4.7 s).
-- **Each of the 30 must-fail variants fails at its own row**: no back-edge step, a script without its fold, no give-back, no step before
-  a `return`, a condition too weak for the chain (the script's `apply`), a wrong fact (the `package`), no condition (the
-  script's `fold`, at the predicate's value clause), a wrong postcondition, a `requires` without the bound (the give-back's
-  condition row). `assert false` fails at the back edge and at the end of each.
+- **13 programs verify** in 3 to 16 s: the pin's program with an `ensures`, a holder (`s->head`), a tree descent, searches
+  with `break` and `return`, a write into each node and into the last one after the walk, a read of the head and a dispose
+  after it, two walks in a row, a walk inside a loop that holds the list, and both loops of `push_all.c` over `nodes(n)`
+  with the count on the wand (`stack_get_count` 3.6 s, `stack_push_all` 4.7 s).
+- **Each of the 30 must-fail variants fails at its own row**: no step at the back edge or before a `return`, a script
+  without its fold, no give-back, a condition too weak (the script's `apply`), a wrong fact (the `package`), no condition
+  (the script's `fold`), a wrong postcondition, a `requires` without the bound (the give-back's condition row); `assert
+  false` fails at the back edge and at the end of each.
 - **A forgotten `free`** (the pin as it stands) gives exactly one error, at the row placed at the loop (item 6): Silicon
   assumes a failed assertion, so the ordinary row after it does not report twice.
 - A text search found three existing loops of K1's shape, all expecting one `leak`, which they keep: the pin,
@@ -69,13 +68,14 @@ pinned Silicon, `--exhaleMode=2`; `internal/pending/s14/planning/spikes.md`):
 
 - **The owner's command:** `cd /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s14 && claude --agent orchestrator
   --model opus --effort xhigh`, first message `S14, session 1, from Step 0 (.claude/plans/s14-kept-walks.md)`.
-- **Worktree** `.claude/worktrees/s14`, branch `s14` = `joined` (`8680fa92`) + the planning's commit; no submodules and no
+- **Worktree** `.claude/worktrees/s14`, branch `s14` = `joined` (`ddb338ea`) + the planning's commits; no submodules and no
   build yet: `git -C <worktree> submodule update --init --reference` against the main checkout's modules, then
   `scripts/bootstrap.sh --build-only`. Session directory `S = build/s14/s<k>`; builds under `flock build/s14/build.lock`; kept
   reports in `internal/pending/s14/s<k>/`. **Never `cd` into a worktree**: `git -C`, absolute paths.
-- **`main`:** if `main` holds `joined` when the session starts (or closes), merge `main` (never a rebase). On a conflict in
-  `internal/handoff.md` take `main`'s text and put back S14's two passages (§8). Until then nothing of `m4.7`, `s13`, `s17`,
-  `joined` or their lanes is touched.
+- **`main`:** `s14` holds `joined`'s close (merged at the planning, question 1414). If `main` has moved past it when a
+  session starts or closes, merge `main` (never a rebase). Three documents conflict then: `internal/handoff.md` (take `main`'s
+  text, put back S14's passages: §8), `internal/status.md` (keep every entry) and `plan.md` (the table: each side's own row).
+  Nothing of `m4.7`, `s13`, `s17`, `joined` or their lanes is touched.
 - **Tools:** edg-backend copies what is used from `internal/pending/s13/s1/tools/` and `internal/pending/m4.7/s6/tools/`
   (`baseline.sh`, `sidecut.sh`, `land.sh`, `prove.sh`, `rejtexts.py`, `static-stages.sh`, `lintf.sh`, `memrun`, the watchdog) to
   `S/tools/` with this worktree's paths and the slice `cerastes-s14.slice`, before anything runs.
@@ -101,6 +101,15 @@ pinned Silicon, `--exhaleMode=2`; `internal/pending/s14/planning/spikes.md`):
 **Flips: none.** Any `expect:` line or golden that would change is a stop for the owner. The pin
 `tests/memory/negative/own_list_loop_walk_keeps.c` keeps its line and gets a new `// Pins:` comment (a walk whose list nobody
 takes); its positive twin is new. A new test's own `expect:` line may be corrected after its first run (question 160).
+
+**Question 1208** (S13's, open, the owner's: the handoff's §8) is in this plan only on the owner's yes: then **Commit Q**,
+alone at the head of the next session to start, before its baseline (about two hours, beside Commit R's writing).
+*il-analyst-L:* record 0073 item 17's (C2, payloads) row also at depth 1 (`lower.cpp`, `h.depth > 1`), the self-test case
+`s13f_root_payload_site_one_level_has_no_row` turned. *test-mutator:* the pin `own_deep_limit_root_payload_site.c` from
+`lifetime` to `permission` (the yes is the word for these two; any other changed `expect:` line is a stop), a new test of
+the `return` form. *lint-owner:* the row at depth 1. *The orchestrator:* the record's sentence, `m8.md`. Proof: the
+regeneration changes the eight tests and four self-test cases of `m8.md`'s entry only. One Opus audit (30 min). With no
+S14 session left: S15's planning.
 
 **Existing programs whose Viper changes, by rule** (any other is a stop): exactly the programs with a K1 loop (table T-K), by
 the lines §2 inserts; `S/tools/unwand.py` removes them and must give the base text byte for byte. No program over a user's
@@ -377,7 +386,7 @@ No other run. A test lost to the 300 s limit in the full check is run alone befo
 
 ## 7. Questions, stop rules, acceptance, verification
 
-Question numbers 1414 to 1449. A question goes to counsel first; one that blocks a commit or a part goes to the owner at
+Question numbers 1415 to 1449. A question goes to counsel first; one that blocks a commit or a part goes to the owner at
 once by the handoff's §4 (push, the question in text, the 15-minute timer; never the question dialog). **Stop and ask:** an
 `expect:` line or a golden that would change; a change `unwand.py` does not prove; a wrong program that verifies and has no
 fix inside its part; an existing program newly refused; an `inhale`, an axiom or a trusted row; a wand, `package` or `apply`
@@ -397,14 +406,14 @@ item 8 limits. The full check green (or the joint one recorded as owed). The row
 one `leak` at its line; `tests/memory/own_list_loop_dispose.c`'s Viper is the base's byte for byte; `python3
 scripts/run_tests.py tests/memory` over `own_walk_*` and `pred_walk_*` passes.
 
-## 8. What the planning session left (one commit on `s14`, documents only; nothing pushed)
+## 8. What the planning session left (on `s14`, documents only; nothing pushed)
 
 - This file; `internal/pending/s14/planning/` (`spikes.md`, `cold-read.md`, `programs/`, `base/`, `vpr/` with `results.txt`,
   `tools/` with `make.sh`, which rebuilds and runs every form); `internal/questions.md`, "The planning of S14".
 - **The agents (1401):** new `.claude/agents/counsel.md`; `advisor.md`, `orchestrator.md`, `edg-backend.md`, `il-analyst.md`,
   `test-mutator.md` (its `tools:` gains `Agent`) and `soundness-auditor.md` follow §5; so do `plan.md`'s "Session protocol"
   and the handoff's §4.
-- **S14's two passages in `internal/handoff.md`** (to put back after a conflict with `main`): the line "Start S14" in §2
-  step 3, and the two paragraphs "S14 Walks that keep their structure" and "Fable in S14, and from now on" in §3.
-- `internal/notes/s14.md` is a pointer to this plan; `plan.md`'s row 7 says "planned"; a status entry names the
-  orchestrator's start-up reading (this plan, the handoff, the record items of §0: about 110 KB).
+- **S14's passages in `internal/handoff.md`** (to put back after a conflict with `main`): "Start S14" in §2 step 3; in §3
+  "S14 Walks that keep their structure" and `counsel` in "Fable, from now on"; `counsel` in §4's two bullets; 1208's (a).
+- `internal/notes/s14.md` points here; `plan.md`'s row 7 says "planned"; the status entry names the start-up reading
+  (about 110 KB).

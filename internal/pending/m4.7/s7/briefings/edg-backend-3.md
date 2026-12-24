@@ -1,0 +1,7 @@
+# edg-backend-c, briefing: the encoder of Part B2 (record 0076 item 23)
+
+You take over from edg-backend-b, whose B1 stands in `$S/b-dev` (his report `$S/edg-backend-b-report-1.md`, his patch `$S/part-b1-encoder.patch`, his state file). Read first: `$S/briefings/common.md`; his briefing `$S/briefings/edg-backend-2.md` (its paragraphs on the tree, the interface, **B2**, the pins that must not move, the proof and the share are yours as they stand); record 0076 items 13 to 17, 22 and 23; `$S/interface-notes.md`; the advisor's findings 2, 3 and 6 (`$S/advisor-report-1.md`).
+**B1's text in the tree is frozen** for an audit that starts soon: change nothing of it but what B2 needs, and say in your report which lines of B1 you touched and why. Your patch `$S/part-b2-encoder.patch` is the diff on top of `part-b1-encoder.patch`.
+Order: read; write into the interface file what you need of the il-analyst-b's B2 helpers; build the reader; run the drafts `$S/test-mutator/B2` (their predictions, and the two that need a Silicon run at a time through `memrun`); the proof. `rejections.py` and `rejtexts.py` run `cerastes verify` themselves: run them inside one `MEM_ONE=34G $S/tools/memrun`, 8 jobs.
+Two notes of your predecessor: no comment may stand on an annotation line in C++20 before a `do` (the loop's position is then wrong; older, fails closed); the flips of item 23 (two of B1, one of B2) are the only existing pins that change.
+Report: `$S/edg-backend-c-report-1.md`.

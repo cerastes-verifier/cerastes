@@ -415,3 +415,18 @@ Finished sessions: `plan.md`'s Done table has a row each, `.claude/plans/` their
 - **A green test run says nothing about the lint:** the lemma pair passed its 30 runs and would have turned `check.sh`'s Viper lint red (re-read 2, R2-1). Lint the regeneration of the final cut before the commit, with `build/env.sh` sourced and the self-test's files named one by one (`lintf.sh`, `lintst.sh`).
 - **Look at the parts of a script's result, not at its last status:** `lintf.sh` ended with 0 while one of its two lints had not.
 - **An inverse transform pays off twice** (`tools/unnest.py`): it proves the corpus and it found a missing note on a new row; test it with dropped rows, and close the cases it only notes.
+
+**From M4.7 session 7:**
+- **Three branches, one check:** merge them into a new branch and leave the three as they are; then compare every regenerated file with what one side alone gives (`internal/pending/m4.7/s7/tools/joincmp.py`): a file that is neither is where the sides meet, and only that needs a new run before the full check. Of 32,164 files there was one.
+- **A question to the owner is the last thing of a turn and stands alone:** one that stood in the middle of a long message was not seen.
+- **An auditor's shell can fill the worktree:** `awk '... print ... > $1 ...'` made 289,718 empty files in its root in three minutes. Say in the briefing that nothing is written outside the scratch directory, and look at `ls -A` when a report says so.
+- **Ask the advisor "who else can call this, and by which name?"** One such question (a pragma that names a private function) found a hole older than the row; the agent that closed it, three audits and the read of the close found ten more in a day. Give such a thread an end: after the third commit of a family, one last commit and a note on the lasting answer.
+- **A rule about what is NOT dangerous needs a closed list of consumers and a survey with the final code.** The prototype's survey said one test; the final rule touched a second, whose refusal was false: the rule was wrong, not the test.
+- **Do not edit a test to get around a new refusal.** A hand-made self-test case was first to be marked as a library function, then to get a body it never had; giving the function under test the marks that the encoder sets kept the case and its meaning.
+- **`git commit -a` in a worktree that agents share takes their half-finished files.** Name the paths. (It happened: a documents commit held an unfinished lint; redone within minutes.)
+- **`git apply` inside a subdirectory of a checkout applies nothing and says nothing:** use `patch -p1`, or `git -C <root> apply`.
+- **An auditor's report is lost with its scratch directory:** save the report text from the transcript (`tools/savereport.py`) and copy the probes the moment it arrives.
+- **A comparison of refusal texts made in two side trees differs in every path:** normalize every tree's name (`-wt` and `-dev`) before counting.
+- **Look at the test server's HEAD before the start, not at the script's words:** the lane's fetch of a restacked commit was refused as non-fast-forward without a word, and the check would have run on the older commit; the refspec has a `+` now.
+- **An advisor's read and two re-reads each found one more spelling of a hole** (834: constants, then a library template's member; 836: a typedef): each time the rule listed what is dangerous. Write it as what is accepted the first time.
+- **Give the closing advisor the auditors' "no counterexample found" notes:** one of them (a program's own `memmove`) was a wrong program that nobody had finished writing; the probe took ten minutes and cost a second full check.

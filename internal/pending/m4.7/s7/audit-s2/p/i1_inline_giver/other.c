@@ -1,0 +1,6 @@
+#include <stdio.h>
+#include <stdlib.h>
+int *where(int **addr, int *seen);
+static int *kept;
+int *get(void) { return kept ? kept : calloc(1, sizeof(int)); }
+int main(void) { int seen = 0; free(where(&kept, &seen)); where(&kept, &seen); printf("s = %d (the check says 3)\n", seen); return seen != 3; }
