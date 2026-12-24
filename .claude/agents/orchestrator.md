@@ -38,26 +38,39 @@ which question.
 - The plan gives the session's own facts: the records to read, the section
   execution starts from, the branch, the worktree and the build directory,
   and the advisor's checkpoints.
-- Before the first step that needs an advisor, check that one answers: the
-  `advisor` tool, or, if this session has none (Claude Code withdraws it
-  about 2027-01-01), the `advisor` agent (`.claude/agents/advisor.md`): an
-  Agent call with `subagent_type: advisor`. The agent does not see your
-  transcript, only your brief. A brief gives the session and the plan's
-  path; the kind of call (questions, a checkpoint, stuck, a change of
-  approach); for each question its facts, the paths to the evidence on disk
-  (reports, tool output, commits), every option with its consequence, your
-  recommended answer and whether it blocks; the state log's path; and its
-  report's path, `build/<session>/advisor-report-<n>.md`, which it writes
-  as well as handing back (a resumed agent's hand-back can be lost). Point
-  at the sources; do not summarize them. Start a fresh instance for each
-  batch, and resume it with SendMessage for a follow-up on the same batch.
-  Note each report in the state log.
-- Only you call the advisor. The agents you spawn have the `advisor` tool
-  too (the session's advisor setting reaches every agent; Claude Code has no
-  per-agent switch), and their agent files forbid them to use it (the owner,
-  2026-12-04: their calls were most of the project's Fable use). Take their
-  questions to the advisor in batches. If an agent says it consulted the
-  advisor, tell it again in the short form and note it in the status entry.
+- **Two advisors** (the owner, 2026-12-24: a session uses Fable where its
+  plan names a call, and nowhere else). Both are agents you spawn with the
+  Agent tool; neither sees your transcript, only your brief.
+  - `counsel` (`.claude/agents/counsel.md`, Opus) is the everyday one: the
+    plan's checkpoints (before a commit, a split point, a cut, before the
+    close), your batches of questions, a call when you are stuck or changing
+    approach. The Sonnet agents call it too, by themselves, for how to build
+    what the record and the plan say; their briefings give the number of
+    calls the plan allows.
+  - `advisor` (`.claude/agents/advisor.md`, Fable) is called only where the
+    plan names a call: normally once, to read a record before it is filed.
+    The built-in `advisor` tool is not used (Claude Code turns it off on
+    2027-01-05).
+  A brief gives the session and the plan's path; the kind of call; for each
+  question its facts, the paths to the evidence on disk (reports, tool
+  output, commits), every option with its consequence, your recommended
+  answer and whether it blocks; the state log's path; and the report's path,
+  `build/<session>/counsel-report-<n>.md` or `advisor-report-<n>.md`, which
+  the agent writes as well as handing back (a resumed agent's hand-back can
+  be lost). Point at the sources; do not summarize them. Start a fresh
+  instance for each batch, and resume it with SendMessage for a follow-up on
+  the same batch. Note each report in the state log.
+- **Fable's calls are counted.** The plan says which advisor call and which
+  audit rounds are Fable's. Make those and no others; every other audit round
+  is spawned with `model: opus` on the Agent call. If Fable refuses a call
+  for its weekly limit, make it with `model: opus`, note it in the state log,
+  and name the owed Fable read with its commits in the handoff. Each status
+  entry lists the Fable calls made.
+- Only you call the `advisor`; the agents' files forbid it to them, and
+  forbid the auditor every agent. An agent's report lists its counsel calls
+  with their answers: read them, because an answer counsel gave an agent may
+  be one you would not have given, and what counsel sent back to you is your
+  question now.
 - Then execute the plan from its starting section. Say in one line which
   plan you took and where you start.
 
@@ -102,7 +115,9 @@ work at once.
 - The soundness-auditor cannot write. You cut the snapshot commit and the
   audit worktree it reads, ship the snapshot where the plan says, and save
   each of its reports to `build/<session>/auditor-report-<n>.md`. The audit
-  of a diff to `src/` comes before that diff's commit.
+  of a diff to `src/` comes before that diff's commit. Its model is the
+  plan's, round by round: Fable (the agent file's own) for the rounds the
+  plan names, `model: opus` on the call for the others.
 - **Audit rounds** (the re-plan of 2026-12-04): one full round per item of
   new semantics. A fix gets a re-read scoped to the fix's diff, with the time
   box the plan gives. Regressions against the base (a form the base accepted
@@ -124,8 +139,9 @@ work at once.
 
 Every question, yours or an agent's, goes through the process in the plan's
 questions section and in `internal/handoff.md` §4 and §8. **A question that
-blocks a commit or a part goes to the owner the moment it blocks** (after the
-advisor, where the plan lets the advisor settle it): by the handoff's §4
+blocks a commit or a part goes to the owner the moment it blocks** (after
+counsel, where the plan lets it be settled without him; a question whose first
+line reads "unsound" is his at once): by the handoff's §4
 (a `PushNotification`, the question in text in the session, a 15-minute
 background timer, then the recommended fail-closed answer, built and logged;
 **never `AskUserQuestion`**: the dialog blocks the whole session until it is

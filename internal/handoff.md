@@ -33,6 +33,7 @@ questions). Everything else is in `internal/notes/` (`internal/notes/README.md` 
    **Start S13** beside it when you like: `cd /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s13 && claude --agent orchestrator --model opus --effort xhigh`, first message `S13, session 1, from Step 0 (.claude/plans/s13-deeper-folds.md)`. Review its 1204 to 1207 when you like (`internal/questions.md`, "The planning of S13").
    **S17 comes with the joined branch:** by your "A" of 2026-12-24 M4.7's session merges `s13` and `s17` into one branch and runs the one full check there. Merge that branch when it is green, not `s17` alone. Review 1304 to 1313 when you like, 1313 first (`internal/questions.md`, "S17 session 1" and "The planning of S17").
    **A GCC bug to file, if you like:** `internal/pending/s17/gcc-client-check-ice.cpp` (its first lines say what it shows).
+   **Start S14** when you like (planned 2026-12-24; its branch `s14` is cut from `joined`, so it does not wait for the merge): `cd /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s14 && claude --agent orchestrator --model opus --effort xhigh`, first message `S14, session 1, from Step 0 (.claude/plans/s14-kept-walks.md)`. Review its 1407 to 1413 when you like, 1413 first: a cold read corrected the plan's rule text after your approval (`internal/questions.md`, "The planning of S14").
 4. **Review when you like,** in `internal/questions.md`, "M4.7 session 6": 823, 825 and 827 (settled with the advisor or by an audit; you can reverse 823 with 824), and 808 to 813.
 5. **After M4.7's session 8, the planning of M5b's pin move** (your answer 1001), from `internal/notes/m5b.md`: it asks your word for the `expect:` lines of 16 test files and a page example (one is a must-verify that question 744's rule refuses, `tests/memory/fnptr_typedef_repeated.c`), brings 744 and 745, and takes the vlibc branches with it: **please do not merge `more-functions` into vlibc's `main` before** (every worktree's check reads that clone).
    **Two small answers of M5b's are open to change** (1031 and 1032; `internal/questions.md`, "M5b session 3"); review 1033 to 1036 beside them, 1022 to 1026 ("M5b session 2"), 1112 to 1118 ("S12 session 1") and 802 ("M4.7 session 5"). **File** the EDG bugs upstream when you like: `internal/edg_bugs/0024` to `0034`; none blocks cerastes.
@@ -61,6 +62,9 @@ December 28, 03:00 New York time, by whichever session then runs.
 
 **S17 Contracts that also run** is done but for the joined full check (2026-12-24, one session; record 0008, "Amended by S17"; the page "Building annotated code with ordinary compilers"). What it leaves: `internal/notes/m8.md`, "From S17". A session that adds a macro or a function to `cerastes.h`
 adds it to `cerastes_run.h` too: `scripts/test_run_contracts.py` fails otherwise. `scripts/run_contracts.py --sweep --level 1` and `--level 2` run every verified program that has a `main` with its contracts on (minutes, no Silicon): **a verified program that stops there is a mistake of that header or a wrong verification**; M4.8 and S10 can use it.
+
+**S14 Walks that keep their structure** (`.claude/plans/s14-kept-walks.md`; branch `s14` = `joined` at `8680fa92` + its planning; no build there yet): two sessions, likely three: a loop may walk a list or tree owned through members and keep it (nothing new to write), a walk over a user's predicate with `CERASTES_KEEPS(when, then)`, `push_all.c`. No existing `expect:` line changes. Record 0077 is its first commit.
+**Fable in S14, and from now on** (your answer 1401): one read of the record by the `advisor` before it is filed and one audit per session, named in the plan; every other audit, re-read and checkpoint is Opus; the Sonnet agents call the Opus agent `counsel` themselves. A Fable call refused for the limit is made by Opus and the read is owed, named here with its commits.
 
 **M5b's pin move** (a planning session first, after M4.7's session 8; the last part of M5b in M4's order). It starts from `internal/notes/m5b.md`: "What the pin move changes" (made again on the tree of that day), "Owed by the pin move" 1 to 21, and `internal/pending/m5b/record-drafts.md` (thirteen drafts to file). Its size as seen now: the refusal of `#pragma GCC ivdep`, the reader of the fork's events with its audit, the flags of 744, 745 and commit Q, the flips, the vlibc pin; one session, likely two, with a full check.
 
@@ -100,16 +104,17 @@ adds it to `cerastes_run.h` too: `scripts/test_run_contracts.py` fails otherwise
 - **Pre-approved** (owner): a session may retire or re-expect exactly the rejection pins its plan lists (its "Flips"),
   and no others; a pin whose construct stays rejected keeps its `expect:` line. A new test's `expect:` line may be
   corrected after its first run, each listed in the status entry (question 160).
-- **The ensemble:** the orchestrator (Opus at `xhigh`), the soundness-auditor (Fable at `xhigh`, a fresh instance per
-  round), Sonnet agents with disjoint files (edg-backend: `src/backend`, `src/driver`, build, `internal/encoding.md`,
+- **The ensemble:** the orchestrator (Opus at `xhigh`), the soundness-auditor (a fresh instance per round; Fable for the
+  rounds a plan names, `model: opus` on the call for the others: the owner, 2026-12-24), Sonnet agents with disjoint files (edg-backend: `src/backend`, `src/driver`, build, `internal/encoding.md`,
   `internal/il-inventory.md`; il-analyst: `src/vir`, `src/viper`, one holder of `lower.cpp` per worktree; test-mutator:
   `tests/`, the doc examples, the harness, `scripts/viper_mutate.py`; the lint-owner, a test-mutator instance: the
-  lint). Only the orchestrator calls the advisor. Agents write reports to `build/<session>/<role>-report-<n>.md` too.
+  lint). Only the orchestrator calls the `advisor` (Fable; where a plan names a call); `counsel` (Opus) is the
+  orchestrator's for checkpoints and questions and the Sonnet agents' own, called by them. Agents write reports to `build/<session>/<role>-report-<n>.md` too.
   Replace an agent at about 350k tokens of context, from its state file; brief a fresh instance per phase of a large
   part. Auditors cannot write files: they write their report to a scratch file and hand back its path, the verdict and
   the blocking list. **Give each pin set to one agent** (session 5 asked two test-mutators for the same re-read pins and
   got an exact duplicate).
-- **Questions:** the advisor first; a question that blocks a commit or a part goes to the owner the moment it blocks;
+- **Questions:** `counsel` first (Opus; one whose first line reads "unsound" is the owner's at once); a question that blocks a commit or a part goes to the owner the moment it blocks;
   the rest at the close, each in full: whether it is fail closed or unsound first, the facts, every option with its
   consequence, a recommended default. **Never the question dialog (`AskUserQuestion`): it blocks the whole session
   until answered** (session 7 lost seven hours to one at 05:43Z while the owner slept). Always, present or away: a push
