@@ -160,6 +160,8 @@ accept nothing that was refused before. Each has a self-test that `scripts/check
 . runs every test, then lints the Viper they produced;
 . runs the VIR self-test through Silicon and the lint;
 . runs the walker oracle;
+. builds the programs of `tests/run_contracts/` with GCC's contracts, runs them and compares what each does with its
+  `// run-contracts:` lines (`scripts/run_contracts.py`; xref:ordinary-compilers.adoc#run-contracts[Contracts that also run]);
 . builds the documentation and checks the rendered pages.
 
 It ends with `check.sh: all green`, then a line that says whether the long-running tests ran: they run only with

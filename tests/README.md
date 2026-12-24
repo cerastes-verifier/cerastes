@@ -131,6 +131,8 @@ line of code is an error, so an expectation can never be silently ignored.
   with `-Wall -Wextra -Werror` and without `__CERASTES__`. It accompanies an
   outcome line and is a header error alone, twice or in a `.vpr` file. See
   [Ordinary compilers](#ordinary-compilers-native-ok).
+- **`run-contracts: <verdict>`** (and `run-contracts-flags:`): read by `scripts/run_contracts.py` only; `run_tests.py`
+  treats the line as a comment. See [Tests that run](#tests-that-run-run-contracts).
 - **`verify-options: <options>`**: options added to the `cerastes verify` command of a
   `verified`, `error` or `rejected` test. A closed list: today `--strict-init`, `--strict-owner`, `--cerastes_verify_selftest=vlibc_source_fixture`, `--cerastes_verify_selftest=system_fixture` and macro definitions `-D<name>[(<params>)][=<value>]`. See
   [Verify options](#verify-options).
@@ -695,6 +697,53 @@ never-taken `case 4:` over an enumeration under `#ifdef __CERASTES__` that `-Wsw
 such a switch itself (`cerastes-case_not_in_enumeration`, `cerastes-enumerator_not_handled`), so the program is not
 valid for cerastes and must be written without it. A shape the compilers refuse is a negative test (a `rejected` or an
 `error` one), which is exempt from native-ok. This is a convention reviewed by hand, not a harness rule.
+
+## Tests that run (`run-contracts`)
+
+`<cerastes.h>`'s opt-in, `-DCERASTES_RUN_CONTRACTS=1` or `=2`, turns the contract macros into C++26's `pre`, `post` and `contract_assert`
+(record 0008, "Amended by S17"), so those tests have to be built and **run**: `scripts/run_contracts.py`, the stage `run-time contracts` of
+`check.sh`. Its tests are every `.c` and `.cpp` file under `tests/run_contracts/` and the `run_contracts*` examples of the page
+"ordinary-compilers". They are also ordinary tests with `// expect:` lines, which `run_tests.py` checks as usual; a correct program is
+`verified` and `native-ok` where `cerastes verify` accepts it, and its wrong twin names the verification error it gets. The lines the lane reads,
+in the leading comment block:
+
+```
+// run-contracts: ok                                 both levels build and run: exit status 0, nothing on stdout or stderr
+// run-contracts: 1 ok                               one level
+// run-contracts: 2 stops post @ L14                 the program is stopped by a violation of this kind (pre, post, assert) at line 14
+// run-contracts: 2 refused must be const @ L9       the program does not compile: the FIRST error line holds this text, at this line
+// run-contracts-flags: -std=c++20                   flags instead of `-std=c++26 -fcontracts` (only when every verdict is `refused`)
+```
+
+A `refused` verdict always ends in `@ L<line>`, the line of the test that the first error names, or in `@ none`: the first error is
+not in the test file (an `#error` of the header, or an error in a header that the test includes), as `run_tests.py` writes an error
+without a line of the test.
+
+Levels 1 and 2 are each named exactly once (`ok` without a level names both); a further level (`3 refused ...`) may be named as well. A test
+with no such line, a line that cannot be read, or one that only nearly spells the directive is a failure. A `stops` verdict is exact:
+the program must end by `SIGABRT` with one violation text in the form of GCC's (`contract violation in function ... at <this file>:<line>: ...`,
+`[assertion_kind: ..., semantic: enforce, mode: predicate_false, terminating: yes]`, `terminate called without an active exception`), of that
+kind, at that line, and nothing else on either stream. The line is that of the macro's use (the first line of a clause over several lines). Each
+build is made twice, at `-O0` and `-O2`, with `-Wall -Wextra -Werror`, and each run has 20 s. A `.c` file is compiled as C23, where the
+opt-in does nothing. Programs run with a soft core limit of 1, so that a stop leaves no core dump.
+
+```
+python3 scripts/run_contracts.py [--cxx CXX] [-j N] [-v] [file|dir ...]
+```
+
+The compiler is `--cxx`, else the GCC that `build/env.sh` names, else the highest `g++-N` on `PATH`; `-j` defaults as `run_tests.py`'s
+(`CERASTES_JOBS`). **A canary goes first:** one program that must stop and one that must not; if either does not behave, every test fails. On Linux with
+GCC 16 or later that is a failure, never a skip; with an older GCC or none the lane prints one note and succeeds; on macOS the canary decides. An
+explicit `--cxx` is never skipped. Self-test: `scripts/test_run_contracts.py`, which also compares the two headers (every macro, function and
+member that `cerastes.h` offers must exist in `cerastes_run.h`; the one exception is listed there) and pins the direct include of `cerastes_run.h`,
+which the harness cannot express (`#error` is a catastrophic error).
+
+**The sweep** (`--sweep [dir ...] --level 1|2 [--opt O0|O2] [--flags="-fsanitize=address"] [--report FILE]`; not part of `check.sh`) takes every
+`verified` test with a `main` that runs in C++20 mode (default: `tests` and the doc examples), builds it with and without the opt-in by the same
+command otherwise, runs both with an empty standard input and 10 s, and requires the same exit status and output (addresses and process ids
+masked). The report has a line per program and optimisation level: `same`, `refused` (does not build with the opt-in; counted by its first error),
+`no-base` (does not build without it either), `timeout` (neither build ends in time: not compared), `DIFFERENT` or `STOPPED`. The exit status is 1
+for a `STOPPED` or `DIFFERENT` program: a verified program that is stopped is a mistake of the header or a wrong verification.
 
 ## Time limits
 

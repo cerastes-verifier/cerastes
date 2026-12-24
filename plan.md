@@ -166,6 +166,7 @@ The finished milestones in short; the full table with each result is `internal/n
 | S11 The loop place of a pointer into a heap structure's member, the loop place's guard residuals (one session) | 2026-12-21/22 | 0065 item 19 amended (0047 item 10 pointed) |
 | S16 Three older holes: a leak beside an `owning` parameter, a loop beside a null structure pointer, the category of a lend (two sessions) | 2026-12-22/23 | 0054 item 7, 0055 item 3, 0065 item 19, 0075 item 9 amended |
 | S12 A `return` inside a loop (one session) | 2026-12-23 | 0038 items 3, 7 and 9 amended (0012, 0014, 0015, 0032, 0040, 0047, 0056, 0064, 0071, 0073 pointed) |
+| S17 Contracts that also run: an opt-in turns the contract macros into C++26 contracts that g++ checks while the program runs (one session) | 2026-12-24 | 0008 amended (0006, 0016 pointed) |
 
 ## M4 — The rest of C
 
@@ -207,8 +208,7 @@ rows and scope sentences as they stood: `internal/notes/done.md`).
 rows beside it, are merged): the EDG pin to the merged fork, with the cerastes side of M5b's fork rules. Needs row 2
 merged and M5b's fork sessions (done); rows 3 and 9 need it; 1 (2), planned when M4.7 is in `main` (after its session 8).
 
-**Row 12, S17 Contracts that also run** (the owner, 2026-12-24; a table row with row 11): **planned** (2026-12-24, `.claude/plans/s17-contracts-that-also-run.md`): 1 session,
-at any time, blocking nothing. An opt-in in `cerastes.h` turns the contract macros into C++26's `pre`, `post` and `contract_assert`; no verdict changes.
+**Row 12, S17 Contracts that also run** (the owner, 2026-12-24): **done** (2026-12-24): 1 session of the planned 1; record 0008, "Amended by S17".
 
 Any time, blocking nothing: **M4.5e1f** (M4.6's planning found no port that meets question 238), the vlibc
 `<stdlib.h>` shim session, the vlibc `<string.h>` side session of M4.6 (`.claude/plans/m4-6-vlibc-string.md`: done, on

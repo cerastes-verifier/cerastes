@@ -198,15 +198,19 @@ they are. Measured with g++ 16.1.0 and the pre-release 16.0.1 of 2026-03-22, whi
      The mark is set only while a clause is being evaluated, so a specification function called from ordinary code neither sets nor sees one.
      `operator()(b)` is `b || mark`.
    - A predicate that throws is itself a violation (the default semantic ends the program there; under `observe` the state is clean afterwards).
-   - The message of a violation names the line of the macro's use, the first one for a clause over several lines. The text after it is the macro's own:
-     g++ copies the source text of the whole condition. The page says "read the line".
+   - The message of a violation names the line of the macro's use, the first one for a clause over several lines, then the macro's name. It cannot name the
+     clause: g++ copies the source text of the whole condition, which is the macro's own. `cerastes_run.h` is a system header to GCC (`#pragma GCC system_header`): without
+     that, `-I` would print the expansion there and add ten lines of notes to every compile error. Warnings about the user's clause still appear, but for `-Wnonnull-compare`, which g++ places at the header's cast (item 10); that the header has none of its own is a test.
+   - A pure function that names itself in its own contract is a member function, or one that a contract reaches through another function: in the contract of a
+     function of a namespace neither g++ knows the function's own name yet, and the declaration does not compile.
 4. **What cannot be evaluated sets the mark, and a clause that comes out false with the mark set is not reported** (question 1301).
    - `cerastes_old(e)` and `cerastes_old_value(e)` are *unknowns* of `e`'s type; `e` is never evaluated. C++26 has no entry values, and `old` as a function
      would evaluate its argument at exit, where the object may be freed: `cerastes::old` is deleted, with a message that names `cerastes_old`.
    - Every arithmetic, bitwise, shift and comparison operator with an unknown on either side, and `!`, `-`, `~`, `*` and `[]` on one, gives an unknown. The operand
      beside it is taken by reference.
    - An unknown converts, implicitly, to `bool` and to nothing else: that sets the mark and gives true. With a wider conversion a pure function would run on a
-     made-up value; so `f(cerastes_old(e))` does not compile unless the parameter is a `bool` (it then gets true, with the mark set).
+     made-up value; so `f(cerastes_old(e))` does not compile unless the parameter is a `bool` (it then gets true, with the mark set) or a template's `const T&` (the
+     template then runs on the unknown itself, which may never end; `cerastes verify` refuses templates, 0012).
    - `cerastes_forall(f, ...)` sets the mark and gives true; `f` is not called.
    - *Ghost sequences,* in both spellings, stand consistently as **the empty sequence**: each operation sets the mark, the length is 0, `empty()` and `==` are
      true, an element is zero. So a pure function over a sequence, verified for every sequence, ends on this one, and its own guards protect its divisions and reads.
@@ -228,22 +232,36 @@ they are. Measured with g++ 16.1.0 and the pre-release 16.0.1 of 2026-03-22, whi
    that is evaluated after the mark, can go wrong in a correct program: a read or an index whose atom was answered before the mark (earlier in this clause or in
    another one), a division or an overflow, a pure function outside its `requires`. *The way out:* an unknown condition takes the first arm of `?:` and
    skips the right operand of `||`, so `cerastes_old(g) == 0 || E` and `cerastes_old(g) == 0 ? true : E` never evaluate `E`.
-   Independent of marks: predicates and pure functions cost what they cost, in time and in stack (a predicate over a list recurses once per node).
+   *A ghost sequence* gives made-up values (zeros) on the path the program is on, too: `100 / cerastes_seq_len(s)` divides by zero, and a pure function whose `requires` excludes the empty
+   sequence may never end. The way out: write the condition so that it holds its own for the empty sequence (`cerastes_seq_len(s) == 0 || ...`, a base case `<= 1`).
+   *Without a mark* (the audit, items 1, 3 and 4): inside a C++26 contract every name is `const`, so an overloaded pure function may resolve to the overload for `const` and answer something else; `cerastes_old(e)` does not have `e`'s type
+   under `sizeof` or `__typeof__`; predicates and pure functions cost what they cost, in time and in stack (a predicate over a list recurses once per node); at level 2 a function with a postcondition cannot end
+   in a tail call, so a recursion that the optimizer turned into a loop needs its stack again. Under `-fsanitize=undefined` the C++ spelling `cerastes::owns(r->v)` with `r` null is reported (a reference bound to null, harmless as built); the C spelling is not.
 7. **What is lost.** In `*p == cerastes_old(*p) + 1 && r > 0` a wrong `r` is not reported: the mark is set before `r` is read. Written first, or in a clause
    of its own, it is. A run that does not stop proves nothing.
 8. **A guard of item 4 above goes under the opt-in:** a specification function called from ordinary code links and answers. Only `cerastes verify` still refuses it.
 9. **One setting for a whole program:** an `inline` function compiled without the opt-in in one file and with it, or with another level, in another breaks
    C++'s one-definition rule.
-10. **What does not compile** (each names the line; the way out is that file without the define, or the attribute under `#ifdef __CERASTES__`). Known: contracts
-    on virtual functions, before a trailing return type, on a type, on a later declaration only (so `<vlibc/stdlib.h>`; a bare `<stdlib.h>` compiles); a
+10. **What does not compile** (each names the line; the way out is that file without the define (but item 9), or the attribute under `#ifdef __CERASTES__`). Known: contracts
+    on virtual functions, in front of the declaration, before a trailing return type, on a later declaration only (so `<vlibc/stdlib.h>`; a bare `<stdlib.h>` compiles); a
     parameter that is not `const` in a postcondition; a ghost name in a clause; `cerastes::old`, `cerastes::forall`; `cerastes_old` as an argument (but for a `bool`), before `.` or
-    `->`, as the index of an ordinary array, under a cast, or as an arm of `?:` beside an ordinary value of another type than `bool`; the address of a local passed to a predicate that takes a
-    pointer to non-`const` (a name is `const` inside a C++26 contract); a bare comma that no parentheses enclose (`f<a, b>(x)`). None is approximated.
+    `->`, as the index of an ordinary array, under a cast, or as an arm of `?:` beside an ordinary value of another type than `bool`; the address of a variable passed to a predicate that takes a
+    pointer to non-`const` (a name is `const` inside a C++26 contract); a bare comma in a postcondition without a result name (`f<a, b>(x)`: the first part reads as the name).
+    **Four forms compile and are not checked,** all by g++, with a plain `pre` too: a contract on a function type or a pointer to one (`typedef int step(int x) CERASTES_REQUIRES(x >= 0)`: C++26 has no contract
+    there; a call through the pointer is checked only by the contract of the function it reaches); a `constexpr` function called with constant arguments at `-O1` and above; and a function that is *defined* in C, or in a file built without the
+    opt-in: g++ checks a contract in the function's definition (`-fcontracts-client-check=pre` checks it in the caller; it works for a file that calls only functions defined elsewhere, and both compilers crash where a file calls a function
+    that it also defines, if the contract has a temporary with a destructor, as ours has: `internal/pending/s17/gcc-client-check-ice.cpp`); and, when optimizing, a comparison with null that g++ takes as decided (a `nonnull` parameter, a reference's address, `this`), of which the
+    system header also hides the warning (`cerastes_live(p)` is checked). The page says all four. A user's macro named `pre` or `post` defined after the include takes the contracts away.
 11. **Tests.** `scripts/run_contracts.py` builds and runs `tests/run_contracts/` at `-O0` and `-O2` by the lines `// run-contracts:` (`tests/README.md`); the
     stage `run-time contracts` of `check.sh` (0016 item 17). A canary goes first: one program that must stop, one that must not; if either is wrong every
     result fails. Its self-test compares the two headers, so that a macro or function added to `cerastes.h` cannot be forgotten in `cerastes_run.h`. `--sweep`
     builds the verified tests that have a `main` with and without the opt-in and compares exit status and output: **a verified program that stops is a mistake
     of the header or a wrong verification**, and the second goes to the owner at once.
+
+*Measured* (S17, Part C, on the header as committed; every `verified` test and doc example in C++20 mode but `tests/run_contracts`; g++ 16.0.1 and 16.1.0 agree in every count): of 3,145 programs 3,106
+build at level 1 (98.8%) and 1,310 at level 2 (41.7%; 1,814 of the rest stop first at the `const` rule); every cause is in item 10. Of the 664 with a `main`, none stopped, ran out of time or behaved differently at either
+level, at `-O0` and `-O2`, and at level 2 with AddressSanitizer (302 of them build there; the audit added the missing `const` to copies, so that 644 of its 693 ran, with the same result). The programs without a `main` (about three quarters) were
+compiled, not run. The numbers and scripts: `internal/pending/s17/part-c/`.
 
 *Considered and not taken* (question 1311): leaving the evaluation at the first unknown by `__builtin_setjmp` and `__builtin_longjmp`. It would close what item 6
 leaves but for the cost, and it worked in one program; it makes every function with a clause one that calls `setjmp`, which is never inlined and a known source

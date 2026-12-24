@@ -6,7 +6,7 @@
 # src/.clang-format with the pinned clang-format (scripts/bootstrap.sh downloads PyPI's 23.1.3 wheel into
 # build/tools; build/env.sh names it in CERASTES_CLANG_FORMAT).
 #
-# The files are the tracked ones of src/ (.cpp, .h, .inc) and include/cerastes.h, less the files that are not
+# The files are the tracked ones of src/ (.cpp, .h, .inc), include/cerastes.h and include/cerastes_run.h, less the files that are not
 # C++ source we write: src/driver/edg_options.inc is generated (scripts/check_edg_options.sh compares it byte
 # for byte), src/backend/diagnostics.def is an X-macro table that scripts/run_tests.py reads with a regular
 # expression, and src/driver/tool_paths.h.in is a CMake template.  The style is src/.clang-format and
@@ -55,7 +55,7 @@ while IFS= read -r f; do
     src/driver/edg_options.inc|src/backend/diagnostics.def|src/driver/tool_paths.h.in) continue ;;
   esac
   files+=("$f")
-done < <(git ls-files -- 'src/*.cpp' 'src/*.h' 'src/*.inc' include/cerastes.h)
+done < <(git ls-files -- 'src/*.cpp' 'src/*.h' 'src/*.inc' include/cerastes.h include/cerastes_run.h)
 [[ ${#files[@]} -gt 0 ]] || { echo "format.sh: git lists no source files" >&2; exit 2; }
 
 if [[ $check -eq 0 ]]; then

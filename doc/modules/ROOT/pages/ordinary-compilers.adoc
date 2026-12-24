@@ -17,19 +17,20 @@ looking at a macro: `+__has_cpp_attribute(cerastes::requires)+` (in C23,
 
 * In cerastes's front end each macro expands to the attribute it stands for.
 * Any other compiler gives 0, so the contract and statement macros expand to
-  nothing, but for `CERASTES_LEMMA` (<<ghost>>).
+  nothing, but for `CERASTES_LEMMA` (<<ghost>>) and unless you ask for
+  <<run-contracts,contracts that also run>>.
 
 The front end also defines the macro `+__CERASTES__+`, for your own `+#ifdef+`. You
 never define it in a build, and cerastes refuses to undefine it or define it again,
 on the command line (`-U`, `-D`) and in the source (`+#undef+`, `+#define+`,
 `cerastes-cerastes_macro_changed`): both are errors. Because the header does not
 depend on it, undefining it could not turn the contracts off, but it is still
-reported. The header has no `+#error+` of its own.
+reported.
 
-The macros of `<cerastes.h>` are not a place to customize. Redefining one of them
-(for example `CERASTES_CHECK`), or defining the guard `CERASTES_H` before including
-the header, is not supported, and cerastes does not detect it: the annotations
-would silently mean something else, or nothing.
+The macros of `<cerastes.h>` are not a place to customize. A source that redefines one of them
+(for example `CERASTES_CHECK`), or defines the guard `CERASTES_H` before including
+the header, is refused by cerastes (`cerastes-annotation_macro_changed`), because the annotations
+would mean something else, or nothing.
 
 [source,cpp]
 ----
@@ -54,7 +55,8 @@ macros exist.
 == The include path
 
 The header is `include/cerastes.h` in the cerastes repository. It includes no
-other header, so it works with any standard library.
+header of the compiler's, so it works with any standard library. (Its companion
+`cerastes_run.h` in the same directory is only for <<run-contracts>>; do not include it yourself.)
 
 For clang or GCC, give the directory with `-I`:
 
@@ -107,7 +109,7 @@ sequence.
 include::example$ordinary-compilers/predicates.cpp[tag=placement]
 ----
 
-The program must not call a predicate or a pure function. A predicate that an
+The program must not call a predicate or a pure function in its own code. A predicate that an
 ordinary compiler does emit (because something called it) calls
 specification functions, and those are the next section's subject.
 
@@ -133,7 +135,9 @@ pure function. If a program calls one of them, directly or through a predicate
 that it calls, the build ends in a link error that names a `cerastes::`
 function. Read that error as "specification code is reachable at run time":
 find the call and remove it. A definition that returned `true` would have let
-such a call succeed silently.
+such a call succeed silently. (With <<run-contracts,contracts that also run>> they have
+definitions, so this link error does not appear; `cerastes verify` refuses such a call
+either way.)
 
 [#ghost]
 == Ghost code and sequences
@@ -152,11 +156,206 @@ build; it never builds a different program than the one verified.
 A ghost sequence (xref:annotations.adoc#sequences[Ghost sequences]) compiles wherever `<cerastes.h>`
 does: `cerastes_seq(T)` is a pointer to a function type, and each operation is a call of a function that
 the header declares and never defines. Sequences stand in annotations, in ghost code and in the bodies of
-pure functions, none of which a program runs; a call that reached one would end in a link error that
+pure functions, none of which a program runs (but see <<run-contracts>>, where a sequence stands as the empty one); a call that reached one would end in a link error that
 names `cerastes_seq_new_` or another of the header's functions, as for the specification functions
 below.
 
 The header as a whole needs C23, or pass:[C++]11 or later.
+
+[#run-contracts]
+== Contracts that also run
+
+An annotated program can also check its contracts while it runs. pass:[C++]26 has contracts of its own (`pre`,
+`post` and `contract_assert`), and GCC 16 implements them. With one define on the command line, the macros of
+`<cerastes.h>` expand to them:
+
+[source,sh]
+----
+g++-16 -std=c++26 -fcontracts -DCERASTES_RUN_CONTRACTS=1 -I path/to/cerastes/include run_contracts.cpp
+----
+
+[cols="2,5"]
+|===
+| On the command line | What the program checks while it runs
+
+| nothing
+| nothing: the rest of this page
+
+| `-DCERASTES_RUN_CONTRACTS=1`
+| preconditions (`CERASTES_REQUIRES`, `CERASTES_PRE`) and `CERASTES_CHECK`
+
+| `-DCERASTES_RUN_CONTRACTS=2`
+| postconditions (`CERASTES_ENSURES`, `CERASTES_POST`) as well
+|===
+
+Both other flags are needed: `pass:[-std=c++26]` alone compiles the contracts and does not link. If you compile and link in separate steps, give
+`-fcontracts` to both. The define belongs on
+the ordinary compiler's command line and nowhere else: `cerastes verify` refuses it, on its own command line and in the
+source.
+
+This is a test of the annotations, not a verification. It is useful where a program meets code that cerastes did not
+verify: a caller that breaks the precondition of a pass:[C++] function stops at the line of the contract. A run that does not stop proves nothing.
+
+[source,cpp]
+----
+include::example$ordinary-compilers/run_contracts.cpp[tag=source]
+----
+
+`cerastes verify` accepts this program, and at either level it runs to its end. This `main`, under the same two functions,
+breaks the precondition of `take`:
+
+[source,cpp]
+----
+include::example$ordinary-compilers/run_contracts_stop.cpp[tag=source]
+----
+
+`cerastes verify` reports the call (`precondition`, at its line). Built with the define, the program stops before `take`
+runs, with the exit status of `abort`:
+
+[source,text]
+----
+contract violation in function int take(int*, int) at run_contracts_stop.cpp:15: CERASTES_REQUIRES
+[assertion_kind: pre, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called without an active exception
+----
+
+The line is that of the annotation in your file, here the precondition of `take`; the kind is `pre`, `post` or `assert` (a
+`CERASTES_CHECK`). GCC names the macro, not the condition.
+
+Level 2 asks more of the source. In pass:[C++]26 a parameter passed by value that a postcondition names must be `const`, in
+every declaration of the function. cerastes reads both forms alike. Without the `const` the compiler stops, here for `*top` too; write
+`int *const top`:
+
+[source,text]
+----
+push.cpp:2:91: error: a value parameter used in a postcondition must be const
+    2 | int push(int *top) CERASTES_REQUIRES(cerastes_owns(*top)) CERASTES_ENSURES(cerastes_owns(*top))
+      |                                                                                           ^~~
+----
+
+In C the define does nothing, because C has no contracts: a project of both languages can set it for every file, and the functions
+written in C are not checked.
+
+=== What the annotations become
+
+[cols="3,4"]
+|===
+| Written | With the define
+
+| `CERASTES_REQUIRES(p)`, `CERASTES_PRE(p)`
+| `pre(...)`
+
+| `CERASTES_CHECK(p)`
+| `contract_assert(...)`
+
+| `CERASTES_ENSURES(p)`, `CERASTES_ENSURES(r, p)`, `CERASTES_POST`
+| `post(...)` at level 2, nothing at level 1
+
+| every other macro
+| as without the define: `CERASTES_INVARIANT`, `CERASTES_DECREASES`, `CERASTES_FOLD`, `CERASTES_UNFOLD` and `CERASTES_GHOST` to nothing
+|===
+
+A predicate or a pure function that a condition calls runs as written. While one condition is evaluated no other is
+checked, so a contract that comes back to its own function ends; and nothing is checked in a constant expression
+(`static_assert`, the initializer of a `constexpr` variable).
+
+What stands for permissions and past values has no value in a running program:
+
+[cols="3,4"]
+|===
+| Written | Its answer in a running program
+
+| `cerastes_owns(*p)`, `cerastes_reads(*p)`, `cerastes_live(p)`, `cerastes_owns_block(p)`, `cerastes_owns_range(p, n)`, `cerastes_reads_range(p, n)`,
+`cerastes_string(s)`, `cerastes_owns_string(s)`, and the `cerastes::` spellings
+| false when the pointer is null, else true. True means "nothing speaks against it": a pointer to a freed object, or a range that is too short, is not noticed. For a member, `+cerastes_owns(p->m)+`, a null `p` is
+noticed only if `m` is the first member
+
+| `cerastes_strlen(s)`
+| the length, counted
+
+| `cerastes_old(e)`, `cerastes_old_value(e)`
+| not known
+
+| `cerastes_forall(f, ...)`
+| not known
+
+| a ghost sequence
+| not known: it stands as the empty sequence
+|===
+
+*A condition that is false after it reached something not known is not reported.* So a program that `cerastes verify`
+accepts is never stopped for a value that nobody could compute. The other side of it: what stands behind such a value in
+the same condition is not checked.
+
+[source,cpp]
+----
+include::example$ordinary-compilers/run_contracts_order.cpp[tag=source]
+----
+
+Both postconditions of `take_wrong` are false for the result. The first is not reported, because `cerastes_old` stands in front of
+`r > 0`; the second is. Write what can be checked first, or in a clause of its own.
+
+A condition that is not known takes the first arm of `?:` and lets `||` end. If one arm must not be evaluated in a state
+that the function can leave (it reads an object that may have been freed, divides by what may be zero, or calls a pure function outside its
+precondition), write
+the condition so that the other one comes first: `+cerastes_old(p->n) == 1 || ...+`. The predicates of the table help here: once
+something not known was reached they answer false, so in `cerastes_owns(*p) && *p > 0` the read is skipped.
+
+A condition over a ghost sequence is evaluated with the empty sequence, so write it so that it makes sense for that one: `cerastes_seq_len(s) == 0 ||` in
+front of a division by the length, and a recursive pure function whose base case is `+cerastes_seq_len(s) <= 1+` rather than `== 1`.
+
+Two more differences can stop a correct program, both rare: inside a pass:[C++]26 contract every name is `const`, so if a pure function is
+overloaded for `int *` and `const int *` the second may be called; and the type of `cerastes_old(e)` is not that of `e`, so
+`+sizeof(__typeof__(cerastes_old(e)))+` is another number.
+
+=== What does not compile, and what is not checked
+
+Some annotations have no form in pass:[C++]26, and the compiler refuses them at their line:
+
+* a contract on a virtual function;
+* a contract in front of the declaration (`CERASTES_REQUIRES(n > 0) int f(int n);`: write it after the parameter list) or in front of a trailing
+  return type (`+auto f(int n) CERASTES_REQUIRES(n > 0) -> int+`: write the return type first);
+* a contract that only a later declaration of the function carries. vlibc's headers do this for the functions of the C library: include
+  `<stdlib.h>`, not `<vlibc/stdlib.h>`. `cerastes verify` reads the same contracts either way;
+* a parameter in a postcondition that is not `const` (level 2);
+* a ghost local in a condition (it does not exist in the build), `cerastes::old` (write `cerastes_old`) and `cerastes::forall`;
+* `cerastes_old(e)` as an argument of a function, before `.` or `+->+`, as an index, under a cast, or as one arm of `?:` beside an ordinary value;
+* the address of a variable passed to a predicate that takes a pointer to a type that is not `const`: inside a pass:[C++]26 contract every variable is `const`;
+* a comma that no parentheses enclose in a postcondition without a result name, as in `CERASTES_ENSURES(f<int, 3>(n))`: put parentheses around the condition.
+
+GCC accepts four more and does not check them:
+
+* the contract of a function that is defined in C, or in a file built without the define: GCC checks a contract where the function is
+  defined, not where it is called. `-fcontracts-client-check=pre` checks preconditions in the caller instead, for a file that calls only functions
+  defined elsewhere; where a file calls a function that it also defines, GCC 16 ends in an internal compiler error;
+* a contract on a function type or a function pointer type: a call through the pointer is checked by the contract of the function it
+  reaches, if that one has its own;
+* the contract of a `constexpr` function called with constant arguments, when you optimize;
+* a comparison with a null pointer that the compiler takes as decided, when you optimize: of a parameter marked `nonnull`, of a
+  reference's address, of `this`. GCC does not warn about it here; `cerastes_live(p)` is checked.
+
+Build a file that does not compile without the define (only one that shares no `inline` function with a contract with the rest of the program: <<run-contracts-cost>>), or write the annotation as the attribute it stands for, under `+#ifdef __CERASTES__+` (<<_one_source_two_builds>>).
+
+How often this happens: of the 3,145 pass:[C++] programs that verify in cerastes's own tests and examples, 98.8% build at level 1 and 41.7% at
+level 2. Nearly all of the others at level 2 lack a `const`; a few need another change as well.
+
+The conditions are now code that the compiler reads, so it also warns about them. The usual one is `-Wsign-compare`, for a
+length (`cerastes_strlen`, `cerastes_seq_len`) compared with an `int`. At level 2 `-Wuse-after-free` can speak up about a
+postcondition that reads through a pointer which the function frees.
+
+[#run-contracts-cost]
+=== One setting for a program, and its cost
+
+Give every file of a program the same setting. An `inline` function that one file compiles with the define and another without it
+(or with another level) has two definitions, which pass:[C++] does not allow and no tool reports.
+
+Conditions cost what they say. A predicate over a list walks the list, at every call of a function that names it, and it calls
+itself once per node: a very long list can use up the stack. A pure function written for verification may take exponential
+time. At level 2 a function with a postcondition no longer ends in a tail call, so a deep recursion that the optimizer had
+turned into a loop needs its stack. The define is for tests and debugging, not for the program you ship.
+
+With `-fsanitize=undefined`, write `+cerastes_owns(r->v)+`, not `+cerastes::owns(r->v)+`, where `r` may be null: the second binds a reference to it, which
+the sanitizer reports.
 
 == Warnings to expect
 

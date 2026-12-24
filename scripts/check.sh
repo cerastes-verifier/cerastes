@@ -202,6 +202,13 @@ if runs "walker oracle"; then
   python3 scripts/walker_oracle.py
 fi
 
+step "run-time contracts"
+# tests/run_contracts, built with -DCERASTES_RUN_CONTRACTS=1 and =2 by GCC 16 or later and run (decision 0008, "Amended by S17");
+# an older GCC, or none, prints a note
+if runs "run-time contracts"; then
+  python3 scripts/run_contracts.py
+fi
+
 step "docs"
 if runs docs; then
   scripts/build_docs.sh
