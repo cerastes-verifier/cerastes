@@ -1845,7 +1845,8 @@ The constructs that are rejected in this version are:
   `bool` underlying type or an enumerator outside the range of `int`, an
   enumeration declared without its enumerators and without an underlying type,
   lambdas, templates, `constexpr` and `consteval` functions,
-  variadic functions, `CERASTES_REQUIRES` on `main`, a
+  variadic functions, in C a function with a body that is declared `inline` without `static` (C lets a call run the definition of another file instead:
+  write `static inline`; a pure function or a predicate may be `inline`), `CERASTES_REQUIRES` on `main`, a
   `main` declared not to return, `CERASTES_ENSURES` on a function declared
   not to return, and some `static` locals whose address the file hands out
   (xref:memory.adoc#static-locals-callbacks[Calls that may come back]).

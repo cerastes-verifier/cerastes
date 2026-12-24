@@ -1261,7 +1261,9 @@ it, and a getter called before the instance it reads in clause order.
 `ensures`, a loop invariant, or the body or contract of another pure function that it reads), or when the function
 carries a `requires`, an `ensures` or a `decreases`. It checks a function it reads once, whether or not anything
 calls it, and counts it among the functions it verified. A pure function that nothing calls and that has no
-contract is not read, and its body is not checked; one that only `cerastes_forall` names is inlined at the
+contract is not read, and its body is not checked, except that no pure function and no predicate, read or not, may use a global variable (a standard library's included) or a function
+that is neither pure nor a predicate: another file can call it as an ordinary function. That holds for a name in a `sizeof`, a `decltype` or a `static_assert`
+too, and such a body holds no lambda, no `asm` statement and no `+__func__+`. One that only `cerastes_forall` names is inlined at the
 quantifier (<<forall>>).
 
 [source,c]

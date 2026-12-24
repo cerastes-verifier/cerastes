@@ -1,0 +1,32 @@
+// expect: rejected cerastes-call_in_annotation @ L26
+// mode: c23, c++20
+// twin: tests/memory/static_local_ext_pure_calls_pure.c
+// Pins: the body of a predicate that nothing applies calls an internal function with a `static` local. Another file's `tick` calls `peek` back once: `CERASTES_CHECK(n == 3)` is false there
+// Written for record 0076 item 8 (questions 834) before the code stood (test-mutator-c)
+#include <cerastes.h>
+#include <stddef.h>
+
+void tick(void)
+    CERASTES_ENSURES(1 == 1);
+
+static int count(void)
+    CERASTES_ENSURES(r, r == 3)
+{
+  static int n;
+  n = 3;
+  tick();
+  CERASTES_CHECK(n == 3);
+  int v = n;
+  n = 0;
+  return v;
+}
+
+[[cerastes::predicate]] bool peek(void)
+{
+  return count() == 3;  // <- here
+}
+
+int main(void)
+{
+  return count() == 3 ? 0 : 1;
+}

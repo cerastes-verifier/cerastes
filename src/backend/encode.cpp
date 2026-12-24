@@ -11561,6 +11561,13 @@ private:
         return verified_body(r) != nullptr || !lib_trust(r).has;
     }
 
+    // Record 0076 item 8 (question 835): whether a call of `r` runs the definition converted here.  Not for a C `inline` function with external linkage, where another
+    // unit's external definition may be the one that runs (C 6.7.4); in C++ an `inline` function has one definition.
+    static bool definition_runs(a_routine_ptr r)
+    {
+        return il_header.source_language != sl_C || !r->is_inline || r->source_corresp.name_linkage == nlk_internal;
+    }
+
     // A function used only through its contract (record 0076 item 8): no body here, and neither `pure`, a predicate nor a lemma; vlibc's routines apart (the heap's
     // typed views are no routine of `fns_`).
     bool contract_only(a_routine_ptr r)
@@ -20913,6 +20920,376 @@ private:
                     : "a pure or predicate function that reads or writes a global variable (decision 0041 item 12)");
         }
     }
+    // ---- what a specification function's body mentions (record 0076 item 8, question 834; decision 0041 item 12) ---------------------------------------------
+    // cerastes encodes the body of a `pure` function or a predicate only where an annotation applies it, but for the compilers it is an ordinary function that another
+    // file can call.  So read or not it mentions no function that is no specification function, and no mutable global or `static` local in any place that
+    // `reject_globals_in_spec_body` above does not see (an address in a constant, a VLA's dimension ...).  A mention is a name or a call, an address in a constant (an
+    // aggregate or a compound literal included), in the initializer of a declared variable or in a VLA's dimension, a constructor, a destructor, a `cleanup`
+    // function, a `new` or `delete`; a lambda and an `asm` statement are refused whole.  Two walks find them: the statement tree, which follows a shared expression
+    // wherever it stands, and every entry of the body's memory region, for what hangs off no statement (`int *p = &g;`, a VLA's dimension).
+    // A variable is positive identification: a parameter or automatic local of this body, or a named constant cerastes registered; every other one is refused.
+    std::vector<a_routine_ptr>
+        spec_bodies_; // the specification functions with a body in a verified file, as the run loop meets them
+    // the statement, expression or variable being walked, for an entry that has no position of its own
+    a_source_position mention_at_ {};
+    std::set<a_constant_ptr> mention_constants_; // looked at in this body
+    std::set<a_variable_ptr> mention_own_; // the parameters and automatic locals of this body, nested scopes included
+    bool mention_lambda_ {false};          // a lambda of this body is refused
+    // the first mention of a function of a lambda's closure (its `operator()`, its conversion to a function pointer): one report with the lambda's
+    std::optional<a_source_position> mention_closure_;
+
+    static Encoder*& mention_self()
+    {
+        static Encoder* p {nullptr};
+        return p;
+    }
+    static bool of_a_closure(a_routine_ptr f)
+    {
+        if (f->is_lambda_body)
+        {
+            return true;
+        }
+        if (!f->source_corresp.is_class_member || f->source_corresp.parent_scope == nullptr ||
+            f->source_corresp.parent_scope->kind != sck_class_struct_union)
+        {
+            return false;
+        }
+        const a_type_ptr c {f->source_corresp.parent_scope->variant.assoc_type};
+        return c != nullptr && c->variant.class_struct_union.extra_info != nullptr &&
+               c->variant.class_struct_union.extra_info->is_lambda_closure_class;
+    }
+    void mention_function(a_routine_ptr f, const a_source_position& at)
+    {
+        if (f == nullptr || is_spec_routine(f) || routine_is_spec_only(f))
+        {
+            return;
+        }
+        if (of_a_closure(f))
+        {
+            if (!mention_closure_)
+            {
+                mention_closure_ = at;
+            }
+            return;
+        }
+        reject_args(Diag::call_in_annotation, at,
+                    {rname(f),
+                     " (the body of a pure or predicate function, read or not, names no other function: another "
+                     "file can call it; record 0076 item 8)"});
+    }
+    void mention_use(a_variable_ptr v, const a_source_position& at)
+    {
+        if (v == nullptr)
+        {
+            internal_error("a mention of a variable that names none");
+            return;
+        }
+        if (mention_own_.count(v) != 0U || named_.count(v) != 0U)
+        {
+            return;
+        }
+        if (const vir::Global* g {global_of(v)}; g != nullptr)
+        {
+            reject(
+                Diag::unsupported_expression, at,
+                g->read_only
+                    ? "a pure, predicate or lemma function that names a read-only block (a `const` array: M8, record 0075 item 9)"
+                    : "a pure or predicate function that reads or writes a global variable (decision 0041 item 12)");
+            return;
+        }
+        // Everything else, in the reader's words (`variable` above): another file may call this function, and what it hands out of such a variable is not seen.
+        const std::string n {v->source_corresp.name != nullptr ? v->source_corresp.name : "?"};
+        const a_source_position dp {v->source_corresp.decl_position};
+        if (v->source_corresp.enclosing_routine == nullptr && dp.seq != 0U && !in_verified_file(dp))
+        {
+            reject(Diag::unsupported_expression, at,
+                   "a global declared in a system file (`" + n + "`; system files are used only through contracts)");
+        }
+        else
+        {
+            // `__func__` and `__PRETTY_FUNCTION__` are variables without a name (as the readers of elements say it)
+            const bool fname {v->source_corresp.name == nullptr || n == "__func__"};
+            reject(Diag::unsupported_expression, at,
+                   "the variable \"" + n + "\", which is not a local or a parameter of this function" +
+                       (fname ? " (the name of the function read as a value: M8, record 0075 item 8)" : ""));
+        }
+    }
+    static void mention_own_entry(char* entry, an_il_entry_kind kind)
+    {
+        if (kind != iek_variable)
+        {
+            return;
+        }
+        a_variable_ptr v {reinterpret_cast<a_variable_ptr>(entry)};
+        if (v->storage_class == sc_auto || v->storage_class == sc_register)
+        {
+            mention_self()->mention_own_.insert(v);
+        }
+    }
+    void mention_lambda(const a_source_position& at)
+    {
+        mention_lambda_ = true;
+        reject(Diag::unsupported_expression, at, "a lambda in a pure or predicate function (M8, record 0076 item 8)");
+    }
+    void mention_unknown_address(const a_source_position& at)
+    {
+        reject(Diag::unsupported_expression, at,
+               "a constant in a pure or predicate function that this version does not read (M8, record 0076 item 8)");
+    }
+    void mention_constant(a_constant_ptr c, const a_source_position& at)
+    {
+        if (c == nullptr || !mention_constants_.insert(c).second)
+        {
+            return;
+        }
+        switch (c->kind)
+        {
+            case ck_address:
+                switch (c->variant.address.kind)
+                {
+                    case abk_routine:
+                        mention_function(c->variant.address.variant.routine, at);
+                        break;
+                    case abk_variable:
+                        mention_use(c->variant.address.variant.variable, at);
+                        break;
+                    case abk_constant:
+                    case abk_temporary:
+                        mention_constant(c->variant.address.variant.constant, at);
+                        break;
+                    case abk_label:
+                        // the address of a label (GNU): no object or function, and no other function may jump to it
+                        break;
+                    default:
+                        mention_unknown_address(at);
+                        break;
+                }
+                break;
+            case ck_integer:
+            case ck_string:
+            case ck_float:
+            case ck_complex:
+            case ck_imaginary:
+            case ck_label_difference:
+            case ck_designator:
+            case ck_void:
+                // no address
+                break;
+            case ck_ptr_to_member:
+                if (c->variant.ptr_to_member.is_function_ptr)
+                {
+                    mention_function(c->variant.ptr_to_member.variant.routine, at);
+                }
+                break;
+            case ck_aggregate:
+                for (a_constant_ptr x {c->variant.aggregate.first_constant}; x != nullptr; x = x->next)
+                {
+                    mention_constant(x, at);
+                }
+                break;
+            case ck_init_repeat:
+                mention_constant(c->variant.init_repeat.constant, at);
+                break;
+            case ck_dynamic_init:
+                mention_init(c->variant.dynamic_init.ptr, at);
+                break;
+            default:
+                mention_unknown_address(at);
+                break;
+        }
+        // the expression a folded constant records (`sizeof (count())`): a named constant's is written elsewhere
+        if (c->expr != nullptr && c->source_corresp.name == nullptr && !in_file_scope(c->expr))
+        {
+            an_expr_or_stmt_traversal_block tb;
+            mention_block(tb);
+            traverse_expr(c->expr, &tb);
+        }
+    }
+    void mention_init(a_dynamic_init_ptr d, const a_source_position& at)
+    {
+        if (d == nullptr)
+        {
+            return;
+        }
+        mention_function(d->destructor, at);
+        switch (d->kind)
+        {
+            case dik_constant:
+            case dik_nonconstant_aggregate:
+                mention_constant(d->variant.constant.ptr, at);
+                break;
+            case dik_constructor:
+                mention_function(d->variant.constructor.ptr, at);
+                break;
+            case dik_lambda:
+                mention_lambda(at);
+                break;
+            case dik_none:
+            case dik_zero:
+            case dik_expression:
+            case dik_class_result_via_ctor:
+            case dik_bitwise_copy:
+                // their expressions are entries of their own
+                break;
+            default:
+                internal_error("a dynamic initialization of an unknown kind in a specification function");
+                break;
+        }
+    }
+    void mention_variable(a_variable_ptr v)
+    {
+        const a_source_position at {v->source_corresp.decl_position};
+        mention_function(v->cleanup_routine, at);
+        if (v->init_kind == initk_static)
+        {
+            mention_constant(v->initializer.constant, at);
+        }
+        else if (v->init_kind == initk_dynamic)
+        {
+            mention_init(v->initializer.dynamic, at);
+        }
+    }
+    static void mention_statement(a_statement_ptr s, an_expr_or_stmt_traversal_block_ptr)
+    {
+        Encoder& me {*mention_self()};
+        me.mention_at_ = s->position;
+        if (s->kind == stmk_asm || s->kind == stmk_asm_func_body)
+        {
+            me.reject(Diag::unsupported_statement, s->position,
+                      "an `asm` statement in a pure or predicate function (M8, record 0076 item 8)");
+        }
+        if (s->kind != stmk_decl)
+        {
+            return;
+        }
+        for (an_il_entity_list_entry_ptr en {s->variant.decl.entities}; en != nullptr; en = en->next)
+        {
+            if (en->entity.kind == iek_variable)
+            {
+                me.mention_variable(reinterpret_cast<a_variable_ptr>(en->entity.ptr));
+            }
+        }
+    }
+    static void mention_expr(an_expr_node_ptr e, an_expr_or_stmt_traversal_block_ptr)
+    {
+        Encoder& me {*mention_self()};
+        if (e->position.seq != 0U)
+        {
+            me.mention_at_ = e->position;
+        }
+        const a_source_position at {me.mention_at_};
+        switch (e->kind)
+        {
+            case enk_variable:
+                me.mention_use(e->variant.variable.ptr, at);
+                break;
+            case enk_routine:
+                me.mention_function(e->variant.routine.ptr, at);
+                break;
+            case enk_constant:
+                me.mention_constant(e->variant.constant.ptr, at);
+                break;
+            case enk_new_delete:
+                if (e->variant.new_delete != nullptr)
+                {
+                    me.mention_function(e->variant.new_delete->routine, at);
+                }
+                break;
+            case enk_lambda:
+                me.mention_lambda(at);
+                break;
+            default:
+                break;
+        }
+    }
+    static void mention_traversed_constant(a_constant_ptr c, an_expr_or_stmt_traversal_block_ptr)
+    {
+        mention_self()->mention_constant(c, mention_self()->mention_at_);
+    }
+    static void mention_traversed_init(a_dynamic_init_ptr d, an_expr_or_stmt_traversal_block_ptr)
+    {
+        mention_self()->mention_init(d, d->variable != nullptr ? d->variable->source_corresp.decl_position
+                                                               : mention_self()->mention_at_);
+    }
+    static void mention_block(an_expr_or_stmt_traversal_block& tb)
+    {
+        clear_expr_or_stmt_traversal_block(&tb);
+        tb.process_statement = mention_statement;
+        tb.process_expr = mention_expr;
+        tb.process_constant = mention_traversed_constant;
+        tb.process_dynamic_init = mention_traversed_init;
+        tb.process_non_dynamic_constants = TRUE;
+    }
+    // Every entry of the body's memory region (walk_routine_scope_il enters no other function's region and no file-scope entry).
+    static void mention_entry(char* entry, an_il_entry_kind kind)
+    {
+        switch (kind)
+        {
+            case iek_statement:
+                mention_statement(reinterpret_cast<a_statement_ptr>(entry), nullptr);
+                break;
+            case iek_expr_node:
+                mention_expr(reinterpret_cast<an_expr_node_ptr>(entry), nullptr);
+                break;
+            case iek_dynamic_init:
+                mention_traversed_init(reinterpret_cast<a_dynamic_init_ptr>(entry), nullptr);
+                break;
+            case iek_variable:
+                mention_self()->mention_variable(reinterpret_cast<a_variable_ptr>(entry));
+                break;
+            default:
+                break;
+        }
+    }
+    // At the end of the run, and only where nothing else was refused: a program with a refusal is refused already, and a body that is read is refused by its reader, in
+    // the reader's words.
+    void reject_mentions_in_spec_bodies()
+    {
+        if (reported_count() != 0U)
+        {
+            return;
+        }
+        for (a_routine_ptr r : spec_bodies_)
+        {
+            a_scope_ptr sp {body_scope(r)};
+            cx_ = Ctx();
+            cx_.routine = r;
+            cx_.stmt_pos = r->source_corresp.decl_position;
+            if (r->memory_region == NULL_region_number || mem_region_table[r->memory_region] == nullptr)
+            {
+                internal_error("the body of a specification function has no memory region");
+                continue;
+            }
+            an_expr_or_stmt_traversal_block tb;
+            mention_block(tb);
+            mention_at_ = r->source_corresp.decl_position;
+            mention_constants_.clear();
+            mention_lambda_ = false;
+            mention_closure_.reset();
+            mention_self() = this;
+            mention_own_.clear();
+            walk_routine_scope_il(r->memory_region, mention_own_entry, nullptr, nullptr, nullptr, nullptr,
+                                  /*clear_fe_pointers=*/FALSE);
+            traverse_statement(sp->assoc_block, &tb);
+            // the dimensions of a VLA stand on the function's scope, in no statement
+            for (a_vla_dimension_ptr d {sp->vla_dimensions}; d != nullptr; d = d->next)
+            {
+                if (d->dimension_expr != nullptr)
+                {
+                    traverse_expr(d->dimension_expr, &tb);
+                }
+            }
+            walk_routine_scope_il(r->memory_region, mention_entry, nullptr, nullptr, nullptr, nullptr,
+                                  /*clear_fe_pointers=*/FALSE);
+            mention_self() = nullptr;
+            if (mention_closure_ && !mention_lambda_)
+            {
+                mention_lambda(*mention_closure_);
+            }
+        }
+        cx_ = Ctx();
+    }
+
     // The first parameter marker (`owning`, `ref_to_uninit`, `must_init`) on a parameter of the function type `t` (typedefs skipped), or null.
     static bool is_param_marker(Annot k)
     {
@@ -49178,6 +49555,10 @@ void Encoder::run(const IlEntities& ents)
             }
             // specification, never run: its body is not encoded unless it is read (0011 item 4; record 0062 item 2): the checks of every spec routine first
             // (a function they reject is not read further), then a `pure` function with a body that carries a `requires`, an `ensures` or a `decreases` is read
+            if (body != nullptr)
+            {
+                spec_bodies_.push_back(r); // record 0076 item 8: what it mentions, at the end of the run
+            }
             if (spec_routine_clean(r) && body != nullptr && marked(r, Annot::pure) && carries_pure_contract(r))
             {
                 read_pure(r, decl);
@@ -49195,6 +49576,15 @@ void Encoder::run(const IlEntities& ents)
             reject(Diag::unsupported_declaration, decl,
                    r->is_consteval ? "a consteval function" : "a constexpr function");
             continue;
+        }
+        // Record 0076 item 8 (question 835): nothing here proves what the definition that may run instead does.  The body is still verified.  Specification
+        // functions (the branch above) and lemmas apart: code cannot call one.
+        if (body != nullptr && !definition_runs(r) && !routine_is_spec_only(r))
+        {
+            reject(
+                Diag::unsupported_declaration, decl,
+                "a C `inline` function with external linkage (a call may run another file's external definition, whose "
+                "behaviour nothing here proves: write `static inline`; M8, record 0076 item 8)");
         }
         if (body == nullptr && has_internal_linkage_or_inline(r))
         {
@@ -49326,6 +49716,7 @@ void Encoder::run(const IlEntities& ents)
     check_dropped_clauses();
     // record 0074 item 18: every spec-only variable and marked statement that stands where this reader reads it is one it read or refused
     sweep_unread_ghost_code(ghost_vars_read_, ghost_stmts_read_, ghost_routines_read_, /*encoded=*/true);
+    reject_mentions_in_spec_bodies(); // last: see there
 }
 
 // Decision 0025 item 5 (amends 0024 item 2): once nothing has been rejected, every static assertion of a verified file that a function
