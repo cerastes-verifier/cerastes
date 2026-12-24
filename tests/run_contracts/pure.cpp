@@ -14,9 +14,9 @@ CERASTES_PURE int half(const int x)
 // a contract that uses another pure function
 CERASTES_PURE int quarter(const int x)
     CERASTES_REQUIRES(x >= 0)
-    CERASTES_ENSURES(r, r == half(half(x)))
+    CERASTES_ENSURES(r, r == half(x) / 2)
 {
-    return half(half(x));
+    return half(x) / 2;
 }
 
 CERASTES_PURE int count(const int n)
