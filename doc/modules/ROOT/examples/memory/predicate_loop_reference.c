@@ -1,8 +1,8 @@
 // expect: verified
 // expect: native-ok
 // mode: c23, c++20
-// Written for record 0076 item 23 after Part B1's code (test-mutator-b)
-// A list built in a loop over a local whose address is taken: `push(&head, i)` changes `head` itself.
+// Written for record 0076 item 23 after Part B2's code (test-mutator-b)
+// A list built in a loop: through a local whose address is taken (`push(&head, i)`), and through a link that the caller passes (`push(n, i)`).
 #include <cerastes.h>
 #include <limits.h>
 #include <stdlib.h>
@@ -72,8 +72,29 @@ void build(int k)
 }
 // end::build[]
 
+// tag::fill[]
+// Pushes `k` values onto the list that `*n` points to.
+void fill(struct node **n, int k)
+    CERASTES_REQUIRES(cerastes_owns(*n) && nodes(*n) && 0 <= k && k < 1000 && nodes_count(*n) < 1000)
+    CERASTES_ENSURES(cerastes_owns(*n) && nodes(*n) && nodes_count(*n) == cerastes_old_value(nodes_count(*n)) + k)
+{
+  int i = 0;
+  CERASTES_INVARIANT(cerastes_owns(*n) && nodes(*n) && nodes_count(*n) == cerastes_old_value(nodes_count(*n)) + i && 0 <= i && i <= k)
+  CERASTES_DECREASES(k - i)
+  while (i < k) {
+    push(n, i);
+    ++i;
+  }
+}
+// end::fill[]
+
 int main(void)
 {
   build(3);
+
+  struct node *head = NULL;
+  CERASTES_FOLD(nodes(head));
+  fill(&head, 3);
+  nodes_dispose(head);
   return 0;
 }

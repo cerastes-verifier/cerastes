@@ -477,12 +477,16 @@ unless the predicate is nullable and the liveness row, then the pair rows `a != 
 No other held or pair row of the same values stands in that run.  Beside an instance over a place stands at most one more, of the same predicate of a user's (two places are those of two
 parameters), and a getter over that plain pointer may read the place's value in its guard.  The argument of an instance at a call has the shape a held row's has, and a place's cell the one of item 15.
 
-A predicate loop over a list held by reference (record 0076 item 23, M4.7 Part B1; `loop_cell`, `lint_loop_cell_rows`, `cell_read_view`).  A loop's `invariant` may hold one instance over the value
+A predicate loop over a list held by reference (record 0076 item 23, M4.7 Parts B1 and B2; `loop_cell`, `lint_loop_cell_rows`, `cell_read_view`).  A loop's `invariant` may hold one instance over the value
 `x.v_ptr_<T>` of a memory cell that the same loop's invariants carry, before the unit, each amount the snapshot of its own slot: the cell of an address-taken pointer local (`x := alloc_ptr_<T>()`, handed to a
-method with an instance over its place).  Beside it at most one instance of that predicate over a plain variable.  Before the loop and at the end of its body: the framing row `perm(x.f) > none` before every
-row that reads the cell, and the block of `instance_block_rows` with the cell's separation row against each instance, category `permission`.  The cell's value stands in the back edge's leak rows as a variable
-does (no end row exempts one).  A getter of the user's over the cell is written over the guarded read `(kv > none) ? x.f : null` of record 0038 item 6, which these rules read as `x.f`; no getter over a cell is
-a loop's measure.
+method with an instance over its place) or of a formal's pointee (`x := p`, `p`'s `requires` holding the instance of the same predicate over `p.v_ptr_<T>`).  Beside it at most one instance of that predicate
+over a plain variable.  Before the loop and at the end of its body: the framing row `perm(x.f) > none` before every row that reads the cell, and the block of `instance_block_rows` with the cell's separation row
+against each instance, category `permission`.  The cell's value stands in the back edge's leak rows as a variable does (no end row exempts one).  A getter of the user's over the cell is written over the
+guarded read `(kv > none) ? x.f : null` of record 0038 item 6, which these rules read as `x.f`; no getter over a cell is
+a loop's measure.  For a formal's pointee the invariant holds the written `owns(*p)` beside the automatic place: its cells and its block's liveness under the two alias guards, once each; its three amounts
+`aw_*` are assigned once before the loop (`write`, `write`, the liveness amount held), and its ten rows (`x != null`, the pointer's shape and bounds, the two slots' amounts, the flag, what the pointer in
+the cell is, the amounts' two guarded rows, the liveness) stand right before the separation rows in both runs, so after the framing row and before the first leak row; the getter's guarded read has two arms
+(the automatic place, then the written atom), and `old(..)` reads the formal's cell bare, where the `requires` holds the instance over it.
 
 A comment is `//` to the end of the line.  The lexical gate (record 0067 item 15 (h)) refuses on the raw text any `\r`, any `/*` or `*/`, and a `"` or `@` on a
 line that does not start with `//` after spaces and tabs: the lint and Silicon then read the same comments.  Exit status: 0 clean, 1 problems, 2 usage error, or a file whose result did not arrive from its process.
@@ -8026,23 +8030,26 @@ def measure_application_problem(src: Source, decls: list[Decl], funcs: dict[str,
 
 # ---------------------------------------------------------------------------
 # Record 0076 item 23: a predicate loop over a list held by reference.  A loop's invariant may hold one instance over the value `x.v_ptr_<T>` of a memory cell that the same loop carries: the cell of an
-# address-taken pointer local (B1: `x := alloc_ptr_<T>()`, passed somewhere as a place argument).  Positive identification: the cell, its carry lines, the two amounts they name, and the rows before the loop
-# and at its back edge.  Beside it at most one instance of the same predicate over a plain variable.
+# address-taken pointer local (B1: `x := alloc_ptr_<T>()`, passed somewhere as a place argument) or of a formal's pointee (B2: `x := p`, `p` a formal whose `requires` holds the instance of the same predicate over
+# `p.v_ptr_<T>`).  Positive identification: the cell, its carry lines, the two amounts they name, and the rows before the loop and at its back edge.  Beside it at most one instance of the same predicate over a plain
+# variable.
 # ---------------------------------------------------------------------------
 
 LOOP_CELL_TERM_RE = re.compile(rf"^(?P<x>{_IDENT})\.(?P<f>v_ptr_[A-Za-z0-9_]+)$", re.A)
 
 
 class LoopCell(NamedTuple):
-    """The instance over a cell of one loop: `term` is `x.f`."""
+    """The instance over a cell of one loop: `term` is `x.f`, `formal` the `p` of a formal's pointee (B2), None for a local's cell."""
 
     pred: str
     x: str
     f: str
     term: str
+    formal: str | None
     line: int
     read: str  # the guarded read of the cell's value that an ordinary invariant writes (record 0038 item 6)
     cond: str  # its condition: what the framing row of such a read asserts
+    atom_rows: tuple[tuple[str, ...], tuple[str, ...]] = ((), ())  # B2: the rows of the written `owns(*p)` before the loop and at the end of its body (none for a local's cell)
 
 
 def _assignments_of(src: Source, d: Decl, name: str) -> list[tuple[int, str]]:
@@ -8082,13 +8089,17 @@ def loop_cell(src: Source, d: Decl, loop: ViperLoop, shapes: dict[str, PredShape
         return None, set(), [(line, f"{what}: `{x}` is assigned {len(assigned)} times, where the cell's address is one, assigned once before the loop: the allocation of a local's cell, or the copy of a parameter")]
     rhs = assigned[0][1]
     d_field = "d_" + f[2:]
-    if rhs != f"alloc_{f[2:]}()":
-        return None, set(), [(line, f"{what}: `{x}` is not the cell of an address-taken local (`{x} := alloc_{f[2:]}()`)")]
-    passed = any(idx < len(args) and args[idx] == x for _ln, name, args in place_call_sites(src, d, callees)[0] for _p, idx, _f in callees[name].get("requires", []))
-    if not passed:
-        return None, set(), [(line, f"{what}: the local's cell `{x}` is the argument of no call of a method with an instance over its place (record 0076 item 17)")]
+    formal: str | None = None
+    if rhs == f"alloc_{f[2:]}()":
+        passed = any(idx < len(args) and args[idx] == x for _ln, name, args in place_call_sites(src, d, callees)[0] for _p, idx, _f in callees[name].get("requires", []))
+        if not passed:
+            return None, set(), [(line, f"{what}: the local's cell `{x}` is the argument of no call of a method with an instance over its place (record 0076 item 17)")]
+    elif rhs in _formal_names(src, d) and (pred, rhs, f) in {(p, c, f_) for _k, p, c, f_ in place_units(src, d, ("requires",))}:
+        formal = rhs
+    else:
+        return None, set(), [(line, f"{what}: `{x}` is neither the cell of an address-taken local (`{x} := alloc_{f[2:]}()`) nor the copy of a parameter whose `requires` holds `{pred}` over `{f}`")]
     partners = [(p, a) for p, a, _n in units if a != term]
-    if any(a == x or LOOP_CELL_TERM_RE.match(a) is not None or re.fullmatch(_IDENT, a) is None for _p, a in partners):
+    if any(a in (x, formal) or LOOP_CELL_TERM_RE.match(a) is not None or re.fullmatch(_IDENT, a) is None for _p, a in partners):
         return None, set(), [(line, f"{what}: the second instance stands over a pointer variable that the loop holds, not over the cell's address")]
 
     def amount(name: str, slot: str) -> bool:
@@ -8109,17 +8120,64 @@ def loop_cell(src: Source, d: Decl, loop: ViperLoop, shapes: dict[str, PredShape
         """`text` in `norm_viper`'s form as a pattern, `@` an amount's name."""
         return re.escape(norm_viper(text.replace("@", "AMOUNT__"))).replace("AMOUNT__", f"({_IDENT})")
 
-    lv = f"lvloc(block_of({x})).lv"
-    value = find(lit(f"(acc({x}.{f}, @) && acc({x}.{d_field}, @))"), lambda m: f"(acc({x}.{f}, {m.group(1)}) && acc({x}.{d_field}, {m.group(2)}))", (f"{x}.{f}", f"{x}.{d_field}"))
-    live = find(lit(f"acc({lv}, @)"), lambda m: f"acc({lv}, {m.group(1)})", (lv,))
+    at = formal if formal is not None else x
+    guard = f"({formal} != null) ==> " if formal is not None else ""
+    lv = f"lvloc(block_of({at})).lv"
+    value = find(lit(f"{guard}(acc({at}.{f}, @) && acc({at}.{d_field}, @))"), lambda m: f"{guard}(acc({at}.{f}, {m.group(1)}) && acc({at}.{d_field}, {m.group(2)}))", (f"{at}.{f}", f"{at}.{d_field}"))
+    live = find(lit(f"{guard}acc({lv}, @)"), lambda m: f"{guard}acc({lv}, {m.group(1)})", (lv,))
     if value is None or live is None:
-        return None, set(), [(line, f"{what}: the loop does not carry the cell: its invariant holds, once each, `(acc({x}.{f}, kv) && acc({x}.{d_field}, kd))` and `acc({lv}, kl)`, "
+        return None, set(), [(line, f"{what}: the loop does not carry the cell: its invariant holds, once each, `{guard}(acc({at}.{f}, kv) && acc({at}.{d_field}, kd))` and `{guard}acc({lv}, kl)`, "
                                     "each amount the snapshot of its own slot taken before the loop")]
     carry = {value, live}
     kv = next(m.group(1) for n, rest in loop.invariants if n == value and (m := re.search(rf",({_IDENT})\)&&", norm_viper(rest))) is not None)
+    aw = ""
+    atom_rows: tuple[tuple[str, ...], tuple[str, ...]] = ((), ())
+    if formal is not None:
+        # the written `cerastes_owns(*n)` of the invariant: its cells and its block's liveness at the atom's own amounts, under the atom's alias guards
+        alias = f"({formal} != null) ==> ({x} != {formal})"
+        live_alias = f"({formal} != null) ==> (lvloc(block_of({x})) != lvloc(block_of({formal})))"
+        atom: dict[str, list[int]] = {"cells": [], "live": []}
+        shape: list[str] = []  # the conjuncts of the pointer the cell holds, as the atom's invariant states them
+        names: dict[str, str] = {}
+        for n, rest in loop.invariants:
+            sides = _split_top(_strip_wrap(rest.strip()), "==>")
+            if len(sides) != 2:
+                continue
+            if same_viper(sides[0], alias):
+                leaves = and_chain(sides[1]) or []
+                if (len(leaves) >= 4 and (vm := re.fullmatch(rf"acc\({re.escape(x)}\.{f}, ({_IDENT})\)", leaves[0])) is not None
+                        and (dm := re.fullmatch(rf"acc\({re.escape(x)}\.{d_field}, ({_IDENT})\)", leaves[1])) is not None and leaves[2] == f"{x}.{d_field}"
+                        and same_viper(leaves[3], _ptr_wf_text(f"{x}.{f}")) and not any(ACC_OR_PERM_RE.search(c) for c in leaves[3:])):
+                    atom["cells"].append(n)
+                    names["v"], names["d"] = vm.group(1), dm.group(1)
+                    shape = leaves[3:]
+            elif same_viper(sides[0], live_alias) and (lm_ := re.fullmatch(rf"acc\(lvloc\(block_of\({re.escape(x)}\)\)\.lv, ({_IDENT})\)", _strip_wrap(sides[1].strip()))) is not None:
+                atom["live"].append(n)
+                names["l"] = lm_.group(1)
+        if len(atom["cells"]) != 1 or len(atom["live"]) != 1:
+            return None, set(), [(line, f"{what}: the invariant does not hold the written `owns(*{formal})` once: its cells under `{alias}` and its liveness under `{live_alias}`")]
+        carry |= {atom["cells"][0], atom["live"][0]}
+        aw = names["v"]
+        mine_lv = f"lvloc(block_of({x})).lv"
+        for name, slot_value in ((names["v"], "write"), (names["d"], "write"), (names["l"], f"perm({mine_lv})")):
+            got = _assignments_of(src, d, name)
+            if len(got) != 1 or got[0][0] >= loop.head or got[0][1] != norm_viper(slot_value):
+                return None, set(), [(line, f"{what}: the amount `{name}` of the written `owns(*{formal})` is assigned once, `{slot_value}`, before the loop")]
+        # the rows of the written atom (decision 0045; `written_checks`), in the lowering's order: the pointer, the cell's two slots, the flag, what the pointer in the cell is, the block's liveness
+        head_rows = (f"{x} != null", _ptr_wf_text(x), f"offset_of({x}) < len(block_of({x}))")
+        value_rows = (f"{x}.{d_field}", " && ".join(f"({c})" for c in shape), f"({alias}) ==> (({names['v']} > none) && ({names['d']} > none))")
+        live_row = f"({live_alias}) ==> ({names['l']} > none)"
+        atom_rows = (head_rows + (f"perm({x}.{f}) == write", f"perm({x}.{d_field}) == write") + value_rows + (f"perm({mine_lv}) > none", live_row),
+                     head_rows + (f"perm({x}.{f}) >= {names['v']}", f"perm({x}.{d_field}) >= {names['d']}") + value_rows + (f"perm({mine_lv}) >= {names['l']}", live_row))
     if min(n for _p, _x, n in units) < max(carry):
         return None, set(), [(line, f"{what}: the units stand after the lines that carry the cell (the cell's permission first: record 0076 item 23)")]
-    return LoopCell(pred, x, f, term, line, f"({kv} > none) ? {term} : null", f"{kv} > none"), carry, []
+    if formal is None:
+        read, cond = f"({kv} > none) ? {term} : null", f"{kv} > none"
+    else:
+        # (the cell is read through the formal's automatic place, else through the written atom's: record 0045)
+        mine, atom_read = f"({x} == {formal}) && ({kv} > none)", f"({x} == {x}) && ({aw} > none)"
+        read, cond = f"({mine}) ? {term} : (({atom_read}) ? {term} : null)", f"({mine}) || ({atom_read})"
+    return LoopCell(pred, x, f, term, formal, line, read, cond, atom_rows), carry, []
 
 
 _LOOP_CELLS_CACHE: dict[tuple[int, int], tuple[Source, list]] = {}
@@ -8145,6 +8203,12 @@ def method_loop_cells(src: Source, d: Decl, shapes: dict[str, PredShape], callee
 def loop_cell_values(src: Source, d: Decl, shapes: dict[str, PredShape], callees: dict[str, dict[str, list[tuple[str, int, str]]]]) -> set[tuple[str, str]]:
     """(predicate, value of the cell) of each accepted loop of `d`: the rows over that value may stand in `d`."""
     return {(c.pred, c.term) for _lp, c in method_loop_cells(src, d, shapes, callees)}
+
+
+def loop_old_values(src: Source, d: Decl, loop: ViperLoop, shapes: dict[str, PredShape], callees: dict[str, dict[str, list[tuple[str, int, str]]]]) -> set[tuple[str, str]]:
+    """(predicate, `p.f`) for the loop of `d` whose instance is over the cell of the formal `p`: the value a getter's old value may read, the formal's cell as the `requires` holds it."""
+    cell = loop_cell(src, d, loop, shapes, loop_units(src, d, loop, shapes), callees)[0]
+    return {(cell.pred, f"{cell.formal}.{cell.f}")} if cell is not None and cell.formal is not None else set()
 
 
 def cell_read_view(src: Source, decls: list[Decl]) -> Source:
@@ -8191,7 +8255,8 @@ def lint_loop_cell_rows(src: Source, d: Decl, loop: ViperLoop, shapes: dict[str,
             if not es or any(e.error_id != "assert.failed" or e.category != "permission" for e in es):
                 add(n, f"the map entry of {what} is `assert.failed` with the category `permission` (record 0076 item 23)")
 
-    for where, at, run in (("before the `while`", loop.head, _run_back(src, loop.head - 1, d.body_line)), ("at the end of the loop body", loop.close, _run_back(src, loop.close - 1, loop.open))):
+    for where, at, run, atom in (("before the `while`", loop.head, _run_back(src, loop.head - 1, d.body_line), cell.atom_rows[0]),
+                                 ("at the end of the loop body", loop.close, _run_back(src, loop.close - 1, loop.open), cell.atom_rows[1])):
         rows = [(n, src.code[n - 1].strip()[len("assert "):]) for n in reversed(run)]
         found = [i for i in range(len(rows) - len(want) + 1) if all(same_viper(rows[i + k][1], w) for k, w in enumerate(want))]
         if len(found) != 1:
@@ -8202,6 +8267,16 @@ def lint_loop_cell_rows(src: Source, d: Decl, loop: ViperLoop, shapes: dict[str,
         start = found[0]
         for n, _c in rows[start:start + len(want)]:
             entry(n, "a row of the instances of a loop over a cell")
+        # B2: the rows of the written `owns(*p)`, all of them and in order, right before the rows of the instances (so after the framing row, and before the first leak row)
+        lead = start - len(atom)
+        if atom:
+            wrong = next((k for k, w in enumerate(atom) if lead + k < 0 or not same_viper(rows[lead + k][1], w)), None)
+            if wrong is not None:
+                add(at, f"the rows of the written `owns(*{cell.formal})` do not stand {where} right before the rows of the instances, as record 0076 item 23 writes them: `assert {_clip_text(atom[wrong], 200)}` "
+                        f"is not in its place (row {wrong + 1} of {len(atom)})")
+            else:
+                for n, _c in rows[lead:start]:
+                    entry(n, "a row of the written `owns` of a loop over a cell")
         first = next((k for k, (_n, c) in enumerate(rows) if reads.search(c)), len(rows))
         framing = [k for k, (_n, c) in enumerate(rows) if same_viper(c, f"perm({cell.term}) > none")]
         if not framing or framing[0] > first:
@@ -10210,7 +10285,8 @@ def lint_pg_applications(src: Source, decls: list[Decl], add: Callable[[int, str
                 gparts = _split_top(gtext, "&&") if len(instances) > 1 else [gtext]
                 if any(_strip_wrap(g.strip()) == "false" for g in gparts):
                     why = "in an `invariant` the guard names an instance, never `false` (a `false` guard makes the application the constant `d`: record 0070 items 9 and 10)"
-                elif under_old and not all(re.fullmatch(_IDENT, _strip_wrap(a.strip())) and _strip_wrap(a.strip()) in set(_formal_names(src, owner)) for a in inst_args):
+                elif under_old and not all((re.fullmatch(_IDENT, t) and t in set(_formal_names(src, owner))) or (p_, t) in loop_old_values(src, owner, loop_here, shapes_here, callees)
+                                           for (p_, _x), t in ((i, _strip_wrap(a.strip())) for i, a in zip(instances, inst_args))):
                     why = "under `old` in an `invariant` every argument is a formal of the method, never a local (the entry value of a local is no entry value: record 0070 item 9)"
             if why is not None:
                 add(lineno, f"{where}: {why}")

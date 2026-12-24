@@ -1271,7 +1271,7 @@ class GuardedCheckTests(unittest.TestCase):
 
 class RefLoopTests(unittest.TestCase):
     """Record 0076 item 23 (M4.7 Part B1), a predicate loop over a list held by a local's address: `loop_cell`, `lint_loop_cell_rows` and `cell_read_view`, over `testdata/q76_refloops/` (the VIR
-    self-test's `ref_*` cases and three C programs, as emitted).  Each test changes one thing of an emitted file."""
+    self-test's `ref_*` cases and C programs, as emitted).  Each test changes one thing of an emitted file."""
 
     DATA = Path(__file__).resolve().parent / "testdata" / "q76_refloops"
     CELL = "v_head__1.v_ptr_struct_0_node"  # the cell of the `ref_*` cases
@@ -1309,7 +1309,7 @@ class RefLoopTests(unittest.TestCase):
 
     def test_the_fixtures_are_clean(self):
         names = sorted(f.stem for f in self.DATA.glob("*.vpr"))
-        self.assertGreaterEqual(len(names), 9)
+        self.assertGreaterEqual(len(names), 16)
         for name in names:
             with self.subTest(name=name):
                 self.assertEqual(self.lint(*self.load(name)), [])
@@ -1439,6 +1439,185 @@ class RefLoopTests(unittest.TestCase):
         getter = next(m.group(1) for l in lines if (m := re.match(r"function (pg_\w+)\(", l)))
         new = f"    decreases ({self.CELL} == {self.CELL}) ? {getter}({self.CELL}) : 0"
         self.refused("ref_local_push_loop", lm.Mutant("x", dec + 1, "measure", {dec + 1: new}), "no measure of a loop")
+
+
+class RefPlaceLoopTests(unittest.TestCase):
+    """Record 0076 item 23 (M4.7 Part B2), a predicate loop over a list held at `*n`: the cell is the formal's pointee, carried by its automatic place beside the written `owns(*n)` (`aw_*`), whose rows stand
+    between the framing row and the separation row; the getter reads it under the two-armed guard, `old(..)` over the formal.  Over `testdata/q76_refloops/` (`ref_place_*` and `pred_place_loop_*`, as
+    emitted).  Each test changes one thing of an emitted file."""
+
+    DATA = RefLoopTests.DATA
+    CELL = "v_n__0.v_ptr_struct_0_node"
+    FORMAL = "p_n__0.v_ptr_struct_0_node"
+    NAME = "ref_place_push_loop"
+
+    load = RefLoopTests.load
+    lint = RefLoopTests.lint
+    parts = RefLoopTests.parts
+    mutated = RefLoopTests.mutated
+    refused = RefLoopTests.refused
+    row = RefLoopTests.row
+
+    def atom_rows(self, lines, at_end):
+        """The 1-based lines of the rows of the written `owns(*n)` before the loop (`at_end` false) or at the end of its body: those between the framing row and the separation row."""
+        frame = self.row(lines, f"assert perm({self.CELL}) > none", at_end)
+        sep = self.row(lines, f"assert ({self.CELL} != null) ==> (lvloc(block_of({self.CELL})) != lvloc(block_of(v_n__0)))", at_end)
+        return list(range(frame + 1, sep))
+
+    def test_there_are_ten_rows_of_the_written_atom(self):
+        lines, _map = self.load(self.NAME)
+        for at_end in (False, True):
+            self.assertEqual(len(self.atom_rows(lines, at_end)), 10)
+
+    def test_each_row_of_the_written_atom_is_required_at_both_places(self):
+        lines, _map = self.load(self.NAME)
+        for at_end in (False, True):
+            for n in self.atom_rows(lines, at_end):
+                for mutant in (lm.Mutant("x", n, "dropped", drops={n}), lm.Mutant("x", n, "true", {n: "  assert true"})):
+                    with self.subTest(at_end=at_end, row=lines[n - 1].strip()[:80], mutant=mutant.desc):
+                        self.refused(self.NAME, mutant, "the rows of the written `owns(*p_n__0)`")
+
+    def test_a_row_of_the_written_atom_has_its_amount(self):
+        lines, _map = self.load(self.NAME)
+        for at_end, old, new in ((False, f"assert perm({self.CELL}) == write", f"assert perm({self.CELL}) > none"), (True, f"assert perm({self.CELL}) >= aw_v0__0", f"assert perm({self.CELL}) > none"),
+                                 (False, "assert perm(lvloc(block_of(v_n__0)).lv) > none", "assert perm(lvloc(block_of(v_n__0)).lv) >= none"),
+                                 (True, "assert perm(lvloc(block_of(v_n__0)).lv) >= aw_l0__0", "assert perm(lvloc(block_of(v_n__0)).lv) > none")):
+            n = self.row(lines, old, at_end)
+            with self.subTest(at_end=at_end, new=new):
+                self.refused(self.NAME, lm.Mutant("x", n, new, {n: "  " + new}), "the rows of the written `owns(*p_n__0)`")
+
+    def test_the_written_atom_s_rows_are_over_the_copy(self):
+        lines, _map = self.load(self.NAME)
+        for at_end in (False, True):
+            for n in self.atom_rows(lines, at_end):
+                if "v_n__0" in lines[n - 1]:
+                    with self.subTest(at_end=at_end, row=lines[n - 1].strip()[:80]):
+                        self.refused(self.NAME, lm.Mutant("x", n, "over the formal", {n: lines[n - 1].replace("v_n__0", "p_n__0")}), "record 0076 item 23")
+
+    def test_the_written_atom_s_rows_stand_before_the_separation_row_and_the_leak_rows(self):
+        lines, _map = self.load(self.NAME)
+        _u, _h, opened, close = self.parts(lines)
+        for at_end in (False, True):
+            rows = self.atom_rows(lines, at_end)
+            sep = rows[-1] + 1
+            for n in (rows[0], rows[-1]):
+                with self.subTest(at_end=at_end, row=lines[n - 1].strip()[:80]):
+                    # (the separation row lands among the atom's rows, so the block of the instances or the atom's rows are refused)
+                    self.refused(self.NAME, lm.Mutant("x", n, "after the separation row", {n: lines[sep - 1], sep: lines[n - 1]}), "record 0076 item 23")
+        leak = next(i + 1 for i in range(opened, close) if lines[i].strip().startswith("assert forperm t: Ref"))
+        n = self.atom_rows(lines, True)[-1]
+        moved = {k: lines[k] for k in range(n, leak)}
+        moved[leak] = lines[n - 1]
+        self.refused(self.NAME, lm.Mutant("x", n, "after the first leak row", moved), "the rows of the written `owns(*p_n__0)`")
+
+    def test_the_written_atom_s_rows_are_permission_rows(self):
+        lines, map_text = self.load(self.NAME)
+        for at_end in (False, True):
+            for n in self.atom_rows(lines, at_end):
+                message = next(e.split("\t")[6] for e in map_text.split("\n") if e.startswith(f"{n}\t"))
+                with self.subTest(at_end=at_end, row=lines[n - 1].strip()[:80]):
+                    self.refused(self.NAME, lm.Mutant("x", n, "internal", retags={n: ("internal", message)}), "with the category `permission`")
+
+    def test_the_amounts_of_the_written_atom(self):
+        lines, _map = self.load(self.NAME)
+        for name, value in (("aw_v0__0", "none"), ("aw_d0__0", "none"), ("aw_l0__0", "write")):
+            n = next(i + 1 for i, l in enumerate(lines) if l.strip().startswith(f"{name} := "))
+            with self.subTest(name=name):
+                self.refused(self.NAME, lm.Mutant("x", n, value, {n: f"  {name} := {value}"}), f"the amount `{name}` of the written `owns(*p_n__0)`")
+                self.refused(self.NAME, lm.Mutant("x", n, "not assigned", {n: "  // gone"}), f"the amount `{name}` of the written `owns(*p_n__0)`")
+                self.refused(self.NAME, lm.Mutant("x", n, "assigned twice", inserts=[(n, f"  {name} := {value}", 0)]), f"the amount `{name}` of the written `owns(*p_n__0)`")
+
+    def test_the_written_atom_is_held_once_by_the_invariant(self):
+        lines, _map = self.load(self.NAME)
+        unit, head, _o, _c = self.parts(lines)
+        cells = next(i + 1 for i in range(head, unit) if "acc(v_n__0.v_ptr_struct_0_node, aw_v0__0)" in lines[i])
+        live = next(i + 1 for i in range(head, unit) if "acc(lvloc(block_of(v_n__0)).lv, aw_l0__0)" in lines[i])
+        for n in (cells, live):
+            for mutant in (lm.Mutant("x", n, "not there", {n: "    invariant true"}), lm.Mutant("x", n, "twice", double_after=n)):
+                with self.subTest(line=lines[n - 1].strip()[:80], mutant=mutant.desc):
+                    self.refused(self.NAME, mutant, "does not hold the written `owns(*p_n__0)` once")
+
+    def test_the_cell_is_the_copy_of_a_parameter_whose_requires_holds_the_instance(self):
+        lines, _map = self.load(self.NAME)
+        _u, head, _o, _c = self.parts(lines)
+        copy = next(i + 1 for i in range(head) if lines[i].strip() == "v_n__0 := p_n__0" and i > 0 and any("method f_fill" in l for l in lines[:i]))
+        clause = max(i + 1 for i in range(copy) if lines[i].lstrip().startswith("requires ") and f"acc(P_nodes__0({self.FORMAL}), write)" in lines[i])
+        self.refused(self.NAME, lm.Mutant("x", clause, "no instance", {clause: lines[clause - 1].replace(f"acc(P_nodes__0({self.FORMAL}), write)", "true")}),
+                     "nor the copy of a parameter whose `requires` holds")
+        self.refused(self.NAME, lm.Mutant("x", copy, "a second assignment", inserts=[(copy, "  v_n__0 := null", 0)]), "`v_n__0` is assigned 2 times")
+        self.refused(self.NAME, lm.Mutant("x", copy, "no copy", {copy: "  v_n__0 := null"}), "nor the copy of a parameter whose `requires` holds")
+
+    def test_one_cell_in_a_loop(self):
+        lines, _map = self.load(self.NAME)
+        unit, _h, _o, _c = self.parts(lines)
+        other = lines[unit].replace("v_n__0.", "p_n__0.")
+        self.refused(self.NAME, lm.Mutant("x", unit + 1, "the formal's cell too", inserts=[(unit + 1, other, unit + 1)]), "a second instance over a cell")
+        formal = lines[unit].replace(self.CELL, "p_n__0")
+        self.refused(self.NAME, lm.Mutant("x", unit + 1, "over the parameter", inserts=[(unit + 1, formal, unit + 1)]), "over a pointer variable that the loop holds")
+
+    def test_the_getter_reads_the_place_under_its_two_arms(self):
+        lines, _map = self.load(self.NAME)
+        unit, _h, opened, _c = self.parts(lines)
+        apps = [i + 1 for i in range(unit, opened) if "pg_nodes_count" in lines[i] and "kv_p_n__0__0 > none" in lines[i]]
+        self.assertTrue(apps)
+        for n in apps:
+            line = lines[n - 1]
+            two = f"(((v_n__0 == p_n__0) && (kv_p_n__0__0 > none)) ? {self.CELL} : (((v_n__0 == v_n__0) && (aw_v0__0 > none)) ? {self.CELL} : null))"
+            self.assertIn(two, line)
+            for what, new in (("another amount of the place", line.replace("(kv_p_n__0__0 > none)", "(kd_p_n__0__0 > none)")), ("another amount of the atom", line.replace("(aw_v0__0 > none)", "(aw_d0__0 > none)")),
+                              ("one arm", line.replace(two, f"(((v_n__0 == p_n__0) && (kv_p_n__0__0 > none)) ? {self.CELL} : null)")),
+                              ("the arms over the formal", line.replace(two, f"(((v_n__0 == p_n__0) && (kv_p_n__0__0 > none)) ? {self.FORMAL} : null)"))):
+                with self.subTest(line=n, what=what):
+                    self.assertNotEqual(new, line)
+                    found = self.mutated(self.NAME, lm.Mutant("x", n, what, {n: new}))
+                    self.assertTrue(any("pg_nodes_count" in x for x in found), found)
+
+    def test_the_old_value_is_over_the_formal_s_cell(self):
+        lines, _map = self.load(self.NAME)
+        unit, _h, opened, _c = self.parts(lines)
+        old = [i + 1 for i in range(unit, opened) if "old((" in lines[i]]
+        self.assertTrue(old)
+        for n in old:
+            for what, over in (("over the copy", self.CELL), ("over another cell", "loc(block_of(p_n__0), 0).v_ptr_struct_0_node")):
+                with self.subTest(line=n, what=what):
+                    new = re.sub(r"old\(\(.*?\) \? pg_nodes_count__2\([^()]*\) : 0\)", f"old(({over} == {over}) ? pg_nodes_count__2({over}) : 0)", lines[n - 1])
+                    self.assertNotEqual(new, lines[n - 1])
+                    self.refused(self.NAME, lm.Mutant("x", n, what, {n: new}), "record ")
+
+    def test_the_old_value_needs_the_requires_instance(self):
+        lines, _map = self.load(self.NAME)
+        _u, head, _o, _c = self.parts(lines)
+        clause = max(i + 1 for i in range(head) if lines[i].lstrip().startswith("requires ") and f"acc(P_nodes__0({self.FORMAL}), write)" in lines[i])
+        found = self.mutated(self.NAME, lm.Mutant("x", clause, "no instance", {clause: lines[clause - 1].replace(f"acc(P_nodes__0({self.FORMAL}), write)", "true")}))
+        self.assertTrue(any("old" in x for x in found), found)
+
+    def test_the_framing_separation_and_leak_rows_of_a_place(self):
+        lines, _map = self.load(self.NAME)
+        unit, _h, opened, close = self.parts(lines)
+        for at_end in (False, True):
+            frame = self.row(lines, f"assert perm({self.CELL}) > none", at_end)
+            sep = self.row(lines, f"assert ({self.CELL} != null) ==> (lvloc(block_of({self.CELL})) != lvloc(block_of(v_n__0)))", at_end)
+            with self.subTest(at_end=at_end):
+                self.refused(self.NAME, lm.Mutant("x", frame, "the framing row dropped", drops={frame}), f"the framing row `assert perm({self.CELL}) > none`")
+                moved = {k: lines[k] for k in range(frame, sep - 1)}
+                moved[sep - 1] = lines[frame - 1]
+                self.refused(self.NAME, lm.Mutant("x", frame, "the framing row after the written atom's rows", moved), "record 0076 item 23")
+                self.refused(self.NAME, lm.Mutant("x", sep, "the separation row dropped", drops={sep}), "the rows of the instances of this loop")
+        row = next(i + 1 for i in range(opened, close) if lines[i].strip().startswith("assert forperm x: Ref [P_"))
+        for stale in ("t__0", self.FORMAL, "v_n__0"):
+            with self.subTest(stale=stale):
+                found = self.mutated(self.NAME, lm.Mutant("x", row, stale, {row: lines[row - 1].replace(f"x == {self.CELL}", f"x == {stale}")}))
+                self.assertTrue(any("invariant holds" in x for x in found), found)
+        guarded = lines[unit].replace(f"acc(P_nodes__0({self.CELL}), write)", f"acc(P_nodes__0((kv_p_n__0__0 > none) ? {self.CELL} : null), write)")
+        self.assertNotEqual(guarded, lines[unit])
+        self.assertTrue(self.mutated(self.NAME, lm.Mutant("x", unit + 1, "a unit over the guarded read", {unit + 1: guarded})))
+
+    def test_beside_a_holder_the_rows_stand_too(self):
+        lines, _map = self.load("ref_place_push_loop_beside_holder")
+        for at_end in (False, True):
+            for n in self.atom_rows(lines, at_end):
+                with self.subTest(at_end=at_end, row=lines[n - 1].strip()[:80]):
+                    self.refused("ref_place_push_loop_beside_holder", lm.Mutant("x", n, "dropped", drops={n}), "the rows of the written `owns(*p_n__0)`")
 
 
 class InstanceListTests(unittest.TestCase):

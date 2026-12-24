@@ -7481,6 +7481,13 @@ private:
         {
             return fq_loop_read(e, env, guard, gdep, full);
         }
+        // record 0076 item 23 (B2): `*n` under `cerastes_old_value` in a loop's invariant (`cold_`: the one way an entry read of a place reaches an invariant) is the cell's value in the entry state,
+        // read bare inside the `old(..)` of the application: the `requires` holds it (check_program), and the guarded read over the loop's places would give null for a place in the frame
+        if (cmode_ == CMode::Inv && cold_ && e.a->kind == Expr::Kind::Formal)
+        {
+            const LV n {lower(*e.a, env, guard, gdep, full)};
+            return {cell_value(n.e, e.type), n.dep};
+        }
         if (cmode_ == CMode::Inv)
         {
             return inv_deref(e, env, guard, gdep, full);
@@ -27100,6 +27107,13 @@ private:
         std::set<int> value_params;
         held_keys(atom_params, value_params, loop);
         (void)fa;
+        // record 0076 item 23: what a predicate loop leaves in the frame: the cells it does not name, a parameter's `*n` among them
+        const LoopByRef left {loop != nullptr && is_predicate_loop(*loop) ? predicate_loop_by_ref(f, *loop)
+                                                                          : LoopByRef {}};
+        for (int k : left.framed_params)
+        {
+            atom_params.erase(k);
+        }
         if (with_atoms != nullptr)
         {
             with_atoms->assign(atom_params.begin(), atom_params.end());
@@ -27455,11 +27469,7 @@ private:
             collect_local_uses(loop, loop_used);
         }
         // record 0076 item 23: the cells a predicate loop does not name stay in the frame
-        std::set<int> framed;
-        if (loop != nullptr && is_predicate_loop(*loop))
-        {
-            framed = predicate_loop_by_ref(f, *loop).framed;
-        }
+        const std::set<int>& framed {left.framed};
         for (const Fn::Scope& sc : fn_.scopes)
         {
             for (const Var* cell : sc.cells)
@@ -27537,6 +27547,12 @@ private:
                     continue;
                 }
                 if (declared->count(v.id) != 0U)
+                {
+                    continue;
+                }
+                // record 0076 item 23 (B2): the copy of a parameter whose `*n` the loop leaves in the frame is asked nothing, and one whose `*n` it carries is no holder
+                if (v.is_param_copy &&
+                    (left.framed_params.count(v.param_index) != 0U || by_ref_param(left, v.param_index)))
                 {
                     continue;
                 }
@@ -28847,7 +28863,8 @@ private:
         }
         for (const LoopInstance& li : pinst)
         {
-            if (li.instance->a == nullptr || li.instance->a->kind != Expr::Kind::Local)
+            if (li.instance->a == nullptr ||
+                (li.instance->a->kind != Expr::Kind::Local && by_ref_cell_of(by_ref, li.instance) == nullptr))
             {
                 // record 0071 (trap 3, step A1): `loop_holders` keeps only a `Local` argument and drops the rest silently; an instance over a loaded pointer is built in step A3
                 internal_error(
@@ -29469,7 +29486,12 @@ private:
             {
                 carrier = "an owner";
             }
-            else if (!bsites.empty() || !wats.empty() || !wars.empty())
+            else if (!bsites.empty() || !wars.empty() ||
+                     std::any_of(wats.begin(), wats.end(),
+                                 [&](const WAtom& a)
+                                 {
+                                     return !by_ref_atom(by_ref, a.atom);
+                                 }))
             {
                 carrier = "a written site of its invariants";
             }
@@ -29484,6 +29506,10 @@ private:
             for (const Place& pl : places)
             {
                 if (pl.cell && by_ref_cell(by_ref, pl.var))
+                {
+                    continue;
+                }
+                if (!pl.cell && !pl.heap && !pl.whole && by_ref_param(by_ref, pl.param))
                 {
                     continue;
                 }
@@ -29502,7 +29528,10 @@ private:
             }
             for (int k : atom_params)
             {
-                carrier = key_is_global(k) ? "a global" : "a parameter's atom";
+                if (!by_ref_param(by_ref, k))
+                {
+                    carrier = key_is_global(k) ? "a global" : "a parameter's atom";
+                }
             }
             if (!carrier.empty())
             {
@@ -30395,7 +30424,11 @@ private:
             snap_mark += wsplits.size();
             written_amounts(wats, entry);
             written_values(wats, places, entry);
-            written_checks(wats, places, false, s.loc, entry);
+            // record 0076 item 23 (B2): a predicate loop's stand with the cell's rows (`loop_cell_rows`)
+            if (!pred_loop)
+            {
+                written_checks(wats, places, false, s.loc, entry);
+            }
             written_rows(wats, places, s.loc, w.invariants);
             for (const WAtom& a : wats)
             {
@@ -30559,7 +30592,7 @@ private:
             // record 0076 item 23: over a cell the argument is the bare read of the cell, one text in the unit, the rows and the leak rows' exemption, never the guarded chain of record 0038 item 6
             if (const Var* cv {by_ref_cell_of(by_ref, li.instance)}; cv != nullptr)
             {
-                ua.e = cell_value(low::var(var_name(*cv)), cv->type);
+                ua.e = cell_value(low::var(var_name(*cv)), by_ref_cell_type(*cv));
             }
             low::LInvariant unit;
             unit.expr = instance_unit(*li.instance->callee, ua.e);
@@ -30765,7 +30798,11 @@ private:
         if (pred_loop)
         {
             // record 0070 item 10: the rows of the instances the loop's invariant needs, before the loop's own framings (a getter's `perm(P(a)) > none` follows them)
-            loop_cell_rows(by_ref, pinst, unit_rows, InstMode::LoopEntry, entry);
+            loop_cell_rows(by_ref, pinst, unit_rows, InstMode::LoopEntry, entry, SrcLoc {},
+                           [&]
+                           {
+                               written_checks(wats, places, false, s.loc, entry);
+                           });
             loop_unit_rows(pinst, unit_rows, InstMode::LoopEntry, entry);
         }
         for (const Framing& f : framings)
@@ -31025,7 +31062,13 @@ private:
         {
             // record 0070 items 10 and 11: the unit rows, then the framings (a getter's `perm(P(a)) > none`), then the leak rows (S57's order; an ordinary loop keeps its framings last)
             loop_cell_rows(by_ref, pinst, unit_rows, InstMode::LoopEdge, w.then_body,
-                           s.body != nullptr && s.body->end_loc.known() ? s.body->end_loc : s.loc);
+                           s.body != nullptr && s.body->end_loc.known() ? s.body->end_loc : s.loc,
+                           [&]
+                           {
+                               written_checks(wats, places, true,
+                                              s.body != nullptr && s.body->end_loc.known() ? s.body->end_loc : s.loc,
+                                              w.then_body);
+                           });
             loop_unit_rows(pinst, unit_rows, InstMode::LoopEdge, w.then_body,
                            s.body != nullptr && s.body->end_loc.known() ? s.body->end_loc : s.loc);
             for (const Framing& f : framings)
@@ -31052,7 +31095,7 @@ private:
             predicate_leak_rows(*fn_.f, s.body != nullptr && s.body->end_loc.known() ? s.body->end_loc : s.loc,
                                 w.then_body, nullptr, pred_loop ? &unit_rows : nullptr);
         }
-        if (!wats.empty())
+        if (!wats.empty() && !pred_loop)
         {
             written_checks(wats, places, true, s.body != nullptr && s.body->end_loc.known() ? s.body->end_loc : s.loc,
                            w.then_body);
@@ -35546,6 +35589,28 @@ private:
                                return c.var == v;
                            });
     }
+    // (B2) whether `k` is a parameter whose place `*n` the loop carries, and whether `atom` is the written `owns(*n)` of one
+    static bool by_ref_param(const LoopByRef& by_ref, int k)
+    {
+        return std::any_of(by_ref.cells.begin(), by_ref.cells.end(),
+                           [&](const LoopRefCell& c)
+                           {
+                               return c.param >= 0 && c.param == k;
+                           });
+    }
+    static bool by_ref_atom(const LoopByRef& by_ref, const Expr* atom)
+    {
+        return std::any_of(by_ref.cells.begin(), by_ref.cells.end(),
+                           [&](const LoopRefCell& c)
+                           {
+                               return c.atom != nullptr && c.atom == atom;
+                           });
+    }
+    // the type of the value a carried cell holds: the local's, or (B2) the pointee of the parameter's copy
+    static const Type& by_ref_cell_type(const Var& v)
+    {
+        return v.is_param_copy ? *v.type.pointee : v.type;
+    }
     // the cell that the instance `instance` of a loop's invariant stands over, or null
     static const Var* by_ref_cell_of(const LoopByRef& by_ref, const Expr* instance)
     {
@@ -35563,7 +35628,7 @@ private:
     // loop they stand at the instance's own conjunct; at the back edge at the body's closing brace with a note at the conjunct
     void loop_cell_rows(const LoopByRef& by_ref, const std::vector<LoopInstance>& instances,
                         const std::vector<InstRow>& rows, InstMode mode, std::vector<low::LStmt>& out,
-                        const SrcLoc& edge = SrcLoc {})
+                        const SrcLoc& edge = SrcLoc {}, const std::function<void()>& written = {})
     {
         if (by_ref.cells.empty())
         {
@@ -35591,10 +35656,16 @@ private:
                 if (instances[k].instance == c.instance)
                 {
                     cells[k] = low::var(var_name(*c.var));
-                    put(k, low::bin(low::BinOp::Gt, value_perm(cells[k], c.var->type), low::no_perm()),
-                        "this loop's invariant reads `" + c.var->name + "`, which this function does not hold" + when);
+                    put(k, low::bin(low::BinOp::Gt, value_perm(cells[k], by_ref_cell_type(*c.var)), low::no_perm()),
+                        "this loop's invariant reads `" + (c.param < 0 ? c.var->name : "*" + c.var->name) +
+                            "`, which this function does not hold" + when);
                 }
             }
+        }
+        // record 0076 item 23 (B2): the rows of the written `cerastes_owns(*n)` stand between the framing row and the separation row
+        if (written)
+        {
+            written();
         }
         place_separation_rows(rows, cells, false, std::string(), put, when);
     }

@@ -533,8 +533,8 @@ class GuardRowClassTests(unittest.TestCase):
 
 
 class RefClassTests(unittest.TestCase):
-    """Record 0076 item 23's classes (a predicate loop with an instance over a memory cell; scripts/testdata/q76_refloops holds REAL emitted text of the VIR self-test's `ref_*` cases and of three C
-    programs): each class generates mutants, on the loop and its rows only, and the real lint refuses every one and a blind one does not."""
+    """Record 0076 item 23's classes (a predicate loop with an instance over a memory cell; scripts/testdata/q76_refloops holds REAL emitted text of the VIR self-test's `ref_*` cases and of
+    C programs): each class generates mutants, on the loop and its rows only, and the real lint refuses every one and a blind one does not."""
 
     DATA = Path(__file__).resolve().parent / "testdata" / "q76_refloops"
     CLASSES = sorted(lm.REF_CLASSES)
@@ -543,8 +543,11 @@ class RefClassTests(unittest.TestCase):
         lines = (self.DATA / f"{name}.vpr").read_text().split("\n")
         return lines, [m for m in lm.generate(lines, frozenset({cls}), "contracts", (self.DATA / f"{name}.vpr.map").read_text()) if m.cls == cls]
 
-    def test_the_classes_are_the_ten_of_item_23(self):
-        self.assertEqual(len(self.CLASSES), 10)
+    ATOM_CLASSES = ("ref-atom-amount", "ref-atom-dropped", "ref-atom-moved", "ref-atom-other", "ref-atom-weak")
+
+    def test_the_classes_are_the_fifteen_of_item_23(self):
+        self.assertEqual(len(self.CLASSES), 15)
+        self.assertTrue(set(self.ATOM_CLASSES) <= lm.REF_CLASSES)
         self.assertTrue(lm.REF_CLASSES <= set(lm.CLASSES))
         self.assertFalse(lm.REF_CLASSES & (lm.PAIR_CLASSES | lm.PLACE_CLASSES | lm.WINDOW_CLASSES))
 
@@ -562,6 +565,26 @@ class RefClassTests(unittest.TestCase):
             self.assertEqual(lm.generate(lines, lm.REF_CLASSES, "contracts"), [])
         lines = (self.DATA / "ref_local_push_loop.vpr").read_text().split("\n")
         self.assertEqual(lm.generate(lines, lm.REF_CLASSES, "trusted"), [])
+
+    def test_the_classes_of_the_written_atom_are_a_formal_s_pointee_s(self):
+        # two blocks of ten rows; each dropped, made `true` and (ten of the twenty) its amount weakened; three amounts
+        want = {"ref-atom-dropped": 20, "ref-atom-amount": 3}
+        for cls, n in want.items():
+            with self.subTest(cls=cls):
+                self.assertEqual(len(self.muts("ref_place_push_loop", cls)[1]), n)
+        for cls in self.ATOM_CLASSES:
+            with self.subTest(cls=cls):
+                self.assertTrue(self.muts("ref_place_push_loop", cls)[1])
+                self.assertEqual(self.muts("ref_local_push_loop", cls)[1], [])
+        # the rows of the instances of a formal's pointee are the eight of a local's: the framing row, then from the separation row on
+        lines, rows = self.muts("ref_place_push_loop", "ref-row-dropped")
+        self.assertEqual(len(rows), 8)
+        self.assertFalse({min(m.drops) for m in rows} & {min(m.drops) for m in self.muts("ref_place_push_loop", "ref-atom-dropped")[1]})
+
+    def test_the_old_value_over_the_copy_is_a_mutant(self):
+        lines, getters = self.muts("ref_place_push_loop", "ref-getter-other")
+        self.assertTrue(any("over the copy" in m.desc for m in getters))
+        self.assertTrue(any("another amount" in m.desc for m in getters))
 
     def test_a_mutant_changes_only_what_its_class_says(self):
         lines, drops = self.muts("ref_local_push_loop", "ref-row-dropped")
@@ -585,7 +608,7 @@ class RefClassTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             corpus = Path(tmp) / "corpus"
             corpus.mkdir()
-            for name in ("ref_local_push_loop", "ref_local_push_loop_beside_holder", "pred_addr_loop_build", "pred_addr_loop_filter"):
+            for name in ("ref_local_push_loop", "ref_local_push_loop_beside_holder", "pred_addr_loop_build", "pred_addr_loop_filter", "ref_place_push_loop", "ref_place_push_loop_beside_holder"):
                 for suffix in ("", ".map"):
                     (corpus / f"{name}.vpr{suffix}").write_text((self.DATA / f"{name}.vpr{suffix}").read_text())
             classes = ",".join(self.CLASSES)

@@ -92,7 +92,7 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   guard-row-dropped      the row `assert G ==> (perm(P(a)) > none)` of a condition dropped (the first row of a chain whose later rows read its instance among them)
   guard-row-condition    the row under another condition: `G` negated, one of its conjuncts alone, `true`, or about another variable
 
-  The classes of record 0076 item 23 (M4.7 Part B1, a predicate loop whose invariant holds an instance over the value of a memory cell; --scope contracts only, they mutate the loop and its rows):
+  The classes of record 0076 item 23 (M4.7 Parts B1 and B2, a predicate loop whose invariant holds an instance over the value of a memory cell; --scope contracts only, they mutate the loop and its rows):
   ref-row-dropped        one row of the block before the loop, or at its back edge, dropped: the framing row of the argument, a separation, held, counted, liveness or pair row
   ref-sep-form           a separation row compared on `block_of`, about the value against its own block, or about another cell
   ref-row-other-cell     one row of the block over another cell's value
@@ -101,8 +101,13 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   ref-unit-early         the unit of the instance over the cell before the line that carries the cell
   ref-carry              a line that carries the cell dropped, its two amounts exchanged, or an amount the snapshot of another slot
   ref-second-cell        a second unit, over another cell, in the loop's invariant
-  ref-getter-other       a getter in the loop's invariant over another cell, whose instance the loop does not hold
+  ref-getter-other       a getter in the loop's invariant over another cell, whose instance the loop does not hold, over another amount of the guarded read, or its old value over the copy (B2)
   ref-row-category       the map entry of a row of the block given another category
+  ref-atom-dropped       B2: one row of the written `owns(*n)`, before the loop or at its back edge, dropped
+  ref-atom-weak          B2: such a row made `true`, or its amount weakened (`== write` or `>= aw` made `> none`, `> none` made `>= none`)
+  ref-atom-other         B2: such a row over the formal in the place of its copy
+  ref-atom-moved         B2: such a row after the separation row, or after the first leak row of the back edge
+  ref-atom-amount        B2: an amount of the written atom assigned another value (`write` made `none`, the liveness amount `write`)
 
   The classes of record 0076 items 13 to 16 (M4.7 Part N1, an instance over a place `*n`; --scope contracts only, they mutate the rows and clauses of methods with a body):
   place-sep-call-dropped, place-sep-return-dropped  the separation row `*n != null ==> lvloc(block_of(*n)) != lvloc(block_of(n))` of one call, or of one return, made a comment (its map entries dropped)
@@ -353,6 +358,7 @@ CLASSES = ("ensures-false", "row-dropped", "row-doubled", "count-restated", "cla
            "pair-leak-category", "pair-cell-row-apart", "pair-guard-ghost",
            "guard-row-dropped", "guard-row-condition",
            "ref-row-dropped", "ref-sep-form", "ref-row-other-cell", "ref-frame-moved", "ref-exempt-stale", "ref-unit-early", "ref-carry", "ref-second-cell", "ref-getter-other", "ref-row-category",
+           "ref-atom-dropped", "ref-atom-weak", "ref-atom-other", "ref-atom-moved", "ref-atom-amount",
            "str-window-line", "str-row-guarded", "ro-use-row",
            "s16-cond-wf-regrouped", "s16-share-held", "s16-cover-dropped", "s16-cover-positive", "s16-cover-false",
            "s16-cover-ungrouped", "s16-cover-regrouped", "s16-second-same", "s16-second-respelled", "s16-second-conditional", "s16-share-form",
@@ -3440,9 +3446,10 @@ _REF_UNIT = re.compile(r"^(?P<ind>\s*)invariant acc\((?P<pred>P_[A-Za-z0-9_]+__[
 
 
 def _ref_loops(lines: list[str], first: int, last: int):
-    """(unit line, predicate, the cell's variable, field, the `while` line, the line of `{`, the line of `}`, the block of rows before the loop, the block at the end of its body) of each loop of the
-    method's lines `first`..`last` whose invariant holds an instance over the value of a cell (record 0076 item 23); a block is the line numbers from the framing row `perm(x.f) > none` through the last
-    row of the instances."""
+    """(unit line, predicate, the cell's variable, field, the `while` line, the line of `{`, the line of `}`, the blocks, the atom rows) of each loop of the method's lines `first`..`last` whose
+    invariant holds an instance over the value of a cell (record 0076 item 23).  Each of the last two is a pair, before the loop and at the end of its body: a block is the line numbers of the framing
+    row `perm(x.f) > none` and of the rows of the instances from the first separation row on; the atom rows are the lines between them, the rows of the written `owns(*n)` (B2; none for a local's
+    cell)."""
     for u in range(first, last + 1):
         um = _REF_UNIT.match(lines[u - 1])
         if um is None:
@@ -3458,24 +3465,80 @@ def _ref_loops(lines: list[str], first: int, last: int):
         x, f = um.group("x"), um.group("f")
         term = f"{x}.{f}"
         blocks = []
+        atoms = []
         for end in (head, close):
             start = end - 1
             while start > first and lines[start - 1].strip().startswith("assert "):
                 start -= 1
             frame = next((k for k in range(start + 1, end) if lines[k - 1].strip() == f"assert perm({term}) > none"), None)
             block = []
+            atom = []
             k = frame
+            if frame is not None:
+                block.append(frame)
+                k = frame + 1
+                while k < end and not _PAIR_SEP.match(lines[k - 1]):
+                    atom.append(k)
+                    k += 1
             while k is not None and k < end:
                 t = lines[k - 1]
                 row = t.strip()
-                if k == frame or _PAIR_SEP.match(t) or _PAIR_HELD.match(t) or _PAIR_COUNTED.match(t) or re.fullmatch(r"assert \(.+ != null\) ==> \(perm\(lvloc\(block_of\(.+\)\)\.lv\) == write\)", row) \
+                if _PAIR_SEP.match(t) or _PAIR_HELD.match(t) or _PAIR_COUNTED.match(t) or re.fullmatch(r"assert \(.+ != null\) ==> \(perm\(lvloc\(block_of\(.+\)\)\.lv\) == write\)", row) \
                         or re.fullmatch(r"assert perm\(lvloc\(block_of\(.+\)\)\.lv\) == write", row):
                     block.append(k)
                     k += 1
                     continue
                 break
             blocks.append(block)
-        yield u, um.group("pred"), x, f, head, opened, close, blocks
+            atoms.append(atom)
+        yield u, um.group("pred"), x, f, head, opened, close, blocks, atoms
+
+
+def _ref_atom_mutants(lines: list[str], classes: frozenset[str], meth: str, x: str, formal: str, first: int, head: int, opened: int, close: int,
+                      blocks: list[list[int]], atoms: list[list[int]]) -> list[Mutant]:
+    """The classes `ref-atom-*` of one loop over a formal's pointee: the rows of the written `owns(*n)` and the amounts they are about."""
+    out: list[Mutant] = []
+    word = re.compile(rf"(?<![\w$'.]){re.escape(x)}(?![\w$'])")
+    for at_end, (block, atom) in enumerate(zip(blocks, atoms)):
+        seps = block[1:]
+        for n in atom:
+            line = lines[n - 1]
+            ind = line[:len(line) - len(line.lstrip())]
+            if "ref-atom-dropped" in classes:
+                out.append(Mutant("ref-atom-dropped", n, f"{meth}: a row of the written `owns` dropped", drops={n}))
+            if "ref-atom-weak" in classes:
+                forms = [("made `true`", f"{ind}assert true")]
+                for old, new in ((r"== write$", "> none"), (r">= aw_\w+$", "> none"), (r"> none(?=\)*$)", ">= none")):
+                    if re.search(old, line):
+                        forms.append(("its amount weakened", re.sub(old, new, line)))
+                for what, new in forms:
+                    out.append(Mutant("ref-atom-weak", n, f"{meth}: a row of the written `owns` {what}", {n: new}))
+            if "ref-atom-other" in classes and word.search(line):
+                out.append(Mutant("ref-atom-other", n, f"{meth}: a row of the written `owns` over the formal", {n: word.sub(lambda _m: formal, line)}))
+            if "ref-atom-moved" in classes and seps:
+                out.append(Mutant("ref-atom-moved", n, f"{meth}: a row of the written `owns` after the separation row", {n: lines[seps[0] - 1], seps[0]: line}))
+        if at_end and atom and "ref-atom-moved" in classes:
+            leak = next((k for k in range(atom[-1] + 1, close) if lines[k - 1].strip().startswith("assert forperm ")), None)
+            if leak is not None:
+                n = atom[-1]
+                moved = {k: lines[k] for k in range(n, leak)}
+                moved[leak] = lines[n - 1]
+                out.append(Mutant("ref-atom-moved", n, f"{meth}: a row of the written `owns` after the first leak row", moved))
+    if "ref-atom-amount" in classes:
+        lv = f"lvloc(block_of({x})).lv"
+        names: dict[str, str] = {}
+        for k in range(head + 1, opened):
+            if (am := re.search(rf"acc\({re.escape(x)}\.v_\w+, (\w+)\) && acc\({re.escape(x)}\.d_\w+, (\w+)\)", lines[k - 1])) is not None:
+                names[am.group(1)], names[am.group(2)] = "none", "none"
+            if (lm_ := re.search(rf"acc\({re.escape(lv)}, (\w+)\)", lines[k - 1])) is not None:
+                names[lm_.group(1)] = "write"
+        for name, value in sorted(names.items()):
+            for k in range(first, head):
+                line = lines[k - 1]
+                if line.strip().startswith(f"{name} := "):
+                    ind = line[:len(line) - len(line.lstrip())]
+                    out.append(Mutant("ref-atom-amount", k, f"{meth}: the amount `{name}` of the written `owns` assigned `{value}`", {k: f"{ind}{name} := {value}"}))
+    return out
 
 
 def ref_mutants(lines: list[str], meths: list[Method], classes: frozenset[str], scope: str, map_text: str | None = None) -> list[Mutant]:
@@ -3492,8 +3555,10 @@ def ref_mutants(lines: list[str], meths: list[Method], classes: frozenset[str], 
         if body is None:
             continue
         names = [m.group(1) for k in range(body + 2, end + 1) if (m := re.match(r"\s*var (v_[A-Za-z0-9_]+): Ref$", lines[k - 1]))]
-        for u, pred, x, f, head, opened, close, blocks in _ref_loops(lines, body + 2, end):
+        for u, pred, x, f, head, opened, close, blocks, atoms in _ref_loops(lines, body + 2, end):
             term, d_field = f"{x}.{f}", "d_" + f[2:]
+            formal = next((m.group(1) for k in range(body + 2, head) if (m := re.fullmatch(rf"\s*{re.escape(x)} := (p_[A-Za-z0-9_]+)", lines[k - 1]))), None)  # a formal's pointee (B2)
+            at = formal or x
             other = next((f"{y}.{f}" for y in names if y != x), f"loc(block_of({x}), 0).{f}")
             word = re.compile(rf"(?<![\w$'.]){re.escape(term)}(?![\w$'])")
             for block in blocks:
@@ -3516,13 +3581,15 @@ def ref_mutants(lines: list[str], meths: list[Method], classes: frozenset[str], 
                     rows = [lines[n - 1] for n in block]
                     moved = rows[1:] + rows[:1]
                     out.append(Mutant("ref-frame-moved", block[0], f"{meth.name}: the framing row after the instances' rows", dict(zip(block, moved))))
+            if formal is not None:
+                out += _ref_atom_mutants(lines, classes, meth.name, x, formal, body + 2, head, opened, close, blocks, atoms)
             if "ref-exempt-stale" in classes:
                 for n in range(opened + 1, close):
                     line = lines[n - 1]
                     if (line.strip().startswith("assert forperm x: Ref [P_") or line.strip().startswith("assert perm(P_") and " <= " in line) and word.search(line):
                         for stale in ("t__0", other):
                             out.append(Mutant("ref-exempt-stale", n, f"{meth.name}: a leak row names `{stale}` for the cell's value", {n: word.sub(lambda _m, stale=stale: stale, line)}))
-            carry = [n for n in range(head + 1, opened) if (f"acc({x}.{f}, " in lines[n - 1] or f"acc(lvloc(block_of({x})).lv, " in lines[n - 1]) and "acc(P_" not in lines[n - 1]]
+            carry = [n for n in range(head + 1, opened) if any(f"acc({y}.{f}, " in lines[n - 1] or f"acc(lvloc(block_of({y})).lv, " in lines[n - 1] for y in (x, at)) and "acc(P_" not in lines[n - 1]]
             if "ref-unit-early" in classes and carry and min(carry) < u:
                 first_carry = min(carry)
                 out.append(Mutant("ref-unit-early", u, f"{meth.name}: the unit before the line that carries the cell", {first_carry: lines[u - 1], u: lines[first_carry - 1]}))
@@ -3530,15 +3597,15 @@ def ref_mutants(lines: list[str], meths: list[Method], classes: frozenset[str], 
                 for n in carry:
                     line = lines[n - 1]
                     out.append(Mutant("ref-carry", n, f"{meth.name}: a line that carries the cell dropped", drops={n}))
-                    if (am := re.search(rf"acc\({re.escape(x)}\.{f}, (\w+)\) && acc\({re.escape(x)}\.{d_field}, (\w+)\)", line)) is not None:
+                    if (am := re.search(rf"acc\({re.escape(at)}\.{f}, (\w+)\) && acc\({re.escape(at)}\.{d_field}, (\w+)\)", line)) is not None:
                         kv, kd = am.group(1), am.group(2)
-                        swapped = line.replace(f"{x}.{f}, {kv})", f"{x}.{f}, {kd})").replace(f"{x}.{d_field}, {kd})", f"{x}.{d_field}, {kv})")
+                        swapped = line.replace(f"{at}.{f}, {kv})", f"{at}.{f}, {kd})").replace(f"{at}.{d_field}, {kd})", f"{at}.{d_field}, {kv})")
                         if swapped != line:
                             out.append(Mutant("ref-carry", n, f"{meth.name}: the two amounts exchanged", {n: swapped}))
                         for k in range(body + 2, head):
-                            if lines[k - 1].strip() == f"{kv} := perm({x}.{f})":
+                            if lines[k - 1].strip() == f"{kv} := perm({at}.{f})":
                                 ind = lines[k - 1][:len(lines[k - 1]) - len(lines[k - 1].lstrip())]
-                                out.append(Mutant("ref-carry", k, f"{meth.name}: the value's amount the snapshot of another slot", {k: f"{ind}{kv} := perm({x}.{d_field})"}))
+                                out.append(Mutant("ref-carry", k, f"{meth.name}: the value's amount the snapshot of another slot", {k: f"{ind}{kv} := perm({at}.{d_field})"}))
             if "ref-second-cell" in classes:
                 ind = _REF_UNIT.match(lines[u - 1]).group("ind")
                 unit = f"{ind}invariant acc({pred}({other}), write) && (({other} != null) ==> acc(lvloc(block_of({other})).lv, write))"
@@ -3548,6 +3615,12 @@ def ref_mutants(lines: list[str], meths: list[Method], classes: frozenset[str], 
                     line = lines[n - 1]
                     if n != u and "pg_" in line and word.search(line) and "acc(" not in line:
                         out.append(Mutant("ref-getter-other", n, f"{meth.name}: the getter over another cell", {n: word.sub(lambda _m: other, line)}))
+                    if formal is not None and n != u and "old(" in line and f"pg_" in line and f"({formal}.{f})" in line:
+                        out.append(Mutant("ref-getter-other", n, f"{meth.name}: the old value over another cell", {n: line.replace(f"{formal}.{f}", f"loc(block_of({formal}), 0).{f}")}))
+                        out.append(Mutant("ref-getter-other", n, f"{meth.name}: the old value over the copy", {n: line.replace(f"{formal}.{f}", term)}))
+                    if n != u and "pg_" in line and "acc(" not in line and (am := re.search(rf"\((kv_\w+) > none\)\)? \? {re.escape(term)} : ", line)) is not None:
+                        kv = am.group(1)
+                        out.append(Mutant("ref-getter-other", n, f"{meth.name}: the guarded read under another amount", {n: line.replace(f"({kv} > none)", f"(kd_{kv[3:]} > none)")}))
     return out
 
 

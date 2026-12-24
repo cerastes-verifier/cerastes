@@ -2929,6 +2929,40 @@ int place_param(const Expr& arg)
     return arg.a->index;
 }
 
+int loop_place_param(const Function& f, const Expr& arg)
+{
+    if (arg.kind != Expr::Kind::Deref || arg.a == nullptr || arg.a->kind != Expr::Kind::Local || arg.a->var == nullptr)
+    {
+        return -1;
+    }
+    const Var& v {*arg.a->var};
+    if (!v.is_param_copy || v.param_index < 0 || static_cast<size_t>(v.param_index) >= f.params.size() ||
+        !v.type.is_ptr() || v.type.pointee == nullptr || !(*v.type.pointee == arg.type))
+    {
+        return -1;
+    }
+    return v.param_index;
+}
+
+bool requires_place_pair_atom(const Function& f, const AtomSite& site)
+{
+    const Expr& a {*site.atom};
+    if (site.in_ensures || a.atom != AtomKind::Owns || a.implicit_atom || !site.guards.empty() || !site.path.empty() ||
+        !site.via.empty() || a.a == nullptr || a.a->kind != Expr::Kind::Formal)
+    {
+        return false;
+    }
+    for (const InstanceSite& i : contract_instances(f))
+    {
+        if (!i.in_ensures && i.instance->callee != nullptr && !i.instance->callee->list_predicate &&
+            i.instance->a != nullptr && place_param(*i.instance->a) == a.a->index)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 bool stmt_holds_inserted_fold(const Stmt* s)
 {
     if (s == nullptr)
@@ -3142,6 +3176,19 @@ bool requires_site_stays_in_frame(const Function& f, const AtomSite& site)
 }
 
 namespace {
+// the operands of the top-level `&&` chain of `e`, left to right
+void top_conjuncts(const Expr* e, std::vector<const Expr*>& out)
+{
+    if (e != nullptr && e->kind == Expr::Kind::Binary && e->bop == BinaryOp::LAnd)
+    {
+        top_conjuncts(e->a, out);
+        top_conjuncts(e->b, out);
+    }
+    else if (e != nullptr)
+    {
+        out.push_back(e);
+    }
+}
 void collect_atom_nodes(const Expr* e, std::vector<const Expr*>& out)
 {
     if (e == nullptr)
@@ -3169,6 +3216,14 @@ bool requires_sites_loop_ok(const Function& f)
     for (const AtomSite& site : contract_block_atoms(f))
     {
         if (!site.in_ensures && requires_site_stays_in_frame(f, site))
+        {
+            stays.insert(site.atom);
+        }
+    }
+    // record 0076 item 23 (B2): item 13's `owns(*n)` beside its instance is left in the frame or carried (`predicate_loop_by_ref`)
+    for (const AtomSite& site : contract_atoms(f))
+    {
+        if (requires_place_pair_atom(f, site))
         {
             stays.insert(site.atom);
         }
@@ -3737,7 +3792,35 @@ LoopByRef predicate_loop_by_ref(const Function& f, const Stmt& loop)
         out.cells.clear();
         return out;
     };
-    if (locals.empty())
+    // B2: the parameters with item 13's pair, and the predicate of the `requires` instance over `*n`
+    std::map<int, const Function*> pairs;
+    for (const AtomSite& site : contract_atoms(f))
+    {
+        if (!requires_place_pair_atom(f, site))
+        {
+            continue;
+        }
+        for (const InstanceSite& i : contract_instances(f))
+        {
+            if (!i.in_ensures && i.instance->a != nullptr && place_param(*i.instance->a) == site.atom->a->index)
+            {
+                pairs.emplace(site.atom->a->index, i.instance->callee);
+            }
+        }
+    }
+    // every instance over a place in the loop's invariants is over a place whose pair the `requires` holds: any other is no cell, and no loop carries it
+    for (const LoopInstance& li : loop_instances(loop))
+    {
+        const int k {li.instance->a != nullptr ? loop_place_param(f, *li.instance->a) : -1};
+        if (k >= 0 && pairs.count(k) == 0U)
+        {
+            const std::string& n {f.param_var(k)->name};
+            return refuse(n, "and whose invariant holds an instance over `*" + n +
+                                 "`, which the `requires` of this function does not hold with `cerastes_owns(*" + n +
+                                 ")`");
+        }
+    }
+    if (locals.empty() && pairs.empty())
     {
         return out;
     }
@@ -3798,10 +3881,97 @@ LoopByRef predicate_loop_by_ref(const Function& f, const Stmt& loop)
         }
         out.cells.push_back(cell);
     }
+    for (const auto& [k, pred] : pairs)
+    {
+        const Var& n {*f.param_var(k)};
+        if (used.count(n.id) == 0U)
+        {
+            out.framed_params.insert(k);
+            continue;
+        }
+        const std::string write {"`cerastes_owns(*" + n.name + ") && " + pred->c_name + "(*" + n.name + ")`"};
+        // the invariant's `*n` must name the cell the contract names, over the whole body
+        if (n.address_taken || assigned_params(f).count(k) != 0U)
+        {
+            return refuse(n.name, "and names the parameter '" + n.name +
+                                      "', which the function assigns or takes the address of, so `*" + n.name +
+                                      "` in the loop may not be the cell that the contract names");
+        }
+        LoopRefCell cell;
+        cell.var = &n;
+        cell.param = k;
+        for (const LoopInstance& li : instances)
+        {
+            if (li.instance->a != nullptr && loop_place_param(f, *li.instance->a) == k)
+            {
+                if (cell.instance != nullptr)
+                {
+                    return refuse(n.name, "and whose invariant holds two instances over `*" + n.name + "`");
+                }
+                cell.instance = li.instance;
+            }
+        }
+        if (cell.instance == nullptr)
+        {
+            return refuse(n.name, "and names the parameter '" + n.name +
+                                      "', whose list is held by reference, without an instance over `*" + n.name +
+                                      "` in its invariant (write " + write + " there)");
+        }
+        if (cell.instance->callee != pred)
+        {
+            return refuse(n.name, "and whose invariant holds over `*" + n.name +
+                                      "` an instance of another predicate than the `requires` (write " + write +
+                                      " there)");
+        }
+        // the atoms of the invariants over `*n`: exactly one, the unguarded `owns(*n)` as a top-level conjunct before the instance
+        std::vector<std::pair<const Expr*, size_t>> over;
+        for (size_t c {0U}; c < loop.invariants.size(); ++c)
+        {
+            std::vector<const Expr*> atoms;
+            collect_atom_nodes(loop.invariants[c].expr, atoms);
+            for (const Expr* a : atoms)
+            {
+                if (a->a != nullptr && a->a->kind == Expr::Kind::Local && a->a->var == &n)
+                {
+                    over.emplace_back(a, c);
+                }
+            }
+        }
+        bool fits {over.size() == 1U && over.front().first->atom == AtomKind::Owns};
+        if (fits)
+        {
+            const size_t c {over.front().second};
+            std::vector<const Expr*> conjuncts;
+            top_conjuncts(loop.invariants[c].expr, conjuncts);
+            size_t at {0U};
+            for (const LoopInstance& li : instances)
+            {
+                if (li.instance == cell.instance)
+                {
+                    at = static_cast<size_t>(li.clause);
+                }
+            }
+            fits = std::find(conjuncts.begin(), conjuncts.end(), over.front().first) != conjuncts.end() &&
+                   (c < at || (c == at && met_before(loop.invariants[c].expr, over.front().first, cell.instance)));
+        }
+        if (!fits)
+        {
+            return refuse(n.name, "and whose invariant does not hold `cerastes_owns(*" + n.name +
+                                      ")`, unguarded and once, before the instance over `*" + n.name +
+                                      "`, or holds another atom over it (write " + write + " there)");
+        }
+        cell.atom = over.front().first;
+        out.cells.push_back(cell);
+    }
+    // the cell as the program spells it: `x`, or `*n`
+    const auto spelled = [](const LoopRefCell& c)
+    {
+        return c.param < 0 ? c.var->name : "*" + c.var->name;
+    };
     if (out.cells.size() > 1U)
     {
         return refuse(out.cells[1U].var->name, "and whose invariant holds instances over two cells, '" +
-                                                   out.cells[0U].var->name + "' and '" + out.cells[1U].var->name +
+                                                   spelled(out.cells[0U]) + "' and '" + spelled(out.cells[1U]) +
                                                    "' (a loop carries one)");
     }
     // beside an instance over a cell at most one more, of the same predicate, over a pointer variable that is not address-taken
@@ -3820,8 +3990,9 @@ LoopByRef predicate_loop_by_ref(const Function& f, const Stmt& loop)
         }
         if (!fits)
         {
-            return refuse(x.name, "and whose invariant holds, beside the instance over the local '" + x.name +
-                                      "', other than one more instance of the same predicate over a pointer variable");
+            const std::string over {out.cells.front().param < 0 ? "the local '" + x.name + "'" : "`*" + x.name + "`"};
+            return refuse(x.name, "and whose invariant holds, beside the instance over " + over +
+                                      ", other than one more instance of the same predicate over a pointer variable");
         }
     }
     // a `goto` out of the loop runs its scope's exit inside the loop, where a cell left in the frame has no permission
@@ -3834,6 +4005,11 @@ LoopByRef predicate_loop_by_ref(const Function& f, const Stmt& loop)
                 return refuse(vp->name, "with a `goto` to a label outside it, while the local '" + vp->name +
                                             "' stays in the frame");
             }
+        }
+        if (!out.framed_params.empty())
+        {
+            const std::string& n {f.param_var(*out.framed_params.begin())->name};
+            return refuse(n, "with a `goto` to a label outside it, while `*" + n + "` stays in the frame");
         }
     }
     return out;

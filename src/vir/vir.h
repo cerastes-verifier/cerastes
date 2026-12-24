@@ -1638,6 +1638,11 @@ const Expr* list_leaf_root(const Expr& instance);
 // Record 0076 item 13: the PLACE `*n` an instance may stand over, `Deref(Formal k)` with the formal a pointer whose pointee is the type of the read: the parameter's index `k`, -1 for anything else
 // (`Deref(Deref(..))`, a member, an element and every other loaded pointer among them).  check_program and the lowering read this one definition
 int place_param(const Expr& arg);
+// Record 0076 item 23 (B2): the parameter `k` when `arg` is `*n` as a body reads it (`Deref` of the parameter's copy, its pointee the type of the read), else -1
+int loop_place_param(const Function& f, const Expr& arg);
+// Whether the atom `site` of `f` is item 13's `owns(*n)` of a `requires`, unguarded and at no path, beside a `requires` instance of a user predicate over `*n`: the pair that stays in a predicate
+// loop's frame or is carried (record 0076 item 23)
+bool requires_place_pair_atom(const Function& f, const AtomSite& site);
 // Record 0071 item 3 / record 0073 item 3: whether `t` is, or points to, a structure that holds a node: a node, a structure with an owning member that points to one, or one holding such a structure by value.  A
 // named object of such a type and an `owning` pointer to one are M8 (the reader refuses them; check_program backs it)
 bool holds_node(const Type& t);
@@ -1677,8 +1682,9 @@ void collect_local_uses_expr(const Expr* e, std::set<int>& out);
 // over its place.  The ids of the variables
 std::set<int> place_argument_locals(const Function& f);
 // Record 0076 item 23: what a predicate loop (`is_predicate_loop`) carries by reference, and why it is refused.  ONE definition for the reader, check_program and the lowering.  A CELL is an item-17
-// local (`place_argument_locals`) declared outside the loop: the loop NAMES it (`collect_local_uses`) and carries it, its invariant holding the instance `P(x)` over it; or does not name it and leaves
-// it in the frame.  Read it only when the whole body is built (a later `&x` changes what a local is)
+// local (`place_argument_locals`) declared outside the loop, or the place `*n` of a parameter `n` whose `requires` holds `owns(*n)` and an instance over `*n` (`requires_place_pair_atom`): the loop
+// NAMES it (`collect_local_uses`, a place by its parameter's copy) and carries it, its invariant holding the instance `P(x)` or `owns(*n) && P(*n)` over it; or does not name it and leaves it in the
+// frame.  Read it only when the whole body is built (a later `&x` changes what a local is, a later assignment what `n` is)
 enum class LoopRefKind
 {
     ok,
@@ -1689,8 +1695,10 @@ enum class LoopRefKind
 };
 struct LoopRefCell
 {
-    const Var* var {nullptr};       // the local
+    const Var* var {nullptr};       // the local, or (B2) the copy of the parameter `n`
     const Expr* instance {nullptr}; // the Instance node of the loop's invariant over it
+    int param {-1};                 // B2: the parameter whose place `*n` it is; -1: a local
+    const Expr* atom {nullptr};     // B2: the written `owns(*n)` of the loop's invariant
 };
 struct LoopByRef
 {
@@ -1699,6 +1707,7 @@ struct LoopByRef
     std::string phrase;             // completes "a loop ... <phrase>" (LoopRefKind::refused)
     std::vector<LoopRefCell> cells; // the cells the loop carries (kind ok)
     std::set<int> framed;           // the ids of the cells declared outside the loop that it leaves in the frame
+    std::set<int> framed_params;    // B2: the parameters whose place `*n` it leaves in the frame
 };
 LoopByRef predicate_loop_by_ref(const Function& f, const Stmt& loop);
 // Whether the structure (or a structure it holds by value) has an `owning` member: a variable of it is an owner of the lowering (decision 0055).

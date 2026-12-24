@@ -375,6 +375,11 @@ private:
         bool check_statement {false};
         std::vector<LoopHeld> loop_prior;
         std::set<const vir::Var*> loop_inst_vars;
+        // record 0076 item 23 (B2): the parameters `n` whose `cerastes_owns(*n)` stands earlier as a conjunct of the loop's invariants, the instance nodes over `*n` that it
+        // licenses, and the instances over places read so far (one per place), with their predicates
+        std::set<a_variable_ptr> loop_owned;
+        std::set<an_expr_node_ptr> loop_licensed;
+        std::vector<std::pair<const vir::Function*, a_variable_ptr>> loop_places_prior;
         // record 0071 item 10 (Part C): the measure of the loop being read.  `list_measure_atoms_ok`: the written `v == NULL || cerastes_owns_block(v)` of a loop's `decreases` is
         // being read, so its atom is read (the list spelling takes it off at once; any other use of it is refused); `list_measures` the list instances the written measures
         // hold, by variable and the position of their clause (checked against `loop_prior` once every clause is read, whatever the order of the attributes)
@@ -12920,6 +12925,80 @@ private:
         return ops.size() == 2U ? place_param(ops[1U], which, binder) : -1;
     }
 
+    // ---- an instance over `*n` in a loop invariant (record 0076 item 23, B2) -------------------------------------------------------------------------------
+    // The parameter `n` of the place `*n` as a body reads it, from the IL's node: `eok_indirect` over `enk_variable` itself, the variable a parameter (its copy in VIR),
+    // through no other node than the front end's wrappers around the whole (`peel_place`), as `place_param` reads a contract's.  Null when `a` is not that node.  The node's
+    // type is not looked at: whoever takes the place as an instance's argument compares the types.
+    a_variable_ptr body_place_var(an_expr_node_ptr a) const
+    {
+        a = peel_place(a);
+        if (!is_indirect_node(a))
+        {
+            return nullptr;
+        }
+        an_expr_node_ptr o {a->variant.operation.operands};
+        if (o == nullptr || o->next != nullptr || o->kind != enk_variable || o->variant.variable.ptr == nullptr)
+        {
+            return nullptr;
+        }
+        const auto it {cx_.vars.find(o->variant.variable.ptr)};
+        return it != cx_.vars.end() && it->second->is_param_copy && it->second->param_index >= 0
+                   ? o->variant.variable.ptr
+                   : nullptr;
+    }
+
+    // The parameter `n` when the conjunct `cj` of a loop invariant is `cerastes_owns(*n)`, else null.
+    a_variable_ptr owned_body_place(an_expr_node_ptr cj)
+    {
+        an_expr_node_ptr e {peel_value(cj)};
+        if (e == nullptr || e->kind != enk_operation || !is_call_kind(e->variant.operation.kind))
+        {
+            return nullptr;
+        }
+        a_routine_ptr callee {direct_callee(e)};
+        if (callee == nullptr || spec_fn(callee) != SpecFn::owns)
+        {
+            return nullptr;
+        }
+        const auto ops {operands_of(e)};
+        return ops.size() == 2U ? body_place_var(ops[1U]) : nullptr;
+    }
+
+    // Whether the `requires` of the function being read holds an instance of `pred` over the place `*n` of the parameter `param`.
+    bool requires_hold_place(const vir::Function* pred, int param)
+    {
+        if (cx_.routine == nullptr)
+        {
+            return false;
+        }
+        for (const ContractInstance& ci : contract_instances_of(cx_.routine, Annot::requires_))
+        {
+            if (ci.place && ci.param == param && predicate_function(ci.predicate) == pred)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Whether `a` is the body's read of `*n` for the parameter copy of `n`, as `expr` builds it.
+    bool is_body_place_read(const Expr* a, a_variable_ptr n) const
+    {
+        const auto it {n != nullptr ? cx_.vars.find(n) : cx_.vars.end()};
+        return a != nullptr && it != cx_.vars.end() && a->kind == Expr::Kind::Deref && a->a != nullptr &&
+               a->a->kind == Expr::Kind::Local && a->a->var == it->second;
+    }
+
+    // Whether an instance of `pred` over `*n` was read earlier in the invariants of the loop being read.
+    bool loop_prior_holds_place(const vir::Function* pred, a_variable_ptr n) const
+    {
+        return std::any_of(cx_.loop_places_prior.begin(), cx_.loop_places_prior.end(),
+                           [&](const std::pair<const vir::Function*, a_variable_ptr>& h)
+                           {
+                               return h.first == pred && h.second == n;
+                           });
+    }
+
     // Whether `t` is exactly the type of the one parameter of the predicate `p`: identical but for the top-level qualifiers.  `const T` for `T`, `void` and
     // another structure are not: C converts between their pointers without an error, and a place read through such a conversion would be an instance of another type.
     static bool predicate_takes(a_type_ptr t, a_routine_ptr p)
@@ -13164,6 +13243,25 @@ private:
             return static_cast<const Expr*>(nullptr);
         };
         an_expr_node_ptr av {peel_place(ops[1U])};
+        // record 0076 item 23 (B2): `P(*n)` after `cerastes_owns(*n)`.  Whether such a loop may stand is the loop's rules' (`predicate_loop_ok`, `vir::predicate_loop_by_ref`);
+        // where the `requires` holds `P(*n)` the missing atom is named; any other `*n` is refused below, as before
+        if (a_variable_ptr n {body_place_var(av)}; n != nullptr)
+        {
+            if (cx_.loop_licensed.count(e) != 0U)
+            {
+                return loop_place_instance(e, name, pf, av, n);
+            }
+            if (requires_hold_place(pf, cx_.vars.at(n)->param_index))
+            {
+                reject(
+                    Diag::unsupported_annotation, e->position,
+                    "an instance of the predicate \"" + name +
+                        "\" in a loop invariant over the place `*n` without an unguarded `cerastes_owns(*n)` earlier in the invariants of this loop: write "
+                        "`cerastes_owns(*n) && " +
+                        name + "(*n)` (record 0076 item 23)");
+                return nullptr;
+            }
+        }
         const bool cell {av != nullptr && av->kind == enk_variable &&
                          address_argument_local(av->variant.variable.ptr) != nullptr};
         if (!cell && (av == nullptr || av->kind != enk_variable || av->variant.variable.ptr == nullptr ||
@@ -13194,6 +13292,44 @@ private:
                 "over a pointer variable that another instance of the invariants of this loop names (the liveness cell would be held twice: M8)");
         }
         cx_.loop_prior.push_back(Ctx::LoopHeld {pf, arg->var});
+        std::string text {name + "("};
+        text += !arg->c_text.empty() ? arg->c_text : std::string("?");
+        text += ")";
+        return b_.instance(pf, arg, text, loc_of(e->position));
+    }
+
+    // `P(*n)` as a top-level conjunct of a loop invariant, after `cerastes_owns(*n)` (record 0076 item 23): once per place, the argument the body's read of `*n` (the
+    // instance of the value the cell holds where the invariant is read).  What else such a loop may hold, and in which function, is `predicate_loop_ok`'s and
+    // `vir::predicate_loop_by_ref`'s.
+    const Expr* loop_place_instance(an_expr_node_ptr e, const std::string& name, vir::Function* pf, an_expr_node_ptr av,
+                                    a_variable_ptr n)
+    {
+        auto refuse = [&](const std::string& what)
+        {
+            reject(Diag::unsupported_annotation, e->position,
+                   "an instance of the predicate \"" + name + "\" in a loop invariant " + what +
+                       " (record 0076 item 23)");
+            return static_cast<const Expr*>(nullptr);
+        };
+        const Expr* arg {expr(av)};
+        if (arg == nullptr)
+        {
+            return nullptr;
+        }
+        if (!is_body_place_read(arg, n) || arg->type != pf->params[0U].type)
+        {
+            return refuse(
+                "over the place `*n` of a parameter that does not point to exactly the type of the predicate's parameter (M8)");
+        }
+        for (const std::pair<const vir::Function*, a_variable_ptr>& h : cx_.loop_places_prior)
+        {
+            if (h.second == n)
+            {
+                return refuse(
+                    "over a place that another instance of the invariants of this loop names (the liveness cell would be held twice: M8)");
+            }
+        }
+        cx_.loop_places_prior.emplace_back(pf, n);
         std::string text {name + "("};
         text += !arg->c_text.empty() ? arg->c_text : std::string("?");
         text += ")";
@@ -15257,12 +15393,47 @@ private:
                         "`, whose address is passed (a getter over such a local stands in a loop invariant after the loop's instance over it, and nowhere else in a loop clause: M8, record 0076 item 23)");
                 return nullptr;
             }
+            // record 0076 item 23 (B2): a getter over `*n` stands in a predicate loop's invariant after the loop's own instance over it, and under `cerastes_old_value` there; not
+            // as the loop's measure
+            a_variable_ptr place_of_loop {instance_params.count(static_cast<int>(k)) != 0U && !cx_.contract &&
+                                                  cx_.loop_clause
+                                              ? body_place_var(ops[i])
+                                              : nullptr};
+            if (place_of_loop != nullptr && !is_body_place_read(a, place_of_loop))
+            {
+                place_of_loop = nullptr;
+            }
+            if (place_of_loop != nullptr && measure_getter &&
+                invariant_holds_instance(instance_predicate[static_cast<int>(k)], nullptr, place_of_loop))
+            {
+                reject(
+                    Diag::unsupported_annotation, ops[i]->position,
+                    "a pointer argument of the getter \"" + name +
+                        "\" in a loop `decreases` that is the place `*n` (a getter over `*n` stands in a loop invariant after the loop's instance over it, and nowhere else in a loop clause: M8, record 0076 item 23)");
+                return nullptr;
+            }
+            bool old_place {false};
             if (cx_.old_value_app)
             {
-                a = old_value_argument(a, ops[i]->position, name);
-                if (a == nullptr)
+                if (place_of_loop != nullptr &&
+                    loop_prior_holds_place(instance_predicate[static_cast<int>(k)], place_of_loop))
                 {
-                    return nullptr;
+                    // the entry value: the `requires` of the function holds `P(*n)`, and the argument is the contract's, `*n` of the parameter's value on entry
+                    const Expr* formal {b_.formal(*cx_.fn, a->a->var->param_index, a->a->loc)};
+                    b_.text(formal, a->a->var->name);
+                    const Expr* deref {b_.deref(formal, a->loc)};
+                    b_.text(deref, a->c_text);
+                    a = deref;
+                    cx_.place_arguments.insert(a);
+                    old_place = true;
+                }
+                else
+                {
+                    a = old_value_argument(a, ops[i]->position, name);
+                    if (a == nullptr)
+                    {
+                        return nullptr;
+                    }
                 }
             }
             // record 0076 items 13 and 22: beside an instance over a place `*n` a getter is applied to `*n`, or to a bare parameter over which the same clause list
@@ -15325,8 +15496,9 @@ private:
                 // record 0070 items 10 and 12: over a pointer variable that an instance of this loop's invariants holds (an invariant: written before the application)
                 const vir::Function* pred {instance_predicate[static_cast<int>(k)]};
                 const bool held {
-                    a->kind == Expr::Kind::Local && a->var != nullptr &&
-                    (measure_getter ? invariant_holds_instance(pred, a->var) : loop_prior_holds(pred, a->var))};
+                    (a->kind == Expr::Kind::Local && a->var != nullptr &&
+                     (measure_getter ? invariant_holds_instance(pred, a->var) : loop_prior_holds(pred, a->var))) ||
+                    (!measure_getter && place_of_loop != nullptr && loop_prior_holds_place(pred, place_of_loop))};
                 if (!held)
                 {
                     reject(Diag::unsupported_annotation, ops[i]->position,
@@ -15371,7 +15543,7 @@ private:
                     return nullptr;
                 }
             }
-            else if (instance_params.count(static_cast<int>(k)) != 0U &&
+            else if (instance_params.count(static_cast<int>(k)) != 0U && !old_place &&
                      !(a->kind == Expr::Kind::Formal || (a->kind == Expr::Kind::Result && cx_.annot == Annot::ensures)))
             {
                 reject_getter_argument(name, ops[i]->position);
@@ -15479,7 +15651,7 @@ private:
 
     // Whether some invariant of the loop being read holds an instance of `pred` over `var` as a top-level conjunct (item 12: any clause, whatever the order of the attributes;
     // read from the IL, as `contract_instances_of` reads a contract).
-    bool invariant_holds_instance(const vir::Function* pred, const vir::Var* var)
+    bool invariant_holds_instance(const vir::Function* pred, const vir::Var* var, a_variable_ptr place = nullptr)
     {
         if (cx_.loop_stmt == nullptr)
         {
@@ -15508,6 +15680,11 @@ private:
                     }
                     const auto ops {operands_of(peel_value(cj))};
                     an_expr_node_ptr arg {ops.size() == 2U ? peel_place(ops[1U]) : nullptr};
+                    if (place != nullptr && arg != nullptr && body_place_var(arg) == place &&
+                        predicate_function(callee) == pred)
+                    {
+                        return true;
+                    }
                     if (arg == nullptr || arg->kind != enk_variable || arg->variant.variable.ptr == nullptr)
                     {
                         continue;
@@ -38865,6 +39042,9 @@ private:
         cx_.loop_stmt = s;
         cx_.loop_prior.clear();
         cx_.loop_inst_vars.clear();
+        cx_.loop_owned.clear();
+        cx_.loop_licensed.clear();
+        cx_.loop_places_prior.clear();
         cx_.list_measures.clear();
         for (an_attribute_ptr a {s->attributes}; a != nullptr; a = a->next)
         {
@@ -38926,9 +39106,21 @@ private:
                 conjuncts_of(arg, conjuncts);
                 for (an_expr_node_ptr cj : conjuncts)
                 {
-                    if (is_predicate_call(cj, nullptr))
+                    if (!is_predicate_call(cj, nullptr))
                     {
-                        cx_.admitted_instances.insert(peel_value(cj));
+                        // record 0076 item 23: `cerastes_owns(*n)` licenses `P(*n)` later in the invariants; the order of this walk is the order of the clauses
+                        if (a_variable_ptr n {owned_body_place(cj)}; n != nullptr)
+                        {
+                            cx_.loop_owned.insert(n);
+                        }
+                        continue;
+                    }
+                    cx_.admitted_instances.insert(peel_value(cj));
+                    const auto iops {operands_of(peel_value(cj))};
+                    a_variable_ptr n {iops.size() == 2U ? body_place_var(iops[1U]) : nullptr};
+                    if (n != nullptr && cx_.loop_owned.count(n) != 0U)
+                    {
+                        cx_.loop_licensed.insert(peel_value(cj));
                     }
                 }
             }
@@ -39057,7 +39249,8 @@ private:
         }
         for (const vir::AtomSite& site : vir::contract_atoms(f))
         {
-            if (!site.in_ensures)
+            // record 0076 item 23: `owns(*n)` beside `P(*n)` stays in the frame, or the loop carries it beside the instance
+            if (!site.in_ensures && !vir::requires_place_pair_atom(f, site))
             {
                 return false;
             }
@@ -39070,6 +39263,23 @@ private:
             }
         }
         return true;
+    }
+
+    // Whether the invariant `e` holds a permission or block atom that may not stand beside the instances of a predicate loop (record 0070 item 11).  The one exception is
+    // record 0076 item 23's: a top-level conjunct `owns(n)` with `n` the copy of a parameter in `places` (`predicate_loop_ok`).
+    static bool loop_atom_beside_instance(const Expr& e, const std::set<const vir::Var*>& places)
+    {
+        if (e.kind == Expr::Kind::Binary && e.bop == vir::BinaryOp::LAnd)
+        {
+            return (e.a != nullptr && loop_atom_beside_instance(*e.a, places)) ||
+                   (e.b != nullptr && loop_atom_beside_instance(*e.b, places));
+        }
+        if (e.kind == Expr::Kind::Atom && e.atom == vir::AtomKind::Owns && e.a != nullptr &&
+            e.a->kind == Expr::Kind::Local && places.count(e.a->var) != 0U)
+        {
+            return false;
+        }
+        return holds_atom(e);
     }
 
     // Record 0070 item 11: a PREDICATE LOOP is a loop whose invariant holds an instance or that holds a `fold` or an `unfold` anywhere inside it
@@ -39110,9 +39320,27 @@ private:
             return refuse(
                 "in a function whose `requires` holds a permission atom or a block atom other than the plain site of a pointer parameter whose closure holds nothing but node instances (the loop would carry a parameter's place or range beside the instances: M8, record 0071 item 11)");
         }
+        // record 0076 item 23 (B2): the parameter copies over whose `*n` the loop's invariants hold an instance, and those of the parameters whose `requires` holds the pair; for them
+        // `cerastes_owns(*n)` may stand in the invariant, and `n` is no holder.  What a loop that names one must hold is `vir::predicate_loop_by_ref`'s, which
+        // `settle_predicate_loops_of` asks about every loop that passes here: its refusal says what to write
+        std::set<const vir::Var*> places;
+        for (const vir::AtomSite& site : vir::contract_atoms(*cx_.fn))
+        {
+            if (vir::requires_place_pair_atom(*cx_.fn, site))
+            {
+                places.insert(cx_.fn->param_var(site.atom->a->index));
+            }
+        }
+        for (const vir::LoopInstance& li : vir::loop_instances(*loop))
+        {
+            if (li.instance->a != nullptr && vir::loop_place_param(*cx_.fn, *li.instance->a) >= 0)
+            {
+                places.insert(li.instance->a->a->var);
+            }
+        }
         for (const vir::Clause& c : loop->invariants)
         {
-            if (c.expr != nullptr && holds_atom(*c.expr))
+            if (c.expr != nullptr && loop_atom_beside_instance(*c.expr, places))
             {
                 return refuse(
                     "and whose invariant holds a permission or block atom (an `owns`, `reads`, `live` or range atom)");
@@ -39136,7 +39364,7 @@ private:
                 continue;
             }
             if (v.type.is_ptr() && v.type.pointee != nullptr && !v.type.pointee->is_void() && !v.address_taken &&
-                !v.compound_literal && holders.count(&v) == 0U)
+                !v.compound_literal && holders.count(&v) == 0U && places.count(&v) == 0U)
             {
                 return refuse("and uses the pointer variable \"" + v.name +
                               "\", which is not the argument of an instance of its invariants");

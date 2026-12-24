@@ -1,0 +1,443 @@
+38	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	17	19	internal check: well-formedness of the contract of `nodes_count`
+39	postcondition.violated	postcondition	tests/memory/pred_place_loop_two_places.c	22	3	`nodes_count` may return a value that its postcondition does not allow	tests/memory/pred_place_loop_two_places.c:19:this is the postcondition
+39	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	17	19	internal check: well-formedness of the contract of `nodes_count`
+40	termination.failed	termination	tests/memory/pred_place_loop_two_places.c	22	3	the measure of `nodes_count` may not decrease at a recursive call, or may not be bounded below by zero
+43	termination.failed	termination	tests/memory/pred_place_loop_two_places.c	22	70	the measure of `nodes_count` may not decrease at this call, or may not be bounded below by zero	tests/memory/pred_place_loop_two_places.c:20:this is the measure
+48	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	82	16	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct node*` whose address is taken
+48	postcondition.violated	internal	tests/memory/pred_place_loop_two_places.c	82	16	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct node*` whose address is taken
+49	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	82	16	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct node*` whose address is taken
+49	postcondition.violated	internal	tests/memory/pred_place_loop_two_places.c	82	16	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct node*` whose address is taken
+54	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	30	6	internal check: well-formedness of the contract of `push`
+55	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	30	6	internal check: well-formedness of the contract of `push`
+56	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	30	6	internal check: well-formedness of the contract of `push`
+57	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	31	5	internal check: well-formedness of the contract of `push`
+58	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	32	5	internal check: well-formedness of the contract of `push`
+58	postcondition.violated	internal	tests/memory/pred_place_loop_two_places.c	32	5	internal check: Silicon's own check of the postcondition of `push`
+72	call.precondition	internal	tests/memory/pred_place_loop_two_places.c	34	44	internal check: Silicon's own check of the precondition of `malloc`
+73	assert.failed	lifetime	tests/memory/pred_place_loop_two_places.c	34	44	uses the pointer after the object it points to may have ended
+75	assert.failed	lifetime	tests/memory/pred_place_loop_two_places.c	35	7	uses `node` after the object it points to may have ended
+77	call.precondition	internal	tests/memory/pred_place_loop_two_places.c	36	10	internal check: Silicon's own check of the precondition of `abort`
+79	assert.failed	null-dereference	tests/memory/pred_place_loop_two_places.c	38	24	dereferences `n`, which may be null
+80	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	38	24	reads `*n` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+81	assert.failed	uninitialized	tests/memory/pred_place_loop_two_places.c	38	24	`*n` may be read here before it is given a value
+83	assert.failed	lifetime	tests/memory/pred_place_loop_two_places.c	38	24	uses `*n` after the object it points to may have ended
+85	assert.failed	null-dereference	tests/memory/pred_place_loop_two_places.c	39	14	dereferences `node`, which may be null
+86	assert.failed	lifetime	tests/memory/pred_place_loop_two_places.c	39	16	uses `first` after the object it points to may have ended
+88	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	39	14	writes `node->next` without owning it: the object it points to may have ended, or `node` may be one past the end of its object
+91	assert.failed	null-dereference	tests/memory/pred_place_loop_two_places.c	40	15	dereferences `node`, which may be null
+93	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	40	15	writes `node->value` without owning it: the object it points to may have ended, or `node` may be one past the end of its object
+96	assert.failed	internal	tests/memory/pred_place_loop_two_places.c	41	29	folds `nodes(node)`, which needs to own the whole allocation `node` points to, without owning it
+97	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	41	29	folds `nodes(node)`, which needs to own the whole allocation `node` points to, without owning it
+98	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	41	29	folds `nodes(node)`, which needs to own the whole allocation `node` points to, without owning it
+99	assert.failed	internal	tests/memory/pred_place_loop_two_places.c	41	29	the liveness cell of a block is at slot -2
+100	assert.failed	internal	tests/memory/pred_place_loop_two_places.c	41	29	the lengths of a block
+101	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	41	29	folds `nodes(node)`, which needs to own the whole allocation `node` points to, without owning it
+102	assert.failed	uninitialized	tests/memory/pred_place_loop_two_places.c	41	29	folds `nodes(node)`, which needs `node->next` to have a value; it may not have one here
+103	assert.failed	internal	tests/memory/pred_place_loop_two_places.c	41	29	the range of the value under its flag
+104	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	41	29	folds `nodes(node)`, which needs to own the whole allocation `node` points to, without owning it
+105	assert.failed	uninitialized	tests/memory/pred_place_loop_two_places.c	41	29	folds `nodes(node)`, which needs `node->value` to have a value; it may not have one here
+106	assert.failed	internal	tests/memory/pred_place_loop_two_places.c	41	29	the range of the value under its flag
+107	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	41	29	folds `nodes(node)` without holding `nodes(node->next)`
+108	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	41	29	folds `nodes(node)`, which needs `nodes(node->next)`, but this function does not hold the whole liveness cell of its allocation
+109	assert.failed	fold	tests/memory/pred_place_loop_two_places.c	41	29	folds `nodes(node)` while `nodes_count(node->next) < 2147483647` may not hold	tests/memory/pred_place_loop_two_places.c:27:this is a value clause of `nodes`
+110	fold.failed	internal	tests/memory/pred_place_loop_two_places.c	41	29	internal check: Viper's own fold of `nodes(node)`
+111	assert.failed	lifetime	tests/memory/pred_place_loop_two_places.c	42	8	uses `node` after the object it points to may have ended
+112	assert.failed	null-dereference	tests/memory/pred_place_loop_two_places.c	42	6	dereferences `n`, which may be null
+113	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	42	6	writes `*n` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+116	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	43	1	returns without owning `*n`, which its contract promises	tests/memory/pred_place_loop_two_places.c:32:this is the postcondition
+117	assert.failed	internal	tests/memory/pred_place_loop_two_places.c	43	1	internal check: WF of a pointer parameter
+118	assert.failed	internal	tests/memory/pred_place_loop_two_places.c	43	1	internal check: a pointer parameter points into its block
+119	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	43	1	returns without owning `*n`, which its contract promises	tests/memory/pred_place_loop_two_places.c:32:this is the postcondition
+120	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	43	1	returns without owning `*n`, which its contract promises	tests/memory/pred_place_loop_two_places.c:32:this is the postcondition
+121	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	43	1	returns without owning `*n`, which its contract promises	tests/memory/pred_place_loop_two_places.c:32:this is the postcondition
+122	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	43	1	returns without owning `*n`, which its contract promises	tests/memory/pred_place_loop_two_places.c:32:this is the postcondition
+123	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	43	1	returns without owning `*n`, which its contract promises	tests/memory/pred_place_loop_two_places.c:32:this is the postcondition
+124	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	43	1	promises `nodes(*n)` on return, but `*n` may point to the object that holds it, or `nodes(*n)` is not held here	tests/memory/pred_place_loop_two_places.c:32:this is the postcondition
+125	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	43	1	promises `nodes(*n)` on return, but this function does not hold it	tests/memory/pred_place_loop_two_places.c:32:this is the postcondition
+126	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	43	1	promises `nodes(*n)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/pred_place_loop_two_places.c:32:this is the postcondition
+128	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	43	1	the `ensures` of `push` calls `nodes_count(...)` without holding `nodes(*n)`	tests/memory/pred_place_loop_two_places.c:32:this is the postcondition
+129	assert.failed	postcondition	tests/memory/pred_place_loop_two_places.c	43	1	the postcondition of `push` may not hold	tests/memory/pred_place_loop_two_places.c:32:this is the postcondition
+131	assert.failed	leak	tests/memory/pred_place_loop_two_places.c	43	1	`push` may return while it still owns an allocation that its `ensures` does not hand back
+132	assert.failed	leak	tests/memory/pred_place_loop_two_places.c	43	1	`push` may return while it still holds a second `nodes` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)
+133	assert.failed	leak	tests/memory/pred_place_loop_two_places.c	43	1	`push` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+138	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	45	6	internal check: well-formedness of the contract of `nodes_dispose`
+139	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	46	5	internal check: well-formedness of the contract of `nodes_dispose`
+140	termination.failed	termination	tests/memory/pred_place_loop_two_places.c	47	5	the measure of `nodes_dispose` may not decrease at a recursive call, or may not be bounded below by zero
+146	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	49	28	unfolds `nodes(n)`, which this function does not hold
+147	unfold.failed	internal	tests/memory/pred_place_loop_two_places.c	49	28	internal check: Viper's own unfold of `nodes(n)`
+148	assert.failed	lifetime	tests/memory/pred_place_loop_two_places.c	50	7	uses `n` after the object it points to may have ended
+150	assert.failed	null-dereference	tests/memory/pred_place_loop_two_places.c	51	26	dereferences `n`, which may be null
+151	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	51	26	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+152	assert.failed	uninitialized	tests/memory/pred_place_loop_two_places.c	51	26	`n->next` may be read here before it is given a value
+154	assert.failed	lifetime	tests/memory/pred_place_loop_two_places.c	51	26	uses `n->next` after the object it points to may have ended
+156	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	52	9	passes `n`, which may point outside the structures this function holds
+157	assert.failed	internal	tests/memory/pred_place_loop_two_places.c	52	9	frees `n`, which may not point to an allocation
+158	assert.failed	invalid-free	tests/memory/pred_place_loop_two_places.c	52	9	frees `n`, which may already be freed or may not be an allocation (a local, a global or a member)
+159	assert.failed	invalid-free	tests/memory/pred_place_loop_two_places.c	52	9	frees `n`, which may not be the start of an allocation
+160	assert.failed	internal	tests/memory/pred_place_loop_two_places.c	52	9	the liveness cell of a block is at slot -2
+161	assert.failed	invalid-free	tests/memory/pred_place_loop_two_places.c	52	9	frees `n` while a pointer to it may still be in use elsewhere
+162	assert.failed	internal	tests/memory/pred_place_loop_two_places.c	52	9	the lengths of a block
+163	assert.failed	invalid-free	tests/memory/pred_place_loop_two_places.c	52	9	frees `n` without owning all of it: `n->next` is not owned here
+164	assert.failed	internal	tests/memory/pred_place_loop_two_places.c	52	9	the range of the value under its flag
+165	assert.failed	invalid-free	tests/memory/pred_place_loop_two_places.c	52	9	frees `n` without owning all of it: `n->value` is not owned here
+166	assert.failed	internal	tests/memory/pred_place_loop_two_places.c	52	9	the range of the value under its flag
+167	call.precondition	internal	tests/memory/pred_place_loop_two_places.c	52	9	internal check: Silicon's own check of the precondition of `free`
+168	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	53	18	passes `next`, which may point outside the structures this function holds
+169	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	53	18	calls `nodes_dispose`, which needs `nodes(next)`, which this function does not hold
+170	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	53	18	calls `nodes_dispose`, which needs `nodes(next)`, but this function does not hold the whole liveness cell of its allocation
+171	assert.failed	lifetime	tests/memory/pred_place_loop_two_places.c	53	19	uses `next` after the object it points to may have ended
+172	call.precondition	internal	tests/memory/pred_place_loop_two_places.c	53	18	internal check: Silicon's own check of the precondition of `nodes_dispose`
+172	termination.failed	termination	tests/memory/pred_place_loop_two_places.c	53	18	the recursion through this call to `nodes_dispose` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/memory/pred_place_loop_two_places.c:47:this is the measure of `nodes_dispose`
+175	assert.failed	leak	tests/memory/pred_place_loop_two_places.c	55	1	`nodes_dispose` may return while it still owns an allocation that its `ensures` does not hand back
+176	assert.failed	leak	tests/memory/pred_place_loop_two_places.c	55	1	`nodes_dispose` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+181	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	57	6	internal check: well-formedness of the contract of `dispose_ref`
+182	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	57	6	internal check: well-formedness of the contract of `dispose_ref`
+183	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	58	5	internal check: well-formedness of the contract of `dispose_ref`
+184	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	59	5	internal check: well-formedness of the contract of `dispose_ref`
+184	postcondition.violated	internal	tests/memory/pred_place_loop_two_places.c	59	5	internal check: Silicon's own check of the postcondition of `dispose_ref`
+191	assert.failed	null-dereference	tests/memory/pred_place_loop_two_places.c	61	24	dereferences `n`, which may be null
+192	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	61	24	reads `*n` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+193	assert.failed	uninitialized	tests/memory/pred_place_loop_two_places.c	61	24	`*n` may be read here before it is given a value
+195	assert.failed	lifetime	tests/memory/pred_place_loop_two_places.c	61	24	uses `*n` after the object it points to may have ended
+197	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	62	16	passes `first`, which may point outside the structures this function holds
+198	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	62	16	calls `nodes_dispose`, which needs `nodes(first)`, which this function does not hold
+199	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	62	16	calls `nodes_dispose`, which needs `nodes(first)`, but this function does not hold the whole liveness cell of its allocation
+200	assert.failed	lifetime	tests/memory/pred_place_loop_two_places.c	62	17	uses `first` after the object it points to may have ended
+201	call.precondition	internal	tests/memory/pred_place_loop_two_places.c	62	16	internal check: Silicon's own check of the precondition of `nodes_dispose`
+201	termination.failed	termination	tests/memory/pred_place_loop_two_places.c	62	16	the recursion through this call to `nodes_dispose` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/memory/pred_place_loop_two_places.c:47:this is the measure of `nodes_dispose`
+202	assert.failed	null-dereference	tests/memory/pred_place_loop_two_places.c	63	6	dereferences `n`, which may be null
+203	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	63	6	writes `*n` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+206	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	64	1	returns without owning `*n`, which its contract promises	tests/memory/pred_place_loop_two_places.c:59:this is the postcondition
+207	assert.failed	internal	tests/memory/pred_place_loop_two_places.c	64	1	internal check: WF of a pointer parameter
+208	assert.failed	internal	tests/memory/pred_place_loop_two_places.c	64	1	internal check: a pointer parameter points into its block
+209	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	64	1	returns without owning `*n`, which its contract promises	tests/memory/pred_place_loop_two_places.c:59:this is the postcondition
+210	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	64	1	returns without owning `*n`, which its contract promises	tests/memory/pred_place_loop_two_places.c:59:this is the postcondition
+211	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	64	1	returns without owning `*n`, which its contract promises	tests/memory/pred_place_loop_two_places.c:59:this is the postcondition
+212	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	64	1	returns without owning `*n`, which its contract promises	tests/memory/pred_place_loop_two_places.c:59:this is the postcondition
+213	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	64	1	returns without owning `*n`, which its contract promises	tests/memory/pred_place_loop_two_places.c:59:this is the postcondition
+214	assert.failed	postcondition	tests/memory/pred_place_loop_two_places.c	64	1	the postcondition of `dispose_ref` may not hold	tests/memory/pred_place_loop_two_places.c:59:this is the postcondition
+216	assert.failed	leak	tests/memory/pred_place_loop_two_places.c	64	1	`dispose_ref` may return while it still owns an allocation that its `ensures` does not hand back
+217	assert.failed	leak	tests/memory/pred_place_loop_two_places.c	64	1	`dispose_ref` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+222	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	66	6	internal check: well-formedness of the contract of `fill_first`
+223	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	66	6	internal check: well-formedness of the contract of `fill_first`
+224	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	66	6	internal check: well-formedness of the contract of `fill_first`
+225	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	66	6	internal check: well-formedness of the contract of `fill_first`
+226	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	66	6	internal check: well-formedness of the contract of `fill_first`
+227	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	67	5	internal check: well-formedness of the contract of `fill_first`
+228	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	68	5	internal check: well-formedness of the contract of `fill_first`
+228	postcondition.violated	internal	tests/memory/pred_place_loop_two_places.c	68	5	internal check: Silicon's own check of the postcondition of `fill_first`
+250	assert.failed	internal	tests/memory/pred_place_loop_two_places.c	66	6	internal check: two places the contract of `fill_first` owns are different
+251	assert.failed	lifetime	tests/memory/pred_place_loop_two_places.c	70	9	uses `b` after the object it points to may have ended
+271	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	72	48	this loop's invariant reads `*a`, which this function does not hold when the loop begins
+272	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	72	35	enters this loop without owning `*a`, which its invariant needs
+273	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	72	35	enters this loop without owning `*a`, which its invariant needs
+274	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	72	35	enters this loop without owning `*a`, which its invariant needs
+275	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	72	35	enters this loop without owning `*a`, which its invariant needs
+276	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	72	35	enters this loop without owning `*a`, which its invariant needs
+277	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	72	35	enters this loop without owning `*a`, which its invariant needs
+278	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	72	35	enters this loop without owning `*a`, which its invariant needs
+279	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	72	35	enters this loop without owning `*a`, which its invariant needs
+280	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	72	35	enters this loop without owning `*a`, which its invariant needs
+281	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	72	35	enters this loop without owning `*a`, which its invariant needs
+282	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	72	48	this loop's invariant needs `nodes(*a)`, but `*a` may point to the object that holds it, or `nodes(*a)` is not held here when the loop begins
+283	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	72	48	this loop's invariant needs `nodes(*a)`, which the function does not hold when the loop begins
+284	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	72	48	this loop's invariant needs `nodes(*a)`, but this function does not hold the whole liveness cell of its allocation when the loop begins
+285	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	72	88	this loop invariant reads `*a`, which this loop does not hold
+286	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	72	49	this loop invariant reads `*a`, which this loop does not hold
+287	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	72	87	this loop invariant calls `nodes_count(...)` without holding `nodes(*a)`
+289	invariant.not.established	internal	tests/memory/pred_place_loop_two_places.c	74	3	internal check: automatic range invariant of `i`
+289	invariant.not.preserved	internal	tests/memory/pred_place_loop_two_places.c	74	3	internal check: automatic range invariant of `i`
+290	invariant.not.established	internal	tests/memory/pred_place_loop_two_places.c	74	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+290	invariant.not.preserved	internal	tests/memory/pred_place_loop_two_places.c	74	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+291	invariant.not.established	internal	tests/memory/pred_place_loop_two_places.c	74	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+291	invariant.not.preserved	internal	tests/memory/pred_place_loop_two_places.c	74	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+292	invariant.not.established	internal	tests/memory/pred_place_loop_two_places.c	74	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+292	invariant.not.preserved	internal	tests/memory/pred_place_loop_two_places.c	74	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+293	invariant.not.established	internal	tests/memory/pred_place_loop_two_places.c	74	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+293	invariant.not.preserved	internal	tests/memory/pred_place_loop_two_places.c	74	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+294	invariant.not.established	internal	tests/memory/pred_place_loop_two_places.c	74	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+294	invariant.not.preserved	internal	tests/memory/pred_place_loop_two_places.c	74	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+295	invariant.not.established	internal	tests/memory/pred_place_loop_two_places.c	74	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+295	invariant.not.preserved	internal	tests/memory/pred_place_loop_two_places.c	74	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+296	invariant.not.established	internal	tests/memory/pred_place_loop_two_places.c	74	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+296	invariant.not.preserved	internal	tests/memory/pred_place_loop_two_places.c	74	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+297	invariant.not.established	internal	tests/memory/pred_place_loop_two_places.c	74	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+297	invariant.not.preserved	internal	tests/memory/pred_place_loop_two_places.c	74	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+298	invariant.not.established	internal	tests/memory/pred_place_loop_two_places.c	74	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+298	invariant.not.preserved	internal	tests/memory/pred_place_loop_two_places.c	74	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+299	invariant.not.established	internal	tests/memory/pred_place_loop_two_places.c	74	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+299	invariant.not.preserved	internal	tests/memory/pred_place_loop_two_places.c	74	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+300	invariant.not.established	internal	tests/memory/pred_place_loop_two_places.c	74	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+300	invariant.not.preserved	internal	tests/memory/pred_place_loop_two_places.c	74	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+301	invariant.not.established	internal	tests/memory/pred_place_loop_two_places.c	74	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+301	invariant.not.preserved	internal	tests/memory/pred_place_loop_two_places.c	74	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+302	invariant.not.established	internal	tests/memory/pred_place_loop_two_places.c	74	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+302	invariant.not.preserved	internal	tests/memory/pred_place_loop_two_places.c	74	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+303	invariant.not.established	uninitialized	tests/memory/pred_place_loop_two_places.c	72	49	this loop invariant reads `*a` before it is given a value
+303	invariant.not.preserved	uninitialized	tests/memory/pred_place_loop_two_places.c	72	49	this loop invariant reads `*a` before it is given a value
+304	invariant.not.established	internal	tests/memory/pred_place_loop_two_places.c	72	48	internal check: the unit of `nodes(*a)` in this loop invariant
+304	invariant.not.preserved	internal	tests/memory/pred_place_loop_two_places.c	72	48	internal check: the unit of `nodes(*a)` in this loop invariant
+305	invariant.not.established	uninitialized	tests/memory/pred_place_loop_two_places.c	72	88	this loop invariant reads `*a` before it is given a value
+305	invariant.not.preserved	uninitialized	tests/memory/pred_place_loop_two_places.c	72	88	this loop invariant reads `*a` before it is given a value
+306	invariant.not.established	overflow	tests/memory/pred_place_loop_two_places.c	72	131	signed `int` addition may overflow
+306	invariant.not.preserved	overflow	tests/memory/pred_place_loop_two_places.c	72	131	signed `int` addition may overflow
+307	invariant.not.established	invariant-entry	tests/memory/pred_place_loop_two_places.c	72	3	this loop invariant may not hold on entry
+307	invariant.not.preserved	invariant-preserved	tests/memory/pred_place_loop_two_places.c	72	3	this loop invariant may not be preserved by an iteration
+308	invariant.not.established	overflow	tests/memory/pred_place_loop_two_places.c	73	24	signed `int` subtraction may overflow
+308	invariant.not.preserved	overflow	tests/memory/pred_place_loop_two_places.c	73	24	signed `int` subtraction may overflow
+309	termination.failed	termination	tests/memory/pred_place_loop_two_places.c	73	3	the measure of this loop may not decrease, or may not be bounded below by zero
+313	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	75	9	calls `push`, which needs to own `*a`, without owning it
+314	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	75	9	calls `push`, which needs to own `*a`, without owning it
+315	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	75	9	calls `push`, which needs to own `*a`, without owning it
+316	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	75	9	calls `push`, which needs to own `*a`, without owning it
+317	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	75	9	calls `push`, which needs to own `*a`, without owning it
+318	assert.failed	uninitialized	tests/memory/pred_place_loop_two_places.c	75	9	passes `a` to `push`, whose parameter `n` needs `*n` to have a value; it may not have one here
+319	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	75	9	calls `push`, which needs to own `*a`, without owning it
+320	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	75	9	calls `push`, which needs to own `*a`, without owning it
+321	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	75	9	calls `push`, which needs to own `*a`, without owning it
+322	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	75	9	calls `push`, which needs to own `*a`, without owning it
+323	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	75	9	calls `push`, which needs to own `*a`, without owning it
+324	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	75	9	calls `push`, which needs `nodes(*a)`, but `*a` may point to the object that holds it, or `nodes(*a)` is not held here
+325	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	75	9	calls `push`, which needs `nodes(*a)`, which this function does not hold
+326	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	75	9	calls `push`, which needs `nodes(*a)`, but this function does not hold the whole liveness cell of its allocation
+327	assert.failed	lifetime	tests/memory/pred_place_loop_two_places.c	75	10	uses `a` after the object it points to may have ended
+328	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	75	9	the `requires` of `push` calls `nodes_count(...)` without holding `nodes(*n)`	tests/memory/pred_place_loop_two_places.c:31:this is the requirement of `push`
+329	assert.failed	precondition	tests/memory/pred_place_loop_two_places.c	75	9	the precondition of `push` may not hold	tests/memory/pred_place_loop_two_places.c:31:this is the requirement of `push`
+330	call.precondition	internal	tests/memory/pred_place_loop_two_places.c	75	9	internal check: Silicon's own check of the precondition of `push`
+331	assert.failed	overflow	tests/memory/pred_place_loop_two_places.c	76	5	signed `int` addition may overflow
+333	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	77	3	an iteration of this loop ends without the permission to `*a` that it began with
+334	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	77	3	an iteration of this loop ends without the permission to `*a` that it began with
+335	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	77	3	this loop's invariant reads `*a`, which this function does not hold when an iteration ends	tests/memory/pred_place_loop_two_places.c:72:this is the loop invariant
+336	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	77	3	an iteration of this loop ends without owning `*a`, which its invariant needs
+337	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	77	3	an iteration of this loop ends without owning `*a`, which its invariant needs
+338	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	77	3	an iteration of this loop ends without owning `*a`, which its invariant needs
+339	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	77	3	an iteration of this loop ends without owning `*a`, which its invariant needs
+340	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	77	3	an iteration of this loop ends without owning `*a`, which its invariant needs
+341	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	77	3	an iteration of this loop ends without owning `*a`, which its invariant needs
+342	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	77	3	an iteration of this loop ends without owning `*a`, which its invariant needs
+343	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	77	3	an iteration of this loop ends without owning `*a`, which its invariant needs
+344	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	77	3	an iteration of this loop ends without owning `*a`, which its invariant needs
+345	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	77	3	an iteration of this loop ends without owning `*a`, which its invariant needs
+346	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	77	3	this loop's invariant needs `nodes(*a)`, but `*a` may point to the object that holds it, or `nodes(*a)` is not held here when an iteration ends	tests/memory/pred_place_loop_two_places.c:72:this is the loop invariant
+347	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	77	3	this loop's invariant needs `nodes(*a)`, which the function does not hold when an iteration ends	tests/memory/pred_place_loop_two_places.c:72:this is the loop invariant
+348	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	77	3	this loop's invariant needs `nodes(*a)`, but this function does not hold the whole liveness cell of its allocation when an iteration ends	tests/memory/pred_place_loop_two_places.c:72:this is the loop invariant
+349	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	72	88	this loop invariant reads `*a`, which this loop does not hold
+350	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	72	49	this loop invariant reads `*a`, which this loop does not hold
+351	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	72	87	this loop invariant calls `nodes_count(...)` without holding `nodes(*a)`
+352	assert.failed	leak	tests/memory/pred_place_loop_two_places.c	77	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+353	assert.failed	leak	tests/memory/pred_place_loop_two_places.c	77	3	an iteration of this loop may end while it still holds a second `nodes` over the pointer that the loop's invariant carries once (an instance of a null pointer too: unfold it)
+354	assert.failed	leak	tests/memory/pred_place_loop_two_places.c	77	3	an iteration of this loop may end while it still holds a `nodes` that the loop does not carry to the next iteration (an instance of a null pointer too: unfold it)
+360	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	78	1	returns `*a` and `*b` as owned places, but they may be the same object	tests/memory/pred_place_loop_two_places.c:68:this is the postcondition
+361	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	78	1	returns without owning `*a`, which its contract promises	tests/memory/pred_place_loop_two_places.c:68:this is the postcondition
+362	assert.failed	internal	tests/memory/pred_place_loop_two_places.c	78	1	internal check: WF of a pointer parameter
+363	assert.failed	internal	tests/memory/pred_place_loop_two_places.c	78	1	internal check: a pointer parameter points into its block
+364	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	78	1	returns without owning `*a`, which its contract promises	tests/memory/pred_place_loop_two_places.c:68:this is the postcondition
+365	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	78	1	returns without owning `*a`, which its contract promises	tests/memory/pred_place_loop_two_places.c:68:this is the postcondition
+366	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	78	1	returns without owning `*a`, which its contract promises	tests/memory/pred_place_loop_two_places.c:68:this is the postcondition
+367	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	78	1	returns without owning `*a`, which its contract promises	tests/memory/pred_place_loop_two_places.c:68:this is the postcondition
+368	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	78	1	returns without owning `*a`, which its contract promises	tests/memory/pred_place_loop_two_places.c:68:this is the postcondition
+369	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	78	1	returns without owning `*b`, which its contract promises	tests/memory/pred_place_loop_two_places.c:68:this is the postcondition
+370	assert.failed	internal	tests/memory/pred_place_loop_two_places.c	78	1	internal check: WF of a pointer parameter
+371	assert.failed	internal	tests/memory/pred_place_loop_two_places.c	78	1	internal check: a pointer parameter points into its block
+372	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	78	1	returns without owning `*b`, which its contract promises	tests/memory/pred_place_loop_two_places.c:68:this is the postcondition
+373	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	78	1	returns without owning `*b`, which its contract promises	tests/memory/pred_place_loop_two_places.c:68:this is the postcondition
+374	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	78	1	returns without owning `*b`, which its contract promises	tests/memory/pred_place_loop_two_places.c:68:this is the postcondition
+375	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	78	1	returns without owning `*b`, which its contract promises	tests/memory/pred_place_loop_two_places.c:68:this is the postcondition
+376	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	78	1	returns without owning `*b`, which its contract promises	tests/memory/pred_place_loop_two_places.c:68:this is the postcondition
+377	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	78	1	promises `nodes(*a)` on return, but `*a` may point to the object that holds it, or `nodes(*a)` is not held here	tests/memory/pred_place_loop_two_places.c:68:this is the postcondition
+378	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	78	1	promises `nodes(*b)` on return, but `*b` may point to the object that holds `*a`, or `nodes(*b)` is not held here	tests/memory/pred_place_loop_two_places.c:68:this is the postcondition
+379	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	78	1	promises `nodes(*a)` on return, but `*a` may point to the object that holds `*b`, or `nodes(*a)` is not held here	tests/memory/pred_place_loop_two_places.c:68:this is the postcondition
+380	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	78	1	promises `nodes(*b)` on return, but `*b` may point to the object that holds it, or `nodes(*b)` is not held here	tests/memory/pred_place_loop_two_places.c:68:this is the postcondition
+381	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	78	1	promises `nodes(*a)` on return, but this function does not hold it	tests/memory/pred_place_loop_two_places.c:68:this is the postcondition
+382	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	78	1	promises `nodes(*a)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/pred_place_loop_two_places.c:68:this is the postcondition
+383	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	78	1	promises `nodes(*a)` and `nodes(*b)` on return, held once each (twice when both are for the same empty object), which this function does not hold	tests/memory/pred_place_loop_two_places.c:68:this is the postcondition
+384	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	78	1	promises `nodes(*b)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/pred_place_loop_two_places.c:68:this is the postcondition
+387	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	78	1	the `ensures` of `fill_first` calls `nodes_count(...)` without holding `nodes(*b)`	tests/memory/pred_place_loop_two_places.c:68:this is the postcondition
+388	assert.failed	postcondition	tests/memory/pred_place_loop_two_places.c	78	1	the postcondition of `fill_first` may not hold	tests/memory/pred_place_loop_two_places.c:68:this is the postcondition
+390	assert.failed	leak	tests/memory/pred_place_loop_two_places.c	78	1	`fill_first` may return while it still owns an allocation that its `ensures` does not hand back
+391	assert.failed	leak	tests/memory/pred_place_loop_two_places.c	78	1	`fill_first` may return while it still holds more `nodes` over the same pointer than its `ensures` hands back (twice when its two instances are for the same pointer; an instance of a null pointer too: unfold it)
+392	assert.failed	leak	tests/memory/pred_place_loop_two_places.c	78	1	`fill_first` may return while it still holds more `nodes` over the same pointer than its `ensures` hands back (twice when its two instances are for the same pointer; an instance of a null pointer too: unfold it)
+393	assert.failed	leak	tests/memory/pred_place_loop_two_places.c	78	1	`fill_first` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+398	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	80	5	internal check: well-formedness of the contract of `main`
+398	postcondition.violated	internal	tests/memory/pred_place_loop_two_places.c	80	5	internal check: Silicon's own check of the postcondition of `main`
+407	call.precondition	internal	tests/memory/pred_place_loop_two_places.c	82	16	internal check: Silicon's own check of the allocation of `a`
+408	call.precondition	internal	tests/memory/pred_place_loop_two_places.c	84	16	internal check: Silicon's own check of the allocation of `b`
+409	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	82	18	writes `a` without owning it: a callee may have kept its object
+412	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	83	3	reads `a` without owning it: a callee may have kept its object
+413	assert.failed	uninitialized	tests/memory/pred_place_loop_two_places.c	83	3	`a` may be read here before it is given a value
+415	assert.failed	lifetime	tests/memory/pred_place_loop_two_places.c	83	3	uses `a` after the object it points to may have ended
+417	assert.failed	internal	tests/memory/pred_place_loop_two_places.c	83	26	folds `nodes(a)`, which needs to own the whole allocation `a` points to, without owning it
+418	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	83	26	folds `nodes(a)`, which needs to own the whole allocation `a` points to, without owning it
+419	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	83	26	folds `nodes(a)`, which needs to own the whole allocation `a` points to, without owning it
+420	assert.failed	internal	tests/memory/pred_place_loop_two_places.c	83	26	the liveness cell of a block is at slot -2
+421	assert.failed	internal	tests/memory/pred_place_loop_two_places.c	83	26	the lengths of a block
+422	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	83	26	folds `nodes(a)`, which needs to own the whole allocation `a` points to, without owning it
+423	assert.failed	uninitialized	tests/memory/pred_place_loop_two_places.c	83	26	folds `nodes(a)`, which needs `a->next` to have a value; it may not have one here
+424	assert.failed	internal	tests/memory/pred_place_loop_two_places.c	83	26	the range of the value under its flag
+425	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	83	26	folds `nodes(a)`, which needs to own the whole allocation `a` points to, without owning it
+426	assert.failed	uninitialized	tests/memory/pred_place_loop_two_places.c	83	26	folds `nodes(a)`, which needs `a->value` to have a value; it may not have one here
+427	assert.failed	internal	tests/memory/pred_place_loop_two_places.c	83	26	the range of the value under its flag
+428	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	83	26	folds `nodes(a)` without holding `nodes(a->next)`
+429	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	83	26	folds `nodes(a)`, which needs `nodes(a->next)`, but this function does not hold the whole liveness cell of its allocation
+430	assert.failed	fold	tests/memory/pred_place_loop_two_places.c	83	26	folds `nodes(a)` while `nodes_count(a->next) < 2147483647` may not hold	tests/memory/pred_place_loop_two_places.c:27:this is a value clause of `nodes`
+431	fold.failed	internal	tests/memory/pred_place_loop_two_places.c	83	26	internal check: Viper's own fold of `nodes(a)`
+432	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	84	18	writes `b` without owning it: a callee may have kept its object
+435	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	85	3	reads `b` without owning it: a callee may have kept its object
+436	assert.failed	uninitialized	tests/memory/pred_place_loop_two_places.c	85	3	`b` may be read here before it is given a value
+438	assert.failed	lifetime	tests/memory/pred_place_loop_two_places.c	85	3	uses `b` after the object it points to may have ended
+440	assert.failed	internal	tests/memory/pred_place_loop_two_places.c	85	26	folds `nodes(b)`, which needs to own the whole allocation `b` points to, without owning it
+441	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	85	26	folds `nodes(b)`, which needs to own the whole allocation `b` points to, without owning it
+442	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	85	26	folds `nodes(b)`, which needs to own the whole allocation `b` points to, without owning it
+443	assert.failed	internal	tests/memory/pred_place_loop_two_places.c	85	26	the liveness cell of a block is at slot -2
+444	assert.failed	internal	tests/memory/pred_place_loop_two_places.c	85	26	the lengths of a block
+445	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	85	26	folds `nodes(b)`, which needs to own the whole allocation `b` points to, without owning it
+446	assert.failed	uninitialized	tests/memory/pred_place_loop_two_places.c	85	26	folds `nodes(b)`, which needs `b->next` to have a value; it may not have one here
+447	assert.failed	internal	tests/memory/pred_place_loop_two_places.c	85	26	the range of the value under its flag
+448	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	85	26	folds `nodes(b)`, which needs to own the whole allocation `b` points to, without owning it
+449	assert.failed	uninitialized	tests/memory/pred_place_loop_two_places.c	85	26	folds `nodes(b)`, which needs `b->value` to have a value; it may not have one here
+450	assert.failed	internal	tests/memory/pred_place_loop_two_places.c	85	26	the range of the value under its flag
+451	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	85	26	folds `nodes(b)` without holding `nodes(b->next)`
+452	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	85	26	folds `nodes(b)`, which needs `nodes(b->next)`, but this function does not hold the whole liveness cell of its allocation
+453	assert.failed	fold	tests/memory/pred_place_loop_two_places.c	85	26	folds `nodes(b)` while `nodes_count(b->next) < 2147483647` may not hold	tests/memory/pred_place_loop_two_places.c:27:this is a value clause of `nodes`
+454	fold.failed	internal	tests/memory/pred_place_loop_two_places.c	85	26	internal check: Viper's own fold of `nodes(b)`
+455	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	86	7	calls `push`, which needs to own `b`, without owning it
+456	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	86	7	calls `push`, which needs to own `b`, without owning it
+457	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	86	7	calls `push`, which needs to own `b`, without owning it
+458	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	86	7	calls `push`, which needs to own `b`, without owning it
+459	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	86	7	calls `push`, which needs to own `b`, without owning it
+460	assert.failed	uninitialized	tests/memory/pred_place_loop_two_places.c	86	7	passes `&b` to `push`, whose parameter `n` needs `*n` to have a value; it may not have one here
+461	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	86	7	calls `push`, which needs to own `b`, without owning it
+462	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	86	7	calls `push`, which needs to own `b`, without owning it
+463	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	86	7	calls `push`, which needs to own `b`, without owning it
+464	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	86	7	calls `push`, which needs to own `b`, without owning it
+465	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	86	7	calls `push`, which needs to own `b`, without owning it
+466	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	86	7	calls `push`, which needs `nodes(b)`, but `b` may point to the object that holds it, or `nodes(b)` is not held here
+467	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	86	7	calls `push`, which needs `nodes(b)`, which this function does not hold
+468	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	86	7	calls `push`, which needs `nodes(b)`, but this function does not hold the whole liveness cell of its allocation
+469	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	86	7	the `requires` of `push` calls `nodes_count(...)` without holding `nodes(*n)`	tests/memory/pred_place_loop_two_places.c:31:this is the requirement of `push`
+470	assert.failed	precondition	tests/memory/pred_place_loop_two_places.c	86	7	the precondition of `push` may not hold	tests/memory/pred_place_loop_two_places.c:31:this is the requirement of `push`
+471	call.precondition	internal	tests/memory/pred_place_loop_two_places.c	86	7	internal check: Silicon's own check of the precondition of `push`
+472	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	87	13	calls `fill_first`, which needs to own `a`, without owning it
+473	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	87	13	calls `fill_first`, which needs to own `a`, without owning it
+474	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	87	13	calls `fill_first`, which needs to own `a`, without owning it
+475	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	87	13	calls `fill_first`, which needs to own `a`, without owning it
+476	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	87	13	calls `fill_first`, which needs to own `a`, without owning it
+477	assert.failed	uninitialized	tests/memory/pred_place_loop_two_places.c	87	13	passes `&a` to `fill_first`, whose parameter `a` needs `*a` to have a value; it may not have one here
+478	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	87	13	calls `fill_first`, which needs to own `a`, without owning it
+479	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	87	13	calls `fill_first`, which needs to own `a`, without owning it
+480	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	87	13	calls `fill_first`, which needs to own `b`, without owning it
+481	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	87	13	calls `fill_first`, which needs to own `b`, without owning it
+482	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	87	13	calls `fill_first`, which needs to own `b`, without owning it
+483	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	87	13	calls `fill_first`, which needs to own `b`, without owning it
+484	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	87	13	calls `fill_first`, which needs to own `b`, without owning it
+485	assert.failed	uninitialized	tests/memory/pred_place_loop_two_places.c	87	13	passes `&b` to `fill_first`, whose parameter `b` needs `*b` to have a value; it may not have one here
+486	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	87	13	calls `fill_first`, which needs to own `b`, without owning it
+487	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	87	13	calls `fill_first`, which needs to own `b`, without owning it
+488	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	87	13	passes `a` to `fill_first` twice, but one of the two places is to be owned and they may be the same object
+490	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	87	13	calls `fill_first`, which needs to own `a`, without owning it
+491	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	87	13	calls `fill_first`, which needs to own `a`, without owning it
+492	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	87	13	calls `fill_first`, which needs to own `b`, without owning it
+493	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	87	13	calls `fill_first`, which needs to own `b`, without owning it
+494	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	87	13	calls `fill_first`, which needs to own `a`, without owning it
+495	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	87	13	calls `fill_first`, which needs to own `b`, without owning it
+496	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	87	13	calls `fill_first`, which needs `nodes(a)`, but `a` may point to the object that holds it, or `nodes(a)` is not held here
+497	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	87	13	calls `fill_first`, which needs `nodes(b)`, but `b` may point to the object that holds `a`, or `nodes(b)` is not held here
+498	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	87	13	calls `fill_first`, which needs `nodes(a)`, but `a` may point to the object that holds `b`, or `nodes(a)` is not held here
+499	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	87	13	calls `fill_first`, which needs `nodes(b)`, but `b` may point to the object that holds it, or `nodes(b)` is not held here
+500	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	87	13	calls `fill_first`, which needs `nodes(a)`, which this function does not hold
+501	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	87	13	calls `fill_first`, which needs `nodes(a)`, but this function does not hold the whole liveness cell of its allocation
+502	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	87	13	calls `fill_first`, which needs `nodes(a)` and `nodes(b)`, held once each (twice when both are for the same empty object), which this function does not hold
+503	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	87	13	calls `fill_first`, which needs `nodes(b)`, but this function does not hold the whole liveness cell of its allocation
+504	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	87	13	the `requires` of `fill_first` calls `nodes_count(...)` without holding `nodes(*a)`	tests/memory/pred_place_loop_two_places.c:67:this is the requirement of `fill_first`
+505	assert.failed	precondition	tests/memory/pred_place_loop_two_places.c	87	13	the precondition of `fill_first` may not hold	tests/memory/pred_place_loop_two_places.c:67:this is the requirement of `fill_first`
+506	call.precondition	internal	tests/memory/pred_place_loop_two_places.c	87	13	internal check: Silicon's own check of the precondition of `fill_first`
+507	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	88	14	calls `dispose_ref`, which needs to own `a`, without owning it
+508	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	88	14	calls `dispose_ref`, which needs to own `a`, without owning it
+509	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	88	14	calls `dispose_ref`, which needs to own `a`, without owning it
+510	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	88	14	calls `dispose_ref`, which needs to own `a`, without owning it
+511	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	88	14	calls `dispose_ref`, which needs to own `a`, without owning it
+512	assert.failed	uninitialized	tests/memory/pred_place_loop_two_places.c	88	14	passes `&a` to `dispose_ref`, whose parameter `n` needs `*n` to have a value; it may not have one here
+513	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	88	14	calls `dispose_ref`, which needs to own `a`, without owning it
+514	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	88	14	calls `dispose_ref`, which needs to own `a`, without owning it
+515	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	88	14	calls `dispose_ref`, which needs to own `a`, without owning it
+516	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	88	14	calls `dispose_ref`, which needs to own `a`, without owning it
+517	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	88	14	calls `dispose_ref`, which needs to own `a`, without owning it
+518	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	88	14	calls `dispose_ref`, which needs `nodes(a)`, but `a` may point to the object that holds it, or `nodes(a)` is not held here
+519	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	88	14	calls `dispose_ref`, which needs `nodes(a)`, which this function does not hold
+520	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	88	14	calls `dispose_ref`, which needs `nodes(a)`, but this function does not hold the whole liveness cell of its allocation
+521	call.precondition	internal	tests/memory/pred_place_loop_two_places.c	88	14	internal check: Silicon's own check of the precondition of `dispose_ref`
+522	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	89	14	calls `dispose_ref`, which needs to own `b`, without owning it
+523	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	89	14	calls `dispose_ref`, which needs to own `b`, without owning it
+524	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	89	14	calls `dispose_ref`, which needs to own `b`, without owning it
+525	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	89	14	calls `dispose_ref`, which needs to own `b`, without owning it
+526	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	89	14	calls `dispose_ref`, which needs to own `b`, without owning it
+527	assert.failed	uninitialized	tests/memory/pred_place_loop_two_places.c	89	14	passes `&b` to `dispose_ref`, whose parameter `n` needs `*n` to have a value; it may not have one here
+528	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	89	14	calls `dispose_ref`, which needs to own `b`, without owning it
+529	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	89	14	calls `dispose_ref`, which needs to own `b`, without owning it
+530	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	89	14	calls `dispose_ref`, which needs to own `b`, without owning it
+531	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	89	14	calls `dispose_ref`, which needs to own `b`, without owning it
+532	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	89	14	calls `dispose_ref`, which needs to own `b`, without owning it
+533	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	89	14	calls `dispose_ref`, which needs `nodes(b)`, but `b` may point to the object that holds it, or `nodes(b)` is not held here
+534	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	89	14	calls `dispose_ref`, which needs `nodes(b)`, which this function does not hold
+535	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	89	14	calls `dispose_ref`, which needs `nodes(b)`, but this function does not hold the whole liveness cell of its allocation
+536	call.precondition	internal	tests/memory/pred_place_loop_two_places.c	89	14	internal check: Silicon's own check of the precondition of `dispose_ref`
+538	assert.failed	lifetime	tests/memory/pred_place_loop_two_places.c	90	3	the address of `b` may still be in use when its lifetime ends
+540	assert.failed	lifetime	tests/memory/pred_place_loop_two_places.c	90	3	the address of `a` may still be in use when its lifetime ends
+543	assert.failed	lifetime	tests/memory/pred_place_loop_two_places.c	91	1	the address of `b` may still be in use when its lifetime ends
+545	assert.failed	lifetime	tests/memory/pred_place_loop_two_places.c	91	1	the address of `a` may still be in use when its lifetime ends
+547	assert.failed	missing-return	tests/memory/pred_place_loop_two_places.c	91	1	control may reach the end of `main` without returning a value
+549	assert.failed	leak	tests/memory/pred_place_loop_two_places.c	91	1	`main` may return while it still owns an allocation that its `ensures` does not hand back
+550	assert.failed	leak	tests/memory/pred_place_loop_two_places.c	91	1	`main` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+556	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+556	postcondition.violated	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+557	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+557	postcondition.violated	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+563	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
+563	postcondition.violated	internal	third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
+569	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+570	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+580	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+581	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+582	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+583	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+584	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+585	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+588	assert.failed	null-dereference	tests/memory/pred_place_loop_two_places.c	22	70	reads `n->next` under `nodes(n)`, which holds no object when `n` is null
+589	assert.failed	overflow	tests/memory/pred_place_loop_two_places.c	22	57	signed `int` addition may overflow
+600	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	30	6	internal check: well-formedness of the contract of `push (well-formedness)`
+601	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	30	6	internal check: well-formedness of the contract of `push (well-formedness)`
+602	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	30	6	internal check: well-formedness of the contract of `push (well-formedness)`
+603	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	30	6	internal check: well-formedness of the contract of `push (well-formedness)`
+604	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	30	6	internal check: well-formedness of the contract of `push (well-formedness)`
+605	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	30	6	internal check: well-formedness of the contract of `push (well-formedness)`
+606	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	30	6	internal check: well-formedness of the contract of `push (well-formedness)`
+609	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	31	68	the contract of `push` calls `nodes_count(...)` without holding `nodes(*n)`
+610	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	32	81	the contract of `push` calls `nodes_count(...)` without holding `nodes(*n)`
+611	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	32	119	the contract of `push` calls `nodes_count(...)` without holding `nodes(*n)`
+612	assert.failed	overflow	tests/memory/pred_place_loop_two_places.c	32	125	signed `int` addition may overflow
+622	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	45	6	internal check: well-formedness of the contract of `nodes_dispose (well-formedness)`
+623	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	45	6	internal check: well-formedness of the contract of `nodes_dispose (well-formedness)`
+626	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	47	35	the contract of `nodes_dispose` calls `nodes_count(n)` without holding `nodes(n)`
+631	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	57	6	internal check: well-formedness of the contract of `dispose_ref (well-formedness)`
+632	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	57	6	internal check: well-formedness of the contract of `dispose_ref (well-formedness)`
+633	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	57	6	internal check: well-formedness of the contract of `dispose_ref (well-formedness)`
+634	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	57	6	internal check: well-formedness of the contract of `dispose_ref (well-formedness)`
+648	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	66	6	internal check: well-formedness of the contract of `fill_first (well-formedness)`
+649	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	66	6	internal check: well-formedness of the contract of `fill_first (well-formedness)`
+650	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	66	6	internal check: well-formedness of the contract of `fill_first (well-formedness)`
+651	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	66	6	internal check: well-formedness of the contract of `fill_first (well-formedness)`
+652	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	66	6	internal check: well-formedness of the contract of `fill_first (well-formedness)`
+653	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	66	6	internal check: well-formedness of the contract of `fill_first (well-formedness)`
+654	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	66	6	internal check: well-formedness of the contract of `fill_first (well-formedness)`
+655	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	66	6	internal check: well-formedness of the contract of `fill_first (well-formedness)`
+656	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	66	6	internal check: well-formedness of the contract of `fill_first (well-formedness)`
+657	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	66	6	internal check: well-formedness of the contract of `fill_first (well-formedness)`
+658	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	66	6	internal check: well-formedness of the contract of `fill_first (well-formedness)`
+659	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	66	6	internal check: well-formedness of the contract of `fill_first (well-formedness)`
+660	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	66	6	internal check: well-formedness of the contract of `fill_first (well-formedness)`
+661	not.wellformed	internal	tests/memory/pred_place_loop_two_places.c	66	6	internal check: well-formedness of the contract of `fill_first (well-formedness)`
+664	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	67	124	the contract of `fill_first` calls `nodes_count(...)` without holding `nodes(*a)`
+665	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	68	101	the contract of `fill_first` calls `nodes_count(...)` without holding `nodes(*b)`
+666	assert.failed	permission	tests/memory/pred_place_loop_two_places.c	68	139	the contract of `fill_first` calls `nodes_count(...)` without holding `nodes(*b)`
+671	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+686	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

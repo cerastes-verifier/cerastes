@@ -3460,7 +3460,17 @@ One of the two clauses may hold `cerastes_owns(*n)` alone, as in a function that
 `CERASTES_ENSURES(cerastes_owns(*n) && nodes(*n))`) or gives one up. Inside the function, read `*n` into a local before `CERASTES_UNFOLD` or
 `CERASTES_FOLD`. A contract may hold two lists, each by value or by reference (`cerastes_owns(*a) && nodes(*a) && cerastes_owns(*b) && nodes(*b)`); both may be
 empty. Not supported yet: a third list in such a contract; a list over any other loaded place (`nodes(s->head)` in a contract: write a predicate
-over `s`); `cerastes_reads(*n)` in place of `cerastes_owns(*n)`; the address of a parameter (`&p`: copy it into a local first); and a loop over a list in a function that holds `*n` so.
+over `s`); `cerastes_reads(*n)` in place of `cerastes_owns(*n)`; and the address of a parameter (`&p`: copy it into a local first).
+
+A loop in such a function that uses `n` holds the link and the list in its invariant, in the order of a contract, and may compare the list with the one that the function was given:
+
+[source,c]
+----
+include::example$memory/predicate_loop_reference.c[tag=fill]
+----
+
+The function must not assign `n` itself. A loop that does not use `n` asks for neither, as one that frees the list that `*n` held through a local. Not supported yet: a loop that uses two such links, and a getter over `*n` in a
+`CERASTES_CHECK` or as a loop's `decreases`.
 
 A loop may walk a list: its invariant may hold an instance over the walking pointer (`nodes(n)`) and
 apply a getter to it after the instance, its `decreases` may be a getter's value over that instance

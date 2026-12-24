@@ -4416,6 +4416,10 @@ private:
         {
             // record 0070 item 6 (P88 (c)): a `fold` may take the null pointer constant (an `unfold` of one stays refused: M8); over a predicate that is not nullable the block atom's null row fails
         }
+        else if (loop_inv && loop_carries_place(e))
+        {
+            // record 0076 item 23 (B2): over `*n`, carried by this loop (`predicate_loop_by_ref`; anything else is refused below and by `predicate_loop_rules`)
+        }
         else if (statement || loop_inv)
         {
             const Var* v {a->kind == Expr::Kind::Local ? a->var : nullptr};
@@ -4761,9 +4765,17 @@ private:
         {
             const Expr* a {e.a->args[j]};
             // record 0076 item 13: `g(*n)` in an `ensures` where the `requires` holds the instance over `*n`
-            const bool place {a != nullptr && !loop_inv && place_param(*a) >= 0 && e.a->callee != nullptr &&
+            const bool place {a != nullptr && place_param(*a) >= 0 && e.a->callee != nullptr &&
                               holds_place_instance(*fn_, false, place_param(*a),
                                                    getter_predicate_of(*e.a->callee, static_cast<int>(j)))};
+            // record 0076 item 23 (B2): in a loop's invariant over `*n` only after this loop's own instance over `*n`
+            if (loop_inv && place &&
+                !loop_holds_place(place_param(*a), getter_predicate_of(*e.a->callee, static_cast<int>(j)), e))
+            {
+                err(e.loc,
+                    "`cerastes_old_value` of a getter over `*n` in a loop invariant with no instance of this invariant over `*n` written before it (record 0076 item 23: M8)");
+                return;
+            }
             if (a == nullptr || (a->kind != Expr::Kind::Formal && !place))
             {
                 err(e.loc,
@@ -4777,9 +4789,10 @@ private:
             // never false and no framing row is owed)
             for (const Expr* a : e.a->args)
             {
-                const size_t k {static_cast<size_t>(a->index)};
+                const int index {place_param(*a) >= 0 ? place_param(*a) : a->index};
+                const size_t k {static_cast<size_t>(index)};
                 const Var* copy {k < fn_->params.size() ? fn_->param_var(static_cast<int>(k)) : nullptr};
-                if (a->index < 0 || k >= fn_->params.size() || assigned_params(*fn_).count(a->index) != 0U ||
+                if (index < 0 || k >= fn_->params.size() || assigned_params(*fn_).count(index) != 0U ||
                     (copy != nullptr && copy->address_taken))
                 {
                     err(e.loc,
@@ -4796,11 +4809,18 @@ private:
                 }
                 const Expr* arg {e.a->args[static_cast<size_t>(need.instance->a->index)]};
                 bool held {false};
-                for (const InstanceSite& have : contract_instances(*fn_))
+                if (place_param(*arg) >= 0)
                 {
-                    held = held || (!have.in_ensures && have.instance->callee == need.instance->callee &&
-                                    have.instance->a != nullptr && have.instance->a->kind == Expr::Kind::Formal &&
-                                    have.instance->a->index == arg->index);
+                    held = holds_place_instance(*fn_, false, place_param(*arg), need.instance->callee);
+                }
+                else
+                {
+                    for (const InstanceSite& have : contract_instances(*fn_))
+                    {
+                        held = held || (!have.in_ensures && have.instance->callee == need.instance->callee &&
+                                        have.instance->a != nullptr && have.instance->a->kind == Expr::Kind::Formal &&
+                                        have.instance->a->index == arg->index);
+                    }
                 }
                 if (!held)
                 {
@@ -5016,6 +5036,44 @@ private:
         for (const InstanceSite& site : contract_instances(f))
         {
             if (site.in_ensures == in_ensures && site.instance->a != nullptr && place_param(*site.instance->a) >= 0)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Record 0076 item 23 (B2): the parameter `k` when `a` is `*n` as a body reads it and the `requires` of this function holds an instance of `pred` over `*n`, else -1
+    int loop_place_of(const Function& pred, const Expr& a) const
+    {
+        const int k {fn_ != nullptr && !pred.list_predicate ? loop_place_param(*fn_, a) : -1};
+        return k >= 0 && holds_place_instance(*fn_, false, k, &pred) ? k : -1;
+    }
+    // Whether the `Instance` node `e` of the current loop's invariants stands over a place `*n` that the loop carries
+    bool loop_carries_place(const Expr& e) const
+    {
+        if (inv_loop_ == nullptr || fn_ == nullptr)
+        {
+            return false;
+        }
+        const LoopByRef by_ref {predicate_loop_by_ref(*fn_, *inv_loop_)};
+        return std::any_of(by_ref.cells.begin(), by_ref.cells.end(),
+                           [&](const LoopRefCell& c)
+                           {
+                               return c.param >= 0 && c.instance == &e;
+                           });
+    }
+    // Whether an instance of `pred` over `*n` (the parameter `k`) stands in the current loop's invariants before `at`
+    bool loop_holds_place(int k, const Function* pred, const Expr& at) const
+    {
+        if (inv_loop_ == nullptr || fn_ == nullptr)
+        {
+            return false;
+        }
+        for (const LoopInstance& li : loop_instances(*inv_loop_))
+        {
+            if (li.instance->callee == pred && li.instance->a != nullptr &&
+                loop_place_param(*fn_, *li.instance->a) == k && instance_before(*inv_loop_, li.instance, &at))
             {
                 return true;
             }
@@ -12881,11 +12939,15 @@ private:
                                       holds_place_instance(*fn_, ctx == Ctx::Ensures && !in_old_value_,
                                                            place_param(*root),
                                                            getter_predicate_of(g, static_cast<int>(k)))};
-                const bool old_inv {in_old_value_ && ctx == Ctx::Annot && root->kind == Expr::Kind::Formal &&
-                                    a == root};
+                const bool old_inv {in_old_value_ && ctx == Ctx::Annot &&
+                                    (root->kind == Expr::Kind::Formal || place_param(*root) >= 0) && a == root};
                 // record 0076 item 23: a getter in a loop's invariant over an item-17 local (`invariant_getter_rules` asks this loop's instance before it)
                 const bool cell_arg {inv_getter && !in_old_value_ && a == root && root->kind == Expr::Kind::Local &&
                                      root->var != nullptr && place_locals_.count(root->var->id) != 0U};
+                // record 0076 item 23 (B2): and over `*n` (`invariant_getter_rules` asked this loop's instance before it)
+                const Function* const inst_pred {getter_predicate_of(g, static_cast<int>(k))};
+                const bool cell_place {inv_getter && !in_old_value_ && a == root && inst_pred != nullptr &&
+                                       loop_place_of(*inst_pred, *root) >= 0};
                 // record 0076 items 13 and 22: beside an instance over a place a getter is applied to `*n`, or to a bare parameter or the result over which that list holds an instance of the getter's
                 // predicate (under `cerastes_old_value` and in a measure the `requires` decides)
                 if (getter && in_pure && fn_ != nullptr && place_param(*root) < 0 &&
@@ -12903,7 +12965,7 @@ private:
                                             link_arg || place_arg)
                                          : ((root->kind == Expr::Kind::Local && root->var != nullptr &&
                                              (!root->var->address_taken || cell_arg)) ||
-                                            array_of_named(root) != nullptr)};
+                                            cell_place || array_of_named(root) != nullptr)};
                 if (!ok)
                 {
                     err(a->loc,
@@ -12954,10 +13016,13 @@ private:
             bool held {false};
             for (const LoopInstance& li : loop_instances(*inv_loop_))
             {
-                held = held || (a != nullptr && a->kind == Expr::Kind::Local && a->var != nullptr &&
-                                li.instance->callee == need.instance->callee && li.instance->a != nullptr &&
-                                li.instance->a->kind == Expr::Kind::Local && li.instance->a->var == a->var &&
-                                instance_before(*inv_loop_, li.instance, &e));
+                held = held ||
+                       (a != nullptr && a->kind == Expr::Kind::Local && a->var != nullptr &&
+                        li.instance->callee == need.instance->callee && li.instance->a != nullptr &&
+                        li.instance->a->kind == Expr::Kind::Local && li.instance->a->var == a->var &&
+                        instance_before(*inv_loop_, li.instance, &e)) ||
+                       (a != nullptr && loop_place_param(*fn_, *a) >= 0 &&
+                        loop_holds_place(loop_place_param(*fn_, *a), need.instance->callee, e));
             }
             if (!held)
             {
@@ -13192,6 +13257,17 @@ private:
                         "' that is the argument of two instances of one loop's invariants (record 0070 item 10: the liveness cell would be held twice)");
             }
         }
+        // record 0076 item 23: what the loop carries by reference (the reader and the lowering read it too)
+        const LoopByRef by_ref {predicate_loop_by_ref(*fn_, s)};
+        // record 0076 item 23 (B2): the parameters `n` whose `requires` holds `owns(*n)` beside its instance: their copies are no holders (`by_ref` refuses every other naming)
+        std::set<int> pair_params;
+        for (const AtomSite& site : contract_atoms(*fn_))
+        {
+            if (requires_place_pair_atom(*fn_, site))
+            {
+                pair_params.insert(site.atom->a->index);
+            }
+        }
         std::set<int> used;
         collect_local_uses(&s, used);
         std::set<int> declared;
@@ -13221,7 +13297,8 @@ private:
         {
             const Var& v {*vp};
             if (used.count(v.id) == 0U || declared.count(v.id) != 0U || !v.type.is_ptr() || v.type.pointee == nullptr ||
-                v.type.pointee->is_void() || v.address_taken || v.compound_literal || held.count(v.id) != 0U)
+                v.type.pointee->is_void() || v.address_taken || v.compound_literal || held.count(v.id) != 0U ||
+                (v.is_param_copy && pair_params.count(v.param_index) != 0U))
             {
                 continue;
             }
@@ -13231,7 +13308,8 @@ private:
         }
         for (const AtomSite& site : contract_atoms(*fn_))
         {
-            if (!site.in_ensures)
+            // record 0076 item 23 (B2): item 13's `owns(*n)` beside its instance is left in the frame or carried (`by_ref`)
+            if (!site.in_ensures && !requires_place_pair_atom(*fn_, site))
             {
                 err(s.loc,
                     "a loop whose invariant holds an instance, or that holds a `fold` or an `unfold`, in a function whose `requires` holds a permission atom, which the loop would carry beside the instance (record 0070 item 11: M8)");
@@ -13254,6 +13332,15 @@ private:
             err(s.loc,
                 "a loop whose invariant holds an instance, or that holds a `fold` or an `unfold`, in a function whose `requires` holds an atom in a position that no contract site lists (record 0071 item 11: M8)");
         }
+        // record 0076 item 23 (B2): the written `owns(*n)` of a place the loop carries is the one atom of its invariants
+        std::set<const Expr*> place_atoms;
+        for (const LoopRefCell& c : by_ref.cells)
+        {
+            if (c.atom != nullptr)
+            {
+                place_atoms.insert(c.atom);
+            }
+        }
         const std::function<bool(const Expr*)> has_atom {[&](const Expr* x)
                                                          {
                                                              if (x == nullptr)
@@ -13262,7 +13349,7 @@ private:
                                                              }
                                                              if (x->kind == Expr::Kind::Atom)
                                                              {
-                                                                 return true;
+                                                                 return place_atoms.count(x) == 0U;
                                                              }
                                                              for (const Expr* y : {x->a, x->b, x->c})
                                                              {
@@ -13292,7 +13379,6 @@ private:
         // CELL of an open scope is beside it (`predicate_loop_by_ref`, which the reader and the lowering read too): every address-taken variable, a structure or an array local (which
         // check_program requires to be marked) and an address-taken parameter's copy, declared anywhere in the function; or it is the entry function and the program has a global
         // variable of any kind (the entry function holds every global from `program_start`: a place of the loop)
-        const LoopByRef by_ref {predicate_loop_by_ref(*fn_, s)};
         if (by_ref.kind == LoopRefKind::other_cell)
         {
             err(s.loc,
