@@ -3909,6 +3909,10 @@ The plan: `.claude/plans/m4-7-sessions-6-to-8.md`. The execution sessions number
   message ("whose address `pick` hands out"). **Settled with the advisor:** accept, in rule (C) only, a scalar or pointer local whose address no expression takes. **Not built, by the evidence before its code:** the front end's mark `address_taken` is clear in
   forms where a pointer to the variable exists, and a rule that accepts programs must not rest on it. So the advisor's alternative stands: the over-refusal is pinned, its message made true, M8.
 
+- **827. An output at a member of the result** (unsound; older than session 6; the re-read of 823's fix). `struct box *get(void)` with `cerastes_owns(r->in)`, `in` of a type that the cover lists, beside a handed-out `static` local: the cover compares a member of the result with a member of the local, which are never one place in the model, so
+  the output was listed and never covered; a wrong `check` verified and the binary contradicts it. **Settled under the owner's answers to 738 and 821** (fail closed; by a scan of the emitted Viper no program of the suite has the form): only an output whose place is the result itself is listed, no member of it and no array. In 823's commit. *Alternative:* the leaf case alone,
+  leaving the whole object at a member place accepted by an argument.
+
 ## M5b session 1 (2026-12-23; numbers 1010 on)
 
 **Asked of the owner** (push and text at 04:47Z, 15 minutes; the answers are below each):
