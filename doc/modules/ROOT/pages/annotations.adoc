@@ -1004,7 +1004,7 @@ stands alone: it is the whole of an expression statement, the initializer of a l
 side of an assignment to one (a local whose address is taken at most as such an argument, `&head`), or the operand of a `return`; its
 arguments are values that are only read: constants, variables, arithmetic and comparisons over them (`-1`, `i - 1`), a member, an element or the
 object behind a pointer (`p->value`, `a[i]`, `*p`); cerastes reads each of them before the call, and an error in it is reported at the argument. For a
-parameter that holds a list by reference the argument is a variable, or the address of a link or of such a local. A call, an assignment, `++` or a comma
+parameter that holds a list by reference the argument is a variable, or the address of a link or of such a local. A call, an assignment, `pass:[++]` or a comma
 in an argument, and anything else, is `cerastes-unsupported_expression`: write it as a statement of its own first.
 
 *fold and unfold.* `CERASTES_UNFOLD(cell(c));` gives up the instance and gives the function what its
