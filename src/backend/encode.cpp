@@ -326,6 +326,8 @@ private:
         std::set<an_expr_node_ptr> item11_calls;
         std::map<an_expr_node_ptr, const Expr*> arg_subst;
         std::vector<const vir::Stmt*> pending_decls;
+        // how many pure-read arguments have been read into a local (record 0076 item 20): a statement that made one is a block (`scope_pure_reads`)
+        size_t pure_reads {0U};
         // Record 0076 item 17: the pointer locals of the body whose every `&x`, annotations included, is the argument for a parameter whose contract holds an instance over `*n`, and, for each other
         // local with such an `&x`, where it is taken otherwise (`scan_address_arguments`, before the first statement is read)
         std::set<a_variable_ptr> address_arg_vars;
@@ -13296,7 +13298,7 @@ private:
     }
     // An argument `op` of a call in an item 11 position that is `v->m` (`v` a variable, `m` a link): read it into a local the reader makes, declared before the statement (`pending_decls`: the
     // statement pushes them in order), and read the argument as that local from here on (`arg_subst`).  The name of the local is the argument's spelling (`t->left`), which no program can write;
-    // lowering sanitizes it and tells locals apart by id.  Any other argument is left alone (`instance_call_argument_ok` judges it as before).
+    // lowering sanitizes it and tells locals apart by id.  Any other argument is left alone (`pure_argument_local` and `instance_call_argument_ok` judge it).
     void link_argument_local(an_expr_node_ptr op)
     {
         an_expr_node_ptr a {peel_place(op)};
@@ -13329,6 +13331,250 @@ private:
         b_.text(lt, spelled);
         cx_.arg_subst[a] = lt;
     }
+    // ---- record 0076 item 20 (question 803): an argument that is a PURE READ, beside an instance -------------------------------------------------------------------------
+    // Such an argument is read into a local the reader makes, declared before the statement in argument order (item 11's mechanism), so the call's rows see a plain local and the
+    // program is the one that writes the local itself.  Table A0 is the list of the IL's nodes; positive identification: a node that is not in it is no pure read.
+    // The types of a value: integer (`bool`, the enumerations and the characters among them), pointer, and `nullptr_t`.
+    static bool pure_read_type(a_type_ptr t)
+    {
+        const a_type_ptr u {t != nullptr ? skip_typerefs(t) : nullptr};
+        return u != nullptr && (u->kind == tk_integer || u->kind == tk_nullptr ||
+                                (u->kind == tk_pointer && !u->variant.pointer.is_reference));
+    }
+    static bool pure_read_of_kind(a_type_ptr t, a_type_kind kind)
+    {
+        const a_type_ptr u {t != nullptr ? skip_typerefs(t) : nullptr};
+        return u != nullptr && u->kind == kind;
+    }
+    static bool pure_integer(an_expr_node_ptr e)
+    {
+        const an_expr_node_ptr n {peel_place(e)};
+        return n != nullptr && pure_read_of_kind(n->type, tk_integer) && pure_value(n);
+    }
+    static bool pure_pointer(an_expr_node_ptr e)
+    {
+        const an_expr_node_ptr n {peel_place(e)};
+        return n != nullptr && pure_read_of_kind(n->type, tk_pointer) && pure_value(n);
+    }
+    // Whether the node's value is a pure read.
+    static bool pure_value(an_expr_node_ptr e)
+    {
+        e = peel_place(e);
+        if (e == nullptr || !pure_read_type(e->type))
+        {
+            return false;
+        }
+        if (e->kind == enk_constant)
+        {
+            return e->variant.constant.ptr != nullptr && e->variant.constant.ptr->kind == ck_integer;
+        }
+        if (e->kind == enk_variable)
+        {
+            return e->variant.variable.ptr != nullptr;
+        }
+        if (e->kind != enk_operation)
+        {
+            return false;
+        }
+        const std::vector<an_expr_node_ptr> ops {operands_of(e)};
+        switch (e->variant.operation.kind)
+        {
+            case eok_add:
+            case eok_subtract:
+            case eok_multiply:
+            case eok_divide:
+            case eok_remainder:
+            case eok_and:
+            case eok_or:
+            case eok_xor:
+            case eok_shiftl:
+            case eok_shiftr:
+                return ops.size() == 2U && pure_integer(ops[0U]) && pure_integer(ops[1U]);
+            case eok_negate:
+            case eok_unary_plus:
+            case eok_complement:
+                return ops.size() == 1U && pure_integer(ops[0U]);
+            case eok_cast:
+                return ops.size() == 1U && pure_read_of_kind(e->type, tk_integer) && pure_integer(ops[0U]);
+            case eok_not:
+            case eok_bool_cast:
+                return ops.size() == 1U && pure_value(ops[0U]);
+            case eok_land:
+            case eok_lor:
+            case eok_eq:
+            case eok_ne:
+            case eok_lt:
+            case eok_gt:
+            case eok_le:
+            case eok_ge:
+                return ops.size() == 2U && pure_value(ops[0U]) && pure_value(ops[1U]);
+            case eok_question:
+                // GNU's `x ?: y` has three operands too, the second one the front end's own
+                return ops.size() == 3U && !e->variant.operation.is_gnu_two_operand_question_mark &&
+                       pure_value(ops[0U]) && pure_value(ops[1U]) && pure_value(ops[2U]);
+            case eok_points_to_field:
+            case eok_dot_field:
+            case eok_subscript:
+            case eok_indirect:
+                return pure_place(e);
+            default:
+                return false;
+        }
+    }
+    // Whether the node is a place a pure read reads: a variable, a member, an element or `*p`, whose base and index are pure reads.  A member is one that no `cerastes`
+    // marker names (an `owning` or a marked member is refused at any depth: record 0073 item 11's whole argument `v->m` is read before this is asked).
+    static bool pure_place(an_expr_node_ptr e)
+    {
+        e = peel_place(e);
+        if (e == nullptr)
+        {
+            return false;
+        }
+        if (e->kind == enk_variable)
+        {
+            return e->variant.variable.ptr != nullptr;
+        }
+        if (e->kind != enk_operation)
+        {
+            return false;
+        }
+        const std::vector<an_expr_node_ptr> ops {operands_of(e)};
+        switch (e->variant.operation.kind)
+        {
+            case eok_points_to_field:
+                return ops.size() == 2U && unmarked_member(ops[1U]) && pure_pointer(ops[0U]);
+            case eok_dot_field:
+                return ops.size() == 2U && unmarked_member(ops[1U]) && pure_place(ops[0U]);
+            case eok_indirect:
+                return ops.size() == 1U && pure_pointer(ops[0U]);
+            case eok_subscript:
+            {
+                if (ops.size() != 2U)
+                {
+                    return false;
+                }
+                const bool second {e->variant.operation.pointer_operand_is_second != 0U};
+                const an_expr_node_ptr base {peel_place(ops[second ? 1U : 0U])};
+                if (!pure_integer(ops[second ? 0U : 1U]) || base == nullptr)
+                {
+                    return false;
+                }
+                // the decay of an array under a subscript is the array's own place; no other decay is a pure read
+                if (base->kind == enk_operation && base->variant.operation.kind == eok_array_to_pointer)
+                {
+                    const std::vector<an_expr_node_ptr> of {operands_of(base)};
+                    return of.size() == 1U && pure_place(of[0U]);
+                }
+                return pure_pointer(base);
+            }
+            default:
+                return false;
+        }
+    }
+    static bool unmarked_member(an_expr_node_ptr f)
+    {
+        if (f == nullptr || f->kind != enk_field || f->variant.field.ptr == nullptr)
+        {
+            return false;
+        }
+        for (an_attribute_ptr at {f->variant.field.ptr->source_corresp.attributes}; at != nullptr; at = at->next)
+        {
+            if (is_registered_cerastes(at))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+    // Whether the variable `v` as the WHOLE argument may be read: no `cerastes` marker, and neither `owning` nor marked in the VIR (a parameter's copy, a local or a global).
+    bool pure_whole_variable(a_variable_ptr v) const
+    {
+        if (v == nullptr)
+        {
+            return false;
+        }
+        for (an_attribute_ptr at {v->source_corresp.attributes}; at != nullptr; at = at->next)
+        {
+            if (is_registered_cerastes(at))
+            {
+                return false;
+            }
+        }
+        if (const vir::Global* g {global_of(v)}; g != nullptr)
+        {
+            return !g->owning && !g->ref_to_uninit;
+        }
+        const auto it {cx_.vars.find(v)};
+        if (it == cx_.vars.end())
+        {
+            return false;
+        }
+        const vir::Var* x {it->second};
+        return !x->owning && !x->ref_to_uninit && !x->compound_literal && !x->ghost &&
+               cx_.uninit_marked.count(x) == 0U && param_unmarked(x);
+    }
+    // An argument `op` (the node the call reads, its conversions included) of a call in an item 11 position, for a parameter of the type `pty`: where the call's rows would
+    // refuse it and it is a pure read, it is read into a local of that type, as `T t = E;` reads it, and is that local from here on (`arg_subst`).  A C++ default argument (the
+    // node the front end flags `generated_default_arg`, il_def.h:14982: the copy of the parameter's default that one call holds) is no pure read: its local's errors would stand at the
+    // callee's declaration with no note at the call, so it is left for the rows, which judge it as they did before item 20.  A constant and an
+    // unmarked variable that the rows take as they stand are left alone; one whose conversion makes another VIR expression (`-1`, a `bool` passed as an `int`) is read so
+    // too.  Every other argument is left alone: the caller judges it.  False after a report of the read itself.
+    bool pure_argument_local(an_expr_node_ptr op, const vir::Type& pty)
+    {
+        const an_expr_node_ptr a {peel_place(op)};
+        if (a == nullptr || op->generated_default_arg != 0 || cx_.arg_subst.count(a) != 0U || !pure_read_type(op->type))
+        {
+            return true;
+        }
+        // whether the argument is one the reader took before item 20: then only its VIR decides
+        bool taken {false};
+        if (a->kind == enk_constant)
+        {
+            const a_constant_ptr c {a->variant.constant.ptr};
+            // a constant with no conversion over it and no written expression is a plain constant
+            if (c == nullptr || c->kind != ck_integer || (op == a && c->expr == nullptr && !c->local_expr_ref))
+            {
+                return true;
+            }
+            taken = true;
+        }
+        else if (a->kind == enk_variable && instance_call_argument_ok(a))
+        {
+            if (op == a)
+            {
+                return true;
+            }
+            taken = true;
+        }
+        else if (!pure_value(a) || (a->kind == enk_variable && !pure_whole_variable(a->variant.variable.ptr)))
+        {
+            return true;
+        }
+        allow_enum_conversion(op); // decision 0018 item 6 (iii), as the call's own reading of the argument allows it
+        const Expr* x {vir_fn_depth(pty) >= 0 ? value_as(pty, op) : expr(op)};
+        if (x == nullptr)
+        {
+            return false;
+        }
+        if (taken)
+        {
+            const Expr* y {lemma_strip(x)};
+            if (y != nullptr &&
+                (y->kind == Expr::Kind::Const || y->kind == Expr::Kind::Null || y->kind == Expr::Kind::Local))
+            {
+                return true;
+            }
+        }
+        const SrcLoc l {loc_of(a->position)};
+        const std::string spelled {x->c_text.empty() ? std::string("argument") : x->c_text};
+        vir::Var* local {cx_.fn->new_local(spelled, x->type, l)};
+        cx_.pending_decls.push_back(b_.decl(local, x, l));
+        ++cx_.pure_reads;
+        const Expr* lt {b_.local(local, l)};
+        b_.text(lt, spelled);
+        cx_.arg_subst[op] = lt;
+        return true;
+    }
     // The statements of the item 11 rewrite that stand before the statement itself (the locals of the arguments), pushed to `out`; the list is emptied.
     template <typename OutT>
     void flush_pending_decls(OutT& out)
@@ -13341,9 +13587,10 @@ private:
     }
 
     // A call of a function whose contract holds an instance (item 4): the whole of an expression statement, of the initializer of a local whose address is not
-    // taken, of the right side of an assignment to such a local or of a `return`'s operand, with constants and unmarked variables as arguments.  False after a report.
+    // taken, of the right side of an assignment to such a local or of a `return`'s operand, with constants, unmarked variables and pure reads (record 0076 item 20)
+    // as arguments.  False after a report.
     bool instance_call_stands_alone(an_expr_node_ptr e, const std::vector<an_expr_node_ptr>& ops,
-                                    const std::string& name)
+                                    const vir::Function& callee, const std::string& name)
     {
         if (cx_.standalone_calls.count(e) == 0U && cx_.extra_form_calls.count(e) != 0U)
         {
@@ -13363,30 +13610,15 @@ private:
                     "address is not taken, the right side of an assignment to such a local or a returned value: M8, decision 0069 item 4)");
             return false;
         }
-        if (cx_.item11_calls.count(e) != 0U)
+        // In argument order (record 0076 item 20), in an item 11 position: the link `v->m`, the value of a local whose address the body passes, any other pure read
+        const bool reads {cx_.item11_calls.count(e) != 0U};
+        const std::map<int, a_routine_ptr> places {place_instance_params(direct_callee(e))};
+        for (size_t i {1U}; i < ops.size(); ++i)
         {
-            for (size_t i {1U}; i < ops.size(); ++i)
+            if (reads)
             {
                 link_argument_local(ops[i]);
             }
-        }
-        const std::map<int, a_routine_ptr> places {place_instance_params(direct_callee(e))};
-        if (cx_.item11_calls.count(e) != 0U)
-        {
-            // record 0076 item 17: an argument by value that is a local whose address the body passes is the value its cell holds here, read into a local of its own before the statement
-            for (size_t i {1U}; i < ops.size(); ++i)
-            {
-                an_expr_node_ptr a {peel_place(ops[i])};
-                if (places.count(static_cast<int>(i) - 1) == 0U && a != nullptr && a->kind == enk_variable &&
-                    address_argument_local(a->variant.variable.ptr) != nullptr && cx_.arg_subst.count(a) == 0U &&
-                    address_local_copy(a) == nullptr)
-                {
-                    return false;
-                }
-            }
-        }
-        for (size_t i {1U}; i < ops.size(); ++i)
-        {
             if (const auto pl {places.find(static_cast<int>(i) - 1)}; pl != places.end())
             {
                 // record 0076 items 13 and 15: the parameter `n` whose place `*n` the callee's contract holds an instance over
@@ -13396,12 +13628,33 @@ private:
                 }
                 continue;
             }
-            if (!instance_call_argument_ok(ops[i]))
+            if (reads)
+            {
+                // record 0076 item 17: an argument by value that is a local whose address the body passes is the value its cell holds here, read into a local of its own before the statement
+                an_expr_node_ptr a {peel_place(ops[i])};
+                if (a != nullptr && a->kind == enk_variable &&
+                    address_argument_local(a->variant.variable.ptr) != nullptr && cx_.arg_subst.count(a) == 0U &&
+                    address_local_copy(a) == nullptr)
+                {
+                    return false;
+                }
+                if (i <= callee.params.size() && !pure_argument_local(ops[i], callee.params[i - 1U].type))
+                {
+                    return false;
+                }
+            }
+            if (cx_.arg_subst.count(ops[i]) == 0U && !instance_call_argument_ok(ops[i]))
             {
                 reject(
                     Diag::unsupported_expression, ops[i]->position.seq != 0U ? ops[i]->position : e->position,
-                    "an argument of \"" + name +
-                        "\", whose contract holds an instance of a predicate, that is not a constant or an unmarked variable whose address is not taken (M8, decision 0069 item 4)");
+                    "an argument of \"" + name + "\", whose contract holds an instance of a predicate, " +
+                        (reads && ops[i]->generated_default_arg == 0
+                             ? "that is neither a constant, an unmarked variable nor a pure read (a pure read makes no "
+                               "call, assignment, `++` or comma, takes no address, reads no `owning` or marked member, "
+                               "and no `owning` or marked variable is one by itself; M8, decision 0069 item 4, record "
+                               "0076 item 20)"
+                             : "that is not a constant or an unmarked variable whose address is not taken (M8, decision "
+                               "0069 item 4)"));
                 return false;
             }
         }
@@ -29235,7 +29488,7 @@ private:
         {
             return nullptr;
         }
-        if (vir::holds_instance(*f) && !instance_call_stands_alone(e, ops, name))
+        if (vir::holds_instance(*f) && !instance_call_stands_alone(e, ops, *f, name))
         {
             return nullptr; // record 0069 item 4
         }
@@ -33304,6 +33557,20 @@ private:
     const Stmt* block_of(Out&& v, const a_source_position& p, SrcLoc end)
     {
         return b_.block(std::move(v), loc_of(p), std::move(end));
+    }
+
+    // Record 0076 item 20: the statements of `out` from `mark` on, one source statement that read a pure argument into a local, stand in a block, so that the local, which no
+    // program can name, is in no other statement's scope: a later `case` label or a `goto` to a label past it jumps over no declaration.  A declaration statement is never
+    // wrapped (its own local must stay in scope).
+    void scope_pure_reads(Out& out, size_t mark, size_t reads, const a_source_position& p)
+    {
+        if (cx_.pure_reads == reads || out.size() <= mark)
+        {
+            return;
+        }
+        Out inner(out.begin() + static_cast<std::ptrdiff_t>(mark), out.end());
+        out.resize(mark);
+        out.push_back(block_of(std::move(inner), p));
     }
 
     const Stmt* sub_statement(a_statement_ptr s, const a_source_position& p, bool loop_body = false)
@@ -41989,8 +42256,10 @@ private:
     bool link_store_of_call(const std::vector<an_expr_node_ptr>& ops, const Expr* addr, const Expr* x, const SrcLoc& l,
                             OutT& out)
     {
+        // through every conversion (a `bool` result into an `int` member is `BoolToInt(Call)`): such a store is refused below, so that no local of an argument is left unflushed
         const Expr* c {x};
-        while (c != nullptr && (c->kind == Expr::Kind::Convert || c->kind == Expr::Kind::ReportAt))
+        while (c != nullptr && (c->kind == Expr::Kind::Convert || c->kind == Expr::Kind::ReportAt ||
+                                c->kind == Expr::Kind::BoolToInt || c->kind == Expr::Kind::ToBool))
         {
             c = c->a;
         }
@@ -44321,7 +44590,26 @@ private:
         return any;
     }
 
+    // The locals the reader makes for a statement's arguments (record 0073 item 11, record 0076 items 17 and 20) are flushed before it, or dropped with a report: a local left over at the
+    // statement's end would be read undeclared, or declared before the next statement.  No path known leaves one; a statement that reported nothing and leaves one is an internal error.
     void statement(a_statement_ptr s, Out& out)
+    {
+        const size_t reported {reported_count()};
+        statement_by_kind(s, out);
+        if (cx_.pending_decls.empty())
+        {
+            return;
+        }
+        cx_.pending_decls.clear();
+        cx_.arg_subst.clear();
+        if (reported_count() == reported)
+        {
+            lib_internal_error(s != nullptr && s->position.seq != 0U ? s->position : cx_.stmt_pos,
+                               "a local made for a call's argument that no statement declared (record 0076 item 20)");
+        }
+    }
+
+    void statement_by_kind(a_statement_ptr s, Out& out)
     {
         if (s == nullptr)
         {
@@ -44460,16 +44748,20 @@ private:
             case stmk_expr:
             {
                 const size_t mark {out.size()};
+                const size_t reads {cx_.pure_reads};
                 cx_.stmt_top = true;
                 expression_statement(s->expr, s->position, out);
                 insert_unfolds(out, mark, s->position, /*descend=*/true);
+                scope_pure_reads(out, mark, reads, s->position);
                 return;
             }
             case stmk_return:
             {
                 const size_t mark {out.size()};
+                const size_t reads {cx_.pure_reads};
                 return_statement(s, out);
                 insert_unfolds(out, mark, s->position, /*descend=*/false);
+                scope_pure_reads(out, mark, reads, s->position);
                 return;
             }
             case stmk_if:

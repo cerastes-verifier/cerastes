@@ -1,16 +1,15 @@
-// expect: rejected cerastes-unsupported_expression @ L73
-// expect: rejected cerastes-unsupported_expression @ L81
-// expect: rejected cerastes-unsupported_expression @ L87
-// expect: rejected cerastes-unsupported_expression @ L95
+// expect: rejected cerastes-unsupported_expression @ L71
+// expect: rejected cerastes-unsupported_expression @ L79
+// expect: rejected cerastes-unsupported_expression @ L89
+// expect: rejected cerastes-unsupported_expression @ L97
 // expect: rejected cerastes-unsupported_expression @ L105
-// expect: rejected cerastes-unsupported_expression @ L113
+// expect: rejected cerastes-unsupported_expression @ L112
 // expect: rejected cerastes-unsupported_expression @ L121
-// expect: rejected cerastes-unsupported_expression @ L128
-// expect: rejected cerastes-unsupported_expression @ L137
 // mode: c23, c++20
 // twin: tests/memory/pred_set_call.c
-// Pins: 0069 item 4 (home M8; audit A should-fix 2, `instance_call_stands_alone`: an expression argument and a global argument [the argument rule: each argument is a constant or an unmarked variable whose address is not taken], `+=`, a store target, a comma, `?:` [both arms are calls: the first one is refused, UNSURE whether the second adds a line], `return f(c) + 1`, a call as an argument, a call in a condition; `pred_reject_call_in_expression.c` (an operand of `+`) and `pred_reject_call_address_taken_argument.c` already pin two more); the tag is `unsupported_expression` at the call
-// Pre-registered from record 0069 item 4 and audit A should-fix 2, before any run; item 4's stand-alone rule, one refusal per form (invariant 2): an expression argument, a global argument, a call as an argument, `+=`, a store through a pointer, a comma, `?:`, a condition, `return f(c) + 1`: `unsupported_expression` at the call (or at the call whose argument is refused), one error per function
+// Pins: 0069 item 4 (home M8; audit A should-fix 2, `instance_call_stands_alone`: `+=`, a store target, a comma, `?:` [both arms are calls: the first one is refused, UNSURE whether the second adds a line], `return f(c) + 1`, a call as an argument, a call in a condition; `pred_reject_call_in_expression.c` (an operand of `+`) pins one more); the tag is `unsupported_expression` at the call
+// Pre-registered from record 0069 item 4 and audit A should-fix 2, before any run; item 4's stand-alone rule, one refusal per form (invariant 2): a call as an argument, `+=`, a store through a pointer, a comma, `?:`, a condition, `return f(c) + 1`: `unsupported_expression` at the call (or at the call whose argument is refused), one error per function
+// Changed at session 6 (record 0076 item 20): the expression argument and the global argument are pure reads and are accepted now (`pred_arg_arithmetic.c`, `pred_arg_memory_variable.c`; a global that the function does not own is `pred_arg_global_not_owned.c`); their two functions and `g` are gone
 #include <cerastes.h>
 #include <stdlib.h>
 
@@ -64,21 +63,6 @@ void cell_dispose(struct cell *c)
 {
   CERASTES_UNFOLD(cell(c));
   free(c);
-}
-
-void expression_argument(int v)
-    CERASTES_REQUIRES(v < 100)
-{
-  struct cell *c = create_cell();
-  cell_set(c, v + 1);  // <- here
-  cell_dispose(c);
-}
-
-struct cell *g;
-
-void global_argument(void)
-{
-  cell_dispose(g);  // <- here
 }
 
 void call_as_argument(void)
