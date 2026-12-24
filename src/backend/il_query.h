@@ -71,11 +71,12 @@ bool in_vlibc_source_file(const a_source_position& p);
 // puts in front of EDG's handlers (decision 0017 item 2).  EDG keeps no IL entry for them.
 const std::vector<a_source_position>& diag_pragma_sites();
 
-// The positions of the `#pragma weak`s and `#pragma redefine_extname`s the front end processed (also through `_Pragma`),
-// recorded by the hook install_refused_pragma_recorders().  The IL does not show them all: a `#pragma weak` in a function
-// body leaves no entry.
+// The positions of the `#pragma weak`s, `#pragma redefine_extname`s and `#pragma pack`s the front end processed (also
+// through `_Pragma`), recorded by the hook install_refused_pragma_recorders().  The IL does not show them all: a `#pragma
+// weak` in a function body leaves no entry.
 const std::vector<a_source_position>& weak_pragma_sites();
 const std::vector<a_source_position>& extname_pragma_sites();
+const std::vector<a_source_position>& pack_pragma_sites();
 
 // The entities of the translation unit that the verify-mode encoder looks at, each once, in the order the
 // IL walk reports them (file scope first, then the routine-scope regions in region order).

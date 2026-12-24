@@ -49502,8 +49502,8 @@ void add_pragma_errors(const std::vector<a_source_position>& sites, const char* 
     }
 }
 
-// Record 0076 item 8 (question 832): the errors of every `#pragma weak` and `#pragma redefine_extname` of a verified file, in
-// source order.
+// Record 0076 item 8 (questions 832 and 833): the errors of every `#pragma weak`, `#pragma redefine_extname` and `#pragma
+// pack` of a verified file, in source order.
 void collect_refused_pragmas(VerifyOutput& out)
 {
     std::vector<PragmaError> errors;
@@ -49516,6 +49516,11 @@ void collect_refused_pragmas(VerifyOutput& out)
         extname_pragma_sites(),
         "a `#pragma redefine_extname` (it gives an entity another symbol, and the compilers expand macros "
         "in it that cerastes does not: M8)",
+        errors);
+    add_pragma_errors(
+        pack_pragma_sites(),
+        "a `#pragma pack` (a compiler can lay out a struct otherwise than cerastes does: remove the pragma, "
+        "or keep the packed type out of the verified file; M8)",
         errors);
     std::sort(errors.begin(), errors.end());
     for (const PragmaError& e : errors)
@@ -49540,10 +49545,11 @@ void verify_encode()
     }
 
     reject_line_directives_pass();
-    // Record 0076 item 8 (question 832): no `#pragma weak` or `#pragma redefine_extname` is accepted.  The first can give an
-    // entity a second name, under which another unit calls it (a `static` function, and so its `static` locals, unseen), or
-    // make a definition one that another unit replaces; the second gives it another symbol.  Each is read otherwise by some
-    // compiler than by the front end (a macro, a mangled name), so no form is read.
+    // Record 0076 item 8 (questions 832 and 833): no `#pragma weak`, `#pragma redefine_extname` or `#pragma pack` is accepted.
+    // The first can give an entity a second name, under which another unit calls it (a `static` function, and so its `static`
+    // locals, unseen), or make a definition one that another unit replaces; the second gives it another symbol; the third
+    // changes the layout of structs.  Each is read otherwise by some compiler than by the front end (a macro, a mangled name,
+    // a `pop` of an unknown name), so no form is read.
     collect_refused_pragmas(cfg.out);
     // EDG's own diagnostic pragmas could turn off the front-end errors that the verifier relies on (decision 0017 item 2).
     {

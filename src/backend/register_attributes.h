@@ -19,9 +19,10 @@ void register_cerastes_annotations();
 // pragma in a verified file (diagnostic_pragma_in_verify).
 void install_diag_pragma_recorder();
 
-// Verify mode only (record 0076 item 8, question 832): the same recorder in front of EDG's handlers of the pragmas that
-// cerastes accepts none of: `#pragma weak` and `#pragma redefine_extname`.  A handler runs for its pragma in every position
-// of the unit, also where the front end keeps no IL entry of it (a `#pragma weak` in a function body).  Each one in a verified file
+// Verify mode only (record 0076 item 8, questions 832 and 833): the same recorder in front of EDG's handlers of the pragmas
+// that cerastes accepts none of: `#pragma weak`, `#pragma redefine_extname` and `#pragma pack`.  A handler runs for its
+// pragma in every position of the unit, also where the front end keeps no IL entry of it (a `#pragma weak` in a function
+// body).  Each one in a verified file
 // refuses the program (VerifyOutput::refused_pragmas).
 void install_refused_pragma_recorders();
 
