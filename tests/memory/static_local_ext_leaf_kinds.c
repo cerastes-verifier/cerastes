@@ -1,7 +1,7 @@
-// expect: verified
-// expect: native-ok
+// expect: rejected cerastes-unsupported_declaration @ L32
 // mode: c23, c++20
-// Pins: record 0076 item 8 (C), the accepted side: a handed-out `static` structure whose `bool`, typedef'd integer and pointer members are each a scalar leaf the cover lists
+// Pins: record 0076 item 19, "The leaf case asks for one type" (question 821, the owner's (a)): the leaves of the handed-out `s` are a `bool`, an `int` and a pointer, so no output of one of those types lists all of them: a function of another file may keep the address that `where` gives away and return it, or that of the first member, as an `int*` or an `int**` through a `void *`; the local is refused at its declaration
+// Pre-registered before the code of question 821 (session 6); an outcome is a prediction: the expectation changed from `verified`
 #include <cerastes.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -29,7 +29,7 @@ int** get_ptr(void)
 struct st* where(void)
     CERASTES_ENSURES(r, r != NULL && cerastes_owns(*r))
 {
-  static struct st s;
+  static struct st s;  // <- here
   return &s;
 }
 

@@ -1776,8 +1776,9 @@ through a function pointer, such a local is not supported yet if it owns heap me
 those functions hands back a permission (`cerastes_owns(*r)`) on an object of another type than the local's own: that function may
 have kept the address of the local, and through a `+void *+` it can return it as a pointer to any type, without a word from the
 compilers. The local is then rejected at its declaration
-(`cerastes-unsupported_declaration`). The types that are accepted are the local's own and those of its integer, enumeration, `bool` and
-pointer members outside every array (`+int *+` for a `static struct { int a; int b; }`). Otherwise declare the variable at file scope. What is left open:
+(`cerastes-unsupported_declaration`). Two types are accepted: the local's own, and for a structure whose members, those of nested structures
+included, all have one type and are no arrays, that type (`+int *+` for a `static struct { int a; int b; }`, but not for a
+`static struct { char c; int k; }`). Otherwise declare the variable at file scope. What is left open:
 xref:verifying.adoc#one-static-two-files[The single-unit assumption]. Another file that calls such a function twice does
 not know that it gets the same object twice, and can prove something false: a known gap
 (xref:verifying.adoc#one-static-two-files[The single-unit assumption]).

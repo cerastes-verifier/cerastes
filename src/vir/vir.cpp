@@ -3974,7 +3974,7 @@ std::vector<AtomSite> implicit_sites(const Function& f, const Global& s)
     return out;
 }
 
-// (C)'s as-one type test (record 0076 items 8 and 19: it keeps an inexact match out of the listed outputs and words the message): the types a function of another unit can hand a pointer to one
+// (C)'s as-one type test (record 0076 items 8 and 19: it only words the message, nothing is accepted by it): the types a function of another unit can hand a pointer to one
 // out as a pointer to the other without a cast.  That is `==`, two integer types of one width, enumerations included (gcc takes `int *` for `unsigned *` with no diagnostic by default, and an
 // `enum *` for its compatible type; `bool` stays apart), two function types of such result types (question 743), and two structures that C calls
 // compatible across files (C 6.2.7p1, question 736), each at any pointer depth and as elements; and two arrays of such elements whatever their counts, since a flexible array member of the other file is
@@ -4082,37 +4082,9 @@ bool has_sub_object(const Type& type, const Type& t)
                           });
 }
 
-// Whether that is so of a sub-object whose type is not `t`: the cover goes by exact types, so it never lists it
-bool has_inexact_twin(const Type& type, const Type& t)
-{
-    return any_sub_object(type,
-                          [&](const Type& s)
-                          {
-                              return s != t && same_for_output(s, t);
-                          });
-}
-
-// Whether some sub-object of the type `t` lies under an array (no leaf cover lists an element)
-bool array_holds(const Type& type, const Type& t)
-{
-    if (type.is_array())
-    {
-        return type.element != nullptr && has_sub_object(*type.element, t);
-    }
-    if (!type.is_struct() || type.struct_type == nullptr)
-    {
-        return false;
-    }
-    return std::any_of(type.struct_type->members.begin(), type.struct_type->members.end(),
-                       [&](const StructMember& m)
-                       {
-                           return array_holds(m.type, t);
-                       });
-}
-
 // Whether the implicit atoms `imps` of the `static` local `s` list the output atom `k` exactly (record 0076 item 19): the atom is reached through no load, is no range atom, and its pointee
-// type is exactly the type of `s` (the whole object, covered by the local's own atom) or exactly the type of scalar leaves that the cover lists, where no element of an array in `s` has that
-// type and no sub-object of `s` has an inexact twin of it.  Positive identification: every other atom, one without a pointee type included, is not listed.
+// type is exactly the type of `s` (the whole object, covered by the local's own atom) or exactly the type of EVERY scalar leaf of `s`, nested ones included, none of them in an array
+// (question 821).  Positive identification: every other atom, one without a pointee type included, is not listed.
 bool output_listed(const AtomSite& k, const std::vector<AtomSite>& imps, const Global& s)
 {
     if (k.atom->a == nullptr || k.atom->a->type.pointee == nullptr || !k.via.empty() || is_range_atom(k.atom->atom))
@@ -4120,10 +4092,6 @@ bool output_listed(const AtomSite& k, const std::vector<AtomSite>& imps, const G
         return false;
     }
     const Type& t {atom_pointee(*k.atom)};
-    if (has_inexact_twin(s.type, t))
-    {
-        return false;
-    }
     return std::any_of(imps.begin(), imps.end(),
                        [&](const AtomSite& j)
                        {
@@ -4134,8 +4102,20 @@ bool output_listed(const AtomSite& k, const std::vector<AtomSite>& imps, const G
                                    // the whole local: a member has a block and a liveness cell of its own
                                    return s.type == t;
                                case Cover::Leaf:
-                                   // Open (question 821): through a `void *` the address of `s` itself, or of a leaf of another type, can still come back under this output
-                                   return !array_holds(s.type, t);
+                               {
+                                   // With one type the address of `s` and of each of its sub-objects is a leaf that the cover lists.  With a leaf of another type, or in an array, a
+                                   // `void *` of the other file brings back under this output an address that the cover does not list: `s` itself, or that leaf (question 821)
+                                   if (!s.type.is_struct() || s.type.struct_type == nullptr)
+                                   {
+                                       return false;
+                                   }
+                                   const std::vector<StructLeaf> leaves {struct_object_leaves(*s.type.struct_type)};
+                                   return std::all_of(leaves.begin(), leaves.end(),
+                                                      [&](const StructLeaf& l)
+                                                      {
+                                                          return cover_leaf(l, t);
+                                                      });
+                               }
                                case Cover::None:
                                    break;
                            }

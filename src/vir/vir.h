@@ -1811,8 +1811,8 @@ StaticRefusal static_refused_on(const Function& f, const Global& s);
 // such a block the lowering does not give it (record 0055 item 3, "Amended by S16"), which is sound only for a function whose body still holds it; the refusal does not ask who carries.
 bool static_can_hide_block(const Function& f, const Global& s);
 // (C) alone, the allow-list (record 0076 item 19): the first output atom of `f`, OF ANY TYPE, that the implicit atom of `s` does not list exactly; null when none.  Listed exactly is: reached
-// through no load, no range atom, and a pointee type that is exactly the type of `s` or exactly that of scalar leaves of `s` that the cover lists, with no array element of that type in `s` and
-// no sub-object of an inexact twin of it.  An output of another type refuses too: a function of another file can return the local's address through a `void *` as a pointer to any type.  The
+// through no load, no range atom, and a pointee type that is exactly the type of `s` or exactly that of every scalar leaf of `s`, nested ones included, none of them in an array (question 821:
+// otherwise the address of `s`, or of a leaf of another type, comes back under a listed type).  An output of another type refuses too: a function of another file can return the local's address through a `void *` as a pointer to any type.  The
 // returned atom can be one without a pointee type: ask before `atom_pointee`
 const Expr* static_unclear_output(const Function& f, const Global& s);
 // Which way to word (C) for the atom `static_unclear_output` returned: true when no sub-object of `s` has the atom's pointee type (the local could come back only through a `void *`, as a pointer to

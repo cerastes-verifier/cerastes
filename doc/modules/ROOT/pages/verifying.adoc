@@ -1716,14 +1716,12 @@ A function defined elsewhere that returns a pointer is trusted to return the add
 it declares. One that converts another object's address on the way, by a cast or through a `+void *+`
 (`+void *p = where(); return p;+`), breaks that trust without a word from the compilers. cerastes refuses such a
 function where it verifies its file. A `static` local whose address this file hands out is not left to that trust where the other
-function hands back a permission (`cerastes_owns(*r)`, `cerastes_reads(*r)`, `cerastes_live(r)`) on an object of a type that is none of the local's: cerastes
+function hands back a permission (`cerastes_owns(*r)`, `cerastes_reads(*r)`, `cerastes_live(r)`) on an object of another type than the local's: cerastes
 rejects the local (xref:memory.adoc#static-locals-callbacks[Calls that may come back]).
 
 *Known gaps: a wrong program can be reported as verified* where the other file returns such a `static` local through a `+void *+` in one of these ways. A
 variable at file scope, which contracts can name, has none of them.
 
-* A structure with members of several types: beside a function that returns an `+int *+`, cerastes knows that the pointer may be the `k` of
-  `+static struct { unsigned char c; int k; } s;+`, but not that the other file may return the address of `s` itself, or of `s.c`, as an `+int *+`.
 * A structure with several members beside a function that returns a pointer to that same structure: the other file may return the address of a later member
   as a pointer to the whole.
 * A function defined elsewhere that hands back heap memory (`cerastes_owns_block(r)`, an `owning` result) is trusted to return a block of its own; it may

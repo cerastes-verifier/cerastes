@@ -647,6 +647,23 @@ StructType* sel_compat(Kit& k, const std::string& name, bool tagged, const std::
     return st;
 }
 
+// A `static` structure `s` of the type `st` and the function `give` that is to hand it out whole: one zero initial value per leaf of the object
+struct SelLeaves
+{
+    Function* owner;
+    Global* s;
+};
+SelLeaves sel_leaves_static(Kit& k, const StructType* st)
+{
+    Function* f {sel_hander(k, k.st(st), SelHand::Owns)};
+    Global* g {k.prog.add_global("s", k.st(st), k.at(), f)};
+    for (const StructLeaf& l : struct_object_leaves(*st))
+    {
+        g->leaves.push_back(sel_zero_leaf(k, l.type));
+    }
+    return SelLeaves {f, g};
+}
+
 // `static A s`, handed out by `give`, which writes 0 to the first member of `s`, then 1 through the result of a declared-only `B* far()`, and checks that `s` still holds 0.  Refused whatever the two types are
 // (record 0076 item 19: an output of any other type refuses).  Both first members are integers.
 void sel_compat_apart(Kit& k, const StructType* a, const StructType* b)
@@ -2238,6 +2255,44 @@ void define_fnptr_cases()
            }
            sel_hand(k, f, g, SelHand::Owns);
            sel_far(k, g, k.i32);
+       });
+    // question 821: the leaf case is listed only where every scalar leaf of the local has the output's type
+    rc("fnptr_rej_decl_unclear_leaf_types", "no cover lists",
+       [](Kit& k)
+       {
+           // `static struct { unsigned char c; int k; } s` and an `int*` result: the address of `s` is no listed leaf, and a `void*` brings it back as an `int*`
+           const Type u8 {Type::integer(k.prog.int_type("unsigned char", 8, false))};
+           const SelLeaves sl {sel_leaves_static(k, sel_compat(k, "Q", true, {{"c", u8}, {"k", k.i32}}))};
+           sel_hand(k, sl.owner, sl.s, SelHand::Owns);
+           sel_far(k, sl.s, k.i32);
+       });
+    rc("fnptr_rej_decl_unclear_leaf_types_nested", "no cover lists",
+       [](Kit& k)
+       {
+           // `static struct { int k; struct In { unsigned char c; } in; } s`: the other type one level down
+           const Type u8 {Type::integer(k.prog.int_type("unsigned char", 8, false))};
+           StructType* in {sel_compat(k, "In", true, {{"c", u8}})};
+           const SelLeaves sl {sel_leaves_static(k, sel_compat(k, "Q", true, {{"k", k.i32}, {"in", k.st(in)}}))};
+           sel_hand(k, sl.owner, sl.s, SelHand::Owns);
+           sel_far(k, sl.s, k.i32);
+       });
+    lc("fnptr_decl_handed_leaf_one_type_nested",
+       "every scalar leaf of the handed-out `static` structure is an `int`, one of them nested: a declared-only `int*` result is listed, and it may be the nested one",
+       [](Kit& k)
+       {
+           StructType* in {sel_compat(k, "In", true, {{"y", k.i32}})};
+           const SelLeaves sl {sel_leaves_static(k, sel_compat(k, "Q", true, {{"x", k.i32}, {"in", k.st(in)}}))};
+           Function* far {sel_far(k, sl.s, k.i32)};
+           const Var* r {k.local(sl.owner, "r", k.ptr(k.i32))};
+           const SrcLoc at {k.at()};
+           const auto nested = [&]()
+           {
+               return k.b.member_addr(k.b.member_addr(k.b.global_addr(sl.s, k.at()), 1, k.at()), 0, k.at());
+           };
+           sel_hand(k, sl.owner, sl.s, SelHand::Owns,
+                    {k.decl(r, k.call(far, {})), k.store(nested(), k.num(k.i32, "0")),
+                     k.store(k.v(r), k.num(k.i32, "1")), k.b.check(k.eq(k.deref(nested()), k.num(k.i32, "0")), at)});
+           k.fail("check", at);
        });
     lc("fnptr_decl_enum_not_handed",
        "nobody hands the `static enum color n` out: a declared-only `int*` result is not `n`, so `n` keeps what was written to it across a write through the result",
