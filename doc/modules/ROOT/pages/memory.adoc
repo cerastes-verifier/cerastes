@@ -1786,8 +1786,8 @@ return it one day under a permission of its own. So a `static` local whose addre
 hands back any permission or heap memory, and also where the local owns heap memory. Handing the address to a function of this file that only reads, writes or compares through it, or passes it on to another such function, does not count, and neither does a local pointer used in
 the same way (`init(&s);`, `+int *p = buf;+`).
 
-What is left open: xref:verifying.adoc#one-static-two-files[The single-unit assumption]. Another file that calls such a function twice does
-not know that it gets the same object twice, and can prove something false: a known gap
+One gap stays open where a local is accepted: another file that calls such a function twice does
+not know that it gets the same object twice, and can prove something false
 (xref:verifying.adoc#one-static-two-files[The single-unit assumption]).
 
 [#function-pointers]

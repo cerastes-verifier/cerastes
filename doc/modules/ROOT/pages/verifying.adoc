@@ -1679,7 +1679,8 @@ that is defined elsewhere, in another source file or in a library, is
 *trusted*: the callers in this unit are verified against it, and nothing here
 checks that the definition satisfies it. The success line says so. The
 definition is checked when the file that contains it is verified; a library
-function that is never verified is trusted for good.
+function that is never verified is trusted for good. In pass:[C++] an `inline` function is trusted to have the
+same definition in every file, as the language demands: the program may run the one of another file.
 
 [#trusted-function-pointers]
 A function pointer that this file did not make (a parameter of a function other files call, a pointer that a function

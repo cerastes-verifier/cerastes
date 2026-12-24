@@ -1144,7 +1144,9 @@ invariant also holds an ownership annotation, when the function's `requires` hol
 (xref:memory.adoc#owning-lists[A structure that owns more of its own kind]; such a block stays outside
 the loop, which does not use `p`), when the function has an owner,
 a local whose address is taken, or a structure or array local, and, in `main`, when the program has a
-global variable. What an iteration drops is a `leak` at the end of the iteration ("an iteration of this
+global variable. A list held by reference is the exception: the local `head` of `push(&head, i)`, and `cerastes_owns(*n)` beside
+the list `nodes(*n)`, may stand in such a loop and in its function
+(xref:memory.adoc#list-by-reference[A list taken by reference]). What an iteration drops is a `leak` at the end of the iteration ("an iteration of this
 loop may end while it still holds a `nodes` ..."). A loop that does none of this is verified as before,
 even in a function that folds: an instance held outside it stays outside it, so a call in its body that
 needs the instance is `permission`.
@@ -1237,9 +1239,8 @@ it is planned:
   not over an instance written before it in the same invariant, a getter's call inside the arithmetic of
   a `decreases`, `cerastes_old_value` over a parameter the function assigns or whose instance its
   `requires` does not hold, and a loop whose invariant holds an instance, or that folds or unfolds,
-  while it also uses a pointer variable that is no instance's argument, while the loop's invariant holds
-  an ownership annotation or the function's `requires` holds one other than the blocks of
-  <<predicates-in-loops>>, while the function has an owner, a local whose
+  while it also uses a pointer variable that is no instance's argument, while the loop's invariant or the function's `requires` holds
+  an ownership annotation other than those of <<predicates-in-loops>>, while the function has an owner, a local whose
   address is taken (but for xref:memory.adoc#list-by-reference[one that holds a list]), or a structure or array local, or, in `main`, while the program has a global
   variable (later);
 * the direct form `cerastes_unfolding` in a contract over a
@@ -1266,7 +1267,7 @@ it, and a getter called before the instance it reads in clause order.
 `ensures`, a loop invariant, or the body or contract of another pure function that it reads), or when the function
 carries a `requires`, an `ensures` or a `decreases`. It checks a function it reads once, whether or not anything
 calls it, and counts it among the functions it verified. A pure function that nothing calls and that has no
-contract is not read, and its body is not checked, except that no pure function and no predicate, read or not, may use a global variable (a standard library's included) or a function
+contract is not read, and its body is not checked (a `CERASTES_CHECK` in it is not proved either), except that no pure function and no predicate, read or not, may use a global variable (a standard library's included) or a function
 that is neither pure nor a predicate: another file can call it as an ordinary function. That holds for a name in a `sizeof`, a `decltype` or a `static_assert`
 too, and such a body holds no lambda, no `asm` statement and no `+__func__+`. One that only `cerastes_forall` names is inlined at the
 quantifier (<<forall>>).

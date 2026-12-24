@@ -1,5 +1,5 @@
 = Function pointers
-:description: Verify C callbacks with cerastes: a contract on a function type, a function that satisfies it, a callback kept in a structure, a table of functions, and a list filtered by a callback through a pointer to its first link.
+:description: Verify C callbacks with cerastes: a contract on a function type, a function that satisfies it, a callback kept in a structure, a table of functions, a list filtered by a callback through a pointer to its first link, and a list built in a loop.
 
 A function pointer lets one function call another that it does not know. The caller cannot look at
 the body, and it cannot look at the contract of one function either, since any of several may stand
@@ -135,7 +135,7 @@ xref:memory.adoc#callback-tables[Tables of callbacks].
 
 == A list filtered by a callback
 
-The last example puts a callback to work on a list
+This example puts a callback to work on a list
 (xref:tutorial/lists.adoc[Predicates and a linked list]). `filter` keeps the nodes that the callback
 accepts and frees the others. It may have to change the very first link, so it takes a pointer to it,
 `+struct node **n+`:
@@ -173,6 +173,37 @@ fnptr_filter_error.c:51: error: leak: `filter` may return while it still owns an
 One limit shows up in a larger file. While a contract holds a list, no function that may be called back may keep a value in a
 `static` local. So `filter` is refused (`cerastes-unsupported_expression`, at `filter`) where the callback has a `static` local, and
 also where the file merely contains another function with one that other files can call. Declare that other function `static`.
+
+== A list built in a loop
+
+A program rarely writes one `push` after another. It builds its list in a loop, passes the address of the same `head` each time, and
+filters the result:
+
+[source,c]
+----
+include::example$tutorial/fnptr_build_loop.c[tag=loop]
+----
+
+The invariant holds what each iteration needs and gives back: the list that `head` points to, and its length. `nodes(head)` is
+read anew each time, so it is the empty list before the first iteration, the longer list at the end of each one, and the whole list
+after the loop, where `filter` takes it. The empty list has to be folded once before the loop, as any list does.
+
+The length is there for `push`, which needs a list shorter than `INT_MAX`. An invariant that leaves it out holds the list and knows
+nothing about it, so the call is reported (line 93 of the whole file):
+
+[source,c]
+----
+include::example$tutorial/fnptr_build_loop_error.c[tag=loop]
+----
+
+[source,console]
+----
+fnptr_build_loop_error.c:93: error: precondition: the precondition of `push` may not hold
+fnptr_build_loop_error.c:53: note: this is the requirement of `push`
+----
+
+A function that takes the link itself (`+struct node **n+`) can fill its list in the same way, with `cerastes_owns(*n) && nodes(*n)` in the
+invariant: xref:memory.adoc#list-by-reference[A list taken by reference] has that form, and what such a loop cannot do yet.
 
 == What is trusted
 
