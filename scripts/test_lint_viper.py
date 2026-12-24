@@ -42371,6 +42371,43 @@ class LemmaEntrySnapshotTests(unittest.TestCase):
         # `lint_ghost_refs`, in a lemma as anywhere
         self.refused(lambda ls, at: ls.insert(at + 1, ls[at]), "is assigned 2 times: the method-entry snapshot is assigned once")
 
+    LEAF = "loc(member(p_s__0, 0), 0).v_ptr_struct_0_node"
+
+    def second_statements(self):
+        """Values that hold more than one value: a second statement on the snapshot's line, a store to memory among them (audit R2-6; the token-level check refuses these too, this suite runs the rules alone)."""
+        leaf = self.LEAF
+        return (("a store behind null", f"null {leaf} := {leaf}"), ("a store behind the read", f"{leaf} {leaf} := {leaf}"), ("a store of an integer", f"null loc(member({leaf}, 1), 0).v_int := 3 t__0 := {leaf}"),
+                ("a goto", f"null goto l_end t__0 := {leaf}"), ("an assert", f"null assert true t__0 := {leaf}"), ("two reads", f"{leaf} {leaf}"), ("a `;`", f"null; {leaf} := {leaf}"),
+                ("a store in a conditional's condition", f"(p_s__0 != null) {leaf} := {leaf} ? {leaf} : null"), ("a store behind a conditional", f"(p_s__0 != null) ? {leaf} : null {leaf} := {leaf}"))
+
+    def test_the_whole_value_is_judged_a_second_statement_is_none_of_it(self):
+        for what, value in self.second_statements():
+            with self.subTest(what):
+                self.refused(lambda ls, at, v=value: ls.__setitem__(at, f"  eb_1 := {v}"), self.WHY)
+
+    def test_the_whole_value_is_judged_in_an_ordinary_method_too(self):
+        # the same text as an ordinary function's: `lint_ghost_refs` alone judges it
+        old, map_text = self.base()
+        ordinary = [l.replace("// C/C++ lemma `", "// C/C++ function `") for l in old]
+        at = next(k for k, l in enumerate(ordinary) if l.startswith("  eb_1 := "))
+        why = "ghost `Ref` local `eb_1` is assigned `"
+        self.assertFalse([p for p in self.problems(old, ordinary, map_text) if why in p])
+        for what, value in self.second_statements():
+            with self.subTest(what):
+                new = ordinary[:at] + [f"  eb_1 := {value}"] + ordinary[at + 1:]
+                problems = self.problems(old, new, map_text)
+                self.assertTrue(any(why in p for p in problems), (what, [p[:200] for p in problems[:4]]))
+
+    def test_the_forms_of_a_value(self):
+        leaf = self.LEAF
+        for value in ("null", leaf, "p_pp__0.v_ptr_int", "p_ppp__0.v_ptr_ptr_int.v_ptr_int", "loc(GB_gp__1(), 0).v_ptr_int", "((x.v_int == 0) ? x : null).v_ptr_int", f"(p_s__0 != null) ? {leaf} : null", "p_c__0 ? p_pp__0.v_ptr_int : null",
+                      f"(p_s__0 != null) ? {leaf} : ((p_s__0 == null) ? p_pp__0.v_ptr_int : null)"):
+            self.assertTrue(lv.ref_read_ok(value, True), value)
+        for value in ("p_s__0", "0", "new(*)", f"old({leaf})", f"{leaf} {leaf}", f"p_s__0 ? {leaf}", f"? {leaf} : null", f"p_s__0 != null ? {leaf} : null", "loc(member(p_s__0, 0), 0).v_int",
+                      f"{leaf})", f"({leaf}", "p_c__0 ? p_s__0 : null"):
+            self.assertFalse(lv.ref_read_ok(value, True), value)
+        self.assertFalse(lv.ref_read_ok(f"(p_s__0 != null) ? {leaf} : null", False))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -3627,14 +3627,38 @@ GHOST_REF_LOCAL_RE = re.compile(r"(?<![\w$'.])var\s+(?P<names>[A-Za-z_$][\w$']*(
 EB_NAME_RE = re.compile(r"eb_\d+")
 LB_NAME_RE = re.compile(r"lb_\d+__\d+")
 AW_NAME_RE = re.compile(r"a[wb]_q\d+__\d+")
-REF_FIELD_END_RE = re.compile(r"\.v_ptr_[\w$']+$")
+# the whole text of a ghost snapshot's value, its bracket groups emptied (`_emptied_groups`): one read of a pointer cell is a name, an application or a bracketed receiver and its pointer field(s); the condition of a conditional
+# is one term (a group, a name, a field of one, negated or not).  Nothing may stand before, between or behind: a second statement on the line is no value (audit R2-6)
+CLOSING_BRACES_RE = re.compile(r"(?:\s*\})+$")
+REF_READ_RE = re.compile(r"(?:\(\)|[A-Za-z_$][\w$']*(?:\(\))?)(?:\.v_ptr_[\w$']+)+", re.A)
+REF_COND_RE = re.compile(r"!?(?:\(\)|[A-Za-z_$][\w$']*(?:\(\))?(?:\.[A-Za-z_$][\w$']*)*)", re.A)
+
+
+def _emptied_groups(text: str) -> str | None:
+    """`text` with what stands inside its outermost brackets taken out (`loc(member(x, 0), 0).f` is `loc().f`), or None when the brackets do not balance.  No statement can stand inside a bracket of Viper."""
+    out: list[str] = []
+    depth = 0
+    for ch in text:
+        if ch in "([":
+            if depth == 0:
+                out.append(ch)
+            depth += 1
+        elif ch in ")]":
+            depth -= 1
+            if depth < 0:
+                return None
+            if depth == 0:
+                out.append(ch)
+        elif depth == 0:
+            out.append(ch)
+    return "".join(out) if depth == 0 else None
 LEAF_CELL_RE = re.compile(r"^loc\(member\((?P<base>.*), -?\d+\), 0\)$", re.S)
 
 
 def ref_read_ok(text: str, conditional: bool) -> bool:
     """Whether `text` is `null` or a plain read of a pointer cell's field (`<place>.v_ptr_...`, a `?:` inside the place is
     part of the place), or, when `conditional` is set, a `c ? a : b` of those (the chain-guarded read of decision 0045 items 4
-    and 6: `ite(<framing guards>, read, null)`)."""
+    and 6: `ite(<framing guards>, read, null)`).  The WHOLE text is judged (audit R2-6: `REF_READ_RE`, `REF_COND_RE`)."""
     text = _strip_outer_parens(text)
     if text == "null":
         return True
@@ -3648,8 +3672,12 @@ def ref_read_ok(text: str, conditional: bool) -> bool:
             q = i
             break
     if q < 0:
-        return bool(REF_FIELD_END_RE.search(text))
+        flat = _emptied_groups(text)
+        return flat is not None and REF_READ_RE.fullmatch(flat) is not None
     if not conditional:
+        return False
+    flat = _emptied_groups(text[:q].strip())
+    if flat is None or REF_COND_RE.fullmatch(flat) is None:
         return False
     depth, nested, colon = 0, 0, -1
     for i in range(q + 1, len(text)):
@@ -3704,7 +3732,8 @@ def lint_ghost_refs(src: Source, decls: list[Decl], add: Callable[[int, str], No
             code = src.code[n - 1]
             for g in sorted(ghosts):
                 for a in re.finditer(r"(?<![\w$'.])" + re.escape(g) + r"\s*:=", code):
-                    assigns[g].append((n, _statement_rhs(code, a.end())))
+                    # the value is the whole rest of the line, the braces that close blocks behind it aside: the encoder writes one statement per line, and a second one behind the value is none of it (audit R2-6)
+                    assigns[g].append((n, CLOSING_BRACES_RE.sub("", code[a.end():].strip())))
 
         def in_loop(line: int) -> bool:
             return any(lo < line <= hi for lo, hi, _b in bodies)
