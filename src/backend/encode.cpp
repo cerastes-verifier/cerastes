@@ -371,6 +371,8 @@ private:
         };
         vir::LoopForm loop_form {vir::LoopForm::While};
         a_statement_ptr loop_stmt {nullptr};
+        // record 0076 item 17 (question 830): the expression being read is a `check` statement's (`check_clause` also covers ghost code)
+        bool check_statement {false};
         std::vector<LoopHeld> loop_prior;
         std::set<const vir::Var*> loop_inst_vars;
         // record 0071 item 10 (Part C): the measure of the loop being read.  `list_measure_atoms_ok`: the written `v == NULL || cerastes_owns_block(v)` of a loop's `decreases` is
@@ -13147,8 +13149,10 @@ private:
     }
 
     // `P(a)` as a top-level conjunct of a loop invariant (record 0070 item 10): `a` a pointer variable that no marker names and whose address is not taken (a parameter's
-    // copy or a local; the loop may assign it), of the type of the predicate's parameter, the argument of no other instance of the invariants of this loop.  Anything else
-    // is `unsupported_annotation` at the instance.  The instance is built as a contract's is; the lowering takes the unit out of the clause (`loop_instances`).
+    // copy or a local; the loop may assign it), or a local of record 0076 item 17 (item 23: the instance of the value its cell holds where the invariant is read, the plain
+    // read of the variable, never item 17's copy, whose declaration would stand before the loop), of the type of the predicate's parameter, the argument of no other instance
+    // of the invariants of this loop.  Anything else is `unsupported_annotation` at the instance.  The instance is built as a contract's is; the lowering takes the unit out
+    // of the clause (`loop_instances`).  How many instances may stand over a cell, and what else a loop that names one may hold, is `vir::predicate_loop_by_ref`'s.
     const Expr* loop_instance(an_expr_node_ptr e, const std::string& name, vir::Function* pf,
                               const std::vector<an_expr_node_ptr>& ops)
     {
@@ -13160,8 +13164,10 @@ private:
             return static_cast<const Expr*>(nullptr);
         };
         an_expr_node_ptr av {peel_place(ops[1U])};
-        if (av == nullptr || av->kind != enk_variable || av->variant.variable.ptr == nullptr ||
-            !instance_call_argument_ok(av))
+        const bool cell {av != nullptr && av->kind == enk_variable &&
+                         address_argument_local(av->variant.variable.ptr) != nullptr};
+        if (!cell && (av == nullptr || av->kind != enk_variable || av->variant.variable.ptr == nullptr ||
+                      !instance_call_argument_ok(av)))
         {
             return refuse(
                 std::string(
@@ -13928,6 +13934,23 @@ private:
             return nullptr;
         }
         return x;
+    }
+
+    // Whether `a` is the plain read of a local of item 17 (`address_argument_local`)
+    bool is_address_argument_var(const Expr* a) const
+    {
+        if (a == nullptr || a->kind != Expr::Kind::Local || a->var == nullptr || !a->var->address_taken)
+        {
+            return false;
+        }
+        for (a_variable_ptr v : cx_.address_arg_vars)
+        {
+            if (address_argument_local(v) == a->var)
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     // Why `&v` is no argument of item 17 (`address_argument_local(v)` is null)
@@ -15219,6 +15242,21 @@ private:
                         "\" in a `decreases` that is no instance's pointer (a measure is `g(a)` alone: M8, record 0070 item 12)");
                 return nullptr;
             }
+            // record 0076 item 23: a getter over item 17's local stands in a predicate loop's invariant after the loop's own instance over it, not under
+            // `cerastes_old_value` and not as the loop's measure
+            const bool cell_argument {instance_params.count(static_cast<int>(k)) != 0U && !cx_.contract &&
+                                      cx_.loop_clause && is_address_argument_var(a)};
+            if (cell_argument && (cx_.old_value_app || measure_getter) &&
+                invariant_holds_instance(instance_predicate[static_cast<int>(k)], a->var))
+            {
+                reject(
+                    Diag::unsupported_annotation, ops[i]->position,
+                    "a pointer argument of the getter \"" + name + "\" in " +
+                        (measure_getter ? "a loop `decreases`" : "`cerastes_old_value`") + " that is the local `" +
+                        a->var->name +
+                        "`, whose address is passed (a getter over such a local stands in a loop invariant after the loop's instance over it, and nowhere else in a loop clause: M8, record 0076 item 23)");
+                return nullptr;
+            }
             if (cx_.old_value_app)
             {
                 a = old_value_argument(a, ops[i]->position, name);
@@ -15259,6 +15297,17 @@ private:
             // record 0074 item 17: in a `check` or a ghost statement the instance's pointer is a pointer variable whose address is not taken; that the instance is held there is
             // the lowering's row at the application
             const bool in_check {!cx_.contract && cx_.check_clause && !cx_.loop_clause && !cx_.old_value_app};
+            // record 0076 item 17 (question 830): in a `check` statement (not in ghost code, which this reader reads with `check_clause` too) the pointer of a getter may be a local
+            // whose address is passed: its value is read into a local of its own before the statement, as for `fold`
+            if (instance_params.count(static_cast<int>(k)) != 0U && in_check && cx_.check_statement &&
+                is_address_argument_var(a))
+            {
+                a = address_local_copy(peel_place(use));
+                if (a == nullptr)
+                {
+                    return nullptr;
+                }
+            }
             if (instance_params.count(static_cast<int>(k)) != 0U && in_check)
             {
                 if (a->kind != Expr::Kind::Local || a->var == nullptr || a->var->address_taken ||
@@ -38767,11 +38816,16 @@ private:
             reject(Diag::unsupported_expression, a->position, "this form of \"cerastes::check\"");
             return;
         }
+        const CellTempScope temps {*this, out, spos}; // record 0076 item 17: ahead of the temporaries it scopes
         cx_.annotation = true;
         cx_.check_clause = true;
+        cx_.check_statement = true;
         truth_context(arg); // decision 0023 item 5: `check(x | 4)`
         mark_forall_positions(arg, 0);
         const Expr* c {clause_bool(expr(arg), arg->position)};
+        cx_.check_statement = false;
+        cx_.arg_subst.clear();
+        flush_pending_decls(out);
         if (verify_config().hook == "drop_check_clause")
         {
             c = nullptr; // self-test hook (record 0070 item 13's backstop): a `check` comes back without a node and without a report; the end of the run must fail closed
@@ -39088,21 +39142,23 @@ private:
                               "\", which is not the argument of an instance of its invariants");
             }
         }
-        predicate_loops_.push_back(PredicateLoop {cx_.fn, at});
+        predicate_loops_.push_back(PredicateLoop {cx_.fn, at, loop});
         return true;
     }
 
     // The predicate loops that passed `predicate_loop_ok`, by function and position.  Three rules of `check_program`'s `predicate_loop_rules` name things the loop's own text does not
-    // show, so they are judged once what they read is complete: R1 (a predicate loop carries nothing but its holders, so no CELL of an open scope is beside it) when a function's body is
-    // read, since a variable declared after the loop counts; R2 (the entry function of a program with a global variable holds every global as a place) and the owner rule's globals when
+    // show, so they are judged once what they read is complete: R1 (a predicate loop carries nothing but its holders and the cells that record 0076 item 23 opens,
+    // `vir::predicate_loop_by_ref`: every other CELL of an open scope refuses it) when a function's body is read, since a variable declared after the loop counts; R2 (the entry function of a program with a global variable holds every global as a place) and the owner rule's globals when
     // every function is read, since a global is created where its first use is read.  Each is `unsupported_statement` at the loop's keyword, home M8, one message per rule.
     struct PredicateLoop
     {
         const vir::Function* fn {nullptr};
         DiagPos at;
+        const Stmt* loop {nullptr};
     };
     std::vector<PredicateLoop> predicate_loops_;
-    // R1: some local of `f` is address-taken, wherever it is declared (the encoder marks every structure local and array local address-taken; an address-taken parameter's copy counts);
+    // R1: `vir::predicate_loop_by_ref` (the one definition check_program reads too), over the whole body: a cell of `f` that is no local of item 17, wherever it is declared (the
+    // encoder marks every structure local and array local address-taken; an address-taken parameter's copy counts), and record 0076 item 23's rules on the cells it opens;
     // and the owner rule's locals: any `owning` local or structure local with an `owning` member of `f`, declared before the loop or after it, used or not.
     void settle_predicate_loops_of(const vir::Function* f)
     {
@@ -39124,28 +39180,27 @@ private:
                 break;
             }
         }
-        const vir::Var* cell {nullptr};
-        for (const auto& vp : f->locals())
-        {
-            if (vp->address_taken)
-            {
-                cell = vp.get();
-                break;
-            }
-        }
-        if (cell == nullptr)
-        {
-            return;
-        }
         for (const PredicateLoop& l : predicate_loops_)
         {
-            if (l.fn == f)
+            if (l.fn != f)
+            {
+                continue;
+            }
+            const vir::LoopByRef by {vir::predicate_loop_by_ref(*f, *l.loop)};
+            if (by.kind == vir::LoopRefKind::other_cell)
             {
                 reject_at(
                     Diag::unsupported_statement, l.at,
                     "a loop whose invariant holds an instance of a predicate, or that holds a `fold` or an `unfold`, in a function with the cell variable \"" +
-                        cell->name +
+                        by.name +
                         "\" (an address-taken variable, a structure or array local, or an address-taken parameter), which the loop would carry beside the instance (record 0070 item 11: M8)");
+            }
+            else if (by.kind == vir::LoopRefKind::refused)
+            {
+                reject_at(
+                    Diag::unsupported_statement, l.at,
+                    "a loop whose invariant holds an instance of a predicate, or that holds a `fold` or an `unfold`, " +
+                        by.phrase + " (record 0076 item 23: M8)");
             }
         }
     }

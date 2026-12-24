@@ -4427,7 +4427,8 @@ private:
                         : "the argument of a `fold` or an `unfold` is not a pointer variable (record 0069 item 6)");
                 return;
             }
-            if (!pointer_var_unmarked(*v))
+            // record 0076 item 23: a loop invariant's instance may stand over an item-17 local (`predicate_loop_rules` decides whether this loop may carry it)
+            if (!pointer_var_unmarked(*v) && !(loop_inv && place_locals_.count(v->id) != 0U))
             {
                 err(e.loc,
                     "the argument '" + v->name +
@@ -5383,6 +5384,7 @@ private:
         call_alone_ok_.clear();
         address_arguments_.clear();
         addresses_seen_.clear();
+        place_locals_ = place_argument_locals(f);
         ok_members_.clear();
         array_addr_ok_.clear();
         contract_elem_ok_.clear();
@@ -12881,6 +12883,9 @@ private:
                                                            getter_predicate_of(g, static_cast<int>(k)))};
                 const bool old_inv {in_old_value_ && ctx == Ctx::Annot && root->kind == Expr::Kind::Formal &&
                                     a == root};
+                // record 0076 item 23: a getter in a loop's invariant over an item-17 local (`invariant_getter_rules` asks this loop's instance before it)
+                const bool cell_arg {inv_getter && !in_old_value_ && a == root && root->kind == Expr::Kind::Local &&
+                                     root->var != nullptr && place_locals_.count(root->var->id) != 0U};
                 // record 0076 items 13 and 22: beside an instance over a place a getter is applied to `*n`, or to a bare parameter or the result over which that list holds an instance of the getter's
                 // predicate (under `cerastes_old_value` and in a measure the `requires` decides)
                 if (getter && in_pure && fn_ != nullptr && place_param(*root) < 0 &&
@@ -12897,7 +12902,7 @@ private:
                                : in_pure ? ((root->kind == Expr::Kind::Formal && (!getter || a == root)) || result_ok ||
                                             link_arg || place_arg)
                                          : ((root->kind == Expr::Kind::Local && root->var != nullptr &&
-                                             !root->var->address_taken) ||
+                                             (!root->var->address_taken || cell_arg)) ||
                                             array_of_named(root) != nullptr)};
                 if (!ok)
                 {
@@ -13138,7 +13143,8 @@ private:
             {
                 for (const LoopInstance& li : loop_instances(*loop))
                 {
-                    held = held || (a->kind == Expr::Kind::Local && a->var != nullptr &&
+                    // record 0076 item 23: a getter over a cell is no loop measure (M8)
+                    held = held || (a->kind == Expr::Kind::Local && a->var != nullptr && !a->var->address_taken &&
                                     li.instance->callee == need.instance->callee && li.instance->a != nullptr &&
                                     li.instance->a->kind == Expr::Kind::Local && li.instance->a->var == a->var);
                 }
@@ -13282,20 +13288,22 @@ private:
                     "a permission atom in the invariant of a loop whose invariant holds an instance, or that holds a `fold` or an `unfold` (record 0070 item 11: no other carrier of heap memory; M8)");
             }
         }
-        // Record 0070 item 11 (amended, M4.5f2 session 2, audit D item 1): a predicate loop carries nothing but its holders, so no CELL of an open scope is beside it: the rule is a superset of what
-        // `loop_places` would carry, stated on the VIR so that the reader mirrors it exactly: the function has a local with `address_taken` (a cell: an address-taken variable, a structure or an
-        // array local, which check_program requires to be marked, and an address-taken parameter's copy), declared anywhere in it; or it is the entry function and the program has a global
+        // Record 0070 item 11 (amended, M4.5f2 session 2, audit D item 1) and record 0076 item 23: a predicate loop carries nothing but its holders and an item-17 local that it names, so no other
+        // CELL of an open scope is beside it (`predicate_loop_by_ref`, which the reader and the lowering read too): every address-taken variable, a structure or an array local (which
+        // check_program requires to be marked) and an address-taken parameter's copy, declared anywhere in the function; or it is the entry function and the program has a global
         // variable of any kind (the entry function holds every global from `program_start`: a place of the loop)
-        for (const auto& vp : fn_->locals())
+        const LoopByRef by_ref {predicate_loop_by_ref(*fn_, s)};
+        if (by_ref.kind == LoopRefKind::other_cell)
         {
-            if (vp->address_taken)
-            {
-                err(s.loc,
-                    "a loop whose invariant holds an instance, or that holds a `fold` or an `unfold`, in a function with the cell local '" +
-                        vp->name +
-                        "' (an address-taken variable, a structure or array local, or an address-taken parameter), which the loop would carry beside the instance (record 0070 item 11: M8)");
-                break;
-            }
+            err(s.loc,
+                "a loop whose invariant holds an instance, or that holds a `fold` or an `unfold`, in a function with the cell local '" +
+                    by_ref.name +
+                    "' (an address-taken variable, a structure or array local, or an address-taken parameter), which the loop would carry beside the instance (record 0070 item 11: M8)");
+        }
+        else if (by_ref.kind == LoopRefKind::refused)
+        {
+            err(s.loc, "a loop whose invariant holds an instance, or that holds a `fold` or an `unfold`, " +
+                           by_ref.phrase + " (record 0076 item 23: M8)");
         }
         // Record 0075 item 9 (M4.6 Part C1): a string literal's group is one more carrier beside the instance: refused in a function that holds a literal (it names one or calls a holder) and in
         // the entry function of a program with literals (it holds every one from `program_start`)
@@ -13627,6 +13635,8 @@ private:
     // record 0076 item 17: the `AddrOf` nodes of a body that are an argument for a parameter whose contract holds an instance over its place, and every `AddrOf` node of the body
     std::set<const Expr*> address_arguments_;
     std::vector<const Expr*> addresses_seen_;
+    // record 0076 item 23: the ids of the function's item-17 locals (`place_argument_locals`), the cells a predicate loop's instance may stand over
+    std::set<int> place_locals_;
     // the GlobalAddr nodes that stand under a Deref or an Atom of a contract: where a `static` local's address may
     // appear (its implicit atom; decision 0041 items 7, 12)
     std::set<const Expr*> ok_globals_;

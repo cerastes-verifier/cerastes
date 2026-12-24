@@ -1235,7 +1235,7 @@ it is planned:
   while it also uses a pointer variable that is no instance's argument, while the loop's invariant holds
   an ownership annotation or the function's `requires` holds one other than the blocks of
   <<predicates-in-loops>>, while the function has an owner, a local whose
-  address is taken, or a structure or array local, or, in `main`, while the program has a global
+  address is taken (but for xref:memory.adoc#list-by-reference[one that holds a list]), or a structure or array local, or, in `main`, while the program has a global
   variable (later);
 * the direct form `cerastes_unfolding` in a contract over a
   predicate with the null test or a nested instance, a read of a pointer member as a value, a getter

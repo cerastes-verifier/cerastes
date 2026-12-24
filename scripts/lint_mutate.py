@@ -88,6 +88,22 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   pair-cell-row-apart    a branch with an `elseif`, which is no empty lend, between a cell's row and the separation rows
   pair-guard-ghost       one ghost for the values of two places in every guard row of an `f__wf` that names two
 
+  The classes of record 0074 item 17's framing row under a condition (a `check` whose getter is evaluated under `||`, `&&` or `?:`; --scope contracts only, they mutate the row):
+  guard-row-dropped      the row `assert G ==> (perm(P(a)) > none)` of a condition dropped (the first row of a chain whose later rows read its instance among them)
+  guard-row-condition    the row under another condition: `G` negated, one of its conjuncts alone, `true`, or about another variable
+
+  The classes of record 0076 item 23 (M4.7 Part B1, a predicate loop whose invariant holds an instance over the value of a memory cell; --scope contracts only, they mutate the loop and its rows):
+  ref-row-dropped        one row of the block before the loop, or at its back edge, dropped: the framing row of the argument, a separation, held, counted, liveness or pair row
+  ref-sep-form           a separation row compared on `block_of`, about the value against its own block, or about another cell
+  ref-row-other-cell     one row of the block over another cell's value
+  ref-frame-moved        the framing row of the argument after the rows that read the cell
+  ref-exempt-stale       the exemption of the back edge's `forperm` row, or its `<= write` row, naming a temporary or another cell in the cell's place
+  ref-unit-early         the unit of the instance over the cell before the line that carries the cell
+  ref-carry              a line that carries the cell dropped, its two amounts exchanged, or an amount the snapshot of another slot
+  ref-second-cell        a second unit, over another cell, in the loop's invariant
+  ref-getter-other       a getter in the loop's invariant over another cell, whose instance the loop does not hold
+  ref-row-category       the map entry of a row of the block given another category
+
   The classes of record 0076 items 13 to 16 (M4.7 Part N1, an instance over a place `*n`; --scope contracts only, they mutate the rows and clauses of methods with a body):
   place-sep-call-dropped, place-sep-return-dropped  the separation row `*n != null ==> lvloc(block_of(*n)) != lvloc(block_of(n))` of one call, or of one return, made a comment (its map entries dropped)
   place-sep-blockof      the separation row compared on `block_of` in place of `lvloc(block_of(..))`
@@ -335,6 +351,8 @@ CLASSES = ("ensures-false", "row-dropped", "row-doubled", "count-restated", "cla
            "fn-clause-row-dropped", "fn-clause-row-weakened", "fn-clause-row-cell", "fn-clause-row-moved", "fn-clause-row-category", "fn-clause-body",
            "pair-row-dropped", "pair-counted-form", "pair-counted-plain", "pair-strict-beside", "pair-weak-form", "pair-strict-weakened", "pair-separation", "pair-leak-bound", "pair-call-cell", "pair-call-argument", "pair-result-term",
            "pair-leak-category", "pair-cell-row-apart", "pair-guard-ghost",
+           "guard-row-dropped", "guard-row-condition",
+           "ref-row-dropped", "ref-sep-form", "ref-row-other-cell", "ref-frame-moved", "ref-exempt-stale", "ref-unit-early", "ref-carry", "ref-second-cell", "ref-getter-other", "ref-row-category",
            "str-window-line", "str-row-guarded", "ro-use-row",
            "s16-cond-wf-regrouped", "s16-share-held", "s16-cover-dropped", "s16-cover-positive", "s16-cover-false",
            "s16-cover-ungrouped", "s16-cover-regrouped", "s16-second-same", "s16-second-respelled", "s16-second-conditional", "s16-share-form",
@@ -462,7 +480,9 @@ CELL_CLASSES = frozenset(CLASSES[CLASSES.index("fn-cell-fact"):CLASSES.index("fn
 ELEM_CLASSES = frozenset(CLASSES[CLASSES.index("fn-elem-range"):CLASSES.index("place-sep-call-dropped")])
 PLACE_CLASSES = frozenset(CLASSES[CLASSES.index("place-sep-call-dropped"):CLASSES.index("fn-clause-row-dropped")])
 CLAUSE_CLASSES = frozenset(CLASSES[CLASSES.index("fn-clause-row-dropped"):CLASSES.index("pair-row-dropped")])
-PAIR_CLASSES = frozenset(CLASSES[CLASSES.index("pair-row-dropped"):CLASSES.index("str-window-line")])
+PAIR_CLASSES = frozenset(CLASSES[CLASSES.index("pair-row-dropped"):CLASSES.index("guard-row-dropped")])
+GUARD_ROW_CLASSES = frozenset(CLASSES[CLASSES.index("guard-row-dropped"):CLASSES.index("ref-row-dropped")])
+REF_CLASSES = frozenset(CLASSES[CLASSES.index("ref-row-dropped"):CLASSES.index("str-window-line")])
 WINDOW_CLASSES = frozenset(CLASSES[CLASSES.index("str-window-line"):CLASSES.index("s16-cond-wf-regrouped")])
 S16_CLASSES = frozenset(CLASSES[CLASSES.index("s16-cond-wf-regrouped"):CLASSES.index("offset-dropped-hi")])
 CONTROLS = frozenset({"clause-regrouped-equiv", "arg-live-comment"})
@@ -3416,6 +3436,156 @@ def pair_mutants(lines: list[str], meths: list[Method], classes: frozenset[str],
     return out
 
 
+_REF_UNIT = re.compile(r"^(?P<ind>\s*)invariant acc\((?P<pred>P_[A-Za-z0-9_]+__[0-9]+)\((?P<x>[A-Za-z_][A-Za-z0-9_]*)\.(?P<f>v_ptr_[A-Za-z0-9_]+)\), write\) && ")
+
+
+def _ref_loops(lines: list[str], first: int, last: int):
+    """(unit line, predicate, the cell's variable, field, the `while` line, the line of `{`, the line of `}`, the block of rows before the loop, the block at the end of its body) of each loop of the
+    method's lines `first`..`last` whose invariant holds an instance over the value of a cell (record 0076 item 23); a block is the line numbers from the framing row `perm(x.f) > none` through the last
+    row of the instances."""
+    for u in range(first, last + 1):
+        um = _REF_UNIT.match(lines[u - 1])
+        if um is None:
+            continue
+        head = next(k for k in range(u, first - 1, -1) if lines[k - 1].strip().startswith("while ("))
+        opened = next(k for k in range(u, last + 1) if lines[k - 1].strip() == "{")
+        depth, close = 0, opened
+        for k in range(opened, last + 1):
+            depth += lines[k - 1].count("{") - lines[k - 1].count("}")
+            if depth == 0:
+                close = k
+                break
+        x, f = um.group("x"), um.group("f")
+        term = f"{x}.{f}"
+        blocks = []
+        for end in (head, close):
+            start = end - 1
+            while start > first and lines[start - 1].strip().startswith("assert "):
+                start -= 1
+            frame = next((k for k in range(start + 1, end) if lines[k - 1].strip() == f"assert perm({term}) > none"), None)
+            block = []
+            k = frame
+            while k is not None and k < end:
+                t = lines[k - 1]
+                row = t.strip()
+                if k == frame or _PAIR_SEP.match(t) or _PAIR_HELD.match(t) or _PAIR_COUNTED.match(t) or re.fullmatch(r"assert \(.+ != null\) ==> \(perm\(lvloc\(block_of\(.+\)\)\.lv\) == write\)", row) \
+                        or re.fullmatch(r"assert perm\(lvloc\(block_of\(.+\)\)\.lv\) == write", row):
+                    block.append(k)
+                    k += 1
+                    continue
+                break
+            blocks.append(block)
+        yield u, um.group("pred"), x, f, head, opened, close, blocks
+
+
+def ref_mutants(lines: list[str], meths: list[Method], classes: frozenset[str], scope: str, map_text: str | None = None) -> list[Mutant]:
+    """The classes of record 0076 item 23 (the lint's `loop_cell` and `lint_loop_cell_rows`; see the module text)."""
+    out: list[Mutant] = []
+    if scope != "contracts":
+        return out
+    messages = {int(f[0]): f[6] for f in (e.split("\t") for e in (map_text or "").split("\n")) if f[0].isdigit()}
+    for meth in meths:
+        if not meth.has_body or meth.name.endswith("__wf"):
+            continue
+        end = next((k for k in range(meth.line, len(lines)) if METHOD_RE.match(lines[k])), len(lines))
+        body = next((k for k in range(meth.line, end) if lines[k].strip() == "{"), None)
+        if body is None:
+            continue
+        names = [m.group(1) for k in range(body + 2, end + 1) if (m := re.match(r"\s*var (v_[A-Za-z0-9_]+): Ref$", lines[k - 1]))]
+        for u, pred, x, f, head, opened, close, blocks in _ref_loops(lines, body + 2, end):
+            term, d_field = f"{x}.{f}", "d_" + f[2:]
+            other = next((f"{y}.{f}" for y in names if y != x), f"loc(block_of({x}), 0).{f}")
+            word = re.compile(rf"(?<![\w$'.]){re.escape(term)}(?![\w$'])")
+            for block in blocks:
+                for n in block:
+                    line = lines[n - 1]
+                    ind = line[:len(line) - len(line.lstrip())]
+                    if "ref-row-dropped" in classes:
+                        out.append(Mutant("ref-row-dropped", n, f"{meth.name}: a row of the loop's instances dropped", drops={n}))
+                    if "ref-row-other-cell" in classes and word.search(line):
+                        out.append(Mutant("ref-row-other-cell", n, f"{meth.name}: over another cell", {n: word.sub(lambda _m: other, line)}))
+                    if (sm := _PAIR_SEP.match(line)) is not None and "ref-sep-form" in classes:
+                        v, c = sm.group("v"), sm.group("c")
+                        for what, new in (("compared on `block_of`", f"{ind}assert ({v} != null) ==> (block_of({v}) != block_of({c}))"),
+                                          ("the value against its own block", f"{ind}assert ({v} != null) ==> (lvloc(block_of({v})) != lvloc(block_of({v})))"),
+                                          ("about another cell", f"{ind}assert ({v} != null) ==> (lvloc(block_of({v})) != lvloc(block_of(loc(block_of({c}), 0))))")):
+                            out.append(Mutant("ref-sep-form", n, f"{meth.name}: {what}", {n: new}))
+                    if "ref-row-category" in classes and n in messages:
+                        out.append(Mutant("ref-row-category", n, f"{meth.name}: the row's category `internal`", retags={n: ("internal", messages[n])}))
+                if block and "ref-frame-moved" in classes and len(block) >= 3:
+                    rows = [lines[n - 1] for n in block]
+                    moved = rows[1:] + rows[:1]
+                    out.append(Mutant("ref-frame-moved", block[0], f"{meth.name}: the framing row after the instances' rows", dict(zip(block, moved))))
+            if "ref-exempt-stale" in classes:
+                for n in range(opened + 1, close):
+                    line = lines[n - 1]
+                    if (line.strip().startswith("assert forperm x: Ref [P_") or line.strip().startswith("assert perm(P_") and " <= " in line) and word.search(line):
+                        for stale in ("t__0", other):
+                            out.append(Mutant("ref-exempt-stale", n, f"{meth.name}: a leak row names `{stale}` for the cell's value", {n: word.sub(lambda _m, stale=stale: stale, line)}))
+            carry = [n for n in range(head + 1, opened) if (f"acc({x}.{f}, " in lines[n - 1] or f"acc(lvloc(block_of({x})).lv, " in lines[n - 1]) and "acc(P_" not in lines[n - 1]]
+            if "ref-unit-early" in classes and carry and min(carry) < u:
+                first_carry = min(carry)
+                out.append(Mutant("ref-unit-early", u, f"{meth.name}: the unit before the line that carries the cell", {first_carry: lines[u - 1], u: lines[first_carry - 1]}))
+            if "ref-carry" in classes:
+                for n in carry:
+                    line = lines[n - 1]
+                    out.append(Mutant("ref-carry", n, f"{meth.name}: a line that carries the cell dropped", drops={n}))
+                    if (am := re.search(rf"acc\({re.escape(x)}\.{f}, (\w+)\) && acc\({re.escape(x)}\.{d_field}, (\w+)\)", line)) is not None:
+                        kv, kd = am.group(1), am.group(2)
+                        swapped = line.replace(f"{x}.{f}, {kv})", f"{x}.{f}, {kd})").replace(f"{x}.{d_field}, {kd})", f"{x}.{d_field}, {kv})")
+                        if swapped != line:
+                            out.append(Mutant("ref-carry", n, f"{meth.name}: the two amounts exchanged", {n: swapped}))
+                        for k in range(body + 2, head):
+                            if lines[k - 1].strip() == f"{kv} := perm({x}.{f})":
+                                ind = lines[k - 1][:len(lines[k - 1]) - len(lines[k - 1].lstrip())]
+                                out.append(Mutant("ref-carry", k, f"{meth.name}: the value's amount the snapshot of another slot", {k: f"{ind}{kv} := perm({x}.{d_field})"}))
+            if "ref-second-cell" in classes:
+                ind = _REF_UNIT.match(lines[u - 1]).group("ind")
+                unit = f"{ind}invariant acc({pred}({other}), write) && (({other} != null) ==> acc(lvloc(block_of({other})).lv, write))"
+                out.append(Mutant("ref-second-cell", u, f"{meth.name}: a second unit, over another cell", inserts=[(u, unit, u)]))
+            if "ref-getter-other" in classes:
+                for n in range(head + 1, opened):
+                    line = lines[n - 1]
+                    if n != u and "pg_" in line and word.search(line) and "acc(" not in line:
+                        out.append(Mutant("ref-getter-other", n, f"{meth.name}: the getter over another cell", {n: word.sub(lambda _m: other, line)}))
+    return out
+
+
+_GUARD_ROW = re.compile(r"^(?P<ind>\s*)assert (?P<g>\(.+\)) ==> \(perm\((?P<pred>PL?_[A-Za-z0-9_]+__[0-9]+)\((?P<a>[A-Za-z_][A-Za-z0-9_]*)\)\) > none\)$")
+
+
+def guard_row_mutants(lines: list[str], meths: list[Method], classes: frozenset[str], scope: str) -> list[Mutant]:
+    """The framing rows under a condition of a `check`'s getter (the lint's `ghost_getter_units`; see the module text): the rows whose run of `assert` lines below holds a unit `(perm(P(a)) > none) ? pg_`."""
+    out: list[Mutant] = []
+    if scope != "contracts":
+        return out
+    for meth in meths:
+        if not meth.has_body or meth.name.endswith("__wf"):
+            continue
+        end = next((k for k in range(meth.line, len(lines)) if METHOD_RE.match(lines[k])), len(lines))
+        for n in range(meth.line + 1, end + 1):
+            m = _GUARD_ROW.match(lines[n - 1])
+            if m is None:
+                continue
+            ind, g, pred, a = m.group("ind"), m.group("g"), m.group("pred"), m.group("a")
+            below = n + 1
+            while below <= end and lines[below - 1].strip().startswith("assert ") and f"(perm({pred}({a})) > none) ? pg_" not in lines[below - 1]:
+                below += 1
+            if below > end or f"(perm({pred}({a})) > none) ? pg_" not in lines[below - 1]:
+                continue  # a loop's framing row: no unit reads it
+            if "guard-row-dropped" in classes:
+                out.append(Mutant("guard-row-dropped", n, f"{meth.name}: the framing row under a condition dropped", drops={n}))
+            if "guard-row-condition" in classes:
+                other = next((x for k in range(meth.line, end) if (vm := re.match(r"\s*var (v_[A-Za-z0-9_]+): Int$", lines[k])) and (x := vm.group(1)) not in g), "nowhere__0")
+                word = re.search(r"(?<![\w$'.])[vp]_[A-Za-z0-9_]+", g)
+                forms = [("negated", f"(!{g})"), ("`true`", "(true)"), ("with a further conjunct", f"({g} && ({other} == 0))")]
+                if word is not None:
+                    forms.append(("about another variable", g.replace(word.group(0), other)))
+                for what, new in forms:
+                    out.append(Mutant("guard-row-condition", n, f"{meth.name}: the condition {what}", {n: f"{ind}assert {new} ==> (perm({pred}({a})) > none)"}))
+    return out
+
+
 def place_mutants(lines: list[str], meths: list[Method], classes: frozenset[str], scope: str) -> list[Mutant]:
     """The classes of record 0076 items 13 to 16 (the lint's `lint_place_lists` and `lint_place_rows`; see the module text)."""
     out: list[Mutant] = []
@@ -3526,6 +3696,10 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
         out += clause_mutants(lines, classes, map_text)
     if classes & PAIR_CLASSES:
         out += pair_mutants(lines, meths, classes, scope, map_text)
+    if classes & GUARD_ROW_CLASSES:
+        out += guard_row_mutants(lines, meths, classes, scope)
+    if classes & REF_CLASSES:
+        out += ref_mutants(lines, meths, classes, scope, map_text)
     if classes & {"str-window-line", "str-row-guarded"}:
         out += window_mutants(lines, classes)
     if "ro-use-row" in classes:

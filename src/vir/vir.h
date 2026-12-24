@@ -1672,6 +1672,35 @@ bool met_before(const Expr* root, const Expr* x, const Expr* y);
 // which pointer variables a loop uses.
 void collect_local_uses(const Stmt* s, std::set<int>& out);
 void collect_local_uses_expr(const Expr* e, std::set<int>& out);
+// Record 0076 items 17 and 23: the locals of `f` whose address is passed for a list held by reference, judged over the WHOLE body (annotations included): a pointer local that is a cell and carries no
+// marker (no parameter's copy, ghost, `owning`, `ref_to_uninit`, compound literal, zero-filled), with at least one `&x`, every `&x` being the argument for a parameter whose contract holds an instance
+// over its place.  The ids of the variables
+std::set<int> place_argument_locals(const Function& f);
+// Record 0076 item 23: what a predicate loop (`is_predicate_loop`) carries by reference, and why it is refused.  ONE definition for the reader, check_program and the lowering.  A CELL is an item-17
+// local (`place_argument_locals`) declared outside the loop: the loop NAMES it (`collect_local_uses`) and carries it, its invariant holding the instance `P(x)` over it; or does not name it and leaves
+// it in the frame.  Read it only when the whole body is built (a later `&x` changes what a local is)
+enum class LoopRefKind
+{
+    ok,
+    // a cell local that is not item 17's (an address-taken variable, a structure or array local, an address-taken parameter): each side reports it with its own text
+    other_cell,
+    // every other kind is worded by `LoopByRef::phrase`
+    refused
+};
+struct LoopRefCell
+{
+    const Var* var {nullptr};       // the local
+    const Expr* instance {nullptr}; // the Instance node of the loop's invariant over it
+};
+struct LoopByRef
+{
+    LoopRefKind kind {LoopRefKind::ok};
+    std::string name;               // the variable the refusal is about
+    std::string phrase;             // completes "a loop ... <phrase>" (LoopRefKind::refused)
+    std::vector<LoopRefCell> cells; // the cells the loop carries (kind ok)
+    std::set<int> framed;           // the ids of the cells declared outside the loop that it leaves in the frame
+};
+LoopByRef predicate_loop_by_ref(const Function& f, const Stmt& loop);
 // Whether the structure (or a structure it holds by value) has an `owning` member: a variable of it is an owner of the lowering (decision 0055).
 bool struct_has_owning_member(const StructType& st);
 // Record 0069 item 8 (M4.5f1 Part B): a GETTER is a `pure` function whose contract holds an instance (the encoder builds it: the `requires` are instances over distinct pointer parameters, the

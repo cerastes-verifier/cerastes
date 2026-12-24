@@ -1,8 +1,8 @@
-// expect: rejected cerastes-unsupported_annotation @ L71
+// expect: rejected cerastes-unsupported_statement @ L76
 // mode: c23, c++20
-// twin: tests/memory/pred_addr_list.c
-// Pins: item 17: a loop that carries `nodes(head)` with `push(&head, i)` in it (0070 item 11)
-// Pre-registered from record 0076 item 17 before Part N2's code; an outcome is a prediction
+// twin: tests/memory/pred_addr_loop_build.c
+// Pins: two locals of item 17 in one loop (two instances over cells)
+// Pre-registered from record 0076 item 23 before Part B1's code; an outcome is a prediction
 #include <cerastes.h>
 #include <limits.h>
 #include <stdlib.h>
@@ -63,16 +63,21 @@ void dispose_ref(struct node **n)
   *n = NULL;
 }
 
-void fill(void)
+void f(int k)
+    CERASTES_REQUIRES(0 <= k && k < 1000)
 {
-  struct node *head = NULL;
-  CERASTES_FOLD(nodes(head));
+  struct node *a = NULL;
+  CERASTES_FOLD(nodes(a));
+  struct node *b = NULL;
+  CERASTES_FOLD(nodes(b));
   int i = 0;
-  CERASTES_INVARIANT(nodes(head) && 0 <= i && i <= 3 && nodes_count(head) == i)  // <- here
-  CERASTES_DECREASES(3 - i)
-  while (i < 3) {
-    push(&head, i);
-    i = i + 1;
+  CERASTES_INVARIANT(nodes(a) && nodes(b) && 0 <= i && i <= k)
+  CERASTES_DECREASES(k - i)
+  while (i < k) {  // <- here
+    push(&a, i);
+    push(&b, i);
+    ++i;
   }
-  dispose_ref(&head);
+  dispose_ref(&a);
+  dispose_ref(&b);
 }

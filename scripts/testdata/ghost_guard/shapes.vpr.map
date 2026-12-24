@@ -1,0 +1,476 @@
+38	not.wellformed	internal	tests/shapes.c	11	19	internal check: well-formedness of the contract of `nodes_count`
+39	postcondition.violated	postcondition	tests/shapes.c	16	3	`nodes_count` may return a value that its postcondition does not allow	tests/shapes.c:13:this is the postcondition
+39	not.wellformed	internal	tests/shapes.c	11	19	internal check: well-formedness of the contract of `nodes_count`
+40	termination.failed	termination	tests/shapes.c	16	3	the measure of `nodes_count` may not decrease at a recursive call, or may not be bounded below by zero
+43	termination.failed	termination	tests/shapes.c	16	70	the measure of `nodes_count` may not decrease at this call, or may not be bounded below by zero	tests/shapes.c:14:this is the measure
+48	not.wellformed	internal	tests/shapes.c	24	6	internal check: well-formedness of the contract of `push`
+49	not.wellformed	internal	tests/shapes.c	24	6	internal check: well-formedness of the contract of `push`
+50	not.wellformed	internal	tests/shapes.c	24	6	internal check: well-formedness of the contract of `push`
+51	not.wellformed	internal	tests/shapes.c	25	5	internal check: well-formedness of the contract of `push`
+52	not.wellformed	internal	tests/shapes.c	26	5	internal check: well-formedness of the contract of `push`
+52	postcondition.violated	internal	tests/shapes.c	26	5	internal check: Silicon's own check of the postcondition of `push`
+66	call.precondition	internal	tests/shapes.c	28	44	internal check: Silicon's own check of the precondition of `malloc`
+67	assert.failed	lifetime	tests/shapes.c	28	44	uses the pointer after the object it points to may have ended
+69	assert.failed	lifetime	tests/shapes.c	29	7	uses `node` after the object it points to may have ended
+71	call.precondition	internal	tests/shapes.c	30	10	internal check: Silicon's own check of the precondition of `abort`
+73	assert.failed	null-dereference	tests/shapes.c	32	24	dereferences `n`, which may be null
+74	assert.failed	permission	tests/shapes.c	32	24	reads `*n` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+75	assert.failed	uninitialized	tests/shapes.c	32	24	`*n` may be read here before it is given a value
+77	assert.failed	lifetime	tests/shapes.c	32	24	uses `*n` after the object it points to may have ended
+79	assert.failed	null-dereference	tests/shapes.c	33	14	dereferences `node`, which may be null
+80	assert.failed	lifetime	tests/shapes.c	33	16	uses `first` after the object it points to may have ended
+82	assert.failed	permission	tests/shapes.c	33	14	writes `node->next` without owning it: the object it points to may have ended, or `node` may be one past the end of its object
+85	assert.failed	null-dereference	tests/shapes.c	34	15	dereferences `node`, which may be null
+87	assert.failed	permission	tests/shapes.c	34	15	writes `node->value` without owning it: the object it points to may have ended, or `node` may be one past the end of its object
+90	assert.failed	internal	tests/shapes.c	35	29	folds `nodes(node)`, which needs to own the whole allocation `node` points to, without owning it
+91	assert.failed	permission	tests/shapes.c	35	29	folds `nodes(node)`, which needs to own the whole allocation `node` points to, without owning it
+92	assert.failed	permission	tests/shapes.c	35	29	folds `nodes(node)`, which needs to own the whole allocation `node` points to, without owning it
+93	assert.failed	internal	tests/shapes.c	35	29	the liveness cell of a block is at slot -2
+94	assert.failed	internal	tests/shapes.c	35	29	the lengths of a block
+95	assert.failed	permission	tests/shapes.c	35	29	folds `nodes(node)`, which needs to own the whole allocation `node` points to, without owning it
+96	assert.failed	uninitialized	tests/shapes.c	35	29	folds `nodes(node)`, which needs `node->next` to have a value; it may not have one here
+97	assert.failed	internal	tests/shapes.c	35	29	the range of the value under its flag
+98	assert.failed	permission	tests/shapes.c	35	29	folds `nodes(node)`, which needs to own the whole allocation `node` points to, without owning it
+99	assert.failed	uninitialized	tests/shapes.c	35	29	folds `nodes(node)`, which needs `node->value` to have a value; it may not have one here
+100	assert.failed	internal	tests/shapes.c	35	29	the range of the value under its flag
+101	assert.failed	permission	tests/shapes.c	35	29	folds `nodes(node)` without holding `nodes(node->next)`
+102	assert.failed	permission	tests/shapes.c	35	29	folds `nodes(node)`, which needs `nodes(node->next)`, but this function does not hold the whole liveness cell of its allocation
+103	assert.failed	fold	tests/shapes.c	35	29	folds `nodes(node)` while `nodes_count(node->next) < 2147483647` may not hold	tests/shapes.c:21:this is a value clause of `nodes`
+104	fold.failed	internal	tests/shapes.c	35	29	internal check: Viper's own fold of `nodes(node)`
+105	assert.failed	lifetime	tests/shapes.c	36	8	uses `node` after the object it points to may have ended
+106	assert.failed	null-dereference	tests/shapes.c	36	6	dereferences `n`, which may be null
+107	assert.failed	permission	tests/shapes.c	36	6	writes `*n` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+110	assert.failed	permission	tests/shapes.c	37	1	returns without owning `*n`, which its contract promises	tests/shapes.c:26:this is the postcondition
+111	assert.failed	internal	tests/shapes.c	37	1	internal check: WF of a pointer parameter
+112	assert.failed	internal	tests/shapes.c	37	1	internal check: a pointer parameter points into its block
+113	assert.failed	permission	tests/shapes.c	37	1	returns without owning `*n`, which its contract promises	tests/shapes.c:26:this is the postcondition
+114	assert.failed	permission	tests/shapes.c	37	1	returns without owning `*n`, which its contract promises	tests/shapes.c:26:this is the postcondition
+115	assert.failed	permission	tests/shapes.c	37	1	returns without owning `*n`, which its contract promises	tests/shapes.c:26:this is the postcondition
+116	assert.failed	permission	tests/shapes.c	37	1	returns without owning `*n`, which its contract promises	tests/shapes.c:26:this is the postcondition
+117	assert.failed	permission	tests/shapes.c	37	1	returns without owning `*n`, which its contract promises	tests/shapes.c:26:this is the postcondition
+118	assert.failed	permission	tests/shapes.c	37	1	promises `nodes(*n)` on return, but `*n` may point to the object that holds it, or `nodes(*n)` is not held here	tests/shapes.c:26:this is the postcondition
+119	assert.failed	permission	tests/shapes.c	37	1	promises `nodes(*n)` on return, but this function does not hold it	tests/shapes.c:26:this is the postcondition
+120	assert.failed	permission	tests/shapes.c	37	1	promises `nodes(*n)` on return, but this function does not hold the whole liveness cell of its allocation	tests/shapes.c:26:this is the postcondition
+122	assert.failed	permission	tests/shapes.c	37	1	the `ensures` of `push` calls `nodes_count(...)` without holding `nodes(*n)`	tests/shapes.c:26:this is the postcondition
+123	assert.failed	postcondition	tests/shapes.c	37	1	the postcondition of `push` may not hold	tests/shapes.c:26:this is the postcondition
+125	assert.failed	leak	tests/shapes.c	37	1	`push` may return while it still owns an allocation that its `ensures` does not hand back
+126	assert.failed	leak	tests/shapes.c	37	1	`push` may return while it still holds a second `nodes` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)
+127	assert.failed	leak	tests/shapes.c	37	1	`push` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+132	not.wellformed	internal	tests/shapes.c	39	6	internal check: well-formedness of the contract of `nodes_dispose`
+133	not.wellformed	internal	tests/shapes.c	40	5	internal check: well-formedness of the contract of `nodes_dispose`
+134	termination.failed	termination	tests/shapes.c	41	5	the measure of `nodes_dispose` may not decrease at a recursive call, or may not be bounded below by zero
+140	assert.failed	permission	tests/shapes.c	43	28	unfolds `nodes(n)`, which this function does not hold
+141	unfold.failed	internal	tests/shapes.c	43	28	internal check: Viper's own unfold of `nodes(n)`
+142	assert.failed	lifetime	tests/shapes.c	44	7	uses `n` after the object it points to may have ended
+144	assert.failed	null-dereference	tests/shapes.c	45	26	dereferences `n`, which may be null
+145	assert.failed	permission	tests/shapes.c	45	26	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+146	assert.failed	uninitialized	tests/shapes.c	45	26	`n->next` may be read here before it is given a value
+148	assert.failed	lifetime	tests/shapes.c	45	26	uses `n->next` after the object it points to may have ended
+150	assert.failed	permission	tests/shapes.c	46	9	passes `n`, which may point outside the structures this function holds
+151	assert.failed	internal	tests/shapes.c	46	9	frees `n`, which may not point to an allocation
+152	assert.failed	invalid-free	tests/shapes.c	46	9	frees `n`, which may already be freed or may not be an allocation (a local, a global or a member)
+153	assert.failed	invalid-free	tests/shapes.c	46	9	frees `n`, which may not be the start of an allocation
+154	assert.failed	internal	tests/shapes.c	46	9	the liveness cell of a block is at slot -2
+155	assert.failed	invalid-free	tests/shapes.c	46	9	frees `n` while a pointer to it may still be in use elsewhere
+156	assert.failed	internal	tests/shapes.c	46	9	the lengths of a block
+157	assert.failed	invalid-free	tests/shapes.c	46	9	frees `n` without owning all of it: `n->next` is not owned here
+158	assert.failed	internal	tests/shapes.c	46	9	the range of the value under its flag
+159	assert.failed	invalid-free	tests/shapes.c	46	9	frees `n` without owning all of it: `n->value` is not owned here
+160	assert.failed	internal	tests/shapes.c	46	9	the range of the value under its flag
+161	call.precondition	internal	tests/shapes.c	46	9	internal check: Silicon's own check of the precondition of `free`
+162	assert.failed	permission	tests/shapes.c	47	18	passes `next`, which may point outside the structures this function holds
+163	assert.failed	permission	tests/shapes.c	47	18	calls `nodes_dispose`, which needs `nodes(next)`, which this function does not hold
+164	assert.failed	permission	tests/shapes.c	47	18	calls `nodes_dispose`, which needs `nodes(next)`, but this function does not hold the whole liveness cell of its allocation
+165	assert.failed	lifetime	tests/shapes.c	47	19	uses `next` after the object it points to may have ended
+166	call.precondition	internal	tests/shapes.c	47	18	internal check: Silicon's own check of the precondition of `nodes_dispose`
+166	termination.failed	termination	tests/shapes.c	47	18	the recursion through this call to `nodes_dispose` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/shapes.c:41:this is the measure of `nodes_dispose`
+169	assert.failed	leak	tests/shapes.c	49	1	`nodes_dispose` may return while it still owns an allocation that its `ensures` does not hand back
+170	assert.failed	leak	tests/shapes.c	49	1	`nodes_dispose` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+175	not.wellformed	internal	tests/shapes.c	51	6	internal check: well-formedness of the contract of `dispose_ref`
+176	not.wellformed	internal	tests/shapes.c	51	6	internal check: well-formedness of the contract of `dispose_ref`
+177	not.wellformed	internal	tests/shapes.c	52	5	internal check: well-formedness of the contract of `dispose_ref`
+178	not.wellformed	internal	tests/shapes.c	53	5	internal check: well-formedness of the contract of `dispose_ref`
+178	postcondition.violated	internal	tests/shapes.c	53	5	internal check: Silicon's own check of the postcondition of `dispose_ref`
+185	assert.failed	null-dereference	tests/shapes.c	55	24	dereferences `n`, which may be null
+186	assert.failed	permission	tests/shapes.c	55	24	reads `*n` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+187	assert.failed	uninitialized	tests/shapes.c	55	24	`*n` may be read here before it is given a value
+189	assert.failed	lifetime	tests/shapes.c	55	24	uses `*n` after the object it points to may have ended
+191	assert.failed	permission	tests/shapes.c	56	16	passes `first`, which may point outside the structures this function holds
+192	assert.failed	permission	tests/shapes.c	56	16	calls `nodes_dispose`, which needs `nodes(first)`, which this function does not hold
+193	assert.failed	permission	tests/shapes.c	56	16	calls `nodes_dispose`, which needs `nodes(first)`, but this function does not hold the whole liveness cell of its allocation
+194	assert.failed	lifetime	tests/shapes.c	56	17	uses `first` after the object it points to may have ended
+195	call.precondition	internal	tests/shapes.c	56	16	internal check: Silicon's own check of the precondition of `nodes_dispose`
+195	termination.failed	termination	tests/shapes.c	56	16	the recursion through this call to `nodes_dispose` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/shapes.c:41:this is the measure of `nodes_dispose`
+196	assert.failed	null-dereference	tests/shapes.c	57	6	dereferences `n`, which may be null
+197	assert.failed	permission	tests/shapes.c	57	6	writes `*n` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+200	assert.failed	permission	tests/shapes.c	58	1	returns without owning `*n`, which its contract promises	tests/shapes.c:53:this is the postcondition
+201	assert.failed	internal	tests/shapes.c	58	1	internal check: WF of a pointer parameter
+202	assert.failed	internal	tests/shapes.c	58	1	internal check: a pointer parameter points into its block
+203	assert.failed	permission	tests/shapes.c	58	1	returns without owning `*n`, which its contract promises	tests/shapes.c:53:this is the postcondition
+204	assert.failed	permission	tests/shapes.c	58	1	returns without owning `*n`, which its contract promises	tests/shapes.c:53:this is the postcondition
+205	assert.failed	permission	tests/shapes.c	58	1	returns without owning `*n`, which its contract promises	tests/shapes.c:53:this is the postcondition
+206	assert.failed	permission	tests/shapes.c	58	1	returns without owning `*n`, which its contract promises	tests/shapes.c:53:this is the postcondition
+207	assert.failed	permission	tests/shapes.c	58	1	returns without owning `*n`, which its contract promises	tests/shapes.c:53:this is the postcondition
+208	assert.failed	postcondition	tests/shapes.c	58	1	the postcondition of `dispose_ref` may not hold	tests/shapes.c:53:this is the postcondition
+210	assert.failed	leak	tests/shapes.c	58	1	`dispose_ref` may return while it still owns an allocation that its `ensures` does not hand back
+211	assert.failed	leak	tests/shapes.c	58	1	`dispose_ref` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+216	not.wellformed	internal	tests/shapes.c	60	14	internal check: well-formedness of the contract of `create`
+216	postcondition.violated	internal	tests/shapes.c	60	14	internal check: Silicon's own check of the postcondition of `create`
+217	not.wellformed	internal	tests/shapes.c	61	5	internal check: well-formedness of the contract of `create`
+217	postcondition.violated	internal	tests/shapes.c	61	5	internal check: Silicon's own check of the postcondition of `create`
+222	assert.failed	internal	tests/shapes.c	64	26	folds `nodes(z)`, which needs to own the whole allocation `z` points to, without owning it
+223	assert.failed	permission	tests/shapes.c	64	26	folds `nodes(z)`, which needs to own the whole allocation `z` points to, without owning it
+224	assert.failed	permission	tests/shapes.c	64	26	folds `nodes(z)`, which needs to own the whole allocation `z` points to, without owning it
+225	assert.failed	internal	tests/shapes.c	64	26	the liveness cell of a block is at slot -2
+226	assert.failed	internal	tests/shapes.c	64	26	the lengths of a block
+227	assert.failed	permission	tests/shapes.c	64	26	folds `nodes(z)`, which needs to own the whole allocation `z` points to, without owning it
+228	assert.failed	uninitialized	tests/shapes.c	64	26	folds `nodes(z)`, which needs `z->next` to have a value; it may not have one here
+229	assert.failed	internal	tests/shapes.c	64	26	the range of the value under its flag
+230	assert.failed	permission	tests/shapes.c	64	26	folds `nodes(z)`, which needs to own the whole allocation `z` points to, without owning it
+231	assert.failed	uninitialized	tests/shapes.c	64	26	folds `nodes(z)`, which needs `z->value` to have a value; it may not have one here
+232	assert.failed	internal	tests/shapes.c	64	26	the range of the value under its flag
+233	assert.failed	permission	tests/shapes.c	64	26	folds `nodes(z)` without holding `nodes(z->next)`
+234	assert.failed	permission	tests/shapes.c	64	26	folds `nodes(z)`, which needs `nodes(z->next)`, but this function does not hold the whole liveness cell of its allocation
+235	assert.failed	fold	tests/shapes.c	64	26	folds `nodes(z)` while `nodes_count(z->next) < 2147483647` may not hold	tests/shapes.c:21:this is a value clause of `nodes`
+236	fold.failed	internal	tests/shapes.c	64	26	internal check: Viper's own fold of `nodes(z)`
+237	assert.failed	lifetime	tests/shapes.c	65	10	uses `z` after the object it points to may have ended
+239	assert.failed	permission	tests/shapes.c	65	3	returns `z`, which may point outside the structures this function holds
+240	assert.failed	permission	tests/shapes.c	65	3	promises `nodes(r)` on return, but this function does not hold it	tests/shapes.c:61:this is the postcondition
+241	assert.failed	permission	tests/shapes.c	65	3	promises `nodes(r)` on return, but this function does not hold the whole liveness cell of its allocation	tests/shapes.c:61:this is the postcondition
+242	assert.failed	internal	tests/shapes.c	65	3	internal check: the pointer a function returns is well-formed
+243	assert.failed	permission	tests/shapes.c	65	3	the `ensures` of `create` calls `nodes_count(...)` without holding `nodes(r)`	tests/shapes.c:61:this is the postcondition
+244	assert.failed	postcondition	tests/shapes.c	65	3	the postcondition of `create` may not hold	tests/shapes.c:61:this is the postcondition
+246	assert.failed	missing-return	tests/shapes.c	66	1	control may reach the end of `create` without returning a value
+248	assert.failed	leak	tests/shapes.c	66	1	`create` may return while it still owns an allocation that its `ensures` does not hand back
+249	assert.failed	leak	tests/shapes.c	66	1	`create` may return while it still holds a second `nodes` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)
+250	assert.failed	leak	tests/shapes.c	66	1	`create` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+255	not.wellformed	internal	tests/shapes.c	70	1	internal check: well-formedness of the contract of `s_or`
+256	not.wellformed	internal	tests/shapes.c	70	1	internal check: well-formedness of the contract of `s_or`
+267	call.precondition	internal	tests/shapes.c	70	1	internal check: Silicon's own check of the precondition of `create`	tests/shapes.c:69:in the macro (this is where the macro defines it)
+268	assert.failed	lifetime	tests/shapes.c	70	1	uses the pointer after the object it points to may have ended
+270	call.precondition	internal	tests/shapes.c	70	1	internal check: Silicon's own check of the precondition of `create`	tests/shapes.c:69:in the macro (this is where the macro defines it)
+271	assert.failed	lifetime	tests/shapes.c	70	1	uses the pointer after the object it points to may have ended
+273	assert.failed	permission	tests/shapes.c	70	34	this `check` calls `nodes_count(h)` without holding `nodes(h)`
+274	assert.failed	check	tests/shapes.c	70	1	this `check` may not hold
+275	assert.failed	permission	tests/shapes.c	70	1	passes `h`, which may point outside the structures this function holds
+276	assert.failed	permission	tests/shapes.c	70	1	calls `nodes_dispose`, which needs `nodes(h)`, which this function does not hold
+277	assert.failed	permission	tests/shapes.c	70	1	calls `nodes_dispose`, which needs `nodes(h)`, but this function does not hold the whole liveness cell of its allocation
+278	assert.failed	lifetime	tests/shapes.c	70	1	uses `h` after the object it points to may have ended
+279	call.precondition	internal	tests/shapes.c	70	1	internal check: Silicon's own check of the precondition of `nodes_dispose`
+279	termination.failed	termination	tests/shapes.c	70	1	the recursion through this call to `nodes_dispose` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/shapes.c:41:this is the measure of `nodes_dispose`
+280	assert.failed	permission	tests/shapes.c	70	1	passes `g`, which may point outside the structures this function holds
+281	assert.failed	permission	tests/shapes.c	70	1	calls `nodes_dispose`, which needs `nodes(g)`, which this function does not hold
+282	assert.failed	permission	tests/shapes.c	70	1	calls `nodes_dispose`, which needs `nodes(g)`, but this function does not hold the whole liveness cell of its allocation
+283	assert.failed	lifetime	tests/shapes.c	70	1	uses `g` after the object it points to may have ended
+284	call.precondition	internal	tests/shapes.c	70	1	internal check: Silicon's own check of the precondition of `nodes_dispose`
+284	termination.failed	termination	tests/shapes.c	70	1	the recursion through this call to `nodes_dispose` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/shapes.c:41:this is the measure of `nodes_dispose`
+286	assert.failed	leak	tests/shapes.c	70	1	`s_or` may return while it still owns an allocation that its `ensures` does not hand back
+287	assert.failed	leak	tests/shapes.c	70	1	`s_or` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+292	not.wellformed	internal	tests/shapes.c	71	1	internal check: well-formedness of the contract of `s_and`
+293	not.wellformed	internal	tests/shapes.c	71	1	internal check: well-formedness of the contract of `s_and`
+304	call.precondition	internal	tests/shapes.c	71	1	internal check: Silicon's own check of the precondition of `create`	tests/shapes.c:69:in the macro (this is where the macro defines it)
+305	assert.failed	lifetime	tests/shapes.c	71	1	uses the pointer after the object it points to may have ended
+307	call.precondition	internal	tests/shapes.c	71	1	internal check: Silicon's own check of the precondition of `create`	tests/shapes.c:69:in the macro (this is where the macro defines it)
+308	assert.failed	lifetime	tests/shapes.c	71	1	uses the pointer after the object it points to may have ended
+310	assert.failed	permission	tests/shapes.c	71	34	this `check` calls `nodes_count(h)` without holding `nodes(h)`
+311	assert.failed	check	tests/shapes.c	71	1	this `check` may not hold
+312	assert.failed	permission	tests/shapes.c	71	1	passes `h`, which may point outside the structures this function holds
+313	assert.failed	permission	tests/shapes.c	71	1	calls `nodes_dispose`, which needs `nodes(h)`, which this function does not hold
+314	assert.failed	permission	tests/shapes.c	71	1	calls `nodes_dispose`, which needs `nodes(h)`, but this function does not hold the whole liveness cell of its allocation
+315	assert.failed	lifetime	tests/shapes.c	71	1	uses `h` after the object it points to may have ended
+316	call.precondition	internal	tests/shapes.c	71	1	internal check: Silicon's own check of the precondition of `nodes_dispose`
+316	termination.failed	termination	tests/shapes.c	71	1	the recursion through this call to `nodes_dispose` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/shapes.c:41:this is the measure of `nodes_dispose`
+317	assert.failed	permission	tests/shapes.c	71	1	passes `g`, which may point outside the structures this function holds
+318	assert.failed	permission	tests/shapes.c	71	1	calls `nodes_dispose`, which needs `nodes(g)`, which this function does not hold
+319	assert.failed	permission	tests/shapes.c	71	1	calls `nodes_dispose`, which needs `nodes(g)`, but this function does not hold the whole liveness cell of its allocation
+320	assert.failed	lifetime	tests/shapes.c	71	1	uses `g` after the object it points to may have ended
+321	call.precondition	internal	tests/shapes.c	71	1	internal check: Silicon's own check of the precondition of `nodes_dispose`
+321	termination.failed	termination	tests/shapes.c	71	1	the recursion through this call to `nodes_dispose` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/shapes.c:41:this is the measure of `nodes_dispose`
+323	assert.failed	leak	tests/shapes.c	71	1	`s_and` may return while it still owns an allocation that its `ensures` does not hand back
+324	assert.failed	leak	tests/shapes.c	71	1	`s_and` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+329	not.wellformed	internal	tests/shapes.c	72	1	internal check: well-formedness of the contract of `s_cond_then`
+330	not.wellformed	internal	tests/shapes.c	72	1	internal check: well-formedness of the contract of `s_cond_then`
+341	call.precondition	internal	tests/shapes.c	72	1	internal check: Silicon's own check of the precondition of `create`	tests/shapes.c:69:in the macro (this is where the macro defines it)
+342	assert.failed	lifetime	tests/shapes.c	72	1	uses the pointer after the object it points to may have ended
+344	call.precondition	internal	tests/shapes.c	72	1	internal check: Silicon's own check of the precondition of `create`	tests/shapes.c:69:in the macro (this is where the macro defines it)
+345	assert.failed	lifetime	tests/shapes.c	72	1	uses the pointer after the object it points to may have ended
+347	assert.failed	permission	tests/shapes.c	72	39	this `check` calls `nodes_count(h)` without holding `nodes(h)`
+348	assert.failed	check	tests/shapes.c	72	1	this `check` may not hold
+349	assert.failed	permission	tests/shapes.c	72	1	passes `h`, which may point outside the structures this function holds
+350	assert.failed	permission	tests/shapes.c	72	1	calls `nodes_dispose`, which needs `nodes(h)`, which this function does not hold
+351	assert.failed	permission	tests/shapes.c	72	1	calls `nodes_dispose`, which needs `nodes(h)`, but this function does not hold the whole liveness cell of its allocation
+352	assert.failed	lifetime	tests/shapes.c	72	1	uses `h` after the object it points to may have ended
+353	call.precondition	internal	tests/shapes.c	72	1	internal check: Silicon's own check of the precondition of `nodes_dispose`
+353	termination.failed	termination	tests/shapes.c	72	1	the recursion through this call to `nodes_dispose` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/shapes.c:41:this is the measure of `nodes_dispose`
+354	assert.failed	permission	tests/shapes.c	72	1	passes `g`, which may point outside the structures this function holds
+355	assert.failed	permission	tests/shapes.c	72	1	calls `nodes_dispose`, which needs `nodes(g)`, which this function does not hold
+356	assert.failed	permission	tests/shapes.c	72	1	calls `nodes_dispose`, which needs `nodes(g)`, but this function does not hold the whole liveness cell of its allocation
+357	assert.failed	lifetime	tests/shapes.c	72	1	uses `g` after the object it points to may have ended
+358	call.precondition	internal	tests/shapes.c	72	1	internal check: Silicon's own check of the precondition of `nodes_dispose`
+358	termination.failed	termination	tests/shapes.c	72	1	the recursion through this call to `nodes_dispose` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/shapes.c:41:this is the measure of `nodes_dispose`
+360	assert.failed	leak	tests/shapes.c	72	1	`s_cond_then` may return while it still owns an allocation that its `ensures` does not hand back
+361	assert.failed	leak	tests/shapes.c	72	1	`s_cond_then` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+366	not.wellformed	internal	tests/shapes.c	73	1	internal check: well-formedness of the contract of `s_cond_else`
+367	not.wellformed	internal	tests/shapes.c	73	1	internal check: well-formedness of the contract of `s_cond_else`
+378	call.precondition	internal	tests/shapes.c	73	1	internal check: Silicon's own check of the precondition of `create`	tests/shapes.c:69:in the macro (this is where the macro defines it)
+379	assert.failed	lifetime	tests/shapes.c	73	1	uses the pointer after the object it points to may have ended
+381	call.precondition	internal	tests/shapes.c	73	1	internal check: Silicon's own check of the precondition of `create`	tests/shapes.c:69:in the macro (this is where the macro defines it)
+382	assert.failed	lifetime	tests/shapes.c	73	1	uses the pointer after the object it points to may have ended
+384	assert.failed	permission	tests/shapes.c	73	46	this `check` calls `nodes_count(h)` without holding `nodes(h)`
+385	assert.failed	check	tests/shapes.c	73	1	this `check` may not hold
+386	assert.failed	permission	tests/shapes.c	73	1	passes `h`, which may point outside the structures this function holds
+387	assert.failed	permission	tests/shapes.c	73	1	calls `nodes_dispose`, which needs `nodes(h)`, which this function does not hold
+388	assert.failed	permission	tests/shapes.c	73	1	calls `nodes_dispose`, which needs `nodes(h)`, but this function does not hold the whole liveness cell of its allocation
+389	assert.failed	lifetime	tests/shapes.c	73	1	uses `h` after the object it points to may have ended
+390	call.precondition	internal	tests/shapes.c	73	1	internal check: Silicon's own check of the precondition of `nodes_dispose`
+390	termination.failed	termination	tests/shapes.c	73	1	the recursion through this call to `nodes_dispose` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/shapes.c:41:this is the measure of `nodes_dispose`
+391	assert.failed	permission	tests/shapes.c	73	1	passes `g`, which may point outside the structures this function holds
+392	assert.failed	permission	tests/shapes.c	73	1	calls `nodes_dispose`, which needs `nodes(g)`, which this function does not hold
+393	assert.failed	permission	tests/shapes.c	73	1	calls `nodes_dispose`, which needs `nodes(g)`, but this function does not hold the whole liveness cell of its allocation
+394	assert.failed	lifetime	tests/shapes.c	73	1	uses `g` after the object it points to may have ended
+395	call.precondition	internal	tests/shapes.c	73	1	internal check: Silicon's own check of the precondition of `nodes_dispose`
+395	termination.failed	termination	tests/shapes.c	73	1	the recursion through this call to `nodes_dispose` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/shapes.c:41:this is the measure of `nodes_dispose`
+397	assert.failed	leak	tests/shapes.c	73	1	`s_cond_else` may return while it still owns an allocation that its `ensures` does not hand back
+398	assert.failed	leak	tests/shapes.c	73	1	`s_cond_else` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+403	not.wellformed	internal	tests/shapes.c	74	1	internal check: well-formedness of the contract of `s_and_or`
+404	not.wellformed	internal	tests/shapes.c	74	1	internal check: well-formedness of the contract of `s_and_or`
+415	call.precondition	internal	tests/shapes.c	74	1	internal check: Silicon's own check of the precondition of `create`	tests/shapes.c:69:in the macro (this is where the macro defines it)
+416	assert.failed	lifetime	tests/shapes.c	74	1	uses the pointer after the object it points to may have ended
+418	call.precondition	internal	tests/shapes.c	74	1	internal check: Silicon's own check of the precondition of `create`	tests/shapes.c:69:in the macro (this is where the macro defines it)
+419	assert.failed	lifetime	tests/shapes.c	74	1	uses the pointer after the object it points to may have ended
+421	assert.failed	permission	tests/shapes.c	74	48	this `check` calls `nodes_count(h)` without holding `nodes(h)`
+422	assert.failed	check	tests/shapes.c	74	1	this `check` may not hold
+423	assert.failed	permission	tests/shapes.c	74	1	passes `h`, which may point outside the structures this function holds
+424	assert.failed	permission	tests/shapes.c	74	1	calls `nodes_dispose`, which needs `nodes(h)`, which this function does not hold
+425	assert.failed	permission	tests/shapes.c	74	1	calls `nodes_dispose`, which needs `nodes(h)`, but this function does not hold the whole liveness cell of its allocation
+426	assert.failed	lifetime	tests/shapes.c	74	1	uses `h` after the object it points to may have ended
+427	call.precondition	internal	tests/shapes.c	74	1	internal check: Silicon's own check of the precondition of `nodes_dispose`
+427	termination.failed	termination	tests/shapes.c	74	1	the recursion through this call to `nodes_dispose` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/shapes.c:41:this is the measure of `nodes_dispose`
+428	assert.failed	permission	tests/shapes.c	74	1	passes `g`, which may point outside the structures this function holds
+429	assert.failed	permission	tests/shapes.c	74	1	calls `nodes_dispose`, which needs `nodes(g)`, which this function does not hold
+430	assert.failed	permission	tests/shapes.c	74	1	calls `nodes_dispose`, which needs `nodes(g)`, but this function does not hold the whole liveness cell of its allocation
+431	assert.failed	lifetime	tests/shapes.c	74	1	uses `g` after the object it points to may have ended
+432	call.precondition	internal	tests/shapes.c	74	1	internal check: Silicon's own check of the precondition of `nodes_dispose`
+432	termination.failed	termination	tests/shapes.c	74	1	the recursion through this call to `nodes_dispose` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/shapes.c:41:this is the measure of `nodes_dispose`
+434	assert.failed	leak	tests/shapes.c	74	1	`s_and_or` may return while it still owns an allocation that its `ensures` does not hand back
+435	assert.failed	leak	tests/shapes.c	74	1	`s_and_or` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+440	not.wellformed	internal	tests/shapes.c	75	1	internal check: well-formedness of the contract of `s_and_of_or`
+441	not.wellformed	internal	tests/shapes.c	75	1	internal check: well-formedness of the contract of `s_and_of_or`
+452	call.precondition	internal	tests/shapes.c	75	1	internal check: Silicon's own check of the precondition of `create`	tests/shapes.c:69:in the macro (this is where the macro defines it)
+453	assert.failed	lifetime	tests/shapes.c	75	1	uses the pointer after the object it points to may have ended
+455	call.precondition	internal	tests/shapes.c	75	1	internal check: Silicon's own check of the precondition of `create`	tests/shapes.c:69:in the macro (this is where the macro defines it)
+456	assert.failed	lifetime	tests/shapes.c	75	1	uses the pointer after the object it points to may have ended
+458	assert.failed	permission	tests/shapes.c	75	50	this `check` calls `nodes_count(h)` without holding `nodes(h)`
+459	assert.failed	check	tests/shapes.c	75	1	this `check` may not hold
+460	assert.failed	permission	tests/shapes.c	75	1	passes `h`, which may point outside the structures this function holds
+461	assert.failed	permission	tests/shapes.c	75	1	calls `nodes_dispose`, which needs `nodes(h)`, which this function does not hold
+462	assert.failed	permission	tests/shapes.c	75	1	calls `nodes_dispose`, which needs `nodes(h)`, but this function does not hold the whole liveness cell of its allocation
+463	assert.failed	lifetime	tests/shapes.c	75	1	uses `h` after the object it points to may have ended
+464	call.precondition	internal	tests/shapes.c	75	1	internal check: Silicon's own check of the precondition of `nodes_dispose`
+464	termination.failed	termination	tests/shapes.c	75	1	the recursion through this call to `nodes_dispose` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/shapes.c:41:this is the measure of `nodes_dispose`
+465	assert.failed	permission	tests/shapes.c	75	1	passes `g`, which may point outside the structures this function holds
+466	assert.failed	permission	tests/shapes.c	75	1	calls `nodes_dispose`, which needs `nodes(g)`, which this function does not hold
+467	assert.failed	permission	tests/shapes.c	75	1	calls `nodes_dispose`, which needs `nodes(g)`, but this function does not hold the whole liveness cell of its allocation
+468	assert.failed	lifetime	tests/shapes.c	75	1	uses `g` after the object it points to may have ended
+469	call.precondition	internal	tests/shapes.c	75	1	internal check: Silicon's own check of the precondition of `nodes_dispose`
+469	termination.failed	termination	tests/shapes.c	75	1	the recursion through this call to `nodes_dispose` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/shapes.c:41:this is the measure of `nodes_dispose`
+471	assert.failed	leak	tests/shapes.c	75	1	`s_and_of_or` may return while it still owns an allocation that its `ensures` does not hand back
+472	assert.failed	leak	tests/shapes.c	75	1	`s_and_of_or` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+477	not.wellformed	internal	tests/shapes.c	76	1	internal check: well-formedness of the contract of `s_or_or`
+478	not.wellformed	internal	tests/shapes.c	76	1	internal check: well-formedness of the contract of `s_or_or`
+489	call.precondition	internal	tests/shapes.c	76	1	internal check: Silicon's own check of the precondition of `create`	tests/shapes.c:69:in the macro (this is where the macro defines it)
+490	assert.failed	lifetime	tests/shapes.c	76	1	uses the pointer after the object it points to may have ended
+492	call.precondition	internal	tests/shapes.c	76	1	internal check: Silicon's own check of the precondition of `create`	tests/shapes.c:69:in the macro (this is where the macro defines it)
+493	assert.failed	lifetime	tests/shapes.c	76	1	uses the pointer after the object it points to may have ended
+495	assert.failed	permission	tests/shapes.c	76	47	this `check` calls `nodes_count(h)` without holding `nodes(h)`
+496	assert.failed	check	tests/shapes.c	76	1	this `check` may not hold
+497	assert.failed	permission	tests/shapes.c	76	1	passes `h`, which may point outside the structures this function holds
+498	assert.failed	permission	tests/shapes.c	76	1	calls `nodes_dispose`, which needs `nodes(h)`, which this function does not hold
+499	assert.failed	permission	tests/shapes.c	76	1	calls `nodes_dispose`, which needs `nodes(h)`, but this function does not hold the whole liveness cell of its allocation
+500	assert.failed	lifetime	tests/shapes.c	76	1	uses `h` after the object it points to may have ended
+501	call.precondition	internal	tests/shapes.c	76	1	internal check: Silicon's own check of the precondition of `nodes_dispose`
+501	termination.failed	termination	tests/shapes.c	76	1	the recursion through this call to `nodes_dispose` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/shapes.c:41:this is the measure of `nodes_dispose`
+502	assert.failed	permission	tests/shapes.c	76	1	passes `g`, which may point outside the structures this function holds
+503	assert.failed	permission	tests/shapes.c	76	1	calls `nodes_dispose`, which needs `nodes(g)`, which this function does not hold
+504	assert.failed	permission	tests/shapes.c	76	1	calls `nodes_dispose`, which needs `nodes(g)`, but this function does not hold the whole liveness cell of its allocation
+505	assert.failed	lifetime	tests/shapes.c	76	1	uses `g` after the object it points to may have ended
+506	call.precondition	internal	tests/shapes.c	76	1	internal check: Silicon's own check of the precondition of `nodes_dispose`
+506	termination.failed	termination	tests/shapes.c	76	1	the recursion through this call to `nodes_dispose` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/shapes.c:41:this is the measure of `nodes_dispose`
+508	assert.failed	leak	tests/shapes.c	76	1	`s_or_or` may return while it still owns an allocation that its `ensures` does not hand back
+509	assert.failed	leak	tests/shapes.c	76	1	`s_or_or` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+514	not.wellformed	internal	tests/shapes.c	77	1	internal check: well-formedness of the contract of `s_not`
+515	not.wellformed	internal	tests/shapes.c	77	1	internal check: well-formedness of the contract of `s_not`
+526	call.precondition	internal	tests/shapes.c	77	1	internal check: Silicon's own check of the precondition of `create`	tests/shapes.c:69:in the macro (this is where the macro defines it)
+527	assert.failed	lifetime	tests/shapes.c	77	1	uses the pointer after the object it points to may have ended
+529	call.precondition	internal	tests/shapes.c	77	1	internal check: Silicon's own check of the precondition of `create`	tests/shapes.c:69:in the macro (this is where the macro defines it)
+530	assert.failed	lifetime	tests/shapes.c	77	1	uses the pointer after the object it points to may have ended
+532	assert.failed	permission	tests/shapes.c	77	36	this `check` calls `nodes_count(h)` without holding `nodes(h)`
+533	assert.failed	check	tests/shapes.c	77	1	this `check` may not hold
+534	assert.failed	permission	tests/shapes.c	77	1	passes `h`, which may point outside the structures this function holds
+535	assert.failed	permission	tests/shapes.c	77	1	calls `nodes_dispose`, which needs `nodes(h)`, which this function does not hold
+536	assert.failed	permission	tests/shapes.c	77	1	calls `nodes_dispose`, which needs `nodes(h)`, but this function does not hold the whole liveness cell of its allocation
+537	assert.failed	lifetime	tests/shapes.c	77	1	uses `h` after the object it points to may have ended
+538	call.precondition	internal	tests/shapes.c	77	1	internal check: Silicon's own check of the precondition of `nodes_dispose`
+538	termination.failed	termination	tests/shapes.c	77	1	the recursion through this call to `nodes_dispose` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/shapes.c:41:this is the measure of `nodes_dispose`
+539	assert.failed	permission	tests/shapes.c	77	1	passes `g`, which may point outside the structures this function holds
+540	assert.failed	permission	tests/shapes.c	77	1	calls `nodes_dispose`, which needs `nodes(g)`, which this function does not hold
+541	assert.failed	permission	tests/shapes.c	77	1	calls `nodes_dispose`, which needs `nodes(g)`, but this function does not hold the whole liveness cell of its allocation
+542	assert.failed	lifetime	tests/shapes.c	77	1	uses `g` after the object it points to may have ended
+543	call.precondition	internal	tests/shapes.c	77	1	internal check: Silicon's own check of the precondition of `nodes_dispose`
+543	termination.failed	termination	tests/shapes.c	77	1	the recursion through this call to `nodes_dispose` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/shapes.c:41:this is the measure of `nodes_dispose`
+545	assert.failed	leak	tests/shapes.c	77	1	`s_not` may return while it still owns an allocation that its `ensures` does not hand back
+546	assert.failed	leak	tests/shapes.c	77	1	`s_not` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+551	not.wellformed	internal	tests/shapes.c	78	1	internal check: well-formedness of the contract of `s_two`
+552	not.wellformed	internal	tests/shapes.c	78	1	internal check: well-formedness of the contract of `s_two`
+563	call.precondition	internal	tests/shapes.c	78	1	internal check: Silicon's own check of the precondition of `create`	tests/shapes.c:69:in the macro (this is where the macro defines it)
+564	assert.failed	lifetime	tests/shapes.c	78	1	uses the pointer after the object it points to may have ended
+566	call.precondition	internal	tests/shapes.c	78	1	internal check: Silicon's own check of the precondition of `create`	tests/shapes.c:69:in the macro (this is where the macro defines it)
+567	assert.failed	lifetime	tests/shapes.c	78	1	uses the pointer after the object it points to may have ended
+569	assert.failed	permission	tests/shapes.c	78	25	this `check` calls `nodes_count(h)` without holding `nodes(h)`
+570	assert.failed	permission	tests/shapes.c	78	48	this `check` calls `nodes_count(g)` without holding `nodes(g)`
+571	assert.failed	check	tests/shapes.c	78	1	this `check` may not hold
+572	assert.failed	permission	tests/shapes.c	78	1	passes `h`, which may point outside the structures this function holds
+573	assert.failed	permission	tests/shapes.c	78	1	calls `nodes_dispose`, which needs `nodes(h)`, which this function does not hold
+574	assert.failed	permission	tests/shapes.c	78	1	calls `nodes_dispose`, which needs `nodes(h)`, but this function does not hold the whole liveness cell of its allocation
+575	assert.failed	lifetime	tests/shapes.c	78	1	uses `h` after the object it points to may have ended
+576	call.precondition	internal	tests/shapes.c	78	1	internal check: Silicon's own check of the precondition of `nodes_dispose`
+576	termination.failed	termination	tests/shapes.c	78	1	the recursion through this call to `nodes_dispose` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/shapes.c:41:this is the measure of `nodes_dispose`
+577	assert.failed	permission	tests/shapes.c	78	1	passes `g`, which may point outside the structures this function holds
+578	assert.failed	permission	tests/shapes.c	78	1	calls `nodes_dispose`, which needs `nodes(g)`, which this function does not hold
+579	assert.failed	permission	tests/shapes.c	78	1	calls `nodes_dispose`, which needs `nodes(g)`, but this function does not hold the whole liveness cell of its allocation
+580	assert.failed	lifetime	tests/shapes.c	78	1	uses `g` after the object it points to may have ended
+581	call.precondition	internal	tests/shapes.c	78	1	internal check: Silicon's own check of the precondition of `nodes_dispose`
+581	termination.failed	termination	tests/shapes.c	78	1	the recursion through this call to `nodes_dispose` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/shapes.c:41:this is the measure of `nodes_dispose`
+583	assert.failed	leak	tests/shapes.c	78	1	`s_two` may return while it still owns an allocation that its `ensures` does not hand back
+584	assert.failed	leak	tests/shapes.c	78	1	`s_two` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+589	not.wellformed	internal	tests/shapes.c	79	1	internal check: well-formedness of the contract of `s_after`
+590	not.wellformed	internal	tests/shapes.c	79	1	internal check: well-formedness of the contract of `s_after`
+601	call.precondition	internal	tests/shapes.c	79	1	internal check: Silicon's own check of the precondition of `create`	tests/shapes.c:69:in the macro (this is where the macro defines it)
+602	assert.failed	lifetime	tests/shapes.c	79	1	uses the pointer after the object it points to may have ended
+604	call.precondition	internal	tests/shapes.c	79	1	internal check: Silicon's own check of the precondition of `create`	tests/shapes.c:69:in the macro (this is where the macro defines it)
+605	assert.failed	lifetime	tests/shapes.c	79	1	uses the pointer after the object it points to may have ended
+607	assert.failed	permission	tests/shapes.c	79	27	this `check` calls `nodes_count(h)` without holding `nodes(h)`
+608	assert.failed	check	tests/shapes.c	79	1	this `check` may not hold
+609	assert.failed	permission	tests/shapes.c	79	1	passes `h`, which may point outside the structures this function holds
+610	assert.failed	permission	tests/shapes.c	79	1	calls `nodes_dispose`, which needs `nodes(h)`, which this function does not hold
+611	assert.failed	permission	tests/shapes.c	79	1	calls `nodes_dispose`, which needs `nodes(h)`, but this function does not hold the whole liveness cell of its allocation
+612	assert.failed	lifetime	tests/shapes.c	79	1	uses `h` after the object it points to may have ended
+613	call.precondition	internal	tests/shapes.c	79	1	internal check: Silicon's own check of the precondition of `nodes_dispose`
+613	termination.failed	termination	tests/shapes.c	79	1	the recursion through this call to `nodes_dispose` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/shapes.c:41:this is the measure of `nodes_dispose`
+614	assert.failed	permission	tests/shapes.c	79	1	passes `g`, which may point outside the structures this function holds
+615	assert.failed	permission	tests/shapes.c	79	1	calls `nodes_dispose`, which needs `nodes(g)`, which this function does not hold
+616	assert.failed	permission	tests/shapes.c	79	1	calls `nodes_dispose`, which needs `nodes(g)`, but this function does not hold the whole liveness cell of its allocation
+617	assert.failed	lifetime	tests/shapes.c	79	1	uses `g` after the object it points to may have ended
+618	call.precondition	internal	tests/shapes.c	79	1	internal check: Silicon's own check of the precondition of `nodes_dispose`
+618	termination.failed	termination	tests/shapes.c	79	1	the recursion through this call to `nodes_dispose` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/shapes.c:41:this is the measure of `nodes_dispose`
+620	assert.failed	leak	tests/shapes.c	79	1	`s_after` may return while it still owns an allocation that its `ensures` does not hand back
+621	assert.failed	leak	tests/shapes.c	79	1	`s_after` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+626	not.wellformed	internal	tests/shapes.c	80	1	internal check: well-formedness of the contract of `s_sum`
+627	not.wellformed	internal	tests/shapes.c	80	1	internal check: well-formedness of the contract of `s_sum`
+638	call.precondition	internal	tests/shapes.c	80	1	internal check: Silicon's own check of the precondition of `create`	tests/shapes.c:69:in the macro (this is where the macro defines it)
+639	assert.failed	lifetime	tests/shapes.c	80	1	uses the pointer after the object it points to may have ended
+641	call.precondition	internal	tests/shapes.c	80	1	internal check: Silicon's own check of the precondition of `create`	tests/shapes.c:69:in the macro (this is where the macro defines it)
+642	assert.failed	lifetime	tests/shapes.c	80	1	uses the pointer after the object it points to may have ended
+644	assert.failed	permission	tests/shapes.c	80	35	this `check` calls `nodes_count(h)` without holding `nodes(h)`
+645	assert.failed	permission	tests/shapes.c	80	52	this `check` calls `nodes_count(g)` without holding `nodes(g)`
+646	assert.failed	overflow	tests/shapes.c	80	39	signed `int` addition may overflow
+647	assert.failed	check	tests/shapes.c	80	1	this `check` may not hold
+648	assert.failed	permission	tests/shapes.c	80	1	passes `h`, which may point outside the structures this function holds
+649	assert.failed	permission	tests/shapes.c	80	1	calls `nodes_dispose`, which needs `nodes(h)`, which this function does not hold
+650	assert.failed	permission	tests/shapes.c	80	1	calls `nodes_dispose`, which needs `nodes(h)`, but this function does not hold the whole liveness cell of its allocation
+651	assert.failed	lifetime	tests/shapes.c	80	1	uses `h` after the object it points to may have ended
+652	call.precondition	internal	tests/shapes.c	80	1	internal check: Silicon's own check of the precondition of `nodes_dispose`
+652	termination.failed	termination	tests/shapes.c	80	1	the recursion through this call to `nodes_dispose` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/shapes.c:41:this is the measure of `nodes_dispose`
+653	assert.failed	permission	tests/shapes.c	80	1	passes `g`, which may point outside the structures this function holds
+654	assert.failed	permission	tests/shapes.c	80	1	calls `nodes_dispose`, which needs `nodes(g)`, which this function does not hold
+655	assert.failed	permission	tests/shapes.c	80	1	calls `nodes_dispose`, which needs `nodes(g)`, but this function does not hold the whole liveness cell of its allocation
+656	assert.failed	lifetime	tests/shapes.c	80	1	uses `g` after the object it points to may have ended
+657	call.precondition	internal	tests/shapes.c	80	1	internal check: Silicon's own check of the precondition of `nodes_dispose`
+657	termination.failed	termination	tests/shapes.c	80	1	the recursion through this call to `nodes_dispose` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/shapes.c:41:this is the measure of `nodes_dispose`
+659	assert.failed	leak	tests/shapes.c	80	1	`s_sum` may return while it still owns an allocation that its `ensures` does not hand back
+660	assert.failed	leak	tests/shapes.c	80	1	`s_sum` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+665	not.wellformed	internal	tests/shapes.c	81	1	internal check: well-formedness of the contract of `s_same_twice`
+666	not.wellformed	internal	tests/shapes.c	81	1	internal check: well-formedness of the contract of `s_same_twice`
+677	call.precondition	internal	tests/shapes.c	81	1	internal check: Silicon's own check of the precondition of `create`	tests/shapes.c:69:in the macro (this is where the macro defines it)
+678	assert.failed	lifetime	tests/shapes.c	81	1	uses the pointer after the object it points to may have ended
+680	call.precondition	internal	tests/shapes.c	81	1	internal check: Silicon's own check of the precondition of `create`	tests/shapes.c:69:in the macro (this is where the macro defines it)
+681	assert.failed	lifetime	tests/shapes.c	81	1	uses the pointer after the object it points to may have ended
+683	assert.failed	permission	tests/shapes.c	81	42	this `check` calls `nodes_count(h)` without holding `nodes(h)`
+684	assert.failed	permission	tests/shapes.c	81	65	this `check` calls `nodes_count(h)` without holding `nodes(h)`
+685	assert.failed	check	tests/shapes.c	81	1	this `check` may not hold
+686	assert.failed	permission	tests/shapes.c	81	1	passes `h`, which may point outside the structures this function holds
+687	assert.failed	permission	tests/shapes.c	81	1	calls `nodes_dispose`, which needs `nodes(h)`, which this function does not hold
+688	assert.failed	permission	tests/shapes.c	81	1	calls `nodes_dispose`, which needs `nodes(h)`, but this function does not hold the whole liveness cell of its allocation
+689	assert.failed	lifetime	tests/shapes.c	81	1	uses `h` after the object it points to may have ended
+690	call.precondition	internal	tests/shapes.c	81	1	internal check: Silicon's own check of the precondition of `nodes_dispose`
+690	termination.failed	termination	tests/shapes.c	81	1	the recursion through this call to `nodes_dispose` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/shapes.c:41:this is the measure of `nodes_dispose`
+691	assert.failed	permission	tests/shapes.c	81	1	passes `g`, which may point outside the structures this function holds
+692	assert.failed	permission	tests/shapes.c	81	1	calls `nodes_dispose`, which needs `nodes(g)`, which this function does not hold
+693	assert.failed	permission	tests/shapes.c	81	1	calls `nodes_dispose`, which needs `nodes(g)`, but this function does not hold the whole liveness cell of its allocation
+694	assert.failed	lifetime	tests/shapes.c	81	1	uses `g` after the object it points to may have ended
+695	call.precondition	internal	tests/shapes.c	81	1	internal check: Silicon's own check of the precondition of `nodes_dispose`
+695	termination.failed	termination	tests/shapes.c	81	1	the recursion through this call to `nodes_dispose` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/shapes.c:41:this is the measure of `nodes_dispose`
+697	assert.failed	leak	tests/shapes.c	81	1	`s_same_twice` may return while it still owns an allocation that its `ensures` does not hand back
+698	assert.failed	leak	tests/shapes.c	81	1	`s_same_twice` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+703	not.wellformed	internal	tests/shapes.c	82	1	internal check: well-formedness of the contract of `s_cond_guard`
+704	not.wellformed	internal	tests/shapes.c	82	1	internal check: well-formedness of the contract of `s_cond_guard`
+715	call.precondition	internal	tests/shapes.c	82	1	internal check: Silicon's own check of the precondition of `create`	tests/shapes.c:69:in the macro (this is where the macro defines it)
+716	assert.failed	lifetime	tests/shapes.c	82	1	uses the pointer after the object it points to may have ended
+718	call.precondition	internal	tests/shapes.c	82	1	internal check: Silicon's own check of the precondition of `create`	tests/shapes.c:69:in the macro (this is where the macro defines it)
+719	assert.failed	lifetime	tests/shapes.c	82	1	uses the pointer after the object it points to may have ended
+721	assert.failed	permission	tests/shapes.c	82	42	this `check` calls `nodes_count(h)` without holding `nodes(h)`
+722	assert.failed	permission	tests/shapes.c	82	64	this `check` calls `nodes_count(g)` without holding `nodes(g)`
+723	assert.failed	check	tests/shapes.c	82	1	this `check` may not hold
+724	assert.failed	permission	tests/shapes.c	82	1	passes `h`, which may point outside the structures this function holds
+725	assert.failed	permission	tests/shapes.c	82	1	calls `nodes_dispose`, which needs `nodes(h)`, which this function does not hold
+726	assert.failed	permission	tests/shapes.c	82	1	calls `nodes_dispose`, which needs `nodes(h)`, but this function does not hold the whole liveness cell of its allocation
+727	assert.failed	lifetime	tests/shapes.c	82	1	uses `h` after the object it points to may have ended
+728	call.precondition	internal	tests/shapes.c	82	1	internal check: Silicon's own check of the precondition of `nodes_dispose`
+728	termination.failed	termination	tests/shapes.c	82	1	the recursion through this call to `nodes_dispose` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/shapes.c:41:this is the measure of `nodes_dispose`
+729	assert.failed	permission	tests/shapes.c	82	1	passes `g`, which may point outside the structures this function holds
+730	assert.failed	permission	tests/shapes.c	82	1	calls `nodes_dispose`, which needs `nodes(g)`, which this function does not hold
+731	assert.failed	permission	tests/shapes.c	82	1	calls `nodes_dispose`, which needs `nodes(g)`, but this function does not hold the whole liveness cell of its allocation
+732	assert.failed	lifetime	tests/shapes.c	82	1	uses `g` after the object it points to may have ended
+733	call.precondition	internal	tests/shapes.c	82	1	internal check: Silicon's own check of the precondition of `nodes_dispose`
+733	termination.failed	termination	tests/shapes.c	82	1	the recursion through this call to `nodes_dispose` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/shapes.c:41:this is the measure of `nodes_dispose`
+735	assert.failed	leak	tests/shapes.c	82	1	`s_cond_guard` may return while it still owns an allocation that its `ensures` does not hand back
+736	assert.failed	leak	tests/shapes.c	82	1	`s_cond_guard` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+742	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+742	postcondition.violated	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+743	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+743	postcondition.violated	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+749	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
+749	postcondition.violated	internal	third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
+755	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+756	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+766	not.wellformed	internal	tests/shapes.c	11	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+767	not.wellformed	internal	tests/shapes.c	11	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+768	not.wellformed	internal	tests/shapes.c	11	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+769	not.wellformed	internal	tests/shapes.c	11	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+770	not.wellformed	internal	tests/shapes.c	11	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+771	not.wellformed	internal	tests/shapes.c	11	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+774	assert.failed	null-dereference	tests/shapes.c	16	70	reads `n->next` under `nodes(n)`, which holds no object when `n` is null
+775	assert.failed	overflow	tests/shapes.c	16	57	signed `int` addition may overflow
+786	not.wellformed	internal	tests/shapes.c	24	6	internal check: well-formedness of the contract of `push (well-formedness)`
+787	not.wellformed	internal	tests/shapes.c	24	6	internal check: well-formedness of the contract of `push (well-formedness)`
+788	not.wellformed	internal	tests/shapes.c	24	6	internal check: well-formedness of the contract of `push (well-formedness)`
+789	not.wellformed	internal	tests/shapes.c	24	6	internal check: well-formedness of the contract of `push (well-formedness)`
+790	not.wellformed	internal	tests/shapes.c	24	6	internal check: well-formedness of the contract of `push (well-formedness)`
+791	not.wellformed	internal	tests/shapes.c	24	6	internal check: well-formedness of the contract of `push (well-formedness)`
+792	not.wellformed	internal	tests/shapes.c	24	6	internal check: well-formedness of the contract of `push (well-formedness)`
+795	assert.failed	permission	tests/shapes.c	25	68	the contract of `push` calls `nodes_count(...)` without holding `nodes(*n)`
+796	assert.failed	permission	tests/shapes.c	26	81	the contract of `push` calls `nodes_count(...)` without holding `nodes(*n)`
+797	assert.failed	permission	tests/shapes.c	26	119	the contract of `push` calls `nodes_count(...)` without holding `nodes(*n)`
+798	assert.failed	overflow	tests/shapes.c	26	125	signed `int` addition may overflow
+808	not.wellformed	internal	tests/shapes.c	39	6	internal check: well-formedness of the contract of `nodes_dispose (well-formedness)`
+809	not.wellformed	internal	tests/shapes.c	39	6	internal check: well-formedness of the contract of `nodes_dispose (well-formedness)`
+812	assert.failed	permission	tests/shapes.c	41	35	the contract of `nodes_dispose` calls `nodes_count(n)` without holding `nodes(n)`
+817	not.wellformed	internal	tests/shapes.c	51	6	internal check: well-formedness of the contract of `dispose_ref (well-formedness)`
+818	not.wellformed	internal	tests/shapes.c	51	6	internal check: well-formedness of the contract of `dispose_ref (well-formedness)`
+819	not.wellformed	internal	tests/shapes.c	51	6	internal check: well-formedness of the contract of `dispose_ref (well-formedness)`
+820	not.wellformed	internal	tests/shapes.c	51	6	internal check: well-formedness of the contract of `dispose_ref (well-formedness)`
+833	not.wellformed	internal	tests/shapes.c	60	14	internal check: well-formedness of the contract of `create (well-formedness)`
+834	not.wellformed	internal	tests/shapes.c	60	14	internal check: well-formedness of the contract of `create (well-formedness)`
+837	assert.failed	permission	tests/shapes.c	61	61	the contract of `create` calls `nodes_count(...)` without holding `nodes(r)`
+842	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+857	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

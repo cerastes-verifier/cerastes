@@ -3509,6 +3509,336 @@ void collect_local_uses(const Stmt* s, std::set<int>& out)
     }
 }
 
+namespace {
+// every node of `e` in turn, `e` first
+void each_expr(const Expr* e, const std::function<void(const Expr&)>& f)
+{
+    if (e == nullptr)
+    {
+        return;
+    }
+    f(*e);
+    for (const Expr* x : {e->a, e->b, e->c})
+    {
+        each_expr(x, f);
+    }
+    for (const Expr* x : e->args)
+    {
+        each_expr(x, f);
+    }
+}
+
+// every expression node of the statement `s` and of those inside it, the invariants' and the measures' included
+void each_stmt_expr(const Stmt* s, const std::function<void(const Expr&)>& f)
+{
+    if (s == nullptr)
+    {
+        return;
+    }
+    each_expr(s->expr, f);
+    each_expr(s->addr, f);
+    for (const Clause& c : s->invariants)
+    {
+        each_expr(c.expr, f);
+    }
+    for (const Clause& c : s->measure)
+    {
+        each_expr(c.expr, f);
+    }
+    for (const Stmt* c : {s->then_body, s->else_body, s->body, s->step})
+    {
+        each_stmt_expr(c, f);
+    }
+    for (const Stmt* c : s->stmts)
+    {
+        each_stmt_expr(c, f);
+    }
+}
+
+void each_stmt(const Stmt* s, const std::function<void(const Stmt&)>& f)
+{
+    if (s == nullptr)
+    {
+        return;
+    }
+    f(*s);
+    for (const Stmt* c : {s->then_body, s->else_body, s->body, s->step})
+    {
+        each_stmt(c, f);
+    }
+    for (const Stmt* c : s->stmts)
+    {
+        each_stmt(c, f);
+    }
+}
+
+// Whether every label of `jumps` is a statement of `s`
+bool holds_labels(const Stmt& s, const std::set<int>& jumps)
+{
+    std::set<int> labels;
+    each_stmt(&s,
+              [&](const Stmt& x)
+              {
+                  if (x.kind == Stmt::Kind::Label)
+                  {
+                      labels.insert(x.jump_id);
+                  }
+              });
+    return std::includes(labels.begin(), labels.end(), jumps.begin(), jumps.end());
+}
+
+// The labels that a `goto` of `loop` jumps to and that are no statement of the loop
+std::set<int> jumps_out_of(const Stmt& loop)
+{
+    std::set<int> labels;
+    std::set<int> targets;
+    each_stmt(&loop,
+              [&](const Stmt& x)
+              {
+                  if (x.kind == Stmt::Kind::Label)
+                  {
+                      labels.insert(x.jump_id);
+                  }
+                  if (x.kind == Stmt::Kind::Goto)
+                  {
+                      targets.insert(x.jump_id);
+                  }
+              });
+    for (int l : labels)
+    {
+        targets.erase(l);
+    }
+    return targets;
+}
+
+// Whether `target` stands in `s`; when it does, the variables of the scopes around it that a jump from it to the labels `jumps` is judged by: in each enclosing block the declarations ahead of the way
+// to `target`, and every declaration of a block that does not hold those labels (the jump leaves it, and a block's cells live from its opening brace to its closing one, so its exit covers a cell
+// declared after `target` too)
+bool declared_around(const Stmt* s, const Stmt& target, const std::set<int>& jumps, std::set<int>& out)
+{
+    if (s == nullptr)
+    {
+        return false;
+    }
+    if (s == &target)
+    {
+        return true;
+    }
+    if (s->kind == Stmt::Kind::Block)
+    {
+        const auto declares = [](const Stmt* c)
+        {
+            return c != nullptr && (c->kind == Stmt::Kind::Decl || c->kind == Stmt::Kind::GhostDecl) &&
+                   c->var != nullptr;
+        };
+        std::set<int> here;
+        for (const Stmt* c : s->stmts)
+        {
+            if (declared_around(c, target, jumps, out))
+            {
+                out.insert(here.begin(), here.end());
+                if (!holds_labels(*s, jumps))
+                {
+                    for (const Stmt* d : s->stmts)
+                    {
+                        if (declares(d))
+                        {
+                            out.insert(d->var->id);
+                        }
+                    }
+                }
+                return true;
+            }
+            if (declares(c))
+            {
+                here.insert(c->var->id);
+            }
+        }
+        return false;
+    }
+    for (const Stmt* c : {s->then_body, s->else_body, s->body, s->step})
+    {
+        if (declared_around(c, target, jumps, out))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+} // namespace
+
+std::set<int> place_argument_locals(const Function& f)
+{
+    std::set<const Expr*> passed;
+    std::vector<const Expr*> taken;
+    each_stmt_expr(f.body,
+                   [&](const Expr& e)
+                   {
+                       if (e.kind == Expr::Kind::AddrOf && e.var != nullptr)
+                       {
+                           taken.push_back(&e);
+                       }
+                       if (e.kind != Expr::Kind::Call || e.callee == nullptr)
+                       {
+                           return;
+                       }
+                       for (const InstanceSite& site : contract_instances(*e.callee))
+                       {
+                           const int k {site.instance->a != nullptr ? place_param(*site.instance->a) : -1};
+                           if (k < 0 || static_cast<size_t>(k) >= e.args.size())
+                           {
+                               continue;
+                           }
+                           const Expr* a {e.args[static_cast<size_t>(k)]};
+                           while (a != nullptr && (a->kind == Expr::Kind::Convert || a->kind == Expr::Kind::ReportAt))
+                           {
+                               a = a->a;
+                           }
+                           if (a != nullptr && a->kind == Expr::Kind::AddrOf)
+                           {
+                               passed.insert(a);
+                           }
+                       }
+                   });
+    std::set<int> yes;
+    std::set<int> no;
+    for (const Expr* a : taken)
+    {
+        const Var& v {*a->var};
+        const bool local {v.address_taken && v.type.is_ptr() && !v.is_param_copy && !v.ghost && !v.owning &&
+                          !v.ref_to_uninit && !v.compound_literal && !v.zero_filled};
+        (local && passed.count(a) != 0U ? yes : no).insert(v.id);
+    }
+    for (int id : no)
+    {
+        yes.erase(id);
+    }
+    return yes;
+}
+
+LoopByRef predicate_loop_by_ref(const Function& f, const Stmt& loop)
+{
+    LoopByRef out;
+    const std::set<int> locals {place_argument_locals(f)};
+    for (const auto& vp : f.locals())
+    {
+        if (vp->address_taken && locals.count(vp->id) == 0U)
+        {
+            out.kind = LoopRefKind::other_cell;
+            out.name = vp->name;
+            return out;
+        }
+    }
+    const auto refuse = [&](const std::string& name, const std::string& phrase)
+    {
+        out.kind = LoopRefKind::refused;
+        out.name = name;
+        out.phrase = phrase;
+        out.cells.clear();
+        return out;
+    };
+    if (locals.empty())
+    {
+        return out;
+    }
+    std::set<int> used;
+    collect_local_uses(&loop, used);
+    // the variables declared inside the loop, and those of a scope that is open where the loop stands
+    std::set<int> inside;
+    each_stmt(&loop,
+              [&](const Stmt& x)
+              {
+                  if ((x.kind == Stmt::Kind::Decl || x.kind == Stmt::Kind::GhostDecl) && x.var != nullptr)
+                  {
+                      inside.insert(x.var->id);
+                  }
+              });
+    const std::set<int> jumps {jumps_out_of(loop)};
+    std::set<int> around;
+    declared_around(f.body, loop, jumps, around);
+    const std::vector<LoopInstance> instances {loop_instances(loop)};
+    for (const auto& vp : f.locals())
+    {
+        const Var& x {*vp};
+        if (locals.count(x.id) == 0U || inside.count(x.id) != 0U)
+        {
+            continue;
+        }
+        if (used.count(x.id) == 0U)
+        {
+            out.framed.insert(x.id);
+            continue;
+        }
+        LoopRefCell cell;
+        cell.var = &x;
+        for (const LoopInstance& li : instances)
+        {
+            const Expr* a {li.instance->a};
+            if (a != nullptr && a->kind == Expr::Kind::Local && a->var == &x)
+            {
+                if (cell.instance != nullptr)
+                {
+                    return refuse(x.name, "and whose invariant holds two instances over the local '" + x.name + "'");
+                }
+                cell.instance = li.instance;
+            }
+        }
+        if (cell.instance != nullptr && cell.instance->callee != nullptr && is_list_predicate(*cell.instance->callee))
+        {
+            return refuse(x.name, "and whose invariant holds a list instance of `owning` fields over the local '" +
+                                      x.name + "'");
+        }
+        if (cell.instance == nullptr)
+        {
+            return refuse(
+                x.name,
+                "and names the local '" + x.name +
+                    "', whose address is passed for a list held by reference, without an instance over it in its invariant (write the predicate over `" +
+                    x.name + "` there)");
+        }
+        out.cells.push_back(cell);
+    }
+    if (out.cells.size() > 1U)
+    {
+        return refuse(out.cells[1U].var->name, "and whose invariant holds instances over two cells, '" +
+                                                   out.cells[0U].var->name + "' and '" + out.cells[1U].var->name +
+                                                   "' (a loop carries one)");
+    }
+    // beside an instance over a cell at most one more, of the same predicate, over a pointer variable that is not address-taken
+    if (!out.cells.empty())
+    {
+        const Var& x {*out.cells.front().var};
+        bool fits {instances.size() <= 2U};
+        for (const LoopInstance& li : instances)
+        {
+            if (li.instance != out.cells.front().instance)
+            {
+                const Expr* a {li.instance->a};
+                fits = fits && li.instance->callee == out.cells.front().instance->callee && a != nullptr &&
+                       a->kind == Expr::Kind::Local && a->var != nullptr && !a->var->address_taken;
+            }
+        }
+        if (!fits)
+        {
+            return refuse(x.name, "and whose invariant holds, beside the instance over the local '" + x.name +
+                                      "', other than one more instance of the same predicate over a pointer variable");
+        }
+    }
+    // a `goto` out of the loop runs its scope's exit inside the loop, where a cell left in the frame has no permission
+    if (!jumps.empty())
+    {
+        for (const auto& vp : f.locals())
+        {
+            if (out.framed.count(vp->id) != 0U && around.count(vp->id) != 0U)
+            {
+                return refuse(vp->name, "with a `goto` to a label outside it, while the local '" + vp->name +
+                                            "' stays in the frame");
+            }
+        }
+    }
+    return out;
+}
+
 bool struct_has_owning_member(const StructType& st)
 {
     std::set<const StructType*> seen;

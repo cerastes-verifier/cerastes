@@ -1197,6 +1197,250 @@ class PoolTests(unittest.TestCase):
         self.assertEqual((status, [s for s in seen if s[0]]), (0, [(5, 6)]))
 
 
+class GuardedCheckTests(unittest.TestCase):
+    """Record 0074 item 17: a `check` whose getter is evaluated under a condition has its framing row under exactly that condition (`ghost_getter_units`, `unit_occurrences`, `ghost_framing_row`), over
+    `testdata/ghost_guard/` (emitted text).  Each test changes one thing."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "ghost_guard"
+
+    def load(self, name="shapes"):
+        return (self.DATA / f"{name}.vpr").read_text().split("\n"), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def lint(self, lines, map_text):
+        with mock.patch.object(lv, "TOKEN_CHECK", False):
+            return lv.lint_vpr("\n".join(lines), map_text, "t.vpr", "t.vpr.map")
+
+    def guarded_rows(self, lines):
+        """(index, condition, instance's argument) of each framing row under a condition."""
+        return [(i, m.group("g"), m.group("a")) for i, l in enumerate(lines) if (m := lm._GUARD_ROW.match(l)) is not None]
+
+    def test_the_fixtures_are_clean(self):
+        for name in ("shapes", "getter_check_false_alarm"):
+            with self.subTest(name=name):
+                self.assertEqual(self.lint(*self.load(name)), [])
+
+    def test_every_condition_has_its_row(self):
+        lines, map_text = self.load()
+        rows = self.guarded_rows(lines)
+        self.assertGreaterEqual(len(rows), 14)
+        for i, _g, _a in rows:
+            with self.subTest(line=i + 1):
+                m = lm.Mutant("x", i + 1, "dropped", drops={i + 1})
+                text, new_map = lm.apply(lines, map_text, m)
+                found = self.lint(text.split("\n"), new_map)
+                self.assertTrue(any("record 0074 item 17" in x for x in found), (lines[i], found))
+
+    def test_a_row_under_another_condition_frames_nothing(self):
+        lines, map_text = self.load()
+        i, g, a = self.guarded_rows(lines)[0]
+        for new in (f"(!{g})", "(true)", f"({g} && (v_k__0 == 0))"):
+            with self.subTest(new=new):
+                changed = list(lines)
+                changed[i] = changed[i].replace(f"assert {g} ==>", f"assert {new} ==>")
+                found = self.lint(changed, map_text)
+                self.assertTrue(any("under exactly the condition of the application" in x for x in found), (new, found))
+
+    def test_the_condition_of_each_evaluation(self):
+        unit = "((perm(P_n__1(h)) > none) ? pg_c__0(h) : 0)"
+        other = unit.replace("(h)", "(g)")
+        cases = {
+            f"a || ({unit} == 1)": [("h", {"!a"})],
+            f"a && ({unit} == 1)": [("h", {"a"})],
+            f"a ==> ({unit} == 1)": [("h", {"a"})],
+            f"a ? ({unit} == 1) : ({other} == 1)": [("h", {"a"}), ("g", {"!a"})],
+            f"a && (b || ({unit} == 1))": [("h", {"a", "!b"})],
+            f"({unit} == 0) || a": [("h", set())],
+            f"a || b || ({unit} == 1)": [("h", {"!(a||b)"})],
+            f"!(a && ({unit} == 1))": [("h", {"a"})],
+            f"a ==> (!(({unit} + {other}) < 0 || 9 < ({unit} + {other})))": [("h", {"a"}), ("g", {"a"}), ("h", {"a", "!(" + lv.canon_viper(f"({unit} + {other}) < 0") + ")"}),
+                                                                            ("g", {"a", "!(" + lv.canon_viper(f"({unit} + {other}) < 0") + ")"})],
+        }
+        for text, want in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual([(a, set(g)) for _p, a, g in lv.unit_occurrences(text)], want)
+        self.assertIsNone(lv.unit_occurrences("a || ("))
+
+    def test_only_a_check_has_a_row_under_a_condition(self):
+        lines, map_text = self.load()
+        i = next(i for i, l in enumerate(lines) if l.strip().startswith("assert ((") and "? pg_" in l and "||" in l)
+        unit_line = lines[i].strip()[len("assert "):]
+        changed = list(lines)
+        changed[i] = lines[i].replace("assert " + unit_line, "v_k__0 := " + unit_line)
+        self.assertTrue(any("record 0074 item 17" in x for x in self.lint(changed, map_text)))
+
+
+class RefLoopTests(unittest.TestCase):
+    """Record 0076 item 23 (M4.7 Part B1), a predicate loop over a list held by a local's address: `loop_cell`, `lint_loop_cell_rows` and `cell_read_view`, over `testdata/q76_refloops/` (the VIR
+    self-test's `ref_*` cases and three C programs, as emitted).  Each test changes one thing of an emitted file."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "q76_refloops"
+    CELL = "v_head__1.v_ptr_struct_0_node"  # the cell of the `ref_*` cases
+
+    def load(self, name):
+        return (self.DATA / f"{name}.vpr").read_text().split("\n"), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def lint(self, lines, map_text):
+        with mock.patch.object(lv, "TOKEN_CHECK", False):
+            return lv.lint_vpr("\n".join(lines), map_text, "t.vpr", "t.vpr.map")
+
+    def parts(self, lines):
+        """(the unit's index, the `while`'s, the `{`'s, the `}`'s) of the first loop of `lines` whose invariant holds a unit over a cell."""
+        unit = next(i for i, l in enumerate(lines) if l.strip().startswith("invariant acc(P_") and ".v_ptr_" in l.split(", write)")[0])
+        head = next(i for i in range(unit, 0, -1) if lines[i].strip().startswith("while ("))
+        opened = next(i for i in range(unit, len(lines)) if lines[i].strip() == "{")
+        close = next(i for i in range(opened, len(lines)) if lines[i] == "  }")
+        return unit, head, opened, close
+
+    def mutated(self, name, mutant):
+        lines, map_text = self.load(name)
+        text, new_map = lm.apply(lines, map_text, mutant)
+        return self.lint(text.split("\n"), new_map)
+
+    def refused(self, name, mutant, word="record 0076 item 23"):
+        found = self.mutated(name, mutant)
+        self.assertTrue(any(word in x for x in found), (name, mutant.desc, found))
+        return found
+
+    def row(self, lines, text, at_end):
+        """The 1-based line of the row `text` in the run before the loop over the cell (`at_end` false) or in the run that ends its body."""
+        _u, head, _o, close = self.parts(lines)
+        stop = close if at_end else head
+        return next(i + 1 for i in range(stop - 1, 0, -1) if lines[i].strip() == text)
+
+    def test_the_fixtures_are_clean(self):
+        names = sorted(f.stem for f in self.DATA.glob("*.vpr"))
+        self.assertGreaterEqual(len(names), 9)
+        for name in names:
+            with self.subTest(name=name):
+                self.assertEqual(self.lint(*self.load(name)), [])
+
+    def test_the_separation_row_is_required_at_both_places(self):
+        lines, _map = self.load("ref_local_push_loop")
+        c = self.CELL
+        sep = f"assert ({c} != null) ==> (lvloc(block_of({c})) != lvloc(block_of(v_head__1)))"
+        for at_end in (False, True):
+            n = self.row(lines, sep, at_end)
+            with self.subTest(at_end=at_end):
+                self.refused("ref_local_push_loop", lm.Mutant("x", n, "dropped", drops={n}), "`assert (v_head__1.v_ptr_struct_0_node != null) ==> (lvloc(")
+                for new in (f"assert ({c} != null) ==> (block_of({c}) != block_of(v_head__1))", f"assert ({c} != null) ==> (lvloc(block_of({c})) != lvloc(block_of({c})))"):
+                    self.refused("ref_local_push_loop", lm.Mutant("x", n, new, {n: "  " + new}))
+
+    def test_the_separation_row_stands_against_each_instance(self):
+        lines, _map = self.load("pred_addr_loop_filter")
+        out = "v_out__3.v_ptr_struct_0_node"
+        for v in ("v_cur__2", out):
+            for at_end in (False, True):
+                n = self.row(lines, f"assert ({v} != null) ==> (lvloc(block_of({v})) != lvloc(block_of(v_out__3)))", at_end)
+                with self.subTest(v=v, at_end=at_end):
+                    self.refused("pred_addr_loop_filter", lm.Mutant("x", n, "dropped", drops={n}), "the rows of the instances of this loop")
+
+    def test_the_framing_row_of_the_argument(self):
+        lines, _map = self.load("ref_local_push_loop")
+        for at_end in (False, True):
+            n = self.row(lines, f"assert perm({self.CELL}) > none", at_end)
+            with self.subTest(at_end=at_end):
+                self.refused("ref_local_push_loop", lm.Mutant("x", n, "dropped", drops={n}), "the framing row `assert perm(v_head__1.v_ptr_struct_0_node) > none`")
+                after = {n: lines[n], n + 1: lines[n + 1], n + 2: lines[n + 2], n + 3: lines[n - 1]}
+                self.refused("ref_local_push_loop", lm.Mutant("x", n, "moved after the instances' rows", after), "before every row that reads the cell")
+
+    def test_the_rows_are_permission_rows(self):
+        lines, map_text = self.load("ref_local_push_loop")
+        n = self.row(lines, f"assert perm({self.CELL}) > none", False)
+        message = next(e.split("\t")[6] for e in map_text.split("\n") if e.startswith(f"{n}\t"))
+        for k in (n, n + 1, n + 2):
+            self.refused("ref_local_push_loop", lm.Mutant("x", k, "internal", retags={k: ("internal", message)}), "with the category `permission`")
+
+    def test_the_unit_stands_after_the_lines_that_carry_the_cell(self):
+        lines, _map = self.load("ref_local_push_loop")
+        unit, head, _o, _c = self.parts(lines)
+        carry = next(i for i in range(head, unit) if f"acc({self.CELL}, " in lines[i])
+        self.refused("ref_local_push_loop", lm.Mutant("x", unit + 1, "exchanged", {carry + 1: lines[unit], unit + 1: lines[carry]}), "the units stand after the lines that carry the cell")
+
+    def test_the_loop_carries_the_cell(self):
+        lines, _map = self.load("ref_local_push_loop")
+        unit, head, opened, _c = self.parts(lines)
+        value = next(i for i in range(head, unit) if f"acc({self.CELL}, " in lines[i])
+        live = next(i for i in range(head, unit) if "acc(lvloc(block_of(v_head__1)).lv, " in lines[i])
+        kv = "kv_v_head__1__0"
+        snap = next(i for i in range(head) if lines[i].strip() == f"{kv} := perm({self.CELL})")
+        for mutant in (lm.Mutant("x", value + 1, "the value line dropped", drops={value + 1}), lm.Mutant("x", live + 1, "the liveness line dropped", drops={live + 1}),
+                       lm.Mutant("x", value + 1, "write", {value + 1: lines[value].replace(kv, "write")}),
+                       lm.Mutant("x", snap + 1, "another slot", {snap + 1: f"  {kv} := perm(v_head__1.d_ptr_struct_0_node)"}),
+                       lm.Mutant("x", value + 1, "another cell", {value + 1: lines[value].replace("v_head__1.", "v_head__0.")})):
+            with self.subTest(mutant=mutant.desc):
+                self.refused("ref_local_push_loop", mutant, "the loop does not carry the cell")
+
+    def test_one_instance_over_a_cell(self):
+        lines, _map = self.load("ref_local_push_loop")
+        unit, _h, _o, _c = self.parts(lines)
+        other = lines[unit].replace("v_head__1.", "v_head__0.")
+        self.refused("ref_local_push_loop", lm.Mutant("x", unit + 1, "a second cell", inserts=[(unit + 1, other, unit + 1)]), "a second instance over a cell")
+        two = [lines[unit].replace(self.CELL, v) for v in ("v_i__a", "v_j__b")]
+        self.refused("ref_local_push_loop", lm.Mutant("x", unit + 1, "three", inserts=[(unit + 1, two[0], unit + 1), (unit + 1, two[1], unit + 1)]), "at most one more instance")
+
+    def test_two_predicates_with_one_over_a_cell(self):
+        lines, map_text = self.load("pred_addr_loop_filter")
+        head = next(i for i, l in enumerate(lines) if l.startswith("predicate P_nodes__1("))
+        marks = [l.replace("P_nodes__1", "P_marks__9") for l in lines[head:head + 3]]
+        lines[head:head] = marks
+        unit = next(i for i, l in enumerate(lines) if l.strip().startswith("invariant acc(P_nodes__1(v_cur__2)"))
+        lines[unit] = lines[unit].replace("P_nodes__1", "P_marks__9")
+        found = self.lint(lines, None)
+        self.assertTrue(any("at most one more instance, of the same predicate" in x for x in found), found)
+
+    def test_the_cell_is_a_local_s_allocation_handed_out_by_address(self):
+        lines, _map = self.load("ref_local_push_loop")
+        _u, head, _o, _c = self.parts(lines)
+        alloc = next(i for i in range(head) if lines[i].strip() == "v_head__1 := alloc_ptr_struct_0_node()")
+        self.refused("ref_local_push_loop", lm.Mutant("x", alloc + 1, "a second assignment", inserts=[(alloc + 1, "  v_head__1 := null", 0)]), "`v_head__1` is assigned 2 times")
+        self.refused("ref_local_push_loop", lm.Mutant("x", alloc + 1, "no allocation", {alloc + 1: "  v_head__1 := null"}), "the cell of an address-taken local")
+        calls = {i + 1: l.replace("(v_head__1, ", "(v_head__0, ") for i, l in enumerate(lines) if re.match(r"\s*f_\w+\(v_head__1, ", l)}
+        self.assertTrue(calls)
+        self.refused("ref_local_push_loop", lm.Mutant("x", min(calls), "not handed out", calls), "is the argument of no call of a method with an instance over its place")
+
+    def test_the_exemption_is_the_cell_s_value(self):
+        lines, _map = self.load("ref_local_push_loop")
+        _u, _h, opened, close = self.parts(lines)
+        row = next(i for i in range(opened, close) if lines[i].strip().startswith("assert forperm x: Ref [P_"))
+        bound = next(i for i in range(opened, close) if lines[i].strip().startswith("assert perm(P_") and " <= write" in lines[i])
+        for i in (row, bound):
+            for stale in ("t__0", "v_head__0.v_ptr_struct_0_node"):
+                with self.subTest(line=lines[i].strip(), stale=stale):
+                    found = self.mutated("ref_local_push_loop", lm.Mutant("x", i + 1, stale, {i + 1: lines[i].replace(self.CELL, stale)}))
+                    self.assertTrue(any("invariant holds" in x for x in found), found)
+
+    def test_a_cell_s_value_is_exempted_by_no_end_row(self):
+        lines, _map = self.load("ref_local_push_loop")
+        _u, _h, _o, close = self.parts(lines)
+        end = next(i for i in range(close, len(lines)) if lines[i].strip().startswith("assert forperm x: Ref [P_"))
+        found = self.mutated("ref_local_push_loop", lm.Mutant("x", end + 1, "a cell", {end + 1: f"  assert forperm x: Ref [P_nodes__1(x)] :: x == {self.CELL}"}))
+        self.assertTrue(found, found)
+
+    def test_a_getter_over_the_cell(self):
+        lines, _map = self.load("pred_addr_loop_build")
+        unit, head, opened, _c = self.parts(lines)
+        app = next(i for i in range(unit, opened) if "pg_nodes_count" in lines[i] and lines[i].strip().startswith("invariant"))
+        x = re.search(r"invariant acc\(P_\w+\((\w+)\.", lines[unit]).group(1)
+        other = {app + 1: lines[app].replace(f"{x}.v_ptr", "v_head__1.v_ptr" if x == "v_head__0" else "v_head__0.v_ptr")}
+        found = self.mutated("pred_addr_loop_build", lm.Mutant("x", app + 1, "another cell", other))
+        self.assertTrue(any("pg_nodes_count" in x_ for x_ in found), found)
+        # the guarded read of record 0038 item 6 is the cell's value only under the loop's own snapshot
+        stale = {app + 1: lines[app].replace(f"kv_{x}__", "kd_" + x + "__")}
+        found = self.mutated("pred_addr_loop_build", lm.Mutant("x", app + 1, "another amount", stale))
+        self.assertTrue(any("pg_nodes_count" in x_ for x_ in found), found)
+        # and the unit is over the bare read, never over the guarded one
+        guarded = {unit + 1: lines[unit].replace(f"{x}.v_ptr_struct_0_node", f"((kv_{x}__0 > none) ? {x}.v_ptr_struct_0_node : null)")}
+        self.assertTrue(self.mutated("pred_addr_loop_build", lm.Mutant("x", unit + 1, "guarded unit", guarded)))
+
+    def test_no_getter_over_a_cell_is_a_loop_s_measure(self):
+        lines, _map = self.load("ref_local_push_loop")
+        unit, _h, opened, _c = self.parts(lines)
+        dec = next(i for i in range(unit, opened) if lines[i].strip().startswith("decreases"))
+        getter = next(m.group(1) for l in lines if (m := re.match(r"function (pg_\w+)\(", l)))
+        new = f"    decreases ({self.CELL} == {self.CELL}) ? {getter}({self.CELL}) : 0"
+        self.refused("ref_local_push_loop", lm.Mutant("x", dec + 1, "measure", {dec + 1: new}), "no measure of a loop")
+
+
 class InstanceListTests(unittest.TestCase):
     """Record 0076 item 22 (M4.7 Part L), `lint_instance_lists`, over `testdata/q76_pairs/` (the VIR self-test's cases of a clause list with two or more instances, as emitted): the rows at a
     call, at a return (a landing among them) and at a function's end are exactly the encoder's; each test changes one thing."""

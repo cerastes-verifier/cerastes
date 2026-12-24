@@ -497,6 +497,107 @@ class OffsetClassTests(unittest.TestCase):
         self.assertEqual(blind, 1, out.getvalue())
 
 
+class GuardRowClassTests(unittest.TestCase):
+    """The classes of a `check`'s framing row under a condition (record 0074 item 17; scripts/testdata/ghost_guard holds REAL emitted text): each class generates mutants on the rows under a condition
+    only, and the real lint refuses every one and a blind one does not."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "ghost_guard"
+    CLASSES = sorted(lm.GUARD_ROW_CLASSES)
+
+    def test_the_classes_generate_on_the_rows_under_a_condition_only(self):
+        self.assertEqual(self.CLASSES, ["guard-row-condition", "guard-row-dropped"])
+        lines = (self.DATA / "shapes.vpr").read_text().split("\n")
+        muts = lm.generate(lines, lm.GUARD_ROW_CLASSES, "contracts")
+        self.assertGreaterEqual(len([m for m in muts if m.cls == "guard-row-dropped"]), 14)
+        for m in muts:
+            n = m.line
+            self.assertIsNotNone(lm._GUARD_ROW.match(lines[n - 1]), lines[n - 1])
+        self.assertEqual(lm.generate(lines, lm.GUARD_ROW_CLASSES, "trusted"), [])
+        loop = (self.DATA.parent / "q76_refloops" / "pred_addr_loop_build.vpr").read_text().split("\n")
+        self.assertEqual(lm.generate(loop, lm.GUARD_ROW_CLASSES, "contracts"), [])
+
+    def test_the_real_lint_refuses_every_mutant_and_a_blind_one_does_not(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            corpus = Path(tmp) / "corpus"
+            corpus.mkdir()
+            for suffix in ("", ".map"):
+                (corpus / f"shapes.vpr{suffix}").write_text((self.DATA / f"shapes.vpr{suffix}").read_text())
+            classes = ",".join(self.CLASSES)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                real = lm.run(["--new", str(Path(__file__).resolve().parent), "--scope", "contracts", "--classes", classes, "--expect-refused", classes, str(corpus)])
+                accept = write_lint(Path(tmp), "accept", ACCEPT)
+                blind = lm.run(["--new", str(accept), "--scope", "contracts", "--classes", classes, "--expect-refused", classes, str(corpus)])
+        self.assertEqual(real, 0, out.getvalue())
+        self.assertEqual(blind, 1, out.getvalue())
+
+
+class RefClassTests(unittest.TestCase):
+    """Record 0076 item 23's classes (a predicate loop with an instance over a memory cell; scripts/testdata/q76_refloops holds REAL emitted text of the VIR self-test's `ref_*` cases and of three C
+    programs): each class generates mutants, on the loop and its rows only, and the real lint refuses every one and a blind one does not."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "q76_refloops"
+    CLASSES = sorted(lm.REF_CLASSES)
+
+    def muts(self, name, cls):
+        lines = (self.DATA / f"{name}.vpr").read_text().split("\n")
+        return lines, [m for m in lm.generate(lines, frozenset({cls}), "contracts", (self.DATA / f"{name}.vpr.map").read_text()) if m.cls == cls]
+
+    def test_the_classes_are_the_ten_of_item_23(self):
+        self.assertEqual(len(self.CLASSES), 10)
+        self.assertTrue(lm.REF_CLASSES <= set(lm.CLASSES))
+        self.assertFalse(lm.REF_CLASSES & (lm.PAIR_CLASSES | lm.PLACE_CLASSES | lm.WINDOW_CLASSES))
+
+    def test_each_class_generates_on_a_loop_over_a_cell_and_on_no_other_file(self):
+        # one local, one instance, one loop: two blocks (before the loop, at the back edge) of the framing, separation, held and liveness rows; two leak rows with two stale names each
+        want = {"ref-row-dropped": 8, "ref-sep-form": 6, "ref-row-other-cell": 8, "ref-frame-moved": 2, "ref-exempt-stale": 4, "ref-unit-early": 1, "ref-second-cell": 1, "ref-row-category": 8}
+        for cls, n in want.items():
+            with self.subTest(cls=cls):
+                self.assertEqual(len(self.muts("ref_local_push_loop", cls)[1]), n)
+        for cls in ("ref-carry", "ref-getter-other"):
+            with self.subTest(cls=cls):
+                self.assertTrue(self.muts("ref_local_push_loop", cls)[1])
+        for name, data in (("pair22_same_pointer", "q76_pairs"),):
+            lines = (self.DATA.parent / data / f"{name}.vpr").read_text().split("\n")
+            self.assertEqual(lm.generate(lines, lm.REF_CLASSES, "contracts"), [])
+        lines = (self.DATA / "ref_local_push_loop.vpr").read_text().split("\n")
+        self.assertEqual(lm.generate(lines, lm.REF_CLASSES, "trusted"), [])
+
+    def test_a_mutant_changes_only_what_its_class_says(self):
+        lines, drops = self.muts("ref_local_push_loop", "ref-row-dropped")
+        self.assertTrue(all(len(m.drops) == 1 and not m.edits and lines[min(m.drops) - 1].strip().startswith("assert ") for m in drops))
+        lines, others = self.muts("ref_local_push_loop", "ref-row-other-cell")
+        for m in others:
+            (n, text), = m.edits.items()
+            self.assertIn("v_head__1.v_ptr_struct_0_node", lines[n - 1])
+            self.assertNotIn("v_head__1.v_ptr_struct_0_node", text)
+        lines, getters = self.muts("ref_local_push_loop", "ref-getter-other")
+        for m in getters:
+            (n, _text), = m.edits.items()
+            self.assertIn("pg_", lines[n - 1])
+            self.assertTrue(lines[n - 1].strip().startswith("invariant "), lines[n - 1])
+        lines, early = self.muts("ref_local_push_loop", "ref-unit-early")
+        (m,) = early
+        (a, x), (b, y) = sorted(m.edits.items())
+        self.assertEqual((x, y), (lines[b - 1], lines[a - 1]))
+
+    def test_the_real_lint_refuses_every_mutant_and_a_blind_one_does_not(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            corpus = Path(tmp) / "corpus"
+            corpus.mkdir()
+            for name in ("ref_local_push_loop", "ref_local_push_loop_beside_holder", "pred_addr_loop_build", "pred_addr_loop_filter"):
+                for suffix in ("", ".map"):
+                    (corpus / f"{name}.vpr{suffix}").write_text((self.DATA / f"{name}.vpr{suffix}").read_text())
+            classes = ",".join(self.CLASSES)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                real = lm.run(["--new", str(Path(__file__).resolve().parent), "--scope", "contracts", "--classes", classes, "--expect-refused", classes, str(corpus)])
+                accept = write_lint(Path(tmp), "accept", ACCEPT)
+                blind = lm.run(["--new", str(accept), "--scope", "contracts", "--classes", classes, "--expect-refused", classes, str(corpus)])
+        self.assertEqual(real, 0, out.getvalue())
+        self.assertEqual(blind, 1, out.getvalue())
+
+
 class CallClassTests(unittest.TestCase):
     """Part C's call classes (record 0065 item 8, the CALLERS' text; scripts/testdata/part_c holds REAL emitted text of a call of `f(p, k, n)` with `owns_range(p + k, n)`,
     `e2c3b2_call_owns_ok`, and of two ranges with a separation row, `e2c3b2_sep_ranges_two_offsets_ok`): each class generates the mutants it says on the call's group and on

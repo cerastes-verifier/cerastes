@@ -1,8 +1,8 @@
-// expect: rejected cerastes-unsupported_statement @ L74
+// expect: error permission @ L81
 // mode: c23, c++20
-// twin: tests/memory/pred_addr_list.c
-// Pins: item 17 and 0070 item 11: a predicate loop, over another list, in a function with such a local
-// Pre-registered from record 0076 item 17 before Part N2's code; an outcome is a prediction
+// twin: tests/memory/pred_addr_loop_refold.c
+// Pins: the body unfolds `head` and does not fold it again
+// Pre-registered from record 0076 item 23 before Part B1's code; an outcome is a prediction
 #include <cerastes.h>
 #include <limits.h>
 #include <stdlib.h>
@@ -63,19 +63,45 @@ void dispose_ref(struct node **n)
   *n = NULL;
 }
 
-void drain(struct node *other)
-    CERASTES_REQUIRES(nodes(other))
+void touch(int k)
+    CERASTES_REQUIRES(0 <= k && k < 1000)
 {
   struct node *head = NULL;
   CERASTES_FOLD(nodes(head));
+  push(&head, 1);
+  int i = 0;
+  CERASTES_INVARIANT(nodes(head) && 0 <= i && i <= k)
+  CERASTES_DECREASES(k - i)
+  while (i < k) {
+    CERASTES_UNFOLD(nodes(head));
+    if (head != NULL) {
+      head->value = i;
+    }
+    ++i;
+  }  // <- here
   dispose_ref(&head);
-  CERASTES_INVARIANT(nodes(other))
-  CERASTES_DECREASES(nodes_count(other))
-  while (other != NULL) {  // <- here
-    CERASTES_UNFOLD(nodes(other));
-    struct node *next = other->next;
-    free(other);
-    other = next;
+}
+
+void again(int k)
+    CERASTES_REQUIRES(0 <= k && k < 1000)
+{
+  struct node *head = NULL;
+  CERASTES_FOLD(nodes(head));
+  int i = 0;
+  CERASTES_INVARIANT(nodes(head) && nodes_count(head) <= 1 && 0 <= i && i <= k)
+  CERASTES_DECREASES(k - i)
+  while (i < k) {
+    dispose_ref(&head);
+    CERASTES_FOLD(nodes(head));
+    push(&head, i);
+    ++i;
   }
-  CERASTES_UNFOLD(nodes(other));
+  dispose_ref(&head);
+}
+
+int main(void)
+{
+  touch(2);
+  again(2);
+  return 0;
 }

@@ -1,0 +1,36 @@
+// expect: verified
+//
+// The twin of loop_cell_separation_fail.vpr (record 0076 item 23): the list's head is in another block than the cell,
+// every row passes and the loop keeps the unit.
+field lv: Bool
+field v_ptr: Ref
+
+// the block of a pointer and the liveness cell of a block (record 0032); no axiom is needed here
+domain Block {
+  function block_of(r: Ref): Block
+  function lvloc(b: Block): Ref
+}
+
+// a C/C++ predicate that holds for null
+predicate P_nodes(p: Ref)
+
+// The rows of `push(&head, i)`'s loop, `invariant(nodes(head))`, over the cell `c` of a local `head` whose whole liveness cell this function holds
+method loop_over_cell(c: Ref)
+{
+  var i: Int
+  inhale acc(c.v_ptr, write) && acc(lvloc(block_of(c)).lv, write)
+  inhale acc(P_nodes(c.v_ptr), write)
+  assume c.v_ptr != null && lvloc(block_of(c.v_ptr)) != lvloc(block_of(c))
+  inhale acc(lvloc(block_of(c.v_ptr)).lv, write)
+  i := 0
+  assert perm(c.v_ptr) > none
+  assert (c.v_ptr != null) ==> (lvloc(block_of(c.v_ptr)) != lvloc(block_of(c)))
+  assert perm(P_nodes(c.v_ptr)) >= write
+  assert (c.v_ptr != null) ==> (perm(lvloc(block_of(c.v_ptr)).lv) == write)
+  while (i < 3)
+    invariant acc(c.v_ptr, write) && acc(lvloc(block_of(c)).lv, write)
+    invariant acc(P_nodes(c.v_ptr), write) && ((c.v_ptr != null) ==> acc(lvloc(block_of(c.v_ptr)).lv, write))
+  {
+    i := i + 1
+  }
+}

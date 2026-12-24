@@ -477,6 +477,13 @@ unless the predicate is nullable and the liveness row, then the pair rows `a != 
 No other held or pair row of the same values stands in that run.  Beside an instance over a place stands at most one more, of the same predicate of a user's (two places are those of two
 parameters), and a getter over that plain pointer may read the place's value in its guard.  The argument of an instance at a call has the shape a held row's has, and a place's cell the one of item 15.
 
+A predicate loop over a list held by reference (record 0076 item 23, M4.7 Part B1; `loop_cell`, `lint_loop_cell_rows`, `cell_read_view`).  A loop's `invariant` may hold one instance over the value
+`x.v_ptr_<T>` of a memory cell that the same loop's invariants carry, before the unit, each amount the snapshot of its own slot: the cell of an address-taken pointer local (`x := alloc_ptr_<T>()`, handed to a
+method with an instance over its place).  Beside it at most one instance of that predicate over a plain variable.  Before the loop and at the end of its body: the framing row `perm(x.f) > none` before every
+row that reads the cell, and the block of `instance_block_rows` with the cell's separation row against each instance, category `permission`.  The cell's value stands in the back edge's leak rows as a variable
+does (no end row exempts one).  A getter of the user's over the cell is written over the guarded read `(kv > none) ? x.f : null` of record 0038 item 6, which these rules read as `x.f`; no getter over a cell is
+a loop's measure.
+
 A comment is `//` to the end of the line.  The lexical gate (record 0067 item 15 (h)) refuses on the raw text any `\r`, any `/*` or `*/`, and a `"` or `@` on a
 line that does not start with `//` after spaces and tabs: the lint and Silicon then read the same comments.  Exit status: 0 clean, 1 problems, 2 usage error, or a file whose result did not arrive from its process.
 """
@@ -5668,6 +5675,8 @@ LOOP_LEAK_ROW_MESSAGE = "an iteration of this loop may end while it still owns a
 
 PRED_ID = r"PL?_[A-Za-z0-9_]+__[0-9]+"
 _IDENT = r"[A-Za-z_][A-Za-z0-9_]*"
+# the argument of a row of a predicate loop (record 0076 item 23): a variable, or the value `x.v_ptr_<T>` of a memory cell; a rule that reads an argument looks it up (a cell only where `loop_cell` accepted it)
+_ARG = rf"{_IDENT}(?:\.v_ptr_[A-Za-z0-9_]+)?"
 PRED_WORD_RE = re.compile(rf"(?<![\w$'])PL?_[A-Za-z0-9_]*__[0-9]+(?![\w$'])", re.A)
 PRED_HEAD_RE = re.compile(rf"^predicate (?P<name>{PRED_ID})\(p: Ref\)(?P<brace> \{{)?$", re.A)
 # the exemption of a user's predicate row over three to eight instances, as the printer nests it to the left: `((x == a) || (x == b)) || (x == c)`, `(((x == a) || (x == b)) || (x == c)) || (x == d)`, ...
@@ -5683,7 +5692,7 @@ def _left_nested_terms() -> str:
 
 _LEFT_NESTED_TERMS = _left_nested_terms()
 PRED_FORPERM_ROW_RE = re.compile(
-    rf"^\s*assert forperm x: Ref \[(?P<pred>{PRED_ID})\(x\)\] :: (?P<ex>false|x == {_IDENT}|{_LEFT_NESTED_TERMS}|\(x == {_IDENT}\)(?: \|\| \(x == {_IDENT}\))+|\(+x == null\)(?: \|\| \(x == {_IDENT}\)\))*(?: \|\| \(x == {_IDENT}\)))\s*$", re.A)
+    rf"^\s*assert forperm x: Ref \[(?P<pred>{PRED_ID})\(x\)\] :: (?P<ex>false|x == {_ARG}|{_LEFT_NESTED_TERMS}|\(x == {_ARG}\)(?: \|\| \(x == {_ARG}\))+|\(+x == null\)(?: \|\| \(x == {_IDENT}\)\))*(?: \|\| \(x == {_IDENT}\)))\s*$", re.A)
 PRED_FORPERM_BRACKET_RE = re.compile(rf"\bforperm x: Ref \[{PRED_ID}\(x\)\]", re.A)
 PRED_CLAUSE_RE = re.compile(r"^\s*(?P<kw>requires|ensures)\s+(?P<body>\S.*)$")
 # record 0071 item 14 (list predicate): the argument of a list instance is an identifier or a depth-1 link `loc(member(F, k), 0).v_ptr_struct_T` of an identifier (a loaded
@@ -5694,7 +5703,7 @@ PRED_ACC_RE = re.compile(rf"^acc\((?P<pred>{PRED_ID})\((?P<x>{_IDENT}|{_LINK1})\
 PRED_PERM_ROW_RE = re.compile(rf"^\s*assert perm\((?P<pred>{PRED_ID})\((?P<a>{_IDENT}|null|{_LINK1})\)\) >= write\s*$", re.A)
 # the pair of the later of two instances of one nullable user predicate in a loop's invariant, one assertion (record 0074 item 10, amended): the pair row `(a != b) || (a == null)` and the counted held row
 # `perm(P(b)) >= ((a == b) ? (2 * write) : write)`, `a` the earlier instance, both conjuncts exactly, `a` once more in the second disjunct and `b` in the equality
-PRED_PERM_COUNTED_ROW_RE = re.compile(rf"^\s*assert \(\((?P<a>{_IDENT}) != (?P<b>{_IDENT})\) \|\| \((?P=a) == null\)\) && \(perm\((?P<pred>{PRED_ID})\((?P=b)\)\) >= \(\((?P=a) == (?P=b)\) \? \(2 \* write\) : write\)\)\s*$", re.A)
+PRED_PERM_COUNTED_ROW_RE = re.compile(rf"^\s*assert \(\((?P<a>{_ARG}) != (?P<b>{_ARG})\) \|\| \((?P=a) == null\)\) && \(perm\((?P<pred>{PRED_ID})\((?P=b)\)\) >= \(\((?P=a) == (?P=b)\) \? \(2 \* write\) : write\)\)\s*$", re.A)
 # the framing row of a getter application (record 0069 item 8): the instance is held, at least in part
 PRED_PERM_NONE_ROW_RE = re.compile(rf"^\s*assert perm\((?P<pred>{PRED_ID})\((?P<a>{_IDENT})\)\) > none\s*$", re.A)
 # the two lines of a getter's Viper function that name a predicate (record 0069 items 8 and 12): its instance line `requires acc(P(x), wildcard)` (one per instance) and its body
@@ -5704,7 +5713,7 @@ PG_BODY_RE = re.compile(rf"^\s*unfolding acc\((?P<pred>{PRED_ID})\((?P<x>{_IDENT
 # the leak row of a nullable instance that an `ensures` hands back (record 0070 item 7, audit A finding 1): its units beyond one are a leak, `assert perm(P(a)) <= write`, before the `forperm` row of `P`
 # the leak row of a nullable instance, `perm(P(a)) <= write`; at the back edge of a loop that holds exactly two instances of `P` it is counted, `perm(P(a)) <= ((c == d) ? (2 * write) : write)` (`c`, `d` the two
 # instances in the invariant's order; record 0074 item 10): the groups `c` and `d` are None for the plain row
-PRED_PERM_LE_ROW_RE = re.compile(rf"^\s*assert perm\((?P<pred>{PRED_ID})\((?P<a>{_IDENT})\)\) <= (?:write|\(\((?P<c>{_IDENT}) == (?P<d>{_IDENT})\) \? \(2 \* write\) : write\))\s*$", re.A)
+PRED_PERM_LE_ROW_RE = re.compile(rf"^\s*assert perm\((?P<pred>{PRED_ID})\((?P<a>{_ARG})\)\) <= (?:write|\(\((?P<c>{_ARG}) == (?P<d>{_ARG})\) \? \(2 \* write\) : write\))\s*$", re.A)
 EMPTY_IF_RE = re.compile(r"^if \([^{}]*\) \{ \}$")
 PRED_FOLD_RE = re.compile(rf"^\s*(?P<kw>fold|unfold) acc\((?P<pred>{PRED_ID})\((?P<a>{_IDENT})\), write\)\s*$", re.A)
 # the `fold` of a fold on demand over a loaded leaf (record 0071 item 8): read only as the last line of such a block (`lint_list_blocks`)
@@ -6953,7 +6962,8 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
     def places(d: Decl) -> set[tuple[str, str]]:
         """(predicate, value) of each instance over a place whose rows may stand in `d` (record 0076 items 13 and 16)."""
         if d.line not in place_cache:
-            place_cache[d.line] = place_values(src, d, callees)
+            # (and the value of the cell of each loop that holds an instance over one, record 0076 item 23)
+            place_cache[d.line] = place_values(src, d, callees) | loop_cell_values(src, d, shapes, callees)
         return place_cache[d.line]
 
     clause_instances: dict[int, list[tuple[str, str]]] = {}
@@ -7149,14 +7159,15 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
                 add(lineno, f"`perm({pm.group('pred')}({pm.group('a')}))`: a declared predicate of a formal, a result, a local or `null` (record 0069 item 12), or of a list predicate a depth-1 link of one (record 0071 item 14)")
             continue
         cm2 = PRED_PERM_COUNTED_ROW_RE.match(code)
-        if cm2 is not None:
+        # (a row over the value of a cell is read only where a loop holds the instance over that cell, record 0076 item 23: any other stays under the name rule below)
+        if cm2 is not None and all("." not in v or (d is not None and (cm2.group("pred"), v) in loop_cell_values(src, d, shapes, callees)) for v in (cm2.group("a"), cm2.group("b"))):
             # record 0074 item 10: the counted held row; its place (the run of rows right before a `while` or ending its body, over the loop's two instances of the predicate) is `lint_predicate_loops`'s
             classified.add(lineno)
             if d is None or d.kind != "method" or not d.has_body or d.name.endswith("__wf"):
                 add(lineno, "the pair row with the counted held row `assert ((a != b) || (a == null)) && (perm(P(b)) >= ((a == b) ? (2 * write) : write))` stands in a method with a body that is not a `__wf` method (record 0074 item 10)")
             elif cm2.group("pred") not in declared or not shapes[cm2.group("pred")].nullable or is_list_pred(cm2.group("pred")):
                 add(lineno, f"the pair row with the counted held row is of a nullable predicate of a user's, not of `{cm2.group('pred')}` (record 0074 item 10)")
-            elif cm2.group("a") not in names(d)[1] or cm2.group("b") not in names(d)[1]:
+            elif any(v not in names(d)[1] and (cm2.group("pred"), v) not in loop_cell_values(src, d, shapes, callees) for v in (cm2.group("a"), cm2.group("b"))):
                 add(lineno, "the pair row with the counted held row is over two formals, results or locals of the method (record 0074 item 10)")
             if entries is not None:
                 es = by_line.get(lineno, [])
@@ -7164,12 +7175,12 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
                     add(lineno, "the map entry of the pair row with the counted held row is `assert.failed` with the category `permission` (record 0074 item 10)")
             continue
         gm = PRED_PERM_NONE_GUARDED_RE.match(code) if lineno not in owned else None  # (an owned line is the ghost framing row `ghost_framing_row` read)
-        if gm is not None:
+        if gm is not None and ("." not in gm.group("a") or (d is not None and (gm.group("pred"), gm.group("a")) in loop_cell_values(src, d, shapes, callees))):
             # the framing row of a getter application in a loop's invariant, under the prior of its clause (record 0070 item 10): `assert prior ==> (perm(P(a)) > none)`, `prior` a condition that reads no heap
             classified.add(lineno)
             if d is None or d.kind != "method" or not d.has_body or d.name.endswith("__wf"):
                 add(lineno, "`assert prior ==> (perm(P(a)) > none)` only as a statement of a method with a body that is not a `__wf` method (record 0070 item 10)")
-            elif gm.group("pred") not in declared or gm.group("a") not in names(d)[1]:
+            elif gm.group("pred") not in declared or (gm.group("a") not in names(d)[1] and (gm.group("pred"), gm.group("a")) not in loop_cell_values(src, d, shapes, callees)):
                 add(lineno, f"`perm({gm.group('pred')}({gm.group('a')})) > none`: a declared predicate of a formal, a result or a local (record 0070 item 10)")
             elif not _heap_free(_without_getter_applications(gm.group("g"))) or "==>" in gm.group("g") or PRED_WORD_RE.search(gm.group("g")):
                 add(lineno, "the prior of a framing row `assert prior ==> (perm(P(a)) > none)` is a condition that reads no heap and names no predicate (record 0070 item 10)")
@@ -7188,7 +7199,8 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
                         add(lineno, "the map entry of the framing row `assert perm(P(a)) > none` is `assert.failed` with the category `permission` (record 0069 item 12)")
             continue
         le = PRED_PERM_LE_ROW_RE.match(code)
-        if le is not None and d is not None and d.kind == "method" and d.has_body and not d.name.endswith("__wf"):
+        # (a leak row over the value of a cell is one of a predicate loop's back edge, which `lint_predicate_loops` judges: an end row never exempts or bounds a cell's value)
+        if le is not None and d is not None and d.kind == "method" and d.has_body and not d.name.endswith("__wf") and (lineno in judged_loop_rows or not any("." in (le.group(k) or "") for k in ("a", "c", "d"))):
             classified.add(lineno)
             le_rows.append(lineno)
             if entries is not None:
@@ -7214,7 +7226,7 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
                     add(lineno, f"the map entry of a `{fm.group('kw')}` line is `{fm.group('kw')}.failed` with the category `internal` (record 0069 item 12)")
             continue
         rm = PRED_FORPERM_ROW_RE.match(code)
-        if rm is not None and d is not None and d.kind == "method" and d.has_body and not d.name.endswith("__wf"):
+        if rm is not None and d is not None and d.kind == "method" and d.has_body and not d.name.endswith("__wf") and (lineno in judged_loop_rows or "." not in rm.group("ex")):
             classified.add(lineno)
             forperm_lines.add(lineno)
             if entries is not None:
@@ -7460,8 +7472,9 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
                 add(lineno, f"the `ensures` of this method hands back the instance over {missing[0]}, which has no snapshot `exm_P<n>__<m>` in the returns' rows: the leak row exempts it by its snapshot (record 0076 item 16)")
                 continue
             want |= set(snaps)
-        xs = set() if tail == "false" else set(re.findall(rf"x == ({_IDENT})", tail))
-        terms_ex = [] if tail == "false" else re.findall(rf"x == ({_IDENT})", tail)
+        # (a cell's value is read whole and is no formal, result or snapshot: an end row never exempts one, record 0076 item 23)
+        xs = set() if tail == "false" else set(re.findall(rf"x == ({_ARG})", tail))
+        terms_ex = [] if tail == "false" else re.findall(rf"x == ({_ARG})", tail)
         if len(terms_ex) != len(xs) or not xs <= names(d)[0] | set(snaps):
             add(lineno, f"the leak row through `{pred_r}` names {', '.join(sorted(xs - names(d)[0])) or pred_r}, which is no declared predicate or no formal or result of the method (an exemption names what the method hands back, never `x`)")
             continue
@@ -7743,7 +7756,7 @@ def lint_loop_row_presence(src: Source, decls: list[Decl], entries: list[MapEntr
 # or that holds an inner loop with a LIST instance in its invariant (`is_predicate_loop`).
 # ---------------------------------------------------------------------------
 
-PRED_PERM_NONE_GUARDED_RE = re.compile(rf"^\s*assert (?P<g>\S.*?) ==> \(perm\((?P<pred>{PRED_ID})\((?P<a>{_IDENT})\)\) > none\)\s*$", re.A)
+PRED_PERM_NONE_GUARDED_RE = re.compile(rf"^\s*assert (?P<g>\S.*?) ==> \(perm\((?P<pred>{PRED_ID})\((?P<a>{_ARG})\)\) > none\)\s*$", re.A)
 UNIT_LINE_ENTRY_IDS = ("invariant.not.established", "invariant.not.preserved")
 ACC_OR_PERM_RE = re.compile(r"(?<![\w$'.])acc\s*\(|(?<![\w$'])\.lv(?![\w$'])|(?<![\w$'])\.tok(?![\w$'])|(?<![\w$'])(?:perm|forperm)(?![\w$'])")
 
@@ -7775,8 +7788,10 @@ def unit_instances(rest: str, shapes: dict[str, PredShape]) -> list[tuple[str, s
         am = PRED_ACC_RE.match(c)
         if am is not None:
             insts.append((am.group("pred"), am.group("x")))
-    if not insts or any(p not in shapes or pred_arg_root(p, _x) != _x for p, _x in insts):
-        return None  # (a loop's unit is over a variable: a loaded leaf is a contract's, record 0071 item 4)
+        elif (cm := PRED_PLACE_ACC_RE.match(c)) is not None and not is_list_pred(cm.group("pred")):
+            insts.append((cm.group("pred"), f"{cm.group('cell')}.{cm.group('f')}"))  # record 0076 item 23: over the value of a cell, which `loop_cell` judges
+    if not insts or any(p not in shapes or (pred_arg_root(p, _x) != _x and LOOP_CELL_TERM_RE.match(_x) is None) for p, _x in insts):
+        return None  # (a loop's unit is over a variable or the value of a cell: a loaded leaf is a contract's, record 0071 item 4)
     want: list[str] = []
     for pred, x in insts:
         live = f"acc(lvloc(block_of({x})).lv, write)"
@@ -7994,6 +8009,9 @@ def measure_application_problem(src: Source, decls: list[Decl], funcs: dict[str,
                        for (pred, _x), a in zip(instances, inst_args)):
                 return "in a method's measure every instance argument is a bare formal of the method (record 0070 item 12)", None
         else:
+            # record 0076 item 23: a getter over the value of a cell is no measure of a loop (M8); the guard over another instance's pointer may name the cell's value (a disjunct only widens it)
+            if any(LOOP_CELL_TERM_RE.match(_strip_wrap(a.strip())) for a in inst_args):
+                return "a getter over the value of a cell is no measure of a loop (record 0076 item 23: M8)", None
             held = {(p, x) for p, x, _l in loop_units(src, owner, loop, shapes)}
         why = getter_guard_problem(parts[0], instances, inst_args, lambda pred, ptr: (pred, ptr) in held)
         if why is not None:
@@ -8004,6 +8022,192 @@ def measure_application_problem(src: Source, decls: list[Decl], funcs: dict[str,
             return "the guard of a measure's application names an instance of the method's `requires` or the loop's `invariant`, never `false` (record 0070 item 12)", None
         last = norm_viper(g)
     return None, last
+
+
+# ---------------------------------------------------------------------------
+# Record 0076 item 23: a predicate loop over a list held by reference.  A loop's invariant may hold one instance over the value `x.v_ptr_<T>` of a memory cell that the same loop carries: the cell of an
+# address-taken pointer local (B1: `x := alloc_ptr_<T>()`, passed somewhere as a place argument).  Positive identification: the cell, its carry lines, the two amounts they name, and the rows before the loop
+# and at its back edge.  Beside it at most one instance of the same predicate over a plain variable.
+# ---------------------------------------------------------------------------
+
+LOOP_CELL_TERM_RE = re.compile(rf"^(?P<x>{_IDENT})\.(?P<f>v_ptr_[A-Za-z0-9_]+)$", re.A)
+
+
+class LoopCell(NamedTuple):
+    """The instance over a cell of one loop: `term` is `x.f`."""
+
+    pred: str
+    x: str
+    f: str
+    term: str
+    line: int
+    read: str  # the guarded read of the cell's value that an ordinary invariant writes (record 0038 item 6)
+    cond: str  # its condition: what the framing row of such a read asserts
+
+
+def _assignments_of(src: Source, d: Decl, name: str) -> list[tuple[int, str]]:
+    """(line, right-hand side in `norm_viper`'s form) of every assignment of the variable `name` in the method `d`, a target of a call with several results among them."""
+    out: list[tuple[int, str]] = []
+    for n in range(d.body_line, d.end_line + 1):
+        code = src.code[n - 1]
+        for m in ASSIGNMENT_RE.finditer(code):
+            if m.group("n") == name:
+                out.append((n, norm_viper(_statement_rhs(code, m.end()))))
+        mt = re.match(rf"^\s*(?P<ts>{IDENT}(?:\s*,\s*{IDENT})+)\s*:=", code)
+        if mt is not None and name in (t.strip() for t in mt.group("ts").split(",")):
+            out.append((n, "<call>"))
+    return out
+
+
+def loop_cell(src: Source, d: Decl, loop: ViperLoop, shapes: dict[str, PredShape], units: list[tuple[str, str, int]],
+              callees: dict[str, dict[str, list[tuple[str, int, str]]]]) -> tuple[LoopCell | None, set[int], list[tuple[int, str]]]:
+    """(the cell of the loop's instance over a cell or None, the invariant lines that carry it, the problems as (line, text)).  None and no problem for a loop with no instance over a cell."""
+    over = [(p, x, n) for p, x, n in units if LOOP_CELL_TERM_RE.match(x)]
+    if not over:
+        return None, set(), []
+    pred, term, line = over[0]
+    tm = LOOP_CELL_TERM_RE.match(term)
+    x, f = tm.group("x"), tm.group("f")
+    what = f"the instance `{pred}({term})` of an invariant is over the value of a cell (record 0076 item 23)"
+    if len(over) > 1:
+        return None, set(), [(over[1][2], f"{what}: a second instance over a cell, `{over[1][0]}({over[1][1]})`: a loop's invariant holds at most one")]
+    if len(units) > 2 or len({p for p, _x, _n in units}) != 1:
+        return None, set(), [(line, f"{what}: beside it stands at most one more instance, of the same predicate: this loop holds {', '.join(f'`{p}({a})`' for p, a, _n in units)}")]
+    if (why := pred_pointee_problem(src, declarations(src), shapes, pred, f)) is not None:
+        return None, set(), [(line, f"{what}: the cell holds a pointer of another type: {why}")]
+    if x not in method_names(src, d)[1] or x in set(_formal_names(src, d)):
+        return None, set(), [(line, f"{what}: `{x}` is no local of the method that holds the address of a cell")]
+    assigned = _assignments_of(src, d, x)
+    if len(assigned) != 1 or assigned[0][0] >= loop.head:
+        return None, set(), [(line, f"{what}: `{x}` is assigned {len(assigned)} times, where the cell's address is one, assigned once before the loop: the allocation of a local's cell, or the copy of a parameter")]
+    rhs = assigned[0][1]
+    d_field = "d_" + f[2:]
+    if rhs != f"alloc_{f[2:]}()":
+        return None, set(), [(line, f"{what}: `{x}` is not the cell of an address-taken local (`{x} := alloc_{f[2:]}()`)")]
+    passed = any(idx < len(args) and args[idx] == x for _ln, name, args in place_call_sites(src, d, callees)[0] for _p, idx, _f in callees[name].get("requires", []))
+    if not passed:
+        return None, set(), [(line, f"{what}: the local's cell `{x}` is the argument of no call of a method with an instance over its place (record 0076 item 17)")]
+    partners = [(p, a) for p, a, _n in units if a != term]
+    if any(a == x or LOOP_CELL_TERM_RE.match(a) is not None or re.fullmatch(_IDENT, a) is None for _p, a in partners):
+        return None, set(), [(line, f"{what}: the second instance stands over a pointer variable that the loop holds, not over the cell's address")]
+
+    def amount(name: str, slot: str) -> bool:
+        """`name` is assigned once in the method, `perm` of `slot`, before the loop."""
+        got = _assignments_of(src, d, name)
+        return len(got) == 1 and got[0][0] < loop.head and got[0][1] == norm_viper(f"perm({slot})")
+
+    def find(pattern: str, template: Callable[[re.Match], str], slots: tuple[str, ...]) -> int | None:
+        """The line of the one invariant that is `template` with its captured amounts, each the snapshot of the slot of its place."""
+        hits = []
+        for n, rest in loop.invariants:
+            m = re.fullmatch(pattern, norm_viper(rest))
+            if m is not None and same_viper(rest, template(m)) and all(amount(m.group(k + 1), slot) for k, slot in enumerate(slots)):
+                hits.append(n)
+        return hits[0] if len(hits) == 1 else None
+
+    def lit(text: str) -> str:
+        """`text` in `norm_viper`'s form as a pattern, `@` an amount's name."""
+        return re.escape(norm_viper(text.replace("@", "AMOUNT__"))).replace("AMOUNT__", f"({_IDENT})")
+
+    lv = f"lvloc(block_of({x})).lv"
+    value = find(lit(f"(acc({x}.{f}, @) && acc({x}.{d_field}, @))"), lambda m: f"(acc({x}.{f}, {m.group(1)}) && acc({x}.{d_field}, {m.group(2)}))", (f"{x}.{f}", f"{x}.{d_field}"))
+    live = find(lit(f"acc({lv}, @)"), lambda m: f"acc({lv}, {m.group(1)})", (lv,))
+    if value is None or live is None:
+        return None, set(), [(line, f"{what}: the loop does not carry the cell: its invariant holds, once each, `(acc({x}.{f}, kv) && acc({x}.{d_field}, kd))` and `acc({lv}, kl)`, "
+                                    "each amount the snapshot of its own slot taken before the loop")]
+    carry = {value, live}
+    kv = next(m.group(1) for n, rest in loop.invariants if n == value and (m := re.search(rf",({_IDENT})\)&&", norm_viper(rest))) is not None)
+    if min(n for _p, _x, n in units) < max(carry):
+        return None, set(), [(line, f"{what}: the units stand after the lines that carry the cell (the cell's permission first: record 0076 item 23)")]
+    return LoopCell(pred, x, f, term, line, f"({kv} > none) ? {term} : null", f"{kv} > none"), carry, []
+
+
+_LOOP_CELLS_CACHE: dict[tuple[int, int], tuple[Source, list]] = {}
+
+
+def method_loop_cells(src: Source, d: Decl, shapes: dict[str, PredShape], callees: dict[str, dict[str, list[tuple[str, int, str]]]]) -> list[tuple[ViperLoop, LoopCell]]:
+    """The loops of the method `d` that `loop_cell` accepts, with their cells."""
+    hit = _LOOP_CELLS_CACHE.get((id(src), d.line))
+    if hit is not None and hit[0] is src:
+        return hit[1]
+    out: list[tuple[ViperLoop, LoopCell]] = []
+    if len(_LOOP_CELLS_CACHE) > 4096:
+        _LOOP_CELLS_CACHE.clear()
+    _LOOP_CELLS_CACHE[(id(src), d.line)] = (src, out)
+    if d.kind == "method" and d.has_body and not d.name.endswith("__wf"):
+        for lp in viper_loops(src, d, blank_ok=True):
+            cell = loop_cell(src, d, lp, shapes, loop_units(src, d, lp, shapes), callees)[0]
+            if cell is not None:
+                out.append((lp, cell))
+    return out
+
+
+def loop_cell_values(src: Source, d: Decl, shapes: dict[str, PredShape], callees: dict[str, dict[str, list[tuple[str, int, str]]]]) -> set[tuple[str, str]]:
+    """(predicate, value of the cell) of each accepted loop of `d`: the rows over that value may stand in `d`."""
+    return {(c.pred, c.term) for _lp, c in method_loop_cells(src, d, shapes, callees)}
+
+
+def cell_read_view(src: Source, decls: list[Decl]) -> Source:
+    """`src` with the guarded read of a loop's cell (`(kv > none) ? x.f : null` of a local's cell, `loop_cell`'s `read`) written `x.f` where the rules of predicates and getters read it: in the loop's own conjuncts that hold no permission and in the
+    framing rows before the loop and at the end of its body.  An ordinary invariant reads a cell under that guard (record 0038 item 6), so a getter of the user's over the cell is written over it, while the
+    unit, its rows and the leak rows' exemption are over the bare read (record 0076 item 23).  Its amounts are the looked-up ones of this loop's carry lines, and the framing row `perm(x.f) > none` of the argument
+    (`lint_loop_cell_rows`) is what makes the two one value.  The unit and the carry lines are never rewritten: a unit over the guarded read stays no unit."""
+    declared = {d.name for d in decls if d.kind == "predicate"}
+    if not declared:
+        return src
+    shapes = predicate_shapes(src, decls)
+    callees = place_callees(src, decls)
+    code = list(src.code)
+    for d in decls:
+        for lp, cell in method_loop_cells(src, d, shapes, callees):
+            bare = cell.read
+            call = re.compile(rf"(?<![\w$'])(?P<callee>{PRED_ID}|{PG_NAME})\({re.escape(bare)}\)")
+            lines = [n for n, rest in lp.invariants if not ACC_OR_PERM_RE.search(rest)] + loop_decreases_lines(src, d, lp)
+            lines += [n for run in (_run_back(src, lp.head - 1, d.body_line), _run_back(src, lp.close - 1, lp.open)) for n in run if code[n - 1].rstrip().endswith(("> none", "> none)", f"({cell.cond})"))]
+            for n in lines:
+                text = call.sub(lambda m: f"{m.group('callee')}({cell.term})", code[n - 1])
+                code[n - 1] = text.replace(f"({bare})", cell.term)
+    return Source(code, src.comments) if code != src.code else src
+
+
+def loop_cell_rows(shapes: dict[str, PredShape], units: list[tuple[str, str, int]], cell: LoopCell) -> tuple[list[Instance], list[str]]:
+    """The instances of the loop in the invariant's order and the block of their rows: the separation row of the cell against each, then per instance the held row (the counted row for the later of two),
+    `a != null` unless nullable and the liveness row, then the pair row (`instance_block_rows`, the lowering's `instance_rows` behind `place_separation_rows`)."""
+    items = [Instance(p, a, cell.x if a == cell.term else None, cell.f if a == cell.term else None) for p, a, _n in units]
+    return items, instance_block_rows(shapes, items, [a for _p, a, _n in units], [it.cell for it in items])
+
+
+def lint_loop_cell_rows(src: Source, d: Decl, loop: ViperLoop, shapes: dict[str, PredShape], units: list[tuple[str, str, int]], cell: LoopCell,
+                        by_line: dict[int, list[MapEntry]], entries: list[MapEntry] | None, add: Callable[[int, str], None]) -> None:
+    """Record 0076 item 23, "Rows": in the run of `assert` rows right before the `while` and in the run that ends the loop body, the block of `loop_cell_rows` once, no other held or pair row of
+    the same values, and before every row that reads the cell the framing row of the instance's argument; each row's map entry is `assert.failed` with the category `permission`."""
+    items, want = loop_cell_rows(shapes, units, cell)
+    terms = [a for _p, a, _n in units]
+    reads = re.compile(rf"(?<!perm\()(?<![\w$'.]){re.escape(cell.term)}(?![\w$'])")
+
+    def entry(n: int, what: str) -> None:
+        if entries is not None:
+            es = by_line.get(n, [])
+            if not es or any(e.error_id != "assert.failed" or e.category != "permission" for e in es):
+                add(n, f"the map entry of {what} is `assert.failed` with the category `permission` (record 0076 item 23)")
+
+    for where, at, run in (("before the `while`", loop.head, _run_back(src, loop.head - 1, d.body_line)), ("at the end of the loop body", loop.close, _run_back(src, loop.close - 1, loop.open))):
+        rows = [(n, src.code[n - 1].strip()[len("assert "):]) for n in reversed(run)]
+        found = [i for i in range(len(rows) - len(want) + 1) if all(same_viper(rows[i + k][1], w) for k, w in enumerate(want))]
+        if len(found) != 1:
+            best = max((next((k for k, w in enumerate(want) if i + k >= len(rows) or not same_viper(rows[i + k][1], w)), 0) for i in range(len(rows))), default=0)
+            add(at, f"the rows of the instances of this loop do not stand {where} once, as record 0076 item 23 writes them: `assert {_clip_text(want[best if not found else 0], 200)}` "
+                    f"is missing after {best} of the {len(want)} rows" if not found else f"the rows of the instances of this loop stand {len(found)} times {where}, once (record 0076 item 23)")
+            continue
+        start = found[0]
+        for n, _c in rows[start:start + len(want)]:
+            entry(n, "a row of the instances of a loop over a cell")
+        first = next((k for k, (_n, c) in enumerate(rows) if reads.search(c)), len(rows))
+        framing = [k for k, (_n, c) in enumerate(rows) if same_viper(c, f"perm({cell.term}) > none")]
+        if not framing or framing[0] > first:
+            add(at, f"the framing row `assert perm({cell.term}) > none` of the instance's argument stands {where}, before every row that reads the cell (record 0076 item 23)")
+        else:
+            entry(rows[framing[0]][0], "the framing row of the instance's argument")
 
 
 def lint_predicate_loops(src: Source, decls: list[Decl], entries: list[MapEntry] | None, add: Callable[[int, str], None], counted_lines: frozenset[int] = frozenset()) -> None:
@@ -8022,6 +8226,7 @@ def lint_predicate_loops(src: Source, decls: list[Decl], entries: list[MapEntry]
     shapes = predicate_shapes(src, decls)
     declared = sorted(shapes)
     funcs = {d.name: d for d in decls if d.kind == "function"}
+    callees = place_callees(src, decls)
     by_line: dict[int, list[MapEntry]] = {}
     for e in entries or []:
         by_line.setdefault(e.vpr_line, []).append(e)
@@ -8052,6 +8257,9 @@ def lint_predicate_loops(src: Source, decls: list[Decl], entries: list[MapEntry]
             units = loop_units(src, d, loop, shapes)
             unit_line_set = {n for _p, _x, n in units}
             pred_loop = is_predicate_loop(src, d, loop, shapes)
+            cell, carry, cell_why = loop_cell(src, d, loop, shapes, units, callees)  # record 0076 item 23
+            for n, why in cell_why:
+                add(n, why)
             # (U) the unit lines
             for n, rest in loop.invariants:
                 if not PRED_WORD_RE.search(rest):
@@ -8064,7 +8272,7 @@ def lint_predicate_loops(src: Source, decls: list[Decl], entries: list[MapEntry]
                            "predicate `acc(P(x), write) && ((x != null) ==> acc(lvloc(block_of(x)).lv, write))`, nothing else on the line (record 0070 items 3 and 10)")
                     continue
                 for pred, x in insts:
-                    if x not in locals_:
+                    if x not in locals_ and (cell is None or x != cell.term):
                         add(n, f"the instance `{pred}({x})` of an invariant is of `{x}`, which is no formal, result or local of the method (record 0070 item 10)")
                 if entries is not None:
                     es = by_line.get(n, [])
@@ -8080,8 +8288,8 @@ def lint_predicate_loops(src: Source, decls: list[Decl], entries: list[MapEntry]
             if units:
                 args = {x for _p, x, _n in units}
                 for n, rest in loop.invariants:
-                    if n in unit_line_set:
-                        continue
+                    if n in unit_line_set or n in carry:
+                        continue  # (the units, and the lines that carry the one cell of an instance over a cell: record 0076 item 23)
                     leaves = and_chain(rest)
                     for c in leaves if leaves is not None else [rest.strip()]:
                         if not ACC_OR_PERM_RE.search(c):
@@ -8110,10 +8318,13 @@ def lint_predicate_loops(src: Source, decls: list[Decl], entries: list[MapEntry]
                             add(n, f"the pair row with the counted held row of this loop is over its two instances of `{pred}` in the invariant's order, `({first} != {second}) || ({first} == null)` and `perm({pred}({second})) >= (({first} == {second}) ? (2 * write) : write)`, "
                                    f"not over `{cm_.group('a')}` and `{cm_.group('b')}` (record 0074 item 10)")
                     for n in run:
-                        pm_ = PRED_PERM_ROW_RE.match(src.code[n - 1])
-                        if pm_ is not None and pm_.group("pred") == pred and pm_.group("a") == second:
+                        pm_ = PRED_PERM_ROW_RE.match(src.code[n - 1]) or PRED_PLACE_PERM_ROW_RE.match(src.code[n - 1])
+                        if pm_ is not None and pm_.group("pred") == pred and pm_.group("a") == second and pm_.groupdict().get("op", ">= write") == ">= write":
                             add(n, f"the later instance of two instances of `{pred}` in a loop's invariant has the pair row with the counted held row (`({first} != {second}) || ({first} == null)` and `perm({pred}({second})) >= (({first} == {second}) ? (2 * write) : write)`) "
                                    f"in the run of `assert` rows {runname}, not the plain `perm({pred}({second})) >= write` (record 0074 item 10)")
+            # record 0076 item 23: the rows of an instance over a cell, before the loop and at its back edge
+            if cell is not None:
+                lint_loop_cell_rows(src, d, loop, shapes, units, cell, by_line, entries, add)
             # (L, T, X, E, PL) the back edge
             if not pred_loop:
                 continue
@@ -8168,7 +8379,7 @@ def lint_predicate_loops(src: Source, decls: list[Decl], entries: list[MapEntry]
                            f"({', '.join(sorted(want)) or 'none'}), once each, not {', '.join(list_terms) or 'none'} (record 0071 item 12)")
                     ex = "false"
                 if ex != "false":
-                    terms = re.findall(rf"x == ({_IDENT})", ex)
+                    terms = re.findall(rf"x == ({_ARG})", ex)
                     if set(terms) != want or len(terms) != len(want):
                         add(n, f"the exemption of the back-edge row through `{pred}` is `false` or `x == a` over exactly the instances of `{pred}` that this loop's invariant holds "
                                f"({', '.join(sorted(want)) or 'none'}), once each, not {', '.join(terms)} (record 0070 item 11, record 0067 item 15 (a) amended)")
@@ -8220,7 +8431,7 @@ def lint_predicate_loops(src: Source, decls: list[Decl], entries: list[MapEntry]
                 have: set[tuple[str, str]] = set()
                 for l in lines:
                     c = src.code[l - 1]
-                    fm = PRED_PERM_NONE_ROW_RE.match(c) or PRED_PERM_NONE_GUARDED_RE.match(c)
+                    fm = PRED_PERM_NONE_ROW_RE.match(c) or PRED_PERM_NONE_GUARDED_RE.match(c) or (place_none_row(c) if cell is not None else None)
                     if fm is not None:
                         have.add((fm.group("pred"), fm.group("a")))
                 return have
@@ -9988,7 +10199,9 @@ def lint_pg_applications(src: Source, decls: list[Decl], add: Callable[[int, str
                 # record 0076 item 22: beside an instance over a place the guard of an application over the plain pointer also reads the cell's value (and at a call, the value the caller's cell holds)
                 beside = {i.pred for m in (owner.name, *(name for _ln, name, _a in place_call_sites(src, owner, callees)[0])) for lk in ("requires", "ensures")
                           if len(lst := instance_list(src, methods[m], lk, shapes_here)) == 2 and any(i.cell is not None for i in lst) for i in lst}
-                ok = lambda pred, ptr: ptr in locals_ or ((pred, ptr) in here and (ptr in {_strip_wrap(a.strip()) for a in inst_args} or pred in beside))
+                # record 0076 item 23: in the rows of a loop with an instance over a cell, the guard over another instance's pointer may name the cell's value (a disjunct only widens the guard)
+                cells_here = loop_cell_values(src, owner, shapes_here, callees)
+                ok = lambda pred, ptr: ptr in locals_ or (pred, ptr) in cells_here or ((pred, ptr) in here and (ptr in {_strip_wrap(a.strip()) for a in inst_args} or pred in beside))
             else:
                 ok = lambda pred, ptr: (pred, ptr) in held
             why = getter_guard_problem(code[o + 1:q], instances, inst_args, ok, kw == "assert")
@@ -10015,6 +10228,15 @@ def lint_pg_applications(src: Source, decls: list[Decl], add: Callable[[int, str
                 while k >= 1 and (fm := PRED_PERM_NONE_ROW_RE.match(src.code[k - 1]) or place_none_row(src.code[k - 1]) or (PRED_PERM_NONE_GUARDED_RE.match(src.code[k - 1]) if in_prior else None)) is not None:
                     run.add((fm.group("pred"), fm.group("a")))
                     k -= 1
+                # record 0076 item 23: the framing row of a cell's read in a loop's conjunct, `prior ==> (kv > none)`, holds the earlier conjunct's getter in its prior and stands among the rows of the loop's instances,
+                # before the getter's own framing rows: an instance that any row above of the same run shows (held, counted or framing) frames it
+                if any(code.rstrip().endswith(f"==> ({c.cond})") for _lp, c in method_loop_cells(src, owner, shapes_here, callees)):
+                    for n_up in _run_back(src, lineno - 1, owner.body_line):
+                        up = src.code[n_up - 1]
+                        fm = (PRED_PERM_NONE_ROW_RE.match(up) or PRED_PERM_NONE_GUARDED_RE.match(up) or PRED_PLACE_PERM_ROW_RE.match(up) or PRED_PERM_ROW_RE.match(up)
+                              or PRED_PERM_COUNTED_ROW_RE.match(up))
+                        if fm is not None:
+                            run.add((fm.group("pred"), fm.groupdict().get("a") if "b" not in fm.groupdict() else fm.group("b")))
                 for (pred, _x), a in zip(instances, inst_args):
                     if (pred, _strip_wrap(a.strip())) not in run:
                         add(lineno, f"{where}: the framing row `assert perm({pred}({a.strip()})) > none` stands immediately before it (after the instance rows, before the clause's own row)")
@@ -20808,13 +21030,98 @@ def ghost_pf_rows_problems(src: Source, lineno: int, rhs: str, pfs: dict[str, Pf
     return out
 
 
+def _canon_tree(text: str):
+    """The tree of the expression `text`, or None when it is none."""
+    try:
+        p = _CanonParser(_canon_tokens(text))
+        tree = p.expr()
+        return tree if p.i == len(p.t) else None
+    except ValueError:
+        return None
+
+
+def _tree_conjuncts(node) -> list[str]:
+    return [c for part in node[1:] for c in _tree_conjuncts(part)] if node[0] == "and" else [_canon_print(node)]
+
+
+def guard_conjuncts(text: str) -> frozenset[str] | None:
+    """The conjuncts of the guard `text`, each in canonical form, or None when it is no expression."""
+    tree = _canon_tree(text)
+    return None if tree is None else frozenset(_tree_conjuncts(tree))
+
+
+UNIT_INSTANCE_RE = re.compile(rf"^perm\((?P<pred>{PRED_ID})\((?P<a>{_IDENT})\)\)>none$")
+
+
+def unit_occurrences(text: str) -> list[tuple[str, str, frozenset[str]]] | None:
+    """(predicate, argument, condition) of each instance of each getter unit `(perm(P(a)) > none) ? pg(..) : d` in the expression `text`, from left to right.  The condition is the conjuncts under which Viper
+    evaluates the unit: the left side of an `==>` above it, the operands before it in an `&&`, the negation of the operands before it in an `||`, the condition of a `?:` above it (negated in the else branch).
+    None when the text is no expression (the caller then accepts no guarded row: fail closed)."""
+    tree = _canon_tree(text)
+    if tree is None:
+        return None
+    out: list[tuple[str, str, frozenset[str]]] = []
+
+    def walk(node, guards: tuple) -> None:
+        kind = node[0]
+        if kind == "ite" and node[2][0] == "call" and node[2][1].startswith("pg_"):
+            condition = frozenset(c for g in guards for c in _tree_conjuncts(g))
+            for c in _tree_conjuncts(node[1]):
+                if (um := UNIT_INSTANCE_RE.match(c)) is not None:
+                    out.append((um.group("pred"), um.group("a"), condition))
+        elif kind == "and":
+            for k, part in enumerate(node[1:]):
+                walk(part, guards + tuple(node[1:1 + k]))
+        elif kind == "or":
+            for k, part in enumerate(node[1:]):
+                before = node[1:1 + k]
+                walk(part, guards + ((("unary", "!", before[0] if len(before) == 1 else ("or", *before)),) if before else ()))
+        elif kind == "implies":
+            walk(node[1], guards)
+            walk(node[2], guards + (node[1],))
+        elif kind == "ite":
+            walk(node[1], guards)
+            walk(node[2], guards + (node[1],))
+            walk(node[3], guards + (("unary", "!", node[1]),))
+        elif kind == "quant":
+            walk(node[4], guards)
+        elif kind == "call":
+            for part in node[2:]:
+                walk(part, guards)
+        elif kind == "field":
+            walk(node[1], guards)
+        elif kind == "unary":
+            walk(node[2], guards)
+        elif kind in ("rel", "add", "mul"):
+            walk(node[2], guards)
+            walk(node[3], guards)
+        elif kind == "iff":
+            walk(node[1], guards)
+            walk(node[2], guards)
+
+    walk(tree, ())
+    return out
+
+
+def owed_below(src: Source, lineno: int, pred: str, a: str, condition: frozenset[str]) -> bool:
+    """Whether a line of the run of `assert` lines below line `lineno` evaluates a getter unit of `(pred, a)` under exactly `condition`: the framing row on line `lineno` is that unit's."""
+    k = lineno + 1
+    while k <= len(src.code) and GHOST_ASSERT_RE.match(src.code[k - 1]) is not None:
+        expr = src.code[k - 1].strip()[len("assert "):]
+        if (pred, a, condition) in (unit_occurrences(expr) or []):
+            return True
+        k += 1
+    return False
+
+
 def ghost_getter_units(src: Source, funcs: dict[str, Decl], d: Decl, lineno: int, code: str, mixed_ok: bool = False,
                        instances_out: dict[str, frozenset[tuple[str, str]]] | None = None) -> tuple[str, dict[str, str], list[str]] | None:
     """The getter applications of the line `code` of a method's body as `(perm(P(a)) > none) ? pg(a) : d` units (record 0074 item 17), or None when the line holds no application of a `pg_` function
     whose guard starts with `perm(` (a line that already holds the word `__U<digits>` is refused first, whatever else it holds: that name is the placeholder's, the encoder never writes it) (the lines of the equality guard are `lint_pg_applications`').  Returns (the line with each unit replaced by a placeholder `__U<k>`, {placeholder: kind}, the problems):
     the application is a `pg_<name>__<id>` function of the file; the guard is one `perm(P(a)) > none` per instance of the getter (joined by `&&`, in the getter's order), `P` the getter's predicate and `a`
     the identifier that the application passes for the instance's formal; every argument is an identifier of the method; the default is the result type's; and for each instance the run of `assert` lines
-    right above the line holds the held row `assert perm(P(a)) > none`.  `instances_out`, when given, receives for each placeholder the instances (predicate, argument) its unit reads."""
+    right above the line holds the held row `assert perm(P(a)) > none`, or, on an `assert` line whose unit is evaluated under a condition (a `check` with a getter under `||`, `&&` or `?:`), the row
+    `assert G ==> (perm(P(a)) > none)` with `G` exactly that condition (`evaluation_guards`).  `instances_out`, when given, receives for each placeholder the instances (predicate, argument) its unit reads."""
     problems: list[str] = []
     placeholders = [m.group(0) for m in UNIT_PLACEHOLDER_RE.finditer(code)]
     if placeholders:
@@ -20855,6 +21162,8 @@ def ghost_getter_units(src: Source, funcs: dict[str, Decl], d: Decl, lineno: int
     out = code
     units: dict[str, str] = {}
     spans = []
+    owed: list[tuple[str, str, str]] = []  # (predicate, argument, `where`): an instance of a unit with no unguarded row above
+    under: set[tuple[str, str, frozenset[str]]] = set()  # the guarded rows of the run above
     for k, (m, gs, gtext) in enumerate(guarded):
         name = m.group("name")
         getter = funcs.get(name)
@@ -20890,17 +21199,29 @@ def ghost_getter_units(src: Source, funcs: dict[str, Decl], d: Decl, lineno: int
         while k2 >= 1 and GHOST_ASSERT_RE.match(src.code[k2 - 1]) is not None:
             if (fm := PRED_PERM_NONE_ROW_RE.match(src.code[k2 - 1])) is not None:
                 run.add((fm.group("pred"), fm.group("a")))
+            elif (fm := PRED_PERM_NONE_GUARDED_RE.match(src.code[k2 - 1])) is not None and (g := guard_conjuncts(fm.group("g"))) is not None:
+                under.add((fm.group("pred"), fm.group("a"), g))
             k2 -= 1
-        for (pred, _x), a in zip(instances, inst_args):
-            if (pred, a) not in run:
-                problems.append(f"{where}: the held row `assert perm({pred}({a})) > none` stands in the run of `assert` lines right above the statement")
         ph = f"__U{k}"
+        owed += [(pred, a, where) for (pred, _x), a in zip(instances, inst_args) if (pred, a) not in run]
         units[ph] = kind
         if instances_out is not None:
             instances_out[ph] = frozenset((pred, a) for (pred, _x), a in zip(instances, inst_args))
         spans.append((gs, end + 1 + dm.end(), ph))
     for a, b, ph in reversed(spans):
         out = out[:a] + ph + out[b:]
+    if owed:
+        # only a `check`'s rows are guarded (an assignment and a lemma's call keep the unguarded row).  The condition of each evaluation is read from the line; a row covers an evaluation whose condition holds
+        # the row's, and the row's own condition is exactly that of one evaluation of the instance on the line (the overflow row of a sum evaluates an application again under more conditions)
+        am = re.match(r"^\s*assert\s+(?P<e>.*)$", code)
+        occurrences = None if am is None else unit_occurrences(am.group("e"))
+        for pred, a, where in dict.fromkeys(owed):
+            mine = [g for p, x, g in occurrences or [] if (p, x) == (pred, a)]
+            rows = [g for p, x, g in under if (p, x) == (pred, a) and g in mine]
+            bare = [g for g in mine if not any(r <= g for r in rows)]
+            if not mine or bare:
+                under_it = f", or under exactly the condition of the application, `assert G ==> (perm({pred}({a})) > none)`" if any(bare) else ""
+                problems.append(f"{where}: the held row `assert perm({pred}({a})) > none` stands in the run of `assert` lines right above the statement{under_it}")
     return out, units, problems
 
 
@@ -20920,8 +21241,11 @@ def ghost_framing_row(src: Source, funcs: dict[str, Decl], d: Decl, n: int, code
     body, units, why = found
     problems = list(why)
     where = "the framing row `assert PRIOR ==> (perm(P(a)) > none)` of a ghost statement or a `check` (record 0074 item 17)"
-    if (fm.group("pred"), fm.group("a")) not in {inst for ph in units for inst in held.get(ph, ())}:
-        problems.append(f"{where}: its conclusion `perm({fm.group('pred')}({fm.group('a')})) > none` is of an instance that a guarded getter unit of its prior reads")
+    condition = guard_conjuncts(prior)
+    if ((fm.group("pred"), fm.group("a")) not in {inst for ph in units for inst in held.get(ph, ())}
+            and (condition is None or not owed_below(src, n, fm.group("pred"), fm.group("a"), condition))):
+        problems.append(f"{where}: its conclusion `perm({fm.group('pred')}({fm.group('a')})) > none` is of an instance that a guarded getter unit of its prior reads, or of one that a unit below in the run "
+                        "of `assert` lines evaluates under exactly the prior")
     # (a getter application that is no unit leaves the line to the older rules: `ghost_getter_units` returns None for it, so a `pg_` word is left in `body` never; the word is refused all the same)
     residue = r"(?<![\w$'])(?:perm|pg_[\w$']*)\s*[(\s]|(?<![\w$'])(?:old|forperm|unfolding|acc|wildcard)(?![\w$'])"
     if re.search(residue, body) is not None or PRED_WORD_RE.search(body) is not None or "==>" in body or not _heap_free(body):
@@ -23928,6 +24252,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     entries_for_ghosts = parse_map(map_text, "")[0] if map_text is not None else None
     ghost_lines, ghost_pf_lines, ghost_views = lint_ghost_locals(src, decls, entries_for_ghosts, add)
     view_src = Source([ghost_views.get(k, c) for k, c in enumerate(src.code, start=1)], src.comments) if ghost_views else src
+    view_src = cell_read_view(view_src, decls)  # record 0076 item 23: a getter's guarded read of a loop's cell is the cell's value
     lint_pf_applications(src, decls, add, ghost_pf_lines)
     lint_pg_applications(view_src, decls, add, ghost_lines)
     lint_getters(src, decls, add)
@@ -23984,7 +24309,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     instance_measure_lines: set[int] = set()
     counted_lines = lint_instance_lists(src, decls, entries_for_predicates, add)  # record 0076 item 22: the counted rows it accepted; no other rule accepts one outside a loop
     predicate_lines = lint_predicates(view_src, decls, entries_for_predicates, add, ghost_lines, instance_measure_lines, counted_lines)
-    lint_predicate_loops(src, decls, entries_for_predicates, add, counted_lines)
+    lint_predicate_loops(cell_read_view(src, decls), decls, entries_for_predicates, add, counted_lines)
     lint_list_snapshots(src, decls, add)
     lint_place_lists(src, decls, add)
     lint_place_rows(src, decls, entries_for_predicates, add)

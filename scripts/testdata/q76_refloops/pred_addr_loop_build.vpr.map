@@ -1,0 +1,370 @@
+38	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	17	19	internal check: well-formedness of the contract of `nodes_count`
+39	postcondition.violated	postcondition	tests/memory/pred_addr_loop_build.c	22	3	`nodes_count` may return a value that its postcondition does not allow	tests/memory/pred_addr_loop_build.c:19:this is the postcondition
+39	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	17	19	internal check: well-formedness of the contract of `nodes_count`
+40	termination.failed	termination	tests/memory/pred_addr_loop_build.c	22	3	the measure of `nodes_count` may not decrease at a recursive call, or may not be bounded below by zero
+43	termination.failed	termination	tests/memory/pred_addr_loop_build.c	22	70	the measure of `nodes_count` may not decrease at this call, or may not be bounded below by zero	tests/memory/pred_addr_loop_build.c:20:this is the measure
+48	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	68	16	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct node*` whose address is taken
+48	postcondition.violated	internal	tests/memory/pred_addr_loop_build.c	68	16	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct node*` whose address is taken
+49	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	68	16	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct node*` whose address is taken
+49	postcondition.violated	internal	tests/memory/pred_addr_loop_build.c	68	16	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct node*` whose address is taken
+54	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	30	6	internal check: well-formedness of the contract of `push`
+55	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	30	6	internal check: well-formedness of the contract of `push`
+56	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	30	6	internal check: well-formedness of the contract of `push`
+57	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	31	5	internal check: well-formedness of the contract of `push`
+58	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	32	5	internal check: well-formedness of the contract of `push`
+58	postcondition.violated	internal	tests/memory/pred_addr_loop_build.c	32	5	internal check: Silicon's own check of the postcondition of `push`
+72	call.precondition	internal	tests/memory/pred_addr_loop_build.c	34	44	internal check: Silicon's own check of the precondition of `malloc`
+73	assert.failed	lifetime	tests/memory/pred_addr_loop_build.c	34	44	uses the pointer after the object it points to may have ended
+75	assert.failed	lifetime	tests/memory/pred_addr_loop_build.c	35	7	uses `node` after the object it points to may have ended
+77	call.precondition	internal	tests/memory/pred_addr_loop_build.c	36	10	internal check: Silicon's own check of the precondition of `abort`
+79	assert.failed	null-dereference	tests/memory/pred_addr_loop_build.c	38	24	dereferences `n`, which may be null
+80	assert.failed	permission	tests/memory/pred_addr_loop_build.c	38	24	reads `*n` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+81	assert.failed	uninitialized	tests/memory/pred_addr_loop_build.c	38	24	`*n` may be read here before it is given a value
+83	assert.failed	lifetime	tests/memory/pred_addr_loop_build.c	38	24	uses `*n` after the object it points to may have ended
+85	assert.failed	null-dereference	tests/memory/pred_addr_loop_build.c	39	14	dereferences `node`, which may be null
+86	assert.failed	lifetime	tests/memory/pred_addr_loop_build.c	39	16	uses `first` after the object it points to may have ended
+88	assert.failed	permission	tests/memory/pred_addr_loop_build.c	39	14	writes `node->next` without owning it: the object it points to may have ended, or `node` may be one past the end of its object
+91	assert.failed	null-dereference	tests/memory/pred_addr_loop_build.c	40	15	dereferences `node`, which may be null
+93	assert.failed	permission	tests/memory/pred_addr_loop_build.c	40	15	writes `node->value` without owning it: the object it points to may have ended, or `node` may be one past the end of its object
+96	assert.failed	internal	tests/memory/pred_addr_loop_build.c	41	29	folds `nodes(node)`, which needs to own the whole allocation `node` points to, without owning it
+97	assert.failed	permission	tests/memory/pred_addr_loop_build.c	41	29	folds `nodes(node)`, which needs to own the whole allocation `node` points to, without owning it
+98	assert.failed	permission	tests/memory/pred_addr_loop_build.c	41	29	folds `nodes(node)`, which needs to own the whole allocation `node` points to, without owning it
+99	assert.failed	internal	tests/memory/pred_addr_loop_build.c	41	29	the liveness cell of a block is at slot -2
+100	assert.failed	internal	tests/memory/pred_addr_loop_build.c	41	29	the lengths of a block
+101	assert.failed	permission	tests/memory/pred_addr_loop_build.c	41	29	folds `nodes(node)`, which needs to own the whole allocation `node` points to, without owning it
+102	assert.failed	uninitialized	tests/memory/pred_addr_loop_build.c	41	29	folds `nodes(node)`, which needs `node->next` to have a value; it may not have one here
+103	assert.failed	internal	tests/memory/pred_addr_loop_build.c	41	29	the range of the value under its flag
+104	assert.failed	permission	tests/memory/pred_addr_loop_build.c	41	29	folds `nodes(node)`, which needs to own the whole allocation `node` points to, without owning it
+105	assert.failed	uninitialized	tests/memory/pred_addr_loop_build.c	41	29	folds `nodes(node)`, which needs `node->value` to have a value; it may not have one here
+106	assert.failed	internal	tests/memory/pred_addr_loop_build.c	41	29	the range of the value under its flag
+107	assert.failed	permission	tests/memory/pred_addr_loop_build.c	41	29	folds `nodes(node)` without holding `nodes(node->next)`
+108	assert.failed	permission	tests/memory/pred_addr_loop_build.c	41	29	folds `nodes(node)`, which needs `nodes(node->next)`, but this function does not hold the whole liveness cell of its allocation
+109	assert.failed	fold	tests/memory/pred_addr_loop_build.c	41	29	folds `nodes(node)` while `nodes_count(node->next) < 2147483647` may not hold	tests/memory/pred_addr_loop_build.c:27:this is a value clause of `nodes`
+110	fold.failed	internal	tests/memory/pred_addr_loop_build.c	41	29	internal check: Viper's own fold of `nodes(node)`
+111	assert.failed	lifetime	tests/memory/pred_addr_loop_build.c	42	8	uses `node` after the object it points to may have ended
+112	assert.failed	null-dereference	tests/memory/pred_addr_loop_build.c	42	6	dereferences `n`, which may be null
+113	assert.failed	permission	tests/memory/pred_addr_loop_build.c	42	6	writes `*n` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+116	assert.failed	permission	tests/memory/pred_addr_loop_build.c	43	1	returns without owning `*n`, which its contract promises	tests/memory/pred_addr_loop_build.c:32:this is the postcondition
+117	assert.failed	internal	tests/memory/pred_addr_loop_build.c	43	1	internal check: WF of a pointer parameter
+118	assert.failed	internal	tests/memory/pred_addr_loop_build.c	43	1	internal check: a pointer parameter points into its block
+119	assert.failed	permission	tests/memory/pred_addr_loop_build.c	43	1	returns without owning `*n`, which its contract promises	tests/memory/pred_addr_loop_build.c:32:this is the postcondition
+120	assert.failed	permission	tests/memory/pred_addr_loop_build.c	43	1	returns without owning `*n`, which its contract promises	tests/memory/pred_addr_loop_build.c:32:this is the postcondition
+121	assert.failed	permission	tests/memory/pred_addr_loop_build.c	43	1	returns without owning `*n`, which its contract promises	tests/memory/pred_addr_loop_build.c:32:this is the postcondition
+122	assert.failed	permission	tests/memory/pred_addr_loop_build.c	43	1	returns without owning `*n`, which its contract promises	tests/memory/pred_addr_loop_build.c:32:this is the postcondition
+123	assert.failed	permission	tests/memory/pred_addr_loop_build.c	43	1	returns without owning `*n`, which its contract promises	tests/memory/pred_addr_loop_build.c:32:this is the postcondition
+124	assert.failed	permission	tests/memory/pred_addr_loop_build.c	43	1	promises `nodes(*n)` on return, but `*n` may point to the object that holds it, or `nodes(*n)` is not held here	tests/memory/pred_addr_loop_build.c:32:this is the postcondition
+125	assert.failed	permission	tests/memory/pred_addr_loop_build.c	43	1	promises `nodes(*n)` on return, but this function does not hold it	tests/memory/pred_addr_loop_build.c:32:this is the postcondition
+126	assert.failed	permission	tests/memory/pred_addr_loop_build.c	43	1	promises `nodes(*n)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/pred_addr_loop_build.c:32:this is the postcondition
+128	assert.failed	permission	tests/memory/pred_addr_loop_build.c	43	1	the `ensures` of `push` calls `nodes_count(...)` without holding `nodes(*n)`	tests/memory/pred_addr_loop_build.c:32:this is the postcondition
+129	assert.failed	postcondition	tests/memory/pred_addr_loop_build.c	43	1	the postcondition of `push` may not hold	tests/memory/pred_addr_loop_build.c:32:this is the postcondition
+131	assert.failed	leak	tests/memory/pred_addr_loop_build.c	43	1	`push` may return while it still owns an allocation that its `ensures` does not hand back
+132	assert.failed	leak	tests/memory/pred_addr_loop_build.c	43	1	`push` may return while it still holds a second `nodes` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)
+133	assert.failed	leak	tests/memory/pred_addr_loop_build.c	43	1	`push` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+138	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	45	6	internal check: well-formedness of the contract of `nodes_dispose`
+139	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	46	5	internal check: well-formedness of the contract of `nodes_dispose`
+140	termination.failed	termination	tests/memory/pred_addr_loop_build.c	47	5	the measure of `nodes_dispose` may not decrease at a recursive call, or may not be bounded below by zero
+146	assert.failed	permission	tests/memory/pred_addr_loop_build.c	49	28	unfolds `nodes(n)`, which this function does not hold
+147	unfold.failed	internal	tests/memory/pred_addr_loop_build.c	49	28	internal check: Viper's own unfold of `nodes(n)`
+148	assert.failed	lifetime	tests/memory/pred_addr_loop_build.c	50	7	uses `n` after the object it points to may have ended
+150	assert.failed	null-dereference	tests/memory/pred_addr_loop_build.c	51	26	dereferences `n`, which may be null
+151	assert.failed	permission	tests/memory/pred_addr_loop_build.c	51	26	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+152	assert.failed	uninitialized	tests/memory/pred_addr_loop_build.c	51	26	`n->next` may be read here before it is given a value
+154	assert.failed	lifetime	tests/memory/pred_addr_loop_build.c	51	26	uses `n->next` after the object it points to may have ended
+156	assert.failed	permission	tests/memory/pred_addr_loop_build.c	52	9	passes `n`, which may point outside the structures this function holds
+157	assert.failed	internal	tests/memory/pred_addr_loop_build.c	52	9	frees `n`, which may not point to an allocation
+158	assert.failed	invalid-free	tests/memory/pred_addr_loop_build.c	52	9	frees `n`, which may already be freed or may not be an allocation (a local, a global or a member)
+159	assert.failed	invalid-free	tests/memory/pred_addr_loop_build.c	52	9	frees `n`, which may not be the start of an allocation
+160	assert.failed	internal	tests/memory/pred_addr_loop_build.c	52	9	the liveness cell of a block is at slot -2
+161	assert.failed	invalid-free	tests/memory/pred_addr_loop_build.c	52	9	frees `n` while a pointer to it may still be in use elsewhere
+162	assert.failed	internal	tests/memory/pred_addr_loop_build.c	52	9	the lengths of a block
+163	assert.failed	invalid-free	tests/memory/pred_addr_loop_build.c	52	9	frees `n` without owning all of it: `n->next` is not owned here
+164	assert.failed	internal	tests/memory/pred_addr_loop_build.c	52	9	the range of the value under its flag
+165	assert.failed	invalid-free	tests/memory/pred_addr_loop_build.c	52	9	frees `n` without owning all of it: `n->value` is not owned here
+166	assert.failed	internal	tests/memory/pred_addr_loop_build.c	52	9	the range of the value under its flag
+167	call.precondition	internal	tests/memory/pred_addr_loop_build.c	52	9	internal check: Silicon's own check of the precondition of `free`
+168	assert.failed	permission	tests/memory/pred_addr_loop_build.c	53	18	passes `next`, which may point outside the structures this function holds
+169	assert.failed	permission	tests/memory/pred_addr_loop_build.c	53	18	calls `nodes_dispose`, which needs `nodes(next)`, which this function does not hold
+170	assert.failed	permission	tests/memory/pred_addr_loop_build.c	53	18	calls `nodes_dispose`, which needs `nodes(next)`, but this function does not hold the whole liveness cell of its allocation
+171	assert.failed	lifetime	tests/memory/pred_addr_loop_build.c	53	19	uses `next` after the object it points to may have ended
+172	call.precondition	internal	tests/memory/pred_addr_loop_build.c	53	18	internal check: Silicon's own check of the precondition of `nodes_dispose`
+172	termination.failed	termination	tests/memory/pred_addr_loop_build.c	53	18	the recursion through this call to `nodes_dispose` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/memory/pred_addr_loop_build.c:47:this is the measure of `nodes_dispose`
+175	assert.failed	leak	tests/memory/pred_addr_loop_build.c	55	1	`nodes_dispose` may return while it still owns an allocation that its `ensures` does not hand back
+176	assert.failed	leak	tests/memory/pred_addr_loop_build.c	55	1	`nodes_dispose` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+181	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	57	6	internal check: well-formedness of the contract of `dispose_ref`
+182	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	57	6	internal check: well-formedness of the contract of `dispose_ref`
+183	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	58	5	internal check: well-formedness of the contract of `dispose_ref`
+184	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	59	5	internal check: well-formedness of the contract of `dispose_ref`
+184	postcondition.violated	internal	tests/memory/pred_addr_loop_build.c	59	5	internal check: Silicon's own check of the postcondition of `dispose_ref`
+191	assert.failed	null-dereference	tests/memory/pred_addr_loop_build.c	61	24	dereferences `n`, which may be null
+192	assert.failed	permission	tests/memory/pred_addr_loop_build.c	61	24	reads `*n` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+193	assert.failed	uninitialized	tests/memory/pred_addr_loop_build.c	61	24	`*n` may be read here before it is given a value
+195	assert.failed	lifetime	tests/memory/pred_addr_loop_build.c	61	24	uses `*n` after the object it points to may have ended
+197	assert.failed	permission	tests/memory/pred_addr_loop_build.c	62	16	passes `first`, which may point outside the structures this function holds
+198	assert.failed	permission	tests/memory/pred_addr_loop_build.c	62	16	calls `nodes_dispose`, which needs `nodes(first)`, which this function does not hold
+199	assert.failed	permission	tests/memory/pred_addr_loop_build.c	62	16	calls `nodes_dispose`, which needs `nodes(first)`, but this function does not hold the whole liveness cell of its allocation
+200	assert.failed	lifetime	tests/memory/pred_addr_loop_build.c	62	17	uses `first` after the object it points to may have ended
+201	call.precondition	internal	tests/memory/pred_addr_loop_build.c	62	16	internal check: Silicon's own check of the precondition of `nodes_dispose`
+201	termination.failed	termination	tests/memory/pred_addr_loop_build.c	62	16	the recursion through this call to `nodes_dispose` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/memory/pred_addr_loop_build.c:47:this is the measure of `nodes_dispose`
+202	assert.failed	null-dereference	tests/memory/pred_addr_loop_build.c	63	6	dereferences `n`, which may be null
+203	assert.failed	permission	tests/memory/pred_addr_loop_build.c	63	6	writes `*n` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+206	assert.failed	permission	tests/memory/pred_addr_loop_build.c	64	1	returns without owning `*n`, which its contract promises	tests/memory/pred_addr_loop_build.c:59:this is the postcondition
+207	assert.failed	internal	tests/memory/pred_addr_loop_build.c	64	1	internal check: WF of a pointer parameter
+208	assert.failed	internal	tests/memory/pred_addr_loop_build.c	64	1	internal check: a pointer parameter points into its block
+209	assert.failed	permission	tests/memory/pred_addr_loop_build.c	64	1	returns without owning `*n`, which its contract promises	tests/memory/pred_addr_loop_build.c:59:this is the postcondition
+210	assert.failed	permission	tests/memory/pred_addr_loop_build.c	64	1	returns without owning `*n`, which its contract promises	tests/memory/pred_addr_loop_build.c:59:this is the postcondition
+211	assert.failed	permission	tests/memory/pred_addr_loop_build.c	64	1	returns without owning `*n`, which its contract promises	tests/memory/pred_addr_loop_build.c:59:this is the postcondition
+212	assert.failed	permission	tests/memory/pred_addr_loop_build.c	64	1	returns without owning `*n`, which its contract promises	tests/memory/pred_addr_loop_build.c:59:this is the postcondition
+213	assert.failed	permission	tests/memory/pred_addr_loop_build.c	64	1	returns without owning `*n`, which its contract promises	tests/memory/pred_addr_loop_build.c:59:this is the postcondition
+214	assert.failed	postcondition	tests/memory/pred_addr_loop_build.c	64	1	the postcondition of `dispose_ref` may not hold	tests/memory/pred_addr_loop_build.c:59:this is the postcondition
+216	assert.failed	leak	tests/memory/pred_addr_loop_build.c	64	1	`dispose_ref` may return while it still owns an allocation that its `ensures` does not hand back
+217	assert.failed	leak	tests/memory/pred_addr_loop_build.c	64	1	`dispose_ref` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+233	call.precondition	internal	tests/memory/pred_addr_loop_build.c	68	16	internal check: Silicon's own check of the allocation of `head`
+234	assert.failed	permission	tests/memory/pred_addr_loop_build.c	68	21	writes `head` without owning it: a callee may have kept its object
+237	assert.failed	permission	tests/memory/pred_addr_loop_build.c	69	3	reads `head` without owning it: a callee may have kept its object
+238	assert.failed	uninitialized	tests/memory/pred_addr_loop_build.c	69	3	`head` may be read here before it is given a value
+240	assert.failed	lifetime	tests/memory/pred_addr_loop_build.c	69	3	uses `head` after the object it points to may have ended
+242	assert.failed	internal	tests/memory/pred_addr_loop_build.c	69	29	folds `nodes(head)`, which needs to own the whole allocation `head` points to, without owning it
+243	assert.failed	permission	tests/memory/pred_addr_loop_build.c	69	29	folds `nodes(head)`, which needs to own the whole allocation `head` points to, without owning it
+244	assert.failed	permission	tests/memory/pred_addr_loop_build.c	69	29	folds `nodes(head)`, which needs to own the whole allocation `head` points to, without owning it
+245	assert.failed	internal	tests/memory/pred_addr_loop_build.c	69	29	the liveness cell of a block is at slot -2
+246	assert.failed	internal	tests/memory/pred_addr_loop_build.c	69	29	the lengths of a block
+247	assert.failed	permission	tests/memory/pred_addr_loop_build.c	69	29	folds `nodes(head)`, which needs to own the whole allocation `head` points to, without owning it
+248	assert.failed	uninitialized	tests/memory/pred_addr_loop_build.c	69	29	folds `nodes(head)`, which needs `head->next` to have a value; it may not have one here
+249	assert.failed	internal	tests/memory/pred_addr_loop_build.c	69	29	the range of the value under its flag
+250	assert.failed	permission	tests/memory/pred_addr_loop_build.c	69	29	folds `nodes(head)`, which needs to own the whole allocation `head` points to, without owning it
+251	assert.failed	uninitialized	tests/memory/pred_addr_loop_build.c	69	29	folds `nodes(head)`, which needs `head->value` to have a value; it may not have one here
+252	assert.failed	internal	tests/memory/pred_addr_loop_build.c	69	29	the range of the value under its flag
+253	assert.failed	permission	tests/memory/pred_addr_loop_build.c	69	29	folds `nodes(head)` without holding `nodes(head->next)`
+254	assert.failed	permission	tests/memory/pred_addr_loop_build.c	69	29	folds `nodes(head)`, which needs `nodes(head->next)`, but this function does not hold the whole liveness cell of its allocation
+255	assert.failed	fold	tests/memory/pred_addr_loop_build.c	69	29	folds `nodes(head)` while `nodes_count(head->next) < 2147483647` may not hold	tests/memory/pred_addr_loop_build.c:27:this is a value clause of `nodes`
+256	fold.failed	internal	tests/memory/pred_addr_loop_build.c	69	29	internal check: Viper's own fold of `nodes(head)`
+268	assert.failed	permission	tests/memory/pred_addr_loop_build.c	71	27	this loop's invariant reads `head`, which this function does not hold when the loop begins
+269	assert.failed	permission	tests/memory/pred_addr_loop_build.c	71	27	this loop's invariant needs `nodes(head)`, but `head` may point to the object that holds it, or `nodes(head)` is not held here when the loop begins
+270	assert.failed	permission	tests/memory/pred_addr_loop_build.c	71	27	this loop's invariant needs `nodes(head)`, which the function does not hold when the loop begins
+271	assert.failed	permission	tests/memory/pred_addr_loop_build.c	71	27	this loop's invariant needs `nodes(head)`, but this function does not hold the whole liveness cell of its allocation when the loop begins
+272	assert.failed	permission	tests/memory/pred_addr_loop_build.c	71	69	this loop invariant reads `head`, whose object a callee kept
+273	assert.failed	permission	tests/memory/pred_addr_loop_build.c	71	28	this loop invariant reads `head`, whose object a callee kept
+274	assert.failed	permission	tests/memory/pred_addr_loop_build.c	71	68	this loop invariant calls `nodes_count(head)` without holding `nodes(head)`
+276	invariant.not.established	internal	tests/memory/pred_addr_loop_build.c	73	3	internal check: automatic range invariant of `i`
+276	invariant.not.preserved	internal	tests/memory/pred_addr_loop_build.c	73	3	internal check: automatic range invariant of `i`
+277	invariant.not.established	internal	tests/memory/pred_addr_loop_build.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+277	invariant.not.preserved	internal	tests/memory/pred_addr_loop_build.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+278	invariant.not.established	internal	tests/memory/pred_addr_loop_build.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+278	invariant.not.preserved	internal	tests/memory/pred_addr_loop_build.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+279	invariant.not.established	internal	tests/memory/pred_addr_loop_build.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+279	invariant.not.preserved	internal	tests/memory/pred_addr_loop_build.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+280	invariant.not.established	internal	tests/memory/pred_addr_loop_build.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+280	invariant.not.preserved	internal	tests/memory/pred_addr_loop_build.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+281	invariant.not.established	internal	tests/memory/pred_addr_loop_build.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+281	invariant.not.preserved	internal	tests/memory/pred_addr_loop_build.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+282	invariant.not.established	uninitialized	tests/memory/pred_addr_loop_build.c	71	28	this loop invariant reads `head` before it is given a value
+282	invariant.not.preserved	uninitialized	tests/memory/pred_addr_loop_build.c	71	28	this loop invariant reads `head` before it is given a value
+283	invariant.not.established	internal	tests/memory/pred_addr_loop_build.c	71	27	internal check: the unit of `nodes(head)` in this loop invariant
+283	invariant.not.preserved	internal	tests/memory/pred_addr_loop_build.c	71	27	internal check: the unit of `nodes(head)` in this loop invariant
+284	invariant.not.established	uninitialized	tests/memory/pred_addr_loop_build.c	71	69	this loop invariant reads `head` before it is given a value
+284	invariant.not.preserved	uninitialized	tests/memory/pred_addr_loop_build.c	71	69	this loop invariant reads `head` before it is given a value
+285	invariant.not.established	invariant-entry	tests/memory/pred_addr_loop_build.c	71	3	this loop invariant may not hold on entry
+285	invariant.not.preserved	invariant-preserved	tests/memory/pred_addr_loop_build.c	71	3	this loop invariant may not be preserved by an iteration
+286	invariant.not.established	overflow	tests/memory/pred_addr_loop_build.c	72	24	signed `int` subtraction may overflow
+286	invariant.not.preserved	overflow	tests/memory/pred_addr_loop_build.c	72	24	signed `int` subtraction may overflow
+287	termination.failed	termination	tests/memory/pred_addr_loop_build.c	72	3	the measure of this loop may not decrease, or may not be bounded below by zero
+289	assert.failed	permission	tests/memory/pred_addr_loop_build.c	74	9	calls `push`, which needs to own `head`, without owning it
+290	assert.failed	permission	tests/memory/pred_addr_loop_build.c	74	9	calls `push`, which needs to own `head`, without owning it
+291	assert.failed	permission	tests/memory/pred_addr_loop_build.c	74	9	calls `push`, which needs to own `head`, without owning it
+292	assert.failed	permission	tests/memory/pred_addr_loop_build.c	74	9	calls `push`, which needs to own `head`, without owning it
+293	assert.failed	permission	tests/memory/pred_addr_loop_build.c	74	9	calls `push`, which needs to own `head`, without owning it
+294	assert.failed	uninitialized	tests/memory/pred_addr_loop_build.c	74	9	passes `&head` to `push`, whose parameter `n` needs `*n` to have a value; it may not have one here
+295	assert.failed	permission	tests/memory/pred_addr_loop_build.c	74	9	calls `push`, which needs to own `head`, without owning it
+296	assert.failed	permission	tests/memory/pred_addr_loop_build.c	74	9	calls `push`, which needs to own `head`, without owning it
+297	assert.failed	permission	tests/memory/pred_addr_loop_build.c	74	9	calls `push`, which needs to own `head`, without owning it
+298	assert.failed	permission	tests/memory/pred_addr_loop_build.c	74	9	calls `push`, which needs to own `head`, without owning it
+299	assert.failed	permission	tests/memory/pred_addr_loop_build.c	74	9	calls `push`, which needs to own `head`, without owning it
+300	assert.failed	permission	tests/memory/pred_addr_loop_build.c	74	9	calls `push`, which needs `nodes(head)`, but `head` may point to the object that holds it, or `nodes(head)` is not held here
+301	assert.failed	permission	tests/memory/pred_addr_loop_build.c	74	9	calls `push`, which needs `nodes(head)`, which this function does not hold
+302	assert.failed	permission	tests/memory/pred_addr_loop_build.c	74	9	calls `push`, which needs `nodes(head)`, but this function does not hold the whole liveness cell of its allocation
+303	assert.failed	permission	tests/memory/pred_addr_loop_build.c	74	9	the `requires` of `push` calls `nodes_count(...)` without holding `nodes(*n)`	tests/memory/pred_addr_loop_build.c:31:this is the requirement of `push`
+304	assert.failed	precondition	tests/memory/pred_addr_loop_build.c	74	9	the precondition of `push` may not hold	tests/memory/pred_addr_loop_build.c:31:this is the requirement of `push`
+305	call.precondition	internal	tests/memory/pred_addr_loop_build.c	74	9	internal check: Silicon's own check of the precondition of `push`
+306	assert.failed	overflow	tests/memory/pred_addr_loop_build.c	75	11	signed `int` addition may overflow
+308	assert.failed	permission	tests/memory/pred_addr_loop_build.c	76	3	an iteration of this loop ends without the permission to `head` that it began with
+309	assert.failed	permission	tests/memory/pred_addr_loop_build.c	76	3	this loop's invariant reads `head`, which this function does not hold when an iteration ends	tests/memory/pred_addr_loop_build.c:71:this is the loop invariant
+310	assert.failed	permission	tests/memory/pred_addr_loop_build.c	76	3	this loop's invariant needs `nodes(head)`, but `head` may point to the object that holds it, or `nodes(head)` is not held here when an iteration ends	tests/memory/pred_addr_loop_build.c:71:this is the loop invariant
+311	assert.failed	permission	tests/memory/pred_addr_loop_build.c	76	3	this loop's invariant needs `nodes(head)`, which the function does not hold when an iteration ends	tests/memory/pred_addr_loop_build.c:71:this is the loop invariant
+312	assert.failed	permission	tests/memory/pred_addr_loop_build.c	76	3	this loop's invariant needs `nodes(head)`, but this function does not hold the whole liveness cell of its allocation when an iteration ends	tests/memory/pred_addr_loop_build.c:71:this is the loop invariant
+313	assert.failed	permission	tests/memory/pred_addr_loop_build.c	71	69	this loop invariant reads `head`, whose object a callee kept
+314	assert.failed	permission	tests/memory/pred_addr_loop_build.c	71	28	this loop invariant reads `head`, whose object a callee kept
+315	assert.failed	permission	tests/memory/pred_addr_loop_build.c	71	68	this loop invariant calls `nodes_count(head)` without holding `nodes(head)`
+316	assert.failed	leak	tests/memory/pred_addr_loop_build.c	76	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+317	assert.failed	leak	tests/memory/pred_addr_loop_build.c	76	3	an iteration of this loop may end while it still holds a second `nodes` over the pointer that the loop's invariant carries once (an instance of a null pointer too: unfold it)
+318	assert.failed	leak	tests/memory/pred_addr_loop_build.c	76	3	an iteration of this loop may end while it still holds a `nodes` that the loop does not carry to the next iteration (an instance of a null pointer too: unfold it)
+320	assert.failed	permission	tests/memory/pred_addr_loop_build.c	77	14	calls `dispose_ref`, which needs to own `head`, without owning it
+321	assert.failed	permission	tests/memory/pred_addr_loop_build.c	77	14	calls `dispose_ref`, which needs to own `head`, without owning it
+322	assert.failed	permission	tests/memory/pred_addr_loop_build.c	77	14	calls `dispose_ref`, which needs to own `head`, without owning it
+323	assert.failed	permission	tests/memory/pred_addr_loop_build.c	77	14	calls `dispose_ref`, which needs to own `head`, without owning it
+324	assert.failed	permission	tests/memory/pred_addr_loop_build.c	77	14	calls `dispose_ref`, which needs to own `head`, without owning it
+325	assert.failed	uninitialized	tests/memory/pred_addr_loop_build.c	77	14	passes `&head` to `dispose_ref`, whose parameter `n` needs `*n` to have a value; it may not have one here
+326	assert.failed	permission	tests/memory/pred_addr_loop_build.c	77	14	calls `dispose_ref`, which needs to own `head`, without owning it
+327	assert.failed	permission	tests/memory/pred_addr_loop_build.c	77	14	calls `dispose_ref`, which needs to own `head`, without owning it
+328	assert.failed	permission	tests/memory/pred_addr_loop_build.c	77	14	calls `dispose_ref`, which needs to own `head`, without owning it
+329	assert.failed	permission	tests/memory/pred_addr_loop_build.c	77	14	calls `dispose_ref`, which needs to own `head`, without owning it
+330	assert.failed	permission	tests/memory/pred_addr_loop_build.c	77	14	calls `dispose_ref`, which needs to own `head`, without owning it
+331	assert.failed	permission	tests/memory/pred_addr_loop_build.c	77	14	calls `dispose_ref`, which needs `nodes(head)`, but `head` may point to the object that holds it, or `nodes(head)` is not held here
+332	assert.failed	permission	tests/memory/pred_addr_loop_build.c	77	14	calls `dispose_ref`, which needs `nodes(head)`, which this function does not hold
+333	assert.failed	permission	tests/memory/pred_addr_loop_build.c	77	14	calls `dispose_ref`, which needs `nodes(head)`, but this function does not hold the whole liveness cell of its allocation
+334	call.precondition	internal	tests/memory/pred_addr_loop_build.c	77	14	internal check: Silicon's own check of the precondition of `dispose_ref`
+335	assert.failed	lifetime	tests/memory/pred_addr_loop_build.c	78	1	the address of `head` may still be in use when its lifetime ends
+338	assert.failed	leak	tests/memory/pred_addr_loop_build.c	78	1	`fill` may return while it still owns an allocation that its `ensures` does not hand back
+339	assert.failed	leak	tests/memory/pred_addr_loop_build.c	78	1	`fill` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+344	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	80	6	internal check: well-formedness of the contract of `build`
+345	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	81	5	internal check: well-formedness of the contract of `build`
+362	call.precondition	internal	tests/memory/pred_addr_loop_build.c	83	16	internal check: Silicon's own check of the allocation of `head`
+363	assert.failed	permission	tests/memory/pred_addr_loop_build.c	83	21	writes `head` without owning it: a callee may have kept its object
+366	assert.failed	permission	tests/memory/pred_addr_loop_build.c	84	3	reads `head` without owning it: a callee may have kept its object
+367	assert.failed	uninitialized	tests/memory/pred_addr_loop_build.c	84	3	`head` may be read here before it is given a value
+369	assert.failed	lifetime	tests/memory/pred_addr_loop_build.c	84	3	uses `head` after the object it points to may have ended
+371	assert.failed	internal	tests/memory/pred_addr_loop_build.c	84	29	folds `nodes(head)`, which needs to own the whole allocation `head` points to, without owning it
+372	assert.failed	permission	tests/memory/pred_addr_loop_build.c	84	29	folds `nodes(head)`, which needs to own the whole allocation `head` points to, without owning it
+373	assert.failed	permission	tests/memory/pred_addr_loop_build.c	84	29	folds `nodes(head)`, which needs to own the whole allocation `head` points to, without owning it
+374	assert.failed	internal	tests/memory/pred_addr_loop_build.c	84	29	the liveness cell of a block is at slot -2
+375	assert.failed	internal	tests/memory/pred_addr_loop_build.c	84	29	the lengths of a block
+376	assert.failed	permission	tests/memory/pred_addr_loop_build.c	84	29	folds `nodes(head)`, which needs to own the whole allocation `head` points to, without owning it
+377	assert.failed	uninitialized	tests/memory/pred_addr_loop_build.c	84	29	folds `nodes(head)`, which needs `head->next` to have a value; it may not have one here
+378	assert.failed	internal	tests/memory/pred_addr_loop_build.c	84	29	the range of the value under its flag
+379	assert.failed	permission	tests/memory/pred_addr_loop_build.c	84	29	folds `nodes(head)`, which needs to own the whole allocation `head` points to, without owning it
+380	assert.failed	uninitialized	tests/memory/pred_addr_loop_build.c	84	29	folds `nodes(head)`, which needs `head->value` to have a value; it may not have one here
+381	assert.failed	internal	tests/memory/pred_addr_loop_build.c	84	29	the range of the value under its flag
+382	assert.failed	permission	tests/memory/pred_addr_loop_build.c	84	29	folds `nodes(head)` without holding `nodes(head->next)`
+383	assert.failed	permission	tests/memory/pred_addr_loop_build.c	84	29	folds `nodes(head)`, which needs `nodes(head->next)`, but this function does not hold the whole liveness cell of its allocation
+384	assert.failed	fold	tests/memory/pred_addr_loop_build.c	84	29	folds `nodes(head)` while `nodes_count(head->next) < 2147483647` may not hold	tests/memory/pred_addr_loop_build.c:27:this is a value clause of `nodes`
+385	fold.failed	internal	tests/memory/pred_addr_loop_build.c	84	29	internal check: Viper's own fold of `nodes(head)`
+397	assert.failed	permission	tests/memory/pred_addr_loop_build.c	86	27	this loop's invariant reads `head`, which this function does not hold when the loop begins
+398	assert.failed	permission	tests/memory/pred_addr_loop_build.c	86	27	this loop's invariant needs `nodes(head)`, but `head` may point to the object that holds it, or `nodes(head)` is not held here when the loop begins
+399	assert.failed	permission	tests/memory/pred_addr_loop_build.c	86	27	this loop's invariant needs `nodes(head)`, which the function does not hold when the loop begins
+400	assert.failed	permission	tests/memory/pred_addr_loop_build.c	86	27	this loop's invariant needs `nodes(head)`, but this function does not hold the whole liveness cell of its allocation when the loop begins
+401	assert.failed	permission	tests/memory/pred_addr_loop_build.c	86	49	this loop invariant reads `head`, whose object a callee kept
+402	assert.failed	permission	tests/memory/pred_addr_loop_build.c	86	28	this loop invariant reads `head`, whose object a callee kept
+403	assert.failed	permission	tests/memory/pred_addr_loop_build.c	86	48	this loop invariant calls `nodes_count(head)` without holding `nodes(head)`
+405	invariant.not.established	internal	tests/memory/pred_addr_loop_build.c	88	3	internal check: automatic range invariant of `i`
+405	invariant.not.preserved	internal	tests/memory/pred_addr_loop_build.c	88	3	internal check: automatic range invariant of `i`
+406	invariant.not.established	internal	tests/memory/pred_addr_loop_build.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+406	invariant.not.preserved	internal	tests/memory/pred_addr_loop_build.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+407	invariant.not.established	internal	tests/memory/pred_addr_loop_build.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+407	invariant.not.preserved	internal	tests/memory/pred_addr_loop_build.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+408	invariant.not.established	internal	tests/memory/pred_addr_loop_build.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+408	invariant.not.preserved	internal	tests/memory/pred_addr_loop_build.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+409	invariant.not.established	internal	tests/memory/pred_addr_loop_build.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+409	invariant.not.preserved	internal	tests/memory/pred_addr_loop_build.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+410	invariant.not.established	internal	tests/memory/pred_addr_loop_build.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+410	invariant.not.preserved	internal	tests/memory/pred_addr_loop_build.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+411	invariant.not.established	uninitialized	tests/memory/pred_addr_loop_build.c	86	28	this loop invariant reads `head` before it is given a value
+411	invariant.not.preserved	uninitialized	tests/memory/pred_addr_loop_build.c	86	28	this loop invariant reads `head` before it is given a value
+412	invariant.not.established	internal	tests/memory/pred_addr_loop_build.c	86	27	internal check: the unit of `nodes(head)` in this loop invariant
+412	invariant.not.preserved	internal	tests/memory/pred_addr_loop_build.c	86	27	internal check: the unit of `nodes(head)` in this loop invariant
+413	invariant.not.established	uninitialized	tests/memory/pred_addr_loop_build.c	86	49	this loop invariant reads `head` before it is given a value
+413	invariant.not.preserved	uninitialized	tests/memory/pred_addr_loop_build.c	86	49	this loop invariant reads `head` before it is given a value
+414	invariant.not.established	invariant-entry	tests/memory/pred_addr_loop_build.c	86	3	this loop invariant may not hold on entry
+414	invariant.not.preserved	invariant-preserved	tests/memory/pred_addr_loop_build.c	86	3	this loop invariant may not be preserved by an iteration
+415	invariant.not.established	overflow	tests/memory/pred_addr_loop_build.c	87	24	signed `int` subtraction may overflow
+415	invariant.not.preserved	overflow	tests/memory/pred_addr_loop_build.c	87	24	signed `int` subtraction may overflow
+416	termination.failed	termination	tests/memory/pred_addr_loop_build.c	87	3	the measure of this loop may not decrease, or may not be bounded below by zero
+418	assert.failed	permission	tests/memory/pred_addr_loop_build.c	89	9	calls `push`, which needs to own `head`, without owning it
+419	assert.failed	permission	tests/memory/pred_addr_loop_build.c	89	9	calls `push`, which needs to own `head`, without owning it
+420	assert.failed	permission	tests/memory/pred_addr_loop_build.c	89	9	calls `push`, which needs to own `head`, without owning it
+421	assert.failed	permission	tests/memory/pred_addr_loop_build.c	89	9	calls `push`, which needs to own `head`, without owning it
+422	assert.failed	permission	tests/memory/pred_addr_loop_build.c	89	9	calls `push`, which needs to own `head`, without owning it
+423	assert.failed	uninitialized	tests/memory/pred_addr_loop_build.c	89	9	passes `&head` to `push`, whose parameter `n` needs `*n` to have a value; it may not have one here
+424	assert.failed	permission	tests/memory/pred_addr_loop_build.c	89	9	calls `push`, which needs to own `head`, without owning it
+425	assert.failed	permission	tests/memory/pred_addr_loop_build.c	89	9	calls `push`, which needs to own `head`, without owning it
+426	assert.failed	permission	tests/memory/pred_addr_loop_build.c	89	9	calls `push`, which needs to own `head`, without owning it
+427	assert.failed	permission	tests/memory/pred_addr_loop_build.c	89	9	calls `push`, which needs to own `head`, without owning it
+428	assert.failed	permission	tests/memory/pred_addr_loop_build.c	89	9	calls `push`, which needs to own `head`, without owning it
+429	assert.failed	permission	tests/memory/pred_addr_loop_build.c	89	9	calls `push`, which needs `nodes(head)`, but `head` may point to the object that holds it, or `nodes(head)` is not held here
+430	assert.failed	permission	tests/memory/pred_addr_loop_build.c	89	9	calls `push`, which needs `nodes(head)`, which this function does not hold
+431	assert.failed	permission	tests/memory/pred_addr_loop_build.c	89	9	calls `push`, which needs `nodes(head)`, but this function does not hold the whole liveness cell of its allocation
+432	assert.failed	permission	tests/memory/pred_addr_loop_build.c	89	9	the `requires` of `push` calls `nodes_count(...)` without holding `nodes(*n)`	tests/memory/pred_addr_loop_build.c:31:this is the requirement of `push`
+433	assert.failed	precondition	tests/memory/pred_addr_loop_build.c	89	9	the precondition of `push` may not hold	tests/memory/pred_addr_loop_build.c:31:this is the requirement of `push`
+434	call.precondition	internal	tests/memory/pred_addr_loop_build.c	89	9	internal check: Silicon's own check of the precondition of `push`
+435	assert.failed	overflow	tests/memory/pred_addr_loop_build.c	90	5	signed `int` addition may overflow
+437	assert.failed	permission	tests/memory/pred_addr_loop_build.c	91	3	an iteration of this loop ends without the permission to `head` that it began with
+438	assert.failed	permission	tests/memory/pred_addr_loop_build.c	91	3	this loop's invariant reads `head`, which this function does not hold when an iteration ends	tests/memory/pred_addr_loop_build.c:86:this is the loop invariant
+439	assert.failed	permission	tests/memory/pred_addr_loop_build.c	91	3	this loop's invariant needs `nodes(head)`, but `head` may point to the object that holds it, or `nodes(head)` is not held here when an iteration ends	tests/memory/pred_addr_loop_build.c:86:this is the loop invariant
+440	assert.failed	permission	tests/memory/pred_addr_loop_build.c	91	3	this loop's invariant needs `nodes(head)`, which the function does not hold when an iteration ends	tests/memory/pred_addr_loop_build.c:86:this is the loop invariant
+441	assert.failed	permission	tests/memory/pred_addr_loop_build.c	91	3	this loop's invariant needs `nodes(head)`, but this function does not hold the whole liveness cell of its allocation when an iteration ends	tests/memory/pred_addr_loop_build.c:86:this is the loop invariant
+442	assert.failed	permission	tests/memory/pred_addr_loop_build.c	86	49	this loop invariant reads `head`, whose object a callee kept
+443	assert.failed	permission	tests/memory/pred_addr_loop_build.c	86	28	this loop invariant reads `head`, whose object a callee kept
+444	assert.failed	permission	tests/memory/pred_addr_loop_build.c	86	48	this loop invariant calls `nodes_count(head)` without holding `nodes(head)`
+445	assert.failed	leak	tests/memory/pred_addr_loop_build.c	91	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+446	assert.failed	leak	tests/memory/pred_addr_loop_build.c	91	3	an iteration of this loop may end while it still holds a second `nodes` over the pointer that the loop's invariant carries once (an instance of a null pointer too: unfold it)
+447	assert.failed	leak	tests/memory/pred_addr_loop_build.c	91	3	an iteration of this loop may end while it still holds a `nodes` that the loop does not carry to the next iteration (an instance of a null pointer too: unfold it)
+449	assert.failed	permission	tests/memory/pred_addr_loop_build.c	92	41	reads `head` without owning it: a callee may have kept its object
+450	assert.failed	uninitialized	tests/memory/pred_addr_loop_build.c	92	41	`head` may be read here before it is given a value
+452	assert.failed	lifetime	tests/memory/pred_addr_loop_build.c	92	41	uses `head` after the object it points to may have ended
+454	assert.failed	permission	tests/memory/pred_addr_loop_build.c	93	29	this `check` calls `nodes_count(first)` without holding `nodes(first)`
+455	assert.failed	check	tests/memory/pred_addr_loop_build.c	93	42	this `check` may not hold
+456	assert.failed	permission	tests/memory/pred_addr_loop_build.c	94	14	calls `dispose_ref`, which needs to own `head`, without owning it
+457	assert.failed	permission	tests/memory/pred_addr_loop_build.c	94	14	calls `dispose_ref`, which needs to own `head`, without owning it
+458	assert.failed	permission	tests/memory/pred_addr_loop_build.c	94	14	calls `dispose_ref`, which needs to own `head`, without owning it
+459	assert.failed	permission	tests/memory/pred_addr_loop_build.c	94	14	calls `dispose_ref`, which needs to own `head`, without owning it
+460	assert.failed	permission	tests/memory/pred_addr_loop_build.c	94	14	calls `dispose_ref`, which needs to own `head`, without owning it
+461	assert.failed	uninitialized	tests/memory/pred_addr_loop_build.c	94	14	passes `&head` to `dispose_ref`, whose parameter `n` needs `*n` to have a value; it may not have one here
+462	assert.failed	permission	tests/memory/pred_addr_loop_build.c	94	14	calls `dispose_ref`, which needs to own `head`, without owning it
+463	assert.failed	permission	tests/memory/pred_addr_loop_build.c	94	14	calls `dispose_ref`, which needs to own `head`, without owning it
+464	assert.failed	permission	tests/memory/pred_addr_loop_build.c	94	14	calls `dispose_ref`, which needs to own `head`, without owning it
+465	assert.failed	permission	tests/memory/pred_addr_loop_build.c	94	14	calls `dispose_ref`, which needs to own `head`, without owning it
+466	assert.failed	permission	tests/memory/pred_addr_loop_build.c	94	14	calls `dispose_ref`, which needs to own `head`, without owning it
+467	assert.failed	permission	tests/memory/pred_addr_loop_build.c	94	14	calls `dispose_ref`, which needs `nodes(head)`, but `head` may point to the object that holds it, or `nodes(head)` is not held here
+468	assert.failed	permission	tests/memory/pred_addr_loop_build.c	94	14	calls `dispose_ref`, which needs `nodes(head)`, which this function does not hold
+469	assert.failed	permission	tests/memory/pred_addr_loop_build.c	94	14	calls `dispose_ref`, which needs `nodes(head)`, but this function does not hold the whole liveness cell of its allocation
+470	call.precondition	internal	tests/memory/pred_addr_loop_build.c	94	14	internal check: Silicon's own check of the precondition of `dispose_ref`
+471	assert.failed	permission	tests/memory/pred_addr_loop_build.c	95	18	reads `head` without owning it: a callee may have kept its object
+472	assert.failed	uninitialized	tests/memory/pred_addr_loop_build.c	95	18	`head` may be read here before it is given a value
+474	assert.failed	lifetime	tests/memory/pred_addr_loop_build.c	95	18	uses `head` after the object it points to may have ended
+475	assert.failed	check	tests/memory/pred_addr_loop_build.c	95	31	this `check` may not hold
+476	assert.failed	lifetime	tests/memory/pred_addr_loop_build.c	96	1	the address of `head` may still be in use when its lifetime ends
+479	assert.failed	leak	tests/memory/pred_addr_loop_build.c	96	1	`build` may return while it still owns an allocation that its `ensures` does not hand back
+480	assert.failed	leak	tests/memory/pred_addr_loop_build.c	96	1	`build` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+485	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	98	5	internal check: well-formedness of the contract of `main`
+485	postcondition.violated	internal	tests/memory/pred_addr_loop_build.c	98	5	internal check: Silicon's own check of the postcondition of `main`
+488	call.precondition	internal	tests/memory/pred_addr_loop_build.c	100	7	internal check: Silicon's own check of the precondition of `fill`
+489	assert.failed	precondition	tests/memory/pred_addr_loop_build.c	101	8	the precondition of `build` may not hold	tests/memory/pred_addr_loop_build.c:81:this is the requirement of `build`
+490	call.precondition	internal	tests/memory/pred_addr_loop_build.c	101	8	internal check: Silicon's own check of the precondition of `build`
+493	assert.failed	missing-return	tests/memory/pred_addr_loop_build.c	103	1	control may reach the end of `main` without returning a value
+495	assert.failed	leak	tests/memory/pred_addr_loop_build.c	103	1	`main` may return while it still owns an allocation that its `ensures` does not hand back
+496	assert.failed	leak	tests/memory/pred_addr_loop_build.c	103	1	`main` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+502	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+502	postcondition.violated	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+503	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+503	postcondition.violated	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+509	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
+509	postcondition.violated	internal	third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
+515	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+516	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+526	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+527	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+528	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+529	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+530	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+531	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+534	assert.failed	null-dereference	tests/memory/pred_addr_loop_build.c	22	70	reads `n->next` under `nodes(n)`, which holds no object when `n` is null
+535	assert.failed	overflow	tests/memory/pred_addr_loop_build.c	22	57	signed `int` addition may overflow
+546	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	30	6	internal check: well-formedness of the contract of `push (well-formedness)`
+547	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	30	6	internal check: well-formedness of the contract of `push (well-formedness)`
+548	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	30	6	internal check: well-formedness of the contract of `push (well-formedness)`
+549	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	30	6	internal check: well-formedness of the contract of `push (well-formedness)`
+550	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	30	6	internal check: well-formedness of the contract of `push (well-formedness)`
+551	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	30	6	internal check: well-formedness of the contract of `push (well-formedness)`
+552	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	30	6	internal check: well-formedness of the contract of `push (well-formedness)`
+555	assert.failed	permission	tests/memory/pred_addr_loop_build.c	31	68	the contract of `push` calls `nodes_count(...)` without holding `nodes(*n)`
+556	assert.failed	permission	tests/memory/pred_addr_loop_build.c	32	81	the contract of `push` calls `nodes_count(...)` without holding `nodes(*n)`
+557	assert.failed	permission	tests/memory/pred_addr_loop_build.c	32	119	the contract of `push` calls `nodes_count(...)` without holding `nodes(*n)`
+558	assert.failed	overflow	tests/memory/pred_addr_loop_build.c	32	125	signed `int` addition may overflow
+568	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	45	6	internal check: well-formedness of the contract of `nodes_dispose (well-formedness)`
+569	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	45	6	internal check: well-formedness of the contract of `nodes_dispose (well-formedness)`
+572	assert.failed	permission	tests/memory/pred_addr_loop_build.c	47	35	the contract of `nodes_dispose` calls `nodes_count(n)` without holding `nodes(n)`
+577	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	57	6	internal check: well-formedness of the contract of `dispose_ref (well-formedness)`
+578	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	57	6	internal check: well-formedness of the contract of `dispose_ref (well-formedness)`
+579	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	57	6	internal check: well-formedness of the contract of `dispose_ref (well-formedness)`
+580	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	57	6	internal check: well-formedness of the contract of `dispose_ref (well-formedness)`
+588	not.wellformed	internal	tests/memory/pred_addr_loop_build.c	80	6	internal check: well-formedness of the contract of `build (well-formedness)`
+596	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+611	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

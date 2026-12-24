@@ -10901,7 +10901,8 @@ private:
     // the place's cell (`cells`, parallel to `is`, null for an instance over no place).  `row(k, cond, message)` writes one row, `k` the instance it is about
     void place_separation_rows(const std::vector<InstRow>& is, const std::vector<E>& cells, bool at_return,
                                const std::string& callee_name,
-                               const std::function<void(size_t, const E&, const std::string&)>& row)
+                               const std::function<void(size_t, const E&, const std::string&)>& row,
+                               const std::string& loop_when = std::string())
     {
         for (size_t p {0U}; p < is.size(); ++p)
         {
@@ -10912,8 +10913,10 @@ private:
             for (size_t k {0U}; k < is.size(); ++k)
             {
                 const InstRow& i {is[k]};
-                const std::string who {at_return ? "promises " + i.quoted() + " on return"
-                                                 : "calls `" + callee_name + "`, which needs " + i.quoted()};
+                // record 0076 item 23: before a loop and at its back edge (`loop_when`) the row speaks of the loop
+                const std::string who {!loop_when.empty() ? "this loop's invariant needs " + i.quoted()
+                                       : at_return        ? "promises " + i.quoted() + " on return"
+                                                          : "calls `" + callee_name + "`, which needs " + i.quoted()};
                 std::string why;
                 if (k == p)
                 {
@@ -10929,7 +10932,7 @@ private:
                     why = "`" + i.arg + "` may point to the object that holds `" + is[p].arg + "`, or " + i.quoted() +
                           " is not held here";
                 }
-                row(k, place_separation(i.ptr, cells[p]), who + ", but " + why);
+                row(k, place_separation(i.ptr, cells[p]), who + ", but " + why + loop_when);
             }
         }
     }
@@ -27451,6 +27454,12 @@ private:
         {
             collect_local_uses(loop, loop_used);
         }
+        // record 0076 item 23: the cells a predicate loop does not name stay in the frame
+        std::set<int> framed;
+        if (loop != nullptr && is_predicate_loop(*loop))
+        {
+            framed = predicate_loop_by_ref(f, *loop).framed;
+        }
         for (const Fn::Scope& sc : fn_.scopes)
         {
             for (const Var* cell : sc.cells)
@@ -27459,7 +27468,8 @@ private:
                 {
                     continue; // a range place of its own (decision 0059 item 8), carried by `loop` itself
                 }
-                if (loop != nullptr && struct_local_framed_in(*loop, *cell, loop_used))
+                if (loop != nullptr &&
+                    (struct_local_framed_in(*loop, *cell, loop_used) || framed.count(cell->id) != 0U))
                 {
                     continue;
                 }
@@ -28824,6 +28834,17 @@ private:
         // record 0070 items 10 and 11: a predicate loop carries the units of its invariant's instances, each a Viper `invariant` line of its own, and nothing else of the heap
         const bool pred_loop {is_predicate_loop(s)};
         const std::vector<LoopInstance> pinst {pred_loop ? loop_instances(s) : std::vector<LoopInstance> {}};
+        // record 0076 item 23: the cells the loop carries beside its instances
+        const LoopByRef by_ref {pred_loop ? predicate_loop_by_ref(*fn_.f, s) : LoopByRef {}};
+        // (another cell local is the carrier refused below, with its own text)
+        if (by_ref.kind == LoopRefKind::refused)
+        {
+            internal_error(s.loc, "a predicate loop over a list held by reference that it may not carry reached "
+                                  "lowering (record 0076 item 23: check_program refuses it)");
+            cur_loop_ = saved_loop;
+            loop_stack_.pop_back();
+            return;
+        }
         for (const LoopInstance& li : pinst)
         {
             if (li.instance->a == nullptr || li.instance->a->kind != Expr::Kind::Local)
@@ -29462,6 +29483,10 @@ private:
             }
             for (const Place& pl : places)
             {
+                if (pl.cell && by_ref_cell(by_ref, pl.var))
+                {
+                    continue;
+                }
                 if (pl.cell)
                 {
                     carrier = "a cell of an open scope";
@@ -30531,6 +30556,11 @@ private:
             {
                 w.invariants.push_back(obligation_clause(o.guard, o));
             }
+            // record 0076 item 23: over a cell the argument is the bare read of the cell, one text in the unit, the rows and the leak rows' exemption, never the guarded chain of record 0038 item 6
+            if (const Var* cv {by_ref_cell_of(by_ref, li.instance)}; cv != nullptr)
+            {
+                ua.e = cell_value(low::var(var_name(*cv)), cv->type);
+            }
             low::LInvariant unit;
             unit.expr = instance_unit(*li.instance->callee, ua.e);
             for (const char* id : {"invariant.not.established", "invariant.not.preserved"})
@@ -30735,6 +30765,7 @@ private:
         if (pred_loop)
         {
             // record 0070 item 10: the rows of the instances the loop's invariant needs, before the loop's own framings (a getter's `perm(P(a)) > none` follows them)
+            loop_cell_rows(by_ref, pinst, unit_rows, InstMode::LoopEntry, entry);
             loop_unit_rows(pinst, unit_rows, InstMode::LoopEntry, entry);
         }
         for (const Framing& f : framings)
@@ -30993,6 +31024,8 @@ private:
         if (pred_loop)
         {
             // record 0070 items 10 and 11: the unit rows, then the framings (a getter's `perm(P(a)) > none`), then the leak rows (S57's order; an ordinary loop keeps its framings last)
+            loop_cell_rows(by_ref, pinst, unit_rows, InstMode::LoopEdge, w.then_body,
+                           s.body != nullptr && s.body->end_loc.known() ? s.body->end_loc : s.loc);
             loop_unit_rows(pinst, unit_rows, InstMode::LoopEdge, w.then_body,
                            s.body != nullptr && s.body->end_loc.known() ? s.body->end_loc : s.loc);
             for (const Framing& f : framings)
@@ -35505,6 +35538,67 @@ private:
     // The rows of a predicate loop's instances before the loop (`InstMode::LoopEntry`) and at its back edge (`LoopEdge`), record 0070 item 10: held, non-null (not a nullable predicate's), the whole liveness
     // cell, then `a != b` per pair, each `permission` at the instance's own conjunct (a pair row: the later one).  The rows are plain asserts, as the call and fold rows are (audit D item 2, decided by the orchestrator: an ending form `if (!(row)) { assert false }` was tried and does not change the path that goes on, which
     // assumes the row's condition either way; with two or more chunks of the predicate held and a pointer the function knows nothing about, the unit line's own check then reports `internal` behind the user's error: a listed fail-closed limit)
+    static bool by_ref_cell(const LoopByRef& by_ref, const Var* v)
+    {
+        return std::any_of(by_ref.cells.begin(), by_ref.cells.end(),
+                           [&](const LoopRefCell& c)
+                           {
+                               return c.var == v;
+                           });
+    }
+    // the cell that the instance `instance` of a loop's invariant stands over, or null
+    static const Var* by_ref_cell_of(const LoopByRef& by_ref, const Expr* instance)
+    {
+        for (const LoopRefCell& c : by_ref.cells)
+        {
+            if (c.instance == instance)
+            {
+                return c.var;
+            }
+        }
+        return nullptr;
+    }
+    // Record 0076 item 23: the rows of a loop's cell before the instances' own rows, before the loop and at its back edge: the framing of the argument (the unit and every row below read the cell,
+    // and record 0038 item 3 has no entry row on a carried cell, which a callee may have kept), then the separation row of item 16 for the cell against each instance of the invariant.  Before the
+    // loop they stand at the instance's own conjunct; at the back edge at the body's closing brace with a note at the conjunct
+    void loop_cell_rows(const LoopByRef& by_ref, const std::vector<LoopInstance>& instances,
+                        const std::vector<InstRow>& rows, InstMode mode, std::vector<low::LStmt>& out,
+                        const SrcLoc& edge = SrcLoc {})
+    {
+        if (by_ref.cells.empty())
+        {
+            return;
+        }
+        const bool at_edge {mode == InstMode::LoopEdge && edge.known()};
+        const std::string when {mode == InstMode::LoopEntry ? " when the loop begins" : " when an iteration ends"};
+        std::vector<E> cells(rows.size(), nullptr);
+        const auto put = [&](size_t k, const E& cond, const std::string& message)
+        {
+            const SrcLoc& inv_loc {instances[k].instance->loc};
+            low::Meta m {meta("permission", at_edge ? edge : inv_loc, message)};
+            if (at_edge && inv_loc.known())
+            {
+                m.has_note = true;
+                m.note_loc = inv_loc;
+                m.note_text = "this is the loop invariant";
+            }
+            emit_assert(out, cond, std::move(m));
+        };
+        for (const LoopRefCell& c : by_ref.cells)
+        {
+            for (size_t k {0U}; k < instances.size() && k < rows.size(); ++k)
+            {
+                if (instances[k].instance == c.instance)
+                {
+                    cells[k] = low::var(var_name(*c.var));
+                    put(k, low::bin(low::BinOp::Gt, value_perm(cells[k], c.var->type), low::no_perm()),
+                        "this loop's invariant reads `" + c.var->name + "`, which this function does not hold" + when);
+                }
+            }
+        }
+        place_separation_rows(rows, cells, false, std::string(), put, when);
+    }
+
     void loop_unit_rows(const std::vector<LoopInstance>& instances, const std::vector<InstRow>& rows, InstMode mode,
                         std::vector<low::LStmt>& out, const SrcLoc& edge = SrcLoc {})
     {
