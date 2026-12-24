@@ -229,6 +229,10 @@ void collect_entry(char* entry, an_il_entry_kind kind)
             {
                 g_collect_out->variables.push_back(v);
             }
+            if (!v->asm_name_is_valid && v->asm_name_or_reg.reg != anr_invalid)
+            {
+                g_collect_out->register_label_variables.push_back(v);
+            }
             break;
         }
         case iek_type:

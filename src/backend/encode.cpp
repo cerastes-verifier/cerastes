@@ -34547,6 +34547,127 @@ private:
                 "` with an asm label (also `#pragma redefine_extname`): the symbol of a function whose contract is trusted could be taken (decision 0046 item 8)");
     }
 
+    // Record 0076 item 8 (question 836): a `register` variable with an asm label is in the named register, so two of them share it and a call can change it,
+    // while the front end gives each its own storage.  Refused at its declaration in every scope, a body that is not encoded included.
+    void reject_register_label(a_variable_ptr v)
+    {
+        if (!in_verified_file(v->source_corresp.decl_position))
+        {
+            return;
+        }
+        reject(
+            Diag::unsupported_declaration, v->source_corresp.decl_position,
+            "the `register` variable `" + std::string(v->source_corresp.name ? v->source_corresp.name : "?") +
+                "` with an asm label (gcc keeps it in the named register, so two such variables share it and a call can change it: remove the label; M8)");
+    }
+
+    // Record 0076 item 8 (question 836): the names that C and C++ reserve for the compiler in every position: `__` or `_` and a capital letter first.
+    static bool reserved_for_compiler(const char* n)
+    {
+        return n != nullptr && n[0] == '_' && (n[1] == '_' || (n[1] >= 'A' && n[1] <= 'Z'));
+    }
+
+    // Can the symbol of `r` be its name as written (no mangling)?  In C every function with linkage, `static` ones included (gcc binds its own calls to a
+    // `static __divti3` of the unit).  In C++ a function with C language linkage or a type that has it, and every non-member function with internal linkage:
+    // g++ does not mangle a `static` function of an `extern "C"` block, and no field read here tells that it stands in one (through a typedef or `decltype`
+    // its type has C++ linkage).
+    static bool symbol_is_name(a_routine_ptr r)
+    {
+        if (il_header.source_language == sl_C)
+        {
+            return r->source_corresp.name_linkage == nlk_external || r->source_corresp.name_linkage == nlk_internal;
+        }
+        a_routine_type_supplement_ptr x {routine_supplement(r)};
+        return r->source_corresp.name_linkage == nlk_external ||
+               (r->source_corresp.name_linkage == nlk_internal && !r->source_corresp.is_class_member) ||
+               (x != nullptr && x->routine_name_linkage == nlk_external);
+    }
+
+    // The same for a variable of file or namespace scope.  In C++ also a variable of the global namespace with external linkage, whose name no compiler
+    // mangles.
+    static bool symbol_is_name(a_variable_ptr v)
+    {
+        if (il_header.source_language == sl_C)
+        {
+            return v->source_corresp.name_linkage == nlk_external || v->source_corresp.name_linkage == nlk_internal;
+        }
+        a_scope_ptr ps {v->source_corresp.parent_scope};
+        return v->source_corresp.name_linkage == nlk_external ||
+               (v->source_corresp.name_linkage == nlk_cplusplus_external && !v->source_corresp.is_class_member &&
+                (ps == nullptr || ps->kind == sck_file));
+    }
+
+    // Record 0076 item 8 (question 836): a program declaration of a function or a variable whose symbol is a name reserved for the compiler.  It can be the
+    // symbol that the compiled code uses for an operator (`__divti3`) or, in C++, the mangled name of a `static` function, so a call would reach other code.
+    // Refused at the first such declaration that the program wrote.  Not a name that vlibc declares (the list, or a declaration in a library file), and not
+    // a builtin of the front end (no position).
+    void reject_reserved_name(a_routine_ptr r)
+    {
+        const char* n {r->source_corresp.name};
+        if (!reserved_for_compiler(n) || !symbol_is_name(r))
+        {
+            return;
+        }
+        std::vector<a_source_position> declared {r->source_corresp.decl_position};
+        if (ents_ != nullptr)
+        {
+            if (auto sd {ents_->secondary_decls.find(r)}; sd != ents_->secondary_decls.end())
+            {
+                for (const IlEntities::SecondaryDecl& q : sd->second)
+                {
+                    declared.push_back(q.position);
+                }
+            }
+        }
+        reject_reserved_name(n, "function", declared);
+    }
+
+    void reject_reserved_name(a_variable_ptr v)
+    {
+        const char* n {v->source_corresp.name};
+        if (!reserved_for_compiler(n) || !symbol_is_name(v))
+        {
+            return;
+        }
+        std::vector<a_source_position> declared {v->source_corresp.decl_position};
+        if (ents_ != nullptr)
+        {
+            if (auto sd {ents_->variable_secondary_decls.find(v)}; sd != ents_->variable_secondary_decls.end())
+            {
+                declared.insert(declared.end(), sd->second.begin(), sd->second.end());
+            }
+        }
+        reject_reserved_name(n, "variable", declared);
+    }
+
+    void reject_reserved_name(const char* n, const char* what, const std::vector<a_source_position>& declared)
+    {
+        if (vlibc_reserved(n))
+        {
+            return;
+        }
+        a_source_position at {};
+        for (const a_source_position& p : declared)
+        {
+            if (in_library_file(p))
+            {
+                return;
+            }
+            if (written_by_program(p) && (at.seq == 0U || p.seq < at.seq || (p.seq == at.seq && p.column < at.column)))
+            {
+                at = p;
+            }
+        }
+        if (at.seq == 0U)
+        {
+            return;
+        }
+        reject(
+            Diag::unsupported_declaration, at,
+            "a declaration of the " + std::string(what) + " `" + n +
+                "`, a name that is reserved for the compiler (it begins with `__` or with `_` and a capital letter): the compiled code can use the symbol of that name for an operator or a `static` function (rename it; M8)");
+    }
+
     // Where a program wrote an attribute or a body: a placed position in a verified file that is not a library file.
     static bool written_by_program(const a_source_position& p)
     {
@@ -49499,6 +49620,11 @@ void Encoder::declaration_level_checks(const IlEntities& ents)
     for (a_variable_ptr v : ents.variables)
     {
         reject_asm_label_declaration(v);
+        reject_reserved_name(v);
+    }
+    for (a_variable_ptr v : ents.register_label_variables)
+    {
+        reject_register_label(v);
     }
     for (an_asm_entry_ptr a : ents.asm_entries)
     {
@@ -49555,6 +49681,7 @@ void Encoder::run(const IlEntities& ents)
         // record 0074 item 18: the sweep refuses a spec-only routine this reader never met.  A lemma is met where it is read or refused with a report of its own
         // (`ghost_routines_read_.insert`): here (a reserved name), in `function_of` and at the refusal of a lemma that is also a specification function.
         reject_asm_label_declaration(r);
+        reject_reserved_name(r);
         if (check_reserved_library(r))
         {
             if (routine_is_spec_only(r))
@@ -50236,8 +50363,8 @@ void add_pragma_errors(const std::vector<a_source_position>& sites, const char* 
     }
 }
 
-// Record 0076 item 8 (questions 832 and 833): the errors of every `#pragma weak`, `#pragma redefine_extname` and `#pragma
-// pack` of a verified file, in source order.
+// Record 0076 item 8 (questions 832, 833 and 836): the errors of every `#pragma weak`, `#pragma redefine_extname`, `#pragma
+// pack`, `#ident` and `#pragma ident` of a verified file, in source order.
 void collect_refused_pragmas(VerifyOutput& out)
 {
     std::vector<PragmaError> errors;
@@ -50255,6 +50382,11 @@ void collect_refused_pragmas(VerifyOutput& out)
         pack_pragma_sites(),
         "a `#pragma pack` (a compiler can lay out a struct otherwise than cerastes does: remove the pragma, "
         "or keep the packed type out of the verified file; M8)",
+        errors);
+    add_pragma_errors(
+        ident_sites(),
+        "a `#ident` or `#pragma ident` (gcc copies its string into the assembler's text, where it can give a "
+        "function another name: remove it; M8)",
         errors);
     std::sort(errors.begin(), errors.end());
     for (const PragmaError& e : errors)
@@ -50279,11 +50411,12 @@ void verify_encode()
     }
 
     reject_line_directives_pass();
-    // Record 0076 item 8 (questions 832 and 833): no `#pragma weak`, `#pragma redefine_extname` or `#pragma pack` is accepted.
-    // The first can give an entity a second name, under which another unit calls it (a `static` function, and so its `static`
-    // locals, unseen), or make a definition one that another unit replaces; the second gives it another symbol; the third
-    // changes the layout of structs.  Each is read otherwise by some compiler than by the front end (a macro, a mangled name,
-    // a `pop` of an unknown name), so no form is read.
+    // Record 0076 item 8 (questions 832, 833 and 836): no `#pragma weak`, `#pragma redefine_extname`, `#pragma pack`, `#ident`
+    // or `#pragma ident` is accepted.  The first can give an entity a second name, under which another unit calls it (a
+    // `static` function, and so its `static` locals, unseen), or make a definition one that another unit replaces; the second
+    // gives it another symbol; the third changes the layout of structs; the last two can put a second name into the
+    // assembler's text.  Each of the first three is read otherwise by some compiler than by the front end (a macro, a mangled
+    // name, a `pop` of an unknown name), so no form is read.
     collect_refused_pragmas(cfg.out);
     // EDG's own diagnostic pragmas could turn off the front-end errors that the verifier relies on (decision 0017 item 2).
     {

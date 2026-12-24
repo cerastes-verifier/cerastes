@@ -25,6 +25,7 @@
 #include "pragma.h"
 #include "layout.h"
 #include "decls.h"
+#include "preproc.h"
 
 extern a_function_pointer function_pointers[]; // EDG's table of handler functions (see install_diag_pragma_recorder)
 
@@ -137,6 +138,7 @@ std::vector<a_source_position> g_diag_pragma_sites;
 std::vector<a_source_position> g_weak_pragma_sites;
 std::vector<a_source_position> g_extname_pragma_sites;
 std::vector<a_source_position> g_pack_pragma_sites;
+std::vector<a_source_position> g_ident_sites;
 
 void record_pragma(std::vector<a_source_position>& sites, a_pending_pragma_ptr ppp)
 {
@@ -173,6 +175,16 @@ void pack_pragma_recorder(a_pending_pragma_ptr ppp)
     record_pragma(g_pack_pragma_sites, ppp);
     pack_pragma(ppp);
 }
+void ident_pragma_recorder(a_pending_pragma_ptr ppp)
+{
+    record_pragma(g_ident_sites, ppp);
+    ident_pragma(ppp);
+}
+void ident_directive_recorder(a_pending_pragma_ptr ppp)
+{
+    record_pragma(g_ident_sites, ppp);
+    ident_directive(ppp);
+}
 } // namespace
 
 void install_diag_pragma_recorder()
@@ -188,6 +200,9 @@ void install_refused_pragma_recorders()
     function_pointers[fn_for_function(redefine_extname_pragma)] =
         reinterpret_cast<a_function_pointer>(&redefine_extname_pragma_recorder);
     function_pointers[fn_for_function(pack_pragma)] = reinterpret_cast<a_function_pointer>(&pack_pragma_recorder);
+    function_pointers[fn_for_function(ident_pragma)] = reinterpret_cast<a_function_pointer>(&ident_pragma_recorder);
+    function_pointers[fn_for_function(ident_directive)] =
+        reinterpret_cast<a_function_pointer>(&ident_directive_recorder);
 }
 
 const std::vector<a_source_position>& diag_pragma_sites()
@@ -208,6 +223,11 @@ const std::vector<a_source_position>& extname_pragma_sites()
 const std::vector<a_source_position>& pack_pragma_sites()
 {
     return g_pack_pragma_sites;
+}
+
+const std::vector<a_source_position>& ident_sites()
+{
+    return g_ident_sites;
 }
 
 } // namespace cerastes
