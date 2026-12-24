@@ -1804,16 +1804,21 @@ enum class StaticRefusal
     None,
     Block,      // (A): the local brings a block with its atom
     HidesBlock, // (B): its atom can cover an output atom of `f` under which `f` holds a block
-    Unclear     // (C): an output atom of `f` could be the local or a part of it and the cover cannot say so
+    Unclear // (C): an output atom of `f` is not one the cover lists exactly, so it could be the local's address unsaid
 };
 StaticRefusal static_refused_on(const Function& f, const Global& s);
 // (B) alone: the closure of an owning field, or a written `owns_block`, below an output `owns` atom of `f` that the implicit atom of `s` can cover.  Where the covering atom carries
 // such a block the lowering does not give it (record 0055 item 3, "Amended by S16"), which is sound only for a function whose body still holds it; the refusal does not ask who carries.
 bool static_can_hide_block(const Function& f, const Global& s);
-// (C) alone, the allow-list: the first output atom of `f` whose pointee type is the type of `s` or of a sub-object of it and which is reached through a load, is a range
-// atom, or does not have every sub-object of that type covered by the implicit atom of `s`; null when none.  "The type" here reads any two integer types of one width as
-// one type (enumerations included, `bool` not), at any pointer depth; a sub-object matched only so is never covered
+// (C) alone, the allow-list (record 0076 item 19): the first output atom of `f`, OF ANY TYPE, that the implicit atom of `s` does not list exactly; null when none.  Listed exactly is: reached
+// through no load, no range atom, and a pointee type that is exactly the type of `s` or exactly that of scalar leaves of `s` that the cover lists, with no array element of that type in `s` and
+// no sub-object of an inexact twin of it.  An output of another type refuses too: a function of another file can return the local's address through a `void *` as a pointer to any type.  The
+// returned atom can be one without a pointee type: ask before `atom_pointee`
 const Expr* static_unclear_output(const Function& f, const Global& s);
+// Which way to word (C) for the atom `static_unclear_output` returned: true when no sub-object of `s` has the atom's pointee type (the local could come back only through a `void *`, as a pointer to
+// another type), false when it may be the local or a part of it as its own type.  "The type" here reads any two integer types of one width as one type (enumerations included, `bool` not), at any
+// pointer depth, and two structures that C calls compatible as one.  A message's choice only: nothing is accepted by it
+bool static_output_type_differs(const Expr& atom, const Global& s);
 // Whether the expression reads the heap: it contains a `Deref`, an `Atom` or an `Apply` (record 0062 item 4: an application counts as a read, whatever its
 // callee reads; an `Old` of one included).
 bool reads_heap(const Expr& e);

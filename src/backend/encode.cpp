@@ -20252,9 +20252,9 @@ private:
     // Record 0076 item 8 (questions 717 and 725): a method without a body carries the atom of a `static` local, and nothing proves what it does with the local but
     // that every store to it is in a verified body of this unit.  That holds of a local whose address no function gives away.  A HANDED-OUT one (a function with a
     // body covers one of its output atoms with the local's atom: `return &s;` under `ensures(r, owns(*r))`) is refused at its declaration (M8) where such a method
-    // carries it and (A) it brings a block, (B) its atom can hide a block of the method's contract, or (C) an output of the method could be the local or a part of
-    // it and the cover cannot say so.  The tests are `check_program`'s own and the lowering's (vir.h).  One report per local; the method named is the first in the
-    // order they were made.
+    // carries it and (A) it brings a block, (B) its atom can hide a block of the method's contract, or (C) the method has an output, of ANY type, that the cover does
+    // not list exactly (item 19: through a `void *` the other file can return the local's address as a pointer to another type).  The tests are `check_program`'s
+    // own and the lowering's (vir.h).  One report per local; the method named is the first in the order they were made.
     void refuse_handed_out_static(const std::map<int, OnWithoutBody>& on)
     {
         for (const auto& [id, at] : on)
@@ -20298,6 +20298,8 @@ private:
             }
             std::string why {std::string {"the `static` local `"} + v->source_corresp.name + "`, whose address `" +
                              hand->c_name + "` hands out and which a function without a body may change, "};
+            // the item of record 0076 that the message cites
+            const char* item {"8"};
             if (refusal == vir::StaticRefusal::Block)
             {
                 why += std::string {"owns heap memory ("} + (g->owning ? "`owning`" : "an `owning` member") +
@@ -20322,13 +20324,23 @@ private:
                                   : out->atom == vir::AtomKind::Live ? "live"
                                                                      : "owns"};
                 why += "and the `ensures` of `" + method->c_name + "` gives `" + kind + "` of type `" +
-                       vir::atom_pointee(*out).view_name() +
-                       "` that may be the local or a part of it, which no condition of this version says";
+                       vir::atom_pointee(*out).view_name();
+                if (vir::static_output_type_differs(*out, *g))
+                {
+                    // Item 19: no part of the local has this type, so only a `void *` of the other file could make it the local
+                    why += "`: what it hands back may be the local's address, taken through a `void *` as a pointer "
+                           "to another type, which no condition of this version says";
+                    item = "19";
+                }
+                else
+                {
+                    why += "` that may be the local or a part of it, which no condition of this version says";
+                }
             }
             cx_ = Ctx();
             cx_.routine = at.owner;
             reject(Diag::unsupported_declaration, v->source_corresp.decl_position,
-                   why + " (declare it at file scope, where a contract names it: M8, record 0076 item 8)");
+                   why + " (declare it at file scope, where a contract names it: M8, record 0076 item " + item + ")");
         }
         cx_ = Ctx();
     }

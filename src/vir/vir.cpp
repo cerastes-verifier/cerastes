@@ -3974,9 +3974,9 @@ std::vector<AtomSite> implicit_sites(const Function& f, const Global& s)
     return out;
 }
 
-// (C)'s type test alone (record 0076 item 8): the types a function of another unit can hand a pointer to one out as a pointer to the other without a cast.  That is `==`, two integer types of one
-// width, enumerations included (gcc takes `int *` for `unsigned *` with no diagnostic by default, and an `enum *` for its compatible type; `bool` stays apart), two function types of such result
-// types (question 743), and two structures that C calls
+// (C)'s as-one type test (record 0076 items 8 and 19: it keeps an inexact match out of the listed outputs and words the message): the types a function of another unit can hand a pointer to one
+// out as a pointer to the other without a cast.  That is `==`, two integer types of one width, enumerations included (gcc takes `int *` for `unsigned *` with no diagnostic by default, and an
+// `enum *` for its compatible type; `bool` stays apart), two function types of such result types (question 743), and two structures that C calls
 // compatible across files (C 6.2.7p1, question 736), each at any pointer depth and as elements; and two arrays of such elements whatever their counts, since a flexible array member of the other file is
 // compatible with an array of any count (C 6.7.6.2p6), so one structure there matches two here that differ only in that count.  A C++ unit is read the same way, whatever the linkage: the other side of an `extern "C"`
 // declaration may be a C file, which sees one type.  Nowhere else: `==`, `cov_of`, "handed out", (A) and (B) keep exact types.
@@ -4110,6 +4110,39 @@ bool array_holds(const Type& type, const Type& t)
                        });
 }
 
+// Whether the implicit atoms `imps` of the `static` local `s` list the output atom `k` exactly (record 0076 item 19): the atom is reached through no load, is no range atom, and its pointee
+// type is exactly the type of `s` (the whole object, covered by the local's own atom) or exactly the type of scalar leaves that the cover lists, where no element of an array in `s` has that
+// type and no sub-object of `s` has an inexact twin of it.  Positive identification: every other atom, one without a pointee type included, is not listed.
+bool output_listed(const AtomSite& k, const std::vector<AtomSite>& imps, const Global& s)
+{
+    if (k.atom->a == nullptr || k.atom->a->type.pointee == nullptr || !k.via.empty() || is_range_atom(k.atom->atom))
+    {
+        return false;
+    }
+    const Type& t {atom_pointee(*k.atom)};
+    if (has_inexact_twin(s.type, t))
+    {
+        return false;
+    }
+    return std::any_of(imps.begin(), imps.end(),
+                       [&](const AtomSite& j)
+                       {
+                           switch (implicit_cover(k, j))
+                           {
+                               case Cover::Same:
+                               case Cover::Live:
+                                   // the whole local: a member has a block and a liveness cell of its own
+                                   return s.type == t;
+                               case Cover::Leaf:
+                                   // Open (question 821): through a `void *` the address of `s` itself, or of a leaf of another type, can still come back under this output
+                                   return !array_holds(s.type, t);
+                               case Cover::None:
+                                   break;
+                           }
+                           return false;
+                       });
+}
+
 } // namespace
 
 const Function* static_handed_out(const Program& p, const Global& s)
@@ -4181,38 +4214,17 @@ const Expr* static_unclear_output(const Function& f, const Global& s)
     }
     for (const AtomSite& k : output_sites(f))
     {
-        if (k.atom->a == nullptr || k.atom->a->type.pointee == nullptr)
-        {
-            continue;
-        }
-        const Type& t {atom_pointee(*k.atom)};
-        if (!has_sub_object(s.type, t))
-        {
-            continue;
-        }
-        const bool listed {k.via.empty() && !is_range_atom(k.atom->atom) && !has_inexact_twin(s.type, t) &&
-                           std::any_of(imps.begin(), imps.end(),
-                                       [&](const AtomSite& j)
-                                       {
-                                           switch (implicit_cover(k, j))
-                                           {
-                                               case Cover::Same:
-                                               case Cover::Live:
-                                                   // the whole local: a member has a block and a liveness cell of its own
-                                                   return s.type == t;
-                                               case Cover::Leaf:
-                                                   return !array_holds(s.type, t);
-                                               case Cover::None:
-                                                   break;
-                                           }
-                                           return false;
-                                       })};
-        if (!listed)
+        if (!output_listed(k, imps, s))
         {
             return k.atom;
         }
     }
     return nullptr;
+}
+
+bool static_output_type_differs(const Expr& atom, const Global& s)
+{
+    return atom.a != nullptr && atom.a->type.pointee != nullptr && !has_sub_object(s.type, atom_pointee(atom));
 }
 
 StaticRefusal static_refused_on(const Function& f, const Global& s)

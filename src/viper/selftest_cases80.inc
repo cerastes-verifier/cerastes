@@ -647,8 +647,8 @@ StructType* sel_compat(Kit& k, const std::string& name, bool tagged, const std::
     return st;
 }
 
-// `static A s`, handed out by `give`, which writes 0 to the first member of `s`, then 1 through the result of a declared-only `B* far()`, and checks that `s` still holds 0: verifies where the two
-// types are apart to rule (C).  Both first members are integers.
+// `static A s`, handed out by `give`, which writes 0 to the first member of `s`, then 1 through the result of a declared-only `B* far()`, and checks that `s` still holds 0.  Refused whatever the two types are
+// (record 0076 item 19: an output of any other type refuses).  Both first members are integers.
 void sel_compat_apart(Kit& k, const StructType* a, const StructType* b)
 {
     const Type lt {k.st(a)};
@@ -2283,8 +2283,7 @@ void define_fnptr_cases()
            through(k, Type::integer(k.prog.int_type("char", 8, true)),
                    Type::integer(k.prog.int_type("signed char", 8, true)), true);
        });
-    lc("fnptr_decl_handed_other_width",
-       "another width is another type: a `short*` result is not the handed-out `static int`, which keeps its value",
+    rc("fnptr_rej_decl_other_type_width", "no cover lists",
        [=](Kit& k)
        {
            through(k, k.i32, Type::integer(k.prog.int_type("short", 16, true)), false);
@@ -2432,40 +2431,49 @@ void define_fnptr_cases()
            StructType* b {sel_compat(k, "B", false, {{"v", k.i32}, {"w", k.prog.array_of(k.i32, 1U)}})};
            sel_type_output(k, k.st(a), k.st(b));
        });
-    lc("fnptr_decl_struct_one_tagged", "a structure with a tag and one without stay two types",
+    rc("fnptr_rej_decl_unclear_struct_twin_leaf", "no cover lists",
+       [](Kit& k)
+       {
+           // `static struct { A* a; B* b; } s` and a `B**` result: the leaf `b` is listed but for `a`, which C may read as a `B*`
+           StructType* a {sel_compat(k, "A", false, {{"v", k.i32}})};
+           StructType* b {sel_compat(k, "B", false, {{"v", k.i32}})};
+           StructType* q {sel_compat(k, "Q", true, {{"a", k.ptr(k.st(a))}, {"b", k.ptr(k.st(b))}})};
+           sel_type_output(k, k.st(q), k.ptr(k.st(b)));
+       });
+    rc("fnptr_rej_decl_other_type_struct_one_tagged", "no cover lists",
        [](Kit& k)
        {
            sel_compat_apart(k, sel_compat(k, "A", false, {{"v", k.i32}}), sel_compat(k, "A", true, {{"v", k.i32}}));
        });
-    lc("fnptr_decl_struct_two_tags", "two different tags stay two types",
+    rc("fnptr_rej_decl_other_type_struct_two_tags", "no cover lists",
        [](Kit& k)
        {
            sel_compat_apart(k, sel_compat(k, "P", true, {{"v", k.i32}}), sel_compat(k, "Q", true, {{"v", k.i32}}));
        });
-    lc("fnptr_decl_struct_member_name", "another member name is another type",
+    rc("fnptr_rej_decl_other_type_struct_member_name", "no cover lists",
        [](Kit& k)
        {
            sel_compat_apart(k, sel_compat(k, "A", false, {{"v", k.i32}}), sel_compat(k, "B", false, {{"w", k.i32}}));
        });
-    lc("fnptr_decl_struct_member_count", "another number of members is another type",
+    rc("fnptr_rej_decl_other_type_struct_member_count", "no cover lists",
        [](Kit& k)
        {
            sel_compat_apart(k, sel_compat(k, "A", false, {{"v", k.i32}}),
                             sel_compat(k, "B", false, {{"v", k.i32}, {"w", k.i32}}));
        });
-    lc("fnptr_decl_struct_member_width", "a member of another width is another type",
+    rc("fnptr_rej_decl_other_type_struct_member_width", "no cover lists",
        [](Kit& k)
        {
            const Type i16 {Type::integer(k.prog.int_type("short", 16, true))};
            sel_compat_apart(k, sel_compat(k, "A", false, {{"v", k.i32}}), sel_compat(k, "B", false, {{"v", i16}}));
        });
-    lc("fnptr_decl_struct_array_count_name", "array members of other counts beside another member name stay two types",
+    rc("fnptr_rej_decl_other_type_struct_array_count_name", "no cover lists",
        [](Kit& k)
        {
            sel_compat_apart(k, sel_compat(k, "A", false, {{"v", k.i32}, {"w", k.prog.array_of(k.i32, 2U)}}),
                             sel_compat(k, "B", false, {{"v", k.i32}, {"x", k.prog.array_of(k.i32, 3U)}}));
        });
-    lc("fnptr_decl_struct_cycle_apart", "a cycle whose other member differs is another type",
+    rc("fnptr_rej_decl_other_type_struct_cycle", "no cover lists",
        [](Kit& k)
        {
            StructType* a {sel_compat(k, "A", false, {{"v", k.i32}})};
@@ -3153,8 +3161,7 @@ void define_fnptr_cases()
        {
            rule_c(k, k.vd, {}, k.vd, {k.i32}, false);
        });
-    lc("fnptr_cell_rule_c_apart",
-       "function types of results that are not one stay apart: a `static` local of one is handed out beside an output of the other",
+    rc("fnptr_rej_decl_other_type_fn_result", "no cover lists",
        [=](Kit& k)
        {
            rule_c(k, k.i32, {k.i32}, k.i64, {k.i32}, false);

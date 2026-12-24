@@ -1,7 +1,7 @@
-// expect: verified
-// expect: native-ok
+// expect: rejected cerastes-unsupported_declaration @ L17
 // mode: c23, c++20
-// Pins: record 0076 item 8 (C), the accepted side: the object reached through a load is a structure, not the handed-out `static int`: a place of another type cannot be the local, although its members have the local's type
+// Pins: record 0076 item 19 (question 738, the owner's 804): beside the handed-out `int` local `n` the declared-only `get` hands over a `struct obj*` and, through a load, a `struct obj`; a function of another file may keep the address that where gives away and return it as either through a `void *` (`void *p = where(); return p;`), and the typed model takes the two for two objects, so the local is refused at its declaration
+// Pre-registered before Part S's code (session 6): the expectation changed from `verified` (question 804)
 #include <cerastes.h>
 #include <stddef.h>
 
@@ -14,7 +14,7 @@ struct obj
 int* where(void)
     CERASTES_ENSURES(r, r != NULL && cerastes_owns(*r))
 {
-  static int n;
+  static int n;  // <- here
   return &n;
 }
 

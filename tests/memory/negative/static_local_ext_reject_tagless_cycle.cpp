@@ -1,6 +1,6 @@
 // expect: rejected cerastes-unsupported_declaration @ L32
 // mode: c++20
-// twin: tests/memory/static_local_ext_tagless_two_tags.c
+// twin: tests/memory/static_local_ext_tagless_not_handed_out.c
 // Pins: record 0076 item 8 (C) (M8), question 736: a structure that points to itself: the member test ends on the pair it is already comparing and counts it as one
 #include <cerastes.h>
 #include <stddef.h>

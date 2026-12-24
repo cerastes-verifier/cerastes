@@ -1,7 +1,7 @@
-// expect: verified
-// expect: native-ok
+// expect: rejected cerastes-unsupported_declaration @ L25
 // mode: c23, c++20
-// Pins: record 0076 item 8 (C), the accepted side: an object of another type reached through a load beside a handed-out local: nothing of it can be the local, so the program is accepted
+// Pins: record 0076 item 19 (question 738, the owner's 804): beside the handed-out `struct obj` local `s` the declared-only `get` hands over a `struct other*` and, through a load, a `struct other`; a function of another file may keep the address that where gives away and return it as either through a `void *` (`void *p = where(); return p;`), and the typed model takes the two for two objects, so the local is refused at its declaration
+// Pre-registered before Part S's code (session 6): the expectation changed from `verified` (question 804)
 #include <cerastes.h>
 #include <stddef.h>
 
@@ -22,7 +22,7 @@ struct other** get(void)
 struct obj* where(void)
     CERASTES_ENSURES(r, r != NULL && cerastes_owns(*r))
 {
-  static struct obj s;
+  static struct obj s;  // <- here
   return &s;
 }
 

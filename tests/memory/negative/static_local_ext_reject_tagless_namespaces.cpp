@@ -1,6 +1,6 @@
 // expect: rejected cerastes-unsupported_declaration @ L30
 // mode: c++20
-// twin: tests/memory/static_local_ext_tagless_two_tags.c
+// twin: tests/memory/static_local_ext_tagless_not_handed_out.c
 // Pins: record 0076 item 8 (C) (M8), question 736: two structures with the same tag count as one whatever scope declares them, in C++ linkage too: `n1::P` and `n2::P`
 #include <cerastes.h>
 #include <stddef.h>

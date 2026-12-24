@@ -1,6 +1,6 @@
 // expect: error null-dereference @ L22
 // mode: c23, c++20
-// twin: tests/memory/fnptr_cell_static_other_type.c
+// twin: tests/memory/fnptr_cell_static_same_type.c
 // Pins: record 0076 item 8 (C) (M8), question 736: a handed-out `static` pointer's value is unknown to the holder of the block: a call through it needs a null test
 // Pre-registered from record 0076 before Part C's code; an outcome is a prediction
 #include <cerastes.h>
