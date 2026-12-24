@@ -3,7 +3,7 @@
 **Who reads this:** every session, all of it, after `CLAUDE.md`. It is kept short on purpose (owner, 2026-12-04: at most 250 lines; it holds the state, the next session's first steps, the owner's steps and the open owner
 questions). Everything else is in `internal/notes/` (`internal/notes/README.md` lists the files), `internal/questions.md` (every settled question) and in git. A session adds nothing here but its own state, steps and open questions.
 
-**This file is written on the branch `m4.7`** (which holds `main` as of `c77b51e2`) and reaches `main` with it (§2, step 1). M5b's fork half is done (its session 3, 2026-12-24, documents of `main`); its pin move comes after M4.7's session 8 (§3).
+**This file is written on the branch `m4.7`** (which holds `main` as of `ea281cc6`) and reaches `main` with it (§2, step 1). M5b's fork half is done (its session 3, 2026-12-24, documents of `main`); its pin move comes after M4.7's session 8 (§3).
 
 **What session 6 gives a user:**
 - **A wrong verification closed** (738, unsound; and 821, 823, 827, found beside it): a `static` local that this file hands out is refused where a function of another file could return it as something else. The way out is a file-scope variable. One neighbour is closed in session 7: 824 (§5).
@@ -14,7 +14,7 @@ questions). Everything else is in `internal/notes/` (`internal/notes/README.md` 
 
 ## 1. State
 
-- **Git.** `m4.7` = `main` (`c77b51e2`) + this session's commits (`git log --first-parent 1bce471d..m4.7`): Part S `fa3dcfe7`, `21de9762`, `86a8ba2b`; A `2cd4eb1b`; T `24d3c678`; K `192a661e` to `e2565f05`; tests `ca07ae71`; L `788cb965`; a page fix `ade5b775`. **Not pushed.**
+- **Git.** `m4.7` = `main` (`ea281cc6`) + this session's commits (`git log --first-parent 1bce471d..m4.7`): Part S `fa3dcfe7`, `21de9762`, `86a8ba2b`; A `2cd4eb1b`; T `24d3c678`; K `192a661e` to `e2565f05`; tests `ca07ae71`; L `788cb965`; a page fix `ade5b775`. **Not pushed.**
 - **The full check:** **all green** at `ade5b775` (Part L's commit and one page fix; after it documents only): clang4, 24 jobs, the long tier in, 2026-12-24, 06:50Z to 09:07Z: **37,525 passed, 0 failed, 12 skipped** (native-ok: clang 7,235, GCC 7,235); the lint 15,534 files clean, the VIR self-test 5,200 passed and 1,597 rejection cases, the token table, the walker oracle, the docs. **2 h 17 min; session 5's took 4 h.** By stage: lint and configuration 1 min, the self-tests 7 min 54 s (68 min before), the tests 1 h 40 min, the Viper lint 2 min, the VIR self-test with its Silicon runs and lint 25 min, the rest 1 min (`internal/pending/m4.7/s6/full-check/check.txt`).
 - **The proofs**, commit by commit: no existing program's Viper changed but Part L's 15, each by the one row replacement of record 0076 item 22 (`rowdiff.py`); the wrong programs known to verify through this row's forms all need another file that breaks its contract or declares a type differently: 824, 726, an address handed out without a permission (828), 744, and a function typedef whose table parameter has another element type in the other file (Audit T; `m8.md`).
 - **CI:** nothing of this branch has run there; `main`'s first run after S12's push is the one to read, macOS first (`annotation_checks.cpp`, `fixed[]`: if a header of its SDK defines `_Static_assert`, every program that includes it is refused, fail closed). **Pins:** EDG `c8a18a5c47` (on GitHub), Silicon `6b540aa45e`, vlibc `3e4d20f`.
@@ -25,7 +25,7 @@ questions). Everything else is in `internal/notes/` (`internal/notes/README.md` 
 
 ## 2. Owner steps
 
-1. **Bring this branch into `main`** when you like (a fast-forward while `main` stands at `c77b51e2`): `git -C /home/matt/Documents/cerastes/cerastes merge --ff-only m4.7`, then `git -C /home/matt/Documents/cerastes/cerastes push origin main`. Session 7 can start before or after it.
+1. **Bring this branch into `main`** when you like (a fast-forward while `main` stands at `ea281cc6`): `git -C /home/matt/Documents/cerastes/cerastes merge --ff-only m4.7`, then `git -C /home/matt/Documents/cerastes/cerastes push origin main`. Session 7 can start before or after it.
 2. **Answer 828** when you like (§8; it does not block). Session 7 brings you one list at its start: the tests that 824's fix changes, and 828's if you want that closed too.
 3. **Start session 7** in the worktree `m4.7`: `claude --agent orchestrator --model opus --effort xhigh`, first message "M4.7 session 7".
 4. **Review when you like,** in `internal/questions.md`, "M4.7 session 6": 823, 825 and 827 (settled with the advisor or by an audit; you can reverse 823 with 824), and 808 to 813.
@@ -80,8 +80,9 @@ questions). Everything else is in `internal/notes/` (`internal/notes/README.md` 
   concurrent verifier runs across all sessions and agents together, or 10 `strcmp`-heavy ones**. **The count does not bound the memory:** one Silicon JVM may
   take 14.7 GB (a quarter of the RAM), and four of M4.7's at 12 to 14 GB each got this machine an out-of-memory kill on 2026-12-23 at 03:25Z, which took that session
   down: run a batch of large programs inside a memory-limited slice (`internal/pending/m4.7/s5/tools/memrun`: 34 GB for a session, 12 GB a run, no swap; give each session its own slice name). *The old computer*
-  (`mborland@192.168.1.167`; 16 threads, 31 GB): it reset under S12's full check on 2026-12-23 at 21:37Z (all cores at 5.0 GHz, 98 to 100 C, no power limit set). The owner then set PL1 to 125 W and Adaptive Boost off: 40 minutes at full load at 71 C, 4.36 GHz, no reset;
-  **a run of hours is not shown yet** (the owner has another session run a full check there). The lane `~/cerastes-lanes/base`; at most 12 concurrent verifier runs, or 5 heavy, over all workers together. **Workers synchronize among themselves by
+  (`mborland@192.168.1.167`; 16 threads, 31 GB): it reset under S12's full check on 2026-12-23 at 21:37Z (all cores at 5.0 GHz, 98 to 100 C, no power limit set). The owner then set PL1 to 125 W and Adaptive Boost off, and it passed
+  **a full check in 13 h 48 min** (`a2c6abbe`, long tier in, 10 jobs, 24 GB; 2026-12-23, 18:07 to 07:55 EST; mean 72 C, no reset; green after a rerun of three tests killed at the memory cap): **an option for full checks now (owner): plan about 14 h**, and
+  never run `long` beside the normal tests there (together they filled the 24 GB). The lane `~/cerastes-lanes/base`; at most 12 concurrent verifier runs, or 5 heavy, over all workers together. **Workers synchronize among themselves by
   checking its load, as on the box**: `uptime`, `free -g`, `pgrep -c java`, `docker ps` before a run and again a minute into it (the later one backs
   off), a memory limit on every run, a lane of one's own (`~/cerastes-lanes/<session>`). The cause of its resets was not found: compare
   `journalctl --list-boots` around a long run and discard a run that a reset cut. *The box* as before.
