@@ -1,0 +1,57 @@
+46	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count`
+47	postcondition.violated	postcondition	t.c	47	3	`nodes_count` may return a value that its postcondition does not allow	t.c:30:this is the postcondition
+47	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count`
+48	termination.failed	termination	t.c	47	3	the measure of `nodes_count` may not decrease at a recursive call, or may not be bounded below by zero
+51	termination.failed	termination	t.c	37	3	the measure of `nodes_count` may not decrease at this call, or may not be bounded below by zero	t.c:33:this is the measure
+56	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `stack_count`
+57	postcondition.violated	postcondition	t.c	68	3	`stack_count` may return a value that its postcondition does not allow	t.c:61:this is the postcondition
+57	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `stack_count`
+65	not.wellformed	internal	t.c	76	3	internal check: well-formedness of the contract of `keep`
+66	not.wellformed	internal	t.c	76	3	internal check: well-formedness of the contract of `keep`
+67	not.wellformed	internal	t.c	84	3	internal check: well-formedness of the contract of `keep`
+68	not.wellformed	internal	t.c	90	3	internal check: well-formedness of the contract of `keep`
+68	postcondition.violated	internal	t.c	90	3	internal check: Silicon's own check of the postcondition of `keep`
+75	assert.failed	permission	t.c	92	3	promises `nodes(a pointer)` on return, but this function does not hold it	t.c:90:this is the postcondition
+76	assert.failed	permission	t.c	92	3	promises `nodes(a pointer)` on return, but this function does not hold the whole liveness cell of its allocation	t.c:90:this is the postcondition
+77	assert.failed	permission	t.c	92	3	promises `nodes(a pointer)` and `nodes(a pointer)` on return, held once each (twice when both are for the same empty object), which this function does not hold	t.c:90:this is the postcondition
+78	assert.failed	permission	t.c	92	3	promises `nodes(a pointer)` on return, but this function does not hold the whole liveness cell of its allocation	t.c:90:this is the postcondition
+80	assert.failed	leak	t.c	92	3	`keep` may return while it still owns an allocation that its `ensures` does not hand back
+81	assert.failed	leak	t.c	92	3	`keep` may return while it still holds more `nodes` over the same pointer than its `ensures` hands back (twice when its two instances are for the same pointer; an instance of a null pointer too: unfold it)
+82	assert.failed	leak	t.c	92	3	`keep` may return while it still holds more `nodes` over the same pointer than its `ensures` hands back (twice when its two instances are for the same pointer; an instance of a null pointer too: unfold it)
+83	assert.failed	leak	t.c	92	3	`keep` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+84	assert.failed	leak	t.c	92	3	`keep` may return while it still holds a `stack`, which owns an allocation that its `ensures` does not hand back
+89	not.wellformed	internal	t.c	93	3	internal check: well-formedness of the contract of `w`
+90	not.wellformed	internal	t.c	97	3	internal check: well-formedness of the contract of `w`
+91	not.wellformed	internal	t.c	100	3	internal check: well-formedness of the contract of `w`
+91	postcondition.violated	internal	t.c	100	3	internal check: Silicon's own check of the postcondition of `w`
+96	assert.failed	permission	t.c	103	3	passes `a`, which may point outside the structures this function holds
+97	assert.failed	permission	t.c	103	3	passes `a`, which may point outside the structures this function holds
+98	assert.failed	permission	t.c	103	3	calls `keep`, which needs `nodes(a)`, which this function does not hold
+99	assert.failed	permission	t.c	103	3	calls `keep`, which needs `nodes(a)`, but this function does not hold the whole liveness cell of its allocation
+100	assert.failed	permission	t.c	103	3	calls `keep`, which needs `nodes(a)` and `nodes(a)`, held once each (twice when both are for the same empty object), which this function does not hold
+101	assert.failed	permission	t.c	103	3	calls `keep`, which needs `nodes(a)`, but this function does not hold the whole liveness cell of its allocation
+102	assert.failed	lifetime	t.c	101	3	uses `a` after the object it points to may have ended
+103	assert.failed	lifetime	t.c	102	3	uses `a` after the object it points to may have ended
+104	call.precondition	internal	t.c	103	3	internal check: Silicon's own check of the precondition of `keep`
+105	assert.failed	permission	t.c	106	3	promises `nodes(a pointer)` on return, but this function does not hold it	t.c:100:this is the postcondition
+106	assert.failed	permission	t.c	106	3	promises `nodes(a pointer)` on return, but this function does not hold the whole liveness cell of its allocation	t.c:100:this is the postcondition
+108	assert.failed	leak	t.c	106	3	`w` may return while it still owns an allocation that its `ensures` does not hand back
+109	assert.failed	leak	t.c	106	3	`w` may return while it still holds a second `nodes` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)
+110	assert.failed	leak	t.c	106	3	`w` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+111	assert.failed	leak	t.c	106	3	`w` may return while it still holds a `stack`, which owns an allocation that its `ensures` does not hand back
+121	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+122	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+123	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+124	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+125	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+126	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+129	assert.failed	null-dereference	t.c	37	3	reads a member under `nodes(a pointer)`, which holds no object when the pointer is null
+130	assert.failed	overflow	t.c	39	3	signed `int` addition may overflow
+140	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+141	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+142	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+143	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+144	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+152	not.wellformed	internal	t.c	76	3	internal check: well-formedness of the contract of `keep (well-formedness)`
+153	not.wellformed	internal	t.c	76	3	internal check: well-formedness of the contract of `keep (well-formedness)`
+161	not.wellformed	internal	t.c	93	3	internal check: well-formedness of the contract of `w (well-formedness)`

@@ -1,8 +1,8 @@
-// expect: error permission @ L66
+// expect: verified
+// expect: native-ok
 // mode: c23, c++20
-// twin: tests/memory/pred_seq_pair_two_nulls.c
-// Pins: 0074 item 10 (home M8; the strict pair row stays at a call and in a contract): `nodes_pair(a, b)` holds `nodes(a) && nodes(b) && a != b` and states the lists' sequences unchanged; both arguments are null lists (`nodes(NULL)` twice is feasible and sound); one error, `permission` at the call, a PINNED FALSE ALARM that a later row (M8) may accept (as pred_rec_pair_two_nulls.c, with sequence getters in the callee's `ensures`)
-// Pre-registered from record 0074 (Part B), before any run: one error: `permission` at the call line (UNSURE: the callee's `a != b` may print as a `precondition` too, as it does in pred_rec_pair_two_nulls.c: that test registers `permission` only)
+// Pins: record 0076 item 22: two null lists passed to a callee that states their sequences unchanged
+// Changed at session 6 (question 805; it was `negative/pred_seq_pair_call_two_nulls.c`, a pinned false alarm): `nodes_pair` no longer asks `a != b` (written because of the strict row, false for two null lists)
 #include <cerastes.h>
 #include <limits.h>
 #include <stdlib.h>
@@ -52,7 +52,7 @@ struct node *nodes_cons(struct node *rest, int value)
 }
 
 void nodes_pair(struct node *a, struct node *b)
-    CERASTES_REQUIRES(nodes(a) && nodes(b) && a != b)
+    CERASTES_REQUIRES(nodes(a) && nodes(b))
     CERASTES_ENSURES(nodes(a) && nodes(b) && node_values(a) == cerastes_old_value(node_values(a)))
 {
   (void)a;
@@ -63,7 +63,7 @@ void pair_two_nulls(void)
 {
   struct node *a = nodes_nil();
   struct node *b = nodes_nil();
-  nodes_pair(a, b);  // <- here
+  nodes_pair(a, b);
   CERASTES_UNFOLD(nodes(a));
   CERASTES_UNFOLD(nodes(b));
 }

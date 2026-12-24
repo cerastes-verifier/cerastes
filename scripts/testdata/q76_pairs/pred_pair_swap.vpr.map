@@ -1,0 +1,447 @@
+38	not.wellformed	internal	tests/memory/pred_pair_swap.c	17	19	internal check: well-formedness of the contract of `nodes_count`
+39	postcondition.violated	postcondition	tests/memory/pred_pair_swap.c	22	3	`nodes_count` may return a value that its postcondition does not allow	tests/memory/pred_pair_swap.c:19:this is the postcondition
+39	not.wellformed	internal	tests/memory/pred_pair_swap.c	17	19	internal check: well-formedness of the contract of `nodes_count`
+40	termination.failed	termination	tests/memory/pred_pair_swap.c	22	3	the measure of `nodes_count` may not decrease at a recursive call, or may not be bounded below by zero
+43	termination.failed	termination	tests/memory/pred_pair_swap.c	22	70	the measure of `nodes_count` may not decrease at this call, or may not be bounded below by zero	tests/memory/pred_pair_swap.c:20:this is the measure
+48	not.wellformed	internal	tests/memory/pred_pair_swap.c	76	16	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct node*` whose address is taken
+48	postcondition.violated	internal	tests/memory/pred_pair_swap.c	76	16	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct node*` whose address is taken
+49	not.wellformed	internal	tests/memory/pred_pair_swap.c	76	16	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct node*` whose address is taken
+49	postcondition.violated	internal	tests/memory/pred_pair_swap.c	76	16	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct node*` whose address is taken
+54	not.wellformed	internal	tests/memory/pred_pair_swap.c	30	14	internal check: well-formedness of the contract of `nodes_cons`
+55	not.wellformed	internal	tests/memory/pred_pair_swap.c	30	14	internal check: well-formedness of the contract of `nodes_cons`
+56	not.wellformed	internal	tests/memory/pred_pair_swap.c	31	5	internal check: well-formedness of the contract of `nodes_cons`
+57	not.wellformed	internal	tests/memory/pred_pair_swap.c	30	14	internal check: well-formedness of the contract of `nodes_cons`
+57	postcondition.violated	internal	tests/memory/pred_pair_swap.c	30	14	internal check: Silicon's own check of the postcondition of `nodes_cons`
+58	not.wellformed	internal	tests/memory/pred_pair_swap.c	32	5	internal check: well-formedness of the contract of `nodes_cons`
+58	postcondition.violated	internal	tests/memory/pred_pair_swap.c	32	5	internal check: Silicon's own check of the postcondition of `nodes_cons`
+69	call.precondition	internal	tests/memory/pred_pair_swap.c	34	41	internal check: Silicon's own check of the precondition of `malloc`
+70	assert.failed	lifetime	tests/memory/pred_pair_swap.c	34	41	uses the pointer after the object it points to may have ended
+72	assert.failed	lifetime	tests/memory/pred_pair_swap.c	35	7	uses `n` after the object it points to may have ended
+74	call.precondition	internal	tests/memory/pred_pair_swap.c	36	10	internal check: Silicon's own check of the precondition of `abort`
+76	assert.failed	null-dereference	tests/memory/pred_pair_swap.c	38	11	dereferences `n`, which may be null
+77	assert.failed	lifetime	tests/memory/pred_pair_swap.c	38	13	uses `rest` after the object it points to may have ended
+79	assert.failed	permission	tests/memory/pred_pair_swap.c	38	11	writes `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+82	assert.failed	null-dereference	tests/memory/pred_pair_swap.c	39	12	dereferences `n`, which may be null
+84	assert.failed	permission	tests/memory/pred_pair_swap.c	39	12	writes `n->value` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+87	assert.failed	internal	tests/memory/pred_pair_swap.c	40	26	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+88	assert.failed	permission	tests/memory/pred_pair_swap.c	40	26	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+89	assert.failed	permission	tests/memory/pred_pair_swap.c	40	26	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+90	assert.failed	internal	tests/memory/pred_pair_swap.c	40	26	the liveness cell of a block is at slot -2
+91	assert.failed	internal	tests/memory/pred_pair_swap.c	40	26	the lengths of a block
+92	assert.failed	permission	tests/memory/pred_pair_swap.c	40	26	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+93	assert.failed	uninitialized	tests/memory/pred_pair_swap.c	40	26	folds `nodes(n)`, which needs `n->next` to have a value; it may not have one here
+94	assert.failed	internal	tests/memory/pred_pair_swap.c	40	26	the range of the value under its flag
+95	assert.failed	permission	tests/memory/pred_pair_swap.c	40	26	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+96	assert.failed	uninitialized	tests/memory/pred_pair_swap.c	40	26	folds `nodes(n)`, which needs `n->value` to have a value; it may not have one here
+97	assert.failed	internal	tests/memory/pred_pair_swap.c	40	26	the range of the value under its flag
+98	assert.failed	permission	tests/memory/pred_pair_swap.c	40	26	folds `nodes(n)` without holding `nodes(n->next)`
+99	assert.failed	permission	tests/memory/pred_pair_swap.c	40	26	folds `nodes(n)`, which needs `nodes(n->next)`, but this function does not hold the whole liveness cell of its allocation
+100	assert.failed	fold	tests/memory/pred_pair_swap.c	40	26	folds `nodes(n)` while `nodes_count(n->next) < 2147483647` may not hold	tests/memory/pred_pair_swap.c:27:this is a value clause of `nodes`
+101	fold.failed	internal	tests/memory/pred_pair_swap.c	40	26	internal check: Viper's own fold of `nodes(n)`
+102	assert.failed	lifetime	tests/memory/pred_pair_swap.c	41	10	uses `n` after the object it points to may have ended
+104	assert.failed	permission	tests/memory/pred_pair_swap.c	41	3	returns `n`, which may point outside the structures this function holds
+105	assert.failed	permission	tests/memory/pred_pair_swap.c	41	3	promises `nodes(r)` on return, but this function does not hold it	tests/memory/pred_pair_swap.c:32:this is the postcondition
+106	assert.failed	permission	tests/memory/pred_pair_swap.c	41	3	promises `nodes(r)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/pred_pair_swap.c:32:this is the postcondition
+107	assert.failed	internal	tests/memory/pred_pair_swap.c	41	3	internal check: the pointer a function returns is well-formed
+108	assert.failed	permission	tests/memory/pred_pair_swap.c	41	3	the `ensures` of `nodes_cons` calls `nodes_count(...)` without holding `nodes(r)`	tests/memory/pred_pair_swap.c:32:this is the postcondition
+109	assert.failed	postcondition	tests/memory/pred_pair_swap.c	41	3	the postcondition of `nodes_cons` may not hold	tests/memory/pred_pair_swap.c:32:this is the postcondition
+111	assert.failed	missing-return	tests/memory/pred_pair_swap.c	42	1	control may reach the end of `nodes_cons` without returning a value
+113	assert.failed	leak	tests/memory/pred_pair_swap.c	42	1	`nodes_cons` may return while it still owns an allocation that its `ensures` does not hand back
+114	assert.failed	leak	tests/memory/pred_pair_swap.c	42	1	`nodes_cons` may return while it still holds a second `nodes` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)
+115	assert.failed	leak	tests/memory/pred_pair_swap.c	42	1	`nodes_cons` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+120	not.wellformed	internal	tests/memory/pred_pair_swap.c	44	6	internal check: well-formedness of the contract of `nodes_dispose`
+121	not.wellformed	internal	tests/memory/pred_pair_swap.c	45	5	internal check: well-formedness of the contract of `nodes_dispose`
+122	termination.failed	termination	tests/memory/pred_pair_swap.c	46	5	the measure of `nodes_dispose` may not decrease at a recursive call, or may not be bounded below by zero
+128	assert.failed	permission	tests/memory/pred_pair_swap.c	48	28	unfolds `nodes(n)`, which this function does not hold
+129	unfold.failed	internal	tests/memory/pred_pair_swap.c	48	28	internal check: Viper's own unfold of `nodes(n)`
+130	assert.failed	lifetime	tests/memory/pred_pair_swap.c	49	7	uses `n` after the object it points to may have ended
+132	assert.failed	null-dereference	tests/memory/pred_pair_swap.c	50	26	dereferences `n`, which may be null
+133	assert.failed	permission	tests/memory/pred_pair_swap.c	50	26	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+134	assert.failed	uninitialized	tests/memory/pred_pair_swap.c	50	26	`n->next` may be read here before it is given a value
+136	assert.failed	lifetime	tests/memory/pred_pair_swap.c	50	26	uses `n->next` after the object it points to may have ended
+138	assert.failed	permission	tests/memory/pred_pair_swap.c	51	9	passes `n`, which may point outside the structures this function holds
+139	assert.failed	internal	tests/memory/pred_pair_swap.c	51	9	frees `n`, which may not point to an allocation
+140	assert.failed	invalid-free	tests/memory/pred_pair_swap.c	51	9	frees `n`, which may already be freed or may not be an allocation (a local, a global or a member)
+141	assert.failed	invalid-free	tests/memory/pred_pair_swap.c	51	9	frees `n`, which may not be the start of an allocation
+142	assert.failed	internal	tests/memory/pred_pair_swap.c	51	9	the liveness cell of a block is at slot -2
+143	assert.failed	invalid-free	tests/memory/pred_pair_swap.c	51	9	frees `n` while a pointer to it may still be in use elsewhere
+144	assert.failed	internal	tests/memory/pred_pair_swap.c	51	9	the lengths of a block
+145	assert.failed	invalid-free	tests/memory/pred_pair_swap.c	51	9	frees `n` without owning all of it: `n->next` is not owned here
+146	assert.failed	internal	tests/memory/pred_pair_swap.c	51	9	the range of the value under its flag
+147	assert.failed	invalid-free	tests/memory/pred_pair_swap.c	51	9	frees `n` without owning all of it: `n->value` is not owned here
+148	assert.failed	internal	tests/memory/pred_pair_swap.c	51	9	the range of the value under its flag
+149	call.precondition	internal	tests/memory/pred_pair_swap.c	51	9	internal check: Silicon's own check of the precondition of `free`
+150	assert.failed	permission	tests/memory/pred_pair_swap.c	52	18	passes `next`, which may point outside the structures this function holds
+151	assert.failed	permission	tests/memory/pred_pair_swap.c	52	18	calls `nodes_dispose`, which needs `nodes(next)`, which this function does not hold
+152	assert.failed	permission	tests/memory/pred_pair_swap.c	52	18	calls `nodes_dispose`, which needs `nodes(next)`, but this function does not hold the whole liveness cell of its allocation
+153	assert.failed	lifetime	tests/memory/pred_pair_swap.c	52	19	uses `next` after the object it points to may have ended
+154	call.precondition	internal	tests/memory/pred_pair_swap.c	52	18	internal check: Silicon's own check of the precondition of `nodes_dispose`
+154	termination.failed	termination	tests/memory/pred_pair_swap.c	52	18	the recursion through this call to `nodes_dispose` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/memory/pred_pair_swap.c:46:this is the measure of `nodes_dispose`
+157	assert.failed	leak	tests/memory/pred_pair_swap.c	54	1	`nodes_dispose` may return while it still owns an allocation that its `ensures` does not hand back
+158	assert.failed	leak	tests/memory/pred_pair_swap.c	54	1	`nodes_dispose` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+163	not.wellformed	internal	tests/memory/pred_pair_swap.c	57	6	internal check: well-formedness of the contract of `need_count`
+164	not.wellformed	internal	tests/memory/pred_pair_swap.c	57	6	internal check: well-formedness of the contract of `need_count`
+165	not.wellformed	internal	tests/memory/pred_pair_swap.c	57	6	internal check: well-formedness of the contract of `need_count`
+166	not.wellformed	internal	tests/memory/pred_pair_swap.c	58	5	internal check: well-formedness of the contract of `need_count`
+167	not.wellformed	internal	tests/memory/pred_pair_swap.c	59	5	internal check: well-formedness of the contract of `need_count`
+167	postcondition.violated	internal	tests/memory/pred_pair_swap.c	59	5	internal check: Silicon's own check of the postcondition of `need_count`
+175	assert.failed	lifetime	tests/memory/pred_pair_swap.c	61	9	uses `p` after the object it points to may have ended
+176	assert.failed	permission	tests/memory/pred_pair_swap.c	63	1	returns without owning `*p`, which its contract promises	tests/memory/pred_pair_swap.c:59:this is the postcondition
+177	assert.failed	internal	tests/memory/pred_pair_swap.c	63	1	internal check: WF of a pointer parameter
+178	assert.failed	internal	tests/memory/pred_pair_swap.c	63	1	internal check: a pointer parameter points into its block
+179	assert.failed	permission	tests/memory/pred_pair_swap.c	63	1	returns without owning `*p`, which its contract promises	tests/memory/pred_pair_swap.c:59:this is the postcondition
+180	assert.failed	permission	tests/memory/pred_pair_swap.c	63	1	returns without owning `*p`, which its contract promises	tests/memory/pred_pair_swap.c:59:this is the postcondition
+181	assert.failed	permission	tests/memory/pred_pair_swap.c	63	1	returns without owning `*p`, which its contract promises	tests/memory/pred_pair_swap.c:59:this is the postcondition
+182	assert.failed	permission	tests/memory/pred_pair_swap.c	63	1	returns without owning `*p`, which its contract promises	tests/memory/pred_pair_swap.c:59:this is the postcondition
+183	assert.failed	permission	tests/memory/pred_pair_swap.c	63	1	returns without owning `*p`, which its contract promises	tests/memory/pred_pair_swap.c:59:this is the postcondition
+184	assert.failed	permission	tests/memory/pred_pair_swap.c	63	1	promises `nodes(*p)` on return, but `*p` may point to the object that holds it, or `nodes(*p)` is not held here	tests/memory/pred_pair_swap.c:59:this is the postcondition
+185	assert.failed	permission	tests/memory/pred_pair_swap.c	63	1	promises `nodes(*p)` on return, but this function does not hold it	tests/memory/pred_pair_swap.c:59:this is the postcondition
+186	assert.failed	permission	tests/memory/pred_pair_swap.c	63	1	promises `nodes(*p)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/pred_pair_swap.c:59:this is the postcondition
+188	assert.failed	permission	tests/memory/pred_pair_swap.c	63	1	the `ensures` of `need_count` calls `nodes_count(...)` without holding `nodes(*p)`	tests/memory/pred_pair_swap.c:59:this is the postcondition
+189	assert.failed	postcondition	tests/memory/pred_pair_swap.c	63	1	the postcondition of `need_count` may not hold	tests/memory/pred_pair_swap.c:59:this is the postcondition
+191	assert.failed	leak	tests/memory/pred_pair_swap.c	63	1	`need_count` may return while it still owns an allocation that its `ensures` does not hand back
+192	assert.failed	leak	tests/memory/pred_pair_swap.c	63	1	`need_count` may return while it still holds a second `nodes` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)
+193	assert.failed	leak	tests/memory/pred_pair_swap.c	63	1	`need_count` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+198	not.wellformed	internal	tests/memory/pred_pair_swap.c	65	6	internal check: well-formedness of the contract of `swap`
+199	not.wellformed	internal	tests/memory/pred_pair_swap.c	65	6	internal check: well-formedness of the contract of `swap`
+200	not.wellformed	internal	tests/memory/pred_pair_swap.c	65	6	internal check: well-formedness of the contract of `swap`
+201	not.wellformed	internal	tests/memory/pred_pair_swap.c	65	6	internal check: well-formedness of the contract of `swap`
+202	not.wellformed	internal	tests/memory/pred_pair_swap.c	66	5	internal check: well-formedness of the contract of `swap`
+203	not.wellformed	internal	tests/memory/pred_pair_swap.c	67	5	internal check: well-formedness of the contract of `swap`
+203	postcondition.violated	internal	tests/memory/pred_pair_swap.c	67	5	internal check: Silicon's own check of the postcondition of `swap`
+216	assert.failed	internal	tests/memory/pred_pair_swap.c	65	6	internal check: two places the contract of `swap` owns are different
+217	assert.failed	null-dereference	tests/memory/pred_pair_swap.c	69	20	dereferences `a`, which may be null
+218	assert.failed	permission	tests/memory/pred_pair_swap.c	69	20	reads `*a` without owning it: the object it points to may have ended, or `a` may be one past the end of its object
+219	assert.failed	uninitialized	tests/memory/pred_pair_swap.c	69	20	`*a` may be read here before it is given a value
+221	assert.failed	lifetime	tests/memory/pred_pair_swap.c	69	20	uses `*a` after the object it points to may have ended
+223	assert.failed	null-dereference	tests/memory/pred_pair_swap.c	70	8	dereferences `b`, which may be null
+224	assert.failed	permission	tests/memory/pred_pair_swap.c	70	8	reads `*b` without owning it: the object it points to may have ended, or `b` may be one past the end of its object
+225	assert.failed	uninitialized	tests/memory/pred_pair_swap.c	70	8	`*b` may be read here before it is given a value
+227	assert.failed	lifetime	tests/memory/pred_pair_swap.c	70	8	uses `*b` after the object it points to may have ended
+228	assert.failed	null-dereference	tests/memory/pred_pair_swap.c	70	6	dereferences `a`, which may be null
+229	assert.failed	permission	tests/memory/pred_pair_swap.c	70	6	writes `*a` without owning it: the object it points to may have ended, or `a` may be one past the end of its object
+232	assert.failed	lifetime	tests/memory/pred_pair_swap.c	71	8	uses `t` after the object it points to may have ended
+233	assert.failed	null-dereference	tests/memory/pred_pair_swap.c	71	6	dereferences `b`, which may be null
+234	assert.failed	permission	tests/memory/pred_pair_swap.c	71	6	writes `*b` without owning it: the object it points to may have ended, or `b` may be one past the end of its object
+237	assert.failed	permission	tests/memory/pred_pair_swap.c	72	1	returns `*a` and `*b` as owned places, but they may be the same object	tests/memory/pred_pair_swap.c:67:this is the postcondition
+238	assert.failed	permission	tests/memory/pred_pair_swap.c	72	1	returns without owning `*a`, which its contract promises	tests/memory/pred_pair_swap.c:67:this is the postcondition
+239	assert.failed	internal	tests/memory/pred_pair_swap.c	72	1	internal check: WF of a pointer parameter
+240	assert.failed	internal	tests/memory/pred_pair_swap.c	72	1	internal check: a pointer parameter points into its block
+241	assert.failed	permission	tests/memory/pred_pair_swap.c	72	1	returns without owning `*a`, which its contract promises	tests/memory/pred_pair_swap.c:67:this is the postcondition
+242	assert.failed	permission	tests/memory/pred_pair_swap.c	72	1	returns without owning `*a`, which its contract promises	tests/memory/pred_pair_swap.c:67:this is the postcondition
+243	assert.failed	permission	tests/memory/pred_pair_swap.c	72	1	returns without owning `*a`, which its contract promises	tests/memory/pred_pair_swap.c:67:this is the postcondition
+244	assert.failed	permission	tests/memory/pred_pair_swap.c	72	1	returns without owning `*a`, which its contract promises	tests/memory/pred_pair_swap.c:67:this is the postcondition
+245	assert.failed	permission	tests/memory/pred_pair_swap.c	72	1	returns without owning `*a`, which its contract promises	tests/memory/pred_pair_swap.c:67:this is the postcondition
+246	assert.failed	permission	tests/memory/pred_pair_swap.c	72	1	returns without owning `*b`, which its contract promises	tests/memory/pred_pair_swap.c:67:this is the postcondition
+247	assert.failed	internal	tests/memory/pred_pair_swap.c	72	1	internal check: WF of a pointer parameter
+248	assert.failed	internal	tests/memory/pred_pair_swap.c	72	1	internal check: a pointer parameter points into its block
+249	assert.failed	permission	tests/memory/pred_pair_swap.c	72	1	returns without owning `*b`, which its contract promises	tests/memory/pred_pair_swap.c:67:this is the postcondition
+250	assert.failed	permission	tests/memory/pred_pair_swap.c	72	1	returns without owning `*b`, which its contract promises	tests/memory/pred_pair_swap.c:67:this is the postcondition
+251	assert.failed	permission	tests/memory/pred_pair_swap.c	72	1	returns without owning `*b`, which its contract promises	tests/memory/pred_pair_swap.c:67:this is the postcondition
+252	assert.failed	permission	tests/memory/pred_pair_swap.c	72	1	returns without owning `*b`, which its contract promises	tests/memory/pred_pair_swap.c:67:this is the postcondition
+253	assert.failed	permission	tests/memory/pred_pair_swap.c	72	1	returns without owning `*b`, which its contract promises	tests/memory/pred_pair_swap.c:67:this is the postcondition
+254	assert.failed	permission	tests/memory/pred_pair_swap.c	72	1	promises `nodes(*a)` on return, but `*a` may point to the object that holds it, or `nodes(*a)` is not held here	tests/memory/pred_pair_swap.c:67:this is the postcondition
+255	assert.failed	permission	tests/memory/pred_pair_swap.c	72	1	promises `nodes(*b)` on return, but `*b` may point to the object that holds `*a`, or `nodes(*b)` is not held here	tests/memory/pred_pair_swap.c:67:this is the postcondition
+256	assert.failed	permission	tests/memory/pred_pair_swap.c	72	1	promises `nodes(*a)` on return, but `*a` may point to the object that holds `*b`, or `nodes(*a)` is not held here	tests/memory/pred_pair_swap.c:67:this is the postcondition
+257	assert.failed	permission	tests/memory/pred_pair_swap.c	72	1	promises `nodes(*b)` on return, but `*b` may point to the object that holds it, or `nodes(*b)` is not held here	tests/memory/pred_pair_swap.c:67:this is the postcondition
+258	assert.failed	permission	tests/memory/pred_pair_swap.c	72	1	promises `nodes(*a)` on return, but this function does not hold it	tests/memory/pred_pair_swap.c:67:this is the postcondition
+259	assert.failed	permission	tests/memory/pred_pair_swap.c	72	1	promises `nodes(*a)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/pred_pair_swap.c:67:this is the postcondition
+260	assert.failed	permission	tests/memory/pred_pair_swap.c	72	1	promises `nodes(*a)` and `nodes(*b)` on return, held once each (twice when both are for the same empty object), which this function does not hold	tests/memory/pred_pair_swap.c:67:this is the postcondition
+261	assert.failed	permission	tests/memory/pred_pair_swap.c	72	1	promises `nodes(*b)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/pred_pair_swap.c:67:this is the postcondition
+264	assert.failed	permission	tests/memory/pred_pair_swap.c	72	1	the `ensures` of `swap` calls `nodes_count(...)` without holding `nodes(*a)`	tests/memory/pred_pair_swap.c:67:this is the postcondition
+265	assert.failed	permission	tests/memory/pred_pair_swap.c	72	1	the `ensures` of `swap` calls `nodes_count(...)` without holding `nodes(*b)`	tests/memory/pred_pair_swap.c:67:this is the postcondition
+266	assert.failed	postcondition	tests/memory/pred_pair_swap.c	72	1	the postcondition of `swap` may not hold	tests/memory/pred_pair_swap.c:67:this is the postcondition
+268	assert.failed	leak	tests/memory/pred_pair_swap.c	72	1	`swap` may return while it still owns an allocation that its `ensures` does not hand back
+269	assert.failed	leak	tests/memory/pred_pair_swap.c	72	1	`swap` may return while it still holds more `nodes` over the same pointer than its `ensures` hands back (twice when its two instances are for the same pointer; an instance of a null pointer too: unfold it)
+270	assert.failed	leak	tests/memory/pred_pair_swap.c	72	1	`swap` may return while it still holds more `nodes` over the same pointer than its `ensures` hands back (twice when its two instances are for the same pointer; an instance of a null pointer too: unfold it)
+271	assert.failed	leak	tests/memory/pred_pair_swap.c	72	1	`swap` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+276	not.wellformed	internal	tests/memory/pred_pair_swap.c	74	5	internal check: well-formedness of the contract of `main`
+276	postcondition.violated	internal	tests/memory/pred_pair_swap.c	74	5	internal check: Silicon's own check of the postcondition of `main`
+300	call.precondition	internal	tests/memory/pred_pair_swap.c	76	16	internal check: Silicon's own check of the allocation of `x`
+301	call.precondition	internal	tests/memory/pred_pair_swap.c	80	16	internal check: Silicon's own check of the allocation of `y`
+302	call.precondition	internal	tests/memory/pred_pair_swap.c	84	16	internal check: Silicon's own check of the allocation of `u`
+303	call.precondition	internal	tests/memory/pred_pair_swap.c	86	16	internal check: Silicon's own check of the allocation of `v`
+304	assert.failed	permission	tests/memory/pred_pair_swap.c	76	18	writes `x` without owning it: a callee may have kept its object
+307	assert.failed	permission	tests/memory/pred_pair_swap.c	77	3	reads `x` without owning it: a callee may have kept its object
+308	assert.failed	uninitialized	tests/memory/pred_pair_swap.c	77	3	`x` may be read here before it is given a value
+310	assert.failed	lifetime	tests/memory/pred_pair_swap.c	77	3	uses `x` after the object it points to may have ended
+312	assert.failed	internal	tests/memory/pred_pair_swap.c	77	26	folds `nodes(x)`, which needs to own the whole allocation `x` points to, without owning it
+313	assert.failed	permission	tests/memory/pred_pair_swap.c	77	26	folds `nodes(x)`, which needs to own the whole allocation `x` points to, without owning it
+314	assert.failed	permission	tests/memory/pred_pair_swap.c	77	26	folds `nodes(x)`, which needs to own the whole allocation `x` points to, without owning it
+315	assert.failed	internal	tests/memory/pred_pair_swap.c	77	26	the liveness cell of a block is at slot -2
+316	assert.failed	internal	tests/memory/pred_pair_swap.c	77	26	the lengths of a block
+317	assert.failed	permission	tests/memory/pred_pair_swap.c	77	26	folds `nodes(x)`, which needs to own the whole allocation `x` points to, without owning it
+318	assert.failed	uninitialized	tests/memory/pred_pair_swap.c	77	26	folds `nodes(x)`, which needs `x->next` to have a value; it may not have one here
+319	assert.failed	internal	tests/memory/pred_pair_swap.c	77	26	the range of the value under its flag
+320	assert.failed	permission	tests/memory/pred_pair_swap.c	77	26	folds `nodes(x)`, which needs to own the whole allocation `x` points to, without owning it
+321	assert.failed	uninitialized	tests/memory/pred_pair_swap.c	77	26	folds `nodes(x)`, which needs `x->value` to have a value; it may not have one here
+322	assert.failed	internal	tests/memory/pred_pair_swap.c	77	26	the range of the value under its flag
+323	assert.failed	permission	tests/memory/pred_pair_swap.c	77	26	folds `nodes(x)` without holding `nodes(x->next)`
+324	assert.failed	permission	tests/memory/pred_pair_swap.c	77	26	folds `nodes(x)`, which needs `nodes(x->next)`, but this function does not hold the whole liveness cell of its allocation
+325	assert.failed	fold	tests/memory/pred_pair_swap.c	77	26	folds `nodes(x)` while `nodes_count(x->next) < 2147483647` may not hold	tests/memory/pred_pair_swap.c:27:this is a value clause of `nodes`
+326	fold.failed	internal	tests/memory/pred_pair_swap.c	77	26	internal check: Viper's own fold of `nodes(x)`
+328	assert.failed	internal	tests/memory/pred_pair_swap.c	79	26	folds `nodes(e)`, which needs to own the whole allocation `e` points to, without owning it
+329	assert.failed	permission	tests/memory/pred_pair_swap.c	79	26	folds `nodes(e)`, which needs to own the whole allocation `e` points to, without owning it
+330	assert.failed	permission	tests/memory/pred_pair_swap.c	79	26	folds `nodes(e)`, which needs to own the whole allocation `e` points to, without owning it
+331	assert.failed	internal	tests/memory/pred_pair_swap.c	79	26	the liveness cell of a block is at slot -2
+332	assert.failed	internal	tests/memory/pred_pair_swap.c	79	26	the lengths of a block
+333	assert.failed	permission	tests/memory/pred_pair_swap.c	79	26	folds `nodes(e)`, which needs to own the whole allocation `e` points to, without owning it
+334	assert.failed	uninitialized	tests/memory/pred_pair_swap.c	79	26	folds `nodes(e)`, which needs `e->next` to have a value; it may not have one here
+335	assert.failed	internal	tests/memory/pred_pair_swap.c	79	26	the range of the value under its flag
+336	assert.failed	permission	tests/memory/pred_pair_swap.c	79	26	folds `nodes(e)`, which needs to own the whole allocation `e` points to, without owning it
+337	assert.failed	uninitialized	tests/memory/pred_pair_swap.c	79	26	folds `nodes(e)`, which needs `e->value` to have a value; it may not have one here
+338	assert.failed	internal	tests/memory/pred_pair_swap.c	79	26	the range of the value under its flag
+339	assert.failed	permission	tests/memory/pred_pair_swap.c	79	26	folds `nodes(e)` without holding `nodes(e->next)`
+340	assert.failed	permission	tests/memory/pred_pair_swap.c	79	26	folds `nodes(e)`, which needs `nodes(e->next)`, but this function does not hold the whole liveness cell of its allocation
+341	assert.failed	fold	tests/memory/pred_pair_swap.c	79	26	folds `nodes(e)` while `nodes_count(e->next) < 2147483647` may not hold	tests/memory/pred_pair_swap.c:27:this is a value clause of `nodes`
+342	fold.failed	internal	tests/memory/pred_pair_swap.c	79	26	internal check: Viper's own fold of `nodes(e)`
+343	assert.failed	permission	tests/memory/pred_pair_swap.c	80	30	passes `e`, which may point outside the structures this function holds
+344	assert.failed	permission	tests/memory/pred_pair_swap.c	80	30	calls `nodes_cons`, which needs `nodes(e)`, which this function does not hold
+345	assert.failed	permission	tests/memory/pred_pair_swap.c	80	30	calls `nodes_cons`, which needs `nodes(e)`, but this function does not hold the whole liveness cell of its allocation
+346	assert.failed	lifetime	tests/memory/pred_pair_swap.c	80	31	uses `e` after the object it points to may have ended
+347	assert.failed	permission	tests/memory/pred_pair_swap.c	80	30	the `requires` of `nodes_cons` calls `nodes_count(rest)` without holding `nodes(rest)`	tests/memory/pred_pair_swap.c:31:this is the requirement of `nodes_cons`
+348	assert.failed	precondition	tests/memory/pred_pair_swap.c	80	30	the precondition of `nodes_cons` may not hold	tests/memory/pred_pair_swap.c:31:this is the requirement of `nodes_cons`
+349	call.precondition	internal	tests/memory/pred_pair_swap.c	80	30	internal check: Silicon's own check of the precondition of `nodes_cons`
+351	assert.failed	lifetime	tests/memory/pred_pair_swap.c	80	30	uses the pointer after the object it points to may have ended
+353	assert.failed	lifetime	tests/memory/pred_pair_swap.c	80	18	uses `nodes_cons(...)` after the object it points to may have ended
+354	assert.failed	permission	tests/memory/pred_pair_swap.c	80	18	writes `y` without owning it: a callee may have kept its object
+357	assert.failed	permission	tests/memory/pred_pair_swap.c	81	7	calls `swap`, which needs to own `x`, without owning it
+358	assert.failed	permission	tests/memory/pred_pair_swap.c	81	7	calls `swap`, which needs to own `x`, without owning it
+359	assert.failed	permission	tests/memory/pred_pair_swap.c	81	7	calls `swap`, which needs to own `x`, without owning it
+360	assert.failed	permission	tests/memory/pred_pair_swap.c	81	7	calls `swap`, which needs to own `x`, without owning it
+361	assert.failed	permission	tests/memory/pred_pair_swap.c	81	7	calls `swap`, which needs to own `x`, without owning it
+362	assert.failed	uninitialized	tests/memory/pred_pair_swap.c	81	7	passes `&x` to `swap`, whose parameter `a` needs `*a` to have a value; it may not have one here
+363	assert.failed	permission	tests/memory/pred_pair_swap.c	81	7	calls `swap`, which needs to own `x`, without owning it
+364	assert.failed	permission	tests/memory/pred_pair_swap.c	81	7	calls `swap`, which needs to own `x`, without owning it
+365	assert.failed	permission	tests/memory/pred_pair_swap.c	81	7	calls `swap`, which needs to own `y`, without owning it
+366	assert.failed	permission	tests/memory/pred_pair_swap.c	81	7	calls `swap`, which needs to own `y`, without owning it
+367	assert.failed	permission	tests/memory/pred_pair_swap.c	81	7	calls `swap`, which needs to own `y`, without owning it
+368	assert.failed	permission	tests/memory/pred_pair_swap.c	81	7	calls `swap`, which needs to own `y`, without owning it
+369	assert.failed	permission	tests/memory/pred_pair_swap.c	81	7	calls `swap`, which needs to own `y`, without owning it
+370	assert.failed	uninitialized	tests/memory/pred_pair_swap.c	81	7	passes `&y` to `swap`, whose parameter `b` needs `*b` to have a value; it may not have one here
+371	assert.failed	permission	tests/memory/pred_pair_swap.c	81	7	calls `swap`, which needs to own `y`, without owning it
+372	assert.failed	permission	tests/memory/pred_pair_swap.c	81	7	calls `swap`, which needs to own `y`, without owning it
+373	assert.failed	permission	tests/memory/pred_pair_swap.c	81	7	passes `x` to `swap` twice, but one of the two places is to be owned and they may be the same object
+375	assert.failed	permission	tests/memory/pred_pair_swap.c	81	7	calls `swap`, which needs to own `x`, without owning it
+376	assert.failed	permission	tests/memory/pred_pair_swap.c	81	7	calls `swap`, which needs to own `x`, without owning it
+377	assert.failed	permission	tests/memory/pred_pair_swap.c	81	7	calls `swap`, which needs to own `y`, without owning it
+378	assert.failed	permission	tests/memory/pred_pair_swap.c	81	7	calls `swap`, which needs to own `y`, without owning it
+379	assert.failed	permission	tests/memory/pred_pair_swap.c	81	7	calls `swap`, which needs to own `x`, without owning it
+380	assert.failed	permission	tests/memory/pred_pair_swap.c	81	7	calls `swap`, which needs to own `y`, without owning it
+381	assert.failed	permission	tests/memory/pred_pair_swap.c	81	7	calls `swap`, which needs `nodes(x)`, but `x` may point to the object that holds it, or `nodes(x)` is not held here
+382	assert.failed	permission	tests/memory/pred_pair_swap.c	81	7	calls `swap`, which needs `nodes(y)`, but `y` may point to the object that holds `x`, or `nodes(y)` is not held here
+383	assert.failed	permission	tests/memory/pred_pair_swap.c	81	7	calls `swap`, which needs `nodes(x)`, but `x` may point to the object that holds `y`, or `nodes(x)` is not held here
+384	assert.failed	permission	tests/memory/pred_pair_swap.c	81	7	calls `swap`, which needs `nodes(y)`, but `y` may point to the object that holds it, or `nodes(y)` is not held here
+385	assert.failed	permission	tests/memory/pred_pair_swap.c	81	7	calls `swap`, which needs `nodes(x)`, which this function does not hold
+386	assert.failed	permission	tests/memory/pred_pair_swap.c	81	7	calls `swap`, which needs `nodes(x)`, but this function does not hold the whole liveness cell of its allocation
+387	assert.failed	permission	tests/memory/pred_pair_swap.c	81	7	calls `swap`, which needs `nodes(x)` and `nodes(y)`, held once each (twice when both are for the same empty object), which this function does not hold
+388	assert.failed	permission	tests/memory/pred_pair_swap.c	81	7	calls `swap`, which needs `nodes(y)`, but this function does not hold the whole liveness cell of its allocation
+389	call.precondition	internal	tests/memory/pred_pair_swap.c	81	7	internal check: Silicon's own check of the precondition of `swap`
+390	assert.failed	permission	tests/memory/pred_pair_swap.c	82	13	calls `need_count`, which needs to own `x`, without owning it
+391	assert.failed	permission	tests/memory/pred_pair_swap.c	82	13	calls `need_count`, which needs to own `x`, without owning it
+392	assert.failed	permission	tests/memory/pred_pair_swap.c	82	13	calls `need_count`, which needs to own `x`, without owning it
+393	assert.failed	permission	tests/memory/pred_pair_swap.c	82	13	calls `need_count`, which needs to own `x`, without owning it
+394	assert.failed	permission	tests/memory/pred_pair_swap.c	82	13	calls `need_count`, which needs to own `x`, without owning it
+395	assert.failed	uninitialized	tests/memory/pred_pair_swap.c	82	13	passes `&x` to `need_count`, whose parameter `p` needs `*p` to have a value; it may not have one here
+396	assert.failed	permission	tests/memory/pred_pair_swap.c	82	13	calls `need_count`, which needs to own `x`, without owning it
+397	assert.failed	permission	tests/memory/pred_pair_swap.c	82	13	calls `need_count`, which needs to own `x`, without owning it
+398	assert.failed	permission	tests/memory/pred_pair_swap.c	82	13	calls `need_count`, which needs to own `x`, without owning it
+399	assert.failed	permission	tests/memory/pred_pair_swap.c	82	13	calls `need_count`, which needs to own `x`, without owning it
+400	assert.failed	permission	tests/memory/pred_pair_swap.c	82	13	calls `need_count`, which needs to own `x`, without owning it
+401	assert.failed	permission	tests/memory/pred_pair_swap.c	82	13	calls `need_count`, which needs `nodes(x)`, but `x` may point to the object that holds it, or `nodes(x)` is not held here
+402	assert.failed	permission	tests/memory/pred_pair_swap.c	82	13	calls `need_count`, which needs `nodes(x)`, which this function does not hold
+403	assert.failed	permission	tests/memory/pred_pair_swap.c	82	13	calls `need_count`, which needs `nodes(x)`, but this function does not hold the whole liveness cell of its allocation
+404	assert.failed	permission	tests/memory/pred_pair_swap.c	82	13	the `requires` of `need_count` calls `nodes_count(...)` without holding `nodes(*p)`	tests/memory/pred_pair_swap.c:58:this is the requirement of `need_count`
+405	assert.failed	precondition	tests/memory/pred_pair_swap.c	82	13	the precondition of `need_count` may not hold	tests/memory/pred_pair_swap.c:58:this is the requirement of `need_count`
+406	call.precondition	internal	tests/memory/pred_pair_swap.c	82	13	internal check: Silicon's own check of the precondition of `need_count`
+407	assert.failed	permission	tests/memory/pred_pair_swap.c	83	13	calls `need_count`, which needs to own `y`, without owning it
+408	assert.failed	permission	tests/memory/pred_pair_swap.c	83	13	calls `need_count`, which needs to own `y`, without owning it
+409	assert.failed	permission	tests/memory/pred_pair_swap.c	83	13	calls `need_count`, which needs to own `y`, without owning it
+410	assert.failed	permission	tests/memory/pred_pair_swap.c	83	13	calls `need_count`, which needs to own `y`, without owning it
+411	assert.failed	permission	tests/memory/pred_pair_swap.c	83	13	calls `need_count`, which needs to own `y`, without owning it
+412	assert.failed	uninitialized	tests/memory/pred_pair_swap.c	83	13	passes `&y` to `need_count`, whose parameter `p` needs `*p` to have a value; it may not have one here
+413	assert.failed	permission	tests/memory/pred_pair_swap.c	83	13	calls `need_count`, which needs to own `y`, without owning it
+414	assert.failed	permission	tests/memory/pred_pair_swap.c	83	13	calls `need_count`, which needs to own `y`, without owning it
+415	assert.failed	permission	tests/memory/pred_pair_swap.c	83	13	calls `need_count`, which needs to own `y`, without owning it
+416	assert.failed	permission	tests/memory/pred_pair_swap.c	83	13	calls `need_count`, which needs to own `y`, without owning it
+417	assert.failed	permission	tests/memory/pred_pair_swap.c	83	13	calls `need_count`, which needs to own `y`, without owning it
+418	assert.failed	permission	tests/memory/pred_pair_swap.c	83	13	calls `need_count`, which needs `nodes(y)`, but `y` may point to the object that holds it, or `nodes(y)` is not held here
+419	assert.failed	permission	tests/memory/pred_pair_swap.c	83	13	calls `need_count`, which needs `nodes(y)`, which this function does not hold
+420	assert.failed	permission	tests/memory/pred_pair_swap.c	83	13	calls `need_count`, which needs `nodes(y)`, but this function does not hold the whole liveness cell of its allocation
+421	assert.failed	permission	tests/memory/pred_pair_swap.c	83	13	the `requires` of `need_count` calls `nodes_count(...)` without holding `nodes(*p)`	tests/memory/pred_pair_swap.c:58:this is the requirement of `need_count`
+422	assert.failed	precondition	tests/memory/pred_pair_swap.c	83	13	the precondition of `need_count` may not hold	tests/memory/pred_pair_swap.c:58:this is the requirement of `need_count`
+423	call.precondition	internal	tests/memory/pred_pair_swap.c	83	13	internal check: Silicon's own check of the precondition of `need_count`
+424	assert.failed	permission	tests/memory/pred_pair_swap.c	84	18	writes `u` without owning it: a callee may have kept its object
+427	assert.failed	permission	tests/memory/pred_pair_swap.c	85	3	reads `u` without owning it: a callee may have kept its object
+428	assert.failed	uninitialized	tests/memory/pred_pair_swap.c	85	3	`u` may be read here before it is given a value
+430	assert.failed	lifetime	tests/memory/pred_pair_swap.c	85	3	uses `u` after the object it points to may have ended
+432	assert.failed	internal	tests/memory/pred_pair_swap.c	85	26	folds `nodes(u)`, which needs to own the whole allocation `u` points to, without owning it
+433	assert.failed	permission	tests/memory/pred_pair_swap.c	85	26	folds `nodes(u)`, which needs to own the whole allocation `u` points to, without owning it
+434	assert.failed	permission	tests/memory/pred_pair_swap.c	85	26	folds `nodes(u)`, which needs to own the whole allocation `u` points to, without owning it
+435	assert.failed	internal	tests/memory/pred_pair_swap.c	85	26	the liveness cell of a block is at slot -2
+436	assert.failed	internal	tests/memory/pred_pair_swap.c	85	26	the lengths of a block
+437	assert.failed	permission	tests/memory/pred_pair_swap.c	85	26	folds `nodes(u)`, which needs to own the whole allocation `u` points to, without owning it
+438	assert.failed	uninitialized	tests/memory/pred_pair_swap.c	85	26	folds `nodes(u)`, which needs `u->next` to have a value; it may not have one here
+439	assert.failed	internal	tests/memory/pred_pair_swap.c	85	26	the range of the value under its flag
+440	assert.failed	permission	tests/memory/pred_pair_swap.c	85	26	folds `nodes(u)`, which needs to own the whole allocation `u` points to, without owning it
+441	assert.failed	uninitialized	tests/memory/pred_pair_swap.c	85	26	folds `nodes(u)`, which needs `u->value` to have a value; it may not have one here
+442	assert.failed	internal	tests/memory/pred_pair_swap.c	85	26	the range of the value under its flag
+443	assert.failed	permission	tests/memory/pred_pair_swap.c	85	26	folds `nodes(u)` without holding `nodes(u->next)`
+444	assert.failed	permission	tests/memory/pred_pair_swap.c	85	26	folds `nodes(u)`, which needs `nodes(u->next)`, but this function does not hold the whole liveness cell of its allocation
+445	assert.failed	fold	tests/memory/pred_pair_swap.c	85	26	folds `nodes(u)` while `nodes_count(u->next) < 2147483647` may not hold	tests/memory/pred_pair_swap.c:27:this is a value clause of `nodes`
+446	fold.failed	internal	tests/memory/pred_pair_swap.c	85	26	internal check: Viper's own fold of `nodes(u)`
+447	assert.failed	permission	tests/memory/pred_pair_swap.c	86	18	writes `v` without owning it: a callee may have kept its object
+450	assert.failed	permission	tests/memory/pred_pair_swap.c	87	3	reads `v` without owning it: a callee may have kept its object
+451	assert.failed	uninitialized	tests/memory/pred_pair_swap.c	87	3	`v` may be read here before it is given a value
+453	assert.failed	lifetime	tests/memory/pred_pair_swap.c	87	3	uses `v` after the object it points to may have ended
+455	assert.failed	internal	tests/memory/pred_pair_swap.c	87	26	folds `nodes(v)`, which needs to own the whole allocation `v` points to, without owning it
+456	assert.failed	permission	tests/memory/pred_pair_swap.c	87	26	folds `nodes(v)`, which needs to own the whole allocation `v` points to, without owning it
+457	assert.failed	permission	tests/memory/pred_pair_swap.c	87	26	folds `nodes(v)`, which needs to own the whole allocation `v` points to, without owning it
+458	assert.failed	internal	tests/memory/pred_pair_swap.c	87	26	the liveness cell of a block is at slot -2
+459	assert.failed	internal	tests/memory/pred_pair_swap.c	87	26	the lengths of a block
+460	assert.failed	permission	tests/memory/pred_pair_swap.c	87	26	folds `nodes(v)`, which needs to own the whole allocation `v` points to, without owning it
+461	assert.failed	uninitialized	tests/memory/pred_pair_swap.c	87	26	folds `nodes(v)`, which needs `v->next` to have a value; it may not have one here
+462	assert.failed	internal	tests/memory/pred_pair_swap.c	87	26	the range of the value under its flag
+463	assert.failed	permission	tests/memory/pred_pair_swap.c	87	26	folds `nodes(v)`, which needs to own the whole allocation `v` points to, without owning it
+464	assert.failed	uninitialized	tests/memory/pred_pair_swap.c	87	26	folds `nodes(v)`, which needs `v->value` to have a value; it may not have one here
+465	assert.failed	internal	tests/memory/pred_pair_swap.c	87	26	the range of the value under its flag
+466	assert.failed	permission	tests/memory/pred_pair_swap.c	87	26	folds `nodes(v)` without holding `nodes(v->next)`
+467	assert.failed	permission	tests/memory/pred_pair_swap.c	87	26	folds `nodes(v)`, which needs `nodes(v->next)`, but this function does not hold the whole liveness cell of its allocation
+468	assert.failed	fold	tests/memory/pred_pair_swap.c	87	26	folds `nodes(v)` while `nodes_count(v->next) < 2147483647` may not hold	tests/memory/pred_pair_swap.c:27:this is a value clause of `nodes`
+469	fold.failed	internal	tests/memory/pred_pair_swap.c	87	26	internal check: Viper's own fold of `nodes(v)`
+470	assert.failed	permission	tests/memory/pred_pair_swap.c	88	7	calls `swap`, which needs to own `u`, without owning it
+471	assert.failed	permission	tests/memory/pred_pair_swap.c	88	7	calls `swap`, which needs to own `u`, without owning it
+472	assert.failed	permission	tests/memory/pred_pair_swap.c	88	7	calls `swap`, which needs to own `u`, without owning it
+473	assert.failed	permission	tests/memory/pred_pair_swap.c	88	7	calls `swap`, which needs to own `u`, without owning it
+474	assert.failed	permission	tests/memory/pred_pair_swap.c	88	7	calls `swap`, which needs to own `u`, without owning it
+475	assert.failed	uninitialized	tests/memory/pred_pair_swap.c	88	7	passes `&u` to `swap`, whose parameter `a` needs `*a` to have a value; it may not have one here
+476	assert.failed	permission	tests/memory/pred_pair_swap.c	88	7	calls `swap`, which needs to own `u`, without owning it
+477	assert.failed	permission	tests/memory/pred_pair_swap.c	88	7	calls `swap`, which needs to own `u`, without owning it
+478	assert.failed	permission	tests/memory/pred_pair_swap.c	88	7	calls `swap`, which needs to own `v`, without owning it
+479	assert.failed	permission	tests/memory/pred_pair_swap.c	88	7	calls `swap`, which needs to own `v`, without owning it
+480	assert.failed	permission	tests/memory/pred_pair_swap.c	88	7	calls `swap`, which needs to own `v`, without owning it
+481	assert.failed	permission	tests/memory/pred_pair_swap.c	88	7	calls `swap`, which needs to own `v`, without owning it
+482	assert.failed	permission	tests/memory/pred_pair_swap.c	88	7	calls `swap`, which needs to own `v`, without owning it
+483	assert.failed	uninitialized	tests/memory/pred_pair_swap.c	88	7	passes `&v` to `swap`, whose parameter `b` needs `*b` to have a value; it may not have one here
+484	assert.failed	permission	tests/memory/pred_pair_swap.c	88	7	calls `swap`, which needs to own `v`, without owning it
+485	assert.failed	permission	tests/memory/pred_pair_swap.c	88	7	calls `swap`, which needs to own `v`, without owning it
+486	assert.failed	permission	tests/memory/pred_pair_swap.c	88	7	passes `u` to `swap` twice, but one of the two places is to be owned and they may be the same object
+488	assert.failed	permission	tests/memory/pred_pair_swap.c	88	7	calls `swap`, which needs to own `u`, without owning it
+489	assert.failed	permission	tests/memory/pred_pair_swap.c	88	7	calls `swap`, which needs to own `u`, without owning it
+490	assert.failed	permission	tests/memory/pred_pair_swap.c	88	7	calls `swap`, which needs to own `v`, without owning it
+491	assert.failed	permission	tests/memory/pred_pair_swap.c	88	7	calls `swap`, which needs to own `v`, without owning it
+492	assert.failed	permission	tests/memory/pred_pair_swap.c	88	7	calls `swap`, which needs to own `u`, without owning it
+493	assert.failed	permission	tests/memory/pred_pair_swap.c	88	7	calls `swap`, which needs to own `v`, without owning it
+494	assert.failed	permission	tests/memory/pred_pair_swap.c	88	7	calls `swap`, which needs `nodes(u)`, but `u` may point to the object that holds it, or `nodes(u)` is not held here
+495	assert.failed	permission	tests/memory/pred_pair_swap.c	88	7	calls `swap`, which needs `nodes(v)`, but `v` may point to the object that holds `u`, or `nodes(v)` is not held here
+496	assert.failed	permission	tests/memory/pred_pair_swap.c	88	7	calls `swap`, which needs `nodes(u)`, but `u` may point to the object that holds `v`, or `nodes(u)` is not held here
+497	assert.failed	permission	tests/memory/pred_pair_swap.c	88	7	calls `swap`, which needs `nodes(v)`, but `v` may point to the object that holds it, or `nodes(v)` is not held here
+498	assert.failed	permission	tests/memory/pred_pair_swap.c	88	7	calls `swap`, which needs `nodes(u)`, which this function does not hold
+499	assert.failed	permission	tests/memory/pred_pair_swap.c	88	7	calls `swap`, which needs `nodes(u)`, but this function does not hold the whole liveness cell of its allocation
+500	assert.failed	permission	tests/memory/pred_pair_swap.c	88	7	calls `swap`, which needs `nodes(u)` and `nodes(v)`, held once each (twice when both are for the same empty object), which this function does not hold
+501	assert.failed	permission	tests/memory/pred_pair_swap.c	88	7	calls `swap`, which needs `nodes(v)`, but this function does not hold the whole liveness cell of its allocation
+502	call.precondition	internal	tests/memory/pred_pair_swap.c	88	7	internal check: Silicon's own check of the precondition of `swap`
+503	assert.failed	permission	tests/memory/pred_pair_swap.c	89	17	reads `x` without owning it: a callee may have kept its object
+504	assert.failed	uninitialized	tests/memory/pred_pair_swap.c	89	17	`x` may be read here before it is given a value
+506	assert.failed	lifetime	tests/memory/pred_pair_swap.c	89	17	uses `x` after the object it points to may have ended
+508	assert.failed	permission	tests/memory/pred_pair_swap.c	89	16	passes `x`, which may point outside the structures this function holds
+509	assert.failed	permission	tests/memory/pred_pair_swap.c	89	16	calls `nodes_dispose`, which needs `nodes(x)`, which this function does not hold
+510	assert.failed	permission	tests/memory/pred_pair_swap.c	89	16	calls `nodes_dispose`, which needs `nodes(x)`, but this function does not hold the whole liveness cell of its allocation
+511	assert.failed	lifetime	tests/memory/pred_pair_swap.c	89	17	uses `x` after the object it points to may have ended
+512	call.precondition	internal	tests/memory/pred_pair_swap.c	89	16	internal check: Silicon's own check of the precondition of `nodes_dispose`
+512	termination.failed	termination	tests/memory/pred_pair_swap.c	89	16	the recursion through this call to `nodes_dispose` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/memory/pred_pair_swap.c:46:this is the measure of `nodes_dispose`
+513	assert.failed	permission	tests/memory/pred_pair_swap.c	90	17	reads `y` without owning it: a callee may have kept its object
+514	assert.failed	uninitialized	tests/memory/pred_pair_swap.c	90	17	`y` may be read here before it is given a value
+516	assert.failed	lifetime	tests/memory/pred_pair_swap.c	90	17	uses `y` after the object it points to may have ended
+518	assert.failed	permission	tests/memory/pred_pair_swap.c	90	16	passes `y`, which may point outside the structures this function holds
+519	assert.failed	permission	tests/memory/pred_pair_swap.c	90	16	calls `nodes_dispose`, which needs `nodes(y)`, which this function does not hold
+520	assert.failed	permission	tests/memory/pred_pair_swap.c	90	16	calls `nodes_dispose`, which needs `nodes(y)`, but this function does not hold the whole liveness cell of its allocation
+521	assert.failed	lifetime	tests/memory/pred_pair_swap.c	90	17	uses `y` after the object it points to may have ended
+522	call.precondition	internal	tests/memory/pred_pair_swap.c	90	16	internal check: Silicon's own check of the precondition of `nodes_dispose`
+522	termination.failed	termination	tests/memory/pred_pair_swap.c	90	16	the recursion through this call to `nodes_dispose` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/memory/pred_pair_swap.c:46:this is the measure of `nodes_dispose`
+523	assert.failed	permission	tests/memory/pred_pair_swap.c	91	17	reads `u` without owning it: a callee may have kept its object
+524	assert.failed	uninitialized	tests/memory/pred_pair_swap.c	91	17	`u` may be read here before it is given a value
+526	assert.failed	lifetime	tests/memory/pred_pair_swap.c	91	17	uses `u` after the object it points to may have ended
+528	assert.failed	permission	tests/memory/pred_pair_swap.c	91	16	passes `u`, which may point outside the structures this function holds
+529	assert.failed	permission	tests/memory/pred_pair_swap.c	91	16	calls `nodes_dispose`, which needs `nodes(u)`, which this function does not hold
+530	assert.failed	permission	tests/memory/pred_pair_swap.c	91	16	calls `nodes_dispose`, which needs `nodes(u)`, but this function does not hold the whole liveness cell of its allocation
+531	assert.failed	lifetime	tests/memory/pred_pair_swap.c	91	17	uses `u` after the object it points to may have ended
+532	call.precondition	internal	tests/memory/pred_pair_swap.c	91	16	internal check: Silicon's own check of the precondition of `nodes_dispose`
+532	termination.failed	termination	tests/memory/pred_pair_swap.c	91	16	the recursion through this call to `nodes_dispose` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/memory/pred_pair_swap.c:46:this is the measure of `nodes_dispose`
+533	assert.failed	permission	tests/memory/pred_pair_swap.c	92	17	reads `v` without owning it: a callee may have kept its object
+534	assert.failed	uninitialized	tests/memory/pred_pair_swap.c	92	17	`v` may be read here before it is given a value
+536	assert.failed	lifetime	tests/memory/pred_pair_swap.c	92	17	uses `v` after the object it points to may have ended
+538	assert.failed	permission	tests/memory/pred_pair_swap.c	92	16	passes `v`, which may point outside the structures this function holds
+539	assert.failed	permission	tests/memory/pred_pair_swap.c	92	16	calls `nodes_dispose`, which needs `nodes(v)`, which this function does not hold
+540	assert.failed	permission	tests/memory/pred_pair_swap.c	92	16	calls `nodes_dispose`, which needs `nodes(v)`, but this function does not hold the whole liveness cell of its allocation
+541	assert.failed	lifetime	tests/memory/pred_pair_swap.c	92	17	uses `v` after the object it points to may have ended
+542	call.precondition	internal	tests/memory/pred_pair_swap.c	92	16	internal check: Silicon's own check of the precondition of `nodes_dispose`
+542	termination.failed	termination	tests/memory/pred_pair_swap.c	92	16	the recursion through this call to `nodes_dispose` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/memory/pred_pair_swap.c:46:this is the measure of `nodes_dispose`
+544	assert.failed	lifetime	tests/memory/pred_pair_swap.c	93	3	the address of `v` may still be in use when its lifetime ends
+546	assert.failed	lifetime	tests/memory/pred_pair_swap.c	93	3	the address of `u` may still be in use when its lifetime ends
+548	assert.failed	lifetime	tests/memory/pred_pair_swap.c	93	3	the address of `y` may still be in use when its lifetime ends
+550	assert.failed	lifetime	tests/memory/pred_pair_swap.c	93	3	the address of `x` may still be in use when its lifetime ends
+553	assert.failed	lifetime	tests/memory/pred_pair_swap.c	94	1	the address of `v` may still be in use when its lifetime ends
+555	assert.failed	lifetime	tests/memory/pred_pair_swap.c	94	1	the address of `u` may still be in use when its lifetime ends
+557	assert.failed	lifetime	tests/memory/pred_pair_swap.c	94	1	the address of `y` may still be in use when its lifetime ends
+559	assert.failed	lifetime	tests/memory/pred_pair_swap.c	94	1	the address of `x` may still be in use when its lifetime ends
+561	assert.failed	missing-return	tests/memory/pred_pair_swap.c	94	1	control may reach the end of `main` without returning a value
+563	assert.failed	leak	tests/memory/pred_pair_swap.c	94	1	`main` may return while it still owns an allocation that its `ensures` does not hand back
+564	assert.failed	leak	tests/memory/pred_pair_swap.c	94	1	`main` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+570	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+570	postcondition.violated	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+571	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+571	postcondition.violated	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+577	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
+577	postcondition.violated	internal	third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
+583	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+584	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+594	not.wellformed	internal	tests/memory/pred_pair_swap.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+595	not.wellformed	internal	tests/memory/pred_pair_swap.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+596	not.wellformed	internal	tests/memory/pred_pair_swap.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+597	not.wellformed	internal	tests/memory/pred_pair_swap.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+598	not.wellformed	internal	tests/memory/pred_pair_swap.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+599	not.wellformed	internal	tests/memory/pred_pair_swap.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+602	assert.failed	null-dereference	tests/memory/pred_pair_swap.c	22	70	reads `n->next` under `nodes(n)`, which holds no object when `n` is null
+603	assert.failed	overflow	tests/memory/pred_pair_swap.c	22	57	signed `int` addition may overflow
+614	not.wellformed	internal	tests/memory/pred_pair_swap.c	30	14	internal check: well-formedness of the contract of `nodes_cons (well-formedness)`
+615	not.wellformed	internal	tests/memory/pred_pair_swap.c	30	14	internal check: well-formedness of the contract of `nodes_cons (well-formedness)`
+616	not.wellformed	internal	tests/memory/pred_pair_swap.c	30	14	internal check: well-formedness of the contract of `nodes_cons (well-formedness)`
+617	not.wellformed	internal	tests/memory/pred_pair_swap.c	30	14	internal check: well-formedness of the contract of `nodes_cons (well-formedness)`
+618	not.wellformed	internal	tests/memory/pred_pair_swap.c	30	14	internal check: well-formedness of the contract of `nodes_cons (well-formedness)`
+621	assert.failed	permission	tests/memory/pred_pair_swap.c	31	49	the contract of `nodes_cons` calls `nodes_count(rest)` without holding `nodes(rest)`
+622	assert.failed	permission	tests/memory/pred_pair_swap.c	32	61	the contract of `nodes_cons` calls `nodes_count(...)` without holding `nodes(r)`
+623	assert.failed	permission	tests/memory/pred_pair_swap.c	32	98	the contract of `nodes_cons` calls `nodes_count(rest)` without holding `nodes(rest)`
+624	assert.failed	overflow	tests/memory/pred_pair_swap.c	32	106	signed `int` addition may overflow
+634	not.wellformed	internal	tests/memory/pred_pair_swap.c	44	6	internal check: well-formedness of the contract of `nodes_dispose (well-formedness)`
+635	not.wellformed	internal	tests/memory/pred_pair_swap.c	44	6	internal check: well-formedness of the contract of `nodes_dispose (well-formedness)`
+638	assert.failed	permission	tests/memory/pred_pair_swap.c	46	35	the contract of `nodes_dispose` calls `nodes_count(n)` without holding `nodes(n)`
+649	not.wellformed	internal	tests/memory/pred_pair_swap.c	57	6	internal check: well-formedness of the contract of `need_count (well-formedness)`
+650	not.wellformed	internal	tests/memory/pred_pair_swap.c	57	6	internal check: well-formedness of the contract of `need_count (well-formedness)`
+651	not.wellformed	internal	tests/memory/pred_pair_swap.c	57	6	internal check: well-formedness of the contract of `need_count (well-formedness)`
+652	not.wellformed	internal	tests/memory/pred_pair_swap.c	57	6	internal check: well-formedness of the contract of `need_count (well-formedness)`
+653	not.wellformed	internal	tests/memory/pred_pair_swap.c	57	6	internal check: well-formedness of the contract of `need_count (well-formedness)`
+654	not.wellformed	internal	tests/memory/pred_pair_swap.c	57	6	internal check: well-formedness of the contract of `need_count (well-formedness)`
+655	not.wellformed	internal	tests/memory/pred_pair_swap.c	57	6	internal check: well-formedness of the contract of `need_count (well-formedness)`
+658	assert.failed	permission	tests/memory/pred_pair_swap.c	58	68	the contract of `need_count` calls `nodes_count(...)` without holding `nodes(*p)`
+659	assert.failed	permission	tests/memory/pred_pair_swap.c	59	67	the contract of `need_count` calls `nodes_count(...)` without holding `nodes(*p)`
+670	not.wellformed	internal	tests/memory/pred_pair_swap.c	65	6	internal check: well-formedness of the contract of `swap (well-formedness)`
+671	not.wellformed	internal	tests/memory/pred_pair_swap.c	65	6	internal check: well-formedness of the contract of `swap (well-formedness)`
+672	not.wellformed	internal	tests/memory/pred_pair_swap.c	65	6	internal check: well-formedness of the contract of `swap (well-formedness)`
+673	not.wellformed	internal	tests/memory/pred_pair_swap.c	65	6	internal check: well-formedness of the contract of `swap (well-formedness)`
+674	not.wellformed	internal	tests/memory/pred_pair_swap.c	65	6	internal check: well-formedness of the contract of `swap (well-formedness)`
+675	not.wellformed	internal	tests/memory/pred_pair_swap.c	65	6	internal check: well-formedness of the contract of `swap (well-formedness)`
+676	not.wellformed	internal	tests/memory/pred_pair_swap.c	65	6	internal check: well-formedness of the contract of `swap (well-formedness)`
+677	not.wellformed	internal	tests/memory/pred_pair_swap.c	65	6	internal check: well-formedness of the contract of `swap (well-formedness)`
+678	not.wellformed	internal	tests/memory/pred_pair_swap.c	65	6	internal check: well-formedness of the contract of `swap (well-formedness)`
+679	not.wellformed	internal	tests/memory/pred_pair_swap.c	65	6	internal check: well-formedness of the contract of `swap (well-formedness)`
+680	not.wellformed	internal	tests/memory/pred_pair_swap.c	65	6	internal check: well-formedness of the contract of `swap (well-formedness)`
+681	not.wellformed	internal	tests/memory/pred_pair_swap.c	65	6	internal check: well-formedness of the contract of `swap (well-formedness)`
+682	not.wellformed	internal	tests/memory/pred_pair_swap.c	65	6	internal check: well-formedness of the contract of `swap (well-formedness)`
+683	not.wellformed	internal	tests/memory/pred_pair_swap.c	65	6	internal check: well-formedness of the contract of `swap (well-formedness)`
+686	assert.failed	permission	tests/memory/pred_pair_swap.c	67	101	the contract of `swap` calls `nodes_count(...)` without holding `nodes(*a)`
+687	assert.failed	permission	tests/memory/pred_pair_swap.c	67	139	the contract of `swap` calls `nodes_count(...)` without holding `nodes(*b)`
+688	assert.failed	permission	tests/memory/pred_pair_swap.c	67	159	the contract of `swap` calls `nodes_count(...)` without holding `nodes(*b)`
+689	assert.failed	permission	tests/memory/pred_pair_swap.c	67	197	the contract of `swap` calls `nodes_count(...)` without holding `nodes(*a)`
+694	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+709	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

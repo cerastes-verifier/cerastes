@@ -1,0 +1,38 @@
+45	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count`
+46	postcondition.violated	postcondition	t.c	47	3	`nodes_count` may return a value that its postcondition does not allow	t.c:30:this is the postcondition
+46	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count`
+47	termination.failed	termination	t.c	47	3	the measure of `nodes_count` may not decrease at a recursive call, or may not be bounded below by zero
+50	termination.failed	termination	t.c	37	3	the measure of `nodes_count` may not decrease at this call, or may not be bounded below by zero	t.c:33:this is the measure
+55	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `stack_count`
+56	postcondition.violated	postcondition	t.c	68	3	`stack_count` may return a value that its postcondition does not allow	t.c:61:this is the postcondition
+56	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `stack_count`
+64	not.wellformed	internal	t.c	76	3	internal check: well-formedness of the contract of `two`
+65	not.wellformed	internal	t.c	76	3	internal check: well-formedness of the contract of `two`
+66	not.wellformed	internal	t.c	84	3	internal check: well-formedness of the contract of `two`
+67	not.wellformed	internal	t.c	90	3	internal check: well-formedness of the contract of `two`
+67	postcondition.violated	internal	t.c	90	3	internal check: Silicon's own check of the postcondition of `two`
+74	assert.failed	permission	t.c	92	3	promises `stack(a pointer)` on return, but this function does not hold it	t.c:90:this is the postcondition
+75	assert.failed	permission	t.c	92	3	promises `stack(a pointer)` on return, but the pointer may be null	t.c:90:this is the postcondition
+76	assert.failed	permission	t.c	92	3	promises `stack(a pointer)` on return, but this function does not hold the whole liveness cell of its allocation	t.c:90:this is the postcondition
+77	assert.failed	permission	t.c	92	3	promises `stack(a pointer)` on return, but this function does not hold it	t.c:90:this is the postcondition
+78	assert.failed	permission	t.c	92	3	promises `stack(a pointer)` on return, but the pointer may be null	t.c:90:this is the postcondition
+79	assert.failed	permission	t.c	92	3	promises `stack(a pointer)` on return, but this function does not hold the whole liveness cell of its allocation	t.c:90:this is the postcondition
+80	assert.failed	permission	t.c	92	3	promises `stack(a pointer)` and `stack(a pointer)` on return, but they may be for the same object	t.c:90:this is the postcondition
+82	assert.failed	leak	t.c	92	3	`two` may return while it still owns an allocation that its `ensures` does not hand back
+83	assert.failed	leak	t.c	92	3	`two` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+84	assert.failed	leak	t.c	92	3	`two` may return while it still holds a `stack`, which owns an allocation that its `ensures` does not hand back
+94	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+95	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+96	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+97	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+98	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+99	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+102	assert.failed	null-dereference	t.c	37	3	reads a member under `nodes(a pointer)`, which holds no object when the pointer is null
+103	assert.failed	overflow	t.c	39	3	signed `int` addition may overflow
+113	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+114	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+115	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+116	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+117	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+125	not.wellformed	internal	t.c	76	3	internal check: well-formedness of the contract of `two (well-formedness)`
+126	not.wellformed	internal	t.c	76	3	internal check: well-formedness of the contract of `two (well-formedness)`

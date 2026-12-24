@@ -1,0 +1,195 @@
+38	not.wellformed	internal	tests/memory/negative/own_list_call_requires_next_null.c	18	6	internal check: well-formedness of the contract of `both`
+39	not.wellformed	internal	tests/memory/negative/own_list_call_requires_next_null.c	18	6	internal check: well-formedness of the contract of `both`
+40	not.wellformed	internal	tests/memory/negative/own_list_call_requires_next_null.c	19	5	internal check: well-formedness of the contract of `both`
+41	not.wellformed	internal	tests/memory/negative/own_list_call_requires_next_null.c	20	5	internal check: well-formedness of the contract of `both`
+41	postcondition.violated	internal	tests/memory/negative/own_list_call_requires_next_null.c	20	5	internal check: Silicon's own check of the postcondition of `both`
+49	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	18	6	internal check: two blocks the contract of `both` owns are different
+51	unfold.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	22	3	internal check: Viper's own unfold of the list `n` owns
+53	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	22	7	passes `n`, which may point outside the structures this function holds
+54	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	22	7	frees `n`, which may not point to an allocation
+55	assert.failed	invalid-free	tests/memory/negative/own_list_call_requires_next_null.c	22	7	frees `n`, which may already be freed or may not be an allocation (a local, a global or a member)
+56	assert.failed	invalid-free	tests/memory/negative/own_list_call_requires_next_null.c	22	7	frees `n`, which may not be the start of an allocation
+57	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	22	7	the liveness cell of a block is at slot -2
+58	assert.failed	invalid-free	tests/memory/negative/own_list_call_requires_next_null.c	22	7	frees `n` while a pointer to it may still be in use elsewhere
+59	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	22	7	the lengths of a block
+60	assert.failed	invalid-free	tests/memory/negative/own_list_call_requires_next_null.c	22	7	frees `n` without owning all of it: `n->next` is not owned here
+61	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	22	7	the range of the value under its flag
+62	assert.failed	invalid-free	tests/memory/negative/own_list_call_requires_next_null.c	22	7	frees `n` without owning all of it: `n->value` is not owned here
+63	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	22	7	the range of the value under its flag
+64	call.precondition	internal	tests/memory/negative/own_list_call_requires_next_null.c	22	7	internal check: Silicon's own check of the precondition of `free`
+65	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	23	1	returns without owning the whole allocation `s` points to, which its contract promises	tests/memory/negative/own_list_call_requires_next_null.c:20:this is the postcondition
+66	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	23	1	returns without owning the whole allocation `s` points to, which its contract promises	tests/memory/negative/own_list_call_requires_next_null.c:20:this is the postcondition
+67	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	23	1	returns without owning the whole allocation `s` points to, which its contract promises	tests/memory/negative/own_list_call_requires_next_null.c:20:this is the postcondition
+68	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	23	1	returns without owning the whole allocation `s` points to, which its contract promises	tests/memory/negative/own_list_call_requires_next_null.c:20:this is the postcondition
+69	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	23	1	the liveness cell of a block is at slot -2	tests/memory/negative/own_list_call_requires_next_null.c:20:this is the postcondition
+70	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	23	1	returns without owning the whole allocation `s` points to, which its contract promises	tests/memory/negative/own_list_call_requires_next_null.c:20:this is the postcondition
+71	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	23	1	the lengths of a block	tests/memory/negative/own_list_call_requires_next_null.c:20:this is the postcondition
+72	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	23	1	returns without owning the whole allocation `s` points to, which its contract promises	tests/memory/negative/own_list_call_requires_next_null.c:20:this is the postcondition
+73	assert.failed	uninitialized	tests/memory/negative/own_list_call_requires_next_null.c	23	1	returns `s->head` without a value, but its contract promises the whole allocation with its contents	tests/memory/negative/own_list_call_requires_next_null.c:20:this is the postcondition
+74	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	23	1	the range of the value under its flag	tests/memory/negative/own_list_call_requires_next_null.c:20:this is the postcondition
+75	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	23	1	promises the list `s->head` owns on return, but it may share a block with a block site of the `ensures`	tests/memory/negative/own_list_call_requires_next_null.c:20:this is the postcondition
+77	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	23	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+78	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	23	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+79	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	23	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+80	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	23	1	the liveness cell of a block is at slot -2
+81	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	23	1	the lengths of a block
+82	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	23	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+83	assert.failed	uninitialized	tests/memory/negative/own_list_call_requires_next_null.c	23	1	returns `s->head->next` without a value, but its contract promises the whole allocation with its contents
+84	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	23	1	the range of the value under its flag
+85	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	23	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+86	assert.failed	uninitialized	tests/memory/negative/own_list_call_requires_next_null.c	23	1	returns `s->head->value` without a value, but its contract promises the whole allocation with its contents
+87	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	23	1	the range of the value under its flag
+89	fold.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	23	1	internal check: Viper's own fold of the empty list that ends the list `s->head` owns
+91	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	23	1	`both` returns without holding the list `s->head->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+92	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	23	1	`both` returns, but this function does not hold the whole liveness cell of the allocation the list `s->head->next` owns points to
+93	fold.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	23	1	internal check: Viper's own fold of the list `s->head` owns
+95	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	23	1	promises the list `s->head` owns on return, but this function does not hold it	tests/memory/negative/own_list_call_requires_next_null.c:20:this is the postcondition
+96	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	23	1	promises the list `s->head` owns on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/negative/own_list_call_requires_next_null.c:20:this is the postcondition
+99	assert.failed	leak	tests/memory/negative/own_list_call_requires_next_null.c	23	1	`both` may return while it still owns an allocation that its `ensures` does not hand back
+100	assert.failed	leak	tests/memory/negative/own_list_call_requires_next_null.c	23	1	`both` may return while it still owns a list of `node`, which its `ensures` does not hand back
+105	not.wellformed	internal	tests/memory/negative/own_list_call_requires_next_null.c	25	6	internal check: well-formedness of the contract of `caller`
+106	not.wellformed	internal	tests/memory/negative/own_list_call_requires_next_null.c	26	5	internal check: well-formedness of the contract of `caller`
+107	not.wellformed	internal	tests/memory/negative/own_list_call_requires_next_null.c	27	5	internal check: well-formedness of the contract of `caller`
+107	postcondition.violated	internal	tests/memory/negative/own_list_call_requires_next_null.c	27	5	internal check: Silicon's own check of the postcondition of `caller`
+121	call.precondition	internal	tests/memory/negative/own_list_call_requires_next_null.c	29	41	internal check: Silicon's own check of the precondition of `malloc`
+122	assert.failed	lifetime	tests/memory/negative/own_list_call_requires_next_null.c	29	41	uses the pointer after the object it points to may have ended
+124	assert.failed	lifetime	tests/memory/negative/own_list_call_requires_next_null.c	30	7	uses `n` after the object it points to may have ended
+126	call.precondition	internal	tests/memory/negative/own_list_call_requires_next_null.c	31	10	internal check: Silicon's own check of the precondition of `abort`
+128	call.precondition	internal	tests/memory/negative/own_list_call_requires_next_null.c	33	41	internal check: Silicon's own check of the precondition of `malloc`
+129	assert.failed	lifetime	tests/memory/negative/own_list_call_requires_next_null.c	33	41	uses the pointer after the object it points to may have ended
+131	assert.failed	lifetime	tests/memory/negative/own_list_call_requires_next_null.c	34	7	uses `m` after the object it points to may have ended
+133	call.precondition	internal	tests/memory/negative/own_list_call_requires_next_null.c	35	10	internal check: Silicon's own check of the precondition of `abort`
+136	unfold.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	37	3	internal check: Viper's own unfold of the list `m` owns
+138	assert.failed	null-dereference	tests/memory/negative/own_list_call_requires_next_null.c	37	11	dereferences `m`, which may be null
+140	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	37	11	writes `m->next` without owning it: the object it points to may have ended, or `m` may be one past the end of its object
+144	unfold.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	38	3	internal check: Viper's own unfold of the list `m` owns
+146	assert.failed	null-dereference	tests/memory/negative/own_list_call_requires_next_null.c	38	12	dereferences `m`, which may be null
+148	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	38	12	writes `m->value` without owning it: the object it points to may have ended, or `m` may be one past the end of its object
+152	unfold.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	39	3	internal check: Viper's own unfold of the list `n` owns
+154	assert.failed	null-dereference	tests/memory/negative/own_list_call_requires_next_null.c	39	11	dereferences `n`, which may be null
+155	assert.failed	lifetime	tests/memory/negative/own_list_call_requires_next_null.c	39	13	uses `m` after the object it points to may have ended
+157	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	39	11	writes `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+159	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	39	11	owning field `n->next` receives a pointer that is neither the start of a block the function holds nor a list it holds
+164	unfold.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	40	3	internal check: Viper's own unfold of the list `n` owns
+166	assert.failed	null-dereference	tests/memory/negative/own_list_call_requires_next_null.c	40	12	dereferences `n`, which may be null
+168	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	40	12	writes `n->value` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+172	unfold.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	41	3	internal check: Viper's own unfold of the list `n` owns
+174	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	41	7	passes `s`, which may point outside the structures this function holds
+175	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	41	7	passes `n`, which may point outside the structures this function holds
+176	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	41	7	passes `s` and `n` to `both`, which needs to own the whole allocation of both, but they may be the same object
+177	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both`, which needs to own the whole allocation `s` points to, without owning it
+178	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both`, which needs to own the whole allocation `s` points to, without owning it
+179	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both`, which needs to own the whole allocation `s` points to, without owning it
+180	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both`, which needs to own the whole allocation `s` points to, without owning it
+181	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	41	7	the liveness cell of a block is at slot -2
+182	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both`, which needs to own the whole allocation `s` points to, without owning it
+183	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	41	7	the lengths of a block
+184	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both`, which needs to own the whole allocation `s` points to, without owning it
+185	assert.failed	uninitialized	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both`, which needs `s->head` to have a value; it may not have one here
+186	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	41	7	the range of the value under its flag
+187	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both`, which needs to own the whole allocation `n` points to, without owning it
+188	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both`, which needs to own the whole allocation `n` points to, without owning it
+189	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both`, which needs to own the whole allocation `n` points to, without owning it
+190	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both`, which needs to own the whole allocation `n` points to, without owning it
+191	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	41	7	the liveness cell of a block is at slot -2
+192	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both`, which needs to own the whole allocation `n` points to, without owning it
+193	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	41	7	the lengths of a block
+194	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both`, which needs to own the whole allocation `n` points to, without owning it
+195	assert.failed	uninitialized	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both`, which needs `n->next` to have a value; it may not have one here
+196	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	41	7	the range of the value under its flag
+197	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both`, which needs to own the whole allocation `n` points to, without owning it
+198	assert.failed	uninitialized	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both`, which needs `n->value` to have a value; it may not have one here
+199	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	41	7	the range of the value under its flag
+200	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both` with the list `s->head` owns, but it may share a block with a block site of its `requires`
+201	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both` with the list `s->head` owns, but it may share a block with a block site of its `requires`
+202	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both` with the list `n->next` owns, but it may share a block with a block site of its `requires`
+203	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both` with the list `n->next` owns, but it may share a block with a block site of its `requires`
+205	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both` without owning the whole allocation `s->head` points to: `both` needs the list `s->head` owns, and cerastes folds one node back on demand
+206	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both` without owning the whole allocation `s->head` points to: `both` needs the list `s->head` owns, and cerastes folds one node back on demand
+207	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both` without owning the whole allocation `s->head` points to: `both` needs the list `s->head` owns, and cerastes folds one node back on demand
+208	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	41	7	the liveness cell of a block is at slot -2
+209	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	41	7	the lengths of a block
+210	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both` without owning the whole allocation `s->head` points to: `both` needs the list `s->head` owns, and cerastes folds one node back on demand
+211	assert.failed	uninitialized	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both`, which needs the list `s->head` owns, while `s->head->next` has no value
+212	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	41	7	the range of the value under its flag
+213	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both` without owning the whole allocation `s->head` points to: `both` needs the list `s->head` owns, and cerastes folds one node back on demand
+214	assert.failed	uninitialized	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both`, which needs the list `s->head` owns, while `s->head->value` has no value
+215	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	41	7	the range of the value under its flag
+217	fold.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	41	7	internal check: Viper's own fold of the empty list that ends the list `s->head` owns
+219	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both` without holding the list `s->head->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+220	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both`, but this function does not hold the whole liveness cell of the allocation the list `s->head->next` owns points to
+221	fold.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	41	7	internal check: Viper's own fold of the list `s->head` owns
+224	fold.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	41	7	internal check: Viper's own fold of the empty list that stands for the list `n->next` owns
+227	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both` without owning the whole allocation `n->next` points to: `both` needs the list `n->next` owns, and cerastes folds one node back on demand
+228	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both` without owning the whole allocation `n->next` points to: `both` needs the list `n->next` owns, and cerastes folds one node back on demand
+229	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both` without owning the whole allocation `n->next` points to: `both` needs the list `n->next` owns, and cerastes folds one node back on demand
+230	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	41	7	the liveness cell of a block is at slot -2
+231	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	41	7	the lengths of a block
+232	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both` without owning the whole allocation `n->next` points to: `both` needs the list `n->next` owns, and cerastes folds one node back on demand
+233	assert.failed	uninitialized	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both`, which needs the list `n->next` owns, while `n->next->next` has no value
+234	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	41	7	the range of the value under its flag
+235	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both` without owning the whole allocation `n->next` points to: `both` needs the list `n->next` owns, and cerastes folds one node back on demand
+236	assert.failed	uninitialized	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both`, which needs the list `n->next` owns, while `n->next->value` has no value
+237	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	41	7	the range of the value under its flag
+239	fold.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	41	7	internal check: Viper's own fold of the empty list that ends the list `n->next` owns
+241	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both` without holding the list `n->next->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+242	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both`, but this function does not hold the whole liveness cell of the allocation the list `n->next->next` owns points to
+243	fold.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	41	7	internal check: Viper's own fold of the list `n->next` owns
+245	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both`, which needs the list `s->head` owns, which this function does not hold
+246	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both`, which needs the list `s->head` owns, but this function does not hold the whole liveness cell of its allocation
+247	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both`, which needs the list `n->next` owns, which this function does not hold
+248	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	41	7	calls `both`, which needs the list `n->next` owns, but this function does not hold the whole liveness cell of its allocation
+249	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	41	7	passes the same pointer for the list `s->head` owns and the list `n->next` owns to `both`, which needs both, but they may be the same object
+250	assert.failed	lifetime	tests/memory/negative/own_list_call_requires_next_null.c	41	8	uses `s` after the object it points to may have ended
+251	assert.failed	lifetime	tests/memory/negative/own_list_call_requires_next_null.c	41	11	uses `n` after the object it points to may have ended
+252	assert.failed	precondition	tests/memory/negative/own_list_call_requires_next_null.c	41	7	the precondition of `both` may not hold	tests/memory/negative/own_list_call_requires_next_null.c:19:this is the requirement of `both`
+253	call.precondition	internal	tests/memory/negative/own_list_call_requires_next_null.c	41	7	internal check: Silicon's own check of the precondition of `both`
+254	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	42	1	returns without owning the whole allocation `s` points to, which its contract promises	tests/memory/negative/own_list_call_requires_next_null.c:27:this is the postcondition
+255	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	42	1	returns without owning the whole allocation `s` points to, which its contract promises	tests/memory/negative/own_list_call_requires_next_null.c:27:this is the postcondition
+256	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	42	1	returns without owning the whole allocation `s` points to, which its contract promises	tests/memory/negative/own_list_call_requires_next_null.c:27:this is the postcondition
+257	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	42	1	returns without owning the whole allocation `s` points to, which its contract promises	tests/memory/negative/own_list_call_requires_next_null.c:27:this is the postcondition
+258	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	42	1	the liveness cell of a block is at slot -2	tests/memory/negative/own_list_call_requires_next_null.c:27:this is the postcondition
+259	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	42	1	returns without owning the whole allocation `s` points to, which its contract promises	tests/memory/negative/own_list_call_requires_next_null.c:27:this is the postcondition
+260	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	42	1	the lengths of a block	tests/memory/negative/own_list_call_requires_next_null.c:27:this is the postcondition
+261	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	42	1	returns without owning the whole allocation `s` points to, which its contract promises	tests/memory/negative/own_list_call_requires_next_null.c:27:this is the postcondition
+262	assert.failed	uninitialized	tests/memory/negative/own_list_call_requires_next_null.c	42	1	returns `s->head` without a value, but its contract promises the whole allocation with its contents	tests/memory/negative/own_list_call_requires_next_null.c:27:this is the postcondition
+263	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	42	1	the range of the value under its flag	tests/memory/negative/own_list_call_requires_next_null.c:27:this is the postcondition
+264	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	42	1	promises the list `s->head` owns on return, but it may share a block with a block site of the `ensures`	tests/memory/negative/own_list_call_requires_next_null.c:27:this is the postcondition
+266	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	42	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+267	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	42	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+268	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	42	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+269	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	42	1	the liveness cell of a block is at slot -2
+270	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	42	1	the lengths of a block
+271	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	42	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+272	assert.failed	uninitialized	tests/memory/negative/own_list_call_requires_next_null.c	42	1	returns `s->head->next` without a value, but its contract promises the whole allocation with its contents
+273	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	42	1	the range of the value under its flag
+274	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	42	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+275	assert.failed	uninitialized	tests/memory/negative/own_list_call_requires_next_null.c	42	1	returns `s->head->value` without a value, but its contract promises the whole allocation with its contents
+276	assert.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	42	1	the range of the value under its flag
+278	fold.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	42	1	internal check: Viper's own fold of the empty list that ends the list `s->head` owns
+280	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	42	1	`caller` returns without holding the list `s->head->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+281	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	42	1	`caller` returns, but this function does not hold the whole liveness cell of the allocation the list `s->head->next` owns points to
+282	fold.failed	internal	tests/memory/negative/own_list_call_requires_next_null.c	42	1	internal check: Viper's own fold of the list `s->head` owns
+284	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	42	1	promises the list `s->head` owns on return, but this function does not hold it	tests/memory/negative/own_list_call_requires_next_null.c:27:this is the postcondition
+285	assert.failed	permission	tests/memory/negative/own_list_call_requires_next_null.c	42	1	promises the list `s->head` owns on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/negative/own_list_call_requires_next_null.c:27:this is the postcondition
+288	assert.failed	leak	tests/memory/negative/own_list_call_requires_next_null.c	42	1	`caller` may return while it still owns an allocation that its `ensures` does not hand back
+289	assert.failed	leak	tests/memory/negative/own_list_call_requires_next_null.c	42	1	`caller` may return while it still owns a list of `node`, which its `ensures` does not hand back
+295	not.wellformed	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.7/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+296	not.wellformed	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.7/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+302	not.wellformed	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.7/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+302	postcondition.violated	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.7/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+303	not.wellformed	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.7/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+303	postcondition.violated	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.7/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+309	not.wellformed	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.7/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
+309	postcondition.violated	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.7/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
+314	not.wellformed	internal	tests/memory/negative/own_list_call_requires_next_null.c	18	6	internal check: well-formedness of the contract of `both (well-formedness)`
+315	not.wellformed	internal	tests/memory/negative/own_list_call_requires_next_null.c	18	6	internal check: well-formedness of the contract of `both (well-formedness)`
+316	not.wellformed	internal	tests/memory/negative/own_list_call_requires_next_null.c	18	6	internal check: well-formedness of the contract of `both (well-formedness)`
+317	not.wellformed	internal	tests/memory/negative/own_list_call_requires_next_null.c	18	6	internal check: well-formedness of the contract of `both (well-formedness)`
+318	not.wellformed	internal	tests/memory/negative/own_list_call_requires_next_null.c	18	6	internal check: well-formedness of the contract of `both (well-formedness)`
+319	not.wellformed	internal	tests/memory/negative/own_list_call_requires_next_null.c	18	6	internal check: well-formedness of the contract of `both (well-formedness)`
+327	not.wellformed	internal	tests/memory/negative/own_list_call_requires_next_null.c	25	6	internal check: well-formedness of the contract of `caller (well-formedness)`
+328	not.wellformed	internal	tests/memory/negative/own_list_call_requires_next_null.c	25	6	internal check: well-formedness of the contract of `caller (well-formedness)`
+329	not.wellformed	internal	tests/memory/negative/own_list_call_requires_next_null.c	25	6	internal check: well-formedness of the contract of `caller (well-formedness)`
+337	not.wellformed	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.7/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`
+345	not.wellformed	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.7/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`

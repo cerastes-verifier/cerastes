@@ -4993,6 +4993,22 @@ private:
         return false;
     }
 
+    // Record 0076 item 22: whether the `requires` (or the `ensures`) of `f` holds an instance of `pred` over the bare parameter or result `root`
+    static bool holds_plain_instance(const Function& f, bool in_ensures, const Expr& root, const Function* pred)
+    {
+        for (const InstanceSite& site : contract_instances(f))
+        {
+            const Expr* a {site.instance->a};
+            if (site.in_ensures == in_ensures && site.instance->callee == pred && a != nullptr &&
+                a->kind == root.kind &&
+                (root.kind == Expr::Kind::Result || (root.kind == Expr::Kind::Formal && a->index == root.index)))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // Record 0076 item 13: whether the `requires` (or the `ensures`) of `f` holds an instance over a place
     static bool holds_any_place_instance(const Function& f, bool in_ensures)
     {
@@ -5174,23 +5190,27 @@ private:
                         f.c_name + "' (record 0076 item 14)");
             }
         }
-        // record 0076 item 13: each instance over a place has that atom before it, and a clause list with such an instance holds no other instance (question 801)
+        // record 0076 items 13 and 22: each instance over a place has that atom before it; a clause list with such an instance holds at most one more instance, of the same user predicate, and two places
+        // are those of two parameters
+        const auto is_place = [](const InstanceSite& s)
+        {
+            return s.instance->a != nullptr && place_param(*s.instance->a) >= 0 && s.instance->callee != nullptr &&
+                   !s.instance->callee->list_predicate;
+        };
         for (const bool in_ensures : {false, true})
         {
-            size_t instances {0U};
-            const InstanceSite* place {nullptr};
-            const std::vector<InstanceSite> sites {contract_instances(f)};
-            for (const InstanceSite& site : sites)
+            std::vector<InstanceSite> in_list;
+            std::vector<InstanceSite> places;
+            for (const InstanceSite& site : contract_instances(f))
             {
                 if (site.in_ensures != in_ensures)
                 {
                     continue;
                 }
-                ++instances;
-                if (site.instance->a != nullptr && place_param(*site.instance->a) >= 0 &&
-                    site.instance->callee != nullptr && !site.instance->callee->list_predicate)
+                in_list.push_back(site);
+                if (is_place(site))
                 {
-                    place = &site;
+                    places.push_back(site);
                     size_t held {0U};
                     for (const AtomSite& s : contract_atoms(f))
                     {
@@ -5210,34 +5230,45 @@ private:
                     }
                 }
             }
-            if (place != nullptr && instances > 1U)
+            if (places.empty())
             {
-                err(place->instance->loc, "a second instance beside an instance over a place in one clause list of '" +
-                                              f.c_name + "' (record 0076 item 13: M8)");
+                continue;
+            }
+            const bool pair_ok {in_list.size() == 1U ||
+                                (in_list.size() == 2U &&
+                                 in_list.front().instance->callee == in_list.back().instance->callee &&
+                                 (places.size() == 1U || place_param(*places.front().instance->a) !=
+                                                             place_param(*places.back().instance->a)))};
+            if (!pair_ok)
+            {
+                err(places.front().instance->loc,
+                    "instances beside an instance over a place in one clause list of '" + f.c_name +
+                        "' that are not one more of its predicate over another place or pointer (record 0076 items 13 and 22: M8)");
             }
         }
-        // record 0076 item 13: the two lists name one place.  Where one holds an instance over `*n`, the other holds the same pair (that parameter, that predicate) or
-        // no instance at all (and then the lone `owns(*n)` or no atom, which the atoms' rule above reads)
+        // record 0076 items 13 and 22: the two lists name the same places.  Where one holds an instance over a place, the other holds the instances over the same places (parameter and predicate) or no
+        // instance at all (and then the lone `owns(*n)` or no atom, which the atoms' rule above reads); an instance over no place beside a place is free
         {
-            const std::vector<InstanceSite> sites {contract_instances(f)};
-            const auto is_place = [](const InstanceSite& s)
+            std::set<std::pair<int, const Function*>> places[2];
+            bool holds[2] {false, false};
+            SrcLoc at[2];
+            for (const InstanceSite& site : contract_instances(f))
             {
-                return s.instance->a != nullptr && place_param(*s.instance->a) >= 0 && s.instance->callee != nullptr &&
-                       !s.instance->callee->list_predicate;
-            };
-            for (const InstanceSite& a : sites)
-            {
-                for (const InstanceSite& b : sites)
+                const size_t list {site.in_ensures ? 1U : 0U};
+                holds[list] = true;
+                if (!at[list].known() || is_place(site))
                 {
-                    if (!a.in_ensures && b.in_ensures && (is_place(a) || is_place(b)) &&
-                        !(is_place(a) && is_place(b) && a.instance->callee == b.instance->callee &&
-                          place_param(*a.instance->a) == place_param(*b.instance->a)))
-                    {
-                        err(b.instance->loc,
-                            "instances in the two clause lists of '" + f.c_name +
-                                "' that do not name one place (record 0076 item 13: the two lists name one place, M8)");
-                    }
+                    at[list] = site.instance->loc;
                 }
+                if (is_place(site))
+                {
+                    places[list].insert({place_param(*site.instance->a), site.instance->callee});
+                }
+            }
+            if (holds[0] && holds[1] && places[0] != places[1])
+            {
+                err(at[1], "instances in the two clause lists of '" + f.c_name +
+                               "' that do not name one place (record 0076 item 13: the two lists name one place, M8)");
             }
         }
         for (const AtomSite& s : contract_block_atoms(f))
@@ -5303,7 +5334,7 @@ private:
             }
             if (place_param(*i.a) >= 0 && i.callee != nullptr && !i.callee->list_predicate)
             {
-                // record 0076 item 13: a place has no key among the parameters' (one instance in a list with a place: checked above)
+                // record 0076 item 13: a place has no key among the parameters' (two places in one list are those of two parameters: checked above)
                 continue;
             }
             if (i.a->kind != Expr::Kind::Result && i.a->kind != Expr::Kind::Formal)
@@ -12850,14 +12881,17 @@ private:
                                                            getter_predicate_of(g, static_cast<int>(k)))};
                 const bool old_inv {in_old_value_ && ctx == Ctx::Annot && root->kind == Expr::Kind::Formal &&
                                     a == root};
-                // record 0076 item 13: beside an instance over a place a getter is applied to `*n` alone (under `cerastes_old_value` and in a measure the `requires` decides)
+                // record 0076 items 13 and 22: beside an instance over a place a getter is applied to `*n`, or to a bare parameter or the result over which that list holds an instance of the getter's
+                // predicate (under `cerastes_old_value` and in a measure the `requires` decides)
                 if (getter && in_pure && fn_ != nullptr && place_param(*root) < 0 &&
                     getter_predicate_of(g, static_cast<int>(k)) != nullptr &&
-                    holds_any_place_instance(*fn_, ctx == Ctx::Ensures && !in_old_value_))
+                    holds_any_place_instance(*fn_, ctx == Ctx::Ensures && !in_old_value_) &&
+                    !holds_plain_instance(*fn_, ctx == Ctx::Ensures && !in_old_value_, *root,
+                                          getter_predicate_of(g, static_cast<int>(k))))
                 {
                     err(a->loc, "argument " + std::to_string(k + 1U) + " of the application of '" + g.c_name +
                                     "' is not the place `*n`, beside an instance over a place (record 0076 item 13: `" +
-                                    g.c_name + "(*n)` alone; M8)");
+                                    g.c_name + "(*n)`, or a pointer with an instance of its own beside the place; M8)");
                 }
                 const bool ok {old_inv   ? true
                                : in_pure ? ((root->kind == Expr::Kind::Formal && (!getter || a == root)) || result_ok ||

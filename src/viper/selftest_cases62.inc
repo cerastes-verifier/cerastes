@@ -700,7 +700,7 @@ void define_seqb_cases()
        [=](Kit& k)
        {
            seqb_pair_program(k, 0);
-           pb_has(k, ") ? (2 * write) : write)", 4U, 4U);
+           pb_has(k, ") ? (2 * write) : write)", 7U, 7U);
        });
     lc("seqb_pair_alias_fails_at_the_pair_row",
        "`d` and `e` are one non-null pointer and one instance is held: the combined row fails at the entry (both of its conjuncts do; Silicon reports one error at its line), the first failing row of the path and the only report (the combined row and the liveness row stand at the later conjunct: two checks in the map)",
@@ -757,12 +757,12 @@ void define_seqb_cases()
            seqb_pair_program(k, 4);
            pb_has(k, "2 * write", 0U, 0U);
        });
-    lc("seqb_pair_call_and_contract_keep_the_strict_rows",
-       "a call of a function whose contract holds two instances of one nullable user predicate (the strict rows at the call and the return), then the loop of item 10: the counted rows stand in the loop only (four times: the held rows of the entry and the back edge and the two leak rows of the back edge)",
+    lc("seqb_pair_call_and_contract_have_the_counted_rows",
+       "a call of a function whose contract holds two instances of one nullable user predicate, then the loop of item 10: the counted rows stand at the call, at the return, at the callee's end and in the loop (record 0076 item 22)",
        [=](Kit& k)
        {
            seqb_pair_program(k, 5);
-           pb_has(k, "2 * write", 4U, 4U);
+           pb_has(k, "2 * write", 11U, 11U);
        });
 }
 

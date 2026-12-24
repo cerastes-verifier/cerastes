@@ -1,0 +1,39 @@
+// expect: error assert:assertion.false @ L37
+//
+// Pins record 0076 item 22's pair row of two different nullable predicates, `(a != b) || (a == null)`, which no C
+// program reaches: with both units of a pointer that is not null held, each brings the whole liveness cell, so the
+// held row of the second instance fails first (S64). This hand-made state is not one of cerastes's: both predicates
+// and ONE liveness cell over a pointer that is not null. Every held and liveness row passes, and the pair row alone
+// fails; without it Silicon's own exhale of the call fails, which the driver would report as `internal`.
+// Twin: pair_row_two_predicates.vpr (both pointers null).
+field lv: Bool
+
+// the block of a pointer and the liveness cell of a block (record 0032); no axiom is needed here
+domain Block {
+  function block_of(r: Ref): Block
+  function lvloc(b: Block): Ref
+}
+
+// two different C/C++ predicates that hold for null, `nodes` and `marks`
+predicate P_nodes(p: Ref)
+predicate P_marks(p: Ref)
+
+// `void keep(struct node *a, struct node *b)`, `requires` and `ensures` `nodes(a) && marks(b)`
+method f_keep(a: Ref, b: Ref)
+  requires acc(P_nodes(a), write) && ((a != null) ==> acc(lvloc(block_of(a)).lv, write))
+  requires acc(P_marks(b), write) && ((b != null) ==> acc(lvloc(block_of(b)).lv, write))
+  ensures acc(P_nodes(a), write) && ((a != null) ==> acc(lvloc(block_of(a)).lv, write))
+  ensures acc(P_marks(b), write) && ((b != null) ==> acc(lvloc(block_of(b)).lv, write))
+
+method iso_pair(a: Ref, b: Ref)
+{
+  assume a != null && b == a
+  inhale acc(P_nodes(a), write) && acc(P_marks(b), write) && acc(lvloc(block_of(a)).lv, write)
+  // the caller's rows of the call `keep(a, b)`: each instance held, each liveness cell held, then the pair row
+  assert perm(P_nodes(a)) >= write
+  assert (a != null) ==> (perm(lvloc(block_of(a)).lv) == write)
+  assert perm(P_marks(b)) >= write
+  assert (b != null) ==> (perm(lvloc(block_of(b)).lv) == write)
+  assert (a != b) || (a == null)
+  f_keep(a, b)
+}

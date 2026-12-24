@@ -10311,8 +10311,9 @@ private:
         cold_ = true;
         // record 0070 item 9: in a loop's invariant the arguments are the parameters' entry values (`Formal`), which only a contract's environment binds; Viper's `old` freezes the heap, not variables
         const Env in_loop {cmode_ == CMode::Inv ? contract_env() : Env {}};
-        // record 0076 item 13: under `cerastes_old_value`, the read of `*n` of an application is inside the one `old(..)` below (never an `old` of its own as well)
-        bool place {false};
+        // record 0076 item 13: under `cerastes_old_value`, the read of `*n` of an application is inside the one `old(..)` below (never an `old` of its own as well).  Item 22: where the `requires` holds an
+        // instance over a place, the guard of an application over a plain parameter beside it reads that cell too
+        bool place {cf_ != nullptr && holds_place_in_requires(*cf_)};
         for (const Expr* x : e.a->args)
         {
             place = place || (x != nullptr && place_param(*x) >= 0);
@@ -10326,6 +10327,19 @@ private:
             v.e = low::old_(v.e);
         }
         return v;
+    }
+
+    // Record 0076 item 13: whether the `requires` of `f` holds an instance over a place
+    static bool holds_place_in_requires(const Function& f)
+    {
+        for (const InstanceSite& site : contract_instances(f))
+        {
+            if (!site.in_ensures && site.instance->a != nullptr && place_param(*site.instance->a) >= 0)
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     // The rows of the instances of one clause list at a call (`ptr` the argument values) or at a return, item 4, in clause order: the instance is held, the pointer is not null, the
@@ -10698,8 +10712,9 @@ private:
         return false;
     }
 
-    // Record 0074 item 10: the pair (i, j) of a loop's instances that gets the counted rows instead of the strict `a != b`: two instances of ONE user predicate (no node predicate: record 0073 item 6 has its
-    // own rule) that is nullable, the only two of that predicate in the invariants.  Three or more instances of one predicate, a call and a contract keep the strict row (M8).
+    // Record 0074 item 10: two instances of ONE user predicate (no node predicate: record 0073 item 6 has its own rule) that is nullable, the only two of that predicate in `is`.  At a loop `is` is its
+    // invariants' instances; a call and a return ask `counted_rows`, which takes the pair only where it is the whole clause list (record 0076 item 22).  Three or more instances of one predicate keep the
+    // strict row (M8).
     static bool counted_pair(const std::vector<InstRow>& is, size_t i, size_t j)
     {
         if (i >= j || is[i].pred != is[j].pred || is_list_predicate(*is[i].pred) || !is[i].pred->pbody.nullable)
@@ -10712,6 +10727,26 @@ private:
             same += r.pred == is[i].pred ? 1U : 0U;
         }
         return same == 2U;
+    }
+
+    // Record 0076 item 22: whether the pair (i, j) of the rows of `mode` gets the counted row instead of `a != b` and the later instance's held row: at a loop `counted_pair` (record 0074 item 10); at a
+    // call and at a return the same pair where the clause list holds no third instance
+    static bool counted_rows(InstMode mode, const std::vector<InstRow>& is, size_t i, size_t j)
+    {
+        const bool at_loop {mode == InstMode::LoopEntry || mode == InstMode::LoopEdge};
+        return (at_loop || is.size() == 2U) && counted_pair(is, i, j);
+    }
+
+    // Record 0076 item 22: two instances of two DIFFERENT nullable user predicates that are the whole clause list of a call or a return: the pair row is `(a != b) || (a == null)`, since `P(null)` and
+    // `Q(null)` are two resources (spike S64).  Every other pair of different predicates keeps the row of record 0069 item 4, and a loop keeps it too (M8)
+    static bool nullable_predicates_apart(InstMode mode, const std::vector<InstRow>& is, size_t i, size_t j)
+    {
+        const auto nullable_user = [](const InstRow& r)
+        {
+            return !is_list_predicate(*r.pred) && r.pred->pbody.nullable;
+        };
+        return (mode == InstMode::Call || mode == InstMode::Return) && is.size() == 2U && i < j &&
+               is[i].pred != is[j].pred && nullable_user(is[i]) && nullable_user(is[j]);
     }
 
     static constexpr size_t kNoOwner {static_cast<size_t>(-1)};
@@ -10745,29 +10780,28 @@ private:
             // no fold is inserted.  It stands where the later instance's held row stands (before its liveness row).  Silicon reports each failed conjunct at the one line and the driver keeps one of two identical rendered errors,
             // so the row has ONE text that reads true in each failing state: the two the same and not empty, both empty with fewer than two held, distinct with the later one not held
             const InstRow* earlier {nullptr};
-            if (at_loop)
+            for (size_t j {0U}; j < k; ++j)
             {
-                for (size_t j {0U}; j < k; ++j)
+                if (counted_rows(mode, is, j, k))
                 {
-                    if (counted_pair(is, j, k))
-                    {
-                        earlier = &is[j];
-                    }
+                    earlier = &is[j];
                 }
             }
             if (earlier != nullptr)
             {
-                emit(
-                    k,
-                    low::bin(low::BinOp::And,
-                             low::bin(low::BinOp::Or, low::bin(low::BinOp::Ne, earlier->ptr, i.ptr),
-                                      low::bin(low::BinOp::Eq, earlier->ptr, low::null_())),
-                             low::bin(low::BinOp::Ge, low::perm_of_pred(method_name(*i.pred), i.ptr),
-                                      low::ite(low::bin(low::BinOp::Eq, earlier->ptr, i.ptr),
-                                               low::perm_twice(low::write_perm()), low::write_perm()))),
-                    "this loop's invariant needs " + earlier->quoted() + " and " + i.quoted() +
-                        ", held once each (twice when both are for the same empty object), which the function does not hold" +
-                        when);
+                emit(k,
+                     low::bin(low::BinOp::And,
+                              low::bin(low::BinOp::Or, low::bin(low::BinOp::Ne, earlier->ptr, i.ptr),
+                                       low::bin(low::BinOp::Eq, earlier->ptr, low::null_())),
+                              low::bin(low::BinOp::Ge, low::perm_of_pred(method_name(*i.pred), i.ptr),
+                                       low::ite(low::bin(low::BinOp::Eq, earlier->ptr, i.ptr),
+                                                low::perm_twice(low::write_perm()), low::write_perm()))),
+                     (at_loop ? "this loop's invariant needs " + earlier->quoted() + " and " + i.quoted()
+                      : at_return
+                          ? "promises " + earlier->quoted() + " and " + i.quoted() + " on return"
+                          : "calls `" + callee_name + "`, which needs " + earlier->quoted() + " and " + i.quoted()) +
+                         ", held once each (twice when both are for the same empty object), which " +
+                         (at_loop ? "the function does not hold" + when : std::string("this function does not hold")));
             }
             else
             {
@@ -10791,7 +10825,7 @@ private:
         {
             for (size_t j {i + 1U}; j < is.size(); ++j)
             {
-                if (at_loop && counted_pair(is, i, j))
+                if (counted_rows(mode, is, i, j))
                 {
                     continue;
                 }
@@ -10800,6 +10834,10 @@ private:
                 if (is_list_predicate(*is[i].pred) && is_list_predicate(*is[j].pred))
                 {
                     differ = low::bin(low::BinOp::Or, low::bin(low::BinOp::Eq, is[i].ptr, low::null_()), differ);
+                }
+                else if (nullable_predicates_apart(mode, is, i, j))
+                {
+                    differ = low::bin(low::BinOp::Or, differ, low::bin(low::BinOp::Eq, is[i].ptr, low::null_()));
                 }
                 emit(kNoOwner, differ,
                      at_loop     ? "this loop's invariant needs " + is[i].quoted() + " and " + is[j].quoted() +
@@ -10840,13 +10878,71 @@ private:
         }
     }
 
+    // Record 0076 items 13 and 22: whether the instances `is` of one clause list may be lowered, `places[k]` the parameter `n` of an instance over `*n` and -1 of any other.  A list without a place holds
+    // anything; a list with one holds that instance and at most one more, of the same user predicate, and two places are those of two parameters
+    static bool place_list_ok(const std::vector<InstRow>& is, const std::vector<int>& places)
+    {
+        if (std::all_of(places.begin(), places.end(),
+                        [](int p)
+                        {
+                            return p < 0;
+                        }))
+        {
+            return true;
+        }
+        if (is.size() > 2U || is_list_predicate(*is.front().pred))
+        {
+            return false;
+        }
+        return is.size() < 2U || (is.front().pred == is.back().pred && places.front() != places.back());
+    }
+
+    // Record 0076 items 16 and 22: the separation row of EACH place against EACH instance of the list, `v != null ==> lvloc(block_of(v)) != lvloc(block_of(n))` with `v` the instance's argument and `n`
+    // the place's cell (`cells`, parallel to `is`, null for an instance over no place).  `row(k, cond, message)` writes one row, `k` the instance it is about
+    void place_separation_rows(const std::vector<InstRow>& is, const std::vector<E>& cells, bool at_return,
+                               const std::string& callee_name,
+                               const std::function<void(size_t, const E&, const std::string&)>& row)
+    {
+        for (size_t p {0U}; p < is.size(); ++p)
+        {
+            if (cells[p] == nullptr)
+            {
+                continue;
+            }
+            for (size_t k {0U}; k < is.size(); ++k)
+            {
+                const InstRow& i {is[k]};
+                const std::string who {at_return ? "promises " + i.quoted() + " on return"
+                                                 : "calls `" + callee_name + "`, which needs " + i.quoted()};
+                std::string why;
+                if (k == p)
+                {
+                    why = place_row_text(i);
+                }
+                else if (i.words || is[p].words)
+                {
+                    why =
+                        "that pointer may point to the object that holds another argument's pointer, or that instance is not held here";
+                }
+                else
+                {
+                    why = "`" + i.arg + "` may point to the object that holds `" + is[p].arg + "`, or " + i.quoted() +
+                          " is not held here";
+                }
+                row(k, place_separation(i.ptr, cells[p]), who + ", but " + why);
+            }
+        }
+    }
+
     // At a call (item 4): after the arguments' own obligations and before 0028 item 3a's use rows.  Viper's own exhale is the `internal` backstop.
     void instance_call_rows(const Expr& e, const Function& callee, const Env& cenv, const std::vector<LV>& args,
                             const Deps& pre, Full& full)
     {
         std::vector<InstRow> is;
         std::vector<bool> over_leaf; // record 0073 item 14: the instance is over a loaded leaf (parallel to `is`)
-        E place_cell; // record 0076 item 13: the cell `n` of the instance over `*n` (one instance per list with a place)
+        // record 0076 item 13: the parameter `n` of an instance over `*n` and its cell (parallel to `is`; -1 and null for any other instance)
+        std::vector<int> places;
+        std::vector<E> cells;
         for (const InstanceSite& site : contract_instances(callee))
         {
             if (site.in_ensures || site.instance->a == nullptr)
@@ -10886,18 +10982,19 @@ private:
             {
                 // record 0076 items 13 and 16: the instance of the value that the cell holds in the state of the rows, over the caller's cell
                 const size_t k {static_cast<size_t>(p)};
-                if (k >= cenv.formals.size() || cenv.formals[k] == nullptr || k >= e.args.size() ||
-                    place_cell != nullptr)
+                if (k >= cenv.formals.size() || cenv.formals[k] == nullptr || k >= e.args.size())
                 {
                     internal_error(
                         e.loc,
-                        "the cell of an instance over a place at a call is not one single value, or a second one stands in the list (record 0076 item 13)");
+                        "the cell of an instance over a place at a call is not one single value (record 0076 item 13)");
                     return;
                 }
-                place_cell = cenv.formals[k];
+                const E cell {cenv.formals[k]};
+                places.push_back(p);
+                cells.push_back(cell);
                 const std::string text {place_arg_text(*e.args[k])};
                 const bool words {text.empty()};
-                is.push_back(InstRow {site.instance->callee, cell_value(place_cell, arg_node.type),
+                is.push_back(InstRow {site.instance->callee, cell_value(cell, arg_node.type),
                                       words ? "the instance of `" + site.instance->callee->c_name +
                                                   "` over the pointer that the argument points to"
                                             : instance_text(*site.instance, text),
@@ -10943,14 +11040,26 @@ private:
                 }
                 is.push_back(InstRow {site.instance->callee, ptr, instance_text(*site.instance, leaf_text), leaf_text});
                 over_leaf.push_back(true);
+                places.push_back(-1);
+                cells.push_back(nullptr);
                 continue;
             }
             is.push_back(
                 InstRow {site.instance->callee, cenv.formals[k], instance_text(*site.instance, arg_text), arg_text});
             over_leaf.push_back(false);
+            places.push_back(-1);
+            cells.push_back(nullptr);
         }
         if (is.empty())
         {
+            return;
+        }
+        if (!place_list_ok(is, places))
+        {
+            internal_error(
+                e.loc,
+                "instances beside an instance over a place at a call that are not one more of its predicate over another place or "
+                "pointer (record 0076 items 13 and 22)");
             return;
         }
         Deps adep;
@@ -10977,21 +11086,12 @@ private:
                         {
                             obl(full, nullptr, adep, cond, {}, meta("permission", e.loc, message), &pre.ex);
                         });
-        // record 0076 item 16: the separation row of an instance over a place, after the atom's rows and before the instance's
-        if (place_cell != nullptr)
-        {
-            if (is.size() != 1U)
-            {
-                internal_error(e.loc,
-                               "a second instance beside an instance over a place at a call (record 0076 item 13)");
-                return;
-            }
-            obl(full, nullptr, adep, place_separation(is.front().ptr, place_cell), {},
-                meta("permission", e.loc,
-                     "calls `" + callee.c_name + "`, which needs " + is.front().quoted() + ", but " +
-                         place_row_text(is.front())),
-                &pre.ex);
-        }
+        // record 0076 items 16 and 22: the separation rows of the instances over places, after the atoms' rows and before the instances'
+        place_separation_rows(is, cells, false, callee.c_name,
+                              [&](size_t, const E& cond, const std::string& message)
+                              {
+                                  obl(full, nullptr, adep, cond, {}, meta("permission", e.loc, message), &pre.ex);
+                              });
         // record 0071 item 8: the fold on demand of each list instance stands before the held row, as a statement of the call's place (the call stands alone, so no row can change the state)
         for (size_t k {0U}; k < is.size(); ++k)
         {
@@ -11026,7 +11126,9 @@ private:
         std::vector<InstRow> is;
         std::vector<int> clauses;
         std::vector<const Expr*> nodes;
-        E place_cell; // record 0076 item 13: the cell `n` of the instance over `*n` (one instance per list with a place)
+        // record 0076 item 13: the parameter `n` of an instance over `*n` and its cell (parallel to `is`; -1 and null for any other instance)
+        std::vector<int> places;
+        std::vector<E> cells;
         for (const InstanceSite& site : contract_instances(f))
         {
             if (!site.in_ensures || site.instance->a == nullptr)
@@ -11043,21 +11145,23 @@ private:
             const Expr* root {list_leaf_root(*site.instance)};
             const std::string arg_text {root != nullptr ? instance_arg_text(*site.instance, root->c_text)
                                                         : site.instance->a->c_text};
-            if (const int p {root == nullptr ? place_param(*site.instance->a) : -1}; p >= 0)
-            {
-                if (place_cell != nullptr)
-                {
-                    internal_error(at, "a second instance over a place at a return (record 0076 item 13)");
-                    return;
-                }
-                place_cell = env.formals[static_cast<size_t>(p)];
-            }
+            const int p {root == nullptr ? place_param(*site.instance->a) : -1};
+            places.push_back(p);
+            cells.push_back(p >= 0 ? env.formals[static_cast<size_t>(p)] : E {});
             is.push_back(InstRow {site.instance->callee, ptr, instance_text(*site.instance, arg_text), arg_text});
             clauses.push_back(site.clause);
             nodes.push_back(site.instance);
         }
         if (is.empty())
         {
+            return;
+        }
+        if (!place_list_ok(is, places))
+        {
+            internal_error(
+                at,
+                "instances beside an instance over a place at a return that are not one more of its predicate over another place or "
+                "pointer (record 0076 items 13 and 22)");
             return;
         }
         // the pointers of the block sites of the `ensures` (item 4's separation rows)
@@ -11090,21 +11194,12 @@ private:
                         {
                             emit_assert(out, cond, note_of(meta("permission", at, message), k));
                         });
-        // record 0076 item 16: the separation row of an instance over a place, after the atom's rows and before the instance's
-        if (place_cell != nullptr)
-        {
-            if (is.size() != 1U)
-            {
-                internal_error(at,
-                               "a second instance beside an instance over a place at a return (record 0076 item 13)");
-                return;
-            }
-            emit_assert(
-                out, place_separation(is.front().ptr, place_cell),
-                note_of(meta("permission", at,
-                             "promises " + is.front().quoted() + " on return, but " + place_row_text(is.front())),
-                        0U));
-        }
+        // record 0076 items 16 and 22: the separation rows of the instances over places, after the atoms' rows and before the instances'
+        place_separation_rows(is, cells, true, f.c_name,
+                              [&](size_t k, const E& cond, const std::string& message)
+                              {
+                                  emit_assert(out, cond, note_of(meta("permission", at, message), k));
+                              });
         // record 0071 item 8: the fold on demand of each list instance, before the held rows
         for (size_t k {0U}; k < is.size(); ++k)
         {
@@ -11162,7 +11257,7 @@ private:
         // record 0076 item 16: the exemption of an `ensures` instance over `*n` is the value the cell holds here, after the rows, kept in a snapshot for the leak row at the function's end
         for (size_t k {0U}; k < is.size(); ++k)
         {
-            if (place_param(*nodes[k]->a) < 0)
+            if (cells[k] == nullptr)
             {
                 continue;
             }
@@ -11173,7 +11268,7 @@ private:
                 fn_.snapshots.push_back(low::LVar {it->second, low::LType::Ref});
             }
             assign(out, it->second,
-                   low::ite(low::bin(low::BinOp::Gt, value_perm(place_cell, nodes[k]->a->type), low::no_perm()),
+                   low::ite(low::bin(low::BinOp::Gt, value_perm(cells[k], nodes[k]->a->type), low::no_perm()),
                             is[k].ptr, low::null_()));
         }
     }
@@ -25060,10 +25155,35 @@ private:
                 // impossible, its rows stay as they were).  So the units over the handed-back pointer beyond one are a leak too
                 if (pf.pbody.nullable)
                 {
+                    // record 0076 item 22: two instances of `pf` that are the whole `ensures` may be for one null pointer, and then two units of `P(null)` are handed back: the bound of each
+                    // is `(a == b) ? 2 * write : write`, `a` the earlier instance's pointer
+                    std::vector<InstRow> returned;
+                    for (const InstanceSite& site : contract_instances(f))
+                    {
+                        if (site.in_ensures && site.instance->a != nullptr)
+                        {
+                            returned.push_back(InstRow {site.instance->callee, E {}, std::string()});
+                        }
+                    }
+                    const bool counted {handed.size() == 2U && counted_rows(InstMode::Return, returned, 0U, 1U)};
                     for (const E& ptr : handed)
                     {
+                        const E held {low::perm_of_pred(method_name(pf), ptr)};
+                        if (counted)
+                        {
+                            emit_assert(
+                                out,
+                                low::bin(low::BinOp::Le, held,
+                                         low::ite(low::bin(low::BinOp::Eq, handed.front(), handed.back()),
+                                                  low::perm_twice(low::write_perm()), low::write_perm())),
+                                meta(
+                                    "leak", at,
+                                    "`" + f.c_name + "` may return while it still holds more `" + pf.c_name +
+                                        "` over the same pointer than its `ensures` hands back (twice when its two instances are for the same pointer; an instance of a null pointer too: unfold it)"));
+                            continue;
+                        }
                         emit_assert(
-                            out, low::bin(low::BinOp::Le, low::perm_of_pred(method_name(pf), ptr), low::write_perm()),
+                            out, low::bin(low::BinOp::Le, held, low::write_perm()),
                             meta(
                                 "leak", at,
                                 "`" + f.c_name + "` may return while it still holds a second `" + pf.c_name +

@@ -1,0 +1,36 @@
+// expect: verified
+//
+// The twin of pair_row_two_predicates_fail.vpr (record 0076 item 22): both pointers null. `nodes(null)` and
+// `marks(null)` are two resources with no liveness cell, every row passes, the pair row included, and the call goes
+// through.
+field lv: Bool
+
+// the block of a pointer and the liveness cell of a block (record 0032); no axiom is needed here
+domain Block {
+  function block_of(r: Ref): Block
+  function lvloc(b: Block): Ref
+}
+
+// two different C/C++ predicates that hold for null, `nodes` and `marks`
+predicate P_nodes(p: Ref)
+predicate P_marks(p: Ref)
+
+// `void keep(struct node *a, struct node *b)`, `requires` and `ensures` `nodes(a) && marks(b)`
+method f_keep(a: Ref, b: Ref)
+  requires acc(P_nodes(a), write) && ((a != null) ==> acc(lvloc(block_of(a)).lv, write))
+  requires acc(P_marks(b), write) && ((b != null) ==> acc(lvloc(block_of(b)).lv, write))
+  ensures acc(P_nodes(a), write) && ((a != null) ==> acc(lvloc(block_of(a)).lv, write))
+  ensures acc(P_marks(b), write) && ((b != null) ==> acc(lvloc(block_of(b)).lv, write))
+
+method two_nulls(a: Ref, b: Ref)
+{
+  assume a == null && b == null
+  inhale acc(P_nodes(a), write) && acc(P_marks(b), write)
+  // the caller's rows of the call `keep(a, b)`: each instance held, each liveness cell held, then the pair row
+  assert perm(P_nodes(a)) >= write
+  assert (a != null) ==> (perm(lvloc(block_of(a)).lv) == write)
+  assert perm(P_marks(b)) >= write
+  assert (b != null) ==> (perm(lvloc(block_of(b)).lv) == write)
+  assert (a != b) || (a == null)
+  f_keep(a, b)
+}

@@ -345,13 +345,15 @@ private:
         int instance_list {0};
         bool instance_seen {false};
         a_source_position first_instance {};
-        // Record 0076 items 13 to 16: an instance over the place `*n`, by clause list (0 `requires`, 1 `ensures`, as `instance_args`): the parameters `n` whose unguarded
-        // `cerastes_owns(*n)` stands in the list read so far, the predicate calls over such a place that have it before them, and the one instance over a place of
-        // the list (its parameter and predicate; -1 and null without one)
+        // Record 0076 items 13 to 16 and 22: an instance over the place `*n`, by clause list (0 `requires`, 1 `ensures`, as `instance_args`): the parameters `n` whose
+        // unguarded `cerastes_owns(*n)` stands in the list read so far, the predicate calls over such a place that have it before them, and the instances over places of
+        // the list (their parameters, at most two, and their one predicate; empty and null without one)
         std::set<int> place_owned[2];
         std::set<an_expr_node_ptr> place_licensed;
-        int place_of[2] {-1, -1};
+        std::set<int> places_of[2];
         const vir::Function* place_pred[2] {};
+        // the predicate of the first instance of each clause list, over a place or not (a list with an instance over a place holds one predicate)
+        const vir::Function* instance_pred[2] {};
         // the first instance of each clause list, for the refusal that names it (record 0076 item 13: the two lists name one place)
         a_source_position instance_at[2] {};
         // a second instance of a list was refused, so that list's instances are not all of what was written: the two lists are not compared
@@ -10736,11 +10738,11 @@ private:
         {
             return refuse("it is under `old` (an instance is held in the state its clause reads: M8)");
         }
-        if (cx_.place_of[cx_.instance_list] >= 0)
+        if (!cx_.places_of[cx_.instance_list].empty())
         {
             cx_.second_instance_refused = true;
             return refuse(
-                "the clause list holds an instance over a place `*n`, and no other instance beside it (M8, record 0076 item 13)");
+                "the clause list holds an instance over a place `*n`, and no instance of a list, a tree or other nodes of `owning` members beside it (M8, record 0076 item 22)");
         }
         if (!cx_.instance_args[cx_.instance_list].insert(v->kind == Expr::Kind::Result ? -1 : v->index).second)
         {
@@ -10758,6 +10760,10 @@ private:
         }
         const std::string text {v->c_text.empty() ? std::string("?") : v->c_text};
         const vir::Function* pred {list_pred_of(list_node_of(v->type))};
+        if (cx_.instance_args[cx_.instance_list].size() == 1U)
+        {
+            cx_.instance_pred[cx_.instance_list] = pred;
+        }
         if (k == Annot::requires_ && v->kind == Expr::Kind::Formal)
         {
             // record 0073 item 10: the sites a function's instance measure may name (a user's predicate and a site's closure are never recorded)
@@ -11096,25 +11102,26 @@ private:
                 std::string why {
                     "an atom (`owns`, `reads`, `live`, a range or a block atom) beside an instance of a predicate in one contract (the liveness cell would be "
                     "held twice: M8, decision 0069 item 4)"};
-                if (cx_.place_of[0] >= 0 || cx_.place_of[1] >= 0)
+                if (!cx_.places_of[0].empty() || !cx_.places_of[1].empty())
                 {
                     why +=
                         "; beside an instance over the place `*n` stands only an unguarded `cerastes_owns(*n)` of that place, once: in the clause list that holds the "
-                        "instance, or in the other list when that list holds no instance at all (record 0076 items 13 and 14)";
+                        "instance, or in the other list when that list holds no instance at all, and there one such atom only (record 0076 items 13 and 14)";
                 }
                 reject(Diag::unsupported_annotation, cx_.first_instance, why);
             }
-            // Record 0076 item 13: the two lists name one place.  Where one holds an instance over `*n`, the other holds the same pair (that parameter, that
-            // predicate) or no instance at all (and then the lone `owns(*n)` or no atom, which the rule above reads).  Reported in the `ensures`, the later list
-            if (!atom && !cx_.second_instance_refused && (cx_.place_of[0] >= 0 || cx_.place_of[1] >= 0) &&
-                !cx_.instance_args[0].empty() && !cx_.instance_args[1].empty() &&
-                (cx_.place_of[0] != cx_.place_of[1] || cx_.place_pred[0] != cx_.place_pred[1]))
+            // Record 0076 items 13 and 22: the two lists name the same places.  Where one holds instances over places, the other holds instances over the same ones
+            // (those parameters, that predicate) or no instance at all (and then one lone `owns(*n)` or no atom, which the rule above reads).  An instance over no
+            // place beside a place is free.  Reported in the `ensures`, the later list
+            if (!atom && !cx_.second_instance_refused && !cx_.instance_args[0].empty() &&
+                !cx_.instance_args[1].empty() &&
+                (cx_.places_of[0] != cx_.places_of[1] || cx_.place_pred[0] != cx_.place_pred[1]))
             {
                 reject(
                     Diag::unsupported_annotation, cx_.instance_at[1],
-                    "instances in the `requires` and the `ensures` that do not name one place (where one of the two lists holds "
-                    "`cerastes_owns(*n) && P(*n)`, the other holds the same pair, `cerastes_owns(*n)` alone, or no instance and no atom: M8, record 0076 "
-                    "item 13)");
+                    "instances in the `requires` and the `ensures` that do not name the same places (where one of the two lists holds "
+                    "`cerastes_owns(*n) && P(*n)`, the other holds the same pair over each of the same places, one lone `cerastes_owns(*n)`, or no instance and no "
+                    "atom: M8, record 0076 items 13 and 22)");
             }
         }
         // record 0069 item 8: a getter's `requires` holds instances and nothing else of memory (each atom of it is an instance)
@@ -12921,18 +12928,15 @@ private:
     }
 
     // Whether the clause list `list` of the function (0 `requires`, 1 `ensures`) holds an atom that may not stand beside the contract's instances (record 0069 item 4).
-    // The one exception is record 0076 item 14's: a top-level conjunct `owns(*n)` with no guard, once, in the list whose own instance is over the place `*n`, or, when
-    // this list holds no instance at all, of the place of the other list's instance (record 0076 item 13: two lists are two states).
+    // The one exception is record 0076 item 14's: a top-level conjunct `owns(*n)` with no guard, once per place, in the list whose own instances are over the places
+    // `*n`, or, when this list holds no instance at all, ONE such atom of a place of the other list's instances (record 0076 item 13: two lists are two states).
     bool atom_beside_instance(const std::vector<vir::Clause>& clauses, int list) const
     {
-        std::set<int> places;
-        if (cx_.place_of[list] >= 0)
+        std::set<int> places {cx_.places_of[list]};
+        const bool alone {places.empty() && cx_.instance_args[list].empty()};
+        if (alone)
         {
-            places.insert(cx_.place_of[list]);
-        }
-        else if (cx_.instance_args[list].empty() && cx_.place_of[1 - list] >= 0)
-        {
-            places.insert(cx_.place_of[1 - list]);
+            places = cx_.places_of[1 - list];
         }
         bool atom {false};
         std::function<void(const Expr*)> split {
@@ -12947,6 +12951,10 @@ private:
                 if (x != nullptr && x->kind == Expr::Kind::Atom && x->atom == vir::AtomKind::Owns && x->a != nullptr &&
                     x->a->kind == Expr::Kind::Formal && places.erase(x->a->index) != 0U)
                 {
+                    if (alone)
+                    {
+                        places.clear();
+                    }
                     return;
                 }
                 atom = atom || (x != nullptr && holds_atom(*x));
@@ -13079,12 +13087,15 @@ private:
                     "(*n)`, in the `requires` and in the `ensures` each for its own instance (record 0076 item 13)");
             }
         }
-        if (cx_.place_of[list] >= 0 || (place >= 0 && !cx_.instance_args[list].empty()))
+        // record 0076 item 22: a list with an instance over a place holds at most two instances, of one predicate (`cerastes_owns(*n)` before each over a place: above)
+        const size_t before {cx_.instance_args[list].size()};
+        if ((place >= 0 || !cx_.places_of[list].empty()) &&
+            (before > 1U || (before == 1U && cx_.instance_pred[list] != pf)))
         {
             cx_.second_instance_refused = true;
             return refuse(
-                "beside an instance over a place `*n` in one clause list, or over a place beside another instance (a list with an instance over a place holds "
-                "no other instance: M8, record 0076 item 13)");
+                "beside an instance over a place `*n` in one clause list, or over a place beside other instances (a list with an instance over a place holds at most "
+                "two instances, of one predicate: three, or two predicates, are M8, record 0076 item 22)");
         }
         const Expr* arg {expr(peel_place(ops[1U]))};
         if (arg == nullptr)
@@ -13117,6 +13128,7 @@ private:
         if (cx_.instance_args[cx_.instance_list].size() == 1U)
         {
             cx_.instance_at[cx_.instance_list] = e->position;
+            cx_.instance_pred[cx_.instance_list] = pf;
         }
         if (!cx_.instance_seen)
         {
@@ -13125,7 +13137,7 @@ private:
         }
         if (place >= 0)
         {
-            cx_.place_of[list] = place;
+            cx_.places_of[list].insert(place);
             cx_.place_pred[list] = pf;
         }
         std::string text {name + "("};
@@ -15215,26 +15227,31 @@ private:
                     return nullptr;
                 }
             }
-            // record 0076 item 13: beside an instance over a place `*n` a getter is applied to `*n` alone.  Where the clause list of the application holds one (under
-            // `cerastes_old_value` and in a `decreases` the `requires`), no other argument stands: the lowering would guard it by its equality with `*n`
+            // record 0076 items 13 and 22: beside an instance over a place `*n` a getter is applied to `*n`, or to a bare parameter over which the same clause list
+            // holds an instance of the getter's predicate (under `cerastes_old_value` and in a `decreases`: the `requires`).  No other argument stands: the lowering
+            // would guard it by its equality with the places
             if (instance_params.count(static_cast<int>(k)) != 0U && cx_.contract &&
                 place_param(ops[i], cx_.annot, cx_.binder_present) < 0)
             {
                 const bool entry {cx_.old_value_entry || cx_.annot == Annot::decreases};
                 bool beside {false};
+                bool held_over_it {false};
                 for (const ContractInstance& ci :
                      contract_instances_of(cx_.routine, entry ? Annot::requires_ : cx_.annot))
                 {
                     beside = beside || ci.place;
+                    held_over_it =
+                        held_over_it || (!ci.place && a->kind == Expr::Kind::Formal && ci.param == a->index &&
+                                         predicate_function(ci.predicate) == instance_predicate[static_cast<int>(k)]);
                 }
-                if (beside)
+                if (beside && !held_over_it)
                 {
                     reject(
                         Diag::unsupported_annotation, ops[i]->position,
                         "a pointer argument of the getter \"" + name +
-                            "\" that is not `*n`, beside an instance over the place `*n` (write `" + name +
-                            "(*n)`: where a clause list, or for `cerastes_old_value` and a `decreases` the `requires`, holds such an instance, a getter is "
-                            "applied to `*n` alone: M8, record 0076 item 13)");
+                            "\" that is neither `*n` nor a parameter over which an instance of its predicate stands, beside an instance over the place `*n` "
+                            "(where a clause list, or for `cerastes_old_value` and a `decreases` the `requires`, holds an instance over a place, a getter is "
+                            "applied to `*n` or to such a parameter alone: M8, record 0076 items 13 and 22)");
                     return nullptr;
                 }
             }
@@ -15285,7 +15302,7 @@ private:
                 const bool entry {cx_.old_value_entry || cx_.annot == Annot::decreases};
                 const int list {cx_.annot == Annot::ensures ? 1 : 0};
                 const bool held {entry ? requires_hold_instance(pred, a)
-                                       : cx_.place_of[list] == place && cx_.place_pred[list] == pred};
+                                       : cx_.places_of[list].count(place) != 0U && cx_.place_pred[list] == pred};
                 // Without `owns(*n)` in its list a `*n` in a `requires` or an `ensures` is a loaded pointer like any other, and is refused in the words below
                 if (!held && (entry || cx_.place_owned[list].count(place) != 0U))
                 {

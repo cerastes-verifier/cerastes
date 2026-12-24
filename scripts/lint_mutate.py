@@ -72,6 +72,22 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   fn-read-row            the read row `R.v_fn == R.v_fn` of a lent table changed: two different terms or fields, `== 0`, `== k`, `!=`, a second conjunct; the row in a `requires`, an `invariant` or an
                          `assert`; a row of its atom gone, the atom made `owns` (no amount), the atom's field one that is no function pointer's
 
+  The classes of record 0076 item 22 (M4.7 Part L, a clause list of two or more instances; --scope contracts only, they mutate the rows of its calls, returns and ends):
+  pair-row-dropped       one row of the block of a list's instances (separation, held or counted, liveness, pair) made a comment
+  pair-counted-form      the counted row with its arms swapped, `>` for `>=`, one amount for both arms, the condition negated, a disjunct dropped, `||` for `&&`, or the count of the other value
+  pair-counted-plain     the plain held row in the counted row's place
+  pair-strict-beside     the strict pair row stated after the counted row
+  pair-weak-form         the weak row of two predicates turned strict, into the node predicates' order, `true` or a disjunct over the other value
+  pair-strict-weakened   a strict pair row (or a node predicates' row) given the weak form, the other order or `true`
+  pair-separation        a separation row of two places compared on `block_of`, replaced by another row of the group, or exchanged with it
+  pair-call-cell         a cell of a place at a call written as another expression (`loc(block_of(v), 0)`, another slot), in the call and in every row before it
+  pair-call-argument     the argument of the counted instance at a call written as no name, in the call and in its rows
+  pair-result-term       the value of an instance over the result named otherwise in every row of a return's block
+  pair-leak-bound        a counted leak row with its arms swapped, `<` for `<=`, one amount for both arms, a plain or a wider bound, a condition over one pointer, or dropped
+  pair-leak-category     the map entry of a counted leak row given another category
+  pair-cell-row-apart    a branch with an `elseif`, which is no empty lend, between a cell's row and the separation rows
+  pair-guard-ghost       one ghost for the values of two places in every guard row of an `f__wf` that names two
+
   The classes of record 0076 items 13 to 16 (M4.7 Part N1, an instance over a place `*n`; --scope contracts only, they mutate the rows and clauses of methods with a body):
   place-sep-call-dropped, place-sep-return-dropped  the separation row `*n != null ==> lvloc(block_of(*n)) != lvloc(block_of(n))` of one call, or of one return, made a comment (its map entries dropped)
   place-sep-blockof      the separation row compared on `block_of` in place of `lvloc(block_of(..))`
@@ -317,6 +333,8 @@ CLASSES = ("ensures-false", "row-dropped", "row-doubled", "count-restated", "cla
            "place-sep-call-dropped", "place-sep-return-dropped", "place-sep-blockof", "place-sep-other", "place-sep-moved", "place-snapshot-early", "place-snapshot-other",
            "place-exempt-unsnapped", "place-live-unguarded", "place-unit-amount", "place-owns-half", "place-owns-after", "place-second-instance", "place-live-line",
            "fn-clause-row-dropped", "fn-clause-row-weakened", "fn-clause-row-cell", "fn-clause-row-moved", "fn-clause-row-category", "fn-clause-body",
+           "pair-row-dropped", "pair-counted-form", "pair-counted-plain", "pair-strict-beside", "pair-weak-form", "pair-strict-weakened", "pair-separation", "pair-leak-bound", "pair-call-cell", "pair-call-argument", "pair-result-term",
+           "pair-leak-category", "pair-cell-row-apart", "pair-guard-ghost",
            "str-window-line", "str-row-guarded", "ro-use-row",
            "s16-cond-wf-regrouped", "s16-share-held", "s16-cover-dropped", "s16-cover-positive", "s16-cover-false",
            "s16-cover-ungrouped", "s16-cover-regrouped", "s16-second-same", "s16-second-respelled", "s16-second-conditional", "s16-share-form",
@@ -443,7 +461,8 @@ FNPTR_CLASSES = frozenset(CLASSES[CLASSES.index("fnptr-ext-ensures-changed"):CLA
 CELL_CLASSES = frozenset(CLASSES[CLASSES.index("fn-cell-fact"):CLASSES.index("fn-elem-range")])
 ELEM_CLASSES = frozenset(CLASSES[CLASSES.index("fn-elem-range"):CLASSES.index("place-sep-call-dropped")])
 PLACE_CLASSES = frozenset(CLASSES[CLASSES.index("place-sep-call-dropped"):CLASSES.index("fn-clause-row-dropped")])
-CLAUSE_CLASSES = frozenset(CLASSES[CLASSES.index("fn-clause-row-dropped"):CLASSES.index("str-window-line")])
+CLAUSE_CLASSES = frozenset(CLASSES[CLASSES.index("fn-clause-row-dropped"):CLASSES.index("pair-row-dropped")])
+PAIR_CLASSES = frozenset(CLASSES[CLASSES.index("pair-row-dropped"):CLASSES.index("str-window-line")])
 WINDOW_CLASSES = frozenset(CLASSES[CLASSES.index("str-window-line"):CLASSES.index("s16-cond-wf-regrouped")])
 S16_CLASSES = frozenset(CLASSES[CLASSES.index("s16-cond-wf-regrouped"):CLASSES.index("offset-dropped-hi")])
 CONTROLS = frozenset({"clause-regrouped-equiv", "arg-live-comment"})
@@ -3189,6 +3208,214 @@ _PLACE_SNAP = re.compile(rf"^(?P<ind>\s*)(?P<e>exm_P[0-9]+__[0-9]+) := \(perm\((
 _PLACE_UNIT = re.compile(rf"acc\((?P<pred>P_[A-Za-z0-9_]+__[0-9]+)\((?P<v>(?P<cell>[A-Za-z_][A-Za-z0-9_]*)\.(?P<f>v_ptr_[A-Za-z0-9_]+))\), write\)")
 
 
+_PAIR_PRED = r"PL?_[A-Za-z0-9_]+__[0-9]+"
+_PAIR_HELD = re.compile(rf"^(?P<ind>\s*)assert perm\((?P<pred>{_PAIR_PRED})\((?P<t>.+)\)\) >= write$")
+_PAIR_COUNTED = re.compile(rf"^(?P<ind>\s*)assert \(\((?P<a>.+?) != (?P<b>.+?)\) \|\| \((?P=a) == null\)\) && \(perm\((?P<pred>{_PAIR_PRED})\((?P=b)\)\) >= \(\((?P=a) == (?P=b)\) \? \(2 \* write\) : write\)\)$")
+_PAIR_SEP = re.compile(r"^(?P<ind>\s*)assert \((?P<v>.+?) != null\) ==> \(lvloc\(block_of\((?P=v)\)\) != lvloc\(block_of\((?P<c>.+)\)\)\)$")
+_PAIR_LEAK = re.compile(rf"^(?P<ind>\s*)assert perm\((?P<pred>{_PAIR_PRED})\((?P<x>[A-Za-z_][A-Za-z0-9_]*)\)\) <= \(\((?P<a>[A-Za-z_][A-Za-z0-9_]*) == (?P<b>[A-Za-z_][A-Za-z0-9_]*)\) \? \(2 \* write\) : write\)$")
+
+
+def _pair_blocks(lines: list[str], first: int, last: int) -> list[tuple[list[int], list[str], list[tuple[int, str, str]], list[int]]]:
+    """The blocks of instance rows of a list of two or more instances in the lines `first`..`last` of a method's body (record 0076 item 22): (the lines of the block, the values of the instances,
+    (line, a, b) of each pair row, the lines of the separation rows before it)."""
+    out = []
+    n = first
+    while n <= last:
+        hm = _PAIR_HELD.match(lines[n - 1])
+        if hm is None:
+            n += 1
+            continue
+        start, terms, block, pairs, k = n, [hm.group("t")], [n], [], n + 1
+        while k <= last:
+            line = lines[k - 1].strip()
+            if (m := _PAIR_HELD.match(lines[k - 1])) is not None:
+                terms.append(m.group("t"))
+            elif (m := _PAIR_COUNTED.match(lines[k - 1])) is not None and m.group("a") == terms[-1]:
+                terms.append(m.group("b"))
+            elif any(line in (f"assert ({t} != null) ==> (perm(lvloc(block_of({t})).lv) == write)", f"assert perm(lvloc(block_of({t})).lv) == write") for t in terms):
+                pass
+            elif line == f"assert {terms[-1]} != null" and _PAIR_HELD.match(lines[k - 2]) is not None:
+                pass  # `a != null` of a predicate that does not hold for null, right after its held row
+            else:
+                pair = next(((a, b) for i, a in enumerate(terms) for b in terms[i + 1:]
+                             if line in (f"assert {a} != {b}", f"assert ({a} != {b}) || ({a} == null)", f"assert ({a} == null) || ({a} != {b})")), None)
+                if pair is None:
+                    break
+                pairs.append((k, *pair))
+            block.append(k)
+            k += 1
+        if len(terms) >= 2:
+            seps = []
+            j = start - 1
+            while j >= first and _PAIR_SEP.match(lines[j - 1]) is not None:
+                seps.insert(0, j)
+                j -= 1
+            out.append((block, terms, pairs, seps))
+        n = max(k, n + 1)
+    return out
+
+
+def _pair_site_mutants(lines: list[str], meth: Method, body: int, end: int, block: list[int], terms: list[str], seps: list[int], classes: frozenset[str]) -> list[Mutant]:
+    """The classes that change what a block of rows is about, everywhere it is named, so that the rows still agree with each other: the call's cell or argument, or the returned value."""
+    out: list[Mutant] = []
+    after = next((k for k in range(block[-1] + 1, end + 1) if (t := lines[k - 1].strip()) and not t.startswith("assert ") and not _PLACE_SNAP.match(lines[k - 1])), None)
+    if after is None:
+        return out
+    local = next((m.group(1) for k in range(body + 2, end + 1) if (m := re.match(r"\s*var (v_[A-Za-z0-9_]+): Ref$", lines[k - 1]))), None)
+    cm = re.match(r"^(?P<head>\s*(?:[A-Za-z_][A-Za-z0-9_, ]* := )?f_[A-Za-z0-9_]+\()(?P<args>.*)\)$", lines[after - 1])
+    if cm is None:
+        # a return: the value of the result named otherwise in every row of the block
+        if "pair-result-term" in classes and "res" in terms and lines[after - 1].strip() in ("goto l_end", "label l_end"):
+            others = [x for x in (local, "null", next((t for t in terms if t != "res"), None)) if x is not None]
+            for other in dict.fromkeys(others):
+                edits = {n: new for n in block if (new := re.sub(r"(?<![\w$'.])res(?![\w$'])", other, lines[n - 1])) != lines[n - 1]}
+                if edits:
+                    out.append(Mutant("pair-result-term", min(edits), f"{meth.name}: the returned instance's value another than the result", edits))
+        return out
+    first = block[0] if not seps else seps[0]
+    start = first
+    while start - 1 > body + 1 and (t := lines[start - 2].strip()) and (t.startswith("assert ") or t.startswith("if (") and t.endswith("{ }")):
+        start -= 1
+    if "pair-call-cell" in classes and seps:
+        for c in sorted({_PAIR_SEP.match(lines[n - 1]).group("c") for n in seps}):
+            if (mm := re.fullmatch(r"loc\(member\((\w+), (\d+)\), 0\)", c)) is not None:
+                forms = [f"loc(member({mm.group(1)}, {mm.group(2)}), 1)", f"loc(block_of({mm.group(1)}), {mm.group(2)})"]
+            elif re.fullmatch(r"\w+", c) is not None:
+                forms = [f"loc(block_of({c}), 0)", f"loc(member({c}, 0), 1)"]
+            else:
+                continue
+            word = re.compile(rf"(?<![\w$'.]){re.escape(c)}(?![\w$'])")
+            for new in forms:
+                edits = {n: text for n in range(start, after + 1) if (text := word.sub(lambda _m, new=new: new, lines[n - 1])) != lines[n - 1]}
+                if edits:
+                    out.append(Mutant("pair-call-cell", after, f"{meth.name}: the cell of the call another expression, in the call and its rows", edits))
+    if "pair-call-argument" in classes and not seps:
+        for i, n in enumerate(block):
+            if (row := _PAIR_COUNTED.match(lines[n - 1])) is None:
+                continue
+            ind, a, b, pred = row.group("ind"), row.group("a"), row.group("b"), row.group("pred")
+            args = [x.strip() for x in cm.group("args").split(", ")]
+            if b not in args or any(x.count("(") != x.count(")") for x in args):
+                continue
+            at = len(args) - 1 - args[::-1].index(b)
+            live = f"assert ({b} != null) ==> (perm(lvloc(block_of({b})).lv) == write)"
+            for new in (f"loc(member({local or b}, 1), 0)", f"loc(block_of({local or b}), 0)", "nowhere__0"):
+                edits = {n: f"{ind}assert (({a} != {new}) || ({a} == null)) && (perm({pred}({new})) >= (({a} == {new}) ? (2 * write) : write))",
+                         after: f"{cm.group('head')}{', '.join([*args[:at], new, *args[at + 1:]])})"}
+                edits.update({k: f"{ind}assert ({new} != null) ==> (perm(lvloc(block_of({new})).lv) == write)" for k in block[i + 1:] if lines[k - 1].strip() == live})
+                out.append(Mutant("pair-call-argument", after, f"{meth.name}: the counted instance's argument no name of the method, in the call and its rows", edits))
+    return out
+
+
+_GHOST = re.compile(r"(?<![\w$'.])hv_[A-Za-z0-9_]+(?![\w$'])")
+_WF_ROW = re.compile(r"^(?P<head>\s*assert .* ==> )(?P<c>.*)$")
+
+
+def _guard_ghost_mutants(lines: list[str], meths: list[Method]) -> list[Mutant]:
+    """`pair-guard-ghost`: in the guard rows of an `f__wf` whose conclusions are disjunctions of ghost equalities over two or more ghosts, every ghost written as one of them (each ghost in turn)."""
+    out: list[Mutant] = []
+    for meth in meths:
+        if not meth.name.endswith("__wf"):
+            continue
+        end = next((k for k in range(meth.line, len(lines)) if METHOD_RE.match(lines[k])), len(lines))
+        rows = [(n, m) for n in range(meth.line + 1, end + 1)
+                if (m := _WF_ROW.match(lines[n - 1])) is not None and "||" in m.group("c") and re.fullmatch(r"[()| =]*", _GHOST.sub("", m.group("c")))
+                and len(set(_GHOST.findall(m.group("c")))) >= 2]
+        for ghost in sorted({g for _n, m in rows for g in _GHOST.findall(m.group("c"))}):
+            edits = {n: m.group("head") + _GHOST.sub(ghost, m.group("c")) for n, m in rows}
+            out.append(Mutant("pair-guard-ghost", min(edits), f"{meth.name}: `{ghost}` for the values of both places in the guard rows", edits))
+    return out
+
+
+def pair_mutants(lines: list[str], meths: list[Method], classes: frozenset[str], scope: str, map_text: str | None = None) -> list[Mutant]:
+    """The classes of record 0076 item 22 (the lint's `lint_instance_lists`; see the module text)."""
+    out: list[Mutant] = []
+    if scope != "contracts":
+        return out
+    messages = {int(f[0]): f[6] for f in (e.split("\t") for e in (map_text or "").split("\n")) if f[0].isdigit()}
+    if "pair-guard-ghost" in classes:
+        out += _guard_ghost_mutants(lines, meths)
+    for meth in meths:
+        if not meth.has_body or meth.name.endswith("__wf"):
+            continue
+        end = next((k for k in range(meth.line, len(lines)) if METHOD_RE.match(lines[k])), len(lines))
+        body = next((k for k in range(meth.line, end) if lines[k].strip() == "{"), None)
+        if body is None:
+            continue
+        for block, terms, pairs, seps in _pair_blocks(lines, body + 2, end):
+            if seps and "pair-cell-row-apart" in classes:
+                ind = lines[seps[0] - 1][:len(lines[seps[0] - 1]) - len(lines[seps[0] - 1].lstrip())]
+                out.append(Mutant("pair-cell-row-apart", seps[0], f"{meth.name}: a branch with an `elseif` before the separation rows", inserts=[(seps[0] - 1, f"{ind}if (true) {{ label apart }} elseif (true) {{ }}", 0)]))
+            for n in block + seps:
+                if "pair-row-dropped" in classes:
+                    out.append(Mutant("pair-row-dropped", n, f"{meth.name}: a row of a list of {len(terms)} instances dropped", drops={n}))
+            for n in block:
+                line = lines[n - 1]
+                if (cm := _PAIR_COUNTED.match(line)) is not None:
+                    ind, a, b, pred = cm.group("ind"), cm.group("a"), cm.group("b"), cm.group("pred")
+                    two = f"(({a} == {b}) ? (2 * write) : write)"
+                    if "pair-counted-form" in classes:
+                        for what, new in (("the arms swapped", line.replace(two, f"(({a} == {b}) ? write : (2 * write))")),
+                                          ("`>` for `>=`", line.replace(f">= {two}", f"> {two}")),
+                                          ("`write` for `2 * write`", line.replace("? (2 * write) : write", "? write : write")),
+                                          ("`2 * write` for both", line.replace("? (2 * write) : write", "? (2 * write) : (2 * write)")),
+                                          ("the condition negated", line.replace(f"(({a} == {b}) ?", f"(({a} != {b}) ?")),
+                                          ("the disjunct `a == null` dropped", line.replace(f"(({a} != {b}) || ({a} == null))", f"({a} != {b})")),
+                                          ("the disjunct `a != b` dropped", line.replace(f"(({a} != {b}) || ({a} == null))", f"({a} == null)")),
+                                          ("`||` for `&&`", line.replace(") && (perm(", ") || (perm(")),
+                                          ("the count of the other value", line.replace(f"perm({pred}({b}))", f"perm({pred}({a}))"))):
+                            if new != line:
+                                out.append(Mutant("pair-counted-form", n, f"{meth.name}: {what}", {n: new}))
+                    if "pair-counted-plain" in classes:
+                        out.append(Mutant("pair-counted-plain", n, f"{meth.name}: the plain held row in the counted row's place", {n: f"{ind}assert perm({pred}({b})) >= write"}))
+                    if "pair-strict-beside" in classes:
+                        out.append(Mutant("pair-strict-beside", n, f"{meth.name}: the strict pair row beside the counted row", inserts=[(n, f"{ind}assert {a} != {b}", n)]))
+            for n, a, b in pairs:
+                line = lines[n - 1]
+                ind = line[:len(line) - len(line.lstrip())]
+                strict, weak, listed = f"{a} != {b}", f"({a} != {b}) || ({a} == null)", f"({a} == null) || ({a} != {b})"
+                have = line.strip()[len("assert "):]
+                cls = "pair-weak-form" if have == weak else "pair-strict-weakened"
+                if cls in classes:
+                    for what, new in (("the strict row", strict), ("the weak row", weak), ("the list row", listed), ("`true`", "true"),
+                                      ("`b == null` in the disjunct", f"({a} != {b}) || ({b} == null)")):
+                        if new != have:
+                            out.append(Mutant(cls, n, f"{meth.name}: {what} in the pair row's place", {n: f"{ind}assert {new}"}))
+            if "pair-separation" in classes and len(seps) >= 2:
+                for i, n in enumerate(seps):
+                    sm = _PAIR_SEP.match(lines[n - 1])
+                    ind, v, c = sm.group("ind"), sm.group("v"), sm.group("c")
+                    other = seps[(i + 1) % len(seps)]
+                    out.append(Mutant("pair-separation", n, f"{meth.name}: compared on `block_of`", {n: f"{ind}assert ({v} != null) ==> (block_of({v}) != block_of({c}))"}))
+                    if lines[other - 1] != lines[n - 1]:
+                        out.append(Mutant("pair-separation", n, f"{meth.name}: another row of the group in its place", {n: lines[other - 1]}))
+                        out.append(Mutant("pair-separation", n, f"{meth.name}: two rows of the group exchanged", {n: lines[other - 1], other: lines[n - 1]}))
+        for block, terms, pairs, seps in _pair_blocks(lines, body + 2, end):
+            out += _pair_site_mutants(lines, meth, body, end, block, terms, seps, classes)
+        leaks = [n for n in range(body + 2, end + 1) if _PAIR_LEAK.match(lines[n - 1])]
+        if "pair-leak-category" in classes:
+            for n in leaks:
+                if n in messages:
+                    for category in ("internal", "permission"):
+                        out.append(Mutant("pair-leak-category", n, f"{meth.name}: the counted leak row's category `{category}`", retags={n: (category, messages[n])}))
+        if "pair-leak-bound" in classes:
+            for n in leaks:
+                lm_ = _PAIR_LEAK.match(lines[n - 1])
+                ind, pred, x, a, b = lm_.group("ind"), lm_.group("pred"), lm_.group("x"), lm_.group("a"), lm_.group("b")
+                line = lines[n - 1]
+                for what, new in (("the arms swapped", line.replace("? (2 * write) : write", "? write : (2 * write)")),
+                                  ("`<` for `<=`", line.replace(" <= ((", " < ((")),
+                                  ("`2 * write` for both", line.replace("? (2 * write) : write", "? (2 * write) : (2 * write)")),
+                                  ("`write` for both", line.replace("? (2 * write) : write", "? write : write")),
+                                  ("the plain bound", f"{ind}assert perm({pred}({x})) <= write"),
+                                  ("a wider bound", f"{ind}assert perm({pred}({x})) <= (2 * write)"),
+                                  ("the condition over one pointer", line.replace(f"(({a} == {b}) ?", f"(({a} == {a}) ?"))):
+                    if new != line:
+                        out.append(Mutant("pair-leak-bound", n, f"{meth.name}: {what}", {n: new}))
+                out.append(Mutant("pair-leak-bound", n, f"{meth.name}: one of the two counted rows dropped", drops={n}))
+    return out
+
+
 def place_mutants(lines: list[str], meths: list[Method], classes: frozenset[str], scope: str) -> list[Mutant]:
     """The classes of record 0076 items 13 to 16 (the lint's `lint_place_lists` and `lint_place_rows`; see the module text)."""
     out: list[Mutant] = []
@@ -3270,6 +3497,9 @@ def place_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]
                     out.append(Mutant("place-owns-after", n, f"{meth.name}: `{a}` moved after the instance", {n: f"{ind}{kw} ({cbody.replace(a, 'true', 1)}) && {a}"}))
             if "place-second-instance" in classes:
                 out.append(Mutant("place-second-instance", n, f"{meth.name}: a second instance", {n: f"{ind}{kw} ({cbody}) && acc({pred}({cell}), write)"}))
+                # with its liveness, so that only the rule of its argument can refuse it: `owns(*n)` holds that cell
+                whole = f"(acc({pred}({cell}), write) && (({cell} != null) ==> acc(lvloc(block_of({cell})).lv, write)))"
+                out.append(Mutant("place-second-instance", n, f"{meth.name}: an instance over the place's own pointer, with its liveness", {n: f"{ind}{kw} ({cbody}) && {whole}"}))
             if "place-live-line" in classes:
                 live_v = f"acc(lvloc(block_of({v})).lv, write)"
                 for what, row in (("guarded", f"({v} != null) ==> {live_v}"), ("unguarded", live_v)):
@@ -3294,6 +3524,8 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
         out += place_mutants(lines, meths, classes, scope)
     if classes & CLAUSE_CLASSES:
         out += clause_mutants(lines, classes, map_text)
+    if classes & PAIR_CLASSES:
+        out += pair_mutants(lines, meths, classes, scope, map_text)
     if classes & {"str-window-line", "str-row-guarded"}:
         out += window_mutants(lines, classes)
     if "ro-use-row" in classes:

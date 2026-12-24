@@ -2002,6 +2002,44 @@ class PlaceClassTests(unittest.TestCase):
             self.assertEqual(lm.generate(lines, lm.PLACE_CLASSES, "trusted", None), [], f.name)
 
 
+class PairClassTests(unittest.TestCase):
+    """Record 0076 item 22's classes (M4.7 Part L) over `testdata/q76_pairs/`: a row of a list of two or more instances dropped, the counted and the weak row in another form, a row of one kind in
+    another's place, the separation rows of two places, the counted leak bound and its category, a branch before the separation rows and one ghost for two places; the real lint refuses every mutant."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "q76_pairs"
+
+    def test_every_mutant_changes_the_unit_and_the_real_lint_refuses_it(self):
+        import lint_viper as lv
+        from unittest import mock
+        counts: collections.Counter = collections.Counter()
+        with mock.patch.object(lv, "TOKEN_CHECK", False):
+            for f in sorted(self.DATA.glob("*.vpr")):
+                lines, map_text = f.read_text().split("\n"), Path(str(f) + ".map").read_text()
+                self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "t.vpr", "t.vpr.map"), [], f.name)
+                for m in lm.generate(lines, lm.PAIR_CLASSES, "contracts", map_text):
+                    mt, mm = lm.apply(lines, map_text, m)
+                    if m.retags:
+                        self.assertNotEqual(mm, map_text, (f.name, m.cls, m.desc))
+                    else:
+                        self.assertNotEqual(mt, "\n".join(lines), (f.name, m.cls, m.desc))
+                    self.assertTrue(lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map"), (f.name, m.cls, m.line, m.desc))
+                    counts[m.cls] += 1
+        self.assertEqual(sorted(counts), sorted(lm.PAIR_CLASSES), counts)
+        # (the result's value: one return of one fixture, in three other forms)
+        self.assertGreaterEqual(min(counts.values()), 3, counts)
+
+    def test_the_classes_change_bodies_only(self):
+        for f in sorted(self.DATA.glob("*.vpr")):
+            lines = f.read_text().split("\n")
+            self.assertEqual(lm.generate(lines, lm.PAIR_CLASSES, "trusted", None), [], f.name)
+
+    def test_a_null_pair_row_is_told_from_a_null_test(self):
+        # three instances over `null`: `assert null != null` is the pair row, not the `a != null` of a predicate that is not nullable
+        lines = (self.DATA / "pair22_three_strict.vpr").read_text().split("\n")
+        found = [m for m in lm.generate(lines, frozenset({"pair-strict-weakened"}), "contracts", None)]
+        self.assertGreaterEqual(len(found), 9, found)
+
+
 class ElemClassTests(unittest.TestCase):
     """Record 0076 item 10's classes (M4.7 Part R) over `testdata/q76_elems/`: a range or a value of an element that nothing gives, under a quantifier, in a loop's rows and in `program_start`, and a `const`
     table's literal changed in one holder's clauses; the real lint refuses every mutant."""

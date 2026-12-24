@@ -995,8 +995,10 @@ a marker or `owning`. An instance under `!`, `||`, `?:` or a condition, or in th
 function without a body, is rejected (`cerastes-unsupported_annotation`).
 
 At a call, the caller must hold each instance of the callee's `requires` (`permission`: "calls
-`cell_set`, which needs `cell(c)`, which this function does not hold"), its pointer must not be null, its allocation must not
-have ended, and two instances of one `requires` must be of different allocations; at a `return` (or
+`cell_set`, which needs `cell(c)`, which this function does not hold"), its pointer must not be null (unless the predicate has the null
+test), its allocation must not
+have ended, and two instances of one `requires` must be of different allocations, or both null where the predicate has the null test (two lists that are
+both empty: <<predicates-in-loops,the function then holds that predicate for null twice>>); at a `return` (or
 the closing brace), the same for the `ensures`. A call of a function whose contract holds an instance
 stands alone: it is the whole of an expression statement, the initializer of a local or the right
 side of an assignment to one (a local whose address is taken at most as such an argument, `&head`), or the operand of a `return`; its
@@ -1122,8 +1124,9 @@ brace of the loop's body); two instances of one invariant must be of different a
 exactly two instances of one predicate of your own that holds for a null pointer (`nodes(n) && nodes(m)`,
 two lists that may both be empty): those two may both be null, and the function then holds that
 predicate for null twice ("this loop's invariant needs `nodes(n)` and `nodes(m)`, held once each (twice
-when both are for the same empty object), ..."). Three or more instances of one predicate, and two at a
-call or in a contract, must still be of different allocations even when they are null (a false alarm,
+when both are for the same empty object), ..."). Two in one contract are read the same way, and there they may also be of two different predicates, unless one of them is over a list
+held by reference (`nodes(*n)`, xref:memory.adoc#list-by-reference[A list by reference]). Three or
+more instances of one predicate must still be of different allocations even when they are null (a false alarm,
 planned for M8). After an
 instance, the same invariant may apply a getter to it (`stack_count(s) == ...`), and it may name
 `cerastes_old_value(stack_count(s))`, the value when the function was entered, for a parameter that the

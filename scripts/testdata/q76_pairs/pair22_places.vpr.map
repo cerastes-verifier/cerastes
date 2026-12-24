@@ -1,0 +1,151 @@
+45	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count`
+46	postcondition.violated	postcondition	t.c	47	3	`nodes_count` may return a value that its postcondition does not allow	t.c:30:this is the postcondition
+46	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count`
+47	termination.failed	termination	t.c	47	3	the measure of `nodes_count` may not decrease at a recursive call, or may not be bounded below by zero
+50	termination.failed	termination	t.c	37	3	the measure of `nodes_count` may not decrease at this call, or may not be bounded below by zero	t.c:33:this is the measure
+55	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `stack_count`
+56	postcondition.violated	postcondition	t.c	68	3	`stack_count` may return a value that its postcondition does not allow	t.c:61:this is the postcondition
+56	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `stack_count`
+64	not.wellformed	internal	t.c	76	3	internal check: well-formedness of the contract of `both`
+65	not.wellformed	internal	t.c	76	3	internal check: well-formedness of the contract of `both`
+66	not.wellformed	internal	t.c	76	3	internal check: well-formedness of the contract of `both`
+67	not.wellformed	internal	t.c	76	3	internal check: well-formedness of the contract of `both`
+68	not.wellformed	internal	t.c	92	3	internal check: well-formedness of the contract of `both`
+69	not.wellformed	internal	t.c	106	3	internal check: well-formedness of the contract of `both`
+69	postcondition.violated	internal	t.c	106	3	internal check: Silicon's own check of the postcondition of `both`
+79	assert.failed	internal	t.c	76	3	internal check: two places the contract of `both` owns are different
+80	assert.failed	permission	t.c	108	3	returns the object the pointer points to and the object the pointer points to as owned places, but they may be the same object	t.c:106:this is the postcondition
+81	assert.failed	permission	t.c	108	3	returns without owning the object the pointer points to, which its contract promises	t.c:106:this is the postcondition
+82	assert.failed	internal	t.c	108	3	internal check: WF of a pointer parameter
+83	assert.failed	internal	t.c	108	3	internal check: a pointer parameter points into its block
+84	assert.failed	permission	t.c	108	3	returns without owning the object the pointer points to, which its contract promises	t.c:106:this is the postcondition
+85	assert.failed	permission	t.c	108	3	returns without owning the object the pointer points to, which its contract promises	t.c:106:this is the postcondition
+86	assert.failed	permission	t.c	108	3	returns without owning the object the pointer points to, which its contract promises	t.c:106:this is the postcondition
+87	assert.failed	permission	t.c	108	3	returns without owning the object the pointer points to, which its contract promises	t.c:106:this is the postcondition
+88	assert.failed	permission	t.c	108	3	returns without owning the object the pointer points to, which its contract promises	t.c:106:this is the postcondition
+89	assert.failed	permission	t.c	108	3	returns without owning the object the pointer points to, which its contract promises	t.c:106:this is the postcondition
+90	assert.failed	internal	t.c	108	3	internal check: WF of a pointer parameter
+91	assert.failed	internal	t.c	108	3	internal check: a pointer parameter points into its block
+92	assert.failed	permission	t.c	108	3	returns without owning the object the pointer points to, which its contract promises	t.c:106:this is the postcondition
+93	assert.failed	permission	t.c	108	3	returns without owning the object the pointer points to, which its contract promises	t.c:106:this is the postcondition
+94	assert.failed	permission	t.c	108	3	returns without owning the object the pointer points to, which its contract promises	t.c:106:this is the postcondition
+95	assert.failed	permission	t.c	108	3	returns without owning the object the pointer points to, which its contract promises	t.c:106:this is the postcondition
+96	assert.failed	permission	t.c	108	3	returns without owning the object the pointer points to, which its contract promises	t.c:106:this is the postcondition
+97	assert.failed	permission	t.c	108	3	promises `nodes(*a)` on return, but `*a` may point to the object that holds it, or `nodes(*a)` is not held here	t.c:106:this is the postcondition
+98	assert.failed	permission	t.c	108	3	promises `nodes(*b)` on return, but `*b` may point to the object that holds `*a`, or `nodes(*b)` is not held here	t.c:106:this is the postcondition
+99	assert.failed	permission	t.c	108	3	promises `nodes(*a)` on return, but `*a` may point to the object that holds `*b`, or `nodes(*a)` is not held here	t.c:106:this is the postcondition
+100	assert.failed	permission	t.c	108	3	promises `nodes(*b)` on return, but `*b` may point to the object that holds it, or `nodes(*b)` is not held here	t.c:106:this is the postcondition
+101	assert.failed	permission	t.c	108	3	promises `nodes(*a)` on return, but this function does not hold it	t.c:106:this is the postcondition
+102	assert.failed	permission	t.c	108	3	promises `nodes(*a)` on return, but this function does not hold the whole liveness cell of its allocation	t.c:106:this is the postcondition
+103	assert.failed	permission	t.c	108	3	promises `nodes(*a)` and `nodes(*b)` on return, held once each (twice when both are for the same empty object), which this function does not hold	t.c:106:this is the postcondition
+104	assert.failed	permission	t.c	108	3	promises `nodes(*b)` on return, but this function does not hold the whole liveness cell of its allocation	t.c:106:this is the postcondition
+108	assert.failed	leak	t.c	108	3	`both` may return while it still owns an allocation that its `ensures` does not hand back
+109	assert.failed	leak	t.c	108	3	`both` may return while it still holds more `nodes` over the same pointer than its `ensures` hands back (twice when its two instances are for the same pointer; an instance of a null pointer too: unfold it)
+110	assert.failed	leak	t.c	108	3	`both` may return while it still holds more `nodes` over the same pointer than its `ensures` hands back (twice when its two instances are for the same pointer; an instance of a null pointer too: unfold it)
+111	assert.failed	leak	t.c	108	3	`both` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+112	assert.failed	leak	t.c	108	3	`both` may return while it still holds a `stack`, which owns an allocation that its `ensures` does not hand back
+117	not.wellformed	internal	t.c	109	3	internal check: well-formedness of the contract of `run`
+118	not.wellformed	internal	t.c	109	3	internal check: well-formedness of the contract of `run`
+119	not.wellformed	internal	t.c	109	3	internal check: well-formedness of the contract of `run`
+120	not.wellformed	internal	t.c	109	3	internal check: well-formedness of the contract of `run`
+121	not.wellformed	internal	t.c	125	3	internal check: well-formedness of the contract of `run`
+122	not.wellformed	internal	t.c	139	3	internal check: well-formedness of the contract of `run`
+122	postcondition.violated	internal	t.c	139	3	internal check: Silicon's own check of the postcondition of `run`
+133	assert.failed	internal	t.c	109	3	internal check: two places the contract of `run` owns are different
+134	assert.failed	permission	t.c	143	3	calls `both`, which needs to own `*a`, without owning it
+135	assert.failed	permission	t.c	143	3	calls `both`, which needs to own `*a`, without owning it
+136	assert.failed	permission	t.c	143	3	calls `both`, which needs to own `*a`, without owning it
+137	assert.failed	permission	t.c	143	3	calls `both`, which needs to own `*a`, without owning it
+138	assert.failed	permission	t.c	143	3	calls `both`, which needs to own `*a`, without owning it
+139	assert.failed	uninitialized	t.c	143	3	passes `a` to `both`, whose parameter `a` needs the object it points to to have a value; it may not have one here
+140	assert.failed	permission	t.c	143	3	calls `both`, which needs to own `*a`, without owning it
+141	assert.failed	permission	t.c	143	3	calls `both`, which needs to own `*a`, without owning it
+142	assert.failed	permission	t.c	143	3	calls `both`, which needs to own `*b`, without owning it
+143	assert.failed	permission	t.c	143	3	calls `both`, which needs to own `*b`, without owning it
+144	assert.failed	permission	t.c	143	3	calls `both`, which needs to own `*b`, without owning it
+145	assert.failed	permission	t.c	143	3	calls `both`, which needs to own `*b`, without owning it
+146	assert.failed	permission	t.c	143	3	calls `both`, which needs to own `*b`, without owning it
+147	assert.failed	uninitialized	t.c	143	3	passes `b` to `both`, whose parameter `b` needs the object it points to to have a value; it may not have one here
+148	assert.failed	permission	t.c	143	3	calls `both`, which needs to own `*b`, without owning it
+149	assert.failed	permission	t.c	143	3	calls `both`, which needs to own `*b`, without owning it
+150	assert.failed	permission	t.c	143	3	passes `*a` to `both` twice, but one of the two places is to be owned and they may be the same object
+152	assert.failed	permission	t.c	143	3	calls `both`, which needs to own `*a`, without owning it
+153	assert.failed	permission	t.c	143	3	calls `both`, which needs to own `*a`, without owning it
+154	assert.failed	permission	t.c	143	3	calls `both`, which needs to own `*b`, without owning it
+155	assert.failed	permission	t.c	143	3	calls `both`, which needs to own `*b`, without owning it
+156	assert.failed	permission	t.c	143	3	calls `both`, which needs to own `*a`, without owning it
+157	assert.failed	permission	t.c	143	3	calls `both`, which needs to own `*b`, without owning it
+158	assert.failed	permission	t.c	143	3	calls `both`, which needs `nodes(*a)`, but `*a` may point to the object that holds it, or `nodes(*a)` is not held here
+159	assert.failed	permission	t.c	143	3	calls `both`, which needs `nodes(*b)`, but `*b` may point to the object that holds `*a`, or `nodes(*b)` is not held here
+160	assert.failed	permission	t.c	143	3	calls `both`, which needs `nodes(*a)`, but `*a` may point to the object that holds `*b`, or `nodes(*a)` is not held here
+161	assert.failed	permission	t.c	143	3	calls `both`, which needs `nodes(*b)`, but `*b` may point to the object that holds it, or `nodes(*b)` is not held here
+162	assert.failed	permission	t.c	143	3	calls `both`, which needs `nodes(*a)`, which this function does not hold
+163	assert.failed	permission	t.c	143	3	calls `both`, which needs `nodes(*a)`, but this function does not hold the whole liveness cell of its allocation
+164	assert.failed	permission	t.c	143	3	calls `both`, which needs `nodes(*a)` and `nodes(*b)`, held once each (twice when both are for the same empty object), which this function does not hold
+165	assert.failed	permission	t.c	143	3	calls `both`, which needs `nodes(*b)`, but this function does not hold the whole liveness cell of its allocation
+166	assert.failed	lifetime	t.c	141	3	uses `a` after the object it points to may have ended
+167	assert.failed	lifetime	t.c	142	3	uses `b` after the object it points to may have ended
+168	call.precondition	internal	t.c	143	3	internal check: Silicon's own check of the precondition of `both`
+169	assert.failed	permission	t.c	146	3	returns the object the pointer points to and the object the pointer points to as owned places, but they may be the same object	t.c:139:this is the postcondition
+170	assert.failed	permission	t.c	146	3	returns without owning the object the pointer points to, which its contract promises	t.c:139:this is the postcondition
+171	assert.failed	internal	t.c	146	3	internal check: WF of a pointer parameter
+172	assert.failed	internal	t.c	146	3	internal check: a pointer parameter points into its block
+173	assert.failed	permission	t.c	146	3	returns without owning the object the pointer points to, which its contract promises	t.c:139:this is the postcondition
+174	assert.failed	permission	t.c	146	3	returns without owning the object the pointer points to, which its contract promises	t.c:139:this is the postcondition
+175	assert.failed	permission	t.c	146	3	returns without owning the object the pointer points to, which its contract promises	t.c:139:this is the postcondition
+176	assert.failed	permission	t.c	146	3	returns without owning the object the pointer points to, which its contract promises	t.c:139:this is the postcondition
+177	assert.failed	permission	t.c	146	3	returns without owning the object the pointer points to, which its contract promises	t.c:139:this is the postcondition
+178	assert.failed	permission	t.c	146	3	returns without owning the object the pointer points to, which its contract promises	t.c:139:this is the postcondition
+179	assert.failed	internal	t.c	146	3	internal check: WF of a pointer parameter
+180	assert.failed	internal	t.c	146	3	internal check: a pointer parameter points into its block
+181	assert.failed	permission	t.c	146	3	returns without owning the object the pointer points to, which its contract promises	t.c:139:this is the postcondition
+182	assert.failed	permission	t.c	146	3	returns without owning the object the pointer points to, which its contract promises	t.c:139:this is the postcondition
+183	assert.failed	permission	t.c	146	3	returns without owning the object the pointer points to, which its contract promises	t.c:139:this is the postcondition
+184	assert.failed	permission	t.c	146	3	returns without owning the object the pointer points to, which its contract promises	t.c:139:this is the postcondition
+185	assert.failed	permission	t.c	146	3	returns without owning the object the pointer points to, which its contract promises	t.c:139:this is the postcondition
+186	assert.failed	permission	t.c	146	3	promises `nodes(*a)` on return, but `*a` may point to the object that holds it, or `nodes(*a)` is not held here	t.c:139:this is the postcondition
+187	assert.failed	permission	t.c	146	3	promises `nodes(*b)` on return, but `*b` may point to the object that holds `*a`, or `nodes(*b)` is not held here	t.c:139:this is the postcondition
+188	assert.failed	permission	t.c	146	3	promises `nodes(*a)` on return, but `*a` may point to the object that holds `*b`, or `nodes(*a)` is not held here	t.c:139:this is the postcondition
+189	assert.failed	permission	t.c	146	3	promises `nodes(*b)` on return, but `*b` may point to the object that holds it, or `nodes(*b)` is not held here	t.c:139:this is the postcondition
+190	assert.failed	permission	t.c	146	3	promises `nodes(*a)` on return, but this function does not hold it	t.c:139:this is the postcondition
+191	assert.failed	permission	t.c	146	3	promises `nodes(*a)` on return, but this function does not hold the whole liveness cell of its allocation	t.c:139:this is the postcondition
+192	assert.failed	permission	t.c	146	3	promises `nodes(*a)` and `nodes(*b)` on return, held once each (twice when both are for the same empty object), which this function does not hold	t.c:139:this is the postcondition
+193	assert.failed	permission	t.c	146	3	promises `nodes(*b)` on return, but this function does not hold the whole liveness cell of its allocation	t.c:139:this is the postcondition
+197	assert.failed	leak	t.c	146	3	`run` may return while it still owns an allocation that its `ensures` does not hand back
+198	assert.failed	leak	t.c	146	3	`run` may return while it still holds more `nodes` over the same pointer than its `ensures` hands back (twice when its two instances are for the same pointer; an instance of a null pointer too: unfold it)
+199	assert.failed	leak	t.c	146	3	`run` may return while it still holds more `nodes` over the same pointer than its `ensures` hands back (twice when its two instances are for the same pointer; an instance of a null pointer too: unfold it)
+200	assert.failed	leak	t.c	146	3	`run` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+201	assert.failed	leak	t.c	146	3	`run` may return while it still holds a `stack`, which owns an allocation that its `ensures` does not hand back
+211	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+212	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+213	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+214	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+215	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+216	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+219	assert.failed	null-dereference	t.c	37	3	reads a member under `nodes(a pointer)`, which holds no object when the pointer is null
+220	assert.failed	overflow	t.c	39	3	signed `int` addition may overflow
+230	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+231	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+232	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+233	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+234	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+242	not.wellformed	internal	t.c	76	3	internal check: well-formedness of the contract of `both (well-formedness)`
+243	not.wellformed	internal	t.c	76	3	internal check: well-formedness of the contract of `both (well-formedness)`
+244	not.wellformed	internal	t.c	76	3	internal check: well-formedness of the contract of `both (well-formedness)`
+245	not.wellformed	internal	t.c	76	3	internal check: well-formedness of the contract of `both (well-formedness)`
+246	not.wellformed	internal	t.c	76	3	internal check: well-formedness of the contract of `both (well-formedness)`
+247	not.wellformed	internal	t.c	76	3	internal check: well-formedness of the contract of `both (well-formedness)`
+248	not.wellformed	internal	t.c	76	3	internal check: well-formedness of the contract of `both (well-formedness)`
+249	not.wellformed	internal	t.c	76	3	internal check: well-formedness of the contract of `both (well-formedness)`
+250	not.wellformed	internal	t.c	76	3	internal check: well-formedness of the contract of `both (well-formedness)`
+251	not.wellformed	internal	t.c	76	3	internal check: well-formedness of the contract of `both (well-formedness)`
+259	not.wellformed	internal	t.c	109	3	internal check: well-formedness of the contract of `run (well-formedness)`
+260	not.wellformed	internal	t.c	109	3	internal check: well-formedness of the contract of `run (well-formedness)`
+261	not.wellformed	internal	t.c	109	3	internal check: well-formedness of the contract of `run (well-formedness)`
+262	not.wellformed	internal	t.c	109	3	internal check: well-formedness of the contract of `run (well-formedness)`
+263	not.wellformed	internal	t.c	109	3	internal check: well-formedness of the contract of `run (well-formedness)`
+264	not.wellformed	internal	t.c	109	3	internal check: well-formedness of the contract of `run (well-formedness)`
+265	not.wellformed	internal	t.c	109	3	internal check: well-formedness of the contract of `run (well-formedness)`
+266	not.wellformed	internal	t.c	109	3	internal check: well-formedness of the contract of `run (well-formedness)`
+267	not.wellformed	internal	t.c	109	3	internal check: well-formedness of the contract of `run (well-formedness)`
+268	not.wellformed	internal	t.c	109	3	internal check: well-formedness of the contract of `run (well-formedness)`

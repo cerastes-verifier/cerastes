@@ -1,10 +1,10 @@
-// expect: rejected cerastes-unsupported_annotation @ L33
-// expect: rejected cerastes-unsupported_annotation @ L40
-// expect: rejected cerastes-unsupported_annotation @ L47
+// expect: error leak @ L37
+// expect: error leak @ L44
+// expect: error leak @ L51
 // mode: c23, c++20
-// twin: tests/memory/pred_place_keep.c
-// Pins: a second instance beside a place instance (the first commit; the commit that opens two instances flips this file)
-// Pre-registered from record 0076 items 13 to 16 before Part N1's code; an outcome is a prediction
+// twin: tests/memory/pred_place_two_instances.c
+// Pins: record 0076 item 22: the retired pin's program: no `ensures`, so both lists are lost in each of the three functions
+// Pre-registered from record 0076 item 22 and Part L's build reports, before any verifier run of it (the encoder alone had read it); an outcome is a prediction
 #include <cerastes.h>
 #include <limits.h>
 #include <stdlib.h>
@@ -30,22 +30,22 @@ CERASTES_PREDICATE bool nodes(struct node *n)
 }
 
 void two_places(struct node **a, struct node **b)
-    CERASTES_REQUIRES(cerastes_owns(*a) && cerastes_owns(*b) && nodes(*a) && nodes(*b))  // <- here
+    CERASTES_REQUIRES(cerastes_owns(*a) && cerastes_owns(*b) && nodes(*a) && nodes(*b))
 {
   (void)a;
   (void)b;
-}
+}  // <- here
 
 void place_and_parameter(struct node **n, struct node *m)
-    CERASTES_REQUIRES(cerastes_owns(*n) && nodes(*n) && nodes(m))  // <- here
+    CERASTES_REQUIRES(cerastes_owns(*n) && nodes(*n) && nodes(m))
 {
   (void)n;
   (void)m;
-}
+}  // <- here
 
 void parameter_first(struct node **n, struct node *m)
-    CERASTES_REQUIRES(nodes(m) && cerastes_owns(*n) && nodes(*n))  // <- here
+    CERASTES_REQUIRES(nodes(m) && cerastes_owns(*n) && nodes(*n))
 {
   (void)n;
   (void)m;
-}
+}  // <- here

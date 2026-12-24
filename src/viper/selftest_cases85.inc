@@ -532,12 +532,6 @@ void define_place_instance_cases()
                f->params[0U].is_restrict = true;
                k.req(f, k.land(pl_owns(k, f), pl_inst(k, l.nodes, pl_cell(k, f))));
            });
-    pl_rej("second_instance", "a second instance beside an instance over a place",
-           [](Kit& k, const ListKit& l, Function* f)
-           {
-               k.req(f, k.land(pl_owns(k, f), k.land(pl_inst(k, l.nodes, pl_cell(k, f)),
-                                                     k.b.instance(l.nodes, k.deref(k.F(f, 1)), "nodes(*m)", k.at()))));
-           });
     pl_rej("loop_invariant", "not a pointer variable",
            [](Kit& k, const ListKit& l, Function* f)
            {

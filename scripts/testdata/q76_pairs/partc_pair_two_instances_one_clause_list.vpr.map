@@ -1,0 +1,167 @@
+48	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `free`
+49	not.wellformed	internal	t.c	28	3	internal check: well-formedness of the contract of `free`
+55	not.wellformed	internal	t.c	30	3	internal check: well-formedness of the contract of `free`
+56	not.wellformed	internal	t.c	38	3	internal check: well-formedness of the contract of `free`
+62	not.wellformed	internal	t.c	40	3	internal check: well-formedness of the contract of `malloc`
+62	postcondition.violated	internal	t.c	40	3	internal check: Silicon's own check of the postcondition of `malloc`
+63	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `malloc`
+63	postcondition.violated	internal	t.c	47	3	internal check: Silicon's own check of the postcondition of `malloc`
+69	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `abort`
+69	postcondition.violated	internal	t.c	49	3	internal check: Silicon's own check of the postcondition of `abort`
+74	not.wellformed	internal	t.c	50	3	internal check: well-formedness of the contract of `both`
+75	not.wellformed	internal	t.c	50	3	internal check: well-formedness of the contract of `both`
+76	not.wellformed	internal	t.c	55	3	internal check: well-formedness of the contract of `both`
+77	not.wellformed	internal	t.c	58	3	internal check: well-formedness of the contract of `both`
+78	not.wellformed	internal	t.c	61	3	internal check: well-formedness of the contract of `both`
+78	postcondition.violated	internal	t.c	61	3	internal check: Silicon's own check of the postcondition of `both`
+79	not.wellformed	internal	t.c	64	3	internal check: well-formedness of the contract of `both`
+79	postcondition.violated	internal	t.c	64	3	internal check: Silicon's own check of the postcondition of `both`
+87	assert.failed	internal	t.c	66	3	returns without owning the whole allocation `f` points to, which its contract promises
+88	assert.failed	permission	t.c	66	3	returns without owning the whole allocation `f` points to, which its contract promises
+89	assert.failed	permission	t.c	66	3	returns without owning the whole allocation `f` points to, which its contract promises
+90	assert.failed	internal	t.c	66	3	the liveness cell of a block is at slot -2
+91	assert.failed	internal	t.c	66	3	the lengths of a block
+92	assert.failed	permission	t.c	66	3	returns without owning the whole allocation `f` points to, which its contract promises
+93	assert.failed	uninitialized	t.c	66	3	returns `f->items` without a value, but its contract promises the whole allocation with its contents
+94	assert.failed	internal	t.c	66	3	the range of the value under its flag
+95	assert.failed	permission	t.c	66	3	returns without owning the whole allocation `f` points to, which its contract promises
+96	assert.failed	uninitialized	t.c	66	3	returns `f->id` without a value, but its contract promises the whole allocation with its contents
+97	assert.failed	internal	t.c	66	3	the range of the value under its flag
+99	fold.failed	internal	t.c	66	3	internal check: Viper's own fold of the empty nodes that ends the nodes `f` owns
+101	assert.failed	permission	t.c	66	3	`both` returns without holding the nodes `f->items` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+102	assert.failed	permission	t.c	66	3	`both` returns, but this function does not hold the whole liveness cell of the allocation the nodes `f->items` owns points to
+103	fold.failed	internal	t.c	66	3	internal check: Viper's own fold of the nodes `f` owns
+106	assert.failed	internal	t.c	66	3	returns without owning the whole allocation `i` points to, which its contract promises
+107	assert.failed	permission	t.c	66	3	returns without owning the whole allocation `i` points to, which its contract promises
+108	assert.failed	permission	t.c	66	3	returns without owning the whole allocation `i` points to, which its contract promises
+109	assert.failed	internal	t.c	66	3	the liveness cell of a block is at slot -2
+110	assert.failed	internal	t.c	66	3	the lengths of a block
+111	assert.failed	permission	t.c	66	3	returns without owning the whole allocation `i` points to, which its contract promises
+112	assert.failed	uninitialized	t.c	66	3	returns `i->next` without a value, but its contract promises the whole allocation with its contents
+113	assert.failed	internal	t.c	66	3	the range of the value under its flag
+114	assert.failed	permission	t.c	66	3	returns without owning the whole allocation `i` points to, which its contract promises
+115	assert.failed	uninitialized	t.c	66	3	returns `i->sub` without a value, but its contract promises the whole allocation with its contents
+116	assert.failed	internal	t.c	66	3	the range of the value under its flag
+117	assert.failed	permission	t.c	66	3	returns without owning the whole allocation `i` points to, which its contract promises
+118	assert.failed	uninitialized	t.c	66	3	returns `i->size` without a value, but its contract promises the whole allocation with its contents
+119	assert.failed	internal	t.c	66	3	the range of the value under its flag
+121	fold.failed	internal	t.c	66	3	internal check: Viper's own fold of the empty nodes that ends the nodes `i` owns
+123	assert.failed	permission	t.c	66	3	`both` returns without holding the nodes `i->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+124	assert.failed	permission	t.c	66	3	`both` returns, but this function does not hold the whole liveness cell of the allocation the nodes `i->next` owns points to
+126	fold.failed	internal	t.c	66	3	internal check: Viper's own fold of the empty nodes that ends the nodes `i` owns
+128	assert.failed	permission	t.c	66	3	`both` returns without holding the nodes `i->sub` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+129	assert.failed	permission	t.c	66	3	`both` returns, but this function does not hold the whole liveness cell of the allocation the nodes `i->sub` owns points to
+130	fold.failed	internal	t.c	66	3	internal check: Viper's own fold of the nodes `i` owns
+132	assert.failed	permission	t.c	66	3	promises the nodes `f` owns on return, but this function does not hold it	t.c:61:this is the postcondition
+133	assert.failed	permission	t.c	66	3	promises the nodes `f` owns on return, but this function does not hold the whole liveness cell of its allocation	t.c:61:this is the postcondition
+134	assert.failed	permission	t.c	66	3	promises the nodes `i` owns on return, but this function does not hold it	t.c:64:this is the postcondition
+135	assert.failed	permission	t.c	66	3	promises the nodes `i` owns on return, but this function does not hold the whole liveness cell of its allocation	t.c:64:this is the postcondition
+136	assert.failed	permission	t.c	66	3	promises the nodes `f` owns and the nodes `i` owns on return, but they may be for the same object	t.c:64:this is the postcondition
+138	assert.failed	leak	t.c	66	3	`both` may return while it still owns an allocation that its `ensures` does not hand back
+139	assert.failed	leak	t.c	66	3	`both` may return while it still owns nodes of `struct folder`, which its `ensures` does not hand back
+140	assert.failed	leak	t.c	66	3	`both` may return while it still owns nodes of `struct item`, which its `ensures` does not hand back
+145	not.wellformed	internal	t.c	67	3	internal check: well-formedness of the contract of `caller`
+146	not.wellformed	internal	t.c	67	3	internal check: well-formedness of the contract of `caller`
+147	not.wellformed	internal	t.c	72	3	internal check: well-formedness of the contract of `caller`
+148	not.wellformed	internal	t.c	75	3	internal check: well-formedness of the contract of `caller`
+149	not.wellformed	internal	t.c	78	3	internal check: well-formedness of the contract of `caller`
+149	postcondition.violated	internal	t.c	78	3	internal check: Silicon's own check of the postcondition of `caller`
+150	not.wellformed	internal	t.c	81	3	internal check: well-formedness of the contract of `caller`
+150	postcondition.violated	internal	t.c	81	3	internal check: Silicon's own check of the postcondition of `caller`
+157	assert.failed	permission	t.c	84	3	passes `f`, which may point outside the structures this function holds
+158	assert.failed	permission	t.c	84	3	passes `i`, which may point outside the structures this function holds
+160	assert.failed	internal	t.c	84	3	calls `both` without owning the whole allocation `f` points to: `both` needs the nodes `f` owns, and cerastes folds one node back on demand
+161	assert.failed	permission	t.c	84	3	calls `both` without owning the whole allocation `f` points to: `both` needs the nodes `f` owns, and cerastes folds one node back on demand
+162	assert.failed	permission	t.c	84	3	calls `both` without owning the whole allocation `f` points to: `both` needs the nodes `f` owns, and cerastes folds one node back on demand
+163	assert.failed	internal	t.c	84	3	the liveness cell of a block is at slot -2
+164	assert.failed	internal	t.c	84	3	the lengths of a block
+165	assert.failed	permission	t.c	84	3	calls `both` without owning the whole allocation `f` points to: `both` needs the nodes `f` owns, and cerastes folds one node back on demand
+166	assert.failed	uninitialized	t.c	84	3	calls `both`, which needs the nodes `f` owns, while `f->items` has no value
+167	assert.failed	internal	t.c	84	3	the range of the value under its flag
+168	assert.failed	permission	t.c	84	3	calls `both` without owning the whole allocation `f` points to: `both` needs the nodes `f` owns, and cerastes folds one node back on demand
+169	assert.failed	uninitialized	t.c	84	3	calls `both`, which needs the nodes `f` owns, while `f->id` has no value
+170	assert.failed	internal	t.c	84	3	the range of the value under its flag
+172	fold.failed	internal	t.c	84	3	internal check: Viper's own fold of the empty nodes that ends the nodes `f` owns
+174	assert.failed	permission	t.c	84	3	calls `both` without holding the nodes `f->items` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+175	assert.failed	permission	t.c	84	3	calls `both`, but this function does not hold the whole liveness cell of the allocation the nodes `f->items` owns points to
+176	fold.failed	internal	t.c	84	3	internal check: Viper's own fold of the nodes `f` owns
+179	assert.failed	internal	t.c	84	3	calls `both` without owning the whole allocation `i` points to: `both` needs the nodes `i` owns, and cerastes folds one node back on demand
+180	assert.failed	permission	t.c	84	3	calls `both` without owning the whole allocation `i` points to: `both` needs the nodes `i` owns, and cerastes folds one node back on demand
+181	assert.failed	permission	t.c	84	3	calls `both` without owning the whole allocation `i` points to: `both` needs the nodes `i` owns, and cerastes folds one node back on demand
+182	assert.failed	internal	t.c	84	3	the liveness cell of a block is at slot -2
+183	assert.failed	internal	t.c	84	3	the lengths of a block
+184	assert.failed	permission	t.c	84	3	calls `both` without owning the whole allocation `i` points to: `both` needs the nodes `i` owns, and cerastes folds one node back on demand
+185	assert.failed	uninitialized	t.c	84	3	calls `both`, which needs the nodes `i` owns, while `i->next` has no value
+186	assert.failed	internal	t.c	84	3	the range of the value under its flag
+187	assert.failed	permission	t.c	84	3	calls `both` without owning the whole allocation `i` points to: `both` needs the nodes `i` owns, and cerastes folds one node back on demand
+188	assert.failed	uninitialized	t.c	84	3	calls `both`, which needs the nodes `i` owns, while `i->sub` has no value
+189	assert.failed	internal	t.c	84	3	the range of the value under its flag
+190	assert.failed	permission	t.c	84	3	calls `both` without owning the whole allocation `i` points to: `both` needs the nodes `i` owns, and cerastes folds one node back on demand
+191	assert.failed	uninitialized	t.c	84	3	calls `both`, which needs the nodes `i` owns, while `i->size` has no value
+192	assert.failed	internal	t.c	84	3	the range of the value under its flag
+194	fold.failed	internal	t.c	84	3	internal check: Viper's own fold of the empty nodes that ends the nodes `i` owns
+196	assert.failed	permission	t.c	84	3	calls `both` without holding the nodes `i->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+197	assert.failed	permission	t.c	84	3	calls `both`, but this function does not hold the whole liveness cell of the allocation the nodes `i->next` owns points to
+199	fold.failed	internal	t.c	84	3	internal check: Viper's own fold of the empty nodes that ends the nodes `i` owns
+201	assert.failed	permission	t.c	84	3	calls `both` without holding the nodes `i->sub` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+202	assert.failed	permission	t.c	84	3	calls `both`, but this function does not hold the whole liveness cell of the allocation the nodes `i->sub` owns points to
+203	fold.failed	internal	t.c	84	3	internal check: Viper's own fold of the nodes `i` owns
+205	assert.failed	permission	t.c	84	3	calls `both`, which needs the nodes `f` owns, which this function does not hold
+206	assert.failed	permission	t.c	84	3	calls `both`, which needs the nodes `f` owns, but this function does not hold the whole liveness cell of its allocation
+207	assert.failed	permission	t.c	84	3	calls `both`, which needs the nodes `i` owns, which this function does not hold
+208	assert.failed	permission	t.c	84	3	calls `both`, which needs the nodes `i` owns, but this function does not hold the whole liveness cell of its allocation
+209	assert.failed	permission	t.c	84	3	passes the same pointer for the nodes `f` owns and the nodes `i` owns to `both`, which needs both, but they may be the same object
+210	assert.failed	lifetime	t.c	82	3	uses `f` after the object it points to may have ended
+211	assert.failed	lifetime	t.c	83	3	uses `i` after the object it points to may have ended
+212	call.precondition	internal	t.c	84	3	internal check: Silicon's own check of the precondition of `both`
+214	assert.failed	internal	t.c	87	3	returns without owning the whole allocation `f` points to, which its contract promises
+215	assert.failed	permission	t.c	87	3	returns without owning the whole allocation `f` points to, which its contract promises
+216	assert.failed	permission	t.c	87	3	returns without owning the whole allocation `f` points to, which its contract promises
+217	assert.failed	internal	t.c	87	3	the liveness cell of a block is at slot -2
+218	assert.failed	internal	t.c	87	3	the lengths of a block
+219	assert.failed	permission	t.c	87	3	returns without owning the whole allocation `f` points to, which its contract promises
+220	assert.failed	uninitialized	t.c	87	3	returns `f->items` without a value, but its contract promises the whole allocation with its contents
+221	assert.failed	internal	t.c	87	3	the range of the value under its flag
+222	assert.failed	permission	t.c	87	3	returns without owning the whole allocation `f` points to, which its contract promises
+223	assert.failed	uninitialized	t.c	87	3	returns `f->id` without a value, but its contract promises the whole allocation with its contents
+224	assert.failed	internal	t.c	87	3	the range of the value under its flag
+226	fold.failed	internal	t.c	87	3	internal check: Viper's own fold of the empty nodes that ends the nodes `f` owns
+228	assert.failed	permission	t.c	87	3	`caller` returns without holding the nodes `f->items` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+229	assert.failed	permission	t.c	87	3	`caller` returns, but this function does not hold the whole liveness cell of the allocation the nodes `f->items` owns points to
+230	fold.failed	internal	t.c	87	3	internal check: Viper's own fold of the nodes `f` owns
+233	assert.failed	internal	t.c	87	3	returns without owning the whole allocation `i` points to, which its contract promises
+234	assert.failed	permission	t.c	87	3	returns without owning the whole allocation `i` points to, which its contract promises
+235	assert.failed	permission	t.c	87	3	returns without owning the whole allocation `i` points to, which its contract promises
+236	assert.failed	internal	t.c	87	3	the liveness cell of a block is at slot -2
+237	assert.failed	internal	t.c	87	3	the lengths of a block
+238	assert.failed	permission	t.c	87	3	returns without owning the whole allocation `i` points to, which its contract promises
+239	assert.failed	uninitialized	t.c	87	3	returns `i->next` without a value, but its contract promises the whole allocation with its contents
+240	assert.failed	internal	t.c	87	3	the range of the value under its flag
+241	assert.failed	permission	t.c	87	3	returns without owning the whole allocation `i` points to, which its contract promises
+242	assert.failed	uninitialized	t.c	87	3	returns `i->sub` without a value, but its contract promises the whole allocation with its contents
+243	assert.failed	internal	t.c	87	3	the range of the value under its flag
+244	assert.failed	permission	t.c	87	3	returns without owning the whole allocation `i` points to, which its contract promises
+245	assert.failed	uninitialized	t.c	87	3	returns `i->size` without a value, but its contract promises the whole allocation with its contents
+246	assert.failed	internal	t.c	87	3	the range of the value under its flag
+248	fold.failed	internal	t.c	87	3	internal check: Viper's own fold of the empty nodes that ends the nodes `i` owns
+250	assert.failed	permission	t.c	87	3	`caller` returns without holding the nodes `i->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+251	assert.failed	permission	t.c	87	3	`caller` returns, but this function does not hold the whole liveness cell of the allocation the nodes `i->next` owns points to
+253	fold.failed	internal	t.c	87	3	internal check: Viper's own fold of the empty nodes that ends the nodes `i` owns
+255	assert.failed	permission	t.c	87	3	`caller` returns without holding the nodes `i->sub` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+256	assert.failed	permission	t.c	87	3	`caller` returns, but this function does not hold the whole liveness cell of the allocation the nodes `i->sub` owns points to
+257	fold.failed	internal	t.c	87	3	internal check: Viper's own fold of the nodes `i` owns
+259	assert.failed	permission	t.c	87	3	promises the nodes `f` owns on return, but this function does not hold it	t.c:78:this is the postcondition
+260	assert.failed	permission	t.c	87	3	promises the nodes `f` owns on return, but this function does not hold the whole liveness cell of its allocation	t.c:78:this is the postcondition
+261	assert.failed	permission	t.c	87	3	promises the nodes `i` owns on return, but this function does not hold it	t.c:81:this is the postcondition
+262	assert.failed	permission	t.c	87	3	promises the nodes `i` owns on return, but this function does not hold the whole liveness cell of its allocation	t.c:81:this is the postcondition
+263	assert.failed	permission	t.c	87	3	promises the nodes `f` owns and the nodes `i` owns on return, but they may be for the same object	t.c:81:this is the postcondition
+265	assert.failed	leak	t.c	87	3	`caller` may return while it still owns an allocation that its `ensures` does not hand back
+266	assert.failed	leak	t.c	87	3	`caller` may return while it still owns nodes of `struct folder`, which its `ensures` does not hand back
+267	assert.failed	leak	t.c	87	3	`caller` may return while it still owns nodes of `struct item`, which its `ensures` does not hand back
+272	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `free (well-formedness)`
+280	not.wellformed	internal	t.c	30	3	internal check: well-formedness of the contract of `free (well-formedness)`
+288	not.wellformed	internal	t.c	40	3	internal check: well-formedness of the contract of `malloc (well-formedness)`
+296	not.wellformed	internal	t.c	50	3	internal check: well-formedness of the contract of `both (well-formedness)`
+297	not.wellformed	internal	t.c	50	3	internal check: well-formedness of the contract of `both (well-formedness)`
+305	not.wellformed	internal	t.c	67	3	internal check: well-formedness of the contract of `caller (well-formedness)`
+306	not.wellformed	internal	t.c	67	3	internal check: well-formedness of the contract of `caller (well-formedness)`

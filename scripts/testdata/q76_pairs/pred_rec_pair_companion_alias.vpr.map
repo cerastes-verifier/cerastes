@@ -1,0 +1,170 @@
+38	not.wellformed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	21	14	internal check: well-formedness of the contract of `nodes_nil`
+38	postcondition.violated	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	21	14	internal check: Silicon's own check of the postcondition of `nodes_nil`
+39	not.wellformed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	22	5	internal check: well-formedness of the contract of `nodes_nil`
+39	postcondition.violated	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	22	5	internal check: Silicon's own check of the postcondition of `nodes_nil`
+42	assert.failed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	24	3	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+43	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	24	3	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+44	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	24	3	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+45	assert.failed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	24	3	the liveness cell of a block is at slot -2
+46	assert.failed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	24	3	the lengths of a block
+47	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	24	3	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+48	assert.failed	uninitialized	tests/memory/negative/pred_rec_pair_companion_alias.c	24	3	folds `nodes(NULL)`, which needs `NULL->next` to have a value; it may not have one here
+49	assert.failed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	24	3	the range of the value under its flag
+50	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	24	3	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+51	assert.failed	uninitialized	tests/memory/negative/pred_rec_pair_companion_alias.c	24	3	folds `nodes(NULL)`, which needs `NULL->value` to have a value; it may not have one here
+52	assert.failed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	24	3	the range of the value under its flag
+53	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	24	3	folds `nodes(NULL)` without holding `nodes(NULL->next)`
+54	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	24	3	folds `nodes(NULL)`, which needs `nodes(NULL->next)`, but this function does not hold the whole liveness cell of its allocation
+55	fold.failed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	24	3	internal check: Viper's own fold of `nodes(NULL)`
+57	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	25	3	returns a pointer, which may point outside the structures this function holds
+58	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	25	3	promises `nodes(r)` on return, but this function does not hold it	tests/memory/negative/pred_rec_pair_companion_alias.c:22:this is the postcondition
+59	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	25	3	promises `nodes(r)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/negative/pred_rec_pair_companion_alias.c:22:this is the postcondition
+60	assert.failed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	25	3	internal check: the pointer a function returns is well-formed
+61	assert.failed	postcondition	tests/memory/negative/pred_rec_pair_companion_alias.c	25	3	the postcondition of `nodes_nil` may not hold	tests/memory/negative/pred_rec_pair_companion_alias.c:22:this is the postcondition
+63	assert.failed	missing-return	tests/memory/negative/pred_rec_pair_companion_alias.c	26	1	control may reach the end of `nodes_nil` without returning a value
+65	assert.failed	leak	tests/memory/negative/pred_rec_pair_companion_alias.c	26	1	`nodes_nil` may return while it still owns an allocation that its `ensures` does not hand back
+66	assert.failed	leak	tests/memory/negative/pred_rec_pair_companion_alias.c	26	1	`nodes_nil` may return while it still holds a second `nodes` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)
+67	assert.failed	leak	tests/memory/negative/pred_rec_pair_companion_alias.c	26	1	`nodes_nil` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+72	not.wellformed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	28	14	internal check: well-formedness of the contract of `nodes_cons`
+73	not.wellformed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	28	14	internal check: well-formedness of the contract of `nodes_cons`
+74	not.wellformed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	29	5	internal check: well-formedness of the contract of `nodes_cons`
+75	not.wellformed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	28	14	internal check: well-formedness of the contract of `nodes_cons`
+75	postcondition.violated	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	28	14	internal check: Silicon's own check of the postcondition of `nodes_cons`
+76	not.wellformed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	30	5	internal check: well-formedness of the contract of `nodes_cons`
+76	postcondition.violated	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	30	5	internal check: Silicon's own check of the postcondition of `nodes_cons`
+87	call.precondition	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	32	41	internal check: Silicon's own check of the precondition of `malloc`
+88	assert.failed	lifetime	tests/memory/negative/pred_rec_pair_companion_alias.c	32	41	uses the pointer after the object it points to may have ended
+90	assert.failed	lifetime	tests/memory/negative/pred_rec_pair_companion_alias.c	33	7	uses `n` after the object it points to may have ended
+92	call.precondition	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	34	10	internal check: Silicon's own check of the precondition of `abort`
+94	assert.failed	null-dereference	tests/memory/negative/pred_rec_pair_companion_alias.c	36	11	dereferences `n`, which may be null
+95	assert.failed	lifetime	tests/memory/negative/pred_rec_pair_companion_alias.c	36	13	uses `rest` after the object it points to may have ended
+97	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	36	11	writes `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+100	assert.failed	null-dereference	tests/memory/negative/pred_rec_pair_companion_alias.c	37	12	dereferences `n`, which may be null
+102	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	37	12	writes `n->value` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+105	assert.failed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	38	3	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+106	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	38	3	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+107	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	38	3	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+108	assert.failed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	38	3	the liveness cell of a block is at slot -2
+109	assert.failed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	38	3	the lengths of a block
+110	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	38	3	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+111	assert.failed	uninitialized	tests/memory/negative/pred_rec_pair_companion_alias.c	38	3	folds `nodes(n)`, which needs `n->next` to have a value; it may not have one here
+112	assert.failed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	38	3	the range of the value under its flag
+113	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	38	3	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+114	assert.failed	uninitialized	tests/memory/negative/pred_rec_pair_companion_alias.c	38	3	folds `nodes(n)`, which needs `n->value` to have a value; it may not have one here
+115	assert.failed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	38	3	the range of the value under its flag
+116	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	38	3	folds `nodes(n)` without holding `nodes(n->next)`
+117	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	38	3	folds `nodes(n)`, which needs `nodes(n->next)`, but this function does not hold the whole liveness cell of its allocation
+118	fold.failed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	38	3	internal check: Viper's own fold of `nodes(n)`
+119	assert.failed	lifetime	tests/memory/negative/pred_rec_pair_companion_alias.c	39	10	uses `n` after the object it points to may have ended
+121	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	39	3	returns `n`, which may point outside the structures this function holds
+122	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	39	3	promises `nodes(r)` on return, but this function does not hold it	tests/memory/negative/pred_rec_pair_companion_alias.c:30:this is the postcondition
+123	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	39	3	promises `nodes(r)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/negative/pred_rec_pair_companion_alias.c:30:this is the postcondition
+124	assert.failed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	39	3	internal check: the pointer a function returns is well-formed
+125	assert.failed	postcondition	tests/memory/negative/pred_rec_pair_companion_alias.c	39	3	the postcondition of `nodes_cons` may not hold	tests/memory/negative/pred_rec_pair_companion_alias.c:30:this is the postcondition
+127	assert.failed	missing-return	tests/memory/negative/pred_rec_pair_companion_alias.c	40	1	control may reach the end of `nodes_cons` without returning a value
+129	assert.failed	leak	tests/memory/negative/pred_rec_pair_companion_alias.c	40	1	`nodes_cons` may return while it still owns an allocation that its `ensures` does not hand back
+130	assert.failed	leak	tests/memory/negative/pred_rec_pair_companion_alias.c	40	1	`nodes_cons` may return while it still holds a second `nodes` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)
+131	assert.failed	leak	tests/memory/negative/pred_rec_pair_companion_alias.c	40	1	`nodes_cons` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+136	not.wellformed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	42	6	internal check: well-formedness of the contract of `nodes_pair`
+137	not.wellformed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	42	6	internal check: well-formedness of the contract of `nodes_pair`
+138	not.wellformed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	43	5	internal check: well-formedness of the contract of `nodes_pair`
+139	not.wellformed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	44	5	internal check: well-formedness of the contract of `nodes_pair`
+139	postcondition.violated	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	44	5	internal check: Silicon's own check of the postcondition of `nodes_pair`
+146	assert.failed	lifetime	tests/memory/negative/pred_rec_pair_companion_alias.c	46	9	uses `a` after the object it points to may have ended
+147	assert.failed	lifetime	tests/memory/negative/pred_rec_pair_companion_alias.c	47	9	uses `b` after the object it points to may have ended
+148	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	48	1	promises `nodes(a)` on return, but this function does not hold it	tests/memory/negative/pred_rec_pair_companion_alias.c:44:this is the postcondition
+149	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	48	1	promises `nodes(a)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/negative/pred_rec_pair_companion_alias.c:44:this is the postcondition
+150	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	48	1	promises `nodes(a)` and `nodes(b)` on return, held once each (twice when both are for the same empty object), which this function does not hold	tests/memory/negative/pred_rec_pair_companion_alias.c:44:this is the postcondition
+151	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	48	1	promises `nodes(b)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/negative/pred_rec_pair_companion_alias.c:44:this is the postcondition
+153	assert.failed	leak	tests/memory/negative/pred_rec_pair_companion_alias.c	48	1	`nodes_pair` may return while it still owns an allocation that its `ensures` does not hand back
+154	assert.failed	leak	tests/memory/negative/pred_rec_pair_companion_alias.c	48	1	`nodes_pair` may return while it still holds more `nodes` over the same pointer than its `ensures` hands back (twice when its two instances are for the same pointer; an instance of a null pointer too: unfold it)
+155	assert.failed	leak	tests/memory/negative/pred_rec_pair_companion_alias.c	48	1	`nodes_pair` may return while it still holds more `nodes` over the same pointer than its `ensures` hands back (twice when its two instances are for the same pointer; an instance of a null pointer too: unfold it)
+156	assert.failed	leak	tests/memory/negative/pred_rec_pair_companion_alias.c	48	1	`nodes_pair` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+161	not.wellformed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	50	14	internal check: well-formedness of the contract of `nodes_companion`
+162	not.wellformed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	51	5	internal check: well-formedness of the contract of `nodes_companion`
+163	not.wellformed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	50	14	internal check: well-formedness of the contract of `nodes_companion`
+163	postcondition.violated	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	50	14	internal check: Silicon's own check of the postcondition of `nodes_companion`
+164	not.wellformed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	52	5	internal check: well-formedness of the contract of `nodes_companion`
+164	postcondition.violated	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	52	5	internal check: Silicon's own check of the postcondition of `nodes_companion`
+173	assert.failed	lifetime	tests/memory/negative/pred_rec_pair_companion_alias.c	54	9	uses `a` after the object it points to may have ended
+174	call.precondition	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	55	29	internal check: Silicon's own check of the precondition of `nodes_nil`
+175	assert.failed	lifetime	tests/memory/negative/pred_rec_pair_companion_alias.c	55	29	uses the pointer after the object it points to may have ended
+177	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	56	30	passes `e`, which may point outside the structures this function holds
+178	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	56	30	calls `nodes_cons`, which needs `nodes(e)`, which this function does not hold
+179	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	56	30	calls `nodes_cons`, which needs `nodes(e)`, but this function does not hold the whole liveness cell of its allocation
+180	assert.failed	lifetime	tests/memory/negative/pred_rec_pair_companion_alias.c	56	31	uses `e` after the object it points to may have ended
+181	call.precondition	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	56	30	internal check: Silicon's own check of the precondition of `nodes_cons`
+183	assert.failed	lifetime	tests/memory/negative/pred_rec_pair_companion_alias.c	56	30	uses the pointer after the object it points to may have ended
+185	assert.failed	lifetime	tests/memory/negative/pred_rec_pair_companion_alias.c	57	10	uses `a` after the object it points to may have ended
+187	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	57	3	returns `a`, which may point outside the structures this function holds
+188	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	57	3	promises `nodes(a)` on return, but this function does not hold it	tests/memory/negative/pred_rec_pair_companion_alias.c:52:this is the postcondition
+189	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	57	3	promises `nodes(a)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/negative/pred_rec_pair_companion_alias.c:52:this is the postcondition
+190	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	57	3	promises `nodes(a)` and `nodes(r)` on return, held once each (twice when both are for the same empty object), which this function does not hold	tests/memory/negative/pred_rec_pair_companion_alias.c:52:this is the postcondition
+191	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	57	3	promises `nodes(r)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/negative/pred_rec_pair_companion_alias.c:52:this is the postcondition
+192	assert.failed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	57	3	internal check: the pointer a function returns is well-formed
+194	assert.failed	missing-return	tests/memory/negative/pred_rec_pair_companion_alias.c	58	1	control may reach the end of `nodes_companion` without returning a value
+196	assert.failed	leak	tests/memory/negative/pred_rec_pair_companion_alias.c	58	1	`nodes_companion` may return while it still owns an allocation that its `ensures` does not hand back
+197	assert.failed	leak	tests/memory/negative/pred_rec_pair_companion_alias.c	58	1	`nodes_companion` may return while it still holds more `nodes` over the same pointer than its `ensures` hands back (twice when its two instances are for the same pointer; an instance of a null pointer too: unfold it)
+198	assert.failed	leak	tests/memory/negative/pred_rec_pair_companion_alias.c	58	1	`nodes_companion` may return while it still holds more `nodes` over the same pointer than its `ensures` hands back (twice when its two instances are for the same pointer; an instance of a null pointer too: unfold it)
+199	assert.failed	leak	tests/memory/negative/pred_rec_pair_companion_alias.c	58	1	`nodes_companion` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+204	not.wellformed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	60	14	internal check: well-formedness of the contract of `nodes_pair_mixed`
+204	postcondition.violated	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	60	14	internal check: Silicon's own check of the postcondition of `nodes_pair_mixed`
+205	not.wellformed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	61	5	internal check: well-formedness of the contract of `nodes_pair_mixed`
+205	postcondition.violated	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	61	5	internal check: Silicon's own check of the postcondition of `nodes_pair_mixed`
+214	call.precondition	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	63	29	internal check: Silicon's own check of the precondition of `nodes_nil`
+215	assert.failed	lifetime	tests/memory/negative/pred_rec_pair_companion_alias.c	63	29	uses the pointer after the object it points to may have ended
+217	call.precondition	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	64	29	internal check: Silicon's own check of the precondition of `nodes_nil`
+218	assert.failed	lifetime	tests/memory/negative/pred_rec_pair_companion_alias.c	64	29	uses the pointer after the object it points to may have ended
+220	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	65	30	passes `e`, which may point outside the structures this function holds
+221	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	65	30	calls `nodes_cons`, which needs `nodes(e)`, which this function does not hold
+222	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	65	30	calls `nodes_cons`, which needs `nodes(e)`, but this function does not hold the whole liveness cell of its allocation
+223	assert.failed	lifetime	tests/memory/negative/pred_rec_pair_companion_alias.c	65	31	uses `e` after the object it points to may have ended
+224	call.precondition	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	65	30	internal check: Silicon's own check of the precondition of `nodes_cons`
+226	assert.failed	lifetime	tests/memory/negative/pred_rec_pair_companion_alias.c	65	30	uses the pointer after the object it points to may have ended
+228	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	66	13	passes `a`, which may point outside the structures this function holds
+229	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	66	13	passes `b`, which may point outside the structures this function holds
+230	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	66	13	calls `nodes_pair`, which needs `nodes(a)`, which this function does not hold
+231	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	66	13	calls `nodes_pair`, which needs `nodes(a)`, but this function does not hold the whole liveness cell of its allocation
+232	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	66	13	calls `nodes_pair`, which needs `nodes(a)` and `nodes(b)`, held once each (twice when both are for the same empty object), which this function does not hold
+233	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	66	13	calls `nodes_pair`, which needs `nodes(b)`, but this function does not hold the whole liveness cell of its allocation
+234	assert.failed	lifetime	tests/memory/negative/pred_rec_pair_companion_alias.c	66	14	uses `a` after the object it points to may have ended
+235	assert.failed	lifetime	tests/memory/negative/pred_rec_pair_companion_alias.c	66	17	uses `b` after the object it points to may have ended
+236	assert.failed	precondition	tests/memory/negative/pred_rec_pair_companion_alias.c	66	13	the precondition of `nodes_pair` may not hold	tests/memory/negative/pred_rec_pair_companion_alias.c:43:this is the requirement of `nodes_pair`
+237	call.precondition	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	66	13	internal check: Silicon's own check of the precondition of `nodes_pair`
+238	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	67	13	passes `b`, which may point outside the structures this function holds
+239	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	67	13	passes `a`, which may point outside the structures this function holds
+240	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	67	13	calls `nodes_pair`, which needs `nodes(b)`, which this function does not hold
+241	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	67	13	calls `nodes_pair`, which needs `nodes(b)`, but this function does not hold the whole liveness cell of its allocation
+242	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	67	13	calls `nodes_pair`, which needs `nodes(b)` and `nodes(a)`, held once each (twice when both are for the same empty object), which this function does not hold
+243	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	67	13	calls `nodes_pair`, which needs `nodes(a)`, but this function does not hold the whole liveness cell of its allocation
+244	assert.failed	lifetime	tests/memory/negative/pred_rec_pair_companion_alias.c	67	14	uses `b` after the object it points to may have ended
+245	assert.failed	lifetime	tests/memory/negative/pred_rec_pair_companion_alias.c	67	17	uses `a` after the object it points to may have ended
+246	assert.failed	precondition	tests/memory/negative/pred_rec_pair_companion_alias.c	67	13	the precondition of `nodes_pair` may not hold	tests/memory/negative/pred_rec_pair_companion_alias.c:43:this is the requirement of `nodes_pair`
+247	call.precondition	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	67	13	internal check: Silicon's own check of the precondition of `nodes_pair`
+248	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	68	3	unfolds `nodes(a)`, which this function does not hold
+249	unfold.failed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	68	3	internal check: Viper's own unfold of `nodes(a)`
+250	assert.failed	lifetime	tests/memory/negative/pred_rec_pair_companion_alias.c	69	10	uses `b` after the object it points to may have ended
+252	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	69	3	returns `b`, which may point outside the structures this function holds
+253	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	69	3	promises `nodes(r)` on return, but this function does not hold it	tests/memory/negative/pred_rec_pair_companion_alias.c:61:this is the postcondition
+254	assert.failed	permission	tests/memory/negative/pred_rec_pair_companion_alias.c	69	3	promises `nodes(r)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/negative/pred_rec_pair_companion_alias.c:61:this is the postcondition
+255	assert.failed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	69	3	internal check: the pointer a function returns is well-formed
+257	assert.failed	missing-return	tests/memory/negative/pred_rec_pair_companion_alias.c	70	1	control may reach the end of `nodes_pair_mixed` without returning a value
+259	assert.failed	leak	tests/memory/negative/pred_rec_pair_companion_alias.c	70	1	`nodes_pair_mixed` may return while it still owns an allocation that its `ensures` does not hand back
+260	assert.failed	leak	tests/memory/negative/pred_rec_pair_companion_alias.c	70	1	`nodes_pair_mixed` may return while it still holds a second `nodes` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)
+261	assert.failed	leak	tests/memory/negative/pred_rec_pair_companion_alias.c	70	1	`nodes_pair_mixed` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+267	not.wellformed	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.7/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+267	postcondition.violated	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.7/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+268	not.wellformed	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.7/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+268	postcondition.violated	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.7/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+274	not.wellformed	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.7/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
+274	postcondition.violated	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.7/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
+279	not.wellformed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	21	14	internal check: well-formedness of the contract of `nodes_nil (well-formedness)`
+287	not.wellformed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	28	14	internal check: well-formedness of the contract of `nodes_cons (well-formedness)`
+288	not.wellformed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	28	14	internal check: well-formedness of the contract of `nodes_cons (well-formedness)`
+289	not.wellformed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	28	14	internal check: well-formedness of the contract of `nodes_cons (well-formedness)`
+297	not.wellformed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	42	6	internal check: well-formedness of the contract of `nodes_pair (well-formedness)`
+298	not.wellformed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	42	6	internal check: well-formedness of the contract of `nodes_pair (well-formedness)`
+306	not.wellformed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	50	14	internal check: well-formedness of the contract of `nodes_companion (well-formedness)`
+307	not.wellformed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	50	14	internal check: well-formedness of the contract of `nodes_companion (well-formedness)`
+315	not.wellformed	internal	tests/memory/negative/pred_rec_pair_companion_alias.c	60	14	internal check: well-formedness of the contract of `nodes_pair_mixed (well-formedness)`
+323	not.wellformed	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.7/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`

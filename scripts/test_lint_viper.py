@@ -25,6 +25,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import lint_mutate as lm  # noqa: E402
 import lint_viper as lv  # noqa: E402
 import run_tests as rt  # noqa: E402
 
@@ -1194,6 +1195,213 @@ class PoolTests(unittest.TestCase):
         with mock.patch.object(lv, "lint_files", lambda files, tokens, tokens_error, jobs: seen.append((len(files), jobs)) or [[] for _ in files]):
             status, _, _ = self.run_lint("--jobs", "6", self.dir)
         self.assertEqual((status, [s for s in seen if s[0]]), (0, [(5, 6)]))
+
+
+class InstanceListTests(unittest.TestCase):
+    """Record 0076 item 22 (M4.7 Part L), `lint_instance_lists`, over `testdata/q76_pairs/` (the VIR self-test's cases of a clause list with two or more instances, as emitted): the rows at a
+    call, at a return (a landing among them) and at a function's end are exactly the encoder's; each test changes one thing."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "q76_pairs"
+    COUNTED = "assert ((p_a__0 != p_b__1) || (p_a__0 == null)) && (perm(P_nodes__0(p_b__1)) >= ((p_a__0 == p_b__1) ? (2 * write) : write))"
+    WEAK = "assert (p_a__0 != p_b__1) || (p_a__0 == null)"
+
+    def load(self, name):
+        return (self.DATA / f"{name}.vpr").read_text().split("\n"), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def lint(self, lines, map_text):
+        with mock.patch.object(lv, "TOKEN_CHECK", False):
+            return lv.lint_vpr("\n".join(lines), map_text, "t.vpr", "t.vpr.map")
+
+    def at(self, lines, text, nth=0):
+        """The index of the `nth` line that reads `text`."""
+        return [i for i, line in enumerate(lines) if line.strip() == text][nth]
+
+    def refused(self, name, old, new, nth=0, word="record 0076 item 22"):
+        lines, map_text = self.load(name)
+        i = self.at(lines, old, nth)
+        lines[i] = lines[i].replace(old, new)
+        found = self.lint(lines, map_text)
+        self.assertTrue(any(word in x for x in found), (name, old, new, found))
+        return found
+
+    def test_the_fixtures_are_clean(self):
+        names = sorted(f.stem for f in self.DATA.glob("*.vpr"))
+        self.assertGreaterEqual(len(names), 10)
+        for name in names:
+            with self.subTest(name=name):
+                self.assertEqual(self.lint(*self.load(name)), [])
+
+    def test_the_counted_row_has_one_form(self):
+        c = self.COUNTED
+        for new in (c.replace("? (2 * write) : write", "? write : (2 * write)"), c.replace(">= ((", "> (("), c.replace("? (2 * write) : write", "? write : write"),
+                    c.replace("((p_a__0 != p_b__1) || (p_a__0 == null))", "(p_a__0 != p_b__1)"), c.replace("((p_a__0 != p_b__1) || (p_a__0 == null))", "((p_a__0 != p_b__1) || (p_b__1 == null))"),
+                    "assert perm(P_nodes__0(p_b__1)) >= write", "assert p_a__0 != p_b__1", "assert (p_a__0 != p_b__1) || (p_a__0 == null)"):
+            with self.subTest(new=new):
+                self.refused("pair22_same_pointer", c, new)
+
+    def test_no_row_of_another_form_stands_beside_the_block(self):
+        lines, map_text = self.load("pair22_same_pointer")
+        i = self.at(lines, self.COUNTED)
+        for row in ("assert p_a__0 != p_b__1", "assert p_b__1 != p_a__0", "assert (p_a__0 != p_b__1) || (p_a__0 == null)", "assert perm(P_nodes__0(p_b__1)) >= write"):
+            with self.subTest(row=row):
+                changed, changed_map = lm.apply(lines, map_text, lm.Mutant("x", i + 1, "x", inserts=[(i + 2, "  " + row, i + 1)]))
+                found = self.lint(changed.split("\n"), changed_map)
+                self.assertTrue(any("beside the rows of the instances" in x for x in found), (row, found))
+
+    def test_the_weak_row_is_only_for_two_predicates(self):
+        for new in ("assert p_a__0 != p_b__1", "assert (p_a__0 == null) || (p_a__0 != p_b__1)"):
+            with self.subTest(new=new):
+                self.refused("pair22_two_predicates_same_pointer", self.WEAK, new)
+        # three instances, a predicate without the null test and node predicates keep their strict rows
+        self.refused("pair22_three_strict", "assert null != null", "assert (null != null) || (null == null)")
+        self.refused("pair22_non_nullable_strict", "assert p_s__0 != p_t__1", "assert (p_s__0 != p_t__1) || (p_s__0 == null)")
+        lines, _map = self.load("partc_pair_two_instances_one_clause_list")
+        row = next(line.strip() for line in lines if re.fullmatch(r"\s*assert \([a-z_0-9]+ == null\) \|\| \([a-z_0-9]+ != [a-z_0-9]+\)", line))
+        x, y = re.fullmatch(r"assert \((\w+) == null\) \|\| \(\w+ != (\w+)\)", row).groups()
+        for new in (f"assert ({x} != {y}) || ({x} == null)", f"assert {x} != {y}"):
+            with self.subTest(new=new):
+                self.refused("partc_pair_two_instances_one_clause_list", row, new)
+
+    def test_a_row_of_the_block_cannot_be_dropped(self):
+        for name in ("pair22_same_pointer", "pair22_two_predicates_same_pointer", "pair22_cross_separation", "partc_pair_two_instances_one_clause_list"):
+            lines, map_text = self.load(name)
+            mutants = [m for m in lm.generate(lines, frozenset({"pair-row-dropped"}), "contracts", map_text)]
+            self.assertGreaterEqual(len(mutants), 5, name)
+            for m in mutants:
+                with self.subTest(name=name, line=m.line):
+                    self.assertTrue(self.lint(*[x.split("\n") if i == 0 else x for i, x in enumerate(lm.apply(lines, map_text, m))]))
+
+    def test_the_counted_row_stands_nowhere_else(self):
+        lines, map_text = self.load("pair22_two_predicates_same_pointer")
+        self.refused("pair22_two_predicates_same_pointer", "assert perm(P_marks__4(p_b__1)) >= write",
+                     "assert ((p_a__0 != p_b__1) || (p_a__0 == null)) && (perm(P_marks__4(p_b__1)) >= ((p_a__0 == p_b__1) ? (2 * write) : write))", word="record 007")
+
+    def test_the_separation_rows_of_two_places(self):
+        first = "assert (p_a__0.v_ptr_struct_0_node != null) ==> (lvloc(block_of(p_a__0.v_ptr_struct_0_node)) != lvloc(block_of(p_a__0)))"
+        cross = "assert (p_b__1.v_ptr_struct_0_node != null) ==> (lvloc(block_of(p_b__1.v_ptr_struct_0_node)) != lvloc(block_of(p_a__0)))"
+        for old, new in ((cross, first), (first, cross), (cross, cross.replace("lvloc(block_of(p_a__0))", "lvloc(block_of(p_b__1))")),
+                         (cross, "assert true")):
+            with self.subTest(old=old, new=new):
+                self.refused("pair22_cross_separation", old, new)
+
+    def test_the_counted_leak_bound(self):
+        row = "assert perm(P_nodes__0(p_a__0)) <= ((p_a__0 == p_b__1) ? (2 * write) : write)"
+        for new in (row.replace("? (2 * write) : write", "? write : (2 * write)"), row.replace(" <= ((", " < (("), "assert perm(P_nodes__0(p_a__0)) <= write",
+                    row.replace("? (2 * write) : write", "? (2 * write) : (2 * write)"), "assert true"):
+            with self.subTest(new=new):
+                self.refused("pair22_same_pointer", row, new)
+        # and it stands only for two instances of one predicate
+        self.refused("pair22_two_predicates_same_pointer", "assert perm(P_nodes__0(p_a__0)) <= write",
+                     "assert perm(P_nodes__0(p_a__0)) <= ((p_a__0 == p_b__1) ? (2 * write) : write)", word="record 0074 item 10")
+
+    def test_the_map_of_the_block(self):
+        lines, map_text = self.load("pair22_same_pointer")
+        n = self.at(lines, self.COUNTED) + 1
+        for field, value, word in ((2, "internal", "category `permission`"), (6, "this function does not hold it", "record 0076 item 22")):
+            entries = [e.split("\t") for e in map_text.split("\n") if e.strip()]
+            for e in entries:
+                if e[0] == str(n):
+                    e[field] = value
+            found = self.lint(lines, "\n".join("\t".join(e) for e in entries) + "\n")
+            self.assertTrue(any(word in x for x in found), (field, found))
+
+    def test_the_plain_instance_beside_a_place_is_not_over_the_places_pointer(self):
+        # Re-read L2 item 1: `owns(*a)` holds the liveness of `a`'s block, which an instance over `a` itself asks for again, so the list holds in no state and the body verifies vacuously
+        for argument in ("p_a__0", "nowhere__0"):
+            lines, map_text = self.load("pair22_place_getter")
+            i = next(n for n, line in enumerate(lines) if line.strip().startswith("requires ") and "acc(P_nodes__0(p_m__1), write)" in line)
+            lines[i] = lines[i].replace("p_m__1", argument)
+            with self.subTest(argument=argument):
+                found = self.lint(lines, map_text)
+                self.assertTrue(any("whose argument is not `null`" in x for x in found), found)
+
+    def test_the_category_of_the_counted_leak_row(self):
+        # Re-read L2 item 2
+        lines, map_text = self.load("pair22_two_nulls")
+        rows = [i + 1 for i, line in enumerate(lines) if ") <= ((" in line]
+        self.assertEqual(len(rows), 2)
+        for n in rows:
+            for field, value in ((2, "internal"), (2, "permission"), (1, "exhale.failed")):
+                entries = [e.split("\t") for e in map_text.split("\n") if e.strip()]
+                for e in entries:
+                    if e[0] == str(n):
+                        e[field] = value
+                with self.subTest(line=n, value=value):
+                    found = self.lint(lines, "\n".join("\t".join(e) for e in entries) + "\n")
+                    self.assertTrue(any(f"t.vpr:{n}: " in x and "with the category `leak`" in x for x in found), found)
+
+    def test_the_values_of_two_places_take_two_ghosts(self):
+        # Re-read L2 item 3: one ghost for both values turns the row `h0 == h1` of a wrong guard into `h0 == h0`, which holds always
+        lines, map_text = self.load("pred_pair_swap")
+        changed = 0
+        for i, line in enumerate(lines):
+            head, arrow, conclusion = line.rpartition(" ==> ")
+            if line.strip().startswith("assert ") and " || (hv_" in conclusion:
+                lines[i] = head + arrow + re.sub(r"hv_[0-9]", "hv_0", conclusion)
+                changed += 1
+        self.assertEqual(changed, 4)
+        found = self.lint(lines, map_text)
+        self.assertTrue(any("has no row `prior ==>" in x for x in found), found)
+
+    def test_a_branch_with_an_elseif_is_no_empty_lend(self):
+        # Re-read L2 note 5: the walk back to the cell's row passes `if (c) { }` alone
+        for text, refused in (("if (true) { }", False), ("if (true) { label apart } elseif (true) { }", True)):
+            lines, map_text = self.load("pair22_places")
+            i = next(n for n, line in enumerate(lines) if line.strip().startswith("assert (") and "lvloc(block_of(" in line and ") != lvloc(block_of(" in line)
+            changed, changed_map = lm.apply(lines, map_text, lm.Mutant("x", i + 1, "x", inserts=[(i, "  " + text, 0)]))
+            with self.subTest(text=text):
+                found = self.lint(changed.split("\n"), changed_map)
+                self.assertEqual(any("does not stand before the separation rows" in x for x in found), refused, found)
+
+    def test_what_the_rows_are_about_cannot_be_renamed(self):
+        # Audit L 1 and 6: a change made everywhere a value is named leaves rows that agree with each other, so the shape and the clause must say what they are about
+        for cls, name, word in (("pair-call-cell", "pair22_cross_separation", "the cell argument of the call"), ("pair-call-argument", "pair22_two_nulls", "of an instance of `P_nodes__0` is a formal"),
+                                ("pair-call-argument", "pair22_same_pointer", "of an instance of `P_nodes__0` is a formal"), ("pair-result-term", "pred_rec_pair_companion_alias", "record 0076 item 22")):
+            lines, map_text = self.load(name)
+            mutants = lm.generate(lines, frozenset({cls}), "contracts", map_text)
+            self.assertTrue(mutants, (cls, name))
+            for m in mutants:
+                with self.subTest(cls=cls, name=name, line=m.line, edits=len(m.edits)):
+                    mt, mm = lm.apply(lines, map_text, m)
+                    found = self.lint(mt.split("\n"), mm)
+                    self.assertTrue(any(word in x for x in found), (m.desc, found[:4]))
+
+    def test_the_lists_of_two_places(self):
+        lines, map_text = self.load("pair22_cross_separation")
+        i = next(i for i, line in enumerate(lines) if line.startswith("method f_both__7("))
+        r, e = (next(k for k in range(i, len(lines)) if lines[k].strip().startswith(kw)) for kw in ("requires (((", "ensures (((("))
+        unit = "acc(P_nodes__0(p_b__1.v_ptr_struct_0_node), write)"
+        for k, new, word in ((r, f"({unit} && {unit})", "holds a second instance over the place"), (e, "true", "do not name the same places")):
+            changed = list(lines)
+            changed[k] = changed[k].replace(unit, new, 1)
+            self.assertNotEqual(changed[k], lines[k])
+            found = self.lint(changed, map_text)
+            self.assertTrue(any(word in x for x in found), (word, found[:6]))
+
+    def test_the_guard_of_an_application_beside_a_place(self):
+        values = {"p_a__0.v_ptr_struct_0_node"}
+        ghosts = {"hv_0_pre", "hv_0_post"}
+        guard = lv.norm_viper("(p_a__0.v_ptr_struct_0_node == p_a__0.v_ptr_struct_0_node) || (p_a__0.v_ptr_struct_0_node == p_m__1)")
+        pattern = lv.ghosted_guard(guard, values, ghosts)
+        self.assertTrue(pattern.fullmatch(lv.norm_viper("(hv_0_pre == hv_0_pre) || (hv_0_pre == p_m__1)")))
+        for other in ("(hv_0_pre == hv_0_post) || (hv_0_pre == p_m__1)", "(hv_0_pre == hv_0_pre) || (hv_0_pre == p_a__0)", "hv_0_pre == hv_0_pre"):
+            self.assertIsNone(pattern.fullmatch(lv.norm_viper(other)), other)
+        self.assertIsNone(lv.ghosted_guard(lv.norm_viper("p_m__1 == p_m__1"), values, ghosts))
+        self.assertIsNone(lv.ghosted_guard(guard, values, set()))
+        # the definition check's row of such a guard cannot be dropped or be about another pointer
+        lines, map_text = self.load("pair22_place_getter")
+        rows = [i for i, line in enumerate(lines) if re.search(r"==> \(\(hv_0_(pre|post) == hv_0_(pre|post)\) \|\| \(hv_0_(pre|post) == p_m__1\)\)$", line)]
+        self.assertTrue(rows)
+        for i in rows:
+            changed = list(lines)
+            changed[i] = changed[i].replace("== p_m__1)", "== p_a__0)")
+            self.assertTrue(any("has no row" in x for x in self.lint(changed, map_text)), i)
+
+    def test_an_exemption_that_names_two_snapshots(self):
+        self.assertTrue(lv.exemption_names("x == e", "e"))
+        self.assertTrue(lv.exemption_names("(x == e) || (x == f)", "f"))
+        for ex in ("(x == e) || (x == e)", "(x == e) && (x == f)", "x == ee", "false"):
+            self.assertFalse(lv.exemption_names(ex, "e"), ex)
 
 
 class TerminationClauseTests(unittest.TestCase):

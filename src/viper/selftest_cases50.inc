@@ -333,16 +333,18 @@ void define_predicate_body_cases()
        {
            k.fail_only("permission", nodes_program(k, 2), 2U, 0U);
        });
-    lc("predbody_a3_pair_same_pointer", "swap2(c, c) with one nodes(c): the pair row `a != b` (permission) fails",
+    lc("predbody_a3_pair_same_pointer", "swap2(c, c) with one nodes(c): the counted row (permission) fails",
        [=](Kit& k)
        {
-           k.fail_only("permission", nodes_program(k, 3), 5U, 4U);
+           k.fail_only("permission", nodes_program(k, 3), 4U, 2U);
+           // `c` may be null: both conjuncts of the row fail, one error each at the one line
+           k.expects.back().repeat = 2U;
        });
     lc("predbody_a3_two_null_instances",
-       "swap2(a, b) with nodes(a) and nodes(b), no `a != b`: two null instances are feasible, the pair row (permission) fails (the pinned false alarm)",
+       "swap2(a, b) with nodes(a) and nodes(b), no `a != b`: the counted row lets two null instances through, and swap2's own clause `a != b` fails (record 0076 item 22)",
        [=](Kit& k)
        {
-           k.fail_only("permission", nodes_program(k, 4), 5U, 4U);
+           k.fail("precondition", nodes_program(k, 4));
        });
     lc("predbody_a3_leak_held_instance",
        "keep(n) holds nodes(n) and ends: the leak row of the predicate fails, with the text of a nullable predicate",
