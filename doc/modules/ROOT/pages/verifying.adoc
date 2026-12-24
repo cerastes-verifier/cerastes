@@ -1956,7 +1956,8 @@ include::example$verifying/enum_arithmetic_rejected.c[tag=source]
   read some of its forms differently, so a structure could have another layout than the one verified. And `#ident`: gcc copies its string into the
   assembler's text.
 * *Names and registers:* in your own files, a function or a variable whose name in the object file is one that the languages reserve for the compiler
-  (`+__name+`, `+_Name+`): it can be the function behind an operator (`+__divti3+`) or a `static` pass:[C++] function's own. A `register` variable with an
+  (`+__name+`, `+_Name+`): it can be the function behind an operator (`+__divti3+`) or a `static` pass:[C++] function's own. Nor may you define a function or a variable named as a function of the C library that a
+  compiler calls by itself, such as `memmove` or `strlen`: it may write a call of `memmove` for a loop that shifts an array, and would call yours. A `register` variable with an
   asm label (`+register int a __asm__("ebx")+`): two such variables share the register.
 
 A function with a body but no contract is verified against the default

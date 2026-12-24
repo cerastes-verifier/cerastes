@@ -34668,6 +34668,66 @@ private:
                 "`, a name that is reserved for the compiler (it begins with `__` or with `_` and a capital letter): the compiled code can use the symbol of that name for an operator or a `static` function (rename it; M8)");
     }
 
+    // Record 0076 item 8 (question 838): the names that gcc or clang may call where the program does not name them, for a loop, a copy or a comparison, or
+    // in place of another library call (`strcat` as `strlen` and `memcpy`, `malloc` and `memset` as `calloc`, `printf` as `puts`).  Such a call is bound to
+    // the program's own definition of the name, so it would run that code.  Names, never a prefix: `strategy` and `memoize` are the program's own.
+    static bool compiler_may_call(const char* n)
+    {
+        static constexpr std::string_view names[] {
+            // <string.h>, with the GNU and BSD names and those of Apple's targets
+            "bcmp", "bcopy", "bzero", "memccpy", "memchr", "memcmp", "memcpy", "memmove", "mempcpy", "memrchr",
+            "memset", "memset_explicit", "memset_pattern16", "memset_pattern4", "memset_pattern8", "rawmemchr",
+            "stpcpy", "stpncpy", "strcat", "strchr", "strcmp", "strcoll", "strcpy", "strcspn", "strdup", "strerror",
+            "strlen", "strncat", "strncmp", "strncpy", "strndup", "strnlen", "strpbrk", "strrchr", "strspn", "strstr",
+            "strtok", "strxfrm",
+            // <wchar.h>
+            "wcpcpy", "wcpncpy", "wcscat", "wcschr", "wcscmp", "wcscoll", "wcscpy", "wcscspn", "wcsftime", "wcslen",
+            "wcsncat", "wcsncmp", "wcsncpy", "wcspbrk", "wcsrchr", "wcsrtombs", "wcsspn", "wcsstr", "wcstod", "wcstof",
+            "wcstok", "wcstol", "wcstold", "wcstoll", "wcstoul", "wcstoull", "wcsxfrm", "wmemchr", "wmemcmp", "wmemcpy",
+            "wmemmove", "wmemset",
+            // <stdio.h> and <stdlib.h>
+            "abort", "calloc", "fputc", "fputc_unlocked", "fputs", "fputs_unlocked", "fwrite", "fwrite_unlocked",
+            "malloc", "putchar", "putchar_unlocked", "puts", "puts_unlocked"};
+        return n != nullptr && std::find(std::begin(names), std::end(names), std::string_view {n}) != std::end(names);
+    }
+
+    // A definition of such a name in a verified file, whose symbol is the name (`static` ones of C included: gcc and clang bind their own calls to them).
+    // A declaration without a body means the library's function.  A definition that check_reserved_library reports is not reported again (the caller).
+    void reject_compiler_called_definition(a_routine_ptr r)
+    {
+        const char* n {r->source_corresp.name};
+        if (!compiler_may_call(n) || !symbol_is_name(r))
+        {
+            return;
+        }
+        a_statement_ptr body {verified_body(r)};
+        if (body == nullptr || !written_by_program(body->position))
+        {
+            return;
+        }
+        reject_compiler_called_definition(n, "function", r->source_corresp.decl_position);
+    }
+
+    // The same for a variable.  `sc_extern` (il_def.h:417) is a declaration only: `extern int x = 1;` is a definition and has another storage class.
+    void reject_compiler_called_definition(a_variable_ptr v)
+    {
+        const char* n {v->source_corresp.name};
+        if (!compiler_may_call(n) || !symbol_is_name(v) || v->storage_class == sc_extern ||
+            !written_by_program(v->source_corresp.decl_position))
+        {
+            return;
+        }
+        reject_compiler_called_definition(n, "variable", v->source_corresp.decl_position);
+    }
+
+    void reject_compiler_called_definition(const char* n, const char* what, const a_source_position& at)
+    {
+        reject(
+            Diag::unsupported_declaration, at,
+            "a definition of the " + std::string(what) + " `" + n +
+                "`, a name of the C library that gcc or clang may call by itself (for a loop or a copy, or in place of another library call): the compiled code would use this definition (rename it; M8)");
+    }
+
     // Where a program wrote an attribute or a body: a placed position in a verified file that is not a library file.
     static bool written_by_program(const a_source_position& p)
     {
@@ -49621,6 +49681,7 @@ void Encoder::declaration_level_checks(const IlEntities& ents)
     {
         reject_asm_label_declaration(v);
         reject_reserved_name(v);
+        reject_compiler_called_definition(v);
     }
     for (a_variable_ptr v : ents.register_label_variables)
     {
@@ -49690,6 +49751,7 @@ void Encoder::run(const IlEntities& ents)
             }
             continue;
         }
+        reject_compiler_called_definition(r);
         lib_trust(r);
         if (reserved_rejected_.count(r) != 0U)
         {
