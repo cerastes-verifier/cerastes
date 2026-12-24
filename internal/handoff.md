@@ -1,9 +1,9 @@
-# Handoff after M4.7 session 6 (2026-12-24, UTC): the full check runs in parallel; question 738 and three holes of its kind are closed, a fourth (824, unsound) is session 7's first part; arguments beside a list and tables in callback types; two lists in one contract; next: M4.7 session 7 (a list built in a loop)
+# Handoff after M4.7 session 6 and S13 (2026-12-24, UTC): S13 is built, its full check is owed as the joint one with M4.7 and S17 (cerastes closes every node a function opened and opens a node reached through links), on the branch `s13`; M4.7: the full check runs in parallel; question 738 and three holes of its kind are closed, a fourth (824, unsound) is session 7's first part; arguments beside a list and tables in callback types; two lists in one contract; next: M4.7 session 7 (a list built in a loop)
 
 **Who reads this:** every session, all of it, after `CLAUDE.md`. It is kept short on purpose (owner, 2026-12-04: at most 250 lines; it holds the state, the next session's first steps, the owner's steps and the open owner
 questions). Everything else is in `internal/notes/` (`internal/notes/README.md` lists the files), `internal/questions.md` (every settled question) and in git. A session adds nothing here but its own state, steps and open questions.
 
-**This file is written on the branch `m4.7`** (which holds `main` as of `5c0ca056`) and reached `main` with it on 2026-12-24 (§2, step 1: the push). M5b's fork half is done (its session 3, 2026-12-24, documents of `main`); its pin move comes after M4.7's session 8 (§3).
+**This version is written on the branch `s13`** (which holds `main` as of `0becf236`); M4.7's session 7 writes its own on `m4.7`: whoever merges second keeps both sides' news. M5b's fork half is done (its session 3, 2026-12-24, documents of `main`); its pin move comes after M4.7's session 8 (§3).
 
 **What session 6 gives a user:**
 - **A wrong verification closed** (738, unsound; and 821, 823, 827, found beside it): a `static` local that this file hands out is refused where a function of another file could return it as something else. The way out is a file-scope variable. One neighbour is closed in session 7: 824 (§5).
@@ -12,7 +12,7 @@ questions). Everything else is in `internal/notes/` (`internal/notes/README.md` 
 - **Two lists in one contract,** each by value or by reference (`append(&a, &b)`, `swap(&a, &b)`); both may be empty. Over places both are of one predicate.
 - **For developers:** `scripts/run_selftests.py` in place of the twelve self-test lines of `check.sh`; the Viper lint in a pool; the times: §1.
 
-**S13 is planned (2026-12-24) and runs beside M4.7's sessions 7 and 8,** in the worktree `.claude/worktrees/s13`: §2 step 3, §3 "S13". **S17 is planned too** (2026-12-24) and can run at any time: §2 step 3, §3 "S17".
+**S13 is built (2026-12-24, one session); its full check is owed,** on the branch `s13` (worktree `.claude/worktrees/s13`), which holds `main` as of `0becf236`: §1 "S13", §2 step 3, §8. **The parts of this file on M4.7 are as its session 6 left them;** its session 7 ran the same day and rewrites them on `m4.7`. **S17 is planned** (2026-12-24) and can run at any time: §2 step 3, §3 "S17".
 
 ## 1. State
 
@@ -23,24 +23,30 @@ questions). Everything else is in `internal/notes/` (`internal/notes/README.md` 
 - **The EDG fork:** `cerastes` = `9a224d16f2`, on GitHub: upstream `main` of 2026-12-23 (`6c9d69db9f`), the pin, and every fork rule M5b owed (sessions 1 to 3). EDG's six suites there show upstream's own differences only. **No session pins this tip before M5b's pin move** (`internal/notes/m5b.md`, "Owed by the pin move" 1, 14 and 15: unsound without them). The clone is
   `/home/matt/Documents/cerastes/edg-compiler` (`~/Documents/compiler` links to it; its own checkout is yours); remotes `cerastes-verifier`, `origin` (the fork), `edgcpp` (upstream, push address disabled).
 - **vlibc:** five new functions (`abs`, `labs`, `llabs`, `strncpy`, `strncmp`) wait on vlibc's branch `more-functions` (`3d992b4`, worktree `/home/matt/Documents/cerastes/vlibc-more`) and cerastes's branch `vlibc-more` (`1362c7eb`, worktree `.claude/worktrees/vlibc-more`); **the two land together, with the pin move** (your 1028; `internal/notes/m5b.md`, "Owed by the pin move" 19).
+- **S13** (branch `s13`): Commit R `6d1f43fe` (record 0073 items 17 and 18), Commit 1 `ef2ed867` (the fold on demand closes every open node), Commit 2 `ef4b2dab` (a node reached through links is opened), Commit 3 `3cc26a41` (record "As built", four tests, one lint rule), then documents and the merge of `main`. **The full check:** owed: the joint one with M4.7 and S17 on the tree M4.7's session merges (your 1213). S13's own was stopped at 19:49Z on your word: the first six stages and 12,753 test lines passed, none failed, no `own_*` test reached; what stands in for it until then: `internal/status.md`.
+  What a user gets: rotations, a swap of two nodes, `n->next->value = 3`, `s->head->value`, `free(t->left)`, `switch (n->value)` with nothing written but the contracts. What it leaves: `m8.md` and `m4.8.md`, "From S13 session 1". Reports, probes and tools: `internal/pending/s13/s1/` (`tools/unnest.py`: the inverse transform; `tools/fullcheck.sh`: a full check on clang4 by one command; `tools/oldpc.sh`: a test run on the old computer).
+  Kept for a red joint check: the worktree `s13` with its build. Nothing of S13 is left on clang4 or the old computer.
 - **Machines.** M4.7 keeps `~/cerastes-m4.7/base` on clang4 (7.4 GB, at `ade5b775`, built) for sessions 7 and 8; nothing of session 6 runs or lies anywhere else. M5b keeps the worktrees `.claude/worktrees/m5b` and `m5b-fork`, vlibc's functions `vlibc-more`, all for the pin move; nothing on clang4.
 
 ## 2. Owner steps
 
 1. **Push `main`** when you like (`m4.7` is in it since 2026-12-24, a fast-forward): `git -C /home/matt/Documents/cerastes/cerastes push origin main`. Session 7 can start before or after it.
-2. **Answer 828** when you like (§8; it does not block). Session 7 brings you one list at its start: the tests that 824's fix changes, and 828's if you want that closed too.
-3. **Start session 7** in the worktree `m4.7`: `claude --agent orchestrator --model opus --effort xhigh`, first message "M4.7 session 7".
-   **Start S13** beside it when you like: `cd /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s13 && claude --agent orchestrator --model opus --effort xhigh`, first message `S13, session 1, from Step 0 (.claude/plans/s13-deeper-folds.md)`. Review its 1204 to 1207 when you like (`internal/questions.md`, "The planning of S13").
-   **Start S17** when you like: `cd /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s17 && claude --agent orchestrator --model opus --effort xhigh`, first message `S17, from Step 0 (.claude/plans/s17-contracts-that-also-run.md)`. Review its 1304 to 1310 when you like (`internal/questions.md`, "The planning of S17").
+2. **828 is answered (a) and built on `m4.7`** (its session 7).
+3. **M4.7's session 7 is running** (2026-12-24; do not start it again; its own handoff names session 8). For the record, it was started in the worktree `m4.7`: `claude --agent orchestrator --model opus --effort xhigh`, first message "M4.7 session 7".
+   **`s13` reaches `main` with the joined branch** that M4.7's session merges from `m4.7`, `s13` and `s17` and checks once for all three (your decision of 2026-12-24): bring that branch in when its check is green, not `s13` by itself. For who merges: both sides change `src/vir/lower.cpp`, `vir.cpp`, `check.cpp`, `src/backend/encode.cpp`, `scripts/lint_viper.py`, `src/viper/selftest.cpp` (its case files: S13's is `selftest_cases100.inc`, M4.7's are 95 to 97) and the two
+   floors in `scripts/check.sh`: `VIR_CASES_MIN` is 5200 plus both sides' additions (S13: 35), `VIR_REJECTIONS_MIN` 1597 plus both (S13: 8); M4.7's session 7 named 5247 and 1634 for its side, which would make 5282 and 1642: read both files at the merge.
+   **S17 is running** (2026-12-24, worktree `s17`; do not start it again). Review its 1304 to 1310 when you like (`internal/questions.md`, "The planning of S17").
 4. **Review when you like,** in `internal/questions.md`, "M4.7 session 6": 823, 825 and 827 (settled with the advisor or by an audit; you can reverse 823 with 824), and 808 to 813.
 5. **After M4.7's session 8, the planning of M5b's pin move** (your answer 1001), from `internal/notes/m5b.md`: it asks your word for the `expect:` lines of 16 test files and a page example (one is a must-verify that question 744's rule refuses, `tests/memory/fnptr_typedef_repeated.c`), brings 744 and 745, and takes the vlibc branches with it: **please do not merge `more-functions` into vlibc's `main` before** (every worktree's check reads that clone).
    **Two small answers of M5b's are open to change** (1031 and 1032; `internal/questions.md`, "M5b session 3"); review 1033 to 1036 beside them, 1022 to 1026 ("M5b session 2"), 1112 to 1118 ("S12 session 1") and 802 ("M4.7 session 5"). **File** the EDG bugs upstream when you like: `internal/edg_bugs/0024` to `0034`; none blocks cerastes.
-6. **Delete when you like:** the branches `q747-main`, `q1020-main`, `q1020-m47` and `mutate-locals` (with its worktree), all in `main` (keep `m4.7`, `m5b`, `vlibc-more` and their worktrees); on GitHub `s16-c`, `s16-next`, `s16` if they are still there.
-7. **Question numbers:** M4.7 used up to 827; M5b has 1037 to 1049 left, S12 1119 to 1149.
+6. **Delete when you like:** the branches `q747-main`, `q1020-main`, `q1020-m47` and `mutate-locals` (with its worktree), all in `main` (keep `m4.7`, `m5b`, `vlibc-more` and their worktrees); `s13` and its worktree once `main` holds it; on GitHub `s16-c`, `s16-next`, `s16` if they are still there.
+7. **Question numbers:** M4.7 used up to 827 in session 6; M5b has 1037 to 1049 left, S12 1119 to 1149, S13 1213 to 1249.
 
 ## 3. The next session's first steps
 
-`plan.md`'s order: **M4.7's sessions 7 and 8** (`.claude/plans/m4-7-sessions-6-to-8.md`, §4), M5b's pin move, S13, S14, S15 at any time before M4.8 (each with a planning session first), M4.8, then S10 Security evaluation, the last of M4 (deferred, the owner, 2026-12-24). At any time: S17 Contracts that also run (row 12, planned).
+**First of all: the joint full check of M4.7, S13 and S17** (your 1213): read its commit and its result in M4.7's handoff or `internal/status.md`. S13 closed without a full check of its own; a red `own_*` test, or a red Viper lint over one, is S13's to mend, in the worktree `s13` (kept with its build).
+
+`plan.md`'s order: **M4.7's sessions 7 and 8** (`.claude/plans/m4-7-sessions-6-to-8.md`, §4), M5b's pin move, S14, S15 at any time before M4.8 (each with a planning session first), M4.8, then S10 Security evaluation, the last of M4 (deferred, the owner, 2026-12-24). At any time: S17 Contracts that also run (row 12, planned).
 
 **M4.7 session 7: Part S2** (question 824, unsound: a promised heap block that is this file's `static` local; the plan's §4), **then Parts B1 and B2** (a list built by `push(&head, i)` in a loop; the loop in a function that holds `nodes(*n)`).
 - **Start:** the plan's §0: merge `main` if it moved; the build; the frozen base and baseline (`internal/pending/m4.7/s6/tools/baseline.sh`; its tools name session 6's directory: copy and rename). The tools that let four parts be written at once: `sidecut.sh`, `land.sh`, `postland.sh`, `prove.sh`, `testwt.sh`, `devwt.sh`.
@@ -55,8 +61,7 @@ questions). Everything else is in `internal/notes/` (`internal/notes/README.md` 
 
 - **Fable's weekly limit** was reached on 2026-12-24 at 05:03Z and resets on December 28 at 03:00 New York time. Session 7's audits of S2, B1 and B2 are Fable's by your answer 807: if session 7 starts earlier, ask first; your word for Opus in its place was for session 6.
 
-**S13 Deeper automatic folds** (`.claude/plans/s13-deeper-folds.md`; branch `s13`; no build there yet): its §0 says how it shares the machines with M4.7 and which of the two merges `main` first. It goes without Fable by the owner's answer 1202; **one Fable read of its whole diff is owed before M4.8**, on or after
-December 28, 03:00 New York time, by whichever session then runs.
+**S13: one Fable read of its whole diff is owed before M4.8** (your 1202), on or after December 28, 03:00 New York time, by whichever session then runs: `git diff 76b9c7b7..3cc26a41 -- src scripts include`; where to look first: `internal/notes/m4.8.md`, "From S13 session 1". Its audits so far were Opus's.
 
 **S17 Contracts that also run** (`.claude/plans/s17-contracts-that-also-run.md`; branch `s17`; no build there yet): one session, header, tests and page only, no `src/`. It has a full check of its own on clang4 and waits there for M4.7's and S13's.
 
@@ -161,7 +166,7 @@ December 28, 03:00 New York time, by whichever session then runs.
   each unseen. The fork reports them now; the pin move refuses them (`internal/notes/m5b.md`, "Owed by the pin move" 15).
 - **Ghost code and contracts can change real code in ways the front end does not refuse** (`internal/pending/m5b/record-drafts.md` 13; M5b session 3): an instantiation that a contract makes first, an attribute on `struct Y *` before `Y` is defined, a few more. No wrong program is known to verify through them (120 tried): the refusals of templates, of library globals, of a type with a computed template argument (record 0024 item 6) and of packed structures stand in the way. **M5 and M7 lift some of these: a rule is owed first** (`internal/notes/m5b.md`, "Owed by M5" 6 and 8).
 - **What question 1020's comparison leans on and does not close:** record 0011 item 4, "What it does not close" and "What it leans on"; two of its failure paths (a signal, the time limit of 300 s) have no test (M4.8).
-- **Unsound where another file breaks its contract, stated on the pages:** a `static` local handed out and seen from two files (726); **a function of another file that promises a heap block (`cerastes_owns_block(r)`, an `owning` result) and returns such a local (question 824; your answer: close it, session 7);** an address handed out without a permission that comes back under one (828, §8); a function typedef whose table parameter the two files spell with different element types (Audit T; `m8.md`; with 744 in the pin move). 738 and its three neighbours (821, 823, 827) are closed.
+- **Unsound where another file breaks its contract, stated on the pages:** a `static` local handed out and seen from two files (726); **a function of another file that promises a heap block (`cerastes_owns_block(r)`, an `owning` result) and returns such a local (question 824; your answer: close it, session 7);** an address handed out without a permission that comes back under one (828; 824 and 828 are closed on `m4.7`, not in this tree); a function typedef whose table parameter the two files spell with different element types (Audit T; `m8.md`; with 744 in the pin move). 738 and its three neighbours (821, 823, 827) are closed.
 - **An over-refusal of 738's rule** (fail closed; 825; M8): a `static int` counter that nobody hands out, beside a function with a body that returns an `int *` and a declared-only function that returns another object.
 - **Termination:** a recursion that closes only through another file (by an earlier call, by name, or through a `const` table with an external name) is not detected (record 0076 items 8 and 10; the page).
 - **A typedef of a function pointer declared twice, once over a contract type** (744): the second contract is asked of nobody; the pin move refuses it.
@@ -197,6 +202,8 @@ December 28, 03:00 New York time, by whichever session then runs.
 - **What S12 leaves** (fail closed): a `return` in a loop that reads through a parameter the function assigns is still `permission` at the read (on the page). The lint only (`m4.8.md`, "From S12"): it refuses a plain block with an array of structures that ends in a `return`, `continue` or `break` in a loop with a `return`, and such arrays in
   braced `switch` cases there; it does not read a plain local's scope exit at a `return` outside every loop, nor an array's at a `break` (tests guard both). Silver's loop detector on an edge that leaves one loop and enters another (`m8.md`): one two-loop text would settle it.
 
+- **What S13 leaves** (fail closed; `m8.md`): the two open questions of §8 (1208, 1210); an open deeper node's pointer after a call took the list and gave it back (`permission` at a read, a `lifetime` text at any other use; on the page); more than eight open nodes of a list, four levels of a tree; `termination` after a write into a node folded back in a loop (older, reached by more programs).
+
 ## 6. Process notes
 
 `internal/notes/process.md`. From M4.7 session 6 (its block there): [a flip survey reads the VIR self-test too]; [ask of a soundness fix which addresses can still come back under what stays accepted]; [cut commits in side trees, tests as drafts, each part a patch against a named state]; [a front-end flag is evidence for a refusal, not for an acceptance]; [name the commit of a remote run, never `HEAD`, and look that its container runs]. From M4.7 session 5: [a cut of the whole tree takes other agents' half-written files]; [name in a merge's briefing the flag that has two meanings: git merges its readers without a conflict]; [prove a pin move in a tree with its own EDG checkout]; [let the auditor run the lint in progress over its probes]; [run VeriFast on an original before writing what it does]. From M4.6 session 11: test a rule about text against a generated comparison before its code exists, and write it as
@@ -214,15 +221,23 @@ From M5b session 2: [before a rule that lists bad forms is built, try whether th
 
 ## 7. Acceptance
 
+S13's, by its plan's §7: the ten approved programs verify in both modes with no written fold; every new kind of row is killed by a test or has its reason (record 0073, "As built (S13)"); the inverse transform is exact; Audits F, FL and U and two re-reads passed; **the full check is not met yet:** §1.
 M4.7 session 6's, by its plan's §8: record 0016 item 16 and record 0076 items 19 to 22 filed; Commits K1 to K4, 11, 11b, 12, 13, 14 and `86a8ba2b` (823, 827) landed; S63's report; the full check: §1. The next session's is in the same plan.
 
 ## 8. Questions for the owner
 
-**828. May a `static` local whose address this file hands out without a permission be refused too?** Unsound where another file breaks its contract; older than session 6; stated on the page "Verifying a program" since session 6. It blocks nothing.
-- **The facts.** `struct pair *where(void)` promises only `r != NULL` and returns `&s`, `s` a `static` local. A function of another file keeps that address, and its `get()`, which promises `cerastes_owns(*r)`, returns it. In the file that verifies, `s.a = 3; g->a = 5; CERASTES_CHECK(s.a == 3);` is `verified`; the binary has 5 (`internal/pending/m4.7/s6/audit-s3/d/d04_noperm_hand.c`; no compiler warns).
-  Record 0076 item 8 counts a local as handed out only where a permission goes with the address, because only then may another file use it.
-- **(a) Refuse it too (recommended).** Such a return counts as handing the local out, so the local is refused beside a function of another file that hands back a permission. Fail closed. The tests that change join 824's survey at the start of session 7 and come to you before any code; a file with such a function and an ordinary constructor of another file would then need a file-scope variable.
-- **(b) Keep the trust,** as the page says: the other file was never given the right to the object. Nothing is built.
+**1210. A correct program that verified before S13 is refused now. Leave it to M8, or repair it earlier?** Fails closed; no wrong program is involved. It blocks nothing.
+- **The facts.** A new node's link is written only under a flag (`if (have) { n->next = m; }`) and read later as `v = have && n->next->value > 0;`. Then the program writes `CERASTES_UNFOLD` or `CERASTES_FOLD` for **another** list `o` by hand. cerastes now opens `n->next` before the whole statement, without knowing `have`; an unwritten link may hold any address, that of `o` too, so `o` may be open when the written step needs it closed: `permission`, naming `o`. Without a hand-written step nothing
+  is reported. No test, example or page has the form; two ways out are tested and on the page (write `n->next = NULL` when the node is made; put the read into an `if` of its own).
+- **(a) Leave it to M8 (recommended;** the advisor settled it so, for your review). The page names it.
+- **(b) Repair it before M4.8:** the condition in front of the inserted step where it reads plain locals only. New rule text, a new shape for the checker and the lint, an audit round: about half a session.
+- Until you answer, (a) stands.
+
+**1208. May the separation check of a record beside its list also stand where only one node can be open?** Fails closed; older than S13. It blocks nothing.
+- **The facts.** A function hands back a list and, by a contract of its own, the record that the list's first node owns (`ensures(cerastes_owns_block(s) && cerastes_owns_block(r))`, `return h->rec;`). That is a mistake in the program, and it is never verified; but the report is a "cerastes bug" (exit 3) at a `return` and a false `lifetime` text at a call. Where a function can have two nodes open S13 gives the proper `permission`. With one node open the same check would change the Viper of eight tests (two older than S13: `fnptr_node_payload.c`,
+  `fnptr_node_payload_untested.c`) and of four self-test cases. The verdicts should stay (by reading, not run) but for two pins of today's outcome: `own_deep_limit_root_payload_site.c` goes from `lifetime` to `permission`, and one self-test case that expects no such check is turned round.
+- **(a) Yes, in S14 (recommended),** which works on the same function: one condition dropped, a new test for the `return`, the two pins changed by your word, a regeneration that may change these programs only.
+- **(b) No:** the exit 3 stays, listed in `m8.md`.
 - Until you answer, (b) stands as today.
 
 Your answers of 2026-12-24 (820 to 822, 824, 826) are in `internal/questions.md`, "M4.7 session 6"; 824 is session 7's first part.

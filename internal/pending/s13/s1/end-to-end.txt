@@ -1,0 +1,25 @@
+S13: the plan's end-to-end check (section 7) on the build of 3cc26a41f6, 2026-12-24T19:15:08Z, C23
+$ cerastes verify tests/memory/own_deep_rotate_right.c    (// expect: verified)
+tests/memory/own_deep_rotate_right.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+exit 0
+$ cerastes verify tests/memory/own_via_read.c    (// expect: verified)
+tests/memory/own_via_read.c: verified (2 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+exit 0
+$ cerastes verify doc/modules/ROOT/examples/tutorial/lists_owning_second.c    (// expect: verified)
+doc/modules/ROOT/examples/tutorial/lists_owning_second.c: verified (7 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+exit 0
+$ cerastes verify tests/memory/own_list_stack.c    (// expect: verified)
+tests/memory/own_list_stack.c: verified (6 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+exit 0
+$ cerastes verify tests/memory/negative/own_deep_rotate_right_lost_root.c    (// expect: error leak @ L25)
+tests/memory/negative/own_deep_rotate_right_lost_root.c:25: error: leak: `rotate_right` may return while it still owns an allocation that its `ensures` does not hand back
+exit 1
+$ cerastes verify tests/memory/negative/own_via_read_null_link.c    (// expect: error null-dereference @ L18)
+tests/memory/negative/own_via_read_null_link.c:18: error: null-dereference: dereferences `n->next`, which may be null
+exit 1
+$ cerastes verify doc/modules/ROOT/examples/tutorial/lists_owning_second_unset_error.c    (// expect: error uninitialized @ L66)
+doc/modules/ROOT/examples/tutorial/lists_owning_second_unset_error.c:66: error: uninitialized: returns `s->head->next->value` without a value, but its contract promises the whole allocation with its contents
+exit 1
+written folds in lists_owning_second.c: 0
+own_list_stack.c: the Viper is the base's byte for byte (C23)
+own_list_stack.c: the Viper is the base's byte for byte (C++20)

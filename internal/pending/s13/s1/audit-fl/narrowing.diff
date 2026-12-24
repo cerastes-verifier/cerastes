@@ -1,0 +1,11 @@
+--- /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s13/build/s13/s1/fl1-wt/scripts/lint_viper.py	2026-12-24 11:09:31.418238981 -0500
++++ /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s13/build/s13/s1/audit-fl/fix/scripts/lint_viper.py	2026-12-24 11:24:08.392625732 -0500
+@@ -7623,6 +7623,8 @@
+                     add(min(ln for ln, _st in where), f"the units over the leaves of `{root_s}` in the `{kw}` of the method follow different block sites of `{root_s}`: a list holds one site per root, the units one right after it (record 0073 item 4)")
+             # record 0071 item 4: the plain block site of another formal or result (one that no unit of the list is over or follows) stands beside the instances
+             others = [r for r in sorted(site_roots & set(names(d)[0])) if r not in site_starts and all(pred_arg_root(pred, x) != r for pred, x in insts)]
++            node_fields = "|".join(sorted({re.escape("v_" + e.t) for q, sh in shapes.items() if is_list_pred(q) for e in sh.nested}))
++            others = [r for r in others if not node_fields or not any(re.search(rf"(?:\(member\({re.escape(r)}, [0-9]+\), 0\)|(?<![\w$'.]){re.escape(r)})\.(?:{node_fields})(?![\w$'])", c) for _l, _t, ls in parsed for c in (ls or []))]
+             have: dict[str, list[int]] = {}
+             for line, text, ls in parsed:
+                 for _a, _b, key_seg in segments.get(line, []):
