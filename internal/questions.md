@@ -3843,6 +3843,49 @@ consider fixing all of these as another session of M4.7 or two before we move on
 - **740, the third form** (what a predicate says about a callback: `== NULL`, `== f`, a getter that returns it; fail closed): **"c"**, all three.
 - **789** (three calls of a function without a body on real cells take two minutes; no soundness content): **"a"**, the fix stays.
 
+## The planning of M4.7's sessions 6 to 8 (2026-12-24): questions 804 to 813
+
+The plan: `.claude/plans/m4-7-sessions-6-to-8.md`. The execution sessions number from 820.
+
+**Answered by the owner (the question dialog, 2026-12-24):**
+- **804. May the `expect:` lines that 738's fix changes change?** The fix refuses a handed-out `static` local beside a function without a body
+  whose output has any other type. A read-only survey (nothing was built) found 24 files, all in `tests/memory`: 13 that are `verified` today
+  because the other function's output has another type, `static_local_ext_{enum_other_width, hidden_block_other_type, hidden_block_struct_output,
+  loaded_other_type, loaded_other_type_handed_out, sign_other_width, tagless_one_tag, tagless_other_count, tagless_other_name, tagless_other_width,
+  tagless_two_tags}.c` and `fnptr_cell_static_other_type{.c,_cpp.cpp}`, and their 11 must-fail twins in `negative/`. No doc example.
+  **"Approve all 24":** the 13 become `rejected cerastes-unsupported_declaration`, the 11 twins are deleted; a file outside the list that changes,
+  or a listed one that does not, is a stop for him. Not taken: keep the twins as second refusal pins; hold 738 (it would stay stated on the page).
+- **805. How far does 801 go?** The counted pair row turns two pinned false alarms into verified programs
+  (`tests/memory/negative/pred_rec_pair_two_nulls.c`, `pred_seq_pair_call_two_nulls.c`, `error permission @ L66`); the spiked rule covers two
+  instances of one predicate; two different predicates that may both be null have the same false alarm and need only the weaker row
+  `a != b || a == null`, not spiked. **"Flip both, add two predicates":** both pins become `verified`; two different nullable predicates are
+  opened if spike S64 passes, else pinned for M8 and he is told. Not taken: one predicate only.
+- **806. How wide is 803?** Beside the value arguments and the loop over a local he had asked for: (1) a pointer read as the argument,
+  `nodes_dispose(n->next)`; (2) a loop in a function that holds the list through its parameter, `for (...) push(n, i);` beside `nodes(*n)`
+  (another mechanism, not spiked, about half a session more). **"Add (1) and (2)":** both, three sessions; if (2)'s spike fails it is pinned for
+  M8 and he is told. Not taken: (1) only (the planner's recommendation); as asked, no neighbours.
+- **807. The soundness auditor's model** (the weekly Fable budget, 88% on 2026-12-23). **"Fable for semantics, Opus for the rest":** Fable at
+  `xhigh` for every round on new verifier semantics (738, the arguments, two lists, both loops, 740's forms); Opus at `xhigh` for the round on the
+  parallel check, question 800's, the pages' and every re-read scoped to a fix. Not taken: Fable for every round; Opus for every round.
+
+**Settled by the planner, for the owner's review** (each fail closed or without soundness content):
+- **808.** The stages of `check.sh` keep their order and the check stops at the first red stage; each stage is made parallel inside. *Alternative:*
+  stages side by side (the self-tests beside the tests stage): a job budget to split, interleaved output, and the harness's own tests pin the
+  order. Noted for a side session (`internal/notes/side-sessions.md`).
+- **809.** 738 is closed by the refusal the question named, not by the narrower rule the notes left open ("the cover takes every pointer output
+  whatever its type"): for an output of another type the cover can only withhold the permission where the result is the local, no contract can
+  say that it is not, so every use of such a result would be a `permission` error at the use instead of one message at the declaration; it is no
+  narrower for any program that uses the result.
+- **810.** An argument beside an instance is opened as a pure read only (constants under operators, arithmetic, reads of variables, members,
+  elements). A call, an assignment, `++`/`--`, a comma and a read through an `owning` link beyond record 0073 item 11 stay refused (M8).
+- **811.** Beside a predicate loop only record 0076 item 17's local and the place `*n` are opened; every other cell stays refused (record 0070
+  item 11; the `pred_loop_reject_cell_*` pins stay).
+- **812.** `internal/notes/m4.7.md` said the parallel self-tests need no edit of a test file. They do: `scripts/test_check_parts.py`
+  (`DEFAULT_COMMANDS`, the twelve suites contiguous) and `scripts/test_run_tests.py` (`check_sh_problems`, its mutation fixtures) pin
+  `check.sh`'s command lines and their order. They are rewritten to pin the same properties, and Audit K reads them.
+- **813.** Not built: a keep-going mode of `check.sh` for a Silicon time limit under load (every recent full check needed its later stages run
+  from a patched copy). A candidate for M4.8 (`internal/notes/m4.8.md`); sessions 6 to 8 write their box script against the new `check.sh`.
+
 ## M5b session 1 (2026-12-23; numbers 1010 on)
 
 **Asked of the owner** (push and text at 04:47Z, 15 minutes; the answers are below each):

@@ -21,6 +21,26 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## The planning of M4.7's sessions 6 to 8 (2026-12-24): three sessions planned; every stage of `check.sh` in parallel first, question 738 (unsound), then 803 with both neighbours, 800, 801 and 740; questions 804 to 813
+
+**Outcome.** The plan is `.claude/plans/m4-7-sessions-6-to-8.md` (37 KB), approved by the owner on 2026-12-24. Nothing in `src/`, `tests/` or `scripts/` changed; nothing was built or run. Session 6: Parts K (the check), S (738), A (arguments beside a list), T (800), L (801). Session 7: Parts B1 and B2 (a list built in a loop, over a local and beside `nodes(*n)`). Session 8: Part Q (740's three forms), Part D (pages, the tutorial example, the row's close).
+
+**What the owner needs to do.** Start session 6 in the worktree `m4.7` once the joined tree (S12, M5b's fixes, this row) is in `main`; if it is not, the session tells him and after 15 minutes merges `s12`'s tip. Review 808 to 813 when he likes. No question is open.
+
+**The owner's answers** (`internal/questions.md`, "The planning of M4.7's sessions 6 to 8"): 804, the 24 `expect:` changes of 738's fix approved (13 `verified` tests become `rejected`, 11 twins deleted); 805, 801's two pinned false alarms become `verified`, two different predicates too if a spike passes; 806, 803 with both neighbours, three sessions; 807, Fable audits new semantics, Opus the rest. **Settled by the planner, for his review:** 808 to 813.
+
+**How the facts were found** (read-only; three Sonnet surveys, each checked against the files it named): the stages of `check.sh` command by command (which run on one core, what each writes, which self-tests pin `check.sh`'s text); the tests that 738's fix refuses (24 hit, 59 neighbours that are not); the pins of the five refused forms and the page sentences that state them. Each `expect:` line the plan lists was read again from its file.
+
+**Not done, and said in the plan:** no spike ran (plan mode): 738's list comes from reading, and session 6 stops for the owner if the built rule gives another list; the loop beside `nodes(*n)` and the pair of two different predicates are not spiked (S63, S64 in session 6; each has its pin if it fails). The times of the lint stage's commands are not known (Step K0).
+
+**Corrections of earlier notes:** the parallel self-tests do need edits of two harness suites (812); `internal/notes/m8.md`'s line that a `return` inside a loop of a function holding `owns(*n)` is `permission` is out of date on the joined tree (S12's `loop_return_frame_place_list.c` verifies).
+
+**The orchestrator's start-up reading** (about 104 KB): the plan (37 KB), `internal/handoff.md` (25 KB; `main`'s after the merge), record 0076 items 8, 13 to 17 and "Not built" (25 KB), 0069 item 4, 0070 item 11, 0074 item 10 (7 KB), 0016 items 8, 14 and 15 (10 KB); session 7 adds 0038 "Amended by S12", 7a.
+
+**Documents cleaned:** `plan.md`'s row 2 and row 11's sentence; `internal/notes/m4.7.md`, "For sessions 6 and 7" (items 0 to 4 are in the plan; S12's line and the two beside it are left for the merge); the handoff's header, §2 step 3, §3 and §8 (190 lines). **Machines:** this workstation only, plus one read-only look at the box's load; no process, container or file of the planning is left.
+
+**First step of the next session:** the plan's §0 (the joined tree, the bootstrap for the EDG pin, the baseline), then Step K0 and Table S0.
+
 ## M4.7, session 5 (2026-12-23): every planned part of the row is built, after 5 of 9 (likely 11) sessions, and the owner added one or two: arrays of callbacks, `const` tables, lists taken by reference, VeriFast's `byref.c` and `functions.c`, the tutorial chapter; two merges of `main` closed three wrong verifications on this branch; the full check red on one Silicon time limit under load, which passed when run alone, every other stage green
 
 **Outcome.** On the branch `m4.7` (not pushed; `main` was fast-forwarded to S16, `6fb22192`, at your word, locally): **`8f347dde` Merge M**: with it this branch no longer reports the wrong programs of questions 727 and 792 as verified. In this row's own form (a handed-out `static` structure with two members of one type beside a cell, in the contract of a function

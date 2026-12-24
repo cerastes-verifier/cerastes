@@ -155,4 +155,6 @@ cause and fixes the shim; the clang-20 CI profiles then drop their exclusion.
 - **What works already:** `test_lint_viper.py` in 6 processes (`internal/pending/m4.7/s5/tools/shard.py`; M4.7's sessions 4 and 5 ran it so each time: about 290 s of wall time on the workstation).
 - **Not tried:** the other suites in parts, and several suites at once (`test_run_tests.py` has tests of time limits and of job counts, which a loaded machine may disturb).
 - **What a build must show:** the parts together run exactly the tests of the whole suite (counted, and the count checked at every run, so that no test drops out silently); a part that fails or dies makes the stage red.
-- A new script beside the suites and the lines in `check.sh` are enough; the test files need no edit, so nothing conflicts with S12's or M4.7's changes to them.
+- **Planned on 2026-12-24** as Part K of `.claude/plans/m4-7-sessions-6-to-8.md` (session 6), for every stage: the suites' runner, the lint's pool, the other loops that run on one core; the rule is record 0016 item 16.
+- **A correction (question 812):** two harness suites pin `check.sh`'s command lines and their order (`scripts/test_check_parts.py`, `scripts/test_run_tests.py`), so they are rewritten with the change; an earlier line here said no test file needs an edit.
+- **Left for a side session:** the stages side by side (question 808: the self-tests beside the tests stage, with a split job budget), the lint's grouping pass (answer 659), Audit QL2's D1, D2 and N1.

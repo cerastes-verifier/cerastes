@@ -1,4 +1,4 @@
-# Handoff after M4.7 session 5 (2026-12-23): every planned part of M4.7 Function pointers is built, after five sessions of nine; S16's and M5b's `main` are in it; next: M4.7 comes into `main` with `m5b` and `s12` (§2); then the planning of M4.7's sessions 6 and 7 (your answers of today)
+# Handoff after M4.7 session 5 (2026-12-23): every planned part of M4.7 Function pointers is built, after five sessions of nine; S16's and M5b's `main` are in it; next: M4.7 comes into `main` with `m5b` and `s12` (§2); then M4.7's sessions 6 to 8, planned on 2026-12-24 (`.claude/plans/m4-7-sessions-6-to-8.md`)
 
 **Who reads this:** every session, all of it, after `CLAUDE.md`. It is kept short on purpose (owner, 2026-12-04: at most 250 lines; it holds the state, the next session's first steps, the owner's steps and the open owner
 questions). Everything else is in `internal/notes/` (`internal/notes/README.md` lists the files), `internal/questions.md` (every settled question) and in git. A session adds nothing here but its own state, steps and open questions.
@@ -27,14 +27,14 @@ questions). Everything else is in `internal/notes/` (`internal/notes/README.md` 
    - The EDG fork is pushed (GitHub has `707518db`, which holds the pins `23c58997bf` and `c8a18a5c47`; checked). Do not merge `m4.7` by itself: it lacks question 1020's fix.
    - If neither has happened: `git -C /home/matt/Documents/cerastes/cerastes merge --ff-only s12`, once `s12`'s handoff says that its check is green, then `git -C /home/matt/Documents/cerastes/cerastes push origin main`.
 2. **No question is open** (§8). Look at 802 when you like, in `internal/questions.md`, "M4.7 session 5" (settled with the advisor).
-3. **Then a planning session for M4.7's sessions 6 and 7** (your message of 2026-12-23), from `internal/notes/m4.7.md`, "For sessions 6 and 7"; it lists the `expect:` lines that change, for your approval. **After those sessions, the planning of M5b's pin move** (your answer 1001: right after M4.7), from `internal/notes/m5b.md`; it brings 744 and 745: a callback type that owns the structure it is a member of. Say so if you want the pin move first.
+3. **Then M4.7's sessions 6 to 8** (planned on 2026-12-24: `.claude/plans/m4-7-sessions-6-to-8.md`; three sessions, since your answer 806 takes both neighbours of 803). Start each in the worktree `m4.7` with `claude --agent orchestrator --model opus --effort xhigh` and the plan's name. Session 6 needs the joined tree: if `main` does not hold it yet, it tells you and after 15 minutes merges `s12`'s tip into `m4.7`. Review when you like the six points the planner settled (808 to 813, `internal/questions.md`). **After those sessions, the planning of M5b's pin move** (your answer 1001: right after M4.7), from `internal/notes/m5b.md`; it brings 744 and 745: a callback type that owns the structure it is a member of. Say so if you want the pin move first.
 4. **Delete when you like,** once `main` holds this branch: the branches `q747-main` and `s16` (keep `m4.7` and its worktree for sessions 6 and 7); on GitHub `s16-c`, `s16-next`, `s16`.
 5. **Carried from `main`'s handoff** (`git show a2c6abbe:internal/handoff.md`, §2): the review of the questions it lists (step 6), macOS CI after the push (step 5), `internal/edg_bugs/0024` upstream (step 10), the parallel lint as a side session (step 11).
 6. **Question numbers:** M4.7 used up to 803; M5b has 1000 to 1049, S12 1100 to 1149.
 
 ## 3. The next session's first steps
 
-`plan.md`'s order: **M4.7's sessions 6 and 7** (their planning first: the self-tests of `check.sh` in parallel as the first item, your word of 2026-12-23, then question 738, unsound, before the rest; best after S12 is merged, whose changes to loops they build on), M5b's pin move, S10 Security evaluation, S12 (running), S13, S14, S15 at any time before M4.8, M4.8. Whichever session reads this first:
+`plan.md`'s order: **M4.7's sessions 6 to 8** (the plan `.claude/plans/m4-7-sessions-6-to-8.md`, whose §0 is the start: the merge of the joined tree, the bootstrap for the EDG pin `c8a18a5c47`, the baseline; then every stage of `check.sh` in parallel and question 738, unsound, before the rest), M5b's pin move, S10 Security evaluation, S12 (running), S13, S14, S15 at any time before M4.8, M4.8. Whichever session reads this first:
 - **`main` holds question 1020's fix** if it came by `m5b` or `s12` (§2 step 1); if not, merge that first (§5).
 - **S12 and this row are joined on `s12`** (`2107d8544d`, 2026-12-23; its lint admits this row's snapshot in a landing, read by an auditor there): sessions 6 and 7 start from the `main` that holds it.
 - **CI** after the push, macOS included (`git show a2c6abbe:internal/handoff.md`, §1 and §2 step 5).
@@ -187,4 +187,4 @@ M4.7's, by its plan's §10: record 0076 accepted, the row's planned parts closed
 
 ## 8. Questions for the owner
 
-None is open. Your answers of 2026-12-23 to 738, 740, 789, 800, 801 and 803 are in `internal/questions.md`, "M4.7 session 5"; all but 789 are built in M4.7's sessions 6 and 7. Their planning brings you the list of `expect:` lines that would change (738's fix, and the two tests that pin 801's false alarm).
+None is open. Your answers of 2026-12-23 to 738, 740, 789, 800, 801 and 803 are in `internal/questions.md`, "M4.7 session 5"; all but 789 are built in M4.7's sessions 6 to 8. The planning of 2026-12-24 asked you four more, all answered (804: the 24 `expect:` changes of 738's fix; 805: 801's two flips, and two different predicates too; 806: 803 with both neighbours; 807: the auditors' models), and settled six itself for your review (808 to 813): `internal/questions.md`, "The planning of M4.7's sessions 6 to 8".
