@@ -3,7 +3,6 @@
 The pin move adds them to §5 and §6 of the draft (question 1005). The commit names are the lanes'; the assembled ones
 are in `internal/notes/m5b.md`. Session 1's:
 
-<!-- from lane q -->
 ### 5.n Q `fe010cf33c`, `3c2c9532db`, `aaf0debff5`, `f663999699`, `aac8da5bc5`: `RAF_FIRST_DECLARATION` (and `19d5ffbaba` with its note `190caa2499`, before them)
 
 What it does. A registered attribute with the flag `RAF_FIRST_DECLARATION` (which also requires
@@ -52,7 +51,6 @@ an embedding program whose attribute changes what the front end may do with a fu
 `RAF_ENTITY_ATTACHED | RAF_NO_CONSTANT_EVALUATION | RAF_FIRST_DECLARATION`, and then finds it on every
 declaration-independent use of the function without checking the order of the declarations itself.
 
-<!-- from lane r -->
 ### 5.x R1 `5a68cb29c4` + `37a500b974`: one failed substitution is one error
 
 With upstream's expansion statements (`e88c89dc43`) the call of a lambda in an attribute of a template is
@@ -231,3 +229,178 @@ Limits.
 * **Microsoft bugs mode** already accepted an lvalue of an incomplete class passed to `...` in an unevaluated context,
   without ever checking it. In the argument expression of a flagged attribute of a C program the new check applies;
   elsewhere (unflagged attributes, `sizeof` inside a flagged one, C++) that mode behaves as before.
+
+## Session 2 (Parts P, A, I and four small commits; base `088182e8b1`)
+
+### 5.n P `c759f65083`: preprocessing events (`EDG_PREPROCESSING_EVENTS`)
+
+What it does. A program that embeds the front end calls `request_preprocessing_events()` before `edg_main` and reads
+in `back_end()` (`first_preprocessing_event()`, `macro.h`) a list of every expansion of `__COUNTER__` and every
+execution of a pragma operator (`_Pragma`, and `__pragma` where enabled), in order, each with its position and the
+chain of macro invocations it stands in, outermost first. The rule of the chain: every macro invocation whose
+expansion can have contributed, removed or enabled the event's token, or a token of the text that led to it, is in
+it; it can hold more. The list is in file-scope IL memory (no IL structure changes) and is saved with a precompiled
+header. With no request and no PCH processing nothing is recorded. `record_preprocessing_event` is extern so that a
+later kind of event can be added to the same list. Test builds: `--list_preprocessing_events`.
+
+Why a tool needs it. A tool that reads the program with a macro expanded that another compiler sees as empty (an
+annotation) must know when such an expansion changes the preprocessor's state; a scan of the source text cannot.
+
+Why not the macro invocation records (`MACRO_INVOCATION_TREE_IN_IL`). A name in an argument whose text came from a
+replacement list is recorded with the macro of that list as its parent, not the macro whose argument it is
+(`#define W(x) ANN(__COUNTER__)`, `W(1)`: the parent of `__COUNTER__` is `W`). A `_Pragma` left as an identifier in an
+argument runs after the invocations around it have ended. The front end therefore keeps a small node per invocation
+(lexical parent, argument parent, the range of nodes made while it ran), discarded after each outermost invocation.
+
+Limits. The events describe this preprocessing only: a macro that another compiler sees as empty can change what
+that compiler expands with no event (`ext_intf.rst`, "What the events do not show"). `back_end()` is not called
+after an error. A module or header unit built separately has its events in its own build. Positions inside an
+expansion are those of the outermost invocation unless `FULLY_RESOLVED_MACRO_POSITIONS`.
+
+Cost. Recording off: one test per invocation. On: about 60 bytes per invocation of the largest outermost expansion
+(262,000 invocations: +17 MB); `#include <bits/stdc++.h>` showed no difference in peak memory.
+
+Tests. `changes/GH-pp-events*` (C, C++20, Microsoft): the whole event list of each, no other event.
+
+### 5.n A1 `4ba2fda06e`: an attribute-declaration with spec-only code stands alone
+
+What it does. An attribute-declaration or null statement whose attribute has spec-only code carries nothing else:
+another attribute (in the same or another list: standard, GNU, Microsoft, an alignment specifier), `__extension__`
+or a linkage specification without braces is one error (`ec_spec_only_not_alone`) at it, in C23 and C++20, in both
+forms. An empty attribute list, a trailing comma and the `using` prefix of a list are no attribute; a label or case
+label before the null statement stays accepted (GNU attributes after a label's colon are the label's), and so does
+a braced linkage specification.
+
+Why a tool needs it. Another compiler reads the declaration or statement without the code. What was written with the
+attribute then applies to something else there (where the code and its semicolon come from a macro that is empty, to
+the next declaration), and the front end dropped it silently: a tool could accept a program that means something
+else natively.
+
+Implementation. `check_spec_only_stands_alone` (`attribute.c`), called from
+`spec_only_attribute_stands_alone` (`decls.c`) and `spec_only_null_statement` (`statements.c`). Where unrecognized
+attributes are not recorded (`record_unrecognized_attributes` FALSE) they leave no entry in the list, so
+`scan_attributes` marks the pending spec-only argument when an attribute scanned with it was not recorded.
+Files: `attribute.c`, `attribute.h`, `decls.c`, `statements.c`, `error_msg.txt`, `ext_intf.rst`, a pending-change
+note. Tests: `GH-spec-only-alone` (C++20, 27 cases), `-c` (C23, 14), `-ok`, `-ok-c`.
+
+### 5.n A2 `33a35afff8`: each attribute that was not registered raises an event
+
+What it does. The preprocessing events (the list of `macro.h`) gain the kind `ppek_unregistered_attribute`, raised
+where an attribute that no embedding program registered is scanned, with its syntax (`attribute_family`),
+`attribute_namespace` and `attribute_name` as written and its position. Recognized and unrecognized attributes,
+kept or not, standard, GNU, `__declspec`, alignment specifiers and annotations.
+
+Why a tool needs it. The front end keeps many attributes nowhere in the IL (attribute-declarations at file,
+namespace and class scope, before `static_assert`, on type-ids and `(void)`, around tags and enumerations without a
+declarator), so a tool that refuses attributes it does not know cannot see them (`[[omp::directive(...)]];`). A
+diagnostic is not a carrier: `#pragma diag_suppress` and `--no_warnings` silence one raised by `--diag_error`.
+
+Interface. `record_unregistered_attribute_event` (`macro.c`), called from `scan_attribute`,
+`scan_alignas_construct`, `scan_annotation` and the Microsoft `__declspec("...")` path; fields of
+`a_preprocessing_event`; `--list_preprocessing_events` lists them. No IL change.
+
+Limits. An attribute scanned more than once raises one event per scan. Text never parsed raises none (an
+uninstantiated function template body with `--defer_parse_function_templates`). The Microsoft `[...]` blocks, module
+files, pragma-made and compiler-made attributes raise none. A tool must treat an event kind it does not know as an
+error. Tests: `GH-pp-events-attributes` (C++20 and C23, every dropped position), `-scan`, `-ms`, `-ok`.
+
+### 5.n I `b4a40ed591`: a diagnostic for preprocessing arithmetic that wraps or overflows (`pp_value_wraps`)
+
+What it does. A new diagnostic (error tag `pp_value_wraps`, "integer wraparound, overflow or out-of-range value in a
+preprocessing expression") reports a value of an `#if` or `#elif` expression, or of a parameter of `#embed` or
+`__has_embed`, that is not the mathematical result: a signed or unsigned operation whose result does not fit its type
+(unary minus of a nonzero unsigned value and `INTMAX_MIN % -1` among them), a left shift of a negative value, a shift
+count that is not less than the width where that is only a warning, an implicit conversion that changes the value
+(also where the sign-change warning is silent: `~0 > 0u`), and a literal that does not fit its type. Operands that are
+not evaluated are not reported; a case that is already an error gets nothing new (except in the `#embed` parameters,
+where an over-large literal keeps its error and gets the diagnostic too). It is a remark: without `--remarks` or a
+severity option nothing changes. Raised to an error (`--diag_error`, or a diagnostic pragma) it is issued at
+`es_error`, so that a system header does not hide it. The type of an operand is the one the front end computes in (int
+for a plain character constant, and for a `bool` value in C++), so `'z' * 'z' * 'z' * 'z' * 'z'` is reported although
+gcc and clang, which compute it in `intmax_t`, have no wrap.
+
+Why a tool needs it. A preprocessing condition decides which program is read; a tool that treats integer wraparound as
+an error has to know that a condition was decided by one. Most of these cases had no diagnostic at all.
+
+Implementation. `folding.c` (`diagnose_pp_value_wraps`, `integer_operation_wraps` after `unary_operation` and
+`binary_operation`, a value comparison at the end of `type_change_constant_full`), `expr.c` (literals; the operand of
+`?:` that is not selected is converted without the report, through a bit of the expression stack entry), no IL change.
+Tests: `GH-pp-wrap` (C and C++), `-ok`, `-off`, `-remark`, `-pragma`, `-system`, `-shift`, `-embed`. A pending-change
+note.
+
+Limits. Where the front end's operand values differ from the compilers' (unsigned character constants in `#if` are
+computed at `int` or 32 bits, not at `uintmax_t`), a condition can differ without any wrap: reported separately.
+
+### 5.n I2 `3243a81f78`: a virtual destructor's override and `RAF_NO_CONSTANT_EVALUATION`
+
+The attribute was checked on the destructor that the call named; now also on the one the virtual call is dispatched to
+(`process_dtor_work`, after `adjust_virtual_callee`, as `process_call_work` does): a `delete` or an explicit destructor
+call through a base class. All other destructions run the destructor of the static type, which was checked already.
+Tests `GH-no-constant-evaluation-dtor`, `-ok`.
+
+### 5.n I3 `a7de8f7204`: constant evaluation does not run a spec-only statement
+
+The block of a GNU statement expression of a function that is not constexpr can hold spec-only statements, and the
+interpreter ran them: `constexpr int k = ({ int r = 1; [[m::ghost(r = 2)]]; r; });` was 2. A spec-only statement met
+during constant evaluation now fails it ("statement cannot be interpreted", a note of the interpreter: the messages of
+the spec-only series name an attribute and speak of constexpr functions, none fits). Where a constant is not required
+the expression is evaluated at run time. In C these expressions were never constants. Tests `GH-spec-only-interp`,
+`-ok`, `-c`; a pending-change note; a paragraph of `ext_intf.rst`.
+
+### 5.n I4 `8dbbb42dd0`: a dependent predicate is converted to `bool` in the instance
+
+An argument of a registered attribute whose signature code has `b` was not converted where it was dependent, and kept
+its type in the instance. It is now converted (contextually) after substitution (`convert_predicate_in_instance`,
+`expr.c`); a failed conversion is `ec_bad_attribute_template_substitution`. Where the front end also diagnoses the
+conversion while it declares the instance, there are two errors, as for other failed substitutions. Tests
+`GH-predicate-instance`, `-ok`, `-err`; a pending-change note; a sentence of `ext_intf.rst`.
+
+### 5.n I5 `c748192499`: the C++ generator closes a group that ends in a registered attribute
+
+`gen_attributes_full` closed a `[[...]]` group only after its last attribute, which a registered one (not rendered) is
+not; a `using` prefix that only registered attributes follow is not written now. Test `GH-registered-attr-group` (rp);
+the recorded failures of `GH-first-decl-ok` 4 and `GH-first-decl-clang-ok` 4 in `edg_x86_64_cp` are removed.
+
+Also `2efb6202e3` (a test guard) and `21b8c63751` (an assertion that a registration never names an attribute of the
+front end; `DI_LAST` and its comment in `declarator.h`).
+### 5.n E `57b3da70b7`: `--separate_pp_tokens`
+
+What it does. Preprocessing output has white space between any two tokens whose boundary comes from a macro
+expansion or from its end, including the join of two output lines, so that reading the output again gives the tokens
+the front end read. Without the option the output is unchanged. A `##` that gives no token and brings together `/`
+with `/` or `*` (read again as a comment) or `?` with `?` (a trigraph) is separated too; a `\` token that ends a
+line of the output is an error, since white space cannot stop the line splice.
+
+Why a tool needs it. A tool that compares or re-reads preprocessed text takes token boundaries from white space.
+The default puts a blank only when the two characters on the two sides could form one token by their lexical
+category, which does not count a byte of 0x80 or above or a `\` as an identifier character: `ID(sizeof)ID(x)` with
+a non-ASCII `x` prints one identifier.
+
+Interface. The command-line option; the macro `EDG_SEPARATE_PP_TOKENS`; diagnostics
+`cl_separate_pp_tokens_incompatible` and `pp_output_line_ends_in_backslash`.
+
+Limits. Not available with `--no_token_separators_in_pp_output`, K&R (pcc) preprocessing or the traditional
+Microsoft preprocessor (a command-line error). With `-C`, a block comment line that ends in `\` is reported too.
+The raw listing output is unchanged. The output has some blanks that are not needed.
+
+Implementation. `lexical.c` (`gen_pp_output_for_curr_line`: every source line modification and lexical escape is a
+token start), `macro.c` (an end-of-token marker between the two operands of such a `##`, whose room is counted in
+`length_of_replacement_text`), `cmd_line.c`, `error_msg.txt`, `ext_intf.rst`, a pending-change note. Tests:
+`GH-pp-separate` (C and C++), `-off`, `-trigraph`, `-compile`, `-conflict`, `-conflict-ok`, `-backslash`,
+`-backslash-ok`.
+
+### 5.n E `602e10f496`: `pp_value_wraps` does not report a literal by itself
+
+A literal of a preprocessing expression that does not fit its type is no longer reported as `pp_value_wraps` (a tool
+with a rule of its own for such literals got a second error). An operation or a conversion on it that changes the
+value is still reported.
+# The driver and the two new preprocessing options (lane M)
+**What.** `util/eccp.sh` passes `--list_preprocessing_events` and `--separate_pp_tokens` to the front end, as
+options without arguments.
+**Why.** The test harness runs front-end positive and negative tests through the driver, which refuses an option it
+does not know (`eccp: unknown option`).  A driver user could not reach the options either.
+**Interface.** None beyond the two options themselves.
+**Limits.** Neither option implies `-E`.  With the C++ generating back end the driver runs the front end a second
+time on the generated code, so a listing of events appears twice; the tests that read one listing require
+`DO_IL_LOWERING`.
+**Tests.** The `GH-pp-events*` and `GH-pp-separate*` tests (all fail in the harness without the change).

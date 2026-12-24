@@ -12,6 +12,7 @@ stillborn and failing mutants, the equivalence list, per-mode outcomes and the
 exit statuses are all exercised without the real driver.
 """
 
+import concurrent.futures
 import contextlib
 import hashlib
 import io
@@ -1111,7 +1112,7 @@ class SafeDirectionTests(RunCase):
     kill; everything else, a mutant of code included, still has to be killed or listed."""
 
     def program(self, requires="x >= 0 && x <= 100", ensures="r >= 0", check="x >= 0", body="return x + 1;"):
-        return ("// expect: verified\n"
+        return ("// expect: verified\n// expect: native-ok\n#include <cerastes.h>\n"
                 f"int f(int x) CERASTES_REQUIRES({requires}) CERASTES_ENSURES(r, {ensures})\n"
                 "{\n"
                 f"  CERASTES_CHECK({check});\n"
@@ -1188,11 +1189,11 @@ class SafeDirectionTests(RunCase):
 
     def test_a_weaker_check_that_survives_is_in_the_bucket_a_stronger_is_not(self):
         text = self.program(check="x >= 0 && x <= 100")
-        weaker = self.pos(text, "literal:100->101", line=4)
+        weaker = self.pos(text, "literal:100->101", line=6)
         status, out, _ = self.run_with_survivors(text, {weaker})
         self.assertEqual(status, 0, out)
         self.assertIn("1 safe-direction", out)
-        stronger = self.pos(text, "literal:100->99", line=4)
+        stronger = self.pos(text, "literal:100->99", line=6)
         status, out, _ = self.run_with_survivors(text, {stronger})
         self.assertEqual(status, 1, out)
 
@@ -1325,14 +1326,16 @@ class SafeDirectionModelTests(unittest.TestCase):
         self.assertFalse(self.safe(self.ens("unsigned f(int x)", "r <= x + 5"), "literal:5->6"))
         self.assertTrue(self.safe(self.ens("unsigned f(int x)", "x <= 5"), "literal:5->6"))
 
-    def test_a_check_over_a_local_or_a_shadowed_parameter_is_not_modelled(self):
-        src = "int f(int x)\n{\n  int i = 0;\n  CERASTES_CHECK(i <= 5 && x >= 0);\n  return x;\n}\n"
-        self.assertFalse(self.safe(src, "literal:5->6"))  # the local `i`
-        src = "int f(int x)\n{\n  CERASTES_CHECK(x <= 5);\n  return x;\n}\n"
+    def test_a_check_over_a_signed_local_is_modelled_and_a_shadow_counts_only_in_its_scope(self):
+        src = "#include <cerastes.h>\nint f(int x)\n{\n  int i = 0;\n  CERASTES_CHECK(i <= 5 && x >= 0);\n  return x;\n}\n"
+        self.assertTrue(self.safe(src, "literal:5->6"))  # the local `int i` is typed
+        src = "#include <cerastes.h>\nint f(int x)\n{\n  CERASTES_CHECK(x <= 5);\n  return x;\n}\n"
         self.assertTrue(self.safe(src, "literal:5->6"))
-        src = ("int f(int x)\n{\n  { unsigned x = 3; (void)x; }\n  CERASTES_CHECK(x <= 5);\n"
+        src = ("#include <cerastes.h>\nint f(int x)\n{\n  { unsigned x = 3; (void)x; }\n  CERASTES_CHECK(x <= 5);\n"
                "  return x;\n}\n")
-        self.assertFalse(self.safe(src, "literal:5->6"))  # a block-local `unsigned x` of the same name
+        self.assertTrue(self.safe(src, "literal:5->6"))  # the block-local `unsigned x` has ended: the parameter
+        src = "#include <cerastes.h>\nint f(int x)\n{\n  { unsigned x = 3;\n  CERASTES_CHECK(x <= 5); }\n  return x;\n}\n"
+        self.assertFalse(self.safe(src, "literal:5->6"))  # inside its scope
 
     def test_a_contract_of_a_bodyless_declaration_is_not_modelled(self):
         src = "int f(int x) CERASTES_REQUIRES(x >= 1);\nint g(void) { return 0; }\n"
@@ -1437,9 +1440,9 @@ class SafeDirectionModelTests(unittest.TestCase):
 
     def test_a_caller_does_not_matter_for_a_weaker_check(self):
         # a `check` has no callers: rule (d) is about `requires` and `ensures`
-        src = ("int f(int x)\n{\n  CERASTES_CHECK(x >= 0 && x <= 5);\n  return x;\n}\n"
+        src = ("#include <cerastes.h>\nint f(int x)\n{\n  CERASTES_CHECK(x >= 0 && x <= 5);\n  return x;\n}\n"
                "int g(int y) { return f(y); }\n")
-        self.assertTrue(self.safe(src, "literal:5->6", line=3))
+        self.assertTrue(self.safe(src, "literal:5->6", line=4))
 
 
 class TriageRuleTests(unittest.TestCase):
@@ -1460,7 +1463,7 @@ class TriageRuleTests(unittest.TestCase):
 
     @staticmethod
     def asrt(clause, decl="int f(int x, int y)", before="", after=""):
-        return f"{decl}\n{{\n{before}  assert({clause});\n{after}  return x;\n}}\n"
+        return f"#include <assert.h>\n{decl}\n{{\n{before}  assert({clause});\n{after}  return x;\n}}\n"
 
     def test_a_weaker_assert_argument_is_bucketed(self):
         src = self.asrt("x >= 0 && x <= 5")
@@ -1486,12 +1489,12 @@ class TriageRuleTests(unittest.TestCase):
 
     def test_an_assert_equality_flip_is_never_bucketed(self):
         src = self.asrt("x == 1 && x == 2")  # unsatisfiable: the flips are `weaker` on the grid
-        self.assertFalse(self.safe(src, "relop:==->!=", line=3))
+        self.assertFalse(self.safe(src, "relop:==->!=", line=4))
 
     def test_only_the_assert_macro_is_a_check(self):
         for name in ("static_assert", "my_assert", "assert_that", "assertx", "_assert", "CERASTES_ASSERT"):
             with self.subTest(name):
-                src = f"int f(int x, int y)\n{{\n  {name}(x <= 5);\n  return x;\n}}\n"
+                src = f"#include <assert.h>\nint f(int x, int y)\n{{\n  {name}(x <= 5);\n  return x;\n}}\n"
                 self.assertFalse(self.safe(src, "literal:5->6"))
         # the twin: `assert` itself
         self.assertTrue(self.safe(self.asrt("x <= 5"), "literal:5->6"))
@@ -1500,7 +1503,7 @@ class TriageRuleTests(unittest.TestCase):
         for stmt in ("(assert(x <= 5));", "y = assert(x <= 5);", "return assert(x <= 5);", "assert(x <= 5), y++;",
                      "assert(x <= 5) + 1;"):
             with self.subTest(stmt):
-                src = f"int f(int x, int y)\n{{\n  {stmt}\n  return x;\n}}\n"
+                src = f"#include <assert.h>\nint f(int x, int y)\n{{\n  {stmt}\n  return x;\n}}\n"
                 found = [m for m in mu.mutants_of(src, "x.c") if "literal:5->6" in m.id]
                 self.assertTrue(found)
                 self.assertFalse(any(mu.is_safe_direction(m, src) for m in found), stmt)
@@ -1521,14 +1524,18 @@ class TriageRuleTests(unittest.TestCase):
                              ("x / y <= 5", "int f(int x, int y)"), ("x <= 5", "int f(long long *x, int y)")):
             with self.subTest(clause, decl=decl):
                 self.assertFalse(self.safe(self.asrt(clause, decl=decl), "literal:5->6"))
-        shadow = "int f(int x)\n{\n  { unsigned x = 3; (void)x; }\n  assert(x <= 5);\n  return x;\n}\n"
-        self.assertFalse(self.safe(shadow, "literal:5->6"))
-        self.assertTrue(self.safe("int f(int x)\n{\n  assert(x <= 5);\n  return x;\n}\n", "literal:5->6"))
+        shadow = ("#include <assert.h>\nint f(int x)\n{\n  { unsigned x = 3; (void)x; }\n  assert(x <= 5);\n"
+                  "  return x;\n}\n")
+        self.assertTrue(self.safe(shadow, "literal:5->6"))  # the `unsigned x` has ended: the parameter
+        shadow = "#include <assert.h>\nint f(int x)\n{\n  { unsigned x = 3;\n  assert(x <= 5); }\n  return x;\n}\n"
+        self.assertFalse(self.safe(shadow, "literal:5->6"))  # inside its scope
+        self.assertTrue(self.safe("#include <assert.h>\nint f(int x)\n{\n  assert(x <= 5);\n  return x;\n}\n",
+                                  "literal:5->6"))
 
     def test_an_assert_needs_no_caller_check(self):
         # like a `check`, an assert has no callers: a call of the function does not matter
         src = self.asrt("x <= 5") + "int g(int a) { return f(a, 1); }\n"
-        self.assertTrue(self.safe(src, "literal:5->6", line=3))
+        self.assertTrue(self.safe(src, "literal:5->6", line=4))
 
     # -- Python's reading of `!` and of comparisons (audit A item 1) --------------------------------------
 
@@ -1604,8 +1611,9 @@ class TriageRuleTests(unittest.TestCase):
         self.assertTrue(self.safe(self.ens("r >= 0 && r > -5"), "drop-conjunct:r >= 0 &&->"))
 
     def test_a_swapped_logic_operator_with_arithmetic_in_a_later_clause_is_bucketed(self):
-        src = "int f(int x)\n{\n  CERASTES_CHECK(x >= 0 && x <= 5);\n  CERASTES_CHECK(x + 1 <= 6);\n  return x;\n}\n"
-        self.assertTrue(self.safe(src, "swap-logic:&&->||", line=3))
+        src = ("#include <cerastes.h>\nint f(int x)\n{\n  CERASTES_CHECK(x >= 0 && x <= 5);\n"
+               "  CERASTES_CHECK(x + 1 <= 6);\n  return x;\n}\n")
+        self.assertTrue(self.safe(src, "swap-logic:&&->||", line=4))
         later = self.ens("r >= 0 && r > -5", "r + 1 > -5")
         self.assertTrue(self.safe(later, "drop-conjunct:r >= 0 &&->"))
 
@@ -1683,7 +1691,8 @@ class TriageRuleTests(unittest.TestCase):
     # -- read once per source (speed) -------------------------------------------------------------------------
 
     def test_each_source_is_read_once_not_once_per_mutant(self):
-        src = "int f(int x) CERASTES_REQUIRES(x >= 1 && x <= 100) CERASTES_ENSURES(r, r >= 0 && r <= 1000)\n" \
+        src = "#include <cerastes.h>\n" \
+              "int f(int x) CERASTES_REQUIRES(x >= 1 && x <= 100) CERASTES_ENSURES(r, r >= 0 && r <= 1000)\n" \
               "{\n  CERASTES_CHECK(x >= 0 && x <= 5);\n  return x;\n}\n"
         mutants = mu.mutants_of(src, "x.c")
         self.assertGreater(len(mutants), 10)
@@ -1712,6 +1721,7 @@ class AssertDeletionTests(RunCase):
     deleted statement, a call of `abort` included, is still killed or listed."""
 
     SRC = ("// expect: verified\n"
+           "#include <assert.h>\n"
            "int f(int x)\n"
            "{\n"
            "  assert(x > 0);\n"
@@ -2803,7 +2813,8 @@ class BitwiseOperatorTests(unittest.TestCase):
 
     def test_a_bitwise_mutant_is_never_in_the_safe_direction_bucket(self):
         # the clauses are linear but for the bitwise operator; with `&`, `|`, `^`, `~` outside `_LINEAR_OPS` they are unknown
-        src = ("int f(int x, int y) CERASTES_REQUIRES(x > 0 && y > 0) CERASTES_ENSURES(r, (r & 1) >= 0)\n{\n"
+        src = ("#include <cerastes.h>\n"
+               "int f(int x, int y) CERASTES_REQUIRES(x > 0 && y > 0) CERASTES_ENSURES(r, (r & 1) >= 0)\n{\n"
                "  CERASTES_CHECK((x | y) > 0);\n  CERASTES_CHECK(~x < 0);\n  return x & y;\n}\n")
         made = [m for m in mu.mutants_of(src, "t.c") if m.op in BITWISE_OPS]
         self.assertEqual(len(made), 4)
@@ -2847,6 +2858,1214 @@ class BitwiseOperatorTests(unittest.TestCase):
             self.assertIn(f"`{op}`", doc)
             self.assertIn(f"`{op}`", readme)
             self.assertIn(op, mu.OPS)
+
+
+# ---------------------------------------------------------------------------
+# Typed locals in a `check` (tests/README.md, "Typed locals in a `check`", rules 1 to 7)
+# ---------------------------------------------------------------------------
+
+def check_program(statements, params="int x", head="", tail=""):
+    """A function `f` with `statements` as its body; `head` is file text before it (includes first)."""
+    return f"#include <cerastes.h>\n{head}int f({params})\n{{\n{statements}\n  return 0;\n}}\n{tail}"
+
+
+CHECK_X = "  CERASTES_CHECK(x <= 5);"
+
+
+def shadowing(decl, check=CHECK_X, **kw):
+    """`decl` in a block inside `f`, with the check after it in the same block: it sees what `decl` declares."""
+    return check_program(f"  {{\n    {decl}\n  {check}\n  }}", **kw)
+
+
+def check_keys(src):
+    """The offset of the first character after the `(` of each `CERASTES_CHECK(` or `assert(` of `src`."""
+    return [m.end() for m in re.finditer(r"\b(?:CERASTES_CHECK|assert)\s*\(", src)
+            if not src[src.rfind("\n", 0, m.start()) + 1:m.start()].lstrip().startswith("#")]
+
+
+class TypedCase(unittest.TestCase):
+    def assert_typing(self, src, expected, name="x"):
+        """The mutant `5` -> `6` of the one check or assert of `src` that reads `name <= 5` is bucketed exactly
+        when `expected`, and `typed_clauses` says the same of `name`."""
+        (mutant,) = [m for m in mu.mutants_of(src, "x.c") if "literal:5->6" in m.id
+                     and re.search(rf"(?:CERASTES_CHECK|assert)\s*\(\s*{name} <= $", src[:m.start])]
+        key = next(k for k in reversed(check_keys(src)) if k <= mutant.start)
+        typed = mu.typed_clauses(src).get(key, {})
+        self.assertEqual(name in typed, expected, f"typed_clauses of\n{src}\nis {typed}")
+        self.assertEqual(mu.is_safe_direction(mutant, src), expected, f"is_safe_direction of\n{src}")
+
+    def table(self, cases, expected, name="x"):
+        for label, src in cases:
+            with self.subTest(label, expected=expected):
+                self.assert_typing(src, expected, name)
+
+
+class TypedLocalsTests(TypedCase):
+    """One case that is bucketed and one that is not for every clause of rules 1 to 7: removing a rule, or a
+    part of it, makes a test fail."""
+
+    # -- rule 1: the walk, its scopes, and what it does not reach ---------------------------------------
+
+    def test_rule1_a_check_that_is_a_statement_of_its_own_is_reached(self):
+        self.table([(label, check_program(body, params="int x, int c")) for label, body in (
+            ("top", CHECK_X),
+            ("nested block", "  { {\n" + CHECK_X + "\n  } }"),
+            ("unbraced if", "  if (c)\n" + CHECK_X),
+            ("unbraced else", "  if (c) { } else\n" + CHECK_X),
+            ("unbraced while", "  while (c)\n" + CHECK_X),
+            ("unbraced for", "  for (int i = 0; i < c; i++)\n" + CHECK_X),
+            ("do", "  do\n" + CHECK_X + "\n  while (0);"),
+            ("switch case", "  switch (c) {\n  case 1:\n" + CHECK_X + "\n    break;\n  default:\n    break;\n  }"),
+            ("after a label", "  goto out;\n out:\n" + CHECK_X),
+            ("after a return", "  return 1;\n" + CHECK_X),
+            ("beside a lambda that does not name it", "  auto h = [](int z) { return z; };\n" + CHECK_X),
+        )], True)
+
+    def test_rule1_a_check_in_a_lambda_a_nested_function_or_a_statement_expression_is_not_reached(self):
+        self.table([(label, check_program(body)) for label, body in (
+            ("lambda", "  auto h = [] {\n" + CHECK_X + "\n  };"),
+            ("lambda with parameters", "  auto h = [](unsigned x) {\n" + CHECK_X + "\n  };"),
+            ("lambda as an argument", "  g([&] {\n" + CHECK_X + "\n  });"),
+            ("nested function", "  int h(unsigned x) {\n" + CHECK_X + "\n    return 0;\n  }"),
+            ("statement expression", "  int q = ({\n" + CHECK_X + "\n    1; });"),
+        )], False)
+
+    def test_rule1_an_assert_in_a_lambda_with_an_init_capture_is_not_reached(self):
+        src = check_program("  auto h = [x = 3u]() {\n    assert(x <= 5);\n  };", head="#include <assert.h>\n")
+        self.assert_typing(src, False)
+        self.assert_typing(check_program("  auto h = [y = 3u]() {\n    return y;\n  };\n  assert(x <= 5);",
+                                         head="#include <assert.h>\n"), True)
+
+    def test_rule1_a_name_is_visible_only_in_its_scope(self):
+        self.table([(label, check_program(body, params="int x, int c")) for label, body in (
+            ("ended block", "  {\n    unsigned x = 1;\n  }\n" + CHECK_X),
+            ("ended if body", "  if (c) {\n    unsigned x = 1;\n  }\n" + CHECK_X),
+            ("ended for head", "  for (unsigned x = 0; x < 2; x++) {\n  }\n" + CHECK_X),
+            ("ended unbraced for", "  for (unsigned x = 0; x < 2; x++)\n    c++;\n" + CHECK_X),
+            ("ended while body", "  while (c) {\n    unsigned x = 1;\n  }\n" + CHECK_X),
+            ("ended switch body", "  switch (c) {\n    unsigned x;\n  default:\n    break;\n  }\n" + CHECK_X),
+            ("ended do body", "  do {\n    unsigned x = 1;\n  } while (0);\n" + CHECK_X),
+        )], True)
+        self.table([(label, check_program(body, params="int x, int c")) for label, body in (
+            ("in the block", "  {\n    unsigned x = 1;\n" + CHECK_X + "\n  }"),
+            ("in a block inside it", "  {\n    unsigned x = 1;\n    {\n" + CHECK_X + "\n    }\n  }"),
+            ("in the for body", "  for (unsigned x = 0; x < 2; x++) {\n" + CHECK_X + "\n  }"),
+            ("in the unbraced for body", "  for (unsigned x = 0; x < 2; x++)\n" + CHECK_X),
+            ("in the while body", "  while (c) {\n    unsigned x = 1;\n" + CHECK_X + "\n  }"),
+        )], False)
+
+    def test_rule1_a_for_variable_ends_with_the_loop(self):
+        # a reader without a scope for the `for` head would find the loop's `int y` after the loop
+        head = "  unsigned y = 1;\n  for (int y = 0; y < 2; y++) {\n  }\n"
+        self.assert_typing(check_program(head + "  CERASTES_CHECK(y <= 5);"), False, "y")
+        self.assert_typing(check_program("  unsigned y = 1;\n  for (int y = 0; y < 2; y++)\n"
+                                         "  CERASTES_CHECK(y <= 5);"), True, "y")
+
+    def test_rule1_an_unbraced_branch_has_a_scope_of_its_own(self):
+        # `T(x);` as a branch is a declaration in a scope of its own, so it is not a redeclaration of the parameter
+        for head in ("if (c)", "while (c)", "for (;;)", "switch (c)", "if (c) { } else"):
+            with self.subTest(head):
+                self.assert_typing(check_program(f"  {head}\n    T(x);\n{CHECK_X}", params="int x, int c"), False)
+                self.assert_typing(check_program(f"  {head}\n    T(z);\n{CHECK_X}", params="int x, int c"), True)
+
+    # -- rule 2: what is typed --------------------------------------------------------------------------
+
+    def test_rule2_each_signed_builtin_type_is_typed(self):
+        self.table([(t, check_program(f"  {t} y = 1;\n  CERASTES_CHECK(y <= 5);")) for t in (
+            "int", "signed", "signed int", "signed char", "short", "short int", "signed short", "long",
+            "long int", "signed long", "long long", "long long int", "signed long long int", "int long",
+        )], True, "y")
+
+    def test_rule2_signed_parameters_of_each_width(self):
+        self.table([(t, check_program(CHECK_X, params=f"{t} x")) for t in (
+            "signed char", "short", "long", "long long", "const signed char")], True)
+
+    def test_rule2_the_qualifiers_and_the_marks_that_may_stand_beside_the_type(self):
+        self.table([(d, check_program(f"  {d}\n  CERASTES_CHECK(y <= 5);")) for d in (
+            "const int y = x;", "int const y = x;", "static int y;", "register int y = x;", "constexpr int y = 1;",
+            "static const long y = 1;", "const static signed char y = 1;", "CERASTES_UNINIT int y;",
+            "[[maybe_unused]] int y = 1;", "CERASTES_UNINIT static short y;",
+        )], True, "y")
+
+    def test_rule2_a_ghost_declaration_is_typed(self):
+        self.table([(d, check_program(f"  {d}\n  CERASTES_CHECK(y <= 5);")) for d in (
+            "CERASTES_GHOST(int y = x);", "CERASTES_GHOST(const long y = x);", "CERASTES_GHOST(int a = 3, y = 4);",
+        )], True, "y")
+        self.assert_typing(shadowing("CERASTES_GHOST(unsigned x = 3);"), False)
+        self.assert_typing(shadowing("CERASTES_GHOST(unsigned a = 3, x = 4);"), False)
+        self.assert_typing(shadowing("CERASTES_GHOST(int a = 3, x = 4);"), True)
+
+    def test_rule2_each_declarator_is_read_for_itself(self):
+        self.table([(d, check_program(f"  {d}\n  CERASTES_CHECK(y <= 5);")) for d in (
+            "int a = 1, y = 2;", "int y = 1, z = 2;", "int *p = &x, y = 3;", "int &r = x, y = 3;",
+            "int a[] = {1, 2}, y = 3;", "int a = g(1, 2), y = 3;", "int y = (x, 3);", "int y = x > 0 ? x : 1;",
+            "int y = {3};", "int y{3};", "int y {3}, z {4};", "int a = {1}, y = {2};",
+        )], True, "y")
+        self.table([(d, check_program(f"  {d}\n  CERASTES_CHECK(p <= 5);")) for d in (
+            "int *p = &x, y = 3;", "int y = 3, *p = &y;", "int &p = x, y = 3;", "int y = 3, p[2];")],
+            False, "p")
+
+    def test_rule2_a_for_variable_and_two_loops_that_reuse_a_name(self):
+        self.assert_typing(check_program("  for (int y = 0; y < x; y++) {\n  CERASTES_CHECK(y <= 5);\n  }"),
+                           True, "y")
+        loops = ("  for (int y = 0; y < x; y++) {\n  CERASTES_CHECK(y <= 5);\n  }\n"
+                 "  for (int y = 0; y < x; y++) {\n  CERASTES_CHECK(y <= 5);\n  }")
+        src = check_program(loops)
+        self.assertEqual(["y" in mu.typed_clauses(src).get(k, {}) for k in check_keys(src)], [True, True], src)
+        # the same with the second loop's variable unsigned: each use sees its own
+        src = check_program(loops[::-1].replace("y tni", "y dengisnu", 1)[::-1])
+        self.assertEqual(["y" in mu.typed_clauses(src).get(k, {}) for k in check_keys(src)], [True, False], src)
+
+    def test_rule2_the_innermost_visible_declaration_decides(self):
+        self.assert_typing(check_program("  unsigned y = 1;\n  {\n    int y = 2;\n  CERASTES_CHECK(y <= 5);\n  }"),
+                           True, "y")
+        self.assert_typing(check_program("  int y = 1;\n  {\n    unsigned y = 2;\n  }\n  CERASTES_CHECK(y <= 5);"),
+                           True, "y")
+        self.assert_typing(check_program("  int y = 1;\n  {\n    unsigned y = 2;\n  CERASTES_CHECK(y <= 5);\n  }"),
+                           False, "y")
+        self.assert_typing(check_program("  unsigned y = 1;\n  {\n    int y = 2;\n  }\n  CERASTES_CHECK(y <= 5);"),
+                           False, "y")
+        # a parameter shadowed by a signed local, and by an unsigned one, and after that one has ended
+        self.assert_typing(shadowing("int x = 3;"), True)
+        self.assert_typing(shadowing("unsigned x = 3;"), False)
+        self.assert_typing(check_program("  {\n    unsigned x = 3;\n  }\n" + CHECK_X), True)
+
+    # -- rule 3: what is never typed -------------------------------------------------------------------
+
+    NOT_TYPED = (
+        "bool {n} = true;", "_Bool {n} = 1;", "char {n} = 1;", "unsigned {n} = 1;", "unsigned int {n} = 1;",
+        "unsigned char {n} = 1;", "unsigned short {n} = 1;", "unsigned long {n} = 1;",
+        "unsigned long long {n} = 1;", "long unsigned {n} = 1;", "int unsigned {n} = 1;", "const unsigned {n} = 1;",
+        "unsigned const {n} = 1;", "int8_t {n} = 1;", "int32_t {n} = 1;", "size_t {n} = 1;", "myint {n} = 1;",
+        "auto {n} = 1;", "volatile int {n} = 1;", "const volatile int {n} = 1;", "int volatile {n} = 1;",
+        "extern int {n};", "thread_local int {n};", "static thread_local int {n};", "static _Thread_local int {n};",
+        "int *{n} = 0;", "const int *{n} = 0;", "int * const {n} = 0;", "int &{n} = u;", "int &&{n} = 1;",
+        "int {n}[3];", "int {n}[] = {{1, 2}};", "[[gnu::aligned(8)]] int {n};", "[[deprecated]] int {n};",
+        "[[maybe_unused, gnu::aligned(8)]] int {n};", "__attribute__((unused)) int {n};",
+        "int __attribute__((mode(QI))) {n};", "_Atomic int {n};", "__int128 {n};", "float {n};", "double {n};",
+        "long double {n};", "_BitInt(8) {n};", "enum E {n};", "struct S {n};", "unsigned &{n} = u;",
+        "unsigned a = 1, {n} = 3;",
+    )
+
+    def test_rule3_these_declarations_are_never_typed(self):
+        self.table([(d, shadowing(d.format(n="x"))) for d in self.NOT_TYPED], False)
+
+    def test_rule3_the_same_declarations_of_another_name_do_not_disturb(self):
+        self.table([(d, shadowing(d.format(n="z"))) for d in self.NOT_TYPED], True)
+
+    def test_rule3_a_name_declared_later_is_not_typed(self):
+        self.assert_typing(check_program("  CERASTES_CHECK(y <= 5);\n  int y = 1;"), False, "y")
+        self.assert_typing(check_program("  int y = 1;\n  CERASTES_CHECK(y <= 5);"), True, "y")
+        # and a later unsigned `x` does not hide the parameter before it
+        self.assert_typing(check_program(CHECK_X + "\n  {\n    unsigned x = 1;\n  }"), True)
+
+    def test_rule3_a_name_whose_scope_has_ended_is_not_typed(self):
+        for body in ("  {\n    int y = 1;\n  }\n", "  for (int y = 0; y < 2; y++) {\n  }\n",
+                     "  if (x) {\n    int y = 1;\n  }\n", "  while (x) {\n    int y = 1;\n  }\n",
+                     "  switch (x) {\n  case 1: {\n    int y = 1;\n  }\n  }\n"):
+            with self.subTest(body):
+                self.assert_typing(check_program(body + "  CERASTES_CHECK(y <= 5);"), False, "y")
+
+    def test_rule3_a_global_is_not_typed(self):
+        self.assert_typing(check_program("  CERASTES_CHECK(y <= 5);", head="int y;\n"), False, "y")
+        self.assert_typing(check_program("  CERASTES_CHECK(y <= 5);"), False, "y")
+        self.assert_typing(check_program("  int y = 1;\n  CERASTES_CHECK(y <= 5);", head="unsigned y;\n"), True, "y")
+
+    def test_rule3_the_parameters_of_another_function_are_not_typed(self):
+        src = check_program("  CERASTES_CHECK(y <= 5);", head="int g(int y) { return y; }\n")
+        self.assert_typing(src, False, "y")
+
+    # -- rule 4: what the reader cannot parse is unknown in the whole function ------------------------------
+
+    UNPARSEABLE = (
+        "auto [{n}, q] = p();", "auto &[{n}, q] = s;", "typeof(1u) {n} = 3;", "typeof_unqual(1u) {n} = 3;",
+        "__typeof__(1u) {n} = 3;", "decltype(1u) {n} = 3;", "W<int> {n} = 3;", "W<W<int>> {n};", "ns::T {n} = 3;",
+        "::T {n} = 3;", "std::size_t {n} = 3;", "int ({n}) = 3;", "unsigned (*{n})(int) = 0;", "enum {{ {n} = 3 }};",
+        "enum E {{ {n} }};", "enum class E {{ {n} }};", "struct S {{ int {n}; }};", "union U {{ int {n}; }} u;",
+        "int y = sizeof(enum E : int {{ {n} = 3 }});", "int y = sizeof(enum {{ {n} = 3 }});",
+        "while (sizeof(enum {{ {n} = 3 }})) {{ break; }}", "if (std::size_t {n} = g()) {{ }}",
+        "if (unsigned {n} = g(); {n} > 1) {{ }}", "if (int {n} = g()) {{ }}", "while (unsigned {n} = g()) {{ }}",
+        "switch (int {n} = g()) {{ default: break; }}", "for (; unsigned {n} = g(); ) {{ }}",
+        "if (c) unsigned {n} = 3;", "if (c) int {n} = 3;", "if (c) ; else int {n} = 1;", "while (c) int {n} = 0;",
+        "[[cerastes::ghost(unsigned {n} = 3)]];", "[[cerastes::ghost(int {n} = 3)]];",
+        "int {n} = 1; int {n} = 2;", "unsigned {n} = 1; int {n} = 2;",
+        "if (U({n}) = 3) {{ }}", "if (U({n}){{3}}) {{ }}", "while (U({n}) = 3) {{ break; }}",
+        "switch (U({n}) = 3) {{ default: break; }}", "for (; U({n}) = 3;) {{ break; }}",
+        "if (decltype(0u)({n}) = 3) {{ }}",
+    )
+
+    @staticmethod
+    def later(decl):
+        """The check comes first and `decl` in a block after it: only "in the whole function" refuses it."""
+        return check_program(f"{CHECK_X}\n  {{\n    {decl}\n  }}", params="int x, int c")
+
+    def test_rule4_a_name_in_such_a_declaration_is_unknown_wherever_the_check_is(self):
+        self.table([(d, self.later(d.format(n="x"))) for d in self.UNPARSEABLE], False)
+
+    def test_rule4_another_name_in_the_same_shape_does_not_disturb(self):
+        twice = ("int {n} = 1; int {n} = 2;", "unsigned {n} = 1; int {n} = 2;")
+        self.table([(d, self.later(d.format(n="z"))) for d in self.UNPARSEABLE if d not in twice], True)
+
+    def test_rule4_the_task_shapes_inside_the_scope_of_the_check(self):
+        self.table([(d, shadowing(d)) for d in (
+            "auto [x, y] = p();", "typeof(1u) x = 3;", "W<int> x = 3;", "enum { x = 3 };",
+        )], False)
+
+    def test_rule4_a_declarator_in_parentheses_in_a_condition_hides_the_parameter_in_its_body(self):
+        # `if (U(x) = 3)` declares a `U x`: the check in the body reads that one, not the parameter
+        for head in ("if (U(x) = 3)", "if (U(x){3})", "if (N::U(x) = 3)", "if (W<unsigned>(x) = 3)",
+                     "if (decltype(0u)(x) = 3)", "while (U(x) = 3)", "switch (U(x) = 3)", "for (; U(x) = 3;)"):
+            with self.subTest(head):
+                self.assert_typing(check_program(f"  {head} {{\n{CHECK_X}\n  }}"), False)
+                self.assert_typing(check_program(f"  {head.replace('(x)', '(z)')} {{\n{CHECK_X}\n  }}"), True)
+
+    def test_rule2_a_using_enum_declaration_hides_the_parameter(self):
+        # the enumerator `x` is the innermost declaration in the block, and it is no local of a signed type
+        head = "namespace N {\nenum E { x = 3 };\n}\n"
+        self.assert_typing(shadowing("using enum N::E;", head=head), False)
+
+    def test_rule4_a_using_declaration_brings_an_unread_name_into_scope(self):
+        head = "namespace N {\nunsigned x = 3;\n}\n"
+        self.assert_typing(shadowing("using N::x;", head=head), False)
+
+    def test_rule4_a_name_declared_twice_in_one_scope(self):
+        # the parameters belong to the scope of the function's outermost block
+        self.assert_typing(check_program("  int x = 3;\n" + CHECK_X), False)
+        self.assert_typing(check_program("  unsigned x = 3;\n" + CHECK_X), False)
+        self.assert_typing(shadowing("int x = 3;"), True)
+        self.assert_typing(check_program("  int y = 1;\n  int y = 2;\n  CERASTES_CHECK(y <= 5);"), False, "y")
+        self.assert_typing(check_program("  int y = 1;\n  {\n    int y = 2;\n  CERASTES_CHECK(y <= 5);\n  }"),
+                           True, "y")
+
+    def test_rule4_another_attribute_after_the_type_types_no_declarator(self):
+        for name in ("x", "y"):
+            with self.subTest(name):
+                check = f"  CERASTES_CHECK({name} <= 5);"
+                self.assert_typing(shadowing("int [[gnu::mode(QI)]] x = 3, y = 1;", check=check), False, name)
+                self.assert_typing(shadowing("int x = 3, y = 1;", check=check), True, name)
+
+    def test_rule4_a_range_for_variable_that_is_not_signed(self):
+        for decl in ("unsigned x", "auto x", "auto &x", "const auto x", "auto [x, y]"):
+            with self.subTest(decl):
+                self.assert_typing(check_program(f"  for ({decl} : a) {{\n  {CHECK_X}\n  }}"), False)
+
+    # -- rule 5: `T(x);` may declare x ---------------------------------------------------------------------
+
+    def test_rule5_in_a_nested_block_an_unknown_T_may_declare_x(self):
+        self.assert_typing(shadowing("T(x);"), False)
+        self.assert_typing(self.later("T(x);"), False)
+        self.assert_typing(self.later("T(z);"), True)
+        self.assert_typing(self.later("T(x);").replace("T(x);", "T(x); T(x);"), False)
+
+    def test_rule5_in_the_outermost_block_x_is_already_declared_in_that_scope(self):
+        self.assert_typing(check_program("  T(x);\n" + CHECK_X), True)
+        self.assert_typing(check_program("  int y = 1;\n  T(y);\n  CERASTES_CHECK(y <= 5);"), True, "y")
+        self.assert_typing(check_program("  T(y);\n  CERASTES_CHECK(y <= 5);"), False, "y")
+
+    def test_rule5_x_declared_in_the_same_nested_block_makes_it_an_error_and_so_not_a_declaration(self):
+        self.assert_typing(shadowing("int x = 1;\n    T(x);"), True)
+        # declared in an outer block only: `T(x);` may still declare it
+        self.assert_typing(check_program("  {\n    int x = 1;\n    {\n      T(x);\n    }\n  " + CHECK_X + "\n  }"),
+                           False)
+
+    def test_rule5_a_function_the_file_declares(self):
+        for head in ("void h(int);\n", "extern void h(int);\n", "static void h(int a) { (void)a; }\n",
+                     "void h(int);\nint g(int a) { h(a); return a; }\n"):
+            with self.subTest(head):
+                self.assert_typing(shadowing("h(x);", head=head), True)
+                self.assert_typing(self.later("h(x);").replace("int f(", head + "int f(", 1), True)
+
+    def test_rule5_T_must_be_able_to_be_only_a_function(self):
+        declared = "void h(int);\n"
+        cases = (
+            # the name stands somewhere without a `(` after it
+            ("a typedef in the body", declared, "typedef unsigned h;\n    h(x);"),
+            ("a local pointer of that name", declared, "void (*h)(int) = 0;\n    h(x);"),
+            ("its address elsewhere", declared + "void (*hp)(int) = h;\n", "h(x);"),
+            ("a class of that name", declared + "struct h;\n", "h(x);"),
+            # a `(` after the name everywhere, but the file has a namespace
+            ("a namespace", declared + "namespace N { }\n", "h(x);"),
+            # not declared as a function at all
+            ("only called", "int g(int a) { h(a); return a; }\n", "h(x);"),
+        )
+        for label, head, body in cases:
+            with self.subTest(label):
+                self.assert_typing(check_program(f"{CHECK_X}\n  {{\n    {body}\n  }}", head=head), False)
+
+    def test_rule5_the_body_declares_T_again_in_an_outer_block(self):
+        src = check_program("  typedef unsigned h;\n" + CHECK_X + "\n  {\n    h(x);\n  }", head="void h(int);\n")
+        self.assert_typing(src, False)
+
+    def test_rule5_a_check_of_a_bare_name_is_a_check_not_a_declaration(self):
+        src = check_program("  int y = 1;\n  {\n    CERASTES_CHECK(y);\n  }\n  CERASTES_CHECK(x <= 5);")
+        first, _ = check_keys(src)
+        self.assertIn("y", mu.typed_clauses(src).get(first, {}))
+        self.assert_typing(check_program("  {\n    CERASTES_CHECK(x);\n  }\n" + CHECK_X), True)
+
+    # -- rule 6: what stops every clause of a function, or of a file -------------------------------------
+
+    def test_rule6_a_directive_other_than_pragma_inside_the_function(self):
+        for directive in ("#ifdef A\n#endif", "#ifndef A\n#endif", "#if 0\n  unsigned x;\n#endif", "#define Q 1",
+                          "#undef Q", "#line 100", "  #  define Q 1", "#include <stdio.h>"):
+            with self.subTest(directive):
+                self.assert_typing(check_program(f"{directive}\n{CHECK_X}"), False)
+                self.assert_typing(check_program(f"{CHECK_X}\n{directive}"), False)
+        for directive in ("#pragma GCC diagnostic push", "#  pragma unroll"):
+            with self.subTest(directive):
+                self.assert_typing(check_program(f"{directive}\n{CHECK_X}"), True)
+
+    def test_rule6_a_directive_outside_the_function_does_not_matter(self):
+        self.assert_typing(check_program(CHECK_X, head="#ifdef A\n#endif\n", tail="#if 0\n#endif\n"), True)
+        self.assert_typing(check_program(CHECK_X, head="// #include \"h.h\"\n/* #include \"h.h\" */\n"), True)
+
+    def test_rule6_a_macro_the_file_defines(self):
+        for define in ("#define N 5 + 1", "#define N (5)", "#define N x", "#define N 0x5", "#define N",
+                       "#define N(a) 5", "#define N unsigned"):
+            body = "  int y = N(1);\n" if "(a)" in define else "  int y = N;\n"
+            with self.subTest(define):
+                self.assert_typing(check_program(body + CHECK_X, head=define + "\n"), False)
+        self.assert_typing(check_program("  int y = N;\n" + CHECK_X, head="#define N 5\n"), True)
+        self.assert_typing(check_program(CHECK_X, head="#define N(a) 5\n#define M x\n"), True)
+
+    def test_rule6_a_macro_used_in_another_function_does_not_matter(self):
+        head = "#define M(a) a\nint g(int a) { return M(a); }\n"
+        self.assert_typing(check_program(CHECK_X, head=head), True)
+
+    def test_rule6_a_macro_that_declares_a_name(self):
+        src = check_program("  {\n    DECL;\n  " + CHECK_X + "\n  }", head="#define DECL unsigned x = 3\n")
+        self.assert_typing(src, False)
+
+    def test_rule6_a_template(self):
+        self.assert_typing(f"#include <cerastes.h>\ntemplate <class T>\nint f(int x)\n{{\n{CHECK_X}\n  return 0;\n}}\n",
+                           False)
+        self.assert_typing("#include <cerastes.h>\ntemplate <class T>\nstruct S {\n  int m(int x)\n  {\n"
+                           f"{CHECK_X}\n    return 0;\n  }}\n}};\n", False)
+        other = "template <class T>\nT g(T a) { return a; }\n"
+        self.assert_typing(check_program(CHECK_X, head=other), True)
+
+    def test_rule6_a_statement_the_reader_does_not_know(self):
+        for stmt in ("try {\n  } catch (...) {\n  }", "asm(\"\");", "__asm__ volatile(\"nop\");"):
+            with self.subTest(stmt):
+                self.assert_typing(check_program(f"  {stmt}\n{CHECK_X}"), False)
+                self.assert_typing(check_program(f"{CHECK_X}\n  {stmt}"), False)
+        for stmt in ("switch (x) {\n  case 1:\n    break;\n  }", "switch (x) {\n  case 1 ... 3:\n    break;\n  }",
+                     "for (;;) {\n    break;\n  }",
+                     "while (x) {\n    continue;\n  }", "goto end;\n end:;", "if (x) { } else if (x) { } else { }"):
+            with self.subTest(stmt):
+                self.assert_typing(check_program(f"  {stmt}\n{CHECK_X}"), True)
+
+    def test_rule6_an_include_of_anything_but_the_standard_headers_stops_the_file(self):
+        for include in ('#include "h.h"', '#  include "h.h"', "#include <headers/h.h>", "#include <sys/types.h>",
+                        "#include <unistd.h>", "#include <gtest/gtest.h>", "#include HEADER", "%:include \"h.h\""):
+            for where in ("head", "tail"):
+                with self.subTest(include, where=where):
+                    self.assert_typing(check_program(CHECK_X, **{where: include + "\n"}), False)
+
+    def test_rule6_the_standard_headers_cerastes_and_vlibc_do_not_stop_the_file(self):
+        for header in ("stddef.h", "stdint.h", "stdio.h", "limits.h", "stdbool.h", "stdlib.h", "string.h",
+                       "cstdint", "climits", "cstddef", "vector", "utility", "cerastes.h", "vlibc/stdlib.h",
+                       "vlibc/string.h", "assert.h", "cassert"):
+            with self.subTest(header):
+                self.assert_typing(check_program(CHECK_X, head=f"#include <{header}>\n"), True)
+
+    def test_rule6_a_digraph_anywhere_in_the_file(self):
+        for label, src in (
+                ("directive", check_program(CHECK_X, head="%:define Q 1\n")),
+                ("brackets", check_program("  int a<:2:>;\n" + CHECK_X)),
+                ("braces", check_program("  <% int z; %>\n" + CHECK_X)),
+                ("in another function", check_program(CHECK_X, head="int g(int a<:1:>) { return 0; }\n"))):
+            with self.subTest(label):
+                self.assert_typing(src, False)
+        self.assert_typing(check_program('  const char *s = "%: <% %> <: :>";\n  int a[2];\n' + CHECK_X), True)
+
+    def test_rule6_a_macro_of_the_verify_options(self):
+        for options, expected in (("-DDECL=unsigned", False), ("--strict-init -DX", False), ("--strict-init", True),
+                                  ("'-'DDECL=unsigned", False), ("'-D", False)):
+            with self.subTest(options):
+                self.assert_typing(f"// verify-options: {options}\n" + check_program(CHECK_X), expected)
+        self.assert_typing(check_program("  // verify-options: -DX\n" + CHECK_X), True)  # not a header line
+
+    def test_rule4_an_assignment_in_a_condition_is_taken_for_a_declaration(self):
+        for stmt, expected in (("if (x = c) { }", False), ("while (x == c) { }", True), ("if ((x = c) > 1) { }", True)):
+            with self.subTest(stmt):
+                self.assert_typing(check_program(f"  {stmt}\n{CHECK_X}", params="int x, int c"), expected)
+
+    # -- found by Audit 1 (2026-12-23), each with a program that `cerastes verify` accepts --------------
+
+    def test_a_type_name_followed_by_an_attribute_declares_the_name_after_it(self):
+        for decl in ("T [[]] x = 4;", "const T [[]] x = 4;", "static T [[a]] x = 4;", "enum E [[]] x = A;", "int x [[a]] = 4;",
+                     "CERASTES_GHOST(T [[]] x = 4);"):
+            with self.subTest(decl):
+                self.assert_typing(shadowing(decl), False)
+        self.assert_typing(check_program(f"  for (T [[]] x = 4; ; ) {{\n{CHECK_X}\n  }}"), False)
+
+    def test_an_annotation_that_is_not_known_to_declare_nothing_stops_the_function(self):
+        for stmt in ("CERASTES_LEMMA(unsigned x = 4)", "CERASTES_LEMMA(unsigned x = 4);", "CERASTES_GHOST(unsigned x = 4)",
+                     "CERASTES_NEW(x);", "CERASTES_NEW", "[[__cerastes__::__ghost__(unsigned x = 4)]];",
+                     "[[cerastes::check(true), cerastes::ghost(unsigned x = 4)]];"):
+            with self.subTest(stmt):
+                self.assert_typing(shadowing(stmt), False)
+        for stmt in ("CERASTES_FOLD(p(c));", "CERASTES_UNFOLD(p(c));", "CERASTES_INVARIANT(x > 1) while (c) { }",
+                     "[[cerastes::invariant(x > 1)]] while (c) { }", "[[cerastes::check(x > 1)]];"):
+            with self.subTest(stmt):
+                self.assert_typing(check_program(f"  {stmt}\n{CHECK_X}", params="int x, int c"), True)
+
+    def test_a_comma_inside_an_initializer_starts_no_declarator(self):
+        # `unsigned x` is the parameter and the declaration is in a block of its own: a reader that takes the comma for
+        # the next declarator types the x of the check as an int
+        for decl in ("int a = c ? y++, x = 4 : 2;", "int a = W<1, x, 2>::v;", "int a = h<1, x, 2>();",
+                     "int a = 1, W<1, x, 2>::*p = nullptr;", "int *W<1, x, 2>::*p = nullptr;"):
+            with self.subTest(decl):
+                src = check_program(f"  int y = 0;\n  {{\n  {decl}\n{CHECK_X}\n  }}", params="unsigned x, int c")
+                self.assert_typing(src, False)
+        # and one that stops there keeps the outer `int x`, though this comma does separate two declarators
+        self.assert_typing(check_program(f"  {{\n  unsigned a = c ? 1 : 2, x = 4;\n{CHECK_X}\n  }}", params="int x, int c"), False)
+        self.assert_typing(check_program(f"  int a = c + 1, x = 4;\n{CHECK_X}", params="int c"), True)
+
+    def test_a_variable_named_like_a_word_of_python_is_not_modelled(self):
+        # Python reads `not + 5 <= 5` as `not (5 <= 5)`: `5->6` looked weaker and is stronger in C
+        for name, clause, needle in (("not", "not + 5 <= 5", "literal:5->6"), ("True", "True == 2 || x >= 0", "literal:2->1"),
+                                     ("__debug__", "__debug__ <= 5", "literal:5->6")):
+            with self.subTest(name):
+                src = check_program(f"  int {name} = x;\n  CERASTES_CHECK({clause});")
+                found = [m for m in mu.mutants_of(src, "x.c") if needle in m.id]
+                self.assertTrue(found)
+                self.assertFalse(any(mu.is_safe_direction(m, src) for m in found))
+                self.assertFalse(mu.clause_is_modelled(clause, frozenset({name, "x"})))
+
+    def test_a_name_that_ends_like_a_suffixed_literal_keeps_its_letters(self):
+        # `v1l` is not `v1` with a suffix: the clauses are incomparable (v1 = 7, v1l = 5), and looked weaker
+        self.assertEqual(mu.clause_relation("v1 <= 5 || v1l == 5", "v1 <= 5 || v1l == 6"), "incomparable")
+        self.assertEqual(mu.clause_relation("v1 <= 5L", "v1 <= 6L"), "weaker")
+
+    def test_a_definition_refuses_the_names_of_its_statement_and_of_its_head(self):
+        self.assert_typing(shadowing("enum E : unsigned { A } x = A;"), False)
+        self.assert_typing(shadowing("struct S { int a; } v, x;"), False)
+        self.assert_typing(shadowing("int z = sizeof(enum __attribute__((packed)) E : unsigned { x = 3 });"), False)
+        self.assert_typing(shadowing("__extension__ using enum E;"), False)
+        self.assert_typing(check_program(f"  for (enum E : unsigned {{ A }} x = A; x < 1; x++) {{\n{CHECK_X}\n  }}"), False)
+        self.assert_typing(check_program("  switch (x) {\n  case sizeof(enum E : unsigned { x = 3 }):\n" + CHECK_X + "\n  }"), False)
+
+    def test_an_if_with_an_initializer_that_has_no_equals_sign(self):
+        self.assert_typing(check_program(f"  if (T x; c) {{\n{CHECK_X}\n  }}", params="int x, int c"), False)
+
+    def test_a_directive_in_pieces_or_without_a_known_word(self):
+        self.assert_typing(check_program(f"  {{ DECL;\n{CHECK_X} }}", head="#def\\\nine DECL unsigned x = 3\n"), False)
+        self.assert_typing(check_program(CHECK_X, head="#/* a\n"), False)
+        self.assert_typing(check_program(CHECK_X, head="#1x\n"), False)
+
+    def test_a_bracket_in_the_parameter_list_does_not_move_the_signature(self):
+        for params in ("unsigned x, int a[sizeof(struct { int q; })], int g(int x)", "unsigned x = unsigned{5}, int g(int x) = nullptr"):
+            with self.subTest(params):
+                src = check_program(CHECK_X, params=params)
+                self.assert_typing(src, False)
+                self.assertFalse(any(s.signed_params for s in mu.function_signatures(src)))
+                src = src.replace("\n{", " CERASTES_REQUIRES(x >= 1)\n{", 1)
+                self.assertFalse(any(mu.is_safe_direction(m, src) for m in mu.mutants_of(src, "x.c")))
+
+    def test_a_raw_string_with_a_prefix_is_refused(self):
+        for prefix in ("R", "u8R", "uR", "UR", "LR"):
+            with self.subTest(prefix), self.assertRaises(mu.LexError):
+                mu.lex(f'const char *s = {prefix}"(; unsigned x = 3; )";')
+        self.assertEqual([t.kind for t in mu.lex('u8"a" L"b" R')], ["string", "string", "ident"])
+
+    def test_rule7_the_include_comes_first_and_under_no_condition(self):
+        use = "int f(int x)\n{\n  assert(x > 5);\n  return x;\n}\n"
+        for before, after, expected in (
+                ("#include <assert.h>\n", "", True), ("#pragma x\n#include <assert.h>\n#if A\n#endif\n", "", True),
+                ("void (assert)(int b);\n", "#include <assert.h>\n", False),
+                ("typeof(void) assert(int b);\n", "#include <assert.h>\n", False), ("", "#include <assert.h>\n", False),
+                ("#if 0\n#include <assert.h>\n#endif\ntypeof(void) assert(int b);\n", "", False),
+                ("#ifdef A\n#endif\n#include <assert.h>\n", "", False),
+                ('#pragma push_macro("assert")\n#include <assert.h>\n#pragma pop_macro("assert")\n', "", False)):
+            with self.subTest(before + "..." + after):
+                src = before + use + after
+                self.assertEqual(mu.assert_is_macro(src), expected)
+                self.assertEqual({mu.is_safe_direction(m, src) for m in mu.mutants_of(src, "x.c") if m.op == "literal"
+                                  and m.new == "4" or m.op == "delete-stmt" and "assert" in m.original}, {expected})
+
+    def test_rule7_cerastes_check_is_the_macro_by_the_same_rule(self):
+        # a function of the file may have the name: `cerastes verify` accepts the second and the third with its contract
+        use = f"int f(int x)\n{{\n{CHECK_X}\n  return x;\n}}\n"
+        push, pop = '#pragma push_macro("CERASTES_CHECK")\n', '#pragma pop_macro("CERASTES_CHECK")\n'
+        for before, after, expected in (
+                ("#include <cerastes.h>\n", "", True), ("void CERASTES_CHECK(int b) [[cerastes::requires(b == 0)]];\n", "", False),
+                (push + "#include <cerastes.h>\n" + pop, "", False), ("", "#include <cerastes.h>\n", False),
+                ("#if 0\n#include <cerastes.h>\n#endif\n", "", False), ("#include <cerastes.h>\n#undef CERASTES_CHECK\n", "", False)):
+            with self.subTest(before + "..." + after):
+                self.assert_typing(before + use + after, expected)
+
+    def test_rule7_every_annotation_of_the_function_is_the_macro(self):
+        # without <cerastes.h> the names are free: `typedef unsigned CERASTES_OWNING; ... CERASTES_OWNING x = 4;`
+        for name, stmt in (("CERASTES_OWNING", "CERASTES_OWNING x = 4;"), ("CERASTES_FOLD", "CERASTES_FOLD(x); x = 4;"),
+                           ("CERASTES_GHOST", "CERASTES_GHOST(x); x = 4;"), ("CERASTES_UNINIT", "CERASTES_UNINIT x = 4;")):
+            check = "  assert(x - 3 <= 5);"
+            body = f"int f(int x)\n{{\n  {{\n  {stmt}\n{check}\n  }}\n  return x;\n}}\n"
+            with self.subTest(name):
+                self.assertEqual(mu.typed_clauses(f"#include <assert.h>\ntypedef unsigned {name};\n{body}"), {})
+                src = f'#pragma push_macro("{name}")\n#include <cerastes.h>\n#pragma pop_macro("{name}")\n{body}'
+                self.assertEqual(mu.typed_clauses("#include <assert.h>\n" + src), {})
+        self.assert_typing(check_program(f"  CERASTES_OWNING int *p = 0;\n{CHECK_X}"), True)
+
+    def test_a_comment_that_may_end_elsewhere_stops_the_file(self):
+        for comment, expected in (("// a note \\ \n", False), ("// a note \\\r\n", False), ("/* a *\\\n/ int y; /* b */\n", False),
+                                  ("/* a *\\ \n/ int y; /* b */\n", False), ("// a note \\\n more\n", True),
+                                  ("/* a \\\n b */\n", True), ("// a \\ b\n", True)):
+            with self.subTest(comment):
+                self.assert_typing(check_program(f"  {comment}{CHECK_X}"), expected)
+        other = 'int g(void)\n{\n  _Pragma("x")\n  return 0;\n}\n'  # in another function: the whole file is refused
+        self.assert_typing(check_program(CHECK_X, head=other), False)
+        self.assert_typing(check_program(CHECK_X, head=other.replace('  _Pragma("x")\n', "")), True)
+
+    def test_a_bracket_that_belongs_to_the_function_gives_no_signature(self):
+        for tail in (" -> Fn<int(int x)>", " requires C<int(int x)>"):
+            with self.subTest(tail):
+                src = check_program(CHECK_X, params="unsigned x = unsigned{4}").replace("\n{", tail + "\n{", 1)
+                self.assert_typing(src, False)
+                self.assertEqual(mu.function_signatures(src), [])
+        # every open bracket has to be a macro's: the inner one is, the outer one is the function's
+        src = check_program(CHECK_X, params="unsigned x = CERASTES_LEMMA(unsigned{4}")
+        src = src.replace("\n{", ") -> Fn<int(int x)>\n{", 1)
+        self.assertEqual(mu.function_signatures(src), [])
+        lemma = "(void lem(int n)\n{\n})\n"  # but the bracket of a macro before the function does not hide it
+        for head in ("CERASTES_LEMMA" + lemma, f"#define ID(...) __VA_ARGS__\nID(CERASTES_LEMMA{lemma})\n", "#define L CERASTES_LEMMA\nL" + lemma):
+            with self.subTest(head):
+                self.assert_typing(check_program(CHECK_X, head=head), True)
+
+    def test_a_template_with_a_brace_in_its_parameters(self):
+        self.assert_typing(check_program(CHECK_X, head="template <int N = int{3}>\n"), False)
+
+    def test_rule7_an_assert_declared_in_a_block(self):
+        src = "#include <assert.h>\nint f(int x)\n{\n  void assert(int b);\n  assert(x > 5);\n  return x;\n}\n"
+        self.assertFalse(mu.assert_is_macro(src))
+        self.assertTrue(mu.assert_is_macro(src.replace("void assert(int b);", "if (x) assert(x); else assert(x > 1);")))
+
+    # -- rule 7: when `assert` is the macro ------------------------------------------------------------
+
+    MACRO = (
+        ("assert.h", "#include <assert.h>\n"),
+        ("cassert", "#include <cassert>\n"),
+        ("with stdio", "#include <assert.h>\n#include <stdio.h>\n"),
+        ("NDEBUG", "#define NDEBUG\n#include <assert.h>\n"),
+        ("a comment", "#include <assert.h>\n// #define assert(x)\n"),
+    )
+    NOT_MACRO = (
+        ("no include", ""),
+        ("cerastes.h only", "#include <cerastes.h>\n"),
+        ("a quoted include", "#include <assert.h>\n#include \"h.h\"\n"),
+        ("unistd", "#include <assert.h>\n#include <unistd.h>\n"),
+        ("a declared function", "#include <assert.h>\nvoid assert(int);\n"),
+        ("a declared function in a namespace", "#include <cassert>\nnamespace N { void assert(bool); }\n"),
+        ("a user's own function", "void assert(int v) { (void)v; }\n"),
+        ("a define", "#include <assert.h>\n#define assert(x) ((void)0)\n"),
+        ("an undef", "#include <assert.h>\n#undef assert\n"),
+        ("a define that names it", "#include <assert.h>\n#define CHECKED(x) assert(x)\n"),
+    )
+
+    def assert_mutants(self, head):
+        src = f"{head}int f(int x)\n{{\n  assert(x <= 5);\n  return x;\n}}\n"
+        found = mu.mutants_of(src, "x.c")
+        (argument,) = [m for m in found if "literal:5->6" in m.id]
+        (deletion,) = [m for m in found if m.op == "delete-stmt" and m.original.startswith("assert")]
+        return src, mu.is_safe_direction(argument, src), mu.is_safe_direction(deletion, src)
+
+    def test_rule7_the_macro(self):
+        for label, head in self.MACRO:
+            with self.subTest(label):
+                src, argument, deletion = self.assert_mutants(head)
+                self.assertTrue(mu.assert_is_macro(src), src)
+                self.assertTrue(argument, src)
+                self.assertTrue(deletion, src)
+
+    def test_rule7_not_the_macro_neither_the_argument_nor_the_deletion_is_bucketed(self):
+        for label, head in self.NOT_MACRO:
+            with self.subTest(label):
+                src, argument, deletion = self.assert_mutants(head)
+                self.assertFalse(mu.assert_is_macro(src), src)
+                self.assertFalse(argument, src)
+                self.assertFalse(deletion, src)
+
+    def test_rule7_does_not_touch_cerastes_check(self):
+        for label, head in self.NOT_MACRO:
+            if "include" in head and ("\"h.h\"" in head or "unistd" in head):
+                continue  # rule 6 stops the whole file
+            with self.subTest(label):
+                self.assert_typing(check_program(CHECK_X, head=head), True)
+
+    def test_rule7_a_users_assert_with_a_local_of_its_own_type(self):
+        head = "void assert(int v) { (void)v; }\n"
+        src = check_program("  unsigned y = 1;\n  assert(y <= 5);", head=head)
+        (mutant,) = [m for m in mu.mutants_of(src, "x.c") if "literal:5->6" in m.id]
+        self.assertFalse(mu.is_safe_direction(mutant, src))
+
+    # -- the clause itself -------------------------------------------------------------------------------
+
+    def test_a_clause_that_reads_an_untyped_name_is_not_bucketed(self):
+        src = check_program("  int y = 1;\n  unsigned z = 1;\n  CERASTES_CHECK(y <= 5 && z <= 5);")
+        for m in mu.mutants_of(src, "x.c"):
+            if m.line == 6 and m.op == "literal":
+                self.assertFalse(mu.is_safe_direction(m, src), m.id)
+        src = src.replace("unsigned z", "int z")
+        found = [m for m in mu.mutants_of(src, "x.c") if m.line == 6 and "literal:5->6" in m.id]
+        self.assertEqual(len(found), 2)
+        self.assertTrue(all(mu.is_safe_direction(m, src) for m in found))
+
+    def test_a_typed_local_does_not_reach_a_requires_or_an_ensures(self):
+        src = "int y;\nint f(int x) CERASTES_REQUIRES(y <= 5)\n{\n  int y = 1;\n  return x;\n}\n"
+        (mutant,) = [m for m in mu.mutants_of(src, "x.c") if "literal:5->4" in m.id]
+        self.assertFalse(mu.is_safe_direction(mutant, src))
+
+
+class TypedClauseOffsetTests(unittest.TestCase):
+    """`typed_clauses` names the declaration that the use sees: the offset of the name in it."""
+
+    SRC = ("#include <assert.h>\n"
+           "#include <cerastes.h>\n"
+           "int f(int x, long y)\n"
+           "{\n"
+           "  CERASTES_CHECK( x <= y );\n"
+           "  int *p = &x, z = 3;\n"
+           "  CERASTES_CHECK(z <= 5);\n"
+           "  {\n"
+           "    int x = 2;\n"
+           "    CERASTES_GHOST(int y = x);\n"
+           "    assert (x <= y);\n"
+           "  }\n"
+           "  CERASTES_CHECK(x <= y);\n"
+           "  for (int i = 0; i < x; i++) {\n"
+           "    CERASTES_CHECK(i <= 5);\n"
+           "  }\n"
+           "  for (int i = 0; i < x; i++) {\n"
+           "    CERASTES_CHECK(i <= 6);\n"
+           "  }\n"
+           "  return z;\n"
+           "}\n")
+
+    def at(self, text, nth=0):
+        """The offset of the `nth` occurrence of `text` in SRC, plus the offset of `@` within it."""
+        mark = text.index("@")
+        plain = text.replace("@", "")
+        starts = [m.start() for m in re.finditer(re.escape(plain), self.SRC)]
+        return starts[nth] + mark
+
+    def clause(self, text, nth=0):
+        return mu.typed_clauses(self.SRC).get(self.at(text + "@", nth), {})
+
+    def test_a_key_is_the_first_character_after_the_parenthesis(self):
+        keys = set(mu.typed_clauses(self.SRC))
+        self.assertEqual(keys, {self.at("CERASTES_CHECK(@", n) for n in range(5)} | {self.at("assert (@")})
+
+    def test_parameters_and_locals(self):
+        first = self.clause("CERASTES_CHECK(")
+        self.assertEqual(first["x"], self.at("int f(int @x"))
+        self.assertEqual(first["y"], self.at("long @y"))
+        self.assertEqual(self.clause("CERASTES_CHECK(", 1)["z"], self.at("&x, @z"))
+
+    def test_a_shadowed_name_is_the_inner_declaration(self):
+        inner = self.clause("assert (")
+        self.assertEqual(inner["x"], self.at("    int @x = 2"))
+        self.assertEqual(inner["y"], self.at("GHOST(int @y"))
+
+    def test_after_the_inner_scope_has_ended_it_is_the_outer_one(self):
+        after = self.clause("CERASTES_CHECK(", 2)
+        self.assertEqual(after["x"], self.at("int f(int @x"))
+        self.assertEqual(after["y"], self.at("long @y"))
+
+    def test_two_loops_that_reuse_a_name_each_see_their_own(self):
+        self.assertEqual(self.clause("CERASTES_CHECK(", 3)["i"], self.at("for (int @i", 0))
+        self.assertEqual(self.clause("CERASTES_CHECK(", 4)["i"], self.at("for (int @i", 1))
+
+    def test_a_clause_that_is_not_reached_has_no_names(self):
+        src = check_program("  auto h = [] {\n  CERASTES_CHECK(x <= 5);\n  };")
+        self.assertFalse(mu.typed_clauses(src).get(check_keys(src)[0]))
+
+
+# ---------------------------------------------------------------------------
+# The reader against EDG's own name resolution
+# ---------------------------------------------------------------------------
+
+# EDG keeps a written `signed`: `signed int`, `signed long long`; plain `char` is no signed type
+_SIGNED_EDG_TYPE = re.compile(r"^(?:const )?(?:signed char|(?:signed )?(?:short|int|long|long long))(?: const)?$")
+_WALK_NAME = re.compile(r"^\s*(?:var|param \d+) (?P<name>[A-Za-z_]\w*): (?P<type>(?:(?!decl=| @ ).)*?)"
+                        r"(?: decl=L(?P<dline>\d+):(?P<dcol>\d+))?(?: lvalue)? @ L(?P<line>\d+):(?P<col>\d+)\s*$")
+_WALK_NAME_START = re.compile(r"^\s*(?:var|param \d+) [A-Za-z_]\w*: ")
+_WALK_PARAMETER_HEADER = re.compile(r"^  param \d+ [A-Za-z_]\w*: (?:(?! @ L\d).)*$")  # a routine's own list: no position
+_WALK_CONST = re.compile(r"^\s*const .*? type=(?P<type>.*?) @ L(?P<line>\d+):(?P<col>\d+)\s*$")
+_GHOST_REFUSAL = "error: ghost code is read only by `cerastes verify`"
+
+
+def _line_col(src, offset):
+    return src.count("\n", 0, offset) + 1, offset - src.rfind("\n", 0, offset)
+
+
+def _oracle_source(src, keys):
+    """(the text the walker reads, a map from an offset of `src` to one of it).  The walker lists no ordinary
+    statement, so an `assert(e);` becomes `CERASTES_CHECK(e);` (and `<cerastes.h>` is included first);
+    everything else is the file as it is."""
+    edits = []  # (start, end, replacement)
+    for key in keys:
+        found = re.search(r"\bassert\s*\($", src[:key])
+        if found:
+            edits.append((found.start(), key, "CERASTES_CHECK("))
+    if edits:
+        edits.append((0, 0, "#include <cerastes.h>\n"))
+    edits.sort()
+    out, done = [], 0
+    for start, end, new in edits:
+        out += [src[done:start], new]
+        done = end
+    out.append(src[done:])
+
+    def moved(offset):
+        return offset + sum(len(new) - (end - start) for start, end, new in edits if end <= offset)
+
+    return "".join(out), moved
+
+
+def _walk_failure(returncode, stdout, stderr):
+    """Why the listing of a walk (with `--no_wrap_diagnostics`) cannot be trusted, or None.  A walk ends the
+    listing with `end walk`.  The walker refuses ghost code, which only `cerastes verify` reads, and still
+    lists the whole file: exit 2 with no other error than that one is accepted."""
+    errors = [l for l in stderr.splitlines()
+              if not l.startswith(" ") and re.search(r"\berror\b(?: #\S+)?:", l, re.IGNORECASE)]
+    if not re.search(r"(?m)^end walk\b", stdout):
+        return f"no `end walk` (exit {returncode}): {errors[:1]}"
+    if returncode == 0:
+        return None
+    other = [l for l in errors if _GHOST_REFUSAL not in l]
+    if returncode == 2 and errors and not other:
+        return None
+    return f"exit {returncode}: {(other or errors or stderr.splitlines())[:1]}"
+
+
+def _read_listing(listing):
+    """(the uses by position, the folded constants' types by position, the lines not understood)."""
+    seen, folded, odd = {}, {}, []
+    for line in listing.splitlines():
+        if found := _WALK_NAME.match(line):
+            seen.setdefault((int(found["line"]), int(found["col"])), []).append(found)
+        elif found := _WALK_CONST.match(line):
+            folded[(int(found["line"]), int(found["col"]))] = found["type"]
+        elif _WALK_NAME_START.match(line) and not _WALK_PARAMETER_HEADER.match(line):
+            odd.append(line)
+    return seen, folded, odd
+
+
+def _clause_names(src, keys):
+    """For each key, the (name, offset) of each identifier of the clause that could be a variable's use: not a
+    name after `.` or `->` (a member)."""
+    tokens = mu.lex(src)
+    pair = mu.matching(tokens)
+    opening = {t.end: k for k, t in enumerate(tokens) if t.text == "("}
+    out = {}
+    for key in keys:
+        k = opening[key]
+        out[key] = [(tokens[i].text, tokens[i].start) for i in range(k + 1, pair[k])
+                    if tokens[i].kind == "ident" and tokens[i - 1].text not in (".", "->")]
+    return out
+
+
+def _oracle_one(path, mode, env, typing):
+    src = rt.read_exact(Path(path))
+    where = f"{rt.rel(Path(path))} [{mode}]"
+    typed = {k: v for k, v in typing(src).items() if v}
+    if not typed:
+        return 0, [], []
+    text, moved = _oracle_source(src, list(typed))
+    with tempfile.TemporaryDirectory() as tmp:
+        copy = Path(tmp) / Path(path).name
+        rt.write_exact(copy, text)
+        command = rt.walk_command(copy, mode)
+        command.insert(len(command) - 1, "--no_wrap_diagnostics")
+        run = rt.run_tool(command, env, rt.FRONTEND_TIMEOUT_S)
+    seen, folded, odd = _read_listing(run.stdout)
+    compared, wrong, unshown = 0, [f"{where}: listing line not understood: {l.strip()}" for l in odd], []
+    if failure := _walk_failure(run.returncode, run.stdout, run.stderr) if run.error is None else run.error:
+        unshown.append(f"{where}: the front end failed: {failure}")
+    for key, names in _clause_names(src, list(typed)).items():
+        for name, offset in names:
+            if name not in typed[key]:
+                continue
+            line, col = _line_col(src, offset)
+            use = _line_col(text, moved(offset))
+            declared = _line_col(text, moved(typed[key][name]))
+            at = f"{where}:{line}:{col}: `{name}`"
+            entries = seen.get(use, [])
+            if not entries:
+                if use not in folded:
+                    unshown.append(f"{at}: not listed")
+                elif _SIGNED_EDG_TYPE.match(folded[use]):
+                    unshown.append(f"{at}: folded to a constant")
+                else:
+                    wrong.append(f"{at}: typed signed, EDG has a constant of type {folded[use]}")
+                continue
+            compared += 1
+            for e in entries:
+                if e["name"] != name or not _SIGNED_EDG_TYPE.match(e["type"]):
+                    wrong.append(f"{at}: typed signed, EDG has {e['name']}: {e['type']}")
+                elif e["dline"] and (int(e["dline"]), int(e["dcol"])) != declared:
+                    wrong.append(f"{at}: typed at {declared}, EDG declares it at ({e['dline']}, {e['dcol']})")
+    return compared, wrong, unshown
+
+
+def locals_oracle(items, jobs, typing=None):
+    """Compare the reader's typing with EDG's, over `items`, a list of (path, modes): (the number of names
+    compared, the disagreements, the typed names EDG did not show, each with its reason).  `typing` replaces
+    `mu.typed_clauses` (for the self-check)."""
+    typing = mu.typed_clauses if typing is None else typing
+    env = rt.load_env()
+    runs = [(path, mode) for path, modes in items for mode in modes]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
+        results = list(pool.map(lambda r: _oracle_one(r[0], r[1], env, typing), runs))
+    return (sum(r[0] for r in results), [w for r in results for w in r[1]], [u for r in results for u in r[2]])
+
+
+ORACLE_FIXTURES = (
+    ("shapes.c", ["c23", "c++20"], """\
+#include <cerastes.h>
+int g(int a, int b);
+
+int f(int x, const int cp, signed char sc, short sh, long lo, long long ll, signed s, signed int si, long int li)
+{
+  int y = 1;
+  int a = 1, b = 2;
+  int *p = &x, c = 3;
+  const int k = x;
+  int const k2 = x;
+  static int st;
+  CERASTES_UNINIT int u;
+  [[maybe_unused]] int m1 = 1;
+  CERASTES_GHOST(int gh = x);
+  int br = {3};
+  int arr[] = {1, 2}, after = 3;
+  short int so = 1;
+  signed long long int big = 1;
+  CERASTES_CHECK(cp + sc + sh + lo + ll + s + si + li + y + a + b + c + k + k2 + st + u + m1 + gh <= 5);
+  CERASTES_CHECK(br + after + so + big + x <= 5);
+  return *p + arr[0];
+}
+"""),
+    ("shadows.c", ["c23", "c++20"], """\
+#include <cerastes.h>
+void h(int);
+
+int f(int x, int c)
+{
+  unsigned y = 1;
+  {
+    int y = 2;
+    CERASTES_CHECK(y <= 5);
+  }
+  {
+    unsigned x = 1;
+    (void)x;
+  }
+  CERASTES_CHECK(x <= 5);
+  for (int i = 0; i < c; i++) {
+    CERASTES_CHECK(i <= 5);
+  }
+  for (int i = 0; i < c; i++)
+    CERASTES_CHECK(i <= 6);
+  int i = 0;
+  if (c) {
+    int x = i;
+    h(x);
+    CERASTES_CHECK(x <= 5);
+  } else
+    CERASTES_CHECK(x + i <= 5);
+  switch (c) {
+  case 1:
+    CERASTES_CHECK(c <= 5);
+    break;
+  default:
+    break;
+  }
+  while (c > 0) {
+    int c2 = c;
+    CERASTES_CHECK(c2 <= 5);
+    break;
+  }
+  do {
+    CERASTES_CHECK(x <= 5);
+  } while (0);
+  goto out;
+out:
+  CERASTES_CHECK(i <= 5);
+  h(x);
+  CERASTES_CHECK(x <= 5);
+  return (int)y;
+}
+"""),
+    ("asserts.c", ["c23", "c++20"], """\
+#include <assert.h>
+
+int f(int x, long y)
+{
+  int z = x;
+  assert(z <= 5 && x <= y);
+  {
+    int x = 2;
+    assert (x <= y);
+    assert(x <= 5); assert(z <= x);
+  }
+  if (z)
+    assert(x <= 5);
+  return z;
+}
+"""),
+    ("lvalue.c", ["c23", "c++20"], """\
+#include <cerastes.h>
+
+int f(int x)
+{
+  int y = 1;
+  CERASTES_CHECK(&x != &y && x <= 5);
+  return x;
+}
+"""),
+    ("ghost_calls.c", ["c23", "c++20"], """\
+#include <cerastes.h>
+
+CERASTES_LEMMA(void lem(int v)
+    CERASTES_REQUIRES(v >= 0)
+    CERASTES_ENSURES(v >= 0)
+{
+})
+
+int f(int x) CERASTES_REQUIRES(x >= 0)
+{
+  int y = 1;
+  CERASTES_GHOST(lem(x));
+  CERASTES_GHOST(int g = x);
+  CERASTES_CHECK(y + g + x <= 5);
+  return x;
+}
+"""),
+    ("c_only.c", ["c23"], """\
+#include <cerastes.h>
+
+int f(int x)
+{
+  register int r = x;
+  CERASTES_CHECK(r + x <= 5);
+  return r;
+}
+"""),
+    ("cpp_only.cpp", ["c++20"], """\
+#include <cerastes.h>
+
+int f(int x)
+{
+  constexpr int three = 3;
+  int br{3};
+  int y {3}, z {x};
+  CERASTES_CHECK(br + y + z + three + x <= 5);
+  return x;
+}
+"""),
+)
+
+
+def e2e_gate(available, reason, require=None):
+    """Skip an end-to-end class without the toolchain, or FAIL it when CERASTES_REQUIRE_E2E=1 (the gate of the
+    same name in scripts/test_run_tests.py)."""
+    if available:
+        return lambda cls: cls
+    if os.environ.get("CERASTES_REQUIRE_E2E") == "1" if require is None else require:
+        def fail(cls):
+            raise AssertionError(f"CERASTES_REQUIRE_E2E=1 but the end-to-end prerequisites are missing: {reason}")
+
+        def decorate(cls):
+            cls.setUpClass = classmethod(fail)
+            return cls
+
+        return decorate
+    return unittest.skip(reason)
+
+
+class OracleReaderTests(unittest.TestCase):
+    """What the oracle takes from a walk, without a build: no listing line is read wrongly in silence, and no
+    front-end error but the refusal of ghost code is passed over."""
+
+    def test_a_use_with_and_without_lvalue_is_read(self):
+        seen, folded, odd = _read_listing("  param 1 x: int\n"
+                                          "        var x: int decl=L1:2 @ L3:4\n"
+                                          "        var y: int * decl=L1:9 lvalue @ L3:8\n"
+                                          "        param 2 z: long @ L3:12\n"
+                                          "        const 1 type=signed char @ L3:16\n"
+                                          "  param 1 _: const <lambda@L4:12> &\n")
+        self.assertEqual(sorted(seen), [(3, 4), (3, 8), (3, 12)])
+        self.assertEqual((seen[(3, 8)][0]["type"], seen[(3, 8)][0]["dcol"]), ("int *", "9"))
+        self.assertEqual((folded, odd), ({(3, 16): "signed char"}, []))
+
+    def test_a_form_it_does_not_know_is_reported_not_skipped(self):
+        for line in ("        var x: int decl=L1:2 xvalue @ L3:4", "        var x: int decl=L1:2 @ L3:4 cast",
+                     "        param 1 x: int @ here"):
+            with self.subTest(line):
+                seen, _, odd = _read_listing(line + "\n")
+                self.assertEqual((seen, odd), ({}, [line]))
+
+    GHOST = '"a.c", line 3: error: ghost code is read only by `cerastes verify` (record 0074 item 18): ...\n  x\n'
+    OTHER = '"a.c", line 4: error: identifier "q" is undefined\n  q\n'
+    END = "end walk: 1 routines reported\n"
+
+    def test_only_the_refusal_of_ghost_code_is_accepted(self):
+        self.assertIsNone(_walk_failure(0, self.END, ""))
+        self.assertIsNone(_walk_failure(2, self.END, self.GHOST + self.GHOST))
+        self.assertIsNotNone(_walk_failure(2, self.END, self.GHOST + self.OTHER))
+        self.assertIsNotNone(_walk_failure(2, self.END, ""))
+        self.assertIsNotNone(_walk_failure(3, self.END, self.GHOST))
+        self.assertIsNotNone(_walk_failure(2, "", self.GHOST))
+        self.assertIsNotNone(_walk_failure(0, "", ""))
+
+
+class OracleGateTests(unittest.TestCase):
+    """The gate of `LocalsOracleTests` fails rather than skips when the build is required."""
+
+    def gated(self, available, require):
+        class Probe(unittest.TestCase):
+            def test_nothing(self):
+                pass
+
+        cls = e2e_gate(available, "missing", require=require)(Probe)
+        result = unittest.TestResult()
+        unittest.defaultTestLoader.loadTestsFromTestCase(cls).run(result)
+        return result
+
+    def test_required_and_missing_fails(self):
+        result = self.gated(False, True)
+        self.assertEqual((len(result.errors) + len(result.failures), len(result.skipped)), (1, 0))
+
+    def test_not_required_and_missing_skips(self):
+        result = self.gated(False, False)
+        self.assertEqual((len(result.errors) + len(result.failures), len(result.skipped)), (0, 1))
+
+    def test_available_runs(self):
+        result = self.gated(True, True)
+        self.assertEqual((result.testsRun, len(result.skipped)), (1, 0))
+        self.assertTrue(result.wasSuccessful())
+
+    def test_the_oracle_class_is_gated(self):
+        source = Path(__file__).read_text()
+        self.assertRegex(source, r"@e2e_gate\([^@]*?\)\nclass LocalsOracleTests\b")
+
+
+@e2e_gate((rt.ROOT / "build" / "env.sh").is_file() and (rt.ROOT / "build" / "cerastes-fe").is_file(),
+          "build/env.sh or build/cerastes-fe missing; run scripts/bootstrap.sh")
+class LocalsOracleTests(unittest.TestCase):
+    """EDG must agree: each typed name is, at the clause, a signed builtin integer declared where the reader
+    says (the walker's `var <name>: <type> decl=L:C @ L:C`)."""
+
+    JOBS = min(8, os.cpu_count() or 1)
+
+    def agree(self, items, minimum, typing=None):
+        compared, wrong, unshown = locals_oracle(items, self.JOBS, typing)
+        self.assertEqual(wrong, [], "\n".join(wrong))
+        unexplained = [u for u in unshown if not u.endswith(": folded to a constant")]
+        self.assertEqual(unexplained, [], "\n".join(unexplained))
+        self.assertGreaterEqual(compared, minimum)
+
+    def written(self, tmp, fixtures):
+        items = []
+        for name, modes, src in fixtures:
+            path = Path(tmp) / name
+            path.write_text(src)
+            items.append((path, modes))
+        return items
+
+    def test_the_fixture_programs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.agree(self.written(tmp, ORACLE_FIXTURES), 90)
+
+    def test_every_clause_of_a_fixture_is_typed(self):
+        # otherwise the comparison above could shrink without anyone noticing
+        for name, _, src in ORACLE_FIXTURES:
+            typed = mu.typed_clauses(src)
+            for key, names in _clause_names(src, check_keys(src)).items():
+                with self.subTest(name, clause=src[key:key + 30]):
+                    self.assertEqual({n for n, _ in names}, {n for n, _ in names} & set(typed.get(key, {})))
+
+    def test_the_scalar_tests_that_have_a_typed_clause(self):
+        items = []
+        for path, modes in mu.select([str(rt.ROOT / "tests" / "scalar")]):
+            if any(mu.typed_clauses(rt.read_exact(path)).values()):
+                items.append((path, modes))
+        self.assertGreaterEqual(len(items), 10)
+        self.agree(items, 50)
+
+    def one(self, name):
+        with tempfile.TemporaryDirectory() as tmp:
+            return locals_oracle(self.written(tmp, [f for f in ORACLE_FIXTURES if f[0] == name]), 2)
+
+    def test_a_use_that_takes_an_address_is_read(self):
+        self.assertEqual(self.one("lvalue.c"), (6, [], []))  # `&x`, `&y` and `x`, in two modes
+
+    def test_a_lemma_call_and_a_ghost_local_before_a_check(self):
+        self.assertEqual(self.one("ghost_calls.c"), (6, [], []))  # `y`, `g` and `x`, in two modes
+
+    def test_a_front_end_error_is_reported(self):
+        src = self.SHADOWED.replace("return x;", "return nothing;")
+        with tempfile.TemporaryDirectory() as tmp:
+            unshown = locals_oracle(self.written(tmp, [("e.c", ["c23"], src)]), 1)[2]
+        self.assertTrue(any("the front end failed" in u for u in unshown), unshown)
+
+    SHADOWED = ("#include <cerastes.h>\n"
+                "int f(int x)\n"
+                "{\n"
+                "  {\n"
+                "    int x = 2;\n"
+                "    CERASTES_CHECK(x <= 5);\n"
+                "  }\n"
+                "  return x;\n"
+                "}\n")
+
+    def disagreements(self, src, typing):
+        with tempfile.TemporaryDirectory() as tmp:
+            return locals_oracle(self.written(tmp, [("wrong.c", ["c23"], src)]), 1, typing)[1]
+
+    def test_a_wrong_declaration_is_reported(self):
+        key = check_keys(self.SHADOWED)[0]
+        right = self.SHADOWED.index("x = 2")
+        outer = self.SHADOWED.index("x)")
+        self.assertEqual(self.disagreements(self.SHADOWED, lambda s: {key: {"x": right}}), [])
+        (only,) = self.disagreements(self.SHADOWED, lambda s: {key: {"x": outer}})
+        self.assertIn("EDG declares it at", only)
+
+    def test_a_wrong_type_is_reported(self):
+        src = self.SHADOWED.replace("int x = 2;", "unsigned x = 2;")
+        key = check_keys(src)[0]
+        (only,) = self.disagreements(src, lambda s: {key: {"x": src.index("x = 2")}})
+        self.assertIn("unsigned int", only)
+
+    def test_a_name_that_edg_does_not_show_is_reported(self):
+        src = self.SHADOWED.replace("CERASTES_CHECK(x <= 5);", "CERASTES_CHECK(sizeof(x) <= 5);")
+        key = check_keys(src)[0]
+        with tempfile.TemporaryDirectory() as tmp:
+            compared, wrong, unshown = locals_oracle(self.written(tmp, [("s.c", ["c23"], src)]), 1,
+                                                     lambda s: {key: {"x": src.index("x = 2")}})
+        self.assertEqual((compared, wrong), (0, []))
+        self.assertEqual(len(unshown), 1)
+
+
+class GuardChangedPinTests(unittest.TestCase):
+    """The must-fail files that pin why a weaker clause may be bucketed (tests/README.md, "Why the bucket does not
+    ask whether the mutated clause is well-defined"): the guard's 5 changed to 6 is a mutant the classifier calls
+    weaker, so only the verifier's check of the reads in it stands between that wrong program and the bucket."""
+
+    KEPT = rt.ROOT / "tests" / "scalar" / "guard_kept_local.c"
+
+    def test_each_changed_clause_is_a_weaker_mutant_of_the_kept_one(self):
+        kept = rt.read_exact(self.KEPT)
+        for name, opening in (("check", "CERASTES_CHECK("), ("assert", "  assert(")):
+            with self.subTest(name):
+                changed = rt.read_exact(rt.ROOT / "tests" / "scalar" / "negative" / f"guard_changed_{name}_uninit.c")
+                old, new = (re.search(re.escape(opening) + r"(.*)\);\n", src).group(1) for src in (kept, changed))
+                self.assertEqual(old, "x == 5 || y > 0 || x < 6")
+                self.assertEqual(new, old.replace("x == 5", "x == 6"))
+                self.assertEqual(mu.clause_relation(old, new), "weaker")
+                at = kept.index(opening) + len(opening) + len("x == ")
+                (mutant,) = [m for m in mu.mutants_of(kept, "x.c") if m.start == at and m.new == "6"]
+                self.assertTrue(mu.is_safe_direction(mutant, kept))  # `y` is a typed local
 
 
 class SelfTestHygieneTests(unittest.TestCase):

@@ -343,6 +343,10 @@ the lint admits both shapes (question 1110: no emitted program has a landing bef
   or a `break`, and arrays in braced `switch` cases. A rule for the first two was built, read and taken out again: it read a jump's scope from the
   order of the text, which is wrong behind a label, and let a text with two or three exits dropped together lint clean (`internal/notes/m4.8.md`).
 
+- **M4.7's snapshot of a list over `*n`** (record 0076 item 16), added when S12 and M4.7 were joined: a landing may also assign `exm_P<n>__<m> :=
+  (perm(n.v) > none) ? n.v : null`, exactly; the rule that asks for that row once in each `return`'s tail reads a landing as such a tail and
+  takes the one `goto l_end` before the first landing for the fall-through's end.
+
 *Not built:* a loop's own node variable named in a landing (the plan's 9a admitted it). No row of a `return` names one (its rows are over formals,
 the result, holders, cells, ghosts and temporaries: T-A, T-L), so the lint keeps refusing such a text (`body_local_of`); home
 `internal/notes/m4.8.md`. A program that needs one is T-L's first row: the admission is built from that text.
@@ -360,3 +364,5 @@ the result, holders, cells, ghosts and temporaries: T-A, T-L), so the lint keeps
   access through a parameter the function assigns.
 - **The audits:** A (the lowering) passed, no wrong program found; L (the lint) found one hole in the new lint, mended and read again; the last
   re-read found another in an addition, which was taken out. Each was a text the lowering does not write.
+- **Joined with M4.7 and with the fixes of questions 1020 and 1021 before its full check** (the owner, 2026-12-23): on M4.7's tree 127 programs change (the 113 and
+  14 of M4.7's own), each by the same move; Audit J read the joined `ret()`, epilogue and lint: pass.

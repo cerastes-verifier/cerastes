@@ -4,7 +4,8 @@
 - **Found:** by the M4.2b2 audit (2026-10-22, P25: `V` folds to 0, C gives 1; cerastes record 0018 item 10; old
   handoff question 16). Reproduced on unmodified upstream `7d987c9fcd` (`main`, 2026-12-06) by the EDG box session of
   2026-12-06, built with the `linux-gcc-debug` preset in the `dev-env` image on Linux x86-64 (the earlier files here
-  use a native macOS build; this decl_spec.c logic is not platform specific)
+  use a native macOS build; this decl_spec.c logic is not platform specific).
+  Run again on upstream `6c9d69db9f` (`main`, 2026-12-23; `linux-clang-debug`) by M5b session 2: the same
 - **Status:** open, not fixed (owner: fix only EDG bugs that block cerastes; cerastes rejects the enumerator
   references that observe it, record 0018 item 10)
 - **Upstream issue:** not filed

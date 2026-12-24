@@ -3,7 +3,7 @@
 - **Labels:** `bug`
 - **Found:** cerastes M4.6 session 10 (Audit A3), confirmed on unmodified upstream `fffa9555cd` (`main`,
   2026-12-18) by M4.6 session 11 (question 679): `linux-clang-debug` preset, clang 21, `EDG_CPFE_USE_ASAN=OFF`,
-  Linux x86-64
+  Linux x86-64. Run again on upstream `6c9d69db9f` (`main`, 2026-12-23) by M5b session 2: the same
 - **Status:** open, not fixed in the fork (cerastes refuses the text shape, decision 0074 item 18)
 - **Upstream issue:** not filed
 

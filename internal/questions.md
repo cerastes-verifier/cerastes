@@ -3972,6 +3972,28 @@ EDG's GNU and Microsoft modes is stated, not fixed (cerastes emulates clang).
   declared twice alike, is refused (M5).
 - **64 jobs on the box for one full check, outside the night window:** the owner, 2026-12-23, 14:50Z ("64").
 
+## M5b session 2 (2026-12-23): questions 1020 to 1027
+
+- **1020. An annotation that the program's own macros can see** (**unsound on `main`, every version**). `CERASTES_CHECK(1)` is an attribute for cerastes and nothing for another compiler, so
+  `#define OPT(...) __VA_OPT__(+ 1)` with `return 1 OPT(CERASTES_CHECK(1));` returns 2 here and 1 in the binary, and `ensures(r, r == 2)` verified. Found by the orchestrator while the table of Part P was
+  read; three routes shown with Silicon (`__VA_OPT__`, `#`, an invocation prevented), three more reached Viper (the advisor's: an is-empty idiom, a `#if` line, a name formed later). Options: (a) fix now on a branch from `main`; (b) a stated
+  gap until the pin move. **The owner, 2026-12-23: "a".** Built on `q1020-main`: record 0011 item 4, "No annotation that changes the program beside it".
+- **1021. `#if` arithmetic at the width of `int`** (**unsound on `main`, every version**). EDG computes character constants, and in C++ comparisons and `true`, in 32 bits in a condition, the compilers in 64: `#if ('a' << 25) < 0` takes
+  another branch here; two C programs and one C++ program verified a wrong value. Found by Part U (EDG bug 0027). Options: (a) the pin gets one fork commit, Part I's diagnostic, which `cerastes verify` makes an error; (b) every character constant in a condition
+  refused by the text scan (refuses `#if X == 'a'` too, and guesses in C++); (c) a stated gap until the pin move. **The owner, 2026-12-23: "A, and you may add this one commit to the EDG pin".** Built on `q1020-main`: the pin
+  is the branch `cerastes-1021`, `602e10f496` with 1027's two commits (record 0001); records 0011 item 4 (k) and 0022 item 3.
+- **1027. Two more commits in the pin** (the first closes an unsound hole in 1020's fix, found by its audit before it landed: the front end's preprocessed output prints `sizeof é` as `sizeofé`, so two different programs compared equal). (a) The option `--separate_pp_tokens`, and Part I without its check of literals (five existing tests, already refused,
+  would else get another error); (b) no option: every name outside ASCII refused; (c) the literal check stays and five `expect:` lines change. **The owner, 2026-12-23: "A".** The question also asked whether the second read of the repair may run on Opus (Fable's budget): **"Use fable".**
+
+Settled without the owner, for review:
+- **1022. How 1020 is refused: the two readings of a program are compared, token by token,** instead of a list of forms. The advisor's ruling was a list (an annotation beside a macro with `__VA_OPT__`, `#` or `##`, or beside a function-like macro's bare name, with two exemptions); he named the comparison as
+  the lasting fix, with a home the owner would choose (M8). The orchestrator tried it first with a script: every wrong program caught, 9,615 of 9,666 tests equal, the 14 others all refused already. Taken now because it closes the class, refuses no harmless macro and is no larger. Price: two more runs of the preprocessor per `verify` (nothing measurable for C, 80 ms on
+  a C++ file with the library's headers).
+- **1023. Part P's table:** the chain of macro invocations is the front end's own, not the IL's records (which leave the annotation out of `#define W(x) ANN(__COUNTER__)`); events are recorded only on request, and an embedding program that did not ask cannot read an empty list; they are saved in a precompiled header.
+- **1024. Part A's table:** every attribute that is not registered raises an event, not the dropped ones alone (about thirty places drop one); no diagnostic (a pragma in the source silences it). Beside spec-only code, `[[]]`, a trailing comma, a `using` prefix and a label or `case` stay accepted, everything else in front of the `;` is an error.
+- **1025. Part I's table:** one diagnostic for wraps, overflows, conversions that change a value, shift counts and literals that do not fit, a remark by default. No fork change for `u`, `U`, `u8` constants in a condition (cerastes refuses them: record 0011 item 4 (c)); drafted as EDG bug 0027.
+- **1026. Fable's budget** (the owner, 2026-12-23: 88% of the week's Fable used): Parts P and A were audited in one round; one advisor call beside the first.
+
 ## The planning of S12 (2026-12-23): questions 1100 to 1111
 
 S12 numbers its questions from 1100 (clear of M4.7's 800s on the branch `m4.7` and of M5b's 1000 to 1049); its
@@ -4032,3 +4054,42 @@ program to verify through the rule): the inverse transform renumbers a self-test
 map's first column; the lint's rule says where a method's fall-through ends once it has landings; F3's twin
 keeps `*p` before the loop; the full check and the close run past the ten-hour mark by plan, with an outcome
 for a box that is not free; Merge M at the start if `main` moved; 1110 and 1111.
+
+## S12 session 1 (2026-12-23): questions 1112 to 1117 settled without the owner, for review; 1118 and three requests answered by him
+
+Each fails closed or has no soundness content for a user's verdict; the advisor's two reports: `internal/pending/s12/s1/advisor-report-1.md`, `-2.md`.
+- **1112** Does T-A's first row apply although two spellings name a local that a path did not assign (a guarded block site's `t__<n>` under a
+  false guard; `out_<n>` and `exm_L<n>__0` after an `assert false`)? *Yes* (the advisor): the first is vacuous, on the second the path has failed
+  or is infeasible; both are the texts from before. *Not taken:* a stop for the owner over two unchanged texts.
+- **1113** Does the lint admit a loop's own node variable named in a landing, as the plan's 9a said? *No* (the advisor): no row of a `return`
+  names one; a text that needs it gets its admission then (`internal/notes/m4.8.md`). *Not taken:* an admission no text needs.
+- **1114** Is a method that names a landing's label refused for a `goto l_end` inside a `while` from the lint's first commit on? *Yes* (the
+  advisor): stricter than the plan's split. *Not taken:* a half-landed method unread between the two commits.
+- **1115** Three self-test cases more than the plan's list, each with a failing twin, for the locals the moved rows assign, which none of the
+  113 changed programs exercises? *Yes* (the advisor). *Not taken:* the lowering's three `t__` paths and `out_` untested in a landing.
+- **1116** No lint rule read the scope exit of a plain local at a `return`: dropped from the emitted text, a function that hands back the address of
+  its dead local lints clean and verifies (the lowering writes the row; on `main` before S12 too). *The orchestrator recommended* tests and a note;
+  *the advisor ruled otherwise:* measure a narrow rule for landings first, and build it if it refuses no correct text. It does not (0 of the
+  corpus's landings; all 102 dropped exits refused): **built** in Commit 1's lint, beside five must-fail tests. *Not taken:* the rule for every
+  method (the whole corpus: `internal/notes/m4.8.md`); a stop for the owner.
+- **1117** Three shapes of correct programs whose landing text the lint refused (no test had one). *The advisor:* mend each at most once, and take a
+  mend that fails its audit out again. **G2 built** (an array bound in an `if` with the `return` in it). **G1 built, audited and taken out** (a
+  plain block that ends in a `return` or `continue`: the reader let two or three dropped exits lint clean together). **G3 not built** (arrays in
+  braced `switch` cases). G1 and G3 are in `internal/notes/m4.8.md`.
+- **The owner's words on the full check** (2026-12-23): "Can we do the check on the other SSH box instead of waiting several hours?" (the old computer reset five minutes into the tests: that run is
+  void); "Can we combine the full check for this and M4.7 then to avoid losing an entire day?" (`m4.7` merged into `s12`); "You can merge and push what needs to be done to handle this combined check"
+  (the EDG branch `cerastes-1021-fntype` pushed to the organization's fork); "You can merge and push main for this combination of things".
+- **1118** Does the joint check also take M5b's fixes of questions 1020 and 1021 (`q1020-m47`)? *The owner:* "Yes." *Not taken:* a check of S12 and M4.7 alone, then another merge and another full check
+  for whichever branch came second.
+- **A correction to 1111:** `return s->count;` in a loop over the list of `s` is not reported as `permission` at the read: the loop is refused
+  (`unsupported_statement`, record 0070 item 11), before S12 too. The Memory page names the assigned parameter alone.
+
+## `mutate.py` reads typed locals (2026-12-23, a side session; the owner's question 11 of 2026-10-27)
+
+No numbers are used here: three other sessions are live and number their own. Both answers were given in the planning dialog.
+
+- **Which check closes the session?** (Fail closed either way: the change is in the mutation tooling, no `src/` file and no emitted Viper changes.) **The owner: the PR tier** (`CERASTES_CHECK_BASE` at the
+  branch point) instead of `CLAUDE.md`'s full check. An exception for this session, not a change of the rule.
+- **Which model audits it?** **The owner: Opus for all rounds** (the `soundness-auditor` file says Fable; the weekly Fable meter stood at 88%).
+- *Settled on the way, fail closed:* a file that includes a header of its own, and a function that names a macro of its file, get no typed names (two mutants of `tests/annotations/lemma_own_header.c` leave the bucket);
+  `f(x);` in a nested block makes `x` unknown unless `f` can only be a function; `assert` counts as the macro only with `<assert.h>` or `<cassert>`.

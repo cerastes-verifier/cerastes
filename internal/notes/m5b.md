@@ -5,15 +5,17 @@ M5b are `internal/notes/m5.md` lines 87 to 157 and 216 to 251 and `internal/note
 122; M5b's sessions do not edit those files (the unmerged branch `m4.7` changed `m5.md`): what they learn goes here.
 
 **Sections.** "The planning's facts" (2026-12-22); from session 1: "What upstream changed for cerastes" (table T-U),
-"What the pin move changes" (Part E), "Owed by the pin move", "Open audit findings, with homes", "Owed by M5". Session 2 adds
-"What the fork's events carry" (Part P: the chain of invocations, or the outermost one alone); each session brings Part E up to
-its tip.
+"What the pin move changes" (Part E), "Owed by the pin move", "Open audit findings, with homes", "Owed by M5"; from session 2:
+"What the fork's events carry" (Parts P and A2), "For M8's list of EDG differences". Each session brings Part E up to its tip.
 
 **The fork's commits of session 1** (local `cerastes`, tip `7ca74c058a`): the merge `81af5f444b`; `dec7d447a6` (every declarator gets
 the leading attributes); `3c275f1747`, `e6cd4ebb63`, `e23578b8cc`, `f348840674`, `97e44fa38a`, `0e88768d37`, `e00957e2e3` (commit Q and its
 follow-ups); `294ac59c69` (R1); `ecc39582bd`, `1596299dd7`, `acffe48fb3`, `c893f76fb6`, `e5e358c3a9` (R2); `c915b633c1`, `7ca74c058a`
 (recordings). On the owner's answers (2026-12-23): the branches `cerastes-1010` (`76cfd06573`, `main`'s pin) and `cerastes-1010-fntype` (`23c58997bf`, for `m4.7`), and the lanes `m5b-744` (`dff5527ddb` to
 `990070e2dd`) and `m5b-745` (`a12b846742` to `0496dd9dfb`), all merged into `cerastes`. The lanes' own names, which the reports use, are mapped in `internal/pending/m5b/s1/reports/edg-fork-m-report-2.md`.
+
+**The fork's commits of session 2:** see "What the fork's events carry" and `internal/pending/m5b/s2/reports/edg-fork-m-report-2.md`, `-3.md` (the assembly and the fix-ups after the audits). The branch
+`cerastes-1021` (`602e10f496`, `main`'s pin from questions 1021 and 1027 on: the pin before it plus Part I, `--separate_pp_tokens` and Part I without its literal check) and its twin for `m4.7`, `cerastes-1021-fntype`, are ancestors of the tip.
 
 ## The planning's facts (2026-12-22/23; read only: nothing was built or run)
 
@@ -225,24 +227,36 @@ C++-generating back ends (`970f36bb2b`, `2cf6ec6e25`, `a038fb0bd0`, `300f579ce4`
 (`d3ac608a9a`, `f5c5ce59ee`, `b99e5427e6`, `5ab4e3931f`, `c84b538e19`); multiple translation units (`17ff22e4f7`);
 reproducible builds (`78685b6e44`); `dc73b29aaa` (the pin has the fork's own fix).
 
-## What the pin move changes (Part E, session 1: cerastes `6444c041` built at the pin `f6ef17b29e` and against the fork's tip, on the box, 2026-12-23)
+## What the pin move changes (Part E, session 2's final rehearsal, 2026-12-23; it replaces session 1's table)
 
-The tip builds without a patch; `--dump_configuration` differs in no value that shapes the front end or the IL. Compared: 12,904 `.vpr` and `.map` pairs
-(**none differs**), 5,063 rejection runs, 128 more rejected and front-end tests, the walker listing and diagnostics of 9,969 files, the golden and
-front-end tests (607 files: 1,447 passed, the six below failed), the walker oracle (136 goldens, none changes). Lists: `internal/pending/m5b/s1/part-e/`.
-**No must-fail test verifies, and every difference has a named cause.**
+cerastes `876c57f6` (M4.7 session 5 and the fixes of 1020 and 1021) at its pin `c8a18a5c47` against the fork's tip `707518db46`, on the workstation. The tip builds without a patch. **No must-fail test would verify, and every difference has a named cause.** Compared: 15,266 Viper entries (all identical;
+6 more exist at the pin only: the three `fnptr_typedef_repeated*` tests), 5,806 rejection runs with their texts, 134 other rejected and front-end runs, the walker listing of 11,575 files, the walker oracle (136 goldens, none changes), the 617 golden and front-end files through `run_tests.py` (1,461 passed, the 6 failures are below),
+and question 1020's two readings of every test and example in both modes (21,409 runs: as at the pin). Lists: `internal/pending/m5b/s2/part-e/`; the whole report: `internal/pending/m5b/s2/reports/edg-box-report-4.md`.
 
-| Test, page or text | What changes | Cause | `expect:` line changes? |
+| Test, page or text | What changes at the tip | Cause | `expect:` line changes? |
 |---|---|---|---|
-| `tests/scalar/negative/reject_pragma_gcc_diagnostic.c` | accepted, verifies (its only refusal was #1675) | `d2a3c083a1` | yes (L8, L13) |
-| `tests/il/m3/p3d_diag_pragmas.cpp` | the warning at L17 is gone | `d2a3c083a1` | yes |
-| `tests/memory/negative/reject_qualified_pointer_init.c`, `_arg.c` (C23) | EDG's error (#144, #167) for `cerastes-unsupported_expression` | `b342742109` | yes (L13; L18) |
-| `tests/memory/negative/reject_const_laundering_{arg,init}.cpp` | the same errors, now errors of EDG's own | `286277e217` | no |
-| `tests/annotations/negative/generic_lambda_pack_in_template_contract.cpp` | one of its four errors is gone (`expansion_contains_no_packs` at L12); still refused | `182106dd22` ("Spurious error for pack expansions in nested generic lambdas"; by its subject and code, not bisected) | yes |
-| `tests/annotations/negative/forall_function_template_decltype{,_plain_param,_unused}.cpp`, the page example `annotations/errors/forall_decltype_parameter.cpp` | EDG's #1867 `bad_attribute_template_substitution` at the same line, for cerastes's `annotation_substitution_error` | commit R | yes (the owner's rule of M5b's row) |
-| 38 raw texts of `ghost_*` and `lemma_*` tests; `annotations.adoc` | error numbers +22 (3617 to 3629 become 3639 to 3651) | the merge of 2026-12-06 | no; the page's numbers do |
-| `__remove_pointer(int*) x = 0;` as a statement, the first parameter, a functional cast, under `sizeof` (no test) | accepted and verified; EDG refused them before | `06d634f299` | - |
-| `lead-hole2/h1.c`, `h1.cpp` (no test) | refused; verified before (question 1010) | the fork's leading-contract fix | - |
+| `tests/scalar/negative/reject_pragma_gcc_diagnostic.c` (c23, c++20) | accepted: its only refusal was #1675 | `d2a3c083a1` | yes (L8, L13) |
+| `tests/il/m3/p3d_diag_pragmas.cpp` | warning at L17 gone | `d2a3c083a1` | yes |
+| `tests/memory/negative/reject_qualified_pointer_init.c` (L13), `_arg.c` (L18), c23 | EDG's `bad_initializer_type`, `incompatible_param` for `cerastes-unsupported_expression` | `b342742109` | yes |
+| `tests/memory/negative/reject_const_laundering_{arg,init}.cpp` | the same errors, now EDG's own (`#167-D` warnings before) | `286277e217` | no |
+| `tests/annotations/negative/generic_lambda_pack_in_template_contract.cpp` | `expansion_contains_no_packs` at L12 gone; three errors stay | `182106dd22` [I: by subject] | yes |
+| `tests/annotations/negative/forall_function_template_decltype{,_plain_param,_unused}.cpp`; page example `annotations/errors/forall_decltype_parameter.cpp` | EDG's `bad_attribute_template_substitution` at the same line for `annotation_substitution_error` (and no second error) | commit R (`ecc39582bd` and after) | yes, four |
+| `tests/annotations/negative/lemma_reject_unanchored_hand_assert_{deprecated,extension}.c` (c23, c++20), `_extern_c.cpp` | EDG's `spec_only_not_alone` (#3656) for `cerastes-ghost`, same line (5 runs; the listing loses the routine) | `3cc9c9c876` | yes |
+| **new** `tests/memory/fnptr_typedef_repeated.c` (c23, c++20; **verified** at the pin) | #3607 at L12: `typedef first_fn *FP; typedef int (*FP)(int x);` | question 744 (`dff5527ddb`, `40683ddb78`, `86a19a1bf5`) | **yes: a must-verify is lost** |
+| **new** `tests/memory/negative/fnptr_typedef_repeated_plain_first.c` (`error check @ L18`), `_requires.c` (`error precondition @ L25`) | #3607 at L12 | the same | yes |
+| record 0076, "Known limit (question 744)" (item 9's list, L301) | the limit is gone: the second declaration is an error | the same | - (record; `annotations.adoc` L419 then holds for a pointer typedef too) |
+| `tests/annotations/negative/template_predicate_returns_int.cpp` | listing gains `eok_bool_cast` in each instance's contract; same diagnostics | `250fb5d9c4` | no |
+| raw texts of 38 `ghost_*`/`lemma_*` runs; `annotations.adoc` L2023, 2059-2061, 2098, 2120 (`#3618`, `#3620`-`#3622`, `#3628`) | error numbers +22 (3617.. to 3639..) | upstream merge | no; the page's numbers do |
+| raw texts of `pp_value_wraps` (16 test runs, 2 of `verifying/pp_value_wraps_rejected.c`) | #3634 to #3657 (+23); the driver uses the tag | upstream merge and the tip's messages | no |
+| `#pragma GCC ivdep` before a loop, annotations in front (no test) | **accepted** (reaches Silicon); #1675 at the pin. F-A, "Owed" 1: **unsound without a refusal by name**. Run again here (`probes-ivdep/`) | `5e001111a4` | - (a new must-fail test) |
+| `__remove_pointer(int*)` as statement, first parameter, functional cast, under `sizeof` (no test) | accepted, Viper written (session 1 verified the four); `__remove_extent(int[n++])` refused as a VLA | `06d634f299` | - |
+| subscript of a prvalue array: `__is_lvalue_reference`, `__is_same` of it (probes `fd/b4, b5, c2`; no test) | the trait folds as clang and g++ do (warning #111 gone; `int [2]` to `int [1]`); refused by cerastes at both | `dba3b930f3` (F-D) | - |
+| ghost code in a GNU statement expression in a constant context (probes `m1-item2/*`, `if_constexpr`) | EDG's #28 for `cerastes-ghost`; refused at both | `6843491205` | - |
+| flags cerastes does not set yet: `RAF_INCOMPLETE_PLACE_OPERANDS` (745), `RAF_FIRST_DECLARATION` (Q) | nothing changes: `fn_type_contract_owns_incomplete.c` is as at the pin | - | the pin move's own flip (745) |
+
+**Not in question 744's draft:** `tests/memory/fnptr_typedef_repeated.c` is a **must-verify** that is refused at the tip (a typedef declared again whose second type has no contract): its `expect:` line, like every line marked "yes", changes on the owner's word only.
+
+**The reader of the events** (items 14 and 15 below, built as a probe with `pp_value_wraps`): no verified or `error` test is refused, no Viper changes; 46 rejected runs of 29 files change (the `pp_*` tests gain the event; five files with a written attribute; three with the front end's own `noreturn`). A rule that refuses any event at all would refuse 2,126 runs: libc++ uses `_Pragma` itself.
 
 **Commit Q's flips: none.** With `RAF_FIRST_DECLARATION` on `predicate` and `pure` (an uncommitted patch, `part-e/probe-first-decl.diff`) no Viper file, rejection, text, listing or
 golden differs from the tip's. So every test of the flag has to be written by the pin move. EDG's stock build in clang mode accepts a mark between a template's definition and its first
@@ -250,9 +264,9 @@ instantiation; cerastes's configuration refuses it (`#1846`, run on the two text
 
 ## Owed by the pin move (each item with what would go wrong without it)
 
-**The fork's tip is eligible for the pin only with item 1** (the advisor, 2026-12-23; judged on cerastes `6444c041`; session 3's rehearsal repeats it on the tree
+**The fork's tip is eligible for the pin only with items 1, 14 and 15** (item 1: the advisor, 2026-12-23; 14 and 15: unsound if the events are taken without what the items say, session 2, with an auditor's read of the fork's fix-ups; judged on cerastes `6444c041`; session 3's rehearsal repeats it on the tree
 the pin moves from): every finding of session 1 through which a wrong program could verify is fixed in the fork, or is refused by name in cerastes (run at the pin
-and at the tip). **No session pins `7ca74c058a` or later before M5b's pin move.** For its planning: record 0017's net (#161, #1675) loosens whenever upstream teaches
+and at the tip). **No session pins `7ca74c058a` or a later commit of the fork's `cerastes` before M5b's pin move** (the branches `cerastes-1010*` and `cerastes-1021*` are the pins until then). For its planning: record 0017's net (#161, #1675) loosens whenever upstream teaches
 EDG a pragma, twice in this range; a list of *accepted* pragma names, read from the text, would fail closed at later merges.
 
 1. **`#pragma GCC ivdep` is refused by name** (T-U, F-A; **unsound without it**). At today's pin EDG does not know the
@@ -291,6 +305,18 @@ EDG a pragma, twice in this range; a list of *accepted* pragma names, read from 
 13. **A contract that names a structure completed later, in C** (question 745; draft 5): the flag on `requires`, `ensures` and `decreases`, the flip of
     `fn_type_contract_owns_incomplete.c`, new tests (never completed; completed in the function's body; two files), the page.
 
+14. **The events' reader** (Parts P and A2; drafts 6 and 8): cerastes asks for the events before the front end runs, refuses an event whose chain holds a macro of `<cerastes.h>`, and refuses a kind it does not know.
+    **Unsound without question 1020's comparison** (record 0011 item 4, on `main` with `q1020-main`): an annotation can *prevent* an expansion that another compiler makes (`ID(void F ANN(1) (int x);)` with `#define F(p) _Pragma("pack(1)") F(p)`:
+    Audit P+A item 1, `internal/pending/m5b/s2/probes/audit-pa/rev1.c`), and then there is no event. **The audit of this reader also reads the fork's fix-ups `edb71fd4c7..67a4eb8498`** (the chains' shared storage in `macro.c`; no auditor has, the advisor did), and the tip is not eligible for the pin without that. The pin move's plan says whether an own file's `__COUNTER__` and `_Pragma` outside every annotation are accepted from then on.
+15. **The attribute events' allow-list** (draft 8). A name is not enough: `alignas` on a type-id (`using T = int * alignas(16);`) is dropped by EDG and applied by g++, on a declaration both apply it. Match each event to an IL attribute entry at its position (equal by construction, `attribute.c`;
+    listed over 28,028 runs in cerastes's configuration, 2,605,645 entries, no exception). **The whole position counts, `orig_seq` and `orig_column` too, and the name:** in a macro's argument `seq` and `column` are the invocation's, and on those two a dropped
+    `alignas(16)` inside `CERASTES_LEMMA(...)` hides behind `cerastes::requires` (the rehearsal's first patch had this), and refuse one that has none, `[[maybe_unused]]` and its kind aside. The front end's own `noreturn` raises events without an entry (`__builtin_trap()`, `__builtin_unreachable()`, a program's own declaration of `_Exit` before `<stdlib.h>`, which must stay accepted; no test has it), against the fork's own documentation: **a fork commit of session 3** (record no event while `scanning_generated_code`, at `attribute.c` 4456; where and why: `edg-box-report-4.md`). Nothing in the event tells it from a written one, so the reader cannot do it. It closes, all accepted today: an attribute-declaration at file, namespace and class scope (`[[omp::directive(...)]];`), attributes of `using` declarations, `using` directives and
+    namespaces, attributes before `static_assert`, `using enum`, `extern "C"`, on a class or enumeration without a declarator, on type-ids and `(void)`; and `sizeof(int __attribute__((mode(__QI__))))`, which is 1 for EDG and gcc and 4 for clang (**wrong for a clang build today**; no test).
+16. **The anchor of `CERASTES_LEMMA` becomes a second net** (Part A1; draft 7): must-fail tests with each prefix, in both languages, without the header's anchor.
+17. **EDG's own diagnostic pragmas in a system header** (Audit I item 1; unreachable today: no header of the toolchains holds one): `encode.cpp` refuses `#pragma diag_*` in verified files only, but the pragma outlives its header and would silence every diagnostic the driver raises (#161, #1665,
+    `pp_value_wraps`). Drop the file filter, or refuse where the pragma is in force at a verified position.
+18. **Part I and `--separate_pp_tokens` are in the pin already** (questions 1021, 1027; without the literal check, so record 0011 item 4 (d) stays the only guard for a literal out of range in a condition): the tip's number of `pp_value_wraps` is 3657, today's 3634; the driver uses the tag. The page's error numbers of item 3 move by 22 and one more for the messages after them.
+
 ### F-E, a wrong constant at today's pin that the merge fixes (`b85cc47537`)
 
 The pin's evaluator gives 9 for a `constexpr` function whose `switch` enters a `for` loop through a `case` label; the merge, and C++, give 5 (T-U's probe `p15`).
@@ -298,6 +324,9 @@ Not reachable: cerastes refuses a `constexpr` function and any call evaluated at
 both builds: `p05` (Viper and walk identical; 3 lines of `--il_display`), `p10` (refused at both; the destructor the pin dropped is in the IL now), `p12` (refused at both, IL identical).
 
 ## Open audit findings, with homes
+
+**Closed by session 2's fork commits:** the virtual destructor's override; spec-only code run in a statement expression; the C++ generator's open group; a dependent contract that is not converted to `bool` (the entries below say what each was; the pin move's tests for the statement expression
+and "Owed by M5" 1 stay).
 
 - **`--g++` and Microsoft modes only** (cerastes emulates clang, where the call is refused; checked on 2026-12-23): a
   `RAF_NO_CONSTANT_EVALUATION` mark on the first `extern "C"` declaration does not stop the constant evaluation through
@@ -369,6 +398,22 @@ both builds: `p05` (Viper and walk identical; 3 lines of `--il_display`), `p10` 
   structure with a base today. Home: the row that opens base classes.
 - **An EDG internal error** (Audit 1010 note 7; fail closed; not drafted): `void aa(), bb(auto x);` and a call of `bb`.
 - **To be settled by reading records 0047 item 5 and 0052 item 4** (Audit 1010 note 5; it lets the caller know less, not more): a function with `owning` and `ref_to_uninit` and no written `ensures` is accepted.
+
+- **Session 2's audits** (`internal/pending/m5b/s2/audits/`; none blocking). Fork, for the upstream draft's to-do: three positions of Microsoft mode raise no attribute event; `__builtin_has_attribute` raises one for a query; a precompiled header with events was tried by hand only; modules not at all. M5:
+  the conversion of a contract to `bool` counts the expression arguments, right for every signature registered today, unproved for one that mixes kinds (Audit I item 10).
+
+## What the fork's events carry (Parts P and A2)
+
+**The whole chain of macro invocations,** outermost first, in every configuration: name, position, position of the definition (none for `-D` and predefined macros). Its rule: every invocation whose expansion can have contributed, removed or enabled the event's token, or a token of the text that led to it, is in it; it
+can hold more. **Not from the IL's macro invocation records:** they give `__COUNTER__` in `#define W(x) ANN(__COUNTER__ >= 0)` the parent `W`, without `ANN`; their *roots* were right wherever looked at (`macro_channel.cpp` uses the roots). The auditor's fuzzer, about 110,000 events: no missing invocation; lane P's own found the one known limit, once in 1,500 programs: a macro that separates a function-like name from its `(` decides whether an event happens and is in no chain (the prevented invocation again: question 1020's comparison).
+An attribute's event carries its syntax, namespace and name as written (in C an alignment specifier is `_Alignas` for both spellings) and its position, no chain. An event too many is possible (a text scanned twice), one too few is not known in the modes cerastes uses (three positions of Microsoft mode raise none). The interface, the tables and what the events do not show:
+`internal/pending/m5b/upstream-sections.md` "Session 2", `internal/pending/m5b/s2/tables/`.
+
+## For M8's list of EDG differences (session 2; not chased)
+
+- Two crashes in constant evaluation, stock code, fail closed: an explicit virtual destructor call on a union member, also through a base reference (a loop instead of a crash with `delete` after it); a C `case` label with `sizeof` of a variable-length array.
+- `#if 1 ?: 2` is accepted by EDG and refused by gcc and clang; `__has_warning("-Wall")` is 0 for EDG, 1 for clang. With unsigned plain `char` (no target of ours), gcc and clang make character constants in a condition unsigned, EDG `int`.
+- **EDG bugs drafted for the owner to file:** `internal/edg_bugs/0025` to `0031` (each reproduced on unmodified upstream `6c9d69db9f`; `0023` and `0024` again). 0027 made question 1021; 0028 to 0031 bind M5 ("Owed by M5" 2 to 4). **A candidate not drafted:** the front end's preprocessed output joins two tokens of an expansion when one of the two characters is outside ASCII or a universal character name (`#define ID(x) x`, `ID(sizeof)ID(é)` prints `sizeofé`): seen in the fork, whose option `--separate_pp_tokens` avoids it; not run on unmodified upstream.
 
 ## Owed by M5, from M5b's audits (contracts of templates; each unsound if left out)
 

@@ -1,0 +1,8 @@
+# lint-owner report 7: G1 REVERTED in C (auditor-L3 B1, B2); 1116, G2 and (1) unchanged; $W/scripts untouched
+1. [R] `left_before` is Commit L's text again; `may_take` and `CONTINUE_GOTO_RE` are gone. lint_viper.py md5 318ab3f0..., test_lint_viper.py ff16c5c1...; diff to `c1final`: `S/lint-owner/c3/lint-g1-out.diff`.
+2. [R] Out: the 15 G1 fixture files (`block_exit_*`, `continue_then_label`), their test method, the battery's `plain-block-exit-dropped`. In: `test_exits_dropped_around_a_label_are_refused` with 6 UNTRACKED files `scripts/testdata/returns/exits_dropped_label_after_{continue,return}.{c,vpr,vpr.map}` (the auditor's d2m/d3m texts; map paths made relative, the .c's one comment line replaced). Both lint clean under `c1final`, refused now.
+3. [R] test_lint_viper 2653 OK; test_lint_mutate 107 OK; test_lintcmp 13 OK; test_viper_tokens 121 OK, 1 skipped.
+4. [R] 0 refused: 113, 37, 38, s12-tests 100. Old shape 113/113 and 37/37 refused by (1), output unchanged. Fixtures (557): 70 problem lines = the 66 as before + 4 from the two must-refuse texts.
+5. [R] Battery: 60 mutants, 55 refused, 5 clean (bodies-exchanged, body-copied, row-dropped, row-back, perm-row-dropped). p12 to p16 refused again (1 problem each), p17 4: for m4.8.md, with d2/d3 as the twins a later mend must refuse.
+6. Report 6's 1116 limit is incomplete (auditor-L3, not blocking 1): a local with NO exit line left is not asked for; ANY exit line between allocation and jump in an enclosing block switches the rule off; plain locals' in-place exits are read by no rule.
+Not run: check.sh, run_tests.py, test_run_tests.py, --check-headers, Silicon on the two texts (the auditor's run). No processes of mine left.

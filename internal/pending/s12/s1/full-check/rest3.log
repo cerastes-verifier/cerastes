@@ -1,0 +1,26 @@
+viper lint rc=0
+==== viper lint (01:57:40)
+lint_viper: 15364 files clean (run 20261224T015325Z-c377ddd6)
+vir self-test rc=0
+5182 passed, 0 failed, 0 skipped
+
+==== vir self-test: the lint (02:10:22)
+lint_viper: 5182 files clean
+
+==== token table (02:33:07)
+.
+----------------------------------------------------------------------
+Ran 1 test in 28.410s
+
+OK
+
+==== walker oracle (02:33:36)
+walker_oracle: 136 goldens, 1924 facts checked, 0 failed; unverifiable by il_display: attribute-entry-not-dumped=6, constant-entry-not-dumped (kind of tconst)=8, constant-entry-not-dumped (kind, value, operand)=1, dependent-type-kind (<tptk_*>)=246, listing-warning-line=2, statement-attribute-name-and-arg-lines=66, statement-attribute-tokens=57, unnamed-type-attribute-owner (the type has no position in il_display)=4; 11.8s
+
+==== docs (02:33:48)
+==> antora doc/local-playbook.yml
+check_doc_examples --html: OK: 32 html files, 622 code blocks in a cerastes language, 0 problems
+EDG tree: fork third_party/edg @ c8a18a5c (gitlink, clean)
+vlibc tree: third_party/vlibc @ 3e4d20f8 (gitlink, clean)
+
+rest3.sh: every stage after the tests is green (NOT the full check by itself)
