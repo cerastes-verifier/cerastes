@@ -1,7 +1,7 @@
 // expect: rejected cerastes-unsupported_declaration @ L31
 // mode: c23, c++20
 // twin: tests/memory/static_local_ext_member_load_not_handed_out.c
-// Pins: record 0076 item 8 (C) (M8): an object of the type of the handed-out `s` reached through a member of the result (`owns(*r->b)`)
+// Pins: record 0076 item 19 (C) (M8): the message names the first output that is not listed, `owns(*r)` of type `struct holder`, which no part of `s` has; the object of `s`'s own type reached through a member of the result (`owns(*r->b)`) is not listed either
 #include <cerastes.h>
 #include <stddef.h>
 

@@ -4082,12 +4082,44 @@ bool has_sub_object(const Type& type, const Type& t)
                           });
 }
 
-// Whether the implicit atoms `imps` of the `static` local `s` list the output atom `k` exactly (record 0076 item 19): the atom is reached through no load, is no range atom, and its pointee
-// type is exactly the type of `s` (the whole object, covered by the local's own atom) or exactly the type of EVERY scalar leaf of `s`, nested ones included, none of them in an array
-// (question 821).  Positive identification: every other atom, one without a pointee type included, is not listed.
+// A scalar: `bool`, an integer (an enumeration or a function pointer included) or a pointer
+bool is_scalar(const Type& t)
+{
+    return t.kind == Type::Kind::Bool || t.kind == Type::Kind::Int || t.kind == Type::Kind::Ptr;
+}
+
+// Question 823: the types whose local has ONE address that a pointer to the local's own type may hold: a scalar, or a structure with exactly one leaf, nested or not, that is a scalar
+// and lies in no array
+bool has_one_address(const Type& t)
+{
+    if (is_scalar(t))
+    {
+        return true;
+    }
+    if (!t.is_struct() || t.struct_type == nullptr)
+    {
+        return false;
+    }
+    const std::vector<StructLeaf> leaves {struct_object_leaves(*t.struct_type)};
+    return leaves.size() == 1U && !leaves.front().array && is_scalar(leaves.front().type);
+}
+
+// Question 827: whether the place of the atom `atom` is the result itself: an `owns`, `reads` or `live` atom whose pointer operand is the `Result` node (the root is the result, under no member
+// step and no load) and whose pointee is no array.  The cover compares places, so it can only compare the result with the local: the place of a member of the result is never equal to that of
+// a member of the local, whatever address the other file returns, and an array pointee is read as its element's type (`atom_pointee`).
+bool on_the_result_itself(const Expr& atom)
+{
+    const AtomKind kind {atom.atom};
+    return (kind == AtomKind::Owns || kind == AtomKind::Reads || kind == AtomKind::Live) && atom.a != nullptr &&
+           atom.a->kind == Expr::Kind::Result && atom.a->type.pointee != nullptr && !atom.a->type.pointee->is_array();
+}
+
+// Whether the implicit atoms `imps` of the `static` local `s` list the output atom `k` exactly (record 0076 item 19): the atom's place is the result itself (`on_the_result_itself`, question
+// 827), and its pointee type is exactly the type of `s` where `s` has one address (`has_one_address`, question 823) or exactly the type of EVERY scalar leaf of `s`, nested ones included,
+// none of them in an array (question 821).  Positive identification: every other atom is not listed.
 bool output_listed(const AtomSite& k, const std::vector<AtomSite>& imps, const Global& s)
 {
-    if (k.atom->a == nullptr || k.atom->a->type.pointee == nullptr || !k.via.empty() || is_range_atom(k.atom->atom))
+    if (!on_the_result_itself(*k.atom))
     {
         return false;
     }
@@ -4099,12 +4131,14 @@ bool output_listed(const AtomSite& k, const std::vector<AtomSite>& imps, const G
                            {
                                case Cover::Same:
                                case Cover::Live:
-                                   // the whole local: a member has a block and a liveness cell of its own
-                                   return s.type == t;
+                                   // The whole local (a member has a block and a liveness cell of its own), listed only where it has one address: otherwise a `void *` of the other file
+                                   // brings back under its own type the address of a later member, which `res == &s` does not list (question 823)
+                                   return s.type == t && has_one_address(s.type);
                                case Cover::Leaf:
                                {
-                                   // With one type the address of `s` and of each of its sub-objects is a leaf that the cover lists.  With a leaf of another type, or in an array, a
-                                   // `void *` of the other file brings back under this output an address that the cover does not list: `s` itself, or that leaf (question 821)
+                                   // For the result itself (question 827), with one type the address of `s` and of each of its sub-objects is a leaf that the cover lists.  With a leaf of
+                                   // another type, or in an array, a `void *` of the other file brings back under this output an address that the cover does not list: `s` itself, or that
+                                   // leaf (question 821)
                                    if (!s.type.is_struct() || s.type.struct_type == nullptr)
                                    {
                                        return false;
@@ -4205,6 +4239,37 @@ const Expr* static_unclear_output(const Function& f, const Global& s)
 bool static_output_type_differs(const Expr& atom, const Global& s)
 {
     return atom.a != nullptr && atom.a->type.pointee != nullptr && !has_sub_object(s.type, atom_pointee(atom));
+}
+
+bool static_output_address_unlisted(const Function& f, const Global& s)
+{
+    const std::vector<AtomSite> imps {implicit_sites(f, s)};
+    if (imps.empty())
+    {
+        return false;
+    }
+    // the atom `static_unclear_output` returns
+    for (const AtomSite& k : output_sites(f))
+    {
+        if (output_listed(k, imps, s))
+        {
+            continue;
+        }
+        // the wording speaks of an address that the result could be: a member of the result, a load or an array pointee gets one of the other two (question 827)
+        if (!on_the_result_itself(*k.atom))
+        {
+            return false;
+        }
+        const Type& t {atom_pointee(*k.atom)};
+        // a type the cover lists: the local's own, or a scalar leaf's
+        return std::any_of(imps.begin(), imps.end(),
+                           [&](const AtomSite& j)
+                           {
+                               const Cover how {implicit_cover(k, j)};
+                               return how == Cover::Leaf || (how != Cover::None && s.type == t);
+                           });
+    }
+    return false;
 }
 
 StaticRefusal static_refused_on(const Function& f, const Global& s)

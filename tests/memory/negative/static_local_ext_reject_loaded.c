@@ -1,7 +1,7 @@
 // expect: rejected cerastes-unsupported_declaration @ L20
 // mode: c23, c++20
 // twin: tests/memory/static_local_ext_loaded_not_handed_out.c
-// Pins: record 0076 item 8 (C) (M8): `where` hands `s` out and the declared-only function hands over an object of its type through a load (`owns(**r)`), which may be `&where()` itself stored in the other unit's pointer: the cover never reaches a loaded place
+// Pins: record 0076 item 19 (C) (M8): `where` hands `s` out and no output of the declared-only function is listed: the message names the first, `owns(*r)` of type `struct obj*`, which no part of `s` has; the `struct obj` reached through the load (`owns(**r)`), which may be `&where()` itself stored in the other unit's pointer, is not listed either
 #include <cerastes.h>
 #include <stddef.h>
 

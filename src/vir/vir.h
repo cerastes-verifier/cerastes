@@ -1810,8 +1810,10 @@ StaticRefusal static_refused_on(const Function& f, const Global& s);
 // (B) alone: the closure of an owning field, or a written `owns_block`, below an output `owns` atom of `f` that the implicit atom of `s` can cover.  Where the covering atom carries
 // such a block the lowering does not give it (record 0055 item 3, "Amended by S16"), which is sound only for a function whose body still holds it; the refusal does not ask who carries.
 bool static_can_hide_block(const Function& f, const Global& s);
-// (C) alone, the allow-list (record 0076 item 19): the first output atom of `f`, OF ANY TYPE, that the implicit atom of `s` does not list exactly; null when none.  Listed exactly is: reached
-// through no load, no range atom, and a pointee type that is exactly the type of `s` or exactly that of every scalar leaf of `s`, nested ones included, none of them in an array (question 821:
+// (C) alone, the allow-list (record 0076 item 19): the first output atom of `f`, OF ANY TYPE, that the implicit atom of `s` does not list exactly; null when none.  Listed exactly is: an
+// `owns`, `reads` or `live` atom whose place is the result itself (no member step, no load, no array pointee; question 827: the cover never equates a member of the result with a member of
+// the local), and a pointee type that is exactly the type of `s` where `s` has one address (a scalar, or a structure with one scalar leaf that is in no array; question 823: otherwise the
+// address of a later member comes back under the local's own type) or exactly that of every scalar leaf of `s`, nested ones included, none of them in an array (question 821:
 // otherwise the address of `s`, or of a leaf of another type, comes back under a listed type).  An output of another type refuses too: a function of another file can return the local's address through a `void *` as a pointer to any type.  The
 // returned atom can be one without a pointee type: ask before `atom_pointee`
 const Expr* static_unclear_output(const Function& f, const Global& s);
@@ -1819,6 +1821,10 @@ const Expr* static_unclear_output(const Function& f, const Global& s);
 // another type), false when it may be the local or a part of it as its own type.  "The type" here reads any two integer types of one width as one type (enumerations included, `bool` not), at any
 // pointer depth, and two structures that C calls compatible as one.  A message's choice only: nothing is accepted by it
 bool static_output_type_differs(const Expr& atom, const Global& s);
+// The third wording of (C), for the atom `static_unclear_output(f, s)` returned: true when that atom is on the result itself and the cover can list its type (the local's own, or a scalar
+// leaf's) but not every address of the local that the result could be (questions 821 and 823).  False for an atom at a member place (question 827): a local with one address has no other one,
+// so the wording "may be the local or a part of it" is the true one there.  A message's choice only
+bool static_output_address_unlisted(const Function& f, const Global& s);
 // Whether the expression reads the heap: it contains a `Deref`, an `Atom` or an `Apply` (record 0062 item 4: an application counts as a read, whatever its
 // callee reads; an `Old` of one included).
 bool reads_heap(const Expr& e);

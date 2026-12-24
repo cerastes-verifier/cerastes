@@ -20506,7 +20506,9 @@ private:
     // that every store to it is in a verified body of this unit.  That holds of a local whose address no function gives away.  A HANDED-OUT one (a function with a
     // body covers one of its output atoms with the local's atom: `return &s;` under `ensures(r, owns(*r))`) is refused at its declaration (M8) where such a method
     // carries it and (A) it brings a block, (B) its atom can hide a block of the method's contract, or (C) the method has an output, of ANY type, that the cover does
-    // not list exactly (item 19: through a `void *` the other file can return the local's address as a pointer to another type).  The tests are `check_program`'s
+    // not list exactly (item 19: through a `void *` the other file can return the local's address as a pointer to another type, or, under a listed type, another
+    // address inside the local; questions 821 and 823; an output at a member place is never listed, since the cover compares the result with the local and not a
+    // member of the result with a member of the local: question 827).  The tests are `check_program`'s
     // own and the lowering's (vir.h).  One report per local; the method named is the first in the order they were made.
     void refuse_handed_out_static(const std::map<int, OnWithoutBody>& on)
     {
@@ -20549,8 +20551,10 @@ private:
                 internal_error("a `static` local without its variable (record 0076 item 8)");
                 continue;
             }
-            std::string why {std::string {"the `static` local `"} + v->source_corresp.name + "`, whose address `" +
-                             hand->c_name + "` hands out and which a function without a body may change, "};
+            std::string why {
+                std::string {"the `static` local `"} + v->source_corresp.name + "`, whose address `" + hand->c_name +
+                "` may hand out (one of its outputs may be the local or a part of it) and which a function "
+                "without a body may change, "};
             // the item of record 0076 that the message cites
             const char* item {"8"};
             if (refusal == vir::StaticRefusal::Block)
@@ -20578,7 +20582,14 @@ private:
                                                                      : "owns"};
                 why += "and the `ensures` of `" + method->c_name + "` gives `" + kind + "` of type `" +
                        vir::atom_pointee(*out).view_name();
-                if (vir::static_output_type_differs(*out, *g))
+                if (vir::static_output_address_unlisted(*method, *g))
+                {
+                    // Questions 821 and 823: a listed type, but the local has an address that the cover does not list under it
+                    why += "`: what it hands back may be another address inside the local, taken through a `void *`, "
+                           "which no condition of this version says";
+                    item = "19";
+                }
+                else if (vir::static_output_type_differs(*out, *g))
                 {
                     // Item 19: no part of the local has this type, so only a `void *` of the other file could make it the local
                     why += "`: what it hands back may be the local's address, taken through a `void *` as a pointer "
@@ -20588,6 +20599,12 @@ private:
                 else
                 {
                     why += "` that may be the local or a part of it, which no condition of this version says";
+                    // question 827: an output at a member place (a member step under no load) is item 19's refusal
+                    const vir::PlaceKey place {vir::atom_place(*out)};
+                    if (place.via.empty() && !place.path.empty())
+                    {
+                        item = "19";
+                    }
                 }
             }
             cx_ = Ctx();

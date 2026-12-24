@@ -1,7 +1,7 @@
 // expect: rejected cerastes-unsupported_declaration @ L20
 // mode: c23, c++20
 // twin: tests/memory/static_local_ext_enum_not_handed_out.c
-// Pins: record 0076 item 8 (C) (M8): the declared-only function hands over an `int` through a load (`owns(**r)`), which may be `&c` itself, converted and stored in the other unit's pointer
+// Pins: record 0076 item 19 (C) (M8): the message names the first output that is not listed, `owns(*r)` of type `int*`, which no part of `c` has; the `int` reached through the load (`owns(**r)`), which may be `&c` itself, converted and stored in the other unit's pointer, is not listed either
 #include <cerastes.h>
 #include <stddef.h>
 

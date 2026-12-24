@@ -6111,7 +6111,7 @@ private:
                     break;
                 case StaticRefusal::Unclear:
                     why =
-                        "is handed out, and an output atom of its contract could give the local's address (also as a pointer of another type) where no cover lists it";
+                        "is handed out, and an output atom of its contract could give an address inside the local (also as a pointer of another type) where no cover lists it";
                     break;
                 case StaticRefusal::None:
                     break;

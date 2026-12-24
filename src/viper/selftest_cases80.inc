@@ -689,6 +689,70 @@ void sel_compat_apart(Kit& k, const StructType* a, const StructType* b)
               k.b.check(k.eq(k.deref(first(k.b.global_addr(n, k.at()))), k.num(a->members[0U].type, "0")), loc)});
 }
 
+// The `static` `s` of the type `st` (a structure with one leaf, `member` steps below it, or with `st` null the `int` `n`) that `give` hands out whole, and a declared-only `far` whose result
+// is a pointer to the type of `s` itself.  The caller writes 0 to `s`, 1 through the result, and checks that `s` still holds 0: listed (question 823), the result may be `s`, so the
+// `check` fails.
+void sel_whole_listed(Kit& k, const StructType* st, int member)
+{
+    Function* f {nullptr};
+    Global* n {nullptr};
+    if (st == nullptr)
+    {
+        f = sel_hander(k, k.i32, SelHand::Owns);
+        n = sel_static(k, f);
+    }
+    else
+    {
+        const SelLeaves sl {sel_leaves_static(k, st)};
+        f = sl.owner;
+        n = sl.s;
+    }
+    const Type t {n->type};
+    Function* far {sel_far(k, n, t)};
+    const Var* r {k.local(f, "r", k.ptr(t))};
+    const SrcLoc at {k.at()};
+    // the one leaf of the object at `obj`
+    const auto leaf = [&](const Expr* obj)
+    {
+        const Expr* e {obj};
+        const Type* cur {&t};
+        while (cur->is_struct())
+        {
+            e = k.b.member_addr(e, member, k.at());
+            cur = &cur->struct_type->members[static_cast<size_t>(member)].type;
+        }
+        return e;
+    };
+    sel_hand(k, f, n, SelHand::Owns,
+             {k.decl(r, k.call(far, {})), k.store(leaf(k.b.global_addr(n, k.at())), k.num(k.i32, "0")),
+              k.store(leaf(k.v(r)), k.num(k.i32, "1")),
+              k.b.check(k.eq(k.deref(leaf(k.b.global_addr(n, k.at()))), k.num(k.i32, "0")), at)});
+    k.fail("check", at);
+}
+
+// `struct Box { <in> in; }` for a `far` that hands over `in` and not the result itself, and the `ensures(r, r != NULL && owns(r->in))` of `far` (question 827)
+Type sel_box_of(Kit& k, Type in)
+{
+    return k.st(sel_compat(k, "Box", true, {{"in", in}}));
+}
+void sel_member_output_ens(Kit& k, Function* far, Type bt)
+{
+    const Expr* in {k.b.member_addr(k.R(far), 0, k.at())};
+    k.ens(far, k.land(k.ne(k.R(far), k.nul(k.ptr(bt))), k.b.atom(AtomKind::Owns, in, 1, k.at())));
+}
+
+// `static struct P { int x; int y; } s`, whose leaves are both `int`, handed out whole, and a declared-only `struct Box* far()` with `owns(r->in)`, `in` of the type `in`: the cover compares
+// places, so it never equates `r->in` with `&s.x` or `&s.y`, and the other file can return the address of `y` through a `void*` as a `struct Box*` (question 827)
+void sel_member_output(Kit& k, Type in)
+{
+    const SelPair pr {sel_pair(k, false)};
+    sel_hand(k, pr.owner, pr.s, SelHand::Owns);
+    const Type bt {sel_box_of(k, in)};
+    Function* far {sel_declared(k, "far", k.ptr(bt))};
+    sel_implicit(k, far, pr.s, 0);
+    sel_member_output_ens(k, far, bt);
+}
+
 // A `static` local of the type `local` that `give` hands out whole, and a declared-only `far` whose result is a `T*` (`loaded`: a `T**`, `owns(**r)` too) with `owns`, `T` being `out`
 void sel_type_output(Kit& k, Type local, Type out, bool loaded = false)
 {
@@ -2293,6 +2357,110 @@ void define_fnptr_cases()
                     {k.decl(r, k.call(far, {})), k.store(nested(), k.num(k.i32, "0")),
                      k.store(k.v(r), k.num(k.i32, "1")), k.b.check(k.eq(k.deref(nested()), k.num(k.i32, "0")), at)});
            k.fail("check", at);
+       });
+    // question 823: the whole-object case is listed only where the local has one address
+    lc("fnptr_decl_handed_whole_scalar",
+       "a handed-out `static int n` and a declared-only `int*` result: `n` has one address, the result is listed and may be `n`",
+       [](Kit& k)
+       {
+           sel_whole_listed(k, nullptr, 0);
+       });
+    lc("fnptr_decl_handed_whole_one_leaf",
+       "a handed-out `static` structure with one leaf and a declared-only result of its own type: listed, it may be `s`",
+       [](Kit& k)
+       {
+           sel_whole_listed(k, sel_compat(k, "One", true, {{"k", k.i32}}), 0);
+       });
+    lc("fnptr_decl_handed_whole_one_leaf_nested",
+       "the same with the one leaf a level down (`struct Out { struct In { int k; } in; }`): listed",
+       [](Kit& k)
+       {
+           StructType* in {sel_compat(k, "In", true, {{"k", k.i32}})};
+           sel_whole_listed(k, sel_compat(k, "Out", true, {{"in", k.st(in)}}), 0);
+       });
+    rc("fnptr_rej_decl_unclear_whole_two_leaves", "no cover lists",
+       [](Kit& k)
+       {
+           // `static struct P { int x; int y; } s` and a declared-only `struct P*` result: the address of `y` comes back under the local's own type through a `void*`
+           const SelPair pr {sel_pair(k, false)};
+           sel_hand(k, pr.owner, pr.s, SelHand::Owns);
+           sel_far(k, pr.s, k.st(pr.type));
+       });
+    rc("fnptr_rej_decl_unclear_whole_two_leaves_live", "no cover lists",
+       [](Kit& k)
+       {
+           const SelPair pr {sel_pair(k, false)};
+           sel_hand(k, pr.owner, pr.s, SelHand::Owns);
+           sel_far(k, pr.s, k.st(pr.type), AtomKind::Live);
+       });
+    rc("fnptr_rej_decl_unclear_whole_member_place", "no cover lists",
+       [](Kit& k)
+       {
+           // `struct Box { struct P in; }` and `struct Box* far()` with `owns(r->in)`: a member place of the local's own type
+           const SelPair pr {sel_pair(k, false)};
+           sel_hand(k, pr.owner, pr.s, SelHand::Owns);
+           const Type bt {k.st(sel_compat(k, "Box", true, {{"in", k.st(pr.type)}}))};
+           Function* far {sel_declared(k, "far", k.ptr(bt))};
+           sel_implicit(k, far, pr.s, 0);
+           const Expr* in {k.b.member_addr(k.R(far), 0, k.at())};
+           k.ens(far, k.land(k.ne(k.R(far), k.nul(k.ptr(bt))), k.b.atom(AtomKind::Owns, in, 1, k.at())));
+       });
+    rc("fnptr_rej_decl_unclear_whole_fn_type", "no cover lists",
+       [](Kit& k)
+       {
+           // `fnptr_ext_<k>` of `struct P *(void)` with `ensures(r, r != NULL && owns(*r))` carries the local's atom: the same output, no result of a named function
+           const SelPair pr {sel_pair(k, false)};
+           sel_hand(k, pr.owner, pr.s, SelHand::Owns);
+           const Type pt {k.ptr(k.st(pr.type))};
+           const Global* s {pr.s};
+           FnType* t {FnSel::type(k, "struct P *(void)", pt, {},
+                                  [=](Kit& kk, Function* f)
+                                  {
+                                      sel_implicit(kk, f, s, 0);
+                                      kk.ens(f, kk.land(kk.ne(kk.R(f), kk.nul(pt)),
+                                                        kk.b.atom(AtomKind::Owns, kk.R(f), 1, kk.at())));
+                                  })};
+           Function* use {k.fn("use", k.vd, {{"fp", FnSel::ptr(t)}})};
+           k.req(use, FnSel::nonnull(k, t, k.F(use, 0)));
+           sel_implicit(k, use, pr.s, 0);
+           const Var* r {k.local(use, "r", pt)};
+           use->body = k.blk({k.decl(r, k.call(t->call, {k.pv(use, 0)}))});
+           k.done(use);
+           FnSel::body(k, t);
+       });
+    // question 827: only an output that is the result itself is listed, also where the type at a member place is that of every scalar leaf of the local
+    rc("fnptr_rej_decl_unclear_leaf_member_place", "no cover lists",
+       [](Kit& k)
+       {
+           sel_member_output(k, k.i32);
+       });
+    rc("fnptr_rej_decl_unclear_leaf_member_array", "no cover lists",
+       [](Kit& k)
+       {
+           sel_member_output(k, k.prog.array_of(k.i32, 2U));
+       });
+    rc("fnptr_rej_decl_unclear_leaf_member_fn_type", "no cover lists",
+       [](Kit& k)
+       {
+           // the same output of `fnptr_ext_<k>`: the type `struct Box *(void)` with `ensures(r, r != NULL && owns(r->in))`
+           const SelPair pr {sel_pair(k, false)};
+           sel_hand(k, pr.owner, pr.s, SelHand::Owns);
+           const Type bt {sel_box_of(k, k.i32)};
+           const Type pt {k.ptr(bt)};
+           const Global* s {pr.s};
+           FnType* t {FnSel::type(k, "struct Box *(void)", pt, {},
+                                  [=](Kit& kk, Function* f)
+                                  {
+                                      sel_implicit(kk, f, s, 0);
+                                      sel_member_output_ens(kk, f, bt);
+                                  })};
+           Function* use {k.fn("use", k.vd, {{"fp", FnSel::ptr(t)}})};
+           k.req(use, FnSel::nonnull(k, t, k.F(use, 0)));
+           sel_implicit(k, use, pr.s, 0);
+           const Var* r {k.local(use, "r", pt)};
+           use->body = k.blk({k.decl(r, k.call(t->call, {k.pv(use, 0)}))});
+           k.done(use);
+           FnSel::body(k, t);
        });
     lc("fnptr_decl_enum_not_handed",
        "nobody hands the `static enum color n` out: a declared-only `int*` result is not `n`, so `n` keeps what was written to it across a write through the result",
