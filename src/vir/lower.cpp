@@ -8794,6 +8794,8 @@ private:
         std::map<const Expr*, size_t> index;
         int nreq {0}; // the `requires` sites come first
     };
+    // record 0073 item 17: `open_nodes` of a function, counted once
+    std::map<const Function*, int> open_nodes_;
     const FnBlocks& blocks_of(const Function& f)
     {
         const auto it {blocks_.find(&f)};
@@ -10454,8 +10456,9 @@ private:
         LoopEntry,
         LoopEdge
     };
-    // The cell of the link `link` (`p->m`) of the predicate `pred`'s body: its value, and the permission to it (record 0071 item 8's null fold reads both)
-    bool link_cell(const Function& pred, const PredicateBody::Link& link, const E& p, E& value, E& perm_to)
+    // The cell of the link `link` (`p->m`) of the predicate `pred`'s body: its value, the permission to it (record 0071 item 8's null fold reads both) and, when asked, its flag (record 0073 item 17's guard)
+    bool link_cell(const Function& pred, const PredicateBody::Link& link, const E& p, E& value, E& perm_to,
+                   E* flag = nullptr)
     {
         const Type pt {predicate_block_pointer(pred)};
         for (const Cell& c : block_cells(p, pt, "p"))
@@ -10464,6 +10467,10 @@ private:
             {
                 value = cell_value(c.recv, c.type);
                 perm_to = value_perm(c.recv, c.type);
+                if (flag != nullptr)
+                {
+                    *flag = cell_flag(c.recv, c.type);
+                }
                 return true;
             }
         }
@@ -10552,78 +10559,180 @@ private:
         return true;
     }
 
-    // Record 0071 item 8 (step A3): the FOLD ON DEMAND of a list instance at a hand-over (a call, a return): `if (perm(P(a)) < write) { <the rows of 0070 item 6's fold>; fold acc(P(a), write) }`.  The
-    // rows speak of the hand-over; the nested row is a plain held row (one node deep).  Question 563: when `a`'s owning member is held and holds NULL, the fold of the null instance comes first
-    // (`fold acc(P(null), write)`, which has no row and holds nothing), so that a node whose `next` was stored NULL can be handed over.  `who` completes "... without owning the whole allocation".
-    // `loop_why`: at a loop's entry and back edge (item 8) the permission rows read "<who> without owning the whole allocation `n` points to: <loop_why>".
-    std::vector<low::LStmt>
-    fold_on_demand(const InstRow& i, const SrcLoc& at, const std::string& who_needs, const std::string& who,
-                   bool at_return, const std::string& value_stem = std::string(), const SrcLoc& note_loc = SrcLoc {},
-                   const std::string& note_text = std::string(), const std::string& loop_why = std::string(),
-                   bool second_of_its_predicate = false)
+    // Record 0073 item 17: the depth `d` of the fold on demand over an instance of `i` in the function being lowered: how many nodes that function can have open (`open_nodes`), at least 1, at most 8 where
+    // every node predicate the hand-over can reach has one link, 4 where one has two, 3 where one has three, 2 where one has more (at most 15 blocks at a hand-over of nodes with up to three links).  A hand-over of the literal `NULL` has no
+    // node below it: 1.  With `d` == 1 the Viper is that of the fold of one node, byte for byte
+    int fold_depth(const InstRow& i)
     {
-        const Function& pred {*i.pred};
-        const E& a {i.ptr};
-        std::vector<low::LStmt> rows;
+        if (i.ptr->kind == low::LExpr::Kind::Null)
+        {
+            return 1;
+        }
+        auto it {open_nodes_.find(fn_.f)};
+        if (it == open_nodes_.end())
+        {
+            it = open_nodes_.emplace(fn_.f, open_nodes(*fn_.f)).first;
+        }
+        size_t links {0U};
+        std::vector<const Function*> todo {i.pred};
+        std::set<const Function*> reached;
+        while (!todo.empty())
+        {
+            const Function* q {todo.back()};
+            todo.pop_back();
+            if (q == nullptr || !reached.insert(q).second)
+            {
+                continue;
+            }
+            links = std::max(links, q->pbody.links.size());
+            for (const PredicateBody::Link& pl : q->pbody.links)
+            {
+                todo.push_back(pl.callee);
+            }
+        }
+        const int cap {links <= 1U ? 8 : links == 2U ? 4 : links == 3U ? 3 : 2};
+        return std::max(1, std::min(it->second, cap));
+    }
+
+    // What the fold on demand of one hand-over hands down to every node it folds (record 0071 item 8, record 0073 item 17): the position and note of its rows, the words of their messages, the depth `d`, the
+    // pointers of the block sites of the clause list and the entry of the separation row against them ((C2): repeated at every level; it takes what the row names, the quoted text of the nested instance or of
+    // a payload's allocation; at a `return` it carries the note at the instance's clause, as the root's does)
+    struct FoldHandOver
+    {
+        SrcLoc at;
+        std::string who_needs;
+        std::string who;
+        bool at_return {false};
+        std::string vstem;
+        SrcLoc note_loc;
+        std::string note_text;
+        std::string loop_why;
+        int depth {1};
+        std::vector<E> sites;
+        std::function<low::Meta(const std::string&)> separation;
+    };
+
+    low::Meta fold_meta(const FoldHandOver& h, const char* category, const std::string& message)
+    {
+        low::Meta m {meta(category, h.at, message)};
+        if (h.note_loc.known())
+        {
+            m.has_note = true;
+            m.note_loc = h.note_loc;
+            m.note_text = h.note_text;
+        }
+        return m;
+    }
+
+    // Record 0071 item 8's rows of a fold over the node `a`, spelled `arg`, and `fold acc(P(a), write)`, appended to `rows`.  `left` levels are folded here: with `left` == 1 the node alone, per link the empty
+    // instance, the held row and the liveness row; with `left` > 1 (record 0073 item 17) first per link the empty instance and, right behind it, the nested block over the link's value `V`,
+    // `if (a != null && perm(V) > none && D && V != null && perm(Q(V)) < write) { <the separation rows>; <this function over V with left - 1> }` (`D` the link's flag cell: a link that was never given a value
+    // is one error, not five), and only then per link the held row and the liveness row ((C1): a nested fold of one link can consume the instance that another link needs).  False: an internal error is recorded
+    bool fold_node(const FoldHandOver& h, const Function& pred, const E& a, const std::string& arg, int left,
+                   const std::string& quoted, std::vector<low::LStmt>& rows)
+    {
         const E guard {low::bin(low::BinOp::Ne, a, low::null_())};
         const auto row = [&](const char* category, E cond, const std::string& message)
         {
-            low::Meta m {meta(category, at, message)};
-            if (note_loc.known())
-            {
-                m.has_note = true;
-                m.note_loc = note_loc;
-                m.note_text = note_text;
-            }
-            emit_assert(rows, low::implies(guard, std::move(cond)), std::move(m));
+            emit_assert(rows, low::implies(guard, std::move(cond)), fold_meta(h, category, message));
         };
-        // the row of a value that was never written speaks of the hand-over (record 0071 item 8, audit A-2 N3): "calls `stack_push`, which needs the list `s->head` owns, while `s->head->value` has no value"
-        const std::string vstem {at_return             ? std::string()
-                                 : !value_stem.empty() ? value_stem
-                                                       : who + ", which needs " + i.text};
         // a loop's entry and back edge (`loop_why`, the invariant's need): "this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand"
-        const std::string wmsg {loop_why.empty()
-                                    ? std::string()
-                                    : who + " without owning the whole allocation " +
-                                          (i.arg.empty() ? std::string("the pointer") : "`" + i.arg + "`") +
-                                          " points to: " + loop_why};
-        block_rows(a, predicate_block_pointer(pred), i.arg, BlockMode::Plain, false, row, who_needs, at_return,
-                   Allocator::Platform, std::string(), nullptr, false, true, true, vstem, wmsg);
+        const std::string wmsg {h.loop_why.empty() ? std::string()
+                                                   : h.who + " without owning the whole allocation " +
+                                                         (arg.empty() ? std::string("the pointer") : "`" + arg + "`") +
+                                                         " points to: " + h.loop_why};
+        block_rows(a, predicate_block_pointer(pred), arg, BlockMode::Plain, false, row, h.who_needs, h.at_return,
+                   Allocator::Platform, std::string(), nullptr, false, true, true, h.vstem, wmsg);
         if (pred.pbody.links.empty())
         {
-            internal_error(at, "the link of a list predicate is not a leaf of its block (record 0071 item 2)");
-            return rows;
+            internal_error(h.at, "the link of a list predicate is not a leaf of its block (record 0071 item 2)");
+            return false;
         }
-        // record 0073 item 8: per link, in member order, the empty instance, the held row and the liveness row
+        // what one link gives: its cell, the predicate of its pointee and its spelling
+        struct LinkAt
+        {
+            E value;
+            E perm_to;
+            E flag;
+            const Function* q {nullptr};
+            std::string text;
+        };
+        std::vector<LinkAt> links;
         for (const PredicateBody::Link& pl : pred.pbody.links)
         {
-            E link;
-            E link_perm;
-            if (!link_cell(pred, pl, a, link, link_perm))
+            LinkAt l;
+            if (!link_cell(pred, pl, a, l.value, l.perm_to, &l.flag))
             {
-                internal_error(at, "the link of a list predicate is not a leaf of its block (record 0071 item 2)");
-                return rows;
+                internal_error(h.at, "the link of a list predicate is not a leaf of its block (record 0071 item 2)");
+                return false;
             }
             if (pl.callee == nullptr)
             {
-                internal_error(at, "the link of a predicate has no predicate to fold on demand (record 0070 item 1)");
-                return rows;
+                internal_error(h.at, "the link of a predicate has no predicate to fold on demand (record 0070 item 1)");
+                return false;
             }
-            const Function& q {*pl.callee};
-            const std::string link_text {i.arg + "->" + pl.member_name};
-            const std::string nested {owns_text(q, link_text)};
+            l.q = pl.callee;
+            l.text = arg + "->" + pl.member_name;
+            links.push_back(std::move(l));
+        }
+        const auto empty_instance = [&](const LinkAt& l)
+        {
+            std::vector<low::LStmt> guarded {null_instance_fold(pred, *l.q, a, l.value, l.perm_to, h.at, arg)};
+            rows.insert(rows.end(), std::make_move_iterator(guarded.begin()), std::make_move_iterator(guarded.end()));
+        };
+        const auto held_rows = [&](const LinkAt& l)
+        {
+            const std::string nested {owns_text(*l.q, l.text)};
+            // the advice stands at the last level only (record 0073 item 17, Texts)
+            std::string advice;
+            if (left == 1)
             {
-                std::vector<low::LStmt> guarded {null_instance_fold(pred, q, a, link, link_perm, at, i.arg)};
-                rows.insert(rows.end(), std::make_move_iterator(guarded.begin()),
-                            std::make_move_iterator(guarded.end()));
+                advice = (h.depth == 1 ? std::string(": cerastes folds one node back")
+                                       : ": cerastes folds " + std::to_string(h.depth) + " nodes back here") +
+                         ", write `CERASTES_FOLD` for the nodes beyond";
             }
-            row("permission", low::bin(low::BinOp::Ge, low::perm_of_pred(method_name(q), link), low::write_perm()),
-                who + " without holding " + nested +
-                    ": cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond");
-            const E nn {low::bin(low::BinOp::Ne, link, low::null_())};
-            row("permission", low::implies(nn, low::bin(low::BinOp::Eq, live_perm(link), low::write_perm())),
-                who + ", but this function does not hold the whole liveness cell of the allocation " + nested +
+            row("permission",
+                low::bin(low::BinOp::Ge, low::perm_of_pred(method_name(*l.q), l.value), low::write_perm()),
+                h.who + " without holding " + nested + advice);
+            const E nn {low::bin(low::BinOp::Ne, l.value, low::null_())};
+            row("permission", low::implies(nn, low::bin(low::BinOp::Eq, live_perm(l.value), low::write_perm())),
+                h.who + ", but this function does not hold the whole liveness cell of the allocation " + nested +
                     " points to");
+        };
+        // record 0073 item 8: per link, in member order, the empty instance, the held row and the liveness row (item 17: with more levels, the nested blocks before all of the latter two)
+        for (const LinkAt& l : links)
+        {
+            empty_instance(l);
+            if (left == 1)
+            {
+                held_rows(l);
+                continue;
+            }
+            std::vector<low::LStmt> inner;
+            const E present {low::bin(low::BinOp::Ne, l.value, low::null_())};
+            const std::string below {owns_text(*l.q, l.text)};
+            for (const E& q : h.sites)
+            {
+                emit_assert(inner, low::implies(present, low::bin(low::BinOp::Ne, block_of(l.value), block_of(q))),
+                            h.separation(below));
+            }
+            if (!fold_node(h, *l.q, l.value, l.text, left - 1, below, inner))
+            {
+                return false;
+            }
+            const E g {low::and_(
+                low::and_(low::and_(low::and_(guard, low::bin(low::BinOp::Gt, l.perm_to, low::no_perm())), l.flag),
+                          present),
+                low::bin(low::BinOp::Lt, low::perm_of_pred(method_name(*l.q), l.value), low::write_perm()))};
+            std::vector<low::LStmt> block {guarded_stmts(g, std::move(inner))};
+            rows.insert(rows.end(), std::make_move_iterator(block.begin()), std::make_move_iterator(block.end()));
+        }
+        if (left > 1)
+        {
+            for (const LinkAt& l : links)
+            {
+                held_rows(l);
+            }
         }
         // record 0073 item 8: the sibling row of each pair of links of one predicate (the first of the pair empty, or the two differ): a fold of two units over one subtree would hold one unit twice
         for (size_t x {0U}; x < pred.pbody.links.size(); ++x)
@@ -10636,47 +10745,84 @@ private:
                 {
                     continue;
                 }
-                E vx;
-                E vy;
-                E px;
-                E py;
-                if (!link_cell(pred, lx, a, vx, px) || !link_cell(pred, ly, a, vy, py))
-                {
-                    internal_error(at, "the link of a list predicate is not a leaf of its block (record 0071 item 2)");
-                    return rows;
-                }
                 row("permission",
-                    low::bin(low::BinOp::Or, low::bin(low::BinOp::Eq, vx, low::null_()),
-                             low::bin(low::BinOp::Ne, vx, vy)),
-                    who + " while `" + i.arg + "->" + lx.member_name + "` and `" + i.arg + "->" + ly.member_name +
+                    low::bin(low::BinOp::Or, low::bin(low::BinOp::Eq, links[x].value, low::null_()),
+                             low::bin(low::BinOp::Ne, links[x].value, links[y].value)),
+                    h.who + " while `" + arg + "->" + lx.member_name + "` and `" + arg + "->" + ly.member_name +
                         "` point to the same node");
             }
         }
         // record 0073 item 8 (Part P): the rows of each payload, then the sibling rows of the payloads of one pointee type, before the fold
-        if (!payload_rows(pred, a, i.arg, guard, who_needs, at_return, vstem, who, loop_why, who, rows,
+        if (!payload_rows(pred, a, arg, guard, h.who_needs, h.at_return, h.vstem, h.who, h.loop_why, h.who, rows,
                           [&](const char* category, const std::string& message)
                           {
-                              low::Meta m {meta(category, at, message)};
-                              if (note_loc.known())
-                              {
-                                  m.has_note = true;
-                                  m.note_loc = note_loc;
-                                  m.note_text = note_text;
-                              }
-                              return m;
+                              return fold_meta(h, category, message);
                           }))
         {
             internal_error(
-                at,
+                h.at,
                 "the fold on demand of a node with a payload that is no owning member of the node reached lowering (record 0073 item 8: check_program refuses it)");
-            return rows;
+            return false;
+        }
+        // record 0073 item 17 (C2, payloads): where the hand-over folds more than one level (`h.depth` > 1), at every node, the root too, each payload is separated from every block site of the clause list, `a != null ==>
+        // a->m != null ==> block_of(a->m) != block_of(q)`: a block that is also handed over by a block site would be folded away with the node.  With one level the root keeps item 8's rows
+        if (h.depth > 1)
+        {
+            for (const PredicateBody::Payload& pay : pred.pbody.payloads)
+            {
+                const E leaf {member_leaf(pred, pay.member, pay.loc, "payload", a)};
+                const E present {low::bin(low::BinOp::Ne, leaf, low::null_())};
+                const std::string block {"the allocation `" + arg + "->" + pay.member_name + "` points to"};
+                for (const E& q : h.sites)
+                {
+                    emit_assert(rows,
+                                low::implies(guard, low::implies(present, low::bin(low::BinOp::Ne, block_of(leaf),
+                                                                                   block_of(q)))),
+                                h.separation(block));
+                }
+            }
         }
         low::LStmt l;
         l.kind = low::LStmt::Kind::Fold;
         l.expr = low::pred_acc(method_name(pred), a, low::write_perm());
         l.check.viper_id = "fold.failed";
-        l.check.meta = meta("internal", at, "internal check: Viper's own fold of " + i.quoted());
+        l.check.meta = meta("internal", h.at, "internal check: Viper's own fold of " + quoted);
         rows.push_back(std::move(l));
+        return true;
+    }
+
+    // Record 0071 item 8 (step A3): the FOLD ON DEMAND of a list instance at a hand-over (a call, a return): `if (perm(P(a)) < write) { <the rows of 0070 item 6's fold>; fold acc(P(a), write) }`.  The
+    // rows speak of the hand-over; with depth 1 the nested row is a plain held row (one node deep), and with more (record 0073 item 17) the open nodes below are folded first (`fold_node`).  Question 563: when
+    // `a`'s owning member is held and holds NULL, the fold of the null instance comes first (`fold acc(P(null), write)`, which has no row and holds nothing), so that a node whose `next` was stored NULL can
+    // be handed over.  `who` completes "... without owning the whole allocation".  `loop_why`: at a loop's entry and back edge (item 8) the permission rows read "<who> without owning the whole allocation `n`
+    // points to: <loop_why>".  `depth` is `fold_depth(i)`, `sites` and `separation` the clause list's block sites and the entry of a nested separation row
+    std::vector<low::LStmt> fold_on_demand(const InstRow& i, const SrcLoc& at, const std::string& who_needs,
+                                           const std::string& who, bool at_return, const std::string& value_stem,
+                                           const SrcLoc& note_loc, const std::string& note_text,
+                                           const std::string& loop_why, bool second_of_its_predicate, int depth,
+                                           const std::vector<E>& sites,
+                                           const std::function<low::Meta(const std::string&)>& separation)
+    {
+        const Function& pred {*i.pred};
+        const E& a {i.ptr};
+        FoldHandOver h;
+        h.at = at;
+        h.who_needs = who_needs;
+        h.who = who;
+        h.at_return = at_return;
+        // the row of a value that was never written speaks of the hand-over (record 0071 item 8, audit A-2 N3): "calls `stack_push`, which needs the list `s->head` owns, while `s->head->value` has no value"
+        h.vstem = at_return ? std::string() : !value_stem.empty() ? value_stem : who + ", which needs " + i.text;
+        h.note_loc = note_loc;
+        h.note_text = note_text;
+        h.loop_why = loop_why;
+        h.depth = depth;
+        h.sites = sites;
+        h.separation = separation;
+        std::vector<low::LStmt> rows;
+        if (!fold_node(h, pred, a, i.arg, depth, i.quoted(), rows))
+        {
+            return rows;
+        }
         std::vector<low::LStmt> result;
         if (second_of_its_predicate)
         {
@@ -11100,16 +11246,24 @@ private:
             {
                 obl(full, nullptr, adep, low::bool_lit(true), {},
                     meta("permission", e.loc, "folds " + owns_text(*i.pred, i.arg) + " on demand"), &pre.ex);
+                // record 0073 item 17: with a depth of more than one the words no longer say "one node"
+                const int depth {fold_depth(i)};
                 full.obls.back().stmts = fold_on_demand(
                     i, e.loc,
-                    "calls `" + callee.c_name + "`, which needs " + owns_text(*i.pred, i.arg) +
-                        ", and folding one node back needs this function",
+                    "calls `" + callee.c_name + "`, which needs " + owns_text(*i.pred, i.arg) + ", and " +
+                        (depth == 1 ? "folding one node back" : "folding it back") + " needs",
                     "calls `" + callee.c_name + "`", false, std::string(), SrcLoc {}, std::string(),
                     // record 0073 item 15: the block row in the loop rows' form, "calls `f` without owning the whole allocation `x` points to: `f` needs the list `x` owns, and cerastes folds one node back on demand"
-                    "`" + callee.c_name + "` needs " + owns_text(*i.pred, i.arg) +
-                        ", and cerastes folds one node back on demand",
+                    "`" + callee.c_name + "` needs " + owns_text(*i.pred, i.arg) + ", and cerastes folds " +
+                        (depth == 1 ? "one node back" : "the open nodes back") + " on demand",
                     // record 0073 item 14: the fold over a loaded leaf inside a loop makes its own empty instance first, even as the clause list's only instance of its predicate
-                    second_of_its_predicate(is, k) || (over_leaf[k] && !loop_stack_.empty()));
+                    second_of_its_predicate(is, k) || (over_leaf[k] && !loop_stack_.empty()), depth, sites,
+                    [&](const std::string& below)
+                    {
+                        return meta("permission", e.loc,
+                                    "calls `" + callee.c_name + "` with " + below +
+                                        ", but it may share a block with a block site of its `requires`");
+                    });
             }
         }
         instance_rows(is, InstMode::Call, callee.c_name,
@@ -11206,9 +11360,18 @@ private:
             const InstRow& i {is[k]};
             if (is_list_predicate(*i.pred))
             {
-                std::vector<low::LStmt> fold {fold_on_demand(i, at, "returns", "`" + f.c_name + "` returns", true,
-                                                             std::string(), SrcLoc {}, std::string(), std::string(),
-                                                             second_of_its_predicate(is, k))};
+                std::vector<low::LStmt> fold {fold_on_demand(
+                    i, at, "returns", "`" + f.c_name + "` returns", true, std::string(), SrcLoc {}, std::string(),
+                    std::string(), second_of_its_predicate(is, k), fold_depth(i), sites,
+                    [&](const std::string& below)
+                    {
+                        // as the root's separation row: the note at the instance's own clause
+                        return note_of(
+                            meta("permission", at,
+                                 "promises " + below +
+                                     " on return, but it may share a block with a block site of the `ensures`"),
+                            k);
+                    })};
                 out.insert(out.end(), std::make_move_iterator(fold.begin()), std::make_move_iterator(fold.end()));
             }
         }
@@ -35521,12 +35684,16 @@ private:
             const std::string when {mode == InstMode::LoopEntry ? " when the loop begins" : " when an iteration ends"};
             const std::string needs {"this loop's invariant needs " + i.quoted() + when};
             const SrcLoc& inv_loc {instances[k].instance->loc};
+            const int depth {fold_depth(i)};
             std::vector<low::LStmt> fold {fold_on_demand(
                 i, at_edge ? edge : inv_loc, needs + ", which needs",
                 mode == InstMode::LoopEntry ? "this loop begins" : "an iteration of this loop ends", false, needs,
                 at_edge ? inv_loc : SrcLoc {}, "this is the loop invariant",
-                "the loop's invariant needs " + i.quoted() + ", and cerastes folds one node back on demand",
-                second_of_its_predicate(rows, k))};
+                "the loop's invariant needs " + i.quoted() + ", and cerastes folds " +
+                    (depth == 1 ? "one node back" : "the open nodes back") + " on demand",
+                // record 0073 item 17 (C2): a loop's invariant has no block site beside an instance, so no separation row stands below
+                second_of_its_predicate(rows, k), depth, std::vector<E> {},
+                std::function<low::Meta(const std::string&)> {})};
             out.insert(out.end(), std::make_move_iterator(fold.begin()), std::make_move_iterator(fold.end()));
         }
         size_t row_no {0U};

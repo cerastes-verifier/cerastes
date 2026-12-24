@@ -1154,12 +1154,14 @@ needs the instance is `permission`.
 A list owned through a member (`struct node { CERASTES_OWNING struct node *next; int value; };`,
 xref:memory.adoc#owning-lists[A structure that owns more of its own kind]) needs no predicate of yours:
 `n == NULL || cerastes_owns_block(n)` names the list `n` owns, and cerastes opens a node before a
-statement that dereferences it and closes one node back where the list is handed over. Deeper than one
-node, write the step yourself. `+CERASTES_UNFOLD(cerastes_owns_block(n));+` opens the node `n`: the
+statement that dereferences it and closes every open node again where the list is handed over. Either step
+can also be written, for the nodes deeper than cerastes goes, or to say at which line a node is closed.
+`+CERASTES_UNFOLD(cerastes_owns_block(n));+` opens the node `n`: the
 function gives up the list `n` owns and holds the node's members and the list `+n->next+` owns.
 `+CERASTES_FOLD(cerastes_owns_block(m));+` closes the node `m` again: it needs the whole node, a value
 in each member, and the list `+m->next+` owns (`permission`: "folds the list `m` owns without holding
-the list `+m->next+` owns"); a null `+m->next+` asks for nothing. A tree node, and any other node
+the list `+m->next+` owns"); a null `+m->next+` asks for nothing. A written `fold` closes the one node it
+names, never the nodes below it. A tree node, and any other node
 (xref:tutorial/trees.adoc[A tree that owns its subtrees]), is closed the same way, member by member:
 each link needs what it owns or a null pointer, a payload needs its whole allocation with a value in
 each cell or a null pointer, and two members of one type may not point to the same object
@@ -1176,8 +1178,9 @@ include::example$annotations/fold_list.c[tag=source]
 ----
 
 In `set_second`, cerastes opens `n` before `+n->next+` is read. The written `unfold` opens `m` (cerastes
-would have opened it before `+m->value = value+` too), and the written `fold` closes it again, so that the
-`return` finds one node open, `n`, which cerastes closes.
+would have opened it before `+m->value = value+` too), and the written `fold` closes it again; at the end
+of the function cerastes closes `n`. Without the two written steps the function verifies too: cerastes then
+opens `m` at the store, and closes `m` and `n` at the end.
 
 A `while` or `for` loop whose invariant holds one such list, and that has no `decreases`, takes the
 list as its measure: every iteration must leave a shorter list (`termination`, reported at the loop's

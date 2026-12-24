@@ -2261,5 +2261,47 @@ class WindowClassTests(unittest.TestCase):
 
 
 
+class DeepClassTests(unittest.TestCase):
+    """Record 0073 item 17's classes over `testdata/predicates/deep_*.vpr` (the nested blocks of a fold on demand: a conjunct of the head dropped, the head over another link or predicate, a block after a
+    held row, a nested `fold` without its held row, a block over a link of another node, a separation row, one link's block and a null instance's fold dropped) and `list-unit-dropped` (audit FL-1: one
+    holder's units dropped from a clause beside another's); the real lint refuses every mutant."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "predicates"
+    # (`deep_tree_d3.vpr` alone has some hundreds of mutants of a file of 290 KB: `DeepFoldTests` reads it; `deep_loop_d2.vpr` adds nothing to the classes here)
+    FILES = ("deep_landing_d2", "deep_list_d2", "deep_list_d3", "deep_mutual_d2", "deep_payload_d2", "deep_sites_d2", "deep_tree_d2")
+
+    def test_every_mutant_changes_the_unit_and_the_real_lint_refuses_it(self):
+        import lint_viper as lv
+        counts: collections.Counter = collections.Counter()
+        for f in (self.DATA / f"{name}.vpr" for name in self.FILES):
+            lines, map_text = f.read_text().split("\n"), Path(str(f) + ".map").read_text()
+            self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "t.vpr", "t.vpr.map"), [], f.name)
+            for m in lm.generate(lines, lm.DEEP_CLASSES, "contracts", map_text):
+                mt, mm = lm.apply(lines, map_text, m)
+                self.assertNotEqual(mt, "\n".join(lines), (f.name, m.cls, m.desc))
+                self.assertTrue(lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map"), (f.name, m.cls, m.line, m.desc))
+                counts[m.cls] += 1
+        self.assertEqual(sorted(counts), sorted(lm.DEEP_CLASSES), counts)
+        self.assertGreaterEqual(min(counts.values()), 5, counts)
+
+    def test_the_head_the_mutants_start_from_is_the_emitted_one(self):
+        # the control: the generator's spelling of the five conjuncts, none dropped, is the line in the file, so a mutant differs from it by its one change and nothing else
+        seen = 0
+        for f in sorted(self.DATA.glob("deep_*.vpr")):
+            lines = f.read_text().split("\n")
+            for n, _close, m in lm.deep_blocks(lines, 1, len(lines) + 1):
+                a, v, d, q = m.group("a"), m.group("v"), m.group("d"), m.group("q")
+                self.assertEqual(lm._deep_head(m.group("ind"), [f"{a} != null", f"perm({v}) > none", d, f"{v} != null", f"perm({q}({v})) < write"], d), lines[n - 1], f.name)
+                seen += 1
+        self.assertGreaterEqual(seen, 20)
+
+    def test_the_classes_are_ten_apart_from_the_others_and_change_contracts_scope_only(self):
+        self.assertEqual(len(lm.DEEP_CLASSES), 10)
+        self.assertTrue(lm.DEEP_CLASSES <= set(lm.CLASSES))
+        self.assertFalse(lm.DEEP_CLASSES & lm.LEND_CLASSES)
+        for f in sorted(self.DATA.glob("deep_*.vpr")):
+            self.assertEqual(lm.generate(f.read_text().split("\n"), lm.DEEP_CLASSES, "trusted", None), [], f.name)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -231,7 +231,7 @@ lists_sum_same_argument_error.c:55: note: this is the measure of `list_sum`
 A C programmer would rather say on the structure who owns what: a node's `next` owns the rest
 of the list, and a stack's `head` owns the list. `CERASTES_OWNING` on the member says exactly
 that, and then no predicate of yours is needed: cerastes names the list itself, opens a node
-where the program dereferences it, and closes one node back where the list is handed over
+where the program dereferences it, and closes the open nodes where the list is handed over
 (xref:memory.adoc#owning-lists[A structure that owns more of its own kind]). Here is a whole
 stack, with nothing written but its contracts and its loop's invariant:
 
@@ -268,8 +268,8 @@ include::example$tutorial/lists_owning_pop_empty_error.c[tag=pop]
 lists_owning_pop_empty_error.c:47: error: null-dereference: dereferences `head`, which may be null
 ----
 
-cerastes closes one node back, not two. A function that opens the second node closes that
-node itself, with `CERASTES_FOLD(cerastes_owns_block(m))`, before it returns:
+A function may open more than one node. `stack_second` reads the second node of the stack; at
+its end the first two nodes are open, and cerastes closes both, the second one first:
 
 [source,c]
 ----
@@ -281,17 +281,18 @@ include::example$tutorial/lists_owning_second.c[tag=second]
 lists_owning_second.c: verified (7 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
 ----
 
-Without the `fold`, the second node is still open when the function returns, at
-`return v;` (line 65 of the whole file):
+Each node must be whole when it is closed. This function puts a new node behind the first one and
+forgets its value; the error stands where the list is handed back, and names the node by its path
+from `s`:
 
 [source,c]
 ----
-include::example$tutorial/lists_owning_second_no_fold_error.c[tag=second]
+include::example$tutorial/lists_owning_second_unset_error.c[tag=second]
 ----
 
 [source,console]
 ----
-lists_owning_second_no_fold_error.c:65: error: permission: `stack_second` returns without holding the list `s->head->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+lists_owning_second_unset_error.c:66: error: uninitialized: returns `s->head->next->value` without a value, but its contract promises the whole allocation with its contents
 ----
 
 == What is next

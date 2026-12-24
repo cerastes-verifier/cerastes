@@ -1619,6 +1619,11 @@ bool loop_holds_list_instance(const Stmt& loop);
 bool requires_site_stays_in_frame(const Function& f, const AtomSite& site);
 bool requires_sites_loop_ok(const Function& f);
 bool stmt_holds_inserted_fold(const Stmt* s);
+// Record 0073 item 17 (S13): how many nodes `f` can have open, counted over the whole body with no flow analysis.  For each pointer variable to a node that (i) an `unfold` statement of `f` names, inserted or written,
+// or (ii) is a parameter on which `f`'s `requires` has a block site, or (iii) takes its value from a call whose `ensures` has a block site over the result: the number of its definitions (a parameter's
+// entry, an initializer, an assignment), where a definition inside a loop whose body also calls `free(v)` counts nothing; at least 1.  Plus one per (iv) store of a call's result into a link.  A `do ... while (0)`
+// is no loop; a function without a body has none.  IT HAS NO SOUNDNESS CONTENT: too low, a hand-over reports what a fold of fewer nodes reports; too high, a guard is evaluated for nothing.
+int open_nodes(const Function& f);
 // Record 0073 item 3: THE definition of a node and of what holds one.  The owning graph has an edge from a structure to the pointee structure of each of its owning pointer members (a by-value member and a non-owning
 // pointer are no edge); `is_node(st)` is "`st` lies on a cycle of it" (a self-loop is a cycle: a list node, a tree; a mutual pair, a cycle of three or more; a node on a cycle of its own that another cycle's node links to), found by a
 // walk that expands each structure once, so it ends on any graph.  A LINK is an owning member of a node whose pointee is a node (`is_node_link(st, m)`: its own type, another node of its cycle, a node of another cycle); `node_links(st)`

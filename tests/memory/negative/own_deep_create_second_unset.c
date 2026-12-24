@@ -1,8 +1,8 @@
-// expect: error permission @ L38
+// expect: error uninitialized @ L37
 // mode: c23, c++20
-// twin: tests/memory/own_list_push.c
-// Pins: 0071 item 8 and the listed limit (more than one node open at a hand-over): a two-node chain returned inside the stack, the second node a plain block: the fold on demand folds one node deep, the nested held row of the first node is the single `permission` at the `return` ("write `CERASTES_FOLD` for the nodes beyond")
-// Pre-registered from Audit A (build/m4.5f4/s1/auditor-report-A-1.md) and the fixes' reports (il-analyst report 7, edg-backend report 9), before any run on the fixed build; report 8's family B; one error: `permission` at the `return`
+// twin: tests/memory/own_list_create_chain_open.c
+// Pins: 0073 item 17 at a constructor's return: the second of the two new nodes has no value: the nested fold of `m` below `n` reports the value row of the nested level
+// Pre-registered from record 0073 item 17 (S13), before any run; 1 error(s): `uninitialized` at the marked line
 #include <cerastes.h>
 #include <stdlib.h>
 
@@ -27,7 +27,6 @@ struct stack *make_two(void)
     abort();
   }
   m->next = NULL;
-  m->value = 2;
   struct node *n = (struct node *)malloc(sizeof(struct node));
   if (n == NULL) {
     abort();

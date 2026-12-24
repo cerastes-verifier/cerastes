@@ -3017,6 +3017,244 @@ std::vector<const StructMember*> node_links(const StructType& st)
     return out;
 }
 
+namespace {
+// The value of an initializer or an assignment, seen through the wrappers that keep it: a conversion, a report position, the right side of a comma and an assignment used as a value
+const Expr* kept_value(const Expr* e)
+{
+    while (e != nullptr)
+    {
+        if (e->kind == Expr::Kind::Convert || e->kind == Expr::Kind::ReportAt)
+        {
+            e = e->a;
+        }
+        else if (e->kind == Expr::Kind::Comma)
+        {
+            e = e->b;
+        }
+        else if (e->kind == Expr::Kind::AssignE && !e->yields_old)
+        {
+            e = e->a;
+        }
+        else
+        {
+            break;
+        }
+    }
+    return e;
+}
+
+bool is_node_pointer(const Type& t)
+{
+    return t.is_ptr() && t.pointee != nullptr && t.pointee->is_struct() && t.pointee->struct_type != nullptr &&
+           is_node(*t.pointee->struct_type);
+}
+
+bool result_has_block_site(const Function& callee)
+{
+    for (const AtomSite& s : contract_block_atoms(callee))
+    {
+        if (s.in_ensures && s.via.empty() && s.atom->a != nullptr && s.atom->a->kind == Expr::Kind::Result)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// The variables a `free(v)` anywhere in an expression or a statement frees (record 0073 item 17: a definition of `v` inside a loop that does so counts nothing)
+void freed_by(const Expr* e, std::set<const Var*>& out)
+{
+    if (e == nullptr)
+    {
+        return;
+    }
+    if (e->kind == Expr::Kind::Call && e->callee != nullptr && e->callee->deallocates && e->args.size() == 1U)
+    {
+        const Expr* a {kept_value(e->args.front())};
+        if (a != nullptr && a->kind == Expr::Kind::Local && a->var != nullptr)
+        {
+            out.insert(a->var);
+        }
+    }
+    for (const Expr* x : {e->a, e->b, e->c})
+    {
+        freed_by(x, out);
+    }
+    for (const Expr* x : e->args)
+    {
+        freed_by(x, out);
+    }
+}
+
+void freed_by(const Stmt* s, std::set<const Var*>& out)
+{
+    if (s == nullptr)
+    {
+        return;
+    }
+    freed_by(s->expr, out);
+    freed_by(s->addr, out);
+    for (const Stmt* c : {s->then_body, s->else_body, s->body, s->step})
+    {
+        freed_by(c, out);
+    }
+    for (const Stmt* c : s->stmts)
+    {
+        freed_by(c, out);
+    }
+}
+
+struct OpenerWalk
+{
+    std::set<const Var*> opened;               // the variables of (i) and (iii)
+    std::map<const Var*, int> definitions;     // those that count
+    std::vector<std::set<const Var*>> freeing; // one per loop around the statement: what its body and step free
+    std::set<const Expr*> seen;                // a node that two places share is one
+    int link_stores {0};                       // (iv)
+
+    void define(const Var* v, const Expr* value)
+    {
+        if (v == nullptr || !is_node_pointer(v->type))
+        {
+            return;
+        }
+        const Expr* x {kept_value(value)};
+        if (x != nullptr && x->kind == Expr::Kind::Call && x->callee != nullptr && result_has_block_site(*x->callee))
+        {
+            opened.insert(v);
+        }
+        for (const std::set<const Var*>& loop : freeing)
+        {
+            if (loop.count(v) != 0U)
+            {
+                return;
+            }
+        }
+        ++definitions[v];
+    }
+
+    void link_store(const Expr* addr, const Expr* value)
+    {
+        const Expr* x {kept_value(value)};
+        if (addr == nullptr || addr->kind != Expr::Kind::MemberAddr || addr->a == nullptr ||
+            !is_node_pointer(addr->a->type) || x == nullptr || x->kind != Expr::Kind::Call)
+        {
+            return;
+        }
+        const StructType& st {*addr->a->type.pointee->struct_type};
+        if (addr->index >= 0 && static_cast<size_t>(addr->index) < st.members.size() &&
+            is_node_link(st, st.members[static_cast<size_t>(addr->index)]))
+        {
+            ++link_stores;
+        }
+    }
+
+    void expr(const Expr* e)
+    {
+        if (e == nullptr || !seen.insert(e).second)
+        {
+            return;
+        }
+        if (e->kind == Expr::Kind::AssignE)
+        {
+            define(e->var, e->a);
+        }
+        else if (e->kind == Expr::Kind::StoreE)
+        {
+            link_store(e->c, e->a);
+        }
+        for (const Expr* x : {e->a, e->b, e->c})
+        {
+            expr(x);
+        }
+        for (const Expr* x : e->args)
+        {
+            expr(x);
+        }
+    }
+
+    void stmt(const Stmt* s)
+    {
+        if (s == nullptr)
+        {
+            return;
+        }
+        const bool loop {s->kind == Stmt::Kind::While && s->form != LoopForm::DoOnce};
+        if (loop)
+        {
+            freeing.emplace_back();
+            freed_by(s->body, freeing.back());
+            freed_by(s->step, freeing.back());
+        }
+        if ((s->kind == Stmt::Kind::Decl && s->expr != nullptr) || s->kind == Stmt::Kind::Assign)
+        {
+            define(s->var, s->expr);
+        }
+        else if (s->kind == Stmt::Kind::Store)
+        {
+            link_store(s->addr, s->expr);
+        }
+        else if (s->kind == Stmt::Kind::Unfold && s->expr != nullptr && s->expr->callee != nullptr &&
+                 is_list_predicate(*s->expr->callee) && s->expr->a != nullptr &&
+                 s->expr->a->kind == Expr::Kind::Local && s->expr->a->var != nullptr)
+        {
+            opened.insert(s->expr->a->var);
+        }
+        expr(s->expr);
+        expr(s->addr);
+        for (const Stmt* c : {s->then_body, s->else_body, s->body, s->step})
+        {
+            stmt(c);
+        }
+        for (const Stmt* c : s->stmts)
+        {
+            stmt(c);
+        }
+        if (loop)
+        {
+            freeing.pop_back();
+        }
+    }
+};
+} // namespace
+
+int open_nodes(const Function& f)
+{
+    if (f.body == nullptr)
+    {
+        return 0;
+    }
+    OpenerWalk w;
+    // a parameter's entry is a definition of its copy
+    for (const std::unique_ptr<Var>& v : f.locals())
+    {
+        if (v->is_param_copy && is_node_pointer(v->type))
+        {
+            ++w.definitions[v.get()];
+        }
+    }
+    w.stmt(f.body);
+    // (ii)
+    for (const AtomSite& s : contract_block_atoms(f))
+    {
+        if (!s.in_ensures && s.via.empty() && s.atom->a != nullptr && s.atom->a->kind == Expr::Kind::Formal &&
+            s.atom->a->index >= 0 && static_cast<size_t>(s.atom->a->index) < f.params.size())
+        {
+            w.opened.insert(f.param_var(s.atom->a->index));
+        }
+    }
+    int n {w.link_stores};
+    for (const Var* v : w.opened)
+    {
+        if (is_node_pointer(v->type))
+        {
+            const auto d {w.definitions.find(v)};
+            n += d == w.definitions.end() ? 1 : std::max(1, d->second);
+        }
+    }
+    return n;
+}
+
 bool is_node_payload(const StructType& st, const StructMember& m)
 {
     // an owning member of a node that is no link: a pointer to an integer type or to a structure that is no node (record 0073 item 1).  `owning_edge` is null for an integer pointee, so it is no edge

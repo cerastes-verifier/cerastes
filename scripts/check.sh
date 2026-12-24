@@ -154,7 +154,7 @@ step "vir self-test"
 # the way, or a file that is not run, must not pass either).
 # The rejection cases are checked inside the tool and leave no file, so the number it states is
 # pinned from below too: a dropped rejection case must not pass.
-VIR_CASES_MIN=5200
+VIR_CASES_MIN=5225
 VIR_REJECTIONS_MIN=1597
 rm -rf build/vir-selftest
 mkdir -p build/vir-selftest

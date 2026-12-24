@@ -1,0 +1,304 @@
+38	not.wellformed	internal	deep_sites_d2.c	5	6	internal check: well-formedness of the contract of `take`
+39	not.wellformed	internal	deep_sites_d2.c	5	6	internal check: well-formedness of the contract of `take`
+40	not.wellformed	internal	deep_sites_d2.c	6	5	internal check: well-formedness of the contract of `take`
+41	not.wellformed	internal	deep_sites_d2.c	7	5	internal check: well-formedness of the contract of `take`
+41	postcondition.violated	internal	deep_sites_d2.c	7	5	internal check: Silicon's own check of the postcondition of `take`
+50	assert.failed	internal	deep_sites_d2.c	5	6	internal check: two blocks the contract of `take` owns are different
+51	assert.failed	permission	deep_sites_d2.c	9	1	returns without owning the whole allocation `s` points to, which its contract promises	deep_sites_d2.c:7:this is the postcondition
+52	assert.failed	internal	deep_sites_d2.c	9	1	returns without owning the whole allocation `s` points to, which its contract promises	deep_sites_d2.c:7:this is the postcondition
+53	assert.failed	permission	deep_sites_d2.c	9	1	returns without owning the whole allocation `s` points to, which its contract promises	deep_sites_d2.c:7:this is the postcondition
+54	assert.failed	permission	deep_sites_d2.c	9	1	returns without owning the whole allocation `s` points to, which its contract promises	deep_sites_d2.c:7:this is the postcondition
+55	assert.failed	internal	deep_sites_d2.c	9	1	the liveness cell of a block is at slot -2	deep_sites_d2.c:7:this is the postcondition
+56	assert.failed	permission	deep_sites_d2.c	9	1	returns without owning the whole allocation `s` points to, which its contract promises	deep_sites_d2.c:7:this is the postcondition
+57	assert.failed	internal	deep_sites_d2.c	9	1	the lengths of a block	deep_sites_d2.c:7:this is the postcondition
+58	assert.failed	permission	deep_sites_d2.c	9	1	returns without owning the whole allocation `s` points to, which its contract promises	deep_sites_d2.c:7:this is the postcondition
+59	assert.failed	uninitialized	deep_sites_d2.c	9	1	returns `s->head` without a value, but its contract promises the whole allocation with its contents	deep_sites_d2.c:7:this is the postcondition
+60	assert.failed	internal	deep_sites_d2.c	9	1	the range of the value under its flag	deep_sites_d2.c:7:this is the postcondition
+61	assert.failed	permission	deep_sites_d2.c	9	1	returns without owning the whole allocation `o` points to, which its contract promises	deep_sites_d2.c:7:this is the postcondition
+62	assert.failed	internal	deep_sites_d2.c	9	1	returns without owning the whole allocation `o` points to, which its contract promises	deep_sites_d2.c:7:this is the postcondition
+63	assert.failed	permission	deep_sites_d2.c	9	1	returns without owning the whole allocation `o` points to, which its contract promises	deep_sites_d2.c:7:this is the postcondition
+64	assert.failed	permission	deep_sites_d2.c	9	1	returns without owning the whole allocation `o` points to, which its contract promises	deep_sites_d2.c:7:this is the postcondition
+65	assert.failed	internal	deep_sites_d2.c	9	1	the liveness cell of a block is at slot -2	deep_sites_d2.c:7:this is the postcondition
+66	assert.failed	permission	deep_sites_d2.c	9	1	returns without owning the whole allocation `o` points to, which its contract promises	deep_sites_d2.c:7:this is the postcondition
+67	assert.failed	internal	deep_sites_d2.c	9	1	the lengths of a block	deep_sites_d2.c:7:this is the postcondition
+68	assert.failed	permission	deep_sites_d2.c	9	1	returns without owning the whole allocation `o` points to, which its contract promises	deep_sites_d2.c:7:this is the postcondition
+69	assert.failed	uninitialized	deep_sites_d2.c	9	1	returns `o->head` without a value, but its contract promises the whole allocation with its contents	deep_sites_d2.c:7:this is the postcondition
+70	assert.failed	internal	deep_sites_d2.c	9	1	the range of the value under its flag	deep_sites_d2.c:7:this is the postcondition
+71	assert.failed	permission	deep_sites_d2.c	9	1	returns `s` and `o` as owned allocations, but they may be the same object	deep_sites_d2.c:7:this is the postcondition
+72	assert.failed	permission	deep_sites_d2.c	9	1	promises the list `s->head` owns on return, but it may share a block with a block site of the `ensures`	deep_sites_d2.c:7:this is the postcondition
+73	assert.failed	permission	deep_sites_d2.c	9	1	promises the list `s->head` owns on return, but it may share a block with a block site of the `ensures`	deep_sites_d2.c:7:this is the postcondition
+74	assert.failed	permission	deep_sites_d2.c	9	1	promises the list `o->head` owns on return, but it may share a block with a block site of the `ensures`	deep_sites_d2.c:7:this is the postcondition
+75	assert.failed	permission	deep_sites_d2.c	9	1	promises the list `o->head` owns on return, but it may share a block with a block site of the `ensures`	deep_sites_d2.c:7:this is the postcondition
+77	assert.failed	internal	deep_sites_d2.c	9	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+78	assert.failed	permission	deep_sites_d2.c	9	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+79	assert.failed	permission	deep_sites_d2.c	9	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+80	assert.failed	internal	deep_sites_d2.c	9	1	the liveness cell of a block is at slot -2
+81	assert.failed	internal	deep_sites_d2.c	9	1	the lengths of a block
+82	assert.failed	permission	deep_sites_d2.c	9	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+83	assert.failed	uninitialized	deep_sites_d2.c	9	1	returns `s->head->next` without a value, but its contract promises the whole allocation with its contents
+84	assert.failed	internal	deep_sites_d2.c	9	1	the range of the value under its flag
+85	assert.failed	permission	deep_sites_d2.c	9	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+86	assert.failed	uninitialized	deep_sites_d2.c	9	1	returns `s->head->value` without a value, but its contract promises the whole allocation with its contents
+87	assert.failed	internal	deep_sites_d2.c	9	1	the range of the value under its flag
+89	fold.failed	internal	deep_sites_d2.c	9	1	internal check: Viper's own fold of the empty list that ends the list `s->head` owns
+91	assert.failed	permission	deep_sites_d2.c	9	1	`take` returns without holding the list `s->head->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+92	assert.failed	permission	deep_sites_d2.c	9	1	`take` returns, but this function does not hold the whole liveness cell of the allocation the list `s->head->next` owns points to
+93	fold.failed	internal	deep_sites_d2.c	9	1	internal check: Viper's own fold of the list `s->head` owns
+96	fold.failed	internal	deep_sites_d2.c	9	1	internal check: Viper's own fold of the empty list that stands for the list `o->head` owns
+99	assert.failed	internal	deep_sites_d2.c	9	1	returns without owning the whole allocation `o->head` points to, which its contract promises
+100	assert.failed	permission	deep_sites_d2.c	9	1	returns without owning the whole allocation `o->head` points to, which its contract promises
+101	assert.failed	permission	deep_sites_d2.c	9	1	returns without owning the whole allocation `o->head` points to, which its contract promises
+102	assert.failed	internal	deep_sites_d2.c	9	1	the liveness cell of a block is at slot -2
+103	assert.failed	internal	deep_sites_d2.c	9	1	the lengths of a block
+104	assert.failed	permission	deep_sites_d2.c	9	1	returns without owning the whole allocation `o->head` points to, which its contract promises
+105	assert.failed	uninitialized	deep_sites_d2.c	9	1	returns `o->head->next` without a value, but its contract promises the whole allocation with its contents
+106	assert.failed	internal	deep_sites_d2.c	9	1	the range of the value under its flag
+107	assert.failed	permission	deep_sites_d2.c	9	1	returns without owning the whole allocation `o->head` points to, which its contract promises
+108	assert.failed	uninitialized	deep_sites_d2.c	9	1	returns `o->head->value` without a value, but its contract promises the whole allocation with its contents
+109	assert.failed	internal	deep_sites_d2.c	9	1	the range of the value under its flag
+111	fold.failed	internal	deep_sites_d2.c	9	1	internal check: Viper's own fold of the empty list that ends the list `o->head` owns
+113	assert.failed	permission	deep_sites_d2.c	9	1	`take` returns without holding the list `o->head->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+114	assert.failed	permission	deep_sites_d2.c	9	1	`take` returns, but this function does not hold the whole liveness cell of the allocation the list `o->head->next` owns points to
+115	fold.failed	internal	deep_sites_d2.c	9	1	internal check: Viper's own fold of the list `o->head` owns
+117	assert.failed	permission	deep_sites_d2.c	9	1	promises the list `s->head` owns on return, but this function does not hold it	deep_sites_d2.c:7:this is the postcondition
+118	assert.failed	permission	deep_sites_d2.c	9	1	promises the list `s->head` owns on return, but this function does not hold the whole liveness cell of its allocation	deep_sites_d2.c:7:this is the postcondition
+119	assert.failed	permission	deep_sites_d2.c	9	1	promises the list `o->head` owns on return, but this function does not hold it	deep_sites_d2.c:7:this is the postcondition
+120	assert.failed	permission	deep_sites_d2.c	9	1	promises the list `o->head` owns on return, but this function does not hold the whole liveness cell of its allocation	deep_sites_d2.c:7:this is the postcondition
+121	assert.failed	permission	deep_sites_d2.c	9	1	promises the list `s->head` owns and the list `o->head` owns on return, but they may be for the same object	deep_sites_d2.c:7:this is the postcondition
+125	assert.failed	leak	deep_sites_d2.c	9	1	`take` may return while it still owns an allocation that its `ensures` does not hand back
+126	assert.failed	leak	deep_sites_d2.c	9	1	`take` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+131	not.wellformed	internal	deep_sites_d2.c	10	6	internal check: well-formedness of the contract of `both`
+132	not.wellformed	internal	deep_sites_d2.c	10	6	internal check: well-formedness of the contract of `both`
+133	not.wellformed	internal	deep_sites_d2.c	11	5	internal check: well-formedness of the contract of `both`
+134	not.wellformed	internal	deep_sites_d2.c	12	5	internal check: well-formedness of the contract of `both`
+134	postcondition.violated	internal	deep_sites_d2.c	12	5	internal check: Silicon's own check of the postcondition of `both`
+148	assert.failed	internal	deep_sites_d2.c	10	6	internal check: two blocks the contract of `both` owns are different
+149	assert.failed	null-dereference	deep_sites_d2.c	14	21	dereferences `s`, which may be null
+150	assert.failed	permission	deep_sites_d2.c	14	21	reads `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+151	assert.failed	uninitialized	deep_sites_d2.c	14	21	`s->head` may be read here before it is given a value
+153	assert.failed	lifetime	deep_sites_d2.c	14	21	uses `s->head` after the object it points to may have ended
+156	unfold.failed	internal	deep_sites_d2.c	15	18	internal check: Viper's own unfold of the list `a` owns
+158	assert.failed	null-dereference	deep_sites_d2.c	15	21	dereferences `a`, which may be null
+159	assert.failed	permission	deep_sites_d2.c	15	21	reads `a->next` without owning it: the object it points to may have ended, or `a` may be one past the end of its object
+160	assert.failed	uninitialized	deep_sites_d2.c	15	21	`a->next` may be read here before it is given a value
+162	assert.failed	lifetime	deep_sites_d2.c	15	21	uses `a->next` after the object it points to may have ended
+164	assert.failed	lifetime	deep_sites_d2.c	16	7	uses `b` after the object it points to may have ended
+166	call.precondition	internal	deep_sites_d2.c	16	25	internal check: Silicon's own check of the precondition of `abort`
+169	unfold.failed	internal	deep_sites_d2.c	17	3	internal check: Viper's own unfold of the list `b` owns
+171	assert.failed	null-dereference	deep_sites_d2.c	17	12	dereferences `b`, which may be null
+173	assert.failed	permission	deep_sites_d2.c	17	12	writes `b->value` without owning it: the object it points to may have ended, or `b` may be one past the end of its object
+176	assert.failed	permission	deep_sites_d2.c	18	7	passes `s`, which may point outside the structures this function holds
+177	assert.failed	permission	deep_sites_d2.c	18	7	passes `o`, which may point outside the structures this function holds
+178	assert.failed	permission	deep_sites_d2.c	18	7	passes `s` and `o` to `take`, which needs to own the whole allocation of both, but they may be the same object
+179	assert.failed	permission	deep_sites_d2.c	18	7	calls `take`, which needs to own the whole allocation `s` points to, without owning it
+180	assert.failed	internal	deep_sites_d2.c	18	7	calls `take`, which needs to own the whole allocation `s` points to, without owning it
+181	assert.failed	permission	deep_sites_d2.c	18	7	calls `take`, which needs to own the whole allocation `s` points to, without owning it
+182	assert.failed	permission	deep_sites_d2.c	18	7	calls `take`, which needs to own the whole allocation `s` points to, without owning it
+183	assert.failed	internal	deep_sites_d2.c	18	7	the liveness cell of a block is at slot -2
+184	assert.failed	permission	deep_sites_d2.c	18	7	calls `take`, which needs to own the whole allocation `s` points to, without owning it
+185	assert.failed	internal	deep_sites_d2.c	18	7	the lengths of a block
+186	assert.failed	permission	deep_sites_d2.c	18	7	calls `take`, which needs to own the whole allocation `s` points to, without owning it
+187	assert.failed	uninitialized	deep_sites_d2.c	18	7	calls `take`, which needs `s->head` to have a value; it may not have one here
+188	assert.failed	internal	deep_sites_d2.c	18	7	the range of the value under its flag
+189	assert.failed	permission	deep_sites_d2.c	18	7	calls `take`, which needs to own the whole allocation `o` points to, without owning it
+190	assert.failed	internal	deep_sites_d2.c	18	7	calls `take`, which needs to own the whole allocation `o` points to, without owning it
+191	assert.failed	permission	deep_sites_d2.c	18	7	calls `take`, which needs to own the whole allocation `o` points to, without owning it
+192	assert.failed	permission	deep_sites_d2.c	18	7	calls `take`, which needs to own the whole allocation `o` points to, without owning it
+193	assert.failed	internal	deep_sites_d2.c	18	7	the liveness cell of a block is at slot -2
+194	assert.failed	permission	deep_sites_d2.c	18	7	calls `take`, which needs to own the whole allocation `o` points to, without owning it
+195	assert.failed	internal	deep_sites_d2.c	18	7	the lengths of a block
+196	assert.failed	permission	deep_sites_d2.c	18	7	calls `take`, which needs to own the whole allocation `o` points to, without owning it
+197	assert.failed	uninitialized	deep_sites_d2.c	18	7	calls `take`, which needs `o->head` to have a value; it may not have one here
+198	assert.failed	internal	deep_sites_d2.c	18	7	the range of the value under its flag
+199	assert.failed	permission	deep_sites_d2.c	18	7	calls `take` with the list `s->head` owns, but it may share a block with a block site of its `requires`
+200	assert.failed	permission	deep_sites_d2.c	18	7	calls `take` with the list `s->head` owns, but it may share a block with a block site of its `requires`
+201	assert.failed	permission	deep_sites_d2.c	18	7	calls `take` with the list `o->head` owns, but it may share a block with a block site of its `requires`
+202	assert.failed	permission	deep_sites_d2.c	18	7	calls `take` with the list `o->head` owns, but it may share a block with a block site of its `requires`
+204	assert.failed	internal	deep_sites_d2.c	18	7	calls `take` without owning the whole allocation `s->head` points to: `take` needs the list `s->head` owns, and cerastes folds the open nodes back on demand
+205	assert.failed	permission	deep_sites_d2.c	18	7	calls `take` without owning the whole allocation `s->head` points to: `take` needs the list `s->head` owns, and cerastes folds the open nodes back on demand
+206	assert.failed	permission	deep_sites_d2.c	18	7	calls `take` without owning the whole allocation `s->head` points to: `take` needs the list `s->head` owns, and cerastes folds the open nodes back on demand
+207	assert.failed	internal	deep_sites_d2.c	18	7	the liveness cell of a block is at slot -2
+208	assert.failed	internal	deep_sites_d2.c	18	7	the lengths of a block
+209	assert.failed	permission	deep_sites_d2.c	18	7	calls `take` without owning the whole allocation `s->head` points to: `take` needs the list `s->head` owns, and cerastes folds the open nodes back on demand
+210	assert.failed	uninitialized	deep_sites_d2.c	18	7	calls `take`, which needs the list `s->head` owns, while `s->head->next` has no value
+211	assert.failed	internal	deep_sites_d2.c	18	7	the range of the value under its flag
+212	assert.failed	permission	deep_sites_d2.c	18	7	calls `take` without owning the whole allocation `s->head` points to: `take` needs the list `s->head` owns, and cerastes folds the open nodes back on demand
+213	assert.failed	uninitialized	deep_sites_d2.c	18	7	calls `take`, which needs the list `s->head` owns, while `s->head->value` has no value
+214	assert.failed	internal	deep_sites_d2.c	18	7	the range of the value under its flag
+216	fold.failed	internal	deep_sites_d2.c	18	7	internal check: Viper's own fold of the empty list that ends the list `s->head` owns
+219	assert.failed	permission	deep_sites_d2.c	18	7	calls `take` with the list `s->head->next` owns, but it may share a block with a block site of its `requires`
+220	assert.failed	permission	deep_sites_d2.c	18	7	calls `take` with the list `s->head->next` owns, but it may share a block with a block site of its `requires`
+221	assert.failed	internal	deep_sites_d2.c	18	7	calls `take` without owning the whole allocation `s->head->next` points to: `take` needs the list `s->head` owns, and cerastes folds the open nodes back on demand
+222	assert.failed	permission	deep_sites_d2.c	18	7	calls `take` without owning the whole allocation `s->head->next` points to: `take` needs the list `s->head` owns, and cerastes folds the open nodes back on demand
+223	assert.failed	permission	deep_sites_d2.c	18	7	calls `take` without owning the whole allocation `s->head->next` points to: `take` needs the list `s->head` owns, and cerastes folds the open nodes back on demand
+224	assert.failed	internal	deep_sites_d2.c	18	7	the liveness cell of a block is at slot -2
+225	assert.failed	internal	deep_sites_d2.c	18	7	the lengths of a block
+226	assert.failed	permission	deep_sites_d2.c	18	7	calls `take` without owning the whole allocation `s->head->next` points to: `take` needs the list `s->head` owns, and cerastes folds the open nodes back on demand
+227	assert.failed	uninitialized	deep_sites_d2.c	18	7	calls `take`, which needs the list `s->head` owns, while `s->head->next->next` has no value
+228	assert.failed	internal	deep_sites_d2.c	18	7	the range of the value under its flag
+229	assert.failed	permission	deep_sites_d2.c	18	7	calls `take` without owning the whole allocation `s->head->next` points to: `take` needs the list `s->head` owns, and cerastes folds the open nodes back on demand
+230	assert.failed	uninitialized	deep_sites_d2.c	18	7	calls `take`, which needs the list `s->head` owns, while `s->head->next->value` has no value
+231	assert.failed	internal	deep_sites_d2.c	18	7	the range of the value under its flag
+233	fold.failed	internal	deep_sites_d2.c	18	7	internal check: Viper's own fold of the empty list that ends the list `s->head->next` owns
+235	assert.failed	permission	deep_sites_d2.c	18	7	calls `take` without holding the list `s->head->next->next` owns: cerastes folds 2 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+236	assert.failed	permission	deep_sites_d2.c	18	7	calls `take`, but this function does not hold the whole liveness cell of the allocation the list `s->head->next->next` owns points to
+237	fold.failed	internal	deep_sites_d2.c	18	7	internal check: Viper's own fold of the list `s->head->next` owns
+239	assert.failed	permission	deep_sites_d2.c	18	7	calls `take` without holding the list `s->head->next` owns
+240	assert.failed	permission	deep_sites_d2.c	18	7	calls `take`, but this function does not hold the whole liveness cell of the allocation the list `s->head->next` owns points to
+241	fold.failed	internal	deep_sites_d2.c	18	7	internal check: Viper's own fold of the list `s->head` owns
+244	fold.failed	internal	deep_sites_d2.c	18	7	internal check: Viper's own fold of the empty list that stands for the list `o->head` owns
+247	assert.failed	internal	deep_sites_d2.c	18	7	calls `take` without owning the whole allocation `o->head` points to: `take` needs the list `o->head` owns, and cerastes folds the open nodes back on demand
+248	assert.failed	permission	deep_sites_d2.c	18	7	calls `take` without owning the whole allocation `o->head` points to: `take` needs the list `o->head` owns, and cerastes folds the open nodes back on demand
+249	assert.failed	permission	deep_sites_d2.c	18	7	calls `take` without owning the whole allocation `o->head` points to: `take` needs the list `o->head` owns, and cerastes folds the open nodes back on demand
+250	assert.failed	internal	deep_sites_d2.c	18	7	the liveness cell of a block is at slot -2
+251	assert.failed	internal	deep_sites_d2.c	18	7	the lengths of a block
+252	assert.failed	permission	deep_sites_d2.c	18	7	calls `take` without owning the whole allocation `o->head` points to: `take` needs the list `o->head` owns, and cerastes folds the open nodes back on demand
+253	assert.failed	uninitialized	deep_sites_d2.c	18	7	calls `take`, which needs the list `o->head` owns, while `o->head->next` has no value
+254	assert.failed	internal	deep_sites_d2.c	18	7	the range of the value under its flag
+255	assert.failed	permission	deep_sites_d2.c	18	7	calls `take` without owning the whole allocation `o->head` points to: `take` needs the list `o->head` owns, and cerastes folds the open nodes back on demand
+256	assert.failed	uninitialized	deep_sites_d2.c	18	7	calls `take`, which needs the list `o->head` owns, while `o->head->value` has no value
+257	assert.failed	internal	deep_sites_d2.c	18	7	the range of the value under its flag
+259	fold.failed	internal	deep_sites_d2.c	18	7	internal check: Viper's own fold of the empty list that ends the list `o->head` owns
+262	assert.failed	permission	deep_sites_d2.c	18	7	calls `take` with the list `o->head->next` owns, but it may share a block with a block site of its `requires`
+263	assert.failed	permission	deep_sites_d2.c	18	7	calls `take` with the list `o->head->next` owns, but it may share a block with a block site of its `requires`
+264	assert.failed	internal	deep_sites_d2.c	18	7	calls `take` without owning the whole allocation `o->head->next` points to: `take` needs the list `o->head` owns, and cerastes folds the open nodes back on demand
+265	assert.failed	permission	deep_sites_d2.c	18	7	calls `take` without owning the whole allocation `o->head->next` points to: `take` needs the list `o->head` owns, and cerastes folds the open nodes back on demand
+266	assert.failed	permission	deep_sites_d2.c	18	7	calls `take` without owning the whole allocation `o->head->next` points to: `take` needs the list `o->head` owns, and cerastes folds the open nodes back on demand
+267	assert.failed	internal	deep_sites_d2.c	18	7	the liveness cell of a block is at slot -2
+268	assert.failed	internal	deep_sites_d2.c	18	7	the lengths of a block
+269	assert.failed	permission	deep_sites_d2.c	18	7	calls `take` without owning the whole allocation `o->head->next` points to: `take` needs the list `o->head` owns, and cerastes folds the open nodes back on demand
+270	assert.failed	uninitialized	deep_sites_d2.c	18	7	calls `take`, which needs the list `o->head` owns, while `o->head->next->next` has no value
+271	assert.failed	internal	deep_sites_d2.c	18	7	the range of the value under its flag
+272	assert.failed	permission	deep_sites_d2.c	18	7	calls `take` without owning the whole allocation `o->head->next` points to: `take` needs the list `o->head` owns, and cerastes folds the open nodes back on demand
+273	assert.failed	uninitialized	deep_sites_d2.c	18	7	calls `take`, which needs the list `o->head` owns, while `o->head->next->value` has no value
+274	assert.failed	internal	deep_sites_d2.c	18	7	the range of the value under its flag
+276	fold.failed	internal	deep_sites_d2.c	18	7	internal check: Viper's own fold of the empty list that ends the list `o->head->next` owns
+278	assert.failed	permission	deep_sites_d2.c	18	7	calls `take` without holding the list `o->head->next->next` owns: cerastes folds 2 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+279	assert.failed	permission	deep_sites_d2.c	18	7	calls `take`, but this function does not hold the whole liveness cell of the allocation the list `o->head->next->next` owns points to
+280	fold.failed	internal	deep_sites_d2.c	18	7	internal check: Viper's own fold of the list `o->head->next` owns
+282	assert.failed	permission	deep_sites_d2.c	18	7	calls `take` without holding the list `o->head->next` owns
+283	assert.failed	permission	deep_sites_d2.c	18	7	calls `take`, but this function does not hold the whole liveness cell of the allocation the list `o->head->next` owns points to
+284	fold.failed	internal	deep_sites_d2.c	18	7	internal check: Viper's own fold of the list `o->head` owns
+286	assert.failed	permission	deep_sites_d2.c	18	7	calls `take`, which needs the list `s->head` owns, which this function does not hold
+287	assert.failed	permission	deep_sites_d2.c	18	7	calls `take`, which needs the list `s->head` owns, but this function does not hold the whole liveness cell of its allocation
+288	assert.failed	permission	deep_sites_d2.c	18	7	calls `take`, which needs the list `o->head` owns, which this function does not hold
+289	assert.failed	permission	deep_sites_d2.c	18	7	calls `take`, which needs the list `o->head` owns, but this function does not hold the whole liveness cell of its allocation
+290	assert.failed	permission	deep_sites_d2.c	18	7	passes the same pointer for the list `s->head` owns and the list `o->head` owns to `take`, which needs both, but they may be the same object
+291	assert.failed	lifetime	deep_sites_d2.c	18	8	uses `s` after the object it points to may have ended
+292	assert.failed	lifetime	deep_sites_d2.c	18	11	uses `o` after the object it points to may have ended
+293	call.precondition	internal	deep_sites_d2.c	18	7	internal check: Silicon's own check of the precondition of `take`
+294	assert.failed	permission	deep_sites_d2.c	19	1	returns without owning the whole allocation `s` points to, which its contract promises	deep_sites_d2.c:12:this is the postcondition
+295	assert.failed	internal	deep_sites_d2.c	19	1	returns without owning the whole allocation `s` points to, which its contract promises	deep_sites_d2.c:12:this is the postcondition
+296	assert.failed	permission	deep_sites_d2.c	19	1	returns without owning the whole allocation `s` points to, which its contract promises	deep_sites_d2.c:12:this is the postcondition
+297	assert.failed	permission	deep_sites_d2.c	19	1	returns without owning the whole allocation `s` points to, which its contract promises	deep_sites_d2.c:12:this is the postcondition
+298	assert.failed	internal	deep_sites_d2.c	19	1	the liveness cell of a block is at slot -2	deep_sites_d2.c:12:this is the postcondition
+299	assert.failed	permission	deep_sites_d2.c	19	1	returns without owning the whole allocation `s` points to, which its contract promises	deep_sites_d2.c:12:this is the postcondition
+300	assert.failed	internal	deep_sites_d2.c	19	1	the lengths of a block	deep_sites_d2.c:12:this is the postcondition
+301	assert.failed	permission	deep_sites_d2.c	19	1	returns without owning the whole allocation `s` points to, which its contract promises	deep_sites_d2.c:12:this is the postcondition
+302	assert.failed	uninitialized	deep_sites_d2.c	19	1	returns `s->head` without a value, but its contract promises the whole allocation with its contents	deep_sites_d2.c:12:this is the postcondition
+303	assert.failed	internal	deep_sites_d2.c	19	1	the range of the value under its flag	deep_sites_d2.c:12:this is the postcondition
+304	assert.failed	permission	deep_sites_d2.c	19	1	returns without owning the whole allocation `o` points to, which its contract promises	deep_sites_d2.c:12:this is the postcondition
+305	assert.failed	internal	deep_sites_d2.c	19	1	returns without owning the whole allocation `o` points to, which its contract promises	deep_sites_d2.c:12:this is the postcondition
+306	assert.failed	permission	deep_sites_d2.c	19	1	returns without owning the whole allocation `o` points to, which its contract promises	deep_sites_d2.c:12:this is the postcondition
+307	assert.failed	permission	deep_sites_d2.c	19	1	returns without owning the whole allocation `o` points to, which its contract promises	deep_sites_d2.c:12:this is the postcondition
+308	assert.failed	internal	deep_sites_d2.c	19	1	the liveness cell of a block is at slot -2	deep_sites_d2.c:12:this is the postcondition
+309	assert.failed	permission	deep_sites_d2.c	19	1	returns without owning the whole allocation `o` points to, which its contract promises	deep_sites_d2.c:12:this is the postcondition
+310	assert.failed	internal	deep_sites_d2.c	19	1	the lengths of a block	deep_sites_d2.c:12:this is the postcondition
+311	assert.failed	permission	deep_sites_d2.c	19	1	returns without owning the whole allocation `o` points to, which its contract promises	deep_sites_d2.c:12:this is the postcondition
+312	assert.failed	uninitialized	deep_sites_d2.c	19	1	returns `o->head` without a value, but its contract promises the whole allocation with its contents	deep_sites_d2.c:12:this is the postcondition
+313	assert.failed	internal	deep_sites_d2.c	19	1	the range of the value under its flag	deep_sites_d2.c:12:this is the postcondition
+314	assert.failed	permission	deep_sites_d2.c	19	1	returns `s` and `o` as owned allocations, but they may be the same object	deep_sites_d2.c:12:this is the postcondition
+315	assert.failed	permission	deep_sites_d2.c	19	1	promises the list `s->head` owns on return, but it may share a block with a block site of the `ensures`	deep_sites_d2.c:12:this is the postcondition
+316	assert.failed	permission	deep_sites_d2.c	19	1	promises the list `s->head` owns on return, but it may share a block with a block site of the `ensures`	deep_sites_d2.c:12:this is the postcondition
+317	assert.failed	permission	deep_sites_d2.c	19	1	promises the list `o->head` owns on return, but it may share a block with a block site of the `ensures`	deep_sites_d2.c:12:this is the postcondition
+318	assert.failed	permission	deep_sites_d2.c	19	1	promises the list `o->head` owns on return, but it may share a block with a block site of the `ensures`	deep_sites_d2.c:12:this is the postcondition
+320	assert.failed	internal	deep_sites_d2.c	19	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+321	assert.failed	permission	deep_sites_d2.c	19	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+322	assert.failed	permission	deep_sites_d2.c	19	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+323	assert.failed	internal	deep_sites_d2.c	19	1	the liveness cell of a block is at slot -2
+324	assert.failed	internal	deep_sites_d2.c	19	1	the lengths of a block
+325	assert.failed	permission	deep_sites_d2.c	19	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+326	assert.failed	uninitialized	deep_sites_d2.c	19	1	returns `s->head->next` without a value, but its contract promises the whole allocation with its contents
+327	assert.failed	internal	deep_sites_d2.c	19	1	the range of the value under its flag
+328	assert.failed	permission	deep_sites_d2.c	19	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+329	assert.failed	uninitialized	deep_sites_d2.c	19	1	returns `s->head->value` without a value, but its contract promises the whole allocation with its contents
+330	assert.failed	internal	deep_sites_d2.c	19	1	the range of the value under its flag
+332	fold.failed	internal	deep_sites_d2.c	19	1	internal check: Viper's own fold of the empty list that ends the list `s->head` owns
+335	assert.failed	permission	deep_sites_d2.c	19	1	promises the list `s->head->next` owns on return, but it may share a block with a block site of the `ensures`	deep_sites_d2.c:12:this is the postcondition
+336	assert.failed	permission	deep_sites_d2.c	19	1	promises the list `s->head->next` owns on return, but it may share a block with a block site of the `ensures`	deep_sites_d2.c:12:this is the postcondition
+337	assert.failed	internal	deep_sites_d2.c	19	1	returns without owning the whole allocation `s->head->next` points to, which its contract promises
+338	assert.failed	permission	deep_sites_d2.c	19	1	returns without owning the whole allocation `s->head->next` points to, which its contract promises
+339	assert.failed	permission	deep_sites_d2.c	19	1	returns without owning the whole allocation `s->head->next` points to, which its contract promises
+340	assert.failed	internal	deep_sites_d2.c	19	1	the liveness cell of a block is at slot -2
+341	assert.failed	internal	deep_sites_d2.c	19	1	the lengths of a block
+342	assert.failed	permission	deep_sites_d2.c	19	1	returns without owning the whole allocation `s->head->next` points to, which its contract promises
+343	assert.failed	uninitialized	deep_sites_d2.c	19	1	returns `s->head->next->next` without a value, but its contract promises the whole allocation with its contents
+344	assert.failed	internal	deep_sites_d2.c	19	1	the range of the value under its flag
+345	assert.failed	permission	deep_sites_d2.c	19	1	returns without owning the whole allocation `s->head->next` points to, which its contract promises
+346	assert.failed	uninitialized	deep_sites_d2.c	19	1	returns `s->head->next->value` without a value, but its contract promises the whole allocation with its contents
+347	assert.failed	internal	deep_sites_d2.c	19	1	the range of the value under its flag
+349	fold.failed	internal	deep_sites_d2.c	19	1	internal check: Viper's own fold of the empty list that ends the list `s->head->next` owns
+351	assert.failed	permission	deep_sites_d2.c	19	1	`both` returns without holding the list `s->head->next->next` owns: cerastes folds 2 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+352	assert.failed	permission	deep_sites_d2.c	19	1	`both` returns, but this function does not hold the whole liveness cell of the allocation the list `s->head->next->next` owns points to
+353	fold.failed	internal	deep_sites_d2.c	19	1	internal check: Viper's own fold of the list `s->head->next` owns
+355	assert.failed	permission	deep_sites_d2.c	19	1	`both` returns without holding the list `s->head->next` owns
+356	assert.failed	permission	deep_sites_d2.c	19	1	`both` returns, but this function does not hold the whole liveness cell of the allocation the list `s->head->next` owns points to
+357	fold.failed	internal	deep_sites_d2.c	19	1	internal check: Viper's own fold of the list `s->head` owns
+360	fold.failed	internal	deep_sites_d2.c	19	1	internal check: Viper's own fold of the empty list that stands for the list `o->head` owns
+363	assert.failed	internal	deep_sites_d2.c	19	1	returns without owning the whole allocation `o->head` points to, which its contract promises
+364	assert.failed	permission	deep_sites_d2.c	19	1	returns without owning the whole allocation `o->head` points to, which its contract promises
+365	assert.failed	permission	deep_sites_d2.c	19	1	returns without owning the whole allocation `o->head` points to, which its contract promises
+366	assert.failed	internal	deep_sites_d2.c	19	1	the liveness cell of a block is at slot -2
+367	assert.failed	internal	deep_sites_d2.c	19	1	the lengths of a block
+368	assert.failed	permission	deep_sites_d2.c	19	1	returns without owning the whole allocation `o->head` points to, which its contract promises
+369	assert.failed	uninitialized	deep_sites_d2.c	19	1	returns `o->head->next` without a value, but its contract promises the whole allocation with its contents
+370	assert.failed	internal	deep_sites_d2.c	19	1	the range of the value under its flag
+371	assert.failed	permission	deep_sites_d2.c	19	1	returns without owning the whole allocation `o->head` points to, which its contract promises
+372	assert.failed	uninitialized	deep_sites_d2.c	19	1	returns `o->head->value` without a value, but its contract promises the whole allocation with its contents
+373	assert.failed	internal	deep_sites_d2.c	19	1	the range of the value under its flag
+375	fold.failed	internal	deep_sites_d2.c	19	1	internal check: Viper's own fold of the empty list that ends the list `o->head` owns
+378	assert.failed	permission	deep_sites_d2.c	19	1	promises the list `o->head->next` owns on return, but it may share a block with a block site of the `ensures`	deep_sites_d2.c:12:this is the postcondition
+379	assert.failed	permission	deep_sites_d2.c	19	1	promises the list `o->head->next` owns on return, but it may share a block with a block site of the `ensures`	deep_sites_d2.c:12:this is the postcondition
+380	assert.failed	internal	deep_sites_d2.c	19	1	returns without owning the whole allocation `o->head->next` points to, which its contract promises
+381	assert.failed	permission	deep_sites_d2.c	19	1	returns without owning the whole allocation `o->head->next` points to, which its contract promises
+382	assert.failed	permission	deep_sites_d2.c	19	1	returns without owning the whole allocation `o->head->next` points to, which its contract promises
+383	assert.failed	internal	deep_sites_d2.c	19	1	the liveness cell of a block is at slot -2
+384	assert.failed	internal	deep_sites_d2.c	19	1	the lengths of a block
+385	assert.failed	permission	deep_sites_d2.c	19	1	returns without owning the whole allocation `o->head->next` points to, which its contract promises
+386	assert.failed	uninitialized	deep_sites_d2.c	19	1	returns `o->head->next->next` without a value, but its contract promises the whole allocation with its contents
+387	assert.failed	internal	deep_sites_d2.c	19	1	the range of the value under its flag
+388	assert.failed	permission	deep_sites_d2.c	19	1	returns without owning the whole allocation `o->head->next` points to, which its contract promises
+389	assert.failed	uninitialized	deep_sites_d2.c	19	1	returns `o->head->next->value` without a value, but its contract promises the whole allocation with its contents
+390	assert.failed	internal	deep_sites_d2.c	19	1	the range of the value under its flag
+392	fold.failed	internal	deep_sites_d2.c	19	1	internal check: Viper's own fold of the empty list that ends the list `o->head->next` owns
+394	assert.failed	permission	deep_sites_d2.c	19	1	`both` returns without holding the list `o->head->next->next` owns: cerastes folds 2 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+395	assert.failed	permission	deep_sites_d2.c	19	1	`both` returns, but this function does not hold the whole liveness cell of the allocation the list `o->head->next->next` owns points to
+396	fold.failed	internal	deep_sites_d2.c	19	1	internal check: Viper's own fold of the list `o->head->next` owns
+398	assert.failed	permission	deep_sites_d2.c	19	1	`both` returns without holding the list `o->head->next` owns
+399	assert.failed	permission	deep_sites_d2.c	19	1	`both` returns, but this function does not hold the whole liveness cell of the allocation the list `o->head->next` owns points to
+400	fold.failed	internal	deep_sites_d2.c	19	1	internal check: Viper's own fold of the list `o->head` owns
+402	assert.failed	permission	deep_sites_d2.c	19	1	promises the list `s->head` owns on return, but this function does not hold it	deep_sites_d2.c:12:this is the postcondition
+403	assert.failed	permission	deep_sites_d2.c	19	1	promises the list `s->head` owns on return, but this function does not hold the whole liveness cell of its allocation	deep_sites_d2.c:12:this is the postcondition
+404	assert.failed	permission	deep_sites_d2.c	19	1	promises the list `o->head` owns on return, but this function does not hold it	deep_sites_d2.c:12:this is the postcondition
+405	assert.failed	permission	deep_sites_d2.c	19	1	promises the list `o->head` owns on return, but this function does not hold the whole liveness cell of its allocation	deep_sites_d2.c:12:this is the postcondition
+406	assert.failed	permission	deep_sites_d2.c	19	1	promises the list `s->head` owns and the list `o->head` owns on return, but they may be for the same object	deep_sites_d2.c:12:this is the postcondition
+410	assert.failed	leak	deep_sites_d2.c	19	1	`both` may return while it still owns an allocation that its `ensures` does not hand back
+411	assert.failed	leak	deep_sites_d2.c	19	1	`both` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+417	not.wellformed	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s13/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
+417	postcondition.violated	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s13/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
+422	not.wellformed	internal	deep_sites_d2.c	5	6	internal check: well-formedness of the contract of `take (well-formedness)`
+423	not.wellformed	internal	deep_sites_d2.c	5	6	internal check: well-formedness of the contract of `take (well-formedness)`
+424	not.wellformed	internal	deep_sites_d2.c	5	6	internal check: well-formedness of the contract of `take (well-formedness)`
+425	not.wellformed	internal	deep_sites_d2.c	5	6	internal check: well-formedness of the contract of `take (well-formedness)`
+426	not.wellformed	internal	deep_sites_d2.c	5	6	internal check: well-formedness of the contract of `take (well-formedness)`
+427	not.wellformed	internal	deep_sites_d2.c	5	6	internal check: well-formedness of the contract of `take (well-formedness)`
+428	not.wellformed	internal	deep_sites_d2.c	5	6	internal check: well-formedness of the contract of `take (well-formedness)`
+429	not.wellformed	internal	deep_sites_d2.c	5	6	internal check: well-formedness of the contract of `take (well-formedness)`
+437	not.wellformed	internal	deep_sites_d2.c	10	6	internal check: well-formedness of the contract of `both (well-formedness)`
+438	not.wellformed	internal	deep_sites_d2.c	10	6	internal check: well-formedness of the contract of `both (well-formedness)`
+439	not.wellformed	internal	deep_sites_d2.c	10	6	internal check: well-formedness of the contract of `both (well-formedness)`
+440	not.wellformed	internal	deep_sites_d2.c	10	6	internal check: well-formedness of the contract of `both (well-formedness)`
+441	not.wellformed	internal	deep_sites_d2.c	10	6	internal check: well-formedness of the contract of `both (well-formedness)`
+442	not.wellformed	internal	deep_sites_d2.c	10	6	internal check: well-formedness of the contract of `both (well-formedness)`
+443	not.wellformed	internal	deep_sites_d2.c	10	6	internal check: well-formedness of the contract of `both (well-formedness)`
+444	not.wellformed	internal	deep_sites_d2.c	10	6	internal check: well-formedness of the contract of `both (well-formedness)`

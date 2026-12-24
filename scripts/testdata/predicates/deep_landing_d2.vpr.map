@@ -1,0 +1,119 @@
+38	not.wellformed	internal	deep_landing_d2.c	5	6	internal check: well-formedness of the contract of `in_loop`
+39	not.wellformed	internal	deep_landing_d2.c	5	6	internal check: well-formedness of the contract of `in_loop`
+40	not.wellformed	internal	deep_landing_d2.c	6	5	internal check: well-formedness of the contract of `in_loop`
+41	not.wellformed	internal	deep_landing_d2.c	7	5	internal check: well-formedness of the contract of `in_loop`
+41	postcondition.violated	internal	deep_landing_d2.c	7	5	internal check: Silicon's own check of the postcondition of `in_loop`
+54	assert.failed	null-dereference	deep_landing_d2.c	9	21	dereferences `s`, which may be null
+55	assert.failed	permission	deep_landing_d2.c	9	21	reads `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+56	assert.failed	uninitialized	deep_landing_d2.c	9	21	`s->head` may be read here before it is given a value
+58	assert.failed	lifetime	deep_landing_d2.c	9	21	uses `s->head` after the object it points to may have ended
+61	unfold.failed	internal	deep_landing_d2.c	10	18	internal check: Viper's own unfold of the list `a` owns
+63	assert.failed	null-dereference	deep_landing_d2.c	10	21	dereferences `a`, which may be null
+64	assert.failed	permission	deep_landing_d2.c	10	21	reads `a->next` without owning it: the object it points to may have ended, or `a` may be one past the end of its object
+65	assert.failed	uninitialized	deep_landing_d2.c	10	21	`a->next` may be read here before it is given a value
+67	assert.failed	lifetime	deep_landing_d2.c	10	21	uses `a->next` after the object it points to may have ended
+69	assert.failed	lifetime	deep_landing_d2.c	11	7	uses `b` after the object it points to may have ended
+71	call.precondition	internal	deep_landing_d2.c	11	25	internal check: Silicon's own check of the precondition of `abort`
+74	unfold.failed	internal	deep_landing_d2.c	12	3	internal check: Viper's own unfold of the list `b` owns
+76	assert.failed	null-dereference	deep_landing_d2.c	12	12	dereferences `b`, which may be null
+78	assert.failed	permission	deep_landing_d2.c	12	12	writes `b->value` without owning it: the object it points to may have ended, or `b` may be one past the end of its object
+82	invariant.not.established	internal	deep_landing_d2.c	14	3	internal check: automatic range invariant of `n`
+82	invariant.not.preserved	internal	deep_landing_d2.c	14	3	internal check: automatic range invariant of `n`
+83	termination.failed	termination	deep_landing_d2.c	13	3	the measure of this loop may not decrease, or may not be bounded below by zero
+88	assert.failed	overflow	deep_landing_d2.c	16	11	signed `int` subtraction may overflow
+91	assert.failed	permission	deep_landing_d2.c	18	1	returns without owning the whole allocation `s` points to, which its contract promises	deep_landing_d2.c:7:this is the postcondition
+92	assert.failed	internal	deep_landing_d2.c	18	1	returns without owning the whole allocation `s` points to, which its contract promises	deep_landing_d2.c:7:this is the postcondition
+93	assert.failed	permission	deep_landing_d2.c	18	1	returns without owning the whole allocation `s` points to, which its contract promises	deep_landing_d2.c:7:this is the postcondition
+94	assert.failed	permission	deep_landing_d2.c	18	1	returns without owning the whole allocation `s` points to, which its contract promises	deep_landing_d2.c:7:this is the postcondition
+95	assert.failed	internal	deep_landing_d2.c	18	1	the liveness cell of a block is at slot -2	deep_landing_d2.c:7:this is the postcondition
+96	assert.failed	permission	deep_landing_d2.c	18	1	returns without owning the whole allocation `s` points to, which its contract promises	deep_landing_d2.c:7:this is the postcondition
+97	assert.failed	internal	deep_landing_d2.c	18	1	the lengths of a block	deep_landing_d2.c:7:this is the postcondition
+98	assert.failed	permission	deep_landing_d2.c	18	1	returns without owning the whole allocation `s` points to, which its contract promises	deep_landing_d2.c:7:this is the postcondition
+99	assert.failed	uninitialized	deep_landing_d2.c	18	1	returns `s->head` without a value, but its contract promises the whole allocation with its contents	deep_landing_d2.c:7:this is the postcondition
+100	assert.failed	internal	deep_landing_d2.c	18	1	the range of the value under its flag	deep_landing_d2.c:7:this is the postcondition
+101	assert.failed	permission	deep_landing_d2.c	18	1	promises the list `s->head` owns on return, but it may share a block with a block site of the `ensures`	deep_landing_d2.c:7:this is the postcondition
+103	assert.failed	internal	deep_landing_d2.c	18	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+104	assert.failed	permission	deep_landing_d2.c	18	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+105	assert.failed	permission	deep_landing_d2.c	18	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+106	assert.failed	internal	deep_landing_d2.c	18	1	the liveness cell of a block is at slot -2
+107	assert.failed	internal	deep_landing_d2.c	18	1	the lengths of a block
+108	assert.failed	permission	deep_landing_d2.c	18	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+109	assert.failed	uninitialized	deep_landing_d2.c	18	1	returns `s->head->next` without a value, but its contract promises the whole allocation with its contents
+110	assert.failed	internal	deep_landing_d2.c	18	1	the range of the value under its flag
+111	assert.failed	permission	deep_landing_d2.c	18	1	returns without owning the whole allocation `s->head` points to, which its contract promises
+112	assert.failed	uninitialized	deep_landing_d2.c	18	1	returns `s->head->value` without a value, but its contract promises the whole allocation with its contents
+113	assert.failed	internal	deep_landing_d2.c	18	1	the range of the value under its flag
+115	fold.failed	internal	deep_landing_d2.c	18	1	internal check: Viper's own fold of the empty list that ends the list `s->head` owns
+118	assert.failed	permission	deep_landing_d2.c	18	1	promises the list `s->head->next` owns on return, but it may share a block with a block site of the `ensures`	deep_landing_d2.c:7:this is the postcondition
+119	assert.failed	internal	deep_landing_d2.c	18	1	returns without owning the whole allocation `s->head->next` points to, which its contract promises
+120	assert.failed	permission	deep_landing_d2.c	18	1	returns without owning the whole allocation `s->head->next` points to, which its contract promises
+121	assert.failed	permission	deep_landing_d2.c	18	1	returns without owning the whole allocation `s->head->next` points to, which its contract promises
+122	assert.failed	internal	deep_landing_d2.c	18	1	the liveness cell of a block is at slot -2
+123	assert.failed	internal	deep_landing_d2.c	18	1	the lengths of a block
+124	assert.failed	permission	deep_landing_d2.c	18	1	returns without owning the whole allocation `s->head->next` points to, which its contract promises
+125	assert.failed	uninitialized	deep_landing_d2.c	18	1	returns `s->head->next->next` without a value, but its contract promises the whole allocation with its contents
+126	assert.failed	internal	deep_landing_d2.c	18	1	the range of the value under its flag
+127	assert.failed	permission	deep_landing_d2.c	18	1	returns without owning the whole allocation `s->head->next` points to, which its contract promises
+128	assert.failed	uninitialized	deep_landing_d2.c	18	1	returns `s->head->next->value` without a value, but its contract promises the whole allocation with its contents
+129	assert.failed	internal	deep_landing_d2.c	18	1	the range of the value under its flag
+131	fold.failed	internal	deep_landing_d2.c	18	1	internal check: Viper's own fold of the empty list that ends the list `s->head->next` owns
+133	assert.failed	permission	deep_landing_d2.c	18	1	`in_loop` returns without holding the list `s->head->next->next` owns: cerastes folds 2 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+134	assert.failed	permission	deep_landing_d2.c	18	1	`in_loop` returns, but this function does not hold the whole liveness cell of the allocation the list `s->head->next->next` owns points to
+135	fold.failed	internal	deep_landing_d2.c	18	1	internal check: Viper's own fold of the list `s->head->next` owns
+137	assert.failed	permission	deep_landing_d2.c	18	1	`in_loop` returns without holding the list `s->head->next` owns
+138	assert.failed	permission	deep_landing_d2.c	18	1	`in_loop` returns, but this function does not hold the whole liveness cell of the allocation the list `s->head->next` owns points to
+139	fold.failed	internal	deep_landing_d2.c	18	1	internal check: Viper's own fold of the list `s->head` owns
+141	assert.failed	permission	deep_landing_d2.c	18	1	promises the list `s->head` owns on return, but this function does not hold it	deep_landing_d2.c:7:this is the postcondition
+142	assert.failed	permission	deep_landing_d2.c	18	1	promises the list `s->head` owns on return, but this function does not hold the whole liveness cell of its allocation	deep_landing_d2.c:7:this is the postcondition
+146	assert.failed	permission	deep_landing_d2.c	15	19	returns without owning the whole allocation `s` points to, which its contract promises	deep_landing_d2.c:7:this is the postcondition
+147	assert.failed	internal	deep_landing_d2.c	15	19	returns without owning the whole allocation `s` points to, which its contract promises	deep_landing_d2.c:7:this is the postcondition
+148	assert.failed	permission	deep_landing_d2.c	15	19	returns without owning the whole allocation `s` points to, which its contract promises	deep_landing_d2.c:7:this is the postcondition
+149	assert.failed	permission	deep_landing_d2.c	15	19	returns without owning the whole allocation `s` points to, which its contract promises	deep_landing_d2.c:7:this is the postcondition
+150	assert.failed	internal	deep_landing_d2.c	15	19	the liveness cell of a block is at slot -2	deep_landing_d2.c:7:this is the postcondition
+151	assert.failed	permission	deep_landing_d2.c	15	19	returns without owning the whole allocation `s` points to, which its contract promises	deep_landing_d2.c:7:this is the postcondition
+152	assert.failed	internal	deep_landing_d2.c	15	19	the lengths of a block	deep_landing_d2.c:7:this is the postcondition
+153	assert.failed	permission	deep_landing_d2.c	15	19	returns without owning the whole allocation `s` points to, which its contract promises	deep_landing_d2.c:7:this is the postcondition
+154	assert.failed	uninitialized	deep_landing_d2.c	15	19	returns `s->head` without a value, but its contract promises the whole allocation with its contents	deep_landing_d2.c:7:this is the postcondition
+155	assert.failed	internal	deep_landing_d2.c	15	19	the range of the value under its flag	deep_landing_d2.c:7:this is the postcondition
+156	assert.failed	permission	deep_landing_d2.c	15	19	promises the list `s->head` owns on return, but it may share a block with a block site of the `ensures`	deep_landing_d2.c:7:this is the postcondition
+158	assert.failed	internal	deep_landing_d2.c	15	19	returns without owning the whole allocation `s->head` points to, which its contract promises
+159	assert.failed	permission	deep_landing_d2.c	15	19	returns without owning the whole allocation `s->head` points to, which its contract promises
+160	assert.failed	permission	deep_landing_d2.c	15	19	returns without owning the whole allocation `s->head` points to, which its contract promises
+161	assert.failed	internal	deep_landing_d2.c	15	19	the liveness cell of a block is at slot -2
+162	assert.failed	internal	deep_landing_d2.c	15	19	the lengths of a block
+163	assert.failed	permission	deep_landing_d2.c	15	19	returns without owning the whole allocation `s->head` points to, which its contract promises
+164	assert.failed	uninitialized	deep_landing_d2.c	15	19	returns `s->head->next` without a value, but its contract promises the whole allocation with its contents
+165	assert.failed	internal	deep_landing_d2.c	15	19	the range of the value under its flag
+166	assert.failed	permission	deep_landing_d2.c	15	19	returns without owning the whole allocation `s->head` points to, which its contract promises
+167	assert.failed	uninitialized	deep_landing_d2.c	15	19	returns `s->head->value` without a value, but its contract promises the whole allocation with its contents
+168	assert.failed	internal	deep_landing_d2.c	15	19	the range of the value under its flag
+170	fold.failed	internal	deep_landing_d2.c	15	19	internal check: Viper's own fold of the empty list that ends the list `s->head` owns
+173	assert.failed	permission	deep_landing_d2.c	15	19	promises the list `s->head->next` owns on return, but it may share a block with a block site of the `ensures`	deep_landing_d2.c:7:this is the postcondition
+174	assert.failed	internal	deep_landing_d2.c	15	19	returns without owning the whole allocation `s->head->next` points to, which its contract promises
+175	assert.failed	permission	deep_landing_d2.c	15	19	returns without owning the whole allocation `s->head->next` points to, which its contract promises
+176	assert.failed	permission	deep_landing_d2.c	15	19	returns without owning the whole allocation `s->head->next` points to, which its contract promises
+177	assert.failed	internal	deep_landing_d2.c	15	19	the liveness cell of a block is at slot -2
+178	assert.failed	internal	deep_landing_d2.c	15	19	the lengths of a block
+179	assert.failed	permission	deep_landing_d2.c	15	19	returns without owning the whole allocation `s->head->next` points to, which its contract promises
+180	assert.failed	uninitialized	deep_landing_d2.c	15	19	returns `s->head->next->next` without a value, but its contract promises the whole allocation with its contents
+181	assert.failed	internal	deep_landing_d2.c	15	19	the range of the value under its flag
+182	assert.failed	permission	deep_landing_d2.c	15	19	returns without owning the whole allocation `s->head->next` points to, which its contract promises
+183	assert.failed	uninitialized	deep_landing_d2.c	15	19	returns `s->head->next->value` without a value, but its contract promises the whole allocation with its contents
+184	assert.failed	internal	deep_landing_d2.c	15	19	the range of the value under its flag
+186	fold.failed	internal	deep_landing_d2.c	15	19	internal check: Viper's own fold of the empty list that ends the list `s->head->next` owns
+188	assert.failed	permission	deep_landing_d2.c	15	19	`in_loop` returns without holding the list `s->head->next->next` owns: cerastes folds 2 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+189	assert.failed	permission	deep_landing_d2.c	15	19	`in_loop` returns, but this function does not hold the whole liveness cell of the allocation the list `s->head->next->next` owns points to
+190	fold.failed	internal	deep_landing_d2.c	15	19	internal check: Viper's own fold of the list `s->head->next` owns
+192	assert.failed	permission	deep_landing_d2.c	15	19	`in_loop` returns without holding the list `s->head->next` owns
+193	assert.failed	permission	deep_landing_d2.c	15	19	`in_loop` returns, but this function does not hold the whole liveness cell of the allocation the list `s->head->next` owns points to
+194	fold.failed	internal	deep_landing_d2.c	15	19	internal check: Viper's own fold of the list `s->head` owns
+196	assert.failed	permission	deep_landing_d2.c	15	19	promises the list `s->head` owns on return, but this function does not hold it	deep_landing_d2.c:7:this is the postcondition
+197	assert.failed	permission	deep_landing_d2.c	15	19	promises the list `s->head` owns on return, but this function does not hold the whole liveness cell of its allocation	deep_landing_d2.c:7:this is the postcondition
+201	assert.failed	leak	deep_landing_d2.c	18	1	`in_loop` may return while it still owns an allocation that its `ensures` does not hand back
+202	assert.failed	leak	deep_landing_d2.c	18	1	`in_loop` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+208	not.wellformed	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s13/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
+208	postcondition.violated	internal	/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s13/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
+213	not.wellformed	internal	deep_landing_d2.c	5	6	internal check: well-formedness of the contract of `in_loop (well-formedness)`
+214	not.wellformed	internal	deep_landing_d2.c	5	6	internal check: well-formedness of the contract of `in_loop (well-formedness)`
+215	not.wellformed	internal	deep_landing_d2.c	5	6	internal check: well-formedness of the contract of `in_loop (well-formedness)`
+216	not.wellformed	internal	deep_landing_d2.c	5	6	internal check: well-formedness of the contract of `in_loop (well-formedness)`

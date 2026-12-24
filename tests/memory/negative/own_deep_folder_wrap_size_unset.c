@@ -1,8 +1,8 @@
-// expect: error permission @ L39
+// expect: error uninitialized @ L38
 // mode: c23, c++20
-// twin: tests/memory/own_nodes_folder_wrap.c
-// Pins: 0073 item 8 (the held row of a link into another predicate; S59 (m) `s59_m_wrap_nofold_fail`): `folder_wrap` without its written fold: the return's fold on demand closes `f` one node deep and its nested held row for `f->items` (the ITEM instance over `i`) fails: one `permission` at the return
-// Pre-registered from record 0073 items 8 and S59 (m)'s twin (the held row at the return), before any run; one error
+// twin: tests/memory/own_nodes_folder_wrap_no_fold.c
+// Pins: 0073 item 17 between structures that own each other: `folder_wrap` leaves `i->size` unset: the nested fold of the item below the folder reports the value row of the other predicate
+// Pre-registered from record 0073 item 17 (S13), before any run; 1 error(s): `uninitialized` at the marked line
 #include <cerastes.h>
 #include <stdlib.h>
 
@@ -33,7 +33,6 @@ struct folder *folder_wrap(struct folder *inner, int id)
   }
   i->next = NULL;
   i->sub = inner;
-  i->size = 0;
   f->items = i;
   f->id = id;
   return f;  // <- here

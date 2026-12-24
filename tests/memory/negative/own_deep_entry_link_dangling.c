@@ -1,18 +1,14 @@
 // expect: error permission @ L26
 // mode: c23, c++20
 // twin: tests/memory/own_list_loop_entry_two_deep.c
-// Pins: 0071 items 8 and 9 at a loop's entry: the same without the written `fold`: `m` is still open when the loop begins, the entry's fold on demand finds the nested list `n->next` owns not held: `permission` at the invariant clause ("... cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond")
-// Pre-registered from record 0071 item 8, before any run; one error: `permission` at the invariant line (UNSURE: the line is the invariant clause, as the entry row of pred_loop_hold_entry_not_held.c)
+// Pins: 0073 item 17 at a loop's entry: the third node is freed, so the SECOND node's link dangles: the entry's nested fold below `m` cannot take `k`'s block: `permission` at the invariant
+// Pre-registered from record 0073 item 17 (S13), before any run; 1 error(s): `permission` at the marked line
 #include <cerastes.h>
 #include <stdlib.h>
 
 struct node {
   CERASTES_OWNING struct node *next;
   int value;
-};
-
-struct stack {
-  CERASTES_OWNING struct node *head;
 };
 
 int nodes_second_then_dispose(struct node *n)
@@ -22,6 +18,10 @@ int nodes_second_then_dispose(struct node *n)
   int v = 0;
   if (m != NULL) {
     v = m->value;
+    struct node *k = m->next;
+    if (k != NULL && k->next == NULL) {
+      free(k);
+    }
   }
   CERASTES_INVARIANT(n == NULL || cerastes_owns_block(n))  // <- here
   while (n != NULL) {
@@ -31,4 +31,3 @@ int nodes_second_then_dispose(struct node *n)
   }
   return v;
 }
-

@@ -1,8 +1,8 @@
-// expect: error permission @ L30
+// expect: verified
+// expect: native-ok
 // mode: c23, c++20
-// twin: tests/memory/own_tree_fold_written_deep.c
-// Pins: 0073 items 8 and 9 (a listed limit: more than one node open at a hand-over): the same reader without the written fold of `l`: the return's fold on demand closes `t` one node deep and its nested held row for `t->left` fails: one `permission` at the return
-// Pre-registered from record 0073 items 8 and 9 by the pattern of own_list_fold_two_deep_missing.c, before any run; one error
+// Pins: 0073 item 17 over a tree: a reader three nodes deep with the written fold of `ll` only: the return's fold on demand closes `l` and `t`
+// Verifies since 0073 item 17 (S13); it pinned the one-node limit before (answer 1203)
 #include <cerastes.h>
 #include <stdlib.h>
 
@@ -27,5 +27,5 @@ int tree_deep(struct tree *t)
   }
   int v = ll->value;
   CERASTES_FOLD(cerastes_owns_block(ll));
-  return v;  // <- here
+  return v;
 }

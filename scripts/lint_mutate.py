@@ -36,6 +36,18 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   witness-added-formal     an entry added for a `Ref` formal or result of an `f_` method or of `program_start` that has none (a pointer to a scalar, a pointer to a pointer: the lowering
                            writes no entry for it).  Informational: the lint cannot know the C type, so such an entry is admitted where its group reads no table; it adds a restriction at most
 
+  The classes of record 0073 item 17 (the nested blocks of a fold on demand; contracts scope, over the bodies):
+  deep-head-conjunct-dropped one conjunct of a nested block's head dropped
+  deep-head-link-other       the head over another member's link, or with the value for the flag cell
+  deep-head-predicate-other  the head over another predicate
+  deep-after-held            a nested block moved behind the held row that follows it
+  deep-held-dropped          a held row of a nested block dropped
+  deep-foreign-link          a nested block over a link of another node
+  deep-separation-dropped    a separation row of a nested block, or a payload's of any block with nested blocks, dropped
+  deep-subtree-dropped       one nested block of a node of several links dropped
+  deep-null-fold-dropped     the null instance's fold right before a nested block dropped
+  list-unit-dropped          the units over one root's leaves dropped from a clause while another root's stand (audit FL-1)
+
   The classes of record 0076 (M4.7 Part A, the two methods of a function type; both scopes):
   fnptr-ext-ensures-changed  an `ensures` of the trusted method `fnptr_ext_<k>` replaced by `ensures false`, or dropped
   fnptr-ext-tag-dropped      the trusted method's tag dropped
@@ -325,6 +337,8 @@ CLAUSE_OR_ROW_RE = re.compile(r"^\s*(requires|ensures|invariant|assert) ")
 CLASSES = ("ensures-false", "row-dropped", "row-doubled", "count-restated", "clause-regrouped", "clause-regrouped-equiv",
            "witness-entry-renamed", "witness-type-bogus", "witness-ref-bogus", "witness-entry-dropped", "witness-entry-doubled",
            "witness-comment-dropped", "loaded-restated", "witness-added-head", "witness-added-formal",
+           "deep-head-conjunct-dropped", "deep-head-link-other", "deep-head-predicate-other", "deep-after-held", "deep-held-dropped", "deep-foreign-link", "deep-separation-dropped",
+           "deep-subtree-dropped", "deep-null-fold-dropped", "list-unit-dropped",
            "landing-jump-swapped", "landing-jump-doubled", "landing-label-dropped", "landing-end-dropped", "landing-fall-dropped", "landing-statement-added", "landing-exit-dropped",
            "landing-return-rows-dropped",
            "fnptr-ext-ensures-changed", "fnptr-string-ghost", "fnptr-string-bound", "fnptr-ext-tag-dropped", "function-type-moved", "fnptr-branch-dropped", "fn-range-added", "fnptr-contract-stronger", "fnptr-contract-differs", "fnptr-type-clause", "fnptr-result-replaced", "static-atom-bodiless",
@@ -456,6 +470,7 @@ TG_CLASSES = frozenset(CLASSES[CLASSES.index("tg-alloc-struct"):CLASSES.index("a
 ARG_CLASSES = frozenset(CLASSES[CLASSES.index("arg-decl-dropped"):CLASSES.index("held-term-dropped")])
 HELD_CLASSES = frozenset(CLASSES[CLASSES.index("held-term-dropped"):CLASSES.index("lend-term-dropped")])
 LEND_CLASSES = frozenset(CLASSES[CLASSES.index("lend-term-dropped"):])
+DEEP_CLASSES = frozenset(CLASSES[CLASSES.index("deep-head-conjunct-dropped"):CLASSES.index("landing-jump-swapped")])
 LANDING_CLASSES = frozenset(CLASSES[CLASSES.index("landing-jump-swapped"):CLASSES.index("fnptr-ext-ensures-changed")])
 FNPTR_CLASSES = frozenset(CLASSES[CLASSES.index("fnptr-ext-ensures-changed"):CLASSES.index("fn-cell-fact")])
 CELL_CLASSES = frozenset(CLASSES[CLASSES.index("fn-cell-fact"):CLASSES.index("fn-elem-range")])
@@ -2560,6 +2575,127 @@ def landing_mutants(lines: list[str], meths: list[Method], classes: frozenset[st
     return out
 
 
+# record 0073 item 17: the nested blocks of a fold on demand, `if (((((a != null) && (perm(V) > none)) && D) && (V != null)) && (perm(Q(V)) < write)) {` ... `}`, V a link of `a`.  Every class is one change the lint must
+# refuse.  What it cannot know from the text, and so no class here, is the DEPTH (a function's `open_nodes`, record 0073 item 17): a list's one nested block dropped whole leaves the form of depth 1, which is
+# `viper_mutate.py`'s, as is every row that names no predicate (a block row, a liveness row, a sibling row) and the separation rows of a hand-over dropped from the root and every level together.
+_DEEP_HEAD = re.compile(r"^(?P<ind>\s*)if \(\(\(\(\((?P<a>.+?) != null\) && \(perm\((?P<v>loc\(member\(.+, [0-9]+\), 0\)\.v_ptr_struct_[A-Za-z0-9_]+)\) > none\)\) && (?P<d>.+?)\) && \((?P=v) != null\)\) && "
+                        r"\(perm\((?P<q>PL_[A-Za-z0-9_]+__[0-9]+)\((?P=v)\)\) < write\)\) \{$")
+_DEEP_LINK = re.compile(r"^loc\(member\((?P<a>.+), (?P<k>[0-9]+)\), 0\)\.(?P<f>v_ptr_struct_[A-Za-z0-9_]+)$")
+
+
+def _deep_head(ind: str, conds: list[str], bare: str) -> str:
+    """The head of a nested block over `conds`, the conjuncts grouped to the left, each in its own parentheses but the flag cell `bare` (the emitter prints a bare field access without them)."""
+    wrap = lambda c: c if c == bare else f"({c})"
+    text = wrap(conds[0])
+    for c in conds[1:]:
+        text = f"({text} && {wrap(c)})"
+    return f"{ind}if {text} {{"
+
+
+def deep_blocks(lines: list[str], first: int, stop: int) -> list[tuple[int, int, "re.Match[str]"]]:
+    """(head line, closing line, the head's match) of each nested block among the lines `first` to `stop` - 1."""
+    out = []
+    for n in range(first, stop):
+        m = _DEEP_HEAD.match(lines[n - 1])
+        if m is None:
+            continue
+        close = next((k for k in range(n + 1, stop) if lines[k - 1] == m.group("ind") + "}"), None)
+        if close is not None:
+            out.append((n, close, m))
+    return out
+
+
+_LIST_UNIT = re.compile(r"acc\(PL_[A-Za-z0-9_]+__[0-9]+\((?P<l>loc\(member\((?P<root>[A-Za-z_$][\w$']*), [0-9]+\), 0\)\.v_ptr_struct_[A-Za-z0-9_]+)\), write\)")
+
+
+def list_unit_mutants(lines: list[str], meths: list[Method]) -> list[Mutant]:
+    """`list-unit-dropped` (audit FL-1): in a clause of a method with a body that holds list units over two or more roots, the units of one root (each `acc` and its liveness permission) written `true`
+    while the other roots' stand: that root's block site then has no unit, and is no plain site either."""
+    out: list[Mutant] = []
+    for meth in meths:
+        if not meth.has_body or meth.name.endswith("__wf"):
+            continue
+        for n in meth.rows:
+            line = lines[n - 1]
+            units = [(m.group("root"), m.group("l"), m.group(0)) for m in _LIST_UNIT.finditer(line)]
+            roots = sorted({root for root, _l, _t in units})
+            if len(roots) < 2:
+                continue
+            for root in roots:
+                new = line
+                for r, leaf, text in units:
+                    if r == root:
+                        new = new.replace(text, "true").replace(f"acc(lvloc(block_of({leaf})).lv, write)", "true")
+                out.append(Mutant("list-unit-dropped", n, f"{meth.name}: the units over the leaves of `{root}` dropped", edits={n: new}))
+    return out
+
+
+def deep_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -> list[Mutant]:
+    """The classes of record 0073 item 17's nested blocks: one change of one nested block of one method."""
+    out: list[Mutant] = []
+    heads = sorted(m.line for m in meths)
+    predicates = sorted({m.group(1) for line in lines if (m := re.match(r"^predicate (PL_[A-Za-z0-9_]+__[0-9]+)\(p: Ref\)", line))})
+    for meth in meths:
+        stop = next((h for h in heads if h > meth.line), len(lines) + 1)
+        blocks = deep_blocks(lines, meth.line, stop)
+        if not blocks:
+            continue
+        others = [m.group("v") for n in range(meth.line, stop) if (m := re.match(r"^\s*var (?P<v>[A-Za-z_$][\w$']*): Ref\s*$", lines[n - 1]))]
+
+        def emit(cls: str, line: int, desc: str, **kw) -> None:
+            if cls in classes:
+                out.append(Mutant(cls, line, f"{meth.name}: {desc}", **kw))
+
+        payload_rows: set[int] = set()    # the (C2) payload rows of the levels that hold nested blocks, the root's included
+        for n, close, m in blocks:
+            ind, a, v, d, q = m.group("ind"), m.group("a"), m.group("v"), m.group("d"), m.group("q")
+            conds = [f"{a} != null", f"perm({v}) > none", d, f"{v} != null", f"perm({q}({v})) < write"]
+            for i in range(len(conds)):
+                emit("deep-head-conjunct-dropped", n, f"conjunct {i + 1} of the head of a nested block dropped", edits={n: _deep_head(ind, conds[:i] + conds[i + 1:], d)})
+            lm = _DEEP_LINK.match(v)
+            if lm is not None:
+                for k in ("0", "1", "2", "3"):
+                    w = f"loc(member({lm.group('a')}, {k}), 0).{lm.group('f')}"
+                    if w == v:
+                        continue
+                    w_d = f"loc(member({lm.group('a')}, {k}), 0).d_{lm.group('f')[2:]}"
+                    emit("deep-head-link-other", n, f"the head of a nested block over the member {k}", edits={n: _deep_head(ind, [conds[0], f"perm({w}) > none", w_d, f"{w} != null", f"perm({q}({w})) < write"], w_d)})
+            for p in [x for x in predicates if x != q] + ["PL_other__9"]:
+                emit("deep-head-predicate-other", n, f"the head of a nested block over `{p}`", edits={n: _deep_head(ind, conds[:4] + [f"perm({p}({v})) < write"], d)})
+            emit("deep-head-link-other", n, "the head of a nested block with the value for the flag", edits={n: _deep_head(ind, [conds[0], conds[1], v, conds[3], conds[4]], v)})
+            # after the held row: the block moved behind the first held row of the enclosing block that follows it
+            held = next((k for k in range(close + 1, stop) if lines[k - 1].startswith(f"{ind}assert ") and "(perm(PL_" in lines[k - 1]), None)
+            if held is not None:
+                text = lines[n - 1:close]
+                moved = lines[close:held] + text
+                edits = {n + i: line for i, line in enumerate(moved)}
+                emit("deep-after-held", n, "a nested block after a held row", edits=edits)
+            for k in range(n + 1, close):
+                line = lines[k - 1]
+                if line.startswith(f"{ind}  assert ") and "(perm(PL_" in line:
+                    emit("deep-held-dropped", k, "a held row of a nested block dropped", drops={k})
+                if line.startswith(f"{ind}  assert ") and "!= block_of(" in line:
+                    emit("deep-separation-dropped", k, "a separation row of a nested block dropped", drops={k})
+            parent = next((k for k in range(close + 1, stop) if lines[k - 1].startswith(f"{ind}fold acc(")), close)
+            payload_rows.update(k for k in range(close + 1, parent) if lines[k - 1].startswith(f"{ind}assert ") and "!= block_of(" in lines[k - 1])
+            am = _DEEP_LINK.match(v)
+            if am is not None:
+                word = re.compile(rf"(?<![\w$'.]){re.escape(a)}(?![\w$'])")
+                for other in [o for o in others if o != a and re.fullmatch(r"[A-Za-z_$][\w$']*", a)][:1]:
+                    edits = {k: new for k in range(n, close + 1) if (new := word.sub(lambda _m: other, lines[k - 1])) != lines[k - 1]}
+                    emit("deep-foreign-link", n, f"a nested block over a link of `{other}`, another node", edits=edits)
+            if n >= 4 and lines[n - 2] == ind + "}" and lines[n - 3].lstrip().startswith("fold acc(") and lines[n - 4].lstrip().startswith("if ("):
+                emit("deep-null-fold-dropped", n - 3, "the null instance's fold before a nested block dropped", drops={n - 3, n - 2, n - 1})
+        for k in sorted(payload_rows):
+            emit("deep-separation-dropped", k, "a payload's separation row of a block with nested blocks dropped", drops={k})
+        # one subtree less deep or one link without its block: only where a sibling block stands, so that what is left is no uniform form (record 0073 item 17)
+        for n, close, m in blocks:
+            siblings = [b for b in blocks if b[2].group("ind") == m.group("ind") and b[2].group("a") == m.group("a")]
+            if len(siblings) > 1:
+                emit("deep-subtree-dropped", n, "one nested block of a node of several links dropped", drops=set(range(n, close + 1)))
+    return out
+
+
 # record 0076 (M4.7 Part A): the two methods of a function type.  The classes: an `ensures` of the trusted method (it is assumed) replaced by `ensures false`, or dropped; its trusted tag
 # dropped; a `function-type` entry of the map unwrapped (its row's own category and text), given to a row of the tail, or given the message of another branch's (another function's name);
 # a whole branch of the dispatcher dropped (an implementer without a branch: the lint sees it where the function's number is written down).  Both scopes.
@@ -3558,6 +3694,10 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
         out += lend_mutants(lines, classes)
     if classes & LANDING_CLASSES and scope == "contracts":
         out += landing_mutants(lines, meths, classes)
+    if classes & DEEP_CLASSES and scope == "contracts":
+        out += deep_mutants(lines, meths, classes)
+    if "list-unit-dropped" in classes and scope == "contracts":
+        out += list_unit_mutants(lines, meths)
     if classes & CALL_CLASSES and scope == "contracts":
         out += call_mutants(lines, classes)
     if classes & LOOP_CLASSES and scope == "contracts":

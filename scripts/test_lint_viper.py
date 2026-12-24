@@ -41744,5 +41744,359 @@ class PlaceInstanceTests(unittest.TestCase):
         self.assert_refused("filter", lines, "is not a call statement the lint reads", n=n)
 
 
+class DeepFoldTests(unittest.TestCase):
+    """Record 0073 item 17 and "The lint" of "Amended by S13": the nested blocks of a fold on demand (`read_fold_block`).  The fixtures `testdata/predicates/deep_*.vpr` are the EMITTER's own output (the S13
+    build with Part F, the `.c` beside each says how): a list at depth 2 and 3, a tree at depth 2 and 3, a mutual pair (folder and item), a landing, a loop's entry and back edge, a call beside block
+    sites ((C2)) and a node with a payload beside a block site ((C2) for payloads).  Each mutant is one change of a clean fixture and must be refused for its one reason."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "predicates"
+    FIXTURES = ("deep_list_d2.vpr", "deep_list_d3.vpr", "deep_tree_d2.vpr", "deep_tree_d3.vpr", "deep_mutual_d2.vpr", "deep_landing_d2.vpr", "deep_loop_d2.vpr", "deep_sites_d2.vpr", "deep_payload_d2.vpr")
+
+    @classmethod
+    def base(cls, name):
+        return (cls.DATA / name).read_text().split("\n"), (cls.DATA / (name + ".map")).read_text()
+
+    def problems(self, old, new, map_text):
+        return lv.lint_vpr("\n".join(new), ListPredicateTests.aligned_map(old, new, map_text), "t.vpr", "t.vpr.map")
+
+    def refused(self, name, change, fragment):
+        old, map_text = self.base(name)
+        new = list(old)
+        change(new)
+        self.assertNotEqual(old, new, "the mutant changes nothing")
+        problems = self.problems(old, new, map_text)
+        self.assertTrue(any(fragment in p for p in problems), (name, fragment, [p[:300] for p in problems[:5]]))
+
+    @staticmethod
+    def heads(lines):
+        """The 0-based lines of the nested blocks' heads, in order."""
+        return [i for i, l in enumerate(lines) if l.strip().startswith("if (((((")]
+
+    @staticmethod
+    def close(lines, i):
+        ind = lines[i][:len(lines[i]) - len(lines[i].lstrip())]
+        return next(k for k in range(i + 1, len(lines)) if lines[k] == ind + "}")
+
+    def held(self, lines, i, nth=0):
+        """The `nth` held row of the block of the nested head `i`, at its own indent."""
+        ind = lines[i][:len(lines[i]) - len(lines[i].lstrip())] + "  "
+        return [k for k in range(i + 1, self.close(lines, i)) if lines[k].startswith(ind + "assert ") and "(perm(PL_" in lines[k]][nth]
+
+    def test_the_fixtures_are_clean(self):
+        for name in self.FIXTURES:
+            with self.subTest(name):
+                lines, map_text = self.base(name)
+                self.assertTrue(self.heads(lines), "a fixture without a nested block")
+                self.assertEqual(self.problems(lines, lines, map_text), [])
+
+    def test_link_path(self):
+        a = "loc(member(res, 0), 0).v_ptr_struct_0_node"
+        b = f"loc(member({a}, 2), 0).v_ptr_struct_1_item"
+        self.assertEqual(lv.link_path("v_x__1"), ("v_x__1", ()))
+        self.assertEqual(lv.link_path(a), ("res", (("0", "v_ptr_struct_0_node"),)))
+        self.assertEqual(lv.link_path(b), ("res", (("0", "v_ptr_struct_0_node"), ("2", "v_ptr_struct_1_item"))))
+        for bad in ("loc(member(res, 0), 1).v_ptr_struct_0_node", "loc(member(res, 0), 0).d_ptr_struct_0_node", "loc(member(res, 0), 0).v_int", f"loc(member({a}, 01), 0).v_ptr_struct_0_node",
+                    "loc(block_of(res), 0).v_ptr_struct_0_node", "res.f", ""):
+            self.assertIsNone(lv.link_path(bad), bad)
+
+    def test_the_depth_cap_is_by_the_links_the_hand_over_reaches(self):
+        def node(*callees):
+            return lv.PredShape(True, 2, tuple(lv.Nested(c, str(i), f"ptr_struct_{i}_x") for i, c in enumerate(callees)), True)
+        shapes = {"PL_l__0": node("PL_l__0"), "PL_t__1": node("PL_t__1", "PL_t__1"), "PL_h__2": node("PL_h__2", "PL_h__2", "PL_h__2"), "PL_q__3": node(*["PL_q__3"] * 4),
+                  "PL_a__4": node("PL_b__5"), "PL_b__5": node("PL_a__4", "PL_b__5")}
+        self.assertEqual([lv.fold_depth_cap(shapes, n) for n in ("PL_l__0", "PL_t__1", "PL_h__2", "PL_q__3", "PL_a__4")], [8, 4, 3, 2, 4])
+
+    def test_a_block_deeper_than_the_cap_is_refused(self):
+        old = dict(lv._FOLD_DEPTH_CAP)
+        lv._FOLD_DEPTH_CAP[1] = 2
+        try:
+            self.refused("deep_list_d3.vpr", lambda lines: lines.insert(0, "// changed"), "closes at most 2 nodes deep")
+            lines, map_text = self.base("deep_list_d2.vpr")
+            self.assertEqual(self.problems(lines, lines, map_text), [])
+        finally:
+            lv._FOLD_DEPTH_CAP.clear()
+            lv._FOLD_DEPTH_CAP.update(old)
+
+    def test_the_head_is_exactly_the_records(self):
+        for name in ("deep_list_d2.vpr", "deep_tree_d2.vpr", "deep_mutual_d2.vpr", "deep_landing_d2.vpr", "deep_loop_d2.vpr"):
+            lines, _m = self.base(name)
+            i = self.heads(lines)[0]
+            m = re.match(r"^(\s*)if \(\(\(\(\((.+?) != null\) && \(perm\((.+?)\) > none\)\) && (.+?)\) && \(\3 != null\)\) && \(perm\((PL_\w+)\(\3\)\) < write\)\) \{$", lines[i])
+            ind, a, v, d, q = m.groups()
+            conds = [f"{a} != null", f"perm({v}) > none", d, f"{v} != null", f"perm({q}({v})) < write"]
+
+            def head(cs):
+                # the emitter prints the flag cell, a bare field access, without parentheses of its own
+                wrap = lambda c: c if c == d else f"({c})"
+                text = wrap(cs[0])
+                for c in cs[1:]:
+                    text = f"({text} && {wrap(c)})"
+                return f"{ind}if {text} {{"
+            self.assertEqual(head(conds), lines[i])
+            variants = [conds[:k] + conds[k + 1:] for k in range(5)]
+            variants += [[conds[0], conds[1], conds[2], conds[3], f"perm(PL_other__9({v})) < write"], [conds[0], conds[1], v, conds[3], conds[4]],
+                         [conds[0], f"perm({v}) == write", *conds[2:]], [f"{v} != null", *conds[1:]]]
+            for k, cs in enumerate(variants):
+                with self.subTest(name=name, variant=k):
+                    self.refused(name, lambda lines, cs=cs: lines.__setitem__(i, head(cs)), "holds no brace")
+
+    def test_the_head_over_another_link_of_the_node_is_refused(self):
+        lines, _m = self.base("deep_tree_d2.vpr")
+        i = self.heads(lines)[0]
+        with self.subTest("a member that is no link"):
+            self.refused("deep_tree_d2.vpr", lambda ls: ls.__setitem__(i, ls[i].replace(", 0), 0)", ", 2), 0)")), "holds no brace")
+        with self.subTest("the other link's head in the first link's place"):
+            self.refused("deep_tree_d2.vpr", lambda ls: ls.__setitem__(i, ls[i].replace(", 0), 0)", ", 1), 0)")), "a fold on demand with nested blocks")
+
+    def test_a_nested_block_stands_behind_its_null_fold_before_every_held_row(self):
+        for name in ("deep_list_d2.vpr", "deep_tree_d2.vpr", "deep_mutual_d2.vpr"):
+            lines, _m = self.base(name)
+            i = self.heads(lines)[0]
+            j = self.close(lines, i)
+            ind = lines[i][:len(lines[i]) - len(lines[i].lstrip())]
+            h = next(k for k in range(j + 1, len(lines)) if lines[k].startswith(ind + "assert ") and "(perm(PL_" in lines[k])
+            with self.subTest(name=name, what="behind the held row"):
+                self.refused(name, lambda ls: ls.__setitem__(slice(i, h + 1), ls[j + 1:h + 1] + ls[i:j + 1]), "a fold on demand")
+            with self.subTest(name=name, what="the null fold dropped"):
+                self.refused(name, lambda ls: ls.__delitem__(slice(i - 3, i)), "right after it the nested block")
+            with self.subTest(name=name, what="a row between the block and the held row"):
+                self.refused(name, lambda ls: ls.insert(h, f"{ind}assert true"), "is the held row of the first link")
+
+    def test_every_link_has_its_block_and_the_pairs_stand_together(self):
+        lines, _m = self.base("deep_tree_d2.vpr")
+        a, b = self.heads(lines)[:2]
+        with self.subTest("one link without its block"):
+            self.refused("deep_tree_d2.vpr", lambda ls: ls.__delitem__(slice(b, self.close(ls, b) + 1)), "right after it the nested block")
+        with self.subTest("the two blocks exchanged"):
+            self.refused("deep_tree_d2.vpr", lambda ls: ls.__setitem__(slice(a, self.close(ls, b) + 1), ls[b:self.close(ls, b) + 1] + ls[self.close(ls, a) + 1:b] + ls[a:self.close(ls, a) + 1]),
+                         "right after it the nested block")
+        with self.subTest("a row between the pairs"):
+            self.refused("deep_tree_d2.vpr", lambda ls: ls.insert(self.close(ls, a) + 1, "    assert true"), "right after it the nested block")
+
+    def test_the_rows_of_the_links_stand_behind_the_blocks(self):
+        lines, _m = self.base("deep_list_d2.vpr")
+        i = self.heads(lines)[0]
+        ind = lines[i][:len(lines[i]) - len(lines[i].lstrip())]
+        j = self.close(lines, i)
+        live = next(k for k in range(j + 1, len(lines)) if lines[k].startswith(ind + "assert ") and "lvloc(block_of(" in lines[k])
+        self.refused("deep_list_d2.vpr", lambda ls: ls.__setitem__(slice(i - 3, live + 1), [ls[live]] + ls[i - 3:live]), "the liveness row of a link stands after the nested blocks")
+
+    def test_a_nested_fold_has_its_held_rows(self):
+        for name in ("deep_list_d2.vpr", "deep_tree_d2.vpr", "deep_mutual_d2.vpr"):
+            lines, _m = self.base(name)
+            i = self.heads(lines)[0]
+            k = self.held(lines, i)
+            with self.subTest(name=name, what="dropped"):
+                self.refused(name, lambda ls: ls.__delitem__(k), "that name")
+            with self.subTest(name=name, what="weakened"):
+                self.refused(name, lambda ls: ls.__setitem__(k, ls[k].replace(">= write", "> none")), "that name")
+            with self.subTest(name=name, what="twice"):
+                self.refused(name, lambda ls: ls.insert(k, ls[k]), "that name")
+
+    def test_a_nested_block_ends_with_its_own_fold_and_holds_no_statement(self):
+        lines, _m = self.base("deep_list_d2.vpr")
+        i = self.heads(lines)[0]
+        j = self.close(lines, i)
+        with self.subTest("the fold dropped"):
+            self.refused("deep_list_d2.vpr", lambda ls: ls.__delitem__(j - 1), "ends with `fold acc(")
+        with self.subTest("the fold of the outer instance"):
+            outer = lines[self.close(lines, i - 0) + 3]
+            self.refused("deep_list_d2.vpr", lambda ls: ls.__setitem__(j - 1, ls[j - 1].replace("fold acc(", "fold acc(") .split("fold")[0] + outer.strip()), "ends with `fold acc(")
+        with self.subTest("a statement"):
+            self.refused("deep_list_d2.vpr", lambda ls: ls.insert(j - 1, "      t__1 := null"), "holds only `assert` rows")
+        with self.subTest("an else"):
+            self.refused("deep_list_d2.vpr", lambda ls: ls.__setitem__(slice(j, j + 1), ["    } else {", "      assert true", "    }"]), "a fold on demand")
+
+    def test_no_nested_block_over_null(self):
+        lines, _m = self.base("deep_list_d2.vpr")
+        i = self.heads(lines)[0]
+        first = next(k for k in range(i, 0, -1) if lines[k].lstrip().startswith("if (perm(PL_"))
+        last = self.close(lines, first)
+        a = re.match(r"\s*if \(perm\(PL_\w+\((.+)\)\) < write\) \{$", lines[first]).group(1)
+
+        def change(ls):
+            for k in range(first, last):
+                ls[k] = re.sub(rf"(?<![\w$'.]){re.escape(a)}(?![\w$'])", "null", ls[k])
+        self.refused("deep_list_d2.vpr", change, "over the literal `null` has no nested block")
+
+    def test_the_nested_blocks_have_one_depth(self):
+        # the first link of a tree of depth 3 made depth 2 below it: its nested block (head to closing brace) replaced by the one of the depth 2 text, which has the same head
+        shallow, _m = self.base("deep_tree_d2.vpr")
+        deep, _m = self.base("deep_tree_d3.vpr")
+        i = self.heads(shallow)[0]
+        j = self.heads(deep)[0]
+        self.assertEqual(shallow[i], deep[j])
+        inner = shallow[i:self.close(shallow, i) + 1]
+        self.refused("deep_tree_d3.vpr", lambda ls: ls.__setitem__(slice(j, self.close(ls, j) + 1), inner), "have one depth")
+
+    def root_of(self, lines, i):
+        """(the head of the root block that holds the nested head `i`, the first of the separation rows before it)."""
+        top = next(k for k in range(i, 0, -1) if lines[k].startswith(("  if (perm(PL_", "    if (perm(PL_")))
+        first = top
+        while "!= block_of(" in lines[first - 1]:
+            first -= 1
+        self.assertLess(first, top)
+        return top, first
+
+    def test_the_separation_rows_of_a_nested_block(self):
+        name = "deep_sites_d2.vpr"
+        lines, _m = self.base(name)
+        i = self.heads(lines)[0]
+        top, root = self.root_of(lines, i)
+        # two block sites in the hand-over: two rows at each level
+        self.assertTrue("!= block_of(" in lines[i + 1] and "!= block_of(" in lines[i + 2] and "!= block_of(" not in lines[i + 3], lines[i + 1:i + 4])
+        start = "starts with the separation rows of its node"
+        with self.subTest("dropped"):
+            self.refused(name, lambda ls: ls.__delitem__(i + 1), start)
+        with self.subTest("the second dropped"):
+            self.refused(name, lambda ls: ls.__delitem__(i + 2), start)
+        with self.subTest("the two exchanged"):
+            self.refused(name, lambda ls: ls.__setitem__(slice(i + 1, i + 3), [ls[i + 2], ls[i + 1]]), start)
+        with self.subTest("over another name"):
+            self.refused(name, lambda ls: ls.__setitem__(i + 1, re.sub(r"!= block_of\(\w+\)\)$", "!= block_of(zz__9))", ls[i + 1])), start)
+        with self.subTest("twice"):
+            self.refused(name, lambda ls: ls.insert(i + 1, ls[i + 1]), start)
+        with self.subTest("a third"):
+            self.refused(name, lambda ls: ls.insert(i + 3, ls[i + 1]), "a separation row stands in the block of a fold on demand at its place alone")
+        with self.subTest("behind the block's rows"):
+            self.refused(name, lambda ls: ls.__setitem__(slice(i + 2, i + 4), [ls[i + 3], ls[i + 2]]), start)
+        with self.subTest("in the root block"):
+            self.refused(name, lambda ls: ls.insert(top + 1, "  " + ls[root]), "a separation row stands in the block of a fold on demand at its place alone")
+        with self.subTest("a root row dropped, the nested ones left"):
+            self.refused(name, lambda ls: ls.__delitem__(root), start)
+        with self.subTest("the other root row dropped"):
+            self.refused(name, lambda ls: ls.__delitem__(root + 1), "a separation row stands in the block of a fold on demand at its place alone")
+
+    def test_the_payload_separation_rows_of_every_level_with_nested_blocks(self):
+        # record 0073 item 17, (C2) for payloads, audit F B1: per payload and block site, right before the `fold`, at every level of a block with nested blocks, the root included
+        name = "deep_payload_d2.vpr"
+        lines, _m = self.base(name)
+        i = self.heads(lines)[0]
+        top, _root = self.root_of(lines, i)
+        j = self.close(lines, i)
+        c2 = lambda l: "!= block_of(" in l and ".v_ptr_struct_0_record != null" in l
+        root_fold = next(k for k in range(j + 1, len(lines)) if lines[k].startswith("    fold acc("))
+        why = "separation rows of its node's payloads"
+        for level, row in (("nested", j - 2), ("root", root_fold - 1)):
+            self.assertTrue(c2(lines[row]) and c2(lines[row - 1]) and not c2(lines[row - 2]), (level, lines[row - 2:row + 1]))
+            with self.subTest(level=level, what="dropped"):
+                self.refused(name, lambda ls: ls.__delitem__(row), why)
+            with self.subTest(level=level, what="both dropped"):
+                self.refused(name, lambda ls: ls.__delitem__(slice(row - 1, row + 1)), why)
+            with self.subTest(level=level, what="over another name"):
+                self.refused(name, lambda ls: ls.__setitem__(row, re.sub(r"!= block_of\(\w+\)\)\)$", "!= block_of(zz__9)))", ls[row])), why)
+            with self.subTest(level=level, what="the two exchanged"):
+                self.refused(name, lambda ls: ls.__setitem__(slice(row - 1, row + 1), [ls[row], ls[row - 1]]), why)
+            with self.subTest(level=level, what="before the other rows"):
+                self.refused(name, lambda ls: ls.__setitem__(slice(row - 2, row + 1), [ls[row - 1], ls[row], ls[row - 2]]), why)
+            with self.subTest(level=level, what="twice"):
+                self.refused(name, lambda ls: ls.insert(row, ls[row - 1]), "a separation row stands in the block of a fold on demand at its place alone")
+        with self.subTest("in a block without nested blocks that is the root"):
+            flat = next((k for k, l in enumerate(lines) if l.startswith("    fold acc(") and k + 1 < len(lines) and lines[k + 1] == "  }" and self.flat_block(lines, k)), None)
+            self.assertIsNotNone(flat)
+            self.refused(name, lambda ls: ls.insert(flat, "    " + lines[root_fold - 1].strip()), "a separation row stands in the block of a fold on demand at its place alone")
+
+    def flat_block(self, lines, fold):
+        """Whether the root block whose `fold` is line `fold` holds no nested block."""
+        top = next(k for k in range(fold, 0, -1) if lines[k].startswith("  if (perm(PL_"))
+        return not any(lines[k].strip().startswith("if (((((") for k in range(top, fold))
+
+    def test_a_plain_block_site_stands_beside_a_list(self):
+        # record 0071 item 4, record 0073 "Amended by S13" ((C2) for payloads, `take(s, r)`): the block site of a record beside a holder's list; a part of it is an atom beside an instance
+        name = "deep_payload_d2.vpr"
+        lines, map_text = self.base(name)
+        n = next(k for k, l in enumerate(lines) if l.startswith("  requires ") and "acc(PL_" in l and l.count("acc(lvloc(block_of(") == 3)
+        cs = lv.and_chain(lines[n].strip().split(" ", 1)[1])
+        root = next(c[len("acc(loc(block_of("):-len("), (-1)).tok)")] for c in reversed(cs) if c.startswith("acc(loc(block_of("))
+        first = cs.index(f"{root} != null")
+        atoms = lv.plain_block_site_atoms(cs, root)
+        self.assertEqual(sorted(cs[k] for k in atoms), sorted([f"acc(loc(block_of({root}), (-1)).tok)", f"acc(lvloc(block_of({root})).lv)", f"acc(loc(member({root}, 0), 0).v_int)", f"acc(loc(member({root}, 0), 0).d_int)"]))
+
+        def rebuilt(new_cs):
+            return ListPredicateTests.unchain("requires", new_cs)
+        self.assertEqual(self.problems(lines, lines[:n] + [rebuilt(cs)] + lines[n + 1:], map_text), [])
+        for what, new_cs in (("the site without its null test", cs[:first] + cs[first + 1:]),
+                             ("the site without its offset line", cs[:first + 2] + cs[first + 3:]),
+                             ("the site without its token's value", cs[:first + 4] + cs[first + 5:]),
+                             ("an atom of another block in the site", cs + ["acc(loc(member(zz__9, 0), 0).v_int)"]),
+                             ("an atom of the site behind a user's conjunct", cs + ["true", f"acc(loc(member({root}, 1), 0).v_int)"]),
+                             ("the atom of the site at half", cs + [f"acc(loc(member({root}, 1), 0).v_int, 1/2)"])):
+            with self.subTest(what):
+                problems = self.problems(lines, lines[:n] + [rebuilt(new_cs)] + lines[n + 1:], map_text)
+                self.assertTrue(any("beside an instance" in p or "that holds an instance" in p for p in problems), (what, [p[:200] for p in problems[:4]]))
+        self.assertEqual(lv.plain_block_site_atoms(cs, "zz__9"), set())
+
+    def test_a_holder_that_lost_its_unit_is_no_plain_block_site(self):
+        # audit FL-1: `take(s, o)` over two holders: the units of one dropped while the other's stand leaves that holder's atoms beside an instance, as before the plain site was admitted
+        name = "deep_sites_d2.vpr"
+        lines, map_text = self.base(name)
+        unit = re.compile(r"acc\(PL_\w+\((loc\(member\((\w+), 0\), 0\)\.v_ptr_struct_\w+)\), write\)")
+        n = next(k for k, l in enumerate(lines) if l.startswith("  requires ") and len({m.group(2) for m in unit.finditer(l)}) == 2)
+        for leaf, root in [(m.group(1), m.group(2)) for m in unit.finditer(lines[n])]:
+            with self.subTest(root):
+                bad = unit.sub(lambda m: "true" if m.group(2) == root else m.group(0), lines[n]).replace(f"acc(lvloc(block_of({leaf})).lv, write)", "true")
+                problems = self.problems(lines, lines[:n] + [bad] + lines[n + 1:], map_text)
+                self.assertTrue(any("an atom beside an instance" in p and f"acc(loc(block_of({root}), (-1)).tok)" in p for p in problems), [p[:200] for p in problems[:5]])
+        shapes = {"PL_node__0": lv.PredShape(True, 2, (lv.Nested("PL_node__0", "0", "ptr_struct_0_node"),), True), "P_u__1": lv.PredShape(True, 2, (lv.Nested("P_u__1", "0", "ptr_struct_1_u"),), True)}
+        for conj, holds in (("acc(loc(member(h, 0), 0).v_ptr_struct_0_node)", True), ("loc(member(h, 3), 0).v_ptr_struct_0_node != null", True), ("acc(h.v_ptr_struct_0_node)", True),
+                            ("acc(loc(member(h, 0), 0).v_ptr_struct_1_u)", False), ("acc(loc(member(hh, 0), 0).v_ptr_struct_0_node)", False), ("acc(loc(member(h, 0), 0).v_int)", False),
+                            ("acc(loc(member(h, 0), 0).v_ptr_struct_0_nodes)", False)):
+            self.assertEqual(lv.names_node_link_cell(["h != null", conj], "h", shapes), holds, conj)
+
+    def test_the_plain_block_sites_cells_are_values_with_their_flags_of_members_it_states(self):
+        # audit FL-4
+        lines, _m = self.base("deep_payload_d2.vpr")
+        n = next(k for k, l in enumerate(lines) if l.startswith("  requires ") and "acc(PL_" in l and l.count("acc(lvloc(block_of(") == 3)
+        cs = lv.and_chain(lines[n].strip().split(" ", 1)[1])
+        root = next(c[len("acc(loc(block_of("):-len("), (-1)).tok)")] for c in reversed(cs) if c.startswith("acc(loc(block_of("))
+        value, flag = f"acc(loc(member({root}, 0), 0).v_int)", f"acc(loc(member({root}, 0), 0).d_int)"
+        self.assertTrue(lv.plain_block_site_atoms(cs, root))
+        at = cs.index(flag)
+        for what, new_cs in (("the flag cell dropped", cs[:at] + cs[at + 1:]),
+                             ("a cell of a member the block has not", cs[:at + 1] + [f"acc(loc(member({root}, 9), 0).v_int)", f"acc(loc(member({root}, 9), 0).d_int)"] + cs[at + 1:]),
+                             ("a value of another type than its flag", [c if c != value else value.replace("v_int", "v_int32") for c in cs])):
+            with self.subTest(what):
+                self.assertEqual(lv.plain_block_site_atoms(new_cs, root), set())
+
+    def test_the_map_entry_of_a_fold_over_a_link_of_any_depth(self):
+        for name in ("deep_list_d3.vpr", "deep_mutual_d2.vpr"):
+            lines, map_text = self.base(name)
+            folds = [i for i, l in enumerate(lines) if (m := lv.PRED_FOLD_PATH_RE.match(l)) is not None and (lp := lv.link_path(m.group("a"))) is not None and lp[1]]
+            deepest = max(folds, key=lambda i: lines[i].count("loc(member("))
+            with self.subTest(name):
+                bad = "\n".join(l.replace("\tfold.failed\tinternal\t", "\tassert.failed\tpermission\t") if l.split("\t", 1)[0] == str(deepest + 1) else l for l in map_text.split("\n"))
+                self.assertNotEqual(bad, map_text)
+                problems = lv.lint_vpr("\n".join(lines), bad, "t.vpr", "t.vpr.map")
+                self.assertTrue(any("the map entry of a `fold` line is `fold.failed`" in p and f"t.vpr:{deepest + 1}:" in p for p in problems), problems[:4])
+
+    def test_an_unfold_over_a_link_path_stays_refused_and_its_map_entry_is_read(self):
+        lines, map_text = self.base("deep_list_d2.vpr")
+        i = self.heads(lines)[0]
+        unfold = "      unfold acc(PL_node__0(loc(member(loc(member(res, 0), 0).v_ptr_struct_0_node, 0), 0).v_ptr_struct_0_node), write)"
+        self.refused("deep_list_d2.vpr", lambda ls: ls.insert(self.close(ls, i) - 1, unfold), "holds only `assert` rows")
+        new = list(lines)
+        new.insert(0, "// changed")
+        new.append(unfold)
+        problems = self.problems(lines, new, map_text)
+        self.assertTrue(any("a predicate name outside the shapes" in p for p in problems), problems[:4])
+        self.assertTrue(any("the map entry of a `unfold` line" in p for p in problems), problems[:4])
+
+    def test_a_nested_block_in_a_landing_holds_no_statement_of_another_kind(self):
+        lines, _m = self.base("deep_landing_d2.vpr")
+        label = next(k for k, l in enumerate(lines) if l.strip() == "label l_ret__1")
+        i = next(k for k in self.heads(lines) if k > label)
+        self.refused("deep_landing_d2.vpr", lambda ls: ls.insert(i + 1, "      v_mut.v_int := 0"), "is no statement of a `return`'s rows")
+        block = [l for l in lines[label + 1:next(k for k in range(label, len(lines)) if lines[k] == "  goto l_end")] if l.strip()]
+        numbered = list(enumerate(block, start=1))
+        self.assertIsNone(lv.landing_statement_problem(numbered, None))
+        h = next(k for k, l in enumerate(block) if l.strip().startswith("if ((((("))
+        for what, text in (("a bare `fold`", "      fold acc(PL_node__0(null), write)"), ("a store", "      v_mut.v_int := 0"), ("an `if` that is no block of a fold", "      if (true) {")):
+            with self.subTest(what):
+                bad = block[:h + 1] + [text] + block[h + 1:]
+                self.assertIsNotNone(lv.landing_statement_problem(list(enumerate(bad, start=1)), None))
+        k = next(k for k in range(h + 1, len(block)) if block[k] == "    }")
+        self.assertIsNotNone(lv.landing_statement_problem(list(enumerate(block[:k - 1] + block[k:], start=1)), None))
+
+
 if __name__ == "__main__":
     unittest.main()

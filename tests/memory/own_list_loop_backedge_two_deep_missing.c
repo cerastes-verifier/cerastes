@@ -1,8 +1,8 @@
-// expect: error permission @ L35
+// expect: verified
+// expect: native-ok
 // mode: c23, c++20
-// twin: tests/memory/own_list_loop_backedge_two_deep.c
-// Pins: 0071 items 8 and 9 at a back edge: without the written `fold` two nodes are open when the iteration ends on the `k != NULL` path: the back edge's fold on demand finds the nested list not held: `permission` at the body's closing brace
-// Pre-registered from record 0071 item 8, before any run; one error: `permission` at the body's closing brace
+// Pins: 0073 item 17 at a back edge: the body opens the new `n` and the node after it and the back edge's fold on demand closes both; no written fold
+// Verifies since 0073 item 17 (S13); it pinned the one-node limit before (answer 1203)
 #include <cerastes.h>
 #include <stdlib.h>
 
@@ -32,6 +32,6 @@ void nodes_dispose_poke(struct node *n)
         }
       }
     }
-  }  // <- here
+  }
 }
 

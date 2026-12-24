@@ -1,6 +1,6 @@
-// expect: error permission @ L65
+// expect: error uninitialized @ L66
 // mode: c23, c++20
-// Without the written `fold`, cerastes folds one node back, not two.
+// The second node is made and linked, but its value is never set.
 // tag::source[]
 #include <cerastes.h>
 #include <stdlib.h>
@@ -52,17 +52,17 @@ int stack_pop(struct stack *s)
 // end::pop[]
 
 // tag::second[]
-int stack_second(struct stack *s)
+void stack_insert_second(struct stack *s)
     CERASTES_REQUIRES(cerastes_owns_block(s) && s->head != NULL)
-    CERASTES_ENSURES(r, cerastes_owns_block(s) && s->head != NULL)
+    CERASTES_ENSURES(cerastes_owns_block(s) && s->head != NULL)
 {
   struct node *n = s->head;
-  struct node *m = n->next;
+  struct node *m = (struct node *)malloc(sizeof(struct node));
   if (m == NULL) {
-    return 0;
+    abort();
   }
-  int v = m->value;
-  return v;
+  m->next = n->next;
+  n->next = m;
 }
 // end::second[]
 
@@ -97,7 +97,7 @@ int main(void)
   struct stack *s = create_stack();
   stack_push(s, 10);
   stack_push(s, 20);
-  stack_second(s);
+  stack_insert_second(s);
   stack_pop(s);
   stack_dispose(s);
   return 0;

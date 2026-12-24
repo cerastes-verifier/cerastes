@@ -2908,10 +2908,9 @@ include::example$memory/owning_list.c[tag=source]
 
 `list_first` borrows a list and reads its first value. `nodes_dispose` frees a list in a
 loop: each iteration frees the first node, and the next one starts from the rest. `main`
-builds a list of two nodes: `+b->next = a+` stores a node it holds whole, and
-`+CERASTES_FOLD(cerastes_owns_block(a))+` closes `a` into the list `+b->next+` owns
-before `b` is handed over (cerastes closes `b` by itself, but not the node below it).
-Nothing else is written: cerastes works out the steps in between.
+builds a list of two nodes, `+b->next = a+`, and hands `b` over with both nodes open:
+cerastes closes `a` into the list `+b->next+` owns, and then `b`. Nothing but the contracts
+and the invariant is written: cerastes works out the steps in between.
 
 * *It opens a node where the program dereferences it.* Before a statement that reads
   or writes `+n->value+`, reads `+n->next+`, frees `n` or passes `n` to a function whose
@@ -2919,14 +2918,17 @@ Nothing else is written: cerastes works out the steps in between.
   list `+n->next+` owns. It does so for a node variable, a local or a parameter whose
   address is not taken, in an expression statement, a declaration, a `return`, a
   `check`, the condition of an `if` and the first clause of a `for`.
-* *It closes one node back where the list is handed over*: at a call that needs it, at
-  a `return`, where a loop begins and at the end of each iteration. Closing a node needs
-  the whole node, a value in each of its members, and the list its `next` owns or a null
-  `next`. A function that has opened two nodes deep closes the deeper one itself, with
-  `+CERASTES_FOLD(cerastes_owns_block(m))+`
-  (xref:annotations.adoc#lists-fold-unfold[fold and unfold over a list]), before the list
-  is handed over; otherwise the hand-over is
-  xref:error-messages.adoc#_permission[`permission`].
+* *It closes the open nodes where the list is handed over*: at a call that needs it, at
+  a `return`, where a loop begins and at the end of each iteration, the deepest open node
+  first and the one handed over last. Closing a node needs the whole node, a value in each
+  of its members, and the list its `next` owns or a null `next`; what is missing is
+  reported for the node that lacks it
+  (xref:error-messages.adoc#_permission[`permission`], or
+  xref:error-messages.adoc#_uninitialized[`uninitialized`] for a value). An open node that
+  the one handed over does not reach stays open. cerastes goes as deep as the number of
+  nodes the function can have open, at most eight nodes of a list and four levels of a tree
+  (fewer where a node has more than two links); beyond that, close the deeper nodes yourself, with `+CERASTES_FOLD(cerastes_owns_block(m))+`
+  (xref:annotations.adoc#lists-fold-unfold[fold and unfold over a list]).
 * *A store into the owning member* takes a null pointer, the start of a block the
   function holds whole, or a list it holds (`+n->next = s->head+`); anything else is
   `permission` at the store.
@@ -2958,8 +2960,8 @@ each item may own a folder in turn. Every structure on such a cycle of owning me
 a _node_, and each of its owning members owns, as one piece, what the node it points to
 owns: _the nodes `+f->items+` owns_. Everything above holds for them as for a list:
 `cerastes_owns_block(f)` gives the folder and the nodes its `items` owns, `+f == NULL ||
-cerastes_owns_block(f)+` the nodes `f` owns, cerastes opens and closes one node at a
-time, and two functions that walk the folders by recursion, one calling the other
+cerastes_owns_block(f)+` the nodes `f` owns, cerastes opens the nodes and closes them
+again, and two functions that walk the folders by recursion, one calling the other
 (`folder_dispose` and `items_dispose`), each take the nodes their `requires` holds as
 their measure. A list of one structure may also be owned by a node of another
 (`+struct shelf { CERASTES_OWNING struct shelf *next; CERASTES_OWNING struct entry
@@ -3070,7 +3072,14 @@ stores the tree it gets back; `set_dispose` hands it to `tree_dispose` and frees
   (`null-dereference`), and through a variable assigned in the same statement (`+if ((m
   = n->next) != NULL && m->value > 0)+`). Each is `permission` (`invalid-free` at a
   `free`): copy the pointer into a local, split the statement, or write the `unfold`;
-* two nodes open at a hand-over, until a written `fold` closes the deeper one;
+* more nodes open at a hand-over than cerastes closes (above), until a written `fold`
+  closes the deeper ones;
+* a node read through a variable after a call took the list it is in and gave it back
+  (`+m = n->next; m->value = 1; nodes_check(n); v = m->value;+`): `permission` at the read,
+  since `m` is inside the list `n` owns again; and a use of such a pointer itself, in a test
+  (`+m == NULL+`), a copy or a plain pointer argument, also of the call that takes the list
+  (`+peek(n, m)+`): xref:error-messages.adoc#_lifetime[`lifetime`]. Take `+m = n->next+` once
+  more after the call;
 * a list or a tree beside an instance of a predicate of your own in one loop invariant
   (`permission`: cerastes cannot tell the two apart, as it can two lists or trees of
   its own, empty or not);

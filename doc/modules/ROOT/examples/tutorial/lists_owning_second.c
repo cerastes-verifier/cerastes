@@ -1,7 +1,7 @@
 // expect: verified
 // expect: native-ok
 // mode: c23, c++20
-// `stack_second` reads two nodes deep: the written `fold` closes the second node.
+// `stack_second` reads two nodes deep; cerastes closes both.
 // tag::source[]
 #include <cerastes.h>
 #include <stdlib.h>
@@ -63,7 +63,6 @@ int stack_second(struct stack *s)
     return 0;
   }
   int v = m->value;
-  CERASTES_FOLD(cerastes_owns_block(m));
   return v;
 }
 // end::second[]
