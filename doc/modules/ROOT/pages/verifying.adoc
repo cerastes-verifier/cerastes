@@ -1707,21 +1707,18 @@ A function may return the address of its `static` local (`static struct s v; ret
 knows that. A file that only declares the function does not: it reads the contract as a new object for each
 call, so after `a = where(); b = where();` it proves `a != b`, and that a write to `*a` leaves `*b` as it was.
 Both are false when the program runs. The file that defines `where` has the same gap in the other direction:
-in a function that owns what its parameter points to, it takes the parameter to be another object than the one
-`where` returns, although the other file may pass `where()` itself. Until cerastes compares the contracts of several
+in a function that owns what its parameter points to, it takes the parameter to be another object than its own `static` local, or than the one
+`where` returns, although the other file may pass `where()` itself, also where `where` promises no permission. Until cerastes compares the contracts of several
 files, call such a function from its own file only (declare it `static`), or make the variable a file-scope one that the
 contracts name.
 
 A function defined elsewhere that returns a pointer is trusted to return the address of an object of the type
 it declares. One that converts another object's address on the way, by a cast or through a `+void *+`
 (`+void *p = where(); return p;+`), breaks that trust without a word from the compilers. cerastes refuses such a
-function where it verifies its file. A `static` local that this file hands out with a permission (`cerastes_owns(*r)`, `cerastes_reads(*r)`, `cerastes_live(r)`)
-is not left to that trust: where the other function hands back a permission too, cerastes rejects the local unless it can list every address of the local that the result
-could be (xref:memory.adoc#static-locals-callbacks[Calls that may come back]). An address handed out without a permission gives the other file no right to the object, and
-that it takes none is trusted.
-
-*A known gap: a wrong program can be reported as verified* where a function defined elsewhere that hands back heap memory (`cerastes_owns_block(r)`, an `owning`
-result) returns the address of such a `static` local instead. It is trusted to return a block of its own. Declare the variable at file scope, where contracts can name it.
+function where it verifies its file. The address of a `static` local is not left to that trust. Where it can reach another file, with a permission or without one, and a function defined elsewhere that this file calls hands back a
+permission or heap memory, cerastes rejects the local unless it can list every address of the local that the result could be
+(xref:memory.adoc#static-locals-callbacks[Calls that may come back]). Still trusted, as for a file-scope variable: a function defined elsewhere writes an object only while its contract gives it the right. A
+`static const` array is not covered by this rejection.
 
 A function defined elsewhere with a `cerastes::ref_to_uninit` parameter is also
 trusted to leave an object that had a value with one

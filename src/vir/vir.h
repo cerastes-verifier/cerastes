@@ -1277,6 +1277,15 @@ struct Function
     // Decision 0050 item 3: the allocator of a heap view (an allocation, or a deallocation with `deallocates`).  `Platform` for every other function.
     // check_program accepts `Vlibc` only on a bodiless, trusted allocation or deallocation view.
     Allocator allocator {Allocator::Platform};
+    // Record 0076 item 19 (question 828): three marks that only the encoder sets, each false by default, which is the refusing side.
+    // `vlibc_routine`: a routine of the library, trusted by the encoder's own test (a trusted vlibc declaration or a typed view of the heap): it keeps no pointer it is given.
+    // `definition_runs`: the body (`body`, `pure_body`) converted here is the one a call runs; not so for a C `inline` function with external linkage, where another
+    // file's definition may run.  check_program refuses a mark that the shape of the function contradicts.
+    bool vlibc_routine {false};
+    bool definition_runs {false};
+    // `all_calls_here`: every call of the function is a `Call` in a body of this program (internal linkage, never converted to a function pointer), so its result is one more
+    // variable of `static_address_leaks`
+    bool all_calls_here {false};
 
     // A function with a statement body: lowered to a method and verified.  A `pure` function (record 0062) is neither verified nor trusted.
     bool verified() const
@@ -1842,9 +1851,35 @@ enum class StaticRefusal
     None,
     Block,      // (A): the local brings a block with its atom
     HidesBlock, // (B): its atom can cover an output atom of `f` under which `f` holds a block
-    Unclear // (C): an output atom of `f` is not one the cover lists exactly, so it could be the local's address unsaid
+    Unclear, // (C): an output atom of `f` is not one the cover lists exactly, so it could be the local's address unsaid
+    // Item 19 (question 824), after (A) to (C): the `ensures` of `f` holds a heap block that is tied neither to a parameter nor to a global
+    ResultBlock,
+    // Item 19 (question 828), a local whose address leaves only: `f` has an output atom
+    Output
 };
 StaticRefusal static_refused_on(const Function& f, const Global& s);
+// Item 19 (question 824): the first block site of the `ensures` of `f` whose root is neither a parameter nor a global (those two are the harmless roots; a root that
+// cannot be read is neither), or null.
+const Expr* static_unplaced_block(const Function& f);
+// Item 19 (question 828): where the address of a `static` local, of a part of it or of an element of it leaves this file without a permission
+struct AddressLeak
+{
+    const Function* in {nullptr}; // the function whose body lets it out (the local's own for an initial value)
+    SrcLoc loc;
+};
+// Every `static` local (a read-only one apart: it has no atom, record 0075 item 11 (b)) whose address leaves, over the bodies of the whole program.  Positive
+// identification: an address stays where its consumer is on the list of record 0076 item 19, and leaves at every other one.
+std::map<const Global*, AddressLeak> static_address_leaks(const Program& p);
+// The functions that the `Call` of some body calls, a dispatcher's body included (it calls every implementer of its type and the type's `fnptr_ext_<k>`): every way
+// into a function without a body is such a `Call`, a call through a pointer by way of the dispatcher's.
+std::set<const Function*> called_functions(const Program& p);
+// Item 19 (question 828): why the method without a body `f` refuses a `static` local `s` that `static_address_leaks` names, or None: (1) `Block`: `s` brings a block
+// and `f` carries its atom; (2) `Output`, `ResultBlock`: `f` hands back a permission or a heap block, whether or not it carries the atom, and `called` (it is in
+// `called_functions`: a function that no body calls gives this program nothing).  None where `s` is handed
+// out and `f` carries its atom (`static_refused_on` decides there) and for a function with a body, a `pure` function, a predicate, a lemma and a library routine.
+// `atom` receives the atom of (2).
+StaticRefusal static_leak_refused_on(const Function& f, const Global& s, bool carries, bool handed_out, bool called,
+                                     const Expr** atom);
 // (B) alone: the closure of an owning field, or a written `owns_block`, below an output `owns` atom of `f` that the implicit atom of `s` can cover.  Where the covering atom carries
 // such a block the lowering does not give it (record 0055 item 3, "Amended by S16"), which is sound only for a function whose body still holds it; the refusal does not ask who carries.
 bool static_can_hide_block(const Function& f, const Global& s);

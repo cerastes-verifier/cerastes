@@ -1773,14 +1773,20 @@ xref:error-messages.adoc#_permission[`permission`]. Declare `st` at file scope.
 Where a function of the file hands out the address of its `static` local (`return &s;` under
 `cerastes_owns(*r)`), other files may hold it. In a file that calls a function defined elsewhere, or that calls
 through a function pointer, such a local is not supported yet if it owns heap memory, or if one of
-those functions hands back a permission (`cerastes_owns(*r)`) on an object of another type than the local's own: that function may
+those functions hands back heap memory (`cerastes_owns_block(r)`, an `owning` result) or a permission (`cerastes_owns(*r)`) on an object of another type than the local's own: that function may
 have kept the address of the local, and through a `+void *+` it can return it as a pointer to any type, without a word from the
 compilers. The local is then rejected at its declaration
 (`cerastes-unsupported_declaration`). Two outputs are accepted, each on what the result itself points to (`cerastes_owns(*r)`, not `cerastes_owns(r->in)`): a pointer to the local's own type where the local is a single scalar or a structure
 with exactly one scalar member; and, for a structure whose members, those of nested structures included, all have one type and are no arrays, a pointer to that type
 (`+int *+` for a `static struct { int a; int b; }`, but not for a `static struct { char c; int k; }`). A `+struct point *+` beside a
-`static struct point { int x; int y; }` is rejected: the other function could return the address of `y`. Otherwise declare the variable at file scope. What is left open:
-xref:verifying.adoc#one-static-two-files[The single-unit assumption]. Another file that calls such a function twice does
+`static struct point { int x; int y; }` is rejected: the other function could return the address of `y`. Otherwise declare the variable at file scope.
+
+The address may also leave the file without a permission: `return &s;` under `r != NULL` alone, a store in a global or through a pointer, an argument of a function defined elsewhere. That function may still
+return it one day under a permission of its own. So a `static` local whose address leaves in such a way is rejected as well, with no exception for its type, where the file calls a function defined elsewhere, or through a function type, that
+hands back any permission or heap memory, and also where the local owns heap memory. Handing the address to a function of this file that only reads, writes or compares through it, or passes it on to another such function, does not count, and neither does a local pointer used in
+the same way (`init(&s);`, `+int *p = buf;+`).
+
+What is left open: xref:verifying.adoc#one-static-two-files[The single-unit assumption]. Another file that calls such a function twice does
 not know that it gets the same object twice, and can prove something false: a known gap
 (xref:verifying.adoc#one-static-two-files[The single-unit assumption]).
 

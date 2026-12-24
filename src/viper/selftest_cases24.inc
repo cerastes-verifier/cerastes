@@ -491,6 +491,9 @@ void define_owning_leaves()
                k.done(gt);
            }
            Function* f {k.fn("pick", k.ptr(k.st(S)))};
+           // `pick` is this unit's own and nothing else calls it, so returning `&s` lets nothing out (record 0076 item 19)
+           f->definition_runs = true;
+           f->all_calls_here = true;
            Global* s {k.prog.add_global("s", k.st(S), k.at(), f)};
            {
                GlobalLeaf l0;

@@ -10409,6 +10409,7 @@ private:
         if (lib != nullptr)
         {
             f->trusted_reason = lib->reason;
+            f->vlibc_routine = true;
         }
         else if (!has_body_here)
         {
@@ -14602,6 +14603,7 @@ private:
             return false;
         }
         f->pure_body = x;
+        f->definition_runs = definition_runs(r);
         return true;
     }
 
@@ -20620,7 +20622,7 @@ private:
             }
         }
         std::map<vir::Function*, std::set<int>> need; // by function, the ids of the statics (ordered by id)
-        // the statics that reach a method without a body, with the owner's routine and those methods
+        // the statics that reach a method without a body, with those methods
         std::map<int, OnWithoutBody> without_body;
         for (const auto& [owner, gs] : by_owner)
         {
@@ -20655,7 +20657,7 @@ private:
                     need[fi->second].insert(g->id);
                     if (contract_only(r))
                     {
-                        note_without_body(without_body, g->id, ro->second, fi->second);
+                        note_without_body(without_body, g->id, fi->second);
                     }
                 }
             }
@@ -20673,7 +20675,7 @@ private:
                         need[synth].insert(g->id);
                         if (synth->fn_ext != nullptr)
                         {
-                            note_without_body(without_body, g->id, ro->second, synth);
+                            note_without_body(without_body, g->id, synth);
                         }
                     }
                 }
@@ -20740,16 +20742,33 @@ private:
         refuse_handed_out_static(without_body);
     }
 
-    // The methods without a body that carry the atom of one `static` local, and the local's routine.
+    // The methods without a body that carry the atom of one `static` local.
     struct OnWithoutBody
     {
-        a_routine_ptr owner {nullptr};
         std::set<const vir::Function*> methods;
     };
-    static void note_without_body(std::map<int, OnWithoutBody>& on, int id, a_routine_ptr owner, const vir::Function* f)
+    static void note_without_body(std::map<int, OnWithoutBody>& on, int id, const vir::Function* f)
     {
-        on[id].owner = owner;
         on[id].methods.insert(f);
+    }
+
+    // Record 0076 item 19: the functions that only the bodies of this unit call: internal linkage and never converted to a pointer (no other name reaches one: `alias`,
+    // `used` and a file-scope `asm` are refused).  Set once every body and conversion has been met.
+    void mark_all_calls_here()
+    {
+        std::set<a_routine_ptr> converted;
+        for (const auto& [f, r] : fn_routines_)
+        {
+            converted.insert(r);
+        }
+        for (const auto& [r, f] : fns_)
+        {
+            if (f != nullptr && f->body != nullptr && r->source_corresp.name_linkage == nlk_internal &&
+                converted.count(r) == 0U)
+            {
+                f->all_calls_here = true;
+            }
+        }
     }
 
     // Record 0076 item 8 (questions 717 and 725): a method without a body carries the atom of a `static` local, and nothing proves what it does with the local but
@@ -20758,28 +20777,61 @@ private:
     // carries it and (A) it brings a block, (B) its atom can hide a block of the method's contract, or (C) the method has an output, of ANY type, that the cover does
     // not list exactly (item 19: through a `void *` the other file can return the local's address as a pointer to another type, or, under a listed type, another
     // address inside the local; questions 821 and 823; an output at a member place is never listed, since the cover compares the result with the local and not a
-    // member of the result with a member of the local: question 827).  The tests are `check_program`'s
+    // member of the result with a member of the local: question 827), and, after these, where its `ensures` gives a heap block tied to no parameter and no global
+    // (question 824).  Item 19 also refuses a local whose address leaves this file without a permission (question 828), beside a method without a body that carries
+    // its atom where the local brings a block, or beside any method without a body that hands back a permission or a heap block.  The tests are `check_program`'s
     // own and the lowering's (vir.h).  One report per local; the method named is the first in the order they were made.
     void refuse_handed_out_static(const std::map<int, OnWithoutBody>& on)
     {
-        for (const auto& [id, at] : on)
+        mark_all_calls_here();
+        const std::map<const vir::Global*, vir::AddressLeak> leaks {vir::static_address_leaks(prog_)};
+        const std::set<const vir::Function*> called {vir::called_functions(prog_)};
+        for (const vir::Global& gl : prog_.globals())
         {
-            const vir::Global* g {&prog_.globals()[static_cast<size_t>(id)]};
-            const vir::Function* hand {vir::static_handed_out(prog_, *g)};
-            if (hand == nullptr)
+            const vir::Global* g {&gl};
+            if (g->owner == nullptr)
             {
                 continue;
             }
+            const auto at {on.find(g->id)};
+            const std::set<const vir::Function*>* carriers {at != on.end() ? &at->second.methods : nullptr};
+            const vir::Function* hand {vir::static_handed_out(prog_, *g)};
             const vir::Function* method {nullptr};
             vir::StaticRefusal refusal {vir::StaticRefusal::None};
-            for (const vir::Function& f : prog_.functions())
+            // (A) to (C) first and question 824's test after them, so that a program refused for (A) to (C) keeps its report
+            for (const bool blocks : {false, true})
             {
-                if (at.methods.count(&f) != 0U)
+                if (hand == nullptr || carriers == nullptr || method != nullptr)
                 {
+                    break;
+                }
+                for (const vir::Function& f : prog_.functions())
+                {
+                    if (carriers->count(&f) == 0U)
+                    {
+                        continue;
+                    }
                     refusal = vir::static_refused_on(f, *g);
+                    if (refusal != vir::StaticRefusal::None && (blocks || refusal != vir::StaticRefusal::ResultBlock))
+                    {
+                        method = &f;
+                        break;
+                    }
+                }
+            }
+            // question 828: the address leaves without a permission
+            const vir::AddressLeak* leak {nullptr};
+            const vir::Expr* gives {nullptr};
+            if (const auto it {leaks.find(g)}; method == nullptr && it != leaks.end())
+            {
+                for (const vir::Function& f : prog_.functions())
+                {
+                    refusal = vir::static_leak_refused_on(f, *g, carriers != nullptr && carriers->count(&f) != 0U,
+                                                          hand != nullptr, called.count(&f) != 0U, &gives);
                     if (refusal != vir::StaticRefusal::None)
                     {
                         method = &f;
+                        leak = &it->second;
                         break;
                     }
                 }
@@ -20789,76 +20841,137 @@ private:
                 continue;
             }
             a_variable_ptr v {nullptr};
-            for (const auto& [var, gl] : gmap_)
+            for (const auto& [var, gv] : gmap_)
             {
-                if (gl == g)
+                if (gv == g)
                 {
                     v = var;
                 }
             }
-            if (v == nullptr || v->source_corresp.name == nullptr)
+            a_routine_ptr owner {nullptr};
+            for (const auto& [r, f] : fns_)
             {
-                internal_error("a `static` local without its variable (record 0076 item 8)");
+                if (f == g->owner)
+                {
+                    owner = r;
+                }
+            }
+            if (v == nullptr || v->source_corresp.name == nullptr || owner == nullptr)
+            {
+                internal_error("a `static` local without its variable or its function (record 0076 item 8)");
                 continue;
             }
-            std::string why {
-                std::string {"the `static` local `"} + v->source_corresp.name + "`, whose address `" + hand->c_name +
-                "` may hand out (one of its outputs may be the local or a part of it) and which a function "
-                "without a body may change, "};
+            std::string why {std::string {"the `static` local `"} + v->source_corresp.name + "`, "};
             // the item of record 0076 that the message cites
             const char* item {"8"};
-            if (refusal == vir::StaticRefusal::Block)
+            // the block that a `static` local brings, and what a method hands over under an atom
+            const std::string brings {g->owning ? "`owning`" : "an `owning` member"};
+            const auto gives_what = [](const vir::Expr& atom)
             {
-                why += std::string {"owns heap memory ("} + (g->owning ? "`owning`" : "an `owning` member") +
-                       "): whoever has the address may change what it owns, and no contract can say what it owns "
-                       "afterwards";
-            }
-            else if (refusal == vir::StaticRefusal::HidesBlock)
+                const char* kind {atom.atom == vir::AtomKind::Reads  ? "reads"
+                                  : atom.atom == vir::AtomKind::Live ? "live"
+                                                                     : "owns"};
+                return std::string {"`"} + kind + "` of type `" + vir::atom_pointee(atom).view_name();
+            };
+            if (leak != nullptr)
             {
-                why += "and the contract of `" + method->c_name +
-                       "` hands over a heap block under an output that may be the local: cerastes cannot tell who "
-                       "holds that block";
+                item = "19";
+                if (leak->in == nullptr)
+                {
+                    internal_error("an address that leaves in no function (record 0076 item 19)");
+                    continue;
+                }
+                why += "whose address may leave this file (`" + leak->in->c_name + "`, line " +
+                       std::to_string(leak->loc.line) + ") without a permission, ";
+                if (refusal == vir::StaticRefusal::Block)
+                {
+                    why += "owns heap memory (" + brings + "), and `" + method->c_name +
+                           "`, a function without a body, may change it: whoever kept the address may change what it "
+                           "owns, and no contract can say what it owns afterwards";
+                }
+                else if (refusal == vir::StaticRefusal::Output && gives != nullptr && gives->a != nullptr &&
+                         gives->a->type.pointee != nullptr)
+                {
+                    why += "and the `ensures` of `" + method->c_name + "` gives " + gives_what(*gives) +
+                           "`: a function defined elsewhere that kept the address can return it there";
+                }
+                else if (refusal == vir::StaticRefusal::ResultBlock)
+                {
+                    why += "and the `ensures` of `" + method->c_name +
+                           "` gives a heap block on or behind its result: a function defined elsewhere can return the "
+                           "local's address there, and the block would be the local";
+                }
+                else
+                {
+                    internal_error("an address that leaves beside a method with nothing to hand back (record 0076 "
+                                   "item 19)");
+                    continue;
+                }
             }
             else
             {
-                const Expr* out {vir::static_unclear_output(*method, *g)};
-                if (out == nullptr || out->a == nullptr || out->a->type.pointee == nullptr)
+                why += "whose address `" + hand->c_name +
+                       "` may hand out (one of its outputs may be the local or a part of it) and which a function "
+                       "without a body may change, ";
+                if (refusal == vir::StaticRefusal::Block)
                 {
-                    internal_error("an unclear output atom without its place (record 0076 item 8)");
-                    continue;
+                    why += "owns heap memory (" + brings +
+                           "): whoever has the address may change what it owns, and no contract can say what it owns "
+                           "afterwards";
                 }
-                const char* kind {out->atom == vir::AtomKind::Reads  ? "reads"
-                                  : out->atom == vir::AtomKind::Live ? "live"
-                                                                     : "owns"};
-                why += "and the `ensures` of `" + method->c_name + "` gives `" + kind + "` of type `" +
-                       vir::atom_pointee(*out).view_name();
-                if (vir::static_output_address_unlisted(*method, *g))
+                else if (refusal == vir::StaticRefusal::HidesBlock)
                 {
-                    // Questions 821 and 823: a listed type, but the local has an address that the cover does not list under it
-                    why += "`: what it hands back may be another address inside the local, taken through a `void *`, "
-                           "which no condition of this version says";
-                    item = "19";
+                    why += "and the contract of `" + method->c_name +
+                           "` hands over a heap block under an output that may be the local: cerastes cannot tell who "
+                           "holds that block";
                 }
-                else if (vir::static_output_type_differs(*out, *g))
+                else if (refusal == vir::StaticRefusal::ResultBlock)
                 {
-                    // Item 19: no part of the local has this type, so only a `void *` of the other file could make it the local
-                    why += "`: what it hands back may be the local's address, taken through a `void *` as a pointer "
-                           "to another type, which no condition of this version says";
+                    why +=
+                        "and the `ensures` of `" + method->c_name +
+                        "` gives a heap block on or behind its result: what it hands back may be the local, which no "
+                        "condition of this version says";
                     item = "19";
                 }
                 else
                 {
-                    why += "` that may be the local or a part of it, which no condition of this version says";
-                    // question 827: an output at a member place (a member step under no load) is item 19's refusal
-                    const vir::PlaceKey place {vir::atom_place(*out)};
-                    if (place.via.empty() && !place.path.empty())
+                    const Expr* out {vir::static_unclear_output(*method, *g)};
+                    if (out == nullptr || out->a == nullptr || out->a->type.pointee == nullptr)
                     {
+                        internal_error("an unclear output atom without its place (record 0076 item 8)");
+                        continue;
+                    }
+                    why += "and the `ensures` of `" + method->c_name + "` gives " + gives_what(*out);
+                    if (vir::static_output_address_unlisted(*method, *g))
+                    {
+                        // Questions 821 and 823: a listed type, but the local has an address that the cover does not list under it
+                        why +=
+                            "`: what it hands back may be another address inside the local, taken through a `void *`, "
+                            "which no condition of this version says";
                         item = "19";
+                    }
+                    else if (vir::static_output_type_differs(*out, *g))
+                    {
+                        // Item 19: no part of the local has this type, so only a `void *` of the other file could make it the local
+                        why +=
+                            "`: what it hands back may be the local's address, taken through a `void *` as a pointer "
+                            "to another type, which no condition of this version says";
+                        item = "19";
+                    }
+                    else
+                    {
+                        why += "` that may be the local or a part of it, which no condition of this version says";
+                        // question 827: an output at a member place (a member step under no load) is item 19's refusal
+                        const vir::PlaceKey place {vir::atom_place(*out)};
+                        if (place.via.empty() && !place.path.empty())
+                        {
+                            item = "19";
+                        }
                     }
                 }
             }
             cx_ = Ctx();
-            cx_.routine = at.owner;
+            cx_.routine = owner;
             reject(Diag::unsupported_declaration, v->source_corresp.decl_position,
                    why + " (declare it at file scope, where a contract names it: M8, record 0076 item " + item + ")");
         }
@@ -36249,6 +36362,7 @@ private:
         const vir::Type pty {prog_.pointer_to(pointee)};
         vir::Function* f {prog_.add_function(rname(r), sh.allocation ? pty : vir::Type::void_type(), l, l)};
         f->allocator = sh.allocator;
+        f->vlibc_routine = true;
         const std::string element_bytes {
             std::to_string(static_cast<unsigned long long>(size_of_type(skip_typerefs(edg_pointee))))};
         f->trusted_reason =
@@ -45904,6 +46018,7 @@ private:
                    "a compound literal's object that no block declared (decision 0044 item 7)");
         }
         f->body = b_.block(std::move(out), loc_of(r->source_corresp.decl_position), f->end_loc);
+        f->definition_runs = definition_runs(r);
         settle_predicate_loops_of(f); // record 0070 item 11, R1
         // Only a complete function body can be judged: after a rejection a label or a declaration may be missing.
         if (reported_count() == reported_before)

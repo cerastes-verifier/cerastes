@@ -17,6 +17,7 @@ Function* heap_alloc_view(Kit& k, const char* name, Type pointee, bool zeroed, A
     const Type pt {k.ptr(pointee)};
     Function* f {k.fn(name, pt)};
     f->allocator = al; // decision 0050 item 3: a `vlibc_` view's token has the value false
+    f->vlibc_routine = true;
     k.trusted(f, std::string("vlibc: ") + name + " returns NULL or one new block; typed view: one " + pointee.str() +
                      ", decision 0047");
     const Expr* is_null {k.eq(k.R(f), k.nul(pt))};
@@ -66,6 +67,7 @@ Function* heap_alloc_counted_view(Kit& k, const char* name, Type pointee, bool r
             " returns NULL or the start of a new allocation of size bytes, its contents indeterminate (C23 7.24.3.6); typed view: an array of `" +
             pointee.str() + "` of n elements, record 0065 item 16");
     f->result_init = InitMarker::RefToUninit;
+    f->vlibc_routine = true;
     const Expr* n {k.b.text(k.F(f, 0), "n")};
     if (requires_n)
     {
@@ -82,6 +84,7 @@ Function* heap_free_view(Kit& k, Type pointee, Allocator al = Allocator::Platfor
     const Type pt {k.ptr(pointee)};
     Function* f {k.fn(al == Allocator::Vlibc ? "vlibc_free" : "free", k.vd, {{"ptr", pt}})};
     f->allocator = al;
+    f->vlibc_routine = true;
     f->params[0U].init = InitMarker::RefToUninit;
     k.trusted(f, std::string("vlibc: ") + f->c_name + " ends the allocation" +
                      (al == Allocator::Vlibc ? " in vlibc's heap" : "") + "; typed view: one " + pointee.str() +

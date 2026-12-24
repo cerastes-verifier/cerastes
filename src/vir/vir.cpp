@@ -4788,7 +4788,407 @@ StaticRefusal static_refused_on(const Function& f, const Global& s)
     {
         return StaticRefusal::HidesBlock;
     }
-    return static_unclear_output(f, s) != nullptr ? StaticRefusal::Unclear : StaticRefusal::None;
+    if (static_unclear_output(f, s) != nullptr)
+    {
+        return StaticRefusal::Unclear;
+    }
+    return static_unplaced_block(f) != nullptr ? StaticRefusal::ResultBlock : StaticRefusal::None;
+}
+
+const Expr* static_unplaced_block(const Function& f)
+{
+    for (const AtomSite& b : contract_block_atoms(f))
+    {
+        if (!b.in_ensures)
+        {
+            continue;
+        }
+        // Record 0076 item 19 (question 824): the harmless roots, named: a parameter, or a global (a `static` local's block on a method is the encoder's, and rule (A)
+        // or `static_leak_refused_on` refuses that local where its address can be elsewhere)
+        const int root {atom_place(*b.atom).root};
+        if ((root >= 0 && root < kGlobalSiteBase) || is_global_site_key(root))
+        {
+            continue;
+        }
+        return b.atom;
+    }
+    return nullptr;
+}
+
+namespace {
+
+// Record 0076 item 19 (question 828): one walk over the bodies of the program for every `static` local at once.  A SOURCE is what may hold such an address: the local
+// itself (its `GlobalAddr`), a pointer variable or the result of a function (`keeps_result`).  `walk` returns the source whose address the value of an expression may be, and gives each consumer on the way to
+// `leave` (the address is out) or to `flow` (a variable keeps it).  Every node that is not named lets every address among its operands out.  Annotations and ghost code
+// are erased and are not walked.
+class AddressFlow
+{
+public:
+    std::map<const Global*, AddressLeak> run(const Program& p)
+    {
+        for (const Function& f : p.functions())
+        {
+            // the dispatcher only passes its arguments on, and it is no function with a body (`keeper`); a lemma is erased
+            if (f.body != nullptr && f.fn_dispatch == nullptr && !f.lemma)
+            {
+                in_ = &f;
+                stmt(f.body);
+            }
+        }
+        // the initial value of a global is a store in memory (unreachable today: record 0041 item 2)
+        for (const Global& g : p.globals())
+        {
+            in_ = g.owner;
+            initial(g.target, g.init, g.loc);
+            initial_leaves(g.leaves, g.loc);
+            initial_leaves(g.elems, g.loc);
+        }
+        // the least fixpoint: a variable lets the address out if some use of it does, or if a variable that takes its value does
+        for (size_t i {0U}; i < out_.size(); ++i)
+        {
+            const AddressLeak leak {leaks_.at(out_[i])};
+            const auto from {into_.find(out_[i])};
+            if (from == into_.end())
+            {
+                continue;
+            }
+            for (const Source s : from->second)
+            {
+                if (leaks_.emplace(s, leak).second)
+                {
+                    out_.push_back(s);
+                }
+            }
+        }
+        std::map<const Global*, AddressLeak> result;
+        for (const Global& g : p.globals())
+        {
+            if (const auto it {leaks_.find(&g)}; g.owner != nullptr && !g.read_only && it != leaks_.end())
+            {
+                result.emplace(&g, it->second);
+            }
+        }
+        return result;
+    }
+
+private:
+    using Source = const void*;
+
+    void leave(Source s, const SrcLoc& at)
+    {
+        if (s != nullptr && leaks_.emplace(s, AddressLeak {in_, at}).second)
+        {
+            out_.push_back(s);
+        }
+    }
+
+    // The third point of the list (question 831): the variable that keeps an address it is given, or null.  Without that point this returns null.
+    static const Var* keeper(const Var* v)
+    {
+        return v != nullptr && v->type.is_ptr() && !v->address_taken && !v->ghost ? v : nullptr;
+    }
+
+    // The fourth point of the list: whether the result of `f`, a function that only bodies of this program call, is one more variable, which keeps an address that `f`
+    // returns.  Without that point this returns false.
+    static bool keeps_result(const Function* f)
+    {
+        return f != nullptr && f->all_calls_here && f->definition_runs && f->body != nullptr &&
+               f->fn_dispatch == nullptr && f->ret.is_ptr();
+    }
+
+    void flow(Source s, const Var* v, const SrcLoc& at)
+    {
+        if (s == nullptr)
+        {
+            return;
+        }
+        if (const Var* k {keeper(v)})
+        {
+            into_[k].push_back(s);
+            return;
+        }
+        leave(s, at);
+    }
+
+    void out(const Expr* e)
+    {
+        if (e != nullptr)
+        {
+            leave(walk(e), e->loc);
+        }
+    }
+
+    static bool comparison(const Expr& e)
+    {
+        return (e.bop == BinaryOp::Eq || e.bop == BinaryOp::Ne || e.bop == BinaryOp::Lt || e.bop == BinaryOp::Le ||
+                e.bop == BinaryOp::Gt || e.bop == BinaryOp::Ge) &&
+               e.a != nullptr && e.a->type.is_ptr();
+    }
+
+    // A result that cannot be an address: none, a `bool` or an integer that is no function pointer
+    static bool no_pointer(const Type& t)
+    {
+        return t.is_void() || t.is_bool() || (t.is_int() && t.int_type != nullptr && !t.int_type->is_fn);
+    }
+
+    // `whole`: the call is a whole expression statement, so its result is not used
+    void call(const Expr& e, bool whole)
+    {
+        const Function* f {e.callee};
+        for (size_t i {0U}; i < e.args.size(); ++i)
+        {
+            const Source s {walk(e.args[i])};
+            if (s == nullptr)
+            {
+                continue;
+            }
+            // item 8: a routine of the library keeps nothing, and it can hand back only what it was given, in its result
+            if (f != nullptr && f->vlibc_routine && (whole || no_pointer(f->ret)))
+            {
+                continue;
+            }
+            if (f != nullptr && f->pure && f->definition_runs && !f->ret.is_void() && no_pointer(f->ret))
+            {
+                continue;
+            }
+            if (f != nullptr && f->body != nullptr && f->definition_runs && f->fn_dispatch == nullptr &&
+                i < f->params.size())
+            {
+                flow(s, f->param_var(static_cast<int>(i)), e.args[i]->loc);
+                continue;
+            }
+            leave(s, e.args[i]->loc);
+        }
+    }
+
+    // `whole`: `e` is a whole expression statement
+    Source walk(const Expr* e, bool whole = false)
+    {
+        if (e == nullptr)
+        {
+            return nullptr;
+        }
+        switch (e->kind)
+        {
+            case Expr::Kind::GlobalAddr:
+                return e->global != nullptr && e->global->owner != nullptr ? e->global : nullptr;
+            case Expr::Kind::Local:
+                return e->var != nullptr && e->var->type.is_ptr() ? e->var : nullptr;
+            case Expr::Kind::AddrOf:
+                // a variable whose address is taken keeps nothing
+                leave(e->var, e->loc);
+                return nullptr;
+            case Expr::Kind::MemberAddr:
+            case Expr::Kind::ReportAt:
+                return walk(e->a, whole);
+            case Expr::Kind::ElemAddr:
+            {
+                const Source base {walk(e->a)};
+                out(e->b);
+                return base;
+            }
+            case Expr::Kind::Deref:
+            // a pointer as a condition is compared with null (decision 0032 item 7)
+            case Expr::Kind::ToBool:
+                // the operand of a read, or of a comparison, is used in place
+                walk(e->a);
+                return nullptr;
+            case Expr::Kind::Atom:
+                walk(e->a);
+                out(e->b);
+                out(e->c);
+                return nullptr;
+            case Expr::Kind::PtrDiff:
+                // the difference of two pointers is an integer: both operands are used in place
+                walk(e->a);
+                walk(e->b);
+                return nullptr;
+            case Expr::Kind::Binary:
+                if (comparison(*e))
+                {
+                    walk(e->a);
+                    walk(e->b);
+                }
+                else
+                {
+                    out(e->a);
+                    out(e->b);
+                }
+                return nullptr;
+            case Expr::Kind::Comma:
+                // the left value is discarded; the right one is the value
+                walk(e->a);
+                return walk(e->b);
+            case Expr::Kind::AssignE:
+            {
+                // `v = a` keeps `a`, and its value is the address again: the new one, or `b`, the old one (`v++`)
+                const Source value {walk(e->a)};
+                flow(value, e->var, e->loc);
+                if (e->yields_old)
+                {
+                    return walk(e->b);
+                }
+                out(e->b);
+                return value;
+            }
+            case Expr::Kind::StoreE:
+                // the target of a write is in place; the stored value is in memory
+                walk(e->c);
+                out(e->a);
+                out(e->b);
+                return nullptr;
+            case Expr::Kind::Call:
+            case Expr::Kind::Apply:
+                call(*e, whole);
+                // the value of the call is what `f` returned, and its own consumer is asked
+                return keeps_result(e->callee) ? e->callee : nullptr;
+            default:
+                out(e->a);
+                out(e->b);
+                out(e->c);
+                for (const Expr* x : e->args)
+                {
+                    out(x);
+                }
+                return nullptr;
+        }
+    }
+
+    void stmt(const Stmt* s)
+    {
+        if (s == nullptr)
+        {
+            return;
+        }
+        switch (s->kind)
+        {
+            case Stmt::Kind::Decl:
+            case Stmt::Kind::Assign:
+                if (s->expr != nullptr)
+                {
+                    flow(walk(s->expr), s->var, s->expr->loc);
+                }
+                break;
+            case Stmt::Kind::Store:
+                walk(s->addr);
+                out(s->expr);
+                break;
+            case Stmt::Kind::ArrayZero:
+                walk(s->addr);
+                break;
+            case Stmt::Kind::ArrayCopy:
+                walk(s->addr);
+                walk(s->expr);
+                break;
+            case Stmt::Kind::ExprStmt:
+                // a discarded value goes nowhere
+                walk(s->expr, true);
+                break;
+            case Stmt::Kind::Check:
+                // C's `assert` is code unless `NDEBUG` is defined; a `check` is erased
+                if (s->from_assert)
+                {
+                    out(s->expr);
+                }
+                break;
+            case Stmt::Kind::If:
+            case Stmt::Kind::While:
+            case Stmt::Kind::Switch:
+            case Stmt::Kind::Case:
+                out(s->expr);
+                break;
+            case Stmt::Kind::Return:
+                if (keeps_result(in_))
+                {
+                    if (const Source value {walk(s->expr)}; value != nullptr)
+                    {
+                        into_[in_].push_back(value);
+                    }
+                }
+                else
+                {
+                    out(s->expr);
+                }
+                break;
+            case Stmt::Kind::Block:
+            case Stmt::Kind::Break:
+            case Stmt::Kind::Continue:
+            case Stmt::Kind::Goto:
+            case Stmt::Kind::Label:
+            case Stmt::Kind::Fold:
+            case Stmt::Kind::Unfold:
+            case Stmt::Kind::GhostDecl:
+            case Stmt::Kind::GhostAssign:
+            case Stmt::Kind::GhostCall:
+                break;
+        }
+        stmt(s->then_body);
+        stmt(s->else_body);
+        stmt(s->body);
+        stmt(s->step);
+        for (const Stmt* x : s->stmts)
+        {
+            stmt(x);
+        }
+    }
+
+    void initial(const Global* target, const Expr* init, const SrcLoc& at)
+    {
+        if (target != nullptr && target->owner != nullptr)
+        {
+            leave(target, at);
+        }
+        out(init);
+    }
+
+    void initial_leaves(const std::vector<GlobalLeaf>& leaves, const SrcLoc& at)
+    {
+        for (const GlobalLeaf& l : leaves)
+        {
+            initial(l.target, l.init, at);
+            initial_leaves(l.elems, at);
+            initial_leaves(l.leaves, at);
+        }
+    }
+
+    const Function* in_ {nullptr};
+    std::map<Source, AddressLeak> leaks_;        // the sources whose address is out
+    std::vector<Source> out_;                    // the same, in the order found: the reports are the same every run
+    std::map<Source, std::vector<Source>> into_; // for a variable, the sources that flow into it
+};
+
+} // namespace
+
+std::map<const Global*, AddressLeak> static_address_leaks(const Program& p)
+{
+    return AddressFlow {}.run(p);
+}
+
+StaticRefusal static_leak_refused_on(const Function& f, const Global& s, bool carries, bool handed_out, bool called,
+                                     const Expr** atom)
+{
+    *atom = nullptr;
+    // only a method without a body hands back something that no body proves; where `s` is handed out and `f` carries its atom, the cover is there
+    if (f.body != nullptr || f.pure || f.predicate || f.lemma || f.vlibc_routine || (handed_out && carries))
+    {
+        return StaticRefusal::None;
+    }
+    if (carries && static_brings_block(s))
+    {
+        return StaticRefusal::Block;
+    }
+    // case (2): a method that no body calls gives this program nothing
+    if (!called)
+    {
+        return StaticRefusal::None;
+    }
+    if (const std::vector<AtomSite> outputs {output_sites(f)}; !outputs.empty())
+    {
+        *atom = outputs.front().atom;
+        return StaticRefusal::Output;
+    }
+    *atom = static_unplaced_block(f);
+    return *atom != nullptr ? StaticRefusal::ResultBlock : StaticRefusal::None;
 }
 
 // The functions a statement or expression calls (every Call node, dead code included: Silicon's call graph has an edge for every
@@ -4842,6 +5242,16 @@ void calls_in_stmt(const Stmt* s, std::vector<const Function*>& out, bool skip_n
     {
         calls_in_stmt(c, out, skip_nested, false);
     }
+}
+
+std::set<const Function*> called_functions(const Program& p)
+{
+    std::vector<const Function*> callees;
+    for (const Function& f : p.functions())
+    {
+        calls_in_stmt(f.body, callees, false, true);
+    }
+    return {callees.begin(), callees.end()};
 }
 
 void literals_in_expr(const Expr* e, std::vector<int>& out)

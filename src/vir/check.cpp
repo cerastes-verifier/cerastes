@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <functional>
 #include <map>
+#include <optional>
 #include <set>
 #include <vector>
 #include <string>
@@ -5753,6 +5754,7 @@ private:
             }
         }
         atoms(f);
+        marks(f);
         bodiless_statics(f);
         if (f.body == nullptr && !f.trusted_reason.empty() && !f.pure && !f.predicate && !f.lemma)
         {
@@ -6119,6 +6121,41 @@ private:
         }
     }
 
+    // Record 0076 item 19 (question 828): the encoder's marks against the shape of the function.  None of them can be shown right from the VIR (the file a routine is
+    // declared in, the linkage of a function), so each is false unless the encoder sets it.
+    void marks(const Function& f)
+    {
+        if (f.vlibc_routine && (f.body != nullptr || f.pure || f.predicate || f.lemma || f.fn_dispatch != nullptr ||
+                                f.fn_ext != nullptr || f.trusted_reason.empty()))
+        {
+            err(f.loc,
+                "'" + f.c_name +
+                    "' is marked as a routine of the library, which has a trusted contract and no body (record 0076 item 19)");
+        }
+        if (f.all_calls_here && (f.body == nullptr || f.fn_dispatch != nullptr || f.fn_ext != nullptr ||
+                                 std::any_of(prog_.fn_types().begin(), prog_.fn_types().end(),
+                                             [&](const FnType& k)
+                                             {
+                                                 return std::any_of(k.implementers.begin(), k.implementers.end(),
+                                                                    [&](const FnType::Implementer& i)
+                                                                    {
+                                                                        return i.f == &f;
+                                                                    });
+                                             })))
+        {
+            err(f.loc,
+                "'" + f.c_name +
+                    "' is marked as called only by the bodies of this unit, and it has no body or is converted to a function pointer (record 0076 item 19)");
+        }
+        if (f.definition_runs &&
+            ((f.body == nullptr && f.pure_body == nullptr) || f.fn_dispatch != nullptr || f.fn_ext != nullptr))
+        {
+            err(f.loc,
+                "'" + f.c_name +
+                    "' is marked as running the definition converted here, and it has none of its own (record 0076 item 19)");
+        }
+    }
+
     // Record 0076 item 8: the `static` locals a function without a body counts as reaching (a declared-only function, `fnptr_ext_<k>`, a heap view or a library routine
     // never).  Its implicit atoms of storage are those of whole `static` locals (the shapes `Builder::global_atom` writes), one set, the same in `requires` and `ensures`
     // (a `noreturn` function has the `requires` alone, `atoms`), and a block site of such a local stands in the clause the encoder writes after an implicit atom and in no
@@ -6204,6 +6241,10 @@ private:
                     why =
                         "is handed out, and an output atom of its contract could give an address inside the local (also as a pointer of another type) where no cover lists it";
                     break;
+                case StaticRefusal::ResultBlock:
+                    why = "is handed out, and its contract gives a heap block that could be the local";
+                    break;
+                case StaticRefusal::Output:
                 case StaticRefusal::None:
                     break;
             }
@@ -6211,6 +6252,31 @@ private:
             {
                 err(c->loc, "the implicit atom of the `static` local '" + g->c_name + "' on '" + f.c_name +
                                 "', a function without a body, " + why + " (record 0076 item 8)");
+            }
+        }
+        // item 19 (question 828): a `static` local whose address leaves, beside a method without a body, with or without its atom
+        if (!leaks_)
+        {
+            leaks_ = static_address_leaks(prog_);
+            called_ = called_functions(prog_);
+        }
+        for (const Global& g : prog_.globals())
+        {
+            if (leaks_->count(&g) == 0U)
+            {
+                continue;
+            }
+            const bool carries {std::any_of(req.begin(), req.end(),
+                                            [&](const Clause* c)
+                                            {
+                                                return FnRules::implicit_atom_of(*c) == &g;
+                                            })};
+            const Expr* atom {nullptr};
+            if (static_leak_refused_on(f, g, carries, handed_out(g), called_.count(&f) != 0U, &atom) !=
+                StaticRefusal::None)
+            {
+                err(f.loc, "the address of the `static` local '" + g.c_name + "' leaves this file and '" + f.c_name +
+                               "', a function without a body, may hand it back (record 0076 item 19)");
             }
         }
     }
@@ -13664,6 +13730,9 @@ private:
     const Function* fn_ {nullptr};
     // record 0076 item 8: whether a `static` local is handed out (`handed_out`)
     std::map<const Global*, bool> handed_out_;
+    // record 0076 item 19 (question 828): `static_address_leaks` and `called_functions`, once
+    std::optional<std::map<const Global*, AddressLeak>> leaks_;
+    std::set<const Function*> called_;
     std::set<int> declared_;
     // the AssignE, StoreE, Comma and Call nodes met in the current function (each may be reachable once)
     std::set<const Expr*> seen_effects_;
