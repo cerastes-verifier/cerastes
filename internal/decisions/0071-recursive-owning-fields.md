@@ -169,7 +169,7 @@ table at the end maps each outcome to the branch taken.
     (the encoder) is not taught the converted spelling: its only caller is a getter's measure, and a getter over a list
     is refused at its contract (item 3); a written list measure is checked against what the invariant's conversion
     built.
-11. **A predicate loop beside `requires` sites** (amends 0070 item 11; questions 555 and 561). A predicate loop,
+11. **A predicate loop beside `requires` sites** (amends 0070 item 11; questions 555 and 561; amended by record 0076 item 23: beside `cerastes_owns(*n) && P(*n)` too). A predicate loop,
     over a list or a user's predicate, may stand in a function whose `requires` atoms are all block sites over
     pointer parameters whose closures hold nothing but list instances. Nothing of them is carried: the loop uses no
     pointer variable but its holders, so the sites stay in the frame, as a block that an `unfold` gave does today

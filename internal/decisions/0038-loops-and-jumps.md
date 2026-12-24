@@ -70,7 +70,7 @@ S28 (Silicon's loops with permissions, frames at out-edges, scope exits at jumps
    - **`do … while (0)`** stays straight-line code (0014 item 5): its invariants are asserted once like a `check`, in
      code mode (0032 item 4), and atoms there are rejected (item 10).
 
-3. **The automatic invariant** (owner: "every place held").
+3. **The automatic invariant** (owner: "every place held"; amended by record 0076 item 23: a predicate loop does not carry a list's cell that it does not name).
    - **When.** A loop **touches memory** when its condition, body, step, invariants or measure hold a pointer-typed
      node, a cell, `&`, `*` or a store; and also when the function holds a place (item 3's places are not empty) and
      the loop's body holds a `return` or a `goto` to a label outside the loop (S28 F3, audit B4: their scope exits and

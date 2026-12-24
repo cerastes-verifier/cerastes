@@ -136,7 +136,7 @@ over the walking pointer in a loop invariant.
     `cerastes_old_value(stack_count(s)) - i`) knows the value only through the getter's `ensures`, as a method knows
     a `pf_` function's (0062 item 6; S57 (d), D1): without a bound there it is a false alarm, never a proof; the
     ports' getters state `0 <= r && r <= INT_MAX`, which Silicon proves from the value clause.
-11. **A predicate loop** (amends 0038 item 3, 0047 items 7 and 10, 0069 items 6 and 7) is a loop whose invariant
+11. **A predicate loop** (amends 0038 item 3, 0047 items 7 and 10, 0069 items 6 and 7; amended by record 0076 item 23: a list held by reference, over `&x` or `*n`, may be one of its instances) is a loop whose invariant
     holds an instance, or that holds a `fold` or an `unfold` anywhere inside it (condition, body, step, nested loops).
     In it:
     - each pointer variable that 0047 item 10 would give a heap place (as `loop_places` decides today: used
