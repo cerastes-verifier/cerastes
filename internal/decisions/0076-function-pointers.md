@@ -551,7 +551,31 @@ Filed before each part's code (invariant 6), from the plan's §2 (`.claude/plans
 
 **Tables of sessions 6 to 8**
 
-- **S0** (item 19) and **A0** (item 20): filled in before each part's code.
+- **S0** (item 19; `internal/pending/m4.7/s6/edg-backend-report-1.md`, with the probes): the kinds of output of a function without a body; `fnptr_ext_<k>` carries the type's contract, so it has the same rows, and its refusal covers the dispatcher.
+
+| Kind of output | In `output_sites` | Before item 19 | Under item 19 |
+|---|---|---|---|
+| the result, `owns(*r)` or `reads(*r)`, a type that no part of the local has (a structure over an `int` local included); a function-pointer cell; `B **` | yes | a false `check` verified | refused |
+| `live(r)` | yes | `permission` at the write | refused |
+| the pointee of a member of a structure returned by value (`owns(*r.p)`), a place behind the result (`owns(*r->p)`) | yes, through a member or a load | a false `check` verified | refused |
+| a member of the result's pointee, `owns(r->x)` | yes | the cover sees the local's own type | listed for that type, else refused |
+| a range atom, a string atom, a predicate instance on the result; an atom on a formal, an out-parameter's pointee or a global with no partner in the `requires` | - | refused by older rules (records 0045, 0052, 0060, 0069) | - |
+| an atom with a partner in the `requires`, on a fixed place or through a load (`**pp`, `*g`, `h->p`) | no | through a load it must say `*pp == cerastes_old(*pp)` (record 0045 item 5), so nothing new comes back | unchanged |
+| `owns_block(r)`, an `owning` result (block atoms only) | no | accepted | unchanged: a `static` local is no heap block, so a function that returns one there breaks its contract, which is trusted |
+
+- **A0** (item 20; the same report): a **pure read** is one of these nodes, after the reader's own peeling of lvalue adjustments and compiler-generated casts. C23 and C++20 give the same verdicts.
+
+| Accepted | IL node |
+|---|---|
+| a constant, folded or not (`-1`, `+1`, `~0`, an enumerator, a character, a null pointer constant, `sizeof` of a type) | `enk_constant` of an integer or a null pointer; one whose VIR is no plain constant (`-1`) gets a local |
+| a variable (a parameter, a local, one whose address is taken, a global) | `enk_variable` |
+| integer arithmetic, bitwise and shift operators, `-`, `+`, `~`, integer casts | `eok_add`, `eok_subtract`, `eok_multiply`, `eok_divide`, `eok_remainder`, `eok_and`, `eok_or`, `eok_xor`, `eok_shiftl`, `eok_shiftr`, `eok_negate`, `eok_cast` between integer types |
+| `!`, `&&`, `\|\|`, comparisons of integers and of pointers, the conversion of an integer or a pointer to `bool` | `eok_not`, `eok_land`, `eok_lor`, `eok_eq` to `eok_ge`, `eok_bool_cast` |
+| `c ? x : y` with three operands of its own | `eok_question` |
+| `p->m`, `s.m`, `(*p).m`; `a[i]`, `s.a[i]`, `p->a[i]`; `*p` | `eok_points_to_field`, `eok_dot_field`, `eok_subscript` (over an array member's decay), `eok_indirect` |
+
+  Refused: the read of an `owning` or a marked **member** at any depth (record 0073 item 11's whole argument `v->m` apart); an `owning` or a marked variable as the whole argument; every address and pointer arithmetic, also under `*` (`*(p + 1)`: write `p[1]`; `p - q`); GNU's `x ?: y`, `({ ... })`, `_Generic`, a compound literal, a `sizeof` of a variable array; an assignment, `++`, a comma, a call.
+  An argument that was accepted before (an unmarked variable, a plain constant, a function's name, record 0073 item 11's link, item 17's local) is read as before, so no existing program's Viper changes. The pinned lines written with the local by hand: `pred_reject_call_stand_alone_forms.c` L73 verifies, its L81 is `permission` (the global is not the function's), `pred_reject_call_address_taken_argument.c` L51 verifies.
 - **S64** (item 22; `internal/pending/m4.7/s6/il-analyst-2-report-1.md`; two nullable list predicates over one node type, cerastes's own emission with only the pair rows replaced):
 
 | Case | Found |
