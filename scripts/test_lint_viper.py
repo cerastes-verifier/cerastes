@@ -42037,11 +42037,23 @@ class DeepFoldTests(unittest.TestCase):
                 bad = unit.sub(lambda m: "true" if m.group(2) == root else m.group(0), lines[n]).replace(f"acc(lvloc(block_of({leaf})).lv, write)", "true")
                 problems = self.problems(lines, lines[:n] + [bad] + lines[n + 1:], map_text)
                 self.assertTrue(any("an atom beside an instance" in p and f"acc(loc(block_of({root}), (-1)).tok)" in p for p in problems), [p[:200] for p in problems[:5]])
-        shapes = {"PL_node__0": lv.PredShape(True, 2, (lv.Nested("PL_node__0", "0", "ptr_struct_0_node"),), True), "P_u__1": lv.PredShape(True, 2, (lv.Nested("P_u__1", "0", "ptr_struct_1_u"),), True)}
+        # ANY structure, declared as a node's in the file or not (advisor report 2, Q3): a holder that lost its only unit may leave no predicate of that node
         for conj, holds in (("acc(loc(member(h, 0), 0).v_ptr_struct_0_node)", True), ("loc(member(h, 3), 0).v_ptr_struct_0_node != null", True), ("acc(h.v_ptr_struct_0_node)", True),
-                            ("acc(loc(member(h, 0), 0).v_ptr_struct_1_u)", False), ("acc(loc(member(hh, 0), 0).v_ptr_struct_0_node)", False), ("acc(loc(member(h, 0), 0).v_int)", False),
-                            ("acc(loc(member(h, 0), 0).v_ptr_struct_0_nodes)", False)):
-            self.assertEqual(lv.names_node_link_cell(["h != null", conj], "h", shapes), holds, conj)
+                            ("acc(loc(member(h, 0), 0).v_ptr_struct_1_u)", True), ("acc(loc(member(h, 0), 0).v_ptr_struct_7_zzz)", True), ("acc(loc(member(hh, 0), 0).v_ptr_struct_0_node)", False),
+                            ("acc(loc(member(h, 0), 0).v_int)", False), ("acc(loc(member(h, 0), 0).v_ptr_int)", False), ("acc(loc(member(h, 0), 0).v_ptr_ptr_struct_0_node)", False)):
+            self.assertEqual(lv.names_struct_pointer_cell(["h != null", conj], "h"), holds, conj)
+
+    def test_a_plain_block_site_with_a_pointer_to_any_structure_is_refused(self):
+        # the site of `take(s, r)`'s record with a cell that points to a structure no predicate of the file is over: a holder whose one unit was dropped, its predicate not declared, looks like this
+        name = "deep_payload_d2.vpr"
+        lines, map_text = self.base(name)
+        n = next(k for k, l in enumerate(lines) if l.startswith("  requires ") and "acc(PL_" in l and l.count("acc(lvloc(block_of(") == 3)
+        cs = lv.and_chain(lines[n].strip().split(" ", 1)[1])
+        root = next(c[len("acc(loc(block_of("):-len("), (-1)).tok)")] for c in reversed(cs) if c.startswith("acc(loc(block_of("))
+        swapped = [c.replace("v_int)", "v_ptr_struct_7_zzz)").replace("d_int)", "d_ptr_struct_7_zzz)") if f"member({root}, 0)" in c else c for c in cs]
+        self.assertNotEqual(swapped, cs)
+        problems = self.problems(lines, lines[:n] + [ListPredicateTests.unchain("requires", swapped)] + lines[n + 1:], map_text)
+        self.assertTrue(any("beside an instance" in p for p in problems), [p[:200] for p in problems[:4]])
 
     def test_the_plain_block_sites_cells_are_values_with_their_flags_of_members_it_states(self):
         # audit FL-4
@@ -42096,6 +42108,268 @@ class DeepFoldTests(unittest.TestCase):
                 self.assertIsNotNone(lv.landing_statement_problem(list(enumerate(bad, start=1)), None))
         k = next(k for k in range(h + 1, len(block)) if block[k] == "    }")
         self.assertIsNotNone(lv.landing_statement_problem(list(enumerate(block[:k - 1] + block[k:], start=1)), None))
+
+
+class ChainUnfoldTests(unittest.TestCase):
+    """Record 0073 item 18 and "The lint" of "Amended by S13": the inserted `unfold` over a chain of links (`chain_unfold_problem`).  The fixtures `testdata/predicates/chain_*.vpr` are the EMITTER's own output
+    (the S13 build with Parts F and V, the `.c` beside each says how): a holder's chain of one, two and three links, a node variable's, a tree's (and `free(t->left)`), a chain in a loop whose invariant holds
+    its root, the condition of a `switch` (a holder's outside a loop, a node variable's inside one) and a mutual pair.  Each mutant is one change of a clean fixture and must be refused for its one reason."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "predicates"
+    FIXTURES = ("chain_holder.vpr", "chain_node.vpr", "chain_tree.vpr", "chain_loop.vpr", "chain_switch.vpr", "chain_mutual.vpr")
+    WHAT = "an inserted `unfold` over a chain of links"
+
+    @classmethod
+    def base(cls, name):
+        return (cls.DATA / name).read_text().split("\n"), (cls.DATA / (name + ".map")).read_text()
+
+    def problems(self, old, new, map_text):
+        return lv.lint_vpr("\n".join(new), ListPredicateTests.aligned_map(old, new, map_text), "t.vpr", "t.vpr.map")
+
+    def refused(self, name, change, fragment):
+        old, map_text = self.base(name)
+        new = list(old)
+        change(new)
+        self.assertNotEqual(old, new, "the mutant changes nothing")
+        problems = self.problems(old, new, map_text)
+        self.assertTrue(any(fragment in p for p in problems), (name, fragment, [p[:400] for p in problems[:6]]))
+
+    @staticmethod
+    def blocks(lines):
+        """(0-based line of the head, the root, the members of the path) of each inserted `unfold` block, in order; no member: the block of a variable."""
+        class Code:
+            code = lines
+        return [(n - 1, b.path[0], [k for k, _f in b.path[1]]) for n in range(1, len(lines) - 1) if (b := lv.unfold_block(Code, n)) is not None]
+
+    def chains(self, lines, links=None):
+        return [(i, root, ks) for i, root, ks in self.blocks(lines) if ks and (links is None or len(ks) == links)]
+
+    def test_the_fixtures_are_clean_and_hold_chains(self):
+        for name in self.FIXTURES:
+            with self.subTest(name):
+                lines, map_text = self.base(name)
+                self.assertTrue(self.chains(lines), "a fixture without a chain")
+                self.assertEqual(self.problems(lines, lines, map_text), [])
+        holder, _m = self.base("chain_holder.vpr")
+        self.assertEqual(sorted({len(ks) for _i, _r, ks in self.chains(holder)}), [1, 2, 3])
+
+    def test_the_head_is_built_from_the_path(self):
+        seen = 0
+        for name in self.FIXTURES:
+            lines, _m = self.base(name)
+            src_shapes = {}
+            for line in lines:
+                if (hm := re.match(r"^predicate (PL_\w+)\(p: Ref\)", line)) is not None:
+                    src_shapes[hm.group(1)] = lv.pred_shape_of(lines[lines.index(line) + 1].strip())
+            for i, root, _ks in self.chains(lines):
+                um = lv._UNFOLD_LINE_RE.match(lines[i + 1])
+                self.assertEqual(lv.chain_unfold_head(lv.link_path(um.group("a")), um.group("pred"), src_shapes), lines[i].strip(), name)
+                seen += 1
+        self.assertEqual(seen, 19)
+
+    def test_a_conjunct_dropped_or_exchanged_is_refused(self):
+        for name, links in (("chain_holder.vpr", 3), ("chain_node.vpr", 1), ("chain_loop.vpr", 1)):
+            lines, _m = self.base(name)
+            i = self.chains(lines, links)[0][0]
+            ind = lines[i][:len(lines[i]) - len(lines[i].lstrip())]
+            conds = lv.and_chain(lines[i].strip()[len("if ("):-len(") {")])
+            self.assertEqual(len(conds), 2 * links + 3)
+            variants = [conds[:k] + conds[k + 1:] for k in range(len(conds))]
+            variants += [conds[:k] + [conds[k + 1], conds[k]] + conds[k + 2:] for k in range(len(conds) - 1)]
+            for v, cs in enumerate(variants):
+                text = cs[0]
+                for c in cs[1:]:
+                    text = f"({text}) && ({c})"
+                with self.subTest(name=name, variant=v):
+                    old, map_text = self.base(name)
+                    new = list(old)
+                    new[i] = f"{ind}if ({text}) {{"
+                    problems = self.problems(old, new, map_text)
+                    self.assertTrue(problems, "not refused")
+                    # the last conjunct is what makes the block a chain's: without it the `unfold` line is no rule's
+                    self.assertTrue(any(self.WHAT in p or "guarded inserted `unfold`" in p or "a predicate name outside the shapes" in p for p in problems), [p[:300] for p in problems[:4]])
+
+    def test_the_body_is_the_one_unfold_over_the_heads_path(self):
+        lines, _m = self.base("chain_holder.vpr")
+        i = self.chains(lines, 2)[0][0]
+        parent = self.chains(lines, 1)[0][0]
+        body = lambda ls: ls[i + 1]
+        arg = lv._UNFOLD_LINE_RE.match(lines[i + 1]).group("a")
+        why = "its body is exactly `unfold acc("
+        for what, new in (("the path a step shorter", lines[parent + 1]),
+                          ("the root variable", lines[i + 1].replace(arg, "v_s__0")),
+                          ("another member", lines[i + 1].replace(arg, arg[:-len(", 0).v_ptr_struct_0_node")] + ", 1).v_ptr_struct_0_node")),
+                          ("a fold", lines[i + 1].replace("unfold acc(", "fold acc("))):
+            with self.subTest(what):
+                self.assertNotEqual(new, lines[i + 1])
+                self.refused("chain_holder.vpr", lambda ls: ls.__setitem__(i + 1, new), why)
+        with self.subTest("a second statement"):
+            self.refused("chain_holder.vpr", lambda ls: ls.insert(i + 2, ls[i + 1]), why)
+        with self.subTest("a statement before it"):
+            self.refused("chain_holder.vpr", lambda ls: ls.insert(i + 1, "    t__0 := null"), why)
+        with self.subTest("an else"):
+            self.refused("chain_holder.vpr", lambda ls: ls.__setitem__(slice(i + 2, i + 3), [ls[i + 2] + " else {", "    assert true", ls[i + 2]]), why)
+
+    def test_the_root_is_a_variable_of_the_method(self):
+        lines, _m = self.base("chain_node.vpr")
+        i = self.chains(lines, 1)[0][0]
+        for what, other in (("null", "null"), ("an encoder's temporary", "t__0"), ("a variable the method has not", "v_zz__9"), ("the formal", "p_n__0")):
+            with self.subTest(what):
+                def change(ls, other=other):
+                    for k in (i, i + 1):
+                        ls[k] = re.sub(r"(?<![\w$'.])v_n__0(?![\w$'])", other, ls[k])
+                self.refused("chain_node.vpr", change, "starts at a variable of the method" if other != "null" else "a predicate name outside the shapes")
+
+    def test_every_step_is_a_link_of_the_node_before_it(self):
+        with self.subTest("a member of the node that is no link"):
+            lines, _m = self.base("chain_tree.vpr")
+            i = self.chains(lines, 2)[0][0]
+
+            def change(ls):
+                for k in (i, i + 1):
+                    ls[k] = ls[k].replace(", 1), 0).v_ptr_struct_0_tree", ", 2), 0).v_ptr_struct_0_tree")
+            self.refused("chain_tree.vpr", change, "every step is a link of the node before it")
+        with self.subTest("the predicate of another node"):
+            lines, _m = self.base("chain_mutual.vpr")
+            i = self.chains(lines, 2)[0][0]
+
+            def change(ls):
+                for k in (i, i + 1):
+                    ls[k] = ls[k].replace("PL_item__0(", "PL_folder__1(")
+            self.refused("chain_mutual.vpr", change, "opens the node its last link points to")
+        with self.subTest("a type that is no link's"):
+            def change(ls, i=i):
+                for k in (i, i + 1):
+                    ls[k] = ls[k].replace("v_ptr_struct_1_item", "v_ptr_struct_7_zzz")
+            self.refused("chain_mutual.vpr", change, "every step is a link of the node before it")
+
+    def test_the_shortest_chain_stands_first_and_once(self):
+        lines, _m = self.base("chain_holder.vpr")
+        a = self.chains(lines, 1)[0][0]
+        b = a + 3
+        self.assertEqual([len(ks) for i, _r, ks in self.chains(lines) if i in (a, b)], [1, 2])
+        with self.subTest("the one a step shorter dropped"):
+            self.refused("chain_holder.vpr", lambda ls: ls.__delitem__(slice(a, a + 3)), "opened shortest first")
+        with self.subTest("the two exchanged"):
+            self.refused("chain_holder.vpr", lambda ls: ls.__setitem__(slice(a, b + 3), ls[b:b + 3] + ls[a:a + 3]), "opened shortest first")
+        with self.subTest("a row between them"):
+            self.refused("chain_holder.vpr", lambda ls: ls.insert(b, "  assert true"), "opened shortest first")
+        with self.subTest("one twice"):
+            self.refused("chain_holder.vpr", lambda ls: ls.__setitem__(slice(a, a), ls[a:a + 3]), "each chain is opened once")
+
+    def test_the_roots_own_unfold_stands_in_front(self):
+        lines, _m = self.base("chain_node.vpr")
+        i = self.chains(lines, 1)[0][0]
+        self.assertEqual(self.blocks(lines)[-2], (i - 3, "v_n__0", []))
+        with self.subTest("behind the chain"):
+            self.refused("chain_node.vpr", lambda ls: ls.__setitem__(slice(i - 3, i + 3), ls[i:i + 3] + ls[i - 3:i]), "the root's own `unfold` stands in front of its chains")
+        with self.subTest("the first step is no link of the root's node"):
+            tree, _m = self.base("chain_tree.vpr")
+            j = self.chains(tree, 1)[0][0]
+
+            def change(ls):
+                for k in (j, j + 1):
+                    ls[k] = ls[k].replace("loc(member(v_t__0, 0), 0)", "loc(member(v_t__0, 2), 0)")
+            self.refused("chain_tree.vpr", change, "the first step is no link of the node of")
+
+    def test_in_a_loop_a_chain_stands_behind_its_roots_own_unfold(self):
+        # a holder has no block of its own: without the root's block the chain is what a holder's would be, which is never opened in a loop
+        for name in ("chain_loop.vpr", "chain_switch.vpr"):
+            lines, _m = self.base(name)
+            loop = next(k for k, l in enumerate(lines) if l.strip().startswith("while ("))
+            i = next(i for i, _r, _ks in self.chains(lines) if i > loop)
+            self.assertIn((i - 3, "v_n__0", []), self.blocks(lines), name)
+            with self.subTest(name):
+                self.refused(name, lambda ls: ls.__delitem__(slice(i - 3, i)), "stands in a loop only behind the root variable's own `unfold`")
+        with self.subTest("outside a loop it may stand alone (a holder's does; a node variable's cannot be told from it)"):
+            lines, map_text = self.base("chain_node.vpr")
+            i = self.chains(lines, 1)[0][0]
+            new = lines[:i - 3] + lines[i:]
+            self.assertEqual(self.problems(lines, new, map_text), [])
+
+    def test_a_loop_that_neither_holds_nor_declares_the_root_is_refused(self):
+        # the root's block is `lint_list_loops`': the loop's invariant without its unit
+        lines, _m = self.base("chain_loop.vpr")
+        loop = next(k for k, l in enumerate(lines) if l.strip().startswith("while ("))
+        inv = next(k for k in range(loop, len(lines)) if lines[k].strip().startswith("invariant ") and "acc(PL_" in lines[k])
+        self.refused("chain_loop.vpr", lambda ls: ls.__setitem__(inv, "    invariant true"), "owns inside a loop whose invariant does not hold its unit")
+
+    def test_a_chain_block_is_no_line_of_a_fold_on_demand(self):
+        lines, _m = self.base("chain_tree.vpr")
+        i = self.chains(lines, 1)[0][0]
+        block = lines[i:i + 3]
+        fold = next(k for k, l in enumerate(lines) if l.lstrip().startswith("if (perm(PL_") and k > i)
+        self.refused("chain_tree.vpr", lambda ls: ls.__setitem__(slice(fold + 1, fold + 1), block), "a fold on demand")
+
+    def test_the_map_entry_of_the_chains_unfold(self):
+        lines, map_text = self.base("chain_holder.vpr")
+        i = self.chains(lines, 2)[0][0]
+        bad = "\n".join(l.replace("\tunfold.failed\tinternal\t", "\tassert.failed\tpermission\t") if l.split("\t", 1)[0] == str(i + 2) else l for l in map_text.split("\n"))
+        self.assertNotEqual(bad, map_text)
+        problems = lv.lint_vpr("\n".join(lines), bad, "t.vpr", "t.vpr.map")
+        self.assertTrue(any("the map entry of a `unfold` line is `unfold.failed`" in p and f"t.vpr:{i + 2}:" in p for p in problems), problems[:4])
+
+
+class LemmaEntrySnapshotTests(unittest.TestCase):
+    """L3 and the entry snapshot (record 0074 item 18 (ii), decision 0045 item 14; S13): a lemma that reads through a pointer of its contract (`cerastes_reads(*s->head)`) snapshots the loaded leaf at its
+    start, `eb_1 := <the leaf>`.  The fixture `testdata/predicates/lemma_entry_snapshot.vpr(+.map)` is the emitter's own output for `tests/memory/own_via_lemma_holder.c`, C23, the S13 build (the .map names
+    that file's lines).  Each mutant is one change of it."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "predicates"
+    NAME = "lemma_entry_snapshot.vpr"
+    WHY = "an assignment in the body of lemma"
+
+    def base(self):
+        return (self.DATA / self.NAME).read_text().split("\n"), (self.DATA / (self.NAME + ".map")).read_text()
+
+    def problems(self, old, new, map_text):
+        return lv.lint_vpr("\n".join(new), ListPredicateTests.aligned_map(old, new, map_text), "t.vpr", "t.vpr.map")
+
+    def refused(self, change, fragment):
+        old, map_text = self.base()
+        new = list(old)
+        at = next(k for k, l in enumerate(new) if l.startswith("  eb_1 := "))
+        change(new, at)
+        self.assertNotEqual(old, new, "the mutant changes nothing")
+        problems = self.problems(old, new, map_text)
+        self.assertTrue(any(fragment in p for p in problems), (fragment, [p[:300] for p in problems[:5]]))
+
+    def test_the_emitted_lemma_with_its_snapshot_is_clean(self):
+        lines, map_text = self.base()
+        self.assertIn("  eb_1 := loc(member(p_s__0, 0), 0).v_ptr_struct_0_node", lines)
+        self.assertIn("// C/C++ lemma `head_small`", lines)
+        self.assertEqual(self.problems(lines, lines, map_text), [])
+
+    def test_the_value_is_a_read_of_a_pointer_cell(self):
+        for what, value in (("a parameter", "p_s__0"), ("a temporary", "t__0"), ("an integer", "0"), ("an allocation", "new(*)"), ("the leaf's integer cell", "loc(member(p_s__0, 0), 0).v_int"),
+                            ("the leaf's flag", "loc(member(p_s__0, 0), 0).d_ptr_struct_0_node"), ("a conditional of a variable", "(p_s__0 != null) ? p_s__0 : null")):
+            with self.subTest(what):
+                self.refused(lambda ls, at, v=value: ls.__setitem__(at, f"  eb_1 := {v}"), self.WHY)
+
+    def test_the_target_is_a_declared_entry_snapshot(self):
+        leaf = "loc(member(p_s__0, 0), 0).v_ptr_struct_0_node"
+        for what, target in (("a parameter", "p_s__0"), ("another ghost's name", "lb_1__0"), ("a snapshot the method does not declare", "eb_7"), ("a cell", "loc(member(v_s__0, 0), 0).v_ptr_struct_0_node")):
+            with self.subTest(what):
+                self.refused(lambda ls, at, t=target: ls.__setitem__(at, f"  {t} := {leaf}"), self.WHY)
+        with self.subTest("declared with another type"):
+            def change(ls, at):
+                ls[next(k for k, l in enumerate(ls) if l == "  var eb_1: Ref")] = "  var eb_1: Int"
+            self.refused(change, self.WHY)
+
+    def test_the_snapshot_stands_at_the_start_of_the_body(self):
+        with self.subTest("behind a row"):
+            self.refused(lambda ls, at: ls.insert(at, "  assert v_s__0 != null"), self.WHY)
+        with self.subTest("behind the body's rows"):
+            def change(ls, at):
+                line = ls.pop(at)
+                ls.insert(next(k for k in range(at, len(ls)) if ls[k] == "  goto l_end"), line)
+            self.refused(change, self.WHY)
+        with self.subTest("inside an if"):
+            self.refused(lambda ls, at: ls.__setitem__(slice(at, at + 1), ["  if (p_s__0 != null) {", "    " + ls[at].strip(), "  }"]), self.WHY)
+
+    def test_the_snapshot_is_assigned_once(self):
+        # `lint_ghost_refs`, in a lemma as anywhere
+        self.refused(lambda ls, at: ls.insert(at + 1, ls[at]), "is assigned 2 times: the method-entry snapshot is assigned once")
 
 
 if __name__ == "__main__":

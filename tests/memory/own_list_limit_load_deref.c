@@ -1,8 +1,8 @@
-// expect: error permission @ L31
+// expect: verified
+// expect: native-ok
 // mode: c23, c++20
-// twin: tests/memory/own_list_limits_mended.c
-// Pins: 0071 listed limit (pin, home M8): a dereference in a `switch`'s condition gets no `unfold` (item 6 names the expression statement, the initializer, the `return`, the `check` and the `if`): `permission` at the `switch` (a local, `int k = n->value; switch (k)`, mends it)
-// Pre-registered from record 0071 item 6 and its listed limits, before any run; one error: `permission` at the `switch` line
+// Pins: 0073 item 18: `s->head->value`, a read through a chain that starts at a holder, is opened; kept under its old name (the local form is own_list_limits_mended.c)
+// Verifies since 0073 item 18 (S13); it pinned a listed limit before (answer 1203)
 #include <cerastes.h>
 #include <stdlib.h>
 
@@ -19,8 +19,7 @@ int stack_head_value(struct stack *s)
     CERASTES_REQUIRES(cerastes_owns_block(s) && s->head != NULL)
     CERASTES_ENSURES(r, cerastes_owns_block(s))
 {
-  struct node *h = s->head;
-  int v = h->value;
+  int v = s->head->value;
   return v;
 }
 
@@ -28,7 +27,8 @@ int node_switch(struct node *n)
     CERASTES_REQUIRES((n == NULL || cerastes_owns_block(n)) && n != NULL)
     CERASTES_ENSURES(r, n == NULL || cerastes_owns_block(n))
 {
-  switch (n->value) {  // <- here
+  int k = n->value;
+  switch (k) {
     case 0:
       return 0;
     default:

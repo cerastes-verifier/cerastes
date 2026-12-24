@@ -10477,6 +10477,27 @@ private:
         return false;
     }
 
+    // Record 0073 item 18: the cell of member `member` of the block `p` points to (`p` of the pointer type `ptype`): its value, the permission of the value cell, and the member's type, the next step's.
+    // False where the block has no such leaf
+    bool member_cell(const E& p, const Type& ptype, int member, E& value, E& perm_to, Type& next)
+    {
+        if (!ptype.is_ptr() || ptype.pointee == nullptr)
+        {
+            return false;
+        }
+        for (const Cell& c : block_cells(p, ptype, "p", true))
+        {
+            if (c.path.size() == 1U && c.path[0U] == member)
+            {
+                value = cell_value(c.recv, c.type);
+                perm_to = value_perm(c.recv, c.type);
+                next = c.type;
+                return true;
+            }
+        }
+        return false;
+    }
+
     // Record 0071 item 8 (question 563), the step of a fold of a list node `a` (the fold on demand's and a written `fold`'s: "it is the same fold"): the fold of the null instance, in the one case the
     // nested row would otherwise fail for a reason that is no fault of the user's: `if (a != null && perm(<a's owning cell>) > none && <a's owning value> == null) { fold acc(P(null), write) }`, no row.  It
     // has no `perm(P(null)) < write` conjunct (audit A, the `both(s, n)` diagnosis): with one, a null unit made earlier at the same call (the fold of an empty list `s->head`) made this fold skip its
@@ -11506,20 +11527,50 @@ private:
     // position of the member).  The guard decides only whether the exchange happens; every row of the statement and of the hand-overs stands unchanged, so a missing instance, an open node or
     // a null `v` is reported by the row that needs it, in the user's terms.  `unfold.failed` stays `internal`.  `v` is read as the variable, not as a read of the program: a read would owe the
     // `uninitialized` row of its own, which the dereference gives (and gives once)
+    //
+    // Record 0073 item 18 (S13): over a CHAIN `r->m1->...->mk` (`link_chain`) the node is the value `Vk` of the last link cell, and the guard reads left to right, so that no conjunct reads a cell an earlier one
+    // has not shown held: `r != null && perm(V1) > none && V1 != null && perm(V2) > none && V2 != null && ... && perm(<first link cell of Vk>) == none && perm(Q(Vk)) >= write` (`perm(Vi)` is the permission
+    // of the cell that holds `Vi`).  A null `r`, a holder that is not held and a null link stop at their conjunct; a cell that was never written holds an arbitrary value, which the guard may read: the
+    // flag is not asked, the statement's own rows report it.  No row, and no read of the program
     void inserted_unfold(const Stmt& s, std::vector<low::LStmt>& out)
     {
         const Expr* inst {s.expr};
+        LinkChain chain;
+        const bool variable {inst != nullptr && inst->a != nullptr && inst->a->kind == Expr::Kind::Local &&
+                             inst->a->var != nullptr};
         if (s.kind != Stmt::Kind::Unfold || inst == nullptr || inst->callee == nullptr ||
-            !is_list_predicate(*inst->callee) || inst->a == nullptr || inst->a->kind != Expr::Kind::Local ||
-            inst->a->var == nullptr)
+            !is_list_predicate(*inst->callee) || inst->a == nullptr || !(variable || link_chain(*inst->a, chain)))
         {
             internal_error(
                 s.loc,
-                "an inserted statement that is not an `unfold` of a list instance over a pointer variable reached lowering (record 0071 item 6)");
+                "an inserted statement that is not an `unfold` of a list instance over a pointer variable or a chain of links reached lowering (record 0071 item 6, record 0073 item 18)");
             return;
         }
         const Function& pred {*inst->callee};
-        const E a {low::var(var_name(*inst->a->var))};
+        E a {low::var(var_name(variable ? *inst->a->var : *chain.root))};
+        // the guard's conjuncts before the node's own two: none for a variable, `r != null` and one pair per step of a chain
+        E held {};
+        if (!variable)
+        {
+            held = low::bin(low::BinOp::Ne, a, low::null_());
+            Type at {chain.root->type};
+            for (const int m : chain.members)
+            {
+                E value;
+                E value_perm_to;
+                Type next;
+                if (!member_cell(a, at, m, value, value_perm_to, next))
+                {
+                    internal_error(
+                        s.loc, "a chain of links names a member that is not a leaf of its block (record 0073 item 18)");
+                    return;
+                }
+                held = low::and_(low::and_(held, low::bin(low::BinOp::Gt, value_perm_to, low::no_perm())),
+                                 low::bin(low::BinOp::Ne, value, low::null_()));
+                a = value;
+                at = next;
+            }
+        }
         // record 0073 item 9: the guard's cell is the node's FIRST link: the node is open exactly when the body's cells are held, which is all of them together
         E link;
         E link_perm;
@@ -11528,15 +11579,16 @@ private:
             internal_error(s.loc, "the link of a list predicate is not a leaf of its block (record 0071 item 2)");
             return;
         }
-        const E g {low::and_(
-            low::and_(low::bin(low::BinOp::Ne, a, low::null_()), low::bin(low::BinOp::Eq, link_perm, low::no_perm())),
-            low::bin(low::BinOp::Ge, low::perm_of_pred(method_name(pred), a), low::write_perm()))};
+        const E closed {low::bin(low::BinOp::Eq, link_perm, low::no_perm())};
+        const E g {
+            low::and_(variable ? low::and_(low::bin(low::BinOp::Ne, a, low::null_()), closed) : low::and_(held, closed),
+                      low::bin(low::BinOp::Ge, low::perm_of_pred(method_name(pred), a), low::write_perm()))};
+        const std::string spelled {variable ? inst->a->var->name : inst->a->c_text};
         low::LStmt u;
         u.kind = low::LStmt::Kind::Unfold;
         u.expr = low::pred_acc(method_name(pred), a, low::write_perm());
         u.check.viper_id = "unfold.failed";
-        u.check.meta =
-            meta("internal", s.loc, "internal check: Viper's own unfold of " + owns_text(pred, inst->a->var->name));
+        u.check.meta = meta("internal", s.loc, "internal check: Viper's own unfold of " + owns_text(pred, spelled));
         std::vector<low::LStmt> one;
         one.push_back(std::move(u));
         std::vector<low::LStmt> guarded {guarded_stmts(g, std::move(one))};

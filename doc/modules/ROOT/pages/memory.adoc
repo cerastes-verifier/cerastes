@@ -2917,7 +2917,11 @@ and the invariant is written: cerastes works out the steps in between.
   contract owns it, cerastes opens the node: the function then holds its members and the
   list `+n->next+` owns. It does so for a node variable, a local or a parameter whose
   address is not taken, in an expression statement, a declaration, a `return`, a
-  `check`, the condition of an `if` and the first clause of a `for`.
+  `check`, the condition of an `if` or a `switch` and the first clause of a `for`. A node
+  reached through links is opened too, with each node on the way: `+n->next->value = 3;+`,
+  `+if (t->left->right->value > 0)+`, `free(t->left)`, and, from a structure that holds the
+  first node, `+s->head->value+`. A link that may be null is reported where it is read
+  through (xref:error-messages.adoc#_null_dereference[`null-dereference`]).
 * *It closes the open nodes where the list is handed over*: at a call that needs it, at
   a `return`, where a loop begins and at the end of each iteration, the deepest open node
   first and the one handed over last. Closing a node needs the whole node, a value in each
@@ -3065,10 +3069,13 @@ stores the tree it gets back; `set_dispose` hands it to `tree_dispose` and frees
 
 *Reported although correct* (false alarms):
 
-* a dereference that cerastes does not open the node for: through a pointer loaded from
-  memory (`+s->head->value+`), in the condition of a `switch`, through an expression that is
-  not a variable (`+(c ? n : m)->value+`, `free(c ? h : k)`, a comma expression),
-  through a node variable whose address is taken or a global, `+&n->value+`
+* a dereference that cerastes does not open the node for: in a loop, through the first link
+  of a structure (`+s->head->value+`; read the value before the loop), and in the condition of a
+  `switch` whose loop does not hold the node's list in its invariant; through a structure
+  reached from another one (`+a->s->head->value+`); through an expression that is
+  not a variable or a path of links from one (`+(c ? n : m)->value+`, `free(c ? h : k)`, a
+  comma expression),
+  through a node variable whose address is taken or a global, `+&n->value+` or `+&n->next->value+`
   (`null-dereference`), and through a variable assigned in the same statement (`+if ((m
   = n->next) != NULL && m->value > 0)+`). Each is `permission` (`invalid-free` at a
   `free`): copy the pointer into a local, split the statement, or write the `unfold`;
@@ -3078,8 +3085,13 @@ stores the tree it gets back; `set_dispose` hands it to `tree_dispose` and frees
   (`+m = n->next; m->value = 1; nodes_check(n); v = m->value;+`): `permission` at the read,
   since `m` is inside the list `n` owns again; and a use of such a pointer itself, in a test
   (`+m == NULL+`), a copy or a plain pointer argument, also of the call that takes the list
-  (`+peek(n, m)+`): xref:error-messages.adoc#_lifetime[`lifetime`]. Take `+m = n->next+` once
-  more after the call;
+  (`+peek(n, m)+`): xref:error-messages.adoc#_lifetime[`lifetime`]. Read `+n->next->value+`, or
+  take `+m = n->next+` once more after the call;
+* a read through a link under a condition that is false (`+v = have && n->next->value > 0;+`)
+  while the link was never written, or points to a freed node, and then a *written*
+  `fold` or `unfold` of another list `o`: `permission` there, naming `o` ("unfolds the list `o`
+  owns, which this function does not hold"), since such a link may hold any address, that of `o`
+  too. Write `+n->next = NULL+` when the node is made, or put the read into an `if` of its own;
 * a list or a tree beside an instance of a predicate of your own in one loop invariant
   (`permission`: cerastes cannot tell the two apart, as it can two lists or trees of
   its own, empty or not);

@@ -258,14 +258,15 @@ node (a user's is `P_<name>__<id>`, which no `PL_` name equals); every G rule ab
 contract's unit over a loaded leaf is a SEGMENT of the one clause that the encoder writes for the block site of the formal or result `F`: the site's conjuncts from `F != null` on (`_is_block_site_of`),
 then `acc(PL(loc(member(F, k), 0).v_ptr_struct_T), write)` and its guarded liveness permission, with the user's own conjuncts around the segments (they hold no permission; a clause may hold several
 segments; `T` the predicate's own link; the member `k` of the owning leaf is NOT checkable from the Viper text: a listed limit); the PLAIN block site of another formal or result
-may stand beside the units (`plain_block_site_atoms`: record 0071 item 4, record 0073 "Amended by S13", `take(s, r)`; only where its structure has no pointer to a node: `names_node_link_cell`); the fold on demand `if (perm(PL(a)) < write) { rows; [if (...) { fold
+may stand beside the units (`plain_block_site_atoms`: record 0071 item 4, record 0073 "Amended by S13", `take(s, r)`; only where no member of its structure is a pointer to a structure: `names_struct_pointer_cell`); the fold on demand `if (perm(PL(a)) < write) { rows; [if (...) { fold
 acc(PL(null), write) }]; the nested held row; fold acc(PL(a), write) }` with the fold of the null instance below the node (question 563) in one spelling (`lint_list_blocks`); a node of several links (record 0073 item 8) has per link, in member order, the fold of its null instance (all of them), then its held row, exactly those held rows; the later instance's null fold of a pair of instances (item 6), `if (a == null) { fold acc(PL(null), write) }`, stands right before the fold on demand over the same `a` (`guarded_null_fold`), and a fold on demand may be over the constant `null` (two empty trees at a call); the guarded inserted `unfold` of item 6, `if (((v != null) && (perm(<v's owning cell>) == none)) && (perm(PL(v)) >= write)) { unfold acc(PL(v), write) }` in one spelling, no row; the
 written list `unfold` (item 9) right after its row `assert perm(PL(v)) >= write`, and the written list `fold` (items 8 and 9) ending a run of rows that holds the null instance's fold (three lines, one spelling) right before
 the nested instance's held row, once, and no other row that names a predicate (`lint_list_blocks`); record 0073 item 17's NESTED blocks of a fold on demand (`read_fold_block`, recursive): right behind
 the fold of each link's null instance, `if (((((a != null) && (perm(V) > none)) && D) && (V != null)) && (perm(Q(V)) < write)) {` (V the link's value, D its flag cell, Q its pointee predicate) around
 the (C2) separation rows of V against the block sites of the hand-over, the fold on demand of `Q(V)` by this same rule, and `fold acc(Q(V), write)` (with nested blocks every level, the root too, ends in the (C2) rows of its payloads); every link has one,
 the pairs stand together, the rows of the links behind all of them (C1), one depth below every link, at most `fold_depth_cap`, none over `null`; the map entry of a `fold` and of an `unfold` over a
-link path of any depth (`link_path`); the value rule `if (!((x != null) ==> ((offset_of(x) == 0 && tok == write) || perm(PL(x)) >= write))) { assert false }`; the held row `assert perm(PL(F->m)) >=
+link path of any depth (`link_path`); record 0073 item 18's `unfold` over a CHAIN of links, `if (r != null && perm(V1) > none && V1 != null && ... && perm(<first link cell of Vk>) == none &&
+perm(Q(Vk)) >= write) { unfold acc(Q(Vk), write) }` (`chain_unfold_problem`: the head built from the path, shortest chain first, in a loop only behind the root variable's own `unfold`); the value rule `if (!((x != null) ==> ((offset_of(x) == 0 && tok == write) || perm(PL(x)) >= write))) { assert false }`; the held row `assert perm(PL(F->m)) >=
 write`; the leak row
 `forperm x [PL(x)] :: x == null`, or `(x == null) || (x == e0)`, `((x == null) || (x == e0)) || (x == e1)`, ... (the terms fold to the left: `list_exemption_terms`; a user's row never exempts null) and no
 `<= write` row (`exemption_tail`), whose `E` may name a leaf snapshot `exm_L<n>__<m> := (perm(<leaf>) > none) ? <leaf> : null` (`list_snapshots`, `lint_list_snapshots`).  The separation, pair, non-null and
@@ -6592,14 +6593,12 @@ def _is_block_site_of(leaves: list[str] | None, root: str, leaf: str) -> bool:
     return True
 
 
-def names_node_link_cell(conjuncts: list[str], root: str, shapes: dict[str, PredShape]) -> bool:
-    """Whether a conjunct names a cell of `root` (`loc(member(root, k), 0).v_<t>`, or `root.v_<t>`) whose type `t` is that of a link to a declared node predicate (audit FL-1).  Such a root holds or is a
-    node: its block site has units behind it and is never a PLAIN one, so that a unit dropped from a clause list leaves atoms beside an instance, not a second plain site."""
-    fields = sorted({re.escape(f"v_{e.t}") for name, sh in shapes.items() if is_list_pred(name) for e in sh.nested})
-    if not fields:
-        return False
+def names_struct_pointer_cell(conjuncts: list[str], root: str) -> bool:
+    """Whether a conjunct names a cell of `root` (`loc(member(root, k), 0).v_ptr_struct_<t>`, or `root.v_ptr_struct_<t>`) that holds a pointer to a structure (audit FL-1).  Such a root may hold or be a
+    node: its block site may have units behind it and is never a PLAIN one, so that a unit dropped from a clause list leaves atoms beside an instance, not a second plain site.  ANY structure: a holder that
+    lost its only unit need not leave that node's predicate declared in the file (advisor report 2, Q3)."""
     r = re.escape(root)
-    cell = re.compile(rf"(?:\(member\({r}, [0-9]+\), 0\)|(?<![\w$'.]){r})\.(?:{'|'.join(fields)})(?![\w$'])")
+    cell = re.compile(rf"(?:\(member\({r}, [0-9]+\), 0\)|(?<![\w$'.]){r})\.v_ptr_struct_[A-Za-z0-9_]+")
     return any(cell.search(c) for c in conjuncts)
 
 
@@ -6609,7 +6608,7 @@ def plain_block_site_atoms(leaves: list[str], root: str) -> set[int]:
     value, the liveness cell's place and its `acc`), then, one right after another, the block's lengths and cells (a member's `loc(member(root, k), 0)` or `root` itself: `acc` of a value or a flag cell, the
     flag and its range).  Every cell is a value and its flag of one type, and a member's cell is of a member whose length the site states (audit FL-4; the types themselves are not read: the lint
     has no table of structures).  Returned: the token's and the liveness cell's `acc` and the cells'.  Empty when `root` has no such site: the atoms then stay atoms beside an instance.  The caller
-    asks `names_node_link_cell` first: a holder's or a node's site is no plain one."""
+    asks `names_struct_pointer_cell` first: a holder's or a node's site is no plain one."""
     core = [f"({root} == null) || ((({root} == loc(block_of({root}), offset_of({root}))) && (0 <= offset_of({root}))) && (offset_of({root}) <= len(block_of({root}))))",
             f"offset_of({root}) == 0", f"acc(loc(block_of({root}), (-1)).tok)", f"loc(block_of({root}), (-1)).tok", f"lvloc(block_of({root})) == loc(block_of({root}), (-2))", f"acc(lvloc(block_of({root})).lv)"]
     want = [norm_viper(c) for c in core]
@@ -6896,6 +6895,107 @@ def separation_sites(src: Source, d: Decl) -> dict[int, list[str]]:
     return out
 
 
+# record 0073 item 18: an inserted `unfold` over a chain of links: the argument of its `unfold` line, the last conjunct of its head, and the root a chain may stand on (a C variable, `v_<name>__<n>`: never `null`,
+# never an encoder temporary `t__N` or a ghost)
+_UNFOLD_LINE_RE = re.compile(rf"^\s*unfold acc\((?P<pred>{PRED_ID})\((?P<a>.+)\), write\)\s*$", re.A)
+_HELD_CONJUNCT_RE = re.compile(rf"^perm\((?P<pred>{PRED_ID})\((?P<a>.+)\)\) >= write$", re.A)
+_CHAIN_ROOT_RE = re.compile(r"v_[\w$']*__[0-9]+", re.A)
+
+
+class UnfoldBlock(NamedTuple):
+    """An inserted `unfold` block, `if (...) {`, `unfold acc(PL(a), write)`, `}`: the predicate and the argument's link path (no step: a variable)."""
+    pred: str
+    path: tuple[str, tuple[tuple[str, str], ...]]
+
+
+def unfold_block(src: Source, n: int) -> UnfoldBlock | None:
+    """The block of that form that starts at line `n`, else None.  The head's text is not read here: each block is judged at its own head (`lint_list_blocks`)."""
+    if n < 1 or n + 2 > len(src.code) or _LIST_IF_RE.match(src.code[n - 1]) is None:
+        return None
+    um = _UNFOLD_LINE_RE.match(src.code[n])
+    if um is None or src.code[n + 1].strip() != "}":
+        return None
+    path = link_path(um.group("a"))
+    return None if path is None else UnfoldBlock(um.group("pred"), path)
+
+
+def node_link_table(shapes: dict[str, PredShape]) -> dict[str, str]:
+    """{the field type of a link: the node predicate of its pointee}, from the nested units of the file's node predicates (`link_table_problem` refuses a file where one type has two)."""
+    return {e.t: e.callee for name, sh in shapes.items() if is_list_pred(name) for e in sh.nested}
+
+
+def chain_unfold_head(path: tuple[str, tuple[tuple[str, str], ...]], pred: str, shapes: dict[str, PredShape]) -> str:
+    """The head of the inserted `unfold` over the chain `path`, whose node has the predicate `pred` (record 0073 item 18): `v != null`, then per step `perm(C) > none` and `C != null` (`C` the cell of the step,
+    which holds its value), then `perm(<the first link cell of pred's node>) == none` and `perm(pred(<the node>)) >= write`, grouped to the left, each conjunct in its own parentheses."""
+    root, steps = path
+    head = f"{root} != null"
+    node = root
+    for k, f in steps:
+        node = f"loc(member({node}, {k}), 0).{f}"
+        head = f"({head}) && (perm({node}) > none)"
+        head = f"({head}) && ({node} != null)"
+    first = shapes[pred].nested[0]
+    head = f"({head}) && (perm(loc(member({node}, {first.k}), 0).v_{first.t}) == none)"
+    head = f"({head}) && (perm({pred}({node})) >= write)"
+    return f"if ({head}) {{"
+
+
+def chain_unfold_problem(src: Source, n: int, pred: str, a: str, path: tuple[str, tuple[tuple[str, str], ...]], shapes: dict[str, PredShape], formals_locals: set[str], in_loop: bool) -> str | None:
+    """Why the `if` at line `n`, whose last conjunct is `perm(pred(a)) >= write` over a link path `path` of at least one step, is no inserted `unfold` over a chain (record 0073 item 18), or None.
+    Positive identification: the root is a C variable of the method; every step is a link of the node before it (by the field types and the predicates' bodies); `pred` is the predicate of the last cell's
+    pointee; the head is the one built from the path (`chain_unfold_head`); the body is the one `unfold` over the same path.  In the run of inserted `unfold` blocks right before it, the chain one step shorter
+    stands, this chain does not, and the root's own block, where one stands, is over a node whose link the first step is.  A HOLDER's chain has no block of its root's own; a node variable's does, in front.
+    The text does not say which a root is (a local's structure is nowhere in it), so inside a loop the root's own block is required in front: a holder's chain is never opened in a loop, and the root's block
+    is `lint_list_loops`' (held by the innermost loop, or declared by it).  The first step's member index under a holder is not checkable from the text."""
+    what = "an inserted `unfold` over a chain of links (record 0073 item 18)"
+    root, steps = path
+    sh = shapes.get(pred)
+    if sh is None or not is_list_pred(pred) or not sh.nested:
+        return f"{what} is over a list predicate declared in the file: `{pred}` is not one"
+    if _CHAIN_ROOT_RE.fullmatch(root) is None or root not in formals_locals:
+        return f"{what} starts at a variable of the method `v_<name>__<n>` (never `null`, a loaded value or a ghost): `{_clip_text(root)}`"
+    table = node_link_table(shapes)
+    nodes: list[str] = []
+    for i, (k, f) in enumerate(steps):
+        callee = table.get(f[2:])
+        if callee is None or (i and (callee, k, f[2:]) not in shapes[nodes[-1]].nested):
+            return f"{what}: every step is a link of the node before it, `loc(member(x, {k}), 0).{f}` is none"
+        nodes.append(callee)
+    if nodes[-1] != pred:
+        return f"{what} opens the node its last link points to, of `{nodes[-1]}`, not `{pred}`"
+    want = chain_unfold_head(path, pred, shapes)
+    if src.code[n - 1].strip() != want:
+        return (f"{what}: its head is built from the path, `v != null`, per step `perm(C) > none` and `C != null`, then `perm(<first link cell of the node>) == none` and `perm(PL(<the node>)) >= write`: "
+                f"`{_clip_text(want, 400)}`")
+    if n + 2 > len(src.code) or [src.code[n].strip(), src.code[n + 1].strip()] != [f"unfold acc({pred}({a}), write)", "}"]:
+        return f"{what}: its body is exactly `unfold acc({pred}({_clip_text(a)}), write)`, over the path of its head, then `}}`"
+    before: list[UnfoldBlock] = []
+    m = n - 3
+    while (b := unfold_block(src, m)) is not None:
+        before.append(b)
+        m -= 3
+    paths = {b.path for b in before}
+    if path in paths:
+        return f"{what}: each chain is opened once before a statement, and this one is opened right above"
+    if len(steps) > 1 and (root, steps[:-1]) not in paths:
+        return f"{what}: the chains are opened shortest first: the one a step shorter than `{_clip_text(a)}` stands in front of this one, in the same run of inserted `unfold`s"
+    own = [b for b in before if b.path == (root, ())]
+    if own:
+        k, f = steps[0]
+        if any(b.pred not in shapes or (nodes[0], k, f[2:]) not in shapes[b.pred].nested for b in own):
+            return f"{what}: the first step is no link of the node of `{_clip_text(root)}`, whose own `unfold` stands in front"
+        return None
+    m = n + 3
+    while (b := unfold_block(src, m)) is not None:
+        if b.path == (root, ()):
+            return f"{what}: the root's own `unfold` stands in front of its chains"
+        m += 3
+    if in_loop:
+        return (f"{what} stands in a loop only behind the root variable's own `unfold`, in the same run: a chain from a holder is not opened inside a loop, and a chain from a node variable is opened where "
+                "the variable itself is")
+    return None
+
+
 def lint_list_blocks(src: Source, decls: list[Decl], shapes: dict[str, PredShape], names: Callable[[Decl], tuple[set[str], set[str]]],
                      by_line: dict[int, list[MapEntry]], entries: list[MapEntry] | None, add: Callable[[int, str], None]) -> tuple[set[int], set[int]]:
     """Record 0071 items 6, 7 and 8: the statements of a list predicate that stand inside an `if` or an `if`'s condition, each by positive identification of its whole text (every other line that
@@ -6910,6 +7010,8 @@ def lint_list_blocks(src: Source, decls: list[Decl], shapes: dict[str, PredShape
         `if (((a != null) && (perm(<a's link>) > none)) && (<a's link> == null)) {`, `fold acc(PL(null), write)`, `}` (the link of `a` is the predicate's own nested link)
       * the guarded inserted `unfold` (item 6): `if (v != null && perm(<the value cell of v's owning member>) == none && perm(PL(v)) >= write) {`, then `unfold acc(PL(v), write)` of the same `v`, then `}`;
         no row; the cell is the predicate's own link `loc(member(v, k), 0).v_<T>` and `v` an identifier of the method.
+      * the guarded inserted `unfold` over a chain of links (record 0073 item 18, `chain_unfold_problem`): the head built from the path, the body the one `unfold` over it, the shorter chain in front, in
+        a loop only behind its root's own block.
       * the value rule of a store to a list leaf: `if (!((x != null) ==> (((offset_of(x) == 0) && (perm(loc(block_of(x), (-1)).tok) == write)) || (perm(PL(x)) >= write)))) {`, `assert false`, `}`.
     Leak laundering (audit BL N1): the folds and unfolds of this function (and of a loop: `lint_list_loops`) move resources between a held instance and its cells; none of them can hide a leak because THREE older
     adjacency rules keep the leak rows last and alone, and a form that stood after a row would run after the check: (1) between a method's one `label l_end` and its closing brace stand only leak rows (record 0067
@@ -6970,6 +7072,18 @@ def lint_list_blocks(src: Source, decls: list[Decl], shapes: dict[str, PredShape
             im = _LIST_IF_RE.match(code)
             if im is not None:
                 leaves = and_chain(im.group("cond"))
+                # record 0073 item 18: the inserted `unfold` over a chain (its argument a link path of at least one step)
+                hm = _HELD_CONJUNCT_RE.match(leaves[-1]) if leaves is not None else None
+                lp = link_path(hm.group("a")) if hm is not None else None
+                if lp is not None and lp[1]:
+                    in_loop = any(lo.open < n < lo.close for lo in viper_loops(src, d))
+                    why = chain_unfold_problem(src, n, hm.group("pred"), hm.group("a"), lp, shapes, formals_locals, in_loop)
+                    if why is not None:
+                        add(n, why)
+                    else:
+                        done.add(n + 1)
+                    done.add(n)
+                    continue
                 fm2 = PRED_PERM_ROW_RE.match("assert " + leaves[-1]) if leaves is not None and len(leaves) == 3 else None
                 ok = False
                 if fm2 is not None and fm2.group("a") != "null":
@@ -7645,10 +7759,10 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
                     # record 0073 item 4: ONE site per root in the list: every unit of the root follows the same `R != null` (a second site written between the units holds every cell twice)
                     add(min(ln for ln, _st in where), f"the units over the leaves of `{root_s}` in the `{kw}` of the method follow different block sites of `{root_s}`: a list holds one site per root, the units one right after it (record 0073 item 4)")
             # record 0071 item 4, record 0073 "Amended by S13": the plain block site of another formal or result stands beside the instances: one that no unit of the list is over or follows, and whose
-            # structure has no pointer to a node (`names_node_link_cell`: a holder that lost its unit is no plain site)
+            # structure has no member that is a pointer to a structure (`names_struct_pointer_cell`: a holder that lost its unit is no plain site)
             conjuncts = [c for _l, _t, ls in parsed for c in (ls or [])]
             others = [r for r in sorted(site_roots & set(names(d)[0])) if r not in site_starts and all(pred_arg_root(pred, x) != r for pred, x in insts)
-                      and not names_node_link_cell(conjuncts, r, shapes)]
+                      and not names_struct_pointer_cell(conjuncts, r)]
             have: dict[str, list[int]] = {}
             for line, text, ls in parsed:
                 for _a, _b, key_seg in segments.get(line, []):
@@ -8571,6 +8685,7 @@ def lint_list_loops(src: Source, decls: list[Decl], shapes: dict[str, PredShape]
       * a `fold` or `unfold acc(PL(v), write)` statement (the guarded inserted `unfold` of item 6, the written forms of item 9; a fold on demand's own `fold` is its block's, judged below) stands only when
         that loop holds `(PL, v)` or declares `v`: a node variable that an ordinary loop uses and does not declare is no output of the encoder (audit BL atk2a: no list row either; atk2b, atk2c, atk2d are the
         shape of an allocating loop and stand, Silicon reports their leak at the back edge's list row);
+        An `unfold` over a chain of links (record 0073 item 18) stands in a loop only behind its root variable's own `unfold` in the same run (`chain_unfold_problem`), and that one is judged here;
       * a fold on demand `if (perm(PL(a)) < write) {` ... `}` stands in a loop in two places: over a bare `a` that the loop holds or declares (the back edge, a call's hand-over of a holder or of a node the body
         declares, an allocating loop's own node before its inner loop: item 8); or over the literal `null` (the empty instance of a call `f(NULL)`: it holds nothing, record 0073 item 6).  Its place before a loop that holds `(PL, a)` is no rule (position is not one; the presence of the entry's fold is `viper_mutate.py`'s);
       * a measure `decreases PL(v)` (item 10) is the loop's one `decreases` line, over a declared list predicate and a `v` whose unit the loop's invariant holds, its map entries `termination.failed` with the
@@ -20513,6 +20628,10 @@ LEMMA_CALL_RE = re.compile(r"^\s+(?P<c>f_[A-Za-z_][A-Za-z0-9_]*__[0-9]+)\((?P<ar
 # a lemma's body writes locals and temporaries alone (a lemma writes no memory: record 0074 item 18 (ii))
 LEMMA_ASSIGN_RE = re.compile(r"^\s+(?:v_[A-Za-z_][A-Za-z0-9_]*__[0-9]+|t__[0-9]+) := \S")
 LEMMA_POINTER_ARG_RE = re.compile(r"^v_[A-Za-z_][A-Za-z0-9_]*__[0-9]+$")
+# the one other target of a lemma's assignment: the method-entry snapshot `eb_<N>` of a `requires` place read through a pointer (decision 0045 item 14), and the lines that may stand in front of it at the
+# start of the body: the declarations, the parameters' copies and the other entry snapshots
+LEMMA_EB_ASSIGN_RE = re.compile(r"^\s+(?P<g>eb_[0-9]+) := (?P<rhs>\S.*)$")
+LEMMA_EB_PRELUDE_RE = re.compile(r"^\s*$|^  var [A-Za-z_][\w$']*: .+$|^  v_(?P<c>[A-Za-z_][A-Za-z0-9_]*__[0-9]+) := p_(?P=c)$|^  eb_[0-9]+ := \S.*$")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -20662,13 +20781,25 @@ def lint_wf_sequence_ranges(src: Source, decls: list[Decl], add: Callable[[int, 
                               ("`ensures sq_in(result, ...)`" if name == "res" else f"`requires sq_in({name}, ...)`") + " (record 0074 item 4)")
 
 
+def lemma_entry_snapshot_ok(src: Source, d: Decl, n: int) -> bool:
+    """Whether line `n` of the lemma's method `d` is a method-entry snapshot as an ordinary method writes it (decision 0045 item 14; `lint_ghost_refs` judges it in a lemma as anywhere: assigned once, outside
+    every loop): the target `eb_<N>` is a `Ref` local declared at the top of the method, the value is `null`, a read of a pointer cell or a conditional of those (`ref_read_ok`), and it stands at the start of
+    the body, behind nothing but declarations, parameters' copies and other entry snapshots (no statement or row of the body stands in front of it in any emitted file)."""
+    m = LEMMA_EB_ASSIGN_RE.match(src.code[n - 1])
+    if m is None or not ref_read_ok(m.group("rhs").strip(), True):
+        return False
+    before = [src.code[k - 1].rstrip() for k in range(d.body_line + 1, n)]
+    return f"  var {m.group('g')}: Ref" in before and all(LEMMA_EB_PRELUDE_RE.match(c) is not None for c in before)
+
+
 def lint_lemmas(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
     """Part L (record 0074 items 16 to 19): the rules of a lemma's method, each positive identification (`lemma_methods` reads the lemmas by the marker the lowering writes above them).
 
     * L1, the marker: a comment that starts `C/C++ lemma` is the marker, exactly, right above a lemma's method (`lemma_methods`' own problems).
     * L2, a lemma's `requires sq_in(<name>, lo, hi)` is the implied element range of a `Seq[Int]` formal of the method: a name that is a formal of that type, a standard C integer range, once per formal.  (That
       each formal has one is the lowering's row: record 0067's frozen rows.)  No method that is no lemma has a `Seq[Int]` formal (the bracket gate: `seq_declaration_lines`).
-    * L3, a lemma's body is all ghost (record 0074 item 18 (ii) and (iii)): every assignment writes a local `v_<name>__<k>` or a temporary `t__<k>` (no memory, no parameter, no result), it has no `while`, and a call in it
+    * L3, a lemma's body is all ghost (record 0074 item 18 (ii) and (iii)): every assignment writes a local `v_<name>__<k>` or a temporary `t__<k>` (no memory, no parameter, no result), or is, at the start of
+      the body, the entry snapshot `eb_<N>` of a `requires` place read through a pointer (`cerastes_reads(*s->head)`: `lemma_entry_snapshot_ok`); it has no `while`, and a call in it
       is the call of a lemma (itself or another: the order and the recursion are VIR's and the measure's).  A local of a lemma is assigned once: its declaration's initializer (item 16 (c)).
     * L4, a measure item that is `sq_len(<bare name>)` is `decreases sq_len(<`Seq[Int]` formal>)` of a lemma's own method (item 18 (iii): the measure of a recursion on a sequence); the length of a sequence
       expression (Part A's `sq_len(sq_drop(...))`), the getter's length form, `sq_len(G ? pg(a) : sq_empty())` (`measure_application_problem`'s) and a `pf_` function's measure are the older rules'.
@@ -20719,7 +20850,9 @@ def lint_lemmas(src: Source, decls: list[Decl], add: Callable[[int, str], None])
             if ":=" in code:
                 am = LEMMA_ASSIGN_RE.match(code)
                 if am is None:
-                    add(n, f"an assignment in the body of lemma `{d.name}` writes a local `v_<name>__<k>` or a temporary `t__<k>` and nothing else: a lemma writes no memory, parameter or result (record 0074 item 18 (ii))")
+                    if not lemma_entry_snapshot_ok(src, d, n):
+                        add(n, f"an assignment in the body of lemma `{d.name}` writes a local `v_<name>__<k>` or a temporary `t__<k>` and nothing else: a lemma writes no memory, parameter or result (record 0074 item 18 (ii)); "
+                               "the one other is, at the start of the body, the entry snapshot `eb_<N> := <a read of a pointer cell>` of a `var eb_<N>: Ref` (decision 0045 item 14)")
                 else:
                     target = code.split(":=", 1)[0].strip()
                     if target.startswith("v_") and target in assigned:

@@ -4418,7 +4418,10 @@ private:
         }
         else if (statement || loop_inv)
         {
-            const Var* v {a->kind == Expr::Kind::Local ? a->var : nullptr};
+            // record 0073 item 18: the inserted `unfold` alone takes a chain of links, and then its root is the variable the rules below ask about
+            LinkChain chain;
+            const bool is_chain {statement && chain_instances_.count(&e) != 0U && link_chain(*a, chain)};
+            const Var* v {is_chain ? chain.root : a->kind == Expr::Kind::Local ? a->var : nullptr};
             if (v == nullptr)
             {
                 err(e.loc,
@@ -8351,12 +8354,26 @@ private:
                             "an inserted `fold` (record 0071 item 6: only the `unfold` is inserted; the fold on demand is lowering's, item 8)");
                         return;
                     }
+                    LinkChain chain;
                     if (s.expr->callee == nullptr || !is_list_predicate(*s.expr->callee) || s.expr->a == nullptr ||
-                        s.expr->a->kind != Expr::Kind::Local || s.expr->a->var == nullptr || !s.expr->a->type.is_ptr())
+                        !s.expr->a->type.is_ptr() ||
+                        !(s.expr->a->kind == Expr::Kind::Local ? s.expr->a->var != nullptr
+                                                               : link_chain(*s.expr->a, chain)))
                     {
                         err(s.loc,
-                            "an inserted `unfold` that is not of a list instance over a pointer variable (record 0071 item 6)");
+                            "an inserted `unfold` that is not of a list instance over a pointer variable or a chain of links (record 0071 item 6, record 0073 item 18)");
                         return;
+                    }
+                    if (s.expr->a->kind != Expr::Kind::Local)
+                    {
+                        // record 0073 item 18: a chain from a holder is not opened inside a loop (`loop_depth_`: a `while`, `for` or `do` loop's condition, body and step)
+                        if (chain.holder && loop_depth_ > 0)
+                        {
+                            err(s.loc,
+                                "an inserted `unfold` over a chain from a holder inside a loop (record 0073 item 18)");
+                            return;
+                        }
+                        chain_instances_.insert(s.expr);
                     }
                 }
                 instance_ok_.insert(s.expr);
@@ -13615,6 +13632,8 @@ private:
     bool cycles_done_ {false};
     // the instances of a `fold` statement (record 0070 item 6: the only instance whose argument may be the null pointer constant)
     std::set<const Expr*> fold_instances_;
+    // the instances of the inserted `unfold`s over a chain of links (record 0073 item 18): `instance_argument` reads the chain for these alone
+    std::set<const Expr*> chain_instances_;
     // Record 0070 item 8: the instance the `unfolding` being checked opens (an application in its value may stand on the nested instance)
     const Expr* unfolded_inst_ {nullptr};
     // Record 0069 item 1 (audit A1, should-fix 1): the predicates some Instance names; a predicate Function that none names is refused (an unread predicate is as before: the encoder

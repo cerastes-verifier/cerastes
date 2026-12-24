@@ -672,3 +672,339 @@ void define_s13f_cases()
 }
 
 } // namespace
+
+// ---- S13 Part V, record 0073 item 18: the inserted `unfold` over a chain of links.  `s13v_*` cases: the reader's shape (the root's own `unfold` and one per prefix of the chain) over a list, a tree and a mutual pair and
+// from a holder, the guard's text, the depth a chain adds, the `switch`; and the shapes check_program and lowering refuse. ----
+namespace {
+
+// the nested blocks of item 17 in the emitted text: the lines that open with a chain's or a nested block's brackets and end in `< write)) {` (the chain's guard ends in `>= write)) {`)
+void fold_blocks(Kit& k, size_t n)
+{
+    k.text_checks.push_back(
+        [n](const std::string& t) -> std::string
+        {
+            size_t found {0U};
+            for (size_t at {t.find("if (((((")}; at != std::string::npos; at = t.find("if (((((", at + 1U))
+            {
+                const size_t end {t.find('\n', at)};
+                const std::string line {t.substr(at, end - at)};
+                found += line.size() > 12U && line.compare(line.size() - 12U, 12U, " < write)) {") == 0 ? 1U : 0U;
+            }
+            return found == n
+                       ? std::string {}
+                       : "expected " + std::to_string(n) + " nested blocks of item 17, found " + std::to_string(found);
+        });
+}
+
+// `root->m1->...`: the expression the reader builds for a chain, and the inserted `unfold` of `P` over it
+const Expr* chain_expr(Kit& k, const Var* root, const std::vector<int>& members)
+{
+    const Expr* p {k.pn(root)};
+    for (const int m : members)
+    {
+        p = k.leaf(p, m);
+    }
+    return p;
+}
+
+const Stmt* chain_unfold(Kit& k, const Function* P, const Var* root, const std::vector<int>& members,
+                         const char* spelled, bool inserted = true)
+{
+    return k.b.unfold_stmt(pred_inst(k, P, k.b.text(chain_expr(k, root, members), spelled)), k.at(), inserted);
+}
+
+// `if (cond) { unfold ...; then }` with `cond` over the chain `n->next`...
+const Expr* chain_not_null(Kit& k, const Var* n, const std::vector<int>& members, const Type& t)
+{
+    return k.ne(chain_expr(k, n, members), k.nul(t));
+}
+
+// `void f(T *n) requires P(n) && n != NULL ensures P(n)`: the reader's shape for `if (n->next != NULL && ... ) { n->next->...->x = 1; }` with `links` links: the variable's own `unfold` before each statement
+// that reads through `n`, then one per prefix of its chain
+void chain_program(Kit& k, size_t links, bool twice = false)
+{
+    const Deep d {deep_kit(k, 1U)};
+    Function* f {k.fn("f", k.vd, {{"n", d.SP}})};
+    k.req(f, deep_inst(k, d, k.F(f, 0), "n"));
+    k.req(f, k.ne(k.F(f, 0), k.nul(d.SP)));
+    k.ens(f, deep_inst(k, d, k.F(f, 0), "n"));
+    const Var* n {f->param_var(0)};
+    const char* names[] {"n->next", "n->next->next", "n->next->next->next"};
+    const auto prefix = [&](size_t len) -> std::vector<int>
+    {
+        return std::vector<int>(len, 1);
+    };
+    std::vector<const Stmt*> in;
+    for (size_t len {1U}; len <= links; ++len)
+    {
+        in.push_back(chain_unfold(k, d.P, n, prefix(len), names[len - 1U]));
+    }
+    in.push_back(k.lstore(chain_expr(k, n, prefix(links)), 0, k.num(k.i32, "1")));
+    if (twice)
+    {
+        in.push_back(chain_unfold(k, d.P, n, prefix(links), names[links - 1U]));
+        in.push_back(k.lstore(chain_expr(k, n, prefix(links)), 0, k.num(k.i32, "2")));
+    }
+    // the `if` nests one test per link: each level opens the chain it reads
+    const Stmt* body {k.blk(in)};
+    for (size_t len {links}; len >= 1U; --len)
+    {
+        std::vector<const Stmt*> level;
+        for (size_t i {1U}; i < len; ++i)
+        {
+            level.push_back(chain_unfold(k, d.P, n, prefix(i), names[i - 1U]));
+        }
+        level.push_back(k.iff(chain_not_null(k, n, prefix(len), d.SP), body));
+        body = k.blk(level);
+    }
+    f->body = k.blk({deep_unfold(k, d, n), body});
+    k.done(f);
+}
+
+// The guard of the chain `n->next` over a list, as the record writes it
+const char* const chain_guard_one {
+    "if (((((v_n__0 != null) && (perm(loc(member(v_n__0, 1), 0).v_ptr_struct_0_node) > none)) && "
+    "(loc(member(v_n__0, 1), 0).v_ptr_struct_0_node != null)) && "
+    "(perm(loc(member(loc(member(v_n__0, 1), 0).v_ptr_struct_0_node, 1), 0).v_ptr_struct_0_node) == none)) && "
+    "(perm(PL_node__0(loc(member(v_n__0, 1), 0).v_ptr_struct_0_node)) >= write)) {"};
+
+// The holder programs: `int f(struct stack *s) requires owns_block(s) && list(s->head) [&& s->head != NULL] ensures owns_block(s) && list(s->head) { return s->head->x; }`
+void holder_program(Kit& k, bool nonnull, SrcLoc* where)
+{
+    const LPlKit lk {lpl_kit(k)};
+    Function* f {k.fn("f", k.i32, {{"s", lk.TP}})};
+    k.req(f, list_site(k, lk, k.F(f, 0)));
+    if (nonnull)
+    {
+        k.req(f, k.ne(k.leaf(k.F(f, 0), 0), k.nul(lk.SP)));
+    }
+    k.ens(f, list_site(k, lk, k.F(f, 0)));
+    const Var* s {f->param_var(0)};
+    const Expr* read {k.leaf(chain_expr(k, s, {0}), 0)};
+    if (where != nullptr)
+    {
+        *where = read->loc;
+    }
+    f->body = k.blk({chain_unfold(k, lk.P, s, {0}, "s->head"), k.ret(read)});
+    k.done(f);
+}
+
+void define_s13v_cases()
+{
+    // ---- a chain from a node variable: one, two and three links, the guard's text, the map ----
+    lc("s13v_one_link_verifies",
+       "record 0073 item 18: the reader's shape for `n->next->x = 1`: the root's `unfold`, then the chain's, with the guard of the record, cells read left to right",
+       [](Kit& k)
+       {
+           chain_program(k, 1U);
+           pb_has(k, chain_guard_one, 1U, 1U);
+           pb_has(k, "unfold acc(PL_node__0(loc(member(v_n__0, 1), 0).v_ptr_struct_0_node), write)", 1U, 1U);
+           k.require_map("internal", "internal check: Viper's own unfold of the list `n->next` owns");
+           // the chain adds one to the depth: the variable's own node and the chain's
+           fold_blocks(k, 1U);
+       });
+    lc("s13v_two_links_verifies", "item 18: a chain of two links, one `unfold` per prefix, shortest first; depth 3",
+       [](Kit& k)
+       {
+           chain_program(k, 2U);
+           pb_has(
+               k,
+               "unfold acc(PL_node__0(loc(member(loc(member(v_n__0, 1), 0).v_ptr_struct_0_node, 1), 0).v_ptr_struct_0_node), write)",
+               1U, 100U);
+           k.require_map("internal", "internal check: Viper's own unfold of the list `n->next->next` owns");
+           fold_blocks(k, 2U);
+       });
+    lc("s13v_three_links_verifies", "item 18: a chain of three links; depth 4",
+       [](Kit& k)
+       {
+           chain_program(k, 3U);
+           k.require_map("internal", "internal check: Viper's own unfold of the list `n->next->next->next` owns");
+           fold_blocks(k, 3U);
+       });
+    lc("s13v_the_same_chain_counts_once",
+       "item 17: the depth counts each distinct chain once: the chain `n->next` opened twice gives depth 2, not 3",
+       [](Kit& k)
+       {
+           chain_program(k, 1U, true);
+           fold_blocks(k, 1U);
+       });
+    lc("s13v_null_link_fails", "item 18's twin: a chain through a link that is not tested for null",
+       [](Kit& k)
+       {
+           const Deep d {deep_kit(k, 1U)};
+           Function* f {k.fn("f", k.vd, {{"n", d.SP}})};
+           k.req(f, deep_inst(k, d, k.F(f, 0), "n"));
+           k.req(f, k.ne(k.F(f, 0), k.nul(d.SP)));
+           k.ens(f, deep_inst(k, d, k.F(f, 0), "n"));
+           const Var* n {f->param_var(0)};
+           const Stmt* st {k.lstore(chain_expr(k, n, {1}), 0, k.num(k.i32, "1"))};
+           f->body = k.blk({deep_unfold(k, d, n), chain_unfold(k, d.P, n, {1}, "n->next"), st});
+           k.done(f);
+           k.fail_only("null-dereference", st->loc, 1U, 0U, "");
+       });
+    // ---- from a holder ----
+    lc("s13v_holder_verifies",
+       "item 18: a chain from a holder, `s->head->x`: no `unfold` of `s`, one guard over `s`, the holder's link and the node",
+       [](Kit& k)
+       {
+           holder_program(k, true, nullptr);
+           pb_has(
+               k,
+               "if (((((v_s__0 != null) && (perm(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node) > none)) && "
+               "(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node != null)) && "
+               "(perm(loc(member(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node, 1), 0).v_ptr_struct_0_node) == none)) && "
+               "(perm(PL_node__0(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node)) >= write)) {",
+               1U, 1U);
+           k.require_map("internal", "internal check: Viper's own unfold of the list `s->head` owns");
+       });
+    lc("s13v_holder_null_head_fails",
+       "its twin: the holder's list may be empty: the guard skips the `unfold` and the read's own row fails",
+       [](Kit& k)
+       {
+           SrcLoc at {};
+           holder_program(k, false, &at);
+           k.fail_only("null-dereference", at, 1U, 0U, "");
+       });
+    // ---- a tree's second link and a mutual pair ----
+    lc("s13v_tree_second_link_verifies", "item 18 over a tree: the chain over the second link, `t->b->x`",
+       [](Kit& k)
+       {
+           const Deep d {deep_kit(k, 2U)};
+           Function* f {k.fn("f", k.vd, {{"n", d.SP}})};
+           k.req(f, deep_inst(k, d, k.F(f, 0), "n"));
+           k.req(f, k.ne(k.F(f, 0), k.nul(d.SP)));
+           k.ens(f, deep_inst(k, d, k.F(f, 0), "n"));
+           const Var* n {f->param_var(0)};
+           f->body =
+               k.blk({deep_unfold(k, d, n), k.iff(chain_not_null(k, n, {2}, d.SP),
+                                                  k.blk({chain_unfold(k, d.P, n, {2}, "n->b"),
+                                                         k.lstore(chain_expr(k, n, {2}), 0, k.num(k.i32, "1"))}))});
+           k.done(f);
+           pb_has(k, "unfold acc(PL_node__0(loc(member(v_n__0, 2), 0).v_ptr_struct_0_node), write)", 1U, 1U);
+       });
+    lc("s13v_mutual_pair_verifies",
+       "item 18 over two structures that own each other: `f->items->next->size`, the prefixes over the item's own predicate",
+       [](Kit& k)
+       {
+           const MutKit m {mut_kit(k)};
+           Function* f {k.fn("f", k.vd, {{"f", m.FP}})};
+           k.req(f, mut_inst(k, m.PF, k.F(f, 0), "f"));
+           k.req(f, k.ne(k.F(f, 0), k.nul(m.FP)));
+           k.ens(f, mut_inst(k, m.PF, k.F(f, 0), "f"));
+           const Var* p {f->param_var(0)};
+           f->body = k.blk({mut_unfold(k, m.PF, p),
+                            k.iff(chain_not_null(k, p, {0}, m.IP),
+                                  k.blk({chain_unfold(k, m.PI, p, {0}, "f->items"),
+                                         k.iff(chain_not_null(k, p, {0, 0}, m.IP),
+                                               k.blk({chain_unfold(k, m.PI, p, {0}, "f->items"),
+                                                      chain_unfold(k, m.PI, p, {0, 0}, "f->items->next"),
+                                                      k.lstore(chain_expr(k, p, {0, 0}), 2, k.num(k.i32, "1"))}))}))});
+           k.done(f);
+           k.require_map("internal", "internal check: Viper's own unfold of the nodes `f->items->next` owns");
+       });
+    // ---- the `switch`: the reader puts the chain's `unfold` before it ----
+    lc("s13v_switch_verifies", "item 18: the `unfold`s of a `switch`'s condition stand before it",
+       [](Kit& k)
+       {
+           const Deep d {deep_kit(k, 1U)};
+           Function* f {k.fn("f", k.vd, {{"n", d.SP}})};
+           k.req(f, deep_inst(k, d, k.F(f, 0), "n"));
+           k.req(f, k.ne(k.F(f, 0), k.nul(d.SP)));
+           k.ens(f, deep_inst(k, d, k.F(f, 0), "n"));
+           const Var* n {f->param_var(0)};
+           const int id {k.jid()};
+           const Stmt* sw {k.sw(k.leaf(chain_expr(k, n, {1}), 0),
+                                k.blk({k.cs(k.num(k.i32, "0")), k.brk(id), k.dflt(), k.brk(id)}), id)};
+           f->body = k.blk({deep_unfold(k, d, n),
+                            k.iff(chain_not_null(k, n, {1}, d.SP),
+                                  k.blk({deep_unfold(k, d, n), chain_unfold(k, d.P, n, {1}, "n->next"), sw}))});
+           k.done(f);
+       });
+    // ---- check_program: what is no chain ----
+    rc("s13v_written_unfold_over_a_chain_refused", "is not a pointer variable",
+       [=](Kit& k)
+       {
+           const Deep d {deep_kit(k, 1U)};
+           Function* f {k.fn("f", k.vd, {{"n", d.SP}})};
+           f->body = k.blk({chain_unfold(k, d.P, f->param_var(0), {1}, "n->next", false)});
+           k.done(f);
+       });
+    rc("s13v_chain_over_an_address_taken_root_refused", "is address-taken, owning or marked",
+       [=](Kit& k)
+       {
+           const Deep d {deep_kit(k, 1U)};
+           Function* f {k.fn("f", k.vd, {{"n", d.SP}})};
+           Var* q {k.cell(f, "q", d.SP)};
+           f->body = k.blk({k.decl(q, k.pn(f->param_var(0))), chain_unfold(k, d.P, q, {1}, "q->next")});
+           k.done(f);
+       });
+    rc("s13v_chain_over_an_owning_root_refused", "is address-taken, owning or marked",
+       [=](Kit& k)
+       {
+           const Deep d {deep_kit(k, 1U)};
+           Function* f {k.fn("f", k.vd, {{"n", d.SP}})};
+           Var* q {k.local(f, "q", d.SP)};
+           q->owning = true;
+           f->body = k.blk({k.decl(q, k.pn(f->param_var(0))), chain_unfold(k, d.P, q, {1}, "q->next")});
+           k.done(f);
+       });
+    rc("s13v_chain_through_a_member_that_is_no_link_refused",
+       "not of a list instance over a pointer variable or a chain of links",
+       [=](Kit& k)
+       {
+           StructType* S {list_node(k)};
+           k.prog.add_member(S, "prev", k.ptr(k.st(S)), k.at());
+           const Function* P {list_pred(k, S)};
+           Function* f {k.fn("f", k.vd, {{"n", k.ptr(k.st(S))}})};
+           f->body = k.blk({chain_unfold(k, P, f->param_var(0), {2}, "n->prev")});
+           k.done(f);
+       });
+    rc("s13v_chain_through_a_global_refused", "not of a list instance over a pointer variable or a chain of links",
+       [=](Kit& k)
+       {
+           const Deep d {deep_kit(k, 1U)};
+           const Global* g {k.prog.add_global("g", d.SP, k.at())};
+           Function* f {k.fn("f", k.vd)};
+           const Expr* p {k.leaf(k.deref(k.b.global_addr(g, k.at())), 1)};
+           f->body = k.blk({k.b.unfold_stmt(pred_inst(k, d.P, k.b.text(p, "g->next")), k.at(), true)});
+           k.done(f);
+       });
+    rc("s13v_chain_through_a_holder_in_a_holder_refused",
+       "not of a list instance over a pointer variable or a chain of links",
+       [=](Kit& k)
+       {
+           const LPlKit lk {lpl_kit(k)};
+           StructType* O {k.strukt("outer", {{"s", lk.TP}})};
+           O->members[0U].owning = true;
+           Function* f {k.fn("f", k.vd, {{"o", k.ptr(k.st(O))}})};
+           f->body = k.blk({chain_unfold(k, lk.P, f->param_var(0), {0, 0}, "o->s->head")});
+           k.done(f);
+       });
+    rc("s13v_holder_chain_in_a_loop_refused", "over a chain from a holder inside a loop",
+       [=](Kit& k)
+       {
+           const LPlKit lk {lpl_kit(k)};
+           Function* f {list_fn(k, lk, "f")};
+           Var* i {k.local(f, "i", k.i32)};
+           f->body = k.blk({k.decl(i, k.num(k.i32, "0")),
+                            k.whl(k.lt(k.pn(i), k.num(k.i32, "1")), {k.cl(k.le(k.num(k.i32, "0"), k.pn(i)))},
+                                  {k.cl(k.sub(k.num(k.i32, "1"), k.pn(i)))},
+                                  k.blk({chain_unfold(k, lk.P, f->param_var(0), {0}, "s->head"),
+                                         k.asg(i, k.add(k.pn(i), k.num(k.i32, "1")))}))});
+           k.done(f);
+       });
+    // ---- lowering's backstop: a shape that is no chain ----
+    ru("s13v_lower_chain_through_a_member_that_is_no_link",
+       "a chain of links reached lowering (record 0071 item 6, record 0073 item 18)",
+       [=](Kit& k)
+       {
+           StructType* S {list_node(k)};
+           k.prog.add_member(S, "prev", k.ptr(k.st(S)), k.at());
+           const Function* P {list_pred(k, S)};
+           Function* f {k.fn("f", k.vd, {{"n", k.ptr(k.st(S))}})};
+           f->body = k.blk({chain_unfold(k, P, f->param_var(0), {2}, "n->prev")});
+           k.done(f);
+       });
+}
+
+} // namespace

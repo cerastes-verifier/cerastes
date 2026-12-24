@@ -2303,5 +2303,45 @@ class DeepClassTests(unittest.TestCase):
             self.assertEqual(lm.generate(f.read_text().split("\n"), lm.DEEP_CLASSES, "trusted", None), [], f.name)
 
 
+class ChainClassTests(unittest.TestCase):
+    """Record 0073 item 18's classes over `testdata/predicates/chain_*.vpr` (the inserted `unfold` over a chain of links: a conjunct of the head dropped or two exchanged, the `unfold` over another path than
+    its head's); the real lint refuses every mutant."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "predicates"
+    # (the other fixtures' blocks are of the same shapes and their files large: `ChainUnfoldTests` reads all six)
+    FILES = ("chain_holder", "chain_node", "chain_loop")
+
+    def test_every_mutant_changes_the_unit_and_the_real_lint_refuses_it(self):
+        import lint_viper as lv
+        counts: collections.Counter = collections.Counter()
+        for f in (self.DATA / f"{name}.vpr" for name in self.FILES):
+            lines, map_text = f.read_text().split("\n"), Path(str(f) + ".map").read_text()
+            self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "t.vpr", "t.vpr.map"), [], f.name)
+            for m in lm.generate(lines, lm.CHAIN_CLASSES, "contracts", map_text):
+                mt, mm = lm.apply(lines, map_text, m)
+                self.assertNotEqual(mt, "\n".join(lines), (f.name, m.cls, m.desc))
+                self.assertTrue(lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map"), (f.name, m.cls, m.line, m.desc))
+                counts[m.cls] += 1
+        self.assertEqual(sorted(counts), sorted(lm.CHAIN_CLASSES), counts)
+        self.assertGreaterEqual(min(counts.values()), 20, counts)
+
+    def test_the_head_the_mutants_start_from_is_the_emitted_one(self):
+        # the control: the generator's reading of a head and its spelling of the conjuncts, none dropped, give the line in the file
+        seen = 0
+        for f in sorted(self.DATA.glob("chain_*.vpr")):
+            lines = f.read_text().split("\n")
+            for n, m, conds in lm.chain_blocks(lines, 1, len(lines) + 1):
+                self.assertEqual(lm._chain_head(m.group("ind")[:-2], conds), lines[n - 1], f.name)
+                seen += 1
+        self.assertEqual(seen, 19)
+
+    def test_the_classes_are_two_apart_from_the_others_and_change_contracts_scope_only(self):
+        self.assertEqual(len(lm.CHAIN_CLASSES), 2)
+        self.assertTrue(lm.CHAIN_CLASSES <= set(lm.CLASSES))
+        self.assertFalse(lm.CHAIN_CLASSES & (lm.DEEP_CLASSES | lm.LEND_CLASSES | lm.LANDING_CLASSES))
+        for f in sorted(self.DATA.glob("chain_*.vpr")):
+            self.assertEqual(lm.generate(f.read_text().split("\n"), lm.CHAIN_CLASSES, "trusted", None), [], f.name)
+
+
 if __name__ == "__main__":
     unittest.main()

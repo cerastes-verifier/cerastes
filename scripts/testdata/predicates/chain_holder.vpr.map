@@ -1,0 +1,171 @@
+38	not.wellformed	internal	chain_holder.c	5	5	internal check: well-formedness of the contract of `third`
+39	not.wellformed	internal	chain_holder.c	6	5	internal check: well-formedness of the contract of `third`
+40	not.wellformed	internal	chain_holder.c	5	5	internal check: well-formedness of the contract of `third`
+40	postcondition.violated	internal	chain_holder.c	5	5	internal check: Silicon's own check of the postcondition of `third`
+41	not.wellformed	internal	chain_holder.c	7	5	internal check: well-formedness of the contract of `third`
+41	postcondition.violated	internal	chain_holder.c	7	5	internal check: Silicon's own check of the postcondition of `third`
+57	unfold.failed	internal	chain_holder.c	9	3	internal check: Viper's own unfold of the list `s->head` owns
+60	unfold.failed	internal	chain_holder.c	9	3	internal check: Viper's own unfold of the list `s->head->next` owns
+62	assert.failed	null-dereference	chain_holder.c	9	8	dereferences `s`, which may be null
+63	assert.failed	permission	chain_holder.c	9	8	reads `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+64	assert.failed	uninitialized	chain_holder.c	9	8	`s->head` may be read here before it is given a value
+66	assert.failed	lifetime	chain_holder.c	9	8	uses `s->head` after the object it points to may have ended
+67	assert.failed	null-dereference	chain_holder.c	9	27	dereferences `s`, which may be null
+68	assert.failed	permission	chain_holder.c	9	27	reads `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+69	assert.failed	uninitialized	chain_holder.c	9	27	`s->head` may be read here before it is given a value
+71	assert.failed	null-dereference	chain_holder.c	9	33	dereferences `s->head`, which may be null
+72	assert.failed	permission	chain_holder.c	9	33	reads `(s->head)->next` without owning it: the object it points to may have ended, or `s->head` may be one past the end of its object
+73	assert.failed	uninitialized	chain_holder.c	9	33	`(s->head)->next` may be read here before it is given a value
+75	assert.failed	lifetime	chain_holder.c	9	33	uses `(s->head)->next` after the object it points to may have ended
+76	assert.failed	null-dereference	chain_holder.c	9	52	dereferences `s`, which may be null
+77	assert.failed	permission	chain_holder.c	9	52	reads `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+78	assert.failed	uninitialized	chain_holder.c	9	52	`s->head` may be read here before it is given a value
+80	assert.failed	null-dereference	chain_holder.c	9	58	dereferences `s->head`, which may be null
+81	assert.failed	permission	chain_holder.c	9	58	reads `(s->head)->next` without owning it: the object it points to may have ended, or `s->head` may be one past the end of its object
+82	assert.failed	uninitialized	chain_holder.c	9	58	`(s->head)->next` may be read here before it is given a value
+84	assert.failed	null-dereference	chain_holder.c	9	64	dereferences `(s->head)->next`, which may be null
+85	assert.failed	permission	chain_holder.c	9	64	reads `((s->head)->next)->next` without owning it: the object it points to may have ended, or `(s->head)->next` may be one past the end of its object
+86	assert.failed	uninitialized	chain_holder.c	9	64	`((s->head)->next)->next` may be read here before it is given a value
+88	assert.failed	lifetime	chain_holder.c	9	64	uses `((s->head)->next)->next` after the object it points to may have ended
+91	unfold.failed	internal	chain_holder.c	10	5	internal check: Viper's own unfold of the list `s->head` owns
+94	unfold.failed	internal	chain_holder.c	10	5	internal check: Viper's own unfold of the list `s->head->next` owns
+97	unfold.failed	internal	chain_holder.c	10	5	internal check: Viper's own unfold of the list `s->head->next->next` owns
+99	assert.failed	null-dereference	chain_holder.c	10	13	dereferences `s`, which may be null
+100	assert.failed	permission	chain_holder.c	10	13	reads `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+101	assert.failed	uninitialized	chain_holder.c	10	13	`s->head` may be read here before it is given a value
+103	assert.failed	null-dereference	chain_holder.c	10	19	dereferences `s->head`, which may be null
+104	assert.failed	permission	chain_holder.c	10	19	reads `(s->head)->next` without owning it: the object it points to may have ended, or `s->head` may be one past the end of its object
+105	assert.failed	uninitialized	chain_holder.c	10	19	`(s->head)->next` may be read here before it is given a value
+107	assert.failed	null-dereference	chain_holder.c	10	25	dereferences `(s->head)->next`, which may be null
+108	assert.failed	permission	chain_holder.c	10	25	reads `((s->head)->next)->next` without owning it: the object it points to may have ended, or `(s->head)->next` may be one past the end of its object
+109	assert.failed	uninitialized	chain_holder.c	10	25	`((s->head)->next)->next` may be read here before it is given a value
+111	assert.failed	null-dereference	chain_holder.c	10	31	dereferences `((s->head)->next)->next`, which may be null
+112	assert.failed	permission	chain_holder.c	10	31	reads `(((s->head)->next)->next)->value` without owning it: the object it points to may have ended, or `((s->head)->next)->next` may be one past the end of its object
+113	assert.failed	uninitialized	chain_holder.c	10	31	`(((s->head)->next)->next)->value` may be read here before it is given a value
+115	assert.failed	permission	chain_holder.c	10	5	returns without owning the whole allocation `s` points to, which its contract promises	chain_holder.c:7:this is the postcondition
+116	assert.failed	internal	chain_holder.c	10	5	returns without owning the whole allocation `s` points to, which its contract promises	chain_holder.c:7:this is the postcondition
+117	assert.failed	permission	chain_holder.c	10	5	returns without owning the whole allocation `s` points to, which its contract promises	chain_holder.c:7:this is the postcondition
+118	assert.failed	permission	chain_holder.c	10	5	returns without owning the whole allocation `s` points to, which its contract promises	chain_holder.c:7:this is the postcondition
+119	assert.failed	internal	chain_holder.c	10	5	the liveness cell of a block is at slot -2	chain_holder.c:7:this is the postcondition
+120	assert.failed	permission	chain_holder.c	10	5	returns without owning the whole allocation `s` points to, which its contract promises	chain_holder.c:7:this is the postcondition
+121	assert.failed	internal	chain_holder.c	10	5	the lengths of a block	chain_holder.c:7:this is the postcondition
+122	assert.failed	permission	chain_holder.c	10	5	returns without owning the whole allocation `s` points to, which its contract promises	chain_holder.c:7:this is the postcondition
+123	assert.failed	uninitialized	chain_holder.c	10	5	returns `s->head` without a value, but its contract promises the whole allocation with its contents	chain_holder.c:7:this is the postcondition
+124	assert.failed	internal	chain_holder.c	10	5	the range of the value under its flag	chain_holder.c:7:this is the postcondition
+125	assert.failed	permission	chain_holder.c	10	5	promises the list `s->head` owns on return, but it may share a block with a block site of the `ensures`	chain_holder.c:7:this is the postcondition
+127	assert.failed	internal	chain_holder.c	10	5	returns without owning the whole allocation `s->head` points to, which its contract promises
+128	assert.failed	permission	chain_holder.c	10	5	returns without owning the whole allocation `s->head` points to, which its contract promises
+129	assert.failed	permission	chain_holder.c	10	5	returns without owning the whole allocation `s->head` points to, which its contract promises
+130	assert.failed	internal	chain_holder.c	10	5	the liveness cell of a block is at slot -2
+131	assert.failed	internal	chain_holder.c	10	5	the lengths of a block
+132	assert.failed	permission	chain_holder.c	10	5	returns without owning the whole allocation `s->head` points to, which its contract promises
+133	assert.failed	uninitialized	chain_holder.c	10	5	returns `s->head->next` without a value, but its contract promises the whole allocation with its contents
+134	assert.failed	internal	chain_holder.c	10	5	the range of the value under its flag
+135	assert.failed	permission	chain_holder.c	10	5	returns without owning the whole allocation `s->head` points to, which its contract promises
+136	assert.failed	uninitialized	chain_holder.c	10	5	returns `s->head->value` without a value, but its contract promises the whole allocation with its contents
+137	assert.failed	internal	chain_holder.c	10	5	the range of the value under its flag
+139	fold.failed	internal	chain_holder.c	10	5	internal check: Viper's own fold of the empty list that ends the list `s->head` owns
+142	assert.failed	permission	chain_holder.c	10	5	promises the list `s->head->next` owns on return, but it may share a block with a block site of the `ensures`	chain_holder.c:7:this is the postcondition
+143	assert.failed	internal	chain_holder.c	10	5	returns without owning the whole allocation `s->head->next` points to, which its contract promises
+144	assert.failed	permission	chain_holder.c	10	5	returns without owning the whole allocation `s->head->next` points to, which its contract promises
+145	assert.failed	permission	chain_holder.c	10	5	returns without owning the whole allocation `s->head->next` points to, which its contract promises
+146	assert.failed	internal	chain_holder.c	10	5	the liveness cell of a block is at slot -2
+147	assert.failed	internal	chain_holder.c	10	5	the lengths of a block
+148	assert.failed	permission	chain_holder.c	10	5	returns without owning the whole allocation `s->head->next` points to, which its contract promises
+149	assert.failed	uninitialized	chain_holder.c	10	5	returns `s->head->next->next` without a value, but its contract promises the whole allocation with its contents
+150	assert.failed	internal	chain_holder.c	10	5	the range of the value under its flag
+151	assert.failed	permission	chain_holder.c	10	5	returns without owning the whole allocation `s->head->next` points to, which its contract promises
+152	assert.failed	uninitialized	chain_holder.c	10	5	returns `s->head->next->value` without a value, but its contract promises the whole allocation with its contents
+153	assert.failed	internal	chain_holder.c	10	5	the range of the value under its flag
+155	fold.failed	internal	chain_holder.c	10	5	internal check: Viper's own fold of the empty list that ends the list `s->head->next` owns
+158	assert.failed	permission	chain_holder.c	10	5	promises the list `s->head->next->next` owns on return, but it may share a block with a block site of the `ensures`	chain_holder.c:7:this is the postcondition
+159	assert.failed	internal	chain_holder.c	10	5	returns without owning the whole allocation `s->head->next->next` points to, which its contract promises
+160	assert.failed	permission	chain_holder.c	10	5	returns without owning the whole allocation `s->head->next->next` points to, which its contract promises
+161	assert.failed	permission	chain_holder.c	10	5	returns without owning the whole allocation `s->head->next->next` points to, which its contract promises
+162	assert.failed	internal	chain_holder.c	10	5	the liveness cell of a block is at slot -2
+163	assert.failed	internal	chain_holder.c	10	5	the lengths of a block
+164	assert.failed	permission	chain_holder.c	10	5	returns without owning the whole allocation `s->head->next->next` points to, which its contract promises
+165	assert.failed	uninitialized	chain_holder.c	10	5	returns `s->head->next->next->next` without a value, but its contract promises the whole allocation with its contents
+166	assert.failed	internal	chain_holder.c	10	5	the range of the value under its flag
+167	assert.failed	permission	chain_holder.c	10	5	returns without owning the whole allocation `s->head->next->next` points to, which its contract promises
+168	assert.failed	uninitialized	chain_holder.c	10	5	returns `s->head->next->next->value` without a value, but its contract promises the whole allocation with its contents
+169	assert.failed	internal	chain_holder.c	10	5	the range of the value under its flag
+171	fold.failed	internal	chain_holder.c	10	5	internal check: Viper's own fold of the empty list that ends the list `s->head->next->next` owns
+173	assert.failed	permission	chain_holder.c	10	5	`third` returns without holding the list `s->head->next->next->next` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+174	assert.failed	permission	chain_holder.c	10	5	`third` returns, but this function does not hold the whole liveness cell of the allocation the list `s->head->next->next->next` owns points to
+175	fold.failed	internal	chain_holder.c	10	5	internal check: Viper's own fold of the list `s->head->next->next` owns
+177	assert.failed	permission	chain_holder.c	10	5	`third` returns without holding the list `s->head->next->next` owns
+178	assert.failed	permission	chain_holder.c	10	5	`third` returns, but this function does not hold the whole liveness cell of the allocation the list `s->head->next->next` owns points to
+179	fold.failed	internal	chain_holder.c	10	5	internal check: Viper's own fold of the list `s->head->next` owns
+181	assert.failed	permission	chain_holder.c	10	5	`third` returns without holding the list `s->head->next` owns
+182	assert.failed	permission	chain_holder.c	10	5	`third` returns, but this function does not hold the whole liveness cell of the allocation the list `s->head->next` owns points to
+183	fold.failed	internal	chain_holder.c	10	5	internal check: Viper's own fold of the list `s->head` owns
+185	assert.failed	permission	chain_holder.c	10	5	promises the list `s->head` owns on return, but this function does not hold it	chain_holder.c:7:this is the postcondition
+186	assert.failed	permission	chain_holder.c	10	5	promises the list `s->head` owns on return, but this function does not hold the whole liveness cell of its allocation	chain_holder.c:7:this is the postcondition
+191	assert.failed	permission	chain_holder.c	12	3	returns without owning the whole allocation `s` points to, which its contract promises	chain_holder.c:7:this is the postcondition
+192	assert.failed	internal	chain_holder.c	12	3	returns without owning the whole allocation `s` points to, which its contract promises	chain_holder.c:7:this is the postcondition
+193	assert.failed	permission	chain_holder.c	12	3	returns without owning the whole allocation `s` points to, which its contract promises	chain_holder.c:7:this is the postcondition
+194	assert.failed	permission	chain_holder.c	12	3	returns without owning the whole allocation `s` points to, which its contract promises	chain_holder.c:7:this is the postcondition
+195	assert.failed	internal	chain_holder.c	12	3	the liveness cell of a block is at slot -2	chain_holder.c:7:this is the postcondition
+196	assert.failed	permission	chain_holder.c	12	3	returns without owning the whole allocation `s` points to, which its contract promises	chain_holder.c:7:this is the postcondition
+197	assert.failed	internal	chain_holder.c	12	3	the lengths of a block	chain_holder.c:7:this is the postcondition
+198	assert.failed	permission	chain_holder.c	12	3	returns without owning the whole allocation `s` points to, which its contract promises	chain_holder.c:7:this is the postcondition
+199	assert.failed	uninitialized	chain_holder.c	12	3	returns `s->head` without a value, but its contract promises the whole allocation with its contents	chain_holder.c:7:this is the postcondition
+200	assert.failed	internal	chain_holder.c	12	3	the range of the value under its flag	chain_holder.c:7:this is the postcondition
+201	assert.failed	permission	chain_holder.c	12	3	promises the list `s->head` owns on return, but it may share a block with a block site of the `ensures`	chain_holder.c:7:this is the postcondition
+203	assert.failed	internal	chain_holder.c	12	3	returns without owning the whole allocation `s->head` points to, which its contract promises
+204	assert.failed	permission	chain_holder.c	12	3	returns without owning the whole allocation `s->head` points to, which its contract promises
+205	assert.failed	permission	chain_holder.c	12	3	returns without owning the whole allocation `s->head` points to, which its contract promises
+206	assert.failed	internal	chain_holder.c	12	3	the liveness cell of a block is at slot -2
+207	assert.failed	internal	chain_holder.c	12	3	the lengths of a block
+208	assert.failed	permission	chain_holder.c	12	3	returns without owning the whole allocation `s->head` points to, which its contract promises
+209	assert.failed	uninitialized	chain_holder.c	12	3	returns `s->head->next` without a value, but its contract promises the whole allocation with its contents
+210	assert.failed	internal	chain_holder.c	12	3	the range of the value under its flag
+211	assert.failed	permission	chain_holder.c	12	3	returns without owning the whole allocation `s->head` points to, which its contract promises
+212	assert.failed	uninitialized	chain_holder.c	12	3	returns `s->head->value` without a value, but its contract promises the whole allocation with its contents
+213	assert.failed	internal	chain_holder.c	12	3	the range of the value under its flag
+215	fold.failed	internal	chain_holder.c	12	3	internal check: Viper's own fold of the empty list that ends the list `s->head` owns
+218	assert.failed	permission	chain_holder.c	12	3	promises the list `s->head->next` owns on return, but it may share a block with a block site of the `ensures`	chain_holder.c:7:this is the postcondition
+219	assert.failed	internal	chain_holder.c	12	3	returns without owning the whole allocation `s->head->next` points to, which its contract promises
+220	assert.failed	permission	chain_holder.c	12	3	returns without owning the whole allocation `s->head->next` points to, which its contract promises
+221	assert.failed	permission	chain_holder.c	12	3	returns without owning the whole allocation `s->head->next` points to, which its contract promises
+222	assert.failed	internal	chain_holder.c	12	3	the liveness cell of a block is at slot -2
+223	assert.failed	internal	chain_holder.c	12	3	the lengths of a block
+224	assert.failed	permission	chain_holder.c	12	3	returns without owning the whole allocation `s->head->next` points to, which its contract promises
+225	assert.failed	uninitialized	chain_holder.c	12	3	returns `s->head->next->next` without a value, but its contract promises the whole allocation with its contents
+226	assert.failed	internal	chain_holder.c	12	3	the range of the value under its flag
+227	assert.failed	permission	chain_holder.c	12	3	returns without owning the whole allocation `s->head->next` points to, which its contract promises
+228	assert.failed	uninitialized	chain_holder.c	12	3	returns `s->head->next->value` without a value, but its contract promises the whole allocation with its contents
+229	assert.failed	internal	chain_holder.c	12	3	the range of the value under its flag
+231	fold.failed	internal	chain_holder.c	12	3	internal check: Viper's own fold of the empty list that ends the list `s->head->next` owns
+234	assert.failed	permission	chain_holder.c	12	3	promises the list `s->head->next->next` owns on return, but it may share a block with a block site of the `ensures`	chain_holder.c:7:this is the postcondition
+235	assert.failed	internal	chain_holder.c	12	3	returns without owning the whole allocation `s->head->next->next` points to, which its contract promises
+236	assert.failed	permission	chain_holder.c	12	3	returns without owning the whole allocation `s->head->next->next` points to, which its contract promises
+237	assert.failed	permission	chain_holder.c	12	3	returns without owning the whole allocation `s->head->next->next` points to, which its contract promises
+238	assert.failed	internal	chain_holder.c	12	3	the liveness cell of a block is at slot -2
+239	assert.failed	internal	chain_holder.c	12	3	the lengths of a block
+240	assert.failed	permission	chain_holder.c	12	3	returns without owning the whole allocation `s->head->next->next` points to, which its contract promises
+241	assert.failed	uninitialized	chain_holder.c	12	3	returns `s->head->next->next->next` without a value, but its contract promises the whole allocation with its contents
+242	assert.failed	internal	chain_holder.c	12	3	the range of the value under its flag
+243	assert.failed	permission	chain_holder.c	12	3	returns without owning the whole allocation `s->head->next->next` points to, which its contract promises
+244	assert.failed	uninitialized	chain_holder.c	12	3	returns `s->head->next->next->value` without a value, but its contract promises the whole allocation with its contents
+245	assert.failed	internal	chain_holder.c	12	3	the range of the value under its flag
+247	fold.failed	internal	chain_holder.c	12	3	internal check: Viper's own fold of the empty list that ends the list `s->head->next->next` owns
+249	assert.failed	permission	chain_holder.c	12	3	`third` returns without holding the list `s->head->next->next->next` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+250	assert.failed	permission	chain_holder.c	12	3	`third` returns, but this function does not hold the whole liveness cell of the allocation the list `s->head->next->next->next` owns points to
+251	fold.failed	internal	chain_holder.c	12	3	internal check: Viper's own fold of the list `s->head->next->next` owns
+253	assert.failed	permission	chain_holder.c	12	3	`third` returns without holding the list `s->head->next->next` owns
+254	assert.failed	permission	chain_holder.c	12	3	`third` returns, but this function does not hold the whole liveness cell of the allocation the list `s->head->next->next` owns points to
+255	fold.failed	internal	chain_holder.c	12	3	internal check: Viper's own fold of the list `s->head->next` owns
+257	assert.failed	permission	chain_holder.c	12	3	`third` returns without holding the list `s->head->next` owns
+258	assert.failed	permission	chain_holder.c	12	3	`third` returns, but this function does not hold the whole liveness cell of the allocation the list `s->head->next` owns points to
+259	fold.failed	internal	chain_holder.c	12	3	internal check: Viper's own fold of the list `s->head` owns
+261	assert.failed	permission	chain_holder.c	12	3	promises the list `s->head` owns on return, but this function does not hold it	chain_holder.c:7:this is the postcondition
+262	assert.failed	permission	chain_holder.c	12	3	promises the list `s->head` owns on return, but this function does not hold the whole liveness cell of its allocation	chain_holder.c:7:this is the postcondition
+265	assert.failed	missing-return	chain_holder.c	13	1	control may reach the end of `third` without returning a value
+267	assert.failed	leak	chain_holder.c	13	1	`third` may return while it still owns an allocation that its `ensures` does not hand back
+268	assert.failed	leak	chain_holder.c	13	1	`third` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+273	not.wellformed	internal	chain_holder.c	5	5	internal check: well-formedness of the contract of `third (well-formedness)`
+274	not.wellformed	internal	chain_holder.c	5	5	internal check: well-formedness of the contract of `third (well-formedness)`
+275	not.wellformed	internal	chain_holder.c	5	5	internal check: well-formedness of the contract of `third (well-formedness)`
+276	not.wellformed	internal	chain_holder.c	5	5	internal check: well-formedness of the contract of `third (well-formedness)`

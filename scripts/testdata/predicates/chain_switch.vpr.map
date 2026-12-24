@@ -1,0 +1,249 @@
+38	not.wellformed	internal	chain_switch.c	5	5	internal check: well-formedness of the contract of `head_kind`
+39	not.wellformed	internal	chain_switch.c	6	5	internal check: well-formedness of the contract of `head_kind`
+40	not.wellformed	internal	chain_switch.c	5	5	internal check: well-formedness of the contract of `head_kind`
+40	postcondition.violated	internal	chain_switch.c	5	5	internal check: Silicon's own check of the postcondition of `head_kind`
+41	not.wellformed	internal	chain_switch.c	7	5	internal check: well-formedness of the contract of `head_kind`
+41	postcondition.violated	internal	chain_switch.c	7	5	internal check: Silicon's own check of the postcondition of `head_kind`
+50	unfold.failed	internal	chain_switch.c	9	3	internal check: Viper's own unfold of the list `s->head` owns
+52	assert.failed	null-dereference	chain_switch.c	9	12	dereferences `s`, which may be null
+53	assert.failed	permission	chain_switch.c	9	12	reads `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+54	assert.failed	uninitialized	chain_switch.c	9	12	`s->head` may be read here before it is given a value
+56	assert.failed	null-dereference	chain_switch.c	9	18	dereferences `s->head`, which may be null
+57	assert.failed	permission	chain_switch.c	9	18	reads `(s->head)->value` without owning it: the object it points to may have ended, or `s->head` may be one past the end of its object
+58	assert.failed	uninitialized	chain_switch.c	9	18	`(s->head)->value` may be read here before it is given a value
+66	assert.failed	permission	chain_switch.c	11	7	returns without owning the whole allocation `s` points to, which its contract promises	chain_switch.c:7:this is the postcondition
+67	assert.failed	internal	chain_switch.c	11	7	returns without owning the whole allocation `s` points to, which its contract promises	chain_switch.c:7:this is the postcondition
+68	assert.failed	permission	chain_switch.c	11	7	returns without owning the whole allocation `s` points to, which its contract promises	chain_switch.c:7:this is the postcondition
+69	assert.failed	permission	chain_switch.c	11	7	returns without owning the whole allocation `s` points to, which its contract promises	chain_switch.c:7:this is the postcondition
+70	assert.failed	internal	chain_switch.c	11	7	the liveness cell of a block is at slot -2	chain_switch.c:7:this is the postcondition
+71	assert.failed	permission	chain_switch.c	11	7	returns without owning the whole allocation `s` points to, which its contract promises	chain_switch.c:7:this is the postcondition
+72	assert.failed	internal	chain_switch.c	11	7	the lengths of a block	chain_switch.c:7:this is the postcondition
+73	assert.failed	permission	chain_switch.c	11	7	returns without owning the whole allocation `s` points to, which its contract promises	chain_switch.c:7:this is the postcondition
+74	assert.failed	uninitialized	chain_switch.c	11	7	returns `s->head` without a value, but its contract promises the whole allocation with its contents	chain_switch.c:7:this is the postcondition
+75	assert.failed	internal	chain_switch.c	11	7	the range of the value under its flag	chain_switch.c:7:this is the postcondition
+76	assert.failed	permission	chain_switch.c	11	7	promises the list `s->head` owns on return, but it may share a block with a block site of the `ensures`	chain_switch.c:7:this is the postcondition
+78	assert.failed	internal	chain_switch.c	11	7	returns without owning the whole allocation `s->head` points to, which its contract promises
+79	assert.failed	permission	chain_switch.c	11	7	returns without owning the whole allocation `s->head` points to, which its contract promises
+80	assert.failed	permission	chain_switch.c	11	7	returns without owning the whole allocation `s->head` points to, which its contract promises
+81	assert.failed	internal	chain_switch.c	11	7	the liveness cell of a block is at slot -2
+82	assert.failed	internal	chain_switch.c	11	7	the lengths of a block
+83	assert.failed	permission	chain_switch.c	11	7	returns without owning the whole allocation `s->head` points to, which its contract promises
+84	assert.failed	uninitialized	chain_switch.c	11	7	returns `s->head->next` without a value, but its contract promises the whole allocation with its contents
+85	assert.failed	internal	chain_switch.c	11	7	the range of the value under its flag
+86	assert.failed	permission	chain_switch.c	11	7	returns without owning the whole allocation `s->head` points to, which its contract promises
+87	assert.failed	uninitialized	chain_switch.c	11	7	returns `s->head->value` without a value, but its contract promises the whole allocation with its contents
+88	assert.failed	internal	chain_switch.c	11	7	the range of the value under its flag
+90	fold.failed	internal	chain_switch.c	11	7	internal check: Viper's own fold of the empty list that ends the list `s->head` owns
+92	assert.failed	permission	chain_switch.c	11	7	`head_kind` returns without holding the list `s->head->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+93	assert.failed	permission	chain_switch.c	11	7	`head_kind` returns, but this function does not hold the whole liveness cell of the allocation the list `s->head->next` owns points to
+94	fold.failed	internal	chain_switch.c	11	7	internal check: Viper's own fold of the list `s->head` owns
+96	assert.failed	permission	chain_switch.c	11	7	promises the list `s->head` owns on return, but this function does not hold it	chain_switch.c:7:this is the postcondition
+97	assert.failed	permission	chain_switch.c	11	7	promises the list `s->head` owns on return, but this function does not hold the whole liveness cell of its allocation	chain_switch.c:7:this is the postcondition
+102	assert.failed	permission	chain_switch.c	13	7	returns without owning the whole allocation `s` points to, which its contract promises	chain_switch.c:7:this is the postcondition
+103	assert.failed	internal	chain_switch.c	13	7	returns without owning the whole allocation `s` points to, which its contract promises	chain_switch.c:7:this is the postcondition
+104	assert.failed	permission	chain_switch.c	13	7	returns without owning the whole allocation `s` points to, which its contract promises	chain_switch.c:7:this is the postcondition
+105	assert.failed	permission	chain_switch.c	13	7	returns without owning the whole allocation `s` points to, which its contract promises	chain_switch.c:7:this is the postcondition
+106	assert.failed	internal	chain_switch.c	13	7	the liveness cell of a block is at slot -2	chain_switch.c:7:this is the postcondition
+107	assert.failed	permission	chain_switch.c	13	7	returns without owning the whole allocation `s` points to, which its contract promises	chain_switch.c:7:this is the postcondition
+108	assert.failed	internal	chain_switch.c	13	7	the lengths of a block	chain_switch.c:7:this is the postcondition
+109	assert.failed	permission	chain_switch.c	13	7	returns without owning the whole allocation `s` points to, which its contract promises	chain_switch.c:7:this is the postcondition
+110	assert.failed	uninitialized	chain_switch.c	13	7	returns `s->head` without a value, but its contract promises the whole allocation with its contents	chain_switch.c:7:this is the postcondition
+111	assert.failed	internal	chain_switch.c	13	7	the range of the value under its flag	chain_switch.c:7:this is the postcondition
+112	assert.failed	permission	chain_switch.c	13	7	promises the list `s->head` owns on return, but it may share a block with a block site of the `ensures`	chain_switch.c:7:this is the postcondition
+114	assert.failed	internal	chain_switch.c	13	7	returns without owning the whole allocation `s->head` points to, which its contract promises
+115	assert.failed	permission	chain_switch.c	13	7	returns without owning the whole allocation `s->head` points to, which its contract promises
+116	assert.failed	permission	chain_switch.c	13	7	returns without owning the whole allocation `s->head` points to, which its contract promises
+117	assert.failed	internal	chain_switch.c	13	7	the liveness cell of a block is at slot -2
+118	assert.failed	internal	chain_switch.c	13	7	the lengths of a block
+119	assert.failed	permission	chain_switch.c	13	7	returns without owning the whole allocation `s->head` points to, which its contract promises
+120	assert.failed	uninitialized	chain_switch.c	13	7	returns `s->head->next` without a value, but its contract promises the whole allocation with its contents
+121	assert.failed	internal	chain_switch.c	13	7	the range of the value under its flag
+122	assert.failed	permission	chain_switch.c	13	7	returns without owning the whole allocation `s->head` points to, which its contract promises
+123	assert.failed	uninitialized	chain_switch.c	13	7	returns `s->head->value` without a value, but its contract promises the whole allocation with its contents
+124	assert.failed	internal	chain_switch.c	13	7	the range of the value under its flag
+126	fold.failed	internal	chain_switch.c	13	7	internal check: Viper's own fold of the empty list that ends the list `s->head` owns
+128	assert.failed	permission	chain_switch.c	13	7	`head_kind` returns without holding the list `s->head->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+129	assert.failed	permission	chain_switch.c	13	7	`head_kind` returns, but this function does not hold the whole liveness cell of the allocation the list `s->head->next` owns points to
+130	fold.failed	internal	chain_switch.c	13	7	internal check: Viper's own fold of the list `s->head` owns
+132	assert.failed	permission	chain_switch.c	13	7	promises the list `s->head` owns on return, but this function does not hold it	chain_switch.c:7:this is the postcondition
+133	assert.failed	permission	chain_switch.c	13	7	promises the list `s->head` owns on return, but this function does not hold the whole liveness cell of its allocation	chain_switch.c:7:this is the postcondition
+136	assert.failed	missing-return	chain_switch.c	15	1	control may reach the end of `head_kind` without returning a value
+138	assert.failed	leak	chain_switch.c	15	1	`head_kind` may return while it still owns an allocation that its `ensures` does not hand back
+139	assert.failed	leak	chain_switch.c	15	1	`head_kind` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+144	not.wellformed	internal	chain_switch.c	16	5	internal check: well-formedness of the contract of `second_kind`
+145	not.wellformed	internal	chain_switch.c	16	5	internal check: well-formedness of the contract of `second_kind`
+146	not.wellformed	internal	chain_switch.c	17	5	internal check: well-formedness of the contract of `second_kind`
+147	not.wellformed	internal	chain_switch.c	16	5	internal check: well-formedness of the contract of `second_kind`
+147	postcondition.violated	internal	chain_switch.c	16	5	internal check: Silicon's own check of the postcondition of `second_kind`
+148	not.wellformed	internal	chain_switch.c	18	5	internal check: well-formedness of the contract of `second_kind`
+148	postcondition.violated	internal	chain_switch.c	18	5	internal check: Silicon's own check of the postcondition of `second_kind`
+164	unfold.failed	internal	chain_switch.c	22	3	internal check: Viper's own unfold of the list `n` owns
+166	assert.failed	null-dereference	chain_switch.c	22	8	dereferences `n`, which may be null
+167	assert.failed	permission	chain_switch.c	22	8	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+168	assert.failed	uninitialized	chain_switch.c	22	8	`n->next` may be read here before it is given a value
+170	assert.failed	lifetime	chain_switch.c	22	8	uses `n->next` after the object it points to may have ended
+174	assert.failed	internal	chain_switch.c	23	5	returns without owning the whole allocation `n` points to, which its contract promises
+175	assert.failed	permission	chain_switch.c	23	5	returns without owning the whole allocation `n` points to, which its contract promises
+176	assert.failed	permission	chain_switch.c	23	5	returns without owning the whole allocation `n` points to, which its contract promises
+177	assert.failed	internal	chain_switch.c	23	5	the liveness cell of a block is at slot -2
+178	assert.failed	internal	chain_switch.c	23	5	the lengths of a block
+179	assert.failed	permission	chain_switch.c	23	5	returns without owning the whole allocation `n` points to, which its contract promises
+180	assert.failed	uninitialized	chain_switch.c	23	5	returns `n->next` without a value, but its contract promises the whole allocation with its contents
+181	assert.failed	internal	chain_switch.c	23	5	the range of the value under its flag
+182	assert.failed	permission	chain_switch.c	23	5	returns without owning the whole allocation `n` points to, which its contract promises
+183	assert.failed	uninitialized	chain_switch.c	23	5	returns `n->value` without a value, but its contract promises the whole allocation with its contents
+184	assert.failed	internal	chain_switch.c	23	5	the range of the value under its flag
+186	fold.failed	internal	chain_switch.c	23	5	internal check: Viper's own fold of the empty list that ends the list `n` owns
+189	assert.failed	internal	chain_switch.c	23	5	returns without owning the whole allocation `n->next` points to, which its contract promises
+190	assert.failed	permission	chain_switch.c	23	5	returns without owning the whole allocation `n->next` points to, which its contract promises
+191	assert.failed	permission	chain_switch.c	23	5	returns without owning the whole allocation `n->next` points to, which its contract promises
+192	assert.failed	internal	chain_switch.c	23	5	the liveness cell of a block is at slot -2
+193	assert.failed	internal	chain_switch.c	23	5	the lengths of a block
+194	assert.failed	permission	chain_switch.c	23	5	returns without owning the whole allocation `n->next` points to, which its contract promises
+195	assert.failed	uninitialized	chain_switch.c	23	5	returns `n->next->next` without a value, but its contract promises the whole allocation with its contents
+196	assert.failed	internal	chain_switch.c	23	5	the range of the value under its flag
+197	assert.failed	permission	chain_switch.c	23	5	returns without owning the whole allocation `n->next` points to, which its contract promises
+198	assert.failed	uninitialized	chain_switch.c	23	5	returns `n->next->value` without a value, but its contract promises the whole allocation with its contents
+199	assert.failed	internal	chain_switch.c	23	5	the range of the value under its flag
+201	fold.failed	internal	chain_switch.c	23	5	internal check: Viper's own fold of the empty list that ends the list `n->next` owns
+203	assert.failed	permission	chain_switch.c	23	5	`second_kind` returns without holding the list `n->next->next` owns: cerastes folds 2 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+204	assert.failed	permission	chain_switch.c	23	5	`second_kind` returns, but this function does not hold the whole liveness cell of the allocation the list `n->next->next` owns points to
+205	fold.failed	internal	chain_switch.c	23	5	internal check: Viper's own fold of the list `n->next` owns
+207	assert.failed	permission	chain_switch.c	23	5	`second_kind` returns without holding the list `n->next` owns
+208	assert.failed	permission	chain_switch.c	23	5	`second_kind` returns, but this function does not hold the whole liveness cell of the allocation the list `n->next` owns points to
+209	fold.failed	internal	chain_switch.c	23	5	internal check: Viper's own fold of the list `n` owns
+211	assert.failed	permission	chain_switch.c	23	5	promises the list `n` owns on return, but this function does not hold it	chain_switch.c:18:this is the postcondition
+212	assert.failed	permission	chain_switch.c	23	5	promises the list `n` owns on return, but this function does not hold the whole liveness cell of its allocation	chain_switch.c:18:this is the postcondition
+216	assert.failed	internal	chain_switch.c	25	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand
+217	assert.failed	permission	chain_switch.c	25	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand
+218	assert.failed	permission	chain_switch.c	25	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand
+219	assert.failed	internal	chain_switch.c	25	32	the liveness cell of a block is at slot -2
+220	assert.failed	internal	chain_switch.c	25	32	the lengths of a block
+221	assert.failed	permission	chain_switch.c	25	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand
+222	assert.failed	uninitialized	chain_switch.c	25	32	this loop's invariant needs the list `n` owns when the loop begins, while `n->next` has no value
+223	assert.failed	internal	chain_switch.c	25	32	the range of the value under its flag
+224	assert.failed	permission	chain_switch.c	25	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand
+225	assert.failed	uninitialized	chain_switch.c	25	32	this loop's invariant needs the list `n` owns when the loop begins, while `n->value` has no value
+226	assert.failed	internal	chain_switch.c	25	32	the range of the value under its flag
+228	fold.failed	internal	chain_switch.c	25	32	internal check: Viper's own fold of the empty list that ends the list `n` owns
+231	assert.failed	internal	chain_switch.c	25	32	this loop begins without owning the whole allocation `n->next` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand
+232	assert.failed	permission	chain_switch.c	25	32	this loop begins without owning the whole allocation `n->next` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand
+233	assert.failed	permission	chain_switch.c	25	32	this loop begins without owning the whole allocation `n->next` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand
+234	assert.failed	internal	chain_switch.c	25	32	the liveness cell of a block is at slot -2
+235	assert.failed	internal	chain_switch.c	25	32	the lengths of a block
+236	assert.failed	permission	chain_switch.c	25	32	this loop begins without owning the whole allocation `n->next` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand
+237	assert.failed	uninitialized	chain_switch.c	25	32	this loop's invariant needs the list `n` owns when the loop begins, while `n->next->next` has no value
+238	assert.failed	internal	chain_switch.c	25	32	the range of the value under its flag
+239	assert.failed	permission	chain_switch.c	25	32	this loop begins without owning the whole allocation `n->next` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand
+240	assert.failed	uninitialized	chain_switch.c	25	32	this loop's invariant needs the list `n` owns when the loop begins, while `n->next->value` has no value
+241	assert.failed	internal	chain_switch.c	25	32	the range of the value under its flag
+243	fold.failed	internal	chain_switch.c	25	32	internal check: Viper's own fold of the empty list that ends the list `n->next` owns
+245	assert.failed	permission	chain_switch.c	25	32	this loop begins without holding the list `n->next->next` owns: cerastes folds 2 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+246	assert.failed	permission	chain_switch.c	25	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `n->next->next` owns points to
+247	fold.failed	internal	chain_switch.c	25	32	internal check: Viper's own fold of the list `n->next` owns
+249	assert.failed	permission	chain_switch.c	25	32	this loop begins without holding the list `n->next` owns
+250	assert.failed	permission	chain_switch.c	25	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `n->next` owns points to
+251	fold.failed	internal	chain_switch.c	25	32	internal check: Viper's own fold of the list `n` owns
+253	assert.failed	permission	chain_switch.c	25	32	this loop's invariant needs the list `n` owns, which the function does not hold when the loop begins
+254	assert.failed	permission	chain_switch.c	25	32	this loop's invariant needs the list `n` owns, but this function does not hold the whole liveness cell of its allocation when the loop begins
+256	invariant.not.established	internal	chain_switch.c	28	3	internal check: automatic range invariant of `c`
+256	invariant.not.preserved	internal	chain_switch.c	28	3	internal check: automatic range invariant of `c`
+257	invariant.not.established	internal	chain_switch.c	28	3	internal check: automatic range invariant of `i`
+257	invariant.not.preserved	internal	chain_switch.c	28	3	internal check: automatic range invariant of `i`
+258	invariant.not.established	internal	chain_switch.c	25	32	internal check: the unit of `the list `n` owns` in this loop invariant
+258	invariant.not.preserved	internal	chain_switch.c	25	32	internal check: the unit of `the list `n` owns` in this loop invariant
+259	invariant.not.established	invariant-entry	chain_switch.c	26	3	this loop invariant may not hold on entry
+259	invariant.not.preserved	invariant-preserved	chain_switch.c	26	3	this loop invariant may not be preserved by an iteration
+260	invariant.not.established	overflow	chain_switch.c	27	24	signed `int` subtraction may overflow
+260	invariant.not.preserved	overflow	chain_switch.c	27	24	signed `int` subtraction may overflow
+261	termination.failed	termination	chain_switch.c	27	3	the measure of this loop may not decrease, or may not be bounded below by zero
+264	unfold.failed	internal	chain_switch.c	29	5	internal check: Viper's own unfold of the list `n` owns
+266	assert.failed	null-dereference	chain_switch.c	29	10	dereferences `n`, which may be null
+267	assert.failed	permission	chain_switch.c	29	10	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+268	assert.failed	uninitialized	chain_switch.c	29	10	`n->next` may be read here before it is given a value
+270	assert.failed	lifetime	chain_switch.c	29	10	uses `n->next` after the object it points to may have ended
+275	unfold.failed	internal	chain_switch.c	32	5	internal check: Viper's own unfold of the list `n` owns
+278	unfold.failed	internal	chain_switch.c	32	5	internal check: Viper's own unfold of the list `n->next` owns
+280	assert.failed	null-dereference	chain_switch.c	32	14	dereferences `n`, which may be null
+281	assert.failed	permission	chain_switch.c	32	14	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+282	assert.failed	uninitialized	chain_switch.c	32	14	`n->next` may be read here before it is given a value
+284	assert.failed	null-dereference	chain_switch.c	32	20	dereferences `n->next`, which may be null
+285	assert.failed	permission	chain_switch.c	32	20	reads `(n->next)->value` without owning it: the object it points to may have ended, or `n->next` may be one past the end of its object
+286	assert.failed	uninitialized	chain_switch.c	32	20	`(n->next)->value` may be read here before it is given a value
+299	assert.failed	overflow	chain_switch.c	40	11	signed `int` addition may overflow
+302	assert.failed	internal	chain_switch.c	41	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand	chain_switch.c:25:this is the loop invariant
+303	assert.failed	permission	chain_switch.c	41	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand	chain_switch.c:25:this is the loop invariant
+304	assert.failed	permission	chain_switch.c	41	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand	chain_switch.c:25:this is the loop invariant
+305	assert.failed	internal	chain_switch.c	41	3	the liveness cell of a block is at slot -2	chain_switch.c:25:this is the loop invariant
+306	assert.failed	internal	chain_switch.c	41	3	the lengths of a block	chain_switch.c:25:this is the loop invariant
+307	assert.failed	permission	chain_switch.c	41	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand	chain_switch.c:25:this is the loop invariant
+308	assert.failed	uninitialized	chain_switch.c	41	3	this loop's invariant needs the list `n` owns when an iteration ends, while `n->next` has no value	chain_switch.c:25:this is the loop invariant
+309	assert.failed	internal	chain_switch.c	41	3	the range of the value under its flag	chain_switch.c:25:this is the loop invariant
+310	assert.failed	permission	chain_switch.c	41	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand	chain_switch.c:25:this is the loop invariant
+311	assert.failed	uninitialized	chain_switch.c	41	3	this loop's invariant needs the list `n` owns when an iteration ends, while `n->value` has no value	chain_switch.c:25:this is the loop invariant
+312	assert.failed	internal	chain_switch.c	41	3	the range of the value under its flag	chain_switch.c:25:this is the loop invariant
+314	fold.failed	internal	chain_switch.c	41	3	internal check: Viper's own fold of the empty list that ends the list `n` owns
+317	assert.failed	internal	chain_switch.c	41	3	an iteration of this loop ends without owning the whole allocation `n->next` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand	chain_switch.c:25:this is the loop invariant
+318	assert.failed	permission	chain_switch.c	41	3	an iteration of this loop ends without owning the whole allocation `n->next` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand	chain_switch.c:25:this is the loop invariant
+319	assert.failed	permission	chain_switch.c	41	3	an iteration of this loop ends without owning the whole allocation `n->next` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand	chain_switch.c:25:this is the loop invariant
+320	assert.failed	internal	chain_switch.c	41	3	the liveness cell of a block is at slot -2	chain_switch.c:25:this is the loop invariant
+321	assert.failed	internal	chain_switch.c	41	3	the lengths of a block	chain_switch.c:25:this is the loop invariant
+322	assert.failed	permission	chain_switch.c	41	3	an iteration of this loop ends without owning the whole allocation `n->next` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand	chain_switch.c:25:this is the loop invariant
+323	assert.failed	uninitialized	chain_switch.c	41	3	this loop's invariant needs the list `n` owns when an iteration ends, while `n->next->next` has no value	chain_switch.c:25:this is the loop invariant
+324	assert.failed	internal	chain_switch.c	41	3	the range of the value under its flag	chain_switch.c:25:this is the loop invariant
+325	assert.failed	permission	chain_switch.c	41	3	an iteration of this loop ends without owning the whole allocation `n->next` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand	chain_switch.c:25:this is the loop invariant
+326	assert.failed	uninitialized	chain_switch.c	41	3	this loop's invariant needs the list `n` owns when an iteration ends, while `n->next->value` has no value	chain_switch.c:25:this is the loop invariant
+327	assert.failed	internal	chain_switch.c	41	3	the range of the value under its flag	chain_switch.c:25:this is the loop invariant
+329	fold.failed	internal	chain_switch.c	41	3	internal check: Viper's own fold of the empty list that ends the list `n->next` owns
+331	assert.failed	permission	chain_switch.c	41	3	an iteration of this loop ends without holding the list `n->next->next` owns: cerastes folds 2 nodes back here, write `CERASTES_FOLD` for the nodes beyond	chain_switch.c:25:this is the loop invariant
+332	assert.failed	permission	chain_switch.c	41	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `n->next->next` owns points to	chain_switch.c:25:this is the loop invariant
+333	fold.failed	internal	chain_switch.c	41	3	internal check: Viper's own fold of the list `n->next` owns
+335	assert.failed	permission	chain_switch.c	41	3	an iteration of this loop ends without holding the list `n->next` owns	chain_switch.c:25:this is the loop invariant
+336	assert.failed	permission	chain_switch.c	41	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `n->next` owns points to	chain_switch.c:25:this is the loop invariant
+337	fold.failed	internal	chain_switch.c	41	3	internal check: Viper's own fold of the list `n` owns
+339	assert.failed	permission	chain_switch.c	41	3	this loop's invariant needs the list `n` owns, which the function does not hold when an iteration ends	chain_switch.c:25:this is the loop invariant
+340	assert.failed	permission	chain_switch.c	41	3	this loop's invariant needs the list `n` owns, but this function does not hold the whole liveness cell of its allocation when an iteration ends	chain_switch.c:25:this is the loop invariant
+341	assert.failed	leak	chain_switch.c	41	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+342	assert.failed	leak	chain_switch.c	41	3	an iteration of this loop may end while it still holds a list of `struct node` that the loop does not carry to the next iteration
+347	assert.failed	internal	chain_switch.c	42	3	returns without owning the whole allocation `n` points to, which its contract promises
+348	assert.failed	permission	chain_switch.c	42	3	returns without owning the whole allocation `n` points to, which its contract promises
+349	assert.failed	permission	chain_switch.c	42	3	returns without owning the whole allocation `n` points to, which its contract promises
+350	assert.failed	internal	chain_switch.c	42	3	the liveness cell of a block is at slot -2
+351	assert.failed	internal	chain_switch.c	42	3	the lengths of a block
+352	assert.failed	permission	chain_switch.c	42	3	returns without owning the whole allocation `n` points to, which its contract promises
+353	assert.failed	uninitialized	chain_switch.c	42	3	returns `n->next` without a value, but its contract promises the whole allocation with its contents
+354	assert.failed	internal	chain_switch.c	42	3	the range of the value under its flag
+355	assert.failed	permission	chain_switch.c	42	3	returns without owning the whole allocation `n` points to, which its contract promises
+356	assert.failed	uninitialized	chain_switch.c	42	3	returns `n->value` without a value, but its contract promises the whole allocation with its contents
+357	assert.failed	internal	chain_switch.c	42	3	the range of the value under its flag
+359	fold.failed	internal	chain_switch.c	42	3	internal check: Viper's own fold of the empty list that ends the list `n` owns
+362	assert.failed	internal	chain_switch.c	42	3	returns without owning the whole allocation `n->next` points to, which its contract promises
+363	assert.failed	permission	chain_switch.c	42	3	returns without owning the whole allocation `n->next` points to, which its contract promises
+364	assert.failed	permission	chain_switch.c	42	3	returns without owning the whole allocation `n->next` points to, which its contract promises
+365	assert.failed	internal	chain_switch.c	42	3	the liveness cell of a block is at slot -2
+366	assert.failed	internal	chain_switch.c	42	3	the lengths of a block
+367	assert.failed	permission	chain_switch.c	42	3	returns without owning the whole allocation `n->next` points to, which its contract promises
+368	assert.failed	uninitialized	chain_switch.c	42	3	returns `n->next->next` without a value, but its contract promises the whole allocation with its contents
+369	assert.failed	internal	chain_switch.c	42	3	the range of the value under its flag
+370	assert.failed	permission	chain_switch.c	42	3	returns without owning the whole allocation `n->next` points to, which its contract promises
+371	assert.failed	uninitialized	chain_switch.c	42	3	returns `n->next->value` without a value, but its contract promises the whole allocation with its contents
+372	assert.failed	internal	chain_switch.c	42	3	the range of the value under its flag
+374	fold.failed	internal	chain_switch.c	42	3	internal check: Viper's own fold of the empty list that ends the list `n->next` owns
+376	assert.failed	permission	chain_switch.c	42	3	`second_kind` returns without holding the list `n->next->next` owns: cerastes folds 2 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+377	assert.failed	permission	chain_switch.c	42	3	`second_kind` returns, but this function does not hold the whole liveness cell of the allocation the list `n->next->next` owns points to
+378	fold.failed	internal	chain_switch.c	42	3	internal check: Viper's own fold of the list `n->next` owns
+380	assert.failed	permission	chain_switch.c	42	3	`second_kind` returns without holding the list `n->next` owns
+381	assert.failed	permission	chain_switch.c	42	3	`second_kind` returns, but this function does not hold the whole liveness cell of the allocation the list `n->next` owns points to
+382	fold.failed	internal	chain_switch.c	42	3	internal check: Viper's own fold of the list `n` owns
+384	assert.failed	permission	chain_switch.c	42	3	promises the list `n` owns on return, but this function does not hold it	chain_switch.c:18:this is the postcondition
+385	assert.failed	permission	chain_switch.c	42	3	promises the list `n` owns on return, but this function does not hold the whole liveness cell of its allocation	chain_switch.c:18:this is the postcondition
+387	assert.failed	missing-return	chain_switch.c	43	1	control may reach the end of `second_kind` without returning a value
+389	assert.failed	leak	chain_switch.c	43	1	`second_kind` may return while it still owns an allocation that its `ensures` does not hand back
+390	assert.failed	leak	chain_switch.c	43	1	`second_kind` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+395	not.wellformed	internal	chain_switch.c	5	5	internal check: well-formedness of the contract of `head_kind (well-formedness)`
+396	not.wellformed	internal	chain_switch.c	5	5	internal check: well-formedness of the contract of `head_kind (well-formedness)`
+397	not.wellformed	internal	chain_switch.c	5	5	internal check: well-formedness of the contract of `head_kind (well-formedness)`
+398	not.wellformed	internal	chain_switch.c	5	5	internal check: well-formedness of the contract of `head_kind (well-formedness)`
+406	not.wellformed	internal	chain_switch.c	16	5	internal check: well-formedness of the contract of `second_kind (well-formedness)`
+407	not.wellformed	internal	chain_switch.c	16	5	internal check: well-formedness of the contract of `second_kind (well-formedness)`
+408	not.wellformed	internal	chain_switch.c	16	5	internal check: well-formedness of the contract of `second_kind (well-formedness)`

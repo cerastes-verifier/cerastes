@@ -1154,7 +1154,8 @@ needs the instance is `permission`.
 A list owned through a member (`struct node { CERASTES_OWNING struct node *next; int value; };`,
 xref:memory.adoc#owning-lists[A structure that owns more of its own kind]) needs no predicate of yours:
 `n == NULL || cerastes_owns_block(n)` names the list `n` owns, and cerastes opens a node before a
-statement that dereferences it and closes every open node again where the list is handed over. Either step
+statement that dereferences it, through a variable or through links (`+n->next->value+`), and closes every
+open node again where the list is handed over. Either step
 can also be written, for the nodes deeper than cerastes goes, or to say at which line a node is closed.
 `+CERASTES_UNFOLD(cerastes_owns_block(n));+` opens the node `n`: the
 function gives up the list `n` owns and holds the node's members and the list `+n->next+` owns.

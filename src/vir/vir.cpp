@@ -3017,6 +3017,62 @@ std::vector<const StructMember*> node_links(const StructType& st)
     return out;
 }
 
+bool link_chain(const Expr& e, LinkChain& out)
+{
+    out = LinkChain {};
+    std::vector<int> steps; // from the outermost step to the root's
+    const Expr* at {&e};
+    while (at->kind == Expr::Kind::Deref)
+    {
+        const Expr* place {at->a};
+        if (place == nullptr || place->kind != Expr::Kind::MemberAddr || place->a == nullptr)
+        {
+            return false;
+        }
+        const Expr* base {place->a};
+        if (!base->type.is_ptr() || base->type.pointee == nullptr || !base->type.pointee->is_struct() ||
+            base->type.pointee->struct_type == nullptr)
+        {
+            return false;
+        }
+        const StructType& st {*base->type.pointee->struct_type};
+        if (place->index < 0 || static_cast<size_t>(place->index) >= st.members.size())
+        {
+            return false;
+        }
+        const StructMember& m {st.members[static_cast<size_t>(place->index)]};
+        // the value of the step is a pointer to the node the member points to
+        if (!at->type.is_ptr() || at->type.pointee == nullptr || !at->type.pointee->is_struct() || !m.type.is_ptr() ||
+            m.type.pointee == nullptr || !m.type.pointee->is_struct() ||
+            at->type.pointee->struct_type != m.type.pointee->struct_type)
+        {
+            return false;
+        }
+        const bool from_variable {base->kind == Expr::Kind::Local};
+        const bool node {is_node(st)};
+        if (node ? !is_node_link(st, m)
+                 : !from_variable || !m.owning || m.ref_to_uninit || m.type.pointee->struct_type == nullptr ||
+                       !is_node(*m.type.pointee->struct_type))
+        {
+            return false;
+        }
+        steps.push_back(place->index);
+        if (from_variable)
+        {
+            if (base->var == nullptr)
+            {
+                return false;
+            }
+            out.root = base->var;
+            out.holder = !node;
+            out.members.assign(steps.rbegin(), steps.rend());
+            return true;
+        }
+        at = base;
+    }
+    return false;
+}
+
 namespace {
 // The value of an initializer or an assignment, seen through the wrappers that keep it: a conversion, a report position, the right side of a comma and an assignment used as a value
 const Expr* kept_value(const Expr* e)
@@ -3111,6 +3167,7 @@ struct OpenerWalk
     std::vector<std::set<const Var*>> freeing; // one per loop around the statement: what its body and step free
     std::set<const Expr*> seen;                // a node that two places share is one
     int link_stores {0};                       // (iv)
+    std::set<std::pair<const Var*, std::vector<int>>> chains; // item 18: the distinct chains of the inserted `unfold`s
 
     void define(const Var* v, const Expr* value)
     {
@@ -3195,10 +3252,17 @@ struct OpenerWalk
             link_store(s->addr, s->expr);
         }
         else if (s->kind == Stmt::Kind::Unfold && s->expr != nullptr && s->expr->callee != nullptr &&
-                 is_list_predicate(*s->expr->callee) && s->expr->a != nullptr &&
-                 s->expr->a->kind == Expr::Kind::Local && s->expr->a->var != nullptr)
+                 is_list_predicate(*s->expr->callee) && s->expr->a != nullptr)
         {
-            opened.insert(s->expr->a->var);
+            LinkChain chain;
+            if (s->expr->a->kind == Expr::Kind::Local && s->expr->a->var != nullptr)
+            {
+                opened.insert(s->expr->a->var);
+            }
+            else if (s->inserted && link_chain(*s->expr->a, chain))
+            {
+                chains.insert({chain.root, chain.members});
+            }
         }
         expr(s->expr);
         expr(s->addr);
@@ -3243,7 +3307,7 @@ int open_nodes(const Function& f)
             w.opened.insert(f.param_var(s.atom->a->index));
         }
     }
-    int n {w.link_stores};
+    int n {w.link_stores + static_cast<int>(w.chains.size())};
     for (const Var* v : w.opened)
     {
         if (is_node_pointer(v->type))

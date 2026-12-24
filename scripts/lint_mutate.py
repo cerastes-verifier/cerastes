@@ -48,6 +48,10 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   deep-null-fold-dropped     the null instance's fold right before a nested block dropped
   list-unit-dropped          the units over one root's leaves dropped from a clause while another root's stand (audit FL-1)
 
+  The classes of record 0073 item 18 (the inserted `unfold` over a chain of links; contracts scope, over the bodies):
+  chain-head-conjunct        one conjunct of the head of a chain's block dropped, or two neighbours exchanged
+  chain-unfold-other-path    the block's `unfold` over another path than its head's: the path a step shorter, the root variable, another member, a step longer
+
   The classes of record 0076 (M4.7 Part A, the two methods of a function type; both scopes):
   fnptr-ext-ensures-changed  an `ensures` of the trusted method `fnptr_ext_<k>` replaced by `ensures false`, or dropped
   fnptr-ext-tag-dropped      the trusted method's tag dropped
@@ -339,6 +343,7 @@ CLASSES = ("ensures-false", "row-dropped", "row-doubled", "count-restated", "cla
            "witness-comment-dropped", "loaded-restated", "witness-added-head", "witness-added-formal",
            "deep-head-conjunct-dropped", "deep-head-link-other", "deep-head-predicate-other", "deep-after-held", "deep-held-dropped", "deep-foreign-link", "deep-separation-dropped",
            "deep-subtree-dropped", "deep-null-fold-dropped", "list-unit-dropped",
+           "chain-head-conjunct", "chain-unfold-other-path",
            "landing-jump-swapped", "landing-jump-doubled", "landing-label-dropped", "landing-end-dropped", "landing-fall-dropped", "landing-statement-added", "landing-exit-dropped",
            "landing-return-rows-dropped",
            "fnptr-ext-ensures-changed", "fnptr-string-ghost", "fnptr-string-bound", "fnptr-ext-tag-dropped", "function-type-moved", "fnptr-branch-dropped", "fn-range-added", "fnptr-contract-stronger", "fnptr-contract-differs", "fnptr-type-clause", "fnptr-result-replaced", "static-atom-bodiless",
@@ -470,7 +475,8 @@ TG_CLASSES = frozenset(CLASSES[CLASSES.index("tg-alloc-struct"):CLASSES.index("a
 ARG_CLASSES = frozenset(CLASSES[CLASSES.index("arg-decl-dropped"):CLASSES.index("held-term-dropped")])
 HELD_CLASSES = frozenset(CLASSES[CLASSES.index("held-term-dropped"):CLASSES.index("lend-term-dropped")])
 LEND_CLASSES = frozenset(CLASSES[CLASSES.index("lend-term-dropped"):])
-DEEP_CLASSES = frozenset(CLASSES[CLASSES.index("deep-head-conjunct-dropped"):CLASSES.index("landing-jump-swapped")])
+DEEP_CLASSES = frozenset(CLASSES[CLASSES.index("deep-head-conjunct-dropped"):CLASSES.index("chain-head-conjunct")])
+CHAIN_CLASSES = frozenset(CLASSES[CLASSES.index("chain-head-conjunct"):CLASSES.index("landing-jump-swapped")])
 LANDING_CLASSES = frozenset(CLASSES[CLASSES.index("landing-jump-swapped"):CLASSES.index("fnptr-ext-ensures-changed")])
 FNPTR_CLASSES = frozenset(CLASSES[CLASSES.index("fnptr-ext-ensures-changed"):CLASSES.index("fn-cell-fact")])
 CELL_CLASSES = frozenset(CLASSES[CLASSES.index("fn-cell-fact"):CLASSES.index("fn-elem-range")])
@@ -2696,6 +2702,77 @@ def deep_mutants(lines: list[str], meths: list[Method], classes: frozenset[str])
     return out
 
 
+# record 0073 item 18: the inserted `unfold` over a chain of links, `if (G) {`, `unfold acc(PL(V), write)`, `}` with `V` a link cell and `G`'s last conjunct `perm(PL(V)) >= write`
+_CHAIN_UNFOLD = re.compile(r"^(?P<ind>\s*)unfold acc\((?P<q>PL_[A-Za-z0-9_]+__[0-9]+)\((?P<v>loc\(member\(.+, [0-9]+\), 0\)\.v_ptr_struct_[A-Za-z0-9_]+)\), write\)$")
+
+
+def _conjuncts(text: str) -> list[str]:
+    """The conjuncts of the left-nested `(a) && (b)` chain `text`, each without its parentheses."""
+    depth = 0
+    for i in range(len(text) - 1, -1, -1):
+        depth += {")": 1, "(": -1}.get(text[i], 0)
+        if depth == 0 and text.startswith(" && ", i):
+            left, right = text[:i], text[i + 4:]
+            return _conjuncts(left[1:-1]) + [right[1:-1]]
+    return [text]
+
+
+def _chain_head(ind: str, conds: list[str]) -> str:
+    """The head of a chain's block over `conds`, grouped to the left, each in its own parentheses."""
+    text = conds[0]
+    for c in conds[1:]:
+        text = f"({text}) && ({c})"
+    return f"{ind}if ({text}) {{"
+
+
+def chain_blocks(lines: list[str], first: int, stop: int) -> list[tuple[int, "re.Match[str]", list[str]]]:
+    """(head line, the `unfold` line's match, the head's conjuncts) of each chain's block among the lines `first` to `stop` - 1."""
+    out = []
+    for n in range(first, stop - 2):
+        m = _CHAIN_UNFOLD.match(lines[n])
+        ind = m.group("ind")[:-2] if m is not None else None
+        head = lines[n - 1]
+        if m is None or not head.startswith(f"{ind}if (") or not head.endswith(") {") or lines[n + 1] != ind + "}":
+            continue
+        conds = _conjuncts(head[len(ind) + 4:-3])
+        if conds[-1] == f"perm({m.group('q')}({m.group('v')})) >= write":
+            out.append((n, m, conds))
+    return out
+
+
+def chain_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -> list[Mutant]:
+    """The classes of record 0073 item 18: one change of one chain's block."""
+    out: list[Mutant] = []
+    heads = sorted(m.line for m in meths)
+    for meth in meths:
+        stop = next((h for h in heads if h > meth.line), len(lines) + 1)
+        for n, m, conds in chain_blocks(lines, meth.line, stop):
+            ind, q, v = m.group("ind"), m.group("q"), m.group("v")
+
+            def emit(cls: str, line: int, desc: str, **kw) -> None:
+                if cls in classes:
+                    out.append(Mutant(cls, line, f"{meth.name}: {desc}", **kw))
+
+            head_ind = ind[:-2]
+            for i in range(len(conds)):
+                emit("chain-head-conjunct", n, f"conjunct {i + 1} of the head of a chain's block dropped", edits={n: _chain_head(head_ind, conds[:i] + conds[i + 1:])})
+            for i in range(len(conds) - 1):
+                if conds[i] != conds[i + 1]:
+                    emit("chain-head-conjunct", n, f"conjuncts {i + 1} and {i + 2} of the head of a chain's block exchanged", edits={n: _chain_head(head_ind, conds[:i] + [conds[i + 1], conds[i]] + conds[i + 2:])})
+            lm = _DEEP_LINK.match(v)
+            if lm is None:
+                continue
+            base, k, f = lm.group("a"), lm.group("k"), lm.group("f")
+            others = {"the path a step shorter": base if _DEEP_LINK.match(base) else None,
+                      "the root variable": re.search(r"(?<![\w$'.])v_[\w$']*__[0-9]+(?![\w$'])", v).group(0),
+                      "another member": f"loc(member({base}, {0 if k != '0' else 1}), 0).{f}",
+                      "a path a step longer": f"loc(member({v}, {k}), 0).{f}"}
+            for what, w in others.items():
+                if w is not None:
+                    emit("chain-unfold-other-path", n + 1, f"the `unfold` of a chain's block over {what}", edits={n + 1: f"{ind}unfold acc({q}({w}), write)"})
+    return out
+
+
 # record 0076 (M4.7 Part A): the two methods of a function type.  The classes: an `ensures` of the trusted method (it is assumed) replaced by `ensures false`, or dropped; its trusted tag
 # dropped; a `function-type` entry of the map unwrapped (its row's own category and text), given to a row of the tail, or given the message of another branch's (another function's name);
 # a whole branch of the dispatcher dropped (an implementer without a branch: the lint sees it where the function's number is written down).  Both scopes.
@@ -3698,6 +3775,8 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
         out += deep_mutants(lines, meths, classes)
     if "list-unit-dropped" in classes and scope == "contracts":
         out += list_unit_mutants(lines, meths)
+    if classes & CHAIN_CLASSES and scope == "contracts":
+        out += chain_mutants(lines, meths, classes)
     if classes & CALL_CLASSES and scope == "contracts":
         out += call_mutants(lines, classes)
     if classes & LOOP_CLASSES and scope == "contracts":

@@ -2191,6 +2191,7 @@ int main(int argc, char** argv)
     define_fnptr_table_param_cases();
     define_two_instance_cases();
     define_s13f_cases();
+    define_s13v_cases();
     int bad {0};
     for (const Case& c : lowering_cases())
     {
