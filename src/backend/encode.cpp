@@ -34688,15 +34688,66 @@ private:
             // <stdio.h> and <stdlib.h>
             "abort", "calloc", "fputc", "fputc_unlocked", "fputs", "fputs_unlocked", "fwrite", "fwrite_unlocked",
             "malloc", "putchar", "putchar_unlocked", "puts", "puts_unlocked"};
+        return listed(n, names);
+    }
+
+    // Record 0076 item 8 (question 839): the second table.  Names that gcc or clang know as built-in and give the library's meaning: they put it in the place
+    // of the program's definition, or drop the call because the library's function has no side effects (`abs`, `isalpha`, `ffs`, ...), so the verified
+    // contract is not what runs.  Functions only: no compiler reads a variable as a built-in.
+    static bool compiler_knows(const char* n)
+    {
+        static constexpr std::string_view names[] {
+            // absolute values and bit searches
+            "abs", "ffs", "ffsimax", "ffsl", "ffsll", "imaxabs", "labs", "llabs", "uabs", "uimaxabs", "ulabs", "ullabs",
+            "umaxabs",
+            // <ctype.h> and <wctype.h>
+            "isalnum", "isalpha", "isascii", "isblank", "iscntrl", "isdigit", "isgraph", "islower", "isprint",
+            "ispunct", "isspace", "isupper", "iswalnum", "iswalpha", "iswblank", "iswcntrl", "iswdigit", "iswgraph",
+            "iswlower", "iswprint", "iswpunct", "iswspace", "iswupper", "iswxdigit", "isxdigit", "toascii", "tolower",
+            "toupper", "towlower", "towupper",
+            // strings and numbers
+            "atoi", "atol", "atoll", "index", "rindex", "strcasecmp", "strfmon", "strftime", "strlcpy", "strncasecmp",
+            "strtod", "strtof", "strtol", "strtold", "strtoll", "strtoul", "strtoull",
+            // <stdio.h>
+            "fopen", "fprintf", "fprintf_unlocked", "fread", "fscanf", "printf", "printf_unlocked", "putc",
+            "putc_unlocked", "scanf", "snprintf", "sprintf", "sscanf", "vfprintf", "vfscanf", "vprintf", "vscanf",
+            "vsnprintf", "vsprintf", "vsscanf",
+            // memory, processes and messages
+            "_exit", "aligned_alloc", "alloca", "dcgettext", "dgettext", "execl", "execle", "execlp", "execv", "execve",
+            "execvp", "fork", "gettext", "memalign", "posix_memalign", "vfork", "fegetround", "realloc"};
+        return listed(n, names);
+    }
+
+    // The third: names that the C library's headers, its loader, the C++ runtime (before `main` and at exit) or instrumented code use by name, so a program's
+    // definition is reached by code that the program does not hold.  Functions and variables (a variable `_exit` too: a statically linked binary crashes).
+    static bool runtime_uses(const char* n)
+    {
+        static constexpr std::string_view names[] {
+            "btowc",        "fflush",          "getc",   "mcount", "pthread_once",      "secure_getenv",
+            "stderr",       "stdin",           "stdout", "wctob",  "_dl_audit_preinit", "_exit",
+            "_rtld_global", "_rtld_global_ro", "getenv"};
+        return listed(n, names);
+    }
+
+    // The fourth: names that the linker defines, whose value replaces the program's.  Functions and variables.
+    static bool linker_defines(const char* n)
+    {
+        static constexpr std::string_view names[] {"_edata", "_end"};
+        return listed(n, names);
+    }
+
+    template <std::size_t N>
+    static bool listed(const char* n, const std::string_view (&names)[N])
+    {
         return n != nullptr && std::find(std::begin(names), std::end(names), std::string_view {n}) != std::end(names);
     }
 
-    // A definition of such a name in a verified file, whose symbol is the name (`static` ones of C included: gcc and clang bind their own calls to them).
-    // A declaration without a body means the library's function.  A definition that check_reserved_library reports is not reported again (the caller).
+    // A definition of a name of these tables in a verified file, whose symbol is the name (`static` ones of C included: gcc and clang bind their own calls to
+    // them).  A declaration without a body means the library's function.  A definition that check_reserved_library reports is not reported again (the caller).
     void reject_compiler_called_definition(a_routine_ptr r)
     {
         const char* n {r->source_corresp.name};
-        if (!compiler_may_call(n) || !symbol_is_name(r))
+        if (!(compiler_may_call(n) || compiler_knows(n) || runtime_uses(n) || linker_defines(n)) || !symbol_is_name(r))
         {
             return;
         }
@@ -34712,20 +34763,104 @@ private:
     void reject_compiler_called_definition(a_variable_ptr v)
     {
         const char* n {v->source_corresp.name};
-        if (!compiler_may_call(n) || !symbol_is_name(v) || v->storage_class == sc_extern ||
-            !written_by_program(v->source_corresp.decl_position))
+        if (!(compiler_may_call(n) || runtime_uses(n) || linker_defines(n)) || !symbol_is_name(v) ||
+            v->storage_class == sc_extern || !written_by_program(v->source_corresp.decl_position))
         {
             return;
         }
         reject_compiler_called_definition(n, "variable", v->source_corresp.decl_position);
     }
 
+    // The text says why the name is taken: it is a noun phrase, after which the diagnostic says that it is not supported.  A variable of a name that only the
+    // compilers know is accepted, so `what` decides between that table and the next for a name of both (`_exit`).
     void reject_compiler_called_definition(const char* n, const char* what, const a_source_position& at)
+    {
+        const std::string name {"a definition of `" + std::string(n) + "`, "};
+        std::string text;
+        if (compiler_may_call(n))
+        {
+            text =
+                "a definition of the " + std::string(what) + " `" + n +
+                "`, a name of the C library that gcc or clang may call by itself (for a loop or a copy, or in place of another library call): the compiled code would use this definition (rename it; M8)";
+        }
+        else if (compiler_knows(n) && std::strcmp(what, "function") == 0)
+        {
+            text =
+                name +
+                "a function of the C library that gcc and clang know: they use the library's meaning in its place (C23 7.1.3, POSIX; give yours another name)";
+        }
+        else if (runtime_uses(n))
+        {
+            text =
+                name +
+                "a name that the C library, its loader, the C++ runtime or instrumented code use by themselves: they would reach this definition (C23 7.1.3, POSIX; give yours another name)";
+        }
+        else
+        {
+            text =
+                name +
+                "a name that the linker defines: its value would be used in the place of this definition (C23 7.1.3; give yours another name)";
+        }
+        reject(Diag::unsupported_declaration, at, text);
+    }
+
+    // Record 0076 item 8 (question 839): whether the scope `s` is namespace `std` or lies inside it (a nested or inline namespace, a class).  The outermost
+    // namespace of the chain decides: `n::std` is the program's own.
+    static bool in_std_namespace(a_scope_ptr s)
+    {
+        for (int guard {0}; s != nullptr && guard < 256; ++guard)
+        {
+            if (s->kind == sck_namespace || s->kind == sck_namespace_extension || s->kind == sck_namespace_reactivation)
+            {
+                a_namespace_ptr ns {s->variant.assoc_namespace};
+                a_scope_ptr parent {ns->source_corresp.parent_scope};
+                if (parent == nullptr || parent->kind == sck_file)
+                {
+                    return ns->source_corresp.name != nullptr && std::strcmp(ns->source_corresp.name, "std") == 0;
+                }
+                s = parent;
+            }
+            else if (s->kind == sck_class_struct_union || s->kind == sck_class_reactivation)
+            {
+                s = s->variant.assoc_type->source_corresp.parent_scope;
+            }
+            else
+            {
+                return false;
+            }
+        }
+        return false;
+    }
+
+    // A definition that the program writes in namespace `std`.  C++ forbids it ([namespace.std]), and g++ folds calls of `std::move`, `forward`, `as_const`,
+    // `addressof` and `forward_like` to their argument without looking at the body.  The names are mangled, so the tables above do not see them.  Types and
+    // declarations without a definition are as before.
+    void reject_definition_in_std(a_routine_ptr r)
+    {
+        a_statement_ptr body {verified_body(r)};
+        if (body == nullptr || !written_by_program(body->position) || !in_std_namespace(r->source_corresp.parent_scope))
+        {
+            return;
+        }
+        reject_definition_in_std(r->source_corresp.name, "function", r->source_corresp.decl_position);
+    }
+
+    void reject_definition_in_std(a_variable_ptr v)
+    {
+        if (v->storage_class == sc_extern || !written_by_program(v->source_corresp.decl_position) ||
+            !in_std_namespace(v->source_corresp.parent_scope))
+        {
+            return;
+        }
+        reject_definition_in_std(v->source_corresp.name, "variable", v->source_corresp.decl_position);
+    }
+
+    void reject_definition_in_std(const char* n, const char* what, const a_source_position& at)
     {
         reject(
             Diag::unsupported_declaration, at,
-            "a definition of the " + std::string(what) + " `" + n +
-                "`, a name of the C library that gcc or clang may call by itself (for a loop or a copy, or in place of another library call): the compiled code would use this definition (rename it; M8)");
+            "a definition of the " + std::string(what) + " `" + std::string(n ? n : "?") +
+                "` in namespace `std`, which C++ leaves to its library: a compiler can use its own meaning in its place ([namespace.std]; define it in another namespace)");
     }
 
     // Where a program wrote an attribute or a body: a placed position in a verified file that is not a library file.
@@ -49682,6 +49817,7 @@ void Encoder::declaration_level_checks(const IlEntities& ents)
         reject_asm_label_declaration(v);
         reject_reserved_name(v);
         reject_compiler_called_definition(v);
+        reject_definition_in_std(v);
     }
     for (a_variable_ptr v : ents.register_label_variables)
     {
@@ -49752,6 +49888,7 @@ void Encoder::run(const IlEntities& ents)
             continue;
         }
         reject_compiler_called_definition(r);
+        reject_definition_in_std(r);
         lib_trust(r);
         if (reserved_rejected_.count(r) != 0U)
         {
