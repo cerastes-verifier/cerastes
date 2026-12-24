@@ -1,4 +1,4 @@
-# External references for cerastes: Vermilion, FloatLib, BRiCk, Krebbers' thesis (CH2O), (section 7) DiVincenzo's thesis, and (section 8) fold and unfold synthesis and magic wands, and (section 9) Rocq and C++: Crane, OxCaml's Lean back end, Ramananandro's thesis
+# External references for cerastes: Vermilion, FloatLib, BRiCk, Krebbers' thesis (CH2O), (section 7) DiVincenzo's thesis, and (section 8) fold and unfold synthesis and magic wands, and (section 9) Rocq and C++: Crane, OxCaml's Lean back end, Ramananandro's thesis, and (section 10) Safe C, and (section 11) Viper's front ends for C++ features: Prusti, Gobra, Nagini
 
 Researched 2026-12-04. Sources:
 - the blog post, via WebFetch;
@@ -366,3 +366,92 @@ Nothing was built or run. [read] and [inferred] are as above.
   point of needing to handle floating point semantics", so it is weighed against Lean when M8's floats are planned
   (`internal/notes/m8.md`). Reading 3 was not chosen; it stays a candidate for M9's evaluation. Nothing in M4.6
   changes.
+
+## 10. Safe C and Safe C++ (given by the owner, 2026-12-24; read the same day)
+
+The owner, 2026-12-24: "an additional reference that has a compatible license in case we can learn anything from it":
+https://github.com/safe-c-project/safe-c and https://safe-c-project.github.io/. **Sources:** a shallow clone at `d63276dbc`
+(2026-12-24, `safe-c-v0.5.28`): its README, licence files, `safe-c-lean/README.md` and `OWNERSHIP.md`, a few test programs;
+and the site's home, trust model, evidence, comparison and annotations pages. **Not read:** the checker's sources (an LLVM fork), the Lean files
+themselves, the ports. Nothing was built or run. [read] and [inferred] are as above; counts of programs are text matches.
+
+**What it is [read].** A checker built on Clang that accepts a subset of ISO C and C++ and refuses the rest: a borrow checker,
+ownership and null checks at compile time, bounds proved or else trapped at run time. In alpha, by one main author (Chad
+Smith). It has no functional contracts: it shows the absence of memory errors, not what a function computes. Its results
+(CVEs, NIST Juliet, ports) are the project's own claims.
+
+**Licence [read]: compatible.** Apache-2.0 WITH LLVM-exception, the same as cerastes's, so its own files may be ported with their
+notice. **Exceptions to check file by file:** the ported libraries under `safe-c-notes/ports/`, `clang/utils/safe-cxx/ports/`
+and `safe-c-std/programs/` keep their authors' licences (MIT and BSD-3-Clause among them), and the Juliet and Magma cases
+derive from other projects.
+
+**What could serve cerastes [inferred].**
+1. **Adversarial C programs, the best of it.** `clang/utils/safe-c/holes/` has 605 `.c` files, kept as regression tests from the
+   rounds that attacked the checker; many are memory errors it once accepted. 477 name no thread, atomic, floating type or
+   union. They are candidates for must-fail tests and an input for **S10**; `cve/` (30 files) and `everyday/` (35, for false
+   alarms) beside them. Each needs work: 406 use Safe C's annotations, 254 `printf` or other variadic calls (M8), and cerastes
+   needs contracts. Confirm the error in each before it becomes a test: some files are controls that are correct.
+2. **The method:** blind attack rounds by agents who do not see the rules' authors' reasoning, judged, with every hole kept as a
+   test. A model for S10, whose method is not designed.
+3. **The Lean models** (`safe-c-lean/`, Lean 4.36.0, no Mathlib, no `sorry` by its README): ownership with `free`, `realloc`,
+   scopes and borrows, and for each rule a program that goes wrong without it. The second half is invariant 2's idea, proved.
+   To read when `internal/soundness/` is written (M5). It models the rules, not the compiler, and leaks are allowed there; cerastes
+   reports them.
+4. **Annotations to compare,** never to copy as syntax (specs stay C++ expressions): `_Until_next_call` (a result valid until
+   the next call: the `static` cache of question 194), `_Owned_by(f)` (a block that a named function frees: vlibc's
+   allocators), `_Tagged_by` (a union with its tag: M8), `__counted_by(n)` beside `owns_range(p, n)`.
+5. **C++ cases for M6 and M7:** `clang/utils/safe-cxx/p4415/`, the test cases of P4415R0 (C++ Profiles) with the project's results.
+6. **M9's evaluation:** a tool to compare with on the same programs, beside VeriFast.
+
+**What it does not change.** Nothing in M4's plan. Its answer to pointer arithmetic, `new` and mutable globals is to refuse them,
+where cerastes verifies the C forms; a bound it cannot prove becomes a run-time trap, which cerastes does not have.
+
+## 11. Viper's front ends for C++ features: Prusti, Gobra, Nagini (given by the owner, 2026-12-24; read the same day)
+
+The owner, 2026-12-24: "We should also look at the other Viper front ends like gobra, nagini and prusti. They have have similar
+features (especially rust) that we are going to implement in the future. Rather than reinventing all of the implementations we
+could borrow from them. This can be in addition to the Rocq formulations of C++ features". Section 8 surveyed the same tools for
+folds, wands and buffers only. **Sources:** shallow clones of `viperproject/prusti-dev` `682edd0` (2026-11-27), `viperproject/gobra` `baa53cc`
+(2026-12-17), `marcoeilers/nagini` `55d7213` (2026-12-23): licences, user and developer guides, the encoders' comments and parts of their
+code. Nothing was built or run; no encoding below was checked for soundness. [read] and [inferred] are as above.
+
+**The division of work [inferred].** The Rocq and Coq references say what C++ means (Ramananandro: construction and destruction;
+BRiCk: C++ semantics; CH2O: C). These front ends say how such a feature is put into Viper so that Silicon proves it. A record for a
+C++ feature cites one of each.
+
+**Licence [read]: MPL-2.0, all three; VerCors's rule stands: designs, not code.** MPL is copyleft by file, so a copied or translated
+file would stay MPL inside cerastes [inferred, not legal advice]; and the code is Rust, Scala and Python, so little could be copied anyway.
+- **Free to reuse:** Gobra's `src/test/resources` is in the public domain (CC0, its LICENSE): Go programs with contracts, among them 37 files on
+  interfaces, 24 on closures and 23 on channels. Candidates for must-verify and must-fail pairs once rewritten in C++.
+- Prusti's LICENSE names public-domain test directories that mostly no longer exist; `prusti-tests/` is not among them. Ideas only.
+- An MPL file or prelude taken as it stands needs the owner's word and a record of its own.
+
+**What to read, by milestone.** Paths: P = `prusti-encoder/src/encoders/`, U = Prusti's `docs/user-guide/src/verify/`, G = Gobra's
+`src/main/scala/viper/gobra/translator/encodings/`, N = `src/nagini_translation/`.
+
+| For | cerastes plans | What exists [read] | Read first |
+|---|---|---|---|
+| **M5c, M5e** a template verified once | an opaque `T` as an empty Viper domain; per-instance methods | Prusti encodes a generic function once: a generic value is one ADT, `s_Param`, with a pair of casts for each concrete type, and the type arguments are passed as values. Nagini passes type variables with bounds in a type domain | P `ty/generics/{params,param_typ,casters}.rs`; N `resources/pytype.sil` |
+| **M6** the obligation of an instantiation | a method that checks `req.pre ==> ovl.pre` and `ovl.post ==> req.post` | **the same obligation, in all three.** Prusti: a method per trait implementation, "each impl fn weakens the trait fn's precondition and strengthens its postcondition". Nagini: a method with the overridden contract that calls the overriding one. Gobra: an implementation proof the user may write (one call, with folds around it), inferred in simple cases | P `ty/generics/trait_impls.rs`; N `translators/program.py`, `create_override_check`; G `interfaces/`; Gobra's `docs/tutorial.md`, "Interfaces" |
+| **M6** syntax and constraints | step 1's three options | `#[refine_trait_spec]` on an implementation; `#[refine_spec(where T: A, [..])]`, a stronger contract where the type meets more bounds (compare constrained overloads) | U `impl_block_specs.md`, `type_cond_spec.md` |
+| **M6** the contract manifest | contracts for functions with no body in the unit | `#[extern_spec]`: a contract written apart from the function, always marked trusted | U `external.md` |
+| **M7** references | references encoded as pointers | a function that returns a reference into its argument (`v[i]`, `at`): Prusti's pledge says what the owner looks like once the reference ends (`after_expiry`, `before_expiry`), encoded as a magic wand by rule. After **S14**, the same tool as cerastes's | U `pledge.md`; P `impure/{fn_wand,wand}.rs` |
+| **M7** classes | members, constructors, inheritance later | Nagini: classes with inheritance, constructor calls and the override check. Gobra: a structure's fields as separate locations | N `translators/{call,method,program}.py`; G `structs/` |
+| **M7** destructors | contracts on destructors | **little:** Prusti's encoding of `Drop` releases the permission and calls nothing at that point. The order and meaning come from Ramananandro and the standard | P `mir_impure.rs`, `TerminatorKind::Drop` |
+| **M7, M8** lambdas | `forall` from lambdas; function objects later | Gobra: closures with named specifications and `implements`, beside cerastes's contract types (record 0076). Prusti's guide says its closures are not supported yet | G `closures/` |
+| **M8** exceptions | rejected | Nagini: declared exceptions with a postcondition each; `try`, `else` and `finally` as labels and jumps | N `translators/{method,statement}.py`, `translate_stmt_Try` |
+| **M8** floating point | route B (section 3): Viper's back-end floats | Nagini ships three models to choose from: uninterpreted, reals, and IEEE binary32 through the back end's float type: a working case of route B. Gobra: uninterpreted functions | N `resources/float*.sil` |
+| **M8** unions with a tag | rejected | Prusti's encoding of enumerations: a discriminant and an implication per variant | Prusti's `docs/dev-guide/src/encoding/types-heap.md` |
+| **M8** concurrency | rejected | Nagini: locks with levels, and obligations (must release, must terminate). Gobra: channels, mutexes | N `translators/obligation/`, `resources/lock.sil`; G `channels/` |
+
+**What must not come along [inferred].**
+1. **Their axioms.** Nagini's preludes hold about 46 lines that name an axiom, and Gobra's shared structures rest on injectivity axioms. Here each one needs its own record
+   and lint tag (invariant 4), as for VerCors.
+2. **What they trust.** Prusti assumes, without a proof, that an implementation in another crate meets its trait's contract. In cerastes an
+   overload whose contract is not known is refused (invariant 3).
+3. **What the language gives them.** Rust's borrow checker has already excluded aliasing and dangling references before Prusti starts;
+   Go and Python have a garbage collector. C++ has neither: an encoding that leans on them is unsound here until the missing
+   obligation is added. The record of a borrowed design says which guarantee of the source language it used.
+
+**When.** At the planning of M5, M6 and M7, one reader per feature, with the table's files; nothing now. M4's plan does not change;
+S14 may read P `impure/wand.rs` beside section 8.
