@@ -44,7 +44,7 @@ over the walking pointer in a loop invariant.
 
 ## Decision
 
-1. **A read predicate's body** (amends 0069 item 1). Its one parameter `p` points to a `bool`, an integer, an
+1. **A read predicate's body** (amends 0069 item 1; a value clause over a callback, `p->cb != NULL`, `== NULL`, `== f`: record 0076 items 9 and 24). Its one parameter `p` points to a `bool`, an integer, an
    enumeration, or a structure whose members are those or **pointers to a structure** (links). The body is `return
    B;` or `return p == NULL || (B);` (**the guard**, in exactly this spelling, the one a guarded atom has today:
    `tests/memory/framed_guarded.c`; the predicate is then **nullable**). `B` is `cerastes_owns_block(p)`, then at
@@ -87,7 +87,7 @@ over the walking pointer in a loop invariant.
 7. **Leaks** (0069 item 7 stands). A null instance held at a function's end is reported, as VeriFast reports it;
    the ports unfold it. Every allocation is a top-level token or inside a top-level instance, since only a `fold`
    moves a token inward.
-8. **Getters** (amends 0069 item 8; 0062 items 3, 6, 9 to 11).
+8. **Getters** (amends 0069 item 8; 0062 items 3, 6, 9 to 11; one that returns or compares a callback: record 0076 item 24).
    - **`E`** may also hold `p == NULL` and `p != NULL` over an instance parameter, and applications `g(p->m)`: `Q(p->m)`
      is the nested instance of the unfolded predicate's body and `g` a getter whose `requires` is exactly one instance
      of `Q`, the getter itself included. A link is read only as that argument. Among getters the only cycle is a
