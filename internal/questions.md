@@ -3901,6 +3901,13 @@ The plan: `.claude/plans/m4-7-sessions-6-to-8.md`. The execution sessions number
   `fnptr_decl_handed_other_width`, `fnptr_decl_struct_{one_tagged, two_tags, member_name, member_count, member_width, array_count_name, cycle_apart}`, `fnptr_cell_rule_c_apart`. (a) They become refusal cases, with one added for the use of the
   as-one type test that remains. (b) Hold the fix. **The owner: (a)** (2026-12-24, about 01:20Z).
 
+- **823. The local's own type under another of its addresses** (unsound; older than session 6; Audit S, B1). `static struct point { int x; int y; } s;` handed out beside a declared-only `struct point *get(void)`: the other file returns `&s.y` as a
+  `struct point *` through a `void *`; the cover lists the address of `s` only, and a wrong `check` verified. (a) The whole-object case is listed only where the local has one address (a scalar, or a structure with exactly one scalar leaf in no
+  array). (b) Trust: the other function promises bytes outside the local. **Settled with the advisor: (a)**, inside the owner's answers to 738 and 821, provided that no committed expectation changes (else the list is the owner's first); for his review: he
+  can reverse it with 824.
+- **825. A `static` local whose address nobody takes** (fail closed). Item 19's widening refused a `static int` counter beside a wrapper with a body that returns an `int *` and any declared-only function with an output of another type, with an untrue
+  message ("whose address `pick` hands out"). **Settled with the advisor:** in rule (C) only, a scalar or pointer local whose address no expression takes is accepted (a commit of its own; not in the plan: a deviation). *Alternative:* pinned for M8.
+
 ## M5b session 1 (2026-12-23; numbers 1010 on)
 
 **Asked of the owner** (push and text at 04:47Z, 15 minutes; the answers are below each):
