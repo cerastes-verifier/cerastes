@@ -1,0 +1,13 @@
+# edg-backend-c, briefing: the encoder's halves of Parts T and L (role name `edg-backend-c`)
+
+Read `$S/briefings/common.md`; the plan's §1 (Flips of T and L) and §3 "Part T", "Part L"; record 0076 items 1, 5, 7, 8, 9, 10, 13 to 17, 21 and 22 with table S64; `$S/edg-backend-b-report-2.md` and `$S/edg-backend-b-state.md` (Part A, finished: do not change it but on my word). The VIR half is il-analyst-b's (`$S/briefings/il-analyst-3.md`; agree on the interface in `$S/interface-notes.md`).
+
+**Your files:** `src/backend/`, `src/driver/`, `internal/encoding.md`. Share: 2 verifier runs through `memrun`.
+**Two diffs that stay separable** (two commits): Part S's and Part A's edits lie uncommitted in W under yours; the state before your first edit is the snapshot `refs/tmp/m4.7-s6-a1` (its `encode.cpp` equals W's). Write `$S/part-t-encoder.patch` (`git -C $W diff refs/tmp/m4.7-s6-a1 -- <your files>`) when T stands, and keep a copy of the files at that point, so that `$S/part-l-encoder.patch` is the diff against it.
+
+**Part T.** `fn_routine_signature` accepts a parameter `K2 **` or `K2 *const *` (item 21, as item 10's last point has them for a function), wherever a function type is read (a plain type and a contract type); `K2 *`, `K2 ***`, a function-pointer result stay refused with their text, their home M8. The contract type's contract may hold a range atom over the table and a quantifier over its elements. Item 8's walk follows K2 through the table by what K1's contract grants; where the range atom cannot be read positively, by signature; a table under no atom gives no edge. The refusal text of the two flips' form goes. "Not built" of record 0076 is mine to edit.
+**Part L.** The encoder's refusal of a second instance beside one over a place (question 801's pin; `encode.cpp`, about line 10741 at `225bb99e`) goes for exactly two instances of one predicate, one or both over a place, each with its own `cerastes_owns` before it; it stays, with its text corrected, for three or more beside a place and for two different predicates over places (M8). Two instances over plain parameters: whatever the encoder refuses today for two different predicates, if anything, goes; nothing else changes.
+Both: probes of every form that opens and of every form that stays refused, in C23 and C++20.
+*Your proof before you hand back:* per part, `regen_vpr.py` over the tests that hold a function type or an instance is byte-identical to the base but for what the plan's §1 names (Part L's rows change with il-analyst-b's half).
+
+Hand back after Part T with `$S/edg-backend-c-report-1.md`; go on with Part L when I resume you (`-2.md`).

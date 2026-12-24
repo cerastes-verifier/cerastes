@@ -1,0 +1,8 @@
+#include <cerastes.h>
+#include <limits.h>
+#include <stddef.h>
+typedef int unop_fn(int);
+static int inc(int x) { return x < INT_MAX ? x + 1 : x; }
+typedef void v_fn(unop_fn **t) CERASTES_REQUIRES(cerastes_owns(*t)) CERASTES_ENSURES(cerastes_owns(*t));
+static void clr(unop_fn **t) CERASTES_REQUIRES(cerastes_owns(*t)) CERASTES_ENSURES(cerastes_owns(*t)) { *t = NULL; }
+int use(void) { unop_fn *h = inc; v_fn *v = clr; v(&h); return h(1); }

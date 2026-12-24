@@ -391,3 +391,14 @@ Finished sessions: `plan.md`'s Done table has a row each, `.claude/plans/` their
 - **Run VeriFast on the original before writing a port's header**: it rejects its own `functions.c`.
 - **Spike, then the record, then code**, with the next part's spike running beside the last part's proofs: Parts R, N1, P and N2 landed in one session. Agents were replaced at 300k to 450k tokens.
 - **The Fable budget** (the owner, 2026-12-23, at 88%): the auditors are most of it, not the advisor. Short re-reads ran on Opus and found what they should; the auditor's model stays the owner's to choose.
+
+## From M4.7 session 6 (2026-12-24)
+
+- **The planning's flip survey must read the VIR self-test's cases too** (`src/viper/selftest_cases*.inc`): questions 822 and 826 each stopped a commit for the owner's word, because the lists of 804 and 805 came from `tests/` alone.
+- **Ask of a soundness fix: under every type or shape that stays accepted, which addresses can come back?** 738's approved rule left two more holes of its own kind (821, 823) and showed a third (824): the advisor found the first before the code, the audit the others.
+- **Cut commits in side trees** (`tools/sidecut.sh`: a patch, a tests directory, a hook, on any parent) and sync the worktree afterwards (`postland.sh`, a three-way merge per edited file): four parts were written in one tree at once, and none waited for another's landing.
+- **Agents write each part as a patch against a named state**, and tests as drafts outside `tests/`: the snapshots, the proofs and the commits are then the same bytes.
+- **A test that runs the real bootstrap** (`BootstrapGitEnvironmentTests`) rebuilds the shared build: run `run_selftests.py` and `test_run_tests.py` whole only under `build.lock`. In a side tree with frozen binaries `test_walker_oracle.py` is red by itself
+  (`cerastes.h` is found under two paths).
+- **A flag of the front end is evidence for a refusal, not for an acceptance**: table its value for every form first (`address_taken`, question 825).
+- **"Share: 3 verifier runs"** was read as three in total by one auditor and three at a time by another: say "at a time".

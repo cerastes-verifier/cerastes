@@ -1,0 +1,26 @@
+--- /home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.7/build/m4.7/s6/audit-l3/new/scripts/lint_viper.py	2026-12-23 23:36:39.000000000 -0500
++++ /home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.7/build/m4.7/s6/audit-l3/fix/scripts/lint_viper.py	2026-12-23 23:44:20.179424580 -0500
+@@ -9766,9 +9766,13 @@
+     if not named or not ghosts:
+         return None
+     pattern = re.escape(guard)
+-    any_ghost = "|".join(re.escape(h) for h in sorted(ghosts, key=len, reverse=True))
+     for i, v in enumerate(named):
+         seen = []
++        pm = re.search(r"__(\d+)\.", v)
++        mine = [h for h in ghosts if pm is not None and re.fullmatch(rf"hv_{pm.group(1)}_(?:pre|post)", h)]
++        if not mine:
++            return None
++        any_ghost = "|".join(re.escape(h) for h in sorted(mine))
+ 
+         def group(_m: re.Match, i=i, seen=seen) -> str:
+             seen.append(1)
+@@ -9781,7 +9785,7 @@
+ def ghost_per_value(pattern: re.Pattern, row: str) -> bool:
+     """Whether `row` matches `pattern` (of `ghosted_guard`) with one ghost per value: with one ghost for two places' values the row `h == h` holds always and demands nothing of the guard."""
+     m = pattern.fullmatch(row)
+-    return m is not None and len(set(m.groupdict().values())) == len(m.groupdict())
++    return m is not None and len(set(m.groupdict().values())) == len(m.groupdict()) and len({h.rsplit("_", 1)[1] for h in m.groupdict().values()}) == 1
+ 
+ 
+ def exemption_names(ex: str, name: str) -> bool:

@@ -3913,6 +3913,12 @@ The plan: `.claude/plans/m4-7-sessions-6-to-8.md`. The execution sessions number
   the output was listed and never covered; a wrong `check` verified and the binary contradicts it. **Settled under the owner's answers to 738 and 821** (fail closed; by a scan of the emitted Viper no program of the suite has the form): only an output whose place is the result itself is listed, no member of it and no array. In 823's commit. *Alternative:* the leaf case alone,
   leaving the whole object at a member place accepted by an argument.
 
+- **824. A promised heap block that is a handed-out `static` local** (unsound where the other file breaks its contract; older than session 6; Audit S, B2). A function without a body whose `ensures` hands over a block (`cerastes_owns_block(r)`, an `owning` result, a new block behind an out-parameter or an `owning` member) can return this file's
+  `static` local: the caller gets the cells, and a wrong `check` verifies (`internal/pending/m4.7/s6/audit-s/b1`). (a) Close it, fail closed, as a part of its own in session 7: a handed-out local is accepted only where the other function's `ensures` holds no block site that its `requires` does not hold; a table of block sites first, a survey of
+  the tests that change (the VIR self-test's cases too) to the owner before the code, a Fable round. (b) Trust in the contract ("a heap block", which the local is not), stated on the page; M6's manifest closes it for files verified together. **The owner: (a)** (2026-12-24, about 04:30Z). Until then the page names the gap.
+- **826. Four cases of the VIR self-test that pin the strict pair row** (fail closed). Part L (801, 805) changes `predbody_a3_pair_same_pointer` (still `permission`, at the counted row), `predbody_a3_two_null_instances` (805's false alarm in VIR: now the callee's own `a != b` fails, `precondition`), `seqb_pair_two_instances` (4 rows counted become
+  7) and `seqb_pair_call_and_contract_keep_the_strict_rows` (renamed `..._have_the_counted_rows`, 4 become 11); 805's list came from `tests/` only. (a) They change so. (b) Part L waits. **The owner: (a)** (2026-12-24, about 04:30Z).
+
 ## M5b session 1 (2026-12-23; numbers 1010 on)
 
 **Asked of the owner** (push and text at 04:47Z, 15 minutes; the answers are below each):

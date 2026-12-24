@@ -1,0 +1,18 @@
+# il-analyst-b, briefing: Parts T and L in VIR and the lowering (role name `il-analyst-b`)
+
+Read `$S/briefings/common.md`; the plan's §1 (Flips of T and L; "Existing programs whose Viper changes, by rule") and §3 "Part T", "Part L"; record 0076 items 1, 5, 7, 8, 10, 13 to 17, 21 and 22 with table S64 ("Amended by sessions 6 to 8"), 0069 item 4, 0070 items 3, 4, 7, 10, 11, 0074 item 10; `$S/il-analyst-2-report-1.md` (S64) and `$W/internal/pending/m4.7/s5/il-analyst-c-report-1.md` (places; the rows and their failing twins). `$S/il-analyst-state.md` is your predecessor's (Part S is finished: do not touch `static_unclear_output`, `output_listed` or `selftest_cases80.inc`'s Part S cases).
+
+**Your files:** `src/vir/`, `src/viper/`; you are the one holder of `lower.cpp`. `encode.cpp` is edg-backend-b's (he writes Part A in it now); the lint is the lint-owner's; `tests/` the test-mutator's. Share: 2 verifier runs through `memrun`.
+**Three diffs that stay separable** (they are three commits; Part S's diff lies uncommitted in W under yours): write each of your parts as a patch against the state before it: `$S/part-t-vir.patch`, `$S/part-l-vir.patch`. New self-test cases go into a file of their own per part if that is simpler (S12's `selftest_cases90.inc` shows how one is added).
+
+**Step 1, Part T (short).** `check.cpp`'s refusal "signature mentions a pointer to a function" admits a parameter `K2 **` or `K2 *const *` of a function type exactly as item 21 says; a function pointer as a parameter or a result itself, and `K2 ***`, stay refused. The walks of item 8 in VIR (marked edges by grants, `fnptr_ext`'s atoms) through the table, with item 21's fallback to the signature where the range atom cannot be read positively. One or two self-test cases (accepted; refused). Write the interface the encoder needs into `$S/interface-notes.md`.
+
+**Step 2, Part L.** `instance_rows`, `predicate_leak_rows`, the cross loop: item 22's rows, by the record's text:
+- exactly two instances of ONE nullable user predicate in one clause list: the one counted row in place of the pair's `!=` row and the later instance's held row, at a call and at a return (a landing of S12's inside a loop included); the counted leak bound of the function's end;
+- exactly two instances of two DIFFERENT nullable user predicates over plain parameters or the result: the pair row `(a != b) || (a == null)`, nothing else;
+- a predicate without the null test (also as one of two), the list and tree predicates of `owning` fields, three or more instances: the strict rows, byte for byte;
+- over places: two instances of one predicate, one or both over a place, each with its own `owns` atom before it; the separation row of each place against each instance. Two different predicates over places, and three or more beside a place: refused (M8).
+- One text for the counted row that names both conditions, as 0074 item 10 has it at a loop; if `counted_pair` can serve all three sites, one definition.
+- the three `internal_error` guards of the place form; `check.cpp`'s side; self-test cases (each row with a failing twin; `iso_pair` of S64's report as the state that fails at the different-predicates row alone, if a case can express it).
+**Proof before you hand back:** every existing program whose Viper changes (`regen_vpr.py` against `$S/base/vpr`) holds two instances in one clause list, and each diff is the row replacement of item 22 and nothing else: write the script that shows it (`$S/il-analyst-b/rowdiff.py`) and the list. The plan names thirteen tests of one predicate with their twins as the expectation from a text scan. Any other program is a STOP.
+Hand back after Step 1 with `$S/il-analyst-b-report-1.md`, then go on when I resume you.

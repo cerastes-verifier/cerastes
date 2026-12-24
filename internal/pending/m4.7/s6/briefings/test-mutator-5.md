@@ -1,0 +1,12 @@
+# test-mutator-d, briefing: Part L's tests, second draft (role name `test-mutator-d`)
+
+Read `$S/briefings/common.md`; `$S/test-mutator-b-report-3.md` (Part L's 29 drafts and what each pins), record 0076 item 22 with table S64, `$S/part-l-rows.md` (the rows and messages), `$S/il-analyst-b-report-2.md`, `tests/README.md`.
+**Your files:** the drafts `$S/test-mutator/L/tests/` (and `DELETE.txt`). Install nothing into `$W/tests`. The test checkout is yours: `$S/l1t-wt` (frozen binaries of `$S/frozen/l1`; copy the mended drafts over its `tests/`; `$S/tools/runtests.sh $S/l1t-wt <list> 4 <log>`). Share: 4 runs at a time.
+**The first run** (`$S/run-l1.log`): 78 passed, 28 failed. Every must-fail test gives its intended error at its row; the failures are errors of the programs' own helpers, beside it or in a positive:
+1. `nodes_count(*a) < INT_MAX - nodes_count(*b)` in a contract: "signed `int` subtraction may overflow": a getter's `ensures` is not known where a contract itself is checked (an older limit; the same with one plain list on the base, `$S/orch/l/one.c`). State bounds without a subtraction over a count (for instance `nodes_count(*a) <= 1000 && nodes_count(*b) <= 1000`, or whatever the bodies need).
+2. `pred_pair_two_predicates*`: `fold` of `nodes(a)`, `marks(b)` without the bound of the tail's count (the value clause): give the helper the bound.
+3. `pred_place_two_instances.c`: `main` leaks: dispose what it holds.
+4. `pred_pair_two_predicates_extra_unit.c`: a second `leak` row at the same line (both rows are right: a null unit too many): expect what the program does, or narrow the program so that one row stands alone (preferred).
+Mend the programs; never weaken what a file pins; the intended error stays the only one. Correct a prediction only where the program shows the prediction wrong (question 160: list old -> new and why). Then the whole set once more, both modes. Time each: a test over 60 s alone is narrowed.
+Then the mutation lane of Part L's must-fail tests (`scripts/viper_mutate.py`, own `--vpr-dir`, `nice -n 10`, 4 at a time, frozen `l1`): every new row (the counted row at a call, a return, the function's end; the separation rows in both directions; the leak bound) killed by a named test, or the reason; the weak pair row of two different predicates is known to be killed by none (record item 22).
+Report `$S/test-mutator-d-report-1.md` after the second run (hand back then), `-2.md` after the lane.

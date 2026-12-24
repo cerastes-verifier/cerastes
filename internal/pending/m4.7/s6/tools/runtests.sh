@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# runtests.sh <checkout with build/env.sh> <list file> <jobs> <out log>: run_tests.py on the files of the list, from that checkout, in the session's memory slice
+set -u
+S=/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.7/build/m4.7/s6
+[ -s "$2" ] && grep -q . "$2" || { echo "empty list: nothing run"; exit 0; }
+cd "$1" || exit 1
+. build/env.sh
+# shellcheck disable=SC2046
+MEM_ONE=34G "$S/tools/memrun" python3 scripts/run_tests.py -v -j "$3" $(cat "$2") > "$4" 2>&1; rc=$?
+grep -c '^PASS' "$4"; grep '^FAIL' "$4"; tail -2 "$4"; exit $rc

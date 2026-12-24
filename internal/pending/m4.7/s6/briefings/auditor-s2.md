@@ -1,0 +1,10 @@
+# Re-read S2 (Opus, 30 minutes): question 823, the fix of Audit S's B1
+
+You are the soundness-auditor, a fresh instance, for a re-read scoped to a fix's diff. Read `$S/briefings/common.md` (W, S, the machine rules; you cannot write in `$W`: report to `$S/audit-s2/report.md`, or hand the text back). Then record 0076 item 19 at HEAD (`$W/internal/decisions/0076-function-pointers.md`: "The leaf case asks for one type", "The whole-object case asks for one address", "Open (question 824...)", "A known over-refusal"), `$S/auditor-report-1.md` (B1, and what it found sound), `$S/il-analyst-c-report-1.md`, `$S/test-mutator-c-report-1.md`.
+**What is read:** `git -C $W diff refs/tmp/m4.7-s6-c823^ refs/tmp/m4.7-s6-c823` (src, the self-test cases, the tests, the two pages, check.sh's two numbers); frozen build `$S/frozen/s3`, checkout `$S/s3-wt` (ready when its README is there). Share: 3 verifier runs at a time through `memrun`.
+**Questions:**
+1. Is every address of a handed-out local that can come back under a *listed* type now one that the cover lists: the whole object (one address) and the leaf case (one type)? Try to break it: a scalar local through a pointer one past it or into its bytes (`char *` outputs, `unsigned char` leaves), a one-leaf structure with tail padding or an over-aligned type, `bool` and enumeration locals, pointer and function-pointer locals, a nested one-leaf structure under the type of the inner structure, a member place `owns(r->in)`, two locals of one type, C++20, `extern "C"`, a contract type's result and `fnptr_ext_<k>`, `reads` and `live`.
+2. Nothing accepted before the commit is lost outside this session's own files (the owner's condition): the differential `$S/s3` against `$S/l1` or `$S/t1` (Viper) and the rejections.
+3. The three wordings of the message: each true where it is used; the way out is right; "may hand out".
+4. The pages (`memory.adoc`, `verifying.adoc`): do they claim more than the code gives? The one gap left (question 824) is named.
+Verdict first, then blocking items with the program (compile and run both files where a program verifies), then should-fix items.

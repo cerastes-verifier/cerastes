@@ -1,0 +1,16 @@
+# Audit L (Fable, 90 minutes): two instances in one clause list, record 0076 item 22
+
+You are the soundness-auditor, a fresh instance. Read `$S/briefings/common.md` (W, S and the machine rules; you cannot write in `$W`: probes and report to `$S/audit-l/`; hand back the path, the verdict and the blocking list). Then: record 0076 items 13 to 17 and 22, 0069 item 4, 0070 items 3, 4, 7, 10, 11, 0074 item 10; the spikes (`$W/internal/pending/m4.7/s5/il-analyst-c-report-1.md`, `$S/il-analyst-2-report-1.md`); the agents' reports on Part L.
+**What is audited:** the snapshot cc759fc59c against 938a3f7f6f (`src/vir/lower.cpp`, `check.cpp`, `src/backend/encode.cpp`, `scripts/lint_viper.py` and its mutants, the self-test cases, the tests), in `$S/l1-wt` with its frozen binaries. **Share:** 4 verifier runs, through `$S/tools/memrun`.
+**Attack:**
+1. The counted row: can it be met with one instance held twice, or with an instance and a half? With `a == b` not null? Where the two arguments are one variable, two copies, `NULL` written out, a place and a plain pointer to the same node?
+2. The leak bound at the function's end, at a landing inside a loop (record 0038 item 7a), and in a caller: a null instance dropped or doubled without a report, one that a user cannot get rid of (a false alarm).
+3. Two different predicates over one pointer (not null): the pair row must fail; both null: must pass; a predicate without the null test in the pair: the strict row.
+4. A place against the other instance (the separation row in both directions), two places in one block, one place that is the link inside the other's list, `*a` and `*b` with `a == b`.
+5. The state a contract gives to a body: is any `requires` with two instances infeasible, or its `ensures` provable from a false state? `assert false` at each body's start and end.
+6. Whatever else relied on "two instances of a contract have different pointers": the leak exemption, the folds that record 0070 inserts, getters framed across a call, `f__wf`, a dispatcher, a loop invariant beside the contract.
+7. Three instances, two in a loop and one in a contract: untouched.
+8. The lint: does its rule accept a row weaker than the record's (a dropped disjunct, `>=` against `>`, `write` for `2 * write`, swapped arms)?
+9. The programs whose Viper changed (`$S/l1`): only by the row replacement.
+The reports: `$S/il-analyst-b-report-2.md`, `$S/edg-backend-c-report-2.md`; the rows as emitted `$S/part-l-rows.md`; the differential's own script `$S/il-analyst-b/rowdiff.py`. The snapshot holds four changed cases of the VIR self-test that wait for the owner's word (question 826) and no C test yet (they are being written). **The lint is not in the snapshot:** the lint-owner writes its rows now (`$S/part-l-lint.patch` when it is there): do point 8 last, on that patch if it exists by then, else say so (it gets a re-read of its own). "Share" is the number of runs at a time, not in total. The rules on the two lists and on getters beside a place came up in the building: attack them (`push_all`: a plain instance in one list only; `nodes_count(m)` beside `nodes(*a)`; `cerastes_old_value` over both).
+Report: verdict first, then blocking items (each with the program), should-fix items, what you found sound, the runs.
