@@ -408,6 +408,63 @@ class MainTests(unittest.TestCase):
         self.assertEqual(seen, [list(w.DEFAULT_PATHS)])
 
 
+class JobsTests(unittest.TestCase):
+    """The number of front-end runs at once: -j, else CERASTES_JOBS (as run_tests.py reads it), else min(8, CPUs)."""
+
+    def run_main(self, variable, argv=(), cpus=32):
+        """(exit status, stderr, the pool sizes asked for, the number of discoveries) of main() on one stubbed golden."""
+        sizes, discoveries, out, err = [], [], io.StringIO(), io.StringIO()
+        the_job = job()
+        real_pool = w.concurrent.futures.ThreadPoolExecutor
+
+        def pool(max_workers):
+            sizes.append(max_workers)
+            return real_pool(max_workers=1)
+
+        with mock.patch.dict(os.environ), mock.patch("os.cpu_count", return_value=cpus), \
+                mock.patch.object(w, "discover", side_effect=lambda p: discoveries.append(p) or [the_job]), \
+                mock.patch.object(w, "check_job", return_value=(the_job, good_report(), None)), \
+                mock.patch.object(w.concurrent.futures, "ThreadPoolExecutor", side_effect=pool), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            os.environ.pop("CERASTES_JOBS", None)
+            if variable is not None:
+                os.environ["CERASTES_JOBS"] = variable
+            status = w.main([*argv, "x"])
+        return status, err.getvalue(), sizes, len(discoveries)
+
+    def test_the_variable_sets_the_job_count(self):
+        # below and above the tool's own 8: the variable is neither ignored nor capped
+        for variable in ("1", "3", "12"):
+            with self.subTest(variable=variable):
+                self.assertEqual(self.run_main(variable), (0, "", [int(variable)], 1))
+
+    def test_unset_keeps_eight_or_the_cpus(self):
+        # not default_jobs()'s half of the CPUs
+        for cpus, jobs in ((32, 8), (4, 4), (None, 2)):
+            with self.subTest(cpus=cpus):
+                self.assertEqual(self.run_main(None, cpus=cpus), (0, "", [jobs], 1))
+
+    def test_an_explicit_j_wins_and_does_not_read_the_variable(self):
+        for variable in (None, "12", "x", ""):
+            for argv in (["-j", "5"], ["--jobs=5"]):
+                with self.subTest(variable=variable, argv=argv):
+                    self.assertEqual(self.run_main(variable, argv), (0, "", [5], 1))
+
+    def test_a_value_that_is_no_positive_integer_is_a_usage_error(self):
+        for variable in ("", "0", "-1", "+3", "03", " 3", "3 ", "3.0", "x", "3\n"):
+            with self.subTest(variable=variable):
+                status, err, sizes, discoveries = self.run_main(variable)
+                self.assertEqual((status, sizes, discoveries), (2, [], 0), err)
+                self.assertTrue(err.startswith(f"walker_oracle: CERASTES_JOBS={variable!r} is not a positive integer"), err)
+
+    def test_the_command_line_reads_the_variable(self):
+        # the real program, not main(): the usage error comes before any golden is looked for, so no front end is needed
+        run = subprocess.run([sys.executable, str(ORACLE), str(REAL_ROOT / "no-such-path")], capture_output=True, text=True,
+                             cwd=REAL_ROOT, env={**os.environ, "CERASTES_JOBS": "0"})
+        self.assertEqual((run.returncode, run.stdout), (2, ""), run.stderr)
+        self.assertIn("CERASTES_JOBS='0' is not a positive integer", run.stderr)
+
+
 # ---------------------------------------------------------------------------
 # Real front end: baselines, injected discrepancies, the command line
 # ---------------------------------------------------------------------------

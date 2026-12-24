@@ -65,6 +65,11 @@ Usage::
 
     python3 scripts/walker_oracle.py [-v] [-j N] [paths...]
 
+``-j`` is the number of front-end runs at once.  Without it the number is
+``CERASTES_JOBS``, read as ``run_tests.py`` reads it (a value that is not a
+positive integer is a usage error), and 8, or the number of CPUs when that is
+smaller, when the variable is unset.
+
 The default paths are ``tests`` and ``doc/modules/ROOT/examples``: every
 test with a ``// expect: golden`` header, in each of its modes.  A path may be
 a golden, a source file or a directory.  ``-v`` lists every golden with its
@@ -94,6 +99,9 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Tuple
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import run_tests as rt  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -1991,9 +1999,16 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("paths", nargs="*", help="goldens, sources or directories (default: tests, doc examples)")
     ap.add_argument("-v", "--verbose", action="store_true", help="per-golden counts for every golden, and the facts")
-    ap.add_argument("-j", "--jobs", type=int, default=min(8, os.cpu_count() or 2))
+    ap.add_argument("-j", "--jobs", type=int, help="front-end runs at once (default: CERASTES_JOBS, else min(8, CPUs))")
     ap.add_argument("--cache", type=Path, help="directory for il_display output (development)")
     args = ap.parse_args(argv)
+    if args.jobs is None:  # an explicit -j wins: the variable is consulted only here
+        try:
+            # decision 0016 item 16: CERASTES_JOBS as run_tests.py reads it; unset, this tool keeps its own default
+            args.jobs = rt.default_jobs() if rt.JOBS_VARIABLE in os.environ else min(8, os.cpu_count() or 2)
+        except rt.UsageError as e:
+            print(f"walker_oracle: {e}", file=sys.stderr)
+            return 2
     t0 = time.time()
     try:
         jobs = discover(args.paths or list(DEFAULT_PATHS))

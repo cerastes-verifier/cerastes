@@ -772,8 +772,9 @@ so a bad value stops only a run that needs the default (`--check-headers` and `m
 nothing in parallel). `scripts/check.sh` passes no `-j`, so the variable sets its job count too (the VIR
 self-test run included: the self-test guard rejects any `-j` on that line). Each worker may start a Silicon JVM,
 which is why CI sets `CERASTES_JOBS=3`: three fit the 7 GB of its runner, eight do not (the Linux job, with 4
-cores and 16 GB, sets 4). `scripts/walker_oracle.py` keeps its own default
-(`min(8, cores)`, for its front-end runs only) and does not read `CERASTES_JOBS`.
+cores and 16 GB, sets 4). `scripts/walker_oracle.py` reads the variable too, for its front-end runs, with
+the same rule for a value that is no positive integer and for `-j`; unset, it keeps its own default
+(`min(8, cores)`, not half the cores).
 
 Inside one worker, a Silicon run starts at most 16 parallel provers: `--numberOfParallelVerifiers min(cpu count, 16)`, from `run_silicon` of `run_tests.py` for a `.vpr` test and from the driver (`src/driver/silicon.cpp`) for `cerastes verify` (M4.5e1d, owner question 286: Silicon's default of one prover per hardware thread cost about 30 s of startup on a big box). No outcome depends on it; `SiliconProverCapTests` pins the harness's command line.
 
