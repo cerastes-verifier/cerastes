@@ -29,7 +29,7 @@ to the handoff.
 | `s15.md` | S15 `const` objects (the owner, 2026-12-15: what question 78 named and M4.6 does not build), with the sites and pins that name it |
 | `s9.md` | the Viper lint's open list (S9 as planned before record 0067) |
 | `side-sessions.md` | the EDG box session, the vlibc shim session, the claims audit |
-| `standard-contracts.md` | C++26 contracts (`pre`, `post`, `contract_assert`) beside the attributes, and predicates that also run: measured, with two parts and their proposed homes; not decided (the owner, 2026-12-24) |
+| `standard-contracts.md` | C++26 contracts (`pre`, `post`, `contract_assert`) beside the attributes, and predicates that also run: measured; Part A is S17, Part B stands beside M6 (the owner, 2026-12-24) |
 | `m4.5.md` | M4.5's design pointers, the port inventory, sizes against estimates (for planners) |
 | `standing.md` | notes for any session and notes to act on when the code is next touched |
 | `process.md` | operational know-how (the box's lanes, builds and baselines, snapshots, doc pitfalls, tool pitfalls) and the session rules as they stood before 2026-12-04 |

@@ -39,7 +39,7 @@ questions). Everything else is in `internal/notes/` (`internal/notes/README.md` 
 
 ## 3. The next session's first steps
 
-`plan.md`'s order: **M4.7's sessions 7 and 8** (`.claude/plans/m4-7-sessions-6-to-8.md`, §4), M5b's pin move, S13, S14, S15 at any time before M4.8 (each with a planning session first), M4.8, then S10 Security evaluation, the last of M4 (deferred, the owner, 2026-12-24).
+`plan.md`'s order: **M4.7's sessions 7 and 8** (`.claude/plans/m4-7-sessions-6-to-8.md`, §4), M5b's pin move, S13, S14, S15 at any time before M4.8 (each with a planning session first), M4.8, then S10 Security evaluation, the last of M4 (deferred, the owner, 2026-12-24). At any time: S17 Contracts that also run (row 12).
 
 **M4.7 session 7: Part S2** (question 824, unsound: a promised heap block that is this file's `static` local; the plan's §4), **then Parts B1 and B2** (a list built by `push(&head, i)` in a loop; the loop in a function that holds `nodes(*n)`).
 - **Start:** the plan's §0: merge `main` if it moved; the build; the frozen base and baseline (`internal/pending/m4.7/s6/tools/baseline.sh`; its tools name session 6's directory: copy and rename). The tools that let four parts be written at once: `sidecut.sh`, `land.sh`, `postland.sh`, `prove.sh`, `testwt.sh`, `devwt.sh`.

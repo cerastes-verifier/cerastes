@@ -207,6 +207,10 @@ rows and scope sentences as they stood: `internal/notes/done.md`).
 rows beside it, are merged): the EDG pin to the merged fork, with the cerastes side of M5b's fork rules. Needs row 2
 merged and M5b's fork sessions (done); rows 3 and 9 need it; 1 (2), planned when M4.7 is in `main` (after its session 8).
 
+**Row 12, S17 Contracts that also run** (the owner, 2026-12-24; a table row with row 11): an opt-in in `cerastes.h` that expands the
+macros to C++26's `pre`, `post` and `contract_assert` and defines the predicates for run time; no verdict changes. Any time, blocking
+nothing; sized at its planning (`internal/notes/standard-contracts.md`, Part A).
+
 Any time, blocking nothing: **M4.5e1f** (M4.6's planning found no port that meets question 238), the vlibc
 `<stdlib.h>` shim session, the vlibc `<string.h>` side session of M4.6 (`.claude/plans/m4-6-vlibc-string.md`: done, on
 vlibc's `main` `c0b172f`, 2026-12-16), the EDG box session and the claims audit (`internal/notes/side-sessions.md`).
@@ -358,6 +362,9 @@ is M5a → M5c → M5d → M5e → M5f → M5g. M5b's fork half is done; its pin
 - **(a)** Attributes on compound requirements inside the requires-expression, if EDG's grammar accepts and records them.
 - **(b)** Requirement-spec declarations: `[[cerastes::requirement_of(Addable)]] T add_spec(T a, T b) [[cerastes::ensures(r, r == a + b)]];`
 - **(c)** One attribute on the concept declaration listing requirement contracts.
+
+**Beside it, reading C++26's `pre`, `post` and `contract_assert`** (the owner, 2026-12-24): `internal/notes/standard-contracts.md`, Part B; EDG
+must parse them first; else M8.
 
 Criteria, in order: readable to C++ programmers; unambiguous matching from requirement to body expression; no grammar extensions to EDG beyond attribute registration.
 

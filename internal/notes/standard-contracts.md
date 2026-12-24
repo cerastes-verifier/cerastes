@@ -1,7 +1,8 @@
 # C++26 contracts and cerastes's annotations: open notes
 
 From the owner, 2026-12-24: a suggestion by Peter Dimov in a mail exchange (paraphrased here), which the owner found
-convincing. **Not planned and not decided:** the owner says where it goes. Nothing here is read at session start.
+convincing. **Placed by the owner the same day ("Yes"):** Part A is the flat row S17, at any time; Part B stands beside M6. Neither is
+planned yet. Nothing here is read at session start.
 
 **The suggestion.**
 1. Contracts (`pre`, `post`, `contract_assert`) are a standard way to put predicates into source code; run-time checks only
@@ -50,7 +51,7 @@ C++26 as a mode of `cerastes verify`, which is M8's today (`m5b.md`, F-C). Until
   verifier, and it may never have been checked: a separate opt-in, with M6's contract manifest.
 - A predicate that calls an ordinary function is refused unless that function can be read as `pure` (invariant 3).
 
-## Proposed homes
+## Homes
 
 - **Part A:** a flat row, S17, at any time: it needs no build of EDG, and no live branch edits `include/` (checked 2026-12-24).
 - **Part B:** beside M6, whose step 1 decides contract syntax and which builds the manifest; else M8.
