@@ -90,6 +90,34 @@ no missing check, 4 pairs of tests added, 78 groups closed.
 
 **The next session's first step:** `internal/handoff.md` §2 step 1 (your merge), then the planning of M4.7's sessions 6 and 7 from `internal/notes/m4.7.md`, question 738 first.
 
+## `mutate.py` reads typed locals (2026-12-23, a side session on the branch `mutate-locals`): the item you wanted before M5 is done, with its own audit
+
+**Outcome.** The mutation classifier resolves the names of a `CERASTES_CHECK(e);` and an `assert(e);` to their declarations, locals included, so a weaker check over a signed local is counted in the safe-direction bucket and
+needs no reviewed entry. The rules: `tests/README.md`, "Typed locals in a `check`" (seven rules, all fail closed). Plan: `.claude/plans/m5-0-mutate-typed-locals.md`. Tooling only: no `src/` file, no emitted Viper, no `expect:` line changed.
+- **The list:** 24 entries of `tests/mutants-equivalent.txt` removed (the ones the owner's question named), 2 added for the new test; 838 entries.
+- **Over the tree** (2,716 verified tests and doc examples): 227 mutants join the bucket (171 in `tests/memory`, 31 in `tests/scalar`, 22 doc examples, 3 in `tests/annotations`); 2 leave it (`lemma_own_header.c`, which includes a header of its own). M4.8's mutation run has that many fewer survivors to read.
+- **Faults of the old classifier, closed on the way** (no test in the tree had such a shape, so no old entry was wrong): a parameter shadowed by a second declarator, a reference, a structured binding, `typeof`, a template type, an enumerator, a capture
+  or `T [[a]] x`; a user's own `assert`; a variable named like a word of Python (`not + 5 <= 5` is `not (5 <= 5)` in the grid); `v1l` read as `v1`; a parameter list with a `}` in it. The last three also concerned `requires` and `ensures`.
+- **Left as it was:** a user's own function named `CERASTES_REQUIRES` or `CERASTES_ENSURES`, called in a body, is still read as the clause (no test has one; the plan left those two kinds alone).
+- **New tests:** `tests/scalar/guard_kept_local.c` with the twins `negative/guard_changed_check_uninit.c` and `guard_changed_assert_uninit.c`: a mutant that the grid calls weaker can read an uninitialized local, and cerastes reports it. The README said that a weaker
+  check cannot become ill-defined; it can, and the text is corrected.
+
+**Proofs.** EDG's own name lookup against the reader, every typed name of the tree in every mode: 1,117 names in 748 runs, 0 disagree, 0 not shown (`LocalsOracleTests` repeats it over fixtures and `tests/scalar` in `check.sh`). Every mutant that joined the bucket through `cerastes verify`: 213 survive, 12 are
+refused before verification (`&&` to `||` inside an `&&` chain: `logical_operand_parentheses`), 2 are killed (the pinned ones of `guard_kept_local.c`). The mutation run over the seven files whose entries changed: 223 mutants, 0 unexplained survivors. `test_mutate.py`: 392 tests (299 before).
+
+**Audits** (Opus, one instance over five rounds; `internal/pending/m5-0-locals/auditor-report-1.md` to `-5.md`). No finding touched a test of the tree: at every round the same 227 mutants joined. Round 1, four blocking: `T [[a]] x`, a ghost local through `CERASTES_LEMMA`, a comma inside `?:`, Python's words. Round 2, two:
+`__extension__ using enum`, an `assert` that the file declares. Round 3, one: `#pragma pop_macro("assert")`; the same hole for `CERASTES_CHECK` was found while fixing it. Round 4, two: a type of the file named like an annotation (`typedef unsigned CERASTES_OWNING;`, without `<cerastes.h>`), and a comment that the compilers end elsewhere than the reader (`// a \ ` with a blank after the backslash). Round 5, a confirmation: nothing blocking open, two test gaps, both closed. The test-mutator, writing the tests from the rules alone, found three more: `if (U(x) = 3)`, `using enum`, `-D` in `// verify-options:`.
+Each fix has a self-test that fails without it (`tools/removals.py`: 25 removals; its first runs proved nothing, because a self-test was already red: it checks that now).
+
+**The closing check** (the PR tier against `a2c6abbe31`, on this workstation in the two parts of decision 0016 item 15, at a load of 50 to 90 from other sessions): **green, with one test run again.** Part `tests-1-of-1` was red once: 20,237 passed, 1 failed, 11 skipped;
+`tests/vlibc/negative/string_memcpy_range_wrong.c [c23]` lost its Silicon to this session's own memory limit (14 GB; the kernel log), and it passes alone in both modes. `check.sh` stops at a red stage, so its later stages ran from the same scripts: the Viper lint over the run's 2,287 files (written again
+without Silicon, the same file list by its hash), clean; the VIR self-test's share, 585 passed, 0 failed, its 4,890 files clean. Part `static`, on the final code: green (the lint steps, every self-test, 136 walker goldens, the docs). 11,871 Silicon runs and 4,305 VIR cases are left to the nightly full check.
+
+**Deviations.** (1) The PR tier closes the session, not the full check, and the auditor ran on Opus: your two answers at the planning (`internal/questions.md`). (2) The evidence scripts are mine; the plan gave them to a second Sonnet agent, but they were three short files. (3) The mutation run over the changed files ran before
+the audit: the verifier's verdicts do not depend on the classifier. (4) Two scratch files were written during plan mode, outside the repository.
+
+**Next.** Nothing here. For M5: function templates are never modelled, and in a file with a namespace `f(x);` in a nested block makes `x` unknown (`internal/notes/m5.md`).
+
 ## M5b, on your answers (2026-12-23, after session 1's close): two unsound forms closed on `m5b` (747 and 1010), the pin moved to the old one with one fix, fork changes 744 and 745 built
 
 **Outcome.** You asked for the merge into `main`, 1010's option (c), 744 and 745 (1011), and gave leave to change `CLAUDE.md`'s rule (1016). All are done; 747 came with them. `m5b` is ready to be merged, **after the

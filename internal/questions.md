@@ -3996,3 +3996,13 @@ Each fails closed or has no soundness content for a user's verdict; the advisor'
   for whichever branch came second.
 - **A correction to 1111:** `return s->count;` in a loop over the list of `s` is not reported as `permission` at the read: the loop is refused
   (`unsupported_statement`, record 0070 item 11), before S12 too. The Memory page names the assigned parameter alone.
+
+## `mutate.py` reads typed locals (2026-12-23, a side session; the owner's question 11 of 2026-10-27)
+
+No numbers are used here: three other sessions are live and number their own. Both answers were given in the planning dialog.
+
+- **Which check closes the session?** (Fail closed either way: the change is in the mutation tooling, no `src/` file and no emitted Viper changes.) **The owner: the PR tier** (`CERASTES_CHECK_BASE` at the
+  branch point) instead of `CLAUDE.md`'s full check. An exception for this session, not a change of the rule.
+- **Which model audits it?** **The owner: Opus for all rounds** (the `soundness-auditor` file says Fable; the weekly Fable meter stood at 88%).
+- *Settled on the way, fail closed:* a file that includes a header of its own, and a function that names a macro of its file, get no typed names (two mutants of `tests/annotations/lemma_own_header.c` leave the bucket);
+  `f(x);` in a nested block makes `x` unknown unless `f` can only be a function; `assert` counts as the macro only with `<assert.h>` or `<cassert>`.
