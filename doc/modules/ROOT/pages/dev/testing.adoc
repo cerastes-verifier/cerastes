@@ -132,7 +132,8 @@ are in `tests/README.md`.
 what the emitted program may contain: every `inhale` and `assume` carries a `cerastes:inhale-ok` reason, the only
 domain and axioms are the tagged ones, every checked line has a position-map entry and so on
 (xref:dev/soundness.adoc[Soundness]). The docstring at the top of the script lists every rule, and
-`scripts/test_lint_viper.py` tests the lint.
+`scripts/test_lint_viper.py` tests the lint. It reads the files in a pool of processes (`--jobs`, else `CERASTES_JOBS`, else half the
+CPUs) and prints what one process would print; a file whose result does not arrive is an error, never a clean file.
 
 A rule of the lint is proved with two tools, besides a refusing twin in `scripts/test_lint_viper.py`.
 `scripts/lint_mutate.py` applies mutation classes to a `.vpr` (a row replaced by `ensures false`, a count restated at another

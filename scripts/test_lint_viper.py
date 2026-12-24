@@ -12,10 +12,14 @@ command line are covered with temporary trees.
 """
 
 import contextlib
+import os
 import re
 import io
+import signal
+import struct
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -940,6 +944,256 @@ class CommandLineTests(unittest.TestCase):
     def test_the_manifest_name_is_the_harnesss(self):
         self.assertEqual(lv.MANIFEST, rt.VPR_MANIFEST)
 
+
+class PoolTests(unittest.TestCase):
+    """Record 0016 item 16, the Viper lint: the per-file rules run in a pool of processes; the problems are printed as the serial run prints
+    them, and a file whose result does not arrive is an error (exit 2) that names it, never "clean".  The workers are forked, so a patch of
+    `lv` made here is what a worker sees."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = Path(tmp.name).resolve()
+        self.parent = os.getpid()
+
+    def make(self, names, refused=()):
+        """One file per name, in a directory with a manifest; those in `refused` hold an `assume` of their own."""
+        for name in names:
+            lines = good_lines()
+            if name in refused:
+                lines.insert(5, "  assume true")
+            text, map_text = build(lines)
+            (self.dir / name).write_text(text)
+            (self.dir / (name + ".map")).write_text(map_text)
+        (self.dir / lv.MANIFEST).write_text("# run-id: r\n" + "".join(f"{n}\n" for n in names))
+        return [self.dir / n for n in names]
+
+    def run_lint(self, *args):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err), mock.patch.object(lv, "verify_tests_expect_viper", return_value=False):
+            status = lv.main([str(a) for a in args])
+        return status, out.getvalue(), err.getvalue()
+
+    def in_a_worker(self, name, act):
+        """A `lint_file` that does `act` on the file `name` and lints every other; it asserts that it runs in a worker."""
+        real = lv.lint_file
+
+        def lint_file(path, *args, **kwargs):
+            assert os.getpid() != self.parent, "not in a worker"
+            if path.name == name:
+                return act()
+            return real(path, *args, **kwargs)
+
+        return mock.patch.object(lv, "lint_file", lint_file)
+
+    NAMES = ["a.vpr", "b.vpr", "c.vpr", "d.vpr", "e.vpr"]
+
+    def test_a_refusing_file_in_each_position_as_the_serial_run_prints_it(self):
+        for bad in self.NAMES:
+            with self.subTest(bad=bad):
+                files = self.make(self.NAMES, refused=(bad,))
+                for args in ([self.dir], files):
+                    serial = self.run_lint("--jobs", "1", *args)
+                    self.assertEqual(serial[0], 1, serial)
+                    self.assertIn(f"{self.dir / bad}:", serial[1])
+                    self.assertIn("1 problems in 5 files", serial[1])
+                    for jobs in ("2", "5", "8"):
+                        self.assertEqual(self.run_lint("--jobs", jobs, *args), serial, jobs)
+
+    def test_the_problems_are_in_the_order_of_the_files_whatever_ends_first(self):
+        files = self.make(self.NAMES, refused=self.NAMES)
+        real = lv.lint_file
+
+        def slow_first(path, *args, **kwargs):
+            time.sleep(0.4 if path.name == "a.vpr" else 0.0)
+            return real(path, *args, **kwargs)
+
+        with mock.patch.object(lv, "lint_file", slow_first):
+            for args in ([self.dir], files, list(reversed(files))):
+                status, out, _ = self.run_lint("--jobs", "5", *args)
+                self.assertEqual(status, 1, out)
+                wanted = self.NAMES if args != list(reversed(files)) else self.NAMES[::-1]
+                self.assertEqual([Path(line.split(":")[0]).name for line in out.splitlines()[:-1]], wanted)
+
+    def test_the_workers_are_processes_and_more_than_one(self):
+        files = self.make(self.NAMES)
+
+        def pid(path, *args, **kwargs):
+            time.sleep(0.2)
+            return [f"{os.getpid()}"]
+
+        with mock.patch.object(lv, "lint_file", pid):
+            found = lv.lint_files(files, {}, None, 3)
+        pids = {int(f[0]) for f in found}
+        self.assertEqual(len(pids), 3, found)
+        self.assertNotIn(self.parent, pids)
+
+    def test_one_job_starts_no_process(self):
+        self.make(self.NAMES, refused=("c.vpr",))
+        with mock.patch.object(lv.multiprocessing, "get_context", side_effect=AssertionError("a pool")):
+            status, out, _ = self.run_lint("--jobs", "1", self.dir)
+        self.assertEqual(status, 1, out)
+
+    def test_the_clean_line_counts_the_files(self):
+        files = self.make(self.NAMES)
+        for args, n in (([self.dir], 5), (files, 5), (files[:2], 2), ([files[0], self.dir, files[1]], 7)):
+            status, out, _ = self.run_lint("--jobs", "4", *args)
+            self.assertEqual(status, 0, out)
+            self.assertTrue(out.startswith(f"lint_viper: {n} files clean"), out)
+
+    def test_the_clean_line_counts_the_results_received_not_the_files_handed_out(self):
+        files = self.make(self.NAMES)
+        with mock.patch.object(lv, "lint_files", lambda files, *a: [[] for _ in files[:-1]]):
+            for args, n in (([self.dir], 4), (files[:3], 2)):
+                status, out, _ = self.run_lint("--jobs", "4", *args)
+                self.assertTrue(out.startswith(f"lint_viper: {n} files clean"), out)
+
+    def assert_no_result(self, name, act, *words):
+        """A worker that fails on `name` (the other files clean) makes the run exit 2 and name the file and nothing else."""
+        files = self.make(self.NAMES)
+        with self.in_a_worker(name, act):
+            for jobs in ("2", "5"):
+                for args in ([self.dir], files):
+                    status, out, err = self.run_lint("--jobs", jobs, *args)
+                    self.assertEqual(status, 2, (out, err))
+                    self.assertNotIn("clean", out)
+                    self.assertIn(f"lint_viper: {self.dir / name}: no result: ", err)
+                    self.assertEqual([other for other in self.NAMES if f"{self.dir / other}: no result" in err], [name], err)
+                    for word in words:
+                        self.assertIn(word, err)
+
+    def test_a_worker_that_raises(self):
+        def act():
+            raise RuntimeError("the rules broke here")
+
+        for name in ("a.vpr", "c.vpr", "e.vpr"):
+            with self.subTest(name=name):
+                self.assert_no_result(name, act, "the lint raised in a worker process", "RuntimeError: the rules broke here")
+
+    def test_a_worker_that_is_killed_by_a_signal(self):
+        for name in ("a.vpr", "c.vpr", "e.vpr"):
+            with self.subTest(name=name):
+                self.assert_no_result(name, lambda: os.kill(os.getpid(), signal.SIGKILL), "no whole answer", "exit code -9")
+
+    def test_a_worker_that_ends_and_returns_nothing(self):
+        self.assert_no_result("c.vpr", lambda: os._exit(0), "no whole answer", "exit code 0")
+
+    def test_an_answer_that_is_no_list_of_problems(self):
+        for value in (None, "clean", [1], {}):
+            with self.subTest(value=value):
+                self.assert_no_result("c.vpr", lambda value=value: value, "not this file's result")
+
+    def fake_worker(self, send):
+        """A pool whose workers read one index and do `send(connection, index)`, then end."""
+        def worker(conn, parent_ends, *_rest):
+            for end in parent_ends:
+                end.close()
+            send(conn, conn.recv())
+            os._exit(0)
+
+        return mock.patch.object(lv, "_pool_worker", worker)
+
+    def test_a_truncated_answer_and_an_answer_for_another_file(self):
+        def truncated(conn, i):
+            os.write(conn.fileno(), struct.pack("!i", 1000) + b"half")
+
+        def unreadable(conn, i):
+            conn.send_bytes(b"not a pickle")
+
+        files = self.make(self.NAMES)
+        for send, word in ((truncated, "no whole answer"), (unreadable, "no whole answer"), (lambda c, i: c.send((i + 1, True, [])), "not this file's result"),
+                           (lambda c, i: c.send((i, 1, [])), "not this file's result"), (lambda c, i: c.send((i, True, [], None)), "not this file's result")):
+            with self.subTest(word=word), self.fake_worker(send):
+                status, out, err = self.run_lint("--jobs", "5", *files)
+                self.assertEqual(status, 2, (out, err))
+                self.assertEqual(out, "")
+                for f in files:
+                    self.assertIn(f"lint_viper: {f}: no result: ", err)
+                self.assertIn(word, err)
+
+    def test_files_no_worker_was_left_for_are_named(self):
+        files = self.make(self.NAMES)
+        with self.fake_worker(lambda conn, i: os._exit(3)):
+            status, out, err = self.run_lint("--jobs", "2", *files)
+        self.assertEqual(status, 2, (out, err))
+        for f in files:
+            self.assertIn(f"lint_viper: {f}: no result: ", err)
+        self.assertEqual(err.count("no worker process was left"), 3, err)
+
+    def test_the_token_batch_is_the_parents_once(self):
+        files = self.make(self.NAMES)
+        calls = []
+
+        def batch(paths, *_args):
+            assert os.getpid() == self.parent, "the token batch in a worker"
+            calls.append(len(paths))
+            return {str(p): [f"{p}:1: token {p.name}"] if p.name == "d.vpr" else [] for p in paths}, None
+
+        with mock.patch.object(lv, "TOKEN_CHECK", True), mock.patch.object(lv, "token_check_files", batch):
+            for args, counts in (([self.dir], [5]), (files, [5])):
+                calls.clear()
+                status, out, _ = self.run_lint("--jobs", "4", *args)
+                self.assertEqual(status, 1, out)
+                self.assertIn("token d.vpr", out)
+                self.assertIn("1 problems in 5 files", out)
+                self.assertEqual([c for c in calls if c], counts)
+
+    def test_a_token_tool_that_cannot_run_is_a_problem_of_the_run(self):
+        files = self.make(self.NAMES)
+
+        def broken(paths, *_args):
+            return {}, "the token tool is not there" if paths else None
+
+        with mock.patch.object(lv, "TOKEN_CHECK", True), mock.patch.object(lv, "token_check_files", broken):
+            for jobs in ("1", "4"):
+                # the files named on the command line, and a directory: one line for the batch, and the run is red
+                for args, line in ((files, "lint_viper: the token tool is not there (record 0067 item 17)"),
+                                   ([self.dir], f"{self.dir}: the token tool is not there (record 0067 item 17)")):
+                    with self.subTest(jobs=jobs, line=line):
+                        status, out, err = self.run_lint("--jobs", jobs, *args)
+                        self.assertEqual(status, 1, (out, err))
+                        self.assertEqual(out.splitlines(), [line, "lint_viper: 1 problems in 5 files"])
+
+    def jobs_of(self, value, *args):
+        """(exit status, the job counts `lint_files` was given, standard error) with CERASTES_JOBS `value` (None: unset)."""
+        files = self.make(["a.vpr"])
+        seen = []
+
+        def spy(found, tokens, tokens_error, jobs):
+            seen.append(jobs)
+            return [[] for _ in found]
+
+        with mock.patch.dict(os.environ), mock.patch.object(lv, "lint_files", spy):
+            os.environ.pop("CERASTES_JOBS", None)
+            if value is not None:
+                os.environ["CERASTES_JOBS"] = value
+            status, _, err = self.run_lint(*args, *files)
+        return status, seen, err
+
+    def test_the_number_of_processes(self):
+        self.assertEqual(self.jobs_of(None)[:2], (0, [max(1, (os.cpu_count() or 2) // 2)]))
+        self.assertEqual(self.jobs_of("1")[:2], (0, [1]))
+        self.assertEqual(self.jobs_of("4")[:2], (0, [4]))
+        self.assertEqual(self.jobs_of("4", "--jobs", "7")[:2], (0, [7]))
+        self.assertEqual(self.jobs_of("4", "-j", "2")[:2], (0, [2]))
+        self.assertEqual(self.jobs_of("x", "--jobs", "3")[:2], (0, [3]))
+        for value in ("0", "x", "", "-1", "04"):
+            with self.subTest(value=value):
+                status, seen, err = self.jobs_of(value)
+                self.assertEqual((status, seen), (2, []), err)
+                self.assertIn("CERASTES_JOBS", err)
+        for value in ("0", "x", "-1", "04", ""):
+            with self.subTest(option=value):
+                status, seen, err = self.jobs_of(None, f"--jobs={value}")
+                self.assertEqual((status, seen), (2, []), err)
+                self.assertIn("--jobs", err)
+
+    def test_a_directory_takes_the_number_too(self):
+        self.make(self.NAMES)
+        seen = []
+        with mock.patch.object(lv, "lint_files", lambda files, tokens, tokens_error, jobs: seen.append((len(files), jobs)) or [[] for _ in files]):
+            status, _, _ = self.run_lint("--jobs", "6", self.dir)
+        self.assertEqual((status, [s for s in seen if s[0]]), (0, [(5, 6)]))
 
 
 class TerminationClauseTests(unittest.TestCase):

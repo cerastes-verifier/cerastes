@@ -4,11 +4,13 @@
 """Lint the Viper that `cerastes verify` emits (invariant 4; internal/encoding.md
 section 6, decision 0012).
 
-    python3 scripts/lint_viper.py [path ...]
+    python3 scripts/lint_viper.py [--jobs N] [path ...]
 
 A path is a directory (every `*.vpr` under it, and its `MANIFEST`) or a `.vpr`
 file.  The default is `build/vpr`, where scripts/run_tests.py puts the
-`--keep-vpr` output of the verify tests.  Each `<file>.vpr` is read with its
+`--keep-vpr` output of the verify tests.  The per-file rules run in a pool of
+processes (`--jobs`, else `CERASTES_JOBS`, else half the CPUs; record 0016 item
+16); the output does not depend on the number.  Each `<file>.vpr` is read with its
 position map `<file>.vpr.map` (encoding.md section 5).  The lint fails (exit
 status 1) on:
 
@@ -468,7 +470,7 @@ in order, the cell's permission row, the separation row `(n.v != null) ==> (lvlo
 getter guard `n.v == n.v`, its framing row, the measure and `f__wf`'s row `.. ==> (h == h)` over a ghost of the value are read over the same values.
 
 A comment is `//` to the end of the line.  The lexical gate (record 0067 item 15 (h)) refuses on the raw text any `\r`, any `/*` or `*/`, and a `"` or `@` on a
-line that does not start with `//` after spaces and tabs: the lint and Silicon then read the same comments.  Exit status: 0 clean, 1 problems, 2 usage error.
+line that does not start with `//` after spaces and tabs: the lint and Silicon then read the same comments.  Exit status: 0 clean, 1 problems, 2 usage error, or a file whose result did not arrive from its process.
 """
 
 from __future__ import annotations
@@ -477,8 +479,11 @@ import argparse
 import collections
 import dataclasses
 import itertools
+import multiprocessing
+import multiprocessing.connection
 import re
 import sys
+import traceback
 from pathlib import Path
 from typing import Callable, Container, NamedTuple
 
@@ -26238,11 +26243,12 @@ def read_manifest(directory: Path) -> tuple[list[str] | None, str | None, list[s
     return entries, run_id, problems
 
 
-def lint_directory(directory: Path, expect_viper: Callable[[], bool] | None = None
+def lint_directory(directory: Path, expect_viper: Callable[[], bool] | None = None, jobs: int = 1
                    ) -> tuple[list[str], int, str | None, str | None]:
     """(problems, number of .vpr files linted, a note, the run id) for a directory;
     `expect_viper` (default: verify_tests_expect_viper) says whether the tree has
-    a verify test that must leave Viper behind."""
+    a verify test that must leave Viper behind.  The per-file rules run in `jobs`
+    processes (`lint_files`); everything about the directory as a whole stays here."""
     if expect_viper is None:
         expect_viper = verify_tests_expect_viper
     problems: list[str] = []
@@ -26276,10 +26282,11 @@ def lint_directory(directory: Path, expect_viper: Callable[[], bool] | None = No
     tokens, tokens_error = token_check_files(files)
     if tokens_error is not None:
         problems.append(f"{directory}: {tokens_error} (record 0067 item 17)")
-    for f in files:
-        # a tool that cannot run is reported once for the directory, not once per file
-        problems += lint_file(f, tokens, tokens_error, quiet_tool_error=True)
-    return problems, len(files), None, run_id
+    # a tool that cannot run is reported once for the directory, not once per file
+    results = lint_files(files, tokens, tokens_error, jobs)
+    for found in results:
+        problems += found
+    return problems, len(results), None, run_id
 
 
 def read_raw(path: Path) -> str:
@@ -26335,10 +26342,113 @@ def lint_file(path: Path, tokens: dict[str, list[str]] | None = None, tokens_err
     return problems
 
 
+class ResultMissing(Exception):
+    """Files of a pooled run whose result did not arrive (record 0016 item 16); the message holds one line per file."""
+
+
+def _pool_worker(conn, parent_ends: list, files: list[Path], tokens: dict[str, list[str]] | None, tokens_error: str | None) -> None:
+    """A forked worker of `lint_files`: lint the file whose index arrives and answer `(index, True, problems)`, or
+    `(index, False, traceback)` when the rules raised; None ends it."""
+    # the parent's ends of this pipe and of the earlier workers' came with the fork: left open here, a dead parent would give no end of file
+    for end in parent_ends:
+        end.close()
+    while True:
+        try:
+            i = conn.recv()
+        except EOFError:
+            return
+        if i is None:
+            return
+        try:
+            answer = (i, True, lint_file(files[i], tokens, tokens_error, quiet_tool_error=True))
+        except Exception:
+            answer = (i, False, traceback.format_exc())
+        conn.send(answer)
+
+
+def lint_files(files: list[Path], tokens: dict[str, list[str]] | None, tokens_error: str | None, jobs: int) -> list[list[str]]:
+    """The problems of each of `files`, one list per file in their order.  With `jobs` 1 (or no file) in this process; else in a pool of
+    at most `jobs` forked processes that take one file at a time (forked: a worker has the module as the parent has it, and the token
+    batch's answer, so it starts no JVM).  `ResultMissing` unless the result of EVERY file arrived: a file is never clean by default."""
+    if jobs == 1 or not files:
+        return [lint_file(f, tokens, tokens_error, quiet_tool_error=True) for f in files]
+    context = multiprocessing.get_context("fork")
+    results: dict[int, list[str]] = {}
+    lost: dict[int, str] = {}
+    held: dict = {}  # the parent's end of a worker's pipe -> the index of the file the worker has
+    workers: dict = {}  # the parent's end -> the process
+    todo = iter(range(len(files)))
+
+    def hand_out(end) -> None:
+        i = next(todo, None)
+        try:
+            end.send(i)
+        except OSError as err:
+            if i is not None:
+                lost[i] = f"the worker process ended before the file reached it ({type(err).__name__})"
+            return
+        if i is not None:
+            held[end] = i
+
+    try:
+        for _ in range(min(jobs, len(files))):
+            end, far_end = context.Pipe()
+            worker = context.Process(target=_pool_worker, args=(far_end, [*workers, end], files, tokens, tokens_error), daemon=True)
+            worker.start()
+            far_end.close()
+            workers[end] = worker
+            hand_out(end)
+        while held:
+            for end in multiprocessing.connection.wait(list(held)):
+                i = held.pop(end)
+                try:
+                    answer = end.recv()
+                except Exception as err:  # end of file (the worker is gone), or a truncated or unreadable answer
+                    if not isinstance(err, (EOFError, OSError)):
+                        workers[end].kill()
+                    workers[end].join(10)
+                    lost[i] = f"no whole answer from the worker process ({type(err).__name__}, exit code {workers[end].exitcode})"
+                    continue
+                match answer:
+                    case (int(j), True, list(found)) if j == i and all(isinstance(x, str) for x in found):
+                        results[i] = found
+                    case (int(j), False, str(trace)) if j == i:
+                        lost[i] = "the lint raised in a worker process:\n" + trace.rstrip()
+                    case _:
+                        lost[i] = f"the worker's answer is not this file's result: {answer!r:.200}"
+                        workers[end].kill()  # it is given no further file, so it would wait for one
+                        continue
+                hand_out(end)
+        for worker in workers.values():
+            worker.join(10)
+    finally:
+        for end, worker in workers.items():
+            if worker.is_alive():
+                worker.kill()
+                worker.join()
+            end.close()
+    missing = [f"{f}: no result: {lost.get(i, 'not linted: no worker process was left')}" for i, f in enumerate(files) if i not in results]
+    if missing:
+        raise ResultMissing("\n".join(f"lint_viper: {line}" for line in missing))
+    return [results[i] for i in range(len(files))]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("paths", nargs="*", help="directories or .vpr files (default: build/vpr)")
+    parser.add_argument("-j", "--jobs", help=f"processes for the per-file rules (default: {rt.JOBS_VARIABLE}, else half the CPUs)")
     args = parser.parse_args(argv)
+    if args.jobs is None:
+        try:
+            jobs = rt.default_jobs()
+        except rt.UsageError as err:
+            print(f"lint_viper: {err}", file=sys.stderr)
+            return 2
+    elif re.fullmatch(r"[1-9][0-9]*", args.jobs, re.ASCII):
+        jobs = int(args.jobs)
+    else:
+        print(f"lint_viper: --jobs {args.jobs!r} is not a positive integer", file=sys.stderr)
+        return 2
     paths = [Path(p) for p in args.paths] or [ROOT / DEFAULT_DIR]
     problems: list[str] = []
     linted = 0
@@ -26348,25 +26458,39 @@ def main(argv: list[str] | None = None) -> int:
     tokens, tokens_error = token_check_files([p for p in paths if p.is_file() and p.suffix == ".vpr"])
     if tokens_error is not None:
         problems.append(f"lint_viper: {tokens_error} (record 0067 item 17)")
-    for p in paths:
-        if p.is_dir() or (not p.exists() and not args.paths):
-            try:
-                probs, n, note, run_id = lint_directory(p)
-            except rt.UsageError as err:
-                print(f"lint_viper: {err}", file=sys.stderr)
-                return 2
-            problems += probs
-            linted += n
-            if note:
-                notes.append(note)
-            if run_id:
-                runs.append(run_id)
-        elif p.is_file() and p.suffix == ".vpr":
-            problems += lint_file(p, tokens, tokens_error, quiet_tool_error=True)
+    batch: list[Path] = []  # the files named one after the other, linted in one pool
+
+    def lint_batch() -> None:
+        nonlocal linted
+        for found in lint_files(batch, tokens, tokens_error, jobs):
+            problems.extend(found)
             linted += 1
-        else:
-            print(f"lint_viper: {p}: not a directory or a .vpr file", file=sys.stderr)
-            return 2
+        batch.clear()
+
+    try:
+        for p in paths:
+            if p.is_dir() or (not p.exists() and not args.paths):
+                lint_batch()
+                try:
+                    probs, n, note, run_id = lint_directory(p, None, jobs)
+                except rt.UsageError as err:
+                    print(f"lint_viper: {err}", file=sys.stderr)
+                    return 2
+                problems += probs
+                linted += n
+                if note:
+                    notes.append(note)
+                if run_id:
+                    runs.append(run_id)
+            elif p.is_file() and p.suffix == ".vpr":
+                batch.append(p)
+            else:
+                print(f"lint_viper: {p}: not a directory or a .vpr file", file=sys.stderr)
+                return 2
+        lint_batch()
+    except ResultMissing as err:
+        print(err, file=sys.stderr)
+        return 2
     for line in problems:
         print(line)
     if problems:
