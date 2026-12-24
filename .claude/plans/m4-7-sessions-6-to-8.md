@@ -317,6 +317,10 @@ minutes) attacks exactly that reason (the cell's block against the instance's bl
 liveness cell; the function's end; S12's landings). About 20 files (`M/pred_place_loop_*.c`). **A wrong program
 that verifies and has no fix inside the part: B2 is pinned, M8, and committed as a refusal** (answer 806).
 
+**Part S2 (added on 2026-12-24 by the owner's answer 824 (a); session 7, first, a commit of its own).** A handed-out `static` local is refused beside a method without a body (a dispatcher, a `fnptr_ext_<k>`) whose `ensures` holds a block site that its `requires` does not hold: `owns_block(r)`, an `owning` result, a new
+block behind an out-parameter, an `owning` member of a partnered object. First: a table of block sites (as Table S0) and a survey of the tests, the doc examples **and the VIR self-test's cases** that change, put to the owner before any code (invariant 1); then the record's rule (0076 item 19), the code in `vir.cpp`'s refusal, a Fable
+audit round (60 minutes), the pages (the known gap goes). Facts: `internal/pending/m4.7/s6/advisor-report-2.md`, Q2; `auditor-report-1.md`, B2.
+
 **Part Q (Commits 17 to 19, one per form; 740).** From `internal/pending/m4.7/s4/il-analyst-b-report-1.md`, "740,
 the three forms" (what each part needs, what each audit looks at). (i) `== NULL`: il-analyst (`MemberClause::op`,
 the conjunct, the fold row), edg-backend (the reader), lint-owner, 6 files. (ii) `== f`, `!= f`: edg-backend (the
