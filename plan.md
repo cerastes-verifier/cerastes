@@ -230,6 +230,9 @@ item 17); the row freeze stays parked (`internal/notes/s9.md`).
 encoding is the reference for M4.5. Ideas only: VerCors is MPL-2.0 and its pointer prelude rests on axioms; cerastes
 copies no files, and any axiom it adopts gets its own decision record and lint tag (invariant 4).
 
+**References: Prusti, Gobra, Nagini** (owner, 2026-12-24): Viper front ends to borrow from for M5 to M8 rather than
+reinvent. *Assessed the same day: MPL-2.0, so designs, not code; what to read for each feature: `internal/notes/references.md` section 11.*
+
 **Reference: BRiCk** https://github.com/SkylabsAI/BRiCk. This can be used more directly since it has a compatible liscense.
 It contains formalizations of parts of C++ in ROCq which we can then translate into cerastes for our useage.
 *Assessed 2026-12-04 (`internal/notes/references.md`): its license is NOT compatible (the "BedRock Open-Source
