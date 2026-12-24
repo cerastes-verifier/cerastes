@@ -1,7 +1,7 @@
 # C++26 contracts and cerastes's annotations: open notes
 
 From the owner, 2026-12-24: a suggestion by Peter Dimov in a mail exchange (paraphrased here), which the owner found
-convincing. **Placed by the owner the same day ("Yes"):** Part A is the flat row S17, **planned** (2026-12-24, `.claude/plans/s17-contracts-that-also-run.md`);
+convincing. **Placed by the owner the same day ("Yes"):** Part A is the flat row S17, **done** (2026-12-24, `.claude/plans/s17-contracts-that-also-run.md`; record 0008, "Amended by S17");
 Part B stands beside M6 and is not planned. Nothing here is read at session start.
 
 **The suggestion.**
@@ -31,10 +31,20 @@ Part B stands beside M6 and is not planned. Nothing here is read at session star
 |---|---|
 | The `const` rule on real programs | of 600 positive tests, 573 build with `pre` and `contract_assert`, 241 with `post` too; 332 of the 359 failures are this rule. **For Part B:** in code written with standard contracts, a parameter named in a `post` is always `const` |
 | Repeated declarations | the same contract may be repeated, with other names for the parameters and the result; a contract on a later declaration only is an error. Record 0006 item 6 is wider: it allows that |
-| A lambda in `pre` or `post` | does not parse in this g++ 16 (the released 16.1 is not tried yet: S17's Step 0) |
+| A lambda in `pre` or `post` | one without a capture parses in `pre` (g++ 16.0.1 and 16.1.0); one that captures a parameter does not, nor any after `post(r :` |
 | Inside a contract | a local or a parameter is `const`: `g(n)` with `g(int&)` is refused |
 | `__cpp_contracts` | 202502 with `-std=c++26` alone, which then does not link; `-fcontracts` is needed |
 | `post` in constant evaluation | not judged, even a wrong one; `pre` and `contract_assert` are |
+
+**Added by S17's session** (g++ 16.1.0, the release, and the pre-release 16.0.1: no difference between them in any program; `internal/pending/s17/`):
+
+| Question | Result |
+|---|---|
+| Every `verified` test and doc example in C++20 mode (3,145) | 98.8% build with `pre` and `contract_assert`, 41.7% with `post` too (1,814 of the rest stop first at the `const` rule) |
+| A contract on a function type or a function pointer type | accepted and **not checked**. **For Part B:** ours are read (record 0076); C++26 has none there |
+| A contract in front of the declaration (`pre(...) int f(int);`), and one that names its own function in a namespace | refused |
+| A `constexpr` function called with constant arguments | folded at `-O1` and above, its contract not checked, with a plain `pre` too |
+| A predicate that throws | a violation of its own; the text says `predicate_false` |
 
 ## What it means [inferred]
 

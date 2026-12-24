@@ -31,6 +31,7 @@ User docs: doc/ (Antora) → https://cerastes.dev/cerastes/doc/ (decision 0004):
 - Build against the EDG fork (topic branches only; check.sh refuses it on main; decision 0005):
   CERASTES_EDG_SRC=~/Documents/compiler scripts/bootstrap.sh, then the same
   variable for check.sh and run_tests.py (builds in build/override/)
+- Contracts that also run: python3 scripts/run_contracts.py [file|dir ...]   (g++ 16; record 0008, "Amended by S17"; --sweep --level 1|2 compares every verified program with a `main`)
 - Mutants: python3 scripts/mutate.py <dir>   (from M3)
 - Verify one file: build/cerastes verify <file> --keep-vpr   (from M3)
 - User docs: scripts/build_docs.sh   (from M1.5; builds doc/ into build/doc, fails on warnings)

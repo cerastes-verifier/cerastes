@@ -18,7 +18,7 @@ of the check, so that the nightly run can spread it over several jobs, each well
 
 PART is one of
   static          every stage that needs no test run: the lint, the EDG configuration, the harness self-tests, the
-                  token table, the walker oracle and the docs
+                  token table, the walker oracle, the run-time contracts and the docs
   tests-K-of-N    the tests whose path hashes to slice K of N (1 <= K <= N), the Viper lint of what they leave, and
                   the K-th slice of the VIR self-test's cases with their lint
   long            the tests under tests/long (it needs CERASTES_LONG=1: it is the long tier, decision 0057)
@@ -74,6 +74,7 @@ STAGES = {
     "vir self-test": "all",  # the cases are generated everywhere (15 s); only `tests-K-of-N` runs its share of them
     "token table": "static",
     "walker oracle": "static",
+    "run-time contracts": "static",
     "docs": "static",
 }
 

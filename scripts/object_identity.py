@@ -34,7 +34,7 @@ difference) and not splitting `>>`.  `none` allows no difference; `braces` allow
 (balanced; each `{` after `)`, `else` or `do`, each `}` after `;` or `}`).  Any other file (CMakeLists.txt,
 cmake/*, *.in) must be byte-identical.  It finds token edits in code no build compiles (an inactive `#if` branch,
 the other platform), compile-time-only code that gives the same IR (`static_assert`, `= delete`, `explicit`,
-access specifiers, uninstantiated templates) and include/cerastes.h.  `--no-compile` runs it alone.
+access specifiers, uninstantiated templates), include/cerastes.h and include/cerastes_run.h.  `--no-compile` runs it alone.
 
 The limit of `braces`: it proves "inserted balanced braces at plausible positions", not where they close.
 `if (a) if (b) x(); else y();` becoming `if (a) { if (b) { x(); } } else { y(); }` (an `else` rebound) and
@@ -59,7 +59,7 @@ This is a proof, so it refuses to pass vacuously (exit status 2, "proof invalid"
   3. every file of either export that is neither a compiled .cpp nor a header some TU reads (CMakeLists.txt, cmake/*,
      *.in, an unread header) is listed; one that differs between the sides (or exists on one only) and is not on
      --allow-uncovered (default: include/cerastes.h, which only verified programs include and which the suite's
-     .vpr/.map identity covers instead) is an error; formatter configuration (any `.clang-format`) is not a compile
+     .vpr/.map identity covers instead, and include/cerastes_run.h, which only run programs include) is an error; formatter configuration (any `.clang-format`) is not a compile
      input and is only compared byte for byte by `--tokens`;
   4. every src/**/*.cpp of both sides appears in compile_commands.json and the number of cerastes TUs equals the
      expected constants (EXPECTED_TU_ENTRIES, EXPECTED_TU_FILES; a new TU makes the tool fail until they are
@@ -100,7 +100,7 @@ DROP_WITH_ARG = ("-o", "-MF", "-MT", "-MQ")
 DROP_PLAIN = ("-c", "-MD", "-MMD", "-M", "-MM", "-MG", "-MP")
 
 TOKEN_SUFFIXES = (".cpp", ".h", ".hpp", ".inc", ".def")
-DEFAULT_ALLOW_UNCOVERED = ("include/cerastes.h",)
+DEFAULT_ALLOW_UNCOVERED = ("include/cerastes.h", "include/cerastes_run.h")
 
 WORKTREE = "<working tree>"
 
@@ -1126,7 +1126,7 @@ def parse(argv):
                     help="restrict to this TU (path under src/, e.g. src/vir/check.cpp; repeatable); the coverage "
                          "checks that need every TU are skipped")
     ap.add_argument("--allow-uncovered", action="append", default=list(DEFAULT_ALLOW_UNCOVERED), metavar="PATH",
-                    help="a file no compile reads that may differ (default: include/cerastes.h)")
+                    help="a file no compile reads that may differ (default: include/cerastes.h and include/cerastes_run.h)")
     ap.add_argument("--json", help="write per-TU results here")
     ap.add_argument("--no-emit-all-decls", action="store_true", help="IR without -femit-all-decls")
     ap.add_argument("--tokens", choices=("off", "none", "braces"), default="off",

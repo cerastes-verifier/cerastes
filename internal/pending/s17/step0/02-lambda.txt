@@ -1,0 +1,92 @@
+== g++-16 K=1
+exit 0
+== g++-16 K=2
+exit 0
+== g++-16 K=3
+lam.cpp:7:32: error: expected primary-expression before ‘int’
+    7 | int f(const int n) post(r : [](int k) { return k > 0; }(r));
+      |                                ^~~
+lam.cpp:7:38: error: expected ‘)’ before ‘{’ token
+exit 1
+== g++-16 K=4
+exit 0
+== g++-16 K=5
+exit 0
+== g++-16 K=6
+lam.cpp: In lambda function:
+lam.cpp:13:39: error: use of parameter outside function body before ‘>’ token
+   13 | int f(const int n) pre([&] { return n > 0; }());
+      |                                       ^
+exit 1
+== g++-16.1 K=1
+exit 0
+== g++-16.1 K=2
+exit 0
+== g++-16.1 K=3
+lam.cpp:7:32: error: expected primary-expression before 'int'
+    7 | int f(const int n) post(r : [](int k) { return k > 0; }(r));
+      |                                ^~~
+lam.cpp:7:38: error: expected ')' before '{' token
+exit 1
+== g++-16.1 K=4
+exit 0
+== g++-16.1 K=5
+exit 0
+== g++-16.1 K=6
+lam.cpp: In lambda function:
+lam.cpp:13:39: error: use of parameter outside function body before '>' token
+   13 | int f(const int n) pre([&] { return n > 0; }());
+      |                                       ^
+exit 1
+== g++-16 K=1
+lam2.cpp:3:34: error: expected primary-expression before ‘int’
+    3 | int f(const int n) post(r : (([](int k) { return k > 0; }(r))));
+      |                                  ^~~
+lam2.cpp:3:40: error: expected ‘)’ before ‘{’ token
+exit 1
+== g++-16 K=2
+In file included from lam2.cpp:1:
+lam2.cpp:5:40: error: expected primary-expression before ‘int’
+    5 | int f(const int n) post(r : CLAUSE_([](int k) { return k > 0; }(r)));
+      |                                        ^~~
+exit 1
+== g++-16 K=3
+lam2.cpp: In lambda function:
+lam2.cpp:7:44: error: a value parameter used in a postcondition must be const
+    7 | int f(const int n) post([](int k) { return k > 0; }(n));
+      |                                            ^
+exit 2
+== g++-16 K=4
+exit 0
+== g++-16 K=5
+In file included from lam2.cpp:1:
+lam2.cpp: In lambda function:
+lam2.cpp:11:71: error: use of parameter outside function body before ‘>’ token
+   11 | int f(const int n) REQUIRES([](auto e) { return e(); }([&] { return n > 0; }));
+exit 1
+== g++-16.1 K=1
+lam2.cpp:3:34: error: expected primary-expression before 'int'
+    3 | int f(const int n) post(r : (([](int k) { return k > 0; }(r))));
+      |                                  ^~~
+lam2.cpp:3:40: error: expected ')' before '{' token
+exit 1
+== g++-16.1 K=2
+In file included from lam2.cpp:1:
+lam2.cpp:5:40: error: expected primary-expression before 'int'
+    5 | int f(const int n) post(r : CLAUSE_([](int k) { return k > 0; }(r)));
+      |                                        ^~~
+exit 1
+== g++-16.1 K=3
+lam2.cpp: In lambda function:
+lam2.cpp:7:44: error: a value parameter used in a postcondition must be const
+    7 | int f(const int n) post([](int k) { return k > 0; }(n));
+      |                                            ^
+exit 1
+== g++-16.1 K=4
+exit 0
+== g++-16.1 K=5
+In file included from lam2.cpp:1:
+lam2.cpp: In lambda function:
+lam2.cpp:11:71: error: use of parameter outside function body before '>' token
+   11 | int f(const int n) REQUIRES([](auto e) { return e(); }([&] { return n > 0; }));
+exit 1

@@ -98,7 +98,8 @@ an `+#undef+` or a redefinition of it, on the command line or in the source, is 
 error (`cerastes-cerastes_macro_changed`). For any other compiler the contract macros expand to nothing
 (`CERASTES_LEMMA` leaves a static assertion: <<ghost-code>>), so the same file
 builds as before (see xref:ordinary-compilers.adoc[Building annotated code with
-ordinary compilers]). You may write the attribute by hand, guarded in the same
+ordinary compilers]). GCC 16 can also check some of them while the program runs:
+xref:ordinary-compilers.adoc#run-contracts[Contracts that also run]. You may write the attribute by hand, guarded in the same
 way:
 
 [source,cpp]

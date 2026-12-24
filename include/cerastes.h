@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // <cerastes.h>: the annotation macros and the specification functions
-// (decision 0008).  It includes no other header.
+// (decision 0008).  It includes no other header, but for the run-time opt-in below.
 //
 // With the cerastes front end each CERASTES_* macro expands to the attribute it
 // stands for (decision 0006).  The front end is recognised by the attributes
@@ -51,6 +51,12 @@ _Static_assert(0, "cerastes.h: the cerastes front end is running (__CERASTES__ i
 #  endif
 // clang-format on
 #endif
+// The opt-in (record 0008, "Amended by S17"): `-DCERASTES_RUN_CONTRACTS=1` or `=2` on the command line of an ordinary
+// C++26 compiler turns the contract macros into contracts that the program checks while it runs; those forms are
+// cerastes_run.h.  The front end never reads it, and in C the opt-in does nothing.  Otherwise everything is as below.
+#if defined(CERASTES_RUN_CONTRACTS) && defined(__cplusplus) && !defined(CERASTES_ATTRIBUTES_) && !defined(__CERASTES__)
+#  include "cerastes_run.h"
+#else
 #ifdef CERASTES_ATTRIBUTES_
 #  define CERASTES_REQUIRES(...) [[cerastes::requires(__VA_ARGS__)]]
 #  define CERASTES_PRE(...) [[cerastes::requires(__VA_ARGS__)]]
@@ -351,6 +357,7 @@ public:
 #else
 #  define CERASTES_GHOST(...)
 #  define CERASTES_LEMMA(...) CERASTES_LEMMA_ANCHOR_
+#endif
 #endif
 
 #endif // CERASTES_H

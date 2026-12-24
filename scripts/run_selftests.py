@@ -63,6 +63,7 @@ SUITES = (
     "test_object_identity",
     "test_check_paths",
     "test_check_parts",
+    "test_run_contracts",
     "test_run_selftests",
 )
 

@@ -397,6 +397,7 @@ sys.exit(0)
         "python3 scripts/lint_viper.py build/vir-selftest/*.vpr [E2E=1]",
         "python3 scripts/test_viper_tokens.py AllowListTests.test_the_corpus_of_the_table [CORPUS=build/vpr:build/vir-selftest] [E2E=1]",
         "python3 scripts/walker_oracle.py [E2E=1]",
+        "python3 scripts/run_contracts.py [E2E=1]",
         "scripts/build_docs.sh [E2E=1]",
         "python3 scripts/check_doc_examples.py --html build/doc [E2E=1]",
         "python3 scripts/edg_tree.py describe --verify-build [E2E=1]",

@@ -1,0 +1,96 @@
+== g++-16 K=1 -O0
+jmp.cpp:5:18: error: statement-expressions are not allowed outside functions nor in template-argument lists
+== g++-16 K=1 -O1
+jmp.cpp:5:18: error: statement-expressions are not allowed outside functions nor in template-argument lists
+== g++-16 K=1 -O2
+jmp.cpp:5:18: error: statement-expressions are not allowed outside functions nor in template-argument lists
+== g++-16 K=1 -O3
+jmp.cpp:5:18: error: statement-expressions are not allowed outside functions nor in template-argument lists
+== g++-16 K=2 -O0
+1
+== g++-16 K=2 -O1
+1
+== g++-16 K=2 -O2
+1
+== g++-16 K=2 -O3
+1
+== g++-16 K=3 -O0
+jmp.cpp:11:35: error: invalid conversion from ‘const void*’ to ‘void*’ [-fpermissive]
+jmp.cpp:18:42: error: invalid conversion from ‘const void*’ to ‘void*’ [-fpermissive]
+jmp.cpp:18:75: warning: division by zero [-Wdiv-by-zero]
+jmp.cpp:20:42: error: invalid conversion from ‘const void*’ to ‘void*’ [-fpermissive]
+== g++-16 K=3 -O1
+jmp.cpp:11:35: error: invalid conversion from ‘const void*’ to ‘void*’ [-fpermissive]
+jmp.cpp:18:42: error: invalid conversion from ‘const void*’ to ‘void*’ [-fpermissive]
+jmp.cpp:18:75: warning: division by zero [-Wdiv-by-zero]
+jmp.cpp:20:42: error: invalid conversion from ‘const void*’ to ‘void*’ [-fpermissive]
+== g++-16 K=3 -O2
+jmp.cpp:11:35: error: invalid conversion from ‘const void*’ to ‘void*’ [-fpermissive]
+jmp.cpp:18:42: error: invalid conversion from ‘const void*’ to ‘void*’ [-fpermissive]
+jmp.cpp:18:75: warning: division by zero [-Wdiv-by-zero]
+jmp.cpp:20:42: error: invalid conversion from ‘const void*’ to ‘void*’ [-fpermissive]
+== g++-16 K=3 -O3
+jmp.cpp:11:35: error: invalid conversion from ‘const void*’ to ‘void*’ [-fpermissive]
+jmp.cpp:18:42: error: invalid conversion from ‘const void*’ to ‘void*’ [-fpermissive]
+jmp.cpp:18:75: warning: division by zero [-Wdiv-by-zero]
+jmp.cpp:20:42: error: invalid conversion from ‘const void*’ to ‘void*’ [-fpermissive]
+== g++-16.1 K=1 -O0
+jmp.cpp:5:18: error: statement-expressions are not allowed outside functions nor in template-argument lists
+== g++-16.1 K=1 -O1
+jmp.cpp:5:18: error: statement-expressions are not allowed outside functions nor in template-argument lists
+== g++-16.1 K=1 -O2
+jmp.cpp:5:18: error: statement-expressions are not allowed outside functions nor in template-argument lists
+== g++-16.1 K=1 -O3
+jmp.cpp:5:18: error: statement-expressions are not allowed outside functions nor in template-argument lists
+== g++-16.1 K=2 -O0
+1
+== g++-16.1 K=2 -O1
+1
+== g++-16.1 K=2 -O2
+1
+== g++-16.1 K=2 -O3
+1
+== g++-16.1 K=3 -O0
+jmp.cpp:11:35: error: invalid conversion from 'const void*' to 'void*' [-fpermissive]
+jmp.cpp:18:42: error: invalid conversion from 'const void*' to 'void*' [-fpermissive]
+jmp.cpp:18:75: warning: division by zero [-Wdiv-by-zero]
+jmp.cpp:20:42: error: invalid conversion from 'const void*' to 'void*' [-fpermissive]
+== g++-16.1 K=3 -O1
+jmp.cpp:11:35: error: invalid conversion from 'const void*' to 'void*' [-fpermissive]
+jmp.cpp:18:42: error: invalid conversion from 'const void*' to 'void*' [-fpermissive]
+jmp.cpp:18:75: warning: division by zero [-Wdiv-by-zero]
+jmp.cpp:20:42: error: invalid conversion from 'const void*' to 'void*' [-fpermissive]
+== g++-16.1 K=3 -O2
+jmp.cpp:11:35: error: invalid conversion from 'const void*' to 'void*' [-fpermissive]
+jmp.cpp:18:42: error: invalid conversion from 'const void*' to 'void*' [-fpermissive]
+jmp.cpp:18:75: warning: division by zero [-Wdiv-by-zero]
+jmp.cpp:20:42: error: invalid conversion from 'const void*' to 'void*' [-fpermissive]
+== g++-16.1 K=3 -O3
+jmp.cpp:11:35: error: invalid conversion from 'const void*' to 'void*' [-fpermissive]
+jmp.cpp:18:42: error: invalid conversion from 'const void*' to 'void*' [-fpermissive]
+jmp.cpp:18:75: warning: division by zero [-Wdiv-by-zero]
+jmp.cpp:20:42: error: invalid conversion from 'const void*' to 'void*' [-fpermissive]
+== g++-16 K=3 -O0
+10
+1
+== g++-16 K=3 -O1
+10
+1
+== g++-16 K=3 -O2
+10
+1
+== g++-16 K=3 -O3
+10
+1
+== g++-16.1 K=3 -O0
+10
+1
+== g++-16.1 K=3 -O1
+10
+1
+== g++-16.1 K=3 -O2
+10
+1
+== g++-16.1 K=3 -O3
+10
+1
