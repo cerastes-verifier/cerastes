@@ -1,0 +1,82 @@
+== g++-16 enforce -O0
+contract violation in function int f(int) at throw.cpp:5: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+[assertion_kind: pre, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called after throwing an instance of 'int'
+exit 134
+== g++-16 enforce -O2
+contract violation in function int f(int) at throw.cpp:5: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+[assertion_kind: pre, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called after throwing an instance of 'int'
+exit 134
+== g++-16 observe -O0
+contract violation in function int f(int) at throw.cpp:5: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+[assertion_kind: pre, semantic: observe, mode: predicate_false, terminating: no]
+after the throw: r=7 calls=1 active=0
+contract violation in function int f(int) at throw.cpp:5: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+[assertion_kind: pre, semantic: observe, mode: predicate_false, terminating: no]
+second: r=-1 calls=2 active=0
+exit 0
+== g++-16 observe -O2
+contract violation in function int f(int) at throw.cpp:5: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+[assertion_kind: pre, semantic: observe, mode: predicate_false, terminating: no]
+after the throw: r=7 calls=1 active=0
+contract violation in function int f(int) at throw.cpp:5: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+[assertion_kind: pre, semantic: observe, mode: predicate_false, terminating: no]
+second: r=-1 calls=2 active=0
+exit 0
+== g++-16 quick_enforce -O0
+terminate called after throwing an instance of 'int'
+exit 134
+== g++-16 quick_enforce -O2
+throw.cpp:5:52: warning: ‘D.3691’ may be used uninitialized [-Wmaybe-uninitialized]
+terminate called after throwing an instance of 'int'
+exit 134
+== g++-16 ignore -O0
+after the throw: r=7 calls=1 active=0
+second: r=-1 calls=2 active=0
+exit 0
+== g++-16 ignore -O2
+after the throw: r=7 calls=1 active=0
+second: r=-1 calls=2 active=0
+exit 0
+== g++-16.1 enforce -O0
+contract violation in function int f(int) at throw.cpp:5: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+[assertion_kind: pre, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called after throwing an instance of 'int'
+exit 134
+== g++-16.1 enforce -O2
+contract violation in function int f(int) at throw.cpp:5: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+[assertion_kind: pre, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called after throwing an instance of 'int'
+exit 134
+== g++-16.1 observe -O0
+contract violation in function int f(int) at throw.cpp:5: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+[assertion_kind: pre, semantic: observe, mode: predicate_false, terminating: no]
+after the throw: r=7 calls=1 active=0
+contract violation in function int f(int) at throw.cpp:5: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+[assertion_kind: pre, semantic: observe, mode: predicate_false, terminating: no]
+second: r=-1 calls=2 active=0
+exit 0
+== g++-16.1 observe -O2
+contract violation in function int f(int) at throw.cpp:5: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+[assertion_kind: pre, semantic: observe, mode: predicate_false, terminating: no]
+after the throw: r=7 calls=1 active=0
+contract violation in function int f(int) at throw.cpp:5: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+[assertion_kind: pre, semantic: observe, mode: predicate_false, terminating: no]
+second: r=-1 calls=2 active=0
+exit 0
+== g++-16.1 quick_enforce -O0
+terminate called after throwing an instance of 'int'
+exit 134
+== g++-16.1 quick_enforce -O2
+throw.cpp:5:52: warning: 'D.3469' may be used uninitialized [-Wmaybe-uninitialized]
+terminate called after throwing an instance of 'int'
+exit 134
+== g++-16.1 ignore -O0
+after the throw: r=7 calls=1 active=0
+second: r=-1 calls=2 active=0
+exit 0
+== g++-16.1 ignore -O2
+after the throw: r=7 calls=1 active=0
+second: r=-1 calls=2 active=0
+exit 0

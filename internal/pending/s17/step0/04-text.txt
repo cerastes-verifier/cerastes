@@ -1,0 +1,20 @@
+== g++-16 K=1
+contract violation in function int a(int) at text.cpp:7: n > 0
+== g++-16 K=2
+contract violation in function int b(int) at text.cpp:8: (__VA_ARGS__) || false
+== g++-16 K=3
+contract violation in function int c(int) at text.cpp:10: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+== g++-16 K=4
+contract violation in function int c(int) at text.cpp:11: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+== g++-16 K=5
+contract violation in function int c(int) at text.cpp:11: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+== g++-16.1 K=1
+contract violation in function int a(int) at text.cpp:7: n > 0
+== g++-16.1 K=2
+contract violation in function int b(int) at text.cpp:8: (__VA_ARGS__) || false
+== g++-16.1 K=3
+contract violation in function int c(int) at text.cpp:10: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+== g++-16.1 K=4
+contract violation in function int c(int) at text.cpp:11: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+== g++-16.1 K=5
+contract violation in function int c(int) at text.cpp:11: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))

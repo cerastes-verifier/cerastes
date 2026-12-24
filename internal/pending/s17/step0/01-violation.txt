@@ -1,0 +1,96 @@
+== g++-16 -O0 K=0
+start
+exit 0
+== g++-16 -O0 K=1
+start
+contract violation in function int f(int) at v.cpp:6: n > 0
+[assertion_kind: pre, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called without an active exception
+/bin/bash: line 3: 482621 Aborted                    (core dumped) ./v.out
+exit 134
+== g++-16 -O0 K=2
+start
+contract violation in function int f(int) at v.cpp:7: r != 7
+[assertion_kind: post, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called without an active exception
+/bin/bash: line 3: 482759 Aborted                    (core dumped) ./v.out
+exit 134
+== g++-16 -O0 K=3
+start
+contract violation in function int f(int) at v.cpp:9: n != 3
+[assertion_kind: assert, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called without an active exception
+/bin/bash: line 3: 482854 Aborted                    (core dumped) ./v.out
+exit 134
+== g++-16 -O2 K=0
+start
+exit 0
+== g++-16 -O2 K=1
+start
+contract violation in function int f(int) at v.cpp:6: n > 0
+[assertion_kind: pre, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called without an active exception
+/bin/bash: line 3: 483026 Aborted                    (core dumped) ./v.out
+exit 134
+== g++-16 -O2 K=2
+start
+contract violation in function int f(int) at v.cpp:7: r != 7
+[assertion_kind: post, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called without an active exception
+/bin/bash: line 3: 483152 Aborted                    (core dumped) ./v.out
+exit 134
+== g++-16 -O2 K=3
+start
+contract violation in function int f(int) at v.cpp:9: n != 3
+[assertion_kind: assert, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called without an active exception
+/bin/bash: line 3: 483305 Aborted                    (core dumped) ./v.out
+exit 134
+== g++-16.1 -O0 K=0
+start
+exit 0
+== g++-16.1 -O0 K=1
+start
+contract violation in function int f(int) at v.cpp:6: n > 0
+[assertion_kind: pre, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called without an active exception
+/bin/bash: line 3: 483624 Aborted                    (core dumped) ./v.out
+exit 134
+== g++-16.1 -O0 K=2
+start
+contract violation in function int f(int) at v.cpp:7: r != 7
+[assertion_kind: post, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called without an active exception
+/bin/bash: line 3: 483874 Aborted                    (core dumped) ./v.out
+exit 134
+== g++-16.1 -O0 K=3
+start
+contract violation in function int f(int) at v.cpp:9: n != 3
+[assertion_kind: assert, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called without an active exception
+/bin/bash: line 3: 484091 Aborted                    (core dumped) ./v.out
+exit 134
+== g++-16.1 -O2 K=0
+start
+exit 0
+== g++-16.1 -O2 K=1
+start
+contract violation in function int f(int) at v.cpp:6: n > 0
+[assertion_kind: pre, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called without an active exception
+/bin/bash: line 3: 484545 Aborted                    (core dumped) ./v.out
+exit 134
+== g++-16.1 -O2 K=2
+start
+contract violation in function int f(int) at v.cpp:7: r != 7
+[assertion_kind: post, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called without an active exception
+/bin/bash: line 3: 484765 Aborted                    (core dumped) ./v.out
+exit 134
+== g++-16.1 -O2 K=3
+start
+contract violation in function int f(int) at v.cpp:9: n != 3
+[assertion_kind: assert, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called without an active exception
+/bin/bash: line 3: 485029 Aborted                    (core dumped) ./v.out
+exit 134

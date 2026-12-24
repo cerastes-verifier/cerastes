@@ -173,3 +173,81 @@ Probe facts (M2 Phase 1):
 *2026-10-27, amended by 0029 (M4.5a, effective from M4.5b1): item 6 — C gets the spec functions as `cerastes_owns`, `cerastes_reads`, `cerastes_owns_range`, `cerastes_owns_block`, `cerastes_live` (C23 variadic declarations), `cerastes_old` (a `typeof` macro) and `cerastes_forall` with a named predicate or pure function, declared in both modes (0029 items 3–4).*
 
 *2026-10-28, amended by 0037 (M4.5b1b): item 6 — `<cerastes.h>` now declares, in both modes, `cerastes_owns(...)`, `cerastes_reads(...)` and `cerastes_live(...)` (`_Bool` in C; `bool`, `noexcept`, inside `extern "C"` in C++, so both modes name the same functions), `const void* cerastes_old_(const void*)` and the macro `cerastes_old(e)` = `(*(__typeof__(e)*)cerastes_old_(&(e)))` (`__typeof__`: clang++ and g++ refuse plain `typeof` in C++20), and C++ gains `cerastes::live(const T*)`. `cerastes_owns_range`, `cerastes_owns_block` and `cerastes_forall` are added by the sessions that give them a meaning (M4.5e1, M4.5d2). None is defined.*
+
+## Amended by S17 (2026-12-24): contracts that also run
+
+An opt-in, `-DCERASTES_RUN_CONTRACTS=1` or `=2` on the command line of an ordinary C++26 compiler, turns the contract macros into C++26's `pre`, `post` and
+`contract_assert`, which that compiler checks while the program runs (Peter Dimov's suggestion; the owner, 2026-12-24; questions 1300 to 1312). Items 1, 2
+("Otherwise"), 4, 5 and 7 above, 0006 item 8 ("never called by the program") and 0074's "no sequence is ever evaluated" describe a build without it and stay as
+they are. Measured with g++ 16.1.0 and the pre-release 16.0.1 of 2026-03-22, which agree in every program (`internal/pending/s17/step0.md`).
+
+1. **What runs.** Level 1: `CERASTES_REQUIRES` and `CERASTES_PRE` (`pre`), `CERASTES_CHECK` (`contract_assert`). Level 2: `CERASTES_ENSURES` and
+   `CERASTES_POST` too (`post`, with or without a result name). Two levels because C++26 wants every by-value parameter that a `post` names to be `const` in
+   every declaration. Every other macro is what any ordinary compiler gets; nothing runs for an invariant, `decreases`, `fold`, `unfold` or ghost code. In C
+   the opt-in does nothing (C has no contracts, and one `-D` often covers a mixed project). In C++ a compiler without `__cpp_contracts` and a level other
+   than 1 or 2 are an `#error`.
+2. **It cannot reach the verifier.** The run-time forms are a second header, `include/cerastes_run.h`. `cerastes.h` includes it only when the opt-in is
+   defined, the language is C++, the attributes are not available and `__CERASTES__` is not defined; its own text stands unchanged in the `#else`. So the
+   front end never reads the second header, and an include of it by name is an `#error` (it wants `CERASTES_H` and no `__CERASTES__`). Besides, a `CERASTES_*`
+   define is refused in the source (`annotation_macro_changed`, item 2) and as `-D` (0011 item 2). Both refusals have a pin. **What `cerastes verify`
+   verified is the program built without the opt-in**; a build with it is a test of the annotations, in which predicates and pure functions are called.
+3. **A clause** `E` becomes `nested_() || clause_{}(static_cast<bool>(E))`, in the namespace `cerastes::detail_`.
+   - `nested_()` is true in constant evaluation (question 1306: the state below is thread-local) and while this thread evaluates another clause (question
+     1305: a pure function whose contract names itself would never end); `E` is then not evaluated and nothing is judged.
+   - `clause_`'s constructor, which runs before its argument, says "a clause is being evaluated" and clears the *mark* (item 4); its destructor clears both.
+     The mark is set only while a clause is being evaluated, so a specification function called from ordinary code neither sets nor sees one.
+     `operator()(b)` is `b || mark`.
+   - A predicate that throws is itself a violation (the default semantic ends the program there; under `observe` the state is clean afterwards).
+   - The message of a violation names the line of the macro's use, the first one for a clause over several lines. The text after it is the macro's own:
+     g++ copies the source text of the whole condition. The page says "read the line".
+4. **What cannot be evaluated sets the mark, and a clause that comes out false with the mark set is not reported** (question 1301).
+   - `cerastes_old(e)` and `cerastes_old_value(e)` are *unknowns* of `e`'s type; `e` is never evaluated. C++26 has no entry values, and `old` as a function
+     would evaluate its argument at exit, where the object may be freed: `cerastes::old` is deleted, with a message that names `cerastes_old`.
+   - Every arithmetic, bitwise, shift and comparison operator with an unknown on either side, and `!`, `-`, `~`, `*` and `[]` on one, gives an unknown. The operand
+     beside it is taken by reference.
+   - An unknown converts, implicitly, to `bool` and to nothing else: that sets the mark and gives true. With a wider conversion a pure function would run on a
+     made-up value; so `f(cerastes_old(e))` does not compile unless the parameter is a `bool` (it then gets true, with the mark set).
+   - `cerastes_forall(f, ...)` sets the mark and gives true; `f` is not called.
+   - *Ghost sequences,* in both spellings, stand consistently as **the empty sequence**: each operation sets the mark, the length is 0, `empty()` and `==` are
+     true, an element is zero. So a pure function over a sequence, verified for every sequence, ends on this one, and its own guards protect its divisions and reads.
+     (The plan had unknowns for the length and the elements: `cerastes_seq_len(s) > 0 ? ... f(cerastes_seq_drop(s, 1)) : 0` would then never reach its base case.)
+5. **Atoms** (question 1302: "not contradicted", never "holds"). An atom is false for a null pointer **and after the mark is set**, else true.
+   - `cerastes_owns(x)`, `cerastes_reads(x)` and the C spellings of the atoms over a pointer are macros that look at the mark first and only then at their
+     operand; of a place they take the address and do not load it. `cerastes::owns(place)` and `cerastes::reads(place)` take a reference and its address behind an empty
+     `asm`, because a compiler may assume that a reference is not null (question 1312). A member at a non-zero offset of a null structure is not seen as null.
+   - *Why true is safe:* an atom stands only at positive polarity (0037 item 5: a conjunct, the right operand of `||`, an arm of `?:`; never under `!`, in `==`
+     or as a condition), and so does a predicate. An atom that says true where the verifier has a permission never makes a clause of a verified program false.
+   - *Why false after the mark* (question 1311): the clause can no longer be reported, so no later answer matters, but a later *evaluation* does. An unknown that
+     counted as true may have chosen an arm that the program's real state does not choose: in `cerastes_old(p->n) > 1 ? cerastes_owns(p->n) && p->n > 0 : true` the
+     function may have freed `*p`. False stops the evaluation in front of the read.
+   - `cerastes_strlen(s)` counts to the terminator, after the mark too: 0 would be a made-up value on a path that may be the real one (`s[cerastes_strlen(s) - 1]`).
+6. **"Never a false stop"** means: for a program that `cerastes verify` accepts, no clause is reported in the program built with the opt-in. Without a mark
+   every operand has its real value (the arithmetic of a clause has the obligations of 0022, so it does not overflow), and the atoms are only too true, at
+   positive polarity; with a mark nothing is reported.
+   *What remains:* after a mark the evaluation may be on a path that the program is not on. Whatever is undefined or endless there, and does not stand behind an atom
+   that is evaluated after the mark, can go wrong in a correct program: a read or an index whose atom was answered before the mark (earlier in this clause or in
+   another one), a division or an overflow, a pure function outside its `requires`. *The way out:* an unknown condition takes the first arm of `?:` and
+   skips the right operand of `||`, so `cerastes_old(g) == 0 || E` and `cerastes_old(g) == 0 ? true : E` never evaluate `E`.
+   Independent of marks: predicates and pure functions cost what they cost, in time and in stack (a predicate over a list recurses once per node).
+7. **What is lost.** In `*p == cerastes_old(*p) + 1 && r > 0` a wrong `r` is not reported: the mark is set before `r` is read. Written first, or in a clause
+   of its own, it is. A run that does not stop proves nothing.
+8. **A guard of item 4 above goes under the opt-in:** a specification function called from ordinary code links and answers. Only `cerastes verify` still refuses it.
+9. **One setting for a whole program:** an `inline` function compiled without the opt-in in one file and with it, or with another level, in another breaks
+   C++'s one-definition rule.
+10. **What does not compile** (each names the line; the way out is that file without the define, or the attribute under `#ifdef __CERASTES__`). Known: contracts
+    on virtual functions, before a trailing return type, on a type, on a later declaration only (so `<vlibc/stdlib.h>`; a bare `<stdlib.h>` compiles); a
+    parameter that is not `const` in a postcondition; a ghost name in a clause; `cerastes::old`, `cerastes::forall`; `cerastes_old` as an argument (but for a `bool`), before `.` or
+    `->`, as the index of an ordinary array, under a cast, or as an arm of `?:` beside an ordinary value of another type than `bool`; the address of a local passed to a predicate that takes a
+    pointer to non-`const` (a name is `const` inside a C++26 contract); a bare comma that no parentheses enclose (`f<a, b>(x)`). None is approximated.
+11. **Tests.** `scripts/run_contracts.py` builds and runs `tests/run_contracts/` at `-O0` and `-O2` by the lines `// run-contracts:` (`tests/README.md`); the
+    stage `run-time contracts` of `check.sh` (0016 item 17). A canary goes first: one program that must stop, one that must not; if either is wrong every
+    result fails. Its self-test compares the two headers, so that a macro or function added to `cerastes.h` cannot be forgotten in `cerastes_run.h`. `--sweep`
+    builds the verified tests that have a `main` with and without the opt-in and compares exit status and output: **a verified program that stops is a mistake
+    of the header or a wrong verification**, and the second goes to the owner at once.
+
+*Considered and not taken* (question 1311): leaving the evaluation at the first unknown by `__builtin_setjmp` and `__builtin_longjmp`. It would close what item 6
+leaves but for the cost, and it worked in one program; it makes every function with a clause one that calls `setjmp`, which is never inlined and a known source
+of compiler errors in the user's own code.
+
+*Not built:* real entry values for `old` (M8); a `forall` that runs; vlibc's own headers under the opt-in (the next vlibc session); reading standard contracts
+in `cerastes verify` (beside M6: `internal/notes/standard-contracts.md`).

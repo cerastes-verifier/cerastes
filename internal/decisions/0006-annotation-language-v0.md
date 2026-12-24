@@ -104,6 +104,8 @@ summarized here):
      exit, because a reference cannot be rebound. In `ensures`, `x` reads
      that object's value **on exit**, and `cerastes::old(x)` reads its value
      on entry. This is the same rule as for `*p` with a pointer parameter `p`.
+   - *S17 (2026-12-24):* under the opt-in of 0008, "Amended by S17", an `ensures` runs as a C++26 `post`, which reads a by-value parameter at exit and
+     therefore wants it `const`: the same value as this item's entry value. `cerastes_old(e)` is an unknown there (its items 1 and 4).
 6. **Redeclarations must match** (owner, 2026-10-14; VeriFast's rule). A
    function's contract is the list of `requires` and `ensures` written on
    one of its declarations. Declarations include:
@@ -277,6 +279,8 @@ summarized here):
      - Contracts of class-template members were never affected.
    - `old` is meaningful only in `ensures`. Using it elsewhere is an error
      from cerastes.
+   - *S17 (2026-12-24):* what the functions of this item answer in a program built with the run-time opt-in (atoms, `old`, `forall`): 0008, "Amended by S17", items 4 and 5.
+     It changes none of the meanings here.
 10. **Who diagnoses what.**
     - **EDG** (0007): unknown name, wrong entity or statement kind, an
       attribute that appertains to nothing, wrong number of arguments,

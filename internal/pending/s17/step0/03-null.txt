@@ -1,0 +1,186 @@
+== g++-16 -O0 K=0
+ok
+exit 0
+== g++-16 -O0 K=1
+ok
+contract violation in function int f(int*) at null.cpp:4: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+[assertion_kind: pre, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called without an active exception
+/bin/bash: line 65: 492851 Aborted                    (core dumped) ./null.out
+exit 134
+== g++-16 -O0 K=2
+ok
+contract violation in function int g(s*) at null.cpp:6: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+[assertion_kind: pre, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called without an active exception
+/bin/bash: line 65: 492964 Aborted                    (core dumped) ./null.out
+exit 134
+== g++-16 -O0 K=3
+ok
+contract violation in function int h(int*, int) at null.cpp:7: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+[assertion_kind: pre, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called without an active exception
+/bin/bash: line 65: 493132 Aborted                    (core dumped) ./null.out
+exit 134
+== g++-16 -O0 K=4
+ok
+contract violation in function int f(int*) at null.cpp:4: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+[assertion_kind: pre, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called without an active exception
+/bin/bash: line 65: 493228 Aborted                    (core dumped) ./null.out
+exit 134
+== g++-16 -O2 K=0
+ok
+exit 0
+== g++-16 -O2 K=1
+ok
+contract violation in function int f(int*) at null.cpp:4: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+[assertion_kind: pre, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called without an active exception
+/bin/bash: line 65: 493519 Aborted                    (core dumped) ./null.out
+exit 134
+== g++-16 -O2 K=2
+ok
+contract violation in function int g(s*) at null.cpp:6: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+[assertion_kind: pre, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called without an active exception
+/bin/bash: line 65: 493726 Aborted                    (core dumped) ./null.out
+exit 134
+== g++-16 -O2 K=3
+ok
+contract violation in function int h(int*, int) at null.cpp:7: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+[assertion_kind: pre, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called without an active exception
+/bin/bash: line 65: 493898 Aborted                    (core dumped) ./null.out
+exit 134
+== g++-16 -O2 K=4
+ok
+contract violation in function int f(int*) at null.cpp:4: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+[assertion_kind: pre, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called without an active exception
+/bin/bash: line 65: 494059 Aborted                    (core dumped) ./null.out
+exit 134
+== g++-16 -O3 K=0
+ok
+exit 0
+== g++-16 -O3 K=1
+ok
+contract violation in function int f(int*) at null.cpp:4: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+[assertion_kind: pre, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called without an active exception
+/bin/bash: line 65: 494322 Aborted                    (core dumped) ./null.out
+exit 134
+== g++-16 -O3 K=2
+ok
+contract violation in function int g(s*) at null.cpp:6: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+[assertion_kind: pre, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called without an active exception
+/bin/bash: line 65: 494538 Aborted                    (core dumped) ./null.out
+exit 134
+== g++-16 -O3 K=3
+ok
+contract violation in function int h(int*, int) at null.cpp:7: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+[assertion_kind: pre, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called without an active exception
+/bin/bash: line 65: 494707 Aborted                    (core dumped) ./null.out
+exit 134
+== g++-16 -O3 K=4
+ok
+contract violation in function int f(int*) at null.cpp:4: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+[assertion_kind: pre, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called without an active exception
+/bin/bash: line 65: 494891 Aborted                    (core dumped) ./null.out
+exit 134
+== g++-16.1 -O0 K=0
+ok
+exit 0
+== g++-16.1 -O0 K=1
+ok
+contract violation in function int f(int*) at null.cpp:4: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+[assertion_kind: pre, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called without an active exception
+/bin/bash: line 65: 495371 Aborted                    (core dumped) ./null.out
+exit 134
+== g++-16.1 -O0 K=2
+ok
+contract violation in function int g(s*) at null.cpp:6: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+[assertion_kind: pre, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called without an active exception
+/bin/bash: line 65: 495596 Aborted                    (core dumped) ./null.out
+exit 134
+== g++-16.1 -O0 K=3
+ok
+contract violation in function int h(int*, int) at null.cpp:7: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+[assertion_kind: pre, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called without an active exception
+/bin/bash: line 65: 495817 Aborted                    (core dumped) ./null.out
+exit 134
+== g++-16.1 -O0 K=4
+ok
+contract violation in function int f(int*) at null.cpp:4: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+[assertion_kind: pre, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called without an active exception
+/bin/bash: line 65: 496071 Aborted                    (core dumped) ./null.out
+exit 134
+== g++-16.1 -O2 K=0
+ok
+exit 0
+== g++-16.1 -O2 K=1
+ok
+contract violation in function int f(int*) at null.cpp:4: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+[assertion_kind: pre, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called without an active exception
+/bin/bash: line 65: 496486 Aborted                    (core dumped) ./null.out
+exit 134
+== g++-16.1 -O2 K=2
+ok
+contract violation in function int g(s*) at null.cpp:6: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+[assertion_kind: pre, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called without an active exception
+/bin/bash: line 65: 496729 Aborted                    (core dumped) ./null.out
+exit 134
+== g++-16.1 -O2 K=3
+ok
+contract violation in function int h(int*, int) at null.cpp:7: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+[assertion_kind: pre, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called without an active exception
+/bin/bash: line 65: 496955 Aborted                    (core dumped) ./null.out
+exit 134
+== g++-16.1 -O2 K=4
+ok
+contract violation in function int f(int*) at null.cpp:4: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+[assertion_kind: pre, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called without an active exception
+/bin/bash: line 65: 497194 Aborted                    (core dumped) ./null.out
+exit 134
+== g++-16.1 -O3 K=0
+ok
+exit 0
+== g++-16.1 -O3 K=1
+ok
+contract violation in function int f(int*) at null.cpp:4: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+[assertion_kind: pre, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called without an active exception
+/bin/bash: line 65: 497548 Aborted                    (core dumped) ./null.out
+exit 134
+== g++-16.1 -O3 K=2
+ok
+contract violation in function int g(s*) at null.cpp:6: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+[assertion_kind: pre, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called without an active exception
+/bin/bash: line 65: 497797 Aborted                    (core dumped) ./null.out
+exit 134
+== g++-16.1 -O3 K=3
+ok
+contract violation in function int h(int*, int) at null.cpp:7: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+[assertion_kind: pre, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called without an active exception
+/bin/bash: line 65: 498026 Aborted                    (core dumped) ./null.out
+exit 134
+== g++-16.1 -O3 K=4
+ok
+contract violation in function int f(int*) at null.cpp:4: cerastes::detail_::nested_() || cerastes::detail_::clause_{}(static_cast<bool>(__VA_ARGS__))
+[assertion_kind: pre, semantic: enforce, mode: predicate_false, terminating: yes]
+terminate called without an active exception
+/bin/bash: line 65: 498246 Aborted                    (core dumped) ./null.out
+exit 134

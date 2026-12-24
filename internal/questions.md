@@ -4135,6 +4135,16 @@ S17 numbers its questions from 1300. The plan: `.claude/plans/s17-contracts-that
 - **1303. Which full check closes S17?** (a) Its own, on clang4, when no other cerastes check runs there; (b) joined with M4.7's or S13's; (c) the PR tier. **The owner: (a).**
 - **Settled by the planner, for his review:** **1304** the run-time forms are a second header, `include/cerastes_run.h`, included only under the opt-in; **1305** a contract reached while another clause is evaluated is not judged (a pure function whose contract names itself would never end); **1306** nothing is judged in constant evaluation; **1307** the opt-in in C++ without contracts is an `#error`, in C it does nothing; **1308** `cerastes::old` is deleted under the opt-in, with the text "write cerastes_old(e)" (as a function it would read an object that may be freed); **1309** audits and advisor on Opus, no Fable read owed; **1310** a section of "Ordinary compilers" documents it, no tutorial chapter.
 
+## S17 session 1 (2026-12-24): questions 1311 and up
+
+Settled with the advisor (Opus, by 1309), for the owner's review. None touches verification: they decide what a program built with the opt-in does. The record: 0008, "Amended by S17".
+
+- **1311. What do the ownership predicates answer once a clause has used something that cannot be evaluated?** The plan had them true unless the pointer is null. But `cerastes_old(p->n) > 1 ? cerastes_owns(p->n) && p->n > 0 : true` (a reference count that frees at zero) takes the first arm always, and reads a
+  freed object when the count was 1: a correct program could crash. (a) As planned, the case only listed; (b) false from then on, so that `&&` stops in front of the read (the clause can no longer be reported, so nothing is lost); (c) leave the evaluation by a non-local jump: closes more, and puts `setjmp` into every function with a contract.
+  **Settled: (b);** `cerastes_strlen` keeps counting. It departs from the letter of your 1302 ("else true") only where nothing is reported any more. What is left is on the page with its way out (write `cerastes_old(g) == 0 || E`).
+- **1312. Does `cerastes::owns(*p)`, the C++ spelling, notice a null `p`?** It takes a reference, which a compiler may assume to be not null; the plan therefore had it true always. (a) So; (b) the address is taken behind an empty `asm`: measured at `-O0` to `-O3`, both compilers. **Settled: (b),** which gives your 1302 in both spellings.
+- **A correction of the plan's design in the same review, no question:** ghost sequences stand as the empty sequence, not as unknowns: a correct recursive pure function (`cerastes_seq_len(s) > 0 ? ... : 0`) would never have ended.
+
 ## The planning of S13 (2026-12-24): questions 1200 to 1207
 
 S13 numbers its questions from 1200 (clear of M4.7's 800s, M5b's 1000 to 1049 and S12's 1100 to 1149). The plan: `.claude/plans/s13-deeper-folds.md`. The owner answered in the planning's question dialog.
