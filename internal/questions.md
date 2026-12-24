@@ -3886,6 +3886,13 @@ The plan: `.claude/plans/m4-7-sessions-6-to-8.md`. The execution sessions number
 - **813.** Not built: a keep-going mode of `check.sh` for a Silicon time limit under load (every recent full check needed its later stages run
   from a patched copy). A candidate for M4.8 (`internal/notes/m4.8.md`); sessions 6 to 8 write their box script against the new `check.sh`.
 
+## M4.7 session 6 (2026-12-24, UTC): 820 the owner's
+
+- **820. Which tree does session 6 start from?** (Not a soundness question.) The plan starts from the tree that joins S12, M4.7 and the fixes of
+  questions 1020 and 1021: `s12` at `2107d8544d`. `main` stood at `a2c6abbe` without it, and S12's joint full check was still running (nothing red
+  so far). Options: (a) merge `s12`'s tip into `m4.7` now, and merge again if S12 lands a fix; (b) wait until `main` holds it. **The owner: (a)**
+  (2026-12-24, in the session). The merge: `a263fab538`, no conflict.
+
 ## M5b session 1 (2026-12-23; numbers 1010 on)
 
 **Asked of the owner** (push and text at 04:47Z, 15 minutes; the answers are below each):

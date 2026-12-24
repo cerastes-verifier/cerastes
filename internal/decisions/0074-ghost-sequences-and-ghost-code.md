@@ -181,7 +181,7 @@ natively and in today's EDG while a lemma written as an ordinary function fails 
     a leak); session 2's first run found the plain bound `perm(P(x)) <= write` failing on two empty lists (a false
     `leak`; S60 (c)'s fixture had left those rows out). Exactly two instances of one nullable user predicate in one
     loop invariant; three or more, two predicates, a predicate that does not hold for null, a call and a contract keep
-    the strict rows (M8).
+    the strict rows (M8). (Amended by record 0076 item 22: exactly two instances at a call and in a contract have the counted row too.)
 11. **VIR and Viper.** `vir::Type::Kind::Seq` with its element type (`Type::operator==` compares elements);
     `LType::SeqInt`, printed `Seq[Int]`; `Expr` kinds for the operations and for sequence equality (one kind per
     operation, `SeqEmpty`, `SeqOne`, `SeqLen`, `SeqAt`, `SeqCat`, `SeqTake`, `SeqDrop`, `SeqEq`, their operands in

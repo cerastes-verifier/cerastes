@@ -92,7 +92,7 @@ to the branch it took.
    - **Its calls stand alone** (0028 item 13 names a refusal for predicates that was never built: traps, section 3).
      A call of a function whose contract holds an instance is the whole of an expression statement, of the
      initializer of a local whose address is not taken, of the right side of an assignment to such a local, or of a
-     `return`'s operand; each argument is a constant or an unmarked variable whose address is not taken. Anything
+     `return`'s operand; each argument is a constant or an unmarked variable whose address is not taken (amended by record 0076 items 17 and 20: a pure read too; two instances of a clause list: item 22). Anything
      else: `unsupported_expression` at the call.
 5. **Liveness stays beside the instance.** 0028 item 3a asserts `p != null ==> perm(lvloc(block_of(p)).lv) > none`
    before every use of a pointer value, an argument included; with the liveness cell folded away, `cell_set(c1, 5)`

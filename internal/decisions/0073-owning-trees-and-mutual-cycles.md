@@ -138,7 +138,7 @@ each outcome to the branch taken.
     nothing smaller, which is a real `termination` error). A written instance measure is refused (M8) on a function in no recursion cycle (a
     form with no consumer; session 2), beside another `decreases` clause in either order, and beside another
     component (amended at Audit B, session 2).
-11. **Call forms** (amends 0069 item 4; question 566). For a call whose contract holds an instance: an argument
+11. **Call forms** (amends 0069 item 4; question 566; the local that the reader makes serves every pure read since record 0076 item 20). For a call whose contract holds an instance: an argument
     `v->m`, `v` item 9's variable and `m` a link, is read as a local the reader makes, initialized from `v->m` before
     the call; an expression statement `v->m = f(...)`, `m` a link, as that call assigned to such a local, then the
     store. The local is declared at the statement it rewrites (in a loop's body it is a variable that body declares,
