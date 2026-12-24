@@ -108,10 +108,10 @@ each outcome to the branch taken.
    `t->left` and `t->right` point to the same node"); then per payload `m`, under `a.m != null ==>`, its block's rows
    as a hand-over of an owning leaf has them (the whole allocation, offset 0, liveness, every cell has a value), and
    per pair of payloads of one pointee type the same sibling row (an assert consumes nothing, so two members that
-   share a block would pass each one's rows); then the `fold`. One node deep, as before. **Order:** no commit accepts
+   share a block would pass each one's rows); then the `fold`. One node deep, as before (the fold on demand closes every open node below since S13: item 17). **Order:** no commit accepts
    a tree before these rows run over every link (with one link's rows only, a leaf and a shared subtree end in Viper's
    own `fold.failed`).
-9. **The inserted `unfold`** (amends 0071 item 6): for a pointer variable to any node; the guard's cell is the node's
+9. **The inserted `unfold`** (amends 0071 item 6; for a node reached through links: item 18, S13): for a pointer variable to any node; the guard's cell is the node's
    first link. **The written forms** (amends 0071 item 9): over a pointer variable to any node.
 10. **Measures** (amends 0013 items 1, 2 and 4; 0071 item 10). A loop: as 0071, for any node instance. **A function**
     in a recursion cycle takes an instance as its measure: written, `CERASTES_DECREASES(v == NULL ||
@@ -184,7 +184,7 @@ each outcome to the branch taken.
     null child and hands its node over would otherwise give the callee the child's empty instance, and the back
     edge's fold would make a new one that the measure's nested fact does not reach: a false `termination` at the
     loop). Any other argument stays refused (M8).
-15. **The call row's text.** The fold on demand's block row at a call reads, in the form the loop's rows have: "calls
+15. **The call row's text** (where more than one node can be open: item 17, S13). The fold on demand's block row at a call reads, in the form the loop's rows have: "calls
     `f` without owning the whole allocation `x` points to: `f` needs the list `x` owns, and cerastes folds one node
     back on demand" (item 2's text for a tree or other nodes), in place of 0071's "calls `f`, which needs the list `x`
     owns, and folding one node back needs this function to own the whole allocation `x` points to, without owning
@@ -234,7 +234,7 @@ each outcome to the branch taken.
   `lifetime` when the leaf is not null at
   the load; Audit L, session 2: a holder whose leaf is null verifies, the load's row being trivially true).
 
-**Listed limits** (not rejected; each pinned as it behaves; fail closed): 0071's, now for every node (Q-3's
+**Listed limits** (not rejected; each pinned as it behaves; fail closed; S13 lifts two of them in part: items 17 and 18): 0071's, now for every node (Q-3's
 dereferences; more than one node open at a hand-over; reads inside an instance; a walk that keeps its list; D5); a
 `return` inside a loop (S12); a recursive call on a subtree the function wrote and folded back, or on a subtree a call borrowed (handed over and
 received back) before it, may report
@@ -323,3 +323,58 @@ Part A (session 1; report `build/m4.5f5/s1/il-analyst-s59b-report-1.md`) and ame
 - A user's predicate keeps record 0070's shape (question 565): the new shapes are cerastes's own predicates only.
 
 *2026-12-23, amended by 0038's S12 amendment (item 7a): question Q-4's row S12 is this amendment; "Listed limits" — "a `return` inside a loop (S12)" is lifted by its lowering's commit.*
+
+## Amended by S13
+
+Filed 2026-12-24, before the code (invariant 6), from the plan's §2 (`.claude/plans/s13-deeper-folds.md`, approved by the owner on 2026-12-24; his answers 1200 to 1203 and the planner's 1204 to 1207, `internal/questions.md`); read by the advisor before it was filed (his report 1: (C2) for payloads, the reason in "Why it is sound"); revised only by the tables below and by the audits (F, FL, U). Spikes and the programs they ran: `internal/pending/s13/planning/`. Item 17 is Part F
+(Commit 1), item 18 Part V (Commit 2). No new category, no new tag, no `inhale`, no axiom; no row that exists today changes its condition.
+
+17. **The fold on demand closes every open node below the one handed over** (amends items 8, 14 and 15; 0071 item 8, whose fold went one node deep).
+    - **Openers.** `open_nodes(f)` counts the nodes a function can have open. For each pointer variable `v` to a node (a parameter's copy, a local, a local the reader made) that (i) an `unfold` statement of `f` names, inserted or written, or (ii) is a parameter on which `f`'s `requires` has a block site, or (iii) takes its value from a call whose
+      `ensures` has a block site over the result: the number of its definitions (a parameter's entry, an initializer, an assignment), where a definition inside a loop whose body also calls `free(v)` counts nothing; at least 1. Plus one per (iv) store of a call's result into a link (`n->next = calloc(...)`), and one per distinct chain prefix of item 18 (none before
+      Commit 2). It is counted over the whole body, with no flow analysis. **It has no soundness content:** too low, a hand-over reports what it reports today; too high, a guard is evaluated for nothing.
+    - **Depth.** `d` = `open_nodes(f)`, at least 1, and at most 8 where every node predicate the hand-over can reach has one link, 4 where one has two, 3 where one has three, 2 where one has more (at most 15 blocks at a hand-over of nodes with up to three links). With `d` = 1 the Viper is that of items 8 and 14, byte for byte.
+    - **Viper.** In the fold on demand over `a` with depth `d` > 1, after the block's rows: for each link in member order the fold of its empty instance (item 8's) and right after it, with `V` the link's value and `D` its flag cell, the nested block
+      ```
+      if (((((a != null) && (perm(V) > none)) && D) && (V != null)) && (perm(Q(V)) < write)) {
+        <per block site `q` of the clause list: assert (V != null) ==> (block_of(V) != block_of(q))>
+        <item 8's rows and `fold acc(Q(V), write)`, over V, with depth d - 1>
+      }
+      ```
+      (`perm(V)` is the permission of the link's cell.) **(C1) The rows of the links stand after all of these:** per link the held row and the liveness row, then the sibling rows, the payload rows and the `fold`, as item 8 has them. A nested fold of one link can consume the instance that another link needs (one closed node under two parents of different levels:
+      `programs/levels_shared.c`); a held row that stood before it would have passed, and Viper's own `fold` would have failed. **(C2) The separation rows (0071 item 4) are repeated at every level,** against the same sites: those of the callee's `requires` at a call, of the `ensures` at a return; a loop's invariant has none beside an instance. A node reached two
+      links below the list that is also handed over by a block site of the same clause list (`both(s, n)`, `n` the second node of `s`: `programs/site_deep.c`) would be folded away, and the next guard would read a cell that is no longer held.
+      **(C2, payloads)** In a nested block, behind the payload rows and their sibling rows and right before the `fold`, the same row stands for each payload `m` of `V`, in member order, against the same sites: `assert (V != null) ==> ((V->m != null) ==> (block_of(V->m) != block_of(q)))` (`permission`): a block that the clause list also hands over by a block site
+      (`take(s, r)`, `r` the record of the list's second node) would be folded away with the node. No other site can stand beside a list (0071 item 4: an unguarded plain block site over a parameter or the result). The root keeps the rows of item 8: a payload of the root node that is also a block site is a listed limit, as it was before S13.
+      `D` is there because a link that was never given a value is one error at that line, not five. A hand-over of the literal `NULL` gets no nested block. The empty instance that items 6 and 14 make first stands at the root only.
+    - **No row's condition changes,** and with `d` = 1 no row's place. So a fold that was not justified still fails at a row in source terms, and Viper's own `fold` stands behind every row (`internal`). The order at a hand-over is unchanged: separation rows, every fold, the instances' rows, the leak rows at the end. A return's landing (0038 item 7a) has the same block.
+    - **Texts.** A nested row reads as the root's does, over the longer path ("`f` returns without owning the whole allocation `s->head->next` points to"). The held row's advice stands only at the last level: "cerastes folds one node back" for `d` = 1 (0071's text), "cerastes folds <d> nodes back here" for more, each with "write `CERASTES_FOLD` for the nodes beyond"; at the
+      levels above it the row ends after "owns". The block rows of a call and of a loop (item 15) say "cerastes folds the open nodes back on demand" where `d` > 1, in place of "cerastes folds one node back on demand", and "folding it back needs" in place of "folding one node back needs".
+    - **A written `CERASTES_FOLD` stays one node deep** (question 1204): it closes exactly the node it names (item 8).
+    - **A listed limit:** after a call that takes the list of `n` and gives it back, an open `m = n->next` is inside `n`'s list again, so a later `m->value` is `permission` at that read (before S13 the call was refused); `n->next->value` or a new load mends it. Pinned.
+    - **Why it is sound.** A `fold` exchanges what the function holds for an instance of the same things; the guards decide only whether it is tried. Only nodes below the one handed over are folded, so a node that is not reachable from it stays open and is a leak where it was one. No node is folded while it is open above: the first such fold would need the instance of its own link on that path, a node also open above, whose guard found it not held. So a cycle ends at a held row at every depth, and no guard or row reads a cell that a nested fold consumed. A `fold` gives Silicon's termination plugin no nested fact (only an `unfold`
+      does), so this item gives a measure no new fact.
+18. **A node reached through links is opened** (amends item 9; 0071 item 6).
+    - **A chain** is `r->m1`, `r->m1->m2`, ...: `r` a node variable (item 9's) and `m1` a link of its node, or `r` a holder variable (item 11's) and `m1` a link leaf of its structure; every later `m` a link of the node before it.
+    - **Which statements.** 0071 item 6's (an expression statement, a declaration, a `return`, a `check`, an `if`'s condition, a ghost statement) and, new, the condition of a `switch` (question 1203: `switch (n->value)` opens `n` too), where the statement reads or writes through a chain (`chain->x`, `*chain`) or passes one to a parameter that carries an atom, of a function
+      whose contract holds no instance (`free(t->left)`; for a call whose contract holds one, item 11's local serves an argument of one link, `v->m` or `s->m`; a longer chain there stays refused).
+    - **What is inserted**, before the statement: the root's own `unfold` when it is a node variable (0071 item 6's), then one `Unfold` per prefix of the chain, shortest first, each prefix once per statement, flagged `inserted`, over the instance whose argument is the chain.
+    - **Viper**, no row, for the prefix with value `Vi`, cells read left to right so that no guard reads a cell that is not held: `if (r != null && perm(V1) > none && V1 != null && ... && perm(<first link cell of Vi>) == none && perm(Q(Vi)) >= write) { unfold acc(Q(Vi), write) }`. The rows of the statement are unchanged and report a null link, a missing node or an unset
+      value as before.
+    - **Loops** (`do { } while (0)` is none: 0071 item 6). A chain that starts at a node variable is opened anywhere the variable itself is (its own `unfold` makes the loop a predicate loop already). A chain that starts at a holder is not opened inside a loop. The condition of a `switch` inside a loop opens a variable, or a chain that starts at it, only when the innermost loop's
+      invariant holds the instance over that variable (anywhere else a loop that is accepted today would be refused: `programs/loop_switch.c`; question 1207). So **no loop becomes a predicate loop by this item.** The reader keeps a stack of the loops around a statement with the variables whose instances each invariant holds.
+    - **Why it is sound:** as 0071 item 6: an `unfold` exchanges a held instance for its body, and the guard decides only whether it happens.
+
+**The lint** (0067; amends item 16; default deny, positive identification). A link path of any depth over an identifier; item 17's nested block in exactly its place (right behind the empty instance's fold of its link and before the held row of any link), its head built from the outer argument, the link and the pointee's predicate, its body read by the rule of the fold on demand
+itself, recursively, at most 8 levels; item 18's `if` built from its path, over a root that is a variable of the method, in a loop only over a root the innermost loop holds or declares; no nested block over the literal `null`. The checks of the position map's `fold.failed` and `unfold` entries read an argument of any depth. The presence of the rows stays with `viper_mutate.py`,
+as in item 16.
+
+**Not built** (each keeps today's outcome, pinned; home M8 unless said): folds or unfolds inserted for a user's predicate (question 1200); a chain that starts at a holder inside a loop, at a global, through a holder in a holder (`a->s->head->value`), through a cast, a conditional or a comma expression; `&n->next->value`; a chain in a loop's condition or step (refused as before when it
+starts at a node variable); a node variable assigned in the statement that dereferences it (0071, "Listed limits"); a `switch` in a loop beyond item 18's; a chain read in an argument beside a list (`stack_push(s, s->head->value)`: 0076 item 20 refuses a read through an `owning` member there); a link passed to a function that takes the node by its block site as a non-null pointer
+(`node_free(t->left)`: the `unfold` would stand before item 11's local); a chain of two or more links as the argument of a call whose contract holds an instance (`tree_dispose(t->left->left)`), and such a call's result stored through one (`t->left->left = f(...)`): refused as before, item 11; a contract or an invariant that reads inside a list; a hand-over deeper than item 17's cap; a written fold that goes deeper than its node (question 1204); walks that keep their structure (S14). **Listed limit, reached by more programs:** `termination` after a write into a node that is folded back in a loop or
+before a recursive call (0071's D5; `own_list_limit_loop_write_refold.c`, `own_tree_rec_limit_borrow_then_recurse.c`): a deeper fold can reach that false alarm where `permission` stood before.
+
+| Table | Question | Expected; else |
+|---|---|---|
+| T-F (before Commit 1's code) | which programs have `open_nodes` ≥ 2, from the frozen base's VIR | the planning's 85 C23 programs, plus those that (ii) to (iv) add; a positive among the additions is run in Silicon before its commit |
+| T-V (before Commit 2's code) | the VIR of each form of item 18 in C23 and C++20, and which loops `is_predicate_loop` names before and after | chains of `Deref(MemberAddr(...))`; no loop of the corpus, and not `programs/loop_switch.c`, becomes a predicate loop; else the advisor |

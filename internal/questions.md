@@ -4138,3 +4138,9 @@ S13 numbers its questions from 1200 (clear of M4.7's 800s, M5b's 1000 to 1049 an
   because S13 edits this code), and `own_list_limit_switch.c` flips with it. **The owner: "Yes, include it".**
 - **Settled by the planner, for his review** (each fails closed or has no soundness content): **1204** a written `CERASTES_FOLD` stays one node deep; **1205** the depth is the number of nodes a function can have open, not a constant (478 of 563 programs keep their Viper); **1206** the deeper node is spelled as an
   expression, not held in a local (no speed gained); **1207** in a loop a chain that starts at a holder (`s->head->value`) is not opened, and `switch (n->value)` opens `n` only where the loop's own invariant holds `n`'s list (anywhere else a loop that is accepted today would be refused: `internal/pending/s13/planning/programs/loop_switch.c`).
+
+## S13 session 1 (2026-12-24)
+
+- **1208. A record handed over by a block site beside the list whose deeper node owns it** (fails closed; found by the advisor's read of record 0073 item 17 before it was filed; settled with the advisor). `take(s, r)` with `cerastes_owns_block(s) && cerastes_owns_block(r)`, `r` the record that the list's second node owns: the plan's (C2) compared only the
+  nested node with the sites, so the nested fold would have taken the record along, and the program would have ended in a false `lifetime` or, at a `return`, in Silicon's own failure. **Built:** a nested block compares each payload of its node with the same sites, `permission`. The same form with the record of the *first* node is older than S13; what it reports today and
+  whether its row is added is settled after a probe (below, or `internal/notes/m8.md`).
