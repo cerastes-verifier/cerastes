@@ -21,6 +21,49 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## S12, session 1 (2026-12-23): a `return` inside a loop lands after the loop; the row is done; joined with M4.7 and the fixes of questions 1020 and 1021, the full check green but for one Silicon time limit under load, which passes alone; 1 of 1 planned sessions used
+
+**Outcome.** A correct function no longer reports a false `permission` at a `return` inside a loop when its `ensures` hands back something the loop does not carry (a block of the `requires`, a list, the place of a parameter the function assigns). The
+`return`'s value stays in the loop; the rows after it (scope exits, `noreturn`, postconditions) stand, unchanged, in a landing after every loop, where Silicon has joined the framed-out state back. No loop carries more than before. The defect
+was fail closed; no wrong program was found to verify through the change.
+- **Commits on `s12`:** `78f6abca` (Commit R: record 0038 amended, ten pointers), `b53510b4` (Commit L: the lint reads landings), `5dc01bb0` (`main` at `a2c6abbe` merged: M5b), `3a7d461d` (the harness's limit for a `.vpr` run, 600 s to 1800 s), `b1683511` (Commit 1: the lowering, +25 -4 lines; the lint's
+  last step; 38 self-test cases; 47 new or moved test files; the Memory page; `internal/encoding.md`), and this close.
+- **The join** (your word, "Can we combine the full check for this and M4.7"): `b86eb423` (`m4.7` merged), `0ec3a0de` (`q1020-m47` merged: M5b's fixes of two unsound forms), `2107d854` (the lint reads M4.7's snapshot row in a landing; two tests where both rows meet). On M4.7's tree S12 changes 127 programs (14 of them
+  M4.7's own, run through Silicon on both binaries: each at its `expect:` lines); M5b's fixes change no emitted text (30,497 files compared). Audit J of the join: pass.
+- **The flips** (answer 1102, and no other `expect:` line): `own_list_loop_return_in_ordinary.c`, `own_list_loop_return_frame.c`, `loop_reassigned_param_return_no_atom.c` verify in both modes.
+
+**Proofs.** On the merged tree: 113 of 13,122 programs and 37 of 4,890 self-test cases change, each inverted to the old text and map byte for byte (`internal/pending/s12/s1/tools/unland.py`); everything else identical, the 5,087 rejection runs too. The 113 programs through Silicon on both
+binaries: 107 the same outcome, 6 the flips; 1,019 s before, 1,014 s after; none over the time rule. New, moved and changed tests: each at its `expect:` lines (172 runs through the harness, the later files through the driver). The corpus lint clean (13,122), the self-test's (4,928) and the new tests' (100) too, with the lint
+before G1 was taken out; the landing texts again with the final one.
+**The full check, one for S12, M4.7 and the fixes of questions 1020 and 1021** (`958fdcbb`, `876c57f6`; at `2107d854`): clang4, 64 jobs, the long tier in, 23:09Z to 01:46Z: **37,152 passed, 1 failed, 12 skipped.** The failure is `tests/memory/negative/pred_addr_two_alias.c` [c23] (M4.7's), Silicon's 300 s at a load of about 300; alone on the same build both modes pass. `check.sh` stops at a red stage and so never printed "all green"; its later stages ran from a script on the same build (`internal/pending/s12/s1/full-check/`), all green: the lint over a regeneration of all 15,364 programs, the VIR self-test (5,182 passed, 0 failed) and its lint, the token table, the walker oracle, the docs. An earlier run of S12 alone on the old computer is void: the machine reset five minutes into the tests.
+**Not read by an auditor:** M5b's merge of its two fixes with `m4.7`, and mine of both with S12, where the code joined without a conflict in `src/`. M5b's own full check was stopped on your word at 19,967 passed, 0 failed, so the joint check is that code's only full check.
+**`mutate-locals`** (`bd9f17a1`, your word: "also pull in mutate-locals"): `mutate.py` reads typed locals; it also adds three tests and changes `tests/README.md` and `tests/mutants-equivalent.txt`. **It is not in the full check above** (its own session closed on the PR tier). On the joined tree: `mutate.py --validate`, `test_mutate.py`
+(392 tests), its three tests (14 runs), their Viper through the lint, the header, path and partition checks, and the harness tests that read `tests/README.md`: green.
+**Pushed by this session, on your word:** the branch `cerastes-1021-fntype` of the EDG fork; `main` itself, fast-forwarded to `s12` with the branch `mutate-locals` merged on top.
+**The mutation lane** (29 must-fail tests, c23 only: the tool takes a test's first mode; c++20 not run): 471 mutants, 73 killed, 394 survive, 4 invalid. No survivor lets a wrong program verify unnoticed: 58 are killed by another test of the lane, 66 refused by the lint, 270 are rows that something else checks again
+(201 of them `ensures` rows, held by the method's own `ensures`; by reading, not row by row).
+
+**Audits.** *A* (the lowering): pass, nothing blocking; 22 wrong programs, all rejected. *L* (the lint): one blocking hole (a dropped scope exit of an array of structures in an inner block linted clean), mended, read again: pass. *The last re-read* (Commit 1's lint): two blocking holes, both in one addition (question 1117's G1), which was taken out;
+the state without it was measured by the auditor and compared line by line with Commit L's reader, not read a third time. Each hole was a text the lowering does not write.
+
+**Settled without you, for review** (`internal/questions.md`, "S12 session 1", 1112 to 1117; 1118 is your answer). On 1116 the advisor overruled my recommendation. Advisor calls: three by the orchestrator, none by an agent (counted in the transcripts after your word on the Fable limit).
+
+**Deviations.** (1) The watchdog was a copy limited to this worktree's processes: the original also kills other sessions' provers. (2) 38 self-test cases, not about 16; 47 test files, not about 28: among them five tests for scope exits that nothing in the suite or the lint checked (at a `return` statement and at a loop's `break`; older than S12). (3) The lint does not admit a loop's
+own node variable in a landing (1113), refuses a mixed shape from Commit L on (1114), asks for one position per landing instead of the `return`'s own, and reads plain locals' exits in landings (1116, new). (4) Audit A started before the self-test cases were written; they went to the same auditor. (5) The advisor's checkpoints before Commits L and 1 were one call; the close kept its own.
+(6) The Silicon set was not run again after the merge: every text and map is byte-identical to what was run. (7) The harness's time limit (its own commit). (8) The full check covers M4.7 and M5b's fixes too, on clang4 at 64 jobs, beside M4.7's last stages by agreement; the watchdog, the old computer's recorder and a 40-minute load test there were not in the plan.
+
+**Expectation corrections:** none of an existing test. One new test was rewritten before its commit (`loop_return_frame_freed_in_loop.c`, `permission` at L25, now L23): `main`'s lint refuses the leak row of an invariant under a scalar guard.
+**Cuts:** question 1117's G1 and G3 (`internal/notes/m4.8.md`).
+
+**Surprises.** Question 1111 (settled by the planning) rested on a wrong example: `return s->count;` in a loop over the list of `s` is refused with a diagnostic, not reported as `permission`; the Memory page says what happens. The planning's sweep had moved a call out of the loop in one test (both modes), so its result there was for another program; the design leaves that landing empty.
+`main` moved during the session (M5b).
+
+**Not run:** macOS; the lint's token test over the corpus (it runs in the full check); a third read of the lint after G1 went.
+
+**Cleanup.** *This workstation:* no process, container, side worktree or snapshot ref of the session left; the watchdog killed nothing; 15 GB of `build/s12` removed (disk 103 GB used before, 88 GB after); no zombie of ours (those seen belong to other live sessions). Kept: this worktree and its own `build/`, for you to remove with the branch. *clang4:* the container `s12-check` and `~/cerastes-s12` (7.6 GB) removed; 0 zombies before and after; disk 418 GB used before, 411 GB after. *The old computer:* the lane and the units removed; 0 zombies.
+
+**First step of the next session:** none is owed for S12 but reading CI's first run of the joined `main`. `internal/handoff.md` §3: M4.7 and M5b go on; S13, S14 and S15 each need a planning session.
+
 ## M4.7, session 5 (2026-12-23): every planned part of the row is built, after 5 of 9 (likely 11) sessions, and the owner added one or two: arrays of callbacks, `const` tables, lists taken by reference, VeriFast's `byref.c` and `functions.c`, the tutorial chapter; two merges of `main` closed three wrong verifications on this branch; the full check was still running at this writing
 
 **Outcome.** On the branch `m4.7` (not pushed; `main` was fast-forwarded to S16, `6fb22192`, at your word, locally): **`8f347dde` Merge M**: with it this branch no longer reports the wrong programs of questions 727 and 792 as verified. In this row's own form (a handed-out `static` structure with two members of one type beside a cell, in the contract of a function

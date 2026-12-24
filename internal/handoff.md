@@ -1,9 +1,12 @@
-# Handoff after M4.7 session 5 (2026-12-23): every planned part of M4.7 Function pointers is built, after five sessions of nine; S16's and M5b's `main` are in it; next: you merge `m4.7` into `main`; then the planning of M4.7's sessions 6 and 7 (your answers of today)
+# Handoff of `main` after the join of M4.7 session 5, S12 and M5b's fixes of questions 1020 and 1021 (2026-12-24, UTC): one full check covers all three; M4.7 session 6 and M5b session 2 are running
 
 **Who reads this:** every session, all of it, after `CLAUDE.md`. It is kept short on purpose (owner, 2026-12-04: at most 250 lines; it holds the state, the next session's first steps, the owner's steps and the open owner
 questions). Everything else is in `internal/notes/` (`internal/notes/README.md` lists the files), `internal/questions.md` (every settled question) and in git. A session adds nothing here but its own state, steps and open questions.
 
-**This file is written on the branch `m4.7` and becomes `main`'s when you merge it** (§2, step 1). Two rows run on branches of their own: **S12** (branch `s12`: a `return` inside a loop) and **M5b's session 2** (the EDG fork; branch `m5b`).
+**This file is M4.7 session 5's with S12's lines;** M5b's session writes the joined one next (its own part is not in here). Running: M4.7 session 6 (branch `m4.7`), M5b's session 2 (the EDG fork; branch `m5b`).
+
+**What S12 gives a user:** a `return` inside a loop no longer reports a false `permission` when the function's `ensures` hands back something the loop does not carry: a block of the `requires`, a list, the place of a parameter the function assigns (record 0038, "Amended by S12"). Fail closed before; no wrong program is known to verify through it.
+**What M5b's fixes close** (both unsound on every earlier version; records 0011 item 4 and 0008): question 1020, an annotation that the program's own macros can see; question 1021, `#if` arithmetic at the width of `int`.
 
 **What M4.7 gives a user:** C callbacks are verifiable. A function type carries a contract on its typedef; a call through a pointer is checked against it; the place where a function becomes a pointer proves that it meets the type. The tutorial chapter "Function pointers" shows it; the rule is record 0076 (accepted). This session built:
 - **arrays of function pointers** in every storage, `const` dispatch tables (`table[op](x)` needs an index in range, no null test), quantifiers over a table, functions that return a callback (`a40a667e`); a `const` table passed to a function, your 749 (`93c75ed0`);
@@ -13,26 +16,27 @@ questions). Everything else is in `internal/notes/` (`internal/notes/README.md` 
 
 ## 1. State
 
-- **Git.** `m4.7` = session 4's close + this session's commits (`git log --first-parent 58d8bcb6..m4.7`). It holds `main` as of `a2c6abbe`. **Not pushed** since `ea9af945`.
-- **The full check:** started on the box on 2026-12-23 at 19:38Z at `e29ce979` (the last code change; 24 jobs, the long tier in), **still running when this line was written**; its result is the first thing to look for: `internal/status.md`, or on the box `~/cerastes-m4.7/base/build/m47s5-check.exit`, `m47s5-rest.out`.
+- **Git.** `main` = S12 (`78f6abca` record, `b53510b4` lint, `3a7d461d` the 1800 s limit, `b1683511` lowering), `m4.7` (`f472e4b3`, merged in `b86eb423`), `q1020-m47` (`876c57f6`, merged in `0ec3a0de`), `2107d854` (the lint of the join), S12's close, and the branch `mutate-locals` (`bd9f17a1`: `mutate.py` reads typed locals; the tool, three tests, `tests/README.md` and the list of equivalents; not in the full check below, checked on the joined tree by itself).
+- **The full check, one for S12, M4.7 and questions 1020 and 1021:** clang4, 64 jobs, the long tier in, 23:09Z to 01:46Z: **37,152 passed, 1 failed, 12 skipped.** The failure is `tests/memory/negative/pred_addr_two_alias.c` [c23] (M4.7's), Silicon's 300 s at a load of about 300; alone on the same build both modes pass. `check.sh` stops at a red stage and so never printed "all green"; its later stages ran from a script on the same build (`internal/pending/s12/s1/full-check/`), all green: the lint over a regeneration of all 15,364 programs, the VIR self-test (5,182 passed, 0 failed) and its lint, the token table, the walker oracle, the docs.
+- **M4.7's own full check** at `e29ce979` (the box, 24 jobs, the long tier in): 36,732 passed, 1 failed, 12 skipped (`fnptr_str_compare_claims.c` [c23], Silicon's 300 s under load; it passes alone); every later stage green.
 - **The proofs**, commit by commit: no existing program's Viper changed but where a merge or the plan says so (the status entry); no wrong program is known to verify through this row's forms.
-- **CI:** nothing of this branch has run there. **Pins:** EDG `23c58997bf` (on GitHub in the fork's `cerastes`), Silicon `6b540aa45e`, vlibc `3e4d20f`.
-- **Machines.** This workstation: nothing of this session runs; `build/m4.7/s5` holds only notes. The box: container `m4.7-s5-check` and the lane `~/cerastes-m4.7/base` while the check runs.
+- **CI:** the push of this `main` starts its first run of all three; read it. **Pins:** EDG `c8a18a5c47` (on GitHub in the fork: `cerastes` and `cerastes-1021-fntype`), Silicon `6b540aa45e`, vlibc `3e4d20f`.
+- **Machines.** S12 left nothing on this workstation, clang4 or the old computer (its status entry). M4.7 keeps `~/cerastes-m4.7/base` on clang4.
 
 ## 2. Owner steps
 
-1. **Merge this branch and push:** `git -C /home/matt/Documents/cerastes/cerastes merge m4.7` (a fast-forward while `main` stays at `a2c6abbe`; if `main` has moved, a merge of documents, or say so to any session), then `git -C /home/matt/Documents/cerastes/cerastes push origin main`. Then the running branches (`s12`, `m5b`, `q1020-main`) take it.
+1. **Done on your word (2026-12-23/24):** `main` holds S12, M4.7 session 5 and the fixes of 1020 and 1021, then `mutate-locals`, and is pushed; the EDG fork too. A branch that merges this `main` expects these older programs to change their Viper: `internal/pending/s12/s1/v-list.txt` (127) and `v-selftest.txt` (37), each by a move that `tools/unland.py` there undoes. Look at "S12 session 1", 1112 to 1118, in `internal/questions.md`, when you like.
 2. **No question is open** (§8). Look at 802 when you like, in `internal/questions.md`, "M4.7 session 5" (settled with the advisor).
 3. **Then a planning session for M4.7's sessions 6 and 7** (your message of 2026-12-23), from `internal/notes/m4.7.md`, "For sessions 6 and 7"; it lists the `expect:` lines that change, for your approval. **After those sessions, the planning of M5b's pin move** (your answer 1001: right after M4.7), from `internal/notes/m5b.md`; it brings 744 and 745: a callback type that owns the structure it is a member of. Say so if you want the pin move first.
-4. **Delete when you like,** once `main` holds this branch: the branches `q747-main` and `s16` (keep `m4.7` and its worktree for sessions 6 and 7); on GitHub `s16-c`, `s16-next`, `s16`.
+4. **Delete when you like:** S12's worktree and branch (`git -C /home/matt/Documents/cerastes/cerastes worktree remove --force .claude/worktrees/s12`, then `branch -d s12`), once its session is closed; the branches `q747-main` and `s16` (keep `m4.7` and its worktree for sessions 6 and 7); on GitHub `s16-c`, `s16-next`, `s16`.
 5. **Carried from `main`'s handoff** (`git show a2c6abbe:internal/handoff.md`, §2): the review of the questions it lists (step 6), macOS CI after the push (step 5), `internal/edg_bugs/0024` upstream (step 10), the parallel lint as a side session (step 11).
 6. **Question numbers:** M4.7 used up to 803; M5b has 1000 to 1049, S12 1100 to 1149.
 
 ## 3. The next session's first steps
 
 `plan.md`'s order: **M4.7's sessions 6 and 7** (their planning first: the self-tests of `check.sh` in parallel as the first item, your word of 2026-12-23, then question 738, unsound, before the rest; best after S12 is merged, whose changes to loops they build on), M5b's pin move, S10 Security evaluation, S12 (running), S13, S14, S15 at any time before M4.8, M4.8. Whichever session reads this first:
-- **`main` may hold question 1020's fix by then** (branch `q1020-main`, §5): merge it before any proof.
-- **Merging S12 with this row** needs one name added to S12's lint rule for landings (`internal/notes/m4.7.md`, "For sessions 6 and 7").
+- **`main` holds question 1020's and 1021's fixes and S12:** merge it before any proof.
+- **S12 is joined with M4.7** (the lint admits `exm_P<n>__<m>` in a `return`'s landing; Audit J: pass).
 - **CI** after the push, macOS included (`git show a2c6abbe:internal/handoff.md`, §1 and §2 step 5).
 - **A full check on a loaded box** can still lose a test to `cerastes verify`'s own 300 s for Silicon (a `.vpr` self-test case has 1800 s since `accbd32e`): run such a test alone before you look further.
 - **A user meets two limits of this row at once** (fail closed; `internal/notes/m8.md`, "From M4.7 session 5"): `push(&head, -1)` (a negative literal is no constant beside a list) and no list built by `push(&head, i)` in a loop. Both go to sessions 6 and 7 (question 803).
@@ -64,8 +68,8 @@ questions). Everything else is in `internal/notes/` (`internal/notes/README.md` 
   concurrent verifier runs across all sessions and agents together, or 10 `strcmp`-heavy ones**. **The count does not bound the memory:** one Silicon JVM may
   take 14.7 GB (a quarter of the RAM), and four of M4.7's at 12 to 14 GB each got this machine an out-of-memory kill on 2026-12-23 at 03:25Z, which took that session
   down: run a batch of large programs inside a memory-limited slice (`internal/pending/m4.7/s5/tools/memrun`: 34 GB for a session, 12 GB a run, no swap; give each session its own slice name). *The old computer*
-  (`mborland@192.168.1.167`; 16 threads, 31 GB): **up again since 2026-12-23, 20:40Z, with overclocking off (S12's session, whose full check runs there at the owner's request); it had died under M5b's load at about 19:51Z. Whether it now holds under load is what S12's check shows: ask that session or read its status entry first.** Before that (owner, 2026-12-23: reinstalled, passed a one-hour load test, bootstrapped in
-  `~/cerastes-lanes/base`), at most 12 concurrent verifier runs, or 5 heavy, over all workers together. **Workers synchronize among themselves by
+  (`mborland@192.168.1.167`; 16 threads, 31 GB): it reset under S12's full check on 2026-12-23 at 21:37Z (all cores at 5.0 GHz, 98 to 100 C, no power limit set). The owner then set PL1 to 125 W and Adaptive Boost off: 40 minutes at full load at 71 C, 4.36 GHz, no reset;
+  **a run of hours is not shown yet** (the owner has another session run a full check there). The lane `~/cerastes-lanes/base`; at most 12 concurrent verifier runs, or 5 heavy, over all workers together. **Workers synchronize among themselves by
   checking its load, as on the box**: `uptime`, `free -g`, `pgrep -c java`, `docker ps` before a run and again a minute into it (the later one backs
   off), a memory limit on every run, a lane of one's own (`~/cerastes-lanes/<session>`). The cause of its resets was not found: compare
   `journalctl --list-boots` around a long run and discard a run that a reset cut. *The box* as before.
@@ -163,6 +167,8 @@ questions). Everything else is in `internal/notes/` (`internal/notes/README.md` 
   test has one; the narrower rule is saved and is yours to allow, question 795).
 - **Part M:** `argv[i]` outside `main` fails `lifetime`; the argument strings are not modelled (581).
 - **The checker crashes** on an `ensures` nested about 205 levels deep in an ordinary function.
+- **What S12 leaves** (fail closed): a `return` in a loop that reads through a parameter the function assigns is still `permission` at the read (on the page). The lint only (`m4.8.md`, "From S12"): it refuses a plain block with an array of structures that ends in a `return`, `continue` or `break` in a loop with a `return`, and such arrays in
+  braced `switch` cases there; it does not read a plain local's scope exit at a `return` outside every loop, nor an array's at a `break` (tests guard both). Silver's loop detector on an edge that leaves one loop and enters another (`m8.md`): one two-loop text would settle it.
 
 ## 6. Process notes
 
@@ -176,6 +182,8 @@ test whose error also stands on another path does not pin the row it was written
 worktree in one Bash call moves the whole session there: `git -C` and absolute paths only]; [`main` can move during a session: look at it again before the
 close]. From M5b's planning: [a table row added beside a row that a live branch edits makes that branch's merge conflict: write away from its lines]; [ask of each
 interface "can its reader decide what the rule needs from what it is given?"]; [cite a line number only after reading it].
+From S12: [an inverse transform proves that rows only moved, not that the cut is right: the tool must also say which rows may stand in the moved part]; [a rule about scope read from the order of a text is wrong behind a label: attack it with several rows dropped together]; [ask of each row a proof rests on "which test fails if the lowering drops it?"];
+[run what a page or a plan says a program reports before writing it]; [rerunning one test empties `build/vpr`: regenerate before the lint stage]; [branches that will each owe a full check after merging one another: join them first and check once].
 
 ## 7. Acceptance
 

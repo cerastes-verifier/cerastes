@@ -1,0 +1,67 @@
+--- a/scripts/lint_viper.py
++++ b/scripts/lint_viper.py
+@@ -9859,6 +9859,7 @@
+ LIVE_EXHALE_RE = re.compile(rf"^\s*exhale\s+acc\(lvloc\(block_of\((?P<v>{IDENT})\)\)\.lv\)\s*$")
+ END_LABEL_RE = re.compile(r"^\s*label\s+l_end\s*$")
+ GOTO_END_RE = re.compile(r"^\s*goto\s+l_end\s*$")
++CONTINUE_GOTO_RE = re.compile(r"^\s*goto\s+l_cont__[0-9]+\s*$")
+ LIVE_WRITE_RE = re.compile(rf"^\s*assert\s+perm\(lvloc\(block_of\((?P<v>{IDENT})\)\)\.lv\)\s*==\s*write\b")
+ LIVE_CELL_RE = re.compile(rf"^acc\(lvloc\(block_of\((?P<v>{IDENT})\)\)\.lv\)$")
+ ALLOC_CELL_RE = re.compile(rf"^\s*(?P<v>{IDENT})\s*:=\s*alloc_[\w$']+\s*\(")
+@@ -10085,10 +10086,17 @@
+     chains = block_chains(src, d)
+     exits = [n for n in range(at + 1, d.end_line + 1) if (m := LIVE_EXHALE_RE.match(src.code[n - 1])) is not None and m.group("v") == x]
+ 
++    def may_take(g: int, n: int) -> bool:
++        """Whether the line `g`, after the exit at `n` in its block, is a `goto` whose jump that exit may belong to.  A `return`'s is not (in a method with landings its exits are in its landing), and a `continue`'s
++        only when an exit of `x` follows it in the block: a jump out of the block of `x` is followed by that block's own exit."""
++        if not src.code[g - 1].strip().startswith("goto ") or LANDING_GOTO_RE.match(src.code[g - 1]) is not None:
++            return False
++        return CONTINUE_GOTO_RE.match(src.code[g - 1]) is None or any(m > g and chains[m] == chains[n] for m in exits)
++
+     def left_before(pt: int) -> bool:
+-        """An exit on the way to `pt` (in a block that encloses `pt`) that no `goto` of its own block follows: the block of `x` has ended (a block-end exit)."""
++        """An exit on the way to `pt` (in a block that encloses `pt`) that no jump of its own block takes along: the block of `x` has ended (a block-end exit)."""
+         return any(n < pt and chains[n] == chains[pt][:len(chains[n])]
+-                   and not any(chains[g] == chains[n] and src.code[g - 1].strip().startswith("goto ") for g in range(n + 1, pt)) for n in exits)
++                   and not any(chains[g] == chains[n] and may_take(g, n) for g in range(n + 1, pt)) for n in exits)
+ 
+     def missing(n: int, where: str) -> None:
+         add(n, f"the array `{x}` allocated at line {at} is not exhaled before {where}: the exit's exhale of its liveness cell is missing (decision 0064 item 6: every way out exhales exactly what the "
+--- a/scripts/test_lint_viper.py
++++ b/scripts/test_lint_viper.py
+@@ -38103,6 +38103,34 @@
+         with self.subTest("the jump before the allocation"):
+             self.refused("if_bound_array", [(alloc, []), (jump, [(lines[jump], jump), (lines[alloc], alloc)])], outside)
+ 
++    def test_a_block_end_exit_before_a_jump_of_its_viper_block(self):
++        """Question 1117: a plain C block ends inside a Viper block, so a `return` or a `continue` of that Viper block follows its exit.  That jump takes no exit along; every other jump still does."""
++        missing = "is not exhaled before this `goto l_end`"
++        def live(lines):
++            return [i for i, l in enumerate(lines) if l.strip() == "exhale acc(lvloc(block_of(v_a__3)).lv)"]
++        for name in ("block_exit_return", "block_exit_return_tail", "block_exit_continue", "block_exit_body_return"):
++            lines, map_text = self.fixture(name)
++            self.assertEqual(self.problems(lines, map_text), [], name)
++            (exit_line,) = live(lines)
++            indent = lines[exit_line][: -len(lines[exit_line].lstrip())]
++            with self.subTest(f"{name}: the block's exit dropped"):
++                self.refused(name, [(exit_line, [])], "the array `v_a__3` allocated at line", missing)
++            with self.subTest(f"{name}: a `break` after the exit"):
++                self.refused(name, [(exit_line, [(lines[exit_line], exit_line), indent + "goto l_brk__9"])], missing)
++            a, _e = self.landing(lines, 1)
++            with self.subTest(f"{name}: the exit in the landing of the `return` outside the block"):
++                self.refused(name, [(a, [lines[a], (lines[exit_line].replace(indent, "  ", 1), exit_line)])], "although it is not in scope at its jump")
++        # a label after a `continue`, inside the block: the array is alive there, the `continue`'s exit is followed by the block's own
++        lines, map_text = self.fixture("continue_then_label")
++        self.assertEqual(self.problems(lines, map_text), [])
++        a, e = self.landing(lines, 1)
++        in_loop = [i for i in live(lines) if i < a]
++        self.assertEqual(len(in_loop), 2)
++        with self.subTest("continue_then_label: the landing's exit dropped"):
++            self.refused("continue_then_label", [(i, []) for i in live(lines) if a < i < e], "the array `v_a__3` allocated at line", missing)
++        with self.subTest("continue_then_label: the block's own exit dropped"):
++            self.refused("continue_then_label", [(in_loop[1], [])], "although it is not in scope at its jump")
++
+ 
+ if __name__ == "__main__":
+     unittest.main()
