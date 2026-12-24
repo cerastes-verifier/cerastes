@@ -1,0 +1,46 @@
+== edg_x86_64: GH tests with an archive 246, cases 1579: {'PASS': 1502, 'PASS--NO PREVIOUS OUTPUT': 76, 'PASS--OUTPUT MISMATCH': 1}
+   GH-first-decl*: tests 17, cases 174: {'PASS': 174}
+   GH-decl-list-attrs*: tests 4, cases 26: {'PASS': 26}
+   GH-postfunc-requires-lambda*: tests 2, cases 23: {'PASS': 23}
+   GH-postfunc-subst-error*: tests 5, cases 78: {'PASS': 78}
+   not all PASS: GH-pp-events-attributes-own-text-c {'PASS--NO PREVIOUS OUTPUT': 1}
+   not all PASS: GH-pp-events-attributes-own-text {'PASS--NO PREVIOUS OUTPUT': 1}
+   not all PASS: GH-spec-only-cleanup-set-ok {'PASS--NO PREVIOUS OUTPUT': 1}
+   not all PASS: GH-spec-only-cleanup-set {'PASS--NO PREVIOUS OUTPUT': 3}
+   not all PASS: GH-spec-only-implicit-decl-c {'PASS--NO PREVIOUS OUTPUT': 4}
+   not all PASS: GH-spec-only-implicit-decl-ok-c {'PASS--NO PREVIOUS OUTPUT': 4}
+   not all PASS: GH-spec-only-implicit-decl-old-gcc-c {'PASS--NO PREVIOUS OUTPUT': 1}
+   not all PASS: GH-spec-only-inst {'PASS': 8, 'PASS--OUTPUT MISMATCH': 1}
+   not all PASS: GH-spec-only-mixed-call-ok {'PASS--NO PREVIOUS OUTPUT': 4}
+   not all PASS: GH-spec-only-mixed-call {'PASS--NO PREVIOUS OUTPUT': 12}
+   not all PASS: GH-spec-only-mixed-template-ok {'PASS--NO PREVIOUS OUTPUT': 4}
+   not all PASS: GH-spec-only-mixed-value-c {'PASS--NO PREVIOUS OUTPUT': 5}
+   not all PASS: GH-spec-only-mixed-value-gnu {'PASS--NO PREVIOUS OUTPUT': 2}
+   not all PASS: GH-spec-only-mixed-value-ok-c {'PASS--NO PREVIOUS OUTPUT': 2}
+   not all PASS: GH-spec-only-mixed-value-ok {'PASS--NO PREVIOUS OUTPUT': 5}
+   not all PASS: GH-spec-only-mixed-value {'PASS--NO PREVIOUS OUTPUT': 19}
+   not all PASS: GH-spec-only-struct-binding-ok {'PASS--NO PREVIOUS OUTPUT': 4}
+   not all PASS: GH-spec-only-struct-binding {'PASS--NO PREVIOUS OUTPUT': 4}
+== edg_x86_64_cp: GH tests with an archive 217, cases 1387: {'PASS': 1310, 'PASS--NO PREVIOUS OUTPUT': 76, 'PASS--OUTPUT MISMATCH': 1}
+   GH-first-decl*: tests 15, cases 134: {'PASS': 134}
+   GH-decl-list-attrs*: tests 4, cases 26: {'PASS': 26}
+   GH-postfunc-requires-lambda*: tests 0, cases 0: {}
+   GH-postfunc-subst-error*: tests 0, cases 0: {}
+   not all PASS: GH-pp-events-attributes-own-text-c {'PASS--NO PREVIOUS OUTPUT': 1}
+   not all PASS: GH-pp-events-attributes-own-text {'PASS--NO PREVIOUS OUTPUT': 1}
+   not all PASS: GH-spec-only-cleanup-set-ok {'PASS--NO PREVIOUS OUTPUT': 1}
+   not all PASS: GH-spec-only-cleanup-set {'PASS--NO PREVIOUS OUTPUT': 3}
+   not all PASS: GH-spec-only-implicit-decl-c {'PASS--NO PREVIOUS OUTPUT': 4}
+   not all PASS: GH-spec-only-implicit-decl-ok-c {'PASS--NO PREVIOUS OUTPUT': 4}
+   not all PASS: GH-spec-only-implicit-decl-old-gcc-c {'PASS--NO PREVIOUS OUTPUT': 1}
+   not all PASS: GH-spec-only-inst {'PASS': 8, 'PASS--OUTPUT MISMATCH': 1}
+   not all PASS: GH-spec-only-mixed-call-ok {'PASS--NO PREVIOUS OUTPUT': 4}
+   not all PASS: GH-spec-only-mixed-call {'PASS--NO PREVIOUS OUTPUT': 12}
+   not all PASS: GH-spec-only-mixed-template-ok {'PASS--NO PREVIOUS OUTPUT': 4}
+   not all PASS: GH-spec-only-mixed-value-c {'PASS--NO PREVIOUS OUTPUT': 5}
+   not all PASS: GH-spec-only-mixed-value-gnu {'PASS--NO PREVIOUS OUTPUT': 2}
+   not all PASS: GH-spec-only-mixed-value-ok-c {'PASS--NO PREVIOUS OUTPUT': 2}
+   not all PASS: GH-spec-only-mixed-value-ok {'PASS--NO PREVIOUS OUTPUT': 5}
+   not all PASS: GH-spec-only-mixed-value {'PASS--NO PREVIOUS OUTPUT': 19}
+   not all PASS: GH-spec-only-struct-binding-ok {'PASS--NO PREVIOUS OUTPUT': 4}
+   not all PASS: GH-spec-only-struct-binding {'PASS--NO PREVIOUS OUTPUT': 4}

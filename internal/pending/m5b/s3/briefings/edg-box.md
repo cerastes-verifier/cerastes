@@ -1,0 +1,21 @@
+# edg-box: Part E, the final rehearsal of the fork half (cerastes built against the fork's final tip; every difference listed)
+
+Read first: `/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m5b/build/m5b/s3/briefings/common.md` (`S`, `W`, `C`). Role `edg-box`; scratch `$S/box/`; no repository file is yours; nothing you do is committed.
+**Read:** the plan §5 (all) and §7; session 2's `$W/internal/pending/m5b/s2/reports/edg-box-report-4.md` (what you repeat) and `-3.md`; its briefings `$W/internal/pending/m5b/s2/briefings/edg-box-2.md`, `-3.md`; its scripts `$W/internal/pending/m5b/s2/part-e/` (`scripts/`, `probe-rows.diff`, `apply-probe.py`, `lists-final.tar.xz`); `$W/internal/notes/m5b.md` "What the pin move changes" and "Owed by the pin move" 14 and 15.
+
+**Why.** EDG's own suites never compile EDG in cerastes's configuration. The rehearsal builds the same cerastes sources against the pin and against the fork's tip and lists every difference, so that the pin move, which is planned next, holds no surprise. Session 2 did it at the fork's `707518db46` on cerastes `876c57f670`; since then M4.7's session 6 added code and tests, and this session adds Parts O and C and a small fix to the fork.
+
+**The tree:** cerastes `ca07ae7178` (branch `m4.7`; read it from git objects only: that worktree and its lanes belong to a live session), its pin `c8a18a5c47`. I may replace it by one later commit of the same branch before you start the comparison (Part L, 15 programs' Viper): keep the steps repeatable.
+**The machine: this workstation** (32 threads, 58 GB; M4.7 runs up to 10 provers in a slice of 34 GB beside you): 8 jobs under `nice -n 15`, in a `systemd-run --user` unit or scope of its own with `MemoryMax=16G`; look at `uptime; free -g; pgrep -c java` before a run and a minute after; stop and go on with fewer jobs above a load of 30. No Silicon verdicts (the `silicon_timeout` hook and the no-Silicon switch of session 2's scripts).
+**The lane:** a detached worktree of your own, `/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m5b-box` (`git -C /home/matt/Documents/cerastes/cerastes worktree add --detach <path> ca07ae7178`; submodules by `git -C <path> submodule update --init --reference /home/matt/Documents/cerastes/cerastes/.git/modules/third_party/<name>`, `silver` inside silicon likewise). Bootstrap it there. The fork's tree for the tip: a clone or detached worktree of `$C` of your own under `$S/box/compiler`.
+**Never `cd`** in the Bash tool: a unit's `WorkingDirectory=` or `env -C <dir>`.
+
+**Now (report 1):**
+1. The scripts copied to `$S/box/scripts/` with this session's paths; the probe programs gathered again (`$W/internal/pending/m5b/s1/probes/`, `s1b/probes/`, `s2/probes/`; the packed lists name the groups) into `$S/box/probes/`.
+2. The lane built at its pin; the baseline `pin4-*`: Viper and maps, rejections and raw texts, the extra rejected and front-end runs, the probes, the walker listing, the oracle, the two readings (question 1020's comparison over every test and example).
+3. Compare `pin4-*` with session 2's packed `pin3` lists only as far as it tells you that your scripts work (M4.7's session 6 explains the differences: its commits after `876c57f670`).
+4. The patch for the probe row "Pc + A" (session 2's `probe-rows.diff`) applied to a copy, so that it still fits this tree; not built yet.
+Report 1: what is ready, times, sizes. Then wait: I name the fork's final tip.
+
+**Later (report 2), at the tip I name:** the override build (`CERASTES_EDG_SRC`, `scripts/bootstrap.sh --build-only`; the stamp names the tip); `tip4-*` against `pin4-*`; the one `run_tests.py` run of the plan (the files that say `golden` or `frontend-*`); the probe row "Pc + A" at the tip (with the front end's own `noreturn` gone, its three runs should be gone too; whatever is left is listed).
+Compare the differences with session 2's table: the new ones, the gone ones, each with its commit and whether an `expect:` line, a golden or a page changes. **A must-fail test that would verify, or a rejection that vanishes with no named commit: tell me before anything else.** The table of report 2 is complete by itself (it replaces the older one). Lists packed for `internal/pending/m5b/s3/part-e/` (small: the lists and scripts, no outputs).

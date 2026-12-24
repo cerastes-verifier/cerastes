@@ -76,6 +76,9 @@ file per bug, numbered like the decision records: `NNNN-short-name.md`.
 | [0029](0029-local-class-default-member-initializer-lost-in-rescanned-lambda.md) | The default member initializers of a local class in a lambda rescanned for a template instance are lost | open |
 | [0030](0030-concept-lambda-naming-requires-parameter.md) | A lambda in a concept that names a parameter of the requires-expression makes the concept false; code generation is an internal error | open |
 | [0031](0031-constructor-template-copy-treated-as-trivial.md) | A copy that a constructor template performs is treated as a trivial copy when the defaulted copy constructor is constrained out | open |
+| [0032](0032-macro-definition-text-loses-closing-parenthesis-of-trailing-va-opt.md) | The text of a macro definition that ends in `__VA_OPT__(...)` lacks the closing parenthesis (`--list_macros`, the generated C++) | open |
+| [0033](0033-rescanned-requires-expression-sees-later-declared-overloads.md) | A requires-expression evaluated for an instantiation sees functions of an overload set declared after the template | open |
+| [0034](0034-using-declaration-makes-hidden-friend-visible.md) | A using-declaration of a set with a hidden friend makes the friend visible to ordinary lookup | open |
 
 0008 to 0019 were found while fixing 0003 to 0007 and 0016. They are
 recorded only. On 2026-10-15 the owner decided that only bugs that block

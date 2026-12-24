@@ -1,0 +1,120 @@
+hand/h0.c | accepted; res := v_x__0, 1 | clang 1 | gcc 1
+hand/h0.cpp | accepted; res := v_x__0, 1 | clang 1 | gcc 1
+hand/h1.c | refused: L5 cerastes-unsupported_declaration | clang 8 | gcc 8
+hand/h1.cpp | refused: L5 cerastes-unsupported_declaration | clang 8 | gcc 8
+hand/h2.c | accepted; res := v_x__0, 1 | clang 1 | gcc 1
+hand/h2.cpp | accepted; res := v_x__0, 1 | clang 1 | gcc 1
+inst/c1.cpp | refused: L9 2784
+inst/c2.cpp | refused: L9 2784
+inst/c3.cpp | refused: L5 cerastes-contract_not_after_parameters
+inst/c4.cpp | refused: L8 20
+inst/c4s.cpp | refused: L8 20, L16 2784
+inst/c5.cpp | refused: L8 20
+inst/c5s.cpp | refused: L8 20
+inst/c6.cpp | refused: L7 cerastes-unsupported_declaration, L10 cerastes-unsupported_expression
+inst/c6b.cpp | refused: L7 cerastes-unsupported_declaration, L10 cerastes-unsupported_expression
+inst/c6c.cpp | refused: L17 2784
+inst2/t1.cpp | refused: L27 70 | clang 1 | gcc 1
+inst2/t2.cpp | refused: L27 70 | clang 1 | gcc 1
+inst2/t3.cpp | refused: L27 70 | clang 1 | gcc 1
+inst2/t4.cpp | refused: L27 70 | clang 1 | gcc 1
+inst2/t5.cpp | refused: L27 70 | clang 4 | gcc 4
+inst2/t6.cpp | refused: L27 70 | clang 1 | gcc 1
+inst2/t7.cpp | refused: L27 70 | clang 4 | gcc 4
+inst2/t8.cpp | refused: L27 70 | clang 1 | gcc 1
+inst2/t9.cpp | refused: L23 70 | clang 1 | gcc 1
+inst2/ta.cpp | refused: L27 70 | clang 1 | gcc 1
+inst2/tb.cpp | refused: L27 70 | clang 1 | gcc 1
+inst2/tc.cpp | refused: L27 70 | clang 1 | gcc 1
+inst3/u0.cpp | refused: L5 cerastes-unsupported_type | clang 4 | gcc 4
+inst3/u1.cpp | refused: L5 cerastes-unsupported_type | clang 4 | gcc 4
+inst3/u2.cpp | refused: L5 cerastes-unsupported_type | clang 4 | gcc 4
+inst3/u3.cpp | refused: L5 cerastes-unsupported_type | clang 4 | gcc 4
+inst3/u4.cpp | refused: L5 cerastes-unsupported_type, L5 cerastes-unsupported_expression | clang 1 | gcc 1
+inst3/u5.cpp | refused: L5 cerastes-unsupported_declaration, L5 cerastes-unsupported_type | clang 1 | gcc 1
+inst3/u6.cpp | refused: L5 cerastes-unsupported_type | clang 1 | gcc 1
+inst3/u7.cpp | refused: L5 cerastes-unsupported_type | clang 4 | gcc 4
+inst3/u8.cpp | accepted; res := 4 | clang 4 | gcc 4
+inst3/u9.cpp | refused: L5 cerastes-unsupported_expression | clang 4 | gcc 4
+inst4/v0.cpp | refused: L5 cerastes-unsupported_type | clang 300 | gcc 300
+inst4/v1.cpp | refused: L5 cerastes-unsupported_type | clang 1 | gcc 1
+inst4/v2.cpp | refused: L5 cerastes-unsupported_type | clang 1 | gcc 1
+inst4/v3.cpp | refused: L5 cerastes-unsupported_expression | clang 1 | gcc 1
+inst4/v4.cpp | refused: L5 cerastes-unsupported_declaration | clang 1 | gcc 1
+inst4/v5.cpp | refused: L5 cerastes-unsupported_expression | clang 4 | gcc 4
+inst4/v6.cpp | refused: L5 cerastes-unsupported_expression | clang 1 | gcc 1
+inst4/v7.cpp | refused: L5 cerastes-unsupported_type | clang does not build: no type named 'type' in 'std::enable_if<false, int>'; 'enable_if' cann | gcc does not build: no type named ‘type’ in ‘struct std::enable_if<false, int>’
+inst4/v8.cpp | accepted; res := 0 | clang does not build: static assertion failed due to requirement '!std::ranges::range<Y>' | gcc does not build: static assertion failed
+inst4/v9.cpp | refused: L5 cerastes-unsupported_type | clang 1 | gcc 1
+k01/a1.cpp | refused: L3 cerastes-ghost
+k01/b1.cpp | refused: L4 3628
+k01/b2.cpp | refused: L5 308
+k01/b3.cpp | refused: L4 cerastes-ghost
+k01/c1.c | refused: L3 cerastes-ghost
+k01/i1.c | refused: L2 cerastes-unsupported_attribute, L2 cerastes-ghost
+k01/i2.c | refused: L2 cerastes-unsupported_attribute, L2 cerastes-ghost
+k01/k1.cpp | refused: L2 cerastes-unsupported_declaration, L3 cerastes-unsupported_declaration, L5 cerastes-unsupported_declaration
+k01/k2.cpp | refused: L2 cerastes-unsupported_declaration, L3 cerastes-unsupported_declaration, L5 cerastes-unsupported_declaration
+k01/k3.cpp | refused: L2 cerastes-unsupported_declaration, L3 cerastes-unsupported_declaration, L4 cerastes-unsupported_declaration
+k01/n1.c | refused: L2 cerastes-ghost
+k01/n2.c | refused: L2 cerastes-call_in_annotation
+k01/n3.c | refused: L2 cerastes-call_in_annotation
+k01/n4.c | refused: L2 cerastes-call_in_annotation
+pk/a1.c | refused: L4 cerastes-unsupported_declaration
+pk/a1.cpp | refused: L4 cerastes-unsupported_declaration
+pk/a2.c | refused: L4 cerastes-unsupported_declaration
+pk/a2.cpp | refused: L4 cerastes-unsupported_declaration
+pk/a3.c | refused: L4 cerastes-unsupported_declaration
+pk/a3.cpp | refused: L4 cerastes-unsupported_declaration
+pk/a4.c | refused: L3 cerastes-unsupported_type, L4 cerastes-unsupported_declaration
+pk/a4.cpp | refused: L3 cerastes-unsupported_type, L4 cerastes-unsupported_declaration
+pk/a5.c | refused: L4 cerastes-unsupported_declaration
+pk/a5.cpp | refused: L4 cerastes-unsupported_declaration
+pk/a6.c | refused: L3 cerastes-unsupported_attribute
+pk/a6.cpp | refused: L3 cerastes-unsupported_attribute
+pk/b1.c | refused: L3 cerastes-unsupported_type, L4 cerastes-unsupported_declaration
+pk/b1.cpp | refused: L3 cerastes-unsupported_type, L4 cerastes-unsupported_declaration
+pk/b2.c | refused: L3 cerastes-unsupported_attribute
+pk/b2.cpp | refused: L3 cerastes-unsupported_attribute
+pk/b3.c | refused: L4 cerastes-unsupported_declaration
+pk/b3.cpp | refused: L4 cerastes-unsupported_declaration
+pk/n.c | refused: L4 cerastes-unsupported_declaration, L5 cerastes-call_without_contract
+pk2/e1.c | refused: L2 cerastes-unrecognized_attribute
+pk2/e1.cpp | refused: L2 102-D
+pk2/e2.c | refused: L2 cerastes-unrecognized_attribute, L2 cerastes-unsupported_declaration
+pk2/e2.cpp | refused: L2 102-D
+pk2/e3.c | refused: L2 cerastes-unrecognized_attribute
+pk2/e3.cpp | refused: L2 cerastes-unrecognized_attribute
+pk2/e4.c | refused: L2 cerastes-unsupported_attribute
+pk2/e4.cpp | refused: L2 cerastes-unsupported_attribute
+pk2/s1.c | refused: L2 cerastes-unrecognized_attribute, L3 cerastes-unsupported_declaration
+pk2/s1.cpp | refused: L2 cerastes-unrecognized_attribute, L3 cerastes-unsupported_declaration
+pk2/s2.c | refused: L2 cerastes-unrecognized_attribute
+pk2/s2.cpp | refused: L2 cerastes-unrecognized_attribute
+pk2/s3.c | refused: L2 cerastes-unsupported_attribute, L3 cerastes-unsupported_declaration
+pk2/s3.cpp | refused: L2 cerastes-unrecognized_attribute, L3 cerastes-unsupported_declaration
+pk2/s4.c | refused: L2 cerastes-unsupported_attribute
+pk2/s4.cpp | refused: L2 cerastes-unsupported_attribute
+pk2/s5.c | refused: L3 cerastes-unsupported_declaration
+pk2/s5.cpp | refused: L3 cerastes-unsupported_declaration
+pk2/s6.c | refused: L2 cerastes-unsupported_attribute
+pk2/s6.cpp | refused: L2 cerastes-unsupported_attribute
+prag/p1.c | refused: L5 cerastes-unsupported_declaration
+prag/p2.c | refused: L2 cerastes-self_comparison, L5 cerastes-unsupported_declaration
+prag/p3.c | accepted; res := v_x__0, 2
+prag/p4.c | accepted; res := v_x__0, 2
+prag/p5.c | refused: L5 cerastes-unsupported_declaration
+prag/p6.c | refused: L6 cerastes-unsupported_declaration
+prag/p7.c | refused: L2 cerastes-preprocessor_state_change
+prag2/q3.c | accepted; res := v_x__0, 2 | clang does not build: embedding a #pragma directive within macro arguments is not supported | gcc 2
+prag2/q3.cpp | accepted; res := v_x__0, 2 | clang does not build: embedding a #pragma directive within macro arguments is not supported | gcc 2
+prag2/q4.c | accepted; res := v_x__0, 2 | clang 2 | gcc 2
+prag2/q4.cpp | accepted; res := v_x__0, 2 | clang 2 | gcc 2
+prag2/q8.c | accepted; res := v_x__0, 1 | clang does not build: embedding a #pragma directive within macro arguments is not supported | gcc 1
+prag2/q8.cpp | accepted; res := v_x__0, 1 | clang does not build: embedding a #pragma directive within macro arguments is not supported | gcc 1
+prag2/q9.c | accepted; res := v_x__0, 1 | clang does not build: embedding a #pragma directive within macro arguments is not supported | gcc 1
+prag2/q9.cpp | accepted; res := v_x__0, 1 | clang does not build: embedding a #pragma directive within macro arguments is not supported | gcc 1
+prag2/qa.c | accepted; res := v_x__0, 1 | clang does not build: embedding a #pragma directive within macro arguments is not supported | gcc 1
+prag2/qa.cpp | accepted; res := v_x__0, 1 | clang does not build: embedding a #pragma directive within macro arguments is not supported | gcc 1
+prag2/qd.c | accepted; res := 1 | clang does not build: embedding a #pragma directive within macro arguments is not supported | gcc 1
+prag2/qd.cpp | accepted; res := 1 | clang does not build: embedding a #pragma directive within macro arguments is not supported | gcc 1

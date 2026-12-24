@@ -1,0 +1,6 @@
+chain edg_x86_64 ['edg_x86_64']
+== edg_x86_64 changes: actual non-PASS 86, expected non-PASS 86, new 0, vanished 0, status-changed 0
+TOTAL differences: 0
+chain edg_x86_64_cp ['edg_x86_64_cp', 'edg_x86_64']
+== edg_x86_64_cp changes: actual non-PASS 294, expected non-PASS 294, new 0, vanished 0, status-changed 0
+TOTAL differences: 0

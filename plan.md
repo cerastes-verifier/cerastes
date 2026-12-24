@@ -205,7 +205,7 @@ rows and scope sentences as they stood: `internal/notes/done.md`).
 
 **Row 11, M5b's pin move** (the owner, 2026-12-22, question 1001; a table row once `m4.7` and `s16`, which edit the
 rows beside it, are merged): the EDG pin to the merged fork, with the cerastes side of M5b's fork rules. Needs row 2
-merged and M5b's fork sessions; rows 3 and 9 need it; 1 (2), planned when M4.7 is in `main` (after its sessions 6 and 7).
+merged and M5b's fork sessions (done); rows 3 and 9 need it; 1 (2), planned when M4.7 is in `main` (after its session 8).
 
 Any time, blocking nothing: **M4.5e1f** (M4.6's planning found no port that meets question 238), the vlibc
 `<stdlib.h>` shim session, the vlibc `<string.h>` side session of M4.6 (`.claude/plans/m4-6-vlibc-string.md`: done, on
@@ -327,13 +327,13 @@ Also before M5 (owner, 2026-10-27, question 11): **done** (2026-12-23), `mutate.
 - A tutorial chapter on generic templates (record 0049 item 4): a template verified once, and one that falls back.
 
 **Sessions** (owner, 2026-10-20; designed in the M4.1 session, details in `internal/notes/m5.md`). The critical path
-is M5a → M5c → M5d → M5e → M5f → M5g. M5b's fork half needs the box and runs beside M4; its pin move is M4's row 11
+is M5a → M5c → M5d → M5e → M5f → M5g. M5b's fork half is done; its pin move is M4's row 11
 (the owner, 2026-12-22, question 1001); upstream is merged once more before M5g only if G2 needs something from it.
 
 | Session | Scope |
 |---|---|
 | **M5a Eligibility** | the fail-closed checker on prototype IL; a verdict per template (eligible; each parameter opaque or integral; the first offending construct); a `cerastes-fe` listing (`--cerastes_generic`) with golden tests (`// golden-options:`); verification results unchanged |
-| **M5b EDG (box)** | planned 2026-12-22 (`.claude/plans/m5b-edg-fork.md`; `internal/notes/m5b.md`): three fork sessions (a fourth close to certain), no cerastes code; **session 1 done 2026-12-23**, and on the owner's answers of that day fork changes 744 and 745 and `main`'s pin with question 1010's fix; **session 2 done the same day** (Parts P, A, I, U; two unsound forms of `main` closed, questions 1020 and 1021, with three commits in the pin); left: session 3 (Parts O and C, the close): the upstream merge; fork commits Q (the first-declaration rule for `predicate`/`pure`) and R (EDG diagnosing the error a `decltype(p)` lambda parameter leaves); what later sessions owed to it (question 1000: preprocessing events, attribute-declarations, the `#if` diagnostic, spec-only routines in overload resolution); the box suites; a rehearsal that lists what the pin move changes |
+| **M5b EDG (box)** | planned 2026-12-22 (`.claude/plans/m5b-edg-fork.md`; `internal/notes/m5b.md`); **the fork half is done (2026-12-24, three sessions of the planned three, likely four)**, no cerastes code: upstream merged; fork commits Q (the first-declaration rule for `predicate`/`pure`) and R (the error of a `decltype(p)` lambda parameter); everything owed (question 1000: preprocessing events, attribute-declarations, the `#if` diagnostic, ghosts in overload resolution, ghosts after an implicit declaration in C); 744 and 745; two unsound forms of `main` closed on the way (1020, 1021); the box suites; the rehearsal. **Left: the pin move** (M4's row 11), with vlibc's `more-functions` (question 1028) |
 | **M5c Generic infrastructure and opaque `T`** | a generic Viper method per eligible template, verified even when never instantiated; an opaque `T` as an empty Viper domain (a tagged lint rule); VeriFast in Docker and the recorded outcomes of the six originals |
 | **M5d Integral `T`** | the limits as ghost formal arguments with VeriFast's linear constraints as `requires` (no axiom, no assume); every symbolic operation checked as signed with symbolic bounds |
 | **M5e Instances, call sites, fallback** | callers call each instance's method; one Silicon run holds the generic method and the instances; the driver decides per template and reports fallbacks as notes |

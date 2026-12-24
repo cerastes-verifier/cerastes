@@ -404,3 +404,219 @@ does not know (`eccp: unknown option`).  A driver user could not reach the optio
 time on the generated code, so a listing of events appears twice; the tests that read one listing require
 `DO_IL_LOWERING`.
 **Tests.** The `GH-pp-events*` and `GH-pp-separate*` tests (all fail in the harness without the change).
+
+## Session 3 (Parts O and C, three small commits; base `707518db46`, upstream `6c9d69db9f` merged)
+
+### 5.n O `bba3d6ac3a`, `4f7c76c78c`, `61be6747a7`, `26e955d4da`: a set of functions with a spec-only one
+
+**What.** Outside spec-only code and the arguments of registered attributes:
+- a call of a set that has a spec-only function and functions of the program must select a function of the program;
+  every other outcome (none viable, an ambiguity, a spec-only function selected, a deleted one too) is
+  `spec_only_name_in_code` at the name, a hard error also in SFINAE and a requires-expression (`bba3d6ac3a`);
+- the name of such a set can only be the callee of a call ("(" follows it) or have an explicit template argument
+  list; every other use is the error, also when the name is scanned again for an instantiation (`4f7c76c78c`);
+- the `cleanup` attribute cannot name a set that holds a spec-only function (`61be6747a7`);
+- in a template definition, a set with one function of the program is bound as that function (`26e955d4da`).
+
+**Why.** The program that another compiler builds has no spec-only declarations, and must mean the same.  A function
+of the program that resolution selects from a set is the one it selects from the set without the spec-only
+functions, but every other outcome can differ: an ambiguity or a deleted function makes a requires-expression false;
+a second match makes a template parameter non-deduced or gives a target type two candidates (`apply(h)`); the
+`cleanup` attribute dropped a set with a warning, so that the cleanup the other program runs did not run; and a set
+where the other program has a single function shows, in a rescan, functions that are declared later.
+
+**Interface.** None (no option, no macro, no IL change).  The diagnostic is the existing
+`spec_only_name_in_code`.
+
+**Limits** (all errors, never another meaning): a call for which no function of the set is viable, spec-only or
+not, in a requires-expression or SFINAE (`static_assert(!C<Z>)` compiles without the spec-only code); a
+parenthesized callee `(f)(x)`, and `(&f)(x)`; a template defined before a spec-only function is declared, whose
+instantiation uses the name of the set as a value.
+
+**Accepted on purpose.** An `alias` attribute that names a spec-only function (the program without the spec-only code does not
+link). For a using-declaration of spec-only names alone see O2.
+
+**Found on the way, not fixed (upstream behaviour, no spec-only code needed).** A dependent call that is scanned
+again for an instantiation (a requires-expression) sees functions of an overload set that are declared after the
+template:
+```c++
+constexpr int h(long *) { return 1; }
+constexpr int h(int *) { return 1; }
+template <class T> constexpr bool r(T t) { return requires { h(t); }; }
+constexpr int h(double) { return 2; }
+static_assert(!r(1.0));   // fails; clang and g++ accept
+```
+
+**Implementation.** `overload.c` (`select_overloaded_function`), `expr.c` (`scan_identifier`), `attribute.c`
+(`spec_only_function_in_symbol`, `apply_cleanup_attr`), `ext_intf.rst`,
+four pending-change notes.
+
+**Tests.** `GH-spec-only-mixed-call` (C++20) and `-ok`; `-mixed-value`, `-mixed-value-ok`, `-mixed-value-c`,
+`-mixed-value-ok-c`, `-mixed-value-gnu`; `GH-spec-only-cleanup-set` and `-ok`;
+`GH-spec-only-mixed-template-ok`.
+
+### 5.n O2 `9b9b68ac0e`, `0905e6a90d`, `0cb1edf820`, `c6f1b39f28`, `c2a98463af`, `3974e59437`, `6cf63d29dd`: the fixes after the audit of O
+
+**What.**
+- A member of a set that normal lookup does not see (a friend found by argument-dependent lookup only; where template
+  bodies are scanned late, a function declared after the template) is no function of the program in a set with a
+  spec-only function: such a set is refused at the name as an all spec-only one is (`9b9b68ac0e`).
+- A selected, not deleted spec-only function is refused where its use is (the node check of `il.c`), and early, at
+  overload resolution, only where errors are suppressed (SFINAE): the output of a use with errors issued is as for any
+  other use of a spec-only function (`0905e6a90d`).
+- A block of spec-only code cannot declare a function or an `extern` variable (`0cb1edf820`): it declares a real
+  entity, and `alignas`, `weak` or other attributes on it change the declaration that follows in code.
+- A using-declaration that names only spec-only entities of a namespace (or the global scope) that has a
+  using-directive is the error (`c2a98463af`): without the spec-only code the lookup goes on to the nominated
+  namespaces and can name another function there.
+- Text: two differences that are not seen (below), and what a template binding does in a function body
+  (`c6f1b39f28`); re-wrapping (`3974e59437`).
+
+**Why.** Each of the first, third and fourth was a program that compiled both ways and meant something else, with no
+diagnostic.
+
+**Interface.** None (no option, no macro, no IL change).  New in attribute.h:
+`declaration_is_in_spec_only_code_block`; in overload.h: `function_is_visible_to_normal_lookup`.  No new diagnostic.
+
+**Limits.**
+- Not seen (silent): a spec-only function that hides a class template from the lexer's lookup before `<` after a
+  dependent member name; spec-only code that instantiates a class template that defines a friend.
+- Not refused: a function declared in a lambda in the argument of a registered attribute of a template; the implicit
+  declaration of a function by a call of an undeclared one in spec-only code (C).
+- Errors that the program without the spec-only code does not have: a call for which no function of the set is viable
+  in a requires-expression or SFINAE, library concepts that find the set by argument-dependent lookup included; a
+  ghost that declares the signature of a friend of the same scope (it cannot redeclare it).
+
+**Tests.** `GH-spec-only-mixed-friend` (6 cases) and `-ok` (3), `GH-spec-only-block-extern` (8), `-c` (3) and `-ok`,
+`GH-spec-only-using-name` (10, rewritten) and `-ok` (2); `GH-spec-only-inst` case 7 again gives its recording.
+
+### 5.n O3 `e6375a92d3`, `6c03b9c99f`, `1f56c0e508`, `db189714a1`: the fixes after the re-read
+
+**Using-declarations and hidden friends.** A using-declaration makes a friend that only argument-dependent lookup finds
+visible to normal lookup. With a class of the same name in the namespace, a set of a spec-only function and such a friend
+was a mixed set in the scope with the using-declaration: a call selected the friend where the program without the
+spec-only code has no function there (another value, no diagnostic; in a requires-expression a silent true or false).
+The using-declaration of a set that has a spec-only function now names no hidden friend. Sets without a spec-only
+function are unchanged.
+Limit: the front end's own using-declaration of {friend, function} without any spec-only code makes the friend callable
+by normal lookup (EDG selects the friend, GCC and Clang the function: `internal/edg_bugs/0034`, upstream's own). Where such a set also has a spec-only function, the result is now GCC's and Clang's.
+
+**Friends in a class of spec-only code.** A friend function declaration in a local class of a block of spec-only code
+(qualified, or unqualified after a using-declaration, or of a static member) declares a function of the program; its
+attributes (`weak`) changed the code that follows. It is the error of a block-scope function declaration. Not refused in
+the argument of an attribute of a template, as block-scope function declarations there.
+
+**Generic lambdas.** The body of a generic lambda is scanned in a template scope, where the checks of spec-only code are
+off, so it could declare `extern` variables or functions (alignment changed, silently). A generic lambda in spec-only
+code proper is now the error that the code must be a declaration of variables, an expression or a function definition.
+One in the argument of an attribute of code that is not spec-only stays accepted.
+
+**Not refused** (also in `ext_intf.rst`): see its list; the program that embeds the front end must refuse the first three.
+
+**Tests.** `GH-spec-only-using-friend` (8, fail on the parent except one) and `-ok` (5, four fail on the parent);
+`GH-spec-only-friend` (5) and `-ok`; `GH-spec-only-generic-lambda` (6) and `-ok`. Notes `gh-spec-only-27` to `-29`.
+
+### 5.n N `1fb8e95a7b`: the front end's own attributes raise no attribute event
+
+**What.** `record_unregistered_attribute_event` records nothing while the front end scans its own text
+(`scanning_generated_code`).
+**Why.** A builtin function's type string holds `__attribute((noreturn))` and is scanned at the first use of the
+function, at that use's position: a program that declared `_Exit` or called `__builtin_trap` got an event for an
+attribute it does not hold.
+**Interface.** No change: `ext_intf.rst` already says that the attributes the front end makes raise none.
+**Limits.** None known: the three places that set the flag scan buffers the front end made.
+**Tests.** `GH-pp-events-attributes-own-text(-c)`.
+
+### 5.n C `ffe55e1e63`: spec-only code cannot declare a name that a declaration out of sight holds (C)
+
+**What.** The spec-only declaration is the error "... was declared before: spec-only code cannot redeclare it" when an
+external name of the identifier existed already.
+**Why.** Where an undeclared call is only a warning, it declares a real function in its block; a spec-only function of
+the name declared later became a second function, and the earlier calls named the real one.  Emulating gcc before 3.4,
+a block declaration of an incompatible type did the same, for functions and variables.
+**Interface.** No new diagnostic, no IL change (one bit in `a_decl_parse_state`).
+**Limits.** C only (C++ has no implicit declaration and finds these by redeclaration).  A block `extern` inside the
+body of a spec-only function still declares a real external name (seen by no real code).
+**Tests.** `GH-spec-only-implicit-decl(-ok, -old-gcc)-c`.
+
+### 5.n B `97334f0491`: spec-only code cannot declare a structured binding
+
+**What.** A structured binding at file or namespace scope is the "spec-only code must be a declaration of variables..."
+error, as it was in a block.
+**Why.** Only the variable that holds the binding was marked; real code could name the bindings, and in a namespace a
+binding hid an outer real variable of the same name.
+**Interface.** No new diagnostic, no IL change.
+**Tests.** `GH-spec-only-struct-binding(-ok)`.
+
+### 5.n I6 `268d528b50`: `pp_value_wraps` where `an_integer_value` is 64 bits wide
+
+Without 128-bit integers a signed left shift into the sign bit (`#if (1 << 63) < 0`) lost no bit and was not reported. A negative result of a signed left shift of a value that is not
+negative is reported now. Proved on a 64-bit-only build and the normal one: 18,528 expressions against Python integers, none missed, none reported without a wrap.
+
+### To do before upstreaming: the fork's tests outside `edg_x86_64` (measured on 2026-12-24 at `c0ad499c44`)
+
+`changes/GH` of the fork's tests was run in upstream's other configurations: the 32-bit pair and `macos_like`, `windows_like`,
+`variants`, `legacy` (each with `_cp`). No expectation or recording was made. One defect of the fork showed and is fixed
+(268d528b50): `pp_value_wraps` was not reported for a signed left shift into the sign bit (`#if (1 << 63) < 0`,
+`(3 << 62) < 0`) where `an_integer_value` is no wider than `intmax_t` (the i686 build, which has no `__int128`); the table
+below is from before the fix. Still to do:
+
+- outputs that differ by configuration (IL sizes and listings, diagnostics worded by type): `edg_<config>.*` recordings;
+- tests that assume a size or a feature (`long` of 8 bytes, `size_t` = `unsigned long`, `__int128` in `#if`: the remaining
+  lines of `GH-pp-wrap-c` and `GH-pp-wrap-ok`; GNU vector types; function multiversioning): `//require:` lines;
+- `legacy` has Sun mode on by default, where template definitions are not scanned, so the cases that expect an error in an
+  uninstantiated or partly instantiated template accept: `--no_sun` or a requirement;
+- under `variants_cp` and `legacy_cp` the generated C++ is refused by the second front-end pass (five cases of
+  `GH-generic-lambda-substitution`; in `variants_cp` also the preprocessing-event tests, for the next item but one);
+- **an internal error in `legacy`** (`lower_name.c`, `mangled_encoding_for_function_type`) for a ghost statement that calls a
+  `constexpr` spec-only function (`GH-spec-only-constexpr-ok` 2): the same code without `ghost`, an unused `constexpr`
+  spec-only function and a called one that is not `constexpr` compile. The macro of the configuration was not bisected;
+- **an upstream defect, to be filed on its own** (reproduced on unmodified upstream 6c9d69db9f built with
+  `RECORD_MACROS_IN_IL=1`): the text of a macro record whose replacement list ends in `__VA_OPT__(...)` lacks the last `)`.
+  `cpfe-cp` writes `#define VA(...) 0 __VA_OPT__(+ __COUNTER__)` as `#define VA(__VA_ARGS__...) 0 __VA_OPT__(+ __COUNTER__`,
+  and compiling the generated file is the error "missing closing parenthesis for __VA_OPT__".
+
+| configuration | new mismatches | output only | IL-listing regex | diagnostics differ, still refused | the shift defect | `fn` accepted | `fp` refused | crash |
+|---|---|---|---|---|---|---|---|---|
+| `edg_x86_32` | 41 | 18 | 1 | 6 | 8 | 0 | 8 | 0 |
+| `edg_x86_32_cp` | 25 | 3 | 0 | 6 | 8 | 0 | 8 | 0 |
+| `edg_macos_like` | 17 | 15 | 0 | 1 | 0 | 0 | 1 | 0 |
+| `edg_macos_like_cp` | 2 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| `edg_windows_like` | 18 | 14 | 2 | 1 | 0 | 0 | 1 | 0 |
+| `edg_windows_like_cp` | 2 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| `edg_variants` | 16 | 14 | 2 | 0 | 0 | 0 | 0 | 0 |
+| `edg_variants_cp` | 15 | 0 | 0 | 0 | 0 | 0 | 15 | 0 |
+| `edg_legacy` | 40 | 19 | 2 | 2 | 0 | 16 | 0 | 1 |
+| `edg_legacy_cp` | 26 | 4 | 0 | 2 | 0 | 15 | 5 | 0 |
+
+No `REQUIREMENTS NOT MET` line is missing in any `_cp` configuration (they are inherited from `edg_x86_64_cp`).
+
+The tests added for the structured-binding, implicit-declaration, own-text and overload-set rules (17 files, 76 cases,
+at `26e955d4da`, with their recordings) were measured again in the five other configuration pairs, on an x86-64
+workstation in the pinned `dev-env` image: all 76 pass in `edg_x86_32`, `edg_macos_like`, `edg_windows_like` and
+`edg_variants` (each with `_cp`). In `edg_legacy` and `_cp` 66 pass and 10 do not, none of them a missing refusal:
+- four are an internal error (`missing default rescan info`, `exprutil.c`, `get_expr_rescan_info`) in Sun mode, which
+  unmodified upstream has with `--sun` (and with `--microsoft`) on a requires-expression in a function template that
+  calls an ordinary function (the same programs without spec-only code);
+- the other six are Sun mode's missing scan of template definitions: the set is not bound as its one program function,
+  so a call is refused that is otherwise accepted, or a second diagnostic follows the expected one.
+In the 32-bit configurations the signed shift into the sign bit is now reported (`GH-pp-wrap`, all cases; line 68 of
+`GH-pp-wrap-c`).
+
+To fix before upstreaming: a `//match_regex:` (or `//require:`) line after a test's description comment is not read by
+EDG's harness, so under `edgy` only the recording checks these (11 lines in 8 files of `tests/tests/changes`, not touched):
+`GH-pp-events-attributes.sft.cpp`, `GH-pp-events-attributes-c.sft.c`, `GH-pp-events-attributes-ms.sft.cpp`,
+`GH-pp-events-attributes-ok.sft.cpp`, `GH-pp-events-attributes-scan.sft.cpp`, `GH-spec-only-alone.sft.cpp`,
+`GH-spec-only-alone-c.sft.c`, `GH-spec-only-alone-ms.sft.cpp`.
+
+After the fixes to the set rules (a friend or block-scope member that normal lookup does not see; no function or extern
+declaration in a block of spec-only code; a using-declaration that names only spec-only entities), at `3518413b56`: their
+7 test files (33 cases) pass in all five other configuration pairs, `edg_legacy` included. The fork also builds with
+`MICROSOFT_EXTENSIONS_ALLOWED`, `CPPCLI_ENABLING_POSSIBLE`, `CPPCX_ENABLING_POSSIBLE` and `READ_CPPCLI_PORTABLE_ASSEMBLIES`
+all 0 (no preset has that; 0 warnings).
+
+After the last fixes (hidden friends of a using-declaration, friends of a local class, generic lambdas), at `9a224d16f2`: of
+the 7 new test files (26 cases), all pass in the other configuration pairs except in `edg_legacy` and `_cp`, where
+`GH-spec-only-using-friend-ok` 3 is refused and `GH-spec-only-using-friend` 2 and 3 gain a "detected during instantiation"
+line, because Sun mode does not scan template definitions (a `requires`-expression in a function template body is then no
+substitution failure, with or without spec-only code); with `--parse_templates` they behave as elsewhere.

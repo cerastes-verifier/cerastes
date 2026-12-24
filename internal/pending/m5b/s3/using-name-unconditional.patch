@@ -1,0 +1,232 @@
+From 060146232f7ebe4f4ab68d4dcaaf329419c4fa1f Mon Sep 17 00:00:00 2001
+From: Matt Borland <matt@mattborland.com>
+Date: Wed, 23 Dec 2026 23:47:10 -0500
+Subject: [PATCH] A using-declaration that names only spec-only entities is an
+ error. [GH #?]
+
+---
+ doc/source/ext_intf.rst                       |  9 ++-
+ src/decls.c                                   | 48 ++++++++++++++++
+ .../gh-spec-only-23-using-name.txt            | 14 +++++
+ .../GH-spec-only-using-name-ok.sft.cpp        | 38 +++++++++++++
+ .../changes/GH-spec-only-using-name.sft.cpp   | 55 +++++++++++++++++++
+ 5 files changed, 161 insertions(+), 3 deletions(-)
+ create mode 100644 src/pending_changes/gh-spec-only-23-using-name.txt
+ create mode 100644 tests/tests/changes/GH-spec-only-using-name-ok.sft.cpp
+ create mode 100644 tests/tests/changes/GH-spec-only-using-name.sft.cpp
+
+diff --git a/doc/source/ext_intf.rst b/doc/source/ext_intf.rst
+index 7b13a88ac0..6ed32171b5 100644
+--- a/doc/source/ext_intf.rst
++++ b/doc/source/ext_intf.rst
+@@ -5585,10 +5585,13 @@ resolves to a spec-only function, a call found by argument-dependent lookup or
+ through a using-declaration, and the body of a function template when it is
+ instantiated): the error is where the front end builds the expression that
+ names the entity (the primary expression, and the six routines of ``il.c`` that
+-build the node of a variable or a function), and a name that is found and not
+-used builds none (a using-declaration alone).  A declaration in code of an
++build the node of a variable or a function).  A declaration in code of an
+ entity that is spec-only (``extern int g;`` after the ghost ``int g``, a second
+-declaration of a lemma) is an error too.
++declaration of a lemma) is an error too, and so is a using-declaration that
++names only spec-only entities, though nothing uses the name: the program without
++the spec-only code has no such member.  (A using-declaration of a set that has a
++function of the program, or of a name that a class of the namespace has too, is
++not an error: the uses of the name are checked.)
+ 
+ A set of overloaded functions that name lookup finds, all of them spec-only, is
+ refused outside spec-only code at the name, as a single spec-only function is:
+diff --git a/src/decls.c b/src/decls.c
+index 27a9879e9b..b1c88755e8 100644
+--- a/src/decls.c
++++ b/src/decls.c
+@@ -17145,6 +17145,53 @@ and attach them to the udp IL entity (which may be NULL).
+ }  /* scan_and_attach_using_declaration_attributes */
+ 
+ 
++static void check_using_not_spec_only(a_symbol_ptr     sym,
++                                      a_namespace_ptr  nsp)
++/*
++A using-declaration that is not spec-only code names sym, which the lookup found
++in the namespace nsp (the global scope if NULL).  If everything that it names is
++spec-only (a variable, a function, or a set of functions), the program without
++the spec-only code has no such member and the using-declaration does not compile:
++it is the error that the name can only be used in spec-only code.  (A set that
++has a function of the program is not an error: the uses of the name are
++checked.  A tag of the same name is still there without the spec-only code.)
++*/
++{
++  a_symbol_ptr      ghost = NULL, fund_sym = fundamental_symbol_of(sym);
++  a_symbol_locator  locator;
++
++  if (in_spec_only_code()) {
++    /* Spec-only code cannot have a using-declaration. */
++  } else if (symbol_is(fund_sym, sk_variable)) {
++    if (variable_is_spec_only(fund_sym->variant.variable.ptr)) {
++      ghost = fund_sym;
++    }  /* if */
++  } else {
++    a_boolean  others;
++    ghost = spec_only_function_in_symbol(sym, &others);
++    if (others) ghost = NULL;
++  }  /* if */
++  if (ghost != NULL) {
++    a_symbol_ptr  tag_sym;
++    locator = locator_for_curr_id;
++    clear_specific_symbol(locator);
++    if (nsp == NULL) {
++      tag_sym = file_scope_id_lookup(il_header.primary_scope, &locator,
++                                     IDL_MUST_BE_TAG |
++                                       IDL_DIRECT_NAMESPACE_MEMBERS_ONLY);
++    } else {
++      tag_sym = namespace_qualified_id_lookup(
++                          &locator, nsp,
++                          IDL_MUST_BE_TAG | IDL_DIRECT_NAMESPACE_MEMBERS_ONLY);
++    }  /* if */
++    if (tag_sym == NULL || !is_tag_symbol(tag_sym)) {
++      pos_sy_error(ec_spec_only_name_in_code,
++                   &locator_for_curr_id.source_position, ghost);
++    }  /* if */
++  }  /* if */
++}  /* check_using_not_spec_only */
++
++
+ static void nonmember_using_declaration(a_decl_parse_state  *dps,
+                                         a_boolean           has_postfix_attr)
+ /*
+@@ -17329,6 +17376,7 @@ there are attributes in that position.
+         a_type_ptr       class_type;
+         nsp = qualifier_namespace_ptr(locator_for_curr_id);
+         class_type = qualifier_class_type(locator_for_curr_id);
++        check_using_not_spec_only(sym, nsp);
+         if (nsp != NULL &&
+             ssep->il_scope != NULL &&
+             ssep->il_scope->kind == (a_scope_kind)sck_namespace &&
+diff --git a/src/pending_changes/gh-spec-only-23-using-name.txt b/src/pending_changes/gh-spec-only-23-using-name.txt
+new file mode 100644
+index 0000000000..9aad6b3d77
+--- /dev/null
++++ b/src/pending_changes/gh-spec-only-23-using-name.txt
+@@ -0,0 +1,14 @@
++[GH #?]
++A using-declaration cannot name spec-only entities alone
++
++A using-declaration builds no expression, so that one that named only spec-only
++entities was accepted, though the program without the spec-only code has no such
++member and does not compile:
++
++  namespace N { [[edg::r_ghost(void g(int) { })]]; }
++  using N::g;                 // Was accepted.
++
++It is now the error that the name can only be used in spec-only code.  A
++using-declaration of a set that also has a function of the program is not an
++error (the uses of the name are checked), and neither is one of a name that a
++class of the namespace has too.
+diff --git a/tests/tests/changes/GH-spec-only-using-name-ok.sft.cpp b/tests/tests/changes/GH-spec-only-using-name-ok.sft.cpp
+new file mode 100644
+index 0000000000..91875cb8f4
+--- /dev/null
++++ b/tests/tests/changes/GH-spec-only-using-name-ok.sft.cpp
+@@ -0,0 +1,38 @@
++//type:fp
++//options_all:--c++20 --instantiate=used
++//remark:[GH #?] Using-declarations of names that the program has without the spec-only code
++//require:INCLUDE_EDG_TEST_ATTRIBUTES 1
++//cases:2
++//match_regex:\A(?![\s\S]*error)
++// 12/24/26  [GH #?]
++//
++// What stays accepted: a set that has a function of the program (its uses are checked), and a name whose class is
++// still there without the spec-only code.
++
++struct Tag { };
++
++#if TEST_NUMBER == 1
++// A mixed set, in a namespace and in a block.
++namespace N {
++  constexpr int h(long) { return 1; }
++  [[edg::r_ghost(void h(Tag t) { })]];
++}
++namespace M {
++  using N::h;
++  static_assert(h(1L) == 1);
++}
++constexpr int f() {
++  using N::h;
++  return h(1L);
++}
++static_assert(f() == 1);
++[[edg::r_ghost(void user() { M::h(Tag()); })]];
++#elif TEST_NUMBER == 2
++// A class and a spec-only function of the same name.
++namespace N {
++  struct g { int v; };
++  [[edg::r_ghost(void g(Tag t) { })]];
++}
++using N::g;
++struct g x = { 1 };
++#endif
+diff --git a/tests/tests/changes/GH-spec-only-using-name.sft.cpp b/tests/tests/changes/GH-spec-only-using-name.sft.cpp
+new file mode 100644
+index 0000000000..1bc613f224
+--- /dev/null
++++ b/tests/tests/changes/GH-spec-only-using-name.sft.cpp
+@@ -0,0 +1,55 @@
++//type:fn
++//options_all:--c++20 --instantiate=used
++//remark:[GH #?] A using-declaration cannot name spec-only entities alone
++//require:INCLUDE_EDG_TEST_ATTRIBUTES 1
++//cases:7
++//match_regex:line 20: error:\s+variable\s+"(N::)?gv"\s+is\s+spec\-only:\s+its\s+name\s+can\s+only\s+be\s+used\s+in\s+spec\-only\s+code|line 24: error:\s+function\s+"(N::)?g(\(.*\))?"\s+is\s+spec\-only:\s+its\s+name\s+can\s+only\s+be\s+used\s+in\s+spec\-only\s+code|line 32: error:\s+function\s+"(N::)?g(\(.*\))?"\s+is\s+spec\-only:\s+its\s+name\s+can\s+only\s+be\s+used\s+in\s+spec\-only\s+code|line 38: error:\s+function\s+"(N::)?g(\(.*\))?"\s+is\s+spec\-only:\s+its\s+name\s+can\s+only\s+be\s+used\s+in\s+spec\-only\s+code|line 43: error:\s+function\s+"(N::)?g(\(.*\))?"\s+is\s+spec\-only:\s+its\s+name\s+can\s+only\s+be\s+used\s+in\s+spec\-only\s+code|line 48: error:\s+function\s+"(K::)?g(\(.*\))?"\s+is\s+spec\-only:\s+its\s+name\s+can\s+only\s+be\s+used\s+in\s+spec\-only\s+code|line 53: error:\s+function\s+"g(\(.*\))?"\s+is\s+spec\-only:\s+its\s+name\s+can\s+only\s+be\s+used\s+in\s+spec\-only\s+code
++//match_regex:^1 error detected in the compilation
++// 12/24/26  [GH #?]
++//
++// A using-declaration that names only spec-only entities declares nothing in the program without the spec-only code,
++// and does not compile there: it is the error that the name can only be used in spec-only code, though nothing uses
++// the name.
++
++struct Tag { };
++struct Tag2 { };
++
++#if TEST_NUMBER == 1
++// A variable, at file scope.
++namespace N { [[edg::r_ghost(int gv = 0)]]; }
++using N::gv; //!re variable\s+"(N::)?gv"\s+is\s+spec\-only:\s+its\s+name\s+can\s+only\s+be\s+used\s+in\s+spec\-only\s+code
++#elif TEST_NUMBER == 2
++// A function, at file scope.
++namespace N { [[edg::r_ghost(void g(int t) { })]]; }
++using N::g; //!re function\s+"(N::)?g(\(.*\))?"\s+is\s+spec\-only:\s+its\s+name\s+can\s+only\s+be\s+used\s+in\s+spec\-only\s+code
++#elif TEST_NUMBER == 3
++// A set, in a namespace.
++namespace N {
++  [[edg::r_ghost(void g(Tag t) { })]];
++  [[edg::r_ghost(void g(Tag2 t) { })]];
++}
++namespace M {
++  using N::g; //!re function\s+"(N::)?g(\(.*\))?"\s+is\s+spec\-only:\s+its\s+name\s+can\s+only\s+be\s+used\s+in\s+spec\-only\s+code
++}
++#elif TEST_NUMBER == 4
++// In a block.
++namespace N { [[edg::r_ghost(void g(int t) { })]]; }
++void f() {
++  using N::g; //!re function\s+"(N::)?g(\(.*\))?"\s+is\s+spec\-only:\s+its\s+name\s+can\s+only\s+be\s+used\s+in\s+spec\-only\s+code
++}
++#elif TEST_NUMBER == 5
++// The second name of a list.
++namespace N { void h(int) { } [[edg::r_ghost(void g(int t) { })]]; }
++using N::h, N::g; //!re function\s+"(N::)?g(\(.*\))?"\s+is\s+spec\-only:\s+its\s+name\s+can\s+only\s+be\s+used\s+in\s+spec\-only\s+code
++#elif TEST_NUMBER == 6
++// Through a using-directive of the named namespace.
++namespace K { [[edg::r_ghost(void g(int t) { })]]; }
++namespace N { using namespace K; }
++using N::g; //!re function\s+"(K::)?g(\(.*\))?"\s+is\s+spec\-only:\s+its\s+name\s+can\s+only\s+be\s+used\s+in\s+spec\-only\s+code
++#elif TEST_NUMBER == 7
++// The global scope.
++[[edg::r_ghost(void g(int t) { })]];
++namespace M {
++  using ::g; //!re function\s+"g(\(.*\))?"\s+is\s+spec\-only:\s+its\s+name\s+can\s+only\s+be\s+used\s+in\s+spec\-only\s+code
++}
++#endif
+-- 
+2.53.0
+
