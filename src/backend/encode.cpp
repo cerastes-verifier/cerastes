@@ -27307,9 +27307,11 @@ private:
         return true;
     }
 
-    // The signature of the function type `f` (record 0076 item 1: what a function's signature takes, without a function pointer): true with its result and parameters,
-    // else false with the refusal in `*refused`.
-    bool fn_routine_signature(a_type_ptr f, VType* result, std::vector<VType>* signature, VType* refused)
+    // The signature of the function type `f` (record 0076 items 1 and 21: what a function's signature takes, without a function pointer; a table of them as a
+    // parameter, `K2 **` or `K2 *const *`, is read as item 10 reads a function's): true with its result and parameters, else false with the refusal in `*refused`.
+    // `at`: the position of the declaration that reaches `f`, where a type that only a table parameter names is made.
+    bool fn_routine_signature(a_type_ptr f, const a_source_position& at, VType* result, std::vector<VType>* signature,
+                              VType* refused)
     {
         VType& r {*refused};
         r = VType();
@@ -27420,7 +27422,11 @@ private:
             {
                 return false;
             }
-            VType pt {signature_vtype(p->type, false, p->qualifiers, true)};
+            // one pointer above the pointer to a function, `K2 **` (also `K2 *t[]` and `K2 *const *`: record 0076 items 10 and 21), read as this parameter spells it;
+            // more are refused by the reader of every other parameter
+            VType pt {il_fn_depth(p->type) == 1
+                          ? fn_type_of(p->declared_type != nullptr ? p->declared_type : p->type, true, at, true)
+                          : signature_vtype(p->type, false, p->qualifiers, true)};
             if (!pt.ok || pt.t.is_void())
             {
                 if (pt.ok)
@@ -27452,7 +27458,7 @@ private:
         VType ret;
         std::vector<VType> params;
         VType refused;
-        if (!fn_routine_signature(f, &ret, &params, &refused))
+        if (!fn_routine_signature(f, at, &ret, &params, &refused))
         {
             return refused;
         }
@@ -27728,7 +27734,7 @@ private:
             VType ret;
             std::vector<VType> params;
             VType refused;
-            if (!fn_routine_signature(f, &ret, &params, &refused))
+            if (!fn_routine_signature(f, p, &ret, &params, &refused))
             {
                 reject_type(refused, p);
                 continue;

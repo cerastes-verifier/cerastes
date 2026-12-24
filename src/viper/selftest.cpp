@@ -1631,6 +1631,7 @@ void define_quantifier_loops();
 #include "selftest_cases85.inc"
 #include "selftest_cases86.inc"
 #include "selftest_cases90.inc"
+#include "selftest_cases91.inc"
 
 namespace {
 
@@ -2140,6 +2141,7 @@ int main(int argc, char** argv)
     define_place_instance_cases();
     define_local_instance_cases();
     define_s12_cases();
+    define_fnptr_table_param_cases();
     int bad {0};
     for (const Case& c : lowering_cases())
     {

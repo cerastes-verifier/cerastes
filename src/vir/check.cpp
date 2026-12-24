@@ -1399,6 +1399,18 @@ private:
         return nullptr;
     }
 
+    // Record 0076 item 21: whether `t` is `K2 **`, K2 a function type of this program other than `k`: the one shape through which a parameter of a function type may
+    // lead to a pointer to a function (`K2 *const *` is the same VIR type, which carries no qualifier)
+    bool table_parameter(const Type& t, const FnType& k) const
+    {
+        if (!t.is_ptr() || t.pointee == nullptr || !fn_int(*t.pointee))
+        {
+            return false;
+        }
+        const FnType* element {type_of(t.pointee->int_type)};
+        return element != nullptr && element != &k;
+    }
+
     void types()
     {
         int next {1};
@@ -1413,7 +1425,7 @@ private:
             bool higher {holds_fn(k.ret)};
             for (const Param& p : k.params)
             {
-                higher = higher || holds_fn(p.type);
+                higher = higher || (holds_fn(p.type) && !table_parameter(p.type, k));
             }
             if (higher)
             {
