@@ -123,7 +123,18 @@ class DefaultsTests(Case):
         check = (ROOT / "scripts" / "check.sh").read_text(encoding="utf-8")
         for line in ("python3 scripts/lint_viper.py\n", "python3 scripts/lint_viper.py build/vir-selftest/*.vpr\n"):
             self.assertIn(line, check)
-        self.assertIn("python3 scripts/test_viper_tokens.py\n", check)
+        # this suite runs in the harness self-test stage: check.sh runs the self-tests' runner (decision 0016 item 16), and
+        # the runner's table holds it
+        import run_selftests as rs
+
+        def runs_this_suite(text: str, suites: tuple) -> bool:
+            return bool(re.search(r"(?m)^ *python3 scripts/run_selftests\.py$", text)) and "test_viper_tokens" in suites
+
+        self.assertTrue(runs_this_suite(check, rs.SUITES))
+        line = "  python3 scripts/run_selftests.py\n"
+        self.assertFalse(runs_this_suite(check.replace(line, ""), rs.SUITES))
+        self.assertFalse(runs_this_suite(check.replace(line, "# " + line), rs.SUITES))
+        self.assertFalse(runs_this_suite(check, tuple(s for s in rs.SUITES if s != "test_viper_tokens")))
         # there is no command-line switch for the check to be run with off
         self.assertNotIn("token", lv.main.__doc__ or "")
         out = subprocess.run([sys.executable, str(ROOT / "scripts" / "lint_viper.py"), "--help"], capture_output=True, text=True)

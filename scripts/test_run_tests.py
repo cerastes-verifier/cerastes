@@ -48,6 +48,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_doc_examples as cde  # noqa: E402
 import ci_profile  # noqa: E402
 import rejections as rj  # noqa: E402
+import run_selftests  # noqa: E402
 import run_tests as rt  # noqa: E402
 import viper_mutate as vm  # noqa: E402
 
@@ -4415,16 +4416,12 @@ def check_sh_problems(text):
     vlibc_contracts = index(r'^\s*python3 scripts/vlibc_contracts\.py check --include-dir '
                             r'"\$\{vlibc_dir#\* \}/include/vlibc" --list tests/vlibc/trusted_contracts\.txt\s*$',
                             "the trusted-contract check")
-    vlibc_test = index(r"^\s*python3 scripts/test_vlibc_contracts\.py\s*$",
-                       "the trusted-contract script self-test")
     vlibc_describe = index(r"^\s*python3 scripts/vlibc_tree\.py describe\s*$", "the vlibc tree report")
     if None not in (edg, vlibc_tree, boot) and not edg < vlibc_tree < boot:
         problems.append("order must be: the EDG tree guard, the vlibc tree guard, the build")
     if None not in (vlibc_resolve, vlibc_contracts, tests) and not vlibc_resolve < vlibc_contracts < tests:
         problems.append("the trusted-contract check must run after the resolution of the vlibc tree and "
                         "before the tests")
-    if None not in (vlibc_test, tests) and not vlibc_test < tests:
-        problems.append("the trusted-contract script self-test must run before the tests")
     if None not in (tests, vlibc_describe, green) and not tests < vlibc_describe < green:
         problems.append("the vlibc tree report must run after the tests and before the final green line")
     # decision 0016 item 14: the tier
@@ -4465,27 +4462,24 @@ def check_sh_problems(text):
     # M3: the self-test of the walker oracle runs with the harness self-test (the
     # end-to-end classes must fail, not skip: CERASTES_REQUIRE_E2E), and the
     # oracle itself checks every walker golden after the tests ran
-    selftest = index(r"^\s*python3 scripts/test_run_tests\.py\s*$", "the harness self-test")
-    oracle_test = index(r"^\s*python3 scripts/test_walker_oracle\.py\s*$",
-                        "the walker oracle self-test")
+    # decision 0016 item 16: one line runs every suite (scripts/run_selftests.py holds their table), directly after the
+    # export, and the two are the whole of their stage
+    selftest = index(r"^\s*python3 scripts/run_selftests\.py\s*$", "the harness self-tests")
     oracle = index(r"^\s*python3 scripts/walker_oracle\.py\s*$", "the walker oracle")
-    lint_test = index(r"^\s*python3 scripts/test_lint_viper\.py\s*$", "the Viper lint self-test")
     lint = index(r"^\s*python3 scripts/lint_viper\.py\s*$", "the Viper lint")
-    mutate_test = index(r"^\s*python3 scripts/test_mutate\.py\s*$", "the mutation script self-test")
     validate = index(r"^\s*python3 scripts/mutate\.py --validate\s*$", "the mutant validation")
     doc_lint = index(r"^\s*python3 scripts/check_doc_examples\.py\s*$", "the doc lint")
     export = index(r"^\s*export CERASTES_REQUIRE_E2E=1\s*$", "the end-to-end requirement")
-    if None not in (export, selftest, oracle_test) and not export < selftest < oracle_test:
-        problems.append("order must be: CERASTES_REQUIRE_E2E=1, the harness self-test, the "
-                        "walker oracle self-test")
-    if None not in (oracle_test, tests) and not oracle_test < tests:
-        problems.append("the walker oracle self-test must run before the tests")
-    if None not in (export, lint_test, tests) and not export < lint_test < tests:
-        problems.append("the Viper lint self-test must run after CERASTES_REQUIRE_E2E=1 and "
-                        "before the tests")
-    if None not in (export, mutate_test, tests) and not export < mutate_test < tests:
-        problems.append("the mutation script self-test must run after CERASTES_REQUIRE_E2E=1 and "
-                        "before the tests")
+    if sum(1 for l in lines if "run_selftests" in l) > 1:
+        problems.append("exactly one active line may run the self-tests")
+    stage = ['step "harness self-test"', "export CERASTES_REQUIRE_E2E=1", "python3 scripts/run_selftests.py",
+             'step "tests"']
+    guarded = [stage[0], 'if runs "harness self-test"; then', *stage[1:3], "fi", stage[3]]
+    if not any(body[i:i + len(form)] == form for form in (stage, guarded) for i in range(len(body))):
+        problems.append("the harness self-test stage must be CERASTES_REQUIRE_E2E=1 and the self-tests' runner, "
+                        "exactly as pinned, before the tests")
+    if None not in (export, selftest, tests) and not export < selftest < tests:
+        problems.append("the self-tests must run after CERASTES_REQUIRE_E2E=1 and before the tests")
     # the validation is a lint step: after the header check, before the build checks
     if None not in (boot, validate, selftest) and not boot < validate < selftest:
         problems.append("the mutant validation must run in the lint step: after the build and "
@@ -4627,11 +4621,7 @@ python3 scripts/vlibc_contracts.py check --include-dir "${vlibc_dir#* }/include/
 python3 scripts/mutate.py --validate
 step "harness self-test"
 export CERASTES_REQUIRE_E2E=1
-python3 scripts/test_run_tests.py
-python3 scripts/test_walker_oracle.py
-python3 scripts/test_lint_viper.py
-python3 scripts/test_mutate.py
-python3 scripts/test_vlibc_contracts.py
+python3 scripts/run_selftests.py
 step "tests"
 python3 scripts/run_tests.py --pr-base="$pr_base" ${long_flag:+"$long_flag"}
 step "viper lint"
@@ -4770,17 +4760,17 @@ jobs:
         resolve = 'vlibc_dir="$(python3 scripts/vlibc_tree.py resolve)"\n'
         contracts = ('python3 scripts/vlibc_contracts.py check --include-dir "${vlibc_dir#* }/include/vlibc" '
                      '--list tests/vlibc/trusted_contracts.txt\n')
-        test = "python3 scripts/test_vlibc_contracts.py\n"
+        test = "python3 scripts/run_selftests.py\n"  # the runner of every suite, the script's own self-test included
         describe = "python3 scripts/vlibc_tree.py describe\n"
         boot = "scripts/bootstrap.sh --build-only\n"
         edg = "python3 scripts/edg_tree.py check\n"
         tests = CHECK_SH_TESTS_RUN + "\n"
         mutations = {}
         for name, line in (("tree guard", tree), ("resolution", resolve), ("contract check", contracts),
-                           ("script self-test", test), ("report", describe)):
+                           ("self-tests", test), ("report", describe)):
             mutations[f"{name} removed"] = self.SH.replace(line, "")
             mutations[f"{name} commented out"] = self.SH.replace(line, "# " + line)
-        for name, line in (("tree guard", tree), ("contract check", contracts), ("script self-test", test),
+        for name, line in (("tree guard", tree), ("contract check", contracts), ("self-tests", test),
                            ("report", describe)):
             mutations[f"{name} || true"] = self.SH.replace(line, line[:-1] + " || true\n")
             mutations[f"{name} in the background"] = self.SH.replace(line, line[:-1] + " &\n")
@@ -4794,7 +4784,7 @@ jobs:
             "contract check without the subcommand": self.SH.replace("vlibc_contracts.py check", "vlibc_contracts.py list"),
             "contract check after the tests": self.SH.replace(contracts, "").replace(tests, tests + contracts),
             "contract check before its resolution": self.SH.replace(resolve, "").replace(contracts, contracts + resolve),
-            "script self-test after the tests": self.SH.replace(test, "").replace(tests, tests + test),
+            "self-tests after the tests": self.SH.replace(test, "").replace(tests, tests + test),
             "report before the tests": self.SH.replace(describe, "").replace(tests, describe + tests),
         })
         for what, text in mutations.items():
@@ -4846,22 +4836,28 @@ jobs:
                 self.assertNotEqual(text, self.SH, "mutation did not apply")
                 self.assertTrue(check_sh_problems(text), what)
 
+    def test_the_self_tests_runner_holds_every_suite(self):
+        # decision 0016 item 16: check.sh runs one line, so a suite can be dropped only in the runner's table, and the
+        # runner is red for each one dropped
+        scripts = REAL_ROOT / "scripts"
+        self.assertEqual(sorted(run_selftests.SUITES), sorted(p.stem for p in scripts.glob("test_*.py")))
+        for name in run_selftests.SUITES:
+            with self.subTest(dropped=name):
+                table = run_selftests.Table(scripts, tuple(s for s in run_selftests.SUITES if s != name))
+                self.assertIn(f"{name}.py is on disk and not in the table of suites",
+                              run_selftests.table_problems(table))
+
     def walker_oracle_mutations(self):
         """Ways to switch off the walker oracle or its self-test in check.sh."""
-        selftest = "python3 scripts/test_run_tests.py\n"
-        oracle_test = "python3 scripts/test_walker_oracle.py\n"
+        selftest = "python3 scripts/run_selftests.py\n"
         oracle = "python3 scripts/walker_oracle.py\n"
         export = "export CERASTES_REQUIRE_E2E=1\n"
         tests = CHECK_SH_TESTS_RUN + "\n"
         verify = "python3 scripts/edg_tree.py describe --verify-build\n"
         out = {}
-        lint_test = "python3 scripts/test_lint_viper.py\n"
         lint = "python3 scripts/lint_viper.py\n"
-        mutate_test = "python3 scripts/test_mutate.py\n"
         validate = "python3 scripts/mutate.py --validate\n"
-        for name, line in (("oracle self-test", oracle_test), ("oracle", oracle),
-                           ("harness self-test", selftest), ("lint self-test", lint_test),
-                           ("lint", lint), ("mutate self-test", mutate_test),
+        for name, line in (("self-tests", selftest), ("oracle", oracle), ("lint", lint),
                            ("mutant validation", validate)):
             out[f"{name} commented out"] = self.SH.replace(line, "# " + line)
             out[f"{name} removed"] = self.SH.replace(line, "")
@@ -4869,14 +4865,23 @@ jobs:
             out[f"{name} ; true"] = self.SH.replace(line, line[:-1] + "; true\n")
             out[f"{name} in the background"] = self.SH.replace(line, line[:-1] + " &\n")
         out["oracle with a path"] = self.SH.replace(oracle, "python3 scripts/walker_oracle.py tests/il\n")
-        out["oracle self-test with a filter"] = self.SH.replace(
-            oracle_test, "python3 scripts/test_walker_oracle.py -k nothing\n")
+        for what, line in (("with a filter", "python3 scripts/run_selftests.py -k nothing\n"),
+                           ("one after the other", "python3 scripts/run_selftests.py --serial\n"),
+                           ("with a job count", "python3 scripts/run_selftests.py --jobs 1\n"),
+                           ("with the job variable", "CERASTES_JOBS=1 python3 scripts/run_selftests.py\n"),
+                           ("one suite only", "python3 scripts/test_run_tests.py\n"),
+                           ("twice", selftest + selftest),
+                           ("and again one after the other", selftest + "python3 scripts/run_selftests.py --serial\n"),
+                           ("under a condition", "if false; then\n" + selftest + "fi\n"),
+                           ("under the part's question", 'if runs "lint"; then\n' + selftest + "fi\n"),
+                           ("behind a condition", "[[ -z x ]] && " + selftest),
+                           ("after an early exit", "exit 0\n" + selftest)):
+            out[f"self-tests {what}"] = self.SH.replace(selftest, line)
+        out["self-tests exported off first"] = self.SH.replace(selftest, "export CERASTES_REQUIRE_E2E=0\n" + selftest)
         out["oracle before the tests"] = self.SH.replace(oracle, "").replace(tests, oracle + tests)
         out["oracle after the verification"] = self.SH.replace(oracle, "").replace(verify, verify + oracle)
-        out["oracle self-test after the tests"] = self.SH.replace(oracle_test, "").replace(
-            tests, tests + oracle_test)
-        out["oracle self-test before the E2E requirement"] = self.SH.replace(oracle_test, "").replace(
-            export, oracle_test + export)
+        out["self-tests after the tests"] = self.SH.replace(selftest, "").replace(tests, tests + selftest)
+        out["self-tests before the E2E requirement"] = self.SH.replace(selftest, "").replace(export, selftest + export)
         rm = "rm -rf build/vir-selftest\n"
         mkdir = "mkdir -p build/vir-selftest\n"
         gen = 'vir_out="$(build/cerastes-vir-selftest build/vir-selftest)"\n'
@@ -4925,17 +4930,11 @@ jobs:
         out["lint with a path"] = self.SH.replace(lint, "python3 scripts/lint_viper.py tests/viper-smoke\n")
         out["lint before the tests"] = self.SH.replace(lint, "").replace(tests, lint + tests)
         out["lint after the oracle"] = self.SH.replace(lint, "").replace(oracle, oracle + lint)
-        out["lint self-test after the tests"] = self.SH.replace(lint_test, "").replace(
-            tests, tests + lint_test)
-        out["lint self-test before the E2E requirement"] = self.SH.replace(lint_test, "").replace(
-            export, lint_test + export)
         out["validation with a path"] = self.SH.replace(
             validate, "python3 scripts/mutate.py --validate tests/il\n")
         out["validation without the flag"] = self.SH.replace(validate, "python3 scripts/mutate.py\n")
         out["validation after the self-tests"] = self.SH.replace(validate, "").replace(
             selftest, selftest + validate)
-        out["mutate self-test after the tests"] = self.SH.replace(mutate_test, "").replace(
-            tests, tests + mutate_test)
         out["no E2E requirement"] = self.SH.replace(export, "")
         out["E2E requirement commented out"] = self.SH.replace(export, "# " + export)
         return out

@@ -35,6 +35,7 @@ sys.path.insert(0, str(HERE))
 import check_parts as cp  # noqa: E402
 import run_tests as rt  # noqa: E402
 import ci_profile  # noqa: E402
+import run_selftests as rs  # noqa: E402
 
 CHECK_SH = ROOT / "scripts" / "check.sh"
 STEP_RE = re.compile(r'^step "([^"]+)"$', re.M)
@@ -381,18 +382,7 @@ sys.exit(0)
         "scripts/check_edg_config.sh",
         "scripts/check_edg_options.sh",
         "scripts/check_vlibc_headers.sh",
-        "python3 scripts/test_run_tests.py [E2E=1]",
-        "python3 scripts/test_walker_oracle.py [E2E=1]",
-        "python3 scripts/test_lint_viper.py [E2E=1]",
-        "python3 scripts/test_viper_tokens.py [E2E=1]",
-        "python3 scripts/test_lint_mutate.py [E2E=1]",
-        "python3 scripts/test_lintcmp.py [E2E=1]",
-        "python3 scripts/test_viper_mutate.py [E2E=1]",
-        "python3 scripts/test_mutate.py [E2E=1]",
-        "python3 scripts/test_vlibc_contracts.py [E2E=1]",
-        "python3 scripts/test_object_identity.py [E2E=1]",
-        "python3 scripts/test_check_paths.py [E2E=1]",
-        "python3 scripts/test_check_parts.py [E2E=1]",
+        "python3 scripts/run_selftests.py [E2E=1]",
         "python3 scripts/run_tests.py --pr-base={base} [E2E=1]",
         "python3 scripts/lint_viper.py [E2E=1]",
         "build/cerastes-vir-selftest build/vir-selftest [E2E=1]",
@@ -604,13 +594,16 @@ sys.exit(0)
     def test_the_part_static_runs_the_self_tests_with_the_front_end_required(self):
         # the self-tests that need the real front end must fail, not skip: the part static has the export the default run has
         commands = self.commands_of(self.parts["static"], environment=True)
-        first = commands.index("python3 scripts/test_run_tests.py [E2E=1]")
-        last = commands.index("python3 scripts/test_check_parts.py [E2E=1]")
-        self.assertEqual(last - first, 11)
+        first = commands.index("python3 scripts/run_selftests.py [E2E=1]")
         self.assertEqual([c for c in commands[:first] if "[E2E=" in c], [])
+        # one line runs the suites, all of them (decision 0016 item 16): no suite is run by a line of its own, the runner
+        # gets no argument, and its table is the files on disk
+        self.assertEqual([c for c in commands if "run_selftests" in c or re.search(r"scripts/test_\w+\.py(?! AllowList)", c)],
+                         ["python3 scripts/run_selftests.py [E2E=1]"])
+        self.assertEqual(sorted(rs.SUITES), sorted(p.stem for p in HERE.glob("test_*.py")))
         for part in ("tests-1-of-3", "long"):
-            self.assertFalse([c for c in self.commands_of(self.parts[part], environment=True) if "scripts/test_" in c],
-                             "a slice runs no self-test")
+            self.assertFalse([c for c in self.commands_of(self.parts[part], environment=True)
+                              if "scripts/test_" in c or "run_selftests" in c], "a slice runs no self-test")
 
     def test_each_slice_is_its_own_slice(self):
         for k in (1, 2, 3):

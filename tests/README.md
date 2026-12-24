@@ -6,11 +6,24 @@ user-documentation examples in `doc/modules/ROOT/examples/` (see
 [Documentation examples](#documentation-examples)); paths named on the command
 line replace them. A default directory that does not exist is an error (exit
 2) that names it, so a deleted examples directory cannot silently drop the doc
-tests. `scripts/check.sh` runs the harness after its self-test
-(`scripts/test_run_tests.py`). `-v` prints full diffs and tool output for
+tests. `scripts/check.sh` runs the harness after the self-tests of the scripts
+(below). `-v` prints full diffs and tool output for
 failing tests. The exit status is 0 when every selected test passes, 1 when
 any fails and 2 on usage or environment errors, including when nothing is
 left to run.
+
+`python3 scripts/run_selftests.py` runs the self-tests, every
+`scripts/test_*.py` suite (decision 0016 item 16). It cuts them into units (a
+`TestCase` class, or a share of a long one) that run in a pool of `--jobs`
+processes, else `CERASTES_JOBS`, else half the CPUs, each with `CERASTES_JOBS=1`
+of its own; the classes that measure time or write a fixed path under `build/`
+then run one at a time. A test that does not run or runs twice makes the run
+red, as does a suite that the runner's table lacks. There is no option to run a
+part; `--serial` runs the suites one after the other, and one suite or class is
+run as ever (`python3 scripts/test_run_tests.py CiGuardTests`). A new suite is
+added to the runner's `SUITES`; a new class that times a run or writes under
+`build/` to its `ALONE`, and a class that takes minutes to its `SPLIT` (its
+tests must not depend on each other).
 
 The harness self-test (`scripts/test_run_tests.py`) has end-to-end classes
 that need the built front end. They are skipped when it is missing, unless

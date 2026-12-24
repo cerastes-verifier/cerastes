@@ -100,6 +100,7 @@ python3 scripts/run_tests.py tests/scalar       # a directory
 python3 scripts/run_tests.py -v path/to/test.c  # full diffs and tool output for failures
 python3 scripts/run_tests.py --long             # also the long-running tests of tests/long/
 python3 scripts/test_run_tests.py               # the harness's own self-test
+python3 scripts/run_selftests.py                # every script's self-test, in parallel
 ----
 
 With no paths the harness runs `tests/` and `doc/modules/ROOT/examples/`. The exit status is 0 when every selected
@@ -152,7 +153,9 @@ accept nothing that was refused before. Each has a self-test that `scripts/check
   scripts, the tracked paths (`scripts/check_paths.py`, below), the test headers and the documentation examples, the
   list of vlibc's trusted contracts and the mutants;
 . checks the EDG configuration;
-. runs the self-tests of the harness, the lint and its two proving tools (`lint_mutate.py`, `lintcmp.py`), the mutation tool, the contract checker, the object-identity tool and the path check;
+. runs the self-tests of the scripts, every `scripts/test_*.py` suite, cut into units that run at once (`scripts/run_selftests.py`): the
+  harness, the lint and its two proving tools (`lint_mutate.py`, `lintcmp.py`), the mutation tools, the contract checker, the object-identity
+  tool, the path check and the runner itself. A test that is listed and does not run makes the stage red;
 . runs every test, then lints the Viper they produced;
 . runs the VIR self-test through Silicon and the lint;
 . runs the walker oracle;

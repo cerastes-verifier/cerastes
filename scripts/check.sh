@@ -128,18 +128,9 @@ step "harness self-test"
 # The self-tests that need the real front end must fail, not skip, here.
 if runs "harness self-test"; then
   export CERASTES_REQUIRE_E2E=1
-  python3 scripts/test_run_tests.py
-  python3 scripts/test_walker_oracle.py
-  python3 scripts/test_lint_viper.py
-  python3 scripts/test_viper_tokens.py
-  python3 scripts/test_lint_mutate.py
-  python3 scripts/test_lintcmp.py
-  python3 scripts/test_viper_mutate.py
-  python3 scripts/test_mutate.py
-  python3 scripts/test_vlibc_contracts.py
-  python3 scripts/test_object_identity.py
-  python3 scripts/test_check_paths.py
-  python3 scripts/test_check_parts.py
+  # every suite of scripts/test_*.py, cut into units that run at once; a test that does not run, or does not count,
+  # fails here (decision 0016 item 16)
+  python3 scripts/run_selftests.py
 fi
 
 step "tests"
