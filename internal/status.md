@@ -21,6 +21,24 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## The planning of S17 (2026-12-24): one session planned: an opt-in turns the contract macros into C++26 contracts that g++ checks at run time; questions 1300 to 1310
+
+**Outcome.** The plan is `.claude/plans/s17-contracts-that-also-run.md`, approved by the owner on 2026-12-24. Nothing in `src/`, `include/`, `tests/` or `scripts/` changed. `-DCERASTES_RUN_CONTRACTS=1` will run preconditions and checks, `=2` postconditions too, through a second header, `include/cerastes_run.h`. `cerastes verify` never reads it, so no verdict changes. It can run beside M4.7 and S13.
+
+**What the owner needs to do.** Start it: `cd /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s17 && claude --agent orchestrator --model opus --effort xhigh`, first message `S17, from Step 0 (.claude/plans/s17-contracts-that-also-run.md)`. Review 1304 to 1310 when he likes. No question is open.
+
+**The owner's answers** (`internal/questions.md`, "The planning of S17"): 1300, two levels; 1301, never a false stop; 1302, the predicates test for null; 1303, a full check of its own on clang4.
+
+**What was measured** (g++ 16.0.1, the pre-release of 2026-03-22; the plan's table): 573 of 600 positive tests build at level 1 with a prototype header, 241 at level 2, nearly all of the rest for want of `const`; a lambda does not parse in a contract, which rules out catching or repeating a clause; an `old` that simply counts as true stops correct programs.
+
+**Not done, said plainly:** **no program was run**: everything was compiled only, and this compiler does not judge a `post` at compile time, so how postconditions behave is not confirmed. The released g++ 16.1 was not tried. Both are the session's Step 0. There was no cold read of the plan by another agent.
+
+**The orchestrator's start-up reading** (about 90 KB): the plan (21 KB), `internal/handoff.md` §1 and §4, record 0008, record 0006 items 5 and 9, the page "Ordinary compilers", `include/cerastes.h`.
+
+**Documents cleaned:** `plan.md` under 45 KB again (the finished rows of S11 and S16 and M4.6's scope sentence moved to `internal/notes/done.md`), `internal/notes/standard-contracts.md` (Part A is a pointer now). The handoff got its S17 lines only: M4.7's close rewrites it. **Machines:** nothing was started or left anywhere; clang4 was asked for its load once.
+
+**First step of the next session:** the plan's §0.
+
 ## The planning of S13 (2026-12-24): one session planned (two if the audits run over): the fold on demand closes every node a function opened, and a node reached through links is opened; questions 1200 to 1207
 
 **Outcome.** The plan is `.claude/plans/s13-deeper-folds.md`, approved by the owner on 2026-12-24. Nothing in `src/`, `tests/` or `scripts/` changed. Part F: the recursive fold on demand (record 0073 item 17). Part V: `s->head->value`, `n->next->value = v`, `free(t->left)` and the condition of a `switch` open the nodes on the way (item 18). Part D: the pages, the close. It runs beside M4.7's sessions 7 and 8, in its own worktree.

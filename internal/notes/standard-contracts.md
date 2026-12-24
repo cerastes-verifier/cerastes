@@ -1,8 +1,8 @@
 # C++26 contracts and cerastes's annotations: open notes
 
 From the owner, 2026-12-24: a suggestion by Peter Dimov in a mail exchange (paraphrased here), which the owner found
-convincing. **Placed by the owner the same day ("Yes"):** Part A is the flat row S17, at any time; Part B stands beside M6. Neither is
-planned yet. Nothing here is read at session start.
+convincing. **Placed by the owner the same day ("Yes"):** Part A is the flat row S17, **planned** (2026-12-24, `.claude/plans/s17-contracts-that-also-run.md`);
+Part B stands beside M6 and is not planned. Nothing here is read at session start.
 
 **The suggestion.**
 1. Contracts (`pre`, `post`, `contract_assert`) are a standard way to put predicates into source code; run-time checks only
@@ -25,22 +25,25 @@ planned yet. Nothing here is read at session start.
 | Where the annotation stands | ours before a trailing return type, `pre` after it: the macro does not compile there |
 | Virtual functions | g++ 16 refuses contracts on them |
 
+**Added by S17's planning** (the same compiler; programs compiled from standard input, not run). What Part B needs of it:
+
+| Question | Result |
+|---|---|
+| The `const` rule on real programs | of 600 positive tests, 573 build with `pre` and `contract_assert`, 241 with `post` too; 332 of the 359 failures are this rule. **For Part B:** in code written with standard contracts, a parameter named in a `post` is always `const` |
+| Repeated declarations | the same contract may be repeated, with other names for the parameters and the result; a contract on a later declaration only is an error. Record 0006 item 6 is wider: it allows that |
+| A lambda in `pre` or `post` | does not parse in this g++ 16 (the released 16.1 is not tried yet: S17's Step 0) |
+| Inside a contract | a local or a parameter is `const`: `g(n)` with `g(int&)` is refused |
+| `__cpp_contracts` | 202502 with `-std=c++26` alone, which then does not link; `-fcontracts` is needed |
+| `post` in constant evaluation | not judged, even a wrong one; `pre` and `contract_assert` are |
+
 ## What it means [inferred]
 
 **It does not replace the attributes.** C has no contracts, and C is M4. C++26 has nothing for loop invariants, `decreases`, `fold`,
 ghost code or `owning`; 763 of the 3,087 positive tests under `tests/` use an invariant, and 267 use `cerastes_old`. The standard forms
 come beside the attributes, with one meaning.
 
-**Part A, contracts that also run: the header only.** Under another compiler the macros expand to nothing today. With an opt-in
-macro and `__cpp_contracts` they expand to the standard forms, and the predicates get definitions. What `cerastes verify` reads
-does not change, so no verdict can.
-- It must be opt-in: the `const` rule, trailing return types and virtual functions break programs that compile today.
-- `owns`, `reads`, `live`, `owns_block`, `forall` and the sequences return `true` at run time, which means "not checked", never
-  "holds"; the page says so. vlibc's allocator could answer `owns_vlibc_block` for real.
-- `old` needs the "unknown" value, or its clauses stay out.
-- It gives up a guard of record 0008 item 4: the predicates are declared and never defined, so that a use at run time is a link
-  error. With the opt-in, only `cerastes verify` still refuses a predicate in code.
-- Records 0006 and 0008 amended; the page "Ordinary compilers"; tests that compile and run with g++ 16.
+**Part A, contracts that also run:** S17's plan and, once it has run, record 0008, "Amended by S17". For Part B it matters that a program may then carry
+both readings of one clause: the attribute for `cerastes verify`, the standard form for the compiler that builds it.
 
 **Part B, reading standard contracts: EDG first.** `pre`, `post` and `contract_assert` read as `requires`, `ensures` and `check`, with the
 same obligations. EDG must parse them and keep them in the IL: a fork series of its own, or upstream's if it comes. It also needs
@@ -53,5 +56,5 @@ C++26 as a mode of `cerastes verify`, which is M8's today (`m5b.md`, F-C). Until
 
 ## Homes
 
-- **Part A:** a flat row, S17, at any time: it needs no build of EDG, and no live branch edits `include/` (checked 2026-12-24).
+- **Part A:** S17, planned.
 - **Part B:** beside M6, whose step 1 decides contract syntax and which builds the manifest; else M8.
