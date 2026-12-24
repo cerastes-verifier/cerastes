@@ -58,6 +58,19 @@ The finished milestones' plans (goals, tasks, acceptance) are in the commit name
 row per session with its outcome, each record has the detail, and the approved session plans from M4.5b1a on are in
 `.claude/plans/`.
 
+## Moved from `plan.md` by the planning of S17 (2026-12-24)
+
+The rows of S11 and S16 in "The order of what is left", and M4.6's scope sentence, verbatim (`git show f0b325fa4b:plan.md` has them in place).
+
+| # | Session | Needs | Estimate (likely) |
+|---|---|---|---|
+| 4 | **S11 The loop place of a pointer into a heap structure's member** | done sessions only | **done** (2026-12-22; the full check of `b9c66632` red only on seven Silicon timeouts under load, which passed when run alone): 1 session of the planned 2, against the 1 (short) of its row; record 0065 item 19 amended (19a to 19c); Commits R, R2, 1, 2 and 2m (`.claude/plans/s11-loop-places.md`); question 763: row 10 |
+| 10 | **S16 Three older holes** (questions 727, 763 and 671) | done sessions only | **done** (2026-12-23; its full check red on two Silicon timeouts under load, each passed alone, every other stage green): 2 sessions, the likely figure of its row (`.claude/plans/s16-leak-receiver-lend.md`); records 0054 item 7, 0055 item 3, 0065 item 19d and 0075 item 9 amended; Commits R, 1, 2, 3, 1m, 2m; an older unsound form found and fixed on the way (792); left: `internal/notes/m8.md` and `m4.8.md`, "From S16" |
+
+| Session | Scope |
+|---|---|
+| **M4.6 Chars and strings** (record 0075, filed by its first session; plan `.claude/plans/m4-6-chars-and-strings.md`) | **done (2026-12-20, eight sessions of the planned eight, likely nine; record 0075 accepted)**: character storage pinned; the string atoms `cerastes_string` and `cerastes_owns_string` over a range whose length the encoder supplies (the owner, 2026-12-14: no wand); string literals and `const` arrays as read-only static storage; vlibc's `<string.h>` (six contracts and their verified `vlibc_` bodies, the byte-range shape for `void *`, `restrict` on trusted library declarations, the rule for vlibc's own sources); heap `char` buffers; `main(argc, argv)` as the entry with its pointer array; the ports `strlen.c`, `memcpy.c`, `memcmp.c`; the tutorial chapter "Strings". Not built, with homes (M8, S15): its plan's §1 |
+
 ## Moved from `plan.md` by the planning of M4.6 (2026-12-15)
 
 The rows of "The order of what is left" for the sessions finished since the re-plan of 2026-12-04, and their scope

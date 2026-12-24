@@ -20,6 +20,7 @@ to the handoff.
 | `m4.6.md`, `m4.7.md` | M4.6 Chars and strings (rewritten at its planning, 2026-12-15: the facts behind its plan), M4.7 Function pointers (its planned parts closed on 2026-12-23; the input of its sessions 6 and 7, and how it is built, by session; written at its planning: the facts behind its plan; the full reports in `internal/pending/m4.7/planning/`) |
 | `s10.md` | S10 Security evaluation |
 | `m4.8.md` | M4.8 C parity close-out: its full list of internal errors, false alarms and deferred forms |
+| `m4.8-triage.md` | the triage of `m4.8.md` (2026-12-24, by reading only): each entry done, M4.8, M8, S9 or the owner's to say; what to run again; read it first when M4.8 is planned |
 | `m5.md`, `m6-m7.md` | M5.0, M5 (the session designs of 2026-10-20), M6, M7 |
 | `m5b.md` | M5b The EDG fork and the pin move (written at its planning, 2026-12-22: the facts behind its plan; its sessions add what upstream changed for cerastes and what the pin move changes) |
 | `m8.md` | M8: the known entries, the forms deferred from M4.5e2, M4.5e3 and M4.5e4 (moved by decision 2), known gaps |
@@ -28,8 +29,9 @@ to the handoff.
 | `s15.md` | S15 `const` objects (the owner, 2026-12-15: what question 78 named and M4.6 does not build), with the sites and pins that name it |
 | `s9.md` | the Viper lint's open list (S9 as planned before record 0067) |
 | `side-sessions.md` | the EDG box session, the vlibc shim session, the claims audit |
+| `standard-contracts.md` | C++26 contracts (`pre`, `post`, `contract_assert`) beside the attributes: what g++ 16 and EDG do, measured; Part A is S17 (planned 2026-12-24), Part B, reading them in `cerastes verify`, stands beside M6 |
 | `m4.5.md` | M4.5's design pointers, the port inventory, sizes against estimates (for planners) |
 | `standing.md` | notes for any session and notes to act on when the code is next touched |
 | `process.md` | operational know-how (the box's lanes, builds and baselines, snapshots, doc pitfalls, tool pitfalls) and the session rules as they stood before 2026-12-04 |
 | `done.md` | `plan.md`'s Done table in full |
-| `references.md` | the assessment of the references in `plan.md` (2026-12-04): BRiCk, Krebbers' thesis (CH2O), FloatLib, Vermilion; and of the owner's reference for recursive heap structures (2026-12-06: DiVincenzo's thesis, section 7); the owner's references of 2026-12-08 on fold and unfold synthesis, magic wands and buffers of unknown length, with their survey (section 8; the reports: `internal/pending/m4.5f3/planning/`); the owner's references of 2026-12-17 on Rocq and C++ (Crane, OxCaml's Lean back end, Ramananandro's thesis) and the readings of a Rocq add-in (section 9) |
+| `references.md` | the assessment of the references in `plan.md` (2026-12-04): BRiCk, Krebbers' thesis (CH2O), FloatLib, Vermilion; and of the owner's reference for recursive heap structures (2026-12-06: DiVincenzo's thesis, section 7); the owner's references of 2026-12-08 on fold and unfold synthesis, magic wands and buffers of unknown length, with their survey (section 8; the reports: `internal/pending/m4.5f3/planning/`); the owner's references of 2026-12-17 on Rocq and C++ (Crane, OxCaml's Lean back end, Ramananandro's thesis) and the readings of a Rocq add-in (section 9); Safe C (2026-12-24, section 10); Prusti, Gobra and Nagini by milestone, M5 to M8 (2026-12-24, section 11) |
