@@ -1,7 +1,7 @@
 // expect: error check @ L58
 // mode: c23, c++20
 // twin: tests/memory/fnptr_str_compare.c
-// Pins: after the call the caller knows what the type's `ensures` says and no more
+// Pins: after the call the caller knows what the type's `ensures` says and no more (the type takes one string parameter: with two, this failing proof runs for minutes)
 // Pre-registered from record 0076 item 5, last paragraph, and interface-notes-str.md before any run of the encoder's string half (M4.7 session 4): a prediction
 #include <cerastes.h>
 #include <stddef.h>
@@ -19,42 +19,42 @@ size_t my_strlen(const char *s)
   return i;
 }
 
-typedef int compare_fn(const char *a, const char *b)
-    CERASTES_REQUIRES(cerastes_string(a) && cerastes_string(b))
-    CERASTES_ENSURES(r, cerastes_string(a) && cerastes_string(b) && 0 <= r && r <= 1);
+typedef int compare_fn(const char *a)
+    CERASTES_REQUIRES(cerastes_string(a))
+    CERASTES_ENSURES(r, cerastes_string(a) && 0 <= r && r <= 1);
 
-static int first_diff(const char *a, const char *b)
-    CERASTES_REQUIRES(cerastes_string(a) && cerastes_string(b))
-    CERASTES_ENSURES(r, cerastes_string(a) && cerastes_string(b) && 0 <= r && r <= 1)
+static int first_diff(const char *a)
+    CERASTES_REQUIRES(cerastes_string(a))
+    CERASTES_ENSURES(r, cerastes_string(a) && 0 <= r && r <= 1)
 {
   size_t i = 0;
-  CERASTES_INVARIANT(i <= cerastes_strlen(a) && i <= cerastes_strlen(b))
+  CERASTES_INVARIANT(i <= cerastes_strlen(a))
   CERASTES_DECREASES(cerastes_strlen(a) - i)
-  while (a[i] != 0 && a[i] == b[i]) {
+  while (a[i] != 0 && a[i] == 'a') {
     i++;
   }
-  return a[i] == b[i] ? 0 : 1;
+  return a[i] == 0 ? 0 : 1;
 }
 
-static int longer(const char *a, const char *b)
-    CERASTES_REQUIRES(cerastes_string(a) && cerastes_string(b))
-    CERASTES_ENSURES(r, cerastes_string(a) && cerastes_string(b) && 0 <= r && r <= 1)
+static int longer(const char *a)
+    CERASTES_REQUIRES(cerastes_string(a))
+    CERASTES_ENSURES(r, cerastes_string(a) && 0 <= r && r <= 1)
 {
-  return my_strlen(a) > my_strlen(b) ? 1 : 0;
+  return my_strlen(a) > 1 ? 1 : 0;
 }
 
 int with_literals(compare_fn *f)
     CERASTES_REQUIRES(f != NULL)
     CERASTES_ENSURES(r, 0 <= r && r <= 1)
 {
-  return f("ab", "cd");
+  return f("ab");
 }
 
-int with_params(compare_fn *f, const char *x, const char *y)
-    CERASTES_REQUIRES(f != NULL && cerastes_string(x) && cerastes_string(y))
-    CERASTES_ENSURES(r, cerastes_string(x) && cerastes_string(y) && 0 <= r && r <= 1)
+int with_params(compare_fn *f, const char *x)
+    CERASTES_REQUIRES(f != NULL && cerastes_string(x))
+    CERASTES_ENSURES(r, cerastes_string(x) && 0 <= r && r <= 1)
 {
-  int r = f(x, y);
+  int r = f(x);
   CERASTES_CHECK(r == 0);  // <- here
   return r;
 }
@@ -63,7 +63,7 @@ int with_offset(compare_fn *f, const char *x, size_t i)
     CERASTES_REQUIRES(f != NULL && cerastes_string(x) && i <= cerastes_strlen(x))
     CERASTES_ENSURES(r, cerastes_string(x) && 0 <= r && r <= 1)
 {
-  return f(x + i, x);
+  return f(x + i);
 }
 
 int with_buffer(compare_fn *f)
@@ -71,7 +71,7 @@ int with_buffer(compare_fn *f)
     CERASTES_ENSURES(r, 0 <= r && r <= 1)
 {
   char buf[4] = "abc";
-  return f(buf, "abc");
+  return f(buf);
 }
 
 int use(void)

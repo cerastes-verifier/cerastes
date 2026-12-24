@@ -3,6 +3,34 @@
 // twin: tests/memory/pred_addr_two.c
 // Pins: hazard 6: two locals hold one list: the second dispose finds no instance
 // Pre-registered from record 0076 item 17 before Part N2's code; an outcome is a prediction
+// Smaller since M4.7 session 6: with a second list, a block that shadows `a` and two functions that count, this
+// failing proof ran for 114 s in each mode. What stood beside the program, kept to show the larger form (the
+// failing line keeps its number with it):
+//
+// void need_one(struct node **n)
+//     CERASTES_REQUIRES(cerastes_owns(*n) && nodes(*n) && nodes_count(*n) == 1)
+//     CERASTES_ENSURES(cerastes_owns(*n) && nodes(*n) && nodes_count(*n) == 1)
+// {
+//   (void)n;
+// }
+//
+// void need_two(struct node **n)
+//     CERASTES_REQUIRES(cerastes_owns(*n) && nodes(*n) && nodes_count(*n) == 2)
+//     CERASTES_ENSURES(cerastes_owns(*n) && nodes(*n) && nodes_count(*n) == 2)
+// {
+//   (void)n;
+// }
+//
+// and in `main`, among the statements on `a`:
+//   struct node *b = NULL;  CERASTES_FOLD(nodes(b));
+//   push(&b, 2);  push(&a, 3);
+//   need_two(&a);  need_one(&b);
+//   {
+//     struct node *a = NULL;  CERASTES_FOLD(nodes(a));
+//     push(&a, 4);  need_one(&a);  nodes_dispose(a);
+//   }
+//   need_two(&a);
+//   nodes_dispose(b);   (after the failing line)
 #include <cerastes.h>
 #include <limits.h>
 #include <stdlib.h>
@@ -63,42 +91,13 @@ void dispose_ref(struct node **n)
   *n = NULL;
 }
 
-void need_one(struct node **n)
-    CERASTES_REQUIRES(cerastes_owns(*n) && nodes(*n) && nodes_count(*n) == 1)
-    CERASTES_ENSURES(cerastes_owns(*n) && nodes(*n) && nodes_count(*n) == 1)
-{
-  (void)n;
-}
-
-void need_two(struct node **n)
-    CERASTES_REQUIRES(cerastes_owns(*n) && nodes(*n) && nodes_count(*n) == 2)
-    CERASTES_ENSURES(cerastes_owns(*n) && nodes(*n) && nodes_count(*n) == 2)
-{
-  (void)n;
-}
-
 int main(void)
 {
   struct node *a = NULL;
-  struct node *b = NULL;
   CERASTES_FOLD(nodes(a));
-  CERASTES_FOLD(nodes(b));
   push(&a, 1);
-  push(&b, 2);
-  push(&a, 3);
-  need_two(&a);
-  need_one(&b);
-  {
-    struct node *a = NULL;
-    CERASTES_FOLD(nodes(a));
-    push(&a, 4);
-    need_one(&a);
-    nodes_dispose(a);
-  }
-  need_two(&a);
   struct node *c = a;
   dispose_ref(&a);
   dispose_ref(&c);  // <- here
-  nodes_dispose(b);
   return 0;
 }
