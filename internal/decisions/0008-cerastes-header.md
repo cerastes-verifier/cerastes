@@ -177,7 +177,7 @@ Probe facts (M2 Phase 1):
 ## Amended by S17 (2026-12-24): contracts that also run
 
 An opt-in, `-DCERASTES_RUN_CONTRACTS=1` or `=2` on the command line of an ordinary C++26 compiler, turns the contract macros into C++26's `pre`, `post` and
-`contract_assert`, which that compiler checks while the program runs (Peter Dimov's suggestion; the owner, 2026-12-24; questions 1300 to 1312). Items 1, 2
+`contract_assert`, which that compiler checks while the program runs (Peter Dimov's suggestion; the owner, 2026-12-24; questions 1300 to 1313). Items 1, 2
 ("Otherwise"), 4, 5 and 7 above, 0006 item 8 ("never called by the program") and 0074's "no sequence is ever evaluated" describe a build without it and stay as
 they are. Measured with g++ 16.1.0 and the pre-release 16.0.1 of 2026-03-22, which agree in every program (`internal/pending/s17/step0.md`).
 
@@ -225,8 +225,8 @@ they are. Measured with g++ 16.1.0 and the pre-release 16.0.1 of 2026-03-22, whi
      counted as true may have chosen an arm that the program's real state does not choose: in `cerastes_old(p->n) > 1 ? cerastes_owns(p->n) && p->n > 0 : true` the
      function may have freed `*p`. False stops the evaluation in front of the read.
    - `cerastes_strlen(s)` counts to the terminator, after the mark too: 0 would be a made-up value on a path that may be the real one (`s[cerastes_strlen(s) - 1]`).
-6. **"Never a false stop"** means: for a program that `cerastes verify` accepts, no clause is reported in the program built with the opt-in. Without a mark
-   every operand has its real value (the arithmetic of a clause has the obligations of 0022, so it does not overflow), and the atoms are only too true, at
+6. **"Never a false stop"** means: for a program that `cerastes verify` accepts, no clause is reported in the program built with the opt-in, but for the two forms named below under "Without a mark". Without a mark
+   every other operand has its real value (the arithmetic of a clause has the obligations of 0022, so it does not overflow), and the atoms are only too true, at
    positive polarity; with a mark nothing is reported.
    *What remains:* after a mark the evaluation may be on a path that the program is not on. Whatever is undefined or endless there, and does not stand behind an atom
    that is evaluated after the mark, can go wrong in a correct program: a read or an index whose atom was answered before the mark (earlier in this clause or in
@@ -259,8 +259,9 @@ they are. Measured with g++ 16.1.0 and the pre-release 16.0.1 of 2026-03-22, whi
     of the header or a wrong verification**, and the second goes to the owner at once.
 
 *Measured* (S17, Part C, on the header as committed; every `verified` test and doc example in C++20 mode but `tests/run_contracts`; g++ 16.0.1 and 16.1.0 agree in every count): of 3,145 programs 3,106
-build at level 1 (98.8%) and 1,310 at level 2 (41.7%; 1,814 of the rest stop first at the `const` rule); every cause is in item 10. Of the 664 with a `main`, none stopped, ran out of time or behaved differently at either
-level, at `-O0` and `-O2`, and at level 2 with AddressSanitizer (302 of them build there; the audit added the missing `const` to copies, so that 644 of its 693 ran, with the same result). The programs without a `main` (about three quarters) were
+build at level 1 (98.8%) and 1,310 at level 2 (41.7%; 1,814 of the rest stop first at the `const` rule); every cause is in item 10. Of the 664 with a `main` 635 ran at level 1 and 302 at level 2 (29 do not link without the opt-in
+either; 484 and 234 evaluate at least one clause), at `-O0` and `-O2`, and at level 2 with AddressSanitizer (g++ 16.0.1, `-O1`, leaks off): none stopped, ran out of time or behaved differently. The audit added the missing `const` to copies, on the header's first version
+and with 16.0.1: 644 of its 693 ran, with the same result. The programs without a `main` (about three quarters) were
 compiled, not run. The numbers and scripts: `internal/pending/s17/part-c/`.
 
 *Considered and not taken* (question 1311): leaving the evaluation at the first unknown by `__builtin_setjmp` and `__builtin_longjmp`. It would close what item 6

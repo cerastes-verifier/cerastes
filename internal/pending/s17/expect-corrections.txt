@@ -1,0 +1,247 @@
+# S17: the new tests of tests/run_contracts and the two pins that did not get their first expect: lines from cerastes verify on the first run (clang4, 2026-12-24 17:23Z; 44 files), as the harness printed them.
+# Each was then corrected before the tests were committed: the expect: line to the verifier's real verdict (mostly permission instead of precondition for a null argument) or the program to a form that verifies (question 160).
+
+FAIL  tests/run_contracts/atoms/null_c_live.cpp [c++20]
+      wrong reason: expected precondition @ L16, got permission @ L16: tests/run_contracts/atoms/null_c_live.cpp:16: error: permission: calls `f`, which needs the null pointer to point to a live object
+FAIL  tests/run_contracts/atoms/null_c_owns.cpp [c++20]
+      wrong reason: expected precondition @ L16, got permission @ L16: tests/run_contracts/atoms/null_c_owns.cpp:16: error: permission: calls `f`, which needs to own the object the pointer points to, without owning it
+FAIL  tests/run_contracts/atoms/null_c_owns_block.cpp [c++20]
+      wrong reason: expected precondition @ L19, got permission @ L19: tests/run_contracts/atoms/null_c_owns_block.cpp:19: error: permission: calls `f`, which needs to own the whole allocation the pointer points to, without owning it
+FAIL  tests/run_contracts/atoms/null_c_owns_element.cpp [c++20]
+      wrong reason: expected precondition @ L16, got permission @ L16: tests/run_contracts/atoms/null_c_owns_element.cpp:16: error: permission: calls `f`, which needs to own the range the pointer points to, without owning it
+FAIL  tests/run_contracts/atoms/null_c_owns_member.cpp [c++20]
+      wrong reason: expected precondition @ L21, got permission @ L21: tests/run_contracts/atoms/null_c_owns_member.cpp:21: error: permission: calls `f`, which needs to own the object the pointer points to, without owning it
+FAIL  tests/run_contracts/atoms/null_c_owns_range.cpp [c++20]
+      wrong reason: expected precondition @ L16, got permission @ L16: tests/run_contracts/atoms/null_c_owns_range.cpp:16: error: permission: calls `f`, which needs to own the range the pointer points to, without owning it
+FAIL  tests/run_contracts/atoms/null_c_owns_string.cpp [c++20]
+      expected verification errors, but the program was rejected (exit status 2):
+        L16: error #cerastes-string: cerastes cannot tell which buffer holds this string: the argument is a loaded or computed pointer, a call's result, a conditional, a cast or a null pointer (the argument is not the caller's own string parameter, a named arr
+FAIL  tests/run_contracts/atoms/null_c_reads.cpp [c++20]
+      wrong reason: expected precondition @ L16, got permission @ L16: tests/run_contracts/atoms/null_c_reads.cpp:16: error: permission: calls `f`, which needs to read the object the pointer points to, without the permission to read it
+FAIL  tests/run_contracts/atoms/null_c_reads_range.cpp [c++20]
+      wrong reason: expected precondition @ L16, got permission @ L16: tests/run_contracts/atoms/null_c_reads_range.cpp:16: error: permission: calls `f`, which needs to read the range the pointer points to, without the permission to read it
+FAIL  tests/run_contracts/atoms/null_c_string.cpp [c++20]
+      expected verification errors, but the program was rejected (exit status 2):
+        L16: error #cerastes-string: cerastes cannot tell which buffer holds this string: the argument is a loaded or computed pointer, a call's result, a conditional, a cast or a null pointer (the argument is not the caller's own string parameter, a named arr
+FAIL  tests/run_contracts/atoms/null_cpp_live.cpp [c++20]
+      wrong reason: expected precondition @ L16, got permission @ L16: tests/run_contracts/atoms/null_cpp_live.cpp:16: error: permission: calls `f`, which needs the null pointer to point to a live object
+FAIL  tests/run_contracts/atoms/null_cpp_owns.cpp [c++20]
+      wrong reason: expected precondition @ L16, got permission @ L16: tests/run_contracts/atoms/null_cpp_owns.cpp:16: error: permission: calls `f`, which needs to own the object the pointer points to, without owning it
+FAIL  tests/run_contracts/atoms/null_cpp_owns_block.cpp [c++20]
+      wrong reason: expected precondition @ L19, got permission @ L19: tests/run_contracts/atoms/null_cpp_owns_block.cpp:19: error: permission: calls `f`, which needs to own the whole allocation the pointer points to, without owning it
+FAIL  tests/run_contracts/atoms/null_cpp_owns_member.cpp [c++20]
+      wrong reason: expected precondition @ L21, got permission @ L21: tests/run_contracts/atoms/null_cpp_owns_member.cpp:21: error: permission: calls `f`, which needs to own the object the pointer points to, without owning it
+FAIL  tests/run_contracts/atoms/null_cpp_owns_range.cpp [c++20]
+      wrong reason: expected precondition @ L16, got permission @ L16: tests/run_contracts/atoms/null_cpp_owns_range.cpp:16: error: permission: calls `f`, which needs to own the range the pointer points to, without owning it
+FAIL  tests/run_contracts/atoms/null_cpp_owns_string.cpp [c++20]
+      expected verification errors, but the program was rejected (exit status 2):
+        L16: error #cerastes-string: cerastes cannot tell which buffer holds this string: the argument is a loaded or computed pointer, a call's result, a conditional, a cast or a null pointer (the argument is not the caller's own string parameter, a named arr
+FAIL  tests/run_contracts/atoms/null_cpp_reads.cpp [c++20]
+      wrong reason: expected precondition @ L16, got permission @ L16: tests/run_contracts/atoms/null_cpp_reads.cpp:16: error: permission: calls `f`, which needs to read the object the pointer points to, without the permission to read it
+FAIL  tests/run_contracts/atoms/null_cpp_reads_range.cpp [c++20]
+      wrong reason: expected precondition @ L16, got permission @ L16: tests/run_contracts/atoms/null_cpp_reads_range.cpp:16: error: permission: calls `f`, which needs to read the range the pointer points to, without the permission to read it
+FAIL  tests/run_contracts/atoms/null_cpp_string.cpp [c++20]
+      expected verification errors, but the program was rejected (exit status 2):
+        L16: error #cerastes-string: cerastes cannot tell which buffer holds this string: the argument is a loaded or computed pointer, a call's result, a conditional, a cast or a null pointer (the argument is not the caller's own string parameter, a named arr
+--
+FAIL  tests/run_contracts/atoms.cpp [c++20]
+      expected verified, but verification errors were reported:
+        unsequenced @ L122: tests/run_contracts/atoms.cpp:122: error: unsequenced: the calls to `c_owns` and `cpp_owns` may both access `x`, in an order C leaves unspecified
+FAIL  tests/run_contracts/atoms.cpp [c++20] native-ok: clang
+      clang rejected the file (exit status 1); an annotated test must build with ordinary compilers
+      clang printed diagnostics (-Wall -Wextra -Werror, no __CERASTES__):
+        tests/run_contracts/atoms.cpp:9:23: error: unused parameter 'p' [-Werror,-Wunused-parameter]
+--
+FAIL  tests/run_contracts/atoms.cpp [c++20] native-ok: GCC
+      GCC rejected the file (exit status 1); an annotated test must build with ordinary compilers
+      GCC printed diagnostics (-Wall -Wextra -Werror, no __CERASTES__):
+        tests/run_contracts/atoms.cpp: In function ‘int c_owns(int*)’:
+--
+FAIL  tests/run_contracts/atoms_empty_range.cpp [c++20]
+      expected verified, but verification errors were reported:
+        overflow @ L23: tests/run_contracts/atoms_empty_range.cpp:23: error: overflow: signed `int` addition may overflow
+FAIL  tests/run_contracts/atoms_empty_range.cpp [c++20] native-ok: clang
+      clang rejected the file (exit status 1); an annotated test must build with ordinary compilers
+      clang printed diagnostics (-Wall -Wextra -Werror, no __CERASTES__):
+        tests/run_contracts/atoms_empty_range.cpp:7:22: error: unused parameter 'p' [-Werror,-Wunused-parameter]
+--
+FAIL  tests/run_contracts/atoms_empty_range.cpp [c++20] native-ok: GCC
+      GCC rejected the file (exit status 1); an annotated test must build with ordinary compilers
+      GCC printed diagnostics (-Wall -Wextra -Werror, no __CERASTES__):
+        tests/run_contracts/atoms_empty_range.cpp: In function ‘int sum_c(const int*, int)’:
+--
+FAIL  tests/run_contracts/atoms_empty_range_wrong.cpp [c++20]
+      wrong reason: expected precondition @ L17, got permission @ L17: tests/run_contracts/atoms_empty_range_wrong.cpp:17: error: permission: calls `sum_c`, which needs to read the range the pointer points to, without the permission to read it
+--
+FAIL  tests/run_contracts/constexpr.cpp [c++20]
+      expected verified, but the program was rejected (exit status 2):
+        L7: error #cerastes-unsupported_declaration: a constexpr function is not supported by "cerastes verify" (decision 0012)
+        L14: error #cerastes-unsupported_expression: a call of "twice" that the compiler evaluated at compile time is not supported by "cerastes verify" (decision 0012)
+--
+FAIL  tests/run_contracts/constexpr.cpp [c++20] native-ok: clang
+      clang rejected the file (exit status 1); an annotated test must build with ordinary compilers
+      clang printed diagnostics (-Wall -Wextra -Werror, no __CERASTES__):
+        tests/run_contracts/constexpr.cpp:19:9: error: unused variable 'v' [-Werror,-Wunused-variable]
+--
+FAIL  tests/run_contracts/constexpr.cpp [c++20] native-ok: GCC
+      GCC rejected the file (exit status 1); an annotated test must build with ordinary compilers
+      GCC printed diagnostics (-Wall -Wextra -Werror, no __CERASTES__):
+        tests/run_contracts/constexpr.cpp: In function ‘int main()’:
+--
+FAIL  tests/run_contracts/constexpr_wrong.cpp [c++20]
+      expected verification errors, but the program was rejected (exit status 2):
+        L9: error #cerastes-unsupported_declaration: a constexpr function is not supported by "cerastes verify" (decision 0012)
+FAIL  tests/run_contracts/forall.cpp [c++20]
+      expected verified, but the program was rejected (exit status 2):
+        L34: error #cerastes-unsupported_annotation: "cerastes_owns_range" in a loop invariant (a range atom written in an invariant: M8, decision 0065 items 1 and 14; a loop carries the ranges of its function's parameters by itself) is not supported by "ceras
+FAIL  tests/run_contracts/forall.cpp [c++20] native-ok: clang
+      clang rejected the file (exit status 1); an annotated test must build with ordinary compilers
+      clang printed diagnostics (-Wall -Wextra -Werror, no __CERASTES__):
+        tests/run_contracts/forall.cpp:45:10: error: unused variable 'b' [-Werror,-Wunused-variable]
+--
+FAIL  tests/run_contracts/forall.cpp [c++20] native-ok: GCC
+      GCC rejected the file (exit status 1); an annotated test must build with ordinary compilers
+      GCC printed diagnostics (-Wall -Wextra -Werror, no __CERASTES__):
+        tests/run_contracts/forall.cpp: In function ‘int main()’:
+--
+FAIL  tests/run_contracts/forall_order.cpp [c++20]
+      expected verification errors, but the program was rejected (exit status 2):
+        L34: error #cerastes-unsupported_annotation: "cerastes_owns_range" in a loop invariant (a range atom written in an invariant: M8, decision 0065 items 1 and 14; a loop carries the ranges of its function's parameters by itself) is not supported by "ceras
+--
+FAIL  tests/run_contracts/list.cpp [c++20]
+      expected verified, but the program was rejected (exit status 2):
+        L16: error #cerastes-predicate: "nodes" cannot be read as a predicate: its body holds a value clause but no nested instance before it (a value clause is a comparison over the nested instance, which comes first: M8, record 0070 item 1)
+        L47: error #cerastes-missing_decreases: this loop has no termination measure: write CERASTES_DECREASES(...) before it (decision 0013)
+--
+FAIL  tests/run_contracts/list_bad_value.cpp [c++20]
+      expected verification errors, but the program was rejected (exit status 2):
+        L16: error #cerastes-predicate: "nodes" cannot be read as a predicate: its body holds a value clause but no nested instance before it (a value clause is a comparison over the nested instance, which comes first: M8, record 0070 item 1)
+FAIL  tests/run_contracts/old.cpp [c++20]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 300 seconds (--timeout)
+FAIL  tests/run_contracts/old.cpp [c++20] native-ok: clang
+      clang rejected the file (exit status 1); an annotated test must build with ordinary compilers
+      clang printed diagnostics (-Wall -Wextra -Werror, no __CERASTES__):
+        tests/run_contracts/old.cpp:64:15: error: unused variable 'one' [-Werror,-Wunused-variable]
+--
+FAIL  tests/run_contracts/old.cpp [c++20] native-ok: GCC
+      GCC rejected the file (exit status 1); an annotated test must build with ordinary compilers
+      GCC printed diagnostics (-Wall -Wextra -Werror, no __CERASTES__):
+        tests/run_contracts/old.cpp: In function ‘int main()’:
+--
+FAIL  tests/run_contracts/old_freed.cpp [c++20]
+      expected verified, but verification errors were reported:
+        uninitialized @ L44: tests/run_contracts/old_freed.cpp:44: error: uninitialized: calls `release`, which needs `p->pad` to have a value; it may not have one here
+        precondition @ L45: tests/run_contracts/old_freed.cpp:45: error: precondition: the precondition of `release` may not hold
+--
+FAIL  tests/run_contracts/old_freed.cpp [c++20] native-ok: clang
+      clang rejected the file (exit status 1); an annotated test must build with ordinary compilers
+      clang printed diagnostics (-Wall -Wextra -Werror, no __CERASTES__):
+        tests/run_contracts/old_freed.cpp:47:15: error: unused variable 'n' [-Werror,-Wunused-variable]
+--
+FAIL  tests/run_contracts/old_freed.cpp [c++20] native-ok: GCC
+      GCC rejected the file (exit status 1); an annotated test must build with ordinary compilers
+      GCC printed diagnostics (-Wall -Wextra -Werror, no __CERASTES__):
+        tests/run_contracts/old_freed.cpp: In function ‘int main()’:
+--
+FAIL  tests/run_contracts/old_freed_wrong.cpp [c++20]
+      unexpected error: uninitialized @ L29: tests/run_contracts/old_freed_wrong.cpp:29: error: uninitialized: calls `release`, which needs `p->pad` to have a value; it may not have one here
+FAIL  tests/run_contracts/old_guard.cpp [c++20] native-ok: clang
+      clang rejected the file (exit status 1); an annotated test must build with ordinary compilers
+      clang printed diagnostics (-Wall -Wextra -Werror, no __CERASTES__):
+        tests/run_contracts/old_guard.cpp:8:28: error: unused parameter 'g' [-Werror,-Wunused-parameter]
+--
+FAIL  tests/run_contracts/old_guard.cpp [c++20] native-ok: GCC
+      GCC rejected the file (exit status 1); an annotated test must build with ordinary compilers
+      GCC printed diagnostics (-Wall -Wextra -Werror, no __CERASTES__):
+        tests/run_contracts/old_guard.cpp: In function ‘void look(const int*)’:
+--
+FAIL  tests/run_contracts/old_operators.cpp [c++20]
+      expected verified, but verification errors were reported:
+        shift @ L20: tests/run_contracts/old_operators.cpp:20: error: shift: the result of `<<` may not fit in `unsigned int`
+FAIL  tests/run_contracts/old_operators.cpp [c++20] native-ok: clang
+      clang rejected the file (exit status 1); an annotated test must build with ordinary compilers
+      clang printed diagnostics (-Wall -Wextra -Werror, no __CERASTES__):
+        tests/run_contracts/old_operators.cpp:7:22: error: unused parameter 'p' [-Werror,-Wunused-parameter]
+--
+FAIL  tests/run_contracts/old_operators.cpp [c++20] native-ok: GCC
+      GCC rejected the file (exit status 1); an annotated test must build with ordinary compilers
+      GCC printed diagnostics (-Wall -Wextra -Werror, no __CERASTES__):
+        tests/run_contracts/old_operators.cpp: In function ‘void keep(int*, unsigned int*, const bool*)’:
+--
+FAIL  tests/run_contracts/pure.cpp [c++20]
+      a front-end diagnostic in a run that reached Silicon (a warning is unexpected output; tests are warning-free): "tests/run_contracts/pure.cpp", line 32: warning #550-D: variable "x" was set but never used
+FAIL  tests/run_contracts/pure.cpp [c++20] native-ok: clang
+      clang rejected the file (exit status 1); an annotated test must build with ordinary compilers
+      clang printed diagnostics (-Wall -Wextra -Werror, no __CERASTES__):
+        tests/run_contracts/pure.cpp:32:9: error: unused variable 'x' [-Werror,-Wunused-variable]
+--
+FAIL  tests/run_contracts/pure.cpp [c++20] native-ok: GCC
+      GCC rejected the file (exit status 1); an annotated test must build with ordinary compilers
+      GCC printed diagnostics (-Wall -Wextra -Werror, no __CERASTES__):
+        tests/run_contracts/pure.cpp: In function ‘int main()’:
+--
+FAIL  tests/run_contracts/refused/comma_in_post.cpp [c++20]
+      wrong line: expected error cerastes-unsupported_declaration @ L10, got cerastes-unsupported_declaration @ L9: a template is not supported by "cerastes verify" (decision 0012)
+--
+FAIL  tests/run_contracts/refused/local_address.cpp [c++20]
+      expected verified, but the program was rejected (exit status 2):
+        L8: error #cerastes-predicate: "holds" cannot be read as a predicate: its body is "cerastes_owns", not `cerastes_owns_block(p)` (`owns`, `reads`, `live`, a range and `cerastes_owns_vlibc_block` in a body: M8, record 0070 item 1)
+        L17: error #cerastes-call_in_annotation: a call to "holds" is not allowed in an annotation: only "cerastes::old" and "pure" functions can be called here (an instance of the predicate in a `check`: M8, decision 0069 item 4)
+--
+FAIL  tests/run_contracts/refused/old_argument.cpp [c++20] native-ok: clang
+      clang rejected the file (exit status 1); an annotated test must build with ordinary compilers
+      clang printed diagnostics (-Wall -Wextra -Werror, no __CERASTES__):
+        tests/run_contracts/refused/old_argument.cpp:13:28: error: unused parameter 'p' [-Werror,-Wunused-parameter]
+--
+FAIL  tests/run_contracts/refused/old_argument.cpp [c++20] native-ok: GCC
+      GCC rejected the file (exit status 1); an annotated test must build with ordinary compilers
+      GCC printed diagnostics (-Wall -Wextra -Werror, no __CERASTES__):
+        tests/run_contracts/refused/old_argument.cpp: In function ‘void keep(const int*)’:
+--
+FAIL  tests/run_contracts/refused/old_function.cpp [c++20] native-ok: clang
+      clang rejected the file (exit status 1); an annotated test must build with ordinary compilers
+      clang printed diagnostics (-Wall -Wextra -Werror, no __CERASTES__):
+        tests/run_contracts/refused/old_function.cpp:8:28: error: unused parameter 'p' [-Werror,-Wunused-parameter]
+--
+FAIL  tests/run_contracts/refused/old_function.cpp [c++20] native-ok: GCC
+      GCC rejected the file (exit status 1); an annotated test must build with ordinary compilers
+      GCC printed diagnostics (-Wall -Wextra -Werror, no __CERASTES__):
+        tests/run_contracts/refused/old_function.cpp: In function ‘void same(const int*)’:
+--
+FAIL  tests/run_contracts/refused/old_member.cpp [c++20]
+      expected verified, but the program was rejected (exit status 2):
+        L14: error #cerastes-unsupported_annotation: a member of `old(*p)` (the old value of a whole struct): write `old(p->x)` or `old(s.x)` for the member's old value, decisions 0043 item 9, 0044 item 3 is not supported by "cerastes verify" (decision 0037)
+        L20: error #cerastes-unsupported_declaration: a `const` struct local (const objects: S15, decision 0043 item 2) is not supported by "cerastes verify" (decision 0012)
+FAIL  tests/run_contracts/refused/old_member.cpp [c++20] native-ok: clang
+      clang rejected the file (exit status 1); an annotated test must build with ordinary compilers
+      clang printed diagnostics (-Wall -Wextra -Werror, no __CERASTES__):
+        tests/run_contracts/refused/old_member.cpp:12:29: error: unused parameter 'p' [-Werror,-Wunused-parameter]
+--
+FAIL  tests/run_contracts/refused/old_member.cpp [c++20] native-ok: GCC
+      GCC rejected the file (exit status 1); an annotated test must build with ordinary compilers
+      GCC printed diagnostics (-Wall -Wextra -Werror, no __CERASTES__):
+        tests/run_contracts/refused/old_member.cpp: In function ‘void keep(const cell*)’:
+--
+FAIL  tests/run_contracts/seq.cpp [c++20]
+      expected verified, but verification errors were reported:
+        check @ L31: tests/run_contracts/seq.cpp:31: error: check: this `check` may not hold
+        check @ L40: tests/run_contracts/seq.cpp:40: error: check: this `check` may not hold
+--
+FAIL  tests/run_contracts/seq.cpp [c++20] native-ok: GCC
+      GCC rejected the file (exit status 1); an annotated test must build with ordinary compilers
+      GCC printed diagnostics (-Wall -Wextra -Werror, no __CERASTES__):
+        In file included from tests/run_contracts/seq.cpp:6:
+--
+FAIL  tests/run_contracts/seq_after.cpp [c++20]
+      a front-end diagnostic in a run that reached Silicon (a warning is unexpected output; tests are warning-free): "tests/run_contracts/seq_after.cpp", line 9: warning #550-D: variable "n" was set but never used
+FAIL  tests/run_contracts/seq_before.cpp [c++20]
+      a front-end diagnostic in a run that reached Silicon (a warning is unexpected output; tests are warning-free): "tests/run_contracts/seq_before.cpp", line 10: warning #550-D: variable "n" was set but never used
+--
+FAIL  tests/run_contracts/values.cpp [c++20]
+      expected verified, but the program was rejected (exit status 2):
+        L45: error #cerastes-unsupported_declaration: a template is not supported by "cerastes verify" (decision 0012)
+        L57: error #cerastes-call_in_annotation: a call to "twice" is not allowed in an annotation: only "cerastes::old" and "pure" functions can be called here
+--
+FAIL  tests/run_contracts/values_check_lines.cpp [c++20]
+      a front-end diagnostic in a run that reached Silicon (a warning is unexpected output; tests are warning-free): "tests/run_contracts/values_check_lines.cpp", line 10: warning #550-D: variable "n" was set but never used
+      wrong line: expected check @ L12, got check @ L11: tests/run_contracts/values_check_lines.cpp:11: error: check: this `check` may not hold

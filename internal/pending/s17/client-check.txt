@@ -1,0 +1,127 @@
+# g++-16 -w -std=c++26 -fcontracts -fcontracts-client-check=pre -DCERASTES_RUN_CONTRACTS=1 -c over the verified .cpp tests of tests/run_contracts, tests/scalar and tests/memory that name a CERASTES macro (S17, 2026-12-24): ok, FAIL (an internal compiler error), or nobase (does not build without the option either)
+FAIL tests/memory/array_param_cpp_owns_bound.cpp tests/memory/array_param_cpp_owns_bound.cpp:9:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/memory/array_param_cpp_owns_empty.cpp tests/memory/array_param_cpp_owns_empty.cpp:9:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/memory/array_param_cpp_reads_bound.cpp tests/memory/array_param_cpp_reads_bound.cpp:9:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/memory/array_param_cpp_reads_empty.cpp tests/memory/array_param_cpp_reads_empty.cpp:9:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/memory/array_struct_cpp.cpp tests/memory/array_struct_cpp.cpp:34:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/memory/const_array_constexpr.cpp tests/memory/const_array_constexpr.cpp:13:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/memory/const_array_constexpr_string.cpp tests/memory/const_array_constexpr_string.cpp:9:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/memory/fnptr_ct_names.cpp tests/memory/fnptr_ct_names.cpp:52:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/memory/fnptr_ct_spellings_cpp.cpp tests/memory/fnptr_ct_spellings_cpp.cpp:63:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/memory/fnptr_static_unnamed.cpp tests/memory/fnptr_static_unnamed.cpp:16:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/memory/global_cpp_spelling.cpp tests/memory/global_cpp_spelling.cpp:10:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/memory/heap_owns_block_cpp.cpp tests/memory/heap_owns_block_cpp.cpp:24:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/memory/init_cpp.cpp tests/memory/init_cpp.cpp:19:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/memory/lemma_seq_class_list_values.cpp tests/memory/lemma_seq_class_list_values.cpp:18:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/memory/lit_cpp_auto.cpp tests/memory/lit_cpp_auto.cpp:9:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/memory/lit_defarg_explicit.cpp tests/memory/lit_defarg_explicit.cpp:22:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/memory/not_invalidating_cpp.cpp tests/memory/not_invalidating_cpp.cpp:13:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/memory/owning_cpp.cpp tests/memory/owning_cpp.cpp:9:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/memory/owning_global_unknown_init_cpp.cpp tests/memory/owning_global_unknown_init_cpp.cpp:11:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/memory/owns_block_load_cpp.cpp tests/memory/owns_block_load_cpp.cpp:9:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/memory/pred_seq_class_push.cpp tests/memory/pred_seq_class_push.cpp:60:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/memory/pred_seq_nodes_get_sum_class.cpp tests/memory/pred_seq_nodes_get_sum_class.cpp:22:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/memory/pred_seq_stack_reverse_class.cpp tests/memory/pred_seq_stack_reverse_class.cpp:22:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/memory/ptrptr_set_cpp.cpp tests/memory/ptrptr_set_cpp.cpp:9:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/memory/result_value_cpp.cpp tests/memory/result_value_cpp.cpp:9:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/memory/str_char8_named_first.cpp tests/memory/str_char8_named_first.cpp:15:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/memory/str_cpp_forms.cpp tests/memory/str_cpp_forms.cpp:10:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/memory/struct_array_cpp.cpp tests/memory/struct_array_cpp.cpp:14:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/memory/struct_cpp_spelling.cpp tests/memory/struct_cpp_spelling.cpp:13:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/memory/str_uint8_after_char8.cpp tests/memory/str_uint8_after_char8.cpp:16:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/run_contracts/atoms_after_unknown_cpp.cpp tests/run_contracts/atoms_after_unknown_cpp.cpp:11:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/run_contracts/atoms_after_unknown.cpp tests/run_contracts/atoms_after_unknown.cpp:11:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/run_contracts/atoms.cpp tests/run_contracts/atoms.cpp:97:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/run_contracts/atoms_empty_range.cpp tests/run_contracts/atoms_empty_range.cpp:15:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/run_contracts/forall.cpp tests/run_contracts/forall.cpp:21:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/run_contracts/getter.cpp tests/run_contracts/getter.cpp:24:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/run_contracts/list.cpp tests/run_contracts/list.cpp:16:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/run_contracts/old.cpp tests/run_contracts/old.cpp:28:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/run_contracts/old_guard.cpp tests/run_contracts/old_guard.cpp:9:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/run_contracts/old_logic.cpp tests/run_contracts/old_logic.cpp:23:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/run_contracts/old_operators.cpp tests/run_contracts/old_operators.cpp:8:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/run_contracts/old_rc.cpp tests/run_contracts/old_rc.cpp:25:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/run_contracts/pure.cpp tests/run_contracts/pure.cpp:23:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/run_contracts/refused/old_argument.cpp tests/run_contracts/refused/old_argument.cpp:14:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/run_contracts/refused/old_arm.cpp tests/run_contracts/refused/old_arm.cpp:9:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/run_contracts/refused/old_cast.cpp tests/run_contracts/refused/old_cast.cpp:9:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/run_contracts/refused/old_function.cpp tests/run_contracts/refused/old_function.cpp:9:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/run_contracts/refused/old_index.cpp tests/run_contracts/refused/old_index.cpp:9:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/run_contracts/seq.cpp tests/run_contracts/seq.cpp:16:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/run_contracts/strlen.cpp tests/run_contracts/strlen.cpp:16:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/run_contracts/uninit.cpp tests/run_contracts/uninit.cpp:8:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/run_contracts/values.cpp tests/run_contracts/values.cpp:23:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/scalar/char_literal_default_arg.cpp tests/scalar/char_literal_default_arg.cpp:7:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/scalar/const_global_init_named.cpp tests/scalar/const_global_init_named.cpp:13:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/scalar/default_argument.cpp tests/scalar/default_argument.cpp:7:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/scalar/default_argument_expr.cpp tests/scalar/default_argument_expr.cpp:7:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/scalar/enum_class.cpp tests/scalar/enum_class.cpp:11:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/scalar/enum_empty.cpp tests/scalar/enum_empty.cpp:9:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+FAIL tests/scalar/static_assert_named.cpp tests/scalar/static_assert_named.cpp:17:5: internal compiler error: in gimple_add_tmp_var, at gimplify.cc:841
+nobase
+nobase
+nobase
+nobase
+nobase
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+ok

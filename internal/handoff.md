@@ -12,7 +12,7 @@ questions). Everything else is in `internal/notes/` (`internal/notes/README.md` 
 - **Two lists in one contract,** each by value or by reference (`append(&a, &b)`, `swap(&a, &b)`); both may be empty. Over places both are of one predicate.
 - **For developers:** `scripts/run_selftests.py` in place of the twelve self-test lines of `check.sh`; the Viper lint in a pool; the times: §1.
 
-**S13 is planned (2026-12-24) and runs beside M4.7's sessions 7 and 8,** in the worktree `.claude/worktrees/s13`: §2 step 3, §3 "S13". **S17 is planned too** (2026-12-24) and can run at any time: §2 step 3, §3 "S17".
+**S13 is planned (2026-12-24) and runs beside M4.7's sessions 7 and 8,** in the worktree `.claude/worktrees/s13`: §2 step 3, §3 "S13". **S17 is done** (2026-12-24, branch `s17`): §2 step 3, §3 "S17".
 
 ## 1. State
 
@@ -31,7 +31,8 @@ questions). Everything else is in `internal/notes/` (`internal/notes/README.md` 
 2. **Answer 828** when you like (§8; it does not block). Session 7 brings you one list at its start: the tests that 824's fix changes, and 828's if you want that closed too.
 3. **Start session 7** in the worktree `m4.7`: `claude --agent orchestrator --model opus --effort xhigh`, first message "M4.7 session 7".
    **Start S13** beside it when you like: `cd /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s13 && claude --agent orchestrator --model opus --effort xhigh`, first message `S13, session 1, from Step 0 (.claude/plans/s13-deeper-folds.md)`. Review its 1204 to 1207 when you like (`internal/questions.md`, "The planning of S13").
-   **Start S17** when you like: `cd /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s17 && claude --agent orchestrator --model opus --effort xhigh`, first message `S17, from Step 0 (.claude/plans/s17-contracts-that-also-run.md)`. Review its 1304 to 1310 when you like (`internal/questions.md`, "The planning of S17").
+   **Merge S17** when you like: `git -C /home/matt/Documents/cerastes/cerastes merge --ff-only s17` while `main` has not moved, else `git merge s17` (tried on 2026-12-24 with `m4.7` at `5cfea18c` and `s13` at `f9844429`: no conflict with either; it changes no file of `src/`, so its full check stands beside theirs). Review 1304 to 1313 when you like (`internal/questions.md`, "The planning of S17" and "S17 session 1").
+   **A GCC bug to file, if you like:** `internal/pending/s17/gcc-client-check-ice.cpp` (its first lines say what it shows).
 4. **Review when you like,** in `internal/questions.md`, "M4.7 session 6": 823, 825 and 827 (settled with the advisor or by an audit; you can reverse 823 with 824), and 808 to 813.
 5. **After M4.7's session 8, the planning of M5b's pin move** (your answer 1001), from `internal/notes/m5b.md`: it asks your word for the `expect:` lines of 16 test files and a page example (one is a must-verify that question 744's rule refuses, `tests/memory/fnptr_typedef_repeated.c`), brings 744 and 745, and takes the vlibc branches with it: **please do not merge `more-functions` into vlibc's `main` before** (every worktree's check reads that clone).
    **Two small answers of M5b's are open to change** (1031 and 1032; `internal/questions.md`, "M5b session 3"); review 1033 to 1036 beside them, 1022 to 1026 ("M5b session 2"), 1112 to 1118 ("S12 session 1") and 802 ("M4.7 session 5"). **File** the EDG bugs upstream when you like: `internal/edg_bugs/0024` to `0034`; none blocks cerastes.
@@ -40,7 +41,7 @@ questions). Everything else is in `internal/notes/` (`internal/notes/README.md` 
 
 ## 3. The next session's first steps
 
-`plan.md`'s order: **M4.7's sessions 7 and 8** (`.claude/plans/m4-7-sessions-6-to-8.md`, §4), M5b's pin move, S13, S14, S15 at any time before M4.8 (each with a planning session first), M4.8, then S10 Security evaluation, the last of M4 (deferred, the owner, 2026-12-24). At any time: S17 Contracts that also run (row 12, planned).
+`plan.md`'s order: **M4.7's sessions 7 and 8** (`.claude/plans/m4-7-sessions-6-to-8.md`, §4), M5b's pin move, S13, S14, S15 at any time before M4.8 (each with a planning session first), M4.8, then S10 Security evaluation, the last of M4 (deferred, the owner, 2026-12-24). At any time: S17 Contracts that also run (row 12, done).
 
 **M4.7 session 7: Part S2** (question 824, unsound: a promised heap block that is this file's `static` local; the plan's §4), **then Parts B1 and B2** (a list built by `push(&head, i)` in a loop; the loop in a function that holds `nodes(*n)`).
 - **Start:** the plan's §0: merge `main` if it moved; the build; the frozen base and baseline (`internal/pending/m4.7/s6/tools/baseline.sh`; its tools name session 6's directory: copy and rename). The tools that let four parts be written at once: `sidecut.sh`, `land.sh`, `postland.sh`, `prove.sh`, `testwt.sh`, `devwt.sh`.
@@ -58,7 +59,8 @@ questions). Everything else is in `internal/notes/` (`internal/notes/README.md` 
 **S13 Deeper automatic folds** (`.claude/plans/s13-deeper-folds.md`; branch `s13`; no build there yet): its §0 says how it shares the machines with M4.7 and which of the two merges `main` first. It goes without Fable by the owner's answer 1202; **one Fable read of its whole diff is owed before M4.8**, on or after
 December 28, 03:00 New York time, by whichever session then runs.
 
-**S17 Contracts that also run** (`.claude/plans/s17-contracts-that-also-run.md`; branch `s17`; no build there yet): one session, header, tests and page only, no `src/`. It has a full check of its own on clang4 and waits there for M4.7's and S13's.
+**S17 Contracts that also run** is done (2026-12-24, one session; record 0008, "Amended by S17"; the page "Building annotated code with ordinary compilers"). What it leaves: `internal/notes/m8.md`, "From S17". A session that adds a macro or a function to `cerastes.h`
+adds it to `cerastes_run.h` too: `scripts/test_run_contracts.py` fails otherwise. `scripts/run_contracts.py --sweep --level 1` and `--level 2` run every verified program that has a `main` with its contracts on (minutes, no Silicon): **a verified program that stops there is a mistake of that header or a wrong verification**; M4.8 and S10 can use it.
 
 **M5b's pin move** (a planning session first, after M4.7's session 8; the last part of M5b in M4's order). It starts from `internal/notes/m5b.md`: "What the pin move changes" (made again on the tree of that day), "Owed by the pin move" 1 to 21, and `internal/pending/m5b/record-drafts.md` (thirteen drafts to file). Its size as seen now: the refusal of `#pragma GCC ivdep`, the reader of the fork's events with its audit, the flags of 744, 745 and commit Q, the flips, the vlibc pin; one session, likely two, with a full check.
 

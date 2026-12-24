@@ -1,0 +1,21 @@
+# clang4, 2026-12-24: every kept .vpr and .map, regenerated without Silicon by the same binaries with the base header and with S17s (build/vpr-base, build/vpr-new)
+## regen-base.sha
+a1f1f9bb4e3e55525a21f16921c288c034b3ca8ee2a3cebf712b9511c27f3790  build/cerastes
+678c04128998f53109b9bee5dbf7e12d24aad5a469c511795025207fd64c6065  include/cerastes.h
+## regen-base.log
+
+files expected 15534, written 15534, missing 0 (204 s at -j 16)
+## regen-new.sha
+a1f1f9bb4e3e55525a21f16921c288c034b3ca8ee2a3cebf712b9511c27f3790  build/cerastes
+d987f60907f0d2c573c68c72ab82f052098fed16b02e2ecab6e5180a258cb8f1  include/cerastes.h
+## regen-new.log
+
+files expected 15604, written 15604, missing 0 (224 s at -j 16)
+## scripts/vprdiff.py build/vpr-base build/vpr-new
+70 entries only in new (new tests; not compared, see --strict-new)
+compared 15604 entries (15534 in both): 15534 identical, 0 differences
+
+0 allowed, 0 unexpected
+## sha256 of the sorted list of (path, sha256) over the 15,534 + 15,534 files of each side, tests of tests/run_contracts and the pins left out
+d30f5276c164d82c709ea4ee18bbd62c2890df0652a4fa10a2401642cce415f9  -
+d30f5276c164d82c709ea4ee18bbd62c2890df0652a4fa10a2401642cce415f9  -

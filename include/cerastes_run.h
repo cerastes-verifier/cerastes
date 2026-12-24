@@ -4,8 +4,9 @@
 // The run-time forms of <cerastes.h> (record 0008, "Amended by S17"): with `-DCERASTES_RUN_CONTRACTS=1` or `=2` a C++26
 // compiler with contracts turns the contract macros into `pre`, `post` and `contract_assert` and checks them while the
 // program runs.  <cerastes.h> includes this header under that opt-in; it is not for direct use, and it includes nothing.
-// A clause that comes out false after it reached a value that cannot be evaluated is not reported, so a program that
-// `cerastes verify` accepts is not stopped; a run that does not stop proves nothing.  `cerastes verify` never reads it.
+// A clause that comes out false after it reached a value that cannot be evaluated is not reported, so a correct program is
+// not stopped for a value that nobody could compute, but for the forms that record 0008, "Amended by S17", item 6 lists;
+// a run that does not stop proves nothing.  `cerastes verify` never reads it.
 //
 // So that a program's own macro cannot change this header, every identifier here is a keyword, a name <cerastes.h> has
 // too, or one that is unlikely to collide (with `cerastes` in it, ending in `_`, or reserved); `pre` and `post` are the

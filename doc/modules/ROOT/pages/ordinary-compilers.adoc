@@ -265,7 +265,7 @@ What stands for permissions and past values has no value in a running program:
 |===
 | Written | Its answer in a running program
 
-| `cerastes_owns(*p)`, `cerastes_reads(*p)`, `cerastes_live(p)`, `cerastes_owns_block(p)`, `cerastes_owns_range(p, n)`, `cerastes_reads_range(p, n)`,
+| `cerastes_owns(*p)`, `cerastes_reads(*p)`, `cerastes_live(p)`, `cerastes_owns_block(p)`, `cerastes_owns_vlibc_block(p)`, `cerastes_owns_range(p, n)`, `cerastes_reads_range(p, n)`,
 `cerastes_string(s)`, `cerastes_owns_string(s)`, and the `cerastes::` spellings
 | false when the pointer is null, else true. True means "nothing speaks against it": a pointer to a freed object, or a range that is too short, is not noticed. For a member, `+cerastes_owns(p->m)+`, a null `p` is
 noticed only if `m` is the first member
@@ -283,9 +283,9 @@ noticed only if `m` is the first member
 | not known: it stands as the empty sequence
 |===
 
-*A condition that is false after it reached something not known is not reported.* So a program that `cerastes verify`
-accepts is never stopped for a value that nobody could compute. The other side of it: what stands behind such a value in
-the same condition is not checked.
+*A condition that is false after it reached something not known is not reported.* So a program is never reported because of
+a value that nobody could compute. Such a value can still end a correct program in another way, by a division by zero or a recursion
+without end: see below. The other side of the rule: what stands behind such a value in the same condition is not checked.
 
 [source,cpp]
 ----
@@ -326,7 +326,7 @@ Some annotations have no form in pass:[C++]26, and the compiler refuses them at 
 GCC accepts four more and does not check them:
 
 * the contract of a function that is defined in C, or in a file built without the define: GCC checks a contract where the function is
-  defined, not where it is called. `-fcontracts-client-check=pre` checks preconditions in the caller instead, for a file that calls only functions
+  defined, not where it is called. `-fcontracts-client-check=pre` checks preconditions in the caller as well, for a file that calls only functions
   defined elsewhere; where a file calls a function that it also defines, GCC 16 ends in an internal compiler error;
 * a contract on a function type or a function pointer type: a call through the pointer is checked by the contract of the function it
   reaches, if that one has its own;
