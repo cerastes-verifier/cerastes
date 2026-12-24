@@ -3893,6 +3893,14 @@ The plan: `.claude/plans/m4-7-sessions-6-to-8.md`. The execution sessions number
   so far). Options: (a) merge `s12`'s tip into `m4.7` now, and merge again if S12 lands a fix; (b) wait until `main` holds it. **The owner: (a)**
   (2026-12-24, in the session). The merge: `a263fab538`, no conflict.
 
+- **821. The leaf types that 738's approved rule still listed** (unsound; older than session 6; found by the advisor before the code). Item 19 at the width of 804 took an output of the type of one of the local's scalar leaves as listed. Through a
+  `void *` a function of another file can return under it the address of the whole local or of a member of another type: `static struct { unsigned char c; int k; } s;` beside `int *get_int(void)` with `void *p = where(); return p;` in the other file.
+  cerastes said `verified`, the binary returned 0 (clang 21 and GCC 16 at `-O0`, no warning). (a) List the leaf case only where every scalar leaf of the local has exactly the output's type; four more `expect:` changes (`static_local_ext_leaf_kinds.c`,
+  `static_local_ext_leaf_kinds_enum.c` become `rejected`, their `_checked` twins are deleted), a commit of its own. (b) Keep to the 24 files, the gap stated on the page. **The owner: "Close the gap"** ((a), 2026-12-24, about 01:20Z).
+- **822. Nine cases of the VIR self-test that 738's fix turns into refusals** (fail closed). 804's list came from a survey of `tests/` only; `src/viper/selftest_cases80.inc` pins the old border with the same pairs of types:
+  `fnptr_decl_handed_other_width`, `fnptr_decl_struct_{one_tagged, two_tags, member_name, member_count, member_width, array_count_name, cycle_apart}`, `fnptr_cell_rule_c_apart`. (a) They become refusal cases, with one added for the use of the
+  as-one type test that remains. (b) Hold the fix. **The owner: (a)** (2026-12-24, about 01:20Z).
+
 ## M5b session 1 (2026-12-23; numbers 1010 on)
 
 **Asked of the owner** (push and text at 04:47Z, 15 minutes; the answers are below each):
