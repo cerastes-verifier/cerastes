@@ -1,0 +1,10 @@
+== edg_x86_32: tests with an archive 7, cases 33: {'PASS': 33}
+== edg_x86_32_cp: tests with an archive 7, cases 33: {'PASS': 33}
+== edg_macos_like: tests with an archive 7, cases 33: {'PASS': 33}
+== edg_macos_like_cp: tests with an archive 7, cases 33: {'PASS': 33}
+== edg_windows_like: tests with an archive 7, cases 33: {'PASS': 33}
+== edg_windows_like_cp: tests with an archive 7, cases 33: {'PASS': 33}
+== edg_variants: tests with an archive 7, cases 33: {'PASS': 33}
+== edg_variants_cp: tests with an archive 7, cases 33: {'PASS': 33}
+== edg_legacy: tests with an archive 7, cases 33: {'PASS': 33}
+== edg_legacy_cp: tests with an archive 7, cases 33: {'PASS': 33}
