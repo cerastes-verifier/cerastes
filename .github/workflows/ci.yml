@@ -27,6 +27,9 @@
 # Pull requests and pushes run the PR tier in parts too (question 656: one job took up to 5 h 57 min of the 6): `static` and
 # `tests-K-of-N` with N = pr_macos or pr_linux of the same table, CERASTES_CHECK_BASE set beside CERASTES_CHECK_PART, so that
 # the parts together make the Silicon runs of the unsplit tier; Windows is never split.
+# GitHub's hosted runners (3 cores on macOS, 4 on Linux) are slower than our machines: `check` and `check-linux` set
+# CERASTES_TIME_SCALE from the profile's `time_scale` (decision 0016), by which scripts/run_tests.py multiplies every time
+# limit; nothing else differs from a run without it.
 # Docs publishing stays in docs.yml.
 #
 # Actions are pinned to full commit SHAs (the comment gives the release);
@@ -98,6 +101,8 @@ jobs:
       DEVELOPER_DIR: /Library/Developer/CommandLineTools
       CERASTES_CI_PROFILE: ${{ matrix.profile }}
       CERASTES_JOBS: ${{ matrix.jobs }}
+      # the profile's time_scale: scripts/run_tests.py multiplies every time limit by it on these runners
+      CERASTES_TIME_SCALE: ${{ matrix.time_scale }}
       CERASTES_CHECK_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event_name == 'push' && github.event.before || '' }}
       CERASTES_CHECK_PART: ${{ matrix.part }}
       # the part `long` is the long tier (decision 0057): check_parts.py validate requires 1 there and 0 or unset in every other part
@@ -179,6 +184,8 @@ jobs:
     env:
       CERASTES_CI_PROFILE: ${{ matrix.profile }}
       CERASTES_JOBS: ${{ matrix.jobs }}
+      # the profile's time_scale: scripts/run_tests.py multiplies every time limit by it on these runners
+      CERASTES_TIME_SCALE: ${{ matrix.time_scale }}
       CERASTES_CHECK_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event_name == 'push' && github.event.before || '' }}
       CERASTES_CHECK_PART: ${{ matrix.part }}
       # the part `long` is the long tier (decision 0057): check_parts.py validate requires 1 there and 0 or unset in every other part

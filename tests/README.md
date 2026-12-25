@@ -764,6 +764,26 @@ and has its own limit (see [Long-running tests](#long-running-tests)): `// timeo
 A limit is there to catch a hang, never to measure speed: reaching it always fails the test, whatever the
 expectation.
 
+A slower machine gets more patience, and nothing else changes: the environment variable `CERASTES_TIME_SCALE`, an
+integer from 1 to 8, multiplies every limit of this section by that number. GitHub's hosted runners have 3 cores (macOS)
+and 4 (Linux), where several tests take about the driver's 300 seconds, so CI's jobs set it: each macOS and Linux
+profile of `scripts/ci_toolchains.toml` has a `time_scale` field, which `.github/workflows/ci.yml` hands the job as
+the variable (a Windows profile has none). A session does not set it for its own check. Unset, the harness runs exactly
+as described above. Set, the run:
+
+- names the scale in its first line (`time scale 4 (CERASTES_TIME_SCALE): every time limit of this run is multiplied
+  by 4`);
+- passes `--timeout=<300 * scale>` to each ordinary `cerastes verify` run when the scale is above 1 (at 1 the command
+  is the one of the variable unset), and `--timeout=<seconds * scale>` for a long test;
+- multiplies the harness's own limits: `VERIFY_TIMEOUT_S`, a long test's `<seconds> + 120`, `SILICON_TIMEOUT_S`,
+  `FRONTEND_TIMEOUT_S`, `NATIVE_TIMEOUT_S` and the 60 seconds of a compiler's `--version` and of `xcrun`;
+- lists its ten slowest `cerastes verify` runs (test, mode and wall seconds) before its summary line, so that the scale
+  can be tuned from a CI log.
+
+Any other value, the empty string included, stops every run of `run_tests.py`, also `--check-headers`, with exit status 2
+and a line that names the variable. The variable does not reach the other scripts that run a tool (`viper_mutate.py`,
+`run_contracts.py`, `rejections.py`, `regen_vpr.py`, `mutate.py`): their limits are their own.
+
 ## Long-running tests
 
 A verify test that needs more than the driver's 300 seconds (decision 0057) lives under `tests/long/`, in the

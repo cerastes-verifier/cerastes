@@ -117,6 +117,17 @@ with `--timeout=<seconds>` on its `cerastes verify` command. Their headers and t
 positive outside `tests/long/` needs a must-fail twin outside it. The limit is at least twice the test's time on the
 quiet x86-64 box. `tests/README.md`, "Long-running tests", has every rule.
 
+[#time-scale]
+=== Slow machines: `CERASTES_TIME_SCALE`
+
+GitHub's hosted runners have three or four cores, and a test that takes a minute on a workstation can pass the
+driver's 300 seconds there. A CI job therefore runs with `CERASTES_TIME_SCALE` set to its toolchain profile's
+`time_scale` (`scripts/ci_toolchains.toml`; 4 today): the harness multiplies every time limit of the run by it, so an
+ordinary verify test gets `--timeout=1200`, a long test four times its `// timeout:`, and the harness's own limits grow
+alike. Such a run names the scale in its first line and lists its ten slowest `cerastes verify` runs with their wall
+seconds before the summary line. Unset, which is how you and a session's own check run the tests, nothing changes; a
+value that is not one digit from 1 to 8 is a usage error (exit status 2). Decision 0016 item 18.
+
 == Mutation testing
 
 `python3 scripts/mutate.py [paths ...]` changes each `verified` test one place at a time (a relational operator, a

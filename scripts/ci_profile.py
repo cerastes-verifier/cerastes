@@ -53,8 +53,12 @@ RUNNERS = {
 }
 PARTS_FIELDS = {"macos": int, "linux": int, "long": bool, "pr_macos": int, "pr_linux": int}
 MAX_SLICES = 64
-COMMON = {"name": str, "platform": str, "runner": str, "cadence": str, "jobs": int, "clang_major": int,
-          "gcc_major": int, "build": str}
+# the largest `time_scale`: scripts/run_tests.py's TIME_SCALE_MAX (this script runs under `python3 -I`, which keeps its
+# directory off sys.path, so the self-test holds the two equal)
+MAX_TIME_SCALE = 8
+# the fields of the macOS and Linux profiles; `time_scale` is the job's CERASTES_TIME_SCALE (a Windows profile has none)
+COMMON = {"name": str, "platform": str, "runner": str, "cadence": str, "jobs": int, "time_scale": int,
+          "clang_major": int, "gcc_major": int, "build": str}
 FIELDS = {
     "macos": dict(COMMON, macos_major=int, clt_major=int, sdk_major=int),
     "linux": dict(COMMON, ubuntu_version=str, glibc=str),
@@ -177,6 +181,8 @@ def problems_of(data, root=None):
         if not 1 <= p["jobs"] <= 64:
             problems.append(f"{where}: `jobs` must be between 1 and 64")
         if platform != "windows":
+            if not 1 <= p["time_scale"] <= MAX_TIME_SCALE:
+                problems.append(f"{where}: `time_scale` must be between 1 and {MAX_TIME_SCALE}")
             if p["build"] not in BUILDS:
                 problems.append(f"{where}: `build` must be one of {list(BUILDS)}")
             elif p["build"] == "gcc" and platform != "linux":
@@ -293,11 +299,14 @@ def tier_of(event):
 
 
 def matrices(profiles, names, parts=None):
-    """The three matrices.  With `parts` (platform -> part names), a macOS or Linux profile has one entry per part."""
+    """The three matrices.  With `parts` (platform -> part names), a macOS or Linux profile has one entry per part.  A
+    macOS or Linux entry carries the profile's `time_scale`, which the workflow hands the job as CERASTES_TIME_SCALE."""
     out = {"macos": [], "linux": [], "windows": []}
     for n in names:
         p = profiles[n]
         base = {"profile": n, "runner": p["runner"], "jobs": p["jobs"]}
+        if p["platform"] != "windows":
+            base["time_scale"] = p["time_scale"]
         if parts and p["platform"] in parts:
             out[p["platform"]] += [dict(base, label=f"{n}-{part}", part=part) for part in parts[p["platform"]]]
         elif p["platform"] == "windows":

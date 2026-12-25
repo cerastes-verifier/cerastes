@@ -57,15 +57,15 @@ REAL_ROOT = rt.ROOT  # before any test patches it
 
 def scrub_inherited_environment(environ=None, env_sh=None):
     """Remove from the process environment every variable that build/env.sh
-    defines, CERASTES_EDG_SRC and CERASTES_CI_PROFILE (CI's jobs set it, decision
-    0053 item 7), so that the self-test does not depend on the shell that runs it
+    defines, CERASTES_EDG_SRC, CERASTES_CI_PROFILE and CERASTES_TIME_SCALE (CI's jobs set them, decisions
+    0053 item 7 and 0016), so that the self-test does not depend on the shell that runs it
     (`. build/env.sh` is what CLAUDE.md tells developers to do).  Tests that need such a variable set it explicitly (mock.patch.dict,
     set_env); the tests of the real tools read the values from build/env.sh with
     rt.load_env().  CERASTES_REQUIRE_E2E is the caller's switch and stays.
     Returns the names removed."""
     environ = os.environ if environ is None else environ
     env_sh = Path(env_sh) if env_sh is not None else REAL_ROOT / "build" / "env.sh"
-    names = {"CERASTES_EDG_SRC", "CERASTES_CI_PROFILE"}
+    names = {"CERASTES_EDG_SRC", "CERASTES_CI_PROFILE", "CERASTES_TIME_SCALE"}
     if env_sh.exists():
         names |= set(re.findall(r"^export (\w+)=", env_sh.read_text(), re.MULTILINE))
     names.discard("CERASTES_REQUIRE_E2E")
@@ -5980,6 +5980,7 @@ def _ci_yml_check_job(output, setup, python):
     # decision 0016 item 15: the part of the full check (empty in the PR tier), and the label (the profile and its part)
     # that names the job and its evidence
     env = {"CERASTES_CI_PROFILE": "${{ matrix.profile }}", "CERASTES_JOBS": "${{ matrix.jobs }}",
+           "CERASTES_TIME_SCALE": "${{ matrix.time_scale }}",
            "CERASTES_CHECK_BASE": CI_YML_CHECK_BASE, "CERASTES_CHECK_PART": "${{ matrix.part }}",
            "CERASTES_LONG": CI_YML_LONG}
     if python:
@@ -6231,10 +6232,10 @@ def ci_workflow_problems(text):
 # promotes it from `dispatch` to `every` after its first green dispatch).
 CI_REFERENCE_PROFILES = {
     "macos-27": {"name": "macos-27", "platform": "macos", "runner": "xcode-27", "cadence": "every", "jobs": 3,
-                 "macos_major": 27, "clt_major": 27, "clang_major": 21, "sdk_major": 27, "gcc_major": 16,
+                 "time_scale": 4, "macos_major": 27, "clt_major": 27, "clang_major": 21, "sdk_major": 27, "gcc_major": 16,
                  "build": "clang"},
     "ubuntu-26.04": {"name": "ubuntu-26.04", "platform": "linux", "runner": "ubuntu-26.04", "cadence": "every",
-                     "jobs": 4, "ubuntu_version": "26.04", "glibc": "2.43", "clang_major": 21, "gcc_major": 16,
+                     "jobs": 4, "time_scale": 4, "ubuntu_version": "26.04", "glibc": "2.43", "clang_major": 21, "gcc_major": 16,
                      "build": "clang"},
 }
 
@@ -6383,6 +6384,7 @@ class CiGuardTests(unittest.TestCase):
                 ("job env", "    env:\n"), ("DEVELOPER_DIR", "      DEVELOPER_DIR: /Library/Developer/CommandLineTools\n"),
                 ("CERASTES_CI_PROFILE", "      CERASTES_CI_PROFILE: ${{ matrix.profile }}\n"),
                 ("CERASTES_JOBS", "      CERASTES_JOBS: ${{ matrix.jobs }}\n"), ("steps", "    steps:\n"),
+                ("CERASTES_TIME_SCALE", "      CERASTES_TIME_SCALE: ${{ matrix.time_scale }}\n"),
                 ("needs", "    needs: profiles\n"), ("the job's if", line_with("    if: ${{ needs.")),
                 ("strategy", "    strategy:\n"), ("fail-fast", "      fail-fast: false\n"),
                 ("the matrix", "      matrix:\n"), ("the matrix include", line_with("        include:")),
@@ -6585,6 +6587,11 @@ class CiGuardTests(unittest.TestCase):
         sub_each("CERASTES_CI_PROFILE fixed", "CERASTES_CI_PROFILE: ${{ matrix.profile }}", "CERASTES_CI_PROFILE: macos-27")
         sub_each("CERASTES_CI_PROFILE from the runner", "CERASTES_CI_PROFILE: ${{ matrix.profile }}", "CERASTES_CI_PROFILE: ${{ matrix.runner }}")
         sub_each("CERASTES_CI_PROFILE empty", "CERASTES_CI_PROFILE: ${{ matrix.profile }}", "CERASTES_CI_PROFILE: ''")
+        scale = "CERASTES_TIME_SCALE: ${{ matrix.time_scale }}"
+        for value in ("1", "4", "''", "${{ matrix.jobs }}", "${{ matrix.scale }}", "${{ vars.TIME_SCALE }}"):
+            sub_each(f"CERASTES_TIME_SCALE as {value}", scale, f"CERASTES_TIME_SCALE: {value}")
+        sub_each("CERASTES_TIME_SCALE twice", scale, scale + "\n      " + scale)
+        sub("CERASTES_TIME_SCALE in the Windows job", "      WSLENV:", "      CERASTES_TIME_SCALE: ${{ matrix.time_scale }}\n      WSLENV:")
         sub_each("CERASTES_EDG_SRC in the env", "      CERASTES_JOBS: ${{ matrix.jobs }}\n",
                  "      CERASTES_JOBS: ${{ matrix.jobs }}\n      CERASTES_EDG_SRC: /x\n")
         sub_each("CERASTES_REQUIRE_E2E in the env", "      CERASTES_JOBS: ${{ matrix.jobs }}\n",
@@ -7145,7 +7152,9 @@ class CiGuardTests(unittest.TestCase):
                                         (self.WSL_SH, "windows", {"platform", "linux_profile"})):
             got = set(re.findall(r'ci_profile\.py get "\$PROFILE" (\w+)\)', script))
             self.assertEqual(got, reads)
-            self.assertEqual(reads | {"name", "runner", "cadence", "jobs"}, set(ci_profile.FIELDS[platform]))
+            # `time_scale` (macOS and Linux) is the workflow's job's business: ci_profile.py puts it in the matrix
+            scaled = set() if platform == "windows" else {"time_scale"}
+            self.assertEqual(reads | {"name", "runner", "cadence", "jobs"} | scaled, set(ci_profile.FIELDS[platform]))
 
     # ----- the Linux job (decision 0031) -----
 
@@ -7975,6 +7984,11 @@ class CiProfileTests(unittest.TestCase):
         edit("an unknown cadence", M, 'cadence = "every"', 'cadence = "weekly"')
         edit("a cadence that is a number", M, 'cadence = "every"', "cadence = 1")
         edit("a cadence in capitals", M, 'cadence = "every"', 'cadence = "Every"')
+        for profile_name, what in ((M, "macOS"), (L, "Linux")):
+            edit(f"a missing time_scale on {what}", profile_name, "time_scale = 4\n", "")
+            for bad in ("0", "9", "-4", '"4"', "true", "4.0", "3.5"):
+                edit(f"time_scale {bad} on {what}", profile_name, "time_scale = 4", f"time_scale = {bad}")
+        edit("a missing time_scale on a dispatch profile", self.DISPATCH, "time_scale = 4\n", "")
         edit("a missing job count", M, "jobs = 3\n", "")
         edit("zero jobs", M, "jobs = 3", "jobs = 0")
         edit("65 jobs", M, "jobs = 3", "jobs = 65")
@@ -8061,6 +8075,7 @@ class CiProfileTests(unittest.TestCase):
         edit("a Linux profile that is a number", W, LP, "linux_profile = 2604\n")
         edit("a missing Linux profile", W, LP, "")
         edit("the Windows build beside it", W, LP, LP + "windows_build = 26100\n")
+        edit("a time_scale on Windows", W, LP, LP + "time_scale = 4\n")
         edit("the Windows build instead", W, LP, "windows_build = 26100\n")
         edit("a clang major on Windows", W, LP, LP + "clang_major = 21\n")
         edit("a gcc major on Windows", W, LP, LP + "gcc_major = 16\n")
@@ -8093,7 +8108,7 @@ class CiProfileTests(unittest.TestCase):
                                    "cadence": "every", "jobs": 4, "linux_profile": "ubuntu-26.04"})
         self.assertEqual(ci_profile.RUNNERS["windows-2025"], ("windows", 26100))
         self.assertEqual(set(ci_profile.FIELDS["windows"]), {"name", "platform", "runner", "cadence", "jobs", "linux_profile"})
-        for key in ("clang_major", "gcc_major", "build", "windows_build"):
+        for key in ("clang_major", "gcc_major", "build", "windows_build", "time_scale"):
             self.assertNotIn(key, ci_profile.FIELDS["windows"])
         # the Linux profile it names is the Linux reference, so the slice runs under no exclusion
         linux = profiles[profile["linux_profile"]]
@@ -8146,6 +8161,21 @@ class CiProfileTests(unittest.TestCase):
             with self.subTest(what):
                 self.assertNotEqual(text, self.TOML)
                 self.assertTrue(self.problems_of_text(text), what)
+
+    def test_time_scale_is_for_macos_and_linux_from_1_to_8(self):
+        # CERASTES_TIME_SCALE of the job (decision 0016): the schema's range is the harness's
+        self.assertEqual(ci_profile.MAX_TIME_SCALE, rt.TIME_SCALE_MAX)
+        for value in range(1, 9):
+            text = self.edit("macos-27", "time_scale = 4", f"time_scale = {value}")
+            self.assertEqual(self.problems_of_text(text), [], value)
+        for value in ("0", "9"):
+            problems = self.problems_of_text(self.edit("macos-27", "time_scale = 4", f"time_scale = {value}"))
+            self.assertTrue(any("`time_scale` must be between 1 and 8" in p and "macos-27" in p for p in problems), problems)
+        problems = self.problems_of_text(self.edit("windows-wsl2", "jobs = 4", "jobs = 4\ntime_scale = 4"))
+        self.assertTrue(any("unknown field `time_scale`" in p for p in problems), problems)
+        profiles = ci_profile.load()
+        for name, profile in profiles.items():
+            self.assertEqual("time_scale" in profile, profile["platform"] != "windows", name)
 
     def test_a_platform_that_is_no_string_is_a_problem(self):
         # a list or a table as the platform is reported, not a TypeError from the lookup
@@ -8201,12 +8231,12 @@ class CiSelectionTests(unittest.TestCase):
     command line of scripts/ci_profile.py."""
 
     SYNTHETIC = {
-        "a": {"platform": "macos", "runner": "xcode-27", "cadence": "every", "jobs": 3},
-        "b": {"platform": "linux", "runner": "ubuntu-26.04", "cadence": "every", "jobs": 4},
-        "c": {"platform": "linux", "runner": "ubuntu-26.04", "cadence": "nightly", "jobs": 4},
-        "d": {"platform": "macos", "runner": "macos-26", "cadence": "nightly", "jobs": 3},
-        "e": {"platform": "linux", "runner": "ubuntu-24.04", "cadence": "dispatch", "jobs": 4},
-        "f": {"platform": "macos", "runner": "macos-26", "cadence": "dispatch", "jobs": 3},
+        "a": {"platform": "macos", "runner": "xcode-27", "cadence": "every", "jobs": 3, "time_scale": 4},
+        "b": {"platform": "linux", "runner": "ubuntu-26.04", "cadence": "every", "jobs": 4, "time_scale": 2},
+        "c": {"platform": "linux", "runner": "ubuntu-26.04", "cadence": "nightly", "jobs": 4, "time_scale": 4},
+        "d": {"platform": "macos", "runner": "macos-26", "cadence": "nightly", "jobs": 3, "time_scale": 4},
+        "e": {"platform": "linux", "runner": "ubuntu-24.04", "cadence": "dispatch", "jobs": 4, "time_scale": 3},
+        "f": {"platform": "macos", "runner": "macos-26", "cadence": "dispatch", "jobs": 3, "time_scale": 8},
     }
     SCRIPT = REAL_ROOT / "scripts" / "ci_profile.py"
 
@@ -8259,14 +8289,14 @@ class CiSelectionTests(unittest.TestCase):
 
     def test_the_matrices_split_by_platform(self):
         m = ci_profile.matrices(self.SYNTHETIC, ["a", "b", "e", "f"])
-        self.assertEqual(m, {"macos": [{"profile": "a", "runner": "xcode-27", "jobs": 3, "label": "a"},
-                                       {"profile": "f", "runner": "macos-26", "jobs": 3, "label": "f"}],
-                             "linux": [{"profile": "b", "runner": "ubuntu-26.04", "jobs": 4, "label": "b"},
-                                       {"profile": "e", "runner": "ubuntu-24.04", "jobs": 4, "label": "e"}],
+        self.assertEqual(m, {"macos": [{"profile": "a", "runner": "xcode-27", "jobs": 3, "time_scale": 4, "label": "a"},
+                                       {"profile": "f", "runner": "macos-26", "jobs": 3, "time_scale": 8, "label": "f"}],
+                             "linux": [{"profile": "b", "runner": "ubuntu-26.04", "jobs": 4, "time_scale": 2, "label": "b"},
+                                       {"profile": "e", "runner": "ubuntu-24.04", "jobs": 4, "time_scale": 3, "label": "e"}],
                              "windows": []})
         self.assertEqual(ci_profile.matrices(self.SYNTHETIC, []), {"macos": [], "linux": [], "windows": []})
         self.assertEqual(ci_profile.matrices(self.SYNTHETIC, ["e"]), {"macos": [], "linux": [
-            {"profile": "e", "runner": "ubuntu-24.04", "jobs": 4, "label": "e"}], "windows": []})
+            {"profile": "e", "runner": "ubuntu-24.04", "jobs": 4, "time_scale": 3, "label": "e"}], "windows": []})
         w = dict(self.SYNTHETIC, g={"platform": "windows", "runner": "windows-2025", "cadence": "dispatch", "jobs": 4})
         self.assertEqual(ci_profile.matrices(w, ["g"]), {"macos": [], "linux": [], "windows": [
             {"profile": "g", "runner": "windows-2025", "jobs": 4}]})
@@ -8287,8 +8317,8 @@ class CiSelectionTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr)
         # question 656: the PR tier is spread over the parts of `[parts]` (pr_macos, pr_linux), Windows is one job
         self.assertEqual(proc.stdout.splitlines(), [
-            'macos=[{"profile":"macos-27","runner":"xcode-27","jobs":3,"label":"macos-27-static","part":"static"},{"profile":"macos-27","runner":"xcode-27","jobs":3,"label":"macos-27-tests-1-of-4","part":"tests-1-of-4"},{"profile":"macos-27","runner":"xcode-27","jobs":3,"label":"macos-27-tests-2-of-4","part":"tests-2-of-4"},{"profile":"macos-27","runner":"xcode-27","jobs":3,"label":"macos-27-tests-3-of-4","part":"tests-3-of-4"},{"profile":"macos-27","runner":"xcode-27","jobs":3,"label":"macos-27-tests-4-of-4","part":"tests-4-of-4"}]',
-            'linux=[{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"label":"ubuntu-26.04-static","part":"static"},{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"label":"ubuntu-26.04-tests-1-of-4","part":"tests-1-of-4"},{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"label":"ubuntu-26.04-tests-2-of-4","part":"tests-2-of-4"},{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"label":"ubuntu-26.04-tests-3-of-4","part":"tests-3-of-4"},{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"label":"ubuntu-26.04-tests-4-of-4","part":"tests-4-of-4"}]',
+            'macos=[{"profile":"macos-27","runner":"xcode-27","jobs":3,"time_scale":4,"label":"macos-27-static","part":"static"},{"profile":"macos-27","runner":"xcode-27","jobs":3,"time_scale":4,"label":"macos-27-tests-1-of-4","part":"tests-1-of-4"},{"profile":"macos-27","runner":"xcode-27","jobs":3,"time_scale":4,"label":"macos-27-tests-2-of-4","part":"tests-2-of-4"},{"profile":"macos-27","runner":"xcode-27","jobs":3,"time_scale":4,"label":"macos-27-tests-3-of-4","part":"tests-3-of-4"},{"profile":"macos-27","runner":"xcode-27","jobs":3,"time_scale":4,"label":"macos-27-tests-4-of-4","part":"tests-4-of-4"}]',
+            'linux=[{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"time_scale":4,"label":"ubuntu-26.04-static","part":"static"},{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"time_scale":4,"label":"ubuntu-26.04-tests-1-of-4","part":"tests-1-of-4"},{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"time_scale":4,"label":"ubuntu-26.04-tests-2-of-4","part":"tests-2-of-4"},{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"time_scale":4,"label":"ubuntu-26.04-tests-3-of-4","part":"tests-3-of-4"},{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"time_scale":4,"label":"ubuntu-26.04-tests-4-of-4","part":"tests-4-of-4"}]',
             'windows=[{"profile":"windows-wsl2","runner":"windows-2025","jobs":4}]'])
         for line in proc.stdout.splitlines():
             self.assertEqual(len(line.splitlines()), 1)
@@ -8296,8 +8326,22 @@ class CiSelectionTests(unittest.TestCase):
         for key in ("macos", "linux"):
             self.assertTrue(got[key])
             for entry in got[key]:
-                self.assertEqual(sorted(entry), ["jobs", "label", "part", "profile", "runner"])
+                self.assertEqual(sorted(entry), ["jobs", "label", "part", "profile", "runner", "time_scale"])
                 self.assertIs(type(entry["jobs"]), int)
+                self.assertIs(type(entry["time_scale"]), int)
+
+    def test_every_macos_and_linux_entry_carries_its_profiles_time_scale_and_no_windows_entry_does(self):
+        # the workflow reads `matrix.time_scale` in the env of `check` and `check-linux`: an entry without it would hand
+        # the job an empty CERASTES_TIME_SCALE, which run_tests.py refuses
+        profiles = ci_profile.load()
+        for event in ("pull_request", "push", "schedule", "workflow_dispatch"):
+            args = ["--event", event] + (["--select", "all"] if event == "workflow_dispatch" else [])
+            got = self.outputs(self.matrix(*args).stdout)
+            for key in ("macos", "linux"):
+                for entry in got[key]:
+                    self.assertEqual(entry["time_scale"], profiles[entry["profile"]]["time_scale"], (event, entry))
+            for entry in got["windows"]:
+                self.assertNotIn("time_scale", entry, event)
 
     def test_every_event_that_checks_a_change_runs_both_references(self):
         # a skipped matrix job is not a failure, so the two references must never be selected away
@@ -13062,11 +13106,12 @@ class HermeticEnvironmentTests(unittest.TestCase):
             env_sh.write_text('# comment\nexport CERASTES_GCC_CC="/x"\nexport Z3_EXE="/z"\n'
                               'export EDG_BASE="/b"\n')
             environ = {"CERASTES_GCC_CC": "", "Z3_EXE": "/other", "EDG_BASE": "/b",
-                       "CERASTES_EDG_SRC": "/fork", "CERASTES_CI_PROFILE": "ubuntu-24.04",
+                       "CERASTES_EDG_SRC": "/fork", "CERASTES_CI_PROFILE": "ubuntu-24.04", "CERASTES_TIME_SCALE": "4",
                        "CERASTES_REQUIRE_E2E": "1",
                        "PATH": "/bin", "SDKROOT": "/sdk", "CERASTES_UNLISTED": "keep"}
             removed = scrub_inherited_environment(environ, env_sh)
-        self.assertEqual(removed, ["CERASTES_CI_PROFILE", "CERASTES_EDG_SRC", "CERASTES_GCC_CC", "EDG_BASE", "Z3_EXE"])
+        self.assertEqual(removed, ["CERASTES_CI_PROFILE", "CERASTES_EDG_SRC", "CERASTES_GCC_CC", "CERASTES_TIME_SCALE",
+                                   "EDG_BASE", "Z3_EXE"])
         self.assertEqual(environ, {"CERASTES_REQUIRE_E2E": "1", "PATH": "/bin",
                                    "SDKROOT": "/sdk", "CERASTES_UNLISTED": "keep"})
 
@@ -16690,6 +16735,350 @@ class LongTierRunTests(VerifierMixin, DiagRunCase):
             self.assertIn("1 Silicon runs left to the full check", out)
             status, out, err = self.run_harness("--pr-base", "main", "--expect-passed", "3")
             self.assertEqual(status, 1, (out, err))
+
+
+class TimeScaleLimitTests(unittest.TestCase):
+    """CERASTES_TIME_SCALE (decision 0016): what is accepted, and what each limit of the harness becomes."""
+
+    INVALID = ("", "0", "9", "10", "-4", "+4", "04", "4.0", "1.5", "1e1", " 4", "4 ", "4\n", "x", "\u0664", "4 4")
+
+    def test_unset_and_the_accepted_values(self):
+        self.assertIsNone(rt.time_scale({}))
+        for n in range(1, 9):
+            self.assertEqual(rt.time_scale({"CERASTES_TIME_SCALE": str(n)}), n)
+
+    def test_anything_else_is_a_usage_error_that_names_the_variable_and_the_values(self):
+        for value in self.INVALID:
+            with self.subTest(value=value), self.assertRaises(rt.UsageError) as caught:
+                rt.time_scale({"CERASTES_TIME_SCALE": value})
+            message = str(caught.exception)
+            self.assertIn("CERASTES_TIME_SCALE", message)
+            self.assertIn("1 to 8", message)
+            self.assertEqual(len(message.splitlines()), 1, message)
+
+    def test_it_reads_the_process_environment_and_never_build_env_sh(self):
+        with mock.patch.dict(os.environ, {"CERASTES_TIME_SCALE": "3"}):
+            self.assertEqual(rt.time_scale(), 3)
+        with mock.patch.dict(os.environ):
+            os.environ.pop("CERASTES_TIME_SCALE", None)
+            self.assertIsNone(rt.time_scale())
+
+    def test_the_constants_are_the_drivers(self):
+        source = (REAL_ROOT / "src" / "driver" / "verify_main.cpp").read_text()
+        self.assertEqual(rt.DRIVER_TIMEOUT_S, 300)
+        self.assertIn(f"    int timeout {{{rt.DRIVER_TIMEOUT_S}}};\n", source)
+        # every scaled limit is one the driver accepts
+        most = int(re.search(r"--timeout needs a whole number of seconds from 1 to (\d+)", source).group(1))
+        self.assertLessEqual(rt.LONG_TIMEOUT_MAX_S * rt.TIME_SCALE_MAX, most)
+        self.assertEqual(rt.TIME_SCALE_MAX, 8)
+
+    def command(self, timeout, scale):
+        return rt.verify_command({"CERASTES_VERIFY": "/x/cerastes"}, Path("tests/a.c"), "c23", Path("build/a.vpr"),
+                                 ["--strict-init"], timeout, scale)
+
+    def test_the_command_is_unchanged_at_scale_1_and_carries_the_scaled_limit_above_it(self):
+        plain = rt.verify_command({"CERASTES_VERIFY": "/x/cerastes"}, Path("tests/a.c"), "c23", Path("build/a.vpr"),
+                                  ["--strict-init"])
+        self.assertEqual(self.command(None, 1), plain)
+        self.assertFalse([a for a in plain if a.startswith("--timeout")], plain)
+        for scale in range(2, 9):
+            self.assertEqual(self.command(None, scale), [*plain, f"--timeout={300 * scale}"])
+        self.assertEqual(self.command(None, 4)[-1], "--timeout=1200")
+        self.assertEqual(self.command(400, 1), [*plain, "--timeout=400"])
+        self.assertEqual(self.command(400, 4), [*plain, "--timeout=1600"])
+
+    def test_the_harness_limit_is_scaled_and_stays_above_the_drivers(self):
+        plain = rt.parse_header("// expect: verified\n", ".c")
+        long = rt.parse_header("// expect: verified\n// timeout: 400\n", ".c")
+        self.assertEqual(rt.verify_run_limit(plain), 600)
+        self.assertEqual(rt.verify_run_limit(long), 520)
+        self.assertEqual(rt.verify_run_limit(plain, 4), 2400)
+        self.assertEqual(rt.verify_run_limit(long, 4), 2080)
+        for scale in range(1, 9):
+            self.assertGreater(rt.verify_run_limit(plain, scale), rt.DRIVER_TIMEOUT_S * scale)
+            self.assertGreater(rt.verify_run_limit(long, scale), 400 * scale)
+
+    def timed_out(self, run):
+        """`run()` with every tool run ending in a timeout: (the limits it was given, the problems it reported)."""
+        limits = []
+
+        def fake(cmd, env, timeout, cwd=None, text=False):
+            limits.append(timeout)
+            raise subprocess.TimeoutExpired(cmd, timeout)
+
+        with mock.patch.object(rt, "run_in_group", fake):
+            outcomes = run()
+        return limits, [p for o in outcomes for p in o.problems]
+
+    def test_silicon_and_cpfe_are_scaled_and_the_message_says_the_scaled_limit(self):
+        verified = rt.Expectation("verified", [], ["c++20"])
+        front = rt.Expectation("frontend-ok", [], ["c++20"])
+        env = {"CERASTES_JAVA": "java", "SILICON_JAR": "s.jar", "Z3_EXE": "z3"}
+        self.assertEqual(self.timed_out(lambda: rt.run_silicon(Path("t.vpr"), verified, env)),
+                         ([1800], ["Silicon timed out after 1800s"]))
+        self.assertEqual(self.timed_out(lambda: rt.run_silicon(Path("t.vpr"), verified, env, 4)),
+                         ([7200], ["Silicon timed out after 7200s"]))
+        self.assertEqual(self.timed_out(lambda: rt.run_frontend(Path("t.cpp"), front, {})),
+                         ([600], ["cpfe timed out after 600s"]))
+        self.assertEqual(self.timed_out(lambda: rt.run_frontend(Path("t.cpp"), front, {}, 4)),
+                         ([2400], ["cpfe timed out after 2400s"]))
+
+    def test_the_front_end_runs_of_golden_diagnostic_and_refused_tests_are_scaled(self):
+        golden = rt.Expectation("golden", [], ["c++20"])
+        diag = rt.Expectation("frontend-diag", [], ["c++20"])
+        refused = rt.Expectation("frontend-refused", [], ["c++20"], refused="x")
+        for scale, limit in ((1, 600), (4, 2400)):
+            opts = rt.RunOptions(time_scale=scale, registry=object())
+            for what, run in (("golden", lambda: rt.run_golden(Path("t.cpp"), golden, {}, opts)),
+                              ("diag", lambda: rt.run_diags(Path("t.cpp"), diag, {}, opts)),
+                              ("refused", lambda: rt.run_refused(Path("t.cpp"), refused, {}, opts))):
+                with self.subTest(what, scale=scale):
+                    limits, problems = self.timed_out(run)
+                    self.assertEqual(limits, [limit])
+                    self.assertTrue(any(f"timed out after {limit}s" in p for p in problems), problems)
+
+    def test_the_native_runs_and_canaries_are_scaled(self):
+        calls = []
+        version = rt.ToolRun(0, "gcc (GCC) 99\n", "")
+
+        def fake(cmd, env, timeout):
+            calls.append(timeout)
+            return version if "--version" in cmd else rt.ToolRun(None, error=f"timed out after {timeout}s")
+
+        comp = rt.NativeCompiler("GCC", "gcc-x", "g++-x")
+        exp = rt.Expectation("verified", [], ["c23"], native_ok=True)
+        for scale, limits in ((1, [60, 300, 300]), (4, [240, 1200, 1200])):
+            with self.subTest(scale=scale), mock.patch.object(rt, "run_tool", fake):
+                del calls[:]
+                problems = rt.native_canary(comp, "c", "c23", {}, "/inc", "/vlibc", scale)
+                self.assertEqual(calls, limits[:2])
+                self.assertIn(f"timed out after {limits[1]}s", problems[0])
+                del calls[:]
+                (outcome,) = rt.run_native(Path("t.c"), exp, {}, rt.NativeSetup("/inc", "/vlibc", [comp], time_scale=scale))
+                self.assertEqual(calls, limits[2:])
+                self.assertIn(f"timed out after {limits[2]}s", outcome.problems[0])
+
+    def test_the_sdk_lookup_is_scaled(self):
+        with mock.patch.object(rt, "sdk_root", return_value="/sdk") as sdk:
+            self.assertEqual(rt.native_env({}, "Apple clang", 4), {"SDKROOT": "/sdk"})
+            sdk.assert_called_once_with(240)
+
+
+class TimeScaleRunTests(VerifierMixin, DiagRunCase):
+    """rt.main() with the fake `cerastes verify`: the variable unset changes nothing; set, the run names the scale
+    first, lists its slowest verify runs before the summary, and hands the scaled limits to the command and the
+    harness.  Also a long test, under a temporary repository root."""
+
+    LONG = "tests/long/memory/negative/e.c"
+    PLAIN = "tests/other/p.c"
+    START = "time scale {n} (CERASTES_TIME_SCALE): every time limit of this run is multiplied by {n}"
+    HEADING = "slowest cerastes verify runs (wall seconds, at most 10):"
+
+    def setUp(self):
+        super().setUp()
+        self.repo = self.dir.parent / "repo"
+        self.repo.mkdir()
+        self.dir = self.repo
+        patcher = mock.patch.object(rt, "ROOT", self.repo)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        (self.repo / rt.DOC_EXAMPLES).mkdir(parents=True)
+        environ = mock.patch.dict(os.environ)  # restores the environment, whatever a test sets
+        environ.start()
+        self.addCleanup(environ.stop)
+        os.environ.pop("CERASTES_TIME_SCALE", None)
+        self.plain = self.vtest(self.PLAIN, ["verified"], self.ok(self.PLAIN))
+        f = rt.rel(self.dir / self.LONG)
+        self.long = self.write(self.LONG, f"// out: {f}:5: error: check: m", "// exit: 1",
+                               header=f"// expect: error check @ L5\n// mode: c23, c++20\n// timeout: 400\n"
+                                      f"// twin: {self.PLAIN}")
+
+    def scale(self, value):
+        if value is None:
+            os.environ.pop("CERASTES_TIME_SCALE", None)
+        else:
+            os.environ["CERASTES_TIME_SCALE"] = value
+
+    def run_spied(self, *args):
+        """(status, stdout, stderr, the harness's limit for each verify run)."""
+        limits = {}
+        real = rt.run_tool
+
+        def spy(cmd, env, timeout):
+            limits.setdefault(cmd[2], set()).add(timeout)
+            return real(cmd, env, timeout)
+
+        with mock.patch.object(rt, "run_tool", spy):
+            status, out, err = self.run_harness(*args)
+        return status, out, err, limits
+
+    def argv_of(self, name):
+        calls = [c["argv"] for c in self.verify_calls() if c["argv"][1] == name]
+        self.assertTrue(calls, name)
+        return calls
+
+    def lines(self, out):
+        """The output without the `build/vpr:` line, whose run id is the time's."""
+        return [l for l in out.splitlines() if not l.startswith("build/vpr: run ")]
+
+    def assert_no_timeout(self, name):
+        for argv in self.argv_of(name):
+            self.assertFalse([a for a in argv if a.startswith("--timeout")], argv)
+
+    def assert_last_argument(self, name, option):
+        for argv in self.argv_of(name):
+            self.assertEqual(argv[-1], option, argv)
+            self.assertEqual([a for a in argv if a.startswith("--timeout")], [option])
+
+    def test_unset_prints_and_runs_what_it_did_without_the_variable(self):
+        self.scale(None)
+        status, out, err, limits = self.run_spied(self.plain, self.long)
+        self.assertEqual((status, err), (0, ""), out)
+        self.assertEqual(self.lines(out), [f"PASS  {self.PLAIN} [c23]", f"PASS  {self.LONG} [c23]",
+                                           f"PASS  {self.LONG} [c++20]", "", "3 passed, 0 failed, 0 skipped"])
+        self.assertEqual(limits, {self.PLAIN: {600}, self.LONG: {520}})
+        self.assert_no_timeout(self.PLAIN)
+        self.assert_last_argument(self.LONG, "--timeout=400")
+
+    def test_set_to_1_the_command_and_limits_are_the_unset_ones_and_only_the_output_says_more(self):
+        self.scale("1")
+        status, out, err, limits = self.run_spied(self.plain, self.long)
+        self.assertEqual((status, err), (0, ""), out)
+        self.assertEqual(limits, {self.PLAIN: {600}, self.LONG: {520}})
+        self.assert_no_timeout(self.PLAIN)
+        self.assert_last_argument(self.LONG, "--timeout=400")
+        lines = self.lines(out)
+        self.assertEqual(lines[0], self.START.format(n=1))
+        self.assertEqual(lines[-1], "3 passed, 0 failed, 0 skipped")
+        self.assertIn(self.HEADING, lines)
+
+    def test_at_4_the_command_and_the_harness_limits_are_scaled(self):
+        self.scale("4")
+        status, out, err, limits = self.run_spied(self.plain, self.long)
+        self.assertEqual((status, err), (0, ""), out)
+        self.assertEqual(limits, {self.PLAIN: {2400}, self.LONG: {2080}})
+        self.assert_last_argument(self.PLAIN, "--timeout=1200")
+        self.assert_last_argument(self.LONG, "--timeout=1600")
+
+    def test_the_start_line_is_first_and_the_slowest_runs_come_before_the_summary(self):
+        self.scale("4")
+        status, out, _, _ = self.run_spied(self.plain, self.long)
+        lines = self.lines(out)
+        self.assertEqual(lines[0], self.START.format(n=4))
+        self.assertEqual(out.splitlines()[0], self.START.format(n=4))  # before the `build/vpr:` line too
+        at = lines.index(self.HEADING)
+        self.assertEqual(lines[at - 1], "")
+        self.assertEqual(lines[-2:], ["", "3 passed, 0 failed, 0 skipped"])
+        listed = lines[at + 1:-2]
+        self.assertEqual(sorted(l.split()[1] + " " + l.split()[2] for l in listed),
+                         sorted([f"{self.PLAIN} [c23]", f"{self.LONG} [c23]", f"{self.LONG} [c++20]"]))  # all, once each
+        for line in listed:
+            self.assertRegex(line, r"^ +\d+\.\d  \S+ \[(c23|c\+\+20)\]$")
+        self.assertEqual(self.summary(out), "3 passed, 0 failed, 0 skipped")
+
+    def test_the_seconds_are_the_wall_time_of_the_run_and_the_slowest_comes_first(self):
+        self.scale("2")
+        real = rt.run_tool
+
+        def slow(cmd, env, timeout):
+            if cmd[2] == self.PLAIN:
+                time.sleep(0.6)
+            return real(cmd, env, timeout)
+
+        with mock.patch.object(rt, "run_tool", slow):
+            _, out, _ = self.run_harness(self.long, self.plain)
+        lines = self.lines(out)
+        first = lines[lines.index(self.HEADING) + 1].split()
+        self.assertEqual(first[1], self.PLAIN)
+        self.assertGreaterEqual(float(first[0]), 0.6)
+
+    def test_at_most_ten_runs_are_listed_slowest_first(self):
+        times = [(float(i), f"t{i:02}.c", "c23") for i in range(12)]
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rt.print_slowest_runs(times)
+        lines = out.getvalue().splitlines()
+        self.assertEqual(lines[:2], ["", self.HEADING])
+        self.assertEqual([l.split()[1] for l in lines[2:]], [f"t{i:02}.c" for i in range(11, 1, -1)])
+        self.assertEqual(rt.SLOWEST_RUNS_SHOWN, 10)
+
+    def test_a_run_with_no_verify_run_lists_nothing(self):
+        self.scale("4")
+        golden = self.write("tests/other/g.c", header="// expect: golden")
+        _, out, _ = self.run_harness("--update-golden", golden)
+        self.assertEqual(out.splitlines()[0], self.START.format(n=4))
+        self.assertNotIn(self.HEADING, out)
+
+    def test_an_invalid_value_stops_every_mode_before_any_test(self):
+        for value in TimeScaleLimitTests.INVALID:
+            for args in ([self.plain], ["--check-headers"], ["--count-error-twins"], ["--long"]):
+                with self.subTest(value=value, args=[str(a) for a in args]):
+                    self.scale(value)
+                    status, out, err = self.run_harness(*args)
+                    self.assertEqual(status, 2, (out, err))
+                    self.assertEqual(out, "")
+                    self.assertEqual(len(err.splitlines()), 1, err)
+                    self.assertIn("run_tests.py: CERASTES_TIME_SCALE=", err)
+                    self.assertIn("1 to 8", err)
+        self.assertEqual(self.verify_calls(), [])
+
+    def test_a_valid_value_changes_nothing_of_the_modes_that_run_no_tool(self):
+        for args in (["--check-headers"], ["--count-error-twins"]):
+            with self.subTest(args=args):
+                self.scale(None)
+                unset = self.run_harness(*args)
+                self.scale("4")
+                self.assertEqual(self.run_harness(*args), unset)
+        self.assertEqual(self.verify_calls(), [])
+
+    def test_silicon_frontend_and_native_setup_get_the_scale_from_main(self):
+        seen = {}
+        self.set_env(CERASTES_JAVA="java", SILICON_JAR="s.jar", Z3_EXE="z3")
+        vpr = self.write("tests/other/v.vpr", header="// expect: verified")
+        front = self.write("tests/other/f.cpp", header="// expect: frontend-ok")
+
+        def silicon(path, exp, env, scale=1):
+            seen["silicon"] = scale
+            return [rt.Outcome(rt.rel(path), [])]
+
+        def frontend(path, exp, env, scale=1):
+            seen["frontend"] = scale
+            return [rt.Outcome(rt.rel(path), [])]
+
+        for value, scale in ((None, 1), ("5", 5)):
+            with self.subTest(value=value), mock.patch.object(rt, "run_silicon", silicon), \
+                    mock.patch.object(rt, "run_frontend", frontend):
+                self.scale(value)
+                status, out, err = self.run_harness(vpr, front)
+                self.assertEqual(status, 0, (out, err))
+                self.assertEqual(seen, {"silicon": scale, "frontend": scale})
+
+
+class TimeScaleNativeTests(NativeCase):
+    """The native-ok runs and their canaries, and the golden run beside them, through rt.main with fake compilers."""
+
+    def test_the_limits_through_main(self):
+        with mock.patch.dict(os.environ):
+            os.environ.pop("CERASTES_TIME_SCALE", None)
+            t = self.native_test("a.cpp", "int f();")
+            limits = []
+            real = rt.run_in_group
+
+            def spy(cmd, env, timeout, cwd=None, text=False):
+                limits.append(("version" if "--version" in cmd else "compile" if "-Werror" in cmd else "frontend", timeout))
+                return real(cmd, env, timeout, cwd=cwd, text=text)
+
+            for value, expected in ((None, {"version": 60, "compile": 300, "frontend": 600}),
+                                    ("4", {"version": 240, "compile": 1200, "frontend": 2400})):
+                with self.subTest(value=value), mock.patch.object(rt, "run_in_group", spy):
+                    if value is not None:
+                        os.environ["CERASTES_TIME_SCALE"] = value
+                    del limits[:]
+                    status, out, err = self.run_harness(t)
+                    self.assertEqual(status, 0, (out, err))
+                    self.assertEqual(dict(limits), expected)
+                    for kind, limit in limits:
+                        self.assertEqual(limit, expected[kind], kind)
 
 
 class LongTierWiringTests(unittest.TestCase):
@@ -20976,7 +21365,7 @@ class DocumentationTests(unittest.TestCase):
                        "CERASTES_JOBS", ".github/workflows/ci.yml", "scripts/ci.sh", "xcode-27",
                        "ci_workflow_problems", "ci_sh_problems", "scripts/ci_toolchains.toml", "scripts/ci_profile.py",
                        "CERASTES_CI_PROFILE", "toolchain profile", "CI_REFERENCE_PROFILES", "line-shape allow-list",
-                       "ci_reference_problems", "DIVERGES"):
+                       "ci_reference_problems", "DIVERGES", "CERASTES_TIME_SCALE", "time_scale"):
             with self.subTest(needle):
                 self.assertIn(needle, text)
         for directory in rt.NATIVE_POLICY_DIRS:

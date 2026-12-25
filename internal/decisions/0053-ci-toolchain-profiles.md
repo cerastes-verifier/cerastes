@@ -83,6 +83,8 @@ emulates and which warnings exist. That is where a profile should say what it ru
    - on Linux: `ubuntu_version`, `glibc`, `clang_major` (at least 18; it also chooses `libc++-N`), `gcc_major`;
    - `gcc_major` is at least 14 (GCC 13 has no `-std=c23`, so the native-ok canary would fail every C run);
    - `build`: `clang` or `gcc` (item 10), `gcc` on Linux only;
+   - `time_scale` (macOS and Linux, required; an integer from 1 to 8; a Windows profile has none): the factor on every time limit
+     of the harness in that profile's jobs (0016 item 18; the CI side session, 2026-12-25);
    - `exclusions` (item 7).
    `cadence` is `every` (both tiers: pull requests, pushes to `main`, the nightly run, dispatches), `nightly` (the
    nightly run and dispatches) or `dispatch` (only when a dispatch names it, or names `all`). The two references are
