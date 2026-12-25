@@ -21385,12 +21385,12 @@ class TwoReadingsHeaderTests(unittest.TestCase):
     MACROS = {
         "CERASTES_H": "switch", "CERASTES_ATTRIBUTES_": "switch",
         "CERASTES_REQUIRES": "differs", "CERASTES_PRE": "differs", "CERASTES_ENSURES": "differs", "CERASTES_POST": "differs",
-        "CERASTES_INVARIANT": "differs", "CERASTES_DECREASES": "differs", "CERASTES_CHECK": "differs",
+        "CERASTES_INVARIANT": "differs", "CERASTES_DECREASES": "differs", "CERASTES_CHECK": "differs", "CERASTES_KEEPS": "differs",
         "CERASTES_FOLD": "differs", "CERASTES_UNFOLD": "differs", "CERASTES_PREDICATE": "differs", "CERASTES_PURE": "differs",
         "CERASTES_OWNING": "differs", "CERASTES_OWNING_N": "differs", "CERASTES_UNINIT": "differs",
         "CERASTES_REF_TO_UNINIT": "differs", "CERASTES_MUST_INIT": "differs", "CERASTES_NOT_INVALIDATING": "differs",
         "CERASTES_GHOST": "differs", "CERASTES_LEMMA": "differs", "cerastes_unfolding": "differs",
-        "CERASTES_LEMMA_ANCHOR_": "same", "cerastes_old": "same", "cerastes_old_value": "same",
+        "CERASTES_LEMMA_ANCHOR_": "same", "cerastes_old": "same", "cerastes_old_value": "same", "cerastes_whole": "same",
         "cerastes_seq": "same", "cerastes_seq_empty": "same", "cerastes_seq_of": "same", "cerastes_seq_len": "same",
         "cerastes_seq_at": "same", "cerastes_seq_concat": "same", "cerastes_seq_take": "same", "cerastes_seq_drop": "same",
     }
@@ -21506,6 +21506,51 @@ class TwoReadingsDriverTests(unittest.TestCase):
     REGEN = "--cerastes_verify_selftest=silicon_timeout"
     TAG = "error #cerastes-annotation_changes_program"
 
+    # Record 0077 item 11: the clause is read, and refused until S14's Part F builds it, so no accepted program can use these two yet.  The
+    # exemption ends by itself: test_the_macros_that_are_not_built_are_refused fails when Part F lands; then both go into PROGRAM and this set goes.
+    NOT_BUILT = {"CERASTES_KEEPS", "cerastes_whole"}
+    NOT_BUILT_PROGRAM = """#include <cerastes.h>
+#include <limits.h>
+#include <stddef.h>
+
+struct node {
+  struct node *next;
+  int value;
+};
+
+CERASTES_PREDICATE bool nodes(struct node *n);
+
+CERASTES_PURE int nodes_count(struct node *n)
+    CERASTES_REQUIRES(nodes(n))
+    CERASTES_ENSURES(r, 0 <= r && r <= INT_MAX)
+    CERASTES_DECREASES(nodes(n))
+{
+  return cerastes_unfolding(nodes(n), n == NULL ? 0 : 1 + nodes_count(n->next));
+}
+
+CERASTES_PREDICATE bool nodes(struct node *n)
+{
+  return n == NULL || (cerastes_owns_block(n) && nodes(n->next) && nodes_count(n->next) < INT_MAX);
+}
+
+int count(struct node *head)
+    CERASTES_REQUIRES(nodes(head))
+    CERASTES_ENSURES(r, nodes(head))
+{
+  struct node *n = head;
+  int i = 0;
+  CERASTES_INVARIANT(nodes(n) && 0 <= i && i <= INT_MAX - nodes_count(n))
+  CERASTES_DECREASES(nodes_count(n))
+  CERASTES_KEEPS(nodes_count(n) <= INT_MAX - i, cerastes_whole(nodes_count(n)) == i + nodes_count(n))
+  while (n != NULL) {
+    CERASTES_UNFOLD(nodes(n));
+    n = n->next;
+    i++;
+  }
+  return i;
+}
+"""
+
     PROGRAM = """#include <cerastes.h>
 #include <stddef.h>
 #include <stdlib.h>
@@ -21619,7 +21664,20 @@ int rest(void)
     def test_the_program_uses_every_macro(self):
         used = set(re.findall(r"\b\w+", self.PROGRAM))
         listed = {n for n, kind in TwoReadingsHeaderTests.MACROS.items() if kind != "switch" and n != "CERASTES_LEMMA_ANCHOR_"}
-        self.assertEqual(listed - used, set(), "a macro of <cerastes.h> that the driver's comparison never meets")
+        self.assertEqual(listed - used, self.NOT_BUILT, "a macro of <cerastes.h> that the driver's comparison never meets")
+
+    def test_the_macros_that_are_not_built_are_refused(self):
+        # what NOT_BUILT leans on: the encoder refuses the clause, once, with its own text, before the comparison of the two readings runs, so no
+        # program with it is accepted unseen.  That the comparison meets CERASTES_KEEPS is test_every_macro_that_differs_is_seen_when_stringized's
+        self.assertLessEqual(self.NOT_BUILT, set(re.findall(r"\b\w+", self.NOT_BUILT_PROGRAM)))
+        line = self.NOT_BUILT_PROGRAM[:self.NOT_BUILT_PROGRAM.index("CERASTES_KEEPS(")].count("\n") + 1
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                run = self.verify(self.NOT_BUILT_PROGRAM, mode)
+                self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
+                self.assertIn(f'"two.c", line {line}: error #cerastes-unsupported_annotation', run.stderr)
+                self.assertIn("(not built yet: record 0077, Part F)", run.stderr)
+                self.assertIn("1 error detected", run.stderr)
 
     def test_a_program_that_uses_every_macro_is_accepted(self):
         for mode in ("c23", "c++20"):
