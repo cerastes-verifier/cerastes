@@ -43,9 +43,25 @@ All verified, error twins and rejections as predicted **except one line**: `name
 Refused as they should be: a header macro naming the `.c`'s static; `static` then `extern` (both orders); a structure member; an array element; a pointer global and pointee; nested `sizeof`; a header that includes the `.c`; a file that includes itself; a named namespace's and an unnamed namespace's variable, one brought in by `using`; `cerastes_old` of a header static; `decreases`; `__typeof__` of a function; a contract read only by converting the function; a function-type contract of an internal function. Refused already for other reasons: constexpr pointer globals, class static members and member functions, templates, `_Generic`, `_Alignas`, builtins, `owning(n)` over a global, block-scope contracts.
 Accepted as intended: `main`; a `static inline` body; a contract the `.c` writes first and the header repeats (EDG keeps the first copy and refuses a differing one: the trusted case); a declared function nothing calls.
 
-**Still verify in both files and are false natively (gcc and clang):**
-1. **A named constant each `.c` declares above the `#include`**, named by the header's contract: `enum { N = 1 };` / `enum { N = 2 };`, and `static const int N`. The record's "not counted" assumes a constant means the same in every file.
-2. **A specification function whose body is in an include that differs per file** (`ok_a.inc` / `ok_b.inc`): neither body is "in the primary file".
-3. **A type each `.c` declares above the `#include`**: `sizeof(struct t)`, `sizeof(T)` for a typedef, also a typedef of `__typeof__` of its own buffer. No variable or function is named.
-My recommendation (not built, needs a record change): close 1 in the same shape as the specification-function rule (a named constant or enumerator named outside the primary file while its declaration is written in it is refused; small, and no existing test is expected to change, not measured); leave 2 and 3 to M8's comparison of contracts between files and name them on the page beside the `.c`-file case (the advisor's sentence for `verifying.adoc` covers only that one).
+## Follow-up (your recommendation 1): the constant clause, final state [R]
+**Built.** A named constant, or an element of a `const` integer array, named outside the primary file while a declaration of it is in the primary file is refused (either position; an unknown one counts as in it). Constants of the contract's header, or of one it includes, are untouched. This replaces what steps 2 to 4 above say about "not counted"; the final build is `S/frozen/q841b` and the patch `S/part-841.patch` is current.
+**Message:** "`N`, a constant that each file which includes this contract declares for itself (declare it in the header of the contract, or in one that this header includes; record 0076 item 8)".
+**How the name is found:** an enumerator stays a constant that carries its name and declaration (C, C++, scoped), also inside a folded expression; a `const` or `constexpr` scalar is folded to a nameless constant whose recorded expression holds the variable; a bound that is a single enumerator is the array type's `bound_constant`, now read itself (C `sizeof(char[N])` showed no name before). A literal has neither a name nor an expression; no probed form lost a constant's name. The traversal's own constant callback gives no position, so it uses the node's (the first build would have given the attribute macro's, a system position).
+**Your six probes** (`gen6.py`, `p6`, `r6`, `r7`, `nat7`; C and C++):
+| probe | result |
+|---|---|
+| enumerator in each `.c` | both files refused |
+| `static const int` in each `.c` | both refused |
+| `#define N` in each `.c` (no constant) | **both verify; false natively** |
+| constant of the header itself | both verify; true natively |
+| constant of a second header | both verify; true natively |
+| enumerator used only in an array bound | both refused |
+Also refused: `N+1`, `-N`, casts, `?:`, `0*N`, `N-N`, `constexpr`, scoped enumerator, array element, a typedef's bound, a header's `DEF(N, 1)` macro used by each `.c`. A `.c`'s own contract over its own constants verifies.
+**Proof on q841b:** Viper and maps identical to the `cq3` regeneration of the same checkout (32424 common files; the 19 fixtures identical to `q3`) and to `q3` (32166); self-test output identical; rejection record and 6157 texts identical to the unchanged build; 16230 of 16230 regenerated. test-mutator-c's drafts as they stand now: 53 runs, every expectation met. Not run: `run_tests.py`, lints, `check.sh`.
+
+**Still verify in both files and are false natively (for M8 and the page):**
+1. A type each `.c` declares above the `#include`: `sizeof(struct t)`, a typedef, a typedef of `__typeof__`.
+2. A specification function whose body is in an include that differs per file.
+3. **Not in the record's amended sentence: a macro each `.c` defines above the `#include` and the header reads** (`r == N` with `#define N 1` / `2`, or a header's `enum { N = V }` with `#define V`). The front end leaves no name, and record 0011 item 4's configuration-macro rule does not refuse it. The page sentence should name it beside types (the record's "Still trusted" too).
 For the page: the advisor's sentence ("Declare it `extern` and define it in one file") names a way out that is refused in the including files; the page should name the parameter and the function declaration instead.
+
