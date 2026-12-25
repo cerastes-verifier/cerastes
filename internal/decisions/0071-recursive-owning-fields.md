@@ -95,7 +95,7 @@ table at the end maps each outcome to the branch taken.
    10 as built). The conversion happens when the clause is read, before the atom rules. Over the result: M4.5f5. A
    bare `cerastes_owns_block(p)` over a list node in a contract is item 4's site (the node and the list its `next`
    owns).
-6. **Access: the inserted `unfold`** (through a chain of links, and in a `switch`'s condition: record 0073 item 18, S13). Before a statement (an expression statement, a declaration with an
+6. **Access: the inserted `unfold`** (through a chain of links, and in a `switch`'s condition: record 0073 item 18, S13; in the condition and the `for` step of a loop that keeps its structure: record 0077 item 10, S14). Before a statement (an expression statement, a declaration with an
    initializer, a `return`, a `check`, the condition of an `if`) the reader inserts, for each pointer variable `v`
    to a list node (a local or a parameter, unmarked, address not taken) that the statement's own expressions
    dereference (`v->m`, `*v`, `free(v)`, `v` as the argument of a parameter that carries an atom in the callee's
@@ -156,7 +156,7 @@ table at the end maps each outcome to the branch taken.
    through a load, `n->next`, `*pp`; a global; `n + 0`; a cast; a conditional expression; an address-taken variable; a
    pointer to a structure that is not a list node, the stack's included). The annotation check
    `fold_callee_not_predicate` admits exactly the callee `cerastes_owns_block` of `<cerastes.h>` with one argument.
-10. **The measure** (question 557; amends 0013 items 1 and 3, 0070 item 12). A `while` or `for` loop with no
+10. **The measure** (question 557; amends 0013 items 1 and 3, 0070 item 12; a loop that keeps its structure has the same: record 0077 item 3). A `while` or `for` loop with no
     `decreases` whose invariants hold exactly one list instance takes it as its measure; `CERASTES_DECREASES(v ==
     NULL || cerastes_owns_block(v))`, that same instance, alone, is the written form. Viper: `decreases P(v)` on the
     loop. `termination.failed` maps to `termination` at the clause, or at the loop keyword when implied ("the list
@@ -185,7 +185,7 @@ table at the end maps each outcome to the branch taken.
       closure builds no load place), so the read reports `lifetime`: a listed limit (D6), home M4.5f5.
     - Only a LIST instance in a loop's invariants makes the loop a predicate loop by item 8's trigger (question Q-C3
       of session 2): record 0070's programs keep their Viper.
-12. **Leaks** (amends 0069 item 7, 0070 items 7 and 11). For a list predicate the row at a function's end and at a
+12. **Leaks** (amends 0069 item 7, 0070 items 7 and 11; beside a loop that keeps its structure, record 0077 item 6 adds rows). For a list predicate the row at a function's end and at a
     back edge is `forperm x: Ref [P(x)] :: x == null || E`, `E` as 0070 has it; an `ensures` instance over a leaf is
     exempt by the leaf's value, read at the return where its site's rows have passed: after the separation rows a
     snapshot `e := (perm(<the leaf's cell>) > none) ? <the leaf> : null`, and at the end `forperm x: Ref [P(x)] :: x

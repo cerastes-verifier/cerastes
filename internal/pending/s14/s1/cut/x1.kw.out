@@ -1,0 +1,6 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 2 errors in 5.63s:
+  [0] Folding PL_node__0(w_p) might fail. There might be insufficient permission to access PL_node__0(loc(member(p, 0), 0).v_ptr_struct_0_node) (x1.kw.vpr@203.9--203.41)
+
+  [1] Assert might fail. Assertion (forperm t: Ref [t.tok] :: false) might not hold. (x1.kw.vpr@208.12--208.43)
+

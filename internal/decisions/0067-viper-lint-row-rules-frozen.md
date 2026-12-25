@@ -230,6 +230,8 @@ the advisor; the lint-owner's reports and the table in `internal/pending/m4.5e2/
     refuses a jar whose hash differs from the source's or that has none, and a file with leaves and no start record.
     Added time: about one minute per lint command at 8 jobs.
 
+18. **Magic wands** (S14): the tokens `package`, `apply`, `--*` and the label `lhs`, and the shapes that may hold them, are record 0077 item 13's.
+
 ## Consequences
 
 - `check.sh`'s two lint commands gate on G only; R warnings appear in their output.

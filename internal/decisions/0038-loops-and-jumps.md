@@ -249,7 +249,7 @@ Filed before code (invariant 6). The row S12 (`plan.md`, "The order of what is l
 `return`'s end rows run inside the Viper loop body. Block sites (0047), lists (0071) and the place of a parameter the function assigns (0040)
 are not in that invariant: a correct function whose `ensures` hands one of them back reported `permission` at a `return` inside a loop.
 
-**7a. A `return` inside a loop lands outside it** (amends items 3 and 7). A `return` that stands inside at least one loop lowered as a Viper
+**7a. A `return` inside a loop lands outside it** (amends items 3 and 7; the landing also holds the step and the give-back of a kept walk: record 0077 items 5 and 7). A `return` that stands inside at least one loop lowered as a Viper
 `while` (`while`, `for`, `do … while`; not `do { } while (0)`, which is no `while`) is lowered as:
 1. **in place, as before:** the rows of its value and the assignment of the result (`res`, or the result's leaves);
 2. **then `goto l_ret__<k>`**, k counting the method's such returns from 1 in lowering order;
@@ -303,7 +303,7 @@ question 1105: dropping it is a matter of speed only, M8); `break`, `continue` a
 outward `goto`'s exits need the loop still carries); the value's evaluation (question 1104: an access in the `return`'s expression is an
 access inside the loop, so a read there of what the loop does not carry is still reported at the read; a local set before the loop mends it).
 
-**9a. The lint** (default deny; amends item 9 and record 0071 item 14). In every method of every linted file (the emitted programs and the
+**9a. The lint** (default deny; amends item 9 and record 0071 item 14; amended by record 0077 items 5, 7 and 13: a landing of a method with a kept walk also holds the walk's step and give-back). In every method of every linted file (the emitted programs and the
 self-test cases; the hand-written `tests/viper-smoke/memory/` files, 23 of which have the old shape, are not linted and stay as they are):
 1. no `goto l_end` stands inside a `while`;
 2. the labels `l_ret__<k>` are numbered 1 to n, each stands once, at the method's top level, in one region that begins after one `goto l_end`

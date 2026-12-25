@@ -1,0 +1,4 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 4.30s:
+  [0] Assert might fail. Assertion w_p != null ==> v_n__0 == loc(member(w_p, 0), 0).v_ptr_struct_0_node might not hold. (x3.linkrow.vpr@201.14--201.86)
+
