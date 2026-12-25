@@ -1,0 +1,5 @@
+S14 Commit 4 (Parts P and D): the port of VeriFast's push_all.c, and the tutorial on loops that keep their list
+
+- `tests/memory/verifast/push_all.c`: all seven functions of `tutorial_solutions/push_all.c`; VeriFast's list segment and its four lemmas become `CERASTES_KEEPS` on the two loops that walk a list and keep it; the overflow that VeriFast's own test run leaves out is proved. Four must-fail twins. With it no port that M4 owed is left.
+- Tutorial: "A loop that keeps its list" and "Walking it" (lists), a search as a loop (trees); the sentences that sent a reader to recursion, or to a list segment of a later version, are gone.
+- Audit P (Opus): the port against the original.

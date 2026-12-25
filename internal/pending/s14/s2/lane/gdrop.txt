@@ -1,0 +1,9 @@
+66 cases, {'w_r': 89, 'held': 89} unmatched {}
+== w_r: 89 mutants, 0 killed, 89 survivors, 0 invalid
+== held: 89 mutants, 5 killed, 84 survivors, 0 invalid
+   lost negative/pred_walk_break_open.c 197 lost permission@L50, postcondition@L50
+   lost negative/pred_walk_drop_empty.c 150 lost leak@L42
+   lost negative/pred_walk_drop_rest.c 321 lost leak@L74
+   lost negative/pred_walk_nested_break_open.c 218 lost leak@L56, permission@L56
+   lost negative/pred_walk_nested_drop.c 321 lost leak@L77
+exit 0

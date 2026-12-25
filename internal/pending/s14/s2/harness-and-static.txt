@@ -1,0 +1,22 @@
+classes 267, done 267, failed: 0
+tests run: 2412
+python3 scripts/edg_tree.py check rc=0 0s | EDG tree: fork third_party/edg @ c8a18a5c (gitlink, clean)
+python3 scripts/vlibc_tree.py check rc=0 1s | vlibc tree: third_party/vlibc @ 3e4d20f8 (gitlink, clean)
+shellcheck scripts/bootstrap.sh scripts/box_lane.sh scripts/build_docs.sh scripts/cerastes-fe.sh scripts/check_edg_config.sh scripts/check_edg_options.sh scripts/check.sh scripts/check_vlibc_headers.s
+scripts/format.sh --check rc=0 7s | format.sh: 167 files conform
+python3 -m py_compile scripts/check_doc_examples.py scripts/check_parts.py scripts/check_paths.py scripts/ci_profile.py scripts/edg_tree.py scripts/lintcmp.py scripts/lint_mutate.py scripts/lint_viper
+python3 scripts/check_paths.py rc=0 1s | check_paths.py: 150857 paths checked (115636 in submodules), none that Windows or a case-insensitive file system refuses
+python3 scripts/run_tests.py --check-headers rc=0 34s | 14051 of 14051 headers ok, 0 orphan golden files, 1 skipped
+python3 scripts/check_doc_examples.py rc=0 1s | check_doc_examples: OK: 31 pages, 648 source blocks, 649 example includes, 579 examples, 0 problems
+python3 scripts/vlibc_contracts.py check --include-dir /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s14/third_party/vlibc/include/vlibc --list tests/vlibc/trusted_contracts.txt rc=0 0s | 
+python3 scripts/mutate.py --validate rc=0 9s | mutate: 415 tests, 13250 mutants generated, 838 reviewed equivalents, 1495 in the safe-direction bucket if they survive (8 more files named by the lis
+python3 scripts/check_parts.py verify rc=0 5s | check_parts.py: 14051 test files, 48 long: a partition for N in [1, 2, 3, 4, 5, 6, 7, 8, 9]
+scripts/check_edg_config.sh rc=0 1s | edg configuration: ok
+scripts/check_edg_options.sh rc=0 3s | edg options: 387 options match /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s14/third_party/edg/src/cmd_line.c (compiled into the front en
+scripts/check_vlibc_headers.sh rc=0 2s | check_vlibc_headers.sh: 11 compilations as non-system files, no diagnostics: vlibc's headers (C23 and C++20); vlibc source files compiled: src/alloc_c
+python3 scripts/walker_oracle.py rc=0 13s | walker_oracle: 136 goldens, 1924 facts checked, 0 failed; unverifiable by il_display: attribute-entry-not-dumped=6, constant-entry-not-dumped (kind of
+scripts/build_docs.sh rc=0 4s | ==> antora doc/local-playbook.yml
+python3 scripts/check_doc_examples.py --html build/doc rc=0 2s | check_doc_examples --html: OK: 32 html files, 648 code blocks in a cerastes language, 0 problems
+static stages: green
+
+[exited with code 0]

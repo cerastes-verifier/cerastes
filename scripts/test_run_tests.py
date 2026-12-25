@@ -21506,12 +21506,14 @@ class TwoReadingsDriverTests(unittest.TestCase):
     REGEN = "--cerastes_verify_selftest=silicon_timeout"
     TAG = "error #cerastes-annotation_changes_program"
 
-    # Record 0077 item 11: the clause is read, and refused until S14's Part F builds it, so no accepted program can use these two yet.  The
-    # exemption ends by itself: test_the_macros_that_are_not_built_are_refused fails when Part F lands; then both go into PROGRAM and this set goes.
-    NOT_BUILT = {"CERASTES_KEEPS", "cerastes_whole"}
-    NOT_BUILT_PROGRAM = """#include <cerastes.h>
+    PROGRAM = """#include <cerastes.h>
 #include <limits.h>
 #include <stddef.h>
+#include <stdlib.h>
+
+struct cell {
+  int v;
+};
 
 struct node {
   struct node *next;
@@ -21549,15 +21551,6 @@ int count(struct node *head)
   }
   return i;
 }
-"""
-
-    PROGRAM = """#include <cerastes.h>
-#include <stddef.h>
-#include <stdlib.h>
-
-struct cell {
-  int v;
-};
 
 CERASTES_PREDICATE bool boxed(struct cell *c)
 {
@@ -21664,20 +21657,7 @@ int rest(void)
     def test_the_program_uses_every_macro(self):
         used = set(re.findall(r"\b\w+", self.PROGRAM))
         listed = {n for n, kind in TwoReadingsHeaderTests.MACROS.items() if kind != "switch" and n != "CERASTES_LEMMA_ANCHOR_"}
-        self.assertEqual(listed - used, self.NOT_BUILT, "a macro of <cerastes.h> that the driver's comparison never meets")
-
-    def test_the_macros_that_are_not_built_are_refused(self):
-        # what NOT_BUILT leans on: the encoder refuses the clause, once, with its own text, before the comparison of the two readings runs, so no
-        # program with it is accepted unseen.  That the comparison meets CERASTES_KEEPS is test_every_macro_that_differs_is_seen_when_stringized's
-        self.assertLessEqual(self.NOT_BUILT, set(re.findall(r"\b\w+", self.NOT_BUILT_PROGRAM)))
-        line = self.NOT_BUILT_PROGRAM[:self.NOT_BUILT_PROGRAM.index("CERASTES_KEEPS(")].count("\n") + 1
-        for mode in ("c23", "c++20"):
-            with self.subTest(mode=mode):
-                run = self.verify(self.NOT_BUILT_PROGRAM, mode)
-                self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
-                self.assertIn(f'"two.c", line {line}: error #cerastes-unsupported_annotation', run.stderr)
-                self.assertIn("(not built yet: record 0077, Part F)", run.stderr)
-                self.assertIn("1 error detected", run.stderr)
+        self.assertEqual(listed - used, set(), "a macro of <cerastes.h> that the driver's comparison never meets")
 
     def test_a_program_that_uses_every_macro_is_accepted(self):
         for mode in ("c23", "c++20"):

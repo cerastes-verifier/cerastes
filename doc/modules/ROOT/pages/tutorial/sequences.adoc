@@ -198,7 +198,7 @@ sequences]).
 
 A predicate's value parameter, a sequence of anything but integers, sets, and the contents of an array
 as a sequence are not supported yet, and neither is a sequence getter over the nodes cerastes writes
-for owning fields (xref:annotations.adoc#sequences[Ghost sequences] lists each). A walk that keeps its
-list in a loop needs a list segment, which a later version adds. The ports of VeriFast's `reverse.c`
+for owning fields (xref:annotations.adoc#sequences[Ghost sequences] lists each). A loop that walks
+a list over a predicate of your own and keeps it says with xref:annotations.adoc#keeps[`CERASTES_KEEPS`] what it knows of the whole list, its values too. The ports of VeriFast's `reverse.c`
 and `sum_full.c` among the tests (`tests/memory/verifast/`) are this chapter's programs with
 VeriFast's own comments beside each change.

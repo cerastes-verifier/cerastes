@@ -1,0 +1,101 @@
+46	not.wellformed	internal	x1_div.c	7	19	internal check: well-formedness of the contract of `nodes_count`
+54	not.wellformed	internal	x1_div.c	7	19	internal check: well-formedness of the contract of `nodes_count`
+55	postcondition.violated	postcondition	x1_div.c	12	3	`nodes_count` may return a value that its postcondition does not allow	x1_div.c:9:this is the postcondition
+55	not.wellformed	internal	x1_div.c	7	19	internal check: well-formedness of the contract of `nodes_count`
+56	termination.failed	termination	x1_div.c	12	3	the measure of `nodes_count` may not decrease at a recursive call, or may not be bounded below by zero
+59	termination.failed	termination	x1_div.c	12	70	the measure of `nodes_count` may not decrease at this call, or may not be bounded below by zero	x1_div.c:10:this is the measure
+64	not.wellformed	internal	x1_div.c	18	5	internal check: well-formedness of the contract of `f`
+65	not.wellformed	internal	x1_div.c	18	5	internal check: well-formedness of the contract of `f`
+66	not.wellformed	internal	x1_div.c	18	5	internal check: well-formedness of the contract of `f`
+67	not.wellformed	internal	x1_div.c	19	5	internal check: well-formedness of the contract of `f`
+68	not.wellformed	internal	x1_div.c	18	5	internal check: well-formedness of the contract of `f`
+68	postcondition.violated	internal	x1_div.c	18	5	internal check: Silicon's own check of the postcondition of `f`
+69	not.wellformed	internal	x1_div.c	20	5	internal check: well-formedness of the contract of `f`
+69	postcondition.violated	internal	x1_div.c	20	5	internal check: Silicon's own check of the postcondition of `f`
+97	assert.failed	lifetime	x1_div.c	22	20	uses `h` after the object it points to may have ended
+100	assert.failed	permission	x1_div.c	24	27	this loop's invariant needs `nodes(n)`, which the function does not hold when the loop begins
+101	assert.failed	permission	x1_div.c	24	27	this loop's invariant needs `nodes(n)`, but this function does not hold the whole liveness cell of its allocation when the loop begins
+102	assert.failed	permission	x1_div.c	24	70	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+103	assert.failed	permission	x1_div.c	25	33	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+106	assert.failed	overflow	x1_div.c	26	44	signed `int` subtraction may overflow
+108	assert.failed	division-by-zero	x1_div.c	26	85	the divisor may be zero
+109	assert.failed	overflow	x1_div.c	26	85	dividing the smallest value of `int` by -1 overflows
+111	package.failed	invariant-entry	x1_div.c	26	3	the fact of this loop's `CERASTES_KEEPS` may not hold when the loop begins
+113	invariant.not.established	internal	x1_div.c	27	3	internal check: automatic range invariant of `i`
+113	invariant.not.preserved	internal	x1_div.c	27	3	internal check: automatic range invariant of `i`
+114	invariant.not.established	internal	x1_div.c	27	3	internal check: the loop keeps `n` well-formed
+114	invariant.not.preserved	internal	x1_div.c	27	3	internal check: the loop keeps `n` well-formed
+115	invariant.not.established	internal	x1_div.c	24	27	internal check: the unit of `nodes(n)` in this loop invariant
+115	invariant.not.preserved	internal	x1_div.c	24	27	internal check: the unit of `nodes(n)` in this loop invariant
+116	invariant.not.established	overflow	x1_div.c	24	57	signed `int` subtraction may overflow
+116	invariant.not.preserved	overflow	x1_div.c	24	57	signed `int` subtraction may overflow
+117	invariant.not.established	invariant-entry	x1_div.c	24	3	this loop invariant may not hold on entry
+117	invariant.not.preserved	invariant-preserved	x1_div.c	24	3	this loop invariant may not be preserved by an iteration
+118	invariant.not.established	internal	x1_div.c	24	27	internal check: the kept part of this loop's walk
+118	invariant.not.preserved	internal	x1_div.c	24	27	internal check: the kept part of this loop's walk
+119	invariant.not.established	overflow	x1_div.c	26	44	signed `int` subtraction may overflow
+119	invariant.not.preserved	overflow	x1_div.c	26	44	signed `int` subtraction may overflow
+120	invariant.not.established	internal	x1_div.c	26	3	internal check: a ghost of this loop's `CERASTES_KEEPS`
+120	invariant.not.preserved	internal	x1_div.c	26	3	internal check: a ghost of this loop's `CERASTES_KEEPS`
+121	invariant.not.established	division-by-zero	x1_div.c	26	85	the divisor may be zero
+121	invariant.not.preserved	division-by-zero	x1_div.c	26	85	the divisor may be zero
+122	invariant.not.established	overflow	x1_div.c	26	85	dividing the smallest value of `int` by -1 overflows
+122	invariant.not.preserved	overflow	x1_div.c	26	85	dividing the smallest value of `int` by -1 overflows
+123	invariant.not.established	internal	x1_div.c	26	3	internal check: a ghost of this loop's `CERASTES_KEEPS`
+123	invariant.not.preserved	internal	x1_div.c	26	3	internal check: a ghost of this loop's `CERASTES_KEEPS`
+124	termination.failed	termination	x1_div.c	25	3	the measure of this loop may not decrease, or may not be bounded below by zero
+127	assert.failed	lifetime	x1_div.c	27	10	uses `n` after the object it points to may have ended
+131	assert.failed	permission	x1_div.c	27	48	unfolds `nodes(n)`, which this function does not hold
+132	unfold.failed	internal	x1_div.c	27	48	internal check: Viper's own unfold of `nodes(n)`
+133	assert.failed	null-dereference	x1_div.c	27	55	dereferences `n`, which may be null
+134	assert.failed	permission	x1_div.c	27	55	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+135	assert.failed	uninitialized	x1_div.c	27	55	`n->next` may be read here before it is given a value
+137	assert.failed	lifetime	x1_div.c	27	55	uses `n->next` after the object it points to may have ended
+139	assert.failed	overflow	x1_div.c	27	64	signed `int` addition may overflow
+141	assert.failed	permission	x1_div.c	27	68	this loop's invariant needs `nodes(n)`, which the function does not hold when an iteration ends	x1_div.c:24:this is the loop invariant
+142	assert.failed	permission	x1_div.c	27	68	this loop's invariant needs `nodes(n)`, but this function does not hold the whole liveness cell of its allocation when an iteration ends	x1_div.c:24:this is the loop invariant
+143	assert.failed	permission	x1_div.c	24	70	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+144	assert.failed	permission	x1_div.c	25	33	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+145	assert.failed	overflow	x1_div.c	26	44	signed `int` subtraction may overflow
+147	assert.failed	division-by-zero	x1_div.c	26	85	the divisor may be zero
+148	assert.failed	overflow	x1_div.c	26	85	dividing the smallest value of `int` by -1 overflows
+151	assert.failed	leak	x1_div.c	27	68	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: a kept walk passes one node an iteration, and that node must still point to the next	x1_div.c:24:this is the loop invariant
+152	package.failed	invariant-preserved	x1_div.c	26	3	the fact of this loop's `CERASTES_KEEPS` may not hold when an iteration ends
+153	unfold.failed	internal	x1_div.c	27	68	internal check: Viper's own unfold of the list the walk has left
+154	fold.failed[assertion.false]	fold	x1_div.c	26	3	an iteration may leave a node behind for which `nodes_count(n->next) < 2147483647` may not hold: the condition of `CERASTES_KEEPS` must imply it
+154	fold.failed[insufficient.permission]	leak	x1_div.c	27	68	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed	x1_div.c:24:this is the loop invariant
+155	fold.failed	internal	x1_div.c	27	68	internal check: Viper's own fold of the list from the node the walk passed
+156	apply.failed	invariant-preserved	x1_div.c	26	3	the condition of this loop's `CERASTES_KEEPS` may not hold for the list one node back
+160	package.failed	invariant-preserved	x1_div.c	26	3	the fact of this loop's `CERASTES_KEEPS` may not hold when an iteration ends
+161	apply.failed	invariant-preserved	x1_div.c	26	3	the condition of this loop's `CERASTES_KEEPS` may not hold for the list one node back
+167	assert.failed	leak	x1_div.c	27	68	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+168	assert.failed	leak	x1_div.c	27	68	an iteration of this loop may end while it still holds a second `nodes` over the pointer that the loop's invariant carries once (an instance of a null pointer too: unfold it)
+169	assert.failed	leak	x1_div.c	27	68	an iteration of this loop may end while it still holds a `nodes` that the loop does not carry to the next iteration (an instance of a null pointer too: unfold it)
+170	assert.failed	leak	x1_div.c	27	68	an iteration of this loop may end while it still holds the part of a list a walk has passed, which the loop does not carry to the next iteration
+171	assert.failed	leak	x1_div.c	27	68	an iteration of this loop may end while it still holds the part of a list a walk has passed, which the loop does not carry to the next iteration
+176	assert.failed	permission	x1_div.c	27	68	cannot put the list back together after the loop at line 27: this function does not hold the whole liveness cell of the allocation the walk stopped at
+177	assert.failed	fold	x1_div.c	27	68	the list this loop keeps (line 27) cannot be given back here: the first condition of its `CERASTES_KEEPS` may not hold	x1_div.c:26:this is the loop's `CERASTES_KEEPS`
+178	fold.failed	internal	x1_div.c	27	68	internal check: Viper's own fold of the list the walk has left
+179	apply.failed	internal	x1_div.c	27	68	internal check: Viper's own apply of the kept part
+180	unfold.failed	internal	x1_div.c	27	68	internal check: Viper's own unfold of the whole list
+183	assert.failed	permission	x1_div.c	28	3	promises `nodes(h)` on return, but this function does not hold it	x1_div.c:20:this is the postcondition
+184	assert.failed	permission	x1_div.c	28	3	promises `nodes(h)` on return, but this function does not hold the whole liveness cell of its allocation	x1_div.c:20:this is the postcondition
+186	assert.failed	missing-return	x1_div.c	29	1	control may reach the end of `f` without returning a value
+188	assert.failed	leak	x1_div.c	29	1	`f` may return while it still owns an allocation that its `ensures` does not hand back
+189	assert.failed	leak	x1_div.c	29	1	`f` may return while it still holds a second `nodes` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)
+190	assert.failed	leak	x1_div.c	29	1	`f` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+191	assert.failed	leak	x1_div.c	27	68	`f` may return while it still owns the list `n` that this loop walks, which it has not put back
+192	assert.failed	leak	x1_div.c	29	1	`f` may return while it still holds the part of a list a walk has passed, which it has not put back
+193	assert.failed	leak	x1_div.c	29	1	`f` may return while it still holds the part of a list a walk has passed, which it has not put back
+203	not.wellformed	internal	x1_div.c	7	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+204	not.wellformed	internal	x1_div.c	7	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+205	not.wellformed	internal	x1_div.c	7	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+206	not.wellformed	internal	x1_div.c	7	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+207	not.wellformed	internal	x1_div.c	7	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+208	not.wellformed	internal	x1_div.c	7	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+211	assert.failed	null-dereference	x1_div.c	12	70	reads `n->next` under `nodes(n)`, which holds no object when `n` is null
+212	assert.failed	overflow	x1_div.c	12	57	signed `int` addition may overflow
+217	not.wellformed	internal	x1_div.c	18	5	internal check: well-formedness of the contract of `f (well-formedness)`
+218	not.wellformed	internal	x1_div.c	18	5	internal check: well-formedness of the contract of `f (well-formedness)`
+219	not.wellformed	internal	x1_div.c	18	5	internal check: well-formedness of the contract of `f (well-formedness)`
+220	not.wellformed	internal	x1_div.c	18	5	internal check: well-formedness of the contract of `f (well-formedness)`

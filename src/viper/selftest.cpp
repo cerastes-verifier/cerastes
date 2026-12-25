@@ -1652,6 +1652,8 @@ void define_quantifier_loops();
 #include "selftest_cases100.inc"
 #include "selftest_cases101.inc"
 #include "selftest_cases102.inc"
+#include "selftest_cases103.inc"
+#include "selftest_cases104.inc"
 #include "selftest_cases105.inc"
 
 namespace {
@@ -1724,6 +1726,10 @@ const char* harness_category(const std::string& viper_id)
         {"invariant.not.established", "invariant-entry"},
         {"invariant.not.preserved", "invariant-preserved"},
         {"not.wellformed", "wellformedness"},
+        // record 0077 item 12 (K2): the rows that Silicon's own error of a `fold`, a `package` and an `apply` carries (scripts/run_tests.py's `_VIPER_ERRORS`)
+        {"fold.failed", "fold"},
+        {"package.failed", "package"},
+        {"apply.failed", "apply"},
         {"termination.failed", "termination"},
         // record 0074 item 20: the second row of an instance measure's `decreases` line
         {"predicateinstance.no.access", "termination"}};
@@ -2207,6 +2213,8 @@ int main(int argc, char** argv)
     define_s13v_cases();
     define_s14k_cases();
     define_s14c_cases();
+    define_s14f_cases();
+    define_s1421_cases();
     define_sq_cases();
     define_cof_cases();
     int bad {0};

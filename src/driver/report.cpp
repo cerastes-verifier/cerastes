@@ -44,6 +44,20 @@ bool parse_int(const std::string& s, int* out)
     return true;
 }
 
+// The brackets a map row may carry, one id and one reason each; any other is refused (decision 0059 item 7; record 0077 item 12).
+bool marked_id_ok(const std::string& id, const std::string& reason)
+{
+    return (id == "assert.failed" && reason == "insufficient.permission") ||
+           (id == "fold.failed" && (reason == "assertion.false" || reason == "insufficient.permission"));
+}
+
+// Rows of one line and id that say the same thing: the map may repeat an entry.
+bool same_entry(const MapRow& a, const MapRow& b)
+{
+    return a.category == b.category && a.file == b.file && a.line == b.line && a.message == b.message &&
+           a.expected_reason == b.expected_reason;
+}
+
 } // namespace
 
 std::vector<MapRow> parse_position_map(const std::string& text, std::string* problem)
@@ -74,10 +88,15 @@ std::vector<MapRow> parse_position_map(const std::string& text, std::string* pro
         const size_t open {r.viper_id.find('[')};
         if (open != std::string::npos)
         {
-            // decision 0059 item 7: `assert.failed[insufficient.permission]`, a marked range row; any other bracket is refused
+            // `assert.failed[insufficient.permission]`, a marked range row, or one of the two rows of a K2 walk's `fold` line; any other bracket is refused
             const std::string base {r.viper_id.substr(0U, open)};
-            const std::string reason {r.viper_id.substr(open + 1U)};
-            if (base != "assert.failed" || reason != "insufficient.permission]")
+            std::string reason {r.viper_id.substr(open + 1U)};
+            const bool closed {!reason.empty() && reason.back() == ']'};
+            if (closed)
+            {
+                reason.pop_back();
+            }
+            if (!closed || !marked_id_ok(base, reason))
             {
                 if (problem)
                 {
@@ -86,7 +105,7 @@ std::vector<MapRow> parse_position_map(const std::string& text, std::string* pro
                 return rows;
             }
             r.viper_id = base;
-            r.expected_reason = reason.substr(0U, reason.size() - 1U);
+            r.expected_reason = reason;
         }
         r.category = f[2U];
         r.file = f[3U];
@@ -140,10 +159,20 @@ MappedVerdict map_errors(const SiliconVerdict& verdict, const std::vector<MapRow
             failures.insert("Silicon reported an error without a position in the program: " + e.message);
             continue;
         }
+        // the different entries for this line and id
         std::vector<const MapRow*> hits;
         for (const MapRow& r : map)
         {
-            if (r.vpr_line == e.line && r.viper_id == e.viper_id)
+            if (r.vpr_line != e.line || r.viper_id != e.viper_id)
+            {
+                continue;
+            }
+            const bool seen {std::any_of(hits.begin(), hits.end(),
+                                         [&r](const MapRow* h)
+                                         {
+                                             return same_entry(*h, r);
+                                         })};
+            if (!seen)
             {
                 hits.push_back(&r);
             }
@@ -155,16 +184,24 @@ MappedVerdict map_errors(const SiliconVerdict& verdict, const std::vector<MapRow
             continue;
         }
         const MapRow* first {hits.front()};
-        bool same {true};
-        for (const MapRow* h : hits)
+        // One line may hold two entries of one id only when both are marked and their reasons differ (record 0077 item 12): Silicon's reason picks the row.
+        const bool pair {hits.size() == 2U && !hits[0U]->expected_reason.empty() &&
+                         !hits[1U]->expected_reason.empty() && hits[0U]->expected_reason != hits[1U]->expected_reason};
+        if (pair)
         {
-            if (h->category != first->category || h->file != first->file || h->line != first->line ||
-                h->message != first->message || h->expected_reason != first->expected_reason)
+            if (hits[1U]->expected_reason == e.reason)
             {
-                same = false;
+                first = hits[1U];
+            }
+            else if (hits[0U]->expected_reason != e.reason)
+            {
+                failures.insert("Silicon reported " + e.viper_id + " at line " + std::to_string(e.line) +
+                                " of the program for the reason \"" + e.reason +
+                                "\", which neither of the two rows on that line checks: " + e.message);
+                continue;
             }
         }
-        if (!same)
+        else if (hits.size() != 1U)
         {
             failures.insert("the position map has several different entries for " + e.viper_id + " at line " +
                             std::to_string(e.line) + " of the program");
@@ -180,8 +217,9 @@ MappedVerdict map_errors(const SiliconVerdict& verdict, const std::vector<MapRow
         // The checks the encoder emits are assertions, preconditions, postconditions and invariants: each can fail only
         // because an assertion does not hold.  Any other reason (a division by zero Viper found, insufficient
         // permission, ...) is something the encoder did not mean to say (decision 0011 item 11).
-        // A marked range row (decision 0059 item 7) is the exception: it is a permission assertion, its failure is the missing permission, and a failed
-        // assertion on it is something the encoder did not mean to say; it accepts exactly its expected reason.
+        // A marked row is the exception: it accepts exactly its expected reason.  A marked range row (decision 0059 item 7) is a permission assertion, its failure is
+        // the missing permission, and a failed assertion on it is something the encoder did not mean to say; the `fold` line of a K2 walk has one row per reason
+        // (record 0077 item 12).
         // The second row of a `decreases` line with an instance measure (decision 0074 item 20): silver's predicateinstance
         // plugin reports the permission it could not find on the measured instance, id `predicateinstance.no.access`, and
         // only that reason is the row's failure.  No other row carries the id.
@@ -199,7 +237,7 @@ MappedVerdict map_errors(const SiliconVerdict& verdict, const std::vector<MapRow
             failures.insert(
                 "Silicon reported " + e.viper_id + " at line " + std::to_string(e.line) +
                 " of the program for the reason \"" + e.reason + "\", not " +
-                (marked ? "the missing permission \"" + first->expected_reason + "\" that the row checks"
+                (marked ? "the reason \"" + first->expected_reason + "\" that the row checks"
                         : (termination
                                ? "a termination measure that fails"
                                : (instance ? "the missing permission \"insufficient.permission\" on a measured instance"

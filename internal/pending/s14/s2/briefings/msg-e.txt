@@ -1,0 +1,10 @@
+S14 Commit E (question 1421, the owner's (b); record 0071 item 6, last bullet): a function whose contract hands a node over by its block may walk its list, or lend it to a call, and return
+
+`CERASTES_ENSURES(h != NULL && cerastes_owns_block(h))` asks for the first node open, and after a walk that keeps the list, or after a call that takes the list and gives it back, the function holds it closed: a correct program ended in `permission` at its end (older than S14). cerastes opens the node again before the rows of every `return` and of the body's end: a guarded `unfold`, no row added, dropped or changed.
+
+- **`expect:` lines:** one, by the owner's word of 2026-12-25 ("b and you may change the expect line"): `tests/memory/negative/own_walk_limit_block_site_contract.c` (`permission`) is now `tests/memory/own_walk_block_site_contract.c` (`verified`).
+- **What changes for existing programs:** the Viper of 70 programs, each by three-line blocks only (`unopen.py` takes the 172 out and gives the base's text back byte for byte); the 46 other must-fail tests among them give the base's output message for message; the refusals are unchanged.
+- **Tests:** 52 files, `own_block_site_*` and `own_walk_block_site_contract_*`, among them two whose dropped list only the leak rows behind the new `unfold` report; 25 self-test cases.
+- **The lint** demands the block in its one place and refuses it anywhere else; three older fixtures (`scripts/testdata/predicates/{node_folders,node_item_site,tree_site}`) get it, since the rule refuses the old text. A landing may hold it (records 0038 item 9a(4), 0071 item 14).
+- **Audits** E (Opus): no wrong program verifies, 124 programs of its own; EL (Opus), the lint rule: nothing blocking.
+- **Page:** memory.adoc, "A structure that owns more of its own kind".

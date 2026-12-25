@@ -22,6 +22,7 @@
 //    (check.h), so a conversion the IL left implicit fails closed instead of being computed in the wrong type.
 #pragma once
 
+#include <array>
 #include <deque>
 #include <map>
 #include <memory>
@@ -810,7 +811,7 @@ struct Stmt;
 // Record 0077 item 11: a loop's `CERASTES_KEEPS(when, then)` as the encoder reads it.  `when` and `then` are Bool expressions over applications `g(v)` of getters of the walked predicate
 // (`g`'s `requires` exactly one instance of it over its one parameter; `v` the walking pointer, a `Local`) and over getter-free parts.  `ghosts` lists, in the order of reading (`when`
 // first), each maximal getter-free part that is no `Const`: a node of `when` or of `then`, the part `k` being `w_g<k>` (entry) and `w_n<k>` (step).  `whole`: the `Apply` nodes of `then`
-// written under `cerastes_whole`.  Part F lowers it; until then the encoder refuses every program that has one, and check_program refuses a loop that carries one.
+// written under `cerastes_whole`.  Accepted by check_program on a kept walk over a user's predicate alone (`KeptWalk::user_predicate`, `keeps_clause`), which lowering writes as a magic wand.
 struct KeepsClause
 {
     const Expr* when {nullptr};
@@ -1767,6 +1768,9 @@ bool loop_declares(const Stmt& loop, const Var* v);
 bool instance_before(const Stmt& loop, const Expr* inst, const Expr* app);
 // Whether the node `x` is met before the node `y` in a left-to-right walk of `root` (false when either is not in `root`).
 bool met_before(const Expr* root, const Expr* x, const Expr* y);
+// The two conditions of a loop's `CERASTES_KEEPS` (record 0077 item 11), each null when `s` has none (the ghosts and the `cerastes_whole` marks are nodes of them): every walk over a loop's `invariants` and
+// measure that looks for variables, calls, literals or read-only globals visits them too
+std::array<const Expr*, 2> keeps_conditions(const Stmt& s);
 // The ids of the variables a statement or an expression names (every node with a `var`, a declaration's variable included): the set `loop_places` and check_program's backstop read, so they never disagree on
 // which pointer variables a loop uses.
 void collect_local_uses(const Stmt* s, std::set<int>& out);
@@ -1818,24 +1822,26 @@ enum class KeptReject
     instances,
     // the instance's argument is no `Local`, or its variable is marked (`owning`, `ref_to_uninit`, a ghost, a compound literal, zero-filled) or its address is taken
     cursor,
-    // not a node predicate whose node is the cursor's (K1); a user's predicate needs the clause of K2 (not built)
+    // neither a node predicate whose node is the cursor's (K1) nor, on a loop with a `CERASTES_KEEPS`, a predicate over the cursor's structure that `is_walkable_user_predicate` takes (K2); a user's predicate
+    // without the clause is this one (question 1408)
     predicate,
     // the node's structure lies on a cycle of the owning graph with another structure
     mutual,
-    // the loop has a `CERASTES_KEEPS` (a walk over a user's predicate: not built)
+    // the loop has a `CERASTES_KEEPS` and its predicate is a node predicate (a walk of a structure owned through members takes no clause)
     keeps_clause,
     // an assignment to the cursor in the condition
     assigned_in_condition,
     // an assignment to the cursor in a loop inside the loop
     assigned_in_inner_loop,
-    // an assignment to the cursor that is neither `v = v->m` nor `v = x`
+    // an assignment to the cursor that is neither `v = v->m` nor `v = x` (K2: `m` the predicate's one link)
     assignment,
     no_assignment,
     // a call of a function that frees, or whose contract holds an instance, or a block atom that may cover a node
     call,
     // a store of a value that is, or holds, a pointer to a node
     node_store,
-    // a `fold`, or an `unfold` that cerastes did not insert
+    // K1: a `fold`, or an `unfold` that cerastes did not insert.  K2: a `fold` or `unfold` other than a written `unfold` of the walked predicate over the cursor or a local of the body, or a written `fold` of it
+    // over the cursor
     written_fold,
     // a `goto` or a label in the loop, or a `goto` anywhere in the function
     jump,
@@ -1857,7 +1863,7 @@ struct KeptWalk
     int clause {0};
     // `I`
     const Function* predicate {nullptr};
-    // false: K1; true: K2 (a user's predicate with `CERASTES_KEEPS`: not built, never set)
+    // false: K1; true: K2 (a user's predicate with `CERASTES_KEEPS`; the clause is `loop->keeps`, `links` the predicate's one link)
     bool user_predicate {false};
     // the member indices `m` that the loop's assignments pass, ascending, each once
     std::vector<int> links;
@@ -1868,6 +1874,9 @@ struct KeptWalk
     int number {0};
     std::vector<const Stmt*> enclosing;
 };
+// Record 0077 item 1 (K2): the predicate a walk with `CERASTES_KEEPS` may be over: a user's read predicate that is nullable and nests itself over exactly one link (record 0070), its parameter a pointer to the
+// structure whose member the link is.  ONE definition for the reader and `kept_walk`
+bool is_walkable_user_predicate(const Function& p);
 // THE definition of a kept walk (record 0077 item 1), by positive identification.  `f` is read for a `goto` anywhere in its body (when the body is set); a caller
 // that asks while the body is being built must have that test from `check_program`.  `why` gets the first failing test.
 std::optional<KeptWalk> kept_walk(const Function& f, const Stmt& loop, KeptReject* why = nullptr);

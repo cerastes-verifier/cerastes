@@ -1,0 +1,120 @@
+== 12 step: else script apply (1)
+     pred_walk_ghost_stays_put_jump.c | apply.failed | invariant-preserved@L43
+== 12 step: script apply (invariant-preserved) (2)
+     pred_walk_count_when_weak.c | apply.failed | invariant-preserved@L56
+     pred_walk_getter_name_not.c | apply.failed | invariant-preserved@L52
+== 12 step: script fold P(w_p) (marked) (2)
+     pred_walk_count_no_when.c | fold.failed | fold@L56,leak@L61
+     pred_walk_count_node_consumed.c | fold.failed | fold@L63,leak@L69
+== 12 step: the `else`'s package (invariant-preserved) (3)
+     pred_walk_ghost_stays_put_fact.c | package.failed | invariant-preserved@L39
+     pred_walk_ghost_stays_put_jump.c | package.failed | invariant-preserved@L43
+     pred_walk_ghost_stays_put_null.c | package.failed | invariant-preserved@L38
+== 12 step: the `if`'s package (invariant-preserved) (3)
+     pred_walk_callback_fact.c | package.failed | invariant-preserved@L55
+     pred_walk_contents_order.c | package.failed | invariant-preserved@L37
+     pred_walk_count_step_fact.c | package.failed | invariant-preserved@L56
+== 3/12 entry package (invariant-entry) (2)
+     pred_walk_count_entry_fact.c | package.failed | invariant-entry@L56
+     pred_walk_getter_bool_fact.cpp | package.failed | invariant-entry@L44
+== 5 step: link row (1)
+     pred_walk_count_two_nodes.c | assert.failed | leak@L66
+== 6 K2 row (w_r ==> perm(W) == none) (4)
+     pred_walk_drop_empty.c | assert.failed | leak@L42
+     pred_walk_drop_rest.c | assert.failed | leak@L74
+     pred_walk_limit_same_shape.c | assert.failed | leak@L50
+     pred_walk_nested_drop.c | assert.failed | leak@L77
+== 7 give-back: WHEN row (3)
+     pred_walk_count_when_never.c | assert.failed | fold@L61
+     pred_walk_getter_pointer_when.c | assert.failed | fold@L58
+     pred_walk_push_all_when_given_back.c | assert.failed | fold@L72
+== other: assert !(((loc(member(v_n__1, 1), 0).v_int + 1) < (-21474836 (1)
+     pred_walk_write_each_overflow.c | assert.failed | overflow@L41
+== other: assert !(((v_i__3 + 2147483647) < (-2147483648)) || (2147483 (1)
+     pred_walk_count_clause_overflow.c | assert.failed | overflow@L56
+== other: assert ((true && (((p_s__0 == p_s__0) ? pg_stack_count__2(p_ (1)
+     pred_walk_count_post.c | assert.failed | postcondition@L63
+== other: assert ((true && true) && (((p_h__1 == p_h__1) ? pg_armed_cb (1)
+     pred_walk_callback_beside_replaced.c | assert.failed | postcondition@L73
+== other: assert (true && (((p_head__0 == p_head__0) ? pg_nodes_count_ (2)
+     pred_walk_break_open.c | assert.failed | postcondition@L50
+     pred_walk_return_post.c | assert.failed | postcondition@L67
+== other: assert d_v_lim__4 (1)
+     pred_walk_count_clause_uninit.c | assert.failed | uninitialized@L57
+== other: assert forperm t: Ref [t.tok] :: false (2)
+     pred_walk_count_node_consumed.c | assert.failed | leak@L69
+     pred_walk_nested_break_open.c | assert.failed | leak@L56
+== other: assert forperm x: Ref [P_nodes__1(x)] :: false (1)
+     pred_walk_if_return_dropped.c | assert.failed | leak@L49
+== other: assert perm(P_nodes__1(p_head__0)) >= write (1)
+     pred_walk_break_open.c | assert.failed | permission@L50
+== other: assert perm(P_nodes__1(v_h__1)) >= write (1)
+     pred_walk_limit_head_read_lent.c | assert.failed | permission@L45
+== other: assert perm(P_nodes__1(v_head__0)) >= write (1)
+     pred_walk_nested_break_open.c | assert.failed | permission@L56
+== other: assert perm(P_nodes__1(v_m__3)) >= write (1)
+     pred_walk_limit_second_from_cursor.c | assert.failed | permission@L50
+== other: assert perm(loc(member(v_n__1, 0), 0).v_ptr_struct_0_node) > (1)
+     pred_walk_limit_cond_deref.c | assert.failed | permission@L38
+== other: assert true && (((p_head__0 == p_head__0) ? pg_node_values__ (2)
+     pred_walk_contents_written.c | assert.failed | postcondition@L50
+     pred_walk_keeps_nothing_post.c | assert.failed | postcondition@L45
+== other: assert true && (((p_s__0 == p_s__0) ? pg_stack_count__2(p_s_ (1)
+     pred_walk_push_all_post.c | assert.failed | postcondition@L78
+== other: assert true && (res != ((p_head__0 == p_head__0) ? pg_nodes_ (2)
+     pred_walk_clause_negated_guards_post.c | assert.failed | postcondition@L44
+     pred_walk_nested_rest_post.c | assert.failed | postcondition@L56
+== other: assert true && (res == ((p_base__1 + ((p_head__0 == p_head__ (1)
+     pred_walk_clause_param_post.c | assert.failed | postcondition@L44
+== other: assert v_k__1 != 0 (2)
+     pred_walk_clause_division_zero.c | assert.failed | division-by-zero@L38
+     pred_walk_clause_ghost_outside_guard.c | assert.failed | division-by-zero@L38
+== other: decreases (v_m__1 == v_m__1) ? pg_nodes_count__0(v_m__1) : 0 (1)
+     pred_walk_limit_same_list.c | termination.failed | termination@L38
+== other: decreases (v_n__2 == v_n__2) ? pg_nodes_count__0(v_n__2) : 0 (1)
+     pred_walk_break_no_advance.c | termination.failed | termination@L38
+== other: invariant (((0 <= v_o__2) ? 1 : 0) != 0) && (((v_o__2 <= (21 (1)
+     pred_walk_limit_same_list.c | invariant.not.preserved | invariant-preserved@L37
+
+pred_walk_break_no_advance.c | other: decreases (v_n__2 == v_n__2) ? pg_nodes_count__0(v_n__2) : 0 [termination@L38] 
+pred_walk_break_open.c | other: assert perm(P_nodes__1(p_head__0)) >= write [permission@L50]; other: assert (true && (((p_head__0 == p_head__0) ? pg_nodes_count_ [postcondition@L50] 
+pred_walk_callback_beside_replaced.c | other: assert ((true && true) && (((p_h__1 == p_h__1) ? pg_armed_cb [postcondition@L73] 
+pred_walk_callback_fact.c | 12 step: the `if`'s package (invariant-preserved) [invariant-preserved@L55] 
+pred_walk_clause_division_zero.c | other: assert v_k__1 != 0 [division-by-zero@L38] 
+pred_walk_clause_ghost_outside_guard.c | other: assert v_k__1 != 0 [division-by-zero@L38] 
+pred_walk_clause_negated_guards_post.c | other: assert true && (res != ((p_head__0 == p_head__0) ? pg_nodes_ [postcondition@L44] 
+pred_walk_clause_param_post.c | other: assert true && (res == ((p_base__1 + ((p_head__0 == p_head__ [postcondition@L44] 
+pred_walk_contents_order.c | 12 step: the `if`'s package (invariant-preserved) [invariant-preserved@L37] 
+pred_walk_contents_written.c | other: assert true && (((p_head__0 == p_head__0) ? pg_node_values__ [postcondition@L50] 
+pred_walk_count_clause_overflow.c | other: assert !(((v_i__3 + 2147483647) < (-2147483648)) || (2147483 [overflow@L56] 
+pred_walk_count_clause_uninit.c | other: assert d_v_lim__4 [uninitialized@L57] 
+pred_walk_count_entry_fact.c | 3/12 entry package (invariant-entry) [invariant-entry@L56]; 3/12 entry package (invariant-entry) [invariant-entry@L56] 
+pred_walk_count_no_when.c | 12 step: script fold P(w_p) (marked) [fold@L56,leak@L61] 
+pred_walk_count_node_consumed.c | 12 step: script fold P(w_p) (marked) [fold@L63,leak@L69]; other: assert forperm t: Ref [t.tok] :: false [leak@L69] 
+pred_walk_count_post.c | other: assert ((true && (((p_s__0 == p_s__0) ? pg_stack_count__2(p_ [postcondition@L63] 
+pred_walk_count_step_fact.c | 12 step: the `if`'s package (invariant-preserved) [invariant-preserved@L56] 
+pred_walk_count_two_nodes.c | 5 step: link row [leak@L66] 
+pred_walk_count_when_never.c | 7 give-back: WHEN row [fold@L61] 
+pred_walk_count_when_weak.c | 12 step: script apply (invariant-preserved) [invariant-preserved@L56] 
+pred_walk_drop_empty.c | 6 K2 row (w_r ==> perm(W) == none) [leak@L42] 
+pred_walk_drop_rest.c | 6 K2 row (w_r ==> perm(W) == none) [leak@L74] 
+pred_walk_getter_bool_fact.cpp | 3/12 entry package (invariant-entry) [invariant-entry@L44] 
+pred_walk_getter_name_not.c | 12 step: script apply (invariant-preserved) [invariant-preserved@L52] 
+pred_walk_getter_pointer_when.c | 7 give-back: WHEN row [fold@L58] 
+pred_walk_ghost_stays_put_fact.c | 12 step: the `else`'s package (invariant-preserved) [invariant-preserved@L39] 
+pred_walk_ghost_stays_put_jump.c | 12 step: the `else`'s package (invariant-preserved) [invariant-preserved@L43]; 12 step: else script apply [invariant-preserved@L43] 
+pred_walk_ghost_stays_put_null.c | 12 step: the `else`'s package (invariant-preserved) [invariant-preserved@L38] 
+pred_walk_if_return_dropped.c | other: assert forperm x: Ref [P_nodes__1(x)] :: false [leak@L49] 
+pred_walk_keeps_nothing_post.c | other: assert true && (((p_head__0 == p_head__0) ? pg_node_values__ [postcondition@L45] 
+pred_walk_limit_cond_deref.c | other: assert perm(loc(member(v_n__1, 0), 0).v_ptr_struct_0_node) > [permission@L38] 
+pred_walk_limit_head_read_lent.c | other: assert perm(P_nodes__1(v_h__1)) >= write [permission@L45] 
+pred_walk_limit_same_list.c | other: invariant (((0 <= v_o__2) ? 1 : 0) != 0) && (((v_o__2 <= (21 [invariant-preserved@L37]; other: decreases (v_m__1 == v_m__1) ? pg_nodes_count__0(v_m__1) : 0 [termination@L38] 
+pred_walk_limit_same_shape.c | 6 K2 row (w_r ==> perm(W) == none) [leak@L50] 
+pred_walk_limit_second_from_cursor.c | other: assert perm(P_nodes__1(v_m__3)) >= write [permission@L50] 
+pred_walk_nested_break_open.c | other: assert perm(P_nodes__1(v_head__0)) >= write [permission@L56]; other: assert forperm t: Ref [t.tok] :: false [leak@L56] 
+pred_walk_nested_drop.c | 6 K2 row (w_r ==> perm(W) == none) [leak@L77] 
+pred_walk_nested_rest_post.c | other: assert true && (res != ((p_head__0 == p_head__0) ? pg_nodes_ [postcondition@L56] 
+pred_walk_push_all_post.c | other: assert true && (((p_s__0 == p_s__0) ? pg_stack_count__2(p_s_ [postcondition@L78] 
+pred_walk_push_all_when_given_back.c | 7 give-back: WHEN row [fold@L72] 
+pred_walk_return_post.c | other: assert (true && (((p_head__0 == p_head__0) ? pg_nodes_count_ [postcondition@L67] 
+pred_walk_write_each_overflow.c | other: assert !(((loc(member(v_n__1, 1), 0).v_int + 1) < (-21474836 [overflow@L41] 

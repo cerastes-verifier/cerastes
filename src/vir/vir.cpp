@@ -3945,6 +3945,12 @@ void collect_local_uses_expr(const Expr* e, std::set<int>& out)
     }
 }
 
+std::array<const Expr*, 2> keeps_conditions(const Stmt& s)
+{
+    return s.keeps ? std::array<const Expr*, 2> {s.keeps->when, s.keeps->then}
+                   : std::array<const Expr*, 2> {nullptr, nullptr};
+}
+
 void collect_local_uses(const Stmt* s, std::set<int>& out)
 {
     if (s == nullptr)
@@ -3964,6 +3970,10 @@ void collect_local_uses(const Stmt* s, std::set<int>& out)
     for (const Clause& c : s->measure)
     {
         collect_local_uses_expr(c.expr, out);
+    }
+    for (const Expr* c : keeps_conditions(*s))
+    {
+        collect_local_uses_expr(c, out);
     }
     collect_local_uses(s->then_body, out);
     collect_local_uses(s->else_body, out);
@@ -4010,6 +4020,10 @@ void each_stmt_expr(const Stmt* s, const std::function<void(const Expr&)>& f)
     for (const Clause& c : s->measure)
     {
         each_expr(c.expr, f);
+    }
+    for (const Expr* c : keeps_conditions(*s))
+    {
+        each_expr(c, f);
     }
     for (const Stmt* c : {s->then_body, s->else_body, s->body, s->step})
     {
@@ -5642,6 +5656,10 @@ void calls_in_stmt(const Stmt* s, std::vector<const Function*>& out, bool skip_n
     {
         calls_in_expr(c.expr, out);
     }
+    for (const Expr* c : keeps_conditions(*s))
+    {
+        calls_in_expr(c, out);
+    }
     if (skip_nested && !top)
     {
         return;
@@ -5706,6 +5724,10 @@ void literals_in_stmt(const Stmt* s, std::vector<int>& out)
     {
         literals_in_expr(c.expr, out);
     }
+    for (const Expr* c : keeps_conditions(*s))
+    {
+        literals_in_expr(c, out);
+    }
     literals_in_stmt(s->then_body, out);
     literals_in_stmt(s->else_body, out);
     literals_in_stmt(s->body, out);
@@ -5755,6 +5777,10 @@ void read_only_in_stmt(const Stmt* s, std::vector<int>& out)
     for (const Clause& c : s->measure)
     {
         read_only_in_expr(c.expr, out);
+    }
+    for (const Expr* c : keeps_conditions(*s))
+    {
+        read_only_in_expr(c, out);
     }
     read_only_in_stmt(s->then_body, out);
     read_only_in_stmt(s->else_body, out);
@@ -6061,8 +6087,27 @@ bool writes_local(const Stmt* s, const Var* v)
     return found;
 }
 
+// K2: `v->m` over the structure `node` with `m` the walked predicate's one link `link` (the member index); -1 for anything else.  A user's structure has no `owning` member, so `link_chain` (the owning graph) names
+// no link of it
+int kept_user_step(const Expr* e, const Var* v, const StructType& node, int link)
+{
+    if (e == nullptr || e->kind != Expr::Kind::Deref || e->a == nullptr || e->a->kind != Expr::Kind::MemberAddr ||
+        e->a->index != link || e->a->a == nullptr || e->a->a->kind != Expr::Kind::Local || e->a->a->var != v ||
+        pointed_struct(e->type) != &node)
+    {
+        return -1;
+    }
+    return link;
+}
+
+// the link an assignment's value passes: K1 (`link` < 0) a link of the node, K2 the predicate's one link
+int kept_step(const Expr* e, const Var* v, const StructType& node, int link)
+{
+    return link < 0 ? kept_link_step(e, v, node) : kept_user_step(e, v, node, link);
+}
+
 // `v = x`: `x` an unmarked local that the body declares with the initializer `v->m` and that nothing in the loop writes again
-int kept_via_local(const Stmt& loop, const Var* x, const Var* v, const StructType& node)
+int kept_via_local(const Stmt& loop, const Var* x, const Var* v, const StructType& node, int user_link)
 {
     if (x == nullptr || x == v || x->owning || x->ref_to_uninit || x->address_taken || x->ghost)
     {
@@ -6078,7 +6123,8 @@ int kept_via_local(const Stmt& loop, const Var* x, const Var* v, const StructTyp
                       if ((d.kind == Stmt::Kind::Decl || d.kind == Stmt::Kind::Assign) && d.var == x)
                       {
                           ++definitions;
-                          link = d.kind == Stmt::Kind::Decl && part == loop.body ? kept_link_step(d.expr, v, node) : -1;
+                          link = d.kind == Stmt::Kind::Decl && part == loop.body ? kept_step(d.expr, v, node, user_link)
+                                                                                 : -1;
                       }
                   });
         each_stmt_expr(part,
@@ -6197,16 +6243,36 @@ bool kept_stores_ok(const Stmt& loop, const StructType& node)
     return ok;
 }
 
-bool kept_folds_ok(const Stmt& loop)
+// whether the statement `x` (a `Fold` or an `Unfold`) is over an instance of `pred` on a `Local`, else null
+const Var* fold_local(const Stmt& x, const Function* pred)
+{
+    const Expr* e {x.expr};
+    return e != nullptr && e->kind == Expr::Kind::Instance && e->callee == pred && e->a != nullptr &&
+                   e->a->kind == Expr::Kind::Local
+               ? e->a->var
+               : nullptr;
+}
+
+// K1 (`user` null): no written `fold` or `unfold`.  K2 (`user`: the walked predicate): every `fold` and `unfold` of the loop, an inner loop's too, is written by the user: an `unfold` of `user` over the cursor or
+// over a local that the loop's body or step declares, a `fold` of `user` over the cursor
+bool kept_folds_ok(const Stmt& loop, const Function* user, const Var* v)
 {
     bool ok {true};
     each_stmt(&loop,
               [&](const Stmt& x)
               {
-                  if (x.kind == Stmt::Kind::Fold || (x.kind == Stmt::Kind::Unfold && !x.inserted))
+                  if (x.kind != Stmt::Kind::Fold && x.kind != Stmt::Kind::Unfold)
                   {
-                      ok = false;
+                      return;
                   }
+                  if (user == nullptr)
+                  {
+                      ok = ok && x.kind == Stmt::Kind::Unfold && x.inserted;
+                      return;
+                  }
+                  const Var* at {fold_local(x, user)};
+                  ok = ok && !x.inserted && at != nullptr &&
+                       (at == v || (x.kind == Stmt::Kind::Unfold && loop_declares(loop, at)));
               });
     return ok;
 }
@@ -6295,6 +6361,19 @@ const char* kept_reject_name(KeptReject why)
     return "?";
 }
 
+bool is_walkable_user_predicate(const Function& p)
+{
+    if (!p.predicate || p.list_predicate || !p.pbody.nullable || p.params.size() != 1U)
+    {
+        return false;
+    }
+    const PredicateBody::Link* link {p.pbody.only_link()};
+    const StructType* node {pointed_struct(p.params[0U].type)};
+    return link != nullptr && link->callee == &p && node != nullptr && link->member >= 0 &&
+           static_cast<size_t>(link->member) < node->members.size() &&
+           pointed_struct(node->members[static_cast<size_t>(link->member)].type) == node;
+}
+
 std::optional<KeptWalk> kept_walk(const Function& f, const Stmt& loop, KeptReject* why)
 {
     const auto no = [why](KeptReject r) -> std::optional<KeptWalk>
@@ -6327,19 +6406,27 @@ std::optional<KeptWalk> kept_walk(const Function& f, const Stmt& loop, KeptRejec
     }
     const Function* pred {inst->callee};
     const StructType* node {pointed_struct(v->type)};
-    if (pred == nullptr || !is_list_predicate(*pred) || pred->params.size() != 1U || node == nullptr ||
+    if (pred == nullptr || pred->params.size() != 1U || node == nullptr ||
         pointed_struct(pred->params[0U].type) != node)
     {
         return no(KeptReject::predicate);
     }
-    if (shares_a_cycle(*node))
+    // K1: a node predicate (no clause).  K2: a user's predicate that a walk may be over, and the loop has the clause (question 1408)
+    const bool user {loop.keeps && is_walkable_user_predicate(*pred)};
+    if (!user && !is_list_predicate(*pred))
+    {
+        return no(KeptReject::predicate);
+    }
+    if (!user && shares_a_cycle(*node))
     {
         return no(KeptReject::mutual);
     }
-    if (loop.keeps)
+    if (!user && loop.keeps)
     {
         return no(KeptReject::keeps_clause);
     }
+    // K2: the one link an assignment may pass; K1: -1
+    const int user_link {user ? pred->pbody.only_link()->member : -1};
     bool in_condition {false};
     each_expr(loop.expr,
               [&](const Expr& e)
@@ -6383,8 +6470,8 @@ std::optional<KeptWalk> kept_walk(const Function& f, const Stmt& loop, KeptRejec
                       int m {-1};
                       if (x.kind == Stmt::Kind::Assign && x.expr != nullptr)
                       {
-                          m = x.expr->kind == Expr::Kind::Local ? kept_via_local(loop, x.expr->var, v, *node)
-                                                                : kept_link_step(x.expr, v, *node);
+                          m = x.expr->kind == Expr::Kind::Local ? kept_via_local(loop, x.expr->var, v, *node, user_link)
+                                                                : kept_step(x.expr, v, *node, user_link);
                       }
                       if (m < 0)
                       {
@@ -6421,7 +6508,7 @@ std::optional<KeptWalk> kept_walk(const Function& f, const Stmt& loop, KeptRejec
     {
         return no(KeptReject::node_store);
     }
-    if (!kept_folds_ok(loop))
+    if (!kept_folds_ok(loop, user ? pred : nullptr, v))
     {
         return no(KeptReject::written_fold);
     }
@@ -6439,6 +6526,7 @@ std::optional<KeptWalk> kept_walk(const Function& f, const Stmt& loop, KeptRejec
     w.instance = inst;
     w.clause = instances[0U].clause;
     w.predicate = pred;
+    w.user_predicate = user;
     w.links.assign(links.begin(), links.end());
     w.loc = loop.keyword_loc.known() ? loop.keyword_loc : loop.loc;
     if (why != nullptr)

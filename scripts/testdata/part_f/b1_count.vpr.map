@@ -1,0 +1,129 @@
+46	not.wellformed	internal	b1_count.c	16	19	internal check: well-formedness of the contract of `nodes_count`
+54	not.wellformed	internal	b1_count.c	16	19	internal check: well-formedness of the contract of `nodes_count`
+55	postcondition.violated	postcondition	b1_count.c	21	3	`nodes_count` may return a value that its postcondition does not allow	b1_count.c:18:this is the postcondition
+55	not.wellformed	internal	b1_count.c	16	19	internal check: well-formedness of the contract of `nodes_count`
+56	termination.failed	termination	b1_count.c	21	3	the measure of `nodes_count` may not decrease at a recursive call, or may not be bounded below by zero
+59	termination.failed	termination	b1_count.c	21	70	the measure of `nodes_count` may not decrease at this call, or may not be bounded below by zero	b1_count.c:19:this is the measure
+64	not.wellformed	internal	b1_count.c	34	19	internal check: well-formedness of the contract of `stack_count`
+65	postcondition.violated	postcondition	b1_count.c	38	3	`stack_count` may return a value that its postcondition does not allow	b1_count.c:36:this is the postcondition
+65	not.wellformed	internal	b1_count.c	34	19	internal check: well-formedness of the contract of `stack_count`
+73	not.wellformed	internal	b1_count.c	41	5	internal check: well-formedness of the contract of `stack_get_count`
+74	not.wellformed	internal	b1_count.c	42	5	internal check: well-formedness of the contract of `stack_get_count`
+75	not.wellformed	internal	b1_count.c	41	5	internal check: well-formedness of the contract of `stack_get_count`
+75	postcondition.violated	internal	b1_count.c	41	5	internal check: Silicon's own check of the postcondition of `stack_get_count`
+76	not.wellformed	internal	b1_count.c	43	5	internal check: well-formedness of the contract of `stack_get_count`
+76	postcondition.violated	internal	b1_count.c	43	5	internal check: Silicon's own check of the postcondition of `stack_get_count`
+102	assert.failed	permission	b1_count.c	45	28	unfolds `stack(s)`, which this function does not hold
+103	unfold.failed	internal	b1_count.c	45	28	internal check: Viper's own unfold of `stack(s)`
+104	assert.failed	null-dereference	b1_count.c	46	24	dereferences `s`, which may be null
+105	assert.failed	permission	b1_count.c	46	24	reads `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+106	assert.failed	uninitialized	b1_count.c	46	24	`s->head` may be read here before it is given a value
+108	assert.failed	lifetime	b1_count.c	46	24	uses `s->head` after the object it points to may have ended
+110	assert.failed	lifetime	b1_count.c	47	20	uses `head` after the object it points to may have ended
+113	assert.failed	permission	b1_count.c	49	27	this loop's invariant needs `nodes(n)`, which the function does not hold when the loop begins
+114	assert.failed	permission	b1_count.c	49	27	this loop's invariant needs `nodes(n)`, but this function does not hold the whole liveness cell of its allocation when the loop begins
+115	assert.failed	permission	b1_count.c	49	70	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+116	assert.failed	permission	b1_count.c	49	92	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+117	assert.failed	permission	b1_count.c	50	33	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+120	assert.failed	overflow	b1_count.c	51	44	signed `int` subtraction may overflow
+123	package.failed	invariant-entry	b1_count.c	51	3	the fact of this loop's `CERASTES_KEEPS` may not hold when the loop begins
+125	invariant.not.established	internal	b1_count.c	52	3	internal check: automatic range invariant of `i`
+125	invariant.not.preserved	internal	b1_count.c	52	3	internal check: automatic range invariant of `i`
+126	invariant.not.established	internal	b1_count.c	52	3	internal check: the loop keeps `n` well-formed
+126	invariant.not.preserved	internal	b1_count.c	52	3	internal check: the loop keeps `n` well-formed
+127	invariant.not.established	internal	b1_count.c	49	27	internal check: the unit of `nodes(n)` in this loop invariant
+127	invariant.not.preserved	internal	b1_count.c	49	27	internal check: the unit of `nodes(n)` in this loop invariant
+128	invariant.not.established	overflow	b1_count.c	49	57	signed `int` subtraction may overflow
+128	invariant.not.preserved	overflow	b1_count.c	49	57	signed `int` subtraction may overflow
+129	invariant.not.established	overflow	b1_count.c	49	79	signed `int` addition may overflow
+129	invariant.not.preserved	overflow	b1_count.c	49	79	signed `int` addition may overflow
+130	invariant.not.established	invariant-entry	b1_count.c	49	3	this loop invariant may not hold on entry
+130	invariant.not.preserved	invariant-preserved	b1_count.c	49	3	this loop invariant may not be preserved by an iteration
+131	invariant.not.established	internal	b1_count.c	49	27	internal check: the kept part of this loop's walk
+131	invariant.not.preserved	internal	b1_count.c	49	27	internal check: the kept part of this loop's walk
+132	invariant.not.established	overflow	b1_count.c	51	44	signed `int` subtraction may overflow
+132	invariant.not.preserved	overflow	b1_count.c	51	44	signed `int` subtraction may overflow
+133	invariant.not.established	internal	b1_count.c	51	3	internal check: a ghost of this loop's `CERASTES_KEEPS`
+133	invariant.not.preserved	internal	b1_count.c	51	3	internal check: a ghost of this loop's `CERASTES_KEEPS`
+134	invariant.not.established	internal	b1_count.c	51	3	internal check: a ghost of this loop's `CERASTES_KEEPS`
+134	invariant.not.preserved	internal	b1_count.c	51	3	internal check: a ghost of this loop's `CERASTES_KEEPS`
+135	termination.failed	termination	b1_count.c	50	3	the measure of this loop may not decrease, or may not be bounded below by zero
+138	assert.failed	lifetime	b1_count.c	52	10	uses `n` after the object it points to may have ended
+142	assert.failed	permission	b1_count.c	53	30	unfolds `nodes(n)`, which this function does not hold
+143	unfold.failed	internal	b1_count.c	53	30	internal check: Viper's own unfold of `nodes(n)`
+144	assert.failed	null-dereference	b1_count.c	54	10	dereferences `n`, which may be null
+145	assert.failed	permission	b1_count.c	54	10	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+146	assert.failed	uninitialized	b1_count.c	54	10	`n->next` may be read here before it is given a value
+148	assert.failed	lifetime	b1_count.c	54	10	uses `n->next` after the object it points to may have ended
+150	assert.failed	overflow	b1_count.c	55	6	signed `int` addition may overflow
+152	assert.failed	permission	b1_count.c	56	3	this loop's invariant needs `nodes(n)`, which the function does not hold when an iteration ends	b1_count.c:49:this is the loop invariant
+153	assert.failed	permission	b1_count.c	56	3	this loop's invariant needs `nodes(n)`, but this function does not hold the whole liveness cell of its allocation when an iteration ends	b1_count.c:49:this is the loop invariant
+154	assert.failed	permission	b1_count.c	49	70	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+155	assert.failed	permission	b1_count.c	49	92	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+156	assert.failed	permission	b1_count.c	50	33	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+157	assert.failed	overflow	b1_count.c	51	44	signed `int` subtraction may overflow
+161	assert.failed	leak	b1_count.c	56	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: a kept walk passes one node an iteration, and that node must still point to the next	b1_count.c:49:this is the loop invariant
+162	package.failed	invariant-preserved	b1_count.c	51	3	the fact of this loop's `CERASTES_KEEPS` may not hold when an iteration ends
+163	unfold.failed	internal	b1_count.c	56	3	internal check: Viper's own unfold of the list the walk has left
+164	fold.failed[assertion.false]	fold	b1_count.c	51	3	an iteration may leave a node behind for which `nodes_count(n->next) < 2147483647` may not hold: the condition of `CERASTES_KEEPS` must imply it
+164	fold.failed[insufficient.permission]	leak	b1_count.c	56	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed	b1_count.c:49:this is the loop invariant
+165	fold.failed	internal	b1_count.c	56	3	internal check: Viper's own fold of the list from the node the walk passed
+166	apply.failed	invariant-preserved	b1_count.c	51	3	the condition of this loop's `CERASTES_KEEPS` may not hold for the list one node back
+170	package.failed	invariant-preserved	b1_count.c	51	3	the fact of this loop's `CERASTES_KEEPS` may not hold when an iteration ends
+171	apply.failed	invariant-preserved	b1_count.c	51	3	the condition of this loop's `CERASTES_KEEPS` may not hold for the list one node back
+177	assert.failed	leak	b1_count.c	56	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+178	assert.failed	leak	b1_count.c	56	3	an iteration of this loop may end while it still holds a second `nodes` over the pointer that the loop's invariant carries once (an instance of a null pointer too: unfold it)
+179	assert.failed	leak	b1_count.c	56	3	an iteration of this loop may end while it still holds a `nodes` that the loop does not carry to the next iteration (an instance of a null pointer too: unfold it)
+180	assert.failed	leak	b1_count.c	56	3	an iteration of this loop may end while it still holds a `stack`, which owns an allocation that the loop does not carry to the next iteration
+181	assert.failed	leak	b1_count.c	56	3	an iteration of this loop may end while it still holds the part of a list a walk has passed, which the loop does not carry to the next iteration
+182	assert.failed	leak	b1_count.c	56	3	an iteration of this loop may end while it still holds the part of a list a walk has passed, which the loop does not carry to the next iteration
+187	assert.failed	permission	b1_count.c	56	3	cannot put the list back together after the loop at line 52: this function does not hold the whole liveness cell of the allocation the walk stopped at
+188	assert.failed	fold	b1_count.c	56	3	the list this loop keeps (line 52) cannot be given back here: the first condition of its `CERASTES_KEEPS` may not hold	b1_count.c:51:this is the loop's `CERASTES_KEEPS`
+189	fold.failed	internal	b1_count.c	56	3	internal check: Viper's own fold of the list the walk has left
+190	apply.failed	internal	b1_count.c	56	3	internal check: Viper's own apply of the kept part
+191	unfold.failed	internal	b1_count.c	56	3	internal check: Viper's own unfold of the whole list
+193	assert.failed	permission	b1_count.c	57	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+194	assert.failed	internal	b1_count.c	57	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+195	assert.failed	permission	b1_count.c	57	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+196	assert.failed	permission	b1_count.c	57	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+197	assert.failed	internal	b1_count.c	57	26	the liveness cell of a block is at slot -2
+198	assert.failed	internal	b1_count.c	57	26	the lengths of a block
+199	assert.failed	permission	b1_count.c	57	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+200	assert.failed	uninitialized	b1_count.c	57	26	folds `stack(s)`, which needs `s->head` to have a value; it may not have one here
+201	assert.failed	internal	b1_count.c	57	26	the range of the value under its flag
+202	assert.failed	permission	b1_count.c	57	26	folds `stack(s)` without holding `nodes(s->head)`
+203	assert.failed	permission	b1_count.c	57	26	folds `stack(s)`, which needs `nodes(s->head)`, but this function does not hold the whole liveness cell of its allocation
+204	fold.failed	internal	b1_count.c	57	26	internal check: Viper's own fold of `stack(s)`
+206	assert.failed	permission	b1_count.c	58	3	promises `stack(s)` on return, but this function does not hold it	b1_count.c:43:this is the postcondition
+207	assert.failed	permission	b1_count.c	58	3	promises `stack(s)` on return, but the pointer may be null	b1_count.c:43:this is the postcondition
+208	assert.failed	permission	b1_count.c	58	3	promises `stack(s)` on return, but this function does not hold the whole liveness cell of its allocation	b1_count.c:43:this is the postcondition
+209	assert.failed	permission	b1_count.c	58	3	the `ensures` of `stack_get_count` calls `stack_count(s)` without holding `stack(s)`	b1_count.c:43:this is the postcondition
+210	assert.failed	permission	b1_count.c	58	3	the `ensures` of `stack_get_count` calls `stack_count(s)` without holding `stack(s)`	b1_count.c:43:this is the postcondition
+211	assert.failed	postcondition	b1_count.c	58	3	the postcondition of `stack_get_count` may not hold	b1_count.c:43:this is the postcondition
+213	assert.failed	missing-return	b1_count.c	59	1	control may reach the end of `stack_get_count` without returning a value
+215	assert.failed	leak	b1_count.c	59	1	`stack_get_count` may return while it still owns an allocation that its `ensures` does not hand back
+216	assert.failed	leak	b1_count.c	59	1	`stack_get_count` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+217	assert.failed	leak	b1_count.c	59	1	`stack_get_count` may return while it still holds a `stack`, which owns an allocation that its `ensures` does not hand back
+218	assert.failed	leak	b1_count.c	56	3	`stack_get_count` may return while it still owns the list `n` that this loop walks, which it has not put back
+219	assert.failed	leak	b1_count.c	59	1	`stack_get_count` may return while it still holds the part of a list a walk has passed, which it has not put back
+220	assert.failed	leak	b1_count.c	59	1	`stack_get_count` may return while it still holds the part of a list a walk has passed, which it has not put back
+230	not.wellformed	internal	b1_count.c	16	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+231	not.wellformed	internal	b1_count.c	16	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+232	not.wellformed	internal	b1_count.c	16	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+233	not.wellformed	internal	b1_count.c	16	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+234	not.wellformed	internal	b1_count.c	16	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+235	not.wellformed	internal	b1_count.c	16	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+238	assert.failed	null-dereference	b1_count.c	21	70	reads `n->next` under `nodes(n)`, which holds no object when `n` is null
+239	assert.failed	overflow	b1_count.c	21	57	signed `int` addition may overflow
+249	not.wellformed	internal	b1_count.c	34	19	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+250	not.wellformed	internal	b1_count.c	34	19	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+251	not.wellformed	internal	b1_count.c	34	19	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+252	not.wellformed	internal	b1_count.c	34	19	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+253	not.wellformed	internal	b1_count.c	34	19	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+267	not.wellformed	internal	b1_count.c	41	5	internal check: well-formedness of the contract of `stack_get_count (well-formedness)`
+268	not.wellformed	internal	b1_count.c	41	5	internal check: well-formedness of the contract of `stack_get_count (well-formedness)`
+269	not.wellformed	internal	b1_count.c	41	5	internal check: well-formedness of the contract of `stack_get_count (well-formedness)`
+270	not.wellformed	internal	b1_count.c	41	5	internal check: well-formedness of the contract of `stack_get_count (well-formedness)`
+273	assert.failed	permission	b1_count.c	43	48	the contract of `stack_get_count` calls `stack_count(s)` without holding `stack(s)`
+274	assert.failed	permission	b1_count.c	43	85	the contract of `stack_get_count` calls `stack_count(s)` without holding `stack(s)`
+275	assert.failed	permission	b1_count.c	43	109	the contract of `stack_get_count` calls `stack_count(s)` without holding `stack(s)`

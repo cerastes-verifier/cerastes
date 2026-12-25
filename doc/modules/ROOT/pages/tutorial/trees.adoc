@@ -80,6 +80,22 @@ include::example$tutorial/trees_bst.c[tag=main]
 trees_bst.c: verified (4 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
 ----
 
+A search can also be a loop. It goes down one link in each iteration and leaves the tree as it is, so
+cerastes sets aside what lies above the walking pointer and puts the tree together again when the loop is left, at the `return` inside it too:
+
+[source,c]
+----
+include::example$tutorial/trees_walk.c[tag=contains]
+----
+
+[source,console]
+----
+trees_walk.c: verified (3 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+----
+
+The loop takes longer to verify than the recursion. A walk that must visit both subtrees is a recursion in any case
+(xref:memory.adoc#kept-walks[A loop that walks a list and keeps it]).
+
 == Three mistakes
 
 A disposer that forgets the right subtree still owns it when it ends. The leak is reported at
@@ -221,9 +237,7 @@ trees_records_leak_error.c:28: error: leak: an iteration of this loop may end wh
 
 == What is next
 
-A walk that keeps its tree or its list in a loop (a count, a search that does not hand the
-nodes on) needs a list segment, which a later version adds; a recursion keeps its tree, as
-`tree_contains` does. A node with a payload is handed over closed, not under
+A node with a payload is handed over closed, not under
 `cerastes_owns_block` of the node itself, and a payload is one integer or one structure of
 integers, enumerations, `bool` and pointers that own nothing: a string (a counted block of
 characters) comes with the strings of a later version. A structure variable or a named object

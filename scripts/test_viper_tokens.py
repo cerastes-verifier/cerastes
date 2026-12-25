@@ -565,12 +565,13 @@ method m(a: Ref, b: Ref)
     unfold acc(PW_a(a), write)
   }
   apply acc(PW_a(a), write) --* acc(PW_a(b), write)
+  apply (acc(PW_a(a), write)) --* (acc(PW_a(b), write) && (old[lhs](b.v) == 0))
 }
 """
 
 
 class WandTokenTests(Case):
-    """Record 0077 item 13: `package`, `apply` and `--*` are in the table, each needed by a file with a wand, `lhs` (Part F) is not."""
+    """Record 0077 item 13: `package`, `apply`, `--*` and (Part F) the label `lhs` are in the table, each needed by a file with a wand."""
 
     def refused_without(self, kind: str, entry: str) -> None:
         allowed = tc.load_allowed()
@@ -588,6 +589,9 @@ class WandTokenTests(Case):
     def test_without_apply_the_file_is_refused(self) -> None:
         self.refused_without("kw", "apply")
 
+    def test_without_lhs_the_file_is_refused(self) -> None:
+        self.refused_without("kw", "lhs")
+
     def test_without_the_wand_the_file_is_refused(self) -> None:
         self.refused_without("sym", "--*")
 
@@ -599,15 +603,15 @@ class AllowListTests(unittest.TestCase):
         allowed = tc.load_allowed()
         # record 0075 item 18 (M4.6 Part B): `kw exists` enters the table in the commit of the first regenerated program that prints a `str_fz_<cell>` block (the corpus test below fails for an
         # entry nothing uses): 42 keywords before it and 43 after, 32 symbols either way; `StringTokenTests` pins the entry's reason in both states.  Record 0077 item 13 (S14) adds `package`,
-        # `apply` and `--*`: 45 keywords with `exists`, 33 symbols; `WandTokenTests` pins each entry's reason
-        self.assertEqual((len(allowed["kw"]), len(allowed["sym"])), (44 + ("exists" in allowed["kw"]), 33))
+        # `apply` and `--*`, Part F `lhs`: 46 keywords with `exists`, 33 symbols; `WandTokenTests` pins each entry's reason
+        self.assertEqual((len(allowed["kw"]), len(allowed["sym"])), (45 + ("exists" in allowed["kw"]), 33))
         lines = [l for l in tc.ALLOWED_FILE.read_text(encoding="utf-8").split("\n") if l and not l.startswith("#")]
         self.assertEqual(lines, sorted(lines))
         self.assertEqual(len(lines), len(set(lines)))
 
     def test_what_must_never_be_allowed(self) -> None:
         allowed = tc.load_allowed()
-        for kw in ("inhale", "assume", "define", "import", "interpretation", "lhs", "quasihavoc", "refute", "Set", "Multiset"):
+        for kw in ("inhale", "assume", "define", "import", "interpretation", "quasihavoc", "refute", "Set", "Multiset"):
             self.assertNotIn(kw, allowed["kw"])
         for sym in ('"', "@", "<==>", "==>>", "/*", "*/", "//", "`", "'"):
             self.assertNotIn(sym, allowed["sym"])
@@ -750,8 +754,8 @@ class StringTokenTests(Case):
             self.assertTrue(any("`exists` is not in the allow-list" in p for p in problems), problems)
 
     def test_exists_is_not_on_the_never_allowed_list_and_the_others_still_are(self) -> None:
-        # record 0077 item 13 (S14) added `package` and `apply` (`WandTokenTests`); `lhs` waits for Part F
-        for kw in ("inhale", "assume", "define", "import", "lhs", "quasihavoc", "refute", "Set", "Multiset"):
+        # record 0077 item 13 (S14) added `package`, `apply` and `lhs` (`WandTokenTests`)
+        for kw in ("inhale", "assume", "define", "import", "quasihavoc", "refute", "Set", "Multiset"):
             self.assertNotIn(kw, tc.load_allowed()["kw"])
         # the check is by the entry alone: `exists` with the entry is a word of the lexer, a word without it is refused wherever it stands (the lint's text rule says where it may)
         path = self.write(with_body("  assert exists k: Int :: true"))

@@ -441,3 +441,11 @@ Finished sessions: `plan.md`'s Done table has a row each, `.claude/plans/` their
 - **Drafts of tests before the code** (100 files from the record's text) made the runs an hour's work, and what they predicted wrongly was the list of the record's unclear points.
 - **A high job count on clang4 costs a test to Silicon's 300 s limit:** 48 jobs lost one (session 8, load about 180), 64 jobs one and three (S12, and an earlier check); 24 jobs were green in session 6 (2 h 17 min) and session 7 (2 h 37 min), and lost one in a check beside 29 of others' containers. Then the later stages and the lone run come from a script. Take 24 jobs when a clean "all green" matters more than an hour.
 - **Audit the user pages against runs:** 26 findings in 45 minutes, one of them a known gap that the handoff said was on the pages and that was on none.
+
+## From S14 session 2 (2026-12-25)
+
+- **"No class is left" is a claim to attack with random programs, not with the author's probes.** The same agent reported a class of internal errors closed twice; 60 random clauses showed the next one each time, in a minute.
+- **Try the way out before a page names it** (again): the one I wrote for a walk inside a walk was a form that the record refuses.
+- **A worktree that holds a session's uncommitted work can be stashed from outside** (VS Code's "stash and checkout"): look at `git stash list` when `git status` is suddenly clean, pause every agent, compare the stash's tree with the last snapshot ref, `git stash apply <sha>`, never `pop`; and cut a snapshot ref after each report, so that little is at stake.
+- **Put the verdict of a frozen snapshot, not of the live tree, into a commit message:** a commit's source was cut from the proved snapshot (`cut3.sh`) while the next commit's source already stood in the live tree. No hour was lost to waiting.
+- **Two sessions that talk early lose nothing:** the clash of two self-test file numbers, one edit in the other's function and the joint check were settled in five messages.

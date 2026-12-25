@@ -5459,6 +5459,10 @@ private:
         {
             escapes_in_expr(c.expr, false, out);
         }
+        for (const Expr* c : vir::keeps_conditions(*s))
+        {
+            escapes_in_expr(c, false, out);
+        }
         for (const Clause& c : s->measure)
         {
             escapes_in_expr(c.expr, false, out);
@@ -11990,24 +11994,32 @@ private:
                 at = next;
             }
         }
+        guarded_unfold(pred, a, held, variable ? inst->a->var->name : inst->a->c_text, s.loc, out);
+    }
+
+    // The guarded exchange of record 0071 item 6, for an inserted `unfold` (`inserted_unfold`) and for a `return` under a block site of the `ensures` (item 6, last bullet): `unfold acc(P(a), write)`
+    // of the node predicate `pred`, with no row, under `held && <a's first link cell is not held> && perm(P(a)) >= write`; a null `held` stands for `a != null` (a variable, a site's pointer).
+    // `spelled` is the pointer as the source spells it
+    void guarded_unfold(const Function& pred, const E& a, const E& held, const std::string& spelled, const SrcLoc& at,
+                        std::vector<low::LStmt>& out)
+    {
         // record 0073 item 9: the guard's cell is the node's FIRST link: the node is open exactly when the body's cells are held, which is all of them together
         E link;
         E link_perm;
         if (pred.pbody.links.empty() || !link_cell(pred, pred.pbody.links.front(), a, link, link_perm))
         {
-            internal_error(s.loc, "the link of a list predicate is not a leaf of its block (record 0071 item 2)");
+            internal_error(at, "the link of a list predicate is not a leaf of its block (record 0071 item 2)");
             return;
         }
         const E closed {low::bin(low::BinOp::Eq, link_perm, low::no_perm())};
-        const E g {
-            low::and_(variable ? low::and_(low::bin(low::BinOp::Ne, a, low::null_()), closed) : low::and_(held, closed),
-                      low::bin(low::BinOp::Ge, low::perm_of_pred(method_name(pred), a), low::write_perm()))};
-        const std::string spelled {variable ? inst->a->var->name : inst->a->c_text};
+        const E g {low::and_(held == nullptr ? low::and_(low::bin(low::BinOp::Ne, a, low::null_()), closed)
+                                             : low::and_(held, closed),
+                             low::bin(low::BinOp::Ge, low::perm_of_pred(method_name(pred), a), low::write_perm()))};
         low::LStmt u;
         u.kind = low::LStmt::Kind::Unfold;
         u.expr = low::pred_acc(method_name(pred), a, low::write_perm());
         u.check.viper_id = "unfold.failed";
-        u.check.meta = meta("internal", s.loc, "internal check: Viper's own unfold of " + owns_text(pred, spelled));
+        u.check.meta = meta("internal", at, "internal check: Viper's own unfold of " + owns_text(pred, spelled));
         std::vector<low::LStmt> one;
         one.push_back(std::move(u));
         std::vector<low::LStmt> guarded {guarded_stmts(g, std::move(one))};
@@ -18301,6 +18313,14 @@ private:
     // `lower` records the node's place in the tree (decision 0039 item 4) and lowers it.
     LV lower(const Expr& e, const Env& env, const E& guard, const Deps& gdep, Full& full)
     {
+        // record 0077 item 11: in a side of a wand, a ghost of the clause and a getter's application stand for what `keeps_side` says
+        if (wand_sub_ != nullptr)
+        {
+            if (const auto it {wand_sub_->find(&e)}; it != wand_sub_->end())
+            {
+                return {it->second, {}};
+            }
+        }
         int slot {0};
         if (!path_.empty())
         {
@@ -23280,16 +23300,290 @@ private:
     {
         return std::string("w_") + which + "_" + std::to_string(w.number);
     }
-    // `PW_<name>__<id>`, the wrapper of the walked predicate `PL_<name>__<id>` (item 2)
+    // `PW_<name>__<id>`, the wrapper of the walked predicate `PL_<name>__<id>` or `P_<name>__<id>` (item 2)
     static std::string wrapper_name(const Function& pred)
     {
-        return "PW_" + method_name(pred).substr(3U);
+        const std::string n {method_name(pred)};
+        return "PW" + n.substr(n.find('_'));
     }
-    // `acc(PW(a), write) --* acc(PW(b), write)`
-    E wand_of(const vir::KeptWalk& w, const E& a, const E& b)
+    // `pgw_<name>__<id>`, the getter `pg_<name>__<id>` over the wrapper (item 11)
+    static std::string wrapper_getter_name(const Function& getter)
+    {
+        const std::string n {method_name(getter)};
+        return "pgw" + n.substr(n.find('_'));
+    }
+    static bool getter_app(const Expr& e)
+    {
+        return e.kind == Expr::Kind::Apply && e.callee != nullptr && vir::is_getter(*e.callee);
+    }
+    // the getter applications of `e`, in the order of reading
+    static void getter_apps(const Expr& e, std::vector<const Expr*>& out)
+    {
+        if (getter_app(e))
+        {
+            out.push_back(&e);
+            return;
+        }
+        for (const Expr* x : {e.a, e.b, e.c})
+        {
+            if (x != nullptr)
+            {
+                getter_apps(*x, out);
+            }
+        }
+        for (const Expr* x : e.args)
+        {
+            if (x != nullptr)
+            {
+                getter_apps(*x, out);
+            }
+        }
+    }
+    // Item 11, one condition of `CERASTES_KEEPS` as a wand or a give-back holds it: the nodes of its ghosts stand for `gs`, its getter applications for what `app` gives.
+    // The arithmetic obligations that are left are those of an operation on a getter's value (a part without one is a ghost, lowered with its own rows), and each is a
+    // conjunct in front of the condition, guarded by what stands left of it in `&&`, `||` and `?:`.  Null for the literal `true`
+    E keeps_side(const vir::KeptWalk& w, const Expr& cond, const std::vector<E>& gs,
+                 const std::function<E(const Expr&)>& app)
+    {
+        if (cond.kind == Expr::Kind::Const && cond.value == "true")
+        {
+            return nullptr;
+        }
+        const vir::KeepsClause& k {*w.loop->keeps};
+        std::map<const Expr*, E> sub;
+        for (size_t i {0U}; i < k.ghosts.size() && i < gs.size(); ++i)
+        {
+            sub[k.ghosts[i]] = gs[i];
+        }
+        std::vector<const Expr*> apps;
+        getter_apps(cond, apps);
+        for (const Expr* a : apps)
+        {
+            sub[a] = app(*a);
+        }
+        Full full;
+        LV v;
+        {
+            CtxSave save(*this);
+            cmode_ = CMode::Inv;
+            cf_ = fn_.f;
+            inv_reads_.clear();
+            inv_what_ = "invariant";
+            const std::map<const Expr*, E>* saved {wand_sub_};
+            wand_sub_ = &sub;
+            v = lower(cond, body_env(), nullptr, {}, full);
+            wand_sub_ = saved;
+        }
+        inv_reads_.clear();
+        pure_full(full, cond, "a condition of `CERASTES_KEEPS`");
+        E side;
+        for (const Obl& o : full.obls)
+        {
+            // a conjunct of a wand reads no permission: `when` is assumed inside a `package` and proved later in another state, so a `perm` in it could hold in the one and not in the other
+            if (holds_permission(o.guard) || holds_permission(o.cond))
+            {
+                internal_error(o.meta.loc, "an obligation of `CERASTES_KEEPS` that reads a permission reached lowering "
+                                           "(record 0077 item 11)");
+                continue;
+            }
+            // An obligation on a literal operand alone (the divisor of `g / 2`, the count of `g >> 1`) is closed: no variable, no getter.  Behind a ghost of its guard it would
+            // be a term of ghosts and literals (`e0 || (2 != 0)`), which Silicon does not take.  Where it holds it says nothing and is left out; the reader refuses one that does not.
+            if (!any_term(o.cond, is_variable_or_getter))
+            {
+                if (closed_truth(o.cond) != std::optional<bool> {true})
+                {
+                    internal_error(o.meta.loc,
+                                   "an obligation of `CERASTES_KEEPS` over literals alone that does not hold "
+                                   "reached lowering (record 0077 item 11)");
+                }
+                continue;
+            }
+            side = low::and_(side, guarded_conjunct(o.guard, o.cond));
+        }
+        return low::and_(side, v.e);
+    }
+    // whether `is` holds of `e` or of a term below it
+    static bool any_term(const E& e, const std::function<bool(const low::LExpr&)>& is)
+    {
+        return e && (is(*e) || any_term(e->a, is) || any_term(e->b, is) || any_term(e->c, is) ||
+                     std::any_of(e->args.begin(), e->args.end(),
+                                 [&](const E& x)
+                                 {
+                                     return any_term(x, is);
+                                 }));
+    }
+    // whether `e` holds a permission term or a resource (`perm`, `acc`, `write`, `forperm`, a wand)
+    static bool holds_permission(const E& e)
+    {
+        return any_term(e,
+                        [](const low::LExpr& x)
+                        {
+                            using K = low::LExpr::Kind;
+                            return x.kind == K::PermOf || x.kind == K::PermOfPred || x.kind == K::PermOfWand ||
+                                   x.kind == K::Acc || x.kind == K::PredAcc || x.kind == K::Wand ||
+                                   x.kind == K::Write || x.kind == K::NoPerm || x.kind == K::ForPerm ||
+                                   x.kind == K::ForPermPred || x.kind == K::ForPermWand;
+                        });
+    }
+    static bool is_variable_or_getter(const low::LExpr& x)
+    {
+        return x.kind == low::LExpr::Kind::Var ||
+               (x.kind == low::LExpr::Kind::Fn && (x.text.rfind("pg_", 0U) == 0U || x.text.rfind("pgw_", 0U) == 0U));
+    }
+    // The value of a condition over literals, for the forms a closed obligation has: decimal literals and their negations under a comparison, `!`, `&&`, `||`.  None for any other form
+    static std::optional<bool> closed_truth(const E& e)
+    {
+        using K = low::LExpr::Kind;
+        using Op = low::BinOp;
+        const auto number = [](const E& x) -> std::optional<std::string>
+        {
+            const bool negated {x->kind == K::Un && x->un == low::UnOp::Neg};
+            const E& literal {negated ? x->a : x};
+            if (literal->kind != K::IntLit || !dec::valid(literal->text))
+            {
+                return std::nullopt;
+            }
+            return negated ? dec::neg(literal->text) : literal->text;
+        };
+        if (e->kind == K::BoolLit)
+        {
+            return e->bool_value;
+        }
+        if (e->kind == K::Un && e->un == low::UnOp::Not)
+        {
+            const std::optional<bool> a {closed_truth(e->a)};
+            return a ? std::optional<bool> {!*a} : std::nullopt;
+        }
+        if (e->kind != K::Bin)
+        {
+            return std::nullopt;
+        }
+        if (e->bin == Op::And || e->bin == Op::Or)
+        {
+            const std::optional<bool> a {closed_truth(e->a)};
+            const std::optional<bool> b {closed_truth(e->b)};
+            if (!a || !b)
+            {
+                return std::nullopt;
+            }
+            return e->bin == Op::And ? *a && *b : *a || *b;
+        }
+        const std::optional<std::string> a {number(e->a)};
+        const std::optional<std::string> b {number(e->b)};
+        if (!a || !b)
+        {
+            return std::nullopt;
+        }
+        const int c {dec::cmp(*a, *b)};
+        switch (e->bin)
+        {
+            case Op::Eq:
+                return c == 0;
+            case Op::Ne:
+                return c != 0;
+            case Op::Lt:
+                return c < 0;
+            case Op::Le:
+                return c <= 0;
+            case Op::Gt:
+                return c > 0;
+            case Op::Ge:
+                return c >= 0;
+            default:
+                return std::nullopt;
+        }
+    }
+    // `guard ==> cond`, written so that each ghost of the guard stands by itself: a ghost `g` as `g ==> ...`, a negated one (`!g`, the guard of what stands right of `g ||` or in the `else` of
+    // `g ?:`) as `g || ...`, the parts between two ghosts as one conjunction, all in the order of the guard (a part may be defined only under what stands before it).  Silicon takes a bound
+    // variable of a wand row only as a whole argument of the wand: `!e0` and `e0 && e1` are refused
+    static E guarded_conjunct(const E& guard, const E& cond)
+    {
+        std::vector<E> parts;
+        conjuncts(guard, parts);
+        E out {cond};
+        std::vector<E> run; // the parts since the last ghost, the last one first
+        const auto close = [&]
+        {
+            E c;
+            for (auto it {run.rbegin()}; it != run.rend(); ++it)
+            {
+                c = low::and_(c, *it);
+            }
+            out = low::implies(c, out);
+            run.clear();
+        };
+        for (auto it {parts.rbegin()}; it != parts.rend(); ++it)
+        {
+            const E& x {*it};
+            const bool negated {x->kind == low::LExpr::Kind::Un && x->un == low::UnOp::Not &&
+                                x->a->kind == low::LExpr::Kind::Var};
+            if (negated || x->kind == low::LExpr::Kind::Var)
+            {
+                close();
+                out = negated ? low::bin(low::BinOp::Or, x->a, out) : low::implies(x, out);
+                continue;
+            }
+            run.push_back(x);
+        }
+        close();
+        return out;
+    }
+    // The backstop of that rule, over a side of a wand without its `acc` (its variables are the ghosts): whether a largest term of `e` without a read of the list (no `pgw_`
+    // application) holds a variable and is not that variable alone (Silver refuses the `forperm` row then)
+    static bool buries_ghost(const E& e)
+    {
+        if (!e || e->kind == low::LExpr::Kind::Var)
+        {
+            return false;
+        }
+        if (any_term(e,
+                     [](const low::LExpr& x)
+                     {
+                         return x.kind == low::LExpr::Kind::Fn && x.text.rfind("pgw_", 0U) == 0U;
+                     }))
+        {
+            return buries_ghost(e->a) || buries_ghost(e->b) || buries_ghost(e->c) ||
+                   std::any_of(e->args.begin(), e->args.end(), buries_ghost);
+        }
+        return any_term(e,
+                        [](const low::LExpr& x)
+                        {
+                            return x.kind == low::LExpr::Kind::Var;
+                        });
+    }
+    // `acc(PW(a), write) --* acc(PW(b), write)`, and for a walk over a user's predicate with the two conditions of its clause behind the two `acc`s, over the ghosts `gs`
+    E wand_of(const vir::KeptWalk& w, const E& a, const E& b, const std::vector<E>& gs = {})
     {
         const std::string pw {wrapper_name(*w.predicate)};
-        return low::wand(low::pred_acc(pw, a, low::write_perm()), low::pred_acc(pw, b, low::write_perm()));
+        E lhs {low::pred_acc(pw, a, low::write_perm())};
+        E rhs {low::pred_acc(pw, b, low::write_perm())};
+        if (w.user_predicate)
+        {
+            const vir::KeepsClause& k {*w.loop->keeps};
+            const E when {keeps_side(w, *k.when, gs,
+                                     [&](const Expr& app)
+                                     {
+                                         return low::fn(wrapper_getter_name(*app.callee), {a});
+                                     })};
+            const E then {keeps_side(w, *k.then, gs,
+                                     [&](const Expr& app)
+                                     {
+                                         const std::string g {wrapper_getter_name(*app.callee)};
+                                         // the whole (`cerastes_whole(g(v))`), or what was left when the wand's left side is given
+                                         return std::find(k.whole.begin(), k.whole.end(), &app) != k.whole.end()
+                                                    ? low::fn(g, {b})
+                                                    : low::old_(low::fn(g, {a}), "lhs");
+                                     })};
+            if (buries_ghost(when) || buries_ghost(then))
+            {
+                internal_error(k.loc,
+                               "a condition of `CERASTES_KEEPS` whose wand holds a term of ghosts that is not one "
+                               "ghost reached lowering (record 0077 item 11)");
+            }
+            lhs = low::and_(lhs, when);
+            rhs = low::and_(rhs, then);
+        }
+        return low::wand(std::move(lhs), std::move(rhs));
     }
     E cursor_value(const vir::KeptWalk& w)
     {
@@ -23300,10 +23594,11 @@ private:
     {
         return InstRow {w.predicate, ptr, instance_text(*w.instance, w.instance->a->c_text), w.instance->a->c_text};
     }
-    // One wrapper for each predicate that some loop of the program walks (item 2)
+    // One wrapper for each predicate that some loop of the program walks (item 2), and one `pgw_` function for each getter that some clause applies (item 11)
     void wrapper_decls()
     {
         std::set<const Function*> walked;
+        std::set<const Function*> applied;
         for (const Function& f : prog_.functions())
         {
             if (!f.predicate && f.body != nullptr)
@@ -23311,6 +23606,16 @@ private:
                 for (const vir::KeptWalk& w : vir::kept_walks(f))
                 {
                     walked.insert(w.predicate);
+                    if (w.user_predicate)
+                    {
+                        std::vector<const Expr*> apps;
+                        getter_apps(*w.loop->keeps->when, apps);
+                        getter_apps(*w.loop->keeps->then, apps);
+                        for (const Expr* a : apps)
+                        {
+                            applied.insert(a->callee);
+                        }
+                    }
                 }
             }
         }
@@ -23325,16 +23630,84 @@ private:
                 out_.predicates.push_back(std::move(d));
             }
         }
+        for (const Function& g : prog_.functions())
+        {
+            if (applied.count(&g) == 0U)
+            {
+                continue;
+            }
+            if (g.requires_.size() != 1U || g.requires_[0U].expr->callee == nullptr || g.params.size() != 1U)
+            {
+                internal_error(g.loc, "a getter of `CERASTES_KEEPS` without its one instance reached lowering (record "
+                                      "0077 item 11)");
+                continue;
+            }
+            const std::string pw {wrapper_name(*g.requires_[0U].expr->callee)};
+            low::LFunction lf;
+            lf.name = wrapper_getter_name(g);
+            lf.formals.push_back(low::LVar {"x", low::LType::Ref});
+            lf.result = ltype(g.ret);
+            lf.requires_.push_back(
+                clause_checks(low::pred_acc(pw, low::var("x"), low::var("wildcard")), g.loc, false, g.c_name));
+            lf.body = low::unfolding_(pw, low::var("x"), low::fn(method_name(g), {low::var("x")}));
+            out_.functions.push_back(std::move(lf));
+        }
+    }
+    // Item 11: no condition of a clause that reaches lowering holds `cerastes_old` or `cerastes_old_value`, and no ghost is a pointer to a function (the reader refuses both)
+    static bool keeps_refused_node(const Expr& e)
+    {
+        if (e.kind == Expr::Kind::Old || e.kind == Expr::Kind::OldValue)
+        {
+            return true;
+        }
+        for (const Expr* x : {e.a, e.b, e.c})
+        {
+            if (x != nullptr && keeps_refused_node(*x))
+            {
+                return true;
+            }
+        }
+        return std::any_of(e.args.begin(), e.args.end(),
+                           [](const Expr* x)
+                           {
+                               return x != nullptr && keeps_refused_node(*x);
+                           });
+    }
+    // Each `cerastes_whole` mark of the clause names an application that stands exactly once in `then` and nowhere in `when`: a pass that copied the clause would lose the mark without a word
+    static bool keeps_whole_met(const vir::KeepsClause& k)
+    {
+        std::vector<const Expr*> when;
+        std::vector<const Expr*> then;
+        getter_apps(*k.when, when);
+        getter_apps(*k.then, then);
+        std::set<const Expr*> seen;
+        return std::all_of(k.whole.begin(), k.whole.end(),
+                           [&](const Expr* x)
+                           {
+                               return seen.insert(x).second && std::count(then.begin(), then.end(), x) == 1 &&
+                                      std::count(when.begin(), when.end(), x) == 0;
+                           });
+    }
+    static bool keeps_refused(const vir::KeepsClause& k)
+    {
+        return !keeps_whole_met(k) || keeps_refused_node(*k.when) || keeps_refused_node(*k.then) ||
+               std::any_of(k.ghosts.begin(), k.ghosts.end(),
+                           [](const Expr* g)
+                           {
+                               return is_fn_pointer(g->type);
+                           });
     }
     void kept_setup(const Function& f)
     {
         fn_.walks = vir::kept_walks(f);
         for (const vir::KeptWalk& w : fn_.walks)
         {
-            if (!heap_ || w.user_predicate || w.predicate == nullptr || w.cursor == nullptr || w.instance == nullptr ||
-                w.instance->a == nullptr)
+            if (!heap_ || w.predicate == nullptr || w.cursor == nullptr || w.instance == nullptr ||
+                w.instance->a == nullptr ||
+                (w.user_predicate && (!w.loop->keeps || w.loop->keeps->when == nullptr ||
+                                      w.loop->keeps->then == nullptr || keeps_refused(*w.loop->keeps))))
             {
-                // fail closed: K2 is Part F's, and a walk over a list is in a heap program
+                // fail closed: a walk over a list or over a user's predicate is in a heap program, the latter with its clause
                 internal_error(w.loc, "a kept walk that this lowering does not build reached it (record 0077)");
                 fn_.walks.clear();
                 return;
@@ -23344,7 +23717,57 @@ private:
                 fn_.snapshots.push_back(low::LVar {walk_ghost(which, w), low::LType::Ref});
             }
             fn_.snapshots.push_back(low::LVar {walk_ghost("r", w), low::LType::Bool});
+            if (w.user_predicate)
+            {
+                for (size_t k {0U}; k < w.loop->keeps->ghosts.size(); ++k)
+                {
+                    const low::LType t {ltype(w.loop->keeps->ghosts[k]->type)};
+                    fn_.snapshots.push_back(low::LVar {keeps_ghost("g", k, w), t});
+                    fn_.snapshots.push_back(low::LVar {keeps_ghost("n", k, w), t});
+                }
+            }
         }
+    }
+    // `w_g<k>_<n>`, `w_n<k>_<n>`: the value of the `k`-th ghost of the clause in the wand the invariant holds, and in the one the step packages (items 2 and 11)
+    static std::string keeps_ghost(const char* which, size_t k, const vir::KeptWalk& w)
+    {
+        return std::string("w_") + which + std::to_string(k) + "_" + std::to_string(w.number);
+    }
+    // the ghosts' variables of `w`, `which` "g" or "n"; none for a walk over a list
+    std::vector<E> keeps_ghost_vars(const char* which, const vir::KeptWalk& w)
+    {
+        std::vector<E> out;
+        if (w.user_predicate)
+        {
+            for (size_t k {0U}; k < w.loop->keeps->ghosts.size(); ++k)
+            {
+                out.push_back(low::var(keeps_ghost(which, k, w)));
+            }
+        }
+        return out;
+    }
+    // Item 11: each ghost's expression, lowered as an ordinary annotation expression with its own rows, into `w_<which><k>`; at a jump the rows stand at the jump
+    void keeps_ghost_rows(const vir::KeptWalk& w, const char* which, const SrcLoc* jump, std::vector<low::LStmt>& out)
+    {
+        static const std::string note {"in the `CERASTES_KEEPS` of this loop"};
+        const SrcLoc* saved_at {report_at_};
+        const std::string* saved_note {report_note_};
+        const bool saved_annot {annot_};
+        if (jump != nullptr)
+        {
+            report_at_ = jump;
+            report_note_ = &note;
+        }
+        annot_ = true;
+        const std::vector<const Expr*>& ghosts {w.loop->keeps->ghosts};
+        for (size_t k {0U}; k < ghosts.size(); ++k)
+        {
+            const LV v {full_expr(*ghosts[k], out)};
+            assign(out, keeps_ghost(which, k, w), v.e);
+        }
+        annot_ = saved_annot;
+        report_at_ = saved_at;
+        report_note_ = saved_note;
     }
     // Record 0077 item 10: the leading statements of a kept walk's body that stand before its test (`Stmt::at_head`, `Builder::with_head_unfolds`)
     static std::vector<const Stmt*> head_unfolds(const Stmt& loop, const vir::KeptWalk* kept)
@@ -23381,6 +23804,15 @@ private:
                     assign(out, walk_ghost(which, w), low::null_());
                 }
                 assign(out, walk_ghost("r", w), low::bool_lit(false));
+                if (w.user_predicate)
+                {
+                    for (size_t k {0U}; k < w.loop->keeps->ghosts.size(); ++k)
+                    {
+                        const Type& t {w.loop->keeps->ghosts[k]->type};
+                        assign(out, keeps_ghost("g", k, w), inv_dummy(t));
+                        assign(out, keeps_ghost("n", k, w), inv_dummy(t));
+                    }
+                }
             }
         }
     }
@@ -23405,11 +23837,213 @@ private:
         return l;
     }
 
+    // ---- kept walks over a user's predicate (record 0077 items 3 to 7 and 12; S14 Part F) ----
+
+    // A row of a `package`, a script or a give-back of the walk `w` that item 12 puts at the clause; at a jump it stands at the jump, the clause in the note
+    low::Meta keeps_meta(const char* category, const vir::KeptWalk& w, const SrcLoc* jump, std::string message)
+    {
+        const SrcLoc& clause {w.loop->keeps->loc};
+        low::Meta m {meta(category, jump != nullptr ? *jump : clause, std::move(message))};
+        if (jump != nullptr)
+        {
+            m.has_note = true;
+            m.note_loc = clause;
+            m.note_text = "this is the loop's `CERASTES_KEEPS`";
+        }
+        return m;
+    }
+    low::LStmt keeps_line(low::LStmt::Kind kind, E expr, const char* id, low::Meta m)
+    {
+        low::LStmt l;
+        l.kind = kind;
+        l.expr = std::move(expr);
+        l.check = low::Check {id, std::move(m)};
+        return l;
+    }
+    // what the value clauses and member clauses of the user's predicate `pred` say, over the link of its own parameter, for a message
+    std::string clauses_text(const Function& pred)
+    {
+        const PredicateBody::Link* one {pred.pbody.only_link()};
+        const std::string root {pred.params.size() == 1U ? pred.params[0U].name : std::string("p")};
+        const std::string link {one != nullptr ? root + "->" + one->member_name : root};
+        std::string out;
+        const auto add = [&](const std::string& text)
+        {
+            out += (out.empty() ? std::string("`") : std::string(" or `")) + text + "`";
+        };
+        for (const PredicateBody::ValueClause& c : pred.pbody.clauses)
+        {
+            add(clause_text(c, link));
+        }
+        for (const PredicateBody::MemberClause& c : pred.pbody.member_clauses)
+        {
+            add(root + "->" + c.member_name + (c.op == BinaryOp::Eq ? " == " : " != ") +
+                (c.designator != nullptr ? c.designator->c_text
+                                         : (c.null_text.empty() ? std::string("NULL") : c.null_text)));
+        }
+        return out.empty() ? "the body of `" + pred.c_name + "`" : out;
+    }
+    // Item 5 (K2), the step of the walk `w` at `at` (`jump`: at a jump): the ghosts' new values; where the cursor moved, the link row and the `package` whose script closes the passed node
+    // into the kept part; else, where a ghost changed, a `package` that carries the old wand over to the new values; then `w_g := w_n`.  No fold on demand: the user folds
+    void keeps_step(const vir::KeptWalk& w, const SrcLoc& at, bool jump, std::vector<low::LStmt>& out)
+    {
+        const Function& pred {*w.predicate};
+        const E v {cursor_value(w)};
+        const E wp {low::var(walk_ghost("p", w))};
+        const E wh {low::var(walk_ghost("h", w))};
+        const SrcLoc* jp {jump ? &at : nullptr};
+        const PredicateBody::Link* one {pred.pbody.only_link()};
+        E value;
+        E perm_to;
+        if (one == nullptr || !link_cell(pred, *one, wp, value, perm_to))
+        {
+            internal_error(at,
+                           "a kept walk over a predicate without its one link reached lowering (record 0077 item 1)");
+            return;
+        }
+        keeps_ghost_rows(w, "n", jp, out);
+        const std::vector<E> g {keeps_ghost_vars("g", w)};
+        const std::vector<E> n {keeps_ghost_vars("n", w)};
+        const std::string pw {wrapper_name(pred)};
+        const std::string held {
+            "an iteration of this loop may end while it still owns an allocation that the loop does "
+            "not carry to the next iteration: "};
+        const auto passed = [&](std::vector<low::LStmt>& body)
+        {
+            low::Meta lm {meta("leak", at,
+                               held + "a kept walk passes one node an iteration, and that node must still "
+                                      "point to the next")};
+            lm.has_note = true;
+            lm.note_loc = w.instance->loc;
+            lm.note_text = "this is the loop invariant";
+            // the link row: the passed node still points to the cursor (the kept part is sound only with this row, item 14)
+            emit_assert(body,
+                        low::and_(low::bin(low::BinOp::Ne, wp, low::null_()),
+                                  low::implies(low::bin(low::BinOp::Gt, perm_to, low::no_perm()),
+                                               low::bin(low::BinOp::Eq, v, value))),
+                        std::move(lm));
+        };
+        const auto apply_old = [&](const E& a)
+        {
+            return keeps_line(low::LStmt::Kind::Apply, wand_of(w, a, wh, g), "apply.failed",
+                              keeps_meta("invariant-preserved", w, jp,
+                                         "the condition of this loop's `CERASTES_KEEPS` may not hold for the list one "
+                                         "node back"));
+        };
+        const auto package_new = [&](std::vector<low::LStmt> script)
+        {
+            low::LStmt l {keeps_line(low::LStmt::Kind::Package, wand_of(w, v, wh, n), "package.failed",
+                                     keeps_meta("invariant-preserved", w, jp,
+                                                "the fact of this loop's `CERASTES_KEEPS` may not hold when an "
+                                                "iteration ends"))};
+            l.then_body = std::move(script);
+            return l;
+        };
+        low::LStmt moved;
+        moved.kind = low::LStmt::Kind::If;
+        moved.expr = low::bin(low::BinOp::Ne, v, wp);
+        passed(moved.then_body);
+        {
+            std::vector<low::LStmt> script;
+            script.push_back(kept_line(low::LStmt::Kind::Unfold, low::pred_acc(pw, v, low::write_perm()),
+                                       "unfold.failed", at, "Viper's own unfold of the list the walk has left"));
+            // item 12's two rows on one line, told apart by Silicon's reason: the value clauses (`fold`), then the node's permissions (`leak`)
+            low::Meta value_row {keeps_meta("fold", w, jp,
+                                            "an iteration may leave a node behind for which " + clauses_text(pred) +
+                                                " may not hold: the condition of `CERASTES_KEEPS` must imply it")};
+            low::Meta node_row {meta("leak", at, held + "the node this iteration passed cannot be closed")};
+            node_row.has_note = true;
+            node_row.note_loc = w.instance->loc;
+            node_row.note_text = "this is the loop invariant";
+            low::LStmt fold {keeps_line(low::LStmt::Kind::Fold, low::pred_acc(method_name(pred), wp, low::write_perm()),
+                                        "fold.failed", std::move(value_row))};
+            fold.check.expected_reason = "assertion.false";
+            low::Check other {"fold.failed", std::move(node_row)};
+            other.expected_reason = "insufficient.permission";
+            fold.more_checks.push_back(std::move(other));
+            script.push_back(std::move(fold));
+            script.push_back(kept_line(low::LStmt::Kind::Fold, low::pred_acc(pw, wp, low::write_perm()), "fold.failed",
+                                       at, "Viper's own fold of the list from the node the walk passed"));
+            script.push_back(apply_old(wp));
+            moved.then_body.push_back(package_new(std::move(script)));
+        }
+        if (!g.empty())
+        {
+            E changed;
+            for (size_t k {0U}; k < g.size(); ++k)
+            {
+                const E one_changed {low::bin(low::BinOp::Ne, n[k], g[k])};
+                changed = changed ? low::bin(low::BinOp::Or, changed, one_changed) : one_changed;
+            }
+            std::vector<low::LStmt> script;
+            script.push_back(apply_old(v));
+            std::vector<low::LStmt> repackaged {guarded_stmts(changed, {package_new(std::move(script))})};
+            moved.else_body = std::move(repackaged);
+        }
+        out.push_back(std::move(moved));
+        for (size_t k {0U}; k < g.size(); ++k)
+        {
+            assign(out, keeps_ghost("g", k, w), n[k]);
+        }
+    }
+    // Item 7 (K2), `G` of the walk `w` at `at`: where the walk ran, the kept part is held and the cursor's instance is (the user folds: nothing is folded on demand), the liveness row, the row of `when`,
+    // and the wand applied
+    void keeps_give_back(const vir::KeptWalk& w, const SrcLoc& at, std::vector<low::LStmt>& out)
+    {
+        const Function& pred {*w.predicate};
+        const vir::KeepsClause& k {*w.loop->keeps};
+        const E wc {low::var(walk_ghost("c", w))};
+        const E wh {low::var(walk_ghost("h", w))};
+        const std::vector<E> g {keeps_ghost_vars("g", w)};
+        const std::string pw {wrapper_name(pred)};
+        const std::string line {std::to_string(w.loc.line)};
+        std::vector<low::LStmt> body;
+        emit_assert(body,
+                    low::implies(low::bin(low::BinOp::Ne, wc, low::null_()),
+                                 low::bin(low::BinOp::Eq, live_perm(wc), low::write_perm())),
+                    meta("permission", at,
+                         "cannot put the list back together after the loop at line " + line +
+                             ": this function does not hold the whole liveness cell of the allocation the walk "
+                             "stopped at"));
+        if (const E when {keeps_side(w, *k.when, g,
+                                     [&](const Expr& app)
+                                     {
+                                         return low::fn(method_name(*app.callee), {wc});
+                                     })})
+        {
+            low::Meta m {
+                meta("fold", at,
+                     "the list this loop keeps (line " + line +
+                         ") cannot be given back here: the first condition of its `CERASTES_KEEPS` may not hold")};
+            m.has_note = true;
+            m.note_loc = k.loc;
+            m.note_text = "this is the loop's `CERASTES_KEEPS`";
+            emit_assert(body, when, std::move(m));
+        }
+        body.push_back(kept_line(low::LStmt::Kind::Fold, low::pred_acc(pw, wc, low::write_perm()), "fold.failed", at,
+                                 "Viper's own fold of the list the walk has left"));
+        body.push_back(kept_line(low::LStmt::Kind::Apply, wand_of(w, wc, wh, g), "apply.failed", at,
+                                 "Viper's own apply of the kept part"));
+        body.push_back(kept_line(low::LStmt::Kind::Unfold, low::pred_acc(pw, wh, low::write_perm()), "unfold.failed",
+                                 at, "Viper's own unfold of the whole list"));
+        const E guard {
+            low::and_(low::and_(low::var(walk_ghost("r", w)),
+                                low::bin(low::BinOp::Gt, low::perm_of_wand(wand_of(w, wc, wh, g)), low::no_perm())),
+                      low::bin(low::BinOp::Ge, low::perm_of_pred(method_name(pred), wc), low::write_perm()))};
+        std::vector<low::LStmt> guarded {guarded_stmts(guard, std::move(body))};
+        out.insert(out.end(), std::make_move_iterator(guarded.begin()), std::make_move_iterator(guarded.end()));
+    }
+
     // Item 5 (K1), the step of the walk `w` at `at`, after the fold on demand over the cursor: where the cursor moved (`v != w_p`), the rows of a fold of the passed node
     // `w_p` as `leak` assertions (among them the link row, that `w_p` still points to `v`), the open nodes below it folded first, and the `package` whose script closes
     // `w_p` into the kept part
-    void kept_step(const vir::KeptWalk& w, const SrcLoc& at, std::vector<low::LStmt>& out)
+    void kept_step(const vir::KeptWalk& w, const SrcLoc& at, std::vector<low::LStmt>& out, bool jump = false)
     {
+        if (w.user_predicate)
+        {
+            keeps_step(w, at, jump, out);
+            return;
+        }
         const Function& pred {*w.predicate};
         const E v {cursor_value(w)};
         const E wp {low::var(walk_ghost("p", w))};
@@ -23455,6 +24089,11 @@ private:
     // the whole list from the head again
     void kept_give_back(const vir::KeptWalk& w, const SrcLoc& at, std::vector<low::LStmt>& out)
     {
+        if (w.user_predicate)
+        {
+            keeps_give_back(w, at, out);
+            return;
+        }
         const Function& pred {*w.predicate};
         const E wc {low::var(walk_ghost("c", w))};
         const E wh {low::var(walk_ghost("h", w))};
@@ -23492,12 +24131,15 @@ private:
         out.insert(out.end(), std::make_move_iterator(guarded.begin()), std::make_move_iterator(guarded.end()));
     }
 
-    // Item 5, a jump that leaves the walk's loop: the fold on demand over the cursor and its rows, the step, then `w_c := v`
+    // Item 5, a jump that leaves the walk's loop: for a walk over a list the fold on demand over the cursor and its rows; the step, then `w_c := v`
     void kept_jump_step(const vir::KeptWalk& w, const SrcLoc& at, std::vector<low::LStmt>& out)
     {
-        const std::vector<InstRow> rows {cursor_inst(w, cursor_value(w))};
-        loop_unit_rows(loop_instances(*w.loop), rows, InstMode::LoopEdge, out, at);
-        kept_step(w, at, out);
+        if (!w.user_predicate)
+        {
+            const std::vector<InstRow> rows {cursor_inst(w, cursor_value(w))};
+            loop_unit_rows(loop_instances(*w.loop), rows, InstMode::LoopEdge, out, at);
+        }
+        kept_step(w, at, out, true);
         assign(out, walk_ghost("c", w), cursor_value(w));
     }
     // What `vir::place_give_backs` set on the jump `s`, from its action `from` on (items 5 and 7)
@@ -23575,19 +24217,86 @@ private:
         }
         return preds;
     }
-    // `assert forperm a: Ref, b: Ref [acc(PW(a), write) --* acc(PW(b), write)] :: <but>`: no wand of the shape is held but the one `but` allows
-    void wand_row(const Function& pred, const E& but, const low::Meta& m, std::vector<low::LStmt>& out)
+    // One shape of wand (item 6): a walk over a list has one for each predicate, a walk over a user's predicate one for its clause, the ghosts bound variables `e<k>`
+    struct WandShape
     {
-        const std::string pw {wrapper_name(pred)};
-        const E shape {low::wand(low::pred_acc(pw, low::var("a"), low::write_perm()),
-                                 low::pred_acc(pw, low::var("b"), low::write_perm()))};
-        emit_assert(
-            out, low::for_perm_wand({low::LVar {"a", low::LType::Ref}, low::LVar {"b", low::LType::Ref}}, shape, but),
-            m);
+        const Function* predicate {nullptr};
+        std::vector<low::LVar> binders;
+        E shape;
+    };
+    WandShape wand_shape(const vir::KeptWalk& w)
+    {
+        WandShape s;
+        s.predicate = w.predicate;
+        s.binders = {low::LVar {"a", low::LType::Ref}, low::LVar {"b", low::LType::Ref}};
+        std::vector<E> e;
+        if (w.user_predicate)
+        {
+            for (size_t k {0U}; k < w.loop->keeps->ghosts.size(); ++k)
+            {
+                const std::string name {"e" + std::to_string(k)};
+                s.binders.push_back(low::LVar {name, ltype(w.loop->keeps->ghosts[k]->type)});
+                e.push_back(low::var(name));
+            }
+        }
+        s.shape = wand_of(w, low::var("a"), low::var("b"), e);
+        return s;
+    }
+    static bool same_shape(const WandShape& x, const WandShape& y)
+    {
+        return x.predicate == y.predicate && x.binders.size() == y.binders.size() &&
+               std::equal(x.binders.begin(), x.binders.end(), y.binders.begin(),
+                          [](const low::LVar& a, const low::LVar& b)
+                          {
+                              return a.name == b.name && a.type == b.type;
+                          }) &&
+               same_expr(x.shape, y.shape);
+    }
+    // the shapes of `walks`, each once, by predicate in the program's order
+    std::vector<WandShape> wand_shapes(const std::vector<const vir::KeptWalk*>& walks)
+    {
+        std::vector<WandShape> out;
+        for (const Function* p : walked_preds(walks))
+        {
+            for (const vir::KeptWalk* w : walks)
+            {
+                if (w->predicate != p)
+                {
+                    continue;
+                }
+                WandShape s {wand_shape(*w)};
+                if (std::none_of(out.begin(), out.end(),
+                                 [&](const WandShape& o)
+                                 {
+                                     return same_shape(o, s);
+                                 }))
+                {
+                    out.push_back(std::move(s));
+                }
+            }
+        }
+        return out;
+    }
+    // `assert forperm a: Ref, b: Ref[, e<k>: T] [W(a, b, e)] :: <but>`: no wand of the shape is held but the one `but` allows
+    void wand_row(const WandShape& s, const E& but, const low::Meta& m, std::vector<low::LStmt>& out)
+    {
+        emit_assert(out, low::for_perm_wand(s.binders, s.shape, but), m);
     }
     void wrapper_row(const Function& pred, const low::Meta& m, std::vector<low::LStmt>& out)
     {
         emit_assert(out, low::for_perm_pred(wrapper_name(pred), low::bool_lit(false)), m);
+    }
+    // Item 6, K2's row, after the ordinary rows of the walked predicate: where the walk ran, its wand is gone (given back); `what` names the place
+    void keeps_leak_row(const vir::KeptWalk& w, const std::string& what, std::vector<low::LStmt>& out)
+    {
+        const SrcLoc& at {w.loop->body != nullptr && w.loop->body->end_loc.known() ? w.loop->body->end_loc : w.loc};
+        const E wand {wand_of(w, low::var(walk_ghost("c", w)), low::var(walk_ghost("h", w)), keeps_ghost_vars("g", w))};
+        emit_assert(out,
+                    low::implies(low::var(walk_ghost("r", w)),
+                                 low::bin(low::BinOp::Eq, low::perm_of_wand(wand), low::no_perm())),
+                    meta("leak", at,
+                         what + " it still owns the " + std::string(node_noun(*w.predicate)) + " `" +
+                             w.instance->a->c_text + "` that this loop walks, which it has not put back"));
     }
     // Item 6 at the back edge of `s`: where `s` is a walk, only the kept part of its own cursor is held; where `s` is around walks, none of theirs is
     void kept_edge_rows(const Stmt& s, const SrcLoc& at, std::vector<low::LStmt>& out)
@@ -23601,6 +24310,13 @@ private:
                 inside.push_back(&w);
             }
         }
+        for (const vir::KeptWalk* w : inside)
+        {
+            if (w->user_predicate)
+            {
+                keeps_leak_row(*w, "an iteration of the loop around this one may end while", out);
+            }
+        }
         std::vector<const vir::KeptWalk*> shapes {inside};
         if (own != nullptr)
         {
@@ -23608,15 +24324,25 @@ private:
         }
         const std::string held {"an iteration of this loop may end while it still holds the part of a list a walk has "
                                 "passed, which the loop does not carry to the next iteration"};
-        for (const Function* p : walked_preds(shapes))
+        std::optional<WandShape> mine;
+        if (own != nullptr)
+        {
+            mine = wand_shape(*own);
+        }
+        for (const WandShape& sh : wand_shapes(shapes))
         {
             E but {low::bool_lit(false)};
-            if (own != nullptr && own->predicate == p)
+            if (mine && same_shape(*mine, sh))
             {
                 but = low::and_(low::bin(low::BinOp::Eq, low::var("a"), cursor_value(*own)),
                                 low::bin(low::BinOp::Eq, low::var("b"), low::var(walk_ghost("h", *own))));
+                const std::vector<E> g {keeps_ghost_vars("g", *own)};
+                for (size_t k {0U}; k < g.size(); ++k)
+                {
+                    but = low::and_(but, low::bin(low::BinOp::Eq, low::var("e" + std::to_string(k)), g[k]));
+                }
             }
-            wand_row(*p, but, meta("leak", at, held), out);
+            wand_row(sh, but, meta("leak", at, held), out);
         }
         // (the backstop of the wrapper at the walk's own back edge too)
         for (const Function* p : walked_preds(shapes))
@@ -23624,7 +24350,7 @@ private:
             wrapper_row(*p, meta("leak", at, held), out);
         }
     }
-    // Item 6's backstops at the function's ends: no wand and no wrapper is held
+    // Item 6 at the function's ends: K2's row of each walk over a user's predicate, then the backstops: no wand and no wrapper is held
     void kept_end_rows(const Function& f, std::vector<low::LStmt>& out)
     {
         std::vector<const vir::KeptWalk*> all;
@@ -23632,15 +24358,21 @@ private:
         {
             all.push_back(&w);
         }
+        for (const vir::KeptWalk* w : all)
+        {
+            if (w->user_predicate)
+            {
+                keeps_leak_row(*w, "`" + f.c_name + "` may return while", out);
+            }
+        }
         const std::string held {"`" + f.c_name +
                                 "` may return while it still holds the part of a list a walk has passed, which it has "
                                 "not put back"};
-        const std::vector<const Function*> preds {walked_preds(all)};
-        for (const Function* p : preds)
+        for (const WandShape& sh : wand_shapes(all))
         {
-            wand_row(*p, low::bool_lit(false), meta("leak", f.end_loc, held), out);
+            wand_row(sh, low::bool_lit(false), meta("leak", f.end_loc, held), out);
         }
-        for (const Function* p : preds)
+        for (const Function* p : walked_preds(all))
         {
             wrapper_row(*p, meta("leak", f.end_loc, held), out);
         }
@@ -26623,6 +27355,27 @@ private:
         {
             return;
         }
+        // record 0071 item 6, last bullet (question 1421): each site over a node asks for the node open and the list behind it closed; a function that holds the whole list opens its first node here, before
+        // the first row of the sites, in the order of the `ensures`.  No row.  A site over any other structure has none.  Such a site is unguarded and stands on a parameter (its value on entry) or the
+        // result (item 4): any other that reaches here is an internal error
+        for (const R& r : rs)
+        {
+            const AtomSite& s {*r.site};
+            const Function* pred {list_predicate_of(block_ptr_type(s))};
+            if (pred == nullptr)
+            {
+                continue;
+            }
+            const Expr* ptr {s.atom->a};
+            if (r.g != nullptr || !s.via.empty() || !s.path.empty() ||
+                (ptr->kind != Expr::Kind::Formal && ptr->kind != Expr::Kind::Result))
+            {
+                internal_error(at, "a block site of an `ensures` over a node that is guarded, or not on a parameter or "
+                                   "the result, reached lowering (record 0071 item 4)");
+                continue;
+            }
+            guarded_unfold(*pred, r.ptr, nullptr, ptr->c_text, at, out);
+        }
         auto note = [&](low::Meta m, const AtomSite& s)
         {
             const Clause& cl {f.ensures_[static_cast<size_t>(s.clause)]};
@@ -26981,6 +27734,13 @@ private:
                 if (expr_touches(s->expr) || stmt_touches(s->body) || stmt_touches(s->step))
                 {
                     return true;
+                }
+                for (const Expr* c : vir::keeps_conditions(*s))
+                {
+                    if (expr_touches(c))
+                    {
+                        return true;
+                    }
                 }
                 for (const Clause& c : s->invariants)
                 {
@@ -31820,12 +32580,45 @@ private:
         {
             // record 0077 item 3: the wand over the cursor and the head is the last invariant before the measure
             low::LInvariant wi;
-            wi.expr = wand_of(*kept, cursor_value(*kept), low::var(walk_ghost("h", *kept)));
+            wi.expr =
+                wand_of(*kept, cursor_value(*kept), low::var(walk_ghost("h", *kept)), keeps_ghost_vars("g", *kept));
             for (const char* id : {"invariant.not.established", "invariant.not.preserved"})
             {
                 wi.checks.push_back(internal_check(id, kept->instance->loc, "the kept part of this loop's walk"));
             }
             w.invariants.push_back(std::move(wi));
+            // record 0077 item 3 (K2): each ghost of the clause is its expression, lowered as a user's invariant (its own obligations first, so that the equality is well-defined)
+            if (kept->user_predicate)
+            {
+                const std::vector<const Expr*>& ghosts {s.keeps->ghosts};
+                for (size_t k {0U}; k < ghosts.size(); ++k)
+                {
+                    Full full;
+                    LV v;
+                    {
+                        CtxSave save(*this);
+                        cmode_ = CMode::Inv;
+                        cf_ = fn_.f;
+                        inv_reads_.clear();
+                        inv_what_ = "invariant";
+                        v = lower(*ghosts[k], body_env(), nullptr, {}, full);
+                    }
+                    inv_reads_.clear();
+                    pure_full(full, *ghosts[k], "a part of `CERASTES_KEEPS`");
+                    for (Obl& o : full.obls)
+                    {
+                        w.invariants.push_back(obligation_clause(o.guard, o));
+                    }
+                    low::LInvariant gi;
+                    gi.expr = low::bin(low::BinOp::Eq, low::var(keeps_ghost("g", k, *kept)), v.e);
+                    for (const char* id : {"invariant.not.established", "invariant.not.preserved"})
+                    {
+                        gi.checks.push_back(
+                            internal_check(id, s.keeps->loc, "a ghost of this loop's `CERASTES_KEEPS`"));
+                    }
+                    w.invariants.push_back(std::move(gi));
+                }
+            }
         }
 
         std::string
@@ -31987,8 +32780,22 @@ private:
             // record 0077 item 3: `w_h` is the cursor where the loop begins, the walk has run, and the empty wand over it
             assign(out, walk_ghost("h", *kept), cursor_value(*kept));
             assign(out, walk_ghost("r", *kept), low::bool_lit(true));
-            out.push_back(kept_package(wand_of(*kept, cursor_value(*kept), low::var(walk_ghost("h", *kept))), {},
-                                       kept->instance->loc));
+            if (kept->user_predicate)
+            {
+                // record 0077 item 11: the clause's ghosts, with their rows, then the wand with no script
+                keeps_ghost_rows(*kept, "g", nullptr, out);
+                out.push_back(keeps_line(
+                    low::LStmt::Kind::Package,
+                    wand_of(*kept, cursor_value(*kept), low::var(walk_ghost("h", *kept)), keeps_ghost_vars("g", *kept)),
+                    "package.failed",
+                    keeps_meta("invariant-entry", *kept, nullptr,
+                               "the fact of this loop's `CERASTES_KEEPS` may not hold when the loop begins")));
+            }
+            else
+            {
+                out.push_back(kept_package(wand_of(*kept, cursor_value(*kept), low::var(walk_ghost("h", *kept))), {},
+                                           kept->instance->loc));
+            }
         }
         if (!arrays.empty() || !ranges.empty() || !harrs.empty() || !wars.empty())
         {
@@ -32669,6 +33476,10 @@ private:
         for (const Clause& c : s->invariants)
         {
             collect_global_uses_expr(c.expr, out);
+        }
+        for (const Expr* c : vir::keeps_conditions(*s))
+        {
+            collect_global_uses_expr(c, out);
         }
         for (const Clause& c : s->measure)
         {
@@ -39474,6 +40285,8 @@ private:
         std::string prefix;
     };
     std::optional<KeptRows> kept_rows_;
+    // Record 0077 item 11: while a condition of `CERASTES_KEEPS` is lowered into a wand or a give-back, the Viper value each of its ghosts' and applications' nodes stands for
+    const std::map<const Expr*, E>* wand_sub_ {nullptr};
     std::vector<Diag> rejections_;
     std::map<const Function*, int> component_; // the recursion component of each function (compute_cycles)
     std::set<const Function*> on_cycle_; // the functions on a cycle of calls (compute_cycles; record 0073 item 10)

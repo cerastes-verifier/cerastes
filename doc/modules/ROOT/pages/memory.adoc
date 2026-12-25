@@ -2965,7 +2965,10 @@ and the invariant is written: cerastes works out the steps in between.
   reached through links is opened too, with each node on the way: `+n->next->value = 3;+`,
   `+if (t->left->right->value > 0)+`, `free(t->left)`, and, from a structure that holds the
   first node, `+s->head->value+`. A link that may be null is reported where it is read
-  through (xref:error-messages.adoc#_null_dereference[`null-dereference`]).
+  through (xref:error-messages.adoc#_null_dereference[`null-dereference`]). cerastes also opens
+  the first node before a `return`, and at the end of the body, where the `ensures` hands that
+  node over by its block (`h != NULL && cerastes_owns_block(h)`, or the result): a function may
+  walk such a list, or lend it to a call that gives it back, and return.
 * *It closes the open nodes where the list is handed over*: at a call that needs it, at
   a `return`, where a loop begins and at the end of each iteration, the deepest open node
   first and the one handed over last. Closing a node needs the whole node, a value in each
@@ -2992,6 +2995,9 @@ and the invariant is written: cerastes works out the steps in between.
   Such a loop carries its lists and nothing else, as a loop over a predicate does
   (<<predicates>>), and may stand in a function whose `requires` owns blocks through its
   parameters (`cerastes_owns_block(s)` of a stack that it then disposes of).
+
+* *A loop may walk the list and keep it* (<<kept-walks>>): `while (n != NULL) { ...; n =
+  n->next; }` leaves the nodes in place, and the function holds the whole list again afterwards.
 
 [source,c]
 ----
@@ -3101,8 +3107,8 @@ stores the tree it gets back; `set_dispose` hands it to `tree_dispose` and frees
   list and hands back a new node with `cerastes_owns_block(r)` is one: write the result as
   a list, `r == NULL || cerastes_owns_block(r)`, instead), and a
   `cerastes_owns`, `cerastes_reads`, `cerastes_live` or range in a contract whose
-  `cerastes_owns_block` covers a list; a node dereferenced in a loop's condition or step
-  (write it in the body); a
+  `cerastes_owns_block` covers a list; a node dereferenced in the condition or step of a loop
+  that is no walk which keeps its list (<<kept-walks>>; write it in the body); a
   getter or a pure function over such a list (write the list with a predicate if it needs
   a length, <<predicates>>); a list measure beside another expression; a loop over a list
   in a function whose `requires` holds anything but blocks of its parameters whose
@@ -3143,8 +3149,8 @@ stores the tree it gets back; `set_dispose` hands it to `tree_dispose` and frees
   `n == NULL || cerastes_owns_block(n)` holds (`+n->value+`), or a node below the first
   one of `cerastes_owns_block(n)` (`+n->next->value+`): `permission` at the read, and, for
   a read in an `ensures`, a `postcondition` at the `return`;
-* a loop that walks a list and keeps it (`leak` at the end of an iteration; a later
-  version adds what it needs);
+* a loop that walks a list and keeps it, in a form that <<kept-walks>> does not name (`leak` at the
+  end of an iteration);
 * a loop whose body writes into the node it keeps for the next iteration
   (`termination`: the verifier's termination check does not keep the list's length
   across that write; a body that only reads it verifies);
@@ -3168,6 +3174,79 @@ stores the tree it gets back; `set_dispose` hands it to `tree_dispose` and frees
   read, as for any access inside the loop; read it into a local before the loop and return
   the local, or write `+cerastes_owns(*p)+` in the invariant. What the function's `ensures`
   hands back at that `return` needs nothing in the loop.
+
+[#kept-walks]
+=== A loop that walks a list and keeps it
+
+A loop that counts, searches or goes to the last node leaves the nodes where they are. It is written as
+any C programmer writes it, with the invariant of <<owning-lists>> (and `n != NULL` where the loop needs it, as in the append below):
+
+[source,c]
+----
+include::example$memory/owning_walk.c[tag=source]
+----
+
+[source,console]
+----
+owning_walk.c: verified (5 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+----
+
+While the loop runs, the function holds the list that `n` still owns. The nodes behind `n` are set aside, and
+after the loop cerastes puts the list together again: the function holds all of it, as its `ensures` promises.
+The same holds for a tree (`+t = t->left+` in one branch and `+t = t->right+` in the other).
+
+*What such a loop is.* A `while` or `for` loop whose invariants hold exactly one list or tree, over a pointer
+variable, the _walking pointer_. In the loop, the pointer moves only along a link, `+n = n->next+`, or by a local
+of the body that was initialized with it (`+struct node *next = n->next; ...; n = next;+`), in the body or in the step of a `for`,
+and one iteration passes one node. The body may write the values of a node, leave by `break` or `return`, call functions that
+take no node, and hold other loops. Its condition and its `for` step may dereference the
+walking pointer: `+while (n->next != NULL)+`, `+for (p = h; p != NULL; p = p->next)+`. It may stand inside another
+loop that holds the list. It frees nothing, writes no link and hands over no node, and the function has no `goto`: a loop that
+does one of these is a loop over the list as in <<owning-lists>>, and what it passes and neither
+frees nor hands on is a xref:error-messages.adoc#_leak[`leak`]. A function that walks a list and then drops it is reported as `leak` too, at the closing brace of the loop.
+
+*The list is lent until the walking pointer's last use.* cerastes puts the list together right behind the loop, or, if
+the function still uses the walking pointer there, behind the last statement of the block that does. This is what makes an append
+work: the walk stops at the last node, and `+n->next = m+` writes into it before the list is closed. But the
+list cannot be handed over, or read through its head, before that statement has ended. Here the `if` uses `p`, so the
+list is still lent inside it:
+
+[source,c]
+----
+include::example$memory/owning_walk_lent_error.c[tag=insert]
+----
+
+[source,console]
+----
+owning_walk_lent_error.c:37: error: permission: calls `list_push` without owning the whole allocation `head` points to: `list_push` needs the list `head` owns, and cerastes folds the open nodes back on demand
+----
+
+Keep what the walk found in a local, and the list is whole before the `if`:
+
+[source,c]
+----
+include::example$memory/owning_walk_lent_fixed.c[tag=insert]
+----
+
+What cerastes knew of the values in the nodes before the walk is not known after it, and the walk itself says nothing of
+the list's length: guard the count with `if (k < INT_MAX)`, as `list_length` does, or give the list a predicate with a getter for its length
+and a loop with xref:annotations.adoc#keeps[`CERASTES_KEEPS`].
+
+*Not supported yet:*
+
+* a second pointer into the list in a variable of the function (`+found = p; break;+`, a `prev` that trails behind): the loop is
+  rejected (`cerastes-unsupported_statement`). Leave by `break` and use the walking pointer after the loop;
+* a loop that takes nodes out, relinks them or copies the list, a walk through a pointer to the link (`+pp = &(*pp)->next+`),
+  a walk over nodes of structures that own each other, a `do ... while`, and the walking pointer assigned by a conditional
+  expression (`+t = c ? t->left : t->right+`: write an `if`) or in the loop's condition: `leak`, or the loop's own
+  rejection;
+* a walk inside a walk of the same list: `termination` at the outer loop, or the loop's rejection where the inner loop uses the outer pointer;
+* a body that writes into the node it has just moved to (`+p = p->next; if (p != NULL) { p->value = 1; }+`): `termination`. Write the node before moving on;
+* a `for` step that reads the walking pointer after moving it (`+c = c->next, s = c != NULL ? c->value : 0+`): `permission`;
+* a second walk with the same variable under an `if`, while the first list is lent (`lifetime`): give it a variable of its own.
+
+A walk over a list verifies in seconds. A walk down a tree takes longer, and one that also reads a node one link further
+down (`+t->left->value+`) can take minutes: a recursion is quicker there.
 
 [#marked-owning-fields]
 === Marked owning members

@@ -313,7 +313,7 @@ self-test cases; the hand-written `tests/viper-smoke/memory/` files, 23 of which
    a written `unfold`, a label or another `goto`. The kinds, as read in the base `return` tails (T-L; the corpus's by the advisor's count)
    and in `ret()`: `assert` (never `assert forperm`); `exhale`; an assignment to `t__<n>`, `out_<n>` or `exm_L<n>__<m>` (never of a call of
    a method); an `if` that holds only `assert` lines, or the one assignment of a guarded temporary `t__<n>` (an array block's site under its
-   guard); the block of a fold on demand and the null instance's fold. A landing may be empty;
+   guard); the block of a fold on demand and the null instance's fold; the guarded `unfold` of a node that the `ensures` hands back by its block (record 0071 item 6, last bullet; question 1421, S14). A landing may be empty;
 5. the rows of one landing have one C position. (Every row of a `return` has the `return`'s, T-A; the emitted text does not give the `return`'s
    own position, because neither a `goto` nor the result's assignment has a map entry, so the lint can ask for one position and not for the
    right one. Two landings whose bodies are exchanged therefore lint clean; a program with three returns, the second wrong, must fail at that

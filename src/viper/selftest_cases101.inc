@@ -749,9 +749,11 @@ void define_s14c_cases()
            f->body = k.blk({loop});
            k.done(f);
        });
-    // Record 0077 item 11: the clause's rules are not built.  The program is the walk of `s14c_walk_cond_next` without its condition's read, with a clause on its loop: `check_program` refuses the loop
-    // (so it never reaches lowering), and `kept_walk` does not name it (`KeptReject::keeps_clause`), which the second case sees through the rule about an `unfold` before a test.
-    rc("s14c_reject_loop_with_a_keeps_clause", "a loop with a `CERASTES_KEEPS`",
+    // Record 0077 items 1 and 11: the clause stands on a kept walk over a user's predicate alone.  The program is the walk of `s14c_walk_cond_next` without its condition's read, with a clause on its loop:
+    // `check_program` refuses the loop (so it never reaches lowering), and `kept_walk` does not name it (`KeptReject::keeps_clause`), which the second case sees through the rule about an `unfold`
+    // before a test.
+    rc("s14c_reject_loop_with_a_keeps_clause",
+       "a `CERASTES_KEEPS` on a loop that is no kept walk over a user's predicate",
        [](Kit& k)
        {
            const Deep d {deep_kit(k, 1U)};

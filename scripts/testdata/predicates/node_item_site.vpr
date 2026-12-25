@@ -60,6 +60,9 @@ method f_item_reset__2(p_i__0: Ref) // cerastes:struct-types p_i__0=struct_0_ite
   assert !((perm(t__0.v_int) != write) || (perm(t__0.d_int) != write))
   t__0.v_int := 0
   t__0.d_int := true
+  if (((p_i__0 != null) && (perm(loc(member(p_i__0, 0), 0).v_ptr_struct_0_item) == none)) && (perm(PL_item__1(p_i__0)) >= write)) {
+    unfold acc(PL_item__1(p_i__0), write)
+  }
   assert p_i__0 != null
   assert (p_i__0 == null) || (((p_i__0 == loc(block_of(p_i__0), offset_of(p_i__0))) && (0 <= offset_of(p_i__0))) && (offset_of(p_i__0) <= len(block_of(p_i__0))))
   assert !((perm(loc(block_of(p_i__0), (-1)).tok) != write) || (!loc(block_of(p_i__0), (-1)).tok))
@@ -298,6 +301,9 @@ method f_item_twice__3(p_i__0: Ref) // cerastes:struct-types p_i__0=struct_0_ite
   assert (loc(member(v_i__0, 0), 0).v_ptr_struct_0_item == null) || (loc(member(v_i__0, 0), 0).v_ptr_struct_0_item != loc(member(v_i__0, 1), 0).v_ptr_struct_1_folder)
   assert (v_i__0 != null) ==> (perm(lvloc(block_of(v_i__0)).lv) > none)
   f_item_reset__2(v_i__0)
+  if (((p_i__0 != null) && (perm(loc(member(p_i__0, 0), 0).v_ptr_struct_0_item) == none)) && (perm(PL_item__1(p_i__0)) >= write)) {
+    unfold acc(PL_item__1(p_i__0), write)
+  }
   assert p_i__0 != null
   assert (p_i__0 == null) || (((p_i__0 == loc(block_of(p_i__0), offset_of(p_i__0))) && (0 <= offset_of(p_i__0))) && (offset_of(p_i__0) <= len(block_of(p_i__0))))
   assert !((perm(loc(block_of(p_i__0), (-1)).tok) != write) || (!loc(block_of(p_i__0), (-1)).tok))

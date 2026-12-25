@@ -34,7 +34,8 @@ are read from the walk's own lines by positive identification (`walk_shapes`), n
 Viper holds a walk, a `verified` test's too (the lane: a dropped give-back must make a must-verify test fail; `verified` cases have these classes
 only, and a mutant that still verifies is their survivor):
 
-  walk-giveback-dropped  a give-back's whole block, `if (... perm(W(w_c_N, w_h_N)) > none ...) { ... }`, removed
+  walk-giveback-dropped  a give-back's whole block, `if (... perm(W(w_c_N, w_h_N)) > none ...) { ... }`, removed (over a user's predicate `W` carries the
+                         clause's conditions, and the step's `else` stands inside its `if`)
   walk-giveback-moved    the same block moved behind the next statement of its method (behind the block it closes, where it is that block's last;
                          no mutant where the next statement is a `goto`: that is the dropped class); a `label`, a `var` and the assignment of a
                          literal or a name to a variable the block does not mention are passed too: the block behind them is the same program
@@ -129,6 +130,12 @@ class MapRow:
     file: str
     line: int
     reason: str  # the expected reason of a marked row (`assert.failed[insufficient.permission]`), else ""
+    message: str = ""
+
+
+# the brackets a map row may carry, one id and one reason each (`src/driver/report.cpp`'s `marked_id_ok`; decision 0059 item 7, record 0077 item 12:
+# a marked range row, and the two rows of a K2 walk's script `fold`); any other bracket is refused
+MARKED_IDS = frozenset({("assert.failed", "insufficient.permission"), ("fold.failed", "assertion.false"), ("fold.failed", "insufficient.permission")})
 
 
 def parse_map(text: str) -> list[MapRow]:
@@ -143,7 +150,9 @@ def parse_map(text: str) -> list[MapRow]:
         viper_id, reason = f[1], ""
         if "[" in viper_id:
             viper_id, _, rest = viper_id.partition("[")
-            reason = rest.rstrip("]")
+            reason = rest[:-1] if rest.endswith("]") else ""
+            if (viper_id, reason) not in MARKED_IDS:
+                raise ValueError(f"the position map line {n} has a malformed error id")
         category = f[2]
         if category == rt.FUNCTION_TYPE:
             # record 0076 item 5: the row's own category is in the message's brackets; with it a lost `function-type:leak` is not a
@@ -152,7 +161,7 @@ def parse_map(text: str) -> list[MapRow]:
             if row is None:
                 raise ValueError(f"the position map line {n} is a `{category}` entry without its message grammar")
             category = f"{category}:{row}"
-        rows.append(MapRow(int(f[0]), viper_id, category, f[3], int(f[4]), reason))
+        rows.append(MapRow(int(f[0]), viper_id, category, f[3], int(f[4]), reason, f[6]))
     return rows
 
 
@@ -170,16 +179,30 @@ Mapped = tuple[str, str, int]  # (category, file, C line); the file of the test'
 
 
 def map_errors(errors: list[rt.ReportedError], rows: list[MapRow]) -> tuple[set[Mapped], list[str]]:
-    """The C-line errors of Silicon's errors and the problems (an error the map does not explain: the driver's refusal)."""
+    """The C-line errors of Silicon's errors and the problems (an error the map does not explain: the driver's refusal).  As the driver reads them: rows of one
+    line and id that say the same thing are one; two marked rows of one line and id whose reasons differ are told apart by Silicon's reason (record 0077
+    item 12: the two rows of a K2 walk's `fold`); any other pair is refused."""
     out: set[Mapped] = set()
     problems: list[str] = []
     for e in errors:
         vid = viper_id_of(e.message)
-        hits = [r for r in rows if r.vpr_line == e.line and r.viper_id == vid]
+        hits: list[MapRow] = []
+        for r in rows:
+            if r.vpr_line == e.line and r.viper_id == vid and not any(
+                    (h.category, h.file, h.line, h.message, h.reason) == (r.category, r.file, r.line, r.message, r.reason) for h in hits):
+                hits.append(r)
         if not hits:
             problems.append(f"unmapped {vid} at Viper line {e.line}")
             continue
-        out.update((h.category, h.file, h.line) for h in hits)
+        if len(hits) == 2 and hits[0].reason and hits[1].reason and hits[0].reason != hits[1].reason:
+            hits = [h for h in hits if h.reason == e.reason]
+            if not hits:
+                problems.append(f"{vid} at Viper line {e.line} for the reason {e.reason!r}, which neither of the two rows on that line checks")
+                continue
+        elif len(hits) != 1:
+            problems.append(f"the position map has several different entries for {vid} at Viper line {e.line}")
+            continue
+        out.add((hits[0].category, hits[0].file, hits[0].line))
     return out, problems
 
 
@@ -442,14 +465,17 @@ def say_unselected(case: "Case", measures: list[int] | None) -> None:
 # a kept walk's text (record 0077; lower.cpp's shapes): positive identification
 # ----------------------------------------------------------------------------------------------------------------------
 
-# the guard of a give-back: it names the wand from the cursor where the walk was left to where it began, over one wrapper
-GIVEBACK_RE = re.compile(r"^\s*if \(.*\bperm\(acc\(PW_(\w+)\(w_c_(\d+)\), write\) --\* acc\(PW_\1\(w_h_\2\), write\)\) > none\b.*\) \{$")
+# the guard of a give-back: it names the wand from the cursor where the walk was left to where it began, over one wrapper.  A side of a wand is the wrapper
+# alone, or in brackets with the conditions of the walk's `CERASTES_KEEPS` behind it (K2); the guard of K2's give-back asks for the cursor's instance too
+GIVEBACK_RE = re.compile(r"^\s*if \(.*\bperm\(\(?acc\(PW_(\w+)\(w_c_(\d+)\), write\).*--\* \(?acc\(PW_\1\(w_h_\2\), write\).*\) > none\b.*\) \{$")
 STEP_RE = re.compile(r"^\s*if \([A-Za-z_]\w* != w_p_(\d+)\) \{$")
 LINK_ROW_RE = re.compile(r"^\s*assert \(w_p_(\d+) != null\) && \(")
+# K2 (record 0077 item 11): behind a step, the ghosts of the clause take the values of the next wand, before a jump records the cursor
+GHOST_UPDATE_RE = re.compile(r"^\s*w_g(\d+)_(\d+) := w_n\1_\2$")
 LEFT_AT_RE = re.compile(r"^\s*w_c_(\d+) := (?!null$)[A-Za-z_]\w*$")
 GOTO_RE = re.compile(r"^\s*goto (\w+)$")
 LABEL_RE = re.compile(r"^\s*label (\w+)$")
-ENTRY_RE = re.compile(r"^\s*package acc\(PW_\w+\(\w+\), write\) --\* acc\(PW_\w+\(w_h_(\d+)\), write\)")
+ENTRY_RE = re.compile(r"^\s*package \(?acc\(PW_(\w+)\(\w+\), write\).*--\* \(?acc\(PW_\1\(w_h_(\d+)\), write\)")
 
 
 @dataclasses.dataclass
@@ -521,23 +547,28 @@ def walk_shapes(lines: list[str]) -> Walks:
     for i, c in enumerate(code):
         if m := ENTRY_RE.match(c):
             if not c.endswith("{"):
-                out.walks.add(m.group(1))
+                out.walks.add(m.group(2))
         if m := GIVEBACK_RE.match(c):
             end = block_end(code, i)
             body = [x.strip() for x in code[i:end]]
             number = m.group(2)
-            if any(x.startswith("apply acc(PW_") for x in body) and any(x.startswith("unfold acc(PW_") and f"(w_h_{number})" in x for x in body):
+            if any(x.startswith(("apply acc(PW_", "apply (acc(PW_")) for x in body) and any(x.startswith("unfold acc(PW_") and f"(w_h_{number})" in x for x in body):
                 out.givebacks.append((number, i, end))
         if m := STEP_RE.match(c):
             end = block_end(code, i)
-            if any(x.strip().startswith("package acc(PW_") for x in code[i:end]):
+            if any(x.strip().startswith(("package acc(PW_", "package (acc(PW_")) for x in code[i:end]):
                 out.steps.append((m.group(1), i, end))
     for number, a, b in out.live_steps(code):
         out.link_rows += [k for k in range(a + 1, b) if (m := LINK_ROW_RE.match(code[k])) and m.group(1) == number]
     step_ends = {b for _n, _a, b in out.steps}
     labels = {m.group(1): i for i, c in enumerate(code) if (m := LABEL_RE.match(c))}
     for i, c in enumerate(code):
-        if LEFT_AT_RE.match(c) is None or previous_code(code, i) not in step_ends:
+        if LEFT_AT_RE.match(c) is None:
+            continue
+        before = previous_code(code, i)
+        while before is not None and GHOST_UPDATE_RE.match(code[before]):
+            before = previous_code(code, before)
+        if before not in step_ends:
             continue
         j = next_code(code, i)
         m = GOTO_RE.match(code[j]) if j is not None else None

@@ -2573,6 +2573,78 @@ class LoopTestClassTests(unittest.TestCase):
         self.assertEqual([(m.line, sorted(m.drops)) for m in lm.generate(lines, frozenset({"loop-test-dropped"}), "contracts")], [(5, [5, 6, 7])])
 
 
+class ReturnUnfoldClassTests(unittest.TestCase):
+    """Record 0071 item 6, last bullet (question 1421): the classes over `testdata/return_unfold/`: the block before a return's rows dropped, weakened, over a local, moved, doubled, exchanged, or its map row
+    changed; the real lint refuses every mutant."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "return_unfold"
+    # per file: a list on a parameter at a return in a loop and at the end; two node sites (a tree and the result) behind a block that is no node's
+    COUNTS = {"list.vpr": {"return-unfold-dropped": 2, "return-unfold-guard": 4, "return-unfold-pointer": 2, "return-unfold-moved": 2, "return-unfold-doubled": 2, "return-unfold-row": 2},
+              "sites.vpr": {"return-unfold-dropped": 2, "return-unfold-guard": 4, "return-unfold-pointer": 1, "return-unfold-moved": 1, "return-unfold-doubled": 2, "return-unfold-order": 1,
+                            "return-unfold-row": 2}}
+
+    def test_the_classes_and_their_counts(self):
+        self.assertEqual(sorted(lm.RETURN_UNFOLD_CLASSES), ["return-unfold-doubled", "return-unfold-dropped", "return-unfold-guard", "return-unfold-moved", "return-unfold-order",
+                                                            "return-unfold-pointer", "return-unfold-row"])
+        self.assertFalse(lm.RETURN_UNFOLD_CLASSES & (lm.LEND_CLASSES | lm.LANDING_CLASSES | lm.FNPTR_CLASSES))
+        for name, want in self.COUNTS.items():
+            lines, map_text = (self.DATA / name).read_text().split("\n"), (self.DATA / (name + ".map")).read_text()
+            got = collections.Counter(m.cls for m in lm.generate(lines, lm.RETURN_UNFOLD_CLASSES, "contracts", map_text))
+            self.assertEqual(dict(got), want, name)
+            self.assertEqual(lm.generate(lines, lm.RETURN_UNFOLD_CLASSES, "trusted", map_text), [], name)
+
+    def test_the_real_lint_refuses_every_mutant(self):
+        import lint_viper as lv
+        for name in self.COUNTS:
+            lines, map_text = (self.DATA / name).read_text().split("\n"), (self.DATA / (name + ".map")).read_text()
+            self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "t.vpr", "t.vpr.map"), [], name)
+            for m in lm.generate(lines, lm.RETURN_UNFOLD_CLASSES, "contracts", map_text):
+                mt, mm = lm.apply(lines, map_text, m)
+                self.assertTrue(mt != "\n".join(lines) or mm != map_text, (name, m.cls, m.desc))
+                self.assertTrue(lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map"), (name, m.cls, m.line, m.desc))
+
+
+class KeptSweep:
+    """Every `kept-*` mutant of every fixture of `KeptClassTests` changes its unit and the real lint refuses it.  Some 2,500 mutants at 0.1 to 1.5 s of lint each are about 20 minutes in one class, so
+    they are cut into `SHARES` classes (every `SHARES`th mutant of the whole list, in its order): each is a unit of its own in `run_selftests.py`'s pool."""
+
+    SHARES = 4
+    SHARE = 0
+
+    def test_the_mutants_of_this_share_are_refused(self):
+        import lint_viper as lv
+        at = 0
+        ran = 0
+        for f, lines, map_text in KeptClassTests.units():
+            for m in lm.generate(lines, lm.KEPT_CLASSES, "contracts", map_text):
+                at += 1
+                if (at - 1) % self.SHARES != self.SHARE:
+                    continue
+                ran += 1
+                mt, mm = lm.apply(lines, map_text, m)
+                # (the class of the two marked rows of one line changes the map alone)
+                self.assertNotEqual(mm if m.swap_ids else mt, map_text if m.swap_ids else "\n".join(lines), (f.name, m.cls, m.desc))
+                self.assertTrue(lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map"), (f.name, m.cls, m.line, m.desc))
+        self.assertGreaterEqual(ran, at // self.SHARES)
+        self.assertGreater(ran, 0)
+
+
+class KeptSweep0Tests(KeptSweep, unittest.TestCase):
+    SHARE = 0
+
+
+class KeptSweep1Tests(KeptSweep, unittest.TestCase):
+    SHARE = 1
+
+
+class KeptSweep2Tests(KeptSweep, unittest.TestCase):
+    SHARE = 2
+
+
+class KeptSweep3Tests(KeptSweep, unittest.TestCase):
+    SHARE = 3
+
+
 class KeptClassTests(unittest.TestCase):
     """Record 0077's classes over `testdata/part_k/*.vpr` (a walk that keeps its structure: the step's guard dropped, the script without a `fold`, `apply` or `unfold`, a wand's sides swapped, a row dropped or
     weakened, a give-back without its fold on demand or another line, a `package` outside a shape, the link row, which makes the wand sound, dropped, weakened by a disjunct or aimed at another pointer or a
@@ -2581,20 +2653,39 @@ class KeptClassTests(unittest.TestCase):
     lint refuses every mutant."""
 
     DATA = Path(__file__).resolve().parent / "testdata" / "part_k"
+    USER_DATA = Path(__file__).resolve().parent / "testdata" / "part_f"
 
-    def test_every_mutant_changes_the_unit_and_the_real_lint_refuses_it(self):
+    # (that every mutant changes its unit and is refused by the real lint is `KeptSweep*Tests`' below)
+    @classmethod
+    def units(cls):
+        """(the file, its lines, its map) of every fixture of both directories."""
+        for f in [*sorted(cls.DATA.glob("*.vpr")), *sorted(cls.USER_DATA.glob("*.vpr"))]:
+            yield f, f.read_text().split("\n"), Path(str(f) + ".map").read_text()
+
+    def test_every_fixture_is_clean_and_every_class_occurs(self):
         import lint_viper as lv
         counts: collections.Counter = collections.Counter()
-        for f in sorted(self.DATA.glob("*.vpr")):
-            lines, map_text = f.read_text().split("\n"), Path(str(f) + ".map").read_text()
+        for f, lines, map_text in self.units():
             self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "t.vpr", "t.vpr.map"), [], f.name)
-            for m in lm.generate(lines, lm.KEPT_CLASSES, "contracts", map_text):
-                mt, mm = lm.apply(lines, map_text, m)
-                self.assertNotEqual(mt, "\n".join(lines), (f.name, m.cls, m.desc))
-                self.assertTrue(lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map"), (f.name, m.cls, m.line, m.desc))
-                counts[m.cls] += 1
+            counts += collections.Counter(m.cls for m in lm.generate(lines, lm.KEPT_CLASSES, "contracts", map_text))
         self.assertEqual(sorted(counts), sorted(lm.KEPT_CLASSES), counts)
         self.assertGreaterEqual(min(counts.values()), 4, counts)
+
+    def test_the_shares_cover_every_mutant_once(self):
+        shares = [c.SHARE for c in KeptSweep.__subclasses__()]
+        self.assertEqual(sorted(shares), list(range(KeptSweep.SHARES)))
+
+    def test_every_class_of_a_users_walk_occurs_and_a_clauseless_wand_has_no_fact_to_weaken(self):
+        counts: collections.Counter = collections.Counter()
+        for f in sorted(self.USER_DATA.glob("*.vpr")):
+            lines, map_text = f.read_text().split("\n"), Path(str(f) + ".map").read_text()
+            got = collections.Counter(m.cls for m in lm.generate(lines, lm.KEPT_CLASSES, "contracts", map_text))
+            counts += got
+            if f.stem in ("keeps_nothing", "walk_in_loop"):
+                self.assertFalse(set(got) & {"kept-when-dropped", "kept-when-row", "kept-fact-weakened", "kept-old-dropped", "kept-ghost-assignment", "kept-ghost-invariant", "kept-else-untested"}, (f.name, got))
+                self.assertEqual(got["kept-marks-swapped"], got["kept-link-row-dropped"], (f.name, got))
+        for cls in ("kept-when-dropped", "kept-when-row", "kept-fact-weakened", "kept-old-dropped", "kept-ghost-assignment", "kept-ghost-invariant", "kept-else-untested", "kept-marks-swapped"):
+            self.assertGreaterEqual(counts[cls], 4, counts)
 
     def test_the_step_is_dropped_only_behind_an_assignment_of_the_cursor(self):
         lines, map_text = (self.DATA / "for_break.vpr").read_text().split("\n"), (self.DATA / "for_break.vpr.map").read_text()
@@ -2662,8 +2753,8 @@ class KeptClassTests(unittest.TestCase):
         self.assertTrue({"cond_chain.vpr", "cond_flag.vpr"} <= seen.get("behind the rows", set()), seen)
         self.assertTrue(seen.get("in an ordinary loop"), seen)
 
-    def test_the_classes_are_seventeen_apart_from_the_others_and_change_contracts_scope_only(self):
-        self.assertEqual(len(lm.KEPT_CLASSES), 17)
+    def test_the_classes_stand_apart_from_the_others_and_change_contracts_scope_only(self):
+        self.assertEqual(len(lm.KEPT_CLASSES), 25)
         self.assertTrue(lm.KEPT_CLASSES <= set(lm.CLASSES))
         self.assertFalse(lm.KEPT_CLASSES & (lm.DEEP_CLASSES | lm.LEND_CLASSES | lm.CHAIN_CLASSES | lm.LANDING_CLASSES))
         for f in sorted(self.DATA.glob("*.vpr")):

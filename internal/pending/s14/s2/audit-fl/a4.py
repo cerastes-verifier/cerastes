@@ -1,0 +1,30 @@
+import sys; sys.path.insert(0,sys.path[0])
+from m import *
+from a2 import T, end, move, gb, st
+F="/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s14/build/s14/s2/f1/vpr/tests/memory/"
+ns=Doc(F+"pred_walk_nested_same.c.c23.vpr"); assert not ns.lint()
+print("walk ghosts", sorted({m for t,_ in ns.r for m in re.findall(r"w_r_\d+",t)}))
+T("nested: inner K2 row at outer edge dropped", ns, lambda d: d.rm(d.find(r"^    assert w_r_1 ==>")))
+T("nested: inner give-back dropped", ns, lambda d: d.rm(*range(d.find(r"^\s*if \(\(w_r_1 &&"),end(d,d.find(r"^\s*if \(\(w_r_1 &&"))+1)))
+T("nested: outer give-back dropped", ns, lambda d: d.rm(*range(d.find(r"^\s*if \(\(w_r_0 &&"),end(d,d.find(r"^\s*if \(\(w_r_0 &&"))+1)))
+T("nested: inner give-back moved out", ns, lambda d: move(d,d.find(r"^\s*if \(\(w_r_1 &&"),end(d,d.find(r"^\s*if \(\(w_r_1 &&"))+1,d.find(r"^\s*if \(\(w_r_0 &&")))
+T("nested: inner reset dropped", ns, lambda d: d.rm(d.find(r"w_r_1 := false",1)))
+T("nested: inner ghost reset dropped", ns, lambda d: d.rm(d.find(r"w_g0_1 := 0",1)))
+T("nested: outer own row over inner ghosts", ns, lambda d: d.sub(d.find(r"^    assert forperm a: Ref.*w_h_0"),"w_h_0","w_h_1"))
+T("nested: outer link row over inner w_p", ns, lambda d: d.sub(d.find(r"assert \(w_p_0 != null\) &&"),"w_p_0","w_p_1",0))
+for i in ns.all(r"assert forperm a: Ref"): print(i+1, re.sub(r"\[.*\] ::","[W] ::",ns.r[i][0]))
+for i in ns.all(r"assert w_r_"): print(i+1, ns.r[i][0][:60], ns.r[i][0][-60:])
+import glob
+K=sorted(glob.glob("/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s14/build/s14/s2/g1-wt/scripts/testdata/part_k/*.vpr"))
+k1=Doc([x for x in K if not Doc(x).lint()][0]); print(k1.name)
+i=k1.find(r"^\s*package acc\(PW_\w+\(\w+\), write\) --\* .*[^{]$"); print(k1.r[i][0])
+pw=re.search(r"PW_\w+",k1.r[i][0]).group(); pl="PL"+pw[2:]
+bk=k1.find(r"^\s*if \(w_r_0 &&")
+T("K1: give-back guard with K2's held conjunct", k1, lambda d: d.r[bk].__setitem__(0, re.sub(r"if \((w_r_0 && .* > none\))\) \{", rf"if (((\1) && (perm({pl}(w_c_0)) >= write)) {{", d.r[bk][0]).replace("if (((","if ((")))
+T("K1: K1 row replaced by K2 row", k1, lambda d: d.r[d.find(r"assert \(+w_h_0 != null")].__setitem__(0,"  assert w_r_0 ==> (perm(acc(%s(w_c_0), write) --* acc(%s(w_h_0), write)) == none)"%(pw,pw)))
+T("K1: K1 row dropped, K2 row added", k1, lambda d: (d.rm(d.find(r"assert \(+w_h_0 != null")), d.ins(d.find(r"forperm a: Ref.*:: false"),"  assert w_r_0 ==> (perm(acc(%s(w_c_0), write) --* acc(%s(w_h_0), write)) == none)"%(pw,pw),k1.r[k1.find(r"forperm a: Ref.*:: false")][1])))
+T("K1: a ghost w_g0 with a clause in every wand", k1, lambda d: d)
+wn=Doc("/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s14/build/s14/s2/g1-wt/scripts/testdata/part_f/keeps_nothing.vpr")
+T("K2: K1's give-back guard", wn, lambda d: d.r[d.find(gb)].__setitem__(0, re.sub(r"if \(\((w_r_0 && .* > none\))\) && .*\{", r"if (\1) {", d.r[d.find(gb)][0])))
+T("K2: K1's link row", wn, lambda d: d.r[d.find(r"assert \(w_p_0 != null\) &&")].__setitem__(0, re.sub(r"\(\(perm.*==> (\(.*\))\)$", r"\1", d.r[d.find(r"assert \(w_p_0 != null\) &&")][0])))
+T("K2: K1's K1-row besides", wn, lambda d: d.ins(d.find(r"forperm x: Ref \[P_nodes__1\(x\)\] :: x == p"),"  assert (w_h_0 != null) ==> (perm(P_nodes__1(w_h_0)) < write)",d.r[d.find(r"forperm x: Ref \[P_nodes__1\(x\)\] :: x == p")][1]))

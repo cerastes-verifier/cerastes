@@ -1,0 +1,35 @@
+VERDICT: no blocking finding. The lint of Part F (g1, ad7e791b55) accepted no K2 text of mine that hides a wrong program, beyond what `internal/notes/s9.md` already admits. 3 should-fix, all false refusals of correct programs' real texts (fail closed; `check.sh` goes red on a test of the form).
+
+# Audit FL (Opus): the lint of record 0077's Part F
+W = /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s14, S = W/build/s14/s2, g1 = S/g1-wt. Everything of mine is under S/audit-fl. [R] run or read by me; [I] inferred.
+
+## Blocking
+None.
+
+## Should fix (each refuses the encoder's own text of a program that verifies on frozen f1)
+1. **A ghost whose value is one bare operator call.** `_kept_ghost_equality` (g1 scripts/lint_viper.py:25746) takes the right side of `invariant w_g<k> == X` only as one parenthesised group or one word; the encoder writes a call without parentheses: `invariant w_g1_0 == c_div(v_a__1, 100)`. Hit by a part of the clause that is just `a / 100`, `a % b`, `a >> 1`, `a & 5`, `cerastes_seq_take(done, 0)`. [R] p/x1_div.c verifies, refused (60 problems); also y2, y3, y4, y7 and Audit F's s5 (verifies). Fix: accept also `<operator function>(..)` closed at the line's end.
+2. **A ghost whose value is the zero of its type.** The reset rule (lint_viper.py:25435-25438) counts the entry's `w_g1_0 := 0` and the step's `w_n1_0 := 0` as resets: "stands once at the method's start". Hit by a literal under a conversion (`>= (int)0L`, `/ 2LL` beside a getter) or a literal count (`cerastes_seq_take(.., 0)`). [R] p/z7_zero.c verifies, refused; also Audit F's s1, s3, s4 (his report: verify) and 17 texts of edg-backend-b/ops (pre and post). Fix: skip lines already read as entry or step (`and n not in done`).
+3. **Two instances of the walked predicate handed on.** `_KEPT_ANY_ROW_RE` (lint_viper.py:24847) knows the counted leak row only as `<= write`; with two nullable instances the encoder writes `perm(P(a)) <= ((a == b) ? (2 * write) : write)` (record 0074 item 10), so "from the first leak row .. stand only leak rows" refuses it, at a method's end and at the back edge of a loop around a walk. [R] p/p7_two_good.c (`requires`/`ensures nodes(h) && nodes(g)`, one walk) verifies, refused; also o7, o13, o15 and 4 texts of il-analyst-l/c. The alternative is unchanged from the base, so a K1 walk beside two such instances is hit too [I].
+   No committed test has any of the three forms. The three fixes on a scratch copy (fix/scripts/lint_viper.py) [R]: every text above is clean except for the known rule of 0074 item 15; my 67 hand alterations of b1_count give the same accepted set; a reset of a zero ghost dropped is still refused. Not run on the copy: the self-tests. Please add x1_div, z7_zero and p7_two_good as fixtures.
+
+## Notes
+4. Rows that only value checks see: the obligation rows of a ghost's value dropped at the entry, in the loop and at the step (`a != 0` of `100 / a`), and an obligation conjunct of the second condition replaced by `true` in every occurrence, are accepted. The same holds for ordinary code (`assert v_b != 0` before `a / b` dropped is accepted [R] p/d1_plain.c), so it is the lint's older limit, not Part F's; the owner's report admits half of it. Write both into s9.md.
+5. Also accepted, each fails closed: the give-back in the loop dropped while the landings' stand (s9.md names only the reverse), all landings' dropped, a landing's give-back behind its rows, walk 0's give-back behind walk 1, the first condition weakened alike in every occurrence ([R] direct Silicon, vout/: each has errors that the unaltered text does not); K2's `unfold` before the test, or the test behind it [I, not run]. A constant or dropped test beside a user's `break`, and `while (cond)` for `while (true)`: s9.md's older admission, unchanged.
+6. `test_the_classes_are_seventeen_apart_..` asserts 25: stale name.
+7. Any fault in a walk's entry or loop leaves the walk unread and gives 25 to 128 problems; the one that says why is among the first. The new tests check that reason, so they are not vacuous.
+
+## Attacked and held [R]
+- Automatic, over every walk line of b1_count, walk_in_loop and return (3,182 mutants: each line dropped, doubled, swapped with the next, 35 token changes at the first and last place): all refused but neutral swaps (declarations, resets, item 6's rows among themselves, the wand's invariant with the ghost row behind it, the last ghost invariant with `decreases`).
+- By hand, about 130 (a1.py, a2.py, a4.py): the condition or the fact in one occurrence, `old[lhs]` elsewhere or dropped; the `when` row dropped, over `w_n`, over `pgw_`; ghosts stale, swapped, reassigned, set early; the `else` without test, over one ghost, `n != n`, a second `package`; the link row dropped, vacuous, over another cell, K1's form; `pgw_` with another body, no `requires`, an `ensures`; the give-back's guard weakened or `&& false`, moved behind rows or out of the loop, under a program `if`; K2's row dropped, `!w_r`, over the other walk; own row with a free end, an unused or doubled binder; marks swapped, one missing, unmarked, on another `fold`; K2 forms in a K1 walk and the reverse; an inner walk's row, give-back and resets in a walk inside a walk; jumps retargeted; the only test dropped (0067 item 19).
+- A second statement glued to a row passes the text rules and is refused by the token-level check (tok/, run through the real command).
+- Both guard nestings, `(e1 || e3) || c` and `e1 || (e3 || c)`, are accepted when every occurrence agrees; one occurrence alone is refused.
+- 17 walk statements (ghost assignments, `fold`/`unfold` of the wrapper, `package`, `apply`, item 6's rows, `old[lhs]`, a two-target assignment) inserted before each line of the first method of return.vpr: 2,754 texts, none accepted (ins.py).
+## The other direction [R]
+- f1's 149 texts with a walk (118 K2): clean but the 4 of pred_walk_contents (known). 743 texts of the other agents' probes: 47 refused = the known rule and findings 1 to 3, nothing else.
+- My own programs: 52 K2 texts through the hook (more than the 10 asked), 10 refused, all findings 1 to 3. The real command with the token check over 172 files gives nothing new.
+- Self-tests rerun on g1: KeptUserWalkTests and KeptWalkTests (58, OK). KeptClassTests: NOT finished, stopped by me after 23 minutes (19 of CPU) with three tests passed and none failed, the fourth running.
+
+## Not reached / not reproduced
+- KeptClassTests as a whole ("every kept-* mutant refused"): what settles it is a run without a time limit; it is long, so look at its time in the full check. The owner's 16,656-file run and full self-test counts; `viper_mutate.py`'s walk classes (not in my brief); question 1421's rule (not in g1); no altered text that the lint accepts was seen to verify: 5 were run in Silicon (note 5); the rows of note 4 dropped were not run.
+- Runs: 9 direct Silicon runs and 5 of frozen f1, one at a time through memrun; no process of mine is left.
+- Side effect: my first runs wrote `__pycache__` into g1-wt/scripts (ignored by git); nothing else outside S/audit-fl.

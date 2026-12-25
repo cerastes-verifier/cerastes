@@ -1,10 +1,10 @@
 # 0077 — Walks that keep their structure (S14)
 
 - **Status:** **filed** (2026-12-25, S14 session 1, before code: invariant 6), written from the plan's §2 (`.claude/plans/s14-kept-walks.md`, approved by the owner on 2026-12-24; the sentences his approval did not see are question 1413's, from a cold read) and read by the advisor (Fable) before it was filed (`internal/pending/s14/s1/advisor-report-1.md` and `-2.md`): his read found one unsound place in the approved text, repaired here before any code (question 1416: the link row of item 5, the call and store clauses of item 1, item 14; run in Silicon both ways, `internal/pending/s14/s1/cut/`). To be revised only by the tables T-K, T-J, T-P and T-O below and by the
-  audits (K, KL, C; F, FL, P). Revised before Commit 1 by Audits K and KL: items 2, 3, 6, 7 and 9 (the ghost `w_r`), 8 (limits as run), 13 (the leak rows are the last of their block). From its filing on, this record wins over the plan. Measured before it was written: `internal/pending/s14/planning/spikes.md` (13 programs verify, each of 30 must-fail variants fails at its own row); the rule differs from the spiked Viper in the ten points listed there, none of which was run before Part K, and in two more: the link row (run) and the test before K2's `else` package (item 5; not run).
+  audits (K, KL, C; F, FL, P). Revised before Commit 1 by Audits K and KL: items 2, 3, 6, 7 and 9 (the ghost `w_r`), 8 (limits as run), 13 (the leak rows are the last of their block). From its filing on, this record wins over the plan. Measured before it was written: `internal/pending/s14/planning/spikes.md` (13 programs verify, each of 30 must-fail variants fails at its own row); the rule differs from the spiked Viper in the ten points listed there, none of which was run before Part K, and in two more: the link row (run) and the test before K2's `else` package (item 5; run in session 2: four tests reach it). Revised in session 2, before Commit 3 (Part F), by table T-O, Audits F and FL, the re-read RF and counsel: items 3 (a ghost's own obligations), 7 (the text of the first condition's row), 9 (question 1423), 11 (what a clause may hold; question 1424), 12 and "Not built".
   The owner's decisions (`internal/questions.md`, "The planning of S14"): **1402** both halves, structures owned through `owning` members (**K1**) and a user's predicate (**K2**); **1403** the loop clause `CERASTES_KEEPS(when, then)` with `cerastes_whole(g(n))`; **1404** a dereference of the walking pointer in the condition of a kept walk; **1405** a kept walk inside another loop; **1406** a list that is walked and then dropped stays `leak` at the loop.
   Settled by the planner for his review: **1407** (fixed give-back places), **1408** (K2 only with the clause), **1409** (ghosts for the clause's parts that apply no getter), **1410** (a walk inside a walk of the same list), **1411** (no new category), **1413**.
-- **Parts:** items 1 to 9, 12 to 14 for K1: Part K with N (Commit 1). Item 10: Part C (Commit 2). Item 11's reader: Commit 2b; K2 in the lowering: Part F (session 2).
+- **Parts:** items 1 to 9, 12 to 14 for K1: Part K with N (Commit 1 `b608b658b5`). Item 10: Part C (Commit 2 `ed40c07466`). Item 11's reader: Commit 2b `7a1e99c092`; K2 in the lowering: Part F (Commit 3 `11ad2d1c84`, session 2). Beside it question 1421 (Commit E `0094e2f709`; record 0071 item 6). The record is **accepted** (2026-12-25): every item is built; its full check is the joint one with S15.
 - **Amends** 0038 items 7a and 9a (a landing holds the step and the give-back); 0071 items 6 (the refusal of a dereference in a loop's condition or step), 10 and 12; 0073 item 12 and item 18's "Not built" (a chain in a loop's condition or step, for a kept walk's cursor); 0070 items 7 and 11 (the leak rows at a back edge and at a function's end); 0067 (item 13). No new category, no new tag, no `inhale`, no axiom, no change to the condition of a row that exists today.
 
 ## Context
@@ -38,7 +38,7 @@ at the function's start and at the top of the body of each loop that encloses `L
 was left), and `w_r`, a `Bool`, `false` at those places (whether `L` has begun since: question 1417); K2: `w_g<k>` and `w_n<k>` per ghost of item 11.
 
 **3. Entry and invariant.** After today's entry rows: `w_h := v`, `w_r := true`, the ghosts, `package W(v, w_h, g)` (no script). The loop
-gains, as its last invariants before the measure (a written measure's own obligations count to it), `invariant W(v, w_h, g)` and K2 `invariant w_g<k> == <expression k>`. The
+gains, as its last invariants before the measure (a written measure's own obligations count to it), `invariant W(v, w_h, g)` and K2 `invariant w_g<k> == <expression k>`, behind the expression's own obligations (a divisor that is not zero, a range), each an invariant line with its own row as in an invariant the user writes. The
 measure is unchanged.
 
 **4. The body** begins with `w_p := v`. Item 10's `unfold`s stand after it, before the test.
@@ -95,8 +95,8 @@ today's token row stands there).
   write); apply W(w_c, w_h, w_g); unfold acc(PW(w_h), write) }`.
 - The rows of `G` are reported at the statement it stands right behind (a loop: its closing brace), at a jump at the jump.
 - K1's rows read "cannot put the list back together after the loop at line N: <the row's own text>" (`permission`). K2's
-  WHEN row: `fold`, "the list this loop keeps (line N) cannot be given back here: `<when>` may not hold". Where a K2 cursor's
-  instance is not held at the place, nothing is given back and item 6's row reports it at the loop.
+  WHEN row: `fold`, "the list this loop keeps (line N) cannot be given back here: the first condition of its `CERASTES_KEEPS` may not hold", with a note at the clause. Where a K2 cursor's
+  instance is not held at the place, nothing is given back: the hand-over that misses the list reports it (`permission` at a `return` whose `ensures` promises it), else item 6's row at the loop.
 
 **8. After the give-back** the function holds `I(w_h)`, K2 with THEN's fact. Between `L` and its place the structure is lent:
 handing it over, reading through its head, or copying a pointer to a passed node there is `permission` or `lifetime` (a listed
@@ -105,11 +105,10 @@ cursor, so the list is lent through its body: write `bool found = p != NULL;` fi
 (0070 item 11, as today): leave by `break` and return after the loop. Both are pinned beside their mended forms. The cursor of a walk inside a loop is declared inside that loop, or that loop's
 own invariant holds it (0070 item 11 refuses it at that loop otherwise); in the second form that loop's back edge asks for it. A second walk with the same cursor under an `if` starts while the list is lent (`p = h` there is
 `lifetime`): give it a cursor of its own. A walk that writes the node it has just moved to (`p = p->next; if (p != NULL) { p->value = 1; }`) is
-`termination`, 0071's older limit of a write into a node that is folded back in a loop: write the node before moving on. A function whose contract hands the head over by its block site (`h != NULL && cerastes_owns_block(h)`) gets the folded list back and is `permission` at its end, as after a call that takes
-the list and returns it (older than this record: question 1421): write `CERASTES_UNFOLD(cerastes_owns_block(h));` behind the loop, or the contract as `h != NULL && (h == NULL || cerastes_owns_block(h))`.
+`termination`, 0071's older limit of a write into a node that is folded back in a loop: write the node before moving on. A function whose contract hands the head over by its block site (`h != NULL && cerastes_owns_block(h)`) gets the folded list back; the node is opened again before the rows of its `return` (record 0071 item 6, last bullet: question 1421, the owner's (b); until S14 session 2 it was `permission` there).
 
 **9. Nested** (1405). A kept walk may stand wherever today's rules allow a loop that holds an instance inside the loops
-around it; item 7 keeps `G` inside `B`; item 6's rows stand at each enclosing back edge. 1410's form is pinned. An inner walk that did not run on a path has `w_r == false`, so its give-back does nothing there: without that ghost it took
+around it; item 7 keeps `G` inside `B`; item 6's rows stand at each enclosing back edge. 1410's form is pinned: a walk inside a walk of the same structure is `termination` for K1, whose measure is the instance; for K2 it verifies where the inner clause carries the getter that the outer loop's measure uses. **Listed limit** (question 1423; fails closed; pinned; M8): two such K2 walks whose clauses have one shape are a false `leak` at the outer loop's back edge, since the inner walk's row there can meet the outer walk's own wand (one node left, equal ghosts). An inner walk that did not run on a path has `w_r == false`, so its give-back does nothing there: without that ghost it took
 the outer walk's `W(null, null)` in an iteration with a null cursor, and a correct program ended in exit 3 (question 1417, Audit K). Where `w_r` is false the walk has made no wand since the last reset, so skipping its give-back loses
 nothing; a wand held all the same meets item 6's rows.
 
@@ -120,16 +119,16 @@ also dereferences another node pointer is refused with that pointer's name. **Li
 
 **11. `CERASTES_KEEPS(when, then)`** (K2; `[[cerastes::keeps(...)]]`, a statement annotation like `invariant`, at most one a
 loop; `()` is `(true, true)`). Both are conditions over applications `g(v)` of getters whose `requires` is exactly `I`, and
-over getter-free expressions of integer, `bool` or sequence type that read no memory; `then` may also apply
+over getter-free expressions of integer, `bool` or sequence type that read no memory (a comparison of a pointer's or a callback's own value, `n != NULL`, is one of type `bool`); `then` may also apply
 `cerastes_whole(g(v))`.
 - **Ghosts:** each maximal getter-free subexpression that is no literal is lowered as an ordinary expression, with its own
   rows, where a wand is packaged, into `w_g<k>` (entry) or `w_n<k>` (step). A ghost stands outside the `&&`, `||` or `?:` around it, so `x != 0 && 100 / x > g(v)` is a false alarm (fails closed; a listed limit).
 - **In the wand:** `g(v)` in `when` is `pgw_<g>(a)`; in `then` it is `old[lhs](pgw_<g>(a))` and `cerastes_whole(g(v))` is
-  `pgw_<g>(b)`; `function pgw_<g>(x: Ref): T requires acc(PW(x), wildcard) { unfolding acc(PW(x), wildcard) in pg_<g>(x) }`.
-  An arithmetic obligation of the clause that involves a getter's value is a conjunct of the side it stands on (table T-O).
+  `pgw_<g>(b)`; `function pgw_<g>(x: Ref): T requires acc(PW(x), wildcard) decreases { unfolding acc(PW(x), wildcard) in pg_<g>(x) }`, `T` the type of `pg_<g>` (a `bool` or a callback, 0076 item 24, included).
+  An arithmetic obligation of the clause that involves a getter's value is a conjunct of the side it stands on, under what stands left of it in `&&`, `||` and `?:` (table T-O); one that holds a permission term is an internal error (a condition is assumed inside a `package` and proved later, in another state).
 - `then` must hold where the loop begins, when the whole is the part the loop holds.
 - Refused at the clause (`unsupported_annotation`, M8): `cerastes_whole` in `when` or over anything but `g(v)`; a getter over anything but the cursor or with more arguments;
-  `cerastes_old_value`; a side effect; a memory read, an address-taken local's included; `cerastes_strlen` (0075 item 4 does not list this clause).
+  `cerastes_old_value` (state such a fact in the invariant; `cerastes_old` has the tags it has in an invariant, `unsupported_expression` and `unsupported_type`); a part without a getter that is of pointer or callback type; a `/`, `%`, `<<`, `>>`, or an index into, a `take` or a `drop` of a sequence, between a getter's value and a part without a getter that is no constant (a constant is a literal, or conversions, unary `+` and `-`, `+`, `-`, `*` over constants whose value fits its type: it is folded before the ghosts are listed, so it is no ghost; `1 << 4` and `4 / 2` are none) (question 1424: its obligation, such as `m != 0`, would stand in the wand over a ghost alone, and Silicon takes a bound variable of item 6's `forperm` only as a whole argument); a constant zero divisor, a constant shift amount outside the type's width, a negative constant that is shifted left or used as an index; a side effect (tag `annotation_side_effect`); a memory read, an address-taken local's included; `cerastes_strlen` (0075 item 4 does not list this clause).
 
 **12. Rows by Silicon's error** (no new category; a line of a step or give-back at a jump is reported at the jump, with the clause in the note):
 
@@ -140,7 +139,7 @@ over getter-free expressions of integer, `bool` or sequence type that read no me
 | script `apply` | `apply.failed`, assertion | `invariant-preserved` at the clause: "the condition of this loop's `CERASTES_KEEPS` may not hold for the list one node back" |
 | K2's script `fold acc(P(w_p))` | `fold.failed`, assertion | `fold` at the clause: "an iteration may leave a node behind for which `<value clause>` may not hold: the condition of `CERASTES_KEEPS` must imply it" |
 | the same | `fold.failed`, permission | `leak` at the closing brace, today's text and ": the node this iteration passed cannot be closed" |
-| K1's script `fold`, any other script line, `wand.not.found`, `G`'s `fold`, `apply`, `unfold` | | `internal` (a row stands before each: item 5's for K1's `fold`) |
+| K1's script `fold`, any other script line, `wand.not.found`, `G`'s `fold`, `apply`, `unfold` | | `internal` (a row stands before each: item 5's for K1's `fold`; K2's script `fold acc(PW(w_p))` has none, since the liveness cell of the passed node, which it takes beside `P(w_p)`, leaves the function only by a `free` or a call that takes the node, and item 1 refuses both in the loop: Audit F reached it with no program) |
 
 **13. The lint** (record 0067; default deny). Tokens `package`, `apply`, `--*` and the label `lhs`; the bracket gate admits a
 `forperm` over a wand in exactly item 6's rows; the `PW_` declaration and the `pgw_` functions by their exact bodies; each
@@ -184,8 +183,9 @@ Audit K checks the pin against the wand fixes in Silver's release notes (Silicon
 - a length for a list owned through members (an unguarded `k++` in a walk is `overflow`: `if (k < INT_MAX) k++;`, or a
   predicate with its count); what the function knew of the nodes' values before a walk is not known after it;
 - a walk through a pointer to the link (`pp = &(*pp)->next`);
-- `do ... while`; the dereference in a condition or step of a loop that is no kept walk, or of a K2 walk;
-- a walk inside a walk of the same structure (1410); a walk inside a loop that reads `s->head` itself (today's refusal);
+- `do ... while`; the dereference in a condition or step of a loop that is no kept walk; for a K2 walk nothing is inserted there, so `while (n->next != NULL)` is `permission` (the node is folded where the test reads it), and a step `n = n->next` verifies where the body has unfolded the node;
+- a `fold` of an inner walk's cursor, or an `unfold` over a pointer that is neither the outer cursor nor a local of the body, inside an outer K2 walk (refused at the outer clause);
+- a walk inside a walk of the same structure for K1 (1410), and for K2 where both clauses have one shape (1423); a walk inside a loop that reads `s->head` itself (today's refusal);
 - any use of the list between the walk and its give-back place (item 8); a second walk that starts from the first one's
   cursor through another variable;
 - `CERASTES_KEEPS` on a K1 walk or on a loop that is no kept walk; a clause over anything but getters of the walked predicate;
@@ -207,3 +207,12 @@ Audit K checks the pin against the wand fixes in Silver's release notes (Silicon
 - **Proofs.** An inverse transform (`internal/pending/s14/s1/tools/unwand.py`) takes the inserted lines out of the changed files and gives the base's text back byte for byte, maps too, over 16,086 files; the 6,088 rejection outputs are identical; Commits 2 and 2b change no Viper that existed.
 - **Rows and their tests.** Every row of items 5 to 7 that a C program can reach has a must-fail test. The rows that none reaches (the link row's soundness case, the wand and wrapper rows, the step's liveness row, the give-back's held and liveness rows) are pinned by hand-altered Viper (`tests/viper-smoke/memory/s14_*.vpr`). The nested-block row (item 5, 3) over a node's own two links is tested in the long tier only. The mutation lane: 441 mutants over 100 test runs, 324 killed, every survivor explained; no must-verify test survives a dropped give-back (61 of 61) or a dropped back-edge step (47 of 47), and each of the nine link-row tests needs its row. The block rows of the step's fold (item 5, 1) have no test: no walk program can free or move the passed node; and item 7's row that the node's block is not freed decides the message only (the next row fails with it, same category and line).
 - **Time.** A list walk 4 to 9 s, a tree search 14 s, a walk that also reads one link further down a tree 50 to 200 s, its must-fail twins up to 560 s (question 1420).
+
+## As built (session 2, Part F: a walk over a user's predicate)
+
+- **Status line.** Items 1 to 9, 11 and 12 are built for K2 as stated above, and the refusal "not built yet" is gone. No wrong program that verifies is known after Audit F (Fable; 78 programs, 62 probes of the reader and 69 altered Viper files of its own), Audit FL (Opus, the lint) and the re-read RF (Opus, the fixes). Reports: `internal/pending/s14/s2/`.
+- **Where it is.** `vir::is_walkable_user_predicate` (the one test of the predicate, for the reader and `kept_walk`), `keeps_clause` in `check.cpp` (item 11 once more, on the VIR), `keeps_side`, `keeps_step` and `keeps_give_back` in `lower.cpp`, `read_keeps`, `keeps_split` and `settle_keeps_loops` in `encode.cpp`; two marked map rows on the line of the script's `fold`, told apart by Silicon's reason (`fold.failed[assertion.false]`, `fold.failed[insufficient.permission]`), in the driver, the lint and `viper_mutate.py`.
+- **A conjunct under a guard** has every ghost of the guard by itself (`g ==> ..` or `g || ..`), since Silicon takes a bound variable of a `forperm` over a wand only as a whole argument; an obligation without a variable that is true is left out; a term made of ghosts and literals that is not one ghost is an internal error before Silicon sees it (`buries_ghost`). Before this, correct clauses ended in exit 3 (Audit F, RF).
+- **Table T-O:** `stack_get_count` 4.4 s, `stack_push_all` 5.8 s with the range conjuncts; each must-fail variant of the planning at its own row.
+- **Proofs.** The Viper, maps, self-test files and refusal outputs of everything that existed are the base's byte for byte.
+- **Rows and their tests.** The rows that no C program reaches with a K2 shape stand in `tests/viper-smoke/memory/s14f_*.vpr`.

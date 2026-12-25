@@ -1,0 +1,111 @@
+41	not.wellformed	internal	clause_param.c	12	19	internal check: well-formedness of the contract of `nodes_count`
+49	not.wellformed	internal	clause_param.c	12	19	internal check: well-formedness of the contract of `nodes_count`
+50	postcondition.violated	postcondition	clause_param.c	17	3	`nodes_count` may return a value that its postcondition does not allow	clause_param.c:14:this is the postcondition
+50	not.wellformed	internal	clause_param.c	12	19	internal check: well-formedness of the contract of `nodes_count`
+51	termination.failed	termination	clause_param.c	17	3	the measure of `nodes_count` may not decrease at a recursive call, or may not be bounded below by zero
+54	termination.failed	termination	clause_param.c	17	70	the measure of `nodes_count` may not decrease at this call, or may not be bounded below by zero	clause_param.c:15:this is the measure
+59	not.wellformed	internal	clause_param.c	25	5	internal check: well-formedness of the contract of `nodes_count_from`
+60	not.wellformed	internal	clause_param.c	25	5	internal check: well-formedness of the contract of `nodes_count_from`
+61	not.wellformed	internal	clause_param.c	26	5	internal check: well-formedness of the contract of `nodes_count_from`
+62	not.wellformed	internal	clause_param.c	25	5	internal check: well-formedness of the contract of `nodes_count_from`
+62	postcondition.violated	internal	clause_param.c	25	5	internal check: Silicon's own check of the postcondition of `nodes_count_from`
+63	not.wellformed	internal	clause_param.c	27	5	internal check: well-formedness of the contract of `nodes_count_from`
+63	postcondition.violated	internal	clause_param.c	27	5	internal check: Silicon's own check of the postcondition of `nodes_count_from`
+93	assert.failed	lifetime	clause_param.c	29	20	uses `head` after the object it points to may have ended
+96	assert.failed	permission	clause_param.c	31	27	this loop's invariant needs `nodes(n)`, which the function does not hold when the loop begins
+97	assert.failed	permission	clause_param.c	31	27	this loop's invariant needs `nodes(n)`, but this function does not hold the whole liveness cell of its allocation when the loop begins
+98	assert.failed	permission	clause_param.c	31	86	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+99	assert.failed	permission	clause_param.c	31	115	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+100	assert.failed	permission	clause_param.c	32	33	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+103	assert.failed	overflow	clause_param.c	33	44	signed `int` subtraction may overflow
+106	assert.failed	overflow	clause_param.c	33	98	signed `int` subtraction may overflow
+108	package.failed	invariant-entry	clause_param.c	33	3	the fact of this loop's `CERASTES_KEEPS` may not hold when the loop begins
+110	invariant.not.established	internal	clause_param.c	34	3	internal check: automatic range invariant of `i`
+110	invariant.not.preserved	internal	clause_param.c	34	3	internal check: automatic range invariant of `i`
+111	invariant.not.established	internal	clause_param.c	34	3	internal check: the loop keeps `n` well-formed
+111	invariant.not.preserved	internal	clause_param.c	34	3	internal check: the loop keeps `n` well-formed
+112	invariant.not.established	internal	clause_param.c	31	27	internal check: the unit of `nodes(n)` in this loop invariant
+112	invariant.not.preserved	internal	clause_param.c	31	27	internal check: the unit of `nodes(n)` in this loop invariant
+113	invariant.not.established	overflow	clause_param.c	31	73	signed `int` subtraction may overflow
+113	invariant.not.preserved	overflow	clause_param.c	31	73	signed `int` subtraction may overflow
+114	invariant.not.established	overflow	clause_param.c	31	95	signed `int` subtraction may overflow
+114	invariant.not.preserved	overflow	clause_param.c	31	95	signed `int` subtraction may overflow
+115	invariant.not.established	overflow	clause_param.c	31	102	signed `int` addition may overflow
+115	invariant.not.preserved	overflow	clause_param.c	31	102	signed `int` addition may overflow
+116	invariant.not.established	invariant-entry	clause_param.c	31	3	this loop invariant may not hold on entry
+116	invariant.not.preserved	invariant-preserved	clause_param.c	31	3	this loop invariant may not be preserved by an iteration
+117	invariant.not.established	internal	clause_param.c	31	27	internal check: the kept part of this loop's walk
+117	invariant.not.preserved	internal	clause_param.c	31	27	internal check: the kept part of this loop's walk
+118	invariant.not.established	overflow	clause_param.c	33	44	signed `int` subtraction may overflow
+118	invariant.not.preserved	overflow	clause_param.c	33	44	signed `int` subtraction may overflow
+119	invariant.not.established	internal	clause_param.c	33	3	internal check: a ghost of this loop's `CERASTES_KEEPS`
+119	invariant.not.preserved	internal	clause_param.c	33	3	internal check: a ghost of this loop's `CERASTES_KEEPS`
+120	invariant.not.established	internal	clause_param.c	33	3	internal check: a ghost of this loop's `CERASTES_KEEPS`
+120	invariant.not.preserved	internal	clause_param.c	33	3	internal check: a ghost of this loop's `CERASTES_KEEPS`
+121	invariant.not.established	overflow	clause_param.c	33	98	signed `int` subtraction may overflow
+121	invariant.not.preserved	overflow	clause_param.c	33	98	signed `int` subtraction may overflow
+122	invariant.not.established	internal	clause_param.c	33	3	internal check: a ghost of this loop's `CERASTES_KEEPS`
+122	invariant.not.preserved	internal	clause_param.c	33	3	internal check: a ghost of this loop's `CERASTES_KEEPS`
+123	termination.failed	termination	clause_param.c	32	3	the measure of this loop may not decrease, or may not be bounded below by zero
+126	assert.failed	lifetime	clause_param.c	34	10	uses `n` after the object it points to may have ended
+130	assert.failed	permission	clause_param.c	35	30	unfolds `nodes(n)`, which this function does not hold
+131	unfold.failed	internal	clause_param.c	35	30	internal check: Viper's own unfold of `nodes(n)`
+132	assert.failed	null-dereference	clause_param.c	36	10	dereferences `n`, which may be null
+133	assert.failed	permission	clause_param.c	36	10	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+134	assert.failed	uninitialized	clause_param.c	36	10	`n->next` may be read here before it is given a value
+136	assert.failed	lifetime	clause_param.c	36	10	uses `n->next` after the object it points to may have ended
+138	assert.failed	overflow	clause_param.c	37	6	signed `int` addition may overflow
+140	assert.failed	permission	clause_param.c	38	3	this loop's invariant needs `nodes(n)`, which the function does not hold when an iteration ends	clause_param.c:31:this is the loop invariant
+141	assert.failed	permission	clause_param.c	38	3	this loop's invariant needs `nodes(n)`, but this function does not hold the whole liveness cell of its allocation when an iteration ends	clause_param.c:31:this is the loop invariant
+142	assert.failed	permission	clause_param.c	31	86	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+143	assert.failed	permission	clause_param.c	31	115	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+144	assert.failed	permission	clause_param.c	32	33	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+145	assert.failed	overflow	clause_param.c	33	44	signed `int` subtraction may overflow
+148	assert.failed	overflow	clause_param.c	33	98	signed `int` subtraction may overflow
+151	assert.failed	leak	clause_param.c	38	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: a kept walk passes one node an iteration, and that node must still point to the next	clause_param.c:31:this is the loop invariant
+152	package.failed	invariant-preserved	clause_param.c	33	3	the fact of this loop's `CERASTES_KEEPS` may not hold when an iteration ends
+153	unfold.failed	internal	clause_param.c	38	3	internal check: Viper's own unfold of the list the walk has left
+154	fold.failed[assertion.false]	fold	clause_param.c	33	3	an iteration may leave a node behind for which `nodes_count(n->next) < 2147483647` may not hold: the condition of `CERASTES_KEEPS` must imply it
+154	fold.failed[insufficient.permission]	leak	clause_param.c	38	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed	clause_param.c:31:this is the loop invariant
+155	fold.failed	internal	clause_param.c	38	3	internal check: Viper's own fold of the list from the node the walk passed
+156	apply.failed	invariant-preserved	clause_param.c	33	3	the condition of this loop's `CERASTES_KEEPS` may not hold for the list one node back
+160	package.failed	invariant-preserved	clause_param.c	33	3	the fact of this loop's `CERASTES_KEEPS` may not hold when an iteration ends
+161	apply.failed	invariant-preserved	clause_param.c	33	3	the condition of this loop's `CERASTES_KEEPS` may not hold for the list one node back
+168	assert.failed	leak	clause_param.c	38	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+169	assert.failed	leak	clause_param.c	38	3	an iteration of this loop may end while it still holds a second `nodes` over the pointer that the loop's invariant carries once (an instance of a null pointer too: unfold it)
+170	assert.failed	leak	clause_param.c	38	3	an iteration of this loop may end while it still holds a `nodes` that the loop does not carry to the next iteration (an instance of a null pointer too: unfold it)
+171	assert.failed	leak	clause_param.c	38	3	an iteration of this loop may end while it still holds the part of a list a walk has passed, which the loop does not carry to the next iteration
+172	assert.failed	leak	clause_param.c	38	3	an iteration of this loop may end while it still holds the part of a list a walk has passed, which the loop does not carry to the next iteration
+177	assert.failed	permission	clause_param.c	38	3	cannot put the list back together after the loop at line 34: this function does not hold the whole liveness cell of the allocation the walk stopped at
+178	assert.failed	fold	clause_param.c	38	3	the list this loop keeps (line 34) cannot be given back here: the first condition of its `CERASTES_KEEPS` may not hold	clause_param.c:33:this is the loop's `CERASTES_KEEPS`
+179	fold.failed	internal	clause_param.c	38	3	internal check: Viper's own fold of the list the walk has left
+180	apply.failed	internal	clause_param.c	38	3	internal check: Viper's own apply of the kept part
+181	unfold.failed	internal	clause_param.c	38	3	internal check: Viper's own unfold of the whole list
+184	assert.failed	permission	clause_param.c	39	3	promises `nodes(head)` on return, but this function does not hold it	clause_param.c:27:this is the postcondition
+185	assert.failed	permission	clause_param.c	39	3	promises `nodes(head)` on return, but this function does not hold the whole liveness cell of its allocation	clause_param.c:27:this is the postcondition
+186	assert.failed	permission	clause_param.c	39	3	the `ensures` of `nodes_count_from` calls `nodes_count(head)` without holding `nodes(head)`	clause_param.c:27:this is the postcondition
+187	assert.failed	postcondition	clause_param.c	39	3	the postcondition of `nodes_count_from` may not hold	clause_param.c:27:this is the postcondition
+189	assert.failed	missing-return	clause_param.c	40	1	control may reach the end of `nodes_count_from` without returning a value
+191	assert.failed	leak	clause_param.c	40	1	`nodes_count_from` may return while it still owns an allocation that its `ensures` does not hand back
+192	assert.failed	leak	clause_param.c	40	1	`nodes_count_from` may return while it still holds a second `nodes` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)
+193	assert.failed	leak	clause_param.c	40	1	`nodes_count_from` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+194	assert.failed	leak	clause_param.c	38	3	`nodes_count_from` may return while it still owns the list `n` that this loop walks, which it has not put back
+195	assert.failed	leak	clause_param.c	40	1	`nodes_count_from` may return while it still holds the part of a list a walk has passed, which it has not put back
+196	assert.failed	leak	clause_param.c	40	1	`nodes_count_from` may return while it still holds the part of a list a walk has passed, which it has not put back
+206	not.wellformed	internal	clause_param.c	12	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+207	not.wellformed	internal	clause_param.c	12	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+208	not.wellformed	internal	clause_param.c	12	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+209	not.wellformed	internal	clause_param.c	12	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+210	not.wellformed	internal	clause_param.c	12	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+211	not.wellformed	internal	clause_param.c	12	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+214	assert.failed	null-dereference	clause_param.c	17	70	reads `n->next` under `nodes(n)`, which holds no object when `n` is null
+215	assert.failed	overflow	clause_param.c	17	57	signed `int` addition may overflow
+226	not.wellformed	internal	clause_param.c	25	5	internal check: well-formedness of the contract of `nodes_count_from (well-formedness)`
+227	not.wellformed	internal	clause_param.c	25	5	internal check: well-formedness of the contract of `nodes_count_from (well-formedness)`
+228	not.wellformed	internal	clause_param.c	25	5	internal check: well-formedness of the contract of `nodes_count_from (well-formedness)`
+229	not.wellformed	internal	clause_param.c	25	5	internal check: well-formedness of the contract of `nodes_count_from (well-formedness)`
+230	not.wellformed	internal	clause_param.c	25	5	internal check: well-formedness of the contract of `nodes_count_from (well-formedness)`
+233	assert.failed	permission	clause_param.c	26	91	the contract of `nodes_count_from` calls `nodes_count(head)` without holding `nodes(head)`
+234	assert.failed	overflow	clause_param.c	26	67	signed `long long` addition may overflow
+235	assert.failed	permission	clause_param.c	27	96	the contract of `nodes_count_from` calls `nodes_count(head)` without holding `nodes(head)`
+236	assert.failed	overflow	clause_param.c	27	72	signed `long long` addition may overflow

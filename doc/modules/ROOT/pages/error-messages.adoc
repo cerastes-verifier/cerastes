@@ -202,6 +202,9 @@ invariant_entry_error.cpp:11: error: invariant-entry: this loop invariant may no
 
 *How to fix it.* Initialize the variables so that the invariant holds, or weaken the invariant. The error is about the first iteration; an invariant that is wrong later is `invariant-preserved`.
 
+In a loop that keeps its list (xref:annotations.adoc#keeps[`CERASTES_KEEPS`]) the clause's second condition is checked here too, "the fact of this loop's `CERASTES_KEEPS` may not hold when
+the loop begins": at that moment the whole list is the part ahead.
+
 [source,cpp]
 ----
 include::example$error-messages/invariant_entry_fixed.cpp[tag=source]
@@ -224,6 +227,10 @@ invariant_preserved_error.cpp:11: error: invariant-preserved: this loop invarian
 ----
 
 *How to fix it.* Change the body so that it keeps the invariant, or strengthen or weaken the invariant until it is both preserved and strong enough to prove what follows the loop. A loop's condition is checked each time it is evaluated, so an arithmetic error in the condition is reported separately.
+
+In a loop that keeps its list (xref:annotations.adoc#keeps[`CERASTES_KEEPS`]) both conditions of the clause are checked at the end of each iteration: "the fact of this loop's `CERASTES_KEEPS` may not hold
+when an iteration ends", and "the condition of this loop's `CERASTES_KEEPS` may not hold for the list one node back": with the condition true of the part ahead, it must have been true of the part
+that the iteration began with, which is one node longer.
 
 [source,cpp]
 ----
@@ -1329,7 +1336,9 @@ include::example$error-messages/leak_predicate_fixed.c[tag=source]
 node`, which its `ensures` does not hand back" (in pass:[C++], the type is named `node`); an empty list holds nothing and is never one. In a
 loop over a list, an iteration that ends holding a list the loop does not carry is reported at the
 loop body's closing brace: "an iteration of this loop may end while it still holds a list of `struct
-node` that the loop does not carry to the next iteration". Here `stack_pop` frees the first node and
+node` that the loop does not carry to the next iteration". A list that a loop walked and kept
+(xref:memory.adoc#kept-walks[A loop that walks a list and keeps it]) and that the function then drops is reported at the closing brace of that
+loop: `f` "may return while it still owns the list `p` that this loop walks, which its `ensures` does not hand back". Here `stack_pop` frees the first node and
 forgets the rest:
 
 [source,c]
@@ -1448,6 +1457,30 @@ A clause over a callback (xref:memory.adoc#predicates[Predicates]) is checked in
 ----
 include::example$error-messages/fold_fixed.c[tag=source]
 ----
+
+*In a loop that keeps its list* (xref:annotations.adoc#keeps[`CERASTES_KEEPS`]) cerastes closes each node that the walk has passed, so
+the clause's first condition must give what the predicate's body asks of that node. Where it does not, `fold` is reported at the
+clause. Here `true` says nothing of the part ahead, so the node behind it might have more nodes after it than `nodes` allows:
+
+[source,c]
+----
+include::example$error-messages/fold_keeps_error.c[tag=source]
+----
+
+[source,console]
+----
+fold_keeps_error.c:37: error: fold: an iteration may leave a node behind for which `nodes_count(n->next) < 2147483647` may not hold: the condition of `CERASTES_KEEPS` must imply it
+----
+
+*How to fix it.* Bound the part ahead by what the loop has counted, `nodes_count(n) \<= INT_MAX - i`:
+
+[source,c]
+----
+include::example$error-messages/fold_keeps_fixed.c[tag=source]
+----
+
+The same condition is checked once more where the list is put together again after the loop, for the part the walk stopped at: "the list this
+loop keeps (line 38) cannot be given back here: the first condition of its `CERASTES_KEEPS` may not hold".
 
 == function-type
 

@@ -125,7 +125,7 @@ _Static_assert(0, "cerastes.h: the cerastes front end is running (__CERASTES__ i
 // ever expanded inside a contract macro, so with another compiler it expands to nothing with its contract.
 // `CERASTES_KEEPS(when, then)` (record 0077 item 11) is a loop clause beside `CERASTES_INVARIANT` on a walk over a user's predicate: under the condition `when` the loop keeps the part it has
 // passed, so that the whole satisfies `then` afterwards; `CERASTES_KEEPS()` is `(true, true)`.  `cerastes_whole(g(v))`, `g` a getter and `v` the walking pointer, is the value of `g` over the
-// whole; it stands in `then` only.  Verification of such a walk is not built yet: the front end reads the clause and refuses the program.
+// whole; it stands in `then` only.  It may stand on a `while` or `for` loop whose invariant holds one instance `P(v)` of a list's predicate.
 #ifdef __cplusplus
 extern "C" {
 bool cerastes_owns(...) noexcept;

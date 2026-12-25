@@ -1,0 +1,54 @@
+// expect: error null-dereference @ L43
+// mode: c23, c++20
+// twin: tests/memory/own_walk_cond_flag.c
+// Pins: 0077 item 10: the same condition where the walk may pass the last node, so the cursor in it may be null
+// Pre-registered from record 0077 (S14 session 2), before this test's first run; an outcome is a prediction
+#include <cerastes.h>
+#include <stdlib.h>
+
+struct node {
+  CERASTES_OWNING struct node *next;
+  bool flag;
+};
+
+struct node *node_new(bool flag)
+    CERASTES_ENSURES(r, (r == NULL || cerastes_owns_block(r)) && r != NULL)
+{
+  struct node *n = (struct node *)malloc(sizeof(struct node));
+  if (n == NULL) {
+    abort();
+  }
+  n->next = NULL;
+  n->flag = flag;
+  return n;
+}
+
+void nodes_dispose(struct node *n)
+    CERASTES_REQUIRES(n == NULL || cerastes_owns_block(n))
+{
+  CERASTES_INVARIANT(n == NULL || cerastes_owns_block(n))
+  while (n != NULL) {
+    struct node *next = n->next;
+    free(n);
+    n = next;
+  }
+}
+
+void nodes_skip_flagged(struct node *n)
+    CERASTES_REQUIRES(n != NULL && (n == NULL || cerastes_owns_block(n)))
+    CERASTES_ENSURES(n == NULL || cerastes_owns_block(n))
+{
+  struct node *c = n;
+  CERASTES_INVARIANT(c == NULL || cerastes_owns_block(c))
+  while (c->flag) {  // <- here
+    c = c->next;
+  }
+}
+
+int main(void)
+{
+  struct node *a = node_new(true);
+  nodes_skip_flagged(a);
+  nodes_dispose(a);
+  return 0;
+}

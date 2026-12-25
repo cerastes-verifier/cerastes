@@ -1,0 +1,186 @@
+46	not.wellformed	internal	b2_push_all.c	16	19	internal check: well-formedness of the contract of `nodes_count`
+54	not.wellformed	internal	b2_push_all.c	16	19	internal check: well-formedness of the contract of `nodes_count`
+55	postcondition.violated	postcondition	b2_push_all.c	21	3	`nodes_count` may return a value that its postcondition does not allow	b2_push_all.c:18:this is the postcondition
+55	not.wellformed	internal	b2_push_all.c	16	19	internal check: well-formedness of the contract of `nodes_count`
+56	termination.failed	termination	b2_push_all.c	21	3	the measure of `nodes_count` may not decrease at a recursive call, or may not be bounded below by zero
+59	termination.failed	termination	b2_push_all.c	21	70	the measure of `nodes_count` may not decrease at this call, or may not be bounded below by zero	b2_push_all.c:19:this is the measure
+64	not.wellformed	internal	b2_push_all.c	34	19	internal check: well-formedness of the contract of `stack_count`
+65	postcondition.violated	postcondition	b2_push_all.c	38	3	`stack_count` may return a value that its postcondition does not allow	b2_push_all.c:36:this is the postcondition
+65	not.wellformed	internal	b2_push_all.c	34	19	internal check: well-formedness of the contract of `stack_count`
+73	not.wellformed	internal	b2_push_all.c	41	6	internal check: well-formedness of the contract of `stack_push_all`
+74	not.wellformed	internal	b2_push_all.c	41	6	internal check: well-formedness of the contract of `stack_push_all`
+75	not.wellformed	internal	b2_push_all.c	42	5	internal check: well-formedness of the contract of `stack_push_all`
+76	not.wellformed	internal	b2_push_all.c	43	5	internal check: well-formedness of the contract of `stack_push_all`
+76	postcondition.violated	internal	b2_push_all.c	43	5	internal check: Silicon's own check of the postcondition of `stack_push_all`
+108	assert.failed	permission	b2_push_all.c	45	28	unfolds `stack(s)`, which this function does not hold
+109	unfold.failed	internal	b2_push_all.c	45	28	internal check: Viper's own unfold of `stack(s)`
+110	assert.failed	permission	b2_push_all.c	46	32	unfolds `stack(other)`, which this function does not hold
+111	unfold.failed	internal	b2_push_all.c	46	32	internal check: Viper's own unfold of `stack(other)`
+112	assert.failed	null-dereference	b2_push_all.c	47	29	dereferences `other`, which may be null
+113	assert.failed	permission	b2_push_all.c	47	29	reads `other->head` without owning it: the object it points to may have ended, or `other` may be one past the end of its object
+114	assert.failed	uninitialized	b2_push_all.c	47	29	`other->head` may be read here before it is given a value
+116	assert.failed	lifetime	b2_push_all.c	47	29	uses `other->head` after the object it points to may have ended
+118	assert.failed	permission	b2_push_all.c	48	7	passes `other`, which may point outside the structures this function holds
+119	assert.failed	internal	b2_push_all.c	48	7	frees `other`, which may not point to an allocation
+120	assert.failed	invalid-free	b2_push_all.c	48	7	frees `other`, which may already be freed or may not be an allocation (a local, a global or a member)
+121	assert.failed	invalid-free	b2_push_all.c	48	7	frees `other`, which may not be the start of an allocation
+122	assert.failed	internal	b2_push_all.c	48	7	the liveness cell of a block is at slot -2
+123	assert.failed	invalid-free	b2_push_all.c	48	7	frees `other` while a pointer to it may still be in use elsewhere
+124	assert.failed	internal	b2_push_all.c	48	7	the lengths of a block
+125	assert.failed	invalid-free	b2_push_all.c	48	7	frees `other` without owning all of it: `other->head` is not owned here
+126	assert.failed	internal	b2_push_all.c	48	7	the range of the value under its flag
+127	call.precondition	internal	b2_push_all.c	48	7	internal check: Silicon's own check of the precondition of `free`
+128	assert.failed	lifetime	b2_push_all.c	49	20	uses `head0` after the object it points to may have ended
+130	assert.failed	lifetime	b2_push_all.c	50	7	uses `n` after the object it points to may have ended
+133	assert.failed	permission	b2_push_all.c	52	29	this loop's invariant needs `nodes(n)`, which the function does not hold when the loop begins
+134	assert.failed	permission	b2_push_all.c	52	29	this loop's invariant needs `nodes(n)`, but this function does not hold the whole liveness cell of its allocation when the loop begins
+135	assert.failed	permission	b2_push_all.c	52	85	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+136	assert.failed	permission	b2_push_all.c	52	107	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+137	assert.failed	permission	b2_push_all.c	53	35	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+140	assert.failed	overflow	b2_push_all.c	54	46	signed `int` subtraction may overflow
+143	package.failed	invariant-entry	b2_push_all.c	54	5	the fact of this loop's `CERASTES_KEEPS` may not hold when the loop begins
+145	invariant.not.established	internal	b2_push_all.c	55	5	internal check: automatic range invariant of `k`
+145	invariant.not.preserved	internal	b2_push_all.c	55	5	internal check: automatic range invariant of `k`
+146	invariant.not.established	internal	b2_push_all.c	55	5	internal check: the loop keeps `n` well-formed
+146	invariant.not.preserved	internal	b2_push_all.c	55	5	internal check: the loop keeps `n` well-formed
+147	invariant.not.established	internal	b2_push_all.c	52	29	internal check: the unit of `nodes(n)` in this loop invariant
+147	invariant.not.preserved	internal	b2_push_all.c	52	29	internal check: the unit of `nodes(n)` in this loop invariant
+148	invariant.not.established	overflow	b2_push_all.c	52	72	signed `int` subtraction may overflow
+148	invariant.not.preserved	overflow	b2_push_all.c	52	72	signed `int` subtraction may overflow
+149	invariant.not.established	overflow	b2_push_all.c	52	94	signed `int` addition may overflow
+149	invariant.not.preserved	overflow	b2_push_all.c	52	94	signed `int` addition may overflow
+150	invariant.not.established	invariant-entry	b2_push_all.c	52	5	this loop invariant may not hold on entry
+150	invariant.not.preserved	invariant-preserved	b2_push_all.c	52	5	this loop invariant may not be preserved by an iteration
+151	invariant.not.established	internal	b2_push_all.c	52	29	internal check: the kept part of this loop's walk
+151	invariant.not.preserved	internal	b2_push_all.c	52	29	internal check: the kept part of this loop's walk
+152	invariant.not.established	overflow	b2_push_all.c	54	46	signed `int` subtraction may overflow
+152	invariant.not.preserved	overflow	b2_push_all.c	54	46	signed `int` subtraction may overflow
+153	invariant.not.established	internal	b2_push_all.c	54	5	internal check: a ghost of this loop's `CERASTES_KEEPS`
+153	invariant.not.preserved	internal	b2_push_all.c	54	5	internal check: a ghost of this loop's `CERASTES_KEEPS`
+154	invariant.not.established	internal	b2_push_all.c	54	5	internal check: a ghost of this loop's `CERASTES_KEEPS`
+154	invariant.not.preserved	internal	b2_push_all.c	54	5	internal check: a ghost of this loop's `CERASTES_KEEPS`
+155	termination.failed	termination	b2_push_all.c	53	5	the measure of this loop may not decrease, or may not be bounded below by zero
+158	assert.failed	permission	b2_push_all.c	56	32	unfolds `nodes(n)`, which this function does not hold
+159	unfold.failed	internal	b2_push_all.c	56	32	internal check: Viper's own unfold of `nodes(n)`
+160	assert.failed	null-dereference	b2_push_all.c	57	28	dereferences `n`, which may be null
+161	assert.failed	permission	b2_push_all.c	57	28	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+162	assert.failed	uninitialized	b2_push_all.c	57	28	`n->next` may be read here before it is given a value
+164	assert.failed	lifetime	b2_push_all.c	57	28	uses `n->next` after the object it points to may have ended
+166	assert.failed	lifetime	b2_push_all.c	58	11	uses `next` after the object it points to may have ended
+168	assert.failed	permission	b2_push_all.c	59	37	unfolds `nodes(next)`, which this function does not hold
+169	unfold.failed	internal	b2_push_all.c	59	37	internal check: Viper's own unfold of `nodes(next)`
+170	assert.failed	overflow	b2_push_all.c	60	9	signed `int` subtraction may overflow	b2_push_all.c:54:in the `CERASTES_KEEPS` of this loop
+174	assert.failed	leak	b2_push_all.c	60	9	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: a kept walk passes one node an iteration, and that node must still point to the next	b2_push_all.c:52:this is the loop invariant
+175	package.failed	invariant-preserved	b2_push_all.c	60	9	the fact of this loop's `CERASTES_KEEPS` may not hold when an iteration ends	b2_push_all.c:54:this is the loop's `CERASTES_KEEPS`
+176	unfold.failed	internal	b2_push_all.c	60	9	internal check: Viper's own unfold of the list the walk has left
+177	fold.failed[assertion.false]	fold	b2_push_all.c	60	9	an iteration may leave a node behind for which `nodes_count(n->next) < 2147483647` may not hold: the condition of `CERASTES_KEEPS` must imply it	b2_push_all.c:54:this is the loop's `CERASTES_KEEPS`
+177	fold.failed[insufficient.permission]	leak	b2_push_all.c	60	9	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed	b2_push_all.c:52:this is the loop invariant
+178	fold.failed	internal	b2_push_all.c	60	9	internal check: Viper's own fold of the list from the node the walk passed
+179	apply.failed	invariant-preserved	b2_push_all.c	60	9	the condition of this loop's `CERASTES_KEEPS` may not hold for the list one node back	b2_push_all.c:54:this is the loop's `CERASTES_KEEPS`
+183	package.failed	invariant-preserved	b2_push_all.c	60	9	the fact of this loop's `CERASTES_KEEPS` may not hold when an iteration ends	b2_push_all.c:54:this is the loop's `CERASTES_KEEPS`
+184	apply.failed	invariant-preserved	b2_push_all.c	60	9	the condition of this loop's `CERASTES_KEEPS` may not hold for the list one node back	b2_push_all.c:54:this is the loop's `CERASTES_KEEPS`
+193	assert.failed	lifetime	b2_push_all.c	62	11	uses `next` after the object it points to may have ended
+195	assert.failed	overflow	b2_push_all.c	63	8	signed `int` addition may overflow
+197	assert.failed	permission	b2_push_all.c	64	5	this loop's invariant needs `nodes(n)`, which the function does not hold when an iteration ends	b2_push_all.c:52:this is the loop invariant
+198	assert.failed	permission	b2_push_all.c	64	5	this loop's invariant needs `nodes(n)`, but this function does not hold the whole liveness cell of its allocation when an iteration ends	b2_push_all.c:52:this is the loop invariant
+199	assert.failed	permission	b2_push_all.c	52	85	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+200	assert.failed	permission	b2_push_all.c	52	107	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+201	assert.failed	permission	b2_push_all.c	53	35	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+202	assert.failed	overflow	b2_push_all.c	54	46	signed `int` subtraction may overflow
+206	assert.failed	leak	b2_push_all.c	64	5	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: a kept walk passes one node an iteration, and that node must still point to the next	b2_push_all.c:52:this is the loop invariant
+207	package.failed	invariant-preserved	b2_push_all.c	54	5	the fact of this loop's `CERASTES_KEEPS` may not hold when an iteration ends
+208	unfold.failed	internal	b2_push_all.c	64	5	internal check: Viper's own unfold of the list the walk has left
+209	fold.failed[assertion.false]	fold	b2_push_all.c	54	5	an iteration may leave a node behind for which `nodes_count(n->next) < 2147483647` may not hold: the condition of `CERASTES_KEEPS` must imply it
+209	fold.failed[insufficient.permission]	leak	b2_push_all.c	64	5	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed	b2_push_all.c:52:this is the loop invariant
+210	fold.failed	internal	b2_push_all.c	64	5	internal check: Viper's own fold of the list from the node the walk passed
+211	apply.failed	invariant-preserved	b2_push_all.c	54	5	the condition of this loop's `CERASTES_KEEPS` may not hold for the list one node back
+215	package.failed	invariant-preserved	b2_push_all.c	54	5	the fact of this loop's `CERASTES_KEEPS` may not hold when an iteration ends
+216	apply.failed	invariant-preserved	b2_push_all.c	54	5	the condition of this loop's `CERASTES_KEEPS` may not hold for the list one node back
+222	assert.failed	leak	b2_push_all.c	64	5	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+223	assert.failed	leak	b2_push_all.c	64	5	an iteration of this loop may end while it still holds a second `nodes` over the pointer that the loop's invariant carries once (an instance of a null pointer too: unfold it)
+224	assert.failed	leak	b2_push_all.c	64	5	an iteration of this loop may end while it still holds a `nodes` that the loop does not carry to the next iteration (an instance of a null pointer too: unfold it)
+225	assert.failed	leak	b2_push_all.c	64	5	an iteration of this loop may end while it still holds a `stack`, which owns an allocation that the loop does not carry to the next iteration
+226	assert.failed	leak	b2_push_all.c	64	5	an iteration of this loop may end while it still holds the part of a list a walk has passed, which the loop does not carry to the next iteration
+227	assert.failed	leak	b2_push_all.c	64	5	an iteration of this loop may end while it still holds the part of a list a walk has passed, which the loop does not carry to the next iteration
+231	assert.failed	null-dereference	b2_push_all.c	65	13	dereferences `n`, which may be null
+232	assert.failed	null-dereference	b2_push_all.c	65	16	dereferences `s`, which may be null
+233	assert.failed	permission	b2_push_all.c	65	16	reads `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+234	assert.failed	uninitialized	b2_push_all.c	65	16	`s->head` may be read here before it is given a value
+236	assert.failed	lifetime	b2_push_all.c	65	16	uses `s->head` after the object it points to may have ended
+238	assert.failed	permission	b2_push_all.c	65	13	writes `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+241	assert.failed	internal	b2_push_all.c	66	28	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+242	assert.failed	permission	b2_push_all.c	66	28	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+243	assert.failed	permission	b2_push_all.c	66	28	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+244	assert.failed	internal	b2_push_all.c	66	28	the liveness cell of a block is at slot -2
+245	assert.failed	internal	b2_push_all.c	66	28	the lengths of a block
+246	assert.failed	permission	b2_push_all.c	66	28	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+247	assert.failed	uninitialized	b2_push_all.c	66	28	folds `nodes(n)`, which needs `n->next` to have a value; it may not have one here
+248	assert.failed	internal	b2_push_all.c	66	28	the range of the value under its flag
+249	assert.failed	permission	b2_push_all.c	66	28	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+250	assert.failed	uninitialized	b2_push_all.c	66	28	folds `nodes(n)`, which needs `n->value` to have a value; it may not have one here
+251	assert.failed	internal	b2_push_all.c	66	28	the range of the value under its flag
+252	assert.failed	permission	b2_push_all.c	66	28	folds `nodes(n)` without holding `nodes(n->next)`
+253	assert.failed	permission	b2_push_all.c	66	28	folds `nodes(n)`, which needs `nodes(n->next)`, but this function does not hold the whole liveness cell of its allocation
+254	assert.failed	fold	b2_push_all.c	66	28	folds `nodes(n)` while `nodes_count(n->next) < 2147483647` may not hold	b2_push_all.c:26:this is a value clause of `nodes`
+255	fold.failed	internal	b2_push_all.c	66	28	internal check: Viper's own fold of `nodes(n)`
+257	assert.failed	permission	b2_push_all.c	66	28	cannot put the list back together after the loop at line 55: this function does not hold the whole liveness cell of the allocation the walk stopped at
+258	assert.failed	fold	b2_push_all.c	66	28	the list this loop keeps (line 55) cannot be given back here: the first condition of its `CERASTES_KEEPS` may not hold	b2_push_all.c:54:this is the loop's `CERASTES_KEEPS`
+259	fold.failed	internal	b2_push_all.c	66	28	internal check: Viper's own fold of the list the walk has left
+260	apply.failed	internal	b2_push_all.c	66	28	internal check: Viper's own apply of the kept part
+261	unfold.failed	internal	b2_push_all.c	66	28	internal check: Viper's own unfold of the whole list
+263	assert.failed	null-dereference	b2_push_all.c	67	13	dereferences `s`, which may be null
+264	assert.failed	lifetime	b2_push_all.c	67	15	uses `head0` after the object it points to may have ended
+266	assert.failed	permission	b2_push_all.c	67	13	writes `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+270	assert.failed	permission	b2_push_all.c	69	30	unfolds `nodes(n)`, which this function does not hold
+271	unfold.failed	internal	b2_push_all.c	69	30	internal check: Viper's own unfold of `nodes(n)`
+273	assert.failed	permission	b2_push_all.c	71	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+274	assert.failed	internal	b2_push_all.c	71	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+275	assert.failed	permission	b2_push_all.c	71	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+276	assert.failed	permission	b2_push_all.c	71	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+277	assert.failed	internal	b2_push_all.c	71	26	the liveness cell of a block is at slot -2
+278	assert.failed	internal	b2_push_all.c	71	26	the lengths of a block
+279	assert.failed	permission	b2_push_all.c	71	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+280	assert.failed	uninitialized	b2_push_all.c	71	26	folds `stack(s)`, which needs `s->head` to have a value; it may not have one here
+281	assert.failed	internal	b2_push_all.c	71	26	the range of the value under its flag
+282	assert.failed	permission	b2_push_all.c	71	26	folds `stack(s)` without holding `nodes(s->head)`
+283	assert.failed	permission	b2_push_all.c	71	26	folds `stack(s)`, which needs `nodes(s->head)`, but this function does not hold the whole liveness cell of its allocation
+284	fold.failed	internal	b2_push_all.c	71	26	internal check: Viper's own fold of `stack(s)`
+285	assert.failed	permission	b2_push_all.c	72	1	promises `stack(s)` on return, but this function does not hold it	b2_push_all.c:43:this is the postcondition
+286	assert.failed	permission	b2_push_all.c	72	1	promises `stack(s)` on return, but the pointer may be null	b2_push_all.c:43:this is the postcondition
+287	assert.failed	permission	b2_push_all.c	72	1	promises `stack(s)` on return, but this function does not hold the whole liveness cell of its allocation	b2_push_all.c:43:this is the postcondition
+288	assert.failed	permission	b2_push_all.c	72	1	the `ensures` of `stack_push_all` calls `stack_count(s)` without holding `stack(s)`	b2_push_all.c:43:this is the postcondition
+289	assert.failed	postcondition	b2_push_all.c	72	1	the postcondition of `stack_push_all` may not hold	b2_push_all.c:43:this is the postcondition
+291	assert.failed	leak	b2_push_all.c	72	1	`stack_push_all` may return while it still owns an allocation that its `ensures` does not hand back
+292	assert.failed	leak	b2_push_all.c	72	1	`stack_push_all` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+293	assert.failed	leak	b2_push_all.c	72	1	`stack_push_all` may return while it still holds a `stack`, which owns an allocation that its `ensures` does not hand back
+294	assert.failed	leak	b2_push_all.c	64	5	`stack_push_all` may return while it still owns the list `n` that this loop walks, which it has not put back
+295	assert.failed	leak	b2_push_all.c	72	1	`stack_push_all` may return while it still holds the part of a list a walk has passed, which it has not put back
+296	assert.failed	leak	b2_push_all.c	72	1	`stack_push_all` may return while it still holds the part of a list a walk has passed, which it has not put back
+302	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+303	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+313	not.wellformed	internal	b2_push_all.c	16	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+314	not.wellformed	internal	b2_push_all.c	16	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+315	not.wellformed	internal	b2_push_all.c	16	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+316	not.wellformed	internal	b2_push_all.c	16	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+317	not.wellformed	internal	b2_push_all.c	16	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+318	not.wellformed	internal	b2_push_all.c	16	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+321	assert.failed	null-dereference	b2_push_all.c	21	70	reads `n->next` under `nodes(n)`, which holds no object when `n` is null
+322	assert.failed	overflow	b2_push_all.c	21	57	signed `int` addition may overflow
+332	not.wellformed	internal	b2_push_all.c	34	19	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+333	not.wellformed	internal	b2_push_all.c	34	19	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+334	not.wellformed	internal	b2_push_all.c	34	19	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+335	not.wellformed	internal	b2_push_all.c	34	19	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+336	not.wellformed	internal	b2_push_all.c	34	19	internal check: well-formedness of the contract of `stack_count (well-formedness)`
+350	not.wellformed	internal	b2_push_all.c	41	6	internal check: well-formedness of the contract of `stack_push_all (well-formedness)`
+351	not.wellformed	internal	b2_push_all.c	41	6	internal check: well-formedness of the contract of `stack_push_all (well-formedness)`
+352	not.wellformed	internal	b2_push_all.c	41	6	internal check: well-formedness of the contract of `stack_push_all (well-formedness)`
+353	not.wellformed	internal	b2_push_all.c	41	6	internal check: well-formedness of the contract of `stack_push_all (well-formedness)`
+354	not.wellformed	internal	b2_push_all.c	41	6	internal check: well-formedness of the contract of `stack_push_all (well-formedness)`
+357	assert.failed	permission	b2_push_all.c	42	73	the contract of `stack_push_all` calls `stack_count(s)` without holding `stack(s)`
+358	assert.failed	permission	b2_push_all.c	42	101	the contract of `stack_push_all` calls `stack_count(other)` without holding `stack(other)`
+359	assert.failed	overflow	b2_push_all.c	42	77	signed `long long` addition may overflow
+360	assert.failed	permission	b2_push_all.c	43	56	the contract of `stack_push_all` calls `stack_count(s)` without holding `stack(s)`
+361	assert.failed	permission	b2_push_all.c	43	104	the contract of `stack_push_all` calls `stack_count(other)` without holding `stack(other)`
+362	assert.failed	permission	b2_push_all.c	43	156	the contract of `stack_push_all` calls `stack_count(s)` without holding `stack(s)`
+363	assert.failed	overflow	b2_push_all.c	43	113	signed `long long` addition may overflow
+368	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`
