@@ -655,7 +655,7 @@ class WalkTests(unittest.TestCase):
 
     def test_the_walk_classes_are_classes_of_the_tool_and_generate_runs_them_without_target_rows(self):
         self.assertTrue(set(vm.WALK_CLASSES) <= set(vm.CLASSES))
-        self.assertEqual({m.cls for m in vm.generate(self.lines, [])}, set(vm.WALK_CLASSES))
+        self.assertEqual({m.cls for m in vm.generate(self.lines, [])}, set(vm.WALK_CLASSES))  # WALK holds no freeze
         self.assertNotIn("walk-linkrow-dropped", {m.cls for m in vm.generate(self.lines, [], positive=True)})
 
     def test_a_verified_case_keeps_a_mutant_that_verifies_as_its_survivor(self):
@@ -679,13 +679,119 @@ class WalkTests(unittest.TestCase):
             self.assertEqual(vm.row_targets(case, frozenset(vm.CLASSES), "all"), ([], None))
             self.assertEqual(vm.load_case(test, vpr, frozenset({"assert-dropped"})), "expect: verified")
             kept.write_text(SMALL)
-            self.assertEqual(vm.load_case(test, vpr), "expect: verified, and its Viper holds no kept walk")
+            self.assertEqual(vm.load_case(test, vpr), "expect: verified, and its Viper holds no kept walk and no freeze")
 
     def test_the_summary_names_every_surviving_walk_mutant(self):
         rs = [vm.Result("a.c", "c23", "walk-giveback-dropped", 7, "line 7: x", "same", 1.0, 1.0),
               vm.Result("b.c", "c23", "walk-giveback-dropped", 9, "line 9: y", "new", 1.0, 1.0)]
         text = vm.summarize(rs)
         self.assertIn("walk survivor: a.c (c23) walk-giveback-dropped, line 7: x", text)
+        self.assertNotIn("b.c", text)
+
+
+# a method with the freezes of record 0078 item 2: a structure's scalar leaf stored through a temporary (line 4), an array member frozen through
+# `fz__0` (line 8), a scalar local (line 12), the three exit rows, and decoys: the method `fz_arr_int` itself, a one-sided `exhale` at the half, a
+# loan's `assert` at the half on a place that no freeze names
+FREEZE = """method fz_arr_int(r: Ref, n: Int)
+{
+  t__2 := loc(member(v_q__2, 0), 0)
+  t__2.v_int := 3
+  t__2.d_int := true
+  fz__0 := loc(member(v_q__2, 1), 0)
+  exhale acc(loc(member(v_q__2, 0), 0).v_int, write / 2) && acc(loc(member(v_q__2, 0), 0).d_int, write / 2)
+  fz_arr_int(fz__0, 2)
+  t__4 := loc(member(v_q__2, 1), 1)
+  t__4.v_int := 6
+  v_k__1.v_int := 5
+  exhale acc(v_k__1.v_int, write / 2) && acc(v_k__1.d_int, write / 2)
+  exhale acc(v_j.v_int, write / 2)
+  assert !(((perm(v_k__1.v_int) != (write / 2)) || (perm(v_k__1.d_int) != (write / 2))) || (perm(lvloc(block_of(v_k__1)).lv) != write))
+  assert perm(loc(block_of(t__13), 0).v_int) == (write / 2)
+  assert !((perm(loc(member(v_q__2, 0), 0).v_int) != (write / 2)) || (perm(loc(member(v_q__2, 0), 0).d_int) != (write / 2)))
+  assert !((perm(v_j.v_int) != (write / 2)) || (perm(v_j.d_int) != (write / 2)))
+}
+"""
+
+
+class FreezeTests(unittest.TestCase):
+    def setUp(self):
+        self.lines = FREEZE.split("\n")
+
+    def test_the_freezes_and_exit_rows_are_identified_and_nothing_else(self):
+        shapes = vm.freeze_shapes(self.lines)
+        # line 7 is the structure leaf (no store of its own resolves to it here: the store at line 4 goes through `t__2`, whose place is the same),
+        # line 8 the array call, line 12 the scalar; the one-sided `exhale` (13) and the unfrozen `v_j` (17) are neither
+        self.assertEqual([(f.line, f.store) for f in shapes.freezes], [(7, 4), (8, None), (12, 11)])
+        self.assertEqual(shapes.exits, [14, 15, 16])
+
+    def test_an_exit_row_behind_a_jump_has_no_mutant_and_one_behind_a_label_or_a_block_does(self):
+        lines = list(self.lines)
+        lines.insert(13, "  goto l_end")
+        self.assertEqual(vm.freeze_shapes(lines).exits, [])  # the three rows stand behind the jump
+        lines.insert(14, "  label l_again")
+        self.assertEqual(vm.freeze_shapes(lines).exits, [16, 17, 18])
+        lines[14] = "  }"
+        self.assertEqual(vm.freeze_shapes(lines).exits, [16, 17, 18])
+
+    def test_an_array_element_store_belongs_to_the_array_of_the_call(self):
+        lines = list(self.lines)
+        lines.insert(7, "  t__6 := loc(member(v_q__2, 1), 0)")
+        lines.insert(8, "  t__6.v_int := 4")
+        self.assertIn((10, 9), [(f.line, f.store) for f in vm.freeze_shapes(lines).freezes])
+        # the same call over a local array: its stores are below the array's own `block_of`
+        small = ["method m()", "{", "  t__0 := loc(block_of(v_a__0), offset_of(v_a__0) + 0)", "  t__0.v_int := 1", "  fz_arr_int(v_a__0, 1)",
+                 "  assert perm(loc(block_of(v_a__0), 0).v_int) == (write / 2)", "}"]
+        shapes = vm.freeze_shapes(small)
+        self.assertEqual([(f.line, f.store) for f in shapes.freezes], [(5, 4)])
+        self.assertEqual(shapes.exits, [6])
+
+    def test_each_class_mutates_each_freeze_or_exit_row(self):
+        muts = vm.generate(self.lines, [], frozenset(vm.FREEZE_CLASSES))
+        by = {c: [m for m in muts if m.cls == c] for c in vm.FREEZE_CLASSES}
+        self.assertEqual([m.line for m in by["freeze-dropped"]], [7, 8, 12])
+        self.assertEqual([m.line for m in by["freeze-doubled"]], [7, 8, 12])
+        self.assertEqual([m.line for m in by["freeze-moved"]], [7, 12])  # line 8's call has no element store in its method
+        self.assertEqual([m.line for m in by["freeze-exit-write"]], [14, 15, 16])
+        text, _ = vm.apply_mutant(self.lines, "", by["freeze-doubled"][2])
+        self.assertEqual(text.split("\n")[11], self.lines[11] + "; " + self.lines[11].strip())
+        text, _ = vm.apply_mutant(self.lines, "", by["freeze-dropped"][1])
+        self.assertNotIn("fz_arr_int(fz__0, 2)", text)
+        text, _ = vm.apply_mutant(self.lines, "", by["freeze-exit-write"][0])
+        self.assertNotIn("write / 2", text.split("\n")[13])
+        self.assertIn("!= write)", text.split("\n")[13])
+
+    def test_the_freeze_moves_in_front_of_the_store_and_the_map_moves_with_it(self):
+        mut = [m for m in vm.generate(self.lines, [], frozenset({"freeze-moved"})) if m.line == 12][0]
+        row = "\t".join(["11", "assignment.failed", "permission", "t.c", "3", "3", "m"])
+        text, map2 = vm.apply_mutant(self.lines, row, mut)
+        new = text.split("\n")
+        self.assertEqual(new[10].strip(), self.lines[11].strip())  # the freeze now stands where the store was
+        self.assertEqual(new[11].strip(), "v_k__1.v_int := 5")
+        self.assertEqual(map2.split("\t")[0], "12")
+        self.assertEqual(len(new), len(self.lines))
+
+    def test_the_classes_are_classes_of_the_tool_and_need_no_target_rows(self):
+        self.assertTrue(set(vm.FREEZE_CLASSES) <= set(vm.CLASSES))
+        self.assertEqual({m.cls for m in vm.generate(self.lines, [], positive=True)}, set(vm.FREEZE_CLASSES))
+        self.assertEqual(vm.generate(self.lines, [], frozenset({"assert-dropped"})), [])
+
+    def test_a_verified_test_with_a_freeze_is_a_case_for_the_freeze_classes(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as tmp:
+            test = Path(tmp) / "t.c"
+            test.write_text("// expect: verified\nint x;\n")
+            vpr = Path(tmp) / "vpr"
+            kept = vpr / f"{rt.rel(test)}.c23.vpr"
+            kept.parent.mkdir(parents=True, exist_ok=True)
+            kept.write_text(FREEZE)
+            Path(str(kept) + ".map").write_text("")
+            self.assertIsInstance(vm.load_case(test, vpr), vm.Case)
+            self.assertEqual(vm.load_case(test, vpr, frozenset(vm.WALK_CLASSES)), "expect: verified, and its Viper holds no kept walk and no freeze")
+
+    def test_the_summary_names_every_surviving_freeze_mutant(self):
+        rs = [vm.Result("a.c", "c23", "freeze-dropped", 7, "line 7: x", "same", 1.0, 1.0),
+              vm.Result("b.c", "c23", "freeze-dropped", 9, "line 9: y", "new", 1.0, 1.0)]
+        text = vm.summarize(rs)
+        self.assertIn("freeze survivor: a.c (c23) freeze-dropped, line 7: x", text)
         self.assertNotIn("b.c", text)
 
 

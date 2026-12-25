@@ -48,6 +48,18 @@ only, and a mutant that still verifies is their survivor):
 
 A walk (numbered N) for which no give-back or no step is identified is named on stderr.  `--summary` lists every surviving walk mutant.
 
+The four classes of a freeze (record 0078 item 2: a `const` local's cell gives half its permission up where its initialization ends; a lowering that
+drops, repeats or misplaces that row, or an exit that states another amount, is not seen by the map's check rows) are read the same way, from the text
+(`freeze_shapes`): a scalar leaf's freeze is `exhale acc(P.v_T, write / 2) && acc(P.d_T, write / 2)`, an array leaf's a call `fz_arr_<t>(x, n)` (no
+`exhale` line, so `exhale-dropped` cannot reach it), an exit row an `assert` of `== (write / 2)` or `!= (write / 2)` on a place frozen in the same
+method.  They run for `verified` cases too (a mutant that still verifies is their survivor):
+
+  freeze-dropped      the freeze (the `exhale`, or the `fz_arr_` call) removed
+  freeze-doubled      the freeze written twice on its line
+  freeze-moved        the last store into the frozen place before the freeze, and the rows after it, moved behind the freeze (no mutant where the
+                      method holds no such store: an array or a structure the front end fills otherwise)
+  freeze-exit-write   one exit row states `write` where it stated `write / 2` (no mutant for a row behind a `goto`, which no run reaches)
+
 By default (`--rows expected`) the rows mutated are the CHECK rows (an `assert`, `requires`, `ensures` or `invariant` line with a map entry whose category is not `internal`) that map to a C line the test
 expects an error at: the rows the twin is about.  `--rows all` mutates every check row (a row no must-fail test is about can only be a survivor).
 
@@ -104,8 +116,9 @@ import lint_mutate as lm  # noqa: E402  (the mutant record and `apply`: the gene
 import run_tests as rt  # noqa: E402  (the header reader and Silicon's output parser)
 
 WALK_CLASSES = ("walk-giveback-dropped", "walk-giveback-moved", "walk-step-dropped", "walk-linkrow-dropped", "walk-wc-dropped")
+FREEZE_CLASSES = ("freeze-dropped", "freeze-doubled", "freeze-moved", "freeze-exit-write")
 CLASSES = ("assert-dropped", "exhale-dropped", "clause-dropped", "conjunct-dropped", "bound-widened", "amount-raised", "guard-true", "measure-dropped",
-           *WALK_CLASSES)
+           *WALK_CLASSES, *FREEZE_CLASSES)
 # the raw outcomes that make a mutant a survivor: the one place the record's two readings differ
 SURVIVOR_KINDS = frozenset({"same"})
 # JVM options of the mutation runs: a run is dominated by the JVM's own JIT and collector threads (11 CPU-s against 3 with these, measured on one test
@@ -648,6 +661,101 @@ def unmutated_walks(lines: list[str], classes: frozenset[str]) -> list[str]:
     return out
 
 
+# ----------------------------------------------------------------------------------------------------------------------
+# a freeze's text (record 0078 item 2; lower.cpp's `freeze`): positive identification
+# ----------------------------------------------------------------------------------------------------------------------
+
+FREEZE_SCALAR_RE = re.compile(r"^\s*exhale acc\((?P<place>.+)\.v_(?P<type>\w+), write / 2\) && acc\((?P=place)\.d_(?P=type), write / 2\)$")
+FREEZE_ARRAY_RE = re.compile(r"^\s*fz_arr_\w+\((?P<array>\w+), \d+\)$")
+# the exit rows of a frozen local: a scalar leaf's (with or without the liveness conjunct) and an array leaf's
+EXIT_SCALAR_RE = re.compile(r"^\s*assert !\(+perm\((?P<place>.+?)\.v_\w+\) != \(write / 2\)\)")
+EXIT_ARRAY_RE = re.compile(r"^\s*assert perm\(loc\(block_of\((?P<array>[tv]_\w+)\), 0\)\.v_\w+\) == \(write / 2\)$")
+ASSIGNED_RE = re.compile(r"^\s*(?P<name>(?:t|fz)__\d+) := (?P<place>loc\(.*\))$")
+STORE_RE = re.compile(r"^\s*(?P<place>.+?)\.v_\w+ := ")
+
+
+@dataclasses.dataclass
+class Freeze:
+    line: int  # 1-based
+    store: int | None  # the last store into the frozen place before the freeze, in its method
+
+
+@dataclasses.dataclass
+class Freezes:
+    freezes: list[Freeze]
+    exits: list[int]  # 1-based lines of the exit rows at the half
+
+
+def behind_a_jump(code: list[str], i: int) -> bool:
+    """Whether the line at index `i` is dead: a `goto` stands before it with no `label` and no brace between (the block's end behind a `return`, say)."""
+    for k in range(i - 1, -1, -1):
+        text = code[k].strip()
+        if text.startswith("goto "):
+            return True
+        if text.startswith(("label ", "if ", "while ")) or text.startswith(("{", "}")):
+            return False
+    return False
+
+
+def freeze_shapes(lines: list[str]) -> Freezes:
+    """The freezes of a text and the exit rows of the frozen places, method by method.  A temporary (`t__N`, `fz__N`) is read as the place last
+    assigned to it; an array's elements are the places below the array's `block_of`, or below the base of the temporary's own `loc`."""
+    out = Freezes([], [])
+    code = [code_of(x) for x in lines]
+    for a, b in method_spans(code):
+        names: dict[str, str] = {}
+        stores: list[tuple[int, str]] = []  # (line, resolved place)
+        places: set[str] = set()
+        arrays: set[str] = set()
+
+        def resolve(place: str) -> str:
+            return names.get(place, place)
+
+        for n in range(a, b + 1):
+            line = code[n - 1]
+            if m := ASSIGNED_RE.match(line):
+                names[m.group("name")] = m.group("place")
+            if m := STORE_RE.match(line):
+                stores.append((n, resolve(m.group("place"))))
+            if m := FREEZE_SCALAR_RE.match(line):
+                place = m.group("place")
+                places.add(place)
+                out.freezes.append(Freeze(n, next((s for s, at in reversed(stores) if at == place), None)))
+            elif m := FREEZE_ARRAY_RE.match(line):
+                array = m.group("array")
+                arrays.add(array)
+                base = names.get(array)
+                prefix = base.rsplit(", ", 1)[0] + ", " if base else f"loc(block_of({array}), "
+                out.freezes.append(Freeze(n, next((s for s, at in reversed(stores) if at.startswith(prefix)), None)))
+        for n in range(a, b + 1):
+            line = code[n - 1]
+            if behind_a_jump(code, n - 1):
+                continue  # no run reaches it: the mutant would be the same program
+            if (m := EXIT_SCALAR_RE.match(line)) and m.group("place") in places:
+                out.exits.append(n)
+            elif (m := EXIT_ARRAY_RE.match(line)) and arrays and (m.group("array") in arrays or m.group("array").startswith("t__")):
+                out.exits.append(n)
+    return out
+
+
+def freeze_mutants(lines: list[str], classes: frozenset[str]) -> list[lm.Mutant]:
+    shapes = freeze_shapes(lines)
+    out: list[lm.Mutant] = []
+    for f in shapes.freezes:
+        n = f.line
+        if "freeze-dropped" in classes:
+            out.append(lm.Mutant("freeze-dropped", n, f"line {n}: the freeze dropped", drops={n}))
+        if "freeze-doubled" in classes:
+            out.append(lm.Mutant("freeze-doubled", n, f"line {n}: the freeze twice", edits={n: f"{code_of(lines[n - 1])}; {code_of(lines[n - 1]).strip()}"}))
+        if "freeze-moved" in classes and f.store is not None:
+            out.append(MoveMutant("freeze-moved", n, f"line {n}: the freeze in front of the store at line {f.store}", move=(f.store, n - 1, n)))
+    if "freeze-exit-write" in classes:
+        for n in shapes.exits:
+            out.append(lm.Mutant("freeze-exit-write", n, f"line {n}: the exit row states `write`",
+                                 edits={n: lines[n - 1].replace("(write / 2)", "write")}))
+    return out
+
+
 def apply_mutant(lines: list[str], map_text: str, mut: lm.Mutant) -> tuple[str, str]:
     """`lm.apply`, and for a `MoveMutant` the block and the map entries of its lines moved together."""
     if not isinstance(mut, MoveMutant):
@@ -692,7 +800,7 @@ def generate(lines: list[str], targets: list[int], classes: frozenset[str] = fro
         for cls, desc, new in body_variants(body, ind, kw):
             if cls in classes and new != lines[n - 1]:
                 out.append(lm.Mutant(cls, n, f"line {n}: {desc}", edits={n: new}))
-    return out + walk_mutants(lines, classes, positive)
+    return out + walk_mutants(lines, classes, positive) + freeze_mutants(lines, classes)
 
 
 def sample(muts: list[lm.Mutant], per_class: int, rng: random.Random) -> list[lm.Mutant]:
@@ -838,11 +946,11 @@ class Case:
 
 def load_case(test: Path, vpr_dir: Path, classes: frozenset[str] = frozenset(CLASSES)) -> Case | str:
     """The case of one test (or why there is none: a skipped test is named, never silently dropped).  A `verified` test is a case only for the
-    walk classes and only where a kept Viper of it holds a walk."""
+    walk and freeze classes and only where a kept Viper of it holds a walk or a freeze of an asked class."""
     exp = rt.read_header(test)
     if isinstance(exp, rt.HeaderError):
         return f"header error: {exp}"
-    positive = exp.kind == "verified" and bool(classes & set(WALK_CLASSES))
+    positive = exp.kind == "verified" and bool(classes & set(WALK_CLASSES + FREEZE_CLASSES))
     if exp.kind != "error" and not positive:
         return f"expect: {exp.kind}"
     rel = rt.rel(test)
@@ -851,8 +959,9 @@ def load_case(test: Path, vpr_dir: Path, classes: frozenset[str] = frozenset(CLA
         if base.is_file() and Path(str(base) + ".map").is_file():
             text = base.read_text()
             map_text = Path(str(base) + ".map").read_text()
-            if positive and not walk_shapes(text.split("\n")).walks:
-                return "expect: verified, and its Viper holds no kept walk"
+            if positive and not (classes & set(WALK_CLASSES) and walk_shapes(text.split("\n")).walks
+                                 or classes & set(FREEZE_CLASSES) and freeze_shapes(text.split("\n")).freezes):
+                return "expect: verified, and its Viper holds no kept walk and no freeze"
             return Case(rel, mode, text.split("\n"), map_text, parse_map(map_text), set() if positive else expected_mapped(exp, rel))
     return "no kept Viper for any mode"
 
@@ -942,6 +1051,7 @@ def summarize(results: list[Result]) -> str:
                      f"{sum(r.verdict == 'invalid' for r in cs)} | {sum(r.cpu for r in cs) / len(cs):.2f} |")
     # a walk mutant is judged test by test (a give-back that one test notices may survive in another), so every survivor is named
     lines += [f"walk survivor: {r.test} ({r.mode}) {r.cls}, {r.desc}" for r in rows if r.cls in WALK_CLASSES and r.verdict == "survivor"]
+    lines += [f"freeze survivor: {r.test} ({r.mode}) {r.cls}, {r.desc}" for r in rows if r.cls in FREEZE_CLASSES and r.verdict == "survivor"]
     return "\n".join(lines)
 
 
