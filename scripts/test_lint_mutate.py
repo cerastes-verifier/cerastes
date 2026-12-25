@@ -2801,6 +2801,37 @@ class ChainClassTests(unittest.TestCase):
             self.assertEqual(lm.generate(f.read_text().split("\n"), lm.CHAIN_CLASSES, "trusted", None), [], f.name)
 
 
+class RoCastClassTests(unittest.TestCase):
+    """The classes of RO5's one admitted store (record 0078 item 3), over `testdata/ro_cast/`: each class generates its mutants and the lint refuses every one by RO5."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "ro_cast"
+
+    def test_every_class_generates_and_ro5_refuses_every_mutant(self):
+        import lint_viper as lv
+        seen = collections.Counter()
+        for name in ("temporary", "local", "frozen"):
+            lines = (self.DATA / f"{name}.vpr").read_text(encoding="utf-8").split("\n")
+            map_text = (self.DATA / f"{name}.vpr.map").read_text(encoding="utf-8")
+            self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "F"), [], name)
+            self.assertEqual(lm.generate(lines, lm.RO_CAST_CLASSES, "trusted", map_text), [])
+            for m in lm.generate(lines, lm.RO_CAST_CLASSES, "contracts", map_text):
+                seen[m.cls] += 1
+                text, mapped = lm.apply(lines, map_text, m)
+                problems = lv.lint_vpr(text, mapped, "F")
+                why = ("through a local tied to one",) if m.cls == "ro-cast-given" else ("a store through a read-only block's address", "not a local")
+                self.assertTrue(any(w in p for p in problems for w in why), (name, m.cls, m.desc, problems[:3]))
+        self.assertEqual(set(seen), lm.RO_CAST_CLASSES)
+        self.assertEqual(seen["ro-cast-row-weakened"], 15)
+        self.assertEqual(seen["ro-cast-row-dropped"], 3)
+        self.assertEqual(seen["ro-cast-given"], 9)
+        self.assertEqual(seen["ro-cast-two-statements"], 9)
+        self.assertEqual(seen["ro-cast-freeze-between"], 1)
+
+    def test_the_classes_are_ten_and_stand_apart(self):
+        self.assertEqual(len(lm.RO_CAST_CLASSES), 10)
+        self.assertFalse(lm.RO_CAST_CLASSES & (lm.RO_CLASSES | lm.FREEZE_CLASSES | lm.LEND_CLASSES | lm.CH_CLASSES))
+
+
 class TestFreezeClasses(unittest.TestCase):
     """The classes of record 0078's frozen `const` locals, over `testdata/freezes/` (a scalar and an array; a `const` parameter copy and structure with loops and `return`s; a `const` array declared directly in a `switch` body; and the self-test's emitted `cof_*` text): each class generates mutants,
     and the lint refuses every one of them."""

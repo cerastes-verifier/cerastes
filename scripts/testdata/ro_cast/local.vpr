@@ -1,0 +1,243 @@
+// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
+
+// the memory model (decision 0032 item 5, decision 0028 item 2): one value field and one flag field per cell type, the liveness cell
+field v_schar: Int
+field d_schar: Bool
+field lv: Bool
+
+// cerastes:domain-ok 0028
+domain Block {
+  function loc(b: Block, i: Int): Ref
+  function len(b: Block): Int
+  function block_of(r: Ref): Block
+  function offset_of(r: Ref): Int
+  function member(r: Ref, k: Int): Block
+  function parent_of(b: Block): Ref
+  function index_of(b: Block): Int
+  function lvloc(b: Block): Ref
+  unique function GB_K__0(): Block
+  // cerastes:axiom-ok 0033
+  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
+  // cerastes:axiom-ok 0034
+  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
+  // cerastes:axiom-ok 0035
+  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
+  // cerastes:axiom-ok 0036
+  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
+}
+function str_fz_schar(B: Block, i: Int, hi: Int): Int
+  requires (0 <= i) && (i < hi) && (hi <= len(B))
+  requires forall k: Int :: { loc(B, k) } ((i <= k) && (k < hi)) ==> acc(loc(B, k).v_schar, wildcard)
+  requires exists k: Int :: { loc(B, k) } (i <= k) && (k < hi) && (loc(B, k).v_schar == 0)
+  ensures (i <= result) && (result < hi)
+  ensures loc(B, result).v_schar == 0
+  ensures forall k: Int :: { loc(B, k) } ((i <= k) && (k < result)) ==> (loc(B, k).v_schar != 0)
+  decreases hi - i
+{
+  (loc(B, i).v_schar == 0) ? i : str_fz_schar(B, i + 1, hi)
+}
+
+// cerastes:trusted-contract program start: every global and static local holds its initial value with full permission, and its liveness cell (decision 0041 item 4); the pure facts first (a read-only block holds its values at write / 2: record 0075 item 11)
+method program_start()
+  // cerastes:read-only-global GB_K__0
+  ensures (len(GB_K__0()) == 4) && (lvloc(GB_K__0()) == loc(GB_K__0(), (-2)))
+  ensures forall k: Int :: { loc(GB_K__0(), k) } ((0 <= k) && (k < 4)) ==> acc(loc(GB_K__0(), k).v_schar, write / 2)
+  ensures forall k: Int :: { loc(GB_K__0(), k) } ((0 <= k) && (k < 4)) ==> acc(loc(GB_K__0(), k).d_schar, write / 2)
+  ensures forall k: Int :: { loc(GB_K__0(), k) } ((0 <= k) && (k < 4)) ==> loc(GB_K__0(), k).d_schar
+  ensures loc(GB_K__0(), 0).v_schar == 97
+  ensures loc(GB_K__0(), 1).v_schar == 98
+  ensures loc(GB_K__0(), 2).v_schar == 99
+  ensures loc(GB_K__0(), 3).v_schar == 0
+  ensures acc(lvloc(GB_K__0()).lv, write / 2)
+  decreases _
+
+// C/C++ function `find`
+method f_find__0(p_s__0: Ref, p_c__1: Int, sl_s__0: Int, amt_0: Perm) returns (res: Ref)
+  requires (len(GB_K__0()) == 4) && (lvloc(GB_K__0()) == loc(GB_K__0(), (-2)))
+  requires ((-128) <= p_c__1) && (p_c__1 <= 127)
+  requires (0 <= sl_s__0) && ((sl_s__0 + 1) <= 18446744073709551615)
+  requires (none < amt_0) && (amt_0 < write)
+  requires (p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))
+  requires p_s__0 != null
+  requires (p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))
+  requires 0 <= (sl_s__0 + 1)
+  requires (offset_of(p_s__0) + (sl_s__0 + 1)) <= len(block_of(p_s__0))
+  requires forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> acc(loc(block_of(p_s__0), k).v_schar, amt_0)
+  requires forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> acc(loc(block_of(p_s__0), k).d_schar, amt_0)
+  requires forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> loc(block_of(p_s__0), k).d_schar
+  requires forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> (((-128) <= loc(block_of(p_s__0), k).v_schar) && (loc(block_of(p_s__0), k).v_schar <= 127))
+  requires acc(lvloc(block_of(p_s__0)).lv, amt_0)
+  requires loc(block_of(p_s__0), offset_of(p_s__0) + sl_s__0).v_schar == 0
+  requires forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + sl_s__0))) ==> (loc(block_of(p_s__0), k).v_schar != 0)
+  ensures (res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))
+  ensures p_s__0 != null
+  ensures (p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))
+  ensures 0 <= (sl_s__0 + 1)
+  ensures (offset_of(p_s__0) + (sl_s__0 + 1)) <= len(block_of(p_s__0))
+  ensures forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> acc(loc(block_of(p_s__0), k).v_schar, amt_0)
+  ensures forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> acc(loc(block_of(p_s__0), k).d_schar, amt_0)
+  ensures forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> loc(block_of(p_s__0), k).d_schar
+  ensures forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> (((-128) <= loc(block_of(p_s__0), k).v_schar) && (loc(block_of(p_s__0), k).v_schar <= 127))
+  ensures acc(lvloc(block_of(p_s__0)).lv, amt_0)
+  ensures (((((res == null) ? 1 : 0) != 0) || (((((((((p_s__0 != null) && (res != null)) && (block_of(p_s__0) == block_of(res))) && (offset_of(p_s__0) <= offset_of(res))) ? 1 : 0) != 0) && ((((((res != null) && (loc(block_of(p_s__0), offset_of(p_s__0) + sl_s__0) != null)) && (block_of(res) == block_of(loc(block_of(p_s__0), offset_of(p_s__0) + sl_s__0)))) && (offset_of(res) <= offset_of(loc(block_of(p_s__0), offset_of(p_s__0) + sl_s__0)))) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0
+  decreases
+{
+  var v_s__0: Ref
+  var v_c__1: Int
+  var v_i__2: Int
+  var ga_K__0: Ref
+  var kl_p_s__0__0: Perm
+  ga_K__0 := loc(GB_K__0(), 0)
+  v_s__0 := p_s__0
+  v_c__1 := p_c__1
+  v_i__2 := 0
+  kl_p_s__0__0 := perm(lvloc(block_of(p_s__0)).lv)
+  assert forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> acc(loc(block_of(p_s__0), k).v_schar, amt_0)
+  assert forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> acc(loc(block_of(p_s__0), k).d_schar, amt_0)
+  label lh_0
+  while (true)
+    invariant (0 <= v_i__2) && (v_i__2 <= 18446744073709551615)
+    invariant (p_s__0 != null) ==> acc(lvloc(block_of(p_s__0)).lv, kl_p_s__0__0)
+    invariant forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> acc(loc(block_of(p_s__0), k).v_schar, amt_0)
+    invariant forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> acc(loc(block_of(p_s__0), k).d_schar, amt_0)
+    invariant forall k: Int :: { loc(block_of(p_s__0), k) } (((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) && old[lh_0](loc(block_of(p_s__0), k).d_schar)) ==> loc(block_of(p_s__0), k).d_schar
+    invariant forall k: Int :: { loc(block_of(p_s__0), k) } (((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) && loc(block_of(p_s__0), k).d_schar) ==> (((-128) <= loc(block_of(p_s__0), k).v_schar) && (loc(block_of(p_s__0), k).v_schar <= 127))
+    invariant forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> (loc(block_of(p_s__0), k).v_schar == old[lh_0](loc(block_of(p_s__0), k).v_schar))
+    invariant ((v_i__2 <= sl_s__0) ? 1 : 0) != 0
+    invariant (((v_i__2 <= sl_s__0) ? 1 : 0) != 0) ==> (!(((sl_s__0 - v_i__2) < 0) || (18446744073709551615 < (sl_s__0 - v_i__2))))
+    decreases sl_s__0 - v_i__2
+  {
+    assert v_s__0 != null
+    assert (v_s__0 != null) ==> ((perm(lvloc(block_of(v_s__0)).lv) > none) || (lvloc(block_of(v_s__0)) == lvloc(GB_K__0())))
+    assert !(((offset_of(v_s__0) + v_i__2) < 0) || (len(block_of(v_s__0)) <= (offset_of(v_s__0) + v_i__2)))
+    assert perm(loc(block_of(v_s__0), offset_of(v_s__0) + v_i__2).v_schar) > none
+    assert loc(block_of(v_s__0), offset_of(v_s__0) + v_i__2).d_schar
+    if (!(((loc(block_of(v_s__0), offset_of(v_s__0) + v_i__2).v_schar != 0) ? 1 : 0) != 0)) {
+      goto l_brk__1
+    }
+    assert v_s__0 != null
+    assert (v_s__0 != null) ==> ((perm(lvloc(block_of(v_s__0)).lv) > none) || (lvloc(block_of(v_s__0)) == lvloc(GB_K__0())))
+    assert !(((offset_of(v_s__0) + v_i__2) < 0) || (len(block_of(v_s__0)) <= (offset_of(v_s__0) + v_i__2)))
+    assert perm(loc(block_of(v_s__0), offset_of(v_s__0) + v_i__2).v_schar) > none
+    assert loc(block_of(v_s__0), offset_of(v_s__0) + v_i__2).d_schar
+    if (((loc(block_of(v_s__0), offset_of(v_s__0) + v_i__2).v_schar == v_c__1) ? 1 : 0) != 0) {
+      assert v_s__0 != null
+      assert (v_s__0 != null) ==> ((perm(lvloc(block_of(v_s__0)).lv) > none) || (lvloc(block_of(v_s__0)) == lvloc(GB_K__0())))
+      assert !(((offset_of(v_s__0) + v_i__2) < 0) || (len(block_of(v_s__0)) < (offset_of(v_s__0) + v_i__2)))
+      assert (loc(block_of(v_s__0), offset_of(v_s__0) + v_i__2) != null) ==> ((perm(lvloc(block_of(loc(block_of(v_s__0), offset_of(v_s__0) + v_i__2))).lv) > none) || (lvloc(block_of(loc(block_of(v_s__0), offset_of(v_s__0) + v_i__2))) == lvloc(GB_K__0())))
+      res := loc(block_of(v_s__0), offset_of(v_s__0) + v_i__2)
+      goto l_ret__1
+    }
+    assert !(((v_i__2 + 1) < 0) || (18446744073709551615 < (v_i__2 + 1)))
+    v_i__2 := v_i__2 + 1
+    assert (p_s__0 != null) ==> (!(perm(lvloc(block_of(p_s__0)).lv) < kl_p_s__0__0))
+    assert forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> acc(loc(block_of(p_s__0), k).v_schar, amt_0)
+    assert forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> acc(loc(block_of(p_s__0), k).d_schar, amt_0)
+  }
+  label l_brk__1
+  res := null
+  assert forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> acc(loc(block_of(p_s__0), k).v_schar, amt_0)
+  assert forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> acc(loc(block_of(p_s__0), k).d_schar, amt_0)
+  assert (((p_s__0 != null) && ((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0)))))) && (0 <= (sl_s__0 + 1))) && ((offset_of(p_s__0) + (sl_s__0 + 1)) <= len(block_of(p_s__0)))
+  assert forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> loc(block_of(p_s__0), k).d_schar
+  assert forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> (((-128) <= loc(block_of(p_s__0), k).v_schar) && (loc(block_of(p_s__0), k).v_schar <= 127))
+  assert perm(lvloc(block_of(p_s__0)).lv) >= amt_0
+  assert (res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))
+  assert (((((res == null) ? 1 : 0) != 0) || (((((((((p_s__0 != null) && (res != null)) && (block_of(p_s__0) == block_of(res))) && (offset_of(p_s__0) <= offset_of(res))) ? 1 : 0) != 0) && ((((((res != null) && (loc(block_of(p_s__0), offset_of(p_s__0) + sl_s__0) != null)) && (block_of(res) == block_of(loc(block_of(p_s__0), offset_of(p_s__0) + sl_s__0)))) && (offset_of(res) <= offset_of(loc(block_of(p_s__0), offset_of(p_s__0) + sl_s__0)))) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0
+  goto l_end
+  assert false
+  goto l_end
+  label l_ret__1
+  assert forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> acc(loc(block_of(p_s__0), k).v_schar, amt_0)
+  assert forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> acc(loc(block_of(p_s__0), k).d_schar, amt_0)
+  assert (((p_s__0 != null) && ((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0)))))) && (0 <= (sl_s__0 + 1))) && ((offset_of(p_s__0) + (sl_s__0 + 1)) <= len(block_of(p_s__0)))
+  assert forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> loc(block_of(p_s__0), k).d_schar
+  assert forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> (((-128) <= loc(block_of(p_s__0), k).v_schar) && (loc(block_of(p_s__0), k).v_schar <= 127))
+  assert perm(lvloc(block_of(p_s__0)).lv) >= amt_0
+  assert (res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))
+  assert (((((res == null) ? 1 : 0) != 0) || (((((((((p_s__0 != null) && (res != null)) && (block_of(p_s__0) == block_of(res))) && (offset_of(p_s__0) <= offset_of(res))) ? 1 : 0) != 0) && ((((((res != null) && (loc(block_of(p_s__0), offset_of(p_s__0) + sl_s__0) != null)) && (block_of(res) == block_of(loc(block_of(p_s__0), offset_of(p_s__0) + sl_s__0)))) && (offset_of(res) <= offset_of(loc(block_of(p_s__0), offset_of(p_s__0) + sl_s__0)))) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0
+  goto l_end
+  label l_end
+}
+
+// C/C++ function `f`
+method f_f__1()
+  requires (len(GB_K__0()) == 4) && (lvloc(GB_K__0()) == loc(GB_K__0(), (-2)))
+  requires forall k: Int :: { loc(GB_K__0(), k) } ((0 <= k) && (k < 4)) ==> acc(loc(GB_K__0(), k).v_schar, write / 2)
+  requires forall k: Int :: { loc(GB_K__0(), k) } ((0 <= k) && (k < 4)) ==> acc(loc(GB_K__0(), k).d_schar, write / 2)
+  requires forall k: Int :: { loc(GB_K__0(), k) } ((0 <= k) && (k < 4)) ==> loc(GB_K__0(), k).d_schar
+  requires loc(GB_K__0(), 0).v_schar == 97
+  requires loc(GB_K__0(), 1).v_schar == 98
+  requires loc(GB_K__0(), 2).v_schar == 99
+  requires loc(GB_K__0(), 3).v_schar == 0
+  requires acc(lvloc(GB_K__0()).lv, write / 2)
+  ensures forall k: Int :: { loc(GB_K__0(), k) } ((0 <= k) && (k < 4)) ==> acc(loc(GB_K__0(), k).v_schar, write / 2)
+  ensures forall k: Int :: { loc(GB_K__0(), k) } ((0 <= k) && (k < 4)) ==> acc(loc(GB_K__0(), k).d_schar, write / 2)
+  ensures forall k: Int :: { loc(GB_K__0(), k) } ((0 <= k) && (k < 4)) ==> loc(GB_K__0(), k).d_schar
+  ensures loc(GB_K__0(), 0).v_schar == 97
+  ensures loc(GB_K__0(), 1).v_schar == 98
+  ensures loc(GB_K__0(), 2).v_schar == 99
+  ensures loc(GB_K__0(), 3).v_schar == 0
+  ensures acc(lvloc(GB_K__0()).lv, write / 2)
+  decreases
+{
+  var v_p__0: Ref
+  var ga_K__0: Ref
+  var t__0: Int
+  var t__1: Ref
+  var t__2: Int
+  var t__3: Perm
+  var t__4: Ref
+  ga_K__0 := loc(GB_K__0(), 0)
+  assert !(((offset_of(ga_K__0) + 0) < 0) || (len(block_of(ga_K__0)) < (offset_of(ga_K__0) + 0)))
+  assert !((98 < (-128)) || (127 < 98))
+  t__1 := loc(block_of(ga_K__0), offset_of(ga_K__0) + 0)
+  assert forall k: Int :: { loc(block_of(t__1), k) } ((offset_of(t__1) <= k) && (k < 4)) ==> acc(loc(block_of(t__1), k).v_schar, wildcard)
+  t__0 := str_fz_schar(block_of(t__1), offset_of(t__1), 4) - offset_of(t__1)
+  assert !((t__0 < 0) || (18446744073709551615 < (t__0 + 1)))
+  t__2 := t__0 + 1
+  assert (((t__1 != null) && ((t__1 == null) || (((t__1 == loc(block_of(t__1), offset_of(t__1))) && (0 <= offset_of(t__1))) && (offset_of(t__1) <= len(block_of(t__1)))))) && (0 <= t__2)) && ((offset_of(t__1) + t__2) <= len(block_of(t__1)))
+  assert !((t__2 > 0) && ((perm(loc(block_of(t__1), offset_of(t__1)).v_schar) == none) || (perm(loc(block_of(t__1), offset_of(t__1)).d_schar) == none)))
+  assert perm(lvloc(block_of(t__1)).lv) > none
+  t__3 := ((t__2 > 0) ? ((((perm(loc(block_of(t__1), offset_of(t__1)).v_schar) < perm(loc(block_of(t__1), offset_of(t__1)).d_schar)) ? perm(loc(block_of(t__1), offset_of(t__1)).v_schar) : perm(loc(block_of(t__1), offset_of(t__1)).d_schar)) < perm(lvloc(block_of(t__1)).lv)) ? ((perm(loc(block_of(t__1), offset_of(t__1)).v_schar) < perm(loc(block_of(t__1), offset_of(t__1)).d_schar)) ? perm(loc(block_of(t__1), offset_of(t__1)).v_schar) : perm(loc(block_of(t__1), offset_of(t__1)).d_schar)) : perm(lvloc(block_of(t__1)).lv)) : perm(lvloc(block_of(t__1)).lv)) / 2
+  assert none < t__3
+  assert t__3 < write
+  assert forall k: Int :: { loc(block_of(t__1), k) } ((offset_of(t__1) <= k) && (k < (offset_of(t__1) + t__2))) ==> acc(loc(block_of(t__1), k).v_schar, t__3)
+  assert forall k: Int :: { loc(block_of(t__1), k) } ((offset_of(t__1) <= k) && (k < (offset_of(t__1) + t__2))) ==> acc(loc(block_of(t__1), k).d_schar, t__3)
+  assert forall k: Int :: { loc(block_of(t__1), k) } ((offset_of(t__1) <= k) && (k < (offset_of(t__1) + t__2))) ==> loc(block_of(t__1), k).d_schar
+  assert forall k: Int :: { loc(block_of(t__1), k) } ((offset_of(t__1) <= k) && (k < (offset_of(t__1) + t__2))) ==> (loc(block_of(t__1), k).d_schar ==> (((-128) <= loc(block_of(t__1), k).v_schar) && (loc(block_of(t__1), k).v_schar <= 127)))
+  assert perm(lvloc(block_of(t__1)).lv) >= t__3
+  assert loc(block_of(t__1), offset_of(t__1) + t__0).v_schar == 0
+  assert forall k: Int :: { loc(block_of(t__1), k) } ((offset_of(t__1) <= k) && (k < (offset_of(t__1) + t__0))) ==> (loc(block_of(t__1), k).v_schar != 0)
+  t__4 := f_find__0(t__1, 98, t__0, t__3)
+  assert (t__4 != null) ==> ((perm(lvloc(block_of(t__4)).lv) > none) || (lvloc(block_of(t__4)) == lvloc(GB_K__0())))
+  v_p__0 := t__4
+  assert (v_p__0 != null) ==> ((perm(lvloc(block_of(v_p__0)).lv) > none) || (lvloc(block_of(v_p__0)) == lvloc(GB_K__0())))
+  if (((v_p__0 != null) ? 1 : 0) != 0) {
+    assert !((66 < (-128)) || (127 < 66))
+    assert v_p__0 != null
+    assert !((perm(v_p__0.v_schar) != write) || (perm(v_p__0.d_schar) != write))
+    v_p__0.v_schar := 66
+    v_p__0.d_schar := true
+  }
+  assert forall k: Int :: { loc(GB_K__0(), k) } ((0 <= k) && (k < 4)) ==> acc(loc(GB_K__0(), k).v_schar, write / 2)
+  assert forall k: Int :: { loc(GB_K__0(), k) } ((0 <= k) && (k < 4)) ==> acc(loc(GB_K__0(), k).d_schar, write / 2)
+  assert perm(lvloc(GB_K__0()).lv) >= (write / 2)
+  label l_end
+}
+
+// well-formedness of the contract of C/C++ function `find`
+method f_find__0__wf(p_s__0: Ref, p_c__1: Int, sl_s__0: Int, amt_0: Perm, res: Ref)
+  requires (len(GB_K__0()) == 4) && (lvloc(GB_K__0()) == loc(GB_K__0(), (-2)))
+  requires (none < amt_0) && (amt_0 < write)
+  requires (p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))
+  requires ((-128) <= p_c__1) && (p_c__1 <= 127)
+  requires (0 <= sl_s__0) && ((sl_s__0 + 1) <= 18446744073709551615)
+  requires (res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))
+  decreases
+{
+  assert !(((sl_s__0 + 1) < 0) || (18446744073709551615 < (sl_s__0 + 1)))
+  assert ((((p_s__0 != null) && ((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0)))))) && (0 <= (sl_s__0 + 1))) && ((offset_of(p_s__0) + (sl_s__0 + 1)) <= len(block_of(p_s__0)))) ==> (!(((sl_s__0 + 1) < 0) || (18446744073709551615 < (sl_s__0 + 1))))
+  assert (((((p_s__0 != null) && ((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0)))))) && (0 <= (sl_s__0 + 1))) && ((offset_of(p_s__0) + (sl_s__0 + 1)) <= len(block_of(p_s__0)))) && ((((((p_s__0 != null) && ((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0)))))) && (0 <= (sl_s__0 + 1))) && ((offset_of(p_s__0) + (sl_s__0 + 1)) <= len(block_of(p_s__0)))) && (!(((res == null) ? 1 : 0) != 0))) && ((((((p_s__0 != null) && (res != null)) && (block_of(p_s__0) == block_of(res))) && (offset_of(p_s__0) <= offset_of(res))) ? 1 : 0) != 0))) ==> (p_s__0 != null)
+  assert (((((p_s__0 != null) && ((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0)))))) && (0 <= (sl_s__0 + 1))) && ((offset_of(p_s__0) + (sl_s__0 + 1)) <= len(block_of(p_s__0)))) && ((((((p_s__0 != null) && ((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0)))))) && (0 <= (sl_s__0 + 1))) && ((offset_of(p_s__0) + (sl_s__0 + 1)) <= len(block_of(p_s__0)))) && (!(((res == null) ? 1 : 0) != 0))) && ((((((p_s__0 != null) && (res != null)) && (block_of(p_s__0) == block_of(res))) && (offset_of(p_s__0) <= offset_of(res))) ? 1 : 0) != 0))) ==> (!(((offset_of(p_s__0) + sl_s__0) < 0) || (len(block_of(p_s__0)) < (offset_of(p_s__0) + sl_s__0))))
+}

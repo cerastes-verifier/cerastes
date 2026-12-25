@@ -293,6 +293,10 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   ro-tag-doubled         the tag stated twice
   ro-store-added         a field store `loc(block_of(ga_K), offset_of(ga_K) + 0).v_F := 0` added after the address local's assignment (a method that holds the block)
   ro-store-expression    a store whose receiver is an expression over a local tied to the block (`t := loc(block_of(ga_K), ...)`, `loc(block_of(t), ...).v_F := 0`) added after the address local's assignment (Audit CL3 S1)
+  ro-cast-row-dropped .. ro-cast-receiver   the store through a local tied to the block that stands behind its own full-permission row (record 0078 item 3; RO5): the row dropped, weakened, over another
+                         local or field, the local assigned in between, the row's category changed, the receiver an expression
+  ro-cast-given, ro-cast-freeze-between, ro-cast-two-statements   the same store: a tagged `inhale` or an `assume` over the local tied to the block, on its own line or behind a statement; the method's freeze of a
+                         `const` local moved between the row and the store; a second store or an assignment of the local appended to the store's own line
   ro-label-renamed       a holder's `label l_end` and its `goto l_end` renamed `l_fin` and the rows of its returns dropped (Audit CL3 B1)
   ro-label-removed       a holder's `label l_end` removed and the rows of its returns dropped (Audit CL3 B1)
   ro-facts-moved         the global facts row of a holder's `requires` moved behind the groups (Audit CL3 S2)
@@ -376,7 +380,9 @@ METHOD_RE = re.compile(r"^method ([^\s(]+)\(")
 CLAUSE_RE = re.compile(r"^(\s*)(requires|ensures) (.*)$")
 KEYWORDS = ("requires", "ensures", "decreases")
 CLAUSE_OR_ROW_RE = re.compile(r"^\s*(requires|ensures|invariant|assert) ")
-CLASSES = ("ensures-false", "row-dropped", "row-doubled", "count-restated", "clause-regrouped", "clause-regrouped-equiv",
+# (the ten `ro-cast-*` stand first: every slice below starts at a later name, and `LEND_CLASSES` ends the tuple)
+CLASSES = ("ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign", "ro-cast-row-field", "ro-cast-reassigned", "ro-cast-category", "ro-cast-receiver", "ro-cast-given", "ro-cast-freeze-between", "ro-cast-two-statements",
+           "ensures-false", "row-dropped", "row-doubled", "count-restated", "clause-regrouped", "clause-regrouped-equiv",
            "witness-entry-renamed", "witness-type-bogus", "witness-ref-bogus", "witness-entry-dropped", "witness-entry-doubled",
            "witness-comment-dropped", "loaded-restated", "witness-added-head", "witness-added-formal",
            "loop-test-dropped",
@@ -533,6 +539,7 @@ TG_CLASSES = frozenset(CLASSES[CLASSES.index("tg-alloc-struct"):CLASSES.index("a
 ARG_CLASSES = frozenset(CLASSES[CLASSES.index("arg-decl-dropped"):CLASSES.index("held-term-dropped")])
 HELD_CLASSES = frozenset(CLASSES[CLASSES.index("held-term-dropped"):CLASSES.index("lend-term-dropped")])
 LEND_CLASSES = frozenset(CLASSES[CLASSES.index("lend-term-dropped"):])
+RO_CAST_CLASSES = frozenset(c for c in CLASSES if c.startswith("ro-cast-"))
 KEPT_CLASSES = frozenset(CLASSES[CLASSES.index("kept-step-guard-dropped"):CLASSES.index("deep-head-conjunct-dropped")])
 DEEP_CLASSES = frozenset(CLASSES[CLASSES.index("deep-head-conjunct-dropped"):CLASSES.index("chain-head-conjunct")])
 CHAIN_CLASSES = frozenset(CLASSES[CLASSES.index("chain-head-conjunct"):CLASSES.index("landing-jump-swapped")])
@@ -1517,6 +1524,73 @@ def ro_runs(lines: list[str], owner: dict[int, "Method"]) -> list[list[tuple[int
     if cur:
         runs.append(cur)
     return runs
+
+
+# The one store the lint lets through a read-only block's address (record 0078 item 3; RO5): the row in front of it changed, or parted from it.
+RO_CAST_ROW = re.compile(r"^(?P<i>\s*)assert !\(\(perm\((?P<r>[\w$']+)\.v_(?P<t>[\w$']+)\) != write\) \|\| \(perm\((?P=r)\.d_(?P=t)\) != write\)\)$")
+
+
+def ro_cast_mutants(lines: list[str], classes: frozenset[str], map_text: str | None) -> list[Mutant]:
+    """Each store through a local tied to a tagged block, with its row dropped, weakened, over another local or another field, parted from it by an assignment of the local, mapped to another category, with the
+    receiver made an expression, with permission given to that local, with the method's freeze between the row and it, or with a second statement on its line."""
+    tags = {m.group(1) for text in lines if (m := re.match(r"\s*//[ \t]*cerastes:read-only-global[ \t]+GB_([\w$']+)", text))}
+    if not tags:
+        return []
+    block = re.compile(r"(?<![\w$'])(?:GB|ga)_(?:" + "|".join(map(re.escape, sorted(tags))) + r")(?![\w$'])")
+    out: list[Mutant] = []
+    tied: set[str] = set()
+    freezes: list[int] = []  # the freeze lines of the method so far
+    for n, text in enumerate(lines, start=1):
+        if text.startswith("method "):
+            tied = set()
+            freezes = []
+        if re.match(r"\s*exhale acc\([\w$']+\.v_[\w$']+, write / 2\) && acc\(", text):
+            freezes.append(n)
+        am = re.match(r"\s*(?P<l>[\w$']+) := (?P<e>.+)$", text)
+        if am is not None and (block.search(am.group("e")) or any(w in tied for w in re.findall(r"[A-Za-z_][\w$']*", am.group("e")))):
+            tied.add(am.group("l"))
+        rm = RO_CAST_ROW.match(text)
+        if rm is None or rm.group("r") not in tied or not lines[n].lstrip().startswith(f"{rm.group('r')}.v_{rm.group('t')} := "):
+            continue
+        ind, r, t = rm.group("i"), rm.group("r"), rm.group("t")
+        row = lambda recv, field, r=r, ind=ind: f"{ind}assert !((perm({recv}.v_{field}) != write) || (perm({recv}.d_{field}) != write))"
+        if "ro-cast-row-dropped" in classes:
+            out.append(Mutant("ro-cast-row-dropped", n, f"the row at {n} of a store through `{r}` dropped", drops={n}))
+        if "ro-cast-row-weakened" in classes:
+            v, d = f"perm({r}.v_{t})", f"perm({r}.d_{t})"
+            for what, new in (("at the half", f"!(({v} < (write / 2)) || ({d} < (write / 2)))"), ("with a disjunct", f"!(({v} != write) || ({d} != write)) || true"),
+                              ("with a conjunct", f"!((({v} != write) || ({d} != write)) && false)"), ("conditional", f"false ==> !(({v} != write) || ({d} != write))"), ("of the value alone", f"!(({v} != write))")):
+                out.append(Mutant("ro-cast-row-weakened", n, f"the row at {n} {what}", {n: f"{ind}assert {new}"}))
+        if "ro-cast-row-foreign" in classes:
+            out.append(Mutant("ro-cast-row-foreign", n, f"the row at {n} over another local", {n: row("v_other__9", t)}))
+        if "ro-cast-row-field" in classes:
+            out.append(Mutant("ro-cast-row-field", n, f"the row at {n} over another field", {n: row(r, t + "_other")}))
+        if "ro-cast-reassigned" in classes:
+            out.append(Mutant("ro-cast-reassigned", n, f"`{r}` assigned between the row at {n} and its store", inserts=[(n, f"{ind}{r} := {r}", 0)]))
+        if "ro-cast-category" in classes and map_text is not None:
+            out.append(Mutant("ro-cast-category", n, f"the row at {n} mapped to another category", retags={n: ("conversion", "another message")}))
+        if "ro-cast-receiver" in classes:
+            sm = re.match(rf"(?P<i>\s*){re.escape(r)}(?P<rest>\.v_.*)$", lines[n])
+            out.append(Mutant("ro-cast-receiver", n + 1, f"the receiver of the store at {n + 1} made an expression", {n + 1: f"{sm.group('i')}loc(block_of({r}), offset_of({r}) + 0){sm.group('rest')}"}))
+        if "ro-cast-given" in classes:
+            both = f"inhale acc({r}.v_{t}, write / 2) && acc({r}.d_{t}, write / 2) // cerastes:inhale-ok 0032 mutant"
+            out.append(Mutant("ro-cast-given", n, f"a tagged `inhale` over `{r}` before the row at {n}", inserts=[(n - 1, ind + both, 0)]))
+            out.append(Mutant("ro-cast-given", n, f"an `assume` over `{r}` before the row at {n}", inserts=[(n - 1, f"{ind}assume perm({r}.v_{t}) == write // cerastes:inhale-ok 0032 mutant", 0)]))
+            if lines[n - 2].strip() and "//" not in lines[n - 2]:
+                out.append(Mutant("ro-cast-given", n - 1, f"a tagged `inhale` over `{r}` behind the statement at {n - 1}", {n - 1: f"{lines[n - 2]} {both}"}))
+        if "ro-cast-freeze-between" in classes and freezes:
+            # the row moved above the freeze's row and the store below its `exhale`: an accepted freeze between the two
+            f = freezes[-1]
+            if f < n and lines[n + 1].lstrip().startswith(f"{r}.d_{t} := "):
+                out.append(Mutant("ro-cast-freeze-between", n, f"the freeze at {f} stands between the row at {n} and its store", drops={n, n + 1, n + 2},
+                                  inserts=[(f - 2, lines[n - 1], n), (f, lines[n], n + 1), (f, lines[n + 1], n + 2)], carry=True))
+        if "ro-cast-two-statements" in classes:
+            value = lines[n].split(" := ", 1)[1]
+            out.append(Mutant("ro-cast-two-statements", n + 1, f"a second store on the line of the store at {n + 1}", {n + 1: f"{lines[n]} v_other__9.v_{t} := {value}"}))
+            out.append(Mutant("ro-cast-two-statements", n + 1, f"`{r}` assigned on the line of the store at {n + 1}", {n + 1: f"{lines[n]} {r} := {r}"}))
+            if lines[n + 1].lstrip().startswith(f"{r}.d_{t} := "):
+                out.append(Mutant("ro-cast-two-statements", n + 2, f"a second store on the line of the flag's store at {n + 2}", {n + 2: f"{lines[n + 1]} v_other__9.v_{t} := {value}"}))
+    return out
 
 
 def ro_mutants(lines: list[str], meths: list[Method], classes: frozenset[str], scope: str) -> list[Mutant]:
@@ -4999,6 +5073,8 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
         out += ro_mutants(lines, meths, classes, scope)
     if classes & FREEZE_CLASSES and scope == "contracts":
         out += freeze_mutants(lines, classes, map_text)
+    if classes & RO_CAST_CLASSES and scope == "contracts":
+        out += ro_cast_mutants(lines, classes, map_text)
     if classes & CH_CLASSES:
         out += ch_mutants(lines, meths, classes)
     if classes & AV_CLASSES:

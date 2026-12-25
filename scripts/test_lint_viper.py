@@ -35053,6 +35053,134 @@ class LiteralBlockTests(unittest.TestCase):
 READ_ONLY_DATA = Path(__file__).resolve().parent / "testdata" / "part_c2"
 
 
+class ReadOnlyCastStoreTests(unittest.TestCase):
+    """RO5 since record 0078 item 3 (a cast may drop `const`): a store through a local tied to a `const` array's block passes only directly behind its own full-permission row, mapped `permission`.  Over
+    `testdata/ro_cast/`: `temporary` (a store through a cast, `t__0`), `local` (a user's pointer, `v_p__0`, in a branch) and `frozen` (a store through a cast behind the freeze of a `const` local), all real emissions of
+    programs that Silicon refuses.  Each test changes one thing."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "ro_cast"
+    WHY = "a store through a read-only block's address"
+    CASES = (("temporary", "t__0", "v_p__0"), ("local", "v_p__0", "t__4"), ("frozen", "t__0", "v_p__0"))  # (fixture, receiver, another local tied to the block)
+
+    def load(self, name):
+        return (self.DATA / f"{name}.vpr").read_text(encoding="utf-8").split("\n"), (self.DATA / f"{name}.vpr.map").read_text(encoding="utf-8")
+
+    def parts(self, name, r):
+        lines, _ = self.load(name)
+        row = next(n for n, t in enumerate(lines, start=1) if t.strip() == f"assert !((perm({r}.v_schar) != write) || (perm({r}.d_schar) != write))")
+        return row, lines[row - 1], lines[row], lines[row + 1]
+
+    def problems(self, name, **mutant):
+        lines, map_text = self.load(name)
+        text, mapped = lm.apply(lines, map_text, lm.Mutant("t", 0, "t", **mutant))
+        return lv.lint_vpr(text, mapped, "F")
+
+    def refused(self, name, **mutant):
+        problems = self.problems(name, **mutant)
+        self.assertTrue(any(self.WHY in p for p in problems), (name, mutant, [p[:200] for p in problems[:4]]))
+
+    def test_the_emissions_are_clean(self):
+        for name, r, _other in self.CASES:
+            with self.subTest(name):
+                self.assertEqual(self.problems(name), [])
+                row, _a, value, flag = self.parts(name, r)
+                self.assertTrue(value.strip().startswith(f"{r}.v_schar := ") and flag.strip().startswith(f"{r}.d_schar := "))
+
+    def test_no_permission_is_given_to_a_local_tied_to_the_block(self):
+        why = "through a local tied to one"
+        tag = "// cerastes:inhale-ok 0032 test"
+        for name, r, other in self.CASES:
+            row, text, _value, _flag = self.parts(name, r)
+            ind = text[:len(text) - len(text.lstrip())]
+            for line in (f"{ind}inhale acc({r}.v_schar, write / 2) && acc({r}.d_schar, write / 2) {tag}", f"{ind}assume perm({r}.v_schar) == write {tag}",
+                         f"{ind}inhale acc({other}.v_schar, write / 2) {tag}", f"{ind}{r} := {other} inhale acc({r}.v_schar, write / 2) {tag}",
+                         f"{ind}assert true inhale acc(loc(GB_K__0(), 0).v_schar, write) {tag}"):
+                with self.subTest((name, line)):
+                    problems = self.problems(name, inserts=[(row - 1, line, 0)])
+                    self.assertTrue(any(why in p for p in problems), (name, line, [p[:200] for p in problems[:4]]))
+        # a local that is not tied to the block is this rule's business no more than before
+        row = self.parts("local", "v_p__0")[0]
+        self.assertFalse(any(why in p for p in self.problems("local", inserts=[(row - 1, f"      inhale acc(v_other__9.v_schar, write) {tag}", 0)])))
+
+    def test_no_line_that_another_rule_blanks_stands_between(self):
+        lines, map_text = self.load("frozen")
+        self.assertEqual(self.problems("frozen"), [])
+        row = self.parts("frozen", "t__0")[0]
+        freeze = next(n for n, t in enumerate(lines, start=1) if t.strip().startswith("exhale acc(v_x__1.v_schar, write / 2) &&"))
+        self.assertLess(freeze, row)
+        # the freeze itself (its row and its `exhale`) between the store's row and the store: an accepted freeze, which the other rules read blank
+        pair = [(freeze - 2, lines[row - 1], row), (freeze, lines[row], row + 1), (freeze, lines[row + 1], row + 2)]
+        self.refused("frozen", drops={row, row + 1, row + 2}, inserts=pair, carry=True)
+
+    def test_the_stores_lines_are_read_whole(self):
+        for name, r, other in self.CASES:
+            row, _text, value, flag = self.parts(name, r)
+            for n, line in ((row + 1, f"{value} {other}.v_schar := 9"), (row + 1, f"{value} {r} := {other}"), (row + 1, f"{value};"), (row + 1, f"{value} label l_x"),
+                            (row + 1, f"{value} fz_arr_int(0)"), (row + 2, f"{flag} {other}.v_schar := 9"), (row + 2, f"{flag} {r} := {other}"), (row + 2, flag.replace(":= true", ":= false"))):
+                with self.subTest((name, line)):
+                    self.refused(name, edits={n: line})
+
+    def test_one_expression(self):
+        for text in ("0", "-0", "t__0", "null", "loc(block_of(t__1), offset_of(t__1) + 0).v_schar + 0", "f()", "(a) ? (b) : loc(c, 0).v_int", "a ? 0 : 1", "!a.v_bool", "((x * 2) \\ 3) % 4", "f(a ? b : c, d)"):
+            with self.subTest(text):
+                self.assertTrue(lv.ro_one_expression(text))
+        for text in ("", "3 q.v_int", "3 q.v_int := 9", "3 p := q", "3;", "3 }", "3 exhale acc(x.v_int)", "f(a) g(b)", "(a) (b)", "a ?", "a ? b", "a : b", "(a", "a)", "a, b", "(a, b)", "a +", "a . 0", "x[0]"):
+            with self.subTest(text):
+                self.assertFalse(lv.ro_one_expression(text))
+
+    def test_the_row_dropped_or_weakened(self):
+        for name, r, other in self.CASES:
+            row, text, _value, _flag = self.parts(name, r)
+            ind, v, d = text[:len(text) - len(text.lstrip())], f"perm({r}.v_schar)", f"perm({r}.d_schar)"
+            self.refused(name, drops={row})
+            for new in (f"!(({v} < (write / 2)) || ({d} < (write / 2)))", f"!(({v} != write) || ({d} != write)) || true", f"!((({v} != write) || ({d} != write)) && false)",
+                        f"false ==> !(({v} != write) || ({d} != write))", f"!(({v} != write))", f"!(({v} != none) || ({d} != none))", f"!(({d} != write) || ({v} != write))"):
+                with self.subTest((name, new)):
+                    self.refused(name, edits={row: f"{ind}assert {new}"})
+            with self.subTest((name, "another local")):
+                self.refused(name, edits={row: text.replace(r, other)})
+            with self.subTest((name, "another field")):
+                self.refused(name, edits={row: text.replace("schar", "int")})
+
+    def test_nothing_stands_between_the_row_and_its_stores(self):
+        for name, r, other in self.CASES:
+            row, text, value, flag = self.parts(name, r)
+            ind = text[:len(text) - len(text.lstrip())]
+            for after in (row, row + 1):
+                for line in (f"{ind}{r} := {other}", f"{ind}assert true", f"{ind}label l_x", "  }"):
+                    with self.subTest((name, after, line)):
+                        self.refused(name, inserts=[(after, line, 0)])
+            # a condition that holds the row and not the store
+            self.refused(name, inserts=[(row - 1, f"{ind}if (false) {{", 0), (row, f"{ind}}}", 0)])
+            # the flag alone behind the row, and a second store behind the pair
+            self.refused(name, drops={row + 1})
+            self.refused(name, inserts=[(row + 2, value, row + 1)])
+
+    def test_the_rows_entry_is_the_permission_one(self):
+        for name, r, _other in self.CASES:
+            row = self.parts(name, r)[0]
+            with self.subTest(name):
+                self.refused(name, retags={row: ("conversion", "another message")})
+                lines, map_text = self.load(name)
+                entries = map_text.split("\n")
+                for what, changed in (("none", [e for e in entries if e.split("\t")[0] != str(row)]),
+                                      ("another error id", ["\t".join([f[0], "call.precondition", *f[2:]]) if (f := e.split("\t"))[0] == str(row) else e for e in entries])):
+                    problems = lv.lint_vpr("\n".join(lines), "\n".join(changed), "F")
+                    self.assertTrue(any(self.WHY in p for p in problems), (name, what, problems[:3]))
+
+    def test_the_receiver_is_a_local_and_never_the_blocks_address(self):
+        for name, r, _other in self.CASES:
+            row, text, value, flag = self.parts(name, r)
+            expr = f"loc(block_of({r}), offset_of({r}) + 0)"
+            with self.subTest((name, "an expression")):
+                self.refused(name, edits={row: text.replace(f"perm({r}.", f"perm({expr}."), row + 1: value.replace(f"{r}.", f"{expr}."), row + 2: flag.replace(f"{r}.", f"{expr}.")})
+            with self.subTest((name, "the block's address local")):
+                self.refused(name, edits={row: text.replace(f"{r}.", "ga_K__0."), row + 1: value.replace(f"{r}.", "ga_K__0."), row + 2: flag.replace(f"{r}.", "ga_K__0.")})
+            for field in ("lv", "tok"):
+                with self.subTest((name, field)):
+                    self.refused(name, inserts=[(row + 2, f"  {r}.{field} := true", 0)])
+
+
 class ReadOnlyBlockTests(unittest.TestCase):
     """Record 0075 items 9, 11 and 18 (M4.6 Part C2; part-c2-vir.md section 4; rules RO1 to RO6 of the lint's "Read-only blocks" section): a `const` array is a tagged `GB_` block held at `write / 2` by `program_start` and, as the
     same group, by every function that names it or calls one that does.  The base programs are the emitter's own files (`scripts/testdata/part_c2/emitted_*.vpr`, copies of the frozen c2 VIR self-test's output and of the regeneration's

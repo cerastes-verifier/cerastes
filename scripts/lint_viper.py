@@ -23882,9 +23882,13 @@ def lint_literals(src: Source, decls: list[Decl], add: Callable[[int, str], None
 #       or none; a bodyless method, a `__wf` method and the entry's contract hold none;
 #   RO3a every `return` of a holder asserts its groups' permission rows first (`assert` of the value-permission row, the flag-permission row, `assert perm(lvloc(GB_K()).lv) >= (write / 2)` per block, in tag order), and so does
 #       every call of a function that holds a block, in the caller (the callee's blocks, in tag order); a run of such rows stands only at one of the two, the entry has none at a return;
-#   RO4 no other assumption: no `acc` or `perm` row that names a tagged block outside RO2 and RO3's rows, no `exhale` or `inhale` of one;
+#   RO4 no other assumption: no `acc` or `perm` row that names a tagged block outside RO2 and RO3's rows, no `exhale`, `inhale` or `assume` of one; no `inhale` or `assume` anywhere on a line that names a local
+#       tied to one either (an `exhale` of a tied local stands in correct emissions, the freeze and the scope exit of a frozen local compared with a pointer that may be the block, and gives nothing);
 #   RO5 code: a tagged block's cells are read only (`loc(block_of(ga_K), offset_of(ga_K) + <index>)` as an operand), `ga_K := loc(GB_K(), 0)` is the only assignment to a `ga_` local of a block, and no field store has a
-#       receiver that is the block's address or a local that was assigned from it;
+#       receiver that is the block's address or a local that was assigned from it, but one (record 0078 item 3: a cast may drop `const`, so a program that Silicon refuses can store through such a local): the pair
+#       `L.v_T := <one expression>` / `L.d_T := true`, each line read whole, directly behind that store's own row `assert !((perm(L.v_T) != write) || (perm(L.d_T) != write))` in the file as written (no line of any
+#       other rule between), the row's one map entry `assert.failed` of the category `permission` (`ro_store_behind_its_row`): the row cannot hold while the block is held at `write / 2` (which RO4 keeps, and outside
+#       the dead branches of record 0075 item 11 (e));
 #   RO6 the lend/hold row (`assert false` of a call that lends a block its callee holds): one `assert.failed` entry, the category `permission`, and its text (`cannot lend and hold one read-only array`) on no other line.
 RO_TAG_WORD = "cerastes:read-only-global"
 RO_TAG_RE = re.compile(r"^//[ \t]*cerastes:read-only-global[ \t]+(?P<name>GB_[A-Za-z0-9_$']+)[ \t]*$")
@@ -24145,8 +24149,98 @@ def ro_boundary(code: str) -> bool:
     return s.startswith(("{", "}", "label ", "goto ", "while ", "while(", "if ", "if(", "else", "var ", "exhale ", "inhale ", "assume ", "fold ", "unfold ", "quasihavoc", "package ", "apply "))
 
 
-def lint_read_only(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> ReadOnlyRows:
-    """The rules RO1 to RO6 above.  The lines of every row it reads (even a refused one) are in `masked`: the rules that read a method's clauses run on the source without them."""
+RO_LOCAL_STORE_RE = re.compile(r"^(?P<r>[A-Za-z_$][\w$']*)\.(?P<f>[vd])_(?P<t>[\w$']+) := ")
+
+
+RO_EXPR_TOKEN_RE = re.compile(r"[ \t]*(?:(?P<num>[0-9]+)|(?P<name>[A-Za-z_$][\w$']*)|(?P<op><==>|==>|==|!=|<=|>=|&&|\|\||[-+*\\%<>!?:().,]))")
+
+
+def ro_one_expression(text: str) -> bool:
+    """Whether `text` is one Viper expression and nothing else, of the forms a stored value takes: a number or a name, a call `f(a, ..)`, a field `.f`, parentheses, the prefixes `!` and `-`, the binary
+    operators and `c ? a : b`.  Viper takes two statements on one line with nothing between them; here two operands side by side, a `:=`, a brace or a `;` make the text no expression."""
+    tokens: list[tuple[str, str]] = []
+    at, end = 0, len(text.rstrip())
+    while at < end:
+        m = RO_EXPR_TOKEN_RE.match(text, at)
+        if m is None:
+            return False
+        tokens.append((m.lastgroup, m.group(m.lastgroup)))
+        at = m.end()
+    frames = [[False, 0]]  # per open parenthesis: whether it is a call's, and the `?` that wait for their `:`
+    operand = True  # whether an operand is due
+    i = 0
+    while i < len(tokens):
+        kind, word = tokens[i]
+        if operand:
+            if kind == "num":
+                operand = False
+            elif kind == "name":
+                if i + 1 < len(tokens) and tokens[i + 1][1] == "(":
+                    frames.append([True, 0])
+                    i += 1
+                    if i + 1 < len(tokens) and tokens[i + 1][1] == ")":
+                        frames.pop()
+                        i += 1
+                        operand = False
+                else:
+                    operand = False
+            elif word == "(":
+                frames.append([False, 0])
+            elif word not in ("!", "-"):
+                return False
+        elif word == ".":
+            if i + 1 >= len(tokens) or tokens[i + 1][0] != "name":
+                return False
+            i += 1
+        elif word == ")":
+            if len(frames) == 1 or frames.pop()[1]:
+                return False
+        elif word == ",":
+            if not frames[-1][0] or frames[-1][1]:
+                return False
+            operand = True
+        elif word == "?":
+            frames[-1][1] += 1
+            operand = True
+        elif word == ":":
+            if not frames[-1][1]:
+                return False
+            frames[-1][1] -= 1
+            operand = True
+        elif kind == "op" and word not in ("!", "("):
+            operand = True
+        else:
+            return False
+        i += 1
+    return not operand and len(frames) == 1 and not frames[0][1]
+
+
+def ro_store_behind_its_row(src: Source, d: Decl, x: int, by_line: "dict[int, list[MapEntry]]") -> bool:
+    """Whether the store of line `x`, whose receiver is a local, stands behind the full-permission row of that very store (RO5): `L.v_T := ..` directly behind
+    `assert !((perm(L.v_T) != write) || (perm(L.d_T) != write))`, `L.d_T := true` directly behind that pair, the row's one map entry `assert.failed` of the category `permission`.  Directly: no line stands between,
+    so no statement can have given `L` another value, and no block or label parts the row from the store.  `src` is the file as written: a line that another rule accepted and blanked stands between like any
+    other.  The store's line is read whole, so that no second statement stands on it."""
+    line = src.code[x - 1].strip()
+    sm = RO_LOCAL_STORE_RE.match(line)
+    if sm is None:
+        return False
+    value = line[sm.end():]
+    if not (value == "true" if sm.group("f") == "d" else ro_one_expression(value)):
+        return False
+    local, field = sm.group("r"), sm.group("t")
+    above = [(n, t) for n in range(x - 1, d.body_line, -1) if (t := src.code[n - 1].strip())][:2]
+    if sm.group("f") == "d":
+        if not above or not above[0][1].startswith(f"{local}.v_{field} := "):
+            return False
+        above = above[1:]
+    if not above or above[0][1] != f"assert !((perm({local}.v_{field}) != write) || (perm({local}.d_{field}) != write))":
+        return False
+    return [(e.error_id, e.category) for e in by_line.get(above[0][0], [])] == [("assert.failed", "permission")]
+
+
+def lint_read_only(src: Source, decls: list[Decl], add: Callable[[int, str], None], by_line: "dict[int, list[MapEntry]] | None" = None, written: "Source | None" = None) -> ReadOnlyRows:
+    """The rules RO1 to RO6 above (`by_line`: the position map's entries, for the row in front of a store in RO5; without them no such store passes.  `written`: the file as written, before any rule blanked a
+    line of `src`, where RO5 reads that row and its store; None: `src` is that).  The lines of every row it reads (even a refused one) are in `masked`: the rules that read a method's clauses run on the source without them."""
     out = ReadOnlyRows()
     in_domain: set[int] = set()
     for d in decls:
@@ -24342,7 +24436,7 @@ def lint_read_only(src: Source, decls: list[Decl], add: Callable[[int, str], Non
         is_entry = d.name in entry_names
         wf = d.name.endswith("__wf")
         want = [] if (is_entry or wf) else [t for t in tagged if t in holds.get(d.name, set())]
-        ro_body(src, d, end, table, tagged, names_in, holds, method_names, want, is_entry, wf, out, add)
+        ro_body(src, d, end, table, tagged, names_in, holds, method_names, want, is_entry, wf, out, add, by_line or {}, written or src)
     return out
 
 
@@ -24362,7 +24456,7 @@ def ro_label_is_last_at_top(src: Source, d: Decl, label: int, end: int) -> bool:
 
 
 def ro_body(src: Source, d: Decl, end: int, table: dict[str, ROBlock], tagged: list[str], names_in: dict[str, "re.Pattern[str]"], holds: dict[str, set[str]],
-            method_names: set[str], want: list[str], is_entry: bool, wf: bool, out: ReadOnlyRows, add: Callable[[int, str], None]) -> None:
+            method_names: set[str], want: list[str], is_entry: bool, wf: bool, out: ReadOnlyRows, add: Callable[[int, str], None], by_line: "dict[int, list[MapEntry]]", written: Source) -> None:
     """The statements of one method body: the rows at its returns and calls (RO3a), the lines that name a tagged block (RO4, RO5), the lend/hold row (RO6)."""
     lines = range(d.body_line + 1, end + 1)
     kinds = {n: ro_row_kind(src.code[n - 1], table) for n in lines}
@@ -24476,13 +24570,20 @@ def ro_body(src: Source, d: Decl, end: int, table: dict[str, ROBlock], tagged: l
         if re.match(r"^(?:in|ex)hale\b|^assume\b", stripped) and hits:
             add(x, f"`method {d.name}`: `{stripped.split()[0]}` of a read-only block (record 0075 item 11: nothing is taken from or given to a block outside its group)")
             continue
+        given = re.search(r"(?<![\w$'])(?:inhale|assume)(?![\w$'])", code)
+        if given is not None and (hits or any(w in tainted for w in re.findall(r"[A-Za-z_$][\w$']*", code))):
+            add(x, f"`method {d.name}`: `{given.group(0)}` of a read-only block or through a local tied to one (record 0075 item 11: nothing is given to a block outside its group)")
+            continue
         sm = re.match(r"^(?P<lhs>[^:]*?\.(?:v_[\w$']+|d_[\w$']+|lv|tok))\s*:=", stripped)
         if sm is not None:
             # Audit CL3 S1: the store's root is identified positively.  The lowering writes every field store as `<local>.<field> := ...` (the 11,254 stores of the VIR self-test and the 55,952 of the regeneration have this
             # one shape); a receiver that is any other expression (`loc(block_of(t), ...)`, `member(..)`) is no store the lowering writes, and one that reaches a tagged block's address by any word is a store through it
             lhs = sm.group("lhs")
             recv = re.fullmatch(r"(?P<r>[A-Za-z_$][\w$']*)\.(?:v_[\w$']+|d_[\w$']+|lv|tok)", lhs)
-            if any(rx.search(lhs) for rx in names_in.values()) or any(w in tainted for w in re.findall(r"[A-Za-z_$][\w$']*", lhs)):
+            named = any(rx.search(lhs) for rx in names_in.values())  # the block's own address: never a receiver
+            if named or any(w in tainted for w in re.findall(r"[A-Za-z_$][\w$']*", lhs)):
+                if not named and recv is not None and ro_store_behind_its_row(written, d, x, by_line):
+                    continue
                 add(x, f"`method {d.name}`: a store through a read-only block's address (a field store whose receiver is `{lhs}`, the block's cell or a local assigned from it); no function writes a `const` array (record 0075 item 11, RO5)")
             elif recv is None:
                 add(x, f"`method {d.name}`: a field store whose receiver is `{lhs}`, not a local: the lowering writes `<local>.<field> := ...` and no other store, and a receiver that is an expression can reach a read-only block (record 0075 item 11, RO5, Audit CL3 S1)")
@@ -27157,7 +27258,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     global _ENTRY_AMOUNTS, _ENTRY_AMT_LINES
     _ENTRY_AMOUNTS, _ENTRY_AMT_LINES = (frozenset({args.entry}) if args.amt_line else frozenset()), (frozenset({args.amt_line}) if args.amt_line else frozenset())
     lits = lint_literals(args.view(src), decls, add)  # record 0075 item 18 (C1): the literal blocks' rows are read here and blanked for the rules that read a method's clauses (`full` keeps them for the position map)
-    ro = lint_read_only(args.view(src), decls, add)  # record 0075 items 11 and 18 (C2): the same for the read-only blocks' groups
+    ro = lint_read_only(args.view(src), decls, add, kept_by_line, unviewed)  # record 0075 items 11 and 18 (C2): the same for the read-only blocks' groups
     lint_entry_account(args, lits.masked | ro.masked, add)  # rule P's account: no clause of `program_start` is read by no rule (Audit ML B1)
     lits.masked |= ro.masked | args.masked
     full = src

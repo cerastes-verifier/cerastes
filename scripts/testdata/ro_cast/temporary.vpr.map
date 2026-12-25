@@ -1,0 +1,60 @@
+32	not.wellformed	internal	tests/memory/negative/const_conv_readonly_cast_write.c	9	19	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+32	postcondition.violated	internal	tests/memory/negative/const_conv_readonly_cast_write.c	9	19	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+33	not.wellformed	internal	tests/memory/negative/const_conv_readonly_cast_write.c	9	19	internal check: well-formedness of the trusted contract of program_start for `K`
+33	postcondition.violated	internal	tests/memory/negative/const_conv_readonly_cast_write.c	9	19	internal check: Silicon's own check of the trusted contract of program_start for `K`
+34	not.wellformed	internal	tests/memory/negative/const_conv_readonly_cast_write.c	9	19	internal check: well-formedness of the trusted contract of program_start for `K`
+34	postcondition.violated	internal	tests/memory/negative/const_conv_readonly_cast_write.c	9	19	internal check: Silicon's own check of the trusted contract of program_start for `K`
+35	not.wellformed	internal	tests/memory/negative/const_conv_readonly_cast_write.c	9	19	internal check: well-formedness of the trusted contract of program_start for `K`
+35	postcondition.violated	internal	tests/memory/negative/const_conv_readonly_cast_write.c	9	19	internal check: Silicon's own check of the trusted contract of program_start for `K`
+36	not.wellformed	internal	tests/memory/negative/const_conv_readonly_cast_write.c	9	19	internal check: well-formedness of the trusted contract of program_start for `K`
+36	postcondition.violated	internal	tests/memory/negative/const_conv_readonly_cast_write.c	9	19	internal check: Silicon's own check of the trusted contract of program_start for `K`
+37	not.wellformed	internal	tests/memory/negative/const_conv_readonly_cast_write.c	9	19	internal check: well-formedness of the trusted contract of program_start for `K`
+37	postcondition.violated	internal	tests/memory/negative/const_conv_readonly_cast_write.c	9	19	internal check: Silicon's own check of the trusted contract of program_start for `K`
+38	not.wellformed	internal	tests/memory/negative/const_conv_readonly_cast_write.c	9	19	internal check: well-formedness of the trusted contract of program_start for `K`
+38	postcondition.violated	internal	tests/memory/negative/const_conv_readonly_cast_write.c	9	19	internal check: Silicon's own check of the trusted contract of program_start for `K`
+39	not.wellformed	internal	tests/memory/negative/const_conv_readonly_cast_write.c	9	19	internal check: well-formedness of the trusted contract of program_start for `K`
+39	postcondition.violated	internal	tests/memory/negative/const_conv_readonly_cast_write.c	9	19	internal check: Silicon's own check of the trusted contract of program_start for `K`
+40	not.wellformed	internal	tests/memory/negative/const_conv_readonly_cast_write.c	9	19	internal check: well-formedness of the trusted contract of program_start for `K`
+40	postcondition.violated	internal	tests/memory/negative/const_conv_readonly_cast_write.c	9	19	internal check: Silicon's own check of the trusted contract of program_start for `K`
+45	not.wellformed	internal	tests/memory/negative/const_conv_readonly_cast_write.c	11	6	internal check: well-formedness of the contract of `f`
+46	not.wellformed	internal	tests/memory/negative/const_conv_readonly_cast_write.c	11	6	internal check: well-formedness of the contract of `f`
+47	not.wellformed	internal	tests/memory/negative/const_conv_readonly_cast_write.c	11	6	internal check: well-formedness of the contract of `f`
+48	not.wellformed	internal	tests/memory/negative/const_conv_readonly_cast_write.c	11	6	internal check: well-formedness of the contract of `f`
+49	not.wellformed	internal	tests/memory/negative/const_conv_readonly_cast_write.c	11	6	internal check: well-formedness of the contract of `f`
+50	not.wellformed	internal	tests/memory/negative/const_conv_readonly_cast_write.c	11	6	internal check: well-formedness of the contract of `f`
+51	not.wellformed	internal	tests/memory/negative/const_conv_readonly_cast_write.c	11	6	internal check: well-formedness of the contract of `f`
+52	not.wellformed	internal	tests/memory/negative/const_conv_readonly_cast_write.c	11	6	internal check: well-formedness of the contract of `f`
+53	not.wellformed	internal	tests/memory/negative/const_conv_readonly_cast_write.c	11	6	internal check: well-formedness of the contract of `f`
+54	not.wellformed	internal	tests/memory/negative/const_conv_readonly_cast_write.c	11	6	internal check: well-formedness of the contract of `f`
+54	postcondition.violated	internal	tests/memory/negative/const_conv_readonly_cast_write.c	11	6	internal check: Silicon's own check of the postcondition of `f`
+55	not.wellformed	internal	tests/memory/negative/const_conv_readonly_cast_write.c	11	6	internal check: well-formedness of the contract of `f`
+55	postcondition.violated	internal	tests/memory/negative/const_conv_readonly_cast_write.c	11	6	internal check: Silicon's own check of the postcondition of `f`
+56	not.wellformed	internal	tests/memory/negative/const_conv_readonly_cast_write.c	11	6	internal check: well-formedness of the contract of `f`
+56	postcondition.violated	internal	tests/memory/negative/const_conv_readonly_cast_write.c	11	6	internal check: Silicon's own check of the postcondition of `f`
+57	not.wellformed	internal	tests/memory/negative/const_conv_readonly_cast_write.c	11	6	internal check: well-formedness of the contract of `f`
+57	postcondition.violated	internal	tests/memory/negative/const_conv_readonly_cast_write.c	11	6	internal check: Silicon's own check of the postcondition of `f`
+58	not.wellformed	internal	tests/memory/negative/const_conv_readonly_cast_write.c	11	6	internal check: well-formedness of the contract of `f`
+58	postcondition.violated	internal	tests/memory/negative/const_conv_readonly_cast_write.c	11	6	internal check: Silicon's own check of the postcondition of `f`
+59	not.wellformed	internal	tests/memory/negative/const_conv_readonly_cast_write.c	11	6	internal check: well-formedness of the contract of `f`
+59	postcondition.violated	internal	tests/memory/negative/const_conv_readonly_cast_write.c	11	6	internal check: Silicon's own check of the postcondition of `f`
+60	not.wellformed	internal	tests/memory/negative/const_conv_readonly_cast_write.c	11	6	internal check: well-formedness of the contract of `f`
+60	postcondition.violated	internal	tests/memory/negative/const_conv_readonly_cast_write.c	11	6	internal check: Silicon's own check of the postcondition of `f`
+61	not.wellformed	internal	tests/memory/negative/const_conv_readonly_cast_write.c	11	6	internal check: well-formedness of the contract of `f`
+61	postcondition.violated	internal	tests/memory/negative/const_conv_readonly_cast_write.c	11	6	internal check: Silicon's own check of the postcondition of `f`
+68	assert.failed	conversion	tests/memory/negative/const_conv_readonly_cast_write.c	9	27	the value may not fit in `char` (a conversion to a signed type must be exact)
+69	assert.failed	internal	tests/memory/negative/const_conv_readonly_cast_write.c	9	27	internal check: the value of `K[0]` as written differs from the front end's
+70	assert.failed	conversion	tests/memory/negative/const_conv_readonly_cast_write.c	9	30	the value may not fit in `char` (a conversion to a signed type must be exact)
+71	assert.failed	internal	tests/memory/negative/const_conv_readonly_cast_write.c	9	30	internal check: the value of `K[1]` as written differs from the front end's
+72	assert.failed	conversion	tests/memory/negative/const_conv_readonly_cast_write.c	9	33	the value may not fit in `char` (a conversion to a signed type must be exact)
+73	assert.failed	internal	tests/memory/negative/const_conv_readonly_cast_write.c	9	33	internal check: the value of `K[2]` as written differs from the front end's
+74	assert.failed	conversion	tests/memory/negative/const_conv_readonly_cast_write.c	9	36	the value may not fit in `char` (a conversion to a signed type must be exact)
+75	assert.failed	internal	tests/memory/negative/const_conv_readonly_cast_write.c	9	36	internal check: the value of `K[3]` as written differs from the front end's
+76	assert.failed	out-of-bounds	tests/memory/negative/const_conv_readonly_cast_write.c	13	21	forms `&K[0]` beyond one past the end of `K`
+78	assert.failed	null-dereference	tests/memory/negative/const_conv_readonly_cast_write.c	14	8	dereferences `p`, which may be null
+79	assert.failed	lifetime	tests/memory/negative/const_conv_readonly_cast_write.c	14	8	uses `p` after the object it points to may have ended
+80	assert.failed	out-of-bounds	tests/memory/negative/const_conv_readonly_cast_write.c	14	8	writes `p[0]` outside the object `p` points into
+81	assert.failed	conversion	tests/memory/negative/const_conv_readonly_cast_write.c	14	10	the value may not fit in `char` (a conversion to a signed type must be exact)
+83	assert.failed	permission	tests/memory/negative/const_conv_readonly_cast_write.c	14	8	writes `p[0]` without owning it: the object it points to may have ended
+86	assert.failed[insufficient.permission]	permission	tests/memory/negative/const_conv_readonly_cast_write.c	15	1	`f` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+87	assert.failed[insufficient.permission]	permission	tests/memory/negative/const_conv_readonly_cast_write.c	15	1	`f` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+88	assert.failed	permission	tests/memory/negative/const_conv_readonly_cast_write.c	15	1	`f` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
