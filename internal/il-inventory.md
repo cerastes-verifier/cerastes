@@ -10006,3 +10006,29 @@ struct s { cb_fn *cb; int (*plain)(int); };
 - **The clause.** The conjunct is `eok_eq` or `eok_ne` of `eok_points_to_field(p, m)` and one constant, either side first (in C the whole `return` is under a compiler-generated `eok_bool_cast`, in C++ it is not). A null pointer constant is a `ck_integer` of the member's pointer type whose tree is a `eok_cast` chain over `0` (`NULL`, `0`; C++ `nullptr` over `std::nullptr_t`; a written `(K *)0` is one explicit cast). A function's name is a `ck_address`/`abk_routine` constant whose tree is the `enk_routine` node, `eok_address_of` over it (`&f`), or an explicit `eok_cast` over it (`(K *)f`); a `static` function, one declared only and one defined later give the same node. A wrong signature is a front-end error in both modes. `!p->m` is `eok_not` (C: over the field; C++: over `eok_bool_cast`), `!(p->m != NULL)` `eok_not` over `eok_ne`, the bare member the field itself (C) or `eok_bool_cast` of it (C++), `(*p).m` `eok_dot_field` over `eok_indirect`: none of them is normalized to a comparison.
 - **The getter.** The body is `eok_comma(call of cerastes_unfolding_(call of P(p)), E)`; `E` is `eok_points_to_field` itself, `eok_question` with a `ck_integer` arm of the pointer type and a field arm (`p == NULL ? NULL : p->m`), or a comparison as above (`eok_eq(field, &inc)`), where `p` is the parameter (`enk_variable`; `enk_param_ref` in the copy the encoder reads). A C `bool` getter whose `E` is a comparison wraps the whole comma in `eok_bool_cast` (refused as any converted `bool` getter is); a C++ `int` getter wraps a comparison in a generated `eok_cast`.
 - **`cerastes_old_value(g(p))`** is `eok_indirect` over an `eok_cast` over the call of `cerastes_old_value_`, whose argument is the application under one generated cast.
+
+### M4.7 session 8 (question 841): positions and declarations of the names in a contract (both modes; probes `build/m4.7/s8/edg-backend-c/il*/`)
+
+- **A token of a contract's argument** (`CERASTES_ENSURES(...)` or the attribute spelling): the expression node's `position.seq` is the macro invocation's, `position.orig_seq` the token's own text; a header macro that
+  writes the clause or the name gives the header's `orig_seq` with the `.c` file's `seq`; a `.c` macro that names in a header's clause gives the reverse; a `-D` macro's body token
+  has `orig_seq` 0; a token of a `cerastes.h` macro (`&` of `cerastes_old(e)`, `&(e)`) has a system file's `orig_seq`. So a folded constant's own position is its first token, which can be a system
+  macro's; the names in its recorded `expr` have their own.
+- **A folded constant** (`sizeof (x)`, `&x`, `x == y`) keeps the expression in `a_constant.expr`, in file scope here; a constant with `expr` is shared with no other (`constant_is_shareable`, il.c).
+  `__typeof__(e)` and `decltype(e)` keep `e` on the type (`decltype_arg`), not under the node.
+- **Constants in a contract.** An enumerator stays an `enk_constant` whose `a_constant` carries the name and the enumerator's `decl_position` (C and C++, scoped ones too);
+  a `const` or `constexpr` scalar is folded to a nameless constant whose `expr` holds the `enk_variable`; a literal has neither. The traversal's `process_constant`
+  callback gives no position of its own, and an array type's `bound_constant` is that constant (or one with its `expr`).
+- **Declarations.** A variable's `decl_position` is the defining declaration's; `static int s;` again (tentative, C), an `extern` and every later declaration are `a_src_seq_secondary_decl` entries, the
+  first included (`IlEntities::variable_secondary_decls`). A function's contract attributes are those of the first declaration that has them; a later identical copy is not in the IL (a differing one is
+  error #3607), a declaration without them before is replaced. A repeated `typedef` of a function type keeps the first one's `requires`/`ensures` on the `tk_routine` entry.
+
+- **Linkage of types (C++; `il_def.h` `a_name_linkage_kind`, `il_display`, probes `build/m4.7/s8/edg-backend-d/nm/`).** A variable or function whose type has no linkage is still `nlk_cplusplus_external`. An
+  unnamed class or enumeration, a closure and a local class have `nlk_none` (a local one `is_local_to_function`); a class of an unnamed namespace has `nlk_internal`, but an enumeration there
+  (`tk_integer` with `enum_type`) and a class nested in an unnamed class are `nlk_cplusplus_external`: the parent scopes decide (`a_namespace.has_internal_linkage`, `sck_class_struct_union`).
+  g++ 16 and clang 21 keep a namespace variable of such a type local (`nm` `b`; g++ shares one of an unnamed enumeration, clang not; a member or base of such a type does not make a named class
+  local); `extern "C"` (`nlk_external`) is one symbol whatever the type.
+- **Names the front end gives an unnamed class or enumeration** (`decls.c`, `decl_typedef`; `originally_unnamed` stays set): the first `typedef`, alias declaration or (GNU C++) `typedef` of a `typeof` that
+  reaches it, also from another scope, sets `source_corresp.name` and external `name_linkage`. g++ 16 keeps such an object per file for an alias and for `typeof`, clang 21 for `typeof` (`nm`). An ordinary
+  `typedef struct { } T;` is a `trk_none` typeref in the class's scope whose `typeref.type` is the class; an alias is `trk_is_alias`; a `typedef` of `typeof` has a `trk_is_typeof_*` entry between; a
+  redeclared typedef adds no entry. Only the first shape counts (`build/m4.7/s8/edg-backend-d/r1/`, `r2/`).
+- **A default argument used by a call** is a copy of the parameter's `default_arg_expr` as an operand, with `generated_default_arg` set and the declaration's position (`orig_seq` too).

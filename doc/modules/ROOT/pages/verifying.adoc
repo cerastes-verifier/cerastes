@@ -1704,6 +1704,20 @@ does not know it. A `static` local has no name a contract could use: a function 
 elsewhere may change it by calling back into this file, so its value is unknown after
 such a call (xref:memory.adoc#static-locals-callbacks[Calls that may come back]).
 
+[#static-in-a-header]
+A `static` variable or function in a header (in pass:[C++] also a variable of an unnamed structure type, or of one in an unnamed namespace) is a different one in every file that includes it, so a contract that other files can read may not name it:
+cerastes rejects it at the name (`cerastes-unsupported_annotation`), in the contract of a function without a body, of a function type, and of a function that other files can call.
+Pass the object's address to the function instead (`+void bump(int *counter)+`), which every file can verify. (The usual C, `extern` in the header and one definition, is
+not supported yet in the files that only declare the variable: xref:memory.adoc#globals[Global variables].) Give a function external linkage and a contract, and define it in one file.
+A named constant and a pure function stand for their values and are accepted (keep both in the header that every file includes), and so is an element of a `const` array of
+integers in the contract of a function with a body. A constant or a pure function that the `.c` file itself declares may not be named by a contract of a header.
+
+A contract may name a `static` of the `.c` file that it is written in. *This is a known gap: a wrong program can be reported as verified.* If another `.c` file has a `static` of
+the same name and the same contract, each file proves the contract for its own object, and nothing compares the two. So do not copy such a contract into another file, and do
+not build one file twice with different `-D` options. The same gap opens where a header means something else in
+each file because of what stands above the `#include` (a macro, a type, a constant or a `using` that the header's contracts depend on), of the language or the options the file is compiled with, or of how the header is reached. A header should include or define
+everything that its contracts use.
+
 [#one-static-two-files]
 *A `static` local handed out to another file is a known gap: a wrong program can be reported as verified.*
 A function may return the address of its `static` local (`static struct s v; return &v;` under

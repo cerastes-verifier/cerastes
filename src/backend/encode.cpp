@@ -10910,6 +10910,877 @@ private:
         return false;
     }
 
+    // ---- a contract that other files can read (record 0076 item 8, question 841) ----------------------------------------------------------------------------
+    // Every file that includes the text of such a contract reads it about its own object of an internal name: a header's `static` gives each file one of its own, so
+    // the file that defines a function and the file that calls it can both verify and contradict each other.  The contracts: of a function without a body, of a function
+    // with external linkage that has one (`main` apart) and of a function type.  A variable or function whose linkage is not external may be named in one only where
+    // the name in the contract and every declaration of what it names are written in the primary source file: by position and by the origin of a macro's token, each
+    // compared by the file's record; a position that is not known counts as outside.  External linkage is what the compilers do with the symbol, and positively so: C
+    // linkage, or C++ linkage with a type built of scalars and named classes and enumerations that have external linkage themselves (a variable of an unnamed type, or
+    // of a type of an unnamed namespace, is each file's own).  A named constant (an enumerator, a `const` or `constexpr` scalar), an element of
+    // a `const` array of integers or characters and a specification function mean the same in every file and are not counted, unless the name stands outside the
+    // primary file and the constant's declaration, or the function's body, or a default argument that the call takes, stands in it: each file that includes the
+    // contract then writes one of its own above the `#include`.  A specification function that a contract reaches, in turn, is entered where its body stands outside
+    // the primary file: each name in it is judged at its own place by the same rules; a predicate or a getter over an instance only for a C++ `inline` function, since
+    // no other file can read an instance without the function's body.  The walk is over the IL of each attribute argument, of every declaration's attributes (the count
+    // of an `owning(n)` of a parameter among them): a folded constant's address and the expression it records, and the expressions that a node's type keeps.
+    // Positive identification: whatever is not one of the shapes above is checked, and what cannot be read is refused.
+    struct ContractClause
+    {
+        a_source_position at {};
+        // the names that an element read of an integer array reads its value through
+        std::set<const an_expr_node*> element_reads;
+        std::set<const void*> found; // the entities a folded constant's recorded expression names
+        a_source_position
+            node_at {}; // the position of the node being visited, for a constant that the traversal gives without one
+        std::set<a_constant_ptr> constants;
+        std::set<a_type_ptr> types;
+    };
+    ContractClause contract_clause_;
+    std::set<std::tuple<a_seq_number, a_column_number, a_seq_number, const void*>> contract_reported_;
+    // the specification functions whose bodies the walk is to enter, and those it has entered: with whether the root contract is a C++ `inline` function's, which
+    // enters predicates and getters too
+    std::vector<a_routine_ptr> contract_queue_;
+    std::set<std::pair<a_routine_ptr, bool>> contract_entered_;
+    bool contract_of_inline_ {false};
+
+    static Encoder*& contract_self()
+    {
+        static Encoder* p {nullptr};
+        return p;
+    }
+    static bool written_in_primary(const a_source_position& p)
+    {
+        return p.seq != 0U && p.orig_seq != 0U && physical_file(p.seq) == il_header.primary_source_file &&
+               physical_file(p.orig_seq) == il_header.primary_source_file;
+    }
+    // Whether something declared or defined at `p` may stand in the primary file, by either position; one that has none is taken to.
+    static bool declared_in_primary(const a_source_position& p)
+    {
+        return p.seq == 0U || physical_file(p.seq) == il_header.primary_source_file ||
+               (p.orig_seq != 0U && physical_file(p.orig_seq) == il_header.primary_source_file);
+    }
+    // Whether a body of the specification function `f` is written in the primary file, by either position (a body that a macro writes there is one).
+    static bool body_in_primary(a_routine_ptr f)
+    {
+        a_scope_ptr sp {body_scope(f)};
+        if (sp == nullptr || sp->assoc_block == nullptr)
+        {
+            return false;
+        }
+        return declared_in_primary(sp->assoc_block->position);
+    }
+    // Whether the compilers give the variable or function one symbol for all files: C linkage, or C++ linkage and a type all of whose classes and enumerations have
+    // external linkage.  A compiler keeps in each file what is built from a type without linkage, whatever the front end calls the entity (record 0076 item 8).
+    static bool linkage_is_external(const a_source_correspondence& sc, a_type_ptr type)
+    {
+        if (sc.name_linkage == nlk_external)
+        {
+            return true;
+        }
+        std::set<a_type_ptr> seen;
+        return sc.name_linkage == nlk_cplusplus_external && type_has_external_linkage(type, seen, 0);
+    }
+    // Positive identification: a type node that is none of these shapes is not shown to have linkage.  The members and bases of a class do not count: the compilers
+    // take its linkage from its name, its scopes and its template arguments.  `seen` holds the nodes on the way or already shown.
+    static bool type_has_external_linkage(a_type_ptr t, std::set<a_type_ptr>& seen, int depth)
+    {
+        if (t == nullptr || depth > 32)
+        {
+            return false;
+        }
+        if (!seen.insert(t).second)
+        {
+            return true;
+        }
+        switch (t->kind)
+        {
+            case tk_typeref:
+                return type_has_external_linkage(t->variant.typeref.type, seen, depth + 1);
+            case tk_void:
+            case tk_float:
+            case tk_complex:
+            case tk_imaginary:
+            case tk_nullptr:
+                return true;
+            case tk_integer:
+                return !t->variant.integer.enum_type || name_has_external_linkage(t, seen, depth + 1);
+            case tk_pointer:
+                return type_has_external_linkage(t->variant.pointer.type, seen, depth + 1);
+            case tk_array:
+                return type_has_external_linkage(t->variant.array.element_type, seen, depth + 1);
+            case tk_ptr_to_member:
+                return type_has_external_linkage(t->variant.ptr_to_member.class_of_which_a_member, seen, depth + 1) &&
+                       type_has_external_linkage(t->variant.ptr_to_member.type, seen, depth + 1);
+            case tk_routine:
+            {
+                const a_routine_type_supplement_ptr rs {t->variant.routine.extra_info};
+                if (rs == nullptr || !type_has_external_linkage(t->variant.routine.return_type, seen, depth + 1) ||
+                    (rs->this_class != nullptr && !type_has_external_linkage(rs->this_class, seen, depth + 1)))
+                {
+                    return false;
+                }
+                for (a_param_type_ptr q {rs->param_type_list}; q != nullptr; q = q->next)
+                {
+                    if (!type_has_external_linkage(q->type, seen, depth + 1))
+                    {
+                        return false;
+                    }
+                }
+                return true;
+            }
+            case tk_class:
+            case tk_struct:
+            case tk_union:
+            {
+                const a_class_type_supplement_ptr cs {t->variant.class_struct_union.extra_info};
+                if (cs == nullptr || !name_has_external_linkage(t, seen, depth + 1))
+                {
+                    return false;
+                }
+                for (a_template_arg_ptr a {cs->template_arg_list}; a != nullptr; a = a->next)
+                {
+                    if (a->kind == tak_start_of_pack_expansion)
+                    {
+                        continue;
+                    }
+                    if (a->kind == tak_type)
+                    {
+                        if (!type_has_external_linkage(a->variant.type, seen, depth + 1))
+                        {
+                            return false;
+                        }
+                        continue;
+                    }
+                    // a nontype argument is an integer constant (an address may be of an object of this file alone)
+                    if (a->kind != tak_nontype || a->is_array_bound_of_unknown_type || a->variant.constant == nullptr ||
+                        a->variant.constant->kind != ck_integer ||
+                        !type_has_external_linkage(a->variant.constant->type, seen, depth + 1))
+                    {
+                        return false;
+                    }
+                }
+                return true;
+            }
+            default:
+                return false;
+        }
+    }
+    // Whether an ordinary `typedef` declaration names the unnamed class or enumeration `t` itself (C++ [dcl.typedef]: the typedef-name for linkage purposes, `typedef
+    // struct { ... } T;`).  The front end also gives such a type the name of an alias declaration or of a `typedef` of a `__typeof__`, which the compilers do not.
+    static bool named_by_its_typedef(a_type_ptr t)
+    {
+        const a_scope_ptr p {t->source_corresp.parent_scope};
+        if (p == nullptr)
+        {
+            return false;
+        }
+        for (a_type_ptr d {p->types}; d != nullptr; d = d->next)
+        {
+            if (d->kind == tk_typeref && is_typeref_kind(d, trk_none) && d->variant.typeref.type == t &&
+                d->source_corresp.name != nullptr && std::strcmp(d->source_corresp.name, t->source_corresp.name) == 0)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    // A class or an enumeration: it has a name (its own, or for an unnamed one its `typedef`'s), the front end gives that name external linkage, and every scope around
+    // it is the file, a named namespace or a class that passes too (the front end calls a class nested in an unnamed one, and an enumeration of an unnamed namespace,
+    // external).
+    static bool name_has_external_linkage(a_type_ptr t, std::set<a_type_ptr>& seen, int depth)
+    {
+        const a_source_correspondence& sc {t->source_corresp};
+        if (sc.name == nullptr || sc.is_local_to_function ||
+            (sc.name_linkage != nlk_cplusplus_external && sc.name_linkage != nlk_external))
+        {
+            return false;
+        }
+        const bool unnamed {(t->kind == tk_integer ? t->variant.integer.originally_unnamed
+                                                   : t->variant.class_struct_union.originally_unnamed) != 0U};
+        if (unnamed && !named_by_its_typedef(t))
+        {
+            return false;
+        }
+        a_scope_ptr p {sc.parent_scope};
+        for (int guard {0}; p != nullptr && guard < 64; ++guard)
+        {
+            if (p->kind == sck_file)
+            {
+                return true;
+            }
+            if (p->kind == sck_class_struct_union)
+            {
+                return type_has_external_linkage(p->variant.assoc_type, seen, depth + 1);
+            }
+            if (p->kind != sck_namespace)
+            {
+                return false;
+            }
+            const a_namespace_ptr ns {p->variant.assoc_namespace};
+            if (ns == nullptr || ns->has_internal_linkage || ns->source_corresp.name == nullptr)
+            {
+                return false;
+            }
+            p = ns->source_corresp.parent_scope;
+        }
+        return false;
+    }
+    void refuse_private_name(const void* entity, const a_source_position& name_at, const std::string& what)
+    {
+        const a_source_position& c {contract_clause_.at};
+        if (!contract_reported_.insert({c.seq, c.column, c.orig_seq, entity}).second)
+        {
+            return;
+        }
+        reject(Diag::unsupported_annotation, name_at.seq != 0U ? name_at : c, what);
+    }
+    static std::string private_name_text(const a_source_correspondence& sc, const char* kind, const char* way_out)
+    {
+        const std::string n {sc.name != nullptr ? sc.name : "?"};
+        // C++ linkage, so the front end calls it external: its type keeps it in each file
+        if (sc.name_linkage == nlk_cplusplus_external)
+        {
+            return "`" + n +
+                   "`, which each file that includes this contract keeps for itself since its type has no name that other "
+                   "files share (an unnamed or local type, or one of an unnamed namespace: give the type a name of its own "
+                   "in the header, `struct S { ... };`, outside an unnamed namespace; record 0076 item 8)";
+        }
+        return "`" + n + "`, which every file that includes this contract has for itself (a `static` " + kind +
+               " of a header, or one that each file declares for itself: " + way_out + "; record 0076 item 8)";
+    }
+    void refuse_private_constant(const void* entity, const a_source_correspondence& sc, const a_source_position& at)
+    {
+        const std::string n {sc.name != nullptr ? sc.name : "?"};
+        refuse_private_name(
+            entity, at,
+            "`" + n +
+                "`, a constant that each file which includes this contract declares for itself (declare it in the header "
+                "of the contract, or in one that this header includes; record 0076 item 8)");
+    }
+    // `at`: the name in the contract.  `element_read`: the name is the base of an element read of the array.
+    void contract_variable(a_variable_ptr v, const a_source_position& at, bool element_read)
+    {
+        if (v == nullptr)
+        {
+            internal_error("a mention of a variable that names none in a contract");
+            return;
+        }
+        // a parameter or an automatic local has no linkage to speak of (a contract's parameters are references to them, not variables)
+        if (v->storage_class == sc_auto || v->storage_class == sc_register || v->is_parameter ||
+            linkage_is_external(v->source_corresp, v->type))
+        {
+            return;
+        }
+        // refused at its declaration: one report
+        if (rejected_globals_.count(v) != 0U)
+        {
+            return;
+        }
+        // a named constant stands for its value (its address is refused), and so does an element of a `const` array of integers or characters: the same in every
+        // file that includes the contract, unless this file writes the declaration and the name is not its text
+        const vir::Global* g {global_of(v)};
+        if (named_.count(v) != 0U || (element_read && g != nullptr && g->read_only && array_of_integers(v->type)))
+        {
+            bool here {declared_in_primary(v->source_corresp.decl_position)};
+            if (ents_ != nullptr)
+            {
+                if (auto sd {ents_->variable_secondary_decls.find(v)}; sd != ents_->variable_secondary_decls.end())
+                {
+                    for (const a_source_position& q : sd->second)
+                    {
+                        here = here || declared_in_primary(q);
+                    }
+                }
+            }
+            if (!written_in_primary(at) && here)
+            {
+                refuse_private_constant(v, v->source_corresp, at);
+            }
+            return;
+        }
+        bool ok {written_in_primary(at) && written_in_primary(v->source_corresp.decl_position)};
+        if (ok && ents_ != nullptr)
+        {
+            if (auto sd {ents_->variable_secondary_decls.find(v)}; sd != ents_->variable_secondary_decls.end())
+            {
+                for (const a_source_position& q : sd->second)
+                {
+                    ok = ok && written_in_primary(q);
+                }
+            }
+        }
+        if (!ok)
+        {
+            const bool const_array {g != nullptr && g->read_only && array_of_integers(v->type)};
+            refuse_private_name(
+                v, at,
+                private_name_text(
+                    v->source_corresp, const_array ? "`const` array" : "variable",
+                    const_array ? "a contract may read an element of one, `table[i]`; for its length, declare a named "
+                                  "constant in the header of the contract"
+                                : "have the function take its address as a parameter, `void f(int *p)`"));
+        }
+    }
+    static bool array_of_integers(a_type_ptr t)
+    {
+        t = skip_typerefs(t);
+        if (t == nullptr || t->kind != tk_array)
+        {
+            return false;
+        }
+        while (t != nullptr && t->kind == tk_array)
+        {
+            t = skip_typerefs(t->variant.array.element_type);
+        }
+        return t != nullptr && t->kind == tk_integer;
+    }
+    void contract_function(a_routine_ptr f, const a_source_position& at)
+    {
+        if (f == nullptr)
+        {
+            internal_error("a mention of a function that names none in a contract");
+            return;
+        }
+        if (is_spec_routine(f) || routine_is_spec_only(f))
+        {
+            const bool here {body_in_primary(f)};
+            if (!written_in_primary(at) && here)
+            {
+                const std::string n {rname(f)};
+                refuse_private_name(
+                    f, at,
+                    "`" + n +
+                        "`, a specification function that each file which includes this contract defines for itself "
+                        "(define it in the header that declares it; record 0076 item 8)");
+            }
+            // cerastes's own specification functions have no body to enter; a body in the primary file is this file's, named by this file's contracts only
+            if (!here && (marked(f, Annot::pure) || marked(f, Annot::predicate)) && !is_spec_function_name(rname(f)) &&
+                seq_class_routine(f) == SeqMember::none &&
+                (contract_of_inline_ || (!marked(f, Annot::predicate) && getter_instance_params(f).empty())) &&
+                contract_entered_.insert({f, contract_of_inline_}).second)
+            {
+                contract_queue_.push_back(f);
+            }
+            return;
+        }
+        if (linkage_is_external(f->source_corresp, f->type))
+        {
+            return;
+        }
+        bool ok {written_in_primary(at) && written_in_primary(f->source_corresp.decl_position)};
+        if (ok && ents_ != nullptr)
+        {
+            if (auto sd {ents_->secondary_decls.find(f)}; sd != ents_->secondary_decls.end())
+            {
+                for (const IlEntities::SecondaryDecl& q : sd->second)
+                {
+                    ok = ok && written_in_primary(q.position);
+                }
+            }
+        }
+        if (!ok)
+        {
+            refuse_private_name(
+                f, at,
+                private_name_text(f->source_corresp, "function",
+                                  "declare it without `static`, with a contract, and define it in one file"));
+        }
+    }
+    void contract_unknown(const a_source_position& at)
+    {
+        refuse_private_name(nullptr, at,
+                            "a contract that other files can read with a constant that this version does not read "
+                            "(record 0076 item 8)");
+    }
+    // A folded constant: what it names (an address, the members of an aggregate) and the expression it records (`sizeof (slot)`, `&slot`).  A name in that expression
+    // is checked at its own position (a constant with an expression is shared with no other: il.c constant_is_shareable); an address of an entity that no name in
+    // it shows is checked at the constant's position.
+    void contract_constant(a_constant_ptr c, const a_source_position& at)
+    {
+        if (c == nullptr)
+        {
+            return;
+        }
+        const bool named {c->source_corresp.name != nullptr};
+        // an enumerator, or another constant that carries its name: the same rule as a `const` scalar's
+        if (named && !written_in_primary(at) && declared_in_primary(c->source_corresp.decl_position))
+        {
+            refuse_private_constant(c, c->source_corresp, at);
+        }
+        std::set<const void*> inner;
+        if (c->expr != nullptr && !named && contract_clause_.constants.insert(c).second)
+        {
+            std::set<const void*> before;
+            before.swap(contract_clause_.found);
+            an_expr_or_stmt_traversal_block tb;
+            contract_block(tb);
+            const a_source_position node_at {contract_clause_.node_at};
+            traverse_expr(c->expr, &tb);
+            contract_clause_.node_at = node_at;
+            inner = contract_clause_.found;
+            contract_clause_.found.insert(before.begin(), before.end());
+            contract_clause_.constants.erase(c);
+        }
+        switch (c->kind)
+        {
+            case ck_address:
+                switch (c->variant.address.kind)
+                {
+                    case abk_routine:
+                        if (inner.count(c->variant.address.variant.routine) == 0U)
+                        {
+                            contract_clause_.found.insert(c->variant.address.variant.routine);
+                            contract_function(c->variant.address.variant.routine, at);
+                        }
+                        break;
+                    case abk_variable:
+                        if (inner.count(c->variant.address.variant.variable) == 0U)
+                        {
+                            contract_clause_.found.insert(c->variant.address.variant.variable);
+                            contract_variable(c->variant.address.variant.variable, at, false);
+                        }
+                        break;
+                    case abk_constant:
+                    case abk_temporary:
+                        contract_constant(c->variant.address.variant.constant, at);
+                        break;
+                    case abk_label:
+                        break;
+                    default:
+                        contract_unknown(at);
+                        break;
+                }
+                break;
+            case ck_ptr_to_member:
+                if (c->variant.ptr_to_member.is_function_ptr && c->variant.ptr_to_member.variant.routine != nullptr &&
+                    inner.count(c->variant.ptr_to_member.variant.routine) == 0U)
+                {
+                    contract_function(c->variant.ptr_to_member.variant.routine, at);
+                }
+                break;
+            case ck_aggregate:
+                for (a_constant_ptr x {c->variant.aggregate.first_constant}; x != nullptr; x = x->next)
+                {
+                    contract_constant(x, at);
+                }
+                break;
+            case ck_init_repeat:
+                contract_constant(c->variant.init_repeat.constant, at);
+                break;
+            case ck_dynamic_init:
+                contract_init(c->variant.dynamic_init.ptr, at);
+                break;
+            case ck_integer:
+            case ck_string:
+            case ck_float:
+            case ck_complex:
+            case ck_imaginary:
+            case ck_label_difference:
+            case ck_designator:
+            case ck_void:
+                break;
+            default:
+                contract_unknown(at);
+                break;
+        }
+    }
+    void contract_init(a_dynamic_init_ptr d, const a_source_position& at)
+    {
+        if (d == nullptr)
+        {
+            return;
+        }
+        if (d->destructor != nullptr)
+        {
+            contract_function(d->destructor, at);
+        }
+        switch (d->kind)
+        {
+            case dik_constant:
+            case dik_nonconstant_aggregate:
+                contract_constant(d->variant.constant.ptr, at);
+                break;
+            case dik_constructor:
+                contract_function(d->variant.constructor.ptr, at);
+                break;
+            case dik_none:
+            case dik_zero:
+            case dik_expression:
+            case dik_class_result_via_ctor:
+            case dik_bitwise_copy:
+                // their expressions are walked on their own
+                break;
+            default:
+                contract_unknown(at);
+                break;
+        }
+    }
+    // The names in the expressions that a type of a node keeps: a `typeof (expression)` or a `decltype` (`sizeof (__typeof__(buf))` names `buf`) and the bound of an
+    // array.  A class type is not entered: what it holds is a type that each file may declare for itself, which this rule does not compare.
+    void contract_type(a_type_ptr t, const a_source_position& at, int depth = 0)
+    {
+        for (int guard {0}; t != nullptr && guard < 64; ++guard)
+        {
+            if (depth > 32)
+            {
+                contract_unknown(at);
+                return;
+            }
+            if (!contract_clause_.types.insert(t).second)
+            {
+                return;
+            }
+            if (t->kind == tk_typeref)
+            {
+                if (is_typeref_kind(t, trk_is_typeof_with_expression) || is_typeref_kind(t, trk_is_decltype))
+                {
+                    contract_type_expression(decltype_arg(t), at);
+                }
+                t = t->variant.typeref.type;
+            }
+            else if (t->kind == tk_pointer)
+            {
+                t = t->variant.pointer.type;
+            }
+            else if (t->kind == tk_array)
+            {
+                const auto& arr {t->variant.array};
+                if (arr.constant_bound_expr_in_local_expr_node_ref)
+                {
+                    contract_type_expression(find_local_expr_node(reinterpret_cast<char*>(t), lerk_array_bound), at);
+                }
+                else if (!arr.is_vla && !arr.is_variable_size_array && !arr.is_template_dependent_size_array &&
+                         arr.bound_constant != nullptr)
+                {
+                    if (arr.bound_constant->local_expr_ref)
+                    {
+                        contract_type_expression(expr_node_from_constant(arr.bound_constant), at);
+                    }
+                    else
+                    {
+                        // a bound that is one enumerator is that constant; another keeps its expression
+                        contract_constant(arr.bound_constant, at);
+                    }
+                }
+                t = arr.element_type;
+            }
+            else if (t->kind == tk_routine)
+            {
+                contract_type(t->variant.routine.return_type, at, depth + 1);
+                const a_routine_type_supplement_ptr rs {t->variant.routine.extra_info};
+                if (rs == nullptr)
+                {
+                    return;
+                }
+                for (a_param_type_ptr q {rs->param_type_list}; q != nullptr; q = q->next)
+                {
+                    contract_type(q->type, at, depth + 1);
+                    contract_type(q->declared_type, at, depth + 1);
+                }
+                return;
+            }
+            else
+            {
+                return;
+            }
+        }
+    }
+    // A type's recorded expression: an expression that cannot be fetched is not shown to name nothing.
+    void contract_type_expression(an_expr_node_ptr n, const a_source_position& at)
+    {
+        if (n == nullptr)
+        {
+            contract_unknown(at);
+            return;
+        }
+        an_expr_or_stmt_traversal_block tb;
+        contract_block(tb);
+        const a_source_position node_at {contract_clause_.node_at};
+        traverse_expr(n, &tb);
+        contract_clause_.node_at = node_at;
+    }
+    // An element read `K[i]`, `*K`, `*(K + i)` of an array: the variable node its value comes through, or null.  Only an rvalue of an integer type.
+    static const an_expr_node* read_array_name(an_expr_node_ptr e)
+    {
+        if (e->kind != enk_operation || e->is_lvalue || e->type == nullptr ||
+            skip_typerefs(e->type)->kind != tk_integer)
+        {
+            return nullptr;
+        }
+        const an_expr_operator_kind k {e->variant.operation.kind};
+        if (k != eok_subscript && k != eok_indirect)
+        {
+            return nullptr;
+        }
+        an_expr_node_ptr p {e->variant.operation.operands};
+        if (k == eok_subscript && p != nullptr && skip_typerefs(p->type)->kind != tk_pointer)
+        {
+            p = p->next;
+        }
+        for (int depth {0}; p != nullptr && depth < 16; ++depth)
+        {
+            if (p->kind == enk_variable)
+            {
+                return p;
+            }
+            if (p->kind != enk_operation)
+            {
+                return nullptr;
+            }
+            const an_expr_operator_kind o {p->variant.operation.kind};
+            an_expr_node_ptr q {p->variant.operation.operands};
+            if (o == eok_array_to_pointer || o == eok_indirect)
+            {
+                p = q;
+            }
+            else if (o == eok_padd || o == eok_subscript)
+            {
+                p = q != nullptr && skip_typerefs(q->type)->kind != tk_pointer ? q->next : q;
+            }
+            else
+            {
+                return nullptr;
+            }
+        }
+        return nullptr;
+    }
+    // A call of a specification function in a contract or in a body the walk entered: an argument that it takes from a default argument is a copy of the declared
+    // expression, at the declaration's place.  Declared in the primary file and called from outside it: each file that includes the call declares its own.
+    void contract_default_arguments(an_expr_node_ptr call)
+    {
+        const a_routine_ptr callee {direct_callee(call)};
+        if (callee == nullptr || !(marked(callee, Annot::pure) || marked(callee, Annot::predicate)) ||
+            is_spec_function_name(rname(callee)))
+        {
+            return;
+        }
+        an_expr_node_ptr named {call->variant.operation.operands};
+        for (an_expr_node_ptr o {named != nullptr ? named->next : nullptr}; o != nullptr; o = o->next)
+        {
+            if (o->generated_default_arg != 0 && !written_in_primary(named->position) &&
+                declared_in_primary(o->position))
+            {
+                const std::string n {rname(callee)};
+                refuse_private_name(
+                    callee, named->position,
+                    "`" + n +
+                        "`, called with a default argument that each file which includes this contract declares for itself "
+                        "(declare it in the header of the function; record 0076 item 8)");
+            }
+        }
+    }
+    static void contract_expr(an_expr_node_ptr e, an_expr_or_stmt_traversal_block_ptr)
+    {
+        Encoder& me {*contract_self()};
+        me.contract_clause_.node_at = e->position;
+        if (const an_expr_node* n {read_array_name(e)}; n != nullptr)
+        {
+            me.contract_clause_.element_reads.insert(n);
+        }
+        me.contract_type(e->type, e->position);
+        switch (e->kind)
+        {
+            case enk_sizeof:
+            case enk_alignof:
+            case enk_datasizeof:
+                if (e->variant.sizeof_info.is_type)
+                {
+                    me.contract_type(e->variant.sizeof_info.variant.type, e->position);
+                }
+                break;
+            case enk_type_operand:
+                me.contract_type(e->variant.type_operand.type, e->position);
+                break;
+            case enk_operation:
+                if (is_call_kind(e->variant.operation.kind))
+                {
+                    me.contract_default_arguments(e);
+                }
+                break;
+            case enk_lambda:
+                // a lambda's body is another region, which this walk does not enter (the reader refuses every lambda in a contract)
+                me.contract_unknown(e->position);
+                break;
+            case enk_variable:
+                me.contract_clause_.found.insert(e->variant.variable.ptr);
+                me.contract_variable(e->variant.variable.ptr, e->position,
+                                     me.contract_clause_.element_reads.count(e) != 0U);
+                break;
+            case enk_routine:
+                me.contract_clause_.found.insert(e->variant.routine.ptr);
+                me.contract_function(e->variant.routine.ptr, e->position);
+                break;
+            case enk_constant:
+                me.contract_constant(e->variant.constant.ptr, e->position);
+                break;
+            default:
+                break;
+        }
+    }
+    static void contract_traversed_constant(a_constant_ptr c, an_expr_or_stmt_traversal_block_ptr)
+    {
+        contract_self()->contract_constant(c, contract_self()->contract_clause_.node_at);
+    }
+    static void contract_traversed_init(a_dynamic_init_ptr d, an_expr_or_stmt_traversal_block_ptr)
+    {
+        contract_self()->contract_init(d, contract_self()->contract_clause_.at);
+    }
+    static void contract_block(an_expr_or_stmt_traversal_block& tb)
+    {
+        clear_expr_or_stmt_traversal_block(&tb);
+        tb.process_expr = contract_expr;
+        tb.process_constant = contract_traversed_constant;
+        tb.process_dynamic_init = contract_traversed_init;
+        tb.process_non_dynamic_constants = TRUE;
+    }
+    // the contracts that other files can read, as `encode_contract` meets them
+    std::vector<std::pair<a_routine_ptr, a_type_ptr>> private_name_contracts_;
+
+    // At the end of the run, and only where nothing else was refused (as `reject_mentions_in_spec_bodies`): a program with a refusal is refused already, and every
+    // other refusal keeps its text.
+    void reject_private_names_in_contracts()
+    {
+        if (reported_count() != 0U)
+        {
+            return;
+        }
+        for (const auto& [r, of_type] : private_name_contracts_)
+        {
+            cx_ = Ctx();
+            cx_.routine = r;
+            cx_.stmt_pos = r != nullptr ? r->source_corresp.decl_position : of_type->source_corresp.decl_position;
+            cx_.contract = true; // a name is reported where its text stands, a macro's too
+            reject_private_names(r, of_type);
+        }
+    }
+
+    // A body that the walk entered is one `return E;` in a block (record 0062 item 2; record 0069 item 1): another statement is not read.
+    static void contract_statement(a_statement_ptr s, an_expr_or_stmt_traversal_block_ptr)
+    {
+        if (s->kind != stmk_return && s->kind != stmk_block && s->kind != stmk_empty)
+        {
+            contract_self()->contract_unknown(s->position);
+        }
+    }
+    void enter_contract_body(a_routine_ptr f)
+    {
+        const a_scope_ptr sp {body_scope(f)};
+        if (sp == nullptr || sp->assoc_block == nullptr)
+        {
+            return;
+        }
+        contract_clause_ = ContractClause {};
+        contract_clause_.at = sp->assoc_block->position;
+        contract_clause_.node_at = sp->assoc_block->position;
+        contract_self() = this;
+        an_expr_or_stmt_traversal_block tb;
+        contract_block(tb);
+        tb.process_statement = contract_statement;
+        traverse_statement(sp->assoc_block, &tb);
+    }
+
+    // The count of an `owning(n)` on a parameter of `r`: what each declaration's parameters carry.  A marker without an argument names nothing.
+    void reject_private_names_in_counts(a_routine_ptr r)
+    {
+        std::vector<a_type_ptr> types {r->type, r->declared_type};
+        if (ents_ != nullptr)
+        {
+            if (auto sd {ents_->secondary_decls.find(r)}; sd != ents_->secondary_decls.end())
+            {
+                for (const IlEntities::SecondaryDecl& q : sd->second)
+                {
+                    types.push_back(q.declared_type);
+                }
+            }
+        }
+        std::vector<an_attribute_ptr> attributes;
+        for (a_type_ptr t : types)
+        {
+            t = t != nullptr ? skip_typerefs(t) : nullptr;
+            if (t == nullptr || t->kind != tk_routine || t->variant.routine.extra_info == nullptr)
+            {
+                continue;
+            }
+            for (a_param_type_ptr p {t->variant.routine.extra_info->param_type_list}; p != nullptr; p = p->next)
+            {
+                attributes.push_back(p->attributes);
+            }
+        }
+        if (const a_scope_ptr bs {body_scope(r)}; bs != nullptr)
+        {
+            for (a_variable_ptr v {bs->variant.routine.parameters}; v != nullptr; v = v->next)
+            {
+                if (v->is_parameter && !v->is_this_parameter && v->variant.assoc_param_type != nullptr)
+                {
+                    attributes.push_back(v->variant.assoc_param_type->attributes);
+                }
+            }
+        }
+        for (an_attribute_ptr list : attributes)
+        {
+            for (an_attribute_ptr a {list}; a != nullptr; a = a->next)
+            {
+                if (classify(a) == Annot::owning)
+                {
+                    walk_contract_attribute(a);
+                }
+            }
+        }
+    }
+
+    void walk_contract_attribute(an_attribute_ptr a)
+    {
+        for (const AnnotArg& g : arguments_of(a))
+        {
+            if (g.kind != AnnotArg::Kind::expression || g.expr == nullptr)
+            {
+                continue;
+            }
+            contract_clause_ = ContractClause {};
+            contract_clause_.at = a->position;
+            contract_clause_.node_at = a->position;
+            contract_self() = this;
+            an_expr_or_stmt_traversal_block tb;
+            contract_block(tb);
+            traverse_expr(g.expr, &tb);
+        }
+    }
+
+    // The contracts of `r` (every declaration's attributes: the routine carries one declaration's) or of the function type `of_type`.
+    void reject_private_names(a_routine_ptr r, a_type_ptr of_type)
+    {
+        std::vector<an_attribute_ptr> all {of_type != nullptr ? type_contracts_of(of_type) : contracts_of(r)};
+        if (of_type == nullptr && ents_ != nullptr)
+        {
+            if (auto sd {ents_->secondary_decls.find(r)}; sd != ents_->secondary_decls.end())
+            {
+                for (const IlEntities::SecondaryDecl& q : sd->second)
+                {
+                    for (an_attribute_ptr a : contracts_in(q.attributes))
+                    {
+                        all.push_back(a);
+                    }
+                }
+            }
+        }
+        contract_of_inline_ = of_type == nullptr && il_header.source_language != sl_C && r->is_inline;
+        for (an_attribute_ptr a : all)
+        {
+            walk_contract_attribute(a);
+        }
+        if (of_type == nullptr)
+        {
+            reject_private_names_in_counts(r);
+        }
+        // the bodies of the specification functions reached, and of those they reach
+        for (size_t i {0U}; i < contract_queue_.size(); ++i)
+        {
+            enter_contract_body(contract_queue_[i]);
+        }
+        contract_queue_.clear();
+    }
+
     // The contract of routine `r`, or (`r` null) of the contract type whose routine type entry is `of_type` (record 0076 item 1), into `f`.  A contract type's is read
     // under the rules of a function without a body.
     void encode_contract(a_routine_ptr r, vir::Function* f, a_type_ptr of_type = nullptr)
@@ -10923,6 +11794,12 @@ private:
         cx_.fn_contract_type = of_type;
         written_sites_.erase(r);
         fn_measure_at_.erase(r);
+        // record 0076 item 8 (question 841): every contract but those of a function of this file alone, one with a body and internal linkage, and `main`'s
+        if (of_type != nullptr || verified_body(r) == nullptr ||
+            (r->source_corresp.name_linkage != nlk_internal && !is_global_main(r)))
+        {
+            private_name_contracts_.emplace_back(r, of_type); // read at the end: `reject_private_names_in_contracts`
+        }
         for (an_attribute_ptr a : of_type != nullptr ? type_contracts_of(of_type) : contracts_of(r))
         {
             const Annot k {classify(a)};
@@ -50754,7 +51631,8 @@ void Encoder::run(const IlEntities& ents)
     check_dropped_clauses();
     // record 0074 item 18: every spec-only variable and marked statement that stands where this reader reads it is one it read or refused
     sweep_unread_ghost_code(ghost_vars_read_, ghost_stmts_read_, ghost_routines_read_, /*encoded=*/true);
-    reject_mentions_in_spec_bodies(); // last: see there
+    reject_mentions_in_spec_bodies();    // near the end: see there
+    reject_private_names_in_contracts(); // last: see there
 }
 
 // Decision 0025 item 5 (amends 0024 item 2): once nothing has been rejected, every static assertion of a verified file that a function

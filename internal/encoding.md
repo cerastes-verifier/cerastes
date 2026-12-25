@@ -3000,3 +3000,50 @@ method f_apply__1(p_f__0: Int, p_x__1: Int) ... { assert v_f__0 != 0; t__0 := fn
 - **The getter.** `callback_getter` (a `pure` function whose `requires` holds an instance and whose result is a pointer to a function): `pure_function_rules` and `result_vtype` read its result by `fn_signature_type` (every declaration the same K). `getter_callbacks` walks the IL of the value of every `cerastes_unfolding` before it is read: every node of function-pointer type (a routine node included; not the sequence macros' own nodes, typed `cerastes_seq_any_`, a function pointer that no value is: `is_seq_machinery`) is `p->m` of the unfolded parameter beside a null constant or a name (the name's node is put in `getter_names_`, the only nodes `fn_designator` reads in a `pure` function), or, where the getter's value is K, `p->m`, a null constant or `c ? V : V`; the direct form of a contract holds none. A K value is read by `value_as`. The `ensures` of a K getter is at most one `r ==`/`!= NULL` (`callback_ensures_ok`).
 - **The application** of a K getter stands as an operand of `==` or `!=` only (`compared_application`, `Ctx::fn_apps`, the one under `cerastes_old_value` included), in a contract, a loop invariant or a `check` of an ordinary function (`callback_application_ok`); a value clause refuses it (`nested_application`). An application of a getter that is being read, in the contract of the function its body names, is read: it needs the getter's signature and `requires`, which stand before the body.
 - **The unread body** (`exempt_compared_name`, in the scan of record 0076 item 8): the node of a name (and the tree of its folded constant) that is an operand of `==` or `!=` beside `eok_points_to_field` of a parameter of the body with a function-pointer type is skipped, only where the walk of the statement tree meets the comparison; by node, never by the function.
+
+### A contract that other files can read names no object that each file has for itself (record 0076 item 8, question 841, M4.7 session 8: the encoder's side, as built; `encode.cpp`)
+
+- **Where.** `encode_contract` records each contract, and `reject_private_names_in_contracts` reads them at the end of the run, only when nothing else was refused (so every
+  other refusal keeps its text), for every contract but that of a function of this file alone (a verified body and
+  `nlk_internal`, or the global `main`). So it covers a function type's contract (`of_type`), a function without a body, a function with a body and external (or no)
+  linkage, a lemma's included. A contract that is never read (a declared function that nothing calls or converts and that has no struct pointer parameter, block atom,
+  marker or function marker; a function type that nothing uses) is not walked: nothing is proved or assumed about it.
+- **What is walked** (`reject_private_names`): every expression argument of every contract attribute of every declaration (the routine's list and each secondary
+  declaration's; EDG keeps the attributes of one declaration on the routine, the first that has them; a later identical copy is dropped from the IL, and EDG refuses a
+  differing one, #3607), and the count of every `owning(n)` on a parameter, from each declaration's parameter types (`type`, `declared_type`, the secondary
+  declarations', the definition's variables'). No other attribute of a declaration carries an expression that is read (a count on a member, a variable or a function is
+  refused; the other markers take no argument). The walk follows a folded constant's recorded expression, the members of an aggregate constant, and the expressions a
+  node's type keeps (`typeof`/`decltype`, an array bound); a lambda is refused (no contract has one). It adds no Viper and changes no verdict of a unit it accepts.
+- **The specification functions reached** (`contract_queue_`): a `pure` function or predicate that a contract names, and each that such a body names, whose body
+  stands outside the primary file, has its body walked, each name judged at its own place. A predicate, and a getter over an instance
+  (`contract_instances_of(f, requires)`), only where the root contract is a C++ `inline` function's (no other file can read an instance without the function's body).
+  A body is `return E;` in a block: another statement is refused. A body in the primary file is not entered (it is this file's, named by this file's contracts only, or
+  refused at the name). Once per function and root kind.
+- **The test** (`written_in_primary`): the position's `seq` and `orig_seq`, each placed by `physical_file` and compared with `il_header.primary_source_file` (the
+  record, so a file that includes itself is outside); 0 is outside (a `-D` macro's text has `orig_seq` 0). It is applied to the name in the contract and to every
+  declaration of the variable or function (`decl_position` and `variable_secondary_decls` / `secondary_decls`).
+- **External linkage** (`linkage_is_external`): `nlk_external` (C linkage), or `nlk_cplusplus_external` and a type (a variable's, or a function's routine type) shown
+  external by `type_has_external_linkage`: scalars; pointers, references, arrays, pointers to members and function types of such; a class or enumeration with a name,
+  external `name_linkage`, not local, every scope around it the file, a named namespace (not `has_internal_linkage`) or such a class, and template arguments that
+  are such types or integer constants. The name of an unnamed one (`originally_unnamed`) counts only where an ordinary `typedef` declaration of that name in its
+  scope has the class or enumeration itself as its immediate type (`named_by_its_typedef`: the typedef-name for linkage purposes of C++ [dcl.typedef]): the front
+  end also names it by an alias declaration or by a `typedef` of a `__typeof__`, which g++ and clang (alias: g++) do not. Its members and bases do not count. Any other type node is not external (g++ and clang keep
+  in each file a variable of an unnamed struct, class or union type, or of a type of an unnamed namespace; the front end calls it external. An unnamed enumeration g++
+  shares and clang does not, and a local or a closure type is kept by one or both: all refused. `nm`, `build/m4.7/s8/edg-backend-d/nm/`).
+- **Counted only where the name is outside the primary file and a declaration (the body, the default argument) is in it** (`declared_in_primary`, either position): a
+  registered named constant (`named_`, met as the variable in a folded constant's expression; its address is refused elsewhere), an enumerator or another constant with
+  a name (the `a_constant`'s `source_corresp`), an element read `K[i]`, `*K`, `*(K + i)` of a read-only global array of integers (by node: the variable under an rvalue
+  `eok_subscript` or `eok_indirect`; `sizeof (K)` and every other use of the name is counted as a variable's), a specification function (its body), a default argument
+  that a call of a specification function takes (`generated_default_arg`: the copy keeps the declaration's position).
+- **Not compared** (a wrong pair of files can still verify; probes `build/m4.7/s8/{edg-backend-c,audit-841,audit-841r}/`; question 842): a header that means
+  something else in each file because of what stands above the `#include`, the language or the options the file is compiled with, or how the header is reached.
+  Among the shapes: a type that each file declares above the `#include` (`sizeof (struct t)`, a `typedef`, a `typedef` of `__typeof__`, a contract type's contract);
+  a macro that each file defines above the `#include` and the header reads (`r == N` with `#define N`, a header's `enum { N = V }`, a header's macro that pastes the
+  name the file supplies); a `using` declaration, a `using namespace` or a namespace alias above the `#include` that chooses an external object, function or
+  constant; a constant of the header that is built from one of the file's (`static const int M = N;`, `char c[N]` in a header's struct); an include that differs
+  per file (a constant or a specification function's body in it); a header that C and C++ files share (`sizeof('a')`); `__INCLUDE_LEVEL__`, where one file reaches
+  the header through another. A contract that a `.c` file writes over its own `static` is trusted too.
+- **Refusal:** `unsupported_annotation`, at the name (`orig_seq` of a header macro's token), once per clause and entity (and, as every refusal, once per line). The way
+  out it names: for a variable, a parameter that takes its address (`extern` and one definition is refused in the files that only include the header); for a `const`
+  integer array, an element read or a named constant for the length; for a variable or function of a type without linkage, a named type in the header; for a
+  function, a declaration without `static` and one definition.
