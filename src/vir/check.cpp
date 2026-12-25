@@ -4132,8 +4132,8 @@ private:
         member_clause_rules(f);
     }
 
-    // Record 0076 item 9 (question 722 (b)): a member clause `p->m != NULL`.  Positive identification: a user's predicate over a structure, `m` a member of it that is a pointer to a
-    // function, the name its own, and one clause per member at most
+    // Record 0076 items 9 and 24 (questions 722 (b) and 740): a member clause `p->m != NULL` or `p->m == NULL`.  Positive identification: a user's predicate over a structure, `m` a member of
+    // it that is a pointer to a function, the name its own, the operator `==` or `!=`, and one clause per member at most
     void member_clause_rules(const Function& f)
     {
         const std::string who {"a member clause of the predicate '" + f.c_name + "'"};
@@ -4158,6 +4158,15 @@ private:
                 err(at,
                     who +
                         " is over a member that is not the pointer to a function it names (record 0076 item 9: any other comparison of a member is M8)");
+                continue;
+            }
+            if (c.op != BinaryOp::Eq && c.op != BinaryOp::Ne)
+            {
+                err(at, who + " compares with another operator than `==` and `!=` (record 0076 item 24)");
+            }
+            if (c.designator != nullptr)
+            {
+                err(at, who + " compares the member with a function (record 0076 item 24 (ii))");
             }
             if (!seen.insert(c.member).second)
             {

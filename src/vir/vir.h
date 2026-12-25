@@ -1182,8 +1182,9 @@ struct PredicateBody
         std::string text; // its spelling (`nodes_count(n->next) < INT_MAX`)
     };
     std::vector<ValueClause> clauses;
-    // Record 0076 item 9 (question 722 (b)): the clauses `p->m != NULL` over the parameter's OWN members of pointer-to-function type, in source order, one per member at most.  Data only: the
-    // condition is `the cell of member `m` != 0`, so there is no expression to walk, and no walker of `clauses` (which hold getter applications over the nested instance) changes meaning.
+    // Record 0076 items 9 and 24 (question 722 (b), 740): the clauses `p->m != NULL`, `== NULL`, `== f` and `!= f` over the parameter's OWN members of pointer-to-function type, in source
+    // order, one per member at most.  Data only: the condition is `the cell of member `m` <op> 0 or f's number`, so there is no expression to walk, and no walker of `clauses` (which hold
+    // getter applications over the nested instance) changes meaning.
     // They are lowered in the Viper predicate after the getter clauses, and owed at a `fold` by a row of their own.  `plain()` does not count them: a predicate with only these is, for every
     // position that asks for a plain one, the predicate of the same structure without them
     struct MemberClause
@@ -1191,7 +1192,11 @@ struct PredicateBody
         int member {-1};         // index of the member in the parameter's structure
         std::string member_name; // for messages
         SrcLoc loc;              // the clause (the note of its `fold` row)
-        std::string null_text;   // the null constant as written (`NULL`, `0`), for messages only
+        std::string null_text; // the null constant as written (`NULL`, `0`), for messages only; empty for a designator
+        BinaryOp op {BinaryOp::Ne}; // Ne or Eq
+        // null: the other operand is a null pointer constant.  Else the constant `Builder::fn_value(K, f, ..)` gave for the designator (K the member's; its `c_text` is `f` or `&f`): never
+        // a bare number, and never `fn_null`
+        const Expr* designator {nullptr};
     };
     std::vector<MemberClause> member_clauses;
 

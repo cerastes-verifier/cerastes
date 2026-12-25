@@ -39914,14 +39914,16 @@ class MemberClauseBodyTests(unittest.TestCase):
 
     def test_the_accepted_bodies(self):
         a, b = self.CLAUSE
-        for tail in ((), (a,), (b,), (a, b), (b, a)):
+        off_a, off_b = f"{self.CELL[0]} == 0", f"{self.CELL[1]} == 0"  # record 0076 item 24 (i)
+        for tail in ((), (a,), (b,), (a, b), (b, a), (off_a,), (off_b,), (off_a, off_b), (a, off_b), (off_b, a)):
             for nullable in (False, True):
                 with self.subTest(tail=tail, nullable=nullable):
                     self.assertIsNone(self.problem(self.body(*tail, nullable=nullable)))
 
     def test_every_other_fact_about_a_cell_is_refused(self):
         c = self.CELL[0]
-        for tail in (f"{c} == 0", f"{c} != -1", f"{c} != 1", f"{c} >= 0", f"{c} > 0", f"0 != {c}", f"{c} != null", f"{c} != {self.CELL[1]}", f"{c} != 0 || true",
+        for tail in (f"{c} == -1", f"0 == {c}", f"{c} == null", f"{c} == {self.CELL[1]}", f"{c} == 0 || true", f"loc(member(p, 1), 0).v_int == 0", f"p.v_{_CELL_K} == 0",
+                     f"loc(member(p, 0), 0).d_{_CELL_K} ==> ({c} == 0)", f"{c} != -1", f"{c} != 1", f"{c} >= 0", f"{c} > 0", f"0 != {c}", f"{c} != null", f"{c} != {self.CELL[1]}", f"{c} != 0 || true",
                      f"loc(member(p, 0), 0).d_{_CELL_K} ==> ({c} != 0)", "loc(member(p, 1), 0).v_int != 0", f"p.v_{_CELL_K} != 0"):
             with self.subTest(tail=tail):
                 self.assertIsNotNone(self.problem(self.body(tail)))
@@ -39933,12 +39935,18 @@ class MemberClauseBodyTests(unittest.TestCase):
         self.assertIn("is over no leaf", self.problem(self.body(f"loc(member(p, 3), 0).v_{_CELL_K} != 0")))
         self.assertIn("is over no leaf", self.problem(self.body(f"loc(member(p, 0), 0).v_fn_2_other != 0")))
         self.assertIn("two member clauses", self.problem(self.body(a, a)))
+        off = f"{self.CELL[0]} == 0"
+        for tail in ((off, off), (a, off), (off, a)):
+            with self.subTest(tail=tail):
+                self.assertIn("two member clauses", self.problem(self.body(*tail)))
+        self.assertIn("is over no leaf", self.problem(self.body(f"loc(member(p, 1), 0).v_{_CELL_K} == 0")))
 
     def test_the_clauses_are_the_last_lines(self):
         a, b = self.CLAUSE
         self.assertIn("no line of a block atom", self.problem(self.body(head=(a,))))
         self.assertIn("no line of a block atom", self.problem(self.body(b, head=(a,))))
-        self.assertIsNotNone(self.problem(self.body(a, f"{self.CELL[1]} == 0")))
+        self.assertIsNotNone(self.problem(self.body(a, f"{self.CELL[1]} == 1")))
+        self.assertIsNotNone(self.problem(self.body(f"{self.CELL[1]} == 0", head=(a,))))
 
     def test_no_node_predicate_and_no_payload_has_one(self):
         a = self.CLAUSE[0]
@@ -39948,7 +39956,9 @@ class MemberClauseBodyTests(unittest.TestCase):
 
     def test_the_shape_reads_the_trailing_clauses(self):
         a, b = self.CLAUSE
-        self.assertEqual(lv.pred_shape_of(self.body(b, a, nullable=True)).member_clauses, (("2", _CELL_K), ("0", _CELL_K)))
+        self.assertEqual(lv.pred_shape_of(self.body(b, a, nullable=True)).member_clauses, (("2", _CELL_K, "!="), ("0", _CELL_K, "!=")))
+        off = f"{self.CELL[0]} == 0"
+        self.assertEqual(lv.pred_shape_of(self.body(b, off)).member_clauses, (("2", _CELL_K, "!="), ("0", _CELL_K, "==")))
         self.assertEqual(lv.pred_shape_of(self.body(head=(a,))).member_clauses, ())
 
 
@@ -40002,6 +40012,45 @@ class MemberClauseUnitTests(unittest.TestCase):
                         at = row + 1 if what == "after the fold" else fold + 1
                         probs = self.lint(name, new)
                         self.assertTrue(any(self.RULE in p and f"{name}.vpr:{at}:" in p for p in probs), (at, probs))
+
+    def off(self, name, clause=True, row=True):
+        """The unit `name` with its member clauses (`clause`) and the rows at its folds (`row`) made `== 0` (record 0076 item 24 (i))."""
+        lines, _m = self.read(name)
+        out = []
+        for i, line in enumerate(lines):
+            is_row = any(i == r for r, _f in self.rows(lines))
+            is_clause = line.lstrip().startswith("predicate ") or (i and lines[i - 1].lstrip().startswith("predicate "))
+            if (clause and is_clause) or (row and is_row) or (row and line.lstrip().startswith("assert ") and f".v_{_CELL_K} != 0" in line):
+                line = line.replace(f".v_{_CELL_K} != 0", f".v_{_CELL_K} == 0")
+            out.append(line)
+        return out
+
+    def test_the_off_state_is_the_clause_and_its_row_together(self):
+        for name in self.NAMES:
+            with self.subTest(name=name):
+                lines = self.off(name)
+                self.assertNotEqual(lines, self.read(name)[0])
+                self.assertNotIn(f".v_{_CELL_K} != 0", "\n".join(lines))
+                self.assertEqual(self.lint(name, lines), [])
+                folds = [fold for _row, fold in self.rows(self.read(name)[0])]
+                # a clause `== 0` with a row `!= 0`, and the other way round: refused at each `fold`
+                for clause, row in ((True, False), (False, True)):
+                    probs = self.lint(name, self.off(name, clause=clause, row=row))
+                    for fold in folds:
+                        self.assertTrue(any(self.RULE in p and f"{name}.vpr:{fold + 1}:" in p for p in probs), (clause, row, fold + 1, probs))
+
+    def test_the_off_state_row_is_not_weakened(self):
+        name = "fnptr_pred_unfold_call"
+        for row, fold in self.rows(self.read(name)[0]):
+            lines = self.off(name)
+            text = lines[row]
+            for what, new in (("!= -1", text.replace(" == 0", " != -1")), ("== -1", text.replace(" == 0", " == -1")), (">= 0", text.replace(" == 0", " >= 0")), ("or true", f"{text} || true")):
+                with self.subTest(fold=fold + 1, what=what):
+                    changed = list(lines)
+                    self.assertNotEqual(new, changed[row])
+                    changed[row] = new
+                    probs = self.lint(name, changed)
+                    self.assertTrue(any(self.RULE in p and f"{name}.vpr:{fold + 1}:" in p for p in probs), probs)
 
     def test_two_rows_stand_in_the_order_of_the_clauses(self):
         lines, _m = self.read("fnptr_pred_two")

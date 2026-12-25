@@ -2348,6 +2348,40 @@ class ClauseClassTests(unittest.TestCase):
             mutants = lm.generate(lines, rows, "contracts", map_text)
             clean = {m.cls for m in mutants if not lv.lint_vpr(*lm.apply(lines, map_text, m), "t.vpr", "t.vpr.map")}
         self.assertEqual(clean, set(rows), clean)
+
+    def off(self, name):
+        """The unit with every member clause and every row at a `fold` made `== 0` (record 0076 item 24 (i)): the off state."""
+        lines, map_text = self.read(name)
+        return [re.sub(r"(\.v_fn_[0-9]+_[A-Za-z0-9_]+) != 0", r"\1 == 0", line) for line in lines], map_text
+
+    def test_the_off_state_is_mutated_as_the_armed_one(self):
+        import lint_viper as lv
+        from unittest import mock
+        counts: collections.Counter = collections.Counter()
+        with mock.patch.object(lv, "TOKEN_CHECK", False):
+            for name in self.NAMES:
+                lines, map_text = self.off(name)
+                self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "t.vpr", "t.vpr.map"), [], name)
+                mutants = lm.generate(lines, lm.CLAUSE_CLASSES, "contracts", map_text)
+                self.assertTrue(any(m.cls == "fn-clause-row-weakened" and m.desc.endswith("made `!= 0`") for m in mutants), name)
+                self.assertTrue(any(m.cls == "fn-clause-body" and m.desc.endswith("made `!= 0`") for m in mutants), name)
+                for m in mutants:
+                    mt, mm = lm.apply(lines, map_text, m)
+                    self.assertNotEqual((mt, mm), ("\n".join(lines), map_text), (name, m.cls, m.desc))
+                    self.assertTrue(lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map"), (name, m.cls, m.line, m.desc))
+                    counts[m.cls] += 1
+        for cls, least in (("fn-clause-row-dropped", 12), ("fn-clause-row-weakened", 70), ("fn-clause-body", 30)):
+            self.assertGreaterEqual(counts[cls], least, counts)
+
+    def test_the_other_comparison_of_a_body_is_a_mutant_only_beside_a_fold(self):
+        # without a `fold` nothing but the body says which comparison the program wrote
+        lines, map_text = self.read("fnptr_pred_unfold_call")
+        lines = ["" if line.lstrip().startswith("fold ") else line for line in lines]
+        mutants = lm.generate(lines, frozenset({"fn-clause-body"}), "contracts", map_text)
+        self.assertTrue(mutants)
+        self.assertFalse([m for m in mutants if m.desc.endswith("made `== 0`")])
+
+
 class WindowClassTests(unittest.TestCase):
     """Audit S1's classes (M4.7) over emitted files (the fixtures of test_lint_viper.py's StringCallWindowTests and ReadOnlyComputedUseTests): each class changes what it says, and the real lint refuses every mutant."""
 

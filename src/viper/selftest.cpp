@@ -1648,6 +1648,7 @@ void define_quantifier_loops();
 #include "selftest_cases96.inc"
 #include "selftest_cases97.inc"
 #include "selftest_cases100.inc"
+#include "selftest_cases101.inc"
 
 namespace {
 
@@ -2198,6 +2199,7 @@ int main(int argc, char** argv)
     define_static_leaks();
     define_s13f_cases();
     define_s13v_cases();
+    define_sq_cases();
     int bad {0};
     for (const Case& c : lowering_cases())
     {

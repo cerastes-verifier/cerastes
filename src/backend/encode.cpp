@@ -11691,7 +11691,7 @@ private:
         // The value clauses of the body (record 0070 item 1), the IL comparisons in source order: read as nodes only by step 2, applied by step 3 (`clauses_done`)
         std::vector<an_expr_node_ptr> clauses;
         bool clauses_done {false};
-        // Record 0076 item 9 (question 722): the clauses `p->m != NULL` over a member `m` of function-pointer type, in source order: data only, read by step 2
+        // Record 0076 items 9 and 24 (questions 722, 740): the clauses `p->m != NULL` and `== NULL` over a member `m` of function-pointer type, in source order: data only, read by step 2
         std::vector<vir::PredicateBody::MemberClause> member_clauses;
     };
     // step 1's results, filled when step 1 ends
@@ -12113,7 +12113,7 @@ private:
     }
 
     // Step 2.  Item 1's body, read to its end: `B`, or `p == NULL || (B)` (the guard, read by step 1), `B` being the block atom `cerastes_owns_block(p)`, then at most
-    // one nested instance `Q(p->m)`, then value clauses (comparisons, kept as IL nodes for step 3; `p->m != NULL` over a function-pointer member, record 0076
+    // one nested instance `Q(p->m)`, then value clauses (comparisons, kept as IL nodes for step 3; `p->m != NULL` or `== NULL` over a function-pointer member, record 0076
     // item 9, which needs no nested instance, read here as data); everything else is refused here, once, at the predicate, with its home.  `Q` is read by step 1 only; whether `Q` itself is read, and the cycles, are `check_predicate_graph`'s.
     bool judge_shape(a_routine_ptr r, const PredSig& sig, PredShape& sh)
     {
@@ -12230,8 +12230,8 @@ private:
         return true;
     }
 
-    // Record 0076 item 9 (question 722): the value clause `p->m != NULL` over a member of function-pointer type, the conjunct `e` after the block atom.  Positive
-    // identification: `eok_ne` of exactly one `eok_points_to_field(p, m)`, `p` the predicate's parameter and `m` a member of its structure whose VIR type is a
+    // Record 0076 items 9 and 24 (questions 722, 740): the value clause `p->m != NULL` or `p->m == NULL` over a member of function-pointer type, the conjunct `e` after the
+    // block atom.  Positive identification: `eok_ne` or `eok_eq` of exactly one `eok_points_to_field(p, m)`, `p` the predicate's parameter and `m` a member of its structure whose VIR type is a
     // function type, and one null pointer constant of a function-pointer type (`fn_source`: the reader of `q != NULL` in code; `NULL`, `0` and `nullptr` fold to
     // it), either side first.  Everything else that reads such a member is refused here.  One clause per member.  Fills `sh`; false after a report.
     bool read_member_clause(a_routine_ptr r, const PredSig& sig, an_expr_node_ptr e, PredShape& sh)
@@ -12242,10 +12242,11 @@ private:
         };
         const std::string& pname {sig.f->params[0U].name};
         const std::string form {
-            "a value clause over a member that is a function pointer is `" + pname +
-            "->m != NULL` (or `!= 0`, or with the null pointer first), `m` a member of the structure `" + pname +
-            "` points to; its other comparisons, `== NULL`, the bare or negated member and any other use of it are M8, record 0076 item 9"};
-        if (e == nullptr || e->kind != enk_operation || e->variant.operation.kind != eok_ne)
+            "a value clause over a member that is a function pointer is `" + pname + "->m != NULL` or `" + pname +
+            "->m == NULL` (or with `0`, or with the null pointer first), `m` a member of the structure `" + pname +
+            "` points to; its other comparisons, the bare or negated member and any other use of it are M8, record 0076 items 9 and 24"};
+        if (e == nullptr || e->kind != enk_operation ||
+            (e->variant.operation.kind != eok_ne && e->variant.operation.kind != eok_eq))
         {
             return fail(form);
         }
@@ -12298,6 +12299,7 @@ private:
         clause.member = k;
         clause.member_name = member;
         clause.loc = loc_of(e->position);
+        clause.op = e->variant.operation.kind == eok_eq ? vir::BinaryOp::Eq : vir::BinaryOp::Ne;
         sh.member_clauses.push_back(std::move(clause));
         return true;
     }
@@ -29767,6 +29769,7 @@ private:
         // record 0070 item 1: steps 2 and 3 of every predicate step 1 met, and the graph; before the cycle checks of `pure` functions.  Here (record 0076 item 24):
         // after all that creates a function today (their numbers stand in Viper's names), before anything reads the implementers.
         finish_predicates();
+        prog_.seal_fn_types(); // record 0076 item 24: from here on no conversion is possible
         check_implementer_strings();
         const std::set<a_routine_ptr> escaped {escaped_functions()};
         // item 8: a call of a function without a body whose contract gives it a pointer to `k` (`granted_fn_types`) counts as a call through `k` by the caller:
