@@ -26841,7 +26841,7 @@ class TreeNodeTests(unittest.TestCase):
     fold on demand of `b`.  The fixtures are the VIR self-test's own output (`build/cerastes-vir-selftest <dir>`; no C source): `tree_unit.vpr` is `treea2_predicate_and_unit` (the predicate of
     `struct tree { int x; struct tree *left; struct tree *right; }` with both links owning), `tree_sibling.vpr` is `treea2_shared_subtree` of the final A2 (a holder of two trees: a store into a link, a fold on demand over a list leaf),
     `tree_fold.vpr` is `treea2_inserted_unfold_guard_is_the_first_link` (the inserted unfold, the fold on demand over a tree parameter: per link the empty instance and the held row), `tree_site.vpr` is the
-    encoder's own Viper of `tests/memory/own_tree_call_two_leaves.c` (c23: contracts that hold a block site of a tree node with one unit per link, two sites in one `requires`), `tree_two_empty.vpr` is `treea2_two_empty` (the guarded pair row, the later instance's null fold, a call with `null` arguments).  Each mutant is one change of a clean fixture (its map follows the
+    encoder's own Viper of `tests/memory/own_tree_call_two_leaves.c` (c23: contracts that hold a block site of a tree node with one unit per link, two sites in one `requires`; question 1421's guarded `unfold` of the result, with its map row, added from Commit E's emission of the same file), `tree_two_empty.vpr` is `treea2_two_empty` (the guarded pair row, the later instance's null fold, a call with `null` arguments).  Each mutant is one change of a clean fixture (its map follows the
     lines) and must be refused for its one reason; a rule is positive identification, and the rows that name no predicate (the liveness row, the sibling row: `assert` lines) are `viper_mutate.py`'s."""
 
     DATA = Path(__file__).resolve().parent / "testdata" / "predicates"
@@ -27909,7 +27909,7 @@ class NodeCycleTests(unittest.TestCase):
     pointee predicate, several units of different predicates right after one block site, and `decreases PL_x(p)` on the methods of a recursion cycle through two predicates.  The fixtures are the encoder's REAL
     output (the Part C build `build/m4.5f5/s3/c3/bin/cerastes`, `scripts/regen_vpr.py`, c23, copied unedited; the map names the test): `node_folders.vpr` is `tests/memory/own_nodes_folders.c` (`struct folder {
     items }` and `struct item { next; sub; size }`: `PL_folder__0` and `PL_item__1` nest each other), `node_shelves.vpr` is `tests/memory/own_nodes_shelf.c` (a link into another cycle: `struct shelf { next; entries }`
-    over a plain `entry` list), `node_item_site.vpr` is `tests/memory/own_nodes_item_site.c` (a block site over an `item`: two link leaves, two predicates).  Each twin is ONE change of a clean fixture and must be
+    over a plain `entry` list), `node_item_site.vpr` is `tests/memory/own_nodes_item_site.c` (a block site over an `item`: two link leaves, two predicates). To `node_folders` and `node_item_site` the guarded `unfold`s of question 1421, with their map rows, are added from Commit E's emission of the same files.  Each twin is ONE change of a clean fixture and must be
     refused for its one reason; the rows that name no predicate (the liveness rows, the sibling and pair rows) are `viper_mutate.py`'s (record 0073 item 16)."""
 
     base = staticmethod(TreeNodeTests.base)
@@ -44272,6 +44272,190 @@ class LemmaEntrySnapshotTests(unittest.TestCase):
                       f"{leaf})", f"({leaf}", "p_c__0 ? p_s__0 : null"):
             self.assertFalse(lv.ref_read_ok(value, True), value)
         self.assertFalse(lv.ref_read_ok(f"(p_s__0 != null) ? {leaf} : null", False))
+
+
+class ReturnUnfoldTests(unittest.TestCase):
+    """Record 0071 item 6, last bullet, and item 14 (question 1421): the guarded `unfold` of a node that the `ensures` hands back by its block, before the block rows of a `return` (in its landing) and of a body's
+    end (`read_return_unfolds`).  The fixtures `testdata/return_unfold/` are the encoder's own output (see its README); each mutant is one change of a clean fixture and must be refused for its one reason."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "return_unfold"
+    BLOCK = "if (((p_h__0 != null) && (perm(loc(member(p_h__0, 0), 0).v_ptr_struct_0_node) == none)) && (perm(PL_node__0(p_h__0)) >= write)) {"
+    MISSING = "have no guarded `unfold`"
+    ELSEWHERE = "stands only in the guarded `unfold`s"
+    MAP = "has one position-map row"
+    _CACHE: dict = {}
+
+    @classmethod
+    def base(cls, name):
+        if name not in cls._CACHE:
+            cls._CACHE[name] = ((cls.DATA / name).read_text().split("\n"), (cls.DATA / (name + ".map")).read_text())
+        lines, map_text = cls._CACHE[name]
+        return list(lines), map_text
+
+    def problems(self, old, new, map_text):
+        return lv.lint_vpr("\n".join(new), ListPredicateTests.aligned_map(old, new, map_text), "t.vpr", "t.vpr.map")
+
+    def refused(self, change, fragment, name="list.vpr"):
+        old, map_text = self.base(name)
+        new = list(old)
+        change(new)
+        self.assertNotEqual(old, new, "the mutant changes nothing")
+        problems = self.problems(old, new, map_text)
+        self.assertTrue(any(fragment in x for x in problems), (name, fragment, [x[:300] for x in problems[:5]]))
+        return new, problems
+
+    @staticmethod
+    def heads(lines, x="p_h__0"):
+        return [i for i, line in enumerate(lines) if line.strip().startswith(f"if ((({x} != null) && (perm(loc(member({x}, ") and lines[i + 1].strip().startswith("unfold acc(")]
+
+    @staticmethod
+    def at(lines, start, nth=0):
+        return [i for i, line in enumerate(lines) if line.strip().startswith(start)][nth]
+
+    def test_the_fixtures_are_clean_and_hold_the_blocks(self):
+        for name, count in (("list.vpr", 2), ("sites.vpr", 2)):
+            lines, map_text = self.base(name)
+            self.assertEqual(sum(line.strip().startswith("unfold acc(PL_") for line in lines), count, name)
+            self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "t.vpr", "t.vpr.map"), [], name)
+
+    def test_a_dropped_block_is_missed_at_the_end_and_in_a_landing(self):
+        for nth in (0, 1):
+            def change(ls, nth=nth):
+                i = self.heads(ls)[nth]
+                del ls[i:i + 3]
+            self.refused(change, self.MISSING)
+        for x in ("p_a__1", "res"):
+            def change(ls, x=x):
+                i = self.heads(ls, x)[0]
+                del ls[i:i + 3]
+            self.refused(change, self.MISSING, "sites.vpr")
+
+    def test_the_guard_is_exact(self):
+        for old, new in ((" == none)", " > none)"), ("(p_h__0 != null) && ", ""), (">= write", "> none"), ("(member(p_h__0, 0), 0).v", "(member(p_h__0, 1), 0).v")):
+            def change(ls, old=old, new=new):
+                i = self.heads(ls)[0]
+                self.assertIn(old, ls[i])
+                ls[i] = ls[i].replace(old, new, 1)
+            self.refused(change, self.ELSEWHERE)
+
+    def test_another_pointer_or_predicate(self):
+        def local(ls):
+            i = self.heads(ls)[0]
+            ls[i] = ls[i].replace("p_h__0", "v_h__0")
+            ls[i + 1] = ls[i + 1].replace("p_h__0", "v_h__0")
+        self.refused(local, self.MISSING)
+
+        def predicate(ls):
+            i = self.heads(ls)[0]
+            ls[i] = ls[i].replace("PL_node__0", "PL_other__0")
+            ls[i + 1] = ls[i + 1].replace("PL_node__0", "PL_other__0")
+        self.refused(predicate, self.ELSEWHERE)
+
+        def non_node_site(ls):
+            i = self.heads(ls, "p_a__1")[0]
+            ls[i:i] = [ls[i].replace("p_a__1", "p_buf__0"), ls[i + 1].replace("p_a__1", "p_buf__0"), ls[i + 2]]
+        self.refused(non_node_site, self.ELSEWHERE, "sites.vpr")
+
+    def test_a_second_block_and_the_order_of_the_sites(self):
+        def twice(ls):
+            i = self.heads(ls)[0]
+            ls[i:i] = ls[i:i + 3]
+        self.refused(twice, self.ELSEWHERE)
+
+        def swapped(ls):
+            i, j = self.heads(ls, "p_a__1")[0], self.heads(ls, "res")[0]
+            self.assertEqual(j, i + 3)
+            ls[i:i + 6] = ls[j:j + 3] + ls[i:i + 3]
+        self.refused(swapped, self.ELSEWHERE, "sites.vpr")
+
+    def moved(self, ls, where, nth=0):
+        """The `nth` block of `p_h__0` taken out and put before the line `where(lines)` finds."""
+        i = self.heads(ls)[nth]
+        block = ls[i:i + 3]
+        del ls[i:i + 3]
+        k = where(ls)
+        ls[k:k] = block
+
+    def test_the_place(self):
+        # behind the first block row of its tail
+        self.refused(lambda ls: self.moved(ls, lambda x: self.at(x, "assert p_h__0 != null") + 1), self.ELSEWHERE)
+        # before the call
+        self.refused(lambda ls: self.moved(ls, lambda x: self.at(x, "f_touch__1(")), self.ELSEWHERE)
+        # inside the `while`
+        self.refused(lambda ls: self.moved(ls, lambda x: self.at(x, "v_i__2 := v_i__2 + 1")), self.ELSEWHERE)
+        # behind the leak rows
+        self.refused(lambda ls: self.moved(ls, lambda x: self.at(x, "assert forperm x: Ref [PL_node__0(x)]") + 1, 0), self.ELSEWHERE)
+        # in another tail: the landing's block at the end of the body, which then has two
+        self.refused(lambda ls: self.moved(ls, lambda x: self.heads(x)[0], 1), self.MISSING)
+
+    def test_before_a_call_at_the_same_rows(self):
+        # the block and the first row both before the call: the rows do not run into the jump
+        def change(ls):
+            i = self.heads(ls)[0]
+            block, row = ls[i:i + 3], ls[self.at(ls, "assert p_h__0 != null")]
+            token = ls[self.at(ls, "assert !((perm(loc(block_of(p_h__0), (-1)).tok)")]
+            k = self.at(ls, "f_touch__1(")
+            ls[k:k] = block + [row, token]
+        self.refused(change, self.ELSEWHERE)
+
+    def test_a_whole_tail_inside_a_while_is_no_return(self):
+        def change(ls):
+            i = self.heads(ls)[0]
+            tail = ls[i:i + 3] + [ls[self.at(ls, "assert p_h__0 != null")], ls[self.at(ls, "assert !((perm(loc(block_of(p_h__0), (-1)).tok)")], "      goto l_end"]
+            k = self.at(ls, "v_i__2 := v_i__2 + 1")
+            ls[k:k] = tail
+        self.refused(change, self.ELSEWHERE)
+
+    def test_the_run_needs_the_rows_of_its_site(self):
+        def change(ls):
+            del ls[self.at(ls, "assert !((perm(loc(block_of(p_h__0), (-1)).tok)")]
+        self.refused(change, self.ELSEWHERE)
+
+    def test_a_method_without_a_node_site_has_none(self):
+        def change(ls):
+            i = self.heads(ls)[0]
+            block = ls[i:i + 3]
+            head = next(k for k, line in enumerate(ls) if line.startswith("method f_touch__1("))
+            end = next(k for k in range(head, len(ls)) if ls[k].strip() == "label l_end")
+            ls[end:end] = block
+        self.refused(change, self.ELSEWHERE)
+
+    def test_the_map_row(self):
+        lines, map_text = self.base("list.vpr")
+        at = str(self.heads(lines)[0] + 2)
+        rows = map_text.split("\n")
+        k = next(k for k, raw in enumerate(rows) if raw.split("\t")[0] == at)
+
+        def problems(new_rows):
+            return lv.lint_vpr("\n".join(lines), "\n".join(new_rows), "t.vpr", "t.vpr.map")
+
+        def edit(field, value):
+            f = rows[k].split("\t")
+            f[field] = value
+            return rows[:k] + ["\t".join(f)] + rows[k + 1:]
+        for new_rows in (rows[:k] + rows[k + 1:], edit(1, "assert.failed"), edit(2, "permission"), edit(5, "99"), edit(0, str(int(at) - 1)), rows[:k + 1] + rows[k:]):
+            self.assertTrue(any(self.MAP in x for x in problems(new_rows)), new_rows[k])
+
+    def test_every_block_dropped_is_the_base_text(self):
+        # the text as the emitter wrote it before the block existed: refused for the block's absence, and only for that
+        for name, x in (("list.vpr", ["p_h__0"]), ("sites.vpr", ["p_a__1", "res"])):
+            old, map_text = self.base(name)
+            new = list(old)
+            for y in x:
+                for i in reversed(self.heads(new, y)):
+                    del new[i:i + 3]
+            problems = self.problems(old, new, map_text)
+            self.assertTrue(problems, name)
+            self.assertTrue(all(self.MISSING in p for p in problems), (name, [p[:200] for p in problems]))
+
+    def test_the_other_rules_report_the_lines_of_the_file(self):
+        # the block is taken out before the other rules read the text: their line numbers are the file's
+        def change(ls):
+            k = next(k for k in range(self.heads(ls)[1], len(ls)) if ls[k].strip() == "label l_end")
+            ls[k:k] = ["  inhale false"]
+        new, problems = self.refused(change, "inhale")
+        line = 1 + new.index("  inhale false")
+        self.assertTrue(any(p.startswith(f"t.vpr:{line}: ") for p in problems), (line, [p[:200] for p in problems]))
 
 
 if __name__ == "__main__":

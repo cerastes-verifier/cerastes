@@ -184,6 +184,9 @@ method f_folder_add__3(p_f__0: Ref, p_size__1: Int) // cerastes:struct-types p_f
   }
   t__5.v_ptr_struct_0_item := v_i__2
   t__5.d_ptr_struct_0_item := true
+  if (((p_f__0 != null) && (perm(loc(member(p_f__0, 0), 0).v_ptr_struct_0_item) == none)) && (perm(PL_folder__0(p_f__0)) >= write)) {
+    unfold acc(PL_folder__0(p_f__0), write)
+  }
   assert p_f__0 != null
   assert (p_f__0 == null) || (((p_f__0 == loc(block_of(p_f__0), offset_of(p_f__0))) && (0 <= offset_of(p_f__0))) && (offset_of(p_f__0) <= len(block_of(p_f__0))))
   assert !((perm(loc(block_of(p_f__0), (-1)).tok) != write) || (!loc(block_of(p_f__0), (-1)).tok))

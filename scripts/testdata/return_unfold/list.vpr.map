@@ -1,0 +1,129 @@
+38	not.wellformed	internal	list.c	10	6	internal check: well-formedness of the contract of `touch`
+39	not.wellformed	internal	list.c	11	5	internal check: well-formedness of the contract of `touch`
+40	not.wellformed	internal	list.c	12	5	internal check: well-formedness of the contract of `touch`
+40	postcondition.violated	internal	list.c	12	5	internal check: Silicon's own check of the postcondition of `touch`
+46	assert.failed	internal	list.c	14	1	returns without owning the whole allocation `h` points to, which its contract promises
+47	assert.failed	permission	list.c	14	1	returns without owning the whole allocation `h` points to, which its contract promises
+48	assert.failed	permission	list.c	14	1	returns without owning the whole allocation `h` points to, which its contract promises
+49	assert.failed	internal	list.c	14	1	the liveness cell of a block is at slot -2
+50	assert.failed	internal	list.c	14	1	the lengths of a block
+51	assert.failed	permission	list.c	14	1	returns without owning the whole allocation `h` points to, which its contract promises
+52	assert.failed	uninitialized	list.c	14	1	returns `h->next` without a value, but its contract promises the whole allocation with its contents
+53	assert.failed	internal	list.c	14	1	the range of the value under its flag
+54	assert.failed	permission	list.c	14	1	returns without owning the whole allocation `h` points to, which its contract promises
+55	assert.failed	uninitialized	list.c	14	1	returns `h->value` without a value, but its contract promises the whole allocation with its contents
+56	assert.failed	internal	list.c	14	1	the range of the value under its flag
+58	fold.failed	internal	list.c	14	1	internal check: Viper's own fold of the empty list that ends the list `h` owns
+60	assert.failed	permission	list.c	14	1	`touch` returns without holding the list `h->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+61	assert.failed	permission	list.c	14	1	`touch` returns, but this function does not hold the whole liveness cell of the allocation the list `h->next` owns points to
+62	fold.failed	internal	list.c	14	1	internal check: Viper's own fold of the list `h` owns
+64	assert.failed	permission	list.c	14	1	promises the list `h` owns on return, but this function does not hold it	list.c:12:this is the postcondition
+65	assert.failed	permission	list.c	14	1	promises the list `h` owns on return, but this function does not hold the whole liveness cell of its allocation	list.c:12:this is the postcondition
+67	assert.failed	leak	list.c	14	1	`touch` may return while it still owns an allocation that its `ensures` does not hand back
+68	assert.failed	leak	list.c	14	1	`touch` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+73	not.wellformed	internal	list.c	16	6	internal check: well-formedness of the contract of `count`
+74	not.wellformed	internal	list.c	16	6	internal check: well-formedness of the contract of `count`
+75	not.wellformed	internal	list.c	17	5	internal check: well-formedness of the contract of `count`
+76	not.wellformed	internal	list.c	18	5	internal check: well-formedness of the contract of `count`
+76	postcondition.violated	internal	list.c	18	5	internal check: Silicon's own check of the postcondition of `count`
+85	assert.failed	permission	list.c	20	8	passes `h`, which may point outside the structures this function holds
+87	assert.failed	internal	list.c	20	8	calls `touch` without owning the whole allocation `h` points to: `touch` needs the list `h` owns, and cerastes folds one node back on demand
+88	assert.failed	permission	list.c	20	8	calls `touch` without owning the whole allocation `h` points to: `touch` needs the list `h` owns, and cerastes folds one node back on demand
+89	assert.failed	permission	list.c	20	8	calls `touch` without owning the whole allocation `h` points to: `touch` needs the list `h` owns, and cerastes folds one node back on demand
+90	assert.failed	internal	list.c	20	8	the liveness cell of a block is at slot -2
+91	assert.failed	internal	list.c	20	8	the lengths of a block
+92	assert.failed	permission	list.c	20	8	calls `touch` without owning the whole allocation `h` points to: `touch` needs the list `h` owns, and cerastes folds one node back on demand
+93	assert.failed	uninitialized	list.c	20	8	calls `touch`, which needs the list `h` owns, while `h->next` has no value
+94	assert.failed	internal	list.c	20	8	the range of the value under its flag
+95	assert.failed	permission	list.c	20	8	calls `touch` without owning the whole allocation `h` points to: `touch` needs the list `h` owns, and cerastes folds one node back on demand
+96	assert.failed	uninitialized	list.c	20	8	calls `touch`, which needs the list `h` owns, while `h->value` has no value
+97	assert.failed	internal	list.c	20	8	the range of the value under its flag
+99	fold.failed	internal	list.c	20	8	internal check: Viper's own fold of the empty list that ends the list `h` owns
+101	assert.failed	permission	list.c	20	8	calls `touch` without holding the list `h->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+102	assert.failed	permission	list.c	20	8	calls `touch`, but this function does not hold the whole liveness cell of the allocation the list `h->next` owns points to
+103	fold.failed	internal	list.c	20	8	internal check: Viper's own fold of the list `h` owns
+105	assert.failed	permission	list.c	20	8	calls `touch`, which needs the list `h` owns, which this function does not hold
+106	assert.failed	permission	list.c	20	8	calls `touch`, which needs the list `h` owns, but this function does not hold the whole liveness cell of its allocation
+107	assert.failed	lifetime	list.c	20	9	uses `h` after the object it points to may have ended
+108	call.precondition	internal	list.c	20	8	internal check: Silicon's own check of the precondition of `touch`
+111	invariant.not.established	internal	list.c	24	3	internal check: automatic range invariant of `i`
+111	invariant.not.preserved	internal	list.c	24	3	internal check: automatic range invariant of `i`
+112	invariant.not.established	invariant-entry	list.c	22	3	this loop invariant may not hold on entry
+112	invariant.not.preserved	invariant-preserved	list.c	22	3	this loop invariant may not be preserved by an iteration
+113	invariant.not.established	overflow	list.c	23	24	signed `int` subtraction may overflow
+113	invariant.not.preserved	overflow	list.c	23	24	signed `int` subtraction may overflow
+114	termination.failed	termination	list.c	23	3	the measure of this loop may not decrease, or may not be bounded below by zero
+119	assert.failed	overflow	list.c	28	6	signed `int` addition may overflow
+123	unfold.failed	internal	list.c	30	1	internal check: Viper's own unfold of the list `h` owns
+125	assert.failed	permission	list.c	30	1	returns without owning the whole allocation `h` points to, which its contract promises	list.c:18:this is the postcondition
+126	assert.failed	internal	list.c	30	1	returns without owning the whole allocation `h` points to, which its contract promises	list.c:18:this is the postcondition
+127	assert.failed	permission	list.c	30	1	returns without owning the whole allocation `h` points to, which its contract promises	list.c:18:this is the postcondition
+128	assert.failed	permission	list.c	30	1	returns without owning the whole allocation `h` points to, which its contract promises	list.c:18:this is the postcondition
+129	assert.failed	internal	list.c	30	1	the liveness cell of a block is at slot -2	list.c:18:this is the postcondition
+130	assert.failed	permission	list.c	30	1	returns without owning the whole allocation `h` points to, which its contract promises	list.c:18:this is the postcondition
+131	assert.failed	internal	list.c	30	1	the lengths of a block	list.c:18:this is the postcondition
+132	assert.failed	permission	list.c	30	1	returns without owning the whole allocation `h` points to, which its contract promises	list.c:18:this is the postcondition
+133	assert.failed	uninitialized	list.c	30	1	returns `h->next` without a value, but its contract promises the whole allocation with its contents	list.c:18:this is the postcondition
+134	assert.failed	internal	list.c	30	1	the range of the value under its flag	list.c:18:this is the postcondition
+135	assert.failed	permission	list.c	30	1	returns without owning the whole allocation `h` points to, which its contract promises	list.c:18:this is the postcondition
+136	assert.failed	uninitialized	list.c	30	1	returns `h->value` without a value, but its contract promises the whole allocation with its contents	list.c:18:this is the postcondition
+137	assert.failed	internal	list.c	30	1	the range of the value under its flag	list.c:18:this is the postcondition
+138	assert.failed	permission	list.c	30	1	promises the list `h->next` owns on return, but it may share a block with a block site of the `ensures`	list.c:18:this is the postcondition
+140	assert.failed	internal	list.c	30	1	returns without owning the whole allocation `h->next` points to, which its contract promises
+141	assert.failed	permission	list.c	30	1	returns without owning the whole allocation `h->next` points to, which its contract promises
+142	assert.failed	permission	list.c	30	1	returns without owning the whole allocation `h->next` points to, which its contract promises
+143	assert.failed	internal	list.c	30	1	the liveness cell of a block is at slot -2
+144	assert.failed	internal	list.c	30	1	the lengths of a block
+145	assert.failed	permission	list.c	30	1	returns without owning the whole allocation `h->next` points to, which its contract promises
+146	assert.failed	uninitialized	list.c	30	1	returns `h->next->next` without a value, but its contract promises the whole allocation with its contents
+147	assert.failed	internal	list.c	30	1	the range of the value under its flag
+148	assert.failed	permission	list.c	30	1	returns without owning the whole allocation `h->next` points to, which its contract promises
+149	assert.failed	uninitialized	list.c	30	1	returns `h->next->value` without a value, but its contract promises the whole allocation with its contents
+150	assert.failed	internal	list.c	30	1	the range of the value under its flag
+152	fold.failed	internal	list.c	30	1	internal check: Viper's own fold of the empty list that ends the list `h->next` owns
+154	assert.failed	permission	list.c	30	1	`count` returns without holding the list `h->next->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+155	assert.failed	permission	list.c	30	1	`count` returns, but this function does not hold the whole liveness cell of the allocation the list `h->next->next` owns points to
+156	fold.failed	internal	list.c	30	1	internal check: Viper's own fold of the list `h->next` owns
+158	assert.failed	permission	list.c	30	1	promises the list `h->next` owns on return, but this function does not hold it	list.c:18:this is the postcondition
+159	assert.failed	permission	list.c	30	1	promises the list `h->next` owns on return, but this function does not hold the whole liveness cell of its allocation	list.c:18:this is the postcondition
+161	assert.failed	postcondition	list.c	30	1	the postcondition of `count` may not hold	list.c:18:this is the postcondition
+165	unfold.failed	internal	list.c	26	7	internal check: Viper's own unfold of the list `h` owns
+167	assert.failed	permission	list.c	26	7	returns without owning the whole allocation `h` points to, which its contract promises	list.c:18:this is the postcondition
+168	assert.failed	internal	list.c	26	7	returns without owning the whole allocation `h` points to, which its contract promises	list.c:18:this is the postcondition
+169	assert.failed	permission	list.c	26	7	returns without owning the whole allocation `h` points to, which its contract promises	list.c:18:this is the postcondition
+170	assert.failed	permission	list.c	26	7	returns without owning the whole allocation `h` points to, which its contract promises	list.c:18:this is the postcondition
+171	assert.failed	internal	list.c	26	7	the liveness cell of a block is at slot -2	list.c:18:this is the postcondition
+172	assert.failed	permission	list.c	26	7	returns without owning the whole allocation `h` points to, which its contract promises	list.c:18:this is the postcondition
+173	assert.failed	internal	list.c	26	7	the lengths of a block	list.c:18:this is the postcondition
+174	assert.failed	permission	list.c	26	7	returns without owning the whole allocation `h` points to, which its contract promises	list.c:18:this is the postcondition
+175	assert.failed	uninitialized	list.c	26	7	returns `h->next` without a value, but its contract promises the whole allocation with its contents	list.c:18:this is the postcondition
+176	assert.failed	internal	list.c	26	7	the range of the value under its flag	list.c:18:this is the postcondition
+177	assert.failed	permission	list.c	26	7	returns without owning the whole allocation `h` points to, which its contract promises	list.c:18:this is the postcondition
+178	assert.failed	uninitialized	list.c	26	7	returns `h->value` without a value, but its contract promises the whole allocation with its contents	list.c:18:this is the postcondition
+179	assert.failed	internal	list.c	26	7	the range of the value under its flag	list.c:18:this is the postcondition
+180	assert.failed	permission	list.c	26	7	promises the list `h->next` owns on return, but it may share a block with a block site of the `ensures`	list.c:18:this is the postcondition
+182	assert.failed	internal	list.c	26	7	returns without owning the whole allocation `h->next` points to, which its contract promises
+183	assert.failed	permission	list.c	26	7	returns without owning the whole allocation `h->next` points to, which its contract promises
+184	assert.failed	permission	list.c	26	7	returns without owning the whole allocation `h->next` points to, which its contract promises
+185	assert.failed	internal	list.c	26	7	the liveness cell of a block is at slot -2
+186	assert.failed	internal	list.c	26	7	the lengths of a block
+187	assert.failed	permission	list.c	26	7	returns without owning the whole allocation `h->next` points to, which its contract promises
+188	assert.failed	uninitialized	list.c	26	7	returns `h->next->next` without a value, but its contract promises the whole allocation with its contents
+189	assert.failed	internal	list.c	26	7	the range of the value under its flag
+190	assert.failed	permission	list.c	26	7	returns without owning the whole allocation `h->next` points to, which its contract promises
+191	assert.failed	uninitialized	list.c	26	7	returns `h->next->value` without a value, but its contract promises the whole allocation with its contents
+192	assert.failed	internal	list.c	26	7	the range of the value under its flag
+194	fold.failed	internal	list.c	26	7	internal check: Viper's own fold of the empty list that ends the list `h->next` owns
+196	assert.failed	permission	list.c	26	7	`count` returns without holding the list `h->next->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+197	assert.failed	permission	list.c	26	7	`count` returns, but this function does not hold the whole liveness cell of the allocation the list `h->next->next` owns points to
+198	fold.failed	internal	list.c	26	7	internal check: Viper's own fold of the list `h->next` owns
+200	assert.failed	permission	list.c	26	7	promises the list `h->next` owns on return, but this function does not hold it	list.c:18:this is the postcondition
+201	assert.failed	permission	list.c	26	7	promises the list `h->next` owns on return, but this function does not hold the whole liveness cell of its allocation	list.c:18:this is the postcondition
+203	assert.failed	postcondition	list.c	26	7	the postcondition of `count` may not hold	list.c:18:this is the postcondition
+206	assert.failed	leak	list.c	30	1	`count` may return while it still owns an allocation that its `ensures` does not hand back
+207	assert.failed	leak	list.c	30	1	`count` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+212	not.wellformed	internal	list.c	10	6	internal check: well-formedness of the contract of `touch (well-formedness)`
+220	not.wellformed	internal	list.c	16	6	internal check: well-formedness of the contract of `count (well-formedness)`
+221	not.wellformed	internal	list.c	16	6	internal check: well-formedness of the contract of `count (well-formedness)`
+222	not.wellformed	internal	list.c	16	6	internal check: well-formedness of the contract of `count (well-formedness)`
+223	not.wellformed	internal	list.c	16	6	internal check: well-formedness of the contract of `count (well-formedness)`

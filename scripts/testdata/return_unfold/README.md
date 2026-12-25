@@ -1,0 +1,2 @@
+Fixtures of `scripts/test_lint_viper.py` (`ReturnUnfoldTests`) and of the `return-unfold-*` classes of `lint_mutate.py`: the emitted text of the guarded `unfold` before a `return`'s rows (record 0071
+item 6, last bullet; question 1421). Each `.vpr` and `.vpr.map` is the emission of its `.c`, without Silicon (`--cerastes_verify_selftest=silicon_timeout`), with the directory stripped from the paths.

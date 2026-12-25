@@ -11643,24 +11643,32 @@ private:
                 at = next;
             }
         }
+        guarded_unfold(pred, a, held, variable ? inst->a->var->name : inst->a->c_text, s.loc, out);
+    }
+
+    // The guarded exchange of record 0071 item 6, for an inserted `unfold` (`inserted_unfold`) and for a `return` under a block site of the `ensures` (item 6, last bullet): `unfold acc(P(a), write)`
+    // of the node predicate `pred`, with no row, under `held && <a's first link cell is not held> && perm(P(a)) >= write`; a null `held` stands for `a != null` (a variable, a site's pointer).
+    // `spelled` is the pointer as the source spells it
+    void guarded_unfold(const Function& pred, const E& a, const E& held, const std::string& spelled, const SrcLoc& at,
+                        std::vector<low::LStmt>& out)
+    {
         // record 0073 item 9: the guard's cell is the node's FIRST link: the node is open exactly when the body's cells are held, which is all of them together
         E link;
         E link_perm;
         if (pred.pbody.links.empty() || !link_cell(pred, pred.pbody.links.front(), a, link, link_perm))
         {
-            internal_error(s.loc, "the link of a list predicate is not a leaf of its block (record 0071 item 2)");
+            internal_error(at, "the link of a list predicate is not a leaf of its block (record 0071 item 2)");
             return;
         }
         const E closed {low::bin(low::BinOp::Eq, link_perm, low::no_perm())};
-        const E g {
-            low::and_(variable ? low::and_(low::bin(low::BinOp::Ne, a, low::null_()), closed) : low::and_(held, closed),
-                      low::bin(low::BinOp::Ge, low::perm_of_pred(method_name(pred), a), low::write_perm()))};
-        const std::string spelled {variable ? inst->a->var->name : inst->a->c_text};
+        const E g {low::and_(held == nullptr ? low::and_(low::bin(low::BinOp::Ne, a, low::null_()), closed)
+                                             : low::and_(held, closed),
+                             low::bin(low::BinOp::Ge, low::perm_of_pred(method_name(pred), a), low::write_perm()))};
         low::LStmt u;
         u.kind = low::LStmt::Kind::Unfold;
         u.expr = low::pred_acc(method_name(pred), a, low::write_perm());
         u.check.viper_id = "unfold.failed";
-        u.check.meta = meta("internal", s.loc, "internal check: Viper's own unfold of " + owns_text(pred, spelled));
+        u.check.meta = meta("internal", at, "internal check: Viper's own unfold of " + owns_text(pred, spelled));
         std::vector<low::LStmt> one;
         one.push_back(std::move(u));
         std::vector<low::LStmt> guarded {guarded_stmts(g, std::move(one))};
@@ -26946,6 +26954,27 @@ private:
         if (rs.empty())
         {
             return;
+        }
+        // record 0071 item 6, last bullet (question 1421): each site over a node asks for the node open and the list behind it closed; a function that holds the whole list opens its first node here, before
+        // the first row of the sites, in the order of the `ensures`.  No row.  A site over any other structure has none.  Such a site is unguarded and stands on a parameter (its value on entry) or the
+        // result (item 4): any other that reaches here is an internal error
+        for (const R& r : rs)
+        {
+            const AtomSite& s {*r.site};
+            const Function* pred {list_predicate_of(block_ptr_type(s))};
+            if (pred == nullptr)
+            {
+                continue;
+            }
+            const Expr* ptr {s.atom->a};
+            if (r.g != nullptr || !s.via.empty() || !s.path.empty() ||
+                (ptr->kind != Expr::Kind::Formal && ptr->kind != Expr::Kind::Result))
+            {
+                internal_error(at, "a block site of an `ensures` over a node that is guarded, or not on a parameter or "
+                                   "the result, reached lowering (record 0071 item 4)");
+                continue;
+            }
+            guarded_unfold(*pred, r.ptr, nullptr, ptr->c_text, at, out);
         }
         auto note = [&](low::Meta m, const AtomSite& s)
         {

@@ -2930,7 +2930,10 @@ and the invariant is written: cerastes works out the steps in between.
   reached through links is opened too, with each node on the way: `+n->next->value = 3;+`,
   `+if (t->left->right->value > 0)+`, `free(t->left)`, and, from a structure that holds the
   first node, `+s->head->value+`. A link that may be null is reported where it is read
-  through (xref:error-messages.adoc#_null_dereference[`null-dereference`]).
+  through (xref:error-messages.adoc#_null_dereference[`null-dereference`]). cerastes also opens
+  the first node before a `return`, and at the end of the body, where the `ensures` hands that
+  node over by its block (`h != NULL && cerastes_owns_block(h)`, or the result): a function may
+  walk such a list, or lend it to a call that gives it back, and return.
 * *It closes the open nodes where the list is handed over*: at a call that needs it, at
   a `return`, where a loop begins and at the end of each iteration, the deepest open node
   first and the one handed over last. Closing a node needs the whole node, a value in each

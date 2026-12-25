@@ -2573,6 +2573,37 @@ class LoopTestClassTests(unittest.TestCase):
         self.assertEqual([(m.line, sorted(m.drops)) for m in lm.generate(lines, frozenset({"loop-test-dropped"}), "contracts")], [(5, [5, 6, 7])])
 
 
+class ReturnUnfoldClassTests(unittest.TestCase):
+    """Record 0071 item 6, last bullet (question 1421): the classes over `testdata/return_unfold/`: the block before a return's rows dropped, weakened, over a local, moved, doubled, exchanged, or its map row
+    changed; the real lint refuses every mutant."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "return_unfold"
+    # per file: a list on a parameter at a return in a loop and at the end; two node sites (a tree and the result) behind a block that is no node's
+    COUNTS = {"list.vpr": {"return-unfold-dropped": 2, "return-unfold-guard": 4, "return-unfold-pointer": 2, "return-unfold-moved": 2, "return-unfold-doubled": 2, "return-unfold-row": 2},
+              "sites.vpr": {"return-unfold-dropped": 2, "return-unfold-guard": 4, "return-unfold-pointer": 1, "return-unfold-moved": 1, "return-unfold-doubled": 2, "return-unfold-order": 1,
+                            "return-unfold-row": 2}}
+
+    def test_the_classes_and_their_counts(self):
+        self.assertEqual(sorted(lm.RETURN_UNFOLD_CLASSES), ["return-unfold-doubled", "return-unfold-dropped", "return-unfold-guard", "return-unfold-moved", "return-unfold-order",
+                                                            "return-unfold-pointer", "return-unfold-row"])
+        self.assertFalse(lm.RETURN_UNFOLD_CLASSES & (lm.LEND_CLASSES | lm.LANDING_CLASSES | lm.FNPTR_CLASSES))
+        for name, want in self.COUNTS.items():
+            lines, map_text = (self.DATA / name).read_text().split("\n"), (self.DATA / (name + ".map")).read_text()
+            got = collections.Counter(m.cls for m in lm.generate(lines, lm.RETURN_UNFOLD_CLASSES, "contracts", map_text))
+            self.assertEqual(dict(got), want, name)
+            self.assertEqual(lm.generate(lines, lm.RETURN_UNFOLD_CLASSES, "trusted", map_text), [], name)
+
+    def test_the_real_lint_refuses_every_mutant(self):
+        import lint_viper as lv
+        for name in self.COUNTS:
+            lines, map_text = (self.DATA / name).read_text().split("\n"), (self.DATA / (name + ".map")).read_text()
+            self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "t.vpr", "t.vpr.map"), [], name)
+            for m in lm.generate(lines, lm.RETURN_UNFOLD_CLASSES, "contracts", map_text):
+                mt, mm = lm.apply(lines, map_text, m)
+                self.assertTrue(mt != "\n".join(lines) or mm != map_text, (name, m.cls, m.desc))
+                self.assertTrue(lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map"), (name, m.cls, m.line, m.desc))
+
+
 class KeptSweep:
     """Every `kept-*` mutant of every fixture of `KeptClassTests` changes its unit and the real lint refuses it.  Some 2,500 mutants at 0.1 to 1.5 s of lint each are about 20 minutes in one class, so
     they are cut into `SHARES` classes (every `SHARES`th mutant of the whole list, in its order): each is a unit of its own in `run_selftests.py`'s pool."""

@@ -83,6 +83,9 @@ method f_tree_leaf__1(p_value__0: Int) returns (res: Ref) // cerastes:struct-typ
   assert (v_t__1 != null) ==> (perm(lvloc(block_of(v_t__1)).lv) > none)
   res := v_t__1
   assert ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))) && (((res != null) && (offset_of(res) < len(block_of(res)))) ==> (((len(member(res, 0)) == 1) && (len(member(res, 1)) == 1)) && (len(member(res, 2)) == 1)))
+  if (((res != null) && (perm(loc(member(res, 0), 0).v_ptr_struct_0_tree) == none)) && (perm(PL_tree__0(res)) >= write)) {
+    unfold acc(PL_tree__0(res), write)
+  }
   assert res != null
   assert (res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))
   assert !((perm(loc(block_of(res), (-1)).tok) != write) || (!loc(block_of(res), (-1)).tok))

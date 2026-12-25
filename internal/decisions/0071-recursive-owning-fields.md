@@ -95,7 +95,7 @@ table at the end maps each outcome to the branch taken.
    10 as built). The conversion happens when the clause is read, before the atom rules. Over the result: M4.5f5. A
    bare `cerastes_owns_block(p)` over a list node in a contract is item 4's site (the node and the list its `next`
    owns).
-6. **Access: the inserted `unfold`** (through a chain of links, and in a `switch`'s condition: record 0073 item 18, S13; in the condition and the `for` step of a loop that keeps its structure: record 0077 item 10, S14). Before a statement (an expression statement, a declaration with an
+6. **Access: the inserted `unfold`** (through a chain of links, and in a `switch`'s condition: record 0073 item 18, S13; in the condition and the `for` step of a loop that keeps its structure: record 0077 item 10, S14; before the rows of a `return`: the last bullet, S14). Before a statement (an expression statement, a declaration with an
    initializer, a `return`, a `check`, the condition of an `if`) the reader inserts, for each pointer variable `v`
    to a list node (a local or a parameter, unmarked, address not taken) that the statement's own expressions
    dereference (`v->m`, `*v`, `free(v)`, `v` as the argument of a parameter that carries an atom in the callee's
@@ -117,6 +117,18 @@ table at the end maps each outcome to the branch taken.
      instance test dropped, with the `unfold` always run and never run, no method that must fail came to verify; the
      cell test is kept as S58 (d) chose it (it keeps a path where a node's cells and its instance are both held, which
      no execution reaches), and no test depends on it; the instance test keeps errors in source terms.
+   - **Before the rows of a `return`** (question 1421, the owner's (b), 2026-12-25; S14 session 2). For each block site
+     `cerastes_owns_block(p)` of the function's `ensures` whose pointee is a node (record 0073 item 1), `p` a parameter (its value on
+     entry) or the result (such a site is unguarded, item 4; any other that reaches the lowering is an internal error), the lowering writes the same guarded
+     exchange over `p`, `if (p != null && perm(<the first link cell of p>) == none && perm(P(p)) >= write) { unfold
+     acc(P(p), write) }`, with no row (`unfold.failed` is `internal`). It stands wherever the function returns, at each
+     `return` (in its landing when the `return` stands in a loop, record 0038 item 7a) and at the end of the body: after the
+     scope exits and after a kept walk's step and give-back (record 0077 items 5 and 7), and before the first row of the
+     `ensures`' block sites; with several such sites one after the other, in the order of the `ensures`. The site asks for the node open and for
+     the list behind it closed; a function that holds the closed list `p` owns (a walk gave it back, or a call took it and
+     returned it) hands back what its `ensures` asks. No row is added, dropped or changed: what is missing after the exchange
+     is reported by the rows that stood there. It is no VIR statement: `check_program` and the placement of give-backs do not see it. A site over a structure
+     that is no node (a stack that holds a list) has no such line: item 8 closes its lists.
 7. **Stores to the owning member** (amends 0055 item 4). For a list leaf the value rule's row is `x != null ==>
    ((offset_of(x) == 0 && <the token of x's block at write>) || perm(P(x)) >= write)`: "owning field `n->next`
    receives a pointer that is neither the start of a block the function holds nor a list it holds". No other row of
@@ -208,6 +220,9 @@ table at the end maps each outcome to the branch taken.
     demand on the path of a `return` inside an ordinary loop does not make the loop a predicate loop (re-read A-2,
     S3); every other fold on demand in a loop does (item 8 "Loops"; Audit CL, B1). The content of a token row's
     exemption is not checked by the lint (S9's admission (A), `internal/notes/s9.md`).
+    Added by S14 session 2 (question 1421): the guarded `unfold` before the rows of a `return` (item 6, last bullet):
+    over a formal or the result only, by that pointer's node predicate, directly before the first block row of the
+    tail of a `return` or of a body's end (in a landing too: record 0038 item 9a(4)), never inside a `while`.
 
 **Not built** (each rejected at its C line, pinned, with this home; `internal/notes/m4.5f.md` and `m8.md` list them):
 - **M4.5f5:** a node with two owning members of its own type (a tree); structures that own each other

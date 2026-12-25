@@ -1,7 +1,7 @@
 // expect: verified
 // expect: native-ok
 // mode: c23, c++20
-// Pins: 0077 item 8, the mend of the block-site contract: a written `CERASTES_UNFOLD` behind the walk opens the head's node again for the `ensures`
+// Pins: 0077 item 8 and 0071 item 6, last bullet (question 1421, the owner's (b)): a written `CERASTES_UNFOLD` behind the walk still verifies; the lowering's exchange then finds the node open and does nothing
 // Pre-registered from record 0077 (S14), before any run on a build with kept walks; verifies in both modes
 #include <cerastes.h>
 #include <stdlib.h>

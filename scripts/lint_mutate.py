@@ -376,6 +376,7 @@ CLASSES = ("ensures-false", "row-dropped", "row-doubled", "count-restated", "cla
            "chain-head-conjunct", "chain-unfold-other-path",
            "landing-jump-swapped", "landing-jump-doubled", "landing-label-dropped", "landing-end-dropped", "landing-fall-dropped", "landing-statement-added", "landing-exit-dropped",
            "landing-return-rows-dropped",
+           "return-unfold-dropped", "return-unfold-guard", "return-unfold-pointer", "return-unfold-moved", "return-unfold-doubled", "return-unfold-order", "return-unfold-row",
            "fnptr-ext-ensures-changed", "fnptr-string-ghost", "fnptr-string-bound", "fnptr-ext-tag-dropped", "function-type-moved", "fnptr-branch-dropped", "fn-range-added", "fnptr-contract-stronger", "fnptr-contract-differs", "fnptr-type-clause", "fnptr-result-replaced", "static-atom-bodiless",
            "fn-cell-fact", "fn-cell-literal",
            "fn-elem-range", "fn-elem-fact", "fn-table-literal", "fn-copy-field", "fn-read-row",
@@ -512,7 +513,8 @@ LEND_CLASSES = frozenset(CLASSES[CLASSES.index("lend-term-dropped"):])
 KEPT_CLASSES = frozenset(CLASSES[CLASSES.index("kept-step-guard-dropped"):CLASSES.index("deep-head-conjunct-dropped")])
 DEEP_CLASSES = frozenset(CLASSES[CLASSES.index("deep-head-conjunct-dropped"):CLASSES.index("chain-head-conjunct")])
 CHAIN_CLASSES = frozenset(CLASSES[CLASSES.index("chain-head-conjunct"):CLASSES.index("landing-jump-swapped")])
-LANDING_CLASSES = frozenset(CLASSES[CLASSES.index("landing-jump-swapped"):CLASSES.index("fnptr-ext-ensures-changed")])
+LANDING_CLASSES = frozenset(CLASSES[CLASSES.index("landing-jump-swapped"):CLASSES.index("return-unfold-dropped")])
+RETURN_UNFOLD_CLASSES = frozenset(CLASSES[CLASSES.index("return-unfold-dropped"):CLASSES.index("fnptr-ext-ensures-changed")])
 FNPTR_CLASSES = frozenset(CLASSES[CLASSES.index("fnptr-ext-ensures-changed"):CLASSES.index("fn-cell-fact")])
 CELL_CLASSES = frozenset(CLASSES[CLASSES.index("fn-cell-fact"):CLASSES.index("fn-elem-range")])
 ELEM_CLASSES = frozenset(CLASSES[CLASSES.index("fn-elem-range"):CLASSES.index("place-sep-call-dropped")])
@@ -2621,6 +2623,45 @@ def landing_mutants(lines: list[str], meths: list[Method], classes: frozenset[st
     return out
 
 
+# record 0071 item 6, last bullet (question 1421): the guarded `unfold` of a node before a `return`'s rows, over a formal or the result
+_RETURN_UNFOLD_HEAD = re.compile(r"^(?P<ind>\s*)if \(\(\((?P<x>[A-Za-z_$][\w$']*) != null\) && \(perm\(loc\(member\((?P=x), [0-9]+\), 0\)\.[A-Za-z0-9_]+\) == none\)\) && "
+                                 r"\(perm\((?P<pred>PL_[A-Za-z0-9_]+__[0-9]+)\((?P=x)\)\) >= write\)\) \{$")
+
+
+def return_unfold_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -> list[Mutant]:
+    """The classes of the guarded `unfold` before a `return`'s rows: the block dropped, its guard weakened, its pointer a local, moved behind the first row, stated twice, two blocks of one run exchanged, and
+    its map row's category changed.  A block over a formal or the result only: the other guarded `unfold`s of a body are the lint's older ones."""
+    out: list[Mutant] = []
+    heads = sorted(m.line for m in meths)
+    for meth in meths:
+        stop = next((h for h in heads if h > meth.line), len(lines) + 1)
+        span = range(meth.line, stop)
+        names = set(re.findall(r"([A-Za-z_$][\w$']*):", lines[meth.line - 1].split("//")[0]))
+        blocks = [n for n in span if (m := _RETURN_UNFOLD_HEAD.match(lines[n - 1])) and m.group("x") in names and n + 2 < stop and lines[n].strip() == f"unfold acc({m.group('pred')}({m.group('x')}), write)"]
+
+        def emit(cls: str, line: int, desc: str, **kw) -> None:
+            if cls in classes:
+                out.append(Mutant(cls, line, f"{meth.name}: {desc}", **kw))
+
+        for n in blocks:
+            m = _RETURN_UNFOLD_HEAD.match(lines[n - 1])
+            x = m.group("x")
+            three = {n, n + 1, n + 2}
+            emit("return-unfold-dropped", n, f"the `unfold` of `{x}` before the rows of a return dropped", drops=three)
+            emit("return-unfold-guard", n, f"the guard's `== none` of `{x}` written `> none`", edits={n: lines[n - 1].replace(" == none)", " > none)")})
+            emit("return-unfold-guard", n, f"the guard's `>= write` of `{x}` written `> none`", edits={n: lines[n - 1].replace(">= write)", "> none)")})
+            local = "v_" + x[2:] if x.startswith("p_") else ""
+            if local and any(lines[k - 1].strip().startswith(f"var {local}:") for k in span):
+                emit("return-unfold-pointer", n, f"the block of `{x}` over the local `{local}`", edits={n: lines[n - 1].replace(x, local), n + 1: lines[n].replace(x, local)})
+            if lines[n + 2].strip().startswith("assert "):
+                emit("return-unfold-moved", n, f"the block of `{x}` moved behind the first row", drops=three, inserts=[(n + 3, lines[n - 1], 0), (n + 3, lines[n], n + 1), (n + 3, lines[n + 1], 0)], carry=True)
+            emit("return-unfold-doubled", n, f"the block of `{x}` stated twice", inserts=[(n + 2, lines[n - 1], 0), (n + 2, lines[n], n + 1), (n + 2, lines[n + 1], 0)])
+            if n + 3 in blocks:
+                emit("return-unfold-order", n, f"the block of `{x}` and the next one exchanged", edits={n + k: lines[n + 2 + k] for k in range(3)} | {n + 3 + k: lines[n - 1 + k] for k in range(3)})
+            emit("return-unfold-row", n + 1, f"the map row of `{x}`'s `unfold` given another category", retags={n + 1: ("permission", "returns")})
+    return out
+
+
 # record 0073 item 17: the nested blocks of a fold on demand, `if (((((a != null) && (perm(V) > none)) && D) && (V != null)) && (perm(Q(V)) < write)) {` ... `}`, V a link of `a`.  Every class is one change the lint must
 # refuse.  What it cannot know from the text, and so no class here, is the DEPTH (a function's `open_nodes`, record 0073 item 17): a list's one nested block dropped whole leaves the form of depth 1, which is
 # `viper_mutate.py`'s, as is every row that names no predicate (a block row, a liveness row, a sibling row) and the separation rows of a hand-over dropped from the root and every level together.
@@ -4490,6 +4531,8 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
         out += lend_mutants(lines, classes)
     if classes & LANDING_CLASSES and scope == "contracts":
         out += landing_mutants(lines, meths, classes)
+    if classes & RETURN_UNFOLD_CLASSES and scope == "contracts":
+        out += return_unfold_mutants(lines, meths, classes)
     if classes & KEPT_CLASSES and scope == "contracts":
         out += kept_mutants(lines, meths, classes) + kept_move_mutants(lines, meths, classes) + kept_head_mutants(lines, meths, classes) + kept_jump_mutants(lines, meths, classes)
     if classes & DEEP_CLASSES and scope == "contracts":

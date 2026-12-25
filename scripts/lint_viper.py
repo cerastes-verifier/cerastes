@@ -26068,7 +26068,18 @@ def _kept_jumps(k: KeptText, d: Decl, w: KeptWalkText, body: list[int], blocks: 
 def lint_vpr(text: str, map_text: str | None, name: str = "<vpr>",
              map_name: str | None = None) -> list[str]:
     """Problems of one Viper file with its position map (None: the map is missing): the rules of `_lint_vpr_variants` and the type witness's (record 0064 item 17,
-    `lint_struct_witness`: the comment is well formed; `lint_witness_needs`: every row group that reads a structure type's table has its entry)."""
+    `lint_struct_witness`: the comment is well formed; `lint_witness_needs`: every row group that reads a structure type's table has its entry).  The guarded `unfold`s before the rows of a `return` are read
+    first and taken out (`read_return_unfolds`, question 1421): every one of those rules reads the rest, and its line numbers are turned back into the file's."""
+    src, decls, _seq_problems, _blocks = masked_source(text)
+    early: list[str] = []
+
+    def add_early(lineno: int, why: str) -> None:
+        early.append(f"{name}:{lineno}: {why}")
+
+    taken = read_return_unfolds(src, decls, parse_map(map_text, "")[0] if map_text is not None else None, add_early) if "PL_" in text else []
+    original: Callable[[int], int] | None = None
+    if taken:
+        text, map_text, original = without_lines(text, map_text, taken)
     problems = _lint_vpr_variants(text, map_text, name, map_name)
     src, decls, _seq_problems, _blocks = masked_source(text)
     extra: list[str] = []
@@ -26082,10 +26093,13 @@ def lint_vpr(text: str, map_text: str | None, name: str = "<vpr>",
         lint_witness_needs(text, map_text, name, map_name, src, decls, problems, add_witness)
     finally:
         _restore_table_state(keep)  # the ablated runs leave their tables behind; the module's tables are those of the unit's own run when this returns
-    if not extra:
+    if not extra and not early and original is None:
         return problems
     prefix = re.compile(re.escape(name) + r":([0-9]+): ")
-    return sorted(set(problems) | set(extra), key=lambda x: (int(m.group(1)) if (m := prefix.match(x)) else 0, x))
+    found = set(problems) | set(extra)
+    if original is not None:
+        found = {prefix.sub(lambda m: f"{name}:{original(int(m.group(1)))}: ", x) for x in found}
+    return sorted(found | set(early), key=lambda x: (int(m.group(1)) if (m := prefix.match(x)) else 0, x))
 
 
 def _lint_vpr_variants(text: str, map_text: str | None, name: str = "<vpr>",
@@ -28829,6 +28843,163 @@ def lint_return_landings(src: Source, decls: list[Decl], map_text: str | None, a
             if len(found) > 1:
                 add(label, f"`method {d.name}`: the rows of the landing `l_ret__{k}` have more than one C position: " + ", ".join(f"{f}:{line}:{col}" for f, line, col in found)
                            + " (record 0038, Amended by S12, item 9a (5))")
+
+
+# Record 0071 item 6, last bullet, and item 14 ("Added by S14 session 2", question 1421); record 0038 item 9a (4).  Before the rows of a `return` (in its landing too) and of a body's end, a method whose `ensures`
+# holds a block site over a node, on a formal or the result, opens that node again: one guarded inserted `unfold` per such site, in the order of the `ensures`, directly before the first block row.  A run of those
+# blocks that is exactly this is READ HERE and taken out of the text (with its map entries), so that every other rule reads a `return`'s rows as they stood before the block; a block of that kind anywhere else is
+# refused, and so is a `return`'s tail that holds a site's rows without it.
+_RETURN_UNFOLD_RE = re.compile(rf"^\s*unfold acc\((?P<pred>PL_[A-Za-z0-9_]*__[0-9]+)\((?P<x>{_IDENT})\), write\)\s*$", re.A)
+_RETURN_TOKEN_ATOM_RE = re.compile(r"acc\(loc\(block_of\((?P<x>.+)\),-1\)\.tok\)", re.A)  # over `norm_viper`
+# the statements of a `return`'s rows, from a block site's row to the jump (`return_tail_exit`): each alone on its line
+_RETURN_TAIL_LINE_RE = re.compile(rf"(?:assert(?! forperm(?![\w$'])) |exhale |(?:t__[0-9]+|out_[0-9]+|{LIST_SNAP_NAME}|{PLACE_SNAP_NAME}) := ).*", re.A)
+
+
+@dataclasses.dataclass
+class NodeSite:
+    """A block site of an `ensures` over a node, on a formal or the result `x`: the node's predicate and its first link (`k`, the field type `t`)."""
+    x: str
+    pred: str
+    k: str
+    t: str
+
+
+def return_node_sites(src: Source, d: Decl, shapes: dict[str, PredShape], heads: set[str]) -> tuple[list[NodeSite], str | None]:
+    """(the block sites of `d`'s `ensures` over a node, in its order; the pointer of the `ensures`' first block site of any kind, as `norm_viper` reads it, or None).  A block site is read by its token atom, a
+    conjunct of an `ensures` clause; a node's is on a formal or result whose `cerastes:struct-types` witness names a structure that some node predicate links to."""
+    node = {f"struct_{e.t[len('ptr_struct_'):]}": e.callee for sh in shapes.values() for e in sh.nested if is_list_pred(e.callee) and e.t.startswith("ptr_struct_")}
+    types = dict(witness_entries(src, d))
+    sites: list[NodeSite] = []
+    first: str | None = None
+    for kw, _ln, text in clause_texts(src, d):
+        if kw != "ensures":
+            continue
+        for leaf in and_chain(text.strip()) or []:
+            m = _RETURN_TOKEN_ATOM_RE.fullmatch(norm_viper(leaf))
+            if m is None:
+                continue
+            x = m.group("x")
+            first = x if first is None else first
+            pred = node.get(types.get(x, ""))
+            if x in heads and pred is not None and pred in shapes and shapes[pred].nested:
+                link = shapes[pred].nested[0]
+                sites.append(NodeSite(x, pred, link.k, link.t))
+    return sites, first
+
+
+def return_tail_exit(src: Source, d: Decl, start: int) -> tuple[int | None, set[str]]:
+    """(the line of the `goto l_end` or `label l_end` that the rows from `start` run into, the normed `assert` rows on the way) when the lines from `start` hold only the statements of a `return`'s rows: rows
+    (`assert`, never `assert forperm`; `exhale`; the temporaries, ghost results and snapshots), and `if` blocks (a fold on demand, a guarded temporary) with their `fold`s; (None, rows) when any other line comes
+    first (a call, a store, a `}` of a block that was open before `start`)."""
+    depth = 0
+    rows: set[str] = set()
+    for n in range(start, d.end_line):
+        code = src.code[n - 1].strip()
+        if not code:
+            continue
+        if depth == 0 and (code == "goto l_end" or END_LABEL_RE.match(src.code[n - 1]) is not None):
+            return n, rows
+        if code == "}":
+            depth -= 1
+            if depth < 0:
+                break
+        elif code.startswith("if (") and code.endswith("{"):
+            depth += 1
+        elif _RETURN_TAIL_LINE_RE.fullmatch(code) is not None:
+            if code.startswith("assert "):
+                rows.add(norm_viper(code))
+        elif not (depth > 0 and code.startswith("fold acc(")):
+            break
+    return None, rows
+
+
+def return_unfold_token_row(x: str) -> str:
+    return norm_viper(f"assert !((perm(loc(block_of({x}), (-1)).tok) != write) || (!loc(block_of({x}), (-1)).tok))")
+
+
+def read_return_unfolds(src: Source, decls: list[Decl], entries: list[MapEntry] | None, add: Callable[[int, str], None]) -> list[int]:
+    """The lines of the runs of guarded `unfold`s before a `return`'s block rows that stand exactly where and as record 0071 item 6 says (the caller takes them out of the text), each problem added: a block over a
+    formal or result that is not one of such a run, and a `return`'s tail that holds a node site's rows with no run before them."""
+    taken: list[int] = []
+    shapes: dict[str, PredShape] | None = None
+    by_line: dict[int, list[MapEntry]] = {}
+    for e in entries or []:
+        by_line.setdefault(e.vpr_line, []).append(e)
+    for d in decls:
+        if d.kind != "method" or not d.has_body or d.name.endswith("__wf"):
+            continue
+        heads = set(_formal_names(src, d)) | {n for n, _t in method_results(src, d)}
+        body = range(d.body_line + 1, d.end_line)
+        unfolds = {n: m for n in body if (m := _RETURN_UNFOLD_RE.match(src.code[n - 1])) is not None and m.group("x") in heads}
+        tokens = any(".tok) != write) || (!" in src.code[n - 1] for n in body)
+        if not unfolds and not tokens:
+            continue
+        if shapes is None:
+            shapes = predicate_shapes(src, decls)
+        sites, first = return_node_sites(src, d, shapes, heads)
+        if not unfolds and not sites:
+            continue
+        want = [[f"if ((({s.x} != null) && (perm(loc(member({s.x}, {s.k}), 0).v_{s.t}) == none)) && (perm({s.pred}({s.x})) >= write)) {{", f"unfold acc({s.pred}({s.x}), write)", "}"] for s in sites]
+        lines = [w for block in want for w in block]
+        loops = [(body_[0][1], body_[-1][1]) for _w, _inv, body_ in while_loops(src, d) if body_]
+        covered: list[tuple[int, int]] = []  # (the line after a run, the jump its rows run into)
+        read: set[int] = set()  # the `unfold` lines of the runs that stand
+        n = d.body_line + 1
+        while sites and n < d.end_line:
+            if src.code[n - 1].strip() != lines[0] or n + len(lines) >= d.end_line or [src.code[k - 1].strip() for k in range(n, n + len(lines))] != lines:
+                n += 1
+                continue
+            after = n + len(lines)
+            own = [n + 3 * i + 1 for i in range(len(sites))]
+            end, rows = return_tail_exit(src, d, after)
+            if (any(lo <= n <= hi for lo, hi in loops) or end is None or norm_viper(src.code[after - 1]) != f"assert{first}!=null"
+                    or any(return_unfold_token_row(s.x) not in rows for s in sites)):
+                n += 1
+                continue
+            if entries is not None:
+                here = [(e.file, e.line, e.column) for e in by_line.get(after, [])]
+                bad = next((k for k in range(n, after) if (k in own) != bool(by_line.get(k)) or k in own and not (
+                    len(by_line[k]) == 1 and by_line[k][0].error_id == "unfold.failed" and not by_line[k][0].expected_reason and by_line[k][0].category == "internal"
+                    and (by_line[k][0].file, by_line[k][0].line, by_line[k][0].column) in here)), None)
+                if bad is not None:
+                    add(bad, f"`method {d.name}`: the guarded `unfold` before the rows of a `return` has one position-map row, `unfold.failed` `internal` on its `unfold` line at the position of those rows, and none "
+                             "on its other lines (record 0071 item 6, question 1421)")
+            read.update(own)
+            taken.extend(range(n, after))
+            covered.append((after, end))
+            n = after
+        for k, m in sorted(unfolds.items()):
+            if k not in read:
+                add(k, f"`method {d.name}`: `unfold acc({m.group('pred')}({m.group('x')}), write)` over a formal or the result stands only in the guarded `unfold`s before the block rows of a `return` or of the body's end "
+                       "(never inside a `while`): one per block site of the `ensures` over a node, in its order, each `if (((x != null) && (perm(<the first link cell of x>) == none)) && (perm(PL(x)) >= write)) {`, "
+                       "`unfold acc(PL(x), write)`, `}` by that pointer's node predicate, then at once the first block row `assert <x0> != null` (record 0071 item 6, last bullet; question 1421)")
+        for s in sites:
+            row = return_unfold_token_row(s.x)
+            for k in body:
+                if ".tok) != write) || (!" not in src.code[k - 1] or norm_viper(src.code[k - 1]) != row or any(a <= k < b for a, b in covered):
+                    continue
+                if return_tail_exit(src, d, k)[0] is not None:
+                    add(k, f"`method {d.name}`: the rows of the block site over the node `{s.x}` at a `return` or the body's end have no guarded `unfold` of `{s.pred}({s.x})` before them (record 0071 item 6, question 1421)")
+    return taken
+
+
+def without_lines(text: str, map_text: str | None, taken: list[int]) -> tuple[str, str | None, Callable[[int], int]]:
+    """The Viper text without the lines `taken`, its map with those lines' entries emptied (so that the map's own line numbers stay) and the other entries renumbered, and the line of `text` of each line of the new one."""
+    lines = text.split("\n")
+    gone = set(taken)
+    kept = [n for n in range(1, len(lines) + 1) if n not in gone]
+    new = {old: k for k, old in enumerate(kept, start=1)}
+    out_map = map_text
+    if map_text is not None:
+        rows = []
+        for raw in map_text.split("\n"):
+            head, tab, rest = raw.partition("\t")
+            if tab and head.strip().isdigit():
+                v = int(head)
+                raw = "" if v in gone else f"{new[v]}\t{rest}" if v in new else raw
+            rows.append(raw)
+        out_map = "\n".join(rows)
+    return "\n".join(lines[n - 1] for n in kept), out_map, lambda k: kept[k - 1] if 1 <= k <= len(kept) else k
 
 
 BREAK_LABEL_RE = re.compile(r"l_brk__[0-9]+")
