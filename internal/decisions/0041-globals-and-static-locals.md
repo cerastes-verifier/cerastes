@@ -193,6 +193,7 @@ locals and parameters. Facts: P63 (the IL of globals and `static` locals) and S3
      fraction (`owns(g)`, `reads(g)`, or `program_start` in `main`).
 
 7. **Contracts** (amends 0037 items 5, 7 and 15).
+   - **Which globals a contract may name** (question 841, 2026-12-24): a variable or a function without external linkage only where everything is written in the primary file, in every contract that another file can read: record 0076 item 8.
    - `owns(g)` and `reads(g)` in both spellings (`cerastes_owns(g)`, `cerastes::owns(g)`) name the global's cell, with
      0028 item 7's meaning: full or a fraction of the value and flag cells, the flag set, the value in its range (`WF` for
      a pointer global), a fraction of its liveness cell (one ghost amount per atom, 0037 item 6).
