@@ -1894,7 +1894,7 @@ The constructs that are rejected in this version are:
   keyword),
   and pointers to unions and to structures that are not supported
   are rejected, and so are
-  pointer conversions other than adding `const` to the object pointed to; its
+  pointer conversions other than adding `const` to the object pointed to or removing it; its
   xref:memory.adoc#not-yet[list] names the rest, such as `+owns(*r.q)+` of a
   returned structure),
   references, arrays other than those xref:memory.adoc#arrays[Arrays] describes,

@@ -980,7 +980,7 @@ struct Var
     // points to (the value rule, the scope-exit and reassignment rows, the loop place on its current value).  The
     // encoder sets it, on the Var that new_local returns, only on a pointer variable that is neither address-taken nor
     // a parameter copy nor a compound literal, of a pointer-to-object type that is not `void *` and not a pointer to a
-    // `const` or `volatile` type; check_program refuses any other Var with it.
+    // `volatile` type or to a row of `const` elements (record 0078 item 3); check_program refuses any other Var with it (of what the VIR types show).
     bool owning {false};
     // `[[cerastes::ref_to_uninit]]` on this owning pointer local (decision 0058 item 4, question 202): its pointee may hold no value, so the closure over the pointee's
     // owning fields closes nothing (flags unknown); set by the encoder beside `owning`
@@ -1101,7 +1101,7 @@ struct Global
     std::vector<GlobalLeaf> elems;
     ArrayRest rest {ArrayRest::Zero};
     // `[[cerastes::owning]]` and `[[cerastes::ref_to_uninit]]` on this pointer global or `static` local (decision 0054 item 5; the encoder sets them, on a
-    // mutable pointer-to-object variable that is not `void *`, a pointer to a function or to a `const`/`volatile` type, whose every declaration carries
+    // mutable pointer-to-object variable that is not `void *`, a pointer to a function, to a `volatile` type or to a row of `const` elements, whose every declaration carries
     // the attribute and whose initializer is absent or null).  `owning`: the variable owns the heap block it points to, so every `owns(g)` of it in a
     // contract is followed by the block site `g == NULL || owns_block(g)` (the deep atom, which the encoder adds), `main` holds it from `program_start`
     // with no block, and `main`'s leak row exempts it.  `ref_to_uninit`: the plain mode of the deep atom becomes the marked mode (flags unknown); under

@@ -10,7 +10,7 @@
 // expect: rejected cerastes-unsupported_expression @ L90
 // expect: rejected cerastes-unsupported_annotation @ L97
 // expect: rejected cerastes-unsupported_annotation @ L104
-// expect: rejected cerastes-unsupported_annotation @ L111
+// record 0078 item 3 (S15, question 1522): L111 (an owning atom over a pointer to `const`) is accepted now
 // mode: c23, c++20
 // twin: tests/memory/ptr_spec_range_offset_var.c
 // Pins: 0065 items 1, 8 and 9 (merged from session 2's range_below, k_plus_p, row, global_base and offset_forms pins; every row probe-confirmed by edg-backend report 5 on the gate-open build): a range or element BELOW the pointer (p - k, reads_range(p - 1, n), owns(*(p - k))) and the integer first (owns_range(k + p, n), session 3, settled with the advisor: stays rejected, M8); a row-pointer parameter at an offset (m + 1, &m[1], question 492); a global array base (g + 1, g[1], question 491); and the offset's own rules (question 495: no result, no memory read, no call, a cast pointer is not the parameter's own elements, owns_range of a const pointee takes reads_range). One rejected form per function
@@ -108,7 +108,7 @@ int f_cast(int *p, int n)
 }
 
 int f_const(const int *p, int n)
-    CERASTES_REQUIRES(n > 2 && cerastes_owns_range(p + 1, n))  // <- here
+    CERASTES_REQUIRES(n > 2 && cerastes_owns_range(p + 1, n))
 {
   (void)p;
   return 0;

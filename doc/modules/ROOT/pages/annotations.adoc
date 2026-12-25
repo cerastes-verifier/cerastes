@@ -439,8 +439,9 @@ its name (`CERASTES_OWNING` is the macro form), is the contract
 may be given a null pointer, and otherwise owns the object and gives it back
 (xref:memory.adoc#contracts[Memory and ownership]). Every declaration of the
 function must carry the same `owning` attributes; one that differs is
-`annotation_mismatch`. The attribute applies to parameters, and only to
-pointers to objects that are not `const`.
+`annotation_mismatch`. The attribute applies to pointers to objects, also to
+pointers to `const`: the caller then hands over an object that may be written
+(xref:memory.adoc#const-objects[`const` objects]).
 
 With a count, `cerastes::owning(n)` on a parameter (`CERASTES_OWNING_N(n)`) is the
 contract `p == NULL || cerastes_owns_range(p, n)` in both lists: the function owns the
@@ -654,8 +655,7 @@ Each of these is `cerastes-unsupported_annotation`, reported at the attribute:
 * either attribute on a variable that is not a pointer, on a `void *` and on a
   pointer to a function (`void *` is the type of an untyped allocation: convert
   it to `T *` first);
-* `owning` on a pointer to a `const` or `volatile` object (nothing may be written
-  through an owner);
+* `owning` on a pointer to a `volatile` object;
 * `owning(n)`, an owned range, anywhere but on a parameter (on a parameter it is
   accepted: <<_owning_parameters>>);
 * either attribute twice on one variable;
@@ -677,7 +677,7 @@ declaration or after its name, on each declarator that owns. These are
 `cerastes-unsupported_annotation`, reported at the member:
 
 * a member that is not a pointer to an object, a pointer to a function, `void *`,
-  a pointer to a `const` or `volatile` object, a bit-field, a union's member;
+  a pointer to a `volatile` object, a bit-field, a union's member;
 * `owning(n)`, and the attribute twice on one member;
 * a structure that owns itself through its owning members, directly or through
   other structures, unless it is a node: a structure on a cycle of owning pointer
@@ -1744,7 +1744,7 @@ one, and a term names its length:
   `s[0]` to `s[n]`, `s[n]` is 0, and no character before it is. In the `ensures` the atom only gives
   the same parameter's string back.
 * `cerastes_owns_string(s)` (`cerastes::owns_string(s)`): the same, and the function may also write
-  the characters, so `s` is not a pointer to `const`. Its `ensures` form says again that `s[n]` is 0
+  the characters: a string in a `const` array or a literal cannot be passed. Its `ensures` form says again that `s[n]` is 0
   and that no character before it is, for the same `n`: the function proves that it left the
   terminator where it was and stored no zero before it. A function that changes the length of a
   string is not supported yet.

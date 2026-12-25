@@ -349,8 +349,9 @@ fails as before. They do not count as outcome lines, so `verified` stays the onl
 tests use it for EDG's #187 (`assign_where_compare_meant`), which fires on `a && (y = 2);`, a shape
 that every compiler accepts silently and that cerastes verifies. The list of tags a `verified` or
 `error` test may name is closed (`VERIFY_WARNING_TAGS` in `scripts/run_tests.py`, today
-`assign_where_compare_meant` and `pointer_outside_base_object`, EDG's #170 on a constant offset past the
-end of an array: record 0065 item 2): any other tag is a header error, since a warning in a verified program
+`assign_where_compare_meant`, `pointer_outside_base_object`, EDG's #170 on a constant offset past the
+end of an array: record 0065 item 2, and `bad_return_value_type`, C's warning for a `return` that takes `const` off a
+pointer's pointee: record 0078 item 3): any other tag is a header error, since a warning in a verified program
 is a finding to fix, not to list; a `rejected` test may list any warning. The warnings are compared
 per run, so a warning that EDG prints in one mode only (as #186 is in C but not in C++) belongs in a
 test restricted to that mode (`// mode:`, with `// c-only:` for a `.c` file), and the other mode gets
@@ -685,7 +686,8 @@ directories listed in `NATIVE_POLICY_DIRS` in `scripts/run_tests.py`:
 `doc/modules/ROOT/examples/memory` (with their subdirectories), and the examples of the tutorial and the developer guide,
 `doc/modules/ROOT/examples/tutorial` and `doc/modules/ROOT/examples/dev` (decision 0049), and
 of every positive test, wherever it is, whose source has an
-`#include <cerastes.h>` (or `"cerastes.h"`) line. Negative tests are exempt. `expect: frontend-ok` is a header error in these
+`#include <cerastes.h>` (or `"cerastes.h"`) line. Negative tests are exempt, and so is a `c-only` `verified` test that lists a
+warning no ordinary compiler lets through `-Werror` (`NATIVE_REFUSED_WARNING_TAGS`, today `bad_return_value_type`). `expect: frontend-ok` is a header error in these
 directories (stock cpfe does not define `__CERASTES__`, so the annotations
 would not even be parsed, and the test would escape both the twin rule and
 native-ok).

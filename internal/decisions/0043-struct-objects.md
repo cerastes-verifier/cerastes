@@ -355,3 +355,5 @@ under the attribute); a C23 compatible
 *2026-11-25, amended by 0063 (M4.5e1e1): items 2, 3, 4, 6, 7, 8, 9, 11 and 13 — array members of scalars: member blocks of N slots, `alloc_struct` with three quantifiers per array member, nested initializer lists with the zero fill, `owns(*p)` with array leaves and `owns(p->a)`, overlap by slots, loops, the lint (0063 items 2–11, 15).*
 
 *2026-12-25, amended by 0078 item 2 (S15, Part L): item 2 — a `const` structure is accepted as a local and as a by-value parameter; it is held at `write / 2` from the end of its initialization on. `const` members, `const` structures of static storage and a `const` structure as a result stay refused.*
+
+*2026-12-25, amended by 0078 item 3 (S15, Part C): item 2 — `owns(*p)`, `owns(p->x)` and `owning` over a `const struct S *p` are accepted and ask `write`; `must_init` and `ref_to_uninit` stay refused there.*

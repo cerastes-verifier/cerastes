@@ -418,3 +418,5 @@ its decision table, and the item it revised. An outcome outside its table stops 
 *2026-11-25, amended by 0063 (M4.5e1e1): items 1 and 9 — `owns(g)` and `reads(g)` of a global array are range atoms over the whole array; a global array's or an array member's decay may be passed to `owns_range` and `reads_range`; ranges on part of them stay M4.5e2's (0063 items 7, 8).*
 
 *2026-11-27, amended by 0064 (M4.5e1e2, Part E): item 15 — array-of-rows parameters (`int a[][3]`, `int a[2][3]`, `int (*a)[3]` and the spellings through a typedef of the row) are accepted as pointers to rows: `owns_range(a, n)` and `reads_range(a, n)` hold `n` rows and a contract reads `a[e][e2]`; a `const` row and a matrix of structures stay rejected (0064 item 13). Items 1 and 3 to 5 — the element of a range over structures may have an array member of scalars, read as `p[e].a[e2]` (0064 items 7 and 13).*
+
+*2026-12-25, amended by 0078 item 3 (S15, Part C): item 3 — `owns_range` over a pointer to `const` is accepted and asks `write` of every element.*

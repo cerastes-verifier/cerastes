@@ -585,8 +585,9 @@ EdgCommand build_edg_command(const Args& a, bool probe)
     // #2803 (an unrecognized attribute) is replaced by the error `unrecognized_attribute` (0011 item 7).
     // #546 (a jump bypasses an initialization) is replaced by cerastes's own rejection of every such jump: a switch body
     // declaration with an initializer that a later case label skips, and a goto past a declaration with an initializer, both
-    // `unsupported_statement` (0014 items 1 and 7; 0015 item 2; a declaration without one may be jumped past, 0019 item 6).  #1305 (a function declared not to return may return) is replaced by the `noreturn` check at every
-    // reachable `return` and closing brace (0015 item 4).  #1901 (C: use of a const variable in a constant expression, which EDG
+    // `unsupported_statement` (0014 items 1 and 7; 0015 item 2; a declaration without one may be jumped past, 0019 item 6,
+    // but not that of a `const` local held in a cell: 0078 item 2).  #1305 (a function declared not to return may return)
+    // is replaced by the `noreturn` check at every reachable `return` and closing brace (0015 item 4).  #1901 (C: use of a const variable in a constant expression, which EDG
     // accepts as an extension) is NOT suppressed, and in C mode it is an error: strict ISO C refuses every constant-expression
     // context (a case value, `_Static_assert`, a file-scope initializer, an array bound) that names an object (C23 6.6p8;
     // 0017 item 2).  The encoder also rejects a case value and a constant's initializer that name an object itself
