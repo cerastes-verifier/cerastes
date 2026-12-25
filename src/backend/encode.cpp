@@ -38063,7 +38063,8 @@ private:
     //   - the address of a `Store` and the address `c` of a `StoreE` with such a root (`v->m = e`, `v->m++`): unfold inserted;
     //   - the argument `v` itself of a call whose callee's contract (`requires` or `ensures`) holds an atom on that parameter (`free(v)`, `node_value(v)`): unfold inserted;
     //   - a `MemberAddr` that is no place access (`&v->m`, `&v->next->value`): no unfold (the ordinary `permission` at the access through the pointer it formed);
-    //   - a loop's condition and step: `loop_dereferences_list_node` refuses (`unsupported_statement`, M8).
+    //   - a loop's condition and step: in a kept walk (record 0077 item 10) the walking pointer and its chains get their `unfold`s; any other such loop is refused by
+    //     `loop_dereferences_list_node` (`unsupported_statement`, M8).
     // Record 0073 item 18 (S13) adds the CHAINS (`v->next->value`, `s->head->value`, below) and the controlling expression of a `switch`.
     // A variable that is marked, address-taken or a compound literal is none of these (it is no pointer variable the instance may be over: `fold_statement`'s argument rule).
     bool list_access_var(const vir::Var* x) const
@@ -38397,27 +38398,101 @@ private:
         const Out ins {inserted_unfolds(access, pos)};
         out.insert(out.begin() + static_cast<std::ptrdiff_t>(mark), ins.begin(), ins.end());
     }
-    // A loop's condition `cond` and step `step`: a dereference of a list node pointer there is refused (item 6, home M8), once, at the loop's keyword.  True after a report.
-    bool loop_dereferences_list_node(a_statement_ptr s, const Expr* cond, const Stmt* step)
+    // A loop's condition `cond` and step `step`, `loop` the built statement: a dereference of a list node pointer there is refused (item 6, home M8), once, at the loop's keyword, but in a kept
+    // walk (record 0077 items 1 and 10, `vir::kept_walk`), where the walking pointer and the chains from it may be dereferenced: the `unfold`s the accesses need are attached to the loop, the
+    // condition's in front of the body (`Stmt::at_head`), the step's in front of the step.  True after a report.
+    bool loop_dereferences_list_node(a_statement_ptr s, const Stmt* loop, const Expr* cond, const Stmt* step,
+                                     const a_source_position& step_pos)
     {
         if (list_preds_.empty())
         {
             return false;
         }
         // (the node variables only: a chain that starts at a holder gets no `unfold` here either, and fails at the read as before item 18)
-        NodeAccess access;
-        list_derefs(cond, access);
-        list_derefs_stmt(step, /*descend=*/true, access);
-        if (access.vars.empty())
+        NodeAccess head;
+        list_derefs(cond, head);
+        NodeAccess next;
+        list_derefs_stmt(step, /*descend=*/true, next);
+        std::vector<const vir::Var*> vars {head.vars};
+        for (const vir::Var* v : next.vars)
+        {
+            if (std::find(vars.begin(), vars.end(), v) == vars.end())
+            {
+                vars.push_back(v);
+            }
+        }
+        if (vars.empty())
         {
             return false;
         }
-        reject_at(
-            Diag::unsupported_statement, loop_keyword_position(s),
-            "a loop whose condition or step dereferences the pointer \"" + access.vars.front()->name + "\" to a " +
-                node_phrase_of(access.vars.front()->type) +
-                " (record 0071 item 6: the `unfold` that access needs is not inserted in a loop's condition or step: M8)");
+        const vir::Var* refused {vars.front()};
+        if (const std::optional<vir::KeptWalk> walk {vir::kept_walk(*cx_.fn, *loop)})
+        {
+            const auto other {std::find_if(vars.begin(), vars.end(),
+                                           [&](const vir::Var* v)
+                                           {
+                                               return v != walk->cursor;
+                                           })};
+            if (other == vars.end())
+            {
+                b_.with_head_unfolds(loop, inserted_unfolds(cursor_access(head, walk->cursor), s->position));
+                b_.with_step_unfolds(loop, inserted_unfolds(cursor_access(next, walk->cursor), step_pos));
+                // that no `goto` stands anywhere in the function is known only once the body is built (`settle_kept_loops`)
+                kept_loops_.push_back(KeptLoop {cx_.fn, loop_keyword_position(s), loop, walk->cursor});
+                return false;
+            }
+            refused = *other;
+        }
+        refuse_loop_deref(loop_keyword_position(s), refused);
         return true;
+    }
+    void refuse_loop_deref(const DiagPos& at, const vir::Var* v)
+    {
+        reject_at(
+            Diag::unsupported_statement, at,
+            "a loop whose condition or step dereferences the pointer \"" + v->name + "\" to a " +
+                node_phrase_of(v->type) +
+                " (record 0071 item 6: the `unfold` that access needs is not inserted in a loop's condition or step: M8)");
+    }
+    // Of what a condition or a step dereferences, what belongs to the walking pointer of a kept walk: the pointer itself and the chains from it (never a holder's).
+    static NodeAccess cursor_access(const NodeAccess& all, const vir::Var* cursor)
+    {
+        NodeAccess out;
+        for (const vir::Var* v : all.vars)
+        {
+            if (v == cursor)
+            {
+                out.vars.push_back(v);
+            }
+        }
+        for (const LinkPrefix& c : all.chains)
+        {
+            if (!c.holder && c.root == cursor)
+            {
+                out.chains.push_back(c);
+            }
+        }
+        return out;
+    }
+    // The loops whose condition or step was accepted as a kept walk's, by function; `vir::kept_walk` asks about the whole body (a `goto` after the loop), so the last word is here, once the
+    // body is built.
+    struct KeptLoop
+    {
+        const vir::Function* fn {nullptr};
+        DiagPos at;
+        const Stmt* loop {nullptr};
+        const vir::Var* cursor {nullptr};
+    };
+    std::vector<KeptLoop> kept_loops_;
+    void settle_kept_loops(const vir::Function* f)
+    {
+        for (const KeptLoop& l : kept_loops_)
+        {
+            if (l.fn == f && !vir::kept_walk(*f, *l.loop))
+            {
+                refuse_loop_deref(l.at, l.cursor);
+            }
+        }
     }
 
     // Record 0071 item 9 (question 556): `CERASTES_FOLD(cerastes_owns_block(v))` and `CERASTES_UNFOLD(cerastes_owns_block(v))`, `v` a pointer variable to a list node that 0070 item 6's
@@ -46119,12 +46194,12 @@ private:
                 const Stmt* body {sub_statement(s->variant.loop_statement, s->position, /*loop_body=*/true)};
                 cx_.loop_stack.pop_back();
                 cx_.targets.pop_back();
-                if (c != nullptr && inv_ok && !loop_dereferences_list_node(s, c, nullptr))
+                if (c != nullptr && inv_ok)
                 {
                     const Stmt* loop {b_.with_keyword_loc(b_.loop(c, std::move(inv), std::move(measure), body, nullptr,
                                                                   vir::LoopForm::While, id, loc_of(s->position)),
                                                           keyword_loc_of(s))};
-                    if (predicate_loop_ok(s, loop))
+                    if (!loop_dereferences_list_node(s, loop, c, nullptr, s->position) && predicate_loop_ok(s, loop))
                     {
                         out.push_back(loop);
                     }
@@ -46163,13 +46238,13 @@ private:
                     cx_.loop_stack.pop_back();
                 }
                 cx_.targets.pop_back();
-                if (c != nullptr && inv_ok && !loop_dereferences_list_node(s, c, nullptr))
+                if (c != nullptr && inv_ok)
                 {
                     const Stmt* loop {b_.with_keyword_loc(b_.loop(c, std::move(inv), std::move(measure), body, nullptr,
                                                                   once ? vir::LoopForm::DoOnce : vir::LoopForm::DoWhile,
                                                                   id, loc_of(s->position)),
                                                           keyword_loc_of(s))};
-                    if (predicate_loop_ok(s, loop))
+                    if (!loop_dereferences_list_node(s, loop, c, nullptr, s->position) && predicate_loop_ok(s, loop))
                     {
                         out.push_back(loop);
                     }
@@ -46231,7 +46306,7 @@ private:
                 const Stmt* step_stmt {step.empty()        ? nullptr
                                        : step.size() == 1U ? step[0U]
                                                            : block_of(std::move(step), fl->increment->position)};
-                if (c != nullptr && inv_ok && !loop_dereferences_list_node(s, c, step_stmt))
+                if (c != nullptr && inv_ok)
                 {
                     const Stmt* loop {b_.with_keyword_loc(
                         b_.loop(c, std::move(inv), std::move(measure),
@@ -46239,7 +46314,8 @@ private:
                                            /*loop_body=*/true),
                                 step_stmt, vir::LoopForm::While, id, loc_of(s->position)),
                         keyword_loc_of(s))};
-                    if (predicate_loop_ok(s, loop))
+                    const a_source_position step_pos {fl->increment != nullptr ? fl->increment->position : s->position};
+                    if (!loop_dereferences_list_node(s, loop, c, step_stmt, step_pos) && predicate_loop_ok(s, loop))
                     {
                         whole.push_back(loop);
                     }
@@ -46523,6 +46599,7 @@ private:
         f->body = b_.block(std::move(out), loc_of(r->source_corresp.decl_position), f->end_loc);
         f->definition_runs = definition_runs(r);
         settle_predicate_loops_of(f); // record 0070 item 11, R1
+        settle_kept_loops(f);         // record 0077 item 10
         // Only a complete function body can be judged: after a rejection a label or a declaration may be missing.
         if (reported_count() == reported_before)
         {

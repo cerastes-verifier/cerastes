@@ -2204,6 +2204,7 @@ int main(int argc, char** argv)
     define_s13f_cases();
     define_s13v_cases();
     define_s14k_cases();
+    define_s14c_cases();
     int bad {0};
     for (const Case& c : lowering_cases())
     {

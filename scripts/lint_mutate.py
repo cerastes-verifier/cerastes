@@ -362,10 +362,11 @@ CLAUSE_OR_ROW_RE = re.compile(r"^\s*(requires|ensures|invariant|assert) ")
 CLASSES = ("ensures-false", "row-dropped", "row-doubled", "count-restated", "clause-regrouped", "clause-regrouped-equiv",
            "witness-entry-renamed", "witness-type-bogus", "witness-ref-bogus", "witness-entry-dropped", "witness-entry-doubled",
            "witness-comment-dropped", "loaded-restated", "witness-added-head", "witness-added-formal",
+           "loop-test-dropped",
            "kept-step-guard-dropped", "kept-script-line-dropped", "kept-sides-swapped", "kept-wand-row-dropped", "kept-wand-row-weakened", "kept-giveback-line-dropped", "kept-giveback-fold-dropped",
            "kept-package-outside",
            "kept-link-row-dropped", "kept-link-row-weakened", "kept-link-row-reaimed",
-           "kept-ran-ghost", "kept-row-moved", "kept-give-back-behind-rows", "kept-reset-moved",
+           "kept-ran-ghost", "kept-row-moved", "kept-give-back-behind-rows", "kept-reset-moved", "kept-head-unfold", "kept-jump-step-dropped",
            "deep-head-conjunct-dropped", "deep-head-link-other", "deep-head-predicate-other", "deep-after-held", "deep-held-dropped", "deep-foreign-link", "deep-separation-dropped",
            "deep-subtree-dropped", "deep-null-fold-dropped", "list-unit-dropped",
            "chain-head-conjunct", "chain-unfold-other-path",
@@ -2767,6 +2768,123 @@ def kept_move_mutants(lines: list[str], meths: list[Method], classes: frozenset[
     return out
 
 
+# record 0077 item 10: the loop's own test, `if (!..) {`, `goto l_brk__N`, `}`
+_KEPT_TEST = re.compile(r"^\s*if \(!(?:\(.*\)|t__[0-9]+|loc\((?:member\(.*\), [0-9]+|GB_[\w$']+\(\), 0)\)\.v_bool)\) \{$")
+_KEPT_UNFOLD = re.compile(r"^\s*unfold acc\(PL_[A-Za-z0-9_]+__[0-9]+\((?P<a>.+)\), write\)$")
+
+
+def kept_head_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -> list[Mutant]:
+    """Record 0077 item 10 (`kept-head-unfold`): the inserted `unfold`s before a walk's test over another variable (the walk's `w_p`, which is not the cursor), moved behind the rows that read their node (every block of
+    one path, to right before the test), and one copied into an ordinary loop of the method that does not hold the cursor.  (A block moved behind the test itself, or dropped, is not one: with no `unfold` of the node
+    before the test the lint asks for none, and Silicon's `permission` row reports it.)"""
+    out: list[Mutant] = []
+    if "kept-head-unfold" not in classes:
+        return out
+    heads = sorted(m.line for m in meths)
+    for meth in meths:
+        stop = next((h for h in heads if h > meth.line), len(lines) + 1)
+        loops: list[tuple[int, int, int, list[str]]] = []  # (the `while`, its `{`, its `}`, its invariants)
+        for n in range(meth.line, stop):
+            if not lines[n - 1].strip().startswith("while ("):
+                continue
+            invariants: list[str] = []
+            k = n + 1
+            while lines[k - 1].strip() != "{":
+                invariants.append(lines[k - 1].strip())
+                k += 1
+            loops.append((n, k, _block_end(lines, k), invariants))
+        walks = [lp for lp in loops if any("--*" in i for i in lp[3])]
+        for _head, open_, close, _inv in walks:
+            first = lines[open_].strip()
+            pm = re.fullmatch(r"w_p_(?P<n>[0-9]+) := (?P<v>\w+)", first)
+            if pm is None:
+                continue
+            v, ghost = pm.group("v"), f"w_p_{pm.group('n')}"
+
+            def blocks(lo: int, hi: int) -> list[tuple[int, str]]:
+                """(the head line, the argument) of the guarded `unfold` blocks over the cursor or a chain from it between the lines `lo` and `hi`."""
+                found = []
+                for n in range(lo, hi):
+                    um = _KEPT_UNFOLD.match(lines[n])
+                    if um is not None and lines[n - 1].strip().startswith("if (") and lines[n + 1].strip() == "}" and re.search(rf"(?<![\w$']){v}(?![\w$'])", um.group("a")):
+                        found.append((n, um.group("a")))
+                return found
+
+            body_ind = lines[open_][:len(lines[open_]) - len(lines[open_].lstrip())]
+            test = next((n for n in range(open_ + 2, close) if _KEPT_TEST.match(lines[n - 1]) and lines[n - 1].startswith(body_ind + "if")
+                         and lines[n].strip().startswith("goto l_brk__") and lines[n + 1].strip() == "}"), 0)
+            if test:
+                head_blocks = blocks(open_ + 1, test)
+                for n, a in head_blocks:
+                    edits = {k: re.sub(rf"(?<![\w$']){v}(?![\w$'])", ghost, lines[k - 1]) for k in (n, n + 1, n + 2)}
+                    out.append(Mutant("kept-head-unfold", n, f"{meth.name}: a head `unfold` over another variable", edits=edits))
+                for a in sorted({a for _n, a in head_blocks}):
+                    moved = [k for n, b in head_blocks if b == a for k in (n, n + 1, n + 2)]
+                    reads = f"loc(member({a}, "
+                    if not any(reads in lines[k - 1] for k in range(moved[-1] + 1, test) if not any(k in (n, n + 1, n + 2) for n, _b in head_blocks)):
+                        continue  # no row reads that node between the block and the test
+                    out.append(Mutant("kept-head-unfold", moved[0], f"{meth.name}: the head `unfold` of `{a}` behind the rows that read it", drops=set(moved),
+                                      inserts=[(test - 1, lines[k - 1], k) for k in moved], carry=True))
+            every = blocks(open_ + 1, close)
+            if not every:
+                continue
+            n = every[0][0]
+            for other in loops:
+                if other in walks or any(other[0] <= w[0] and w[2] <= other[2] for w in walks) or any(re.search(rf"PL_\w+\({v}\)", i) for i in other[3]):
+                    continue
+                out.append(Mutant("kept-head-unfold", other[1], f"{meth.name}: a head `unfold` in an ordinary loop that does not hold the cursor", inserts=[(other[1], lines[k - 1], k) for k in (n, n + 1, n + 2)]))
+    return out
+
+
+def loop_test_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -> list[Mutant]:
+    """`loop-test-dropped` (audit R2, S14): a loop's own test, the block `if (!..) {`, `goto l_brk__N`, `}`, dropped where it holds the method's only `goto l_brk__N`.  The loop then has no exit (`while (true)`, or
+    a `do` that never ends) and everything behind it holds vacuously."""
+    out: list[Mutant] = []
+    if "loop-test-dropped" not in classes:
+        return out
+    heads = sorted(m.line for m in meths)
+    for meth in meths:
+        stop = next((h for h in heads if h > meth.line), len(lines) + 1)
+        jumps = collections.Counter(lines[n - 1].strip() for n in range(meth.line, stop) if lines[n - 1].strip().startswith("goto l_brk__"))
+        for n in range(meth.line, stop - 2):
+            jump = lines[n].strip()
+            if lines[n - 1].strip().startswith("if (!") and jumps[jump] == 1 and lines[n + 1].strip() == "}":
+                out.append(Mutant("loop-test-dropped", n, f"{meth.name}: a loop's test dropped", drops={n, n + 1, n + 2}))
+    return out
+
+
+def kept_jump_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -> list[Mutant]:
+    """Record 0077 item 5 (`kept-jump-step-dropped`): the whole step dropped at a `break` or `return` of a walk (the fold on demand, the step's block and `w_c := v`), leaving the jump's `goto`.  A `break` only where an
+    assignment of the cursor stands before it in the walk's loop: before one the cursor is still `w_p`, the step does nothing, and the block that remains may read as the loop's own test."""
+    out: list[Mutant] = []
+    if "kept-jump-step-dropped" not in classes:
+        return out
+    heads = sorted(m.line for m in meths)
+    opener = _openers(lines)
+    for meth in meths:
+        stop = next((h for h in heads if h > meth.line), len(lines) + 1)
+        for n in range(meth.line, stop):
+            sm = _KEPT_STEP.match(lines[n - 1])
+            if sm is None:
+                continue
+            close = _block_end(lines, n)
+            wm = re.fullmatch(r"\s*w_c_[0-9]+ := (?P<v>\w+)", lines[close])
+            if wm is None or not re.fullmatch(r"\s*goto l_(?:brk|ret)__[0-9]+", lines[close + 1]):
+                continue
+            v = wm.group("v")
+            loop = opener[n]
+            while loop and not lines[loop - 1].strip() == "{":
+                loop = opener[loop]
+            assigned = re.compile(rf"\s*(?:[\w$']+\s*,\s*)*{re.escape(v)}(?:\s*,\s*[\w$']+)* := ")
+            if lines[close + 1].strip().startswith("goto l_brk__") and (not loop or not any(assigned.match(lines[k - 1]) for k in range(loop + 1, n))):
+                continue
+            start = n
+            if n > 1 and lines[n - 2].strip() == "}" and (top := opener[n - 1]) and lines[top - 1].strip().startswith("if (perm(PL_"):
+                start = top
+            out.append(Mutant("kept-jump-step-dropped", n, f"{meth.name}: the whole step dropped at a jump", drops=set(range(start, close + 2))))
+    return out
+
+
 def kept_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -> list[Mutant]:
     """The classes of record 0077: one change of one line or block of a kept walk, in a method with a body."""
     out: list[Mutant] = []
@@ -4195,9 +4313,11 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
     if classes & LANDING_CLASSES and scope == "contracts":
         out += landing_mutants(lines, meths, classes)
     if classes & KEPT_CLASSES and scope == "contracts":
-        out += kept_mutants(lines, meths, classes) + kept_move_mutants(lines, meths, classes)
+        out += kept_mutants(lines, meths, classes) + kept_move_mutants(lines, meths, classes) + kept_head_mutants(lines, meths, classes) + kept_jump_mutants(lines, meths, classes)
     if classes & DEEP_CLASSES and scope == "contracts":
         out += deep_mutants(lines, meths, classes)
+    if "loop-test-dropped" in classes and scope == "contracts":
+        out += loop_test_mutants(lines, meths, classes)
     if "list-unit-dropped" in classes and scope == "contracts":
         out += list_unit_mutants(lines, meths)
     if classes & CHAIN_CLASSES and scope == "contracts":

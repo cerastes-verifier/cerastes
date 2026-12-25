@@ -2440,11 +2440,45 @@ class DeepClassTests(unittest.TestCase):
             self.assertEqual(lm.generate(f.read_text().split("\n"), lm.DEEP_CLASSES, "trusted", None), [], f.name)
 
 
+class LoopTestClassTests(unittest.TestCase):
+    """`loop-test-dropped` (audit R2, S14): a loop's own test dropped where it holds the method's only `goto l_brk__N`, in a walk that keeps its structure (`testdata/part_k/`) and in ordinary loops (`testdata/`); the
+    real lint refuses every mutant."""
+
+    DATA = Path(__file__).resolve().parent / "testdata"
+    FILES = ("part_k/a1_last.vpr", "part_k/cond_chain.vpr", "part_k/inner_return.vpr", "predicates/list_loop.vpr", "predicates/list_loop_create.vpr", "predicates/tree_loop_descend.vpr",
+             "part_s/str_range.vpr", "q76_cells/list.vpr", "part_c1/lit_base.vpr")
+
+    def test_every_mutant_drops_one_test_and_the_real_lint_refuses_it(self):
+        import lint_viper as lv
+        total = 0
+        for name in self.FILES:
+            f = self.DATA / name
+            lines, map_text = f.read_text().split("\n"), Path(str(f) + ".map").read_text()
+            self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "t.vpr", "t.vpr.map"), [], name)
+            muts = lm.generate(lines, frozenset({"loop-test-dropped"}), "contracts", map_text)
+            self.assertTrue(muts, name)
+            for m in muts:
+                self.assertEqual(len(m.drops), 3, (name, m.line))
+                mt, mm = lm.apply(lines, map_text, m)
+                problems = lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map")
+                self.assertTrue(any("with no `goto l_brk__" in p for p in problems), (name, m.line, [p[:200] for p in problems[:3]]))
+                total += 1
+        self.assertGreaterEqual(total, len(self.FILES))
+
+    def test_a_test_beside_another_jump_to_its_label_is_no_mutant(self):
+        # the label keeps a jump, and the lint admits the loop: a dropped test there only loses facts after the loop
+        lines = ["method m()", "{", "  while (true)", "  {", "    if (!(c)) {", "      goto l_brk__1", "    }", "    if (d) {", "      goto l_brk__1", "    }", "  }", "  label l_brk__1", "}"]
+        self.assertEqual(lm.generate(lines, frozenset({"loop-test-dropped"}), "contracts"), [])
+        del lines[7:10]
+        self.assertEqual([(m.line, sorted(m.drops)) for m in lm.generate(lines, frozenset({"loop-test-dropped"}), "contracts")], [(5, [5, 6, 7])])
+
+
 class KeptClassTests(unittest.TestCase):
     """Record 0077's classes over `testdata/part_k/*.vpr` (a walk that keeps its structure: the step's guard dropped, the script without a `fold`, `apply` or `unfold`, a wand's sides swapped, a row dropped or
     weakened, a give-back without its fold on demand or another line, a `package` outside a shape, the link row, which makes the wand sound, dropped, weakened by a disjunct or aimed at another pointer or a
     constant, the ghost of whether the walk ran (question 1417): its conjunct of the give-back's guard dropped, its reset dropped or `true`, a row or a give-back moved, or a walk's ghost reset behind the walk, so that a leak row stands where it
-    reads the wrong state); the real lint refuses every mutant."""
+    reads the wrong state, the `unfold`s before a walk's test (item 10): over another variable, behind the rows that read its node, in an ordinary loop, and the whole step dropped at a jump behind an assignment of the cursor); the real
+    lint refuses every mutant."""
 
     DATA = Path(__file__).resolve().parent / "testdata" / "part_k"
 
@@ -2461,6 +2495,16 @@ class KeptClassTests(unittest.TestCase):
                 counts[m.cls] += 1
         self.assertEqual(sorted(counts), sorted(lm.KEPT_CLASSES), counts)
         self.assertGreaterEqual(min(counts.values()), 4, counts)
+
+    def test_the_step_is_dropped_only_behind_an_assignment_of_the_cursor(self):
+        lines, map_text = (self.DATA / "for_break.vpr").read_text().split("\n"), (self.DATA / "for_break.vpr.map").read_text()
+        assigned = next(n for n, t in enumerate(lines, start=1) if re.match(r"\s*v_c__2 := t__[0-9]+$", t))
+        got = lm.generate(lines, frozenset({"kept-jump-step-dropped"}), "contracts", map_text)
+        self.assertEqual(len(got), 2, got)  # the `break` and the `return` behind the assignment, not the two `break`s before it
+        for m in got:
+            self.assertGreater(min(m.drops), assigned, m.desc)
+            mt, _mm = lm.apply(lines, map_text, m)
+            self.assertEqual(sum(1 for t in mt.split("\n") if "v_c__2 != w_p_0" in t), sum(1 for t in lines if "v_c__2 != w_p_0" in t) - 1)
 
     def test_every_link_row_of_every_fixture_has_each_mutant(self):
         for f in sorted(self.DATA.glob("*.vpr")):
@@ -2502,8 +2546,24 @@ class KeptClassTests(unittest.TestCase):
                 problems = lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map")
                 self.assertTrue(any("stands once at the method's start" in p or "stands only at the method's start" in p for p in problems), (f.name, m.line, [p[:200] for p in problems[:4]]))
 
-    def test_the_classes_are_fifteen_apart_from_the_others_and_change_contracts_scope_only(self):
-        self.assertEqual(len(lm.KEPT_CLASSES), 15)
+    def test_the_head_unfold_has_each_of_its_three_mutants(self):
+        import lint_viper as lv
+        seen: dict[str, set] = {}
+        for f in sorted(self.DATA.glob("*.vpr")):
+            lines, map_text = f.read_text().split("\n"), Path(str(f) + ".map").read_text()
+            for m in lm.generate(lines, frozenset({"kept-head-unfold"}), "contracts", map_text):
+                what = next(w for w in ("over another variable", "behind the rows", "in an ordinary loop") if w in m.desc)
+                seen.setdefault(what, set()).add(f.name)
+                mt, mm = lm.apply(lines, map_text, m)
+                problems = lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map")
+                why = {"over another variable": "is over its cursor", "behind the rows": "before the inserted `unfold` of that node", "in an ordinary loop": "does not hold its unit"}[what]
+                self.assertTrue(any(why in p for p in problems), (f.name, m.line, m.desc, [p[:200] for p in problems[:4]]))
+        self.assertTrue({"cond_chain.vpr", "cond_flag.vpr"} <= seen.get("over another variable", set()), seen)
+        self.assertTrue({"cond_chain.vpr", "cond_flag.vpr"} <= seen.get("behind the rows", set()), seen)
+        self.assertTrue(seen.get("in an ordinary loop"), seen)
+
+    def test_the_classes_are_seventeen_apart_from_the_others_and_change_contracts_scope_only(self):
+        self.assertEqual(len(lm.KEPT_CLASSES), 17)
         self.assertTrue(lm.KEPT_CLASSES <= set(lm.CLASSES))
         self.assertFalse(lm.KEPT_CLASSES & (lm.DEEP_CLASSES | lm.LEND_CLASSES | lm.CHAIN_CLASSES | lm.LANDING_CLASSES))
         for f in sorted(self.DATA.glob("*.vpr")):

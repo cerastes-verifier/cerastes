@@ -22966,6 +22966,29 @@ private:
             fn_.snapshots.push_back(low::LVar {walk_ghost("r", w), low::LType::Bool});
         }
     }
+    // Record 0077 item 10: the leading statements of a kept walk's body that stand before its test (`Stmt::at_head`, `Builder::with_head_unfolds`)
+    static std::vector<const Stmt*> head_unfolds(const Stmt& loop, const vir::KeptWalk* kept)
+    {
+        std::vector<const Stmt*> out;
+        if (kept != nullptr && loop.body != nullptr && loop.body->kind == Stmt::Kind::Block)
+        {
+            for (const Stmt* c : loop.body->stmts)
+            {
+                if (!c->at_head)
+                {
+                    break;
+                }
+                out.push_back(c);
+            }
+        }
+        return out;
+    }
+    std::set<const Stmt*> head_lowered_;
+    void lower_head_unfold(const Stmt& s, std::vector<low::LStmt>& out)
+    {
+        head_lowered_.insert(&s);
+        inserted_unfold(s, out);
+    }
     // Item 2: the ghosts of the walks are null, and no walk has run, at the method's start (`loop` null) and at the top of the body of each loop around the walk
     void kept_resets(const Stmt* loop, std::vector<low::LStmt>& out)
     {
@@ -23476,6 +23499,17 @@ private:
             // record 0069 (step A1): `fold` and `unfold` are lowered by step A3
             case Stmt::Kind::Fold:
             case Stmt::Kind::Unfold:
+                if (s.at_head)
+                {
+                    // record 0077 item 10: lowered before the test by `loop`; one that no loop took is an error (fail closed)
+                    if (head_lowered_.count(&s) == 0U)
+                    {
+                        internal_error(
+                            s.loc,
+                            "an `unfold` before a test that no kept walk's loop lowered reached lowering (record 0077 item 10)");
+                    }
+                    break;
+                }
                 fold_stmt(s, out);
                 break;
             // record 0074 item 15 (Part G)
@@ -31547,6 +31581,18 @@ private:
         for (const low::LStmt& st : splits)
         {
             w.then_body.push_back(st);
+        }
+        // record 0077 item 10: the inserted `unfold`s of the condition are the leading `at_head` statements of a kept walk's body; they stand at the top of the iteration, before the test
+        const std::vector<const Stmt*> head {head_unfolds(s, kept)};
+        if (!head.empty() && !top_test)
+        {
+            internal_error(
+                s.loc,
+                "an `unfold` before the test of a loop whose condition reads nothing reached lowering (record 0077 item 10)");
+        }
+        for (const Stmt* u : head)
+        {
+            lower_head_unfold(*u, w.then_body);
         }
         if (top_test)
         {

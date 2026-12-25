@@ -115,7 +115,8 @@ nothing; a wand held all the same meets item 6's rows.
 
 **10. The cursor in a condition or a `for` step** (K1; lifts 0071 item 6's refusal for kept walks only). The inserted
 `unfold`s of the condition (0071 item 6, 0073 item 18) stand at the top of each iteration, before the test, for the cursor and for a chain that starts at it (`n->next->value`); those of the step
-before the step. Leaving by the test needs no step (`v == w_p`); the node may be open, and `G`'s fold on demand closes it.
+before the step. Leaving by the test needs no step (`v == w_p`); the node may be open, and `G`'s fold on demand closes it. The refusal of every other loop keeps its text; a kept walk whose condition or step
+also dereferences another node pointer is refused with that pointer's name. **Listed limit** (fails closed; pinned; M8): a step that reads the cursor after it moved it (`c = c->next, s = c != NULL ? c->value : 0`) is `permission`: the step's `unfold`s stand before the whole step.
 
 **11. `CERASTES_KEEPS(when, then)`** (K2; `[[cerastes::keeps(...)]]`, a statement annotation like `invariant`, at most one a
 loop; `()` is `(true, true)`). Both are conditions over applications `g(v)` of getters whose `requires` is exactly `I`, and

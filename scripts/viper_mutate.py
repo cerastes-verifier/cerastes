@@ -39,7 +39,8 @@ only, and a mutant that still verifies is their survivor):
                          no mutant where the next statement is a `goto`: that is the dropped class); a `label`, a `var` and the assignment of a
                          literal or a name to a variable the block does not mention are passed too: the block behind them is the same program
   walk-step-dropped      a step's whole `if (v != w_p_N) { ... package ... }` removed, its `else` with it; no mutant (nor a link row's) for a step
-                         that no assignment of `v` stands before since `w_p_N := v`, a `return` before the advance: its guard is false
+                         that no assignment of `v` stands before since `w_p_N := v`, a `return` before the advance: its guard is false; in a
+                         `return`'s landing, which stands behind all of the loop's text, the line that counts is each jump to it, not the step
   walk-linkrow-dropped   the link row `assert (w_p_N != null) && (...)` of a step removed; not for a `verified` case, which cannot exercise a row
   walk-wc-dropped        `w_c_N := v` behind a step that a jump takes (`break`, `return`, a landing), removed; no mutant where the label the jump
                          goes to states the same assignment again (a `break`'s does)
@@ -478,6 +479,18 @@ def previous_code(code: list[str], i: int) -> int | None:
     return next((j for j in range(i - 1, -1, -1) if code[j].strip()), None)
 
 
+def landing_jumps(code: list[str], at: int) -> list[int]:
+    """The indices of the `goto`s to the `return` landing that the line `at` stands in: the nearest `label`, `goto` or `while` line above it is a
+    `label l_ret...`.  Empty where it stands in none."""
+    for i in range(at - 1, -1, -1):
+        text = code[i].strip()
+        if text.startswith(("label ", "goto ", "while ")):
+            if not text.startswith("label l_ret"):
+                return []
+            return [g for g, c in enumerate(code) if c.strip() == f"goto {text.split()[1]}"]
+    return []
+
+
 @dataclasses.dataclass
 class Walks:
     walks: set[str]  # the numbers of the walks of the text (their entry `package`)
@@ -487,12 +500,17 @@ class Walks:
     left_at: list[int]  # the `w_c := v` of a jump whose label does not say it again
 
     def live_steps(self, code: list[str]) -> list[tuple[str, int, int]]:
-        """The steps that can run: the guard `v != w_p_N` is false where no line assigns `v` since `w_p_N := v` (no path does, then)."""
+        """The steps that can run: the guard `v != w_p_N` is false where no line assigns `v` since `w_p_N := v` (no path does, then).  For a step
+        in a `return`'s landing the lines up to each jump to that landing count, not up to the step; a jump from before `w_p_N := v` keeps it."""
         out: list[tuple[str, int, int]] = []
         for number, a, b in self.steps:
             cursor = code[a].strip()[len("if ("):].split(" ", 1)[0]
             top = next((i for i in range(a - 1, -1, -1) if code[i].strip() == f"w_p_{number} := {cursor}"), None)
-            if top is None or any(code[i].strip().startswith(f"{cursor} := ") for i in range(top, a)):
+            if top is None:
+                out.append((number, a, b))
+                continue
+            ends = landing_jumps(code, a) or [a]
+            if any(g < top or any(code[i].strip().startswith(f"{cursor} := ") for i in range(top, g)) for g in ends):
                 out.append((number, a, b))
         return out
 

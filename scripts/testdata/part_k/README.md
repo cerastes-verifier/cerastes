@@ -13,3 +13,10 @@ landing); `n1_rounds` a walk inside a loop; `walk_in_walk` a walk inside a walk;
 two links.
 `return_behind_inner` a `return` directly in an outer walk behind a walk inside it (that step stands in the landing, behind the inner give-back), the inner walk under an `if`; `walks_in_if` two walks in the arms of
 an `if`, no loop around them (their sources are the programs `d1_return_behind_inner` and `w5_two_walks_if` of S14's re-read R1).
+
+`cond_chain` is Part C (record 0077 item 10): the cursor dereferenced in the walk's condition, `while (c->next != NULL && c->next->value < x)`, so the inserted `unfold`s of the cursor and of the chain
+stand before the test and the chain's member is read through a temporary.  It is S14 session 1's Commit 2 encoder.
+
+Audit R2's fixtures (S14 session 1, the build of Commit 2b, no Silicon): `cond_flag` is `while (c->flag)` (the test is `if (!loc(member(..)).v_bool)`, no temporary); `cond_addr` is
+`while (c != NULL && geti(&c->value) != k)`, whose rows read the node with no `unfold` before the test (the program does not verify); `for_break` is a C++ `for (;;)` with `break`s before and behind `c = c->next` and a
+`return`, whose `!more(..)` breaks print `if (!t__N)`, the form of a test (only the one behind the assignment owes the step).

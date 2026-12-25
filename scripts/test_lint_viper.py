@@ -2123,6 +2123,30 @@ class JumpTests(unittest.TestCase):
         lines = self.with_loop_labels(["  label l_brk__1"], "  goto l_brk__1", label_first=False)
         self.assertEqual(self.strict(lines), [])
 
+    def test_a_break_label_without_a_jump_is_a_problem(self):
+        # a loop whose test is lost keeps its label: `while (true)` with no exit, and everything behind it holds vacuously
+        lines = self.with_loop_labels(["  label l_brk__1"], "  // no jump", label_first=False)
+        probs = self.strict(lines)
+        self.assertEqual(len(probs), 1, probs)
+        self.assertIn("`label l_brk__1` in `method g__3` with no `goto l_brk__1` before it", probs[0])
+        # the other labels of the lowering need no jump
+        for label in ("l_cont__1", "l_user_x__1"):
+            with self.subTest(label):
+                self.assertEqual(self.strict(self.with_loop_labels([f"  label {label}"], "  // no jump", label_first=False)), [])
+
+    def test_an_ordinary_loop_that_lost_its_test_is_refused(self):
+        data = Path(__file__).resolve().parent / "testdata" / "predicates"
+        lines = (data / "list_loop.vpr").read_text().split("\n")
+        map_text = (data / "list_loop.vpr.map").read_text()
+        at = next(i for i, l in enumerate(lines) if l.strip().startswith("goto l_brk__")) - 1
+        self.assertTrue(lines[at].strip().startswith("if (!"), lines[at])
+        self.assertEqual(sum(l.strip() == lines[at + 1].strip() for l in lines), 1)
+        label = lines[at + 1].strip().split()[1]
+        new = lines[:at] + lines[at + 3:]
+        probs = lv.lint_vpr("\n".join(new), ListPredicateTests.aligned_map(lines, new, map_text), "t.vpr", "t.vpr.map")
+        self.assertTrue(any(f"with no `goto {label}` before it" in p for p in probs), [p[:300] for p in probs[:5]])
+        self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "t.vpr", "t.vpr.map"), [])
+
     def test_a_backward_goto_is_a_problem(self):
         lines = self.with_loop_labels(["  label l_top__1"], "  goto l_top__1", label_first=True)
         probs = self.strict(lines)
@@ -42602,7 +42626,7 @@ class KeptWalkTests(unittest.TestCase):
 
     DATA = Path(__file__).resolve().parent / "testdata" / "part_k"
     FIXTURES = ("a1_last.vpr", "a4_break.vpr", "a5_return.vpr", "c4_two_walks.vpr", "inner_return.vpr", "n1_rounds.vpr", "tree_min.vpr", "walk_in_walk.vpr", "return_behind_inner.vpr",
-                "walks_in_if.vpr")
+                "walks_in_if.vpr", "cond_chain.vpr", "cond_flag.vpr", "cond_addr.vpr", "for_break.vpr")
     STEP = "if (v_n__0 != w_p_0) {"
     LINK = "assert (w_p_0 != null) && (v_n__0 == loc(member(w_p_0, 0), 0).v_ptr_struct_0_node)"
     _CACHE: dict = {}
@@ -43253,6 +43277,155 @@ class KeptWalkTests(unittest.TestCase):
                     row = ls.pop(at)
                     ls.insert(back - 1, row)
                 self.refused("return_behind_inner.vpr", behind, why)
+
+    # ---- item 10: the cursor dereferenced in the walk's condition ----
+
+    HEAD_ROOT = "is over its cursor"
+    HEAD_LOST = "before the inserted `unfold` of that node"
+
+    def head_blocks(self, name):
+        """(the cursor, the 0-based line of the test's `if`, [(the 0-based `if` line, the `unfold`'s argument)] of the blocks before it) of a fixture's walk."""
+        lines, _m = self.base(name)
+        at = next(i for i, l in enumerate(lines) if l.strip().startswith("w_p_0 := v_"))
+        test = next(i for i in range(at, len(lines)) if lines[i].strip().startswith("goto l_brk")) - 1
+        blocks = []
+        for i in range(at, test):
+            m = re.fullmatch(r"unfold acc\(PL_\w+\((.+)\), write\)", lines[i + 1].strip())
+            if m is not None and lines[i].strip().startswith("if ("):
+                blocks.append((i, m.group(1)))
+        return lines[at].split(":= ")[1].strip(), test, blocks
+
+    def test_the_unfolds_before_a_walks_test_are_the_cursors(self):
+        for name in ("cond_chain.vpr",):
+            cursor, test, blocks = self.head_blocks(name)
+            self.assertTrue(blocks, name)
+            for at, arg in blocks:
+                with self.subTest("over another variable", file=name, arg=arg):
+                    def other(ls, at=at):
+                        for i in range(at, at + 3):
+                            ls[i] = re.sub(rf"(?<![\w$']){cursor}(?![\w$'])", "w_p_0", ls[i])
+                    self.refused(name, other, self.HEAD_ROOT)
+            for arg in sorted({a for _at, a in blocks}):
+                those = [at for at, a in blocks if a == arg]
+
+                def moved_block(ls, those=those):
+                    moved = [l for at in those for l in ls[at:at + 3]]
+                    for at in reversed(those):
+                        del ls[at:at + 3]
+                    return moved
+                with self.subTest("behind the rows that read its node", file=name, arg=arg):
+                    def behind(ls, moved_block=moved_block, test=test):
+                        moved = moved_block(ls)
+                        ls[test - len(moved):test - len(moved)] = moved
+                    self.refused(name, behind, self.HEAD_LOST)
+
+    def test_a_node_with_no_unfold_before_the_test_is_asked_for_none(self):
+        # the order is demanded only where an `unfold` of the node stands before the test: a `while (c->flag)` whose only block is dropped is admitted (Silicon's `permission` row reports it)
+        cursor, _test, blocks = self.head_blocks("cond_flag.vpr")
+        self.assertEqual([a for _at, a in blocks], [cursor])
+        at = blocks[0][0]
+        old, map_text = self.base("cond_flag.vpr")
+        new = old[:at] + old[at + 3:]
+        self.assertEqual(self.problems(old, new, map_text), [])
+
+    def test_the_chain_of_a_condition_has_its_own_unfold(self):
+        cursor, test, blocks = self.head_blocks("cond_chain.vpr")
+        roots = [at for at, a in blocks if a == cursor]
+        chains = [at for at, a in blocks if a != cursor]
+        self.assertTrue(roots and chains)
+
+        def late(ls):
+            moved = [l for at in chains for l in ls[at:at + 3]]
+            for at in reversed(chains):
+                del ls[at:at + 3]
+            ls[test - len(moved):test - len(moved)] = moved
+        self.refused("cond_chain.vpr", late, "reads a member of the node of `" + cursor + "->(member 0)`")
+
+    def test_a_condition_that_takes_the_address_of_a_member_is_asked_for_no_unfold(self):
+        # `while (c != NULL && geti(&c->value) != k)`: the condition's rows read the node, and no `unfold` of it is inserted before the test (the program fails as `null-dereference` and `permission`), so the lint
+        # adds no error of its own; a read before an `unfold` that does stand before the test is refused (the two tests above)
+        lines, map_text = self.base("cond_addr.vpr")
+        test = next(i for i, l in enumerate(lines) if l.strip().startswith("goto l_brk")) - 1
+        at = self.find(lines, "w_p_0 := v_")
+        self.assertFalse([l for l in lines[at:test] if l.strip().startswith("unfold ")])
+        self.assertTrue(any("loc(member(v_c__2, 1), 0)" in l for l in lines[at:test]))
+        self.assertEqual(self.problems(lines, lines, map_text), [])
+
+    def test_an_unfold_before_the_test_is_the_guarded_block(self):
+        _cursor, _test, blocks = self.head_blocks("cond_chain.vpr")
+        at = blocks[0][0]
+
+        def bare(ls):
+            ls[at:at + 3] = [ls[at + 1][2:]]
+        self.refused("cond_chain.vpr", bare, "is the guarded inserted `unfold`")
+
+    def test_a_condition_that_is_a_temporary_is_the_test(self):
+        # a call's result, a `&&` or `||` over one, a loaded `bool`: in C++ the test is `if (!t__N) {` (in C the printed test is `!(..)`)
+        lines, map_text = self.base("inner_return.vpr")
+        at = self.find(lines, "goto l_brk") - 1
+        self.assertTrue(lines[at].strip().startswith("if (!("))
+        temp = list(lines)
+        temp[at] = "    if (!t__9) {"
+        self.assertEqual(self.problems(lines, temp, map_text), [])
+        # a user's `if (!b) break;` over a variable is no test: its jump needs the step
+        self.refused("inner_return.vpr", lambda ls: ls.__setitem__(at, "    if (!v_b__9) {"), "has the step and `w_c_0 := v_n__0` before it")
+
+    def test_a_member_or_a_global_of_type_bool_read_bare_is_the_test(self):
+        # `while (c->flag)` prints `if (!loc(member(v_c__1, 1), 0).v_bool) {`; a global prints the cell of its function `GB_<name>`
+        lines, map_text = self.base("cond_flag.vpr")
+        at = self.find(lines, "goto l_brk") - 1
+        self.assertEqual(lines[at].strip(), "if (!loc(member(v_c__1, 1), 0).v_bool) {")
+        self.assertEqual(self.problems(lines, lines, map_text), [])
+        glob = list(lines)
+        glob[at] = lines[at].replace("loc(member(v_c__1, 1), 0)", "loc(GB_g_go__0(), 0)")
+        self.assertEqual(self.problems(lines, glob, map_text), [])
+        # (positive identification: a cell of type `bool` read bare, of a member or a global)
+        for cond in ("loc(member(v_c__1, 1), 0).v_int", "loc(v_go__1, 0).v_bool", "v_b__9"):
+            with self.subTest(cond):
+                self.refused("cond_flag.vpr", lambda ls, cond=cond: ls.__setitem__(at, f"    if (!{cond}) {{"), "has the step and `w_c_0 := v_c__1` before it")
+
+    def test_a_break_behind_an_assignment_of_the_cursor_is_no_test(self):
+        # `for (;;) { if (!more(0)) break; if (c == NULL) break; c = c->next; if (!more(k)) break; .. }` in C++: a break's block is `if (!t__N) {`, the form of a test; the one behind `v_c__2 := t__N` owes the step
+        lines, map_text = self.base("for_break.vpr")
+        self.assertEqual(self.problems(lines, lines, map_text), [])
+        assigned = next(i for i, l in enumerate(lines) if re.fullmatch(r"v_c__2 := t__[0-9]+", l.strip()))
+        jumps = [i for i, l in enumerate(lines) if l.strip() == "goto l_brk__1"]
+        self.assertTrue(len(jumps) == 3 and jumps[1] < assigned < jumps[2], (jumps, assigned))
+        temp = [i for i, l in enumerate(lines) if re.fullmatch(r"if \(!t__[0-9]+\) \{", l.strip())]
+        self.assertEqual(len(temp), 2, "the two `!more(..)` breaks")
+
+        def drop_step(ls, jump):
+            del ls[self.step_at(ls, jump):jump]
+
+        self.refused("for_break.vpr", lambda ls: drop_step(ls, jumps[2]), "has the step and `w_c_0 := v_c__2` before it")
+        # before any assignment the cursor is still `w_p`: the step does nothing there, and dropping it is admitted
+        new = list(lines)
+        drop_step(new, jumps[0])
+        self.assertEqual(self.problems(lines, new, map_text), [])
+
+    def step_at(self, ls, jump):
+        """The 0-based first line of the fold on demand of the step that stands before the `goto` at line `jump`."""
+        head = max(i for i in range(jump) if ls[i].strip().startswith("if (v_c__2 != w_p_0)"))
+        fold = max(i for i in range(head) if ls[i].strip().startswith("if (perm(PL_"))
+        return fold
+
+    def test_a_loop_of_a_walk_that_lost_its_test_is_refused(self):
+        for name in ("cond_chain.vpr", "a1_last.vpr"):
+            with self.subTest(name):
+                lines, _m = self.base(name)
+                at = self.find(lines, "goto l_brk") - 1
+                self.assertTrue(lines[at].strip().startswith("if (!"), lines[at])
+                self.assertEqual(sum(l.strip() == lines[at + 1].strip() for l in lines), 1)
+                self.refused(name, lambda ls, at=at: ls.__delitem__(slice(at, at + 3)), "with no `goto l_brk__1` before it")
+
+    def test_an_unfold_in_an_ordinary_loop_needs_its_unit(self):
+        # (the older rule, unchanged: the inner loop of `inner_return` holds no instance)
+        lines, _m = self.base("inner_return.vpr")
+        at = next(i for i, l in enumerate(lines) if l.strip().startswith("unfold acc(PL_"))
+        block = lines[at - 1:at + 2]
+        inner = self.find(lines, "while (((v_i__")
+        opened = next(i for i in range(inner, len(lines)) if lines[i].strip() == "{")
+        self.refused("inner_return.vpr", lambda ls: ls.__setitem__(slice(opened + 1, opened + 1), block), "does not hold its unit")
 
     # ---- N3 and N4 ----
 

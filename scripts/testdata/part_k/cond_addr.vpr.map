@@ -1,0 +1,222 @@
+42	not.wellformed	internal	cond_addr.c	11	6	internal check: well-formedness of the contract of `nodes_find`
+43	not.wellformed	internal	cond_addr.c	11	6	internal check: well-formedness of the contract of `nodes_find`
+44	not.wellformed	internal	cond_addr.c	12	5	internal check: well-formedness of the contract of `nodes_find`
+45	not.wellformed	internal	cond_addr.c	13	5	internal check: well-formedness of the contract of `nodes_find`
+45	postcondition.violated	internal	cond_addr.c	13	5	internal check: Silicon's own check of the postcondition of `nodes_find`
+64	assert.failed	lifetime	cond_addr.c	15	20	uses `h` after the object it points to may have ended
+67	assert.failed	internal	cond_addr.c	16	33	this loop begins without owning the whole allocation `c` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand
+68	assert.failed	permission	cond_addr.c	16	33	this loop begins without owning the whole allocation `c` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand
+69	assert.failed	permission	cond_addr.c	16	33	this loop begins without owning the whole allocation `c` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand
+70	assert.failed	internal	cond_addr.c	16	33	the liveness cell of a block is at slot -2
+71	assert.failed	internal	cond_addr.c	16	33	the lengths of a block
+72	assert.failed	permission	cond_addr.c	16	33	this loop begins without owning the whole allocation `c` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand
+73	assert.failed	uninitialized	cond_addr.c	16	33	this loop's invariant needs the list `c` owns when the loop begins, while `c->next` has no value
+74	assert.failed	internal	cond_addr.c	16	33	the range of the value under its flag
+75	assert.failed	permission	cond_addr.c	16	33	this loop begins without owning the whole allocation `c` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand
+76	assert.failed	uninitialized	cond_addr.c	16	33	this loop's invariant needs the list `c` owns when the loop begins, while `c->value` has no value
+77	assert.failed	internal	cond_addr.c	16	33	the range of the value under its flag
+79	fold.failed	internal	cond_addr.c	16	33	internal check: Viper's own fold of the empty list that ends the list `c` owns
+82	assert.failed	internal	cond_addr.c	16	33	this loop begins without owning the whole allocation `c->next` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand
+83	assert.failed	permission	cond_addr.c	16	33	this loop begins without owning the whole allocation `c->next` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand
+84	assert.failed	permission	cond_addr.c	16	33	this loop begins without owning the whole allocation `c->next` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand
+85	assert.failed	internal	cond_addr.c	16	33	the liveness cell of a block is at slot -2
+86	assert.failed	internal	cond_addr.c	16	33	the lengths of a block
+87	assert.failed	permission	cond_addr.c	16	33	this loop begins without owning the whole allocation `c->next` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand
+88	assert.failed	uninitialized	cond_addr.c	16	33	this loop's invariant needs the list `c` owns when the loop begins, while `c->next->next` has no value
+89	assert.failed	internal	cond_addr.c	16	33	the range of the value under its flag
+90	assert.failed	permission	cond_addr.c	16	33	this loop begins without owning the whole allocation `c->next` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand
+91	assert.failed	uninitialized	cond_addr.c	16	33	this loop's invariant needs the list `c` owns when the loop begins, while `c->next->value` has no value
+92	assert.failed	internal	cond_addr.c	16	33	the range of the value under its flag
+94	fold.failed	internal	cond_addr.c	16	33	internal check: Viper's own fold of the empty list that ends the list `c->next` owns
+96	assert.failed	permission	cond_addr.c	16	33	this loop begins without holding the list `c->next->next` owns: cerastes folds 2 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+97	assert.failed	permission	cond_addr.c	16	33	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `c->next->next` owns points to
+98	fold.failed	internal	cond_addr.c	16	33	internal check: Viper's own fold of the list `c->next` owns
+100	assert.failed	permission	cond_addr.c	16	33	this loop begins without holding the list `c->next` owns
+101	assert.failed	permission	cond_addr.c	16	33	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `c->next` owns points to
+102	fold.failed	internal	cond_addr.c	16	33	internal check: Viper's own fold of the list `c` owns
+104	assert.failed	permission	cond_addr.c	16	33	this loop's invariant needs the list `c` owns, which the function does not hold when the loop begins
+105	assert.failed	permission	cond_addr.c	16	33	this loop's invariant needs the list `c` owns, but this function does not hold the whole liveness cell of its allocation when the loop begins
+108	package.failed	internal	cond_addr.c	16	33	internal check: the kept part of this loop's walk
+110	invariant.not.established	internal	cond_addr.c	17	3	internal check: the loop keeps `c` well-formed
+110	invariant.not.preserved	internal	cond_addr.c	17	3	internal check: the loop keeps `c` well-formed
+111	invariant.not.established	internal	cond_addr.c	16	33	internal check: the unit of `the list `c` owns` in this loop invariant
+111	invariant.not.preserved	internal	cond_addr.c	16	33	internal check: the unit of `the list `c` owns` in this loop invariant
+112	invariant.not.established	internal	cond_addr.c	16	33	internal check: the kept part of this loop's walk
+112	invariant.not.preserved	internal	cond_addr.c	16	33	internal check: the kept part of this loop's walk
+113	termination.failed	termination	cond_addr.c	17	3	the list `c` owns may not get shorter in this loop
+113	predicateinstance.no.access	termination	cond_addr.c	17	3	at a recursive call the list or tree this measure counts is open, or is not the one passed on, so the call cannot be shown to descend
+116	assert.failed	lifetime	cond_addr.c	17	10	uses `c` after the object it points to may have ended
+119	assert.failed	null-dereference	cond_addr.c	17	30	forms `&c->value`, but `c` may be null or point past the end of its object
+120	assert.failed	lifetime	cond_addr.c	17	30	uses `c` after the object it points to may have ended
+121	assert.failed	permission	cond_addr.c	17	27	calls `geti`, which needs to own `c->value`, without owning it
+122	assert.failed	permission	cond_addr.c	17	27	calls `geti`, which needs to own `c->value`, without owning it
+123	assert.failed	permission	cond_addr.c	17	27	calls `geti`, which needs to own `c->value`, without owning it
+124	assert.failed	permission	cond_addr.c	17	27	calls `geti`, which needs to own `c->value`, without owning it
+125	assert.failed	permission	cond_addr.c	17	27	calls `geti`, which needs to own `c->value`, without owning it
+126	assert.failed	uninitialized	cond_addr.c	17	27	passes `&c->value` to `geti`, whose parameter `p` needs `*p` to have a value; it may not have one here
+127	assert.failed	permission	cond_addr.c	17	27	calls `geti`, which needs to own `c->value`, without owning it
+128	assert.failed	permission	cond_addr.c	17	27	calls `geti`, which needs to own `c->value`, without owning it
+129	assert.failed	permission	cond_addr.c	17	27	calls `geti`, which needs to own `c->value`, without owning it
+130	assert.failed	permission	cond_addr.c	17	27	calls `geti`, which needs to own `c->value`, without owning it
+131	assert.failed	permission	cond_addr.c	17	27	calls `geti`, which needs to own `c->value`, without owning it
+132	call.precondition	internal	cond_addr.c	17	27	internal check: Silicon's own check of the precondition of `geti`
+139	unfold.failed	internal	cond_addr.c	18	5	internal check: Viper's own unfold of the list `c` owns
+141	assert.failed	null-dereference	cond_addr.c	18	10	dereferences `c`, which may be null
+142	assert.failed	permission	cond_addr.c	18	10	reads `c->next` without owning it: the object it points to may have ended, or `c` may be one past the end of its object
+143	assert.failed	uninitialized	cond_addr.c	18	10	`c->next` may be read here before it is given a value
+145	assert.failed	lifetime	cond_addr.c	18	10	uses `c->next` after the object it points to may have ended
+148	assert.failed	internal	cond_addr.c	19	3	an iteration of this loop ends without owning the whole allocation `c` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand	cond_addr.c:16:this is the loop invariant
+149	assert.failed	permission	cond_addr.c	19	3	an iteration of this loop ends without owning the whole allocation `c` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand	cond_addr.c:16:this is the loop invariant
+150	assert.failed	permission	cond_addr.c	19	3	an iteration of this loop ends without owning the whole allocation `c` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand	cond_addr.c:16:this is the loop invariant
+151	assert.failed	internal	cond_addr.c	19	3	the liveness cell of a block is at slot -2	cond_addr.c:16:this is the loop invariant
+152	assert.failed	internal	cond_addr.c	19	3	the lengths of a block	cond_addr.c:16:this is the loop invariant
+153	assert.failed	permission	cond_addr.c	19	3	an iteration of this loop ends without owning the whole allocation `c` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand	cond_addr.c:16:this is the loop invariant
+154	assert.failed	uninitialized	cond_addr.c	19	3	this loop's invariant needs the list `c` owns when an iteration ends, while `c->next` has no value	cond_addr.c:16:this is the loop invariant
+155	assert.failed	internal	cond_addr.c	19	3	the range of the value under its flag	cond_addr.c:16:this is the loop invariant
+156	assert.failed	permission	cond_addr.c	19	3	an iteration of this loop ends without owning the whole allocation `c` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand	cond_addr.c:16:this is the loop invariant
+157	assert.failed	uninitialized	cond_addr.c	19	3	this loop's invariant needs the list `c` owns when an iteration ends, while `c->value` has no value	cond_addr.c:16:this is the loop invariant
+158	assert.failed	internal	cond_addr.c	19	3	the range of the value under its flag	cond_addr.c:16:this is the loop invariant
+160	fold.failed	internal	cond_addr.c	19	3	internal check: Viper's own fold of the empty list that ends the list `c` owns
+163	assert.failed	internal	cond_addr.c	19	3	an iteration of this loop ends without owning the whole allocation `c->next` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand	cond_addr.c:16:this is the loop invariant
+164	assert.failed	permission	cond_addr.c	19	3	an iteration of this loop ends without owning the whole allocation `c->next` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand	cond_addr.c:16:this is the loop invariant
+165	assert.failed	permission	cond_addr.c	19	3	an iteration of this loop ends without owning the whole allocation `c->next` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand	cond_addr.c:16:this is the loop invariant
+166	assert.failed	internal	cond_addr.c	19	3	the liveness cell of a block is at slot -2	cond_addr.c:16:this is the loop invariant
+167	assert.failed	internal	cond_addr.c	19	3	the lengths of a block	cond_addr.c:16:this is the loop invariant
+168	assert.failed	permission	cond_addr.c	19	3	an iteration of this loop ends without owning the whole allocation `c->next` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand	cond_addr.c:16:this is the loop invariant
+169	assert.failed	uninitialized	cond_addr.c	19	3	this loop's invariant needs the list `c` owns when an iteration ends, while `c->next->next` has no value	cond_addr.c:16:this is the loop invariant
+170	assert.failed	internal	cond_addr.c	19	3	the range of the value under its flag	cond_addr.c:16:this is the loop invariant
+171	assert.failed	permission	cond_addr.c	19	3	an iteration of this loop ends without owning the whole allocation `c->next` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand	cond_addr.c:16:this is the loop invariant
+172	assert.failed	uninitialized	cond_addr.c	19	3	this loop's invariant needs the list `c` owns when an iteration ends, while `c->next->value` has no value	cond_addr.c:16:this is the loop invariant
+173	assert.failed	internal	cond_addr.c	19	3	the range of the value under its flag	cond_addr.c:16:this is the loop invariant
+175	fold.failed	internal	cond_addr.c	19	3	internal check: Viper's own fold of the empty list that ends the list `c->next` owns
+177	assert.failed	permission	cond_addr.c	19	3	an iteration of this loop ends without holding the list `c->next->next` owns: cerastes folds 2 nodes back here, write `CERASTES_FOLD` for the nodes beyond	cond_addr.c:16:this is the loop invariant
+178	assert.failed	permission	cond_addr.c	19	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `c->next->next` owns points to	cond_addr.c:16:this is the loop invariant
+179	fold.failed	internal	cond_addr.c	19	3	internal check: Viper's own fold of the list `c->next` owns
+181	assert.failed	permission	cond_addr.c	19	3	an iteration of this loop ends without holding the list `c->next` owns	cond_addr.c:16:this is the loop invariant
+182	assert.failed	permission	cond_addr.c	19	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `c->next` owns points to	cond_addr.c:16:this is the loop invariant
+183	fold.failed	internal	cond_addr.c	19	3	internal check: Viper's own fold of the list `c` owns
+185	assert.failed	permission	cond_addr.c	19	3	this loop's invariant needs the list `c` owns, which the function does not hold when an iteration ends	cond_addr.c:16:this is the loop invariant
+186	assert.failed	permission	cond_addr.c	19	3	this loop's invariant needs the list `c` owns, but this function does not hold the whole liveness cell of its allocation when an iteration ends	cond_addr.c:16:this is the loop invariant
+188	assert.failed	leak	cond_addr.c	19	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `c` points to, without owning it	cond_addr.c:16:this is the loop invariant
+189	assert.failed	leak	cond_addr.c	19	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `c` points to, without owning it	cond_addr.c:16:this is the loop invariant
+190	assert.failed	leak	cond_addr.c	19	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `c` points to, without owning it	cond_addr.c:16:this is the loop invariant
+191	assert.failed	leak	cond_addr.c	19	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the liveness cell of a block is at slot -2	cond_addr.c:16:this is the loop invariant
+192	assert.failed	leak	cond_addr.c	19	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the lengths of a block	cond_addr.c:16:this is the loop invariant
+193	assert.failed	leak	cond_addr.c	19	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `c` points to, without owning it	cond_addr.c:16:this is the loop invariant
+194	assert.failed	leak	cond_addr.c	19	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `c->next` to have a value; it may not have one here	cond_addr.c:16:this is the loop invariant
+195	assert.failed	leak	cond_addr.c	19	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	cond_addr.c:16:this is the loop invariant
+196	assert.failed	leak	cond_addr.c	19	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `c` points to, without owning it	cond_addr.c:16:this is the loop invariant
+197	assert.failed	leak	cond_addr.c	19	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `c->value` to have a value; it may not have one here	cond_addr.c:16:this is the loop invariant
+198	assert.failed	leak	cond_addr.c	19	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	cond_addr.c:16:this is the loop invariant
+199	assert.failed	leak	cond_addr.c	19	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: a kept walk passes one node an iteration, and that node must still point to the next	cond_addr.c:16:this is the loop invariant
+201	assert.failed	leak	cond_addr.c	19	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `c->next` points to, without owning it	cond_addr.c:16:this is the loop invariant
+202	assert.failed	leak	cond_addr.c	19	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `c->next` points to, without owning it	cond_addr.c:16:this is the loop invariant
+203	assert.failed	leak	cond_addr.c	19	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `c->next` points to, without owning it	cond_addr.c:16:this is the loop invariant
+204	assert.failed	leak	cond_addr.c	19	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the liveness cell of a block is at slot -2	cond_addr.c:16:this is the loop invariant
+205	assert.failed	leak	cond_addr.c	19	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the lengths of a block	cond_addr.c:16:this is the loop invariant
+206	assert.failed	leak	cond_addr.c	19	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `c->next` points to, without owning it	cond_addr.c:16:this is the loop invariant
+207	assert.failed	leak	cond_addr.c	19	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `c->next->next` to have a value; it may not have one here	cond_addr.c:16:this is the loop invariant
+208	assert.failed	leak	cond_addr.c	19	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	cond_addr.c:16:this is the loop invariant
+209	assert.failed	leak	cond_addr.c	19	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `c->next` points to, without owning it	cond_addr.c:16:this is the loop invariant
+210	assert.failed	leak	cond_addr.c	19	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `c->next->value` to have a value; it may not have one here	cond_addr.c:16:this is the loop invariant
+211	assert.failed	leak	cond_addr.c	19	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	cond_addr.c:16:this is the loop invariant
+213	fold.failed	internal	cond_addr.c	19	3	internal check: Viper's own fold of the empty list that ends the list `c->next` owns
+215	assert.failed	leak	cond_addr.c	19	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends without holding the list `c->next->next` owns	cond_addr.c:16:this is the loop invariant
+216	assert.failed	leak	cond_addr.c	19	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `c->next->next` owns points to	cond_addr.c:16:this is the loop invariant
+217	fold.failed	internal	cond_addr.c	19	3	internal check: Viper's own fold of the list `c->next` owns
+219	assert.failed	leak	cond_addr.c	19	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends without holding the list `c->next` owns	cond_addr.c:16:this is the loop invariant
+220	assert.failed	leak	cond_addr.c	19	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `c->next` owns points to	cond_addr.c:16:this is the loop invariant
+221	assert.failed	leak	cond_addr.c	19	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation `c` points to	cond_addr.c:16:this is the loop invariant
+222	package.failed	internal	cond_addr.c	19	3	internal check: the kept part of this loop's walk
+223	unfold.failed	internal	cond_addr.c	19	3	internal check: Viper's own unfold of the list the walk has left
+224	fold.failed	internal	cond_addr.c	19	3	internal check: Viper's own fold of the node the walk passed
+225	fold.failed	internal	cond_addr.c	19	3	internal check: Viper's own fold of the list from the node the walk passed
+226	apply.failed	internal	cond_addr.c	19	3	internal check: Viper's own apply of the kept part
+229	assert.failed	leak	cond_addr.c	19	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+230	assert.failed	leak	cond_addr.c	19	3	an iteration of this loop may end while it still holds a list of `struct node` that the loop does not carry to the next iteration
+231	assert.failed	leak	cond_addr.c	19	3	an iteration of this loop may end while it still holds the part of a list a walk has passed, which the loop does not carry to the next iteration
+232	assert.failed	leak	cond_addr.c	19	3	an iteration of this loop may end while it still holds the part of a list a walk has passed, which the loop does not carry to the next iteration
+238	assert.failed	permission	cond_addr.c	19	3	cannot put the list back together after the loop at line 17: putting it back needs to own the whole allocation `c` points to, without owning it
+239	assert.failed	permission	cond_addr.c	19	3	cannot put the list back together after the loop at line 17: putting it back needs to own the whole allocation `c` points to, without owning it
+240	assert.failed	permission	cond_addr.c	19	3	cannot put the list back together after the loop at line 17: putting it back needs to own the whole allocation `c` points to, without owning it
+241	assert.failed	permission	cond_addr.c	19	3	cannot put the list back together after the loop at line 17: the liveness cell of a block is at slot -2
+242	assert.failed	permission	cond_addr.c	19	3	cannot put the list back together after the loop at line 17: the lengths of a block
+243	assert.failed	permission	cond_addr.c	19	3	cannot put the list back together after the loop at line 17: putting it back needs to own the whole allocation `c` points to, without owning it
+244	assert.failed	permission	cond_addr.c	19	3	cannot put the list back together after the loop at line 17: the walk's last node is closed, which needs the list `c` owns, while `c->next` has no value
+245	assert.failed	permission	cond_addr.c	19	3	cannot put the list back together after the loop at line 17: the range of the value under its flag
+246	assert.failed	permission	cond_addr.c	19	3	cannot put the list back together after the loop at line 17: putting it back needs to own the whole allocation `c` points to, without owning it
+247	assert.failed	permission	cond_addr.c	19	3	cannot put the list back together after the loop at line 17: the walk's last node is closed, which needs the list `c` owns, while `c->value` has no value
+248	assert.failed	permission	cond_addr.c	19	3	cannot put the list back together after the loop at line 17: the range of the value under its flag
+250	fold.failed	internal	cond_addr.c	19	3	internal check: Viper's own fold of the empty list that ends the list `c` owns
+253	assert.failed	permission	cond_addr.c	19	3	cannot put the list back together after the loop at line 17: putting it back needs to own the whole allocation `c->next` points to, without owning it
+254	assert.failed	permission	cond_addr.c	19	3	cannot put the list back together after the loop at line 17: putting it back needs to own the whole allocation `c->next` points to, without owning it
+255	assert.failed	permission	cond_addr.c	19	3	cannot put the list back together after the loop at line 17: putting it back needs to own the whole allocation `c->next` points to, without owning it
+256	assert.failed	permission	cond_addr.c	19	3	cannot put the list back together after the loop at line 17: the liveness cell of a block is at slot -2
+257	assert.failed	permission	cond_addr.c	19	3	cannot put the list back together after the loop at line 17: the lengths of a block
+258	assert.failed	permission	cond_addr.c	19	3	cannot put the list back together after the loop at line 17: putting it back needs to own the whole allocation `c->next` points to, without owning it
+259	assert.failed	permission	cond_addr.c	19	3	cannot put the list back together after the loop at line 17: the walk's last node is closed, which needs the list `c` owns, while `c->next->next` has no value
+260	assert.failed	permission	cond_addr.c	19	3	cannot put the list back together after the loop at line 17: the range of the value under its flag
+261	assert.failed	permission	cond_addr.c	19	3	cannot put the list back together after the loop at line 17: putting it back needs to own the whole allocation `c->next` points to, without owning it
+262	assert.failed	permission	cond_addr.c	19	3	cannot put the list back together after the loop at line 17: the walk's last node is closed, which needs the list `c` owns, while `c->next->value` has no value
+263	assert.failed	permission	cond_addr.c	19	3	cannot put the list back together after the loop at line 17: the range of the value under its flag
+265	fold.failed	internal	cond_addr.c	19	3	internal check: Viper's own fold of the empty list that ends the list `c->next` owns
+267	assert.failed	permission	cond_addr.c	19	3	cannot put the list back together after the loop at line 17: the walk's last node is closed without holding the list `c->next->next` owns
+268	assert.failed	permission	cond_addr.c	19	3	cannot put the list back together after the loop at line 17: the walk's last node is closed, but this function does not hold the whole liveness cell of the allocation the list `c->next->next` owns points to
+269	fold.failed	internal	cond_addr.c	19	3	internal check: Viper's own fold of the list `c->next` owns
+271	assert.failed	permission	cond_addr.c	19	3	cannot put the list back together after the loop at line 17: the walk's last node is closed without holding the list `c->next` owns
+272	assert.failed	permission	cond_addr.c	19	3	cannot put the list back together after the loop at line 17: the walk's last node is closed, but this function does not hold the whole liveness cell of the allocation the list `c->next` owns points to
+273	fold.failed	internal	cond_addr.c	19	3	internal check: Viper's own fold of the list `c` owns
+275	assert.failed	permission	cond_addr.c	19	3	cannot put the list back together after the loop at line 17: this function does not hold the list `c` owns
+276	assert.failed	permission	cond_addr.c	19	3	cannot put the list back together after the loop at line 17: this function does not hold the whole liveness cell of the allocation the walk stopped at
+277	fold.failed	internal	cond_addr.c	19	3	internal check: Viper's own fold of the list the walk has left
+278	apply.failed	internal	cond_addr.c	19	3	internal check: Viper's own apply of the kept part
+279	unfold.failed	internal	cond_addr.c	19	3	internal check: Viper's own unfold of the whole list
+282	assert.failed	internal	cond_addr.c	20	1	returns without owning the whole allocation `h` points to, which its contract promises
+283	assert.failed	permission	cond_addr.c	20	1	returns without owning the whole allocation `h` points to, which its contract promises
+284	assert.failed	permission	cond_addr.c	20	1	returns without owning the whole allocation `h` points to, which its contract promises
+285	assert.failed	internal	cond_addr.c	20	1	the liveness cell of a block is at slot -2
+286	assert.failed	internal	cond_addr.c	20	1	the lengths of a block
+287	assert.failed	permission	cond_addr.c	20	1	returns without owning the whole allocation `h` points to, which its contract promises
+288	assert.failed	uninitialized	cond_addr.c	20	1	returns `h->next` without a value, but its contract promises the whole allocation with its contents
+289	assert.failed	internal	cond_addr.c	20	1	the range of the value under its flag
+290	assert.failed	permission	cond_addr.c	20	1	returns without owning the whole allocation `h` points to, which its contract promises
+291	assert.failed	uninitialized	cond_addr.c	20	1	returns `h->value` without a value, but its contract promises the whole allocation with its contents
+292	assert.failed	internal	cond_addr.c	20	1	the range of the value under its flag
+294	fold.failed	internal	cond_addr.c	20	1	internal check: Viper's own fold of the empty list that ends the list `h` owns
+297	assert.failed	internal	cond_addr.c	20	1	returns without owning the whole allocation `h->next` points to, which its contract promises
+298	assert.failed	permission	cond_addr.c	20	1	returns without owning the whole allocation `h->next` points to, which its contract promises
+299	assert.failed	permission	cond_addr.c	20	1	returns without owning the whole allocation `h->next` points to, which its contract promises
+300	assert.failed	internal	cond_addr.c	20	1	the liveness cell of a block is at slot -2
+301	assert.failed	internal	cond_addr.c	20	1	the lengths of a block
+302	assert.failed	permission	cond_addr.c	20	1	returns without owning the whole allocation `h->next` points to, which its contract promises
+303	assert.failed	uninitialized	cond_addr.c	20	1	returns `h->next->next` without a value, but its contract promises the whole allocation with its contents
+304	assert.failed	internal	cond_addr.c	20	1	the range of the value under its flag
+305	assert.failed	permission	cond_addr.c	20	1	returns without owning the whole allocation `h->next` points to, which its contract promises
+306	assert.failed	uninitialized	cond_addr.c	20	1	returns `h->next->value` without a value, but its contract promises the whole allocation with its contents
+307	assert.failed	internal	cond_addr.c	20	1	the range of the value under its flag
+309	fold.failed	internal	cond_addr.c	20	1	internal check: Viper's own fold of the empty list that ends the list `h->next` owns
+311	assert.failed	permission	cond_addr.c	20	1	`nodes_find` returns without holding the list `h->next->next` owns: cerastes folds 2 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+312	assert.failed	permission	cond_addr.c	20	1	`nodes_find` returns, but this function does not hold the whole liveness cell of the allocation the list `h->next->next` owns points to
+313	fold.failed	internal	cond_addr.c	20	1	internal check: Viper's own fold of the list `h->next` owns
+315	assert.failed	permission	cond_addr.c	20	1	`nodes_find` returns without holding the list `h->next` owns
+316	assert.failed	permission	cond_addr.c	20	1	`nodes_find` returns, but this function does not hold the whole liveness cell of the allocation the list `h->next` owns points to
+317	fold.failed	internal	cond_addr.c	20	1	internal check: Viper's own fold of the list `h` owns
+319	assert.failed	permission	cond_addr.c	20	1	promises the list `h` owns on return, but this function does not hold it	cond_addr.c:13:this is the postcondition
+320	assert.failed	permission	cond_addr.c	20	1	promises the list `h` owns on return, but this function does not hold the whole liveness cell of its allocation	cond_addr.c:13:this is the postcondition
+322	assert.failed	leak	cond_addr.c	20	1	`nodes_find` may return while it still owns an allocation that its `ensures` does not hand back
+323	assert.failed	leak	cond_addr.c	19	3	`nodes_find` may return while it still owns the list `c` that this loop walks, which its `ensures` does not hand back
+324	assert.failed	leak	cond_addr.c	20	1	`nodes_find` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+325	assert.failed	leak	cond_addr.c	20	1	`nodes_find` may return while it still holds the part of a list a walk has passed, which it has not put back
+326	assert.failed	leak	cond_addr.c	20	1	`nodes_find` may return while it still holds the part of a list a walk has passed, which it has not put back
+332	not.wellformed	internal	cond_addr.c	9	5	internal check: well-formedness of the contract of `geti`
+333	not.wellformed	internal	cond_addr.c	9	5	internal check: well-formedness of the contract of `geti`
+334	not.wellformed	internal	cond_addr.c	9	18	internal check: well-formedness of the contract of `geti`
+335	not.wellformed	internal	cond_addr.c	9	5	internal check: well-formedness of the contract of `geti`
+335	postcondition.violated	internal	cond_addr.c	9	5	internal check: Silicon's own check of the postcondition of `geti`
+336	not.wellformed	internal	cond_addr.c	9	55	internal check: well-formedness of the contract of `geti`
+336	postcondition.violated	internal	cond_addr.c	9	55	internal check: Silicon's own check of the postcondition of `geti`
+341	not.wellformed	internal	cond_addr.c	11	6	internal check: well-formedness of the contract of `nodes_find (well-formedness)`
+342	not.wellformed	internal	cond_addr.c	11	6	internal check: well-formedness of the contract of `nodes_find (well-formedness)`
+350	not.wellformed	internal	cond_addr.c	9	5	internal check: well-formedness of the contract of `geti (well-formedness)`
+351	not.wellformed	internal	cond_addr.c	9	5	internal check: well-formedness of the contract of `geti (well-formedness)`
+352	not.wellformed	internal	cond_addr.c	9	5	internal check: well-formedness of the contract of `geti (well-formedness)`

@@ -374,6 +374,45 @@ class WalkTests(unittest.TestCase):
         lines = [x for x in self.lines if x.strip() != "v := v.nx"]
         self.assertEqual(vm.walk_mutants(lines, frozenset({"walk-step-dropped", "walk-linkrow-dropped"}), False), [])
 
+    def test_a_step_in_a_landing_counts_the_advance_before_the_jump_and_not_before_the_step(self):
+        # the `return`'s step taken out of its jump's block and put into the landing, which stands behind all of the loop's text
+        def landing(*returns_before: str):
+            lines = list(self.lines)
+            first = lines.index("      if (v != w_p_0) {")
+            step = lines[first:first + 9]
+            del lines[first:first + 9]
+            at = lines.index("  label l_ret__1") + 1
+            lines[at:at] = step
+            for before in returns_before:
+                k = next(i for i, x in enumerate(lines) if x.strip() == before)
+                lines[k:k] = ["    if (brk) {", "      goto l_ret__1", "    }"]
+            return lines
+
+        def count(lines):
+            return len(vm.walk_mutants(lines, frozenset({"walk-step-dropped"}), False))
+
+        def rows(lines):
+            return len(vm.walk_mutants(lines, frozenset({"walk-linkrow-dropped"}), False))
+
+        behind = landing()
+        self.assertEqual((count(behind), rows(behind)), (3, 3))
+        # the only jump to the landing stands before the advance: the step's guard is false there
+        before = [x for x in behind if x.strip() != "goto l_ret__1"]
+        k = before.index("    v := v.nx")
+        before[k:k] = ["    if (stop) {", "      goto l_ret__1", "    }"]
+        self.assertEqual((count(before), rows(before)), (2, 2))
+        # a second jump before the advance takes nothing from the one behind it, and a jump from before the walk keeps the step too
+        self.assertEqual(count(landing("v := v.nx")), 3)
+        early = list(before)
+        early[early.index("  v := p_h__0"):early.index("  v := p_h__0")] = ["  if (brk) {", "    goto l_ret__1", "  }"]
+        self.assertEqual(count(early), 3)
+        # another label between: no `return` landing, so the line of the step counts as before
+        other = list(before)
+        other[other.index("  label l_ret__1") + 1:other.index("  label l_ret__1") + 1] = ["  label l_other"]
+        k = other.index("    v := v.nx")
+        other[k:k] = ["    if (brk) {", "      goto l_other", "    }"]
+        self.assertEqual(count(other), 3)
+
     def test_every_step_is_dropped_and_no_other_block(self):
         muts = self.muts("walk-step-dropped")
         heads = [walk_line("if (v != w_p_0) {", k) for k in range(3)]

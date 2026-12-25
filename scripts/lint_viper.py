@@ -45,7 +45,9 @@ status 1) on:
   conditional `decreases <measure> if <condition>`;
 * jumps (decision 0014 item 9): a backward `goto` (a `goto L` whose `label L` is earlier in the
   same method: a cycle that Silicon does not check for termination), a `label` that carries
-  `invariant` clauses (an unchecked loop) and a label defined twice in one method.  A forward
+  `invariant` clauses (an unchecked loop), a label defined twice in one method, and a
+  `label l_brk__N` with no `goto l_brk__N` before it in its method (a loop whose test is lost:
+  `while (true)` without an exit, behind which everything holds vacuously).  A forward
   `goto` and a label without invariants (`goto l_end` ... `label l_end`) are fine, but no `goto l_end` stands inside a `while` (decision 0038, amended by S12: a `return` inside a loop jumps to its
   landing `label l_ret__<k>` outside every loop); and (decision 0015)
   a forward `goto` into a block: the `label` must sit in a block (a `{ ... }`: the method body, a
@@ -507,6 +509,10 @@ Where the text shows it, the place is read: from the first leak row of a method'
 the block's end stand only leak rows (the text as written: no step and no give-back between or behind them, no row early or where a jump lands); a jump leaves a walk only to the loop's own `l_brk` or into a
 `return`'s landing, with its one step; a give-back stands after its loop, in a block that holds the walk or before a jump, once per block and landing, inside the loop around its walk; the rows of one step have
 one position.
+The cursor dereferenced in a walk's condition (item 10, S14's Commit 2): the loop's test is the lone `goto l_brk` in an `if (!..)` (`if (!t__N)` for a condition that is a temporary, `if (!loc(..).v_bool)` for a bare
+`bool`), with no assignment of the cursor before it in the loop (behind one, that shape is a user's `break`, which owes the step).  Before it every `unfold` is the guarded inserted block over the cursor or a chain
+from it, and a member of a node whose `unfold` stands there is read only behind it (`_kept_head_unfolds`; a pointer held in a temporary is followed); a node with none is asked for none.  An ordinary loop has no
+such rule: `for (;;) { if (..) break; .. }` whose condition reads a list node is written as a `while` with that condition would be, so the older rules (the loop holds or declares the variable) are all there is.
 
 A comment is `//` to the end of the line.  The lexical gate (record 0067 item 15 (h)) refuses on the raw text any `\r`, any `/*` or `*/`, and a `"` or `@` on a
 line that does not start with `//` after spaces and tabs: the lint and Silicon then read the same comments.  Exit status: 0 clean, 1 problems, 2 usage error, or a file whose result did not arrive from its process.
@@ -25145,21 +25151,111 @@ def _kept_giveback_problem(k: KeptText, d: Decl, w: KeptWalkText, head: int, clo
     return None
 
 
+# the head of the block of a loop's own test: `if (!(..)) {`; `if (!t__N) {` for a condition that is a temporary (a call's result, a `||` or `&&` over one); or `if (!loc(member(..), i).v_bool) {` (a global:
+# `loc(GB_<name>(), 0)`) for a member or a global of type `bool` that the condition reads bare
+_KEPT_TEST_RE = re.compile(r"if \(!(?:\(.*\)|t__[0-9]+|loc\((?:member\(.*\), (?:0|[1-9][0-9]*)|GB_[\w$']+\(\), 0)\)\.v_bool)\) \{\Z")
+
+
+def _kept_test(k: KeptText, w: KeptWalkText, body: list[int], blocks: KeptBlocks, gotos: list[int], brk: str | None, prev_line: Callable[..., int], next_line: Callable[..., int]) -> int:
+    """The line of the `if` of the loop's own test, 0 where the body has none: the first `goto` of the body when it is the loop's own break label, stands alone in an `if (!..)` directly in the body, and no assignment of
+    the cursor stands before it in the body.  Leaving by the test needs no step because the cursor is still `w_p` (record 0077 item 10); behind an assignment of the cursor the same shape is a user's `break`, whose step is
+    then missing.  A user's `break` before any assignment reads as the test: there the step would do nothing."""
+    if not gotos or brk is None or k.t(gotos[0]) != f"goto {brk}":
+        return 0
+    test = blocks.opener.get(gotos[0], 0)
+    if test and _KEPT_TEST_RE.match(k.t(test)) and blocks.opener.get(test) == w.loop.open and prev_line(gotos[0]) == test and next_line(gotos[0]) == blocks.close.get(test):
+        moved = re.compile(rf"(?:[\w$']+\s*,\s*)*{re.escape(w.v)}(?:\s*,\s*[\w$']+)* := ")
+        return 0 if any(w.loop.open < n < test and moved.match(k.t(n)) for n in body) else test
+    return 0
+
+
+def _kept_cell_reads(line: str) -> list[tuple[str, tuple[tuple[str, str], ...]]]:
+    """The paths of the pointers whose pointee's members `line` reads (`loc(member(P, k), i).v_..` or `.d_..`), P an identifier or a chain of links over one (`link_path`)."""
+    out: list[tuple[str, tuple[tuple[str, str], ...]]] = []
+    for m in re.finditer(r"(?<![\w$'.])loc\(member\(", line):
+        member = m.end() - 1
+        member_end, loc_end = _group_end(line, member), _group_end(line, m.start() + len("loc"))
+        if member_end < 0 or loc_end < 0 or not line.startswith((".v_", ".d_"), loc_end + 1):
+            continue
+        path = link_path(_split_top(line[member + 1:member_end], ",")[0].strip())
+        if path is not None:
+            out.append(path)
+    return out
+
+
+# a temporary that holds a pointer read out of a member: `t__N := <path>` or, under a `&&` or `||` of the condition, `t__N := (..) ? <path> : null`
+_KEPT_TEMP_RE = re.compile(r"(?P<t>t__[0-9]+) := (?:.* \? )?(?P<p>loc\(member\(.*\)\.v_ptr_[\w$']+)(?: : null)?\Z")
+
+
+def _kept_node_path(k: KeptText, w: KeptWalkText, steps: tuple[tuple[str, str], ...]) -> tuple[tuple[str, str], ...]:
+    """The leading steps of a path over the cursor that are links of the node before them (by the predicates' bodies): the node whose `unfold` a read at the end of the path needs (a payload's cells are its node's)."""
+    pred = w.pred
+    kept: list[tuple[str, str]] = []
+    for i, f in steps:
+        nested = k.shapes[pred].nested if pred in k.shapes else []
+        link = next((e for e in nested if e.k == i and e.t == f[2:]), None)
+        if link is None:
+            break
+        pred = link.callee
+        kept.append((i, f))
+    return tuple(kept)
+
+
+def _kept_head_unfolds(k: KeptText, w: KeptWalkText, body: list[int], test: int) -> None:
+    """Record 0077 item 10: before the loop's test stand the inserted `unfold`s of the condition, over the walk's cursor or a chain that starts at it, each the guarded block of the older rules (which read its
+    form); and where an `unfold` of a node stands before the test, a member of that node (the cursor's, or one a chain from it reaches) is read there only behind it, whether the pointer to it is the path itself or a
+    temporary that holds it.  A node with no `unfold` before the test is not asked for one: a condition that only takes the address of a member (`geti(&c->value)`) is given none, and its rows then fail as `permission`."""
+    inserted: set[tuple[str, tuple[tuple[str, str], ...]]] = {b.path for n in body if w.loop.open < n < test and (b := unfold_block(k.src, n)) is not None and b.path[0] == w.v}
+    opened: set[tuple[str, tuple[tuple[str, str], ...]]] = set()
+    held: set[int] = set()  # the lines of the blocks
+    temps: dict[str, tuple[str, tuple[tuple[str, str], ...]]] = {}
+
+    def resolve(path: tuple[str, tuple[tuple[str, str], ...]]) -> tuple[str, tuple[tuple[str, str], ...]]:
+        base = temps.get(path[0])
+        return path if base is None else (base[0], base[1] + path[1])
+
+    for n in body:
+        if not w.loop.open < n < test or n in held:
+            continue
+        block = unfold_block(k.src, n)
+        if block is not None:
+            held.update([n, n + 1, n + 2])
+            if block.path[0] != w.v:
+                k.add(n, f"an `unfold` before the test of the loop of the walk {w.n} is over its cursor `{w.v}` or a chain that starts at it (record 0077 item 10)")
+            else:
+                opened.add(block.path)
+        elif k.t(n).startswith("unfold "):
+            k.add(n, f"an `unfold` before the test of the loop of the walk {w.n} is the guarded inserted `unfold` over its cursor `{w.v}` or a chain that starts at it (record 0077 item 10)")
+        else:
+            for path in _kept_cell_reads(k.t(n)):
+                root, steps = resolve(path)
+                if root != w.v:
+                    continue
+                node = _kept_node_path(k, w, steps)
+                if (root, node) in inserted and (root, node) not in opened:
+                    what = "".join(f"->(member {i})" for i, _f in node)
+                    k.add(n, f"the condition of the walk {w.n} reads a member of the node of `{w.v}{what}` before the inserted `unfold` of that node, which stands before the test (record 0077 item 10)")
+                    break
+            tm = _KEPT_TEMP_RE.match(k.t(n))
+            if tm is not None and (lp := link_path(tm.group("p"))) is not None:
+                temps[tm.group("t")] = resolve(lp)
+
+
 def _kept_jumps(k: KeptText, d: Decl, w: KeptWalkText, body: list[int], blocks: KeptBlocks, loops: list["ViperLoop"], steps: list[tuple[int, int]], backs: list[tuple[int, int]], prev_line: Callable[..., int],
                 next_line: Callable[..., int], around: list["ViperLoop"]) -> None:
     """Item 5: every jump that leaves the loop other than by its own test is the loop's own `break` or a `return`, with the step and `w_c_<n> := v` before it: in its own block, or, for a `return` out of a loop
     inside the walk's or behind the give-back of a walk inside it, in its landing; and no other step or give-back stands anywhere (item 7's places that the text shows).  The loop's test is the first `goto` of the body when it is the loop's own break label
-    and stands alone in an `if (!(..))` directly in the body."""
+    and stands alone in an `if (!..)` directly in the body (`_kept_test`); what stands before it is read by `_kept_head_unfolds`."""
     lp, t = w.loop, k.t
     assign = f"w_c_{w.n} := {w.v}"
     after = next_line(lp.close)
     brk = t(after)[len("label "):] if t(after).startswith("label l_brk") else None
     inside_labels = {t(n)[len("label "):] for n in body if lp.open < n < lp.close and t(n).startswith("label ")}  # (where a `break` of a loop or `switch` inside the walk's lands)
     gotos = [n for n in body if lp.open < n < lp.close and re.fullmatch(r"goto [\w$']+", t(n)) and t(n)[len("goto "):] not in inside_labels]
-    if gotos and brk is not None and t(gotos[0]) == f"goto {brk}":
-        test = blocks.opener.get(gotos[0], 0)
-        if test and t(test).startswith("if (!(") and blocks.opener.get(test) == lp.open and prev_line(gotos[0]) == test and next_line(gotos[0]) == blocks.close.get(test):
-            gotos = gotos[1:]
+    test = _kept_test(k, w, body, blocks, gotos, brk, prev_line, next_line)
+    if test:
+        _kept_head_unfolds(k, w, body, test)
+        gotos = gotos[1:]
     landings: list[tuple[str, int, int]] = []  # (the label, its line, the line of the landing's `goto l_end`)
     for n in body:
         if (m := re.fullmatch(r"label (l_ret__[0-9]+)", t(n))) is not None:
@@ -27971,11 +28067,19 @@ def lint_return_landings(src: Source, decls: list[Decl], map_text: str | None, a
                            + " (record 0038, Amended by S12, item 9a (5))")
 
 
+BREAK_LABEL_RE = re.compile(r"l_brk__[0-9]+")
+
+
 def lint_jumps(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
     """Decision 0014 item 9: control flow is structured (a `while` for every cycle).  Silicon
     checks the termination of `while` loops only; a cycle made of a backward `goto`, or a loop
     that a `label ... invariant` introduces, is unchecked, so none is allowed.  Labels are
-    per method: the same name in two methods is fine, in one method it is a problem."""
+    per method: the same name in two methods is fine, in one method it is a problem.
+
+    A `label l_brk__N` also needs a `goto l_brk__N` before it in its method (S14, audit R2): the
+    lowering writes the label only behind a jump to it (the loop's own test, a `break`, the
+    dispatch of a `switch`), so a label without one is a loop whose test was lost.  Such a loop
+    reads `while (true)` with no exit, and everything behind it would hold vacuously."""
     tokens: list[tuple[str, int]] = []
     for lineno, line in enumerate(src.code, start=1):
         tokens += [(m.group(), lineno) for m in TOKEN_RE.finditer(line)]
@@ -27994,10 +28098,16 @@ def lint_jumps(src: Source, decls: list[Decl], add: Callable[[int, str], None]) 
                             "body or an `if` or `else` branch) that does not enclose the `goto`; a jump "
                             "may only go outward or stay in its block (it would skip the loop's "
                             "invariant check or the branch's condition; decision 0015)")
+        jumped: set[str] = set()  # the names of the `goto`s seen so far
         for k, (text, lineno) in enumerate(body):
             nxt = body[k + 1] if k + 1 < len(body) else ("", 0)
+            if text == "goto" and nxt[0]:
+                jumped.add(nxt[0])
             if text == "label" and nxt[0]:
                 name = nxt[0]
+                if BREAK_LABEL_RE.fullmatch(name) and name not in jumped:
+                    add(lineno, f"`label {name}` in `method {d.name}` with no `goto {name}` before it: the lowering writes a `break` label only behind a jump to it (a loop's own test, a `break`, the dispatch of a "
+                                "`switch`), so a loop that lost its test reads `while (true)` without an exit and everything behind it holds vacuously (decision 0014 item 9)")
                 if name in labels:
                     add(lineno, f"duplicate `label {name}` in `method {d.name}` (first on line "
                                 f"{labels[name]}): a label is defined once per method")

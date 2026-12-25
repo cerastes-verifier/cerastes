@@ -535,4 +535,220 @@ void define_s14k_cases()
        });
 }
 
+// Record 0077 item 10 (Part C): a kept walk whose condition or `for` step dereferences its cursor.  `walk_c_loop`: `while (<c>) invariant P(p) && <more> measure P(p) { <body> }` with
+// the condition's inserted `unfold`s in front of the body (`Builder::with_head_unfolds`)
+const Stmt* walk_c_loop(Kit& k, const Deep& d, const Var* p, const Expr* c, std::vector<Clause> more,
+                        const std::vector<const Stmt*>& body, std::vector<const Stmt*> head, int id,
+                        const Stmt** out_body = nullptr)
+{
+    const Stmt* b {k.blkc(body)};
+    if (out_body != nullptr)
+    {
+        *out_body = b;
+    }
+    std::vector<Clause> inv {k.cl(deep_inst(k, d, k.pn(p), "p"))};
+    inv.insert(inv.end(), more.begin(), more.end());
+    const Stmt* loop {
+        k.loop(c, std::move(inv), {k.cl(deep_inst(k, d, k.pn(p), "p"))}, b, nullptr, LoopForm::While, id)};
+    return k.b.with_head_unfolds(loop, std::move(head));
+}
+
+// `unfold P(p->m)`, the inserted `unfold` of a chain of one link
+const Stmt* chain_unfold(Kit& k, const Deep& d, const Var* p, int member)
+{
+    return k.b.unfold_stmt(pred_inst(k, d.P, k.leaf(k.pn(p), member)), k.at(), true);
+}
+
+// the walking statement of a list without the `unfold`s of the condition: `unfold P(p); next = p->next; p = next;`
+std::vector<const Stmt*> step_body(Kit& k, const Deep& d, Function* f, const Var* p, const std::string& next_name)
+{
+    Var* next {k.local(f, next_name, d.SP)};
+    return {deep_unfold(k, d, p), k.decl(next, k.leaf(k.pn(p), 1)), k.asg(p, k.pn(next))};
+}
+
+// `for (<p already at the head>; <c>; p = p->next) invariant P(p) && <more> measure P(p) { <body> }`: the step's `unfold` in the step, the condition's in front of the body
+const Stmt* walk_for_loop(Kit& k, const Deep& d, const Var* p, const Expr* c, std::vector<Clause> more,
+                          const std::vector<const Stmt*>& body, std::vector<const Stmt*> head, int id,
+                          const Stmt** out_body = nullptr)
+{
+    const Stmt* b {k.blkc(body)};
+    if (out_body != nullptr)
+    {
+        *out_body = b;
+    }
+    std::vector<Clause> inv {k.cl(deep_inst(k, d, k.pn(p), "p"))};
+    inv.insert(inv.end(), more.begin(), more.end());
+    const Stmt* step {k.asg(p, k.leaf(k.pn(p), 1))};
+    const Stmt* loop {k.loop(c, std::move(inv), {k.cl(deep_inst(k, d, k.pn(p), "p"))}, b, step, LoopForm::While, id)};
+    k.b.with_step_unfolds(loop, {deep_unfold(k, d, p)});
+    return k.b.with_head_unfolds(loop, std::move(head));
+}
+
+// `void walk(T *n) requires P(n) && n != NULL ensures P(n)`
+Function* walk_nn_fn(Kit& k, const Deep& d, const std::string& name)
+{
+    Function* f {walk_fn(k, d, name)};
+    k.req(f, k.ne(k.F(f, 0), k.nul(d.SP)));
+    return f;
+}
+
+void define_s14c_cases()
+{
+    lc("s14c_walk_cond_next",
+       "a walk to the last node (`while (n->next != NULL)`): the `unfold` at the top of the iteration before the test; the give-back closes the node the test left open",
+       [](Kit& k)
+       {
+           const Deep d {deep_kit(k, 1U)};
+           Function* f {walk_nn_fn(k, d, "walk")};
+           const Var* n {f->param_var(0)};
+           const Expr* c {k.ne(k.leaf(k.pn(n), 1), k.nul(d.SP))};
+           f->body = k.blk({walk_c_loop(k, d, n, c, {k.cl(k.ne(k.pn(n), k.nul(d.SP)))}, step_body(k, d, f, n, "nx"),
+                                        {deep_unfold(k, d, n)}, k.jid())});
+           k.done(f);
+           in_order(k, {"w_p_0 := ", "unfold acc(PL_node__0(", "if (!", "goto l_brk__", "!= w_p_0) {", "label l_brk__",
+                        "w_c_0 := ", "if (perm(PL_node__0(w_c_0)) < write) {", "apply acc(PW_node__0(w_c_0)"});
+       });
+    lc("s14c_walk_cond_chain",
+       "a condition that reads through the next node (`n->next != NULL && n->next->x != 0`): the chain's `unfold` stands after the cursor's, both before the test",
+       [](Kit& k)
+       {
+           const Deep d {deep_kit(k, 1U)};
+           Function* f {walk_nn_fn(k, d, "walk")};
+           const Var* n {f->param_var(0)};
+           const Expr* c {
+               k.land(k.ne(k.leaf(k.pn(n), 1), k.nul(d.SP)), k.ne(k.leaf(k.leaf(k.pn(n), 1), 0), k.num(k.i32, "0")))};
+           f->body = k.blk({walk_c_loop(k, d, n, c, {k.cl(k.ne(k.pn(n), k.nul(d.SP)))}, step_body(k, d, f, n, "nx"),
+                                        {deep_unfold(k, d, n), chain_unfold(k, d, n, 1)}, k.jid())});
+           k.done(f);
+           in_order(k, {"w_p_0 := ", "unfold acc(PL_node__0(", "unfold acc(PL_node__0(", "goto l_brk__"});
+       });
+    lc("s14c_walk_for_step",
+       "`for (p = n; p != NULL; p = p->next)` with a `continue`: the step's `unfold` stands in the step, after the continue label",
+       [](Kit& k)
+       {
+           const Deep d {deep_kit(k, 1U)};
+           Function* f {walk_fn(k, d, "walk")};
+           const Var* n {f->param_var(0)};
+           Var* p {k.local(f, "p", d.SP)};
+           const int id {k.jid()};
+           const Stmt* skip {k.iff(k.ne(k.leaf(k.pn(p), 0), k.num(k.i32, "0")), k.blk({k.cnt(id)}))};
+           f->body = k.blk({k.decl(p, k.pn(n)), walk_for_loop(k, d, p, k.ne(k.pn(p), k.nul(d.SP)), {},
+                                                              {deep_unfold(k, d, p), skip}, {}, id)});
+           k.done(f);
+           in_order(k, {"label l_cont__", "unfold acc(PL_node__0(", "!= w_p_0) {", "label l_brk__",
+                        "apply acc(PW_node__0(w_c_0)"});
+       });
+    lc("s14c_walk_for_append",
+       "`for (p = n; p->next != NULL; p = p->next) {}`: the cursor is read in the condition and in the step of one walk",
+       [](Kit& k)
+       {
+           const Deep d {deep_kit(k, 1U)};
+           Function* f {walk_nn_fn(k, d, "walk")};
+           const Var* n {f->param_var(0)};
+           Var* p {k.local(f, "p", d.SP)};
+           f->body = k.blk({k.decl(p, k.pn(n)),
+                            walk_for_loop(k, d, p, k.ne(k.leaf(k.pn(p), 1), k.nul(d.SP)),
+                                          {k.cl(k.ne(k.pn(p), k.nul(d.SP)))}, {}, {deep_unfold(k, d, p)}, k.jid())});
+           k.done(f);
+           in_order(k,
+                    {"w_p_0 := ", "unfold acc(PL_node__0(", "goto l_brk__", "unfold acc(PL_node__0(", "!= w_p_0) {"});
+       });
+    lc("s14c_walk_cond_null_cursor",
+       "the condition dereferences a cursor that may be null: the `unfold` is guarded and the read is a null dereference",
+       [](Kit& k)
+       {
+           const Deep d {deep_kit(k, 1U)};
+           Function* f {walk_fn(k, d, "walk")};
+           const Var* n {f->param_var(0)};
+           const Expr* read {k.leaf(k.pn(n), 1)};
+           const Expr* c {k.ne(read, k.nul(d.SP))};
+           f->body = k.blk({walk_c_loop(k, d, n, c, {}, step_body(k, d, f, n, "nx"), {deep_unfold(k, d, n)}, k.jid())});
+           k.done(f);
+           k.fail("null-dereference", read->loc);
+       });
+    rc("s14c_reject_head_unfold_no_kept_walk", "and the loop is no kept walk",
+       [](Kit& k)
+       {
+           const Deep d {deep_kit(k, 1U)};
+           Function* f {walk_fn(k, d, "walk")};
+           const Var* n {f->param_var(0)};
+           Var* i {k.local(f, "i", k.i32)};
+           const Expr* range {k.land(k.le(k.num(k.i32, "0"), k.v(i)), k.le(k.v(i), k.num(k.i32, "3")))};
+           const Stmt* loop {k.whl(k.lt(k.v(i), k.num(k.i32, "3")), {k.cl(range), k.cl(deep_inst(k, d, k.pn(n), "n"))},
+                                   {k.cl(k.sub(k.num(k.i32, "3"), k.v(i)))},
+                                   k.blkc({k.asg(i, k.add(k.v(i), k.num(k.i32, "1")))}))};
+           k.b.with_head_unfolds(loop, {deep_unfold(k, d, n)});
+           f->body = k.blk({k.decl(i, k.num(k.i32, "0")), loop});
+           k.done(f);
+       });
+    rc("s14c_reject_step_unfold_no_kept_walk", "and the loop is no kept walk",
+       [](Kit& k)
+       {
+           const Deep d {deep_kit(k, 1U)};
+           Function* f {walk_fn(k, d, "walk")};
+           const Var* n {f->param_var(0)};
+           Var* i {k.local(f, "i", k.i32)};
+           const Expr* range {k.land(k.le(k.num(k.i32, "0"), k.v(i)), k.le(k.v(i), k.num(k.i32, "3")))};
+           const Stmt* loop {k.loop(k.lt(k.v(i), k.num(k.i32, "3")), {k.cl(range), k.cl(deep_inst(k, d, k.pn(n), "n"))},
+                                    {k.cl(k.sub(k.num(k.i32, "3"), k.v(i)))}, k.blkc({}),
+                                    k.asg(i, k.add(k.v(i), k.num(k.i32, "1"))), LoopForm::While, k.jid())};
+           k.b.with_step_unfolds(loop, {deep_unfold(k, d, n)});
+           f->body = k.blk({k.decl(i, k.num(k.i32, "0")), loop});
+           k.done(f);
+       });
+    rc("s14c_reject_head_unfold_over_another_pointer", "no inserted `unfold` over the walking pointer",
+       [](Kit& k)
+       {
+           const Deep d {deep_kit(k, 1U)};
+           Function* f {walk_fn(k, d, "walk")};
+           const Var* n {f->param_var(0)};
+           Var* p {k.local(f, "p", d.SP)};
+           f->body = k.blk(
+               {k.decl(p, k.nul(d.SP)), walk_c_loop(k, d, n, k.ne(k.pn(n), k.nul(d.SP)), {},
+                                                    step_body(k, d, f, n, "nx"), {deep_unfold(k, d, p)}, k.jid())});
+           k.done(f);
+       });
+    rc("s14c_reject_step_unfold_over_another_pointer", "no inserted `unfold` over the walking pointer",
+       [](Kit& k)
+       {
+           const Deep d {deep_kit(k, 1U)};
+           Function* f {walk_fn(k, d, "walk")};
+           const Var* n {f->param_var(0)};
+           Var* p {k.local(f, "p", d.SP)};
+           Var* r {k.local(f, "r", d.SP)};
+           const Stmt* loop {
+               walk_for_loop(k, d, p, k.ne(k.pn(p), k.nul(d.SP)), {}, {deep_unfold(k, d, p)}, {}, k.jid())};
+           stmts_of(loop->step)[0U] = deep_unfold(k, d, r);
+           f->body = k.blk({k.decl(r, k.nul(d.SP)), k.decl(p, k.pn(n)), loop});
+           k.done(f);
+       });
+    rc("s14c_reject_head_unfold_not_leading", "is no first statement of a kept walk's body",
+       [](Kit& k)
+       {
+           const Deep d {deep_kit(k, 1U)};
+           Function* f {walk_fn(k, d, "walk")};
+           const Var* n {f->param_var(0)};
+           const Stmt* loop {walk_c_loop(k, d, n, k.ne(k.pn(n), k.nul(d.SP)), {}, step_body(k, d, f, n, "nx"),
+                                         {deep_unfold(k, d, n)}, k.jid())};
+           std::vector<const Stmt*>& s {stmts_of(loop->body)};
+           std::iter_swap(s.begin(), s.begin() + 1);
+           f->body = k.blk({loop});
+           k.done(f);
+       });
+    // (kept_walk refuses a written `unfold` of the walked instance, so the loop is no kept walk before the statement's own `inserted` is asked)
+    rc("s14c_reject_head_unfold_not_inserted", "and the loop is no kept walk",
+       [](Kit& k)
+       {
+           const Deep d {deep_kit(k, 1U)};
+           Function* f {walk_fn(k, d, "walk")};
+           const Var* n {f->param_var(0)};
+           const Stmt* u {deep_unfold(k, d, n)};
+           const Stmt* loop {
+               walk_c_loop(k, d, n, k.ne(k.pn(n), k.nul(d.SP)), {}, step_body(k, d, f, n, "nx"), {u}, k.jid())};
+           const_cast<Stmt*>(u)->inserted = false;
+           f->body = k.blk({loop});
+           k.done(f);
+       });
+}
+
 } // namespace
