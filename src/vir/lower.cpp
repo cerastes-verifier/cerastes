@@ -9997,12 +9997,13 @@ private:
     {
         return member_leaf(pred, link.member, link.loc, "link of the nested instance", p);
     }
-    // Record 0076 items 9 and 24 (questions 722 (b) and 740): the condition of a member clause `p->m != NULL` or `p->m == NULL` over the pointer `p`: the value of the cell of `m`, a pointer
-    // to a function (0 is null), against 0
+    // Record 0076 items 9 and 24 (questions 722 (b) and 740): the condition of a member clause `p->m != NULL`, `p->m == NULL`, `p->m == f` or `p->m != f` over the pointer `p`: the value of the
+    // cell of `m`, a pointer to a function (0 is null), against 0 or against the number of `f` (the value of the clause's designator)
     E member_clause_condition(const Function& pred, const PredicateBody::MemberClause& c, const E& p)
     {
         return low::bin(c.op == BinaryOp::Eq ? low::BinOp::Eq : low::BinOp::Ne,
-                        member_leaf(pred, c.member, c.loc, "member of a member clause", p), low::int_lit("0"));
+                        member_leaf(pred, c.member, c.loc, "member of a member clause", p),
+                        low::int_lit(c.designator != nullptr ? c.designator->value : "0"));
     }
 
     // Record 0073 item 2 (Part P): the member of `pred`'s node that payload `k` names, or null when the payload is malformed (a user's predicate has none: question 565; the member out of range, no owning pointer
@@ -11756,10 +11757,13 @@ private:
             for (const PredicateBody::MemberClause& c : pred.pbody.member_clauses)
             {
                 const std::string who {arg_text.empty() ? std::string("a pointer") : arg_text};
-                low::Meta m {meta("fold", s.loc,
-                                  "folds " + qtext + " while `" + who + "->" + c.member_name +
-                                      (c.op == BinaryOp::Eq ? " == " : " != ") +
-                                      (c.null_text.empty() ? std::string("NULL") : c.null_text) + "` may not hold")};
+                low::Meta m {
+                    meta("fold", s.loc,
+                         "folds " + qtext + " while `" + who + "->" + c.member_name +
+                             (c.op == BinaryOp::Eq ? " == " : " != ") +
+                             (c.designator != nullptr ? c.designator->c_text
+                                                      : (c.null_text.empty() ? std::string("NULL") : c.null_text)) +
+                             "` may not hold")};
                 if (c.loc.known())
                 {
                     m.has_note = true;

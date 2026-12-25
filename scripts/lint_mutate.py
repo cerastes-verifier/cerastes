@@ -143,12 +143,13 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   The classes of record 0076 items 9 and 24 (i)'s member clauses (question 722 (b); both scopes; over the rows right before a `fold` of a predicate with a clause `p->m != NULL` or `p->m == NULL`, and over
   the clause in the body):
   fn-clause-row-dropped  the row of one clause replaced by a comment line (its map entries dropped)
-  fn-clause-row-weakened the row made `true`, `|| true`, `!= -1`, `== -1`, `>= 0` or the other comparison (`!=` for `==`), or put under a guard no state satisfies
+  fn-clause-row-weakened the row made `true`, `|| true`, `!= -1`, `== -1`, `>= 0`, the other comparison (`!=` for `==`) or about another number (item 24 (ii): a clause that names a function holds its number,
+                         and one that compares with NULL holds 0), or put under a guard no state satisfies
   fn-clause-row-cell     the row about another member's cell, or about another object's
   fn-clause-row-moved    the row exchanged with the `fold` (after it), or with the row of the next clause
   fn-clause-row-category the map entry of the row given the category `internal`
-  fn-clause-body         the clause in the predicate's body made `!= -1`, `== -1` or `>= 0`, stated twice, put over the next member, or given the other comparison where a `fold` of the predicate stands in the
-                         unit (without one, nothing but the body says which comparison the program wrote)
+  fn-clause-body         the clause in the predicate's body made `!= -1`, `== -1` or `>= 0`, stated twice, put over the next member, compared with a number that no dispatcher has a branch for, or given
+                         the other comparison or `0` where a `fold` of the predicate stands in the unit (without one, nothing but the body says which the program wrote)
 
   The classes of Audit S1's two readings (M4.7: what may stand between the binding of a ghost length and its call, and the use row of a computed pointer; method bodies, whatever the scope):
   str-window-line        a case split between a binding and its call made `!=`, given a second conjunct, a write in its branch or a `goto`; a write, a `goto` or an `else` put into a guarded block of rows there
@@ -3308,7 +3309,9 @@ def elem_mutants(lines: list[str], meths: list[Method], classes: frozenset[str],
     return out
 
 
-_MEMBER_CLAUSE_RE = re.compile(r"\(loc\(member\(p, (?P<k>[0-9]+)\), 0\)\.v_(?P<t>fn_[0-9]+_[A-Za-z0-9_]+) (?P<op>!=|==) 0\)")
+_MEMBER_CLAUSE_RE = re.compile(r"\(loc\(member\(p, (?P<k>[0-9]+)\), 0\)\.v_(?P<t>fn_[0-9]+_[A-Za-z0-9_]+) (?P<op>!=|==) (?P<n>[0-9]+)\)")
+# a number that no dispatcher of a unit has a branch for
+_NO_BRANCH = "999999"
 _OTHER_OP = {"!=": "==", "==": "!="}
 _USER_PREDICATE_RE = re.compile(r"^predicate (?P<pred>P_[A-Za-z0-9_]+__[0-9]+)\(p: Ref\) \{\s*$")
 _USER_FOLD_RE = re.compile(r"^\s*fold acc\((?P<pred>P_[A-Za-z0-9_]+__[0-9]+)\((?P<a>[A-Za-z_$][\w$']*)\), write\)\s*$")
@@ -3318,7 +3321,7 @@ _ASSERT_LINE_RE = re.compile(r"^(?P<ind>\s*)assert (?P<body>.*?)\s*$")
 def clause_mutants(lines: list[str], classes: frozenset[str], map_text: str | None) -> list[Mutant]:
     """The `fn-clause-*` classes: the member clauses of each user's predicate (read from its body line) and, at each `fold` of it, the rows right before the `fold`, one per clause."""
     out: list[Mutant] = []
-    preds: dict[str, list[tuple[str, str, str]]] = {}
+    preds: dict[str, list[tuple[str, str, str, str]]] = {}
     folded = {fm.group("pred") for fm in map(_USER_FOLD_RE.match, lines) if fm is not None}
     for i, line in enumerate(lines[:-1]):
         pm = _USER_PREDICATE_RE.match(line)
@@ -3326,14 +3329,17 @@ def clause_mutants(lines: list[str], classes: frozenset[str], map_text: str | No
             continue
         body_line, body = i + 2, lines[i + 1]
         found = list(_MEMBER_CLAUSE_RE.finditer(body))
-        preds[pm.group("pred")] = [(m.group("k"), m.group("t"), m.group("op")) for m in found]
+        preds[pm.group("pred")] = [(m.group("k"), m.group("t"), m.group("op"), m.group("n")) for m in found]
         if "fn-clause-body" not in classes:
             continue
         for m in found:
-            c, k, op = m.group(0), m.group("k"), m.group("op")
-            other = _OTHER_OP[op]
-            swapped = [(f"made `{other} 0`", c.replace(f" {op} 0)", f" {other} 0)"))] if pm.group("pred") in folded else []
-            for what, new in (*swapped, ("made `!= -1`", c.replace(f" {op} 0)", " != -1)")), ("made `== -1`", c.replace(f" {op} 0)", " == -1)")), ("made `>= 0`", c.replace(f" {op} 0)", " >= 0)")),
+            c, k, op, num = m.group(0), m.group("k"), m.group("op"), m.group("n")
+            other, tail = _OTHER_OP[op], f" {op} {num})"
+            swapped = [(f"made `{other} {num}`", c.replace(tail, f" {other} {num})"))] if pm.group("pred") in folded else []
+            if pm.group("pred") in folded and num != "0":
+                swapped.append((f"made `{op} 0`", c.replace(tail, f" {op} 0)")))
+            for what, new in (*swapped, ("made `!= -1`", c.replace(tail, " != -1)")), ("made `== -1`", c.replace(tail, " == -1)")), ("made `>= 0`", c.replace(tail, " >= 0)")),
+                              (f"compared with a number no branch has", c.replace(tail, f" {op} {_NO_BRANCH})")),
                               ("stated twice", f"({c} && {c})"), ("put over the next member", c.replace(f"member(p, {k})", f"member(p, {int(k) + 1})"))):
                 out.append(Mutant("fn-clause-body", body_line, f"{pm.group('pred')}: the member clause {what}", {body_line: body[:m.start()] + new + body[m.end():]}))
     messages = {}
@@ -3347,7 +3353,7 @@ def clause_mutants(lines: list[str], classes: frozenset[str], map_text: str | No
             continue
         a = fm.group("a")
         rows = list(range(n - len(clauses), n))
-        for j, (row, (k, t, op)) in enumerate(zip(rows, clauses)):
+        for j, (row, (k, t, op, num)) in enumerate(zip(rows, clauses)):
             am = _ASSERT_LINE_RE.match(lines[row - 1])
             cell = f"loc(member({a}, {k}), 0).v_{t}"
             if am is None or cell not in am.group("body"):
@@ -3358,10 +3364,11 @@ def clause_mutants(lines: list[str], classes: frozenset[str], map_text: str | No
             if "fn-clause-row-weakened" in classes:
                 guarded = body.startswith(f"({a} != null) ==> ")
                 other = _OTHER_OP[op]
-                weak = [("made `true`", "true"), ("with `|| true`", f"({body}) || true"), ("made `!= -1`", body.replace(f"{cell} {op} 0", f"{cell} != -1")),
-                        ("made `== -1`", body.replace(f"{cell} {op} 0", f"{cell} == -1")), (f"made `{other} 0`", body.replace(f"{cell} {op} 0", f"{cell} {other} 0")),
-                        ("made `>= 0`", body.replace(f"{cell} {op} 0", f"{cell} >= 0")),
-                        ("under a guard no state satisfies", f"(null != null) ==> ({cell} {op} 0)" if guarded or a != "null" else f"false ==> ({cell} {op} 0)")]
+                test = f"{cell} {op} {num}"
+                weak = [("made `true`", "true"), ("with `|| true`", f"({body}) || true"), ("made `!= -1`", body.replace(test, f"{cell} != -1")),
+                        ("made `== -1`", body.replace(test, f"{cell} == -1")), (f"made `{other} {num}`", body.replace(test, f"{cell} {other} {num}")),
+                        ("made `>= 0`", body.replace(test, f"{cell} >= 0")), ("about another number", body.replace(test, f"{cell} {op} {_NO_BRANCH}")),
+                        ("under a guard no state satisfies", f"(null != null) ==> ({test})" if guarded or a != "null" else f"false ==> ({test})")]
                 for what, new in weak:
                     if new != body:
                         out.append(Mutant("fn-clause-row-weakened", row, f"{where} {what}", {row: f"{ind}assert {new}"}))

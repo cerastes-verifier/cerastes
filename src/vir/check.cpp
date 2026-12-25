@@ -4132,8 +4132,9 @@ private:
         member_clause_rules(f);
     }
 
-    // Record 0076 items 9 and 24 (questions 722 (b) and 740): a member clause `p->m != NULL` or `p->m == NULL`.  Positive identification: a user's predicate over a structure, `m` a member of
-    // it that is a pointer to a function, the name its own, the operator `==` or `!=`, and one clause per member at most
+    // Record 0076 items 9 and 24 (questions 722 (b) and 740): a member clause `p->m != NULL`, `== NULL`, `== f` or `!= f`.  Positive identification: a user's predicate over a structure, `m`
+    // a member of it that is a pointer to a function, the name its own, the operator `==` or `!=`, `f` the constant of a function converted to exactly the member's type (never a bare
+    // number), and one clause per member at most
     void member_clause_rules(const Function& f)
     {
         const std::string who {"a member clause of the predicate '" + f.c_name + "'"};
@@ -4166,7 +4167,21 @@ private:
             }
             if (c.designator != nullptr)
             {
-                err(at, who + " compares the member with a function (record 0076 item 24 (ii))");
+                // the function, never a number of the clause's own: a constant of the member's own type whose value is the number of an implementer of THAT type, so the
+                // dispatcher has a branch and the proof for it
+                const Expr& d {*c.designator};
+                const FnType* k {m.type.int_type->fn};
+                const bool converted {k != nullptr && d.kind == Expr::Kind::Const && d.type == m.type &&
+                                      std::any_of(k->implementers.begin(), k->implementers.end(),
+                                                  [&](const FnType::Implementer& i)
+                                                  {
+                                                      return d.value == std::to_string(i.number);
+                                                  })};
+                if (!converted)
+                {
+                    err(at, who + " compares the member with something other than a function converted to the member's "
+                                  "own type (record 0076 item 24 (ii))");
+                }
             }
             if (!seen.insert(c.member).second)
             {

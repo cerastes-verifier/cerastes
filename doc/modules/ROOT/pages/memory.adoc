@@ -1922,7 +1922,7 @@ include::example$memory/function_pointer_table.c[tag=result]
 
 === The rules for callbacks
 
-* A predicate of your own (<<predicates>>) over a structure that holds a callback may say that it is not null, `p->cb != NULL`, or that it is, `p->cb == NULL`, and nothing
+* A predicate of your own (<<predicates>>) over a structure that holds a callback may compare it with `NULL` or with a function's name, `p->cb != NULL`, `p->cb == NULL`, `p->cb == add_one`, `p->cb != add_one`, once for each callback, and say nothing
   else about it: `fold` checks it, and after `unfold` a callback that is not null can be called without a test. A node of a list or tree
   (<<owning-lists>>) may hold a callback too. cerastes writes that predicate, which says nothing about it, so test a node's callback before the call.
 * A pointer to one function type is never read as a pointer to another, although the compilers take it: a `+step_fn **+` is not
@@ -3421,6 +3421,13 @@ one a function needs and which one it leaves:
 include::example$memory/predicate_callback_idle.c[tag=source]
 ----
 
+A callback may also be compared with a function's name: `w->on_click == positive_part` says which function it is, so it is not null either;
+`w->on_click != positive_part` says which one it is not, and leaves `NULL` possible. The function has to satisfy the callback's type, as everywhere its name
+is used as a pointer; where it does not, the error stands at the comparison in the predicate
+(xref:error-messages.adoc#_function_type[`function-type`]). A call through the callback still knows only what the type's contract says, not
+what this one function promises beyond it. In C a predicate or a getter that names a `static` function has to be `static` too, or the compilers warn (and `[[maybe_unused]]`, where only annotations use it).
+A predicate that nothing in the file uses is not read, so its function is proved only in a file that uses the predicate.
+
 While the instance is folded nothing can be said about the callback: a getter cannot read it.
 
 [[list-by-reference]]
@@ -3521,7 +3528,7 @@ xref:annotations.adoc#predicates-in-loops[Predicates in loops]).
 What a predicate over heap objects cannot do yet: a second link with its own instance (a
 tree), a condition other than the null test, a value in the body other than a comparison of a getter's
 value over the link with a constant (or of a sequence getter's value with another or with the empty
-sequence) and a callback's test against `NULL`, an instance beside an ownership annotation in one contract (but for the link of a
+sequence) and of a callback with `NULL` or a function's name, an instance beside an ownership annotation in one contract (but for the link of a
 <<list-by-reference,list taken by reference>>), and a
 loop over instances that also uses another owned object (later); and an instance in the contract of a
 function without a body (the contract manifest, planned with the concepts).

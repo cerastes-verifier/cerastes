@@ -11691,8 +11691,11 @@ private:
         // The value clauses of the body (record 0070 item 1), the IL comparisons in source order: read as nodes only by step 2, applied by step 3 (`clauses_done`)
         std::vector<an_expr_node_ptr> clauses;
         bool clauses_done {false};
-        // Record 0076 items 9 and 24 (questions 722, 740): the clauses `p->m != NULL` and `== NULL` over a member `m` of function-pointer type, in source order: data only, read by step 2
+        // Record 0076 items 9 and 24 (questions 722, 740): the clauses `p->m != NULL`, `== NULL`, `== f` and `!= f` over a member `m` of function-pointer type, in source order: data
+        // only, read by step 2
         std::vector<vir::PredicateBody::MemberClause> member_clauses;
+        // parallel to `member_clauses`: the other operand where it names a function (converted once step 2 has ended, `convert_member_designators`), else null
+        std::vector<an_expr_node_ptr> member_designators;
     };
     // step 1's results, filled when step 1 ends
     std::map<a_routine_ptr, PredSig> pred_sig_;
@@ -12045,7 +12048,54 @@ private:
             sig->f->pbody.links.push_back(std::move(n));
         }
         sig->f->pbody.member_clauses = sh.member_clauses;
+        if (!convert_member_designators(r, *sig, entry))
+        {
+            entry.ok = false;
+            return nullptr;
+        }
         return &entry;
+    }
+
+    // Record 0076 item 24 (ii): each clause `p->m == f` or `p->m != f` is a conversion site of item 4 for the type of the member, read by `fn_read_source` as any
+    // other: `f` becomes an implementer of it and the clause holds the function's constant.  After step 2 has ended (`f`'s contract may apply this predicate, and
+    // finds it shaped), in a context of its own: a predicate can be shaped on demand while a getter's contract or another one is being read.  False after a report.
+    bool convert_member_designators(a_routine_ptr r, const PredSig& sig, PredShape& sh)
+    {
+        bool ok {true};
+        for (size_t i {0U}; i < sh.member_designators.size(); ++i)
+        {
+            an_expr_node_ptr n {sh.member_designators[i]};
+            if (n == nullptr)
+            {
+                continue;
+            }
+            const vir::StructType& st {*sig.f->params[0U].type.pointee->struct_type};
+            const vir::Type want {st.members[static_cast<size_t>(sh.member_clauses[i].member)].type};
+            Ctx saved {std::move(cx_)};
+            cx_ = Ctx();
+            cx_.routine = r;
+            cx_.fn = sig.f;
+            cx_.stmt_pos = n->position;
+            cx_.contract = true;
+            cx_.annotation = true;
+            const Expr* x {nullptr};
+            const bool named {fn_read_source(n, want, &x)};
+            cx_ = std::move(saved);
+            if (!named)
+            {
+                // unreachable: `read_member_clause` kept a node here only where `fn_source` called it a designator or a refused one
+                lib_internal_error(n->position, "the function a value clause of the predicate \"" + rname(r) +
+                                                    "\" names cannot be read (record 0076 item 24)");
+            }
+            if (x == nullptr)
+            {
+                ok = false;
+                continue;
+            }
+            sh.member_clauses[i].designator = x;
+            sig.f->pbody.member_clauses[i].designator = x;
+        }
+        return ok;
     }
 
     // The conjuncts of the body `B`: a `&&` chain left to right, the front end's own conversions peeled.
@@ -12230,10 +12280,11 @@ private:
         return true;
     }
 
-    // Record 0076 items 9 and 24 (questions 722, 740): the value clause `p->m != NULL` or `p->m == NULL` over a member of function-pointer type, the conjunct `e` after the
-    // block atom.  Positive identification: `eok_ne` or `eok_eq` of exactly one `eok_points_to_field(p, m)`, `p` the predicate's parameter and `m` a member of its structure whose VIR type is a
+    // Record 0076 items 9 and 24 (questions 722, 740): the value clause `p->m != NULL`, `p->m == NULL`, `p->m == f` or `p->m != f` over a member of function-pointer type, the
+    // conjunct `e` after the block atom.  Positive identification: `eok_ne` or `eok_eq` of exactly one `eok_points_to_field(p, m)`, `p` the predicate's parameter and `m` a member of its structure whose VIR type is a
     // function type, and one null pointer constant of a function-pointer type (`fn_source`: the reader of `q != NULL` in code; `NULL`, `0` and `nullptr` fold to
-    // it), either side first.  Everything else that reads such a member is refused here.  One clause per member.  Fills `sh`; false after a report.
+    // it) or a function's name, `f` or `&f` (`fn_source`, converted later), either side first.  Everything else that reads such a member is refused here.  One
+    // clause per member.  Fills `sh`; false after a report.
     bool read_member_clause(a_routine_ptr r, const PredSig& sig, an_expr_node_ptr e, PredShape& sh)
     {
         auto fail = [&](const std::string& rule)
@@ -12242,9 +12293,10 @@ private:
         };
         const std::string& pname {sig.f->params[0U].name};
         const std::string form {
-            "a value clause over a member that is a function pointer is `" + pname + "->m != NULL` or `" + pname +
-            "->m == NULL` (or with `0`, or with the null pointer first), `m` a member of the structure `" + pname +
-            "` points to; its other comparisons, the bare or negated member and any other use of it are M8, record 0076 items 9 and 24"};
+            "a value clause over a member that is a function pointer is `" + pname + "->m != NULL`, `" + pname +
+            "->m == NULL`, `" + pname + "->m == f` or `" + pname +
+            "->m != f` (`0` and `&f` alike, or the other operand first), `m` a member of the structure `" + pname +
+            "` points to and `f` a function; its other comparisons, the bare or negated member and any other use of it are M8, record 0076 items 9 and 24"};
         if (e == nullptr || e->kind != enk_operation ||
             (e->variant.operation.kind != eok_ne && e->variant.operation.kind != eok_eq))
         {
@@ -12266,9 +12318,16 @@ private:
             return fail(form);
         }
         an_expr_node_ptr field {is_field(first) ? first : second};
-        an_expr_node_ptr null {is_field(first) ? second : first};
-        if (il_fn_depth(field->type) != 0 || null == nullptr || il_fn_depth(null->type) != 0 ||
-            fn_source(null).kind != FnSource::Kind::null)
+        an_expr_node_ptr other {is_field(first) ? second : first};
+        if (il_fn_depth(field->type) != 0 || other == nullptr || il_fn_depth(other->type) != 0)
+        {
+            return fail(form);
+        }
+        // a variable, an element of a table or any other expression is no operand of a clause; a cast or another operator that folds to a function's address is
+        // refused where it is converted, with that rule's own text
+        const FnSource::Kind kind {fn_source(other).kind};
+        const bool named {kind == FnSource::Kind::designator || kind == FnSource::Kind::refused};
+        if (!named && kind != FnSource::Kind::null)
         {
             return fail(form);
         }
@@ -12301,6 +12360,7 @@ private:
         clause.loc = loc_of(e->position);
         clause.op = e->variant.operation.kind == eok_eq ? vir::BinaryOp::Eq : vir::BinaryOp::Ne;
         sh.member_clauses.push_back(std::move(clause));
+        sh.member_designators.push_back(named ? other : nullptr);
         return true;
     }
 
@@ -21053,6 +21113,11 @@ private:
     std::set<a_constant_ptr> mention_constants_; // looked at in this body
     std::set<a_variable_ptr> mention_own_; // the parameters and automatic locals of this body, nested scopes included
     bool mention_lambda_ {false};          // a lambda of this body is refused
+    // record 0076 item 24: the nodes of the functions' names that a comparison with a member of a parameter names (`exempt_compared_name`), and whether a tree
+    // recorded for a folded constant is being walked (a comparison met there is not exempt)
+    std::set<const an_expr_node*> mention_exempt_;
+    std::set<a_variable_ptr> mention_params_; // the parameters of this body
+    int mention_in_constant_ {0};
     // the first mention of a function of a lambda's closure (its `operator()`, its conversion to a function pointer): one report with the lambda's
     std::optional<a_source_position> mention_closure_;
 
@@ -21154,6 +21219,61 @@ private:
         reject(Diag::unsupported_expression, at,
                "a constant in a pure or predicate function that this version does not read (M8, record 0076 item 8)");
     }
+    // Record 0076 item 24 ("the unread body"): the scan skips one node of `p->m == f` and `p->m != f` (either side first), `p` a parameter of this body and `m` a
+    // member of function-pointer type: the name, `f` or `&f` (`fn_source` calls it a designator; a cast, a comma or a `?:` it refuses), with the tree the front end
+    // recorded for its folded constant.  The comparison calls nothing and hands out no address.  By node, never by the function: the same name anywhere else in the
+    // body is refused.
+    void exempt_compared_name(an_expr_node_ptr e)
+    {
+        if (e->kind != enk_operation || (e->variant.operation.kind != eok_eq && e->variant.operation.kind != eok_ne))
+        {
+            return;
+        }
+        const auto ops {operands_of(e)};
+        if (ops.size() != 2U)
+        {
+            return;
+        }
+        auto reads_parameter_member = [&](an_expr_node_ptr n)
+        {
+            n = peel_value(n);
+            if (n == nullptr || n->kind != enk_operation || n->variant.operation.kind != eok_points_to_field ||
+                il_fn_depth(n->type) != 0)
+            {
+                return false;
+            }
+            const auto fops {operands_of(n)};
+            an_expr_node_ptr base {fops.size() == 2U ? peel_place(fops[0U]) : nullptr};
+            return base != nullptr && base->kind == enk_variable && mention_params_.count(place_variable(base)) != 0U;
+        };
+        for (size_t i {0U}; i < 2U; ++i)
+        {
+            an_expr_node_ptr name {peel_value(ops[1U - i])};
+            if (name != nullptr && reads_parameter_member(ops[i]) && fn_source(name).kind == FnSource::Kind::designator)
+            {
+                exempt_tree(name, 0);
+            }
+        }
+    }
+    void exempt_tree(an_expr_node_ptr n, int depth)
+    {
+        if (n == nullptr || depth > 8 || !mention_exempt_.insert(n).second)
+        {
+            return;
+        }
+        if (n->kind == enk_operation)
+        {
+            for (an_expr_node_ptr o {n->variant.operation.operands}; o != nullptr; o = o->next)
+            {
+                exempt_tree(o, depth + 1);
+            }
+        }
+        else if (n->kind == enk_constant && n->variant.constant.ptr != nullptr &&
+                 n->variant.constant.ptr->expr != nullptr)
+        {
+            exempt_tree(n->variant.constant.ptr->expr, depth + 1);
+        }
+    }
     void mention_constant(a_constant_ptr c, const a_source_position& at)
     {
         if (c == nullptr || !mention_constants_.insert(c).second)
@@ -21220,7 +21340,9 @@ private:
         {
             an_expr_or_stmt_traversal_block tb;
             mention_block(tb);
+            ++mention_in_constant_;
             traverse_expr(c->expr, &tb);
+            --mention_in_constant_;
         }
     }
     void mention_init(a_dynamic_init_ptr d, const a_source_position& at)
@@ -21288,9 +21410,22 @@ private:
             }
         }
     }
-    static void mention_expr(an_expr_node_ptr e, an_expr_or_stmt_traversal_block_ptr)
+    static void mention_expr(an_expr_node_ptr e, an_expr_or_stmt_traversal_block_ptr tb)
     {
         Encoder& me {*mention_self()};
+        if (me.mention_exempt_.count(e) != 0U)
+        {
+            if (tb != nullptr)
+            {
+                tb->suppress_subtree_walk = TRUE;
+            }
+            return;
+        }
+        // only a comparison that the statement-tree walk reaches is exempt (`tb`: the walk over the memory region reads the set)
+        if (tb != nullptr && me.mention_in_constant_ == 0)
+        {
+            me.exempt_compared_name(e);
+        }
         if (e->position.seq != 0U)
         {
             me.mention_at_ = e->position;
@@ -21382,6 +21517,13 @@ private:
             mention_block(tb);
             mention_at_ = r->source_corresp.decl_position;
             mention_constants_.clear();
+            mention_exempt_.clear();
+            mention_in_constant_ = 0;
+            mention_params_.clear();
+            for (a_variable_ptr v {sp->variant.routine.parameters}; v != nullptr; v = v->next)
+            {
+                mention_params_.insert(v);
+            }
             mention_lambda_ = false;
             mention_closure_.reset();
             mention_self() = this;

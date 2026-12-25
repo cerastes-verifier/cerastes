@@ -20,6 +20,7 @@ import struct
 import sys
 import tempfile
 import time
+import types
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -39915,15 +39916,16 @@ class MemberClauseBodyTests(unittest.TestCase):
     def test_the_accepted_bodies(self):
         a, b = self.CLAUSE
         off_a, off_b = f"{self.CELL[0]} == 0", f"{self.CELL[1]} == 0"  # record 0076 item 24 (i)
-        for tail in ((), (a,), (b,), (a, b), (b, a), (off_a,), (off_b,), (off_a, off_b), (a, off_b), (off_b, a)):
+        is_a, not_b = f"{self.CELL[0]} == 3", f"{self.CELL[1]} != 12"  # item 24 (ii): a function's number
+        for tail in ((), (a,), (b,), (a, b), (b, a), (off_a,), (off_b,), (off_a, off_b), (a, off_b), (off_b, a), (is_a,), (not_b,), (is_a, not_b), (off_a, not_b)):
             for nullable in (False, True):
                 with self.subTest(tail=tail, nullable=nullable):
                     self.assertIsNone(self.problem(self.body(*tail, nullable=nullable)))
 
     def test_every_other_fact_about_a_cell_is_refused(self):
         c = self.CELL[0]
-        for tail in (f"{c} == -1", f"0 == {c}", f"{c} == null", f"{c} == {self.CELL[1]}", f"{c} == 0 || true", f"loc(member(p, 1), 0).v_int == 0", f"p.v_{_CELL_K} == 0",
-                     f"loc(member(p, 0), 0).d_{_CELL_K} ==> ({c} == 0)", f"{c} != -1", f"{c} != 1", f"{c} >= 0", f"{c} > 0", f"0 != {c}", f"{c} != null", f"{c} != {self.CELL[1]}", f"{c} != 0 || true",
+        for tail in (f"{c} == -1", f"{c} == 03", f"{c} == 1.5", f"{c} == 1 + 1", f"3 == {c}", f"{c} == x", f"0 == {c}", f"{c} == null", f"{c} == {self.CELL[1]}", f"{c} == 0 || true", f"loc(member(p, 1), 0).v_int == 0", f"p.v_{_CELL_K} == 0",
+                     f"loc(member(p, 0), 0).d_{_CELL_K} ==> ({c} == 0)", f"{c} != -1", f"{c} >= 0", f"{c} > 0", f"0 != {c}", f"{c} != null", f"{c} != {self.CELL[1]}", f"{c} != 0 || true",
                      f"loc(member(p, 0), 0).d_{_CELL_K} ==> ({c} != 0)", "loc(member(p, 1), 0).v_int != 0", f"p.v_{_CELL_K} != 0"):
             with self.subTest(tail=tail):
                 self.assertIsNotNone(self.problem(self.body(tail)))
@@ -39945,7 +39947,7 @@ class MemberClauseBodyTests(unittest.TestCase):
         a, b = self.CLAUSE
         self.assertIn("no line of a block atom", self.problem(self.body(head=(a,))))
         self.assertIn("no line of a block atom", self.problem(self.body(b, head=(a,))))
-        self.assertIsNotNone(self.problem(self.body(a, f"{self.CELL[1]} == 1")))
+        self.assertIsNotNone(self.problem(self.body(a, f"{self.CELL[1]} <= 1")))
         self.assertIsNotNone(self.problem(self.body(f"{self.CELL[1]} == 0", head=(a,))))
 
     def test_no_node_predicate_and_no_payload_has_one(self):
@@ -39956,9 +39958,9 @@ class MemberClauseBodyTests(unittest.TestCase):
 
     def test_the_shape_reads_the_trailing_clauses(self):
         a, b = self.CLAUSE
-        self.assertEqual(lv.pred_shape_of(self.body(b, a, nullable=True)).member_clauses, (("2", _CELL_K, "!="), ("0", _CELL_K, "!=")))
-        off = f"{self.CELL[0]} == 0"
-        self.assertEqual(lv.pred_shape_of(self.body(b, off)).member_clauses, (("2", _CELL_K, "!="), ("0", _CELL_K, "==")))
+        self.assertEqual(lv.pred_shape_of(self.body(b, a, nullable=True)).member_clauses, (("2", _CELL_K, "!=", "0"), ("0", _CELL_K, "!=", "0")))
+        off = f"{self.CELL[0]} == 7"
+        self.assertEqual(lv.pred_shape_of(self.body(b, off)).member_clauses, (("2", _CELL_K, "!=", "0"), ("0", _CELL_K, "==", "7")))
         self.assertEqual(lv.pred_shape_of(self.body(head=(a,))).member_clauses, ())
 
 
@@ -40052,6 +40054,77 @@ class MemberClauseUnitTests(unittest.TestCase):
                     probs = self.lint(name, changed)
                     self.assertTrue(any(self.RULE in p and f"{name}.vpr:{fold + 1}:" in p for p in probs), probs)
 
+    NUMBER = "compares its cell with the number"
+
+    def numbered(self, name, op, number):
+        """The unit `name` with every member clause and every row at a `fold` made `op number` (record 0076 item 24 (ii); 1 is the number of the one branch of each unit's dispatcher)."""
+        lines, _m = self.read(name)
+        return [line.replace(f".v_{_CELL_K} != 0", f".v_{_CELL_K} {op} {number}") for line in lines]
+
+    def test_a_clause_that_names_a_function_holds_the_number_of_a_branch(self):
+        for name in self.NAMES:
+            for op in ("==", "!="):
+                with self.subTest(name=name, op=op):
+                    self.assertEqual(self.lint(name, self.numbered(name, op, 1)), [])
+                    probs = self.lint(name, self.numbered(name, op, 2))
+                    self.assertTrue(any(self.NUMBER in p and "has no branch for it" in p for p in probs), probs)
+
+    def test_the_row_of_a_numbered_clause_is_that_clause(self):
+        name = "fnptr_pred_unfold_call"
+        row_of_one = self.numbered(name, "==", 1)
+        for row, fold in self.rows(self.read(name)[0]):
+            for what, new in (("!= 1", row_of_one[row].replace(" == 1", " != 1")), ("== 0", row_of_one[row].replace(" == 1", " == 0")), ("== 2", row_of_one[row].replace(" == 1", " == 2")),
+                              ("or true", f"{row_of_one[row]} || true")):
+                with self.subTest(fold=fold + 1, what=what):
+                    changed = list(row_of_one)
+                    self.assertNotEqual(new, changed[row])
+                    changed[row] = new
+                    probs = self.lint(name, changed)
+                    self.assertTrue(any(self.RULE in p and f"{name}.vpr:{fold + 1}:" in p for p in probs), probs)
+
+    def test_without_a_fold_the_number_is_still_asked_of_a_dispatcher(self):
+        # a predicate that no body folds has no row: the second line of defence is the rule of the clause
+        name = "fnptr_pred_unfold_call"
+        lines, map_text = self.read(name)
+        head = next(i for i, line in enumerate(lines) if line.startswith("predicate P_box__4(")) + 1
+        for number, clean in ((1, True), (5, False)):
+            with self.subTest(number=number):
+                changed = self.numbered(name, "==", number)
+                changed = [line if i <= head else "" if "fold acc(P_box__4(" in line or (line.lstrip().startswith("assert ") and f".v_{_CELL_K}" in line) else line for i, line in enumerate(changed)]
+                gone = {str(i + 1) for i, (a, b) in enumerate(zip(self.numbered(name, "==", number), changed)) if a != b}
+                fewer = "\n".join(e for e in map_text.split("\n") if e.split("\t")[0] not in gone)
+                probs = self.lint(name, changed, fewer)
+                self.assertEqual([p for p in probs if self.NUMBER in p] == [], clean, probs)
+
+    def test_the_rule_of_the_numbers_is_what_refuses_a_body_alone(self):
+        name = "fnptr_pred_unfold_call"
+        with mock.patch.object(lv, "lint_fnptr_values", lambda *a: None), mock.patch.object(lv, "lint_member_clause_rows", lambda *a: None):
+            probs = self.lint(name, self.numbered(name, "==", 9))
+            self.assertEqual(len([p for p in probs if self.NUMBER in p]), 1, probs)
+            with mock.patch.object(lv, "lint_member_clause_numbers", lambda *a: None):
+                self.assertEqual(self.lint(name, self.numbered(name, "==", 9)), [])
+
+    def test_the_suffix_of_a_cell_names_its_dispatcher(self):
+        for type_name, suffix, want in (("int (int)", _CELL_K, True), ("int (int)", "fn_12_int_x20_x28int_x29", True), ("int (int)", "fn_0_int_x20_x28int_x29", False),
+                                        ("int (char)", _CELL_K, False), ("ns::cb", "fn_2_ns_x3a_x3acb", True), ("cb__3", "fn_1_cb__3_e", True), ("cb__3", "fn_1_cb__3", False),
+                                        ("cb__", "fn_1_cb___e", True), ("cb", "fn_1_cb_e", False), ("cb", "enum_1_cb", False), ("a$b", "fn_1_a_D_b", True)):
+            with self.subTest(type_name=type_name, suffix=suffix):
+                self.assertEqual(lv.fn_suffix_of_type(type_name, suffix), want)
+
+    def test_two_types_of_one_name_each_hold_the_number(self):
+        lines = self.numbered("fnptr_pred_unfold_call", "==", 1)
+        src, decls, _problems, _blocks = lv.masked_source("\n".join(lines))
+
+        def dispatch(k, *numbers, type_name="int (int)"):
+            return types.SimpleNamespace(k=k, type_name=type_name, branches=[types.SimpleNamespace(number=n) for n in numbers])
+
+        for dispatchers, refused in ((({"a": dispatch("1", "1")}), False), ({"a": dispatch("1", "1"), "b": dispatch("2", "1", "4")}, False), ({"a": dispatch("1", "1"), "b": dispatch("2", "4")}, True),
+                                     ({"a": dispatch("1", "1", type_name="long (long)")}, True), ({"a": dispatch("1", "1", type_name=None)}, True), ({}, True)):
+            found: list[str] = []
+            lv.lint_member_clause_numbers(src, decls, dispatchers, lambda n, why: found.append(why))
+            with self.subTest(dispatchers=dispatchers):
+                self.assertEqual(bool(found), refused, found)
+
     def test_two_rows_stand_in_the_order_of_the_clauses(self):
         lines, _m = self.read("fnptr_pred_two")
         for row, fold in self.rows(lines):
@@ -40101,7 +40174,7 @@ class MemberClauseUnitTests(unittest.TestCase):
         at = next(i for i, line in enumerate(lines) if line.startswith("predicate P_box__4(")) + 1
         clause = f"(loc(member(p, 0), 0).v_{_CELL_K} != 0)"
         self.assertEqual(lines[at].count(clause), 1)
-        for new in (f"(loc(member(p, 0), 0).v_{_CELL_K} == 1)", f"({clause} && (loc(member(p, 0), 0).v_{_CELL_K} <= 5))"):
+        for new in (f"(loc(member(p, 0), 0).v_{_CELL_K} >= 1)", f"({clause} && (loc(member(p, 0), 0).v_{_CELL_K} <= 5))"):
             with self.subTest(new=new):
                 changed = list(lines)
                 changed[at] = changed[at].replace(clause, new)

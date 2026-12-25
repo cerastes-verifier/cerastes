@@ -2373,6 +2373,22 @@ class ClauseClassTests(unittest.TestCase):
         for cls, least in (("fn-clause-row-dropped", 12), ("fn-clause-row-weakened", 70), ("fn-clause-body", 30)):
             self.assertGreaterEqual(counts[cls], least, counts)
 
+    def test_a_clause_that_names_a_function_is_mutated_with_its_number(self):
+        # record 0076 item 24 (ii): 1 is the number of the one branch of each unit's dispatcher
+        import lint_viper as lv
+        from unittest import mock
+        with mock.patch.object(lv, "TOKEN_CHECK", False):
+            for name in self.NAMES:
+                lines, map_text = self.read(name)
+                lines = [re.sub(r"(\.v_fn_[0-9]+_[A-Za-z0-9_]+) != 0", r"\1 == 1", line) for line in lines]
+                self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "t.vpr", "t.vpr.map"), [], name)
+                mutants = lm.generate(lines, lm.CLAUSE_CLASSES, "contracts", map_text)
+                for what in ("made `!= 1`", "made `== 0`", "about another number", "compared with a number no branch has"):
+                    self.assertTrue(any(m.desc.endswith(what) for m in mutants), (name, what))
+                for m in mutants:
+                    mt, mm = lm.apply(lines, map_text, m)
+                    self.assertTrue(lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map"), (name, m.cls, m.line, m.desc))
+
     def test_the_other_comparison_of_a_body_is_a_mutant_only_beside_a_fold(self):
         # without a `fold` nothing but the body says which comparison the program wrote
         lines, map_text = self.read("fnptr_pred_unfold_call")

@@ -969,12 +969,13 @@ narrower, and the sections below say exactly what.
 `cerastes_unfolding` names it. A predicate it reads owns one allocation and, through an instance of a
 predicate over a link, perhaps the rest of a list (xref:memory.adoc#predicates[Lists]). Its one
 parameter `p` points to a `bool`, an integer, an enumeration, or a structure whose members are those
-or pointers to a structure (_links_). Its body is `return B;`, or `return p == NULL || (B);` for a
+or pointers to a structure (_links_), or function pointers. Its body is `return B;`, or `return p == NULL || (B);` for a
 predicate that may hold nothing (the null test written exactly so, the right operand in parentheses;
 `0` and `nullptr` are the same null pointer). `B` is `cerastes_owns_block(p)`, then at most one
 instance of a predicate over a link, `Q(p->m)` (the predicate itself, or one whose body does not lead
 back to it), then comparisons of a getter's value over that link with integer constants
-(`nodes_count(n->next) < INT_MAX`, <<getters>>), all joined by `&&`. It is defined in a file that `cerastes verify` verifies,
+(`nodes_count(n->next) < INT_MAX`, <<getters>>) and of a callback with `NULL` or a function's name (`p->cb != NULL`,
+xref:memory.adoc#predicates[a structure that holds a callback]), all joined by `&&`. It is defined in a file that `cerastes verify` verifies,
 and is not a member, a template, a lambda, variadic, `constexpr` or `consteval`. Any other predicate
 that is named is `cerastes-predicate`, at the predicate, and the message says which rule it breaks
 (a predicate over values, such as `in_range` above, is one: <<predicates-not-yet>>).
@@ -1231,8 +1232,8 @@ Each of these is rejected, at the predicate or where the form is written, with a
 it is planned:
 
 * a predicate whose body is more than `cerastes_owns_block(p)`, the null test `p == NULL || (...)`, one
-  instance of a predicate over a link (xref:memory.adoc#predicates[a list]) and comparisons of a
-  getter's value over that link with constants (xref:error-messages.adoc#_fold[`fold`]): a value
+  instance of a predicate over a link (xref:memory.adoc#predicates[a list]), comparisons of a
+  getter's value over that link with constants (xref:error-messages.adoc#_fold[`fold`]) and of a callback with `NULL` or a function: a value
   parameter or a second parameter (M8); any other condition or value, a second instance, a read of
   memory, or `owns`, `reads`, `live` and ranges (later);
 * in a loop: an instance in the invariant of a `do ... while`, a getter's call in an invariant that is
