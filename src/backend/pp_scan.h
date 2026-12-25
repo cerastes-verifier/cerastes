@@ -39,10 +39,27 @@ struct PpDefined
     bool refused {false};
     bool balanced {true};                 // every parenthesis of the list is closed in it, and opened in it
     std::vector<std::string> in_argument; // the names that stand inside a parenthesis that can be a call's
+    bool in_call {false};                 // the text ends inside a parenthesis that can be a call's
 };
 
 // The `defined`s of `text` from `from` to the end of its line (a comment over lines does not end it)
 PpDefined pp_defined_uses(const std::string& text, size_t from, bool cplusplus);
+
+// A name followed by `(`, one number of ASCII letters and digits and `)` (decision 0011 item 4 (f))
+struct PpNumbered
+{
+    std::string name;
+    std::string number; // as written
+};
+
+// A use `M(n)` of a macro's replacement list (decision 0011 item 4): `M`, the number as written, and the number's place
+struct PpNumberUse
+{
+    std::string name;
+    std::string number;
+    unsigned long line;
+    unsigned long col;
+};
 
 // An `#if` or `#elif` line of a text (decision 0011 item 4, question 683), a skipped group included
 struct PpCondition
@@ -54,7 +71,7 @@ struct PpCondition
     // `numbered`, every other one in `bare`; the operand of a `defined` that only `defined` and its operands stand before on the
     // line is in neither (it is not expanded)
     std::vector<std::string> bare;
-    std::vector<std::string> numbered;
+    std::vector<PpNumbered> numbered;
     // for a computed include: the whole operand is one identifier (decision 0011 item 4 (g))
     bool one_name {false};
     PpDefined defined; // of a condition's line (decision 0011 item 4 (h))
@@ -84,6 +101,12 @@ struct PpHazards
     // every `u`, `U` or `u8` character constant, every integer constant above 2^64 - 1 and every one above 2^63 - 1 that is
     // decimal without a `u`, or has another suffix than `u` and `l` (name: the token);
     std::vector<PpIdentifier> constants;
+    // of a macro's replacement list (`macro_params` given), every use `M(n)`, `n` one number, that every expansion of the list
+    // reads as that use: `M` is no parameter of the list, no `##` stands before `M` or after the `)`, and every parenthesis open
+    // around the use groups (none was opened right after a name or a `)`, the test of (h)).  (d) judges such a number of a system
+    // list by what `M` is, and (f) accepts a paste only where every occurrence of its macro's name is such a use.  A use that not
+    // every reading of the text sees is left out;
+    std::vector<PpNumberUse> number_calls;
     // the `#if` and `#elif` lines, sorted by line, one entry for each;
     std::vector<PpCondition> conditions;
     // the `#include`, `#include_next`, `#import` and `#embed` lines whose first token is neither `<` nor a `"` literal (a computed
@@ -96,7 +119,7 @@ struct PpHazards
     // included), at the right operand: the program's arguments decide what such a paste forms (`__CONCAT`).
     std::vector<PpIdentifier> parameter_pastes;
     // every name that a `#define` gives a macro or one of its parameters and that holds a character outside ASCII (decision 0011
-    // item 4 (i));
+    // item 4 (i)), at its place; `name` is the macro's name as written;
     std::vector<PpIdentifier> non_ascii_names;
     // every string literal, at its quote or prefix (name: `R"` for a raw string's prefix before a quote, else `"`; decision 0011
     // item 4 (j)).
@@ -142,6 +165,34 @@ struct PpRawScan
 };
 
 PpRawScan pp_raw_scan(const std::string& text);
+
+// The raw reading of a system file (decision 0011 item 4, question 1714, Audit F2's B1), beside `pp_identifiers`, which reads a
+// file exactly only where a null character and `__has_include` are refused elsewhere, as they are in a verified file only.  A
+// superset on purpose: over the text with line splices joined, at any position, comments and literals not skipped, every `#` or
+// `%:` followed by blanks, null characters or `/*...*/` comments and then `if`, `elif` or `define`.
+struct PpRawLines
+{
+    // of each `if` and `elif`: `line`, `names`, `constants`, `bare` and `numbered`, from the rest of the line, extended past the
+    // `*/` of every `/*` that stands on it; every run of identifier characters is a name (no `defined` operand is left out),
+    // every number and every `u`, `U` or `u8` before a `'` is judged for `constants`
+    std::vector<PpCondition> conditions;
+    // the line of each of these conditions whose text holds a raw string's prefix (`R`, `LR`, `uR`, `UR`, `u8R`) directly
+    // before a `"`: in C++ a raw string carries the condition over the line's end, which this reading does not follow
+    std::vector<unsigned long> raw_strings;
+    // of each `define`: the macro's name, where it or a parameter of it holds a character outside ASCII or a universal
+    // character name (item 4 (i)), at that place
+    std::vector<PpIdentifier> non_ascii_names;
+};
+
+PpRawLines pp_raw_lines(const std::string& text);
+
+// Whether the `#if` or `#elif` lines of `text` may write a constant of `PpHazards::constants` or name a macro of `names`
+// (decision 0011 item 4, question 1714), or a `#define` of it may give a name of `PpHazards::non_ascii_names` (1715): a test over the bytes, line splices joined, comments and literals included, that may say
+// yes where the reader finds nothing and never says no where it or `pp_raw_lines` finds one, so that a system file it says no
+// for needs neither reading.  Yes for: a null character; a raw string's prefix before a `"`; a run of identifier characters that is in `names` or holds a byte from 0x80; `u`, `U` or `u8` before a `'`; a `\u`,
+// `\U` or `\N{` (a universal character name can spell a name); and 18 or more characters of a number (the shortest such constant is
+// `0x8000000000000000`), digit separators not counted.
+bool pp_may_hold_constant(const std::string& text, const std::set<std::string, std::less<>>& names);
 
 // Decision 0074 item 18, "The rule for them" (M4.6 session 11): a place that the front end, GCC 16 and Clang 21 do not all read
 // alike, or where that is not known.  `--std=c23` and `--std=c++20`; GNU C modes, trigraphs and the older standards are outside it.
@@ -204,6 +255,21 @@ std::vector<PpAmbiguity> pp_macro_ambiguities(const std::string& text, bool cplu
 bool pp_plain_string(const std::string& list);
 bool pp_one_identifier(const std::string& list);
 bool pp_parenthesized(const std::string& list);
+
+// Decision 0011 item 4 (f), the other shape of a system constant: an object-like macro whose list is one use of a known constant
+// macro (Apple's `UINTMAX_MAX`, `UINTMAX_C(18446744073709551615)`).  Where the three below all hold, the name leaves exactly one
+// integer constant on the line, `nS`, in parentheses or not, which (d) accepts; nothing after it can become an argument and no
+// name is formed.
+// Whether a replacement list is exactly `M(n)`: an identifier of ASCII characters, `(`, one integer constant without a suffix,
+// and `)` as the last character; gives `M` and `n`.
+bool pp_number_call(const std::string& list, std::string& name, std::string& number);
+// Whether a function-like macro is a constant macro: its definition, the IL's text after `define`, has exactly one named
+// parameter `p` and is not variadic, and its replacement list is exactly `p ## S` or `(p ## S)` with `S` an integer suffix of the
+// letters `u` and `l`; gives `S`.
+bool pp_suffix_paste(const std::string& definition, const std::string& list, std::string& suffix);
+// Whether `number`, an integer constant without a suffix, followed by the integer suffix `suffix` is a constant that (d) does not
+// refuse; false for any other texts.
+bool pp_constant_passes(const std::string& number, const std::string& suffix);
 
 // Decision 0011 item 4 (j): whether a condition that reaches a macro's list with these string literals (`PpHazards::strings`) is
 // refused: a list of the program holding any, a system one (a system file's or the front end's) holding a raw string's prefix

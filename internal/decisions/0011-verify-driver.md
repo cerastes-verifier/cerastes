@@ -319,7 +319,53 @@ Decision 0002 fixed the integration: EDG's front end compiled into our binary, w
      N1), on an `#if` or `#elif` line and in every replacement list of a macro of a verified file or the command line, reached from a
      condition or not: a macro's name can be formed there (`UINT64_C(A_)` is `A_UL`) and a system header's condition can read a macro of
      the program (`_POSIX_C_SOURCE`; Audit B's H1 and H2, both verified) (`#if u'a' - 98 > 0` is false here and true there); reported at
-     the macro's `#define`, a system macro's constant at the condition that reaches it;
+     the macro's `#define`, a system macro's constant at the condition that reaches it. **A system file's own `#if` and `#elif` lines are read
+     too** (question 1714, the owner's (a), 2026-12-25; Audit F's F4, older than the session): the constants of (c) and (d) written
+     on such a line, and those of the lists that the line reaches (a system list's number by the rule of question 1708 below),
+     refuse the program, reported at the `#include` of the verified file through which the header comes in (with no position where
+     there is none). Before, only the lines of verified files were read: a system header's `#if -1 < 9223372036854775808` chose
+     one `#define` for the front end and the other for gcc and clang, and cerastes verified `#if SYS` in the program against the
+     wrong one (tried with a fixture header). A number written on a system file's own line gets no allowance, as on a program's own
+     line (`#if UL_C(18446744073709551615) > 0` there is refused; the allowance of question 1708 is for a list's number). The
+     lines of groups that the front end skips are read too, as in a verified file (a line under an `#ifdef` that is not taken
+     refuses the program: fail closed). **How a system file is read** (Audit F2's B1, before the commit): the reader of verified files is
+     exact only because a verified file's null characters and `__has_include` are refused elsewhere; in a system file nothing
+     refuses them, and a line behind a null character, or behind a `__has_include` whose header name holds `//`, `/*` or a
+     quote, was not seen. So a system file is read a second time, raw, as a superset: over the spliced text, at any position,
+     comments and literals not skipped, every `#` or `%:` followed by blanks, null characters or comments and then `if` or
+     `elif` starts a condition whose text runs to the end of the line, through the `*/` of every `/*` that stands on it (Audit
+     F3: the first form followed only the first, and a comment opened inside a false one, `<sys/*types.h>) */* c`, hid the next
+     line); every
+     number there, every `u`, `U` or `u8` before a `'`, and every run of identifier characters counts as a constant or a name
+     of the line. The same raw reading finds a `define` for (i). Two texts refuse the program outright, because no cheap reading of them is
+     certain (Audit F3): a system file that holds a null character anywhere (gcc joins lines over `\<NUL>` and the front end
+     and clang do not; no installed header holds one), and, in C++, a system file's condition text that holds a raw string's
+     prefix (`R`, `LR`, `uR`, `UR`, `u8R`) directly before a `"` (a raw string carries the condition over the line's end for
+     all three, and a splice inside it is undone). **A number in a list that such a line reaches is exempt
+     (question 1708) only where every paste that the line reaches is a checked `n ## S`** (Audit F2's B2; `line_pastes_checked`:
+     the condition of question 1713 for every name on the line, and a pasting macro named on the line itself must be a known
+     constant macro for the number after it): the system line gets no other check of its pastes, so without this a paste on it
+     could take a use apart as in question 1710. A system line that names a macro of the program which stands for an accepted
+     constant keeps the exemption (`#define CFG UINTMAX_MAX` before the header, `#if CFG` in it). The raw reading refuses more
+     than these words where that is cheaper than exactness: a number is judged at
+     any digit that does not follow an identifier character, and the words of a comment on such a line count as names (a comment
+     that names a pasting macro withdraws that line's exemption). **What this does not
+     close:** the other texts of this item on a system file's own line, a paste above all. A constant that a paste forms there
+     (`#if -1 < TEN8(922337203685477580)` in a system header), or the name of a macro that holds one, still chooses one branch
+     for the front end and the other for the compilers; so does text that the three split differently, which 0074 item 18
+     asks of verified files only (a lone carriage return before a `#define`, `#ifdef T\N{...}` and `#ifdef T×`, `#elifdef` in
+     a skipped group: each read otherwise by at least one compiler, Audit F2's S2); and, in C, a wide character constant of more than one
+     character on such a line or in a system list that it reaches (`#if L'ab' == 97`: the front end takes the first character,
+     gcc the last, clang refuses it; the front end's own error for it is dropped in a system file; found by Audit F3's last
+     re-read, older than the session; a closed change exists and is not built: count `L` before a `'` with more than one
+     character as a constant of (c) there, not every `L'`, since glibc's `bits/wchar.h` has `#elif L'\0' - 1 > 0`). The rule of (f) cannot be asked whole of
+     system files' lines: glibc's own headers form names by paste in their conditions (`#define __GLIBC_USE(F)
+     __GLIBC_USE_ ## F`, used on dozens of `#if` lines), so every program that includes one would be refused. A narrower rule is possible
+     and not built (question 1716, with the owner: on a system file's own line only a checked `n ## S` and a paste `T ## p` of a
+     written identifier onto the left of a parameter, every macro whose name starts with `T` then counting as reached and no
+     number exempt; glibc's 185 `__GLIBC_USE` lines pass it; Apple's headers are not known). Until then system headers
+     are trusted to write such lines alike for the three; the lasting answer is to compare what the front end evaluated with the
+     compilers' reading (M8);
      (e) `#pragma push_macro` and `#pragma pop_macro` whose argument is not one plain string literal in parentheses;
      (e2) every `#pragma weak` and every `#pragma redefine_extname` (question 832, M4.7 session 7), at the end of the run where nothing else was reported. Both change which function a name stands for at link time, and the front end does not see all of it: it does not expand a macro in them and the compilers do, it marks nothing for a name that is declared later or is a C++ mangled name, and it gives a name to a
      function with internal linkage without a word (`#pragma weak pub = count`; wrong `check`s verified: record 0076 item 8). Read by cerastes's recorder on the front end's pragma handler, which runs in every position, inside bodies too;
@@ -330,7 +376,63 @@ Decision 0002 fixed the integration: EDG's front end compiled into our binary, w
      onto the LEFT of a parameter (`u ## c`); an object-like system macro whose replacement list stands in parentheses (`SIZE_MAX`,
      `UINT64_MAX`: nothing after it can become an argument), both only when they reach system macros alone and none that pastes two
      parameters; and the operand of a `defined` when only `defined`s and their
-     operands precede it on the line. The constants of (c) and (d), a gcc assertion (0074 item 18 (6)) and a macro's name can be
+     operands precede it on the line. **Widened by the CI side session (2026-12-25, question 1703, the owner's (a); narrowed to the form below with
+     `counsel`, question 1706; the chain by question 1707, the owner's (a)):** the second form also takes an object-like system
+     macro whose whole replacement list is one use of a *known constant macro*: a name, `(`, one plain number `n` and `)`, nothing before or after (Apple's `<stdint.h>`:
+     `#define UINTMAX_MAX UINTMAX_C(18446744073709551615)` and `INTMAX_MAX`; `#if UINTMAX_MAX > 0` was refused on macOS and accepted
+     with glibc, whose list is the same text in parentheses). The name must be a system macro M of which every definition (1) is
+     function-like with exactly one named parameter `p` and is not variadic; (2) has a replacement list that is exactly `p ## S` or
+     `(p ## S)`, where S is an integer suffix of the language made of `u` or `U` and `l`, `L`, `ll` or `LL` in either order (`UL`,
+     `ull`, `LLU`; not `lL`, not `LLL`); and (3) gives, for this `n`, which must be an integer literal without a suffix of its
+     own, a constant `nS` that (d)'s own test passes (`integer_kind`: for a decimal, not above 2^64 - 1 and not from 2^63 on
+     without a `u`; a hexadecimal `0x8000000000000000L` passes, as it does when a program writes it). Why: the name then leaves exactly one integer
+     constant on the line, `nS`, in parentheses or not, and it is a constant that (d) accepts when a program writes it; nothing
+     after it can become an argument, and no name is formed. **And a chain** (1707): an object-like system macro whose whole
+     replacement list is one name, that of an object-like system macro which this form accepts (Apple's published Libc: `#define
+     PTRDIFF_MAX INTMAX_MAX`, `#define PTRDIFF_MIN INTMAX_MIN`), leaves on the line what that macro leaves; a chain that comes
+     back to a name it has passed is not accepted. Every definition of the object-like macro must have one of the three shapes (in
+     parentheses as a whole, one use of a known constant macro, one such name), and it must reach system macros alone, none of
+     which pastes two parameters, as before. Not this form, and refused as before: a list with anything else (a sign, a cast, two uses, an argument that is not
+     one plain number); a constant macro of another shape (two parameters, a paste onto the left of its parameter, anything after
+     the suffix, a list that uses another macro, no paste at all with a paste reached elsewhere); a name of the program or of the
+     command line; a chain that ends in none of the accepted shapes while a paste is reached, or that closes on itself. A macro of the program
+     that a system file's own condition expands is read by the same function over the names of its list, so `#define P
+     UINTMAX_MAX` is accepted on that route on macOS as it is with glibc; what the sentence below says of that route's
+     `NAME(number)` form is unchanged (a `UINTMAX_C(5)` written in the program's own macro is still refused there). **The number
+     in a system list and (d)** (question 1708, the owner's (a), 2026-12-25; found by `counsel`'s read of this amendment; older
+     than it): in a system file's list, a constant of (d) that starts with a digit and is not above 2^64 - 1 is left uncounted only
+     where it is the number `n` of a use `M(n)` of a known constant macro for it, conditions (1) to (3), **and the use is one that
+     every expansion of the list reads as that use**: the name M is not a parameter of the list's own macro, it is not an operand
+     of a `##`, and every parenthesis open around the use in the list groups (none was opened right after a name or a `)`, the
+     test of (h)), so the use is no argument of another macro (glibc's `(__UINT64_C(18446744073709551615))`, Apple's
+     `UINTMAX_C(18446744073709551615)`); anywhere else the constant is counted and reported at the condition that reaches the
+     macro. The three conditions on the use were added before the commit, when the tests agent took a use apart: with `#define
+     LEFT(a) Q_ ## a` and `#define Q_UL_C(x) x`, the list `(-1 < LEFT(UL_C(9223372036854775808)))` pastes `Q_` onto the name of
+     the constant macro before it is expanded, the number arrives without its suffix, and cerastes verified the true branch where
+     gcc 16 and clang 21 build the false one (on the binary before the fix and on the first form of the fix alike). A use that
+     stands in the argument of a macro that only passes it on (`W(UL_C(n))` with `#define W(x) x`) is counted too: fail closed.
+     **And every list that the condition reaches has balanced parentheses** (what (h) asks for a `defined`; found by the code
+     agent while it built the three conditions): with `#define LP LEFT(` and `#define RP )` the list `(-1 < LP
+     UL_C(9223372036854775808) RP)` has no call's parenthesis in its own text, and the use is still taken apart; where a reached
+     list is unbalanced no number of the condition is exempt. Before, every such constant of a system list was skipped, on the assumption that the
+     list hands it to a macro that pastes a suffix on, and nothing checked the assumption: a system header's `#define BIG
+     9223372036854775808` reached a program's `#if -1 < BIG` unseen. Tried before the fix (a fixture system header; the bare
+     number, the number in parentheses, and `(SL_C(18446744073709551615))` with `#define SL_C(c) c ## L`): for each, cerastes
+     verified the function of the true branch in both modes, and gcc 15 and 16 and clang 21 built the program of the false branch
+     (`internal/pending/ci/s1/probe-1708.md`). The program's own line gets no allowance (`#if UINT64_C(18446744073709551615) > 0` is refused by (d), tried in this session). **Narrowed by Audit F
+     before the commit (question 1713, 2026-12-25; the two older forms were unsound before, the chain as first built made it
+     worse):** the forms accepted "whatever a system macro does inside", and a paste inside can form what no rule reads: a number
+     (`#define TEN8(p) p ## 8` with the list `(TEN8(922337203685477580))`, or `TEN8(922337203685477580)` on the program's own
+     line), the name of a macro that holds the number or a `defined` (`#define LEFT(a) Q_ ## a` with `(LEFT(X))`), or the name of
+     a list that opens a call around a constant's use. For each, cerastes verified the true branch of `#if -1 < ...` and gcc 16
+     and clang 21 build the false one (`internal/pending/ci/s1/audit-f-report.md`). So **a condition reaches a paste only as a
+     checked `n ## S`:** in all three shapes of the second form, every macro that the object-like macro reaches and whose list
+     holds a paste must have the shape of a known constant macro (conditions (1) and (2)), and every occurrence of such a macro's
+     name in a list that is reached must be a use `M(n)` for which condition (3) holds; in the first form the name on the line
+     must itself be a known constant macro for the number written there, and must reach no other macro that pastes. Then no
+     paste forms a name, every number that a paste forms is one that (d) has passed, and what a line reaches by the names
+     written is all that it reaches. Refused by it, fail closed: a use that another macro passes on (`W(M(n))`), and a constant
+     macro that only wraps another (`#define UINT64_C(c) __UINT64_C(c)`, GCC's freestanding `<stdint.h>`). The constants of (c) and (d), a gcc assertion (0074 item 18 (6)) and a macro's name can be
      formed by any other (`#if CAT(u, 'a') - 98 > 0`). A macro of the program that a system file's own condition expands (the
      invocation records say which) must pass the same rules, (a), (c), (d), (f) without its `NAME(number)` form, and the assertion
      names, and is refused at its `#define` otherwise;
@@ -347,7 +449,18 @@ Decision 0002 fixed the integration: EDG's front end compiled into our binary, w
      literal, `]` or `}`, a `defined` that neither a name nor `(name)` follows, and in C the words of `<iso646.h>` before a parenthesis;
      (i) a macro (or a macro's parameter) of a verified file whose name holds a character outside ASCII: for the front end `defined(HASé)` is
      false where `HASé` is defined (`#ifdef` is right), and its macro list spells the name `HAS\u00e9`, so that the lookups of (c) to (h)
-     miss it (Audit D's B2, verified). Other names, `#define N größe` included, stay accepted;
+     miss it (Audit D's B2, verified). Other names, `#define N größe` included, stay accepted. **A system file's macro of such a
+     name refuses the program too** (question 1715, the CI side session, 2026-12-25; unsound before, older than the session; found
+     by the tests agent after Audit F): the lookups of (c) to (h) and of the reach miss a system macro as they miss a program's, so
+     a system header's `#define T_é(v) v ## 8` or `#define T_ó 9223372036854775808` reached a program's `#if` unseen whatever (d)
+     and (f) ask (cerastes verified the true branch, gcc 16 and clang 21 build the false one; written as UTF-8 or as `\u00e9`).
+     Refused at the `#include` that brings the header in, used or not, also where the name is written with `\N{...}` or `\u{...}`
+     (pinned by unit rows only). No header of glibc, libc++, GCC or clang 21 defines such a macro (8,480 files, 108,674
+     `#define` lines). **Not closed, stated** (found by the code agent; unsound in principle, no header known): a USE of such a
+     spelling that is no definition, on a system header's own line: `#ifdef T3\N{LATIN SMALL LETTER E WITH ACUTE}` with
+     `#define T3 1` is one undefined name for the front end and clang 21 and the name `T3` for gcc 16, which takes the other
+     branch; a program that uses what the line selects verifies. It belongs with the other texts of a system file's own lines
+     that are not read (above, question 1714): M8;
      (j) a string literal in a condition: on the line, in a list of the program that it reaches, or in a program macro that a system condition
      expands (it can only stand there for a macro to drop it), and a raw string in a system macro's list: a quote read two ways
      would hide a `defined` from (h) (`#if SECOND(R"(")", E(defined FOO))`, Audit D's B1, verified). As in (f), the operand of a

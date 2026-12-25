@@ -1435,16 +1435,23 @@ the C23 and pass:[C++]20 modes. They are rejected with the same `cerastes-ambigu
 * `+__LINE__+` in your own files: in a macro call over several lines the three count differently. The one in the system's
   `assert` does no harm and is accepted;
 * a character constant with the prefix `u`, `U` or `u8`, and an integer constant above 2^64^ - 1, or from 2^63^ on when it is
-  decimal without a `u` suffix or has a suffix such as `z` or `wb`, in an `#if` or `#elif` condition or in the definition of a macro of yours, used or not;
+  decimal without a `u` suffix or has a suffix such as `z` or `wb`, in an `#if` or `#elif` condition or in the definition of a macro of yours, used or not.
+  Such a number in a system header's macro is rejected at the condition of yours that uses the macro, unless the header gives the number
+  straight to its own constant macro, which adds the suffix (`UINT64_MAX`, `UINTMAX_MAX`). One written on a system header's own
+  `#if` or `#elif` line is rejected at your `#include` of that header, whether you use what the line decides or not;
 * in a condition, tokens pasted together (`+##+`), whether by a macro of yours or by a system macro, and the names of GCC's
-  assertions (`cpu`, `machine`, `system`). Accepted are a system macro with one plain number, `+UINT64_C(5)+`, a system constant such as
-  `UINT64_MAX` or `SIZE_MAX`, and any name after `defined`;
+  assertions (`cpu`, `machine`, `system`). Accepted are a system header's constant macro with one plain number, `+UINT64_C(5)+`
+  (one that does nothing but add an integer suffix to its argument), a system constant such as
+  `UINT64_MAX`, `UINTMAX_MAX`, `PTRDIFF_MAX` or `SIZE_MAX`, and any name after `defined`. A macro of yours that stands for such a
+  constant (`#define LIMIT UINT64_MAX`, then `#if LIMIT > 0`) is rejected where the constant's own definition pastes: write the
+  constant itself in the condition;
 * `defined` inside the argument of a macro (`+#if CHECK(defined(NAME))+`). Outside a macro's parentheses it is accepted as usual, also in
   a macro that stands for a whole condition;
 * a string literal in a condition. A macro that stands for a string, such as `LOG_FILE`, can be tested with `defined` when the
   `defined` tests come first: write `#if !defined(LOG_FILE) && LEVEL > 0`, not `#if LEVEL > 0 && !defined(LOG_FILE)`;
 * a macro whose own name (or a parameter's) holds a character outside ASCII: for
-  cerastes's front end `defined(GRÖSSE)` is false even where `GRÖSSE` is a macro. Other names may hold such letters;
+  cerastes's front end `defined(GRÖSSE)` is false even where `GRÖSSE` is a macro. Other names may hold such letters. A system
+  header that defines a macro of such a name is rejected at your `#include`;
 * `#pragma push_macro` and `#pragma pop_macro` with anything but one plain string in the parentheses;
 * `#include NAME` unless `NAME` is a macro for exactly one name in quotes.
 

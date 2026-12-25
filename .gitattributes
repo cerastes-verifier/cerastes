@@ -13,3 +13,6 @@ tests/scalar/source_crlf_line_ends.c -text
 tests/scalar/negative/source_lone_carriage_return.c -text
 tests/scalar/negative/source_null_before_embed.c -text
 tests/scalar/negative/source_null_in_comment.c -text
+# Two system fixture headers hold a null character before a directive (record 0011 item 4).
+scripts/testdata/system_fixture/include/sysfix_raw_null_condition.h -text
+scripts/testdata/system_fixture/include/sysfix_raw_null_define.h -text
