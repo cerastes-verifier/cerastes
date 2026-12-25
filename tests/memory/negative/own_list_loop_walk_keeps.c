@@ -1,8 +1,8 @@
 // expect: error leak @ L26
 // mode: c23, c++20
-// twin: tests/memory/own_list_loop_dispose.c
-// Pins: 0071 'Listed limits' (a magic wand: S14, needs segments): a loop that walks a list and keeps it: `last = n->value; n = n->next;` opens each node and moves on; the opened node's cells and token are held at the back edge and no instance covers them: `leak` at the body's closing brace
-// Pre-registered from record 0071 'Listed limits' and item 12, before any run; one error: `leak` at the body's closing brace (the fail-closed outcome of a walk that keeps its list)
+// twin: tests/memory/own_walk_last.c
+// Pins: 0077 item 6, K1's row: a kept walk whose list nobody takes (no `ensures`): after the walk the list is given back and the function ends still holding it: `leak` at the loop's closing brace, once
+// Pre-registered from record 0071 item 12 (the line and category) and 0077 item 6 (the row), before any run on a build with kept walks; one error: `leak` at the body's closing brace
 #include <cerastes.h>
 #include <stdlib.h>
 

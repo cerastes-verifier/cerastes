@@ -2565,11 +2565,11 @@ anywhere in the translation unit and outside `<cerastes.h>` itself, of one of th
 `cerastes-annotation_macro_changed`, reported at the directive:
 
 * `cerastes`, an attribute name (`requires`, `ensures`, `invariant`, `decreases`, `check`, `fold`, `unfold`,
-  `predicate`, `pure`, `ghost`, `owning`, `uninit`, `must_init`, `ref_to_uninit`, `not_invalidating`) and a
+  `predicate`, `pure`, `ghost`, `keeps`, `owning`, `uninit`, `must_init`, `ref_to_uninit`, `not_invalidating`) and a
   specification-function name (`old`, `owns`, `reads`, `live`, `forall`, `owns_range`, `reads_range`,
   `owns_block`) or its C spelling (`cerastes_owns`, `cerastes_reads`, `cerastes_live`, `cerastes_old`,
   `cerastes_owns_block`, `cerastes_owns_range`, `cerastes_reads_range`, `cerastes_forall`, `cerastes_unfolding`,
-  `cerastes_old_value`), and the names of ghost sequences (`cerastes_seq` and its operations, <<sequences>>):
+  `cerastes_old_value`, `cerastes_whole`), and the names of ghost sequences (`cerastes_seq` and its operations, <<sequences>>):
   `+#define ensures requires+` would turn every postcondition into a precondition;
 * `+CERASTES_H+` and every `+CERASTES_*+` macro, which are the header's own;
 * every predefined macro of the front end, among them `+__cplusplus+`,

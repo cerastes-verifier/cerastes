@@ -419,13 +419,13 @@ void define_list_part_c_cases()
        "a walk that reads the node and moves on: the node it opened stays open at the back edge",
        [=](Kit& k)
        {
-           k.fail_only("leak", loop_program_c(k, 7), 2U, 0U);
+           k.fail_only("leak", loop_program_c(k, 7), 33U, 32U);
        });
     lc("listpc_walk_with_two_nodes_open",
        "a walk that opens the node and the one after it: two nodes are open at the back edge",
        [=](Kit& k)
        {
-           k.fail_only("leak", loop_program_c(k, 8), 2U, 0U);
+           k.fail_only("leak", loop_program_c(k, 8), 46U, 45U);
        });
     lc("listpc_never_opens", "a loop over a list whose body leaves n: the measure does not get shorter",
        [=](Kit& k)

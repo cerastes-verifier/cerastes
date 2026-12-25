@@ -1,0 +1,205 @@
+42	not.wellformed	internal	a1_last.c	13	5	internal check: well-formedness of the contract of `nodes_last`
+43	not.wellformed	internal	a1_last.c	14	5	internal check: well-formedness of the contract of `nodes_last`
+44	not.wellformed	internal	a1_last.c	13	5	internal check: well-formedness of the contract of `nodes_last`
+44	postcondition.violated	internal	a1_last.c	13	5	internal check: Silicon's own check of the postcondition of `nodes_last`
+45	not.wellformed	internal	a1_last.c	15	5	internal check: well-formedness of the contract of `nodes_last`
+45	postcondition.violated	internal	a1_last.c	15	5	internal check: Silicon's own check of the postcondition of `nodes_last`
+62	assert.failed	internal	a1_last.c	18	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand
+63	assert.failed	permission	a1_last.c	18	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand
+64	assert.failed	permission	a1_last.c	18	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand
+65	assert.failed	internal	a1_last.c	18	32	the liveness cell of a block is at slot -2
+66	assert.failed	internal	a1_last.c	18	32	the lengths of a block
+67	assert.failed	permission	a1_last.c	18	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand
+68	assert.failed	uninitialized	a1_last.c	18	32	this loop's invariant needs the list `n` owns when the loop begins, while `n->next` has no value
+69	assert.failed	internal	a1_last.c	18	32	the range of the value under its flag
+70	assert.failed	permission	a1_last.c	18	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand
+71	assert.failed	uninitialized	a1_last.c	18	32	this loop's invariant needs the list `n` owns when the loop begins, while `n->value` has no value
+72	assert.failed	internal	a1_last.c	18	32	the range of the value under its flag
+74	fold.failed	internal	a1_last.c	18	32	internal check: Viper's own fold of the empty list that ends the list `n` owns
+77	assert.failed	internal	a1_last.c	18	32	this loop begins without owning the whole allocation `n->next` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand
+78	assert.failed	permission	a1_last.c	18	32	this loop begins without owning the whole allocation `n->next` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand
+79	assert.failed	permission	a1_last.c	18	32	this loop begins without owning the whole allocation `n->next` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand
+80	assert.failed	internal	a1_last.c	18	32	the liveness cell of a block is at slot -2
+81	assert.failed	internal	a1_last.c	18	32	the lengths of a block
+82	assert.failed	permission	a1_last.c	18	32	this loop begins without owning the whole allocation `n->next` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand
+83	assert.failed	uninitialized	a1_last.c	18	32	this loop's invariant needs the list `n` owns when the loop begins, while `n->next->next` has no value
+84	assert.failed	internal	a1_last.c	18	32	the range of the value under its flag
+85	assert.failed	permission	a1_last.c	18	32	this loop begins without owning the whole allocation `n->next` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand
+86	assert.failed	uninitialized	a1_last.c	18	32	this loop's invariant needs the list `n` owns when the loop begins, while `n->next->value` has no value
+87	assert.failed	internal	a1_last.c	18	32	the range of the value under its flag
+89	fold.failed	internal	a1_last.c	18	32	internal check: Viper's own fold of the empty list that ends the list `n->next` owns
+91	assert.failed	permission	a1_last.c	18	32	this loop begins without holding the list `n->next->next` owns: cerastes folds 2 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+92	assert.failed	permission	a1_last.c	18	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `n->next->next` owns points to
+93	fold.failed	internal	a1_last.c	18	32	internal check: Viper's own fold of the list `n->next` owns
+95	assert.failed	permission	a1_last.c	18	32	this loop begins without holding the list `n->next` owns
+96	assert.failed	permission	a1_last.c	18	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `n->next` owns points to
+97	fold.failed	internal	a1_last.c	18	32	internal check: Viper's own fold of the list `n` owns
+99	assert.failed	permission	a1_last.c	18	32	this loop's invariant needs the list `n` owns, which the function does not hold when the loop begins
+100	assert.failed	permission	a1_last.c	18	32	this loop's invariant needs the list `n` owns, but this function does not hold the whole liveness cell of its allocation when the loop begins
+103	package.failed	internal	a1_last.c	18	32	internal check: the kept part of this loop's walk
+105	invariant.not.established	internal	a1_last.c	19	3	internal check: automatic range invariant of `last`
+105	invariant.not.preserved	internal	a1_last.c	19	3	internal check: automatic range invariant of `last`
+106	invariant.not.established	internal	a1_last.c	19	3	internal check: the loop keeps `n` well-formed
+106	invariant.not.preserved	internal	a1_last.c	19	3	internal check: the loop keeps `n` well-formed
+107	invariant.not.established	internal	a1_last.c	18	32	internal check: the unit of `the list `n` owns` in this loop invariant
+107	invariant.not.preserved	internal	a1_last.c	18	32	internal check: the unit of `the list `n` owns` in this loop invariant
+108	invariant.not.established	internal	a1_last.c	18	32	internal check: the kept part of this loop's walk
+108	invariant.not.preserved	internal	a1_last.c	18	32	internal check: the kept part of this loop's walk
+109	termination.failed	termination	a1_last.c	19	3	the list `n` owns may not get shorter in this loop
+109	predicateinstance.no.access	termination	a1_last.c	19	3	at a recursive call the list or tree this measure counts is open, or is not the one passed on, so the call cannot be shown to descend
+112	assert.failed	lifetime	a1_last.c	19	10	uses `n` after the object it points to may have ended
+117	unfold.failed	internal	a1_last.c	20	5	internal check: Viper's own unfold of the list `n` owns
+119	assert.failed	null-dereference	a1_last.c	20	13	dereferences `n`, which may be null
+120	assert.failed	permission	a1_last.c	20	13	reads `n->value` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+121	assert.failed	uninitialized	a1_last.c	20	13	`n->value` may be read here before it is given a value
+124	unfold.failed	internal	a1_last.c	21	5	internal check: Viper's own unfold of the list `n` owns
+126	assert.failed	null-dereference	a1_last.c	21	10	dereferences `n`, which may be null
+127	assert.failed	permission	a1_last.c	21	10	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+128	assert.failed	uninitialized	a1_last.c	21	10	`n->next` may be read here before it is given a value
+130	assert.failed	lifetime	a1_last.c	21	10	uses `n->next` after the object it points to may have ended
+133	assert.failed	internal	a1_last.c	22	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand	a1_last.c:18:this is the loop invariant
+134	assert.failed	permission	a1_last.c	22	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand	a1_last.c:18:this is the loop invariant
+135	assert.failed	permission	a1_last.c	22	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand	a1_last.c:18:this is the loop invariant
+136	assert.failed	internal	a1_last.c	22	3	the liveness cell of a block is at slot -2	a1_last.c:18:this is the loop invariant
+137	assert.failed	internal	a1_last.c	22	3	the lengths of a block	a1_last.c:18:this is the loop invariant
+138	assert.failed	permission	a1_last.c	22	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand	a1_last.c:18:this is the loop invariant
+139	assert.failed	uninitialized	a1_last.c	22	3	this loop's invariant needs the list `n` owns when an iteration ends, while `n->next` has no value	a1_last.c:18:this is the loop invariant
+140	assert.failed	internal	a1_last.c	22	3	the range of the value under its flag	a1_last.c:18:this is the loop invariant
+141	assert.failed	permission	a1_last.c	22	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand	a1_last.c:18:this is the loop invariant
+142	assert.failed	uninitialized	a1_last.c	22	3	this loop's invariant needs the list `n` owns when an iteration ends, while `n->value` has no value	a1_last.c:18:this is the loop invariant
+143	assert.failed	internal	a1_last.c	22	3	the range of the value under its flag	a1_last.c:18:this is the loop invariant
+145	fold.failed	internal	a1_last.c	22	3	internal check: Viper's own fold of the empty list that ends the list `n` owns
+148	assert.failed	internal	a1_last.c	22	3	an iteration of this loop ends without owning the whole allocation `n->next` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand	a1_last.c:18:this is the loop invariant
+149	assert.failed	permission	a1_last.c	22	3	an iteration of this loop ends without owning the whole allocation `n->next` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand	a1_last.c:18:this is the loop invariant
+150	assert.failed	permission	a1_last.c	22	3	an iteration of this loop ends without owning the whole allocation `n->next` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand	a1_last.c:18:this is the loop invariant
+151	assert.failed	internal	a1_last.c	22	3	the liveness cell of a block is at slot -2	a1_last.c:18:this is the loop invariant
+152	assert.failed	internal	a1_last.c	22	3	the lengths of a block	a1_last.c:18:this is the loop invariant
+153	assert.failed	permission	a1_last.c	22	3	an iteration of this loop ends without owning the whole allocation `n->next` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand	a1_last.c:18:this is the loop invariant
+154	assert.failed	uninitialized	a1_last.c	22	3	this loop's invariant needs the list `n` owns when an iteration ends, while `n->next->next` has no value	a1_last.c:18:this is the loop invariant
+155	assert.failed	internal	a1_last.c	22	3	the range of the value under its flag	a1_last.c:18:this is the loop invariant
+156	assert.failed	permission	a1_last.c	22	3	an iteration of this loop ends without owning the whole allocation `n->next` points to: the loop's invariant needs the list `n` owns, and cerastes folds the open nodes back on demand	a1_last.c:18:this is the loop invariant
+157	assert.failed	uninitialized	a1_last.c	22	3	this loop's invariant needs the list `n` owns when an iteration ends, while `n->next->value` has no value	a1_last.c:18:this is the loop invariant
+158	assert.failed	internal	a1_last.c	22	3	the range of the value under its flag	a1_last.c:18:this is the loop invariant
+160	fold.failed	internal	a1_last.c	22	3	internal check: Viper's own fold of the empty list that ends the list `n->next` owns
+162	assert.failed	permission	a1_last.c	22	3	an iteration of this loop ends without holding the list `n->next->next` owns: cerastes folds 2 nodes back here, write `CERASTES_FOLD` for the nodes beyond	a1_last.c:18:this is the loop invariant
+163	assert.failed	permission	a1_last.c	22	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `n->next->next` owns points to	a1_last.c:18:this is the loop invariant
+164	fold.failed	internal	a1_last.c	22	3	internal check: Viper's own fold of the list `n->next` owns
+166	assert.failed	permission	a1_last.c	22	3	an iteration of this loop ends without holding the list `n->next` owns	a1_last.c:18:this is the loop invariant
+167	assert.failed	permission	a1_last.c	22	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `n->next` owns points to	a1_last.c:18:this is the loop invariant
+168	fold.failed	internal	a1_last.c	22	3	internal check: Viper's own fold of the list `n` owns
+170	assert.failed	permission	a1_last.c	22	3	this loop's invariant needs the list `n` owns, which the function does not hold when an iteration ends	a1_last.c:18:this is the loop invariant
+171	assert.failed	permission	a1_last.c	22	3	this loop's invariant needs the list `n` owns, but this function does not hold the whole liveness cell of its allocation when an iteration ends	a1_last.c:18:this is the loop invariant
+173	assert.failed	leak	a1_last.c	22	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `n` points to, without owning it	a1_last.c:18:this is the loop invariant
+174	assert.failed	leak	a1_last.c	22	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `n` points to, without owning it	a1_last.c:18:this is the loop invariant
+175	assert.failed	leak	a1_last.c	22	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `n` points to, without owning it	a1_last.c:18:this is the loop invariant
+176	assert.failed	leak	a1_last.c	22	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the liveness cell of a block is at slot -2	a1_last.c:18:this is the loop invariant
+177	assert.failed	leak	a1_last.c	22	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the lengths of a block	a1_last.c:18:this is the loop invariant
+178	assert.failed	leak	a1_last.c	22	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `n` points to, without owning it	a1_last.c:18:this is the loop invariant
+179	assert.failed	leak	a1_last.c	22	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `n->next` to have a value; it may not have one here	a1_last.c:18:this is the loop invariant
+180	assert.failed	leak	a1_last.c	22	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	a1_last.c:18:this is the loop invariant
+181	assert.failed	leak	a1_last.c	22	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `n` points to, without owning it	a1_last.c:18:this is the loop invariant
+182	assert.failed	leak	a1_last.c	22	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `n->value` to have a value; it may not have one here	a1_last.c:18:this is the loop invariant
+183	assert.failed	leak	a1_last.c	22	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	a1_last.c:18:this is the loop invariant
+184	assert.failed	leak	a1_last.c	22	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: a kept walk passes one node an iteration, and that node must still point to the next	a1_last.c:18:this is the loop invariant
+186	assert.failed	leak	a1_last.c	22	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `n->next` points to, without owning it	a1_last.c:18:this is the loop invariant
+187	assert.failed	leak	a1_last.c	22	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `n->next` points to, without owning it	a1_last.c:18:this is the loop invariant
+188	assert.failed	leak	a1_last.c	22	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `n->next` points to, without owning it	a1_last.c:18:this is the loop invariant
+189	assert.failed	leak	a1_last.c	22	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the liveness cell of a block is at slot -2	a1_last.c:18:this is the loop invariant
+190	assert.failed	leak	a1_last.c	22	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the lengths of a block	a1_last.c:18:this is the loop invariant
+191	assert.failed	leak	a1_last.c	22	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `n->next` points to, without owning it	a1_last.c:18:this is the loop invariant
+192	assert.failed	leak	a1_last.c	22	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `n->next->next` to have a value; it may not have one here	a1_last.c:18:this is the loop invariant
+193	assert.failed	leak	a1_last.c	22	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	a1_last.c:18:this is the loop invariant
+194	assert.failed	leak	a1_last.c	22	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `n->next` points to, without owning it	a1_last.c:18:this is the loop invariant
+195	assert.failed	leak	a1_last.c	22	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `n->next->value` to have a value; it may not have one here	a1_last.c:18:this is the loop invariant
+196	assert.failed	leak	a1_last.c	22	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	a1_last.c:18:this is the loop invariant
+198	fold.failed	internal	a1_last.c	22	3	internal check: Viper's own fold of the empty list that ends the list `n->next` owns
+200	assert.failed	leak	a1_last.c	22	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends without holding the list `n->next->next` owns	a1_last.c:18:this is the loop invariant
+201	assert.failed	leak	a1_last.c	22	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `n->next->next` owns points to	a1_last.c:18:this is the loop invariant
+202	fold.failed	internal	a1_last.c	22	3	internal check: Viper's own fold of the list `n->next` owns
+204	assert.failed	leak	a1_last.c	22	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends without holding the list `n->next` owns	a1_last.c:18:this is the loop invariant
+205	assert.failed	leak	a1_last.c	22	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `n->next` owns points to	a1_last.c:18:this is the loop invariant
+206	assert.failed	leak	a1_last.c	22	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation `n` points to	a1_last.c:18:this is the loop invariant
+207	package.failed	internal	a1_last.c	22	3	internal check: the kept part of this loop's walk
+208	unfold.failed	internal	a1_last.c	22	3	internal check: Viper's own unfold of the list the walk has left
+209	fold.failed	internal	a1_last.c	22	3	internal check: Viper's own fold of the node the walk passed
+210	fold.failed	internal	a1_last.c	22	3	internal check: Viper's own fold of the list from the node the walk passed
+211	apply.failed	internal	a1_last.c	22	3	internal check: Viper's own apply of the kept part
+214	assert.failed	leak	a1_last.c	22	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+215	assert.failed	leak	a1_last.c	22	3	an iteration of this loop may end while it still holds a list of `struct node` that the loop does not carry to the next iteration
+216	assert.failed	leak	a1_last.c	22	3	an iteration of this loop may end while it still holds the part of a list a walk has passed, which the loop does not carry to the next iteration
+217	assert.failed	leak	a1_last.c	22	3	an iteration of this loop may end while it still holds the part of a list a walk has passed, which the loop does not carry to the next iteration
+223	assert.failed	permission	a1_last.c	22	3	cannot put the list back together after the loop at line 19: putting it back needs to own the whole allocation `n` points to, without owning it
+224	assert.failed	permission	a1_last.c	22	3	cannot put the list back together after the loop at line 19: putting it back needs to own the whole allocation `n` points to, without owning it
+225	assert.failed	permission	a1_last.c	22	3	cannot put the list back together after the loop at line 19: putting it back needs to own the whole allocation `n` points to, without owning it
+226	assert.failed	permission	a1_last.c	22	3	cannot put the list back together after the loop at line 19: the liveness cell of a block is at slot -2
+227	assert.failed	permission	a1_last.c	22	3	cannot put the list back together after the loop at line 19: the lengths of a block
+228	assert.failed	permission	a1_last.c	22	3	cannot put the list back together after the loop at line 19: putting it back needs to own the whole allocation `n` points to, without owning it
+229	assert.failed	permission	a1_last.c	22	3	cannot put the list back together after the loop at line 19: the walk's last node is closed, which needs the list `n` owns, while `n->next` has no value
+230	assert.failed	permission	a1_last.c	22	3	cannot put the list back together after the loop at line 19: the range of the value under its flag
+231	assert.failed	permission	a1_last.c	22	3	cannot put the list back together after the loop at line 19: putting it back needs to own the whole allocation `n` points to, without owning it
+232	assert.failed	permission	a1_last.c	22	3	cannot put the list back together after the loop at line 19: the walk's last node is closed, which needs the list `n` owns, while `n->value` has no value
+233	assert.failed	permission	a1_last.c	22	3	cannot put the list back together after the loop at line 19: the range of the value under its flag
+235	fold.failed	internal	a1_last.c	22	3	internal check: Viper's own fold of the empty list that ends the list `n` owns
+238	assert.failed	permission	a1_last.c	22	3	cannot put the list back together after the loop at line 19: putting it back needs to own the whole allocation `n->next` points to, without owning it
+239	assert.failed	permission	a1_last.c	22	3	cannot put the list back together after the loop at line 19: putting it back needs to own the whole allocation `n->next` points to, without owning it
+240	assert.failed	permission	a1_last.c	22	3	cannot put the list back together after the loop at line 19: putting it back needs to own the whole allocation `n->next` points to, without owning it
+241	assert.failed	permission	a1_last.c	22	3	cannot put the list back together after the loop at line 19: the liveness cell of a block is at slot -2
+242	assert.failed	permission	a1_last.c	22	3	cannot put the list back together after the loop at line 19: the lengths of a block
+243	assert.failed	permission	a1_last.c	22	3	cannot put the list back together after the loop at line 19: putting it back needs to own the whole allocation `n->next` points to, without owning it
+244	assert.failed	permission	a1_last.c	22	3	cannot put the list back together after the loop at line 19: the walk's last node is closed, which needs the list `n` owns, while `n->next->next` has no value
+245	assert.failed	permission	a1_last.c	22	3	cannot put the list back together after the loop at line 19: the range of the value under its flag
+246	assert.failed	permission	a1_last.c	22	3	cannot put the list back together after the loop at line 19: putting it back needs to own the whole allocation `n->next` points to, without owning it
+247	assert.failed	permission	a1_last.c	22	3	cannot put the list back together after the loop at line 19: the walk's last node is closed, which needs the list `n` owns, while `n->next->value` has no value
+248	assert.failed	permission	a1_last.c	22	3	cannot put the list back together after the loop at line 19: the range of the value under its flag
+250	fold.failed	internal	a1_last.c	22	3	internal check: Viper's own fold of the empty list that ends the list `n->next` owns
+252	assert.failed	permission	a1_last.c	22	3	cannot put the list back together after the loop at line 19: the walk's last node is closed without holding the list `n->next->next` owns
+253	assert.failed	permission	a1_last.c	22	3	cannot put the list back together after the loop at line 19: the walk's last node is closed, but this function does not hold the whole liveness cell of the allocation the list `n->next->next` owns points to
+254	fold.failed	internal	a1_last.c	22	3	internal check: Viper's own fold of the list `n->next` owns
+256	assert.failed	permission	a1_last.c	22	3	cannot put the list back together after the loop at line 19: the walk's last node is closed without holding the list `n->next` owns
+257	assert.failed	permission	a1_last.c	22	3	cannot put the list back together after the loop at line 19: the walk's last node is closed, but this function does not hold the whole liveness cell of the allocation the list `n->next` owns points to
+258	fold.failed	internal	a1_last.c	22	3	internal check: Viper's own fold of the list `n` owns
+260	assert.failed	permission	a1_last.c	22	3	cannot put the list back together after the loop at line 19: this function does not hold the list `n` owns
+261	assert.failed	permission	a1_last.c	22	3	cannot put the list back together after the loop at line 19: this function does not hold the whole liveness cell of the allocation the walk stopped at
+262	fold.failed	internal	a1_last.c	22	3	internal check: Viper's own fold of the list the walk has left
+263	apply.failed	internal	a1_last.c	22	3	internal check: Viper's own apply of the kept part
+264	unfold.failed	internal	a1_last.c	22	3	internal check: Viper's own unfold of the whole list
+268	assert.failed	internal	a1_last.c	23	3	returns without owning the whole allocation `n` points to, which its contract promises
+269	assert.failed	permission	a1_last.c	23	3	returns without owning the whole allocation `n` points to, which its contract promises
+270	assert.failed	permission	a1_last.c	23	3	returns without owning the whole allocation `n` points to, which its contract promises
+271	assert.failed	internal	a1_last.c	23	3	the liveness cell of a block is at slot -2
+272	assert.failed	internal	a1_last.c	23	3	the lengths of a block
+273	assert.failed	permission	a1_last.c	23	3	returns without owning the whole allocation `n` points to, which its contract promises
+274	assert.failed	uninitialized	a1_last.c	23	3	returns `n->next` without a value, but its contract promises the whole allocation with its contents
+275	assert.failed	internal	a1_last.c	23	3	the range of the value under its flag
+276	assert.failed	permission	a1_last.c	23	3	returns without owning the whole allocation `n` points to, which its contract promises
+277	assert.failed	uninitialized	a1_last.c	23	3	returns `n->value` without a value, but its contract promises the whole allocation with its contents
+278	assert.failed	internal	a1_last.c	23	3	the range of the value under its flag
+280	fold.failed	internal	a1_last.c	23	3	internal check: Viper's own fold of the empty list that ends the list `n` owns
+283	assert.failed	internal	a1_last.c	23	3	returns without owning the whole allocation `n->next` points to, which its contract promises
+284	assert.failed	permission	a1_last.c	23	3	returns without owning the whole allocation `n->next` points to, which its contract promises
+285	assert.failed	permission	a1_last.c	23	3	returns without owning the whole allocation `n->next` points to, which its contract promises
+286	assert.failed	internal	a1_last.c	23	3	the liveness cell of a block is at slot -2
+287	assert.failed	internal	a1_last.c	23	3	the lengths of a block
+288	assert.failed	permission	a1_last.c	23	3	returns without owning the whole allocation `n->next` points to, which its contract promises
+289	assert.failed	uninitialized	a1_last.c	23	3	returns `n->next->next` without a value, but its contract promises the whole allocation with its contents
+290	assert.failed	internal	a1_last.c	23	3	the range of the value under its flag
+291	assert.failed	permission	a1_last.c	23	3	returns without owning the whole allocation `n->next` points to, which its contract promises
+292	assert.failed	uninitialized	a1_last.c	23	3	returns `n->next->value` without a value, but its contract promises the whole allocation with its contents
+293	assert.failed	internal	a1_last.c	23	3	the range of the value under its flag
+295	fold.failed	internal	a1_last.c	23	3	internal check: Viper's own fold of the empty list that ends the list `n->next` owns
+297	assert.failed	permission	a1_last.c	23	3	`nodes_last` returns without holding the list `n->next->next` owns: cerastes folds 2 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+298	assert.failed	permission	a1_last.c	23	3	`nodes_last` returns, but this function does not hold the whole liveness cell of the allocation the list `n->next->next` owns points to
+299	fold.failed	internal	a1_last.c	23	3	internal check: Viper's own fold of the list `n->next` owns
+301	assert.failed	permission	a1_last.c	23	3	`nodes_last` returns without holding the list `n->next` owns
+302	assert.failed	permission	a1_last.c	23	3	`nodes_last` returns, but this function does not hold the whole liveness cell of the allocation the list `n->next` owns points to
+303	fold.failed	internal	a1_last.c	23	3	internal check: Viper's own fold of the list `n` owns
+305	assert.failed	permission	a1_last.c	23	3	promises the list `n` owns on return, but this function does not hold it	a1_last.c:15:this is the postcondition
+306	assert.failed	permission	a1_last.c	23	3	promises the list `n` owns on return, but this function does not hold the whole liveness cell of its allocation	a1_last.c:15:this is the postcondition
+308	assert.failed	missing-return	a1_last.c	24	1	control may reach the end of `nodes_last` without returning a value
+310	assert.failed	leak	a1_last.c	24	1	`nodes_last` may return while it still owns an allocation that its `ensures` does not hand back
+311	assert.failed	leak	a1_last.c	22	3	`nodes_last` may return while it still owns the list `n` that this loop walks, which its `ensures` does not hand back
+312	assert.failed	leak	a1_last.c	24	1	`nodes_last` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+313	assert.failed	leak	a1_last.c	24	1	`nodes_last` may return while it still holds the part of a list a walk has passed, which it has not put back
+314	assert.failed	leak	a1_last.c	24	1	`nodes_last` may return while it still holds the part of a list a walk has passed, which it has not put back
+319	not.wellformed	internal	a1_last.c	13	5	internal check: well-formedness of the contract of `nodes_last (well-formedness)`
+320	not.wellformed	internal	a1_last.c	13	5	internal check: well-formedness of the contract of `nodes_last (well-formedness)`

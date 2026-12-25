@@ -84,7 +84,7 @@ over the walking pointer in a loop invariant.
    is not nullable, its liveness; for each value clause one row, category **`fold`**: "folds `nodes(n)` while
    `nodes_count(n->next) < INT_MAX` may not hold" (a note at the clause). Then `fold acc(P(a), write)`; Viper's
    `fold.failed` stays `internal` and is never the only check (trap 10). `unfold`: as 0069.
-7. **Leaks** (0069 item 7 stands). A null instance held at a function's end is reported, as VeriFast reports it;
+7. **Leaks** (0069 item 7 stands; beside a loop that keeps its structure, record 0077 item 6 adds rows). A null instance held at a function's end is reported, as VeriFast reports it;
    the ports unfold it. Every allocation is a top-level token or inside a top-level instance, since only a `fold`
    moves a token inward.
 8. **Getters** (amends 0069 item 8; 0062 items 3, 6, 9 to 11; one that returns or compares a callback: record 0076 item 24).
@@ -136,7 +136,7 @@ over the walking pointer in a loop invariant.
     `cerastes_old_value(stack_count(s)) - i`) knows the value only through the getter's `ensures`, as a method knows
     a `pf_` function's (0062 item 6; S57 (d), D1): without a bound there it is a false alarm, never a proof; the
     ports' getters state `0 <= r && r <= INT_MAX`, which Silicon proves from the value clause.
-11. **A predicate loop** (amends 0038 item 3, 0047 items 7 and 10, 0069 items 6 and 7; amended by record 0076 item 23: a list held by reference, over `&x` or `*n`, may be one of its instances) is a loop whose invariant
+11. **A predicate loop** (amends 0038 item 3, 0047 items 7 and 10, 0069 items 6 and 7; amended by record 0076 item 23: a list held by reference, over `&x` or `*n`, may be one of its instances; by record 0077: a loop that walks its instance's structure and keeps it) is a loop whose invariant
     holds an instance, or that holds a `fold` or an `unfold` anywhere inside it (condition, body, step, nested loops).
     In it:
     - each pointer variable that 0047 item 10 would give a heap place (as `loop_places` decides today: used

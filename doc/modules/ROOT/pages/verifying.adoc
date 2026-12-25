@@ -59,9 +59,9 @@ dialect that was changed behind its back.
   identifier (two underscores anywhere, or an underscore and a capital letter,
   so every predefined macro, `+__has_cpp_attribute+` among them) and the names
   the annotations depend on (`cerastes`, `requires`, `ensures`, `invariant`,
-  `check`, `fold`, `unfold`, `predicate`, `pure`, `old`, `owns`, `reads`,
+  `check`, `fold`, `unfold`, `keeps`, `predicate`, `pure`, `old`, `owns`, `reads`,
   `forall`, `owns_range`, `reads_range`, `owns_block`, `cerastes_forall`,
-  `cerastes_unfolding`, `cerastes_old_value`, `+CERASTES_H+` and every
+  `cerastes_unfolding`, `cerastes_old_value`, `cerastes_whole`, `+CERASTES_H+` and every
   `CERASTES_*` macro) are refused too.
 
 | `--std=pass:[c++20]`, `--std=c23`

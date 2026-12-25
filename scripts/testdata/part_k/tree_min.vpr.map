@@ -1,0 +1,716 @@
+40	not.wellformed	internal	tree_min.c	9	6	internal check: well-formedness of the contract of `tree_down`
+41	not.wellformed	internal	tree_min.c	9	6	internal check: well-formedness of the contract of `tree_down`
+42	not.wellformed	internal	tree_min.c	10	5	internal check: well-formedness of the contract of `tree_down`
+43	not.wellformed	internal	tree_min.c	11	5	internal check: well-formedness of the contract of `tree_down`
+43	postcondition.violated	internal	tree_min.c	11	5	internal check: Silicon's own check of the postcondition of `tree_down`
+61	assert.failed	internal	tree_min.c	13	32	this loop begins without owning the whole allocation `t` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand
+62	assert.failed	permission	tree_min.c	13	32	this loop begins without owning the whole allocation `t` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand
+63	assert.failed	permission	tree_min.c	13	32	this loop begins without owning the whole allocation `t` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand
+64	assert.failed	internal	tree_min.c	13	32	the liveness cell of a block is at slot -2
+65	assert.failed	internal	tree_min.c	13	32	the lengths of a block
+66	assert.failed	permission	tree_min.c	13	32	this loop begins without owning the whole allocation `t` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand
+67	assert.failed	uninitialized	tree_min.c	13	32	this loop's invariant needs the tree `t` owns when the loop begins, while `t->left` has no value
+68	assert.failed	internal	tree_min.c	13	32	the range of the value under its flag
+69	assert.failed	permission	tree_min.c	13	32	this loop begins without owning the whole allocation `t` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand
+70	assert.failed	uninitialized	tree_min.c	13	32	this loop's invariant needs the tree `t` owns when the loop begins, while `t->right` has no value
+71	assert.failed	internal	tree_min.c	13	32	the range of the value under its flag
+73	fold.failed	internal	tree_min.c	13	32	internal check: Viper's own fold of the empty tree that ends the tree `t` owns
+76	assert.failed	internal	tree_min.c	13	32	this loop begins without owning the whole allocation `t->left` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand
+77	assert.failed	permission	tree_min.c	13	32	this loop begins without owning the whole allocation `t->left` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand
+78	assert.failed	permission	tree_min.c	13	32	this loop begins without owning the whole allocation `t->left` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand
+79	assert.failed	internal	tree_min.c	13	32	the liveness cell of a block is at slot -2
+80	assert.failed	internal	tree_min.c	13	32	the lengths of a block
+81	assert.failed	permission	tree_min.c	13	32	this loop begins without owning the whole allocation `t->left` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand
+82	assert.failed	uninitialized	tree_min.c	13	32	this loop's invariant needs the tree `t` owns when the loop begins, while `t->left->left` has no value
+83	assert.failed	internal	tree_min.c	13	32	the range of the value under its flag
+84	assert.failed	permission	tree_min.c	13	32	this loop begins without owning the whole allocation `t->left` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand
+85	assert.failed	uninitialized	tree_min.c	13	32	this loop's invariant needs the tree `t` owns when the loop begins, while `t->left->right` has no value
+86	assert.failed	internal	tree_min.c	13	32	the range of the value under its flag
+88	fold.failed	internal	tree_min.c	13	32	internal check: Viper's own fold of the empty tree that ends the tree `t->left` owns
+91	assert.failed	internal	tree_min.c	13	32	this loop begins without owning the whole allocation `t->left->left` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand
+92	assert.failed	permission	tree_min.c	13	32	this loop begins without owning the whole allocation `t->left->left` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand
+93	assert.failed	permission	tree_min.c	13	32	this loop begins without owning the whole allocation `t->left->left` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand
+94	assert.failed	internal	tree_min.c	13	32	the liveness cell of a block is at slot -2
+95	assert.failed	internal	tree_min.c	13	32	the lengths of a block
+96	assert.failed	permission	tree_min.c	13	32	this loop begins without owning the whole allocation `t->left->left` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand
+97	assert.failed	uninitialized	tree_min.c	13	32	this loop's invariant needs the tree `t` owns when the loop begins, while `t->left->left->left` has no value
+98	assert.failed	internal	tree_min.c	13	32	the range of the value under its flag
+99	assert.failed	permission	tree_min.c	13	32	this loop begins without owning the whole allocation `t->left->left` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand
+100	assert.failed	uninitialized	tree_min.c	13	32	this loop's invariant needs the tree `t` owns when the loop begins, while `t->left->left->right` has no value
+101	assert.failed	internal	tree_min.c	13	32	the range of the value under its flag
+103	fold.failed	internal	tree_min.c	13	32	internal check: Viper's own fold of the empty tree that ends the tree `t->left->left` owns
+105	assert.failed	permission	tree_min.c	13	32	this loop begins without holding the tree `t->left->left->left` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+106	assert.failed	permission	tree_min.c	13	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the tree `t->left->left->left` owns points to
+108	fold.failed	internal	tree_min.c	13	32	internal check: Viper's own fold of the empty tree that ends the tree `t->left->left` owns
+110	assert.failed	permission	tree_min.c	13	32	this loop begins without holding the tree `t->left->left->right` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+111	assert.failed	permission	tree_min.c	13	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the tree `t->left->left->right` owns points to
+112	assert.failed	permission	tree_min.c	13	32	this loop begins while `t->left->left->left` and `t->left->left->right` point to the same node
+113	fold.failed	internal	tree_min.c	13	32	internal check: Viper's own fold of the tree `t->left->left` owns
+116	fold.failed	internal	tree_min.c	13	32	internal check: Viper's own fold of the empty tree that ends the tree `t->left` owns
+119	assert.failed	internal	tree_min.c	13	32	this loop begins without owning the whole allocation `t->left->right` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand
+120	assert.failed	permission	tree_min.c	13	32	this loop begins without owning the whole allocation `t->left->right` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand
+121	assert.failed	permission	tree_min.c	13	32	this loop begins without owning the whole allocation `t->left->right` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand
+122	assert.failed	internal	tree_min.c	13	32	the liveness cell of a block is at slot -2
+123	assert.failed	internal	tree_min.c	13	32	the lengths of a block
+124	assert.failed	permission	tree_min.c	13	32	this loop begins without owning the whole allocation `t->left->right` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand
+125	assert.failed	uninitialized	tree_min.c	13	32	this loop's invariant needs the tree `t` owns when the loop begins, while `t->left->right->left` has no value
+126	assert.failed	internal	tree_min.c	13	32	the range of the value under its flag
+127	assert.failed	permission	tree_min.c	13	32	this loop begins without owning the whole allocation `t->left->right` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand
+128	assert.failed	uninitialized	tree_min.c	13	32	this loop's invariant needs the tree `t` owns when the loop begins, while `t->left->right->right` has no value
+129	assert.failed	internal	tree_min.c	13	32	the range of the value under its flag
+131	fold.failed	internal	tree_min.c	13	32	internal check: Viper's own fold of the empty tree that ends the tree `t->left->right` owns
+133	assert.failed	permission	tree_min.c	13	32	this loop begins without holding the tree `t->left->right->left` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+134	assert.failed	permission	tree_min.c	13	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the tree `t->left->right->left` owns points to
+136	fold.failed	internal	tree_min.c	13	32	internal check: Viper's own fold of the empty tree that ends the tree `t->left->right` owns
+138	assert.failed	permission	tree_min.c	13	32	this loop begins without holding the tree `t->left->right->right` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+139	assert.failed	permission	tree_min.c	13	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the tree `t->left->right->right` owns points to
+140	assert.failed	permission	tree_min.c	13	32	this loop begins while `t->left->right->left` and `t->left->right->right` point to the same node
+141	fold.failed	internal	tree_min.c	13	32	internal check: Viper's own fold of the tree `t->left->right` owns
+143	assert.failed	permission	tree_min.c	13	32	this loop begins without holding the tree `t->left->left` owns
+144	assert.failed	permission	tree_min.c	13	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the tree `t->left->left` owns points to
+145	assert.failed	permission	tree_min.c	13	32	this loop begins without holding the tree `t->left->right` owns
+146	assert.failed	permission	tree_min.c	13	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the tree `t->left->right` owns points to
+147	assert.failed	permission	tree_min.c	13	32	this loop begins while `t->left->left` and `t->left->right` point to the same node
+148	fold.failed	internal	tree_min.c	13	32	internal check: Viper's own fold of the tree `t->left` owns
+151	fold.failed	internal	tree_min.c	13	32	internal check: Viper's own fold of the empty tree that ends the tree `t` owns
+154	assert.failed	internal	tree_min.c	13	32	this loop begins without owning the whole allocation `t->right` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand
+155	assert.failed	permission	tree_min.c	13	32	this loop begins without owning the whole allocation `t->right` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand
+156	assert.failed	permission	tree_min.c	13	32	this loop begins without owning the whole allocation `t->right` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand
+157	assert.failed	internal	tree_min.c	13	32	the liveness cell of a block is at slot -2
+158	assert.failed	internal	tree_min.c	13	32	the lengths of a block
+159	assert.failed	permission	tree_min.c	13	32	this loop begins without owning the whole allocation `t->right` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand
+160	assert.failed	uninitialized	tree_min.c	13	32	this loop's invariant needs the tree `t` owns when the loop begins, while `t->right->left` has no value
+161	assert.failed	internal	tree_min.c	13	32	the range of the value under its flag
+162	assert.failed	permission	tree_min.c	13	32	this loop begins without owning the whole allocation `t->right` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand
+163	assert.failed	uninitialized	tree_min.c	13	32	this loop's invariant needs the tree `t` owns when the loop begins, while `t->right->right` has no value
+164	assert.failed	internal	tree_min.c	13	32	the range of the value under its flag
+166	fold.failed	internal	tree_min.c	13	32	internal check: Viper's own fold of the empty tree that ends the tree `t->right` owns
+169	assert.failed	internal	tree_min.c	13	32	this loop begins without owning the whole allocation `t->right->left` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand
+170	assert.failed	permission	tree_min.c	13	32	this loop begins without owning the whole allocation `t->right->left` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand
+171	assert.failed	permission	tree_min.c	13	32	this loop begins without owning the whole allocation `t->right->left` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand
+172	assert.failed	internal	tree_min.c	13	32	the liveness cell of a block is at slot -2
+173	assert.failed	internal	tree_min.c	13	32	the lengths of a block
+174	assert.failed	permission	tree_min.c	13	32	this loop begins without owning the whole allocation `t->right->left` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand
+175	assert.failed	uninitialized	tree_min.c	13	32	this loop's invariant needs the tree `t` owns when the loop begins, while `t->right->left->left` has no value
+176	assert.failed	internal	tree_min.c	13	32	the range of the value under its flag
+177	assert.failed	permission	tree_min.c	13	32	this loop begins without owning the whole allocation `t->right->left` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand
+178	assert.failed	uninitialized	tree_min.c	13	32	this loop's invariant needs the tree `t` owns when the loop begins, while `t->right->left->right` has no value
+179	assert.failed	internal	tree_min.c	13	32	the range of the value under its flag
+181	fold.failed	internal	tree_min.c	13	32	internal check: Viper's own fold of the empty tree that ends the tree `t->right->left` owns
+183	assert.failed	permission	tree_min.c	13	32	this loop begins without holding the tree `t->right->left->left` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+184	assert.failed	permission	tree_min.c	13	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the tree `t->right->left->left` owns points to
+186	fold.failed	internal	tree_min.c	13	32	internal check: Viper's own fold of the empty tree that ends the tree `t->right->left` owns
+188	assert.failed	permission	tree_min.c	13	32	this loop begins without holding the tree `t->right->left->right` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+189	assert.failed	permission	tree_min.c	13	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the tree `t->right->left->right` owns points to
+190	assert.failed	permission	tree_min.c	13	32	this loop begins while `t->right->left->left` and `t->right->left->right` point to the same node
+191	fold.failed	internal	tree_min.c	13	32	internal check: Viper's own fold of the tree `t->right->left` owns
+194	fold.failed	internal	tree_min.c	13	32	internal check: Viper's own fold of the empty tree that ends the tree `t->right` owns
+197	assert.failed	internal	tree_min.c	13	32	this loop begins without owning the whole allocation `t->right->right` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand
+198	assert.failed	permission	tree_min.c	13	32	this loop begins without owning the whole allocation `t->right->right` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand
+199	assert.failed	permission	tree_min.c	13	32	this loop begins without owning the whole allocation `t->right->right` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand
+200	assert.failed	internal	tree_min.c	13	32	the liveness cell of a block is at slot -2
+201	assert.failed	internal	tree_min.c	13	32	the lengths of a block
+202	assert.failed	permission	tree_min.c	13	32	this loop begins without owning the whole allocation `t->right->right` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand
+203	assert.failed	uninitialized	tree_min.c	13	32	this loop's invariant needs the tree `t` owns when the loop begins, while `t->right->right->left` has no value
+204	assert.failed	internal	tree_min.c	13	32	the range of the value under its flag
+205	assert.failed	permission	tree_min.c	13	32	this loop begins without owning the whole allocation `t->right->right` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand
+206	assert.failed	uninitialized	tree_min.c	13	32	this loop's invariant needs the tree `t` owns when the loop begins, while `t->right->right->right` has no value
+207	assert.failed	internal	tree_min.c	13	32	the range of the value under its flag
+209	fold.failed	internal	tree_min.c	13	32	internal check: Viper's own fold of the empty tree that ends the tree `t->right->right` owns
+211	assert.failed	permission	tree_min.c	13	32	this loop begins without holding the tree `t->right->right->left` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+212	assert.failed	permission	tree_min.c	13	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the tree `t->right->right->left` owns points to
+214	fold.failed	internal	tree_min.c	13	32	internal check: Viper's own fold of the empty tree that ends the tree `t->right->right` owns
+216	assert.failed	permission	tree_min.c	13	32	this loop begins without holding the tree `t->right->right->right` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+217	assert.failed	permission	tree_min.c	13	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the tree `t->right->right->right` owns points to
+218	assert.failed	permission	tree_min.c	13	32	this loop begins while `t->right->right->left` and `t->right->right->right` point to the same node
+219	fold.failed	internal	tree_min.c	13	32	internal check: Viper's own fold of the tree `t->right->right` owns
+221	assert.failed	permission	tree_min.c	13	32	this loop begins without holding the tree `t->right->left` owns
+222	assert.failed	permission	tree_min.c	13	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the tree `t->right->left` owns points to
+223	assert.failed	permission	tree_min.c	13	32	this loop begins without holding the tree `t->right->right` owns
+224	assert.failed	permission	tree_min.c	13	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the tree `t->right->right` owns points to
+225	assert.failed	permission	tree_min.c	13	32	this loop begins while `t->right->left` and `t->right->right` point to the same node
+226	fold.failed	internal	tree_min.c	13	32	internal check: Viper's own fold of the tree `t->right` owns
+228	assert.failed	permission	tree_min.c	13	32	this loop begins without holding the tree `t->left` owns
+229	assert.failed	permission	tree_min.c	13	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the tree `t->left` owns points to
+230	assert.failed	permission	tree_min.c	13	32	this loop begins without holding the tree `t->right` owns
+231	assert.failed	permission	tree_min.c	13	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the tree `t->right` owns points to
+232	assert.failed	permission	tree_min.c	13	32	this loop begins while `t->left` and `t->right` point to the same node
+233	fold.failed	internal	tree_min.c	13	32	internal check: Viper's own fold of the tree `t` owns
+235	assert.failed	permission	tree_min.c	13	32	this loop's invariant needs the tree `t` owns, which the function does not hold when the loop begins
+236	assert.failed	permission	tree_min.c	13	32	this loop's invariant needs the tree `t` owns, but this function does not hold the whole liveness cell of its allocation when the loop begins
+239	package.failed	internal	tree_min.c	13	32	internal check: the kept part of this loop's walk
+241	invariant.not.established	internal	tree_min.c	14	3	internal check: the loop keeps `t` well-formed
+241	invariant.not.preserved	internal	tree_min.c	14	3	internal check: the loop keeps `t` well-formed
+242	invariant.not.established	internal	tree_min.c	13	32	internal check: the unit of `the tree `t` owns` in this loop invariant
+242	invariant.not.preserved	internal	tree_min.c	13	32	internal check: the unit of `the tree `t` owns` in this loop invariant
+243	invariant.not.established	internal	tree_min.c	13	32	internal check: the kept part of this loop's walk
+243	invariant.not.preserved	internal	tree_min.c	13	32	internal check: the kept part of this loop's walk
+244	termination.failed	termination	tree_min.c	14	3	the tree `t` owns may not get smaller in this loop
+244	predicateinstance.no.access	termination	tree_min.c	14	3	at a recursive call the list or tree this measure counts is open, or is not the one passed on, so the call cannot be shown to descend
+247	assert.failed	lifetime	tree_min.c	14	10	uses `t` after the object it points to may have ended
+253	unfold.failed	internal	tree_min.c	16	7	internal check: Viper's own unfold of the tree `t` owns
+255	assert.failed	null-dereference	tree_min.c	16	12	dereferences `t`, which may be null
+256	assert.failed	permission	tree_min.c	16	12	reads `t->left` without owning it: the object it points to may have ended, or `t` may be one past the end of its object
+257	assert.failed	uninitialized	tree_min.c	16	12	`t->left` may be read here before it is given a value
+259	assert.failed	lifetime	tree_min.c	16	12	uses `t->left` after the object it points to may have ended
+263	unfold.failed	internal	tree_min.c	18	7	internal check: Viper's own unfold of the tree `t` owns
+265	assert.failed	null-dereference	tree_min.c	18	12	dereferences `t`, which may be null
+266	assert.failed	permission	tree_min.c	18	12	reads `t->right` without owning it: the object it points to may have ended, or `t` may be one past the end of its object
+267	assert.failed	uninitialized	tree_min.c	18	12	`t->right` may be read here before it is given a value
+269	assert.failed	lifetime	tree_min.c	18	12	uses `t->right` after the object it points to may have ended
+273	assert.failed	internal	tree_min.c	20	3	an iteration of this loop ends without owning the whole allocation `t` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand	tree_min.c:13:this is the loop invariant
+274	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without owning the whole allocation `t` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand	tree_min.c:13:this is the loop invariant
+275	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without owning the whole allocation `t` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand	tree_min.c:13:this is the loop invariant
+276	assert.failed	internal	tree_min.c	20	3	the liveness cell of a block is at slot -2	tree_min.c:13:this is the loop invariant
+277	assert.failed	internal	tree_min.c	20	3	the lengths of a block	tree_min.c:13:this is the loop invariant
+278	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without owning the whole allocation `t` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand	tree_min.c:13:this is the loop invariant
+279	assert.failed	uninitialized	tree_min.c	20	3	this loop's invariant needs the tree `t` owns when an iteration ends, while `t->left` has no value	tree_min.c:13:this is the loop invariant
+280	assert.failed	internal	tree_min.c	20	3	the range of the value under its flag	tree_min.c:13:this is the loop invariant
+281	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without owning the whole allocation `t` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand	tree_min.c:13:this is the loop invariant
+282	assert.failed	uninitialized	tree_min.c	20	3	this loop's invariant needs the tree `t` owns when an iteration ends, while `t->right` has no value	tree_min.c:13:this is the loop invariant
+283	assert.failed	internal	tree_min.c	20	3	the range of the value under its flag	tree_min.c:13:this is the loop invariant
+285	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t` owns
+288	assert.failed	internal	tree_min.c	20	3	an iteration of this loop ends without owning the whole allocation `t->left` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand	tree_min.c:13:this is the loop invariant
+289	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without owning the whole allocation `t->left` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand	tree_min.c:13:this is the loop invariant
+290	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without owning the whole allocation `t->left` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand	tree_min.c:13:this is the loop invariant
+291	assert.failed	internal	tree_min.c	20	3	the liveness cell of a block is at slot -2	tree_min.c:13:this is the loop invariant
+292	assert.failed	internal	tree_min.c	20	3	the lengths of a block	tree_min.c:13:this is the loop invariant
+293	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without owning the whole allocation `t->left` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand	tree_min.c:13:this is the loop invariant
+294	assert.failed	uninitialized	tree_min.c	20	3	this loop's invariant needs the tree `t` owns when an iteration ends, while `t->left->left` has no value	tree_min.c:13:this is the loop invariant
+295	assert.failed	internal	tree_min.c	20	3	the range of the value under its flag	tree_min.c:13:this is the loop invariant
+296	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without owning the whole allocation `t->left` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand	tree_min.c:13:this is the loop invariant
+297	assert.failed	uninitialized	tree_min.c	20	3	this loop's invariant needs the tree `t` owns when an iteration ends, while `t->left->right` has no value	tree_min.c:13:this is the loop invariant
+298	assert.failed	internal	tree_min.c	20	3	the range of the value under its flag	tree_min.c:13:this is the loop invariant
+300	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t->left` owns
+303	assert.failed	internal	tree_min.c	20	3	an iteration of this loop ends without owning the whole allocation `t->left->left` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand	tree_min.c:13:this is the loop invariant
+304	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without owning the whole allocation `t->left->left` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand	tree_min.c:13:this is the loop invariant
+305	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without owning the whole allocation `t->left->left` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand	tree_min.c:13:this is the loop invariant
+306	assert.failed	internal	tree_min.c	20	3	the liveness cell of a block is at slot -2	tree_min.c:13:this is the loop invariant
+307	assert.failed	internal	tree_min.c	20	3	the lengths of a block	tree_min.c:13:this is the loop invariant
+308	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without owning the whole allocation `t->left->left` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand	tree_min.c:13:this is the loop invariant
+309	assert.failed	uninitialized	tree_min.c	20	3	this loop's invariant needs the tree `t` owns when an iteration ends, while `t->left->left->left` has no value	tree_min.c:13:this is the loop invariant
+310	assert.failed	internal	tree_min.c	20	3	the range of the value under its flag	tree_min.c:13:this is the loop invariant
+311	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without owning the whole allocation `t->left->left` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand	tree_min.c:13:this is the loop invariant
+312	assert.failed	uninitialized	tree_min.c	20	3	this loop's invariant needs the tree `t` owns when an iteration ends, while `t->left->left->right` has no value	tree_min.c:13:this is the loop invariant
+313	assert.failed	internal	tree_min.c	20	3	the range of the value under its flag	tree_min.c:13:this is the loop invariant
+315	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t->left->left` owns
+317	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without holding the tree `t->left->left->left` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond	tree_min.c:13:this is the loop invariant
+318	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the tree `t->left->left->left` owns points to	tree_min.c:13:this is the loop invariant
+320	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t->left->left` owns
+322	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without holding the tree `t->left->left->right` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond	tree_min.c:13:this is the loop invariant
+323	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the tree `t->left->left->right` owns points to	tree_min.c:13:this is the loop invariant
+324	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends while `t->left->left->left` and `t->left->left->right` point to the same node	tree_min.c:13:this is the loop invariant
+325	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the tree `t->left->left` owns
+328	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t->left` owns
+331	assert.failed	internal	tree_min.c	20	3	an iteration of this loop ends without owning the whole allocation `t->left->right` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand	tree_min.c:13:this is the loop invariant
+332	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without owning the whole allocation `t->left->right` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand	tree_min.c:13:this is the loop invariant
+333	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without owning the whole allocation `t->left->right` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand	tree_min.c:13:this is the loop invariant
+334	assert.failed	internal	tree_min.c	20	3	the liveness cell of a block is at slot -2	tree_min.c:13:this is the loop invariant
+335	assert.failed	internal	tree_min.c	20	3	the lengths of a block	tree_min.c:13:this is the loop invariant
+336	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without owning the whole allocation `t->left->right` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand	tree_min.c:13:this is the loop invariant
+337	assert.failed	uninitialized	tree_min.c	20	3	this loop's invariant needs the tree `t` owns when an iteration ends, while `t->left->right->left` has no value	tree_min.c:13:this is the loop invariant
+338	assert.failed	internal	tree_min.c	20	3	the range of the value under its flag	tree_min.c:13:this is the loop invariant
+339	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without owning the whole allocation `t->left->right` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand	tree_min.c:13:this is the loop invariant
+340	assert.failed	uninitialized	tree_min.c	20	3	this loop's invariant needs the tree `t` owns when an iteration ends, while `t->left->right->right` has no value	tree_min.c:13:this is the loop invariant
+341	assert.failed	internal	tree_min.c	20	3	the range of the value under its flag	tree_min.c:13:this is the loop invariant
+343	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t->left->right` owns
+345	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without holding the tree `t->left->right->left` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond	tree_min.c:13:this is the loop invariant
+346	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the tree `t->left->right->left` owns points to	tree_min.c:13:this is the loop invariant
+348	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t->left->right` owns
+350	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without holding the tree `t->left->right->right` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond	tree_min.c:13:this is the loop invariant
+351	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the tree `t->left->right->right` owns points to	tree_min.c:13:this is the loop invariant
+352	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends while `t->left->right->left` and `t->left->right->right` point to the same node	tree_min.c:13:this is the loop invariant
+353	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the tree `t->left->right` owns
+355	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without holding the tree `t->left->left` owns	tree_min.c:13:this is the loop invariant
+356	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the tree `t->left->left` owns points to	tree_min.c:13:this is the loop invariant
+357	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without holding the tree `t->left->right` owns	tree_min.c:13:this is the loop invariant
+358	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the tree `t->left->right` owns points to	tree_min.c:13:this is the loop invariant
+359	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends while `t->left->left` and `t->left->right` point to the same node	tree_min.c:13:this is the loop invariant
+360	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the tree `t->left` owns
+363	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t` owns
+366	assert.failed	internal	tree_min.c	20	3	an iteration of this loop ends without owning the whole allocation `t->right` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand	tree_min.c:13:this is the loop invariant
+367	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without owning the whole allocation `t->right` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand	tree_min.c:13:this is the loop invariant
+368	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without owning the whole allocation `t->right` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand	tree_min.c:13:this is the loop invariant
+369	assert.failed	internal	tree_min.c	20	3	the liveness cell of a block is at slot -2	tree_min.c:13:this is the loop invariant
+370	assert.failed	internal	tree_min.c	20	3	the lengths of a block	tree_min.c:13:this is the loop invariant
+371	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without owning the whole allocation `t->right` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand	tree_min.c:13:this is the loop invariant
+372	assert.failed	uninitialized	tree_min.c	20	3	this loop's invariant needs the tree `t` owns when an iteration ends, while `t->right->left` has no value	tree_min.c:13:this is the loop invariant
+373	assert.failed	internal	tree_min.c	20	3	the range of the value under its flag	tree_min.c:13:this is the loop invariant
+374	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without owning the whole allocation `t->right` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand	tree_min.c:13:this is the loop invariant
+375	assert.failed	uninitialized	tree_min.c	20	3	this loop's invariant needs the tree `t` owns when an iteration ends, while `t->right->right` has no value	tree_min.c:13:this is the loop invariant
+376	assert.failed	internal	tree_min.c	20	3	the range of the value under its flag	tree_min.c:13:this is the loop invariant
+378	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t->right` owns
+381	assert.failed	internal	tree_min.c	20	3	an iteration of this loop ends without owning the whole allocation `t->right->left` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand	tree_min.c:13:this is the loop invariant
+382	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without owning the whole allocation `t->right->left` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand	tree_min.c:13:this is the loop invariant
+383	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without owning the whole allocation `t->right->left` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand	tree_min.c:13:this is the loop invariant
+384	assert.failed	internal	tree_min.c	20	3	the liveness cell of a block is at slot -2	tree_min.c:13:this is the loop invariant
+385	assert.failed	internal	tree_min.c	20	3	the lengths of a block	tree_min.c:13:this is the loop invariant
+386	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without owning the whole allocation `t->right->left` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand	tree_min.c:13:this is the loop invariant
+387	assert.failed	uninitialized	tree_min.c	20	3	this loop's invariant needs the tree `t` owns when an iteration ends, while `t->right->left->left` has no value	tree_min.c:13:this is the loop invariant
+388	assert.failed	internal	tree_min.c	20	3	the range of the value under its flag	tree_min.c:13:this is the loop invariant
+389	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without owning the whole allocation `t->right->left` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand	tree_min.c:13:this is the loop invariant
+390	assert.failed	uninitialized	tree_min.c	20	3	this loop's invariant needs the tree `t` owns when an iteration ends, while `t->right->left->right` has no value	tree_min.c:13:this is the loop invariant
+391	assert.failed	internal	tree_min.c	20	3	the range of the value under its flag	tree_min.c:13:this is the loop invariant
+393	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t->right->left` owns
+395	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without holding the tree `t->right->left->left` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond	tree_min.c:13:this is the loop invariant
+396	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the tree `t->right->left->left` owns points to	tree_min.c:13:this is the loop invariant
+398	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t->right->left` owns
+400	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without holding the tree `t->right->left->right` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond	tree_min.c:13:this is the loop invariant
+401	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the tree `t->right->left->right` owns points to	tree_min.c:13:this is the loop invariant
+402	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends while `t->right->left->left` and `t->right->left->right` point to the same node	tree_min.c:13:this is the loop invariant
+403	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the tree `t->right->left` owns
+406	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t->right` owns
+409	assert.failed	internal	tree_min.c	20	3	an iteration of this loop ends without owning the whole allocation `t->right->right` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand	tree_min.c:13:this is the loop invariant
+410	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without owning the whole allocation `t->right->right` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand	tree_min.c:13:this is the loop invariant
+411	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without owning the whole allocation `t->right->right` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand	tree_min.c:13:this is the loop invariant
+412	assert.failed	internal	tree_min.c	20	3	the liveness cell of a block is at slot -2	tree_min.c:13:this is the loop invariant
+413	assert.failed	internal	tree_min.c	20	3	the lengths of a block	tree_min.c:13:this is the loop invariant
+414	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without owning the whole allocation `t->right->right` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand	tree_min.c:13:this is the loop invariant
+415	assert.failed	uninitialized	tree_min.c	20	3	this loop's invariant needs the tree `t` owns when an iteration ends, while `t->right->right->left` has no value	tree_min.c:13:this is the loop invariant
+416	assert.failed	internal	tree_min.c	20	3	the range of the value under its flag	tree_min.c:13:this is the loop invariant
+417	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without owning the whole allocation `t->right->right` points to: the loop's invariant needs the tree `t` owns, and cerastes folds the open nodes back on demand	tree_min.c:13:this is the loop invariant
+418	assert.failed	uninitialized	tree_min.c	20	3	this loop's invariant needs the tree `t` owns when an iteration ends, while `t->right->right->right` has no value	tree_min.c:13:this is the loop invariant
+419	assert.failed	internal	tree_min.c	20	3	the range of the value under its flag	tree_min.c:13:this is the loop invariant
+421	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t->right->right` owns
+423	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without holding the tree `t->right->right->left` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond	tree_min.c:13:this is the loop invariant
+424	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the tree `t->right->right->left` owns points to	tree_min.c:13:this is the loop invariant
+426	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t->right->right` owns
+428	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without holding the tree `t->right->right->right` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond	tree_min.c:13:this is the loop invariant
+429	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the tree `t->right->right->right` owns points to	tree_min.c:13:this is the loop invariant
+430	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends while `t->right->right->left` and `t->right->right->right` point to the same node	tree_min.c:13:this is the loop invariant
+431	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the tree `t->right->right` owns
+433	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without holding the tree `t->right->left` owns	tree_min.c:13:this is the loop invariant
+434	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the tree `t->right->left` owns points to	tree_min.c:13:this is the loop invariant
+435	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without holding the tree `t->right->right` owns	tree_min.c:13:this is the loop invariant
+436	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the tree `t->right->right` owns points to	tree_min.c:13:this is the loop invariant
+437	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends while `t->right->left` and `t->right->right` point to the same node	tree_min.c:13:this is the loop invariant
+438	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the tree `t->right` owns
+440	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without holding the tree `t->left` owns	tree_min.c:13:this is the loop invariant
+441	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the tree `t->left` owns points to	tree_min.c:13:this is the loop invariant
+442	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends without holding the tree `t->right` owns	tree_min.c:13:this is the loop invariant
+443	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the tree `t->right` owns points to	tree_min.c:13:this is the loop invariant
+444	assert.failed	permission	tree_min.c	20	3	an iteration of this loop ends while `t->left` and `t->right` point to the same node	tree_min.c:13:this is the loop invariant
+445	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the tree `t` owns
+447	assert.failed	permission	tree_min.c	20	3	this loop's invariant needs the tree `t` owns, which the function does not hold when an iteration ends	tree_min.c:13:this is the loop invariant
+448	assert.failed	permission	tree_min.c	20	3	this loop's invariant needs the tree `t` owns, but this function does not hold the whole liveness cell of its allocation when an iteration ends	tree_min.c:13:this is the loop invariant
+450	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `t` points to, without owning it	tree_min.c:13:this is the loop invariant
+451	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `t` points to, without owning it	tree_min.c:13:this is the loop invariant
+452	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `t` points to, without owning it	tree_min.c:13:this is the loop invariant
+453	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the liveness cell of a block is at slot -2	tree_min.c:13:this is the loop invariant
+454	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the lengths of a block	tree_min.c:13:this is the loop invariant
+455	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `t` points to, without owning it	tree_min.c:13:this is the loop invariant
+456	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `t->left` to have a value; it may not have one here	tree_min.c:13:this is the loop invariant
+457	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	tree_min.c:13:this is the loop invariant
+458	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `t` points to, without owning it	tree_min.c:13:this is the loop invariant
+459	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `t->right` to have a value; it may not have one here	tree_min.c:13:this is the loop invariant
+460	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	tree_min.c:13:this is the loop invariant
+461	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: a kept walk passes one node an iteration, and that node must still point to the next	tree_min.c:13:this is the loop invariant
+463	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `t->left` points to, without owning it	tree_min.c:13:this is the loop invariant
+464	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `t->left` points to, without owning it	tree_min.c:13:this is the loop invariant
+465	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `t->left` points to, without owning it	tree_min.c:13:this is the loop invariant
+466	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the liveness cell of a block is at slot -2	tree_min.c:13:this is the loop invariant
+467	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the lengths of a block	tree_min.c:13:this is the loop invariant
+468	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `t->left` points to, without owning it	tree_min.c:13:this is the loop invariant
+469	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `t->left->left` to have a value; it may not have one here	tree_min.c:13:this is the loop invariant
+470	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	tree_min.c:13:this is the loop invariant
+471	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `t->left` points to, without owning it	tree_min.c:13:this is the loop invariant
+472	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `t->left->right` to have a value; it may not have one here	tree_min.c:13:this is the loop invariant
+473	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	tree_min.c:13:this is the loop invariant
+475	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t->left` owns
+478	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `t->left->left` points to, without owning it	tree_min.c:13:this is the loop invariant
+479	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `t->left->left` points to, without owning it	tree_min.c:13:this is the loop invariant
+480	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `t->left->left` points to, without owning it	tree_min.c:13:this is the loop invariant
+481	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the liveness cell of a block is at slot -2	tree_min.c:13:this is the loop invariant
+482	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the lengths of a block	tree_min.c:13:this is the loop invariant
+483	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `t->left->left` points to, without owning it	tree_min.c:13:this is the loop invariant
+484	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `t->left->left->left` to have a value; it may not have one here	tree_min.c:13:this is the loop invariant
+485	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	tree_min.c:13:this is the loop invariant
+486	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `t->left->left` points to, without owning it	tree_min.c:13:this is the loop invariant
+487	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `t->left->left->right` to have a value; it may not have one here	tree_min.c:13:this is the loop invariant
+488	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	tree_min.c:13:this is the loop invariant
+490	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t->left->left` owns
+492	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends without holding the tree `t->left->left->left` owns	tree_min.c:13:this is the loop invariant
+493	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the tree `t->left->left->left` owns points to	tree_min.c:13:this is the loop invariant
+495	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t->left->left` owns
+497	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends without holding the tree `t->left->left->right` owns	tree_min.c:13:this is the loop invariant
+498	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the tree `t->left->left->right` owns points to	tree_min.c:13:this is the loop invariant
+499	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends while `t->left->left->left` and `t->left->left->right` point to the same node	tree_min.c:13:this is the loop invariant
+500	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the tree `t->left->left` owns
+503	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t->left` owns
+506	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `t->left->right` points to, without owning it	tree_min.c:13:this is the loop invariant
+507	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `t->left->right` points to, without owning it	tree_min.c:13:this is the loop invariant
+508	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `t->left->right` points to, without owning it	tree_min.c:13:this is the loop invariant
+509	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the liveness cell of a block is at slot -2	tree_min.c:13:this is the loop invariant
+510	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the lengths of a block	tree_min.c:13:this is the loop invariant
+511	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `t->left->right` points to, without owning it	tree_min.c:13:this is the loop invariant
+512	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `t->left->right->left` to have a value; it may not have one here	tree_min.c:13:this is the loop invariant
+513	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	tree_min.c:13:this is the loop invariant
+514	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `t->left->right` points to, without owning it	tree_min.c:13:this is the loop invariant
+515	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `t->left->right->right` to have a value; it may not have one here	tree_min.c:13:this is the loop invariant
+516	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	tree_min.c:13:this is the loop invariant
+518	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t->left->right` owns
+520	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends without holding the tree `t->left->right->left` owns	tree_min.c:13:this is the loop invariant
+521	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the tree `t->left->right->left` owns points to	tree_min.c:13:this is the loop invariant
+523	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t->left->right` owns
+525	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends without holding the tree `t->left->right->right` owns	tree_min.c:13:this is the loop invariant
+526	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the tree `t->left->right->right` owns points to	tree_min.c:13:this is the loop invariant
+527	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends while `t->left->right->left` and `t->left->right->right` point to the same node	tree_min.c:13:this is the loop invariant
+528	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the tree `t->left->right` owns
+530	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends without holding the tree `t->left->left` owns	tree_min.c:13:this is the loop invariant
+531	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the tree `t->left->left` owns points to	tree_min.c:13:this is the loop invariant
+532	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends without holding the tree `t->left->right` owns	tree_min.c:13:this is the loop invariant
+533	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the tree `t->left->right` owns points to	tree_min.c:13:this is the loop invariant
+534	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends while `t->left->left` and `t->left->right` point to the same node	tree_min.c:13:this is the loop invariant
+535	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the tree `t->left` owns
+538	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `t->right` points to, without owning it	tree_min.c:13:this is the loop invariant
+539	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `t->right` points to, without owning it	tree_min.c:13:this is the loop invariant
+540	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `t->right` points to, without owning it	tree_min.c:13:this is the loop invariant
+541	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the liveness cell of a block is at slot -2	tree_min.c:13:this is the loop invariant
+542	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the lengths of a block	tree_min.c:13:this is the loop invariant
+543	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `t->right` points to, without owning it	tree_min.c:13:this is the loop invariant
+544	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `t->right->left` to have a value; it may not have one here	tree_min.c:13:this is the loop invariant
+545	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	tree_min.c:13:this is the loop invariant
+546	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `t->right` points to, without owning it	tree_min.c:13:this is the loop invariant
+547	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `t->right->right` to have a value; it may not have one here	tree_min.c:13:this is the loop invariant
+548	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	tree_min.c:13:this is the loop invariant
+550	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t->right` owns
+553	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `t->right->left` points to, without owning it	tree_min.c:13:this is the loop invariant
+554	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `t->right->left` points to, without owning it	tree_min.c:13:this is the loop invariant
+555	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `t->right->left` points to, without owning it	tree_min.c:13:this is the loop invariant
+556	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the liveness cell of a block is at slot -2	tree_min.c:13:this is the loop invariant
+557	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the lengths of a block	tree_min.c:13:this is the loop invariant
+558	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `t->right->left` points to, without owning it	tree_min.c:13:this is the loop invariant
+559	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `t->right->left->left` to have a value; it may not have one here	tree_min.c:13:this is the loop invariant
+560	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	tree_min.c:13:this is the loop invariant
+561	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `t->right->left` points to, without owning it	tree_min.c:13:this is the loop invariant
+562	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `t->right->left->right` to have a value; it may not have one here	tree_min.c:13:this is the loop invariant
+563	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	tree_min.c:13:this is the loop invariant
+565	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t->right->left` owns
+567	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends without holding the tree `t->right->left->left` owns	tree_min.c:13:this is the loop invariant
+568	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the tree `t->right->left->left` owns points to	tree_min.c:13:this is the loop invariant
+570	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t->right->left` owns
+572	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends without holding the tree `t->right->left->right` owns	tree_min.c:13:this is the loop invariant
+573	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the tree `t->right->left->right` owns points to	tree_min.c:13:this is the loop invariant
+574	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends while `t->right->left->left` and `t->right->left->right` point to the same node	tree_min.c:13:this is the loop invariant
+575	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the tree `t->right->left` owns
+578	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t->right` owns
+581	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `t->right->right` points to, without owning it	tree_min.c:13:this is the loop invariant
+582	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `t->right->right` points to, without owning it	tree_min.c:13:this is the loop invariant
+583	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `t->right->right` points to, without owning it	tree_min.c:13:this is the loop invariant
+584	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the liveness cell of a block is at slot -2	tree_min.c:13:this is the loop invariant
+585	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the lengths of a block	tree_min.c:13:this is the loop invariant
+586	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `t->right->right` points to, without owning it	tree_min.c:13:this is the loop invariant
+587	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `t->right->right->left` to have a value; it may not have one here	tree_min.c:13:this is the loop invariant
+588	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	tree_min.c:13:this is the loop invariant
+589	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `t->right->right` points to, without owning it	tree_min.c:13:this is the loop invariant
+590	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `t->right->right->right` to have a value; it may not have one here	tree_min.c:13:this is the loop invariant
+591	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	tree_min.c:13:this is the loop invariant
+593	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t->right->right` owns
+595	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends without holding the tree `t->right->right->left` owns	tree_min.c:13:this is the loop invariant
+596	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the tree `t->right->right->left` owns points to	tree_min.c:13:this is the loop invariant
+598	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t->right->right` owns
+600	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends without holding the tree `t->right->right->right` owns	tree_min.c:13:this is the loop invariant
+601	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the tree `t->right->right->right` owns points to	tree_min.c:13:this is the loop invariant
+602	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends while `t->right->right->left` and `t->right->right->right` point to the same node	tree_min.c:13:this is the loop invariant
+603	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the tree `t->right->right` owns
+605	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends without holding the tree `t->right->left` owns	tree_min.c:13:this is the loop invariant
+606	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the tree `t->right->left` owns points to	tree_min.c:13:this is the loop invariant
+607	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends without holding the tree `t->right->right` owns	tree_min.c:13:this is the loop invariant
+608	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the tree `t->right->right` owns points to	tree_min.c:13:this is the loop invariant
+609	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends while `t->right->left` and `t->right->right` point to the same node	tree_min.c:13:this is the loop invariant
+610	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the tree `t->right` owns
+612	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends without holding the tree `t->left` owns	tree_min.c:13:this is the loop invariant
+613	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the tree `t->left` owns points to	tree_min.c:13:this is the loop invariant
+614	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends without holding the tree `t->right` owns	tree_min.c:13:this is the loop invariant
+615	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the tree `t->right` owns points to	tree_min.c:13:this is the loop invariant
+616	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends while `t->left` and `t->right` point to the same node	tree_min.c:13:this is the loop invariant
+617	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation `t` points to	tree_min.c:13:this is the loop invariant
+618	package.failed	internal	tree_min.c	20	3	internal check: the kept part of this loop's walk
+619	unfold.failed	internal	tree_min.c	20	3	internal check: Viper's own unfold of the list the walk has left
+620	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the node the walk passed
+621	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the list from the node the walk passed
+622	apply.failed	internal	tree_min.c	20	3	internal check: Viper's own apply of the kept part
+625	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+626	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still holds a tree of `struct tree` that the loop does not carry to the next iteration
+627	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still holds the part of a list a walk has passed, which the loop does not carry to the next iteration
+628	assert.failed	leak	tree_min.c	20	3	an iteration of this loop may end while it still holds the part of a list a walk has passed, which the loop does not carry to the next iteration
+634	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: putting it back needs to own the whole allocation `t` points to, without owning it
+635	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: putting it back needs to own the whole allocation `t` points to, without owning it
+636	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: putting it back needs to own the whole allocation `t` points to, without owning it
+637	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the liveness cell of a block is at slot -2
+638	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the lengths of a block
+639	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: putting it back needs to own the whole allocation `t` points to, without owning it
+640	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed, which needs the tree `t` owns, while `t->left` has no value
+641	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the range of the value under its flag
+642	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: putting it back needs to own the whole allocation `t` points to, without owning it
+643	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed, which needs the tree `t` owns, while `t->right` has no value
+644	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the range of the value under its flag
+646	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t` owns
+649	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: putting it back needs to own the whole allocation `t->left` points to, without owning it
+650	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: putting it back needs to own the whole allocation `t->left` points to, without owning it
+651	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: putting it back needs to own the whole allocation `t->left` points to, without owning it
+652	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the liveness cell of a block is at slot -2
+653	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the lengths of a block
+654	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: putting it back needs to own the whole allocation `t->left` points to, without owning it
+655	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed, which needs the tree `t` owns, while `t->left->left` has no value
+656	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the range of the value under its flag
+657	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: putting it back needs to own the whole allocation `t->left` points to, without owning it
+658	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed, which needs the tree `t` owns, while `t->left->right` has no value
+659	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the range of the value under its flag
+661	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t->left` owns
+664	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: putting it back needs to own the whole allocation `t->left->left` points to, without owning it
+665	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: putting it back needs to own the whole allocation `t->left->left` points to, without owning it
+666	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: putting it back needs to own the whole allocation `t->left->left` points to, without owning it
+667	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the liveness cell of a block is at slot -2
+668	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the lengths of a block
+669	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: putting it back needs to own the whole allocation `t->left->left` points to, without owning it
+670	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed, which needs the tree `t` owns, while `t->left->left->left` has no value
+671	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the range of the value under its flag
+672	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: putting it back needs to own the whole allocation `t->left->left` points to, without owning it
+673	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed, which needs the tree `t` owns, while `t->left->left->right` has no value
+674	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the range of the value under its flag
+676	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t->left->left` owns
+678	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed without holding the tree `t->left->left->left` owns
+679	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed, but this function does not hold the whole liveness cell of the allocation the tree `t->left->left->left` owns points to
+681	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t->left->left` owns
+683	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed without holding the tree `t->left->left->right` owns
+684	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed, but this function does not hold the whole liveness cell of the allocation the tree `t->left->left->right` owns points to
+685	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed while `t->left->left->left` and `t->left->left->right` point to the same node
+686	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the tree `t->left->left` owns
+689	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t->left` owns
+692	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: putting it back needs to own the whole allocation `t->left->right` points to, without owning it
+693	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: putting it back needs to own the whole allocation `t->left->right` points to, without owning it
+694	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: putting it back needs to own the whole allocation `t->left->right` points to, without owning it
+695	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the liveness cell of a block is at slot -2
+696	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the lengths of a block
+697	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: putting it back needs to own the whole allocation `t->left->right` points to, without owning it
+698	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed, which needs the tree `t` owns, while `t->left->right->left` has no value
+699	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the range of the value under its flag
+700	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: putting it back needs to own the whole allocation `t->left->right` points to, without owning it
+701	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed, which needs the tree `t` owns, while `t->left->right->right` has no value
+702	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the range of the value under its flag
+704	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t->left->right` owns
+706	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed without holding the tree `t->left->right->left` owns
+707	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed, but this function does not hold the whole liveness cell of the allocation the tree `t->left->right->left` owns points to
+709	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t->left->right` owns
+711	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed without holding the tree `t->left->right->right` owns
+712	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed, but this function does not hold the whole liveness cell of the allocation the tree `t->left->right->right` owns points to
+713	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed while `t->left->right->left` and `t->left->right->right` point to the same node
+714	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the tree `t->left->right` owns
+716	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed without holding the tree `t->left->left` owns
+717	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed, but this function does not hold the whole liveness cell of the allocation the tree `t->left->left` owns points to
+718	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed without holding the tree `t->left->right` owns
+719	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed, but this function does not hold the whole liveness cell of the allocation the tree `t->left->right` owns points to
+720	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed while `t->left->left` and `t->left->right` point to the same node
+721	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the tree `t->left` owns
+724	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t` owns
+727	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: putting it back needs to own the whole allocation `t->right` points to, without owning it
+728	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: putting it back needs to own the whole allocation `t->right` points to, without owning it
+729	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: putting it back needs to own the whole allocation `t->right` points to, without owning it
+730	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the liveness cell of a block is at slot -2
+731	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the lengths of a block
+732	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: putting it back needs to own the whole allocation `t->right` points to, without owning it
+733	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed, which needs the tree `t` owns, while `t->right->left` has no value
+734	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the range of the value under its flag
+735	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: putting it back needs to own the whole allocation `t->right` points to, without owning it
+736	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed, which needs the tree `t` owns, while `t->right->right` has no value
+737	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the range of the value under its flag
+739	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t->right` owns
+742	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: putting it back needs to own the whole allocation `t->right->left` points to, without owning it
+743	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: putting it back needs to own the whole allocation `t->right->left` points to, without owning it
+744	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: putting it back needs to own the whole allocation `t->right->left` points to, without owning it
+745	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the liveness cell of a block is at slot -2
+746	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the lengths of a block
+747	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: putting it back needs to own the whole allocation `t->right->left` points to, without owning it
+748	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed, which needs the tree `t` owns, while `t->right->left->left` has no value
+749	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the range of the value under its flag
+750	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: putting it back needs to own the whole allocation `t->right->left` points to, without owning it
+751	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed, which needs the tree `t` owns, while `t->right->left->right` has no value
+752	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the range of the value under its flag
+754	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t->right->left` owns
+756	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed without holding the tree `t->right->left->left` owns
+757	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed, but this function does not hold the whole liveness cell of the allocation the tree `t->right->left->left` owns points to
+759	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t->right->left` owns
+761	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed without holding the tree `t->right->left->right` owns
+762	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed, but this function does not hold the whole liveness cell of the allocation the tree `t->right->left->right` owns points to
+763	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed while `t->right->left->left` and `t->right->left->right` point to the same node
+764	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the tree `t->right->left` owns
+767	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t->right` owns
+770	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: putting it back needs to own the whole allocation `t->right->right` points to, without owning it
+771	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: putting it back needs to own the whole allocation `t->right->right` points to, without owning it
+772	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: putting it back needs to own the whole allocation `t->right->right` points to, without owning it
+773	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the liveness cell of a block is at slot -2
+774	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the lengths of a block
+775	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: putting it back needs to own the whole allocation `t->right->right` points to, without owning it
+776	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed, which needs the tree `t` owns, while `t->right->right->left` has no value
+777	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the range of the value under its flag
+778	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: putting it back needs to own the whole allocation `t->right->right` points to, without owning it
+779	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed, which needs the tree `t` owns, while `t->right->right->right` has no value
+780	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the range of the value under its flag
+782	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t->right->right` owns
+784	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed without holding the tree `t->right->right->left` owns
+785	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed, but this function does not hold the whole liveness cell of the allocation the tree `t->right->right->left` owns points to
+787	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the empty tree that ends the tree `t->right->right` owns
+789	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed without holding the tree `t->right->right->right` owns
+790	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed, but this function does not hold the whole liveness cell of the allocation the tree `t->right->right->right` owns points to
+791	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed while `t->right->right->left` and `t->right->right->right` point to the same node
+792	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the tree `t->right->right` owns
+794	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed without holding the tree `t->right->left` owns
+795	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed, but this function does not hold the whole liveness cell of the allocation the tree `t->right->left` owns points to
+796	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed without holding the tree `t->right->right` owns
+797	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed, but this function does not hold the whole liveness cell of the allocation the tree `t->right->right` owns points to
+798	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed while `t->right->left` and `t->right->right` point to the same node
+799	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the tree `t->right` owns
+801	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed without holding the tree `t->left` owns
+802	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed, but this function does not hold the whole liveness cell of the allocation the tree `t->left` owns points to
+803	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed without holding the tree `t->right` owns
+804	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed, but this function does not hold the whole liveness cell of the allocation the tree `t->right` owns points to
+805	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: the walk's last node is closed while `t->left` and `t->right` point to the same node
+806	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the tree `t` owns
+808	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: this function does not hold the tree `t` owns
+809	assert.failed	permission	tree_min.c	20	3	cannot put the list back together after the loop at line 14: this function does not hold the whole liveness cell of the allocation the walk stopped at
+810	fold.failed	internal	tree_min.c	20	3	internal check: Viper's own fold of the list the walk has left
+811	apply.failed	internal	tree_min.c	20	3	internal check: Viper's own apply of the kept part
+812	unfold.failed	internal	tree_min.c	20	3	internal check: Viper's own unfold of the whole list
+815	assert.failed	internal	tree_min.c	21	1	returns without owning the whole allocation `t` points to, which its contract promises
+816	assert.failed	permission	tree_min.c	21	1	returns without owning the whole allocation `t` points to, which its contract promises
+817	assert.failed	permission	tree_min.c	21	1	returns without owning the whole allocation `t` points to, which its contract promises
+818	assert.failed	internal	tree_min.c	21	1	the liveness cell of a block is at slot -2
+819	assert.failed	internal	tree_min.c	21	1	the lengths of a block
+820	assert.failed	permission	tree_min.c	21	1	returns without owning the whole allocation `t` points to, which its contract promises
+821	assert.failed	uninitialized	tree_min.c	21	1	returns `t->left` without a value, but its contract promises the whole allocation with its contents
+822	assert.failed	internal	tree_min.c	21	1	the range of the value under its flag
+823	assert.failed	permission	tree_min.c	21	1	returns without owning the whole allocation `t` points to, which its contract promises
+824	assert.failed	uninitialized	tree_min.c	21	1	returns `t->right` without a value, but its contract promises the whole allocation with its contents
+825	assert.failed	internal	tree_min.c	21	1	the range of the value under its flag
+827	fold.failed	internal	tree_min.c	21	1	internal check: Viper's own fold of the empty tree that ends the tree `t` owns
+830	assert.failed	internal	tree_min.c	21	1	returns without owning the whole allocation `t->left` points to, which its contract promises
+831	assert.failed	permission	tree_min.c	21	1	returns without owning the whole allocation `t->left` points to, which its contract promises
+832	assert.failed	permission	tree_min.c	21	1	returns without owning the whole allocation `t->left` points to, which its contract promises
+833	assert.failed	internal	tree_min.c	21	1	the liveness cell of a block is at slot -2
+834	assert.failed	internal	tree_min.c	21	1	the lengths of a block
+835	assert.failed	permission	tree_min.c	21	1	returns without owning the whole allocation `t->left` points to, which its contract promises
+836	assert.failed	uninitialized	tree_min.c	21	1	returns `t->left->left` without a value, but its contract promises the whole allocation with its contents
+837	assert.failed	internal	tree_min.c	21	1	the range of the value under its flag
+838	assert.failed	permission	tree_min.c	21	1	returns without owning the whole allocation `t->left` points to, which its contract promises
+839	assert.failed	uninitialized	tree_min.c	21	1	returns `t->left->right` without a value, but its contract promises the whole allocation with its contents
+840	assert.failed	internal	tree_min.c	21	1	the range of the value under its flag
+842	fold.failed	internal	tree_min.c	21	1	internal check: Viper's own fold of the empty tree that ends the tree `t->left` owns
+845	assert.failed	internal	tree_min.c	21	1	returns without owning the whole allocation `t->left->left` points to, which its contract promises
+846	assert.failed	permission	tree_min.c	21	1	returns without owning the whole allocation `t->left->left` points to, which its contract promises
+847	assert.failed	permission	tree_min.c	21	1	returns without owning the whole allocation `t->left->left` points to, which its contract promises
+848	assert.failed	internal	tree_min.c	21	1	the liveness cell of a block is at slot -2
+849	assert.failed	internal	tree_min.c	21	1	the lengths of a block
+850	assert.failed	permission	tree_min.c	21	1	returns without owning the whole allocation `t->left->left` points to, which its contract promises
+851	assert.failed	uninitialized	tree_min.c	21	1	returns `t->left->left->left` without a value, but its contract promises the whole allocation with its contents
+852	assert.failed	internal	tree_min.c	21	1	the range of the value under its flag
+853	assert.failed	permission	tree_min.c	21	1	returns without owning the whole allocation `t->left->left` points to, which its contract promises
+854	assert.failed	uninitialized	tree_min.c	21	1	returns `t->left->left->right` without a value, but its contract promises the whole allocation with its contents
+855	assert.failed	internal	tree_min.c	21	1	the range of the value under its flag
+857	fold.failed	internal	tree_min.c	21	1	internal check: Viper's own fold of the empty tree that ends the tree `t->left->left` owns
+859	assert.failed	permission	tree_min.c	21	1	`tree_down` returns without holding the tree `t->left->left->left` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+860	assert.failed	permission	tree_min.c	21	1	`tree_down` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->left->left->left` owns points to
+862	fold.failed	internal	tree_min.c	21	1	internal check: Viper's own fold of the empty tree that ends the tree `t->left->left` owns
+864	assert.failed	permission	tree_min.c	21	1	`tree_down` returns without holding the tree `t->left->left->right` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+865	assert.failed	permission	tree_min.c	21	1	`tree_down` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->left->left->right` owns points to
+866	assert.failed	permission	tree_min.c	21	1	`tree_down` returns while `t->left->left->left` and `t->left->left->right` point to the same node
+867	fold.failed	internal	tree_min.c	21	1	internal check: Viper's own fold of the tree `t->left->left` owns
+870	fold.failed	internal	tree_min.c	21	1	internal check: Viper's own fold of the empty tree that ends the tree `t->left` owns
+873	assert.failed	internal	tree_min.c	21	1	returns without owning the whole allocation `t->left->right` points to, which its contract promises
+874	assert.failed	permission	tree_min.c	21	1	returns without owning the whole allocation `t->left->right` points to, which its contract promises
+875	assert.failed	permission	tree_min.c	21	1	returns without owning the whole allocation `t->left->right` points to, which its contract promises
+876	assert.failed	internal	tree_min.c	21	1	the liveness cell of a block is at slot -2
+877	assert.failed	internal	tree_min.c	21	1	the lengths of a block
+878	assert.failed	permission	tree_min.c	21	1	returns without owning the whole allocation `t->left->right` points to, which its contract promises
+879	assert.failed	uninitialized	tree_min.c	21	1	returns `t->left->right->left` without a value, but its contract promises the whole allocation with its contents
+880	assert.failed	internal	tree_min.c	21	1	the range of the value under its flag
+881	assert.failed	permission	tree_min.c	21	1	returns without owning the whole allocation `t->left->right` points to, which its contract promises
+882	assert.failed	uninitialized	tree_min.c	21	1	returns `t->left->right->right` without a value, but its contract promises the whole allocation with its contents
+883	assert.failed	internal	tree_min.c	21	1	the range of the value under its flag
+885	fold.failed	internal	tree_min.c	21	1	internal check: Viper's own fold of the empty tree that ends the tree `t->left->right` owns
+887	assert.failed	permission	tree_min.c	21	1	`tree_down` returns without holding the tree `t->left->right->left` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+888	assert.failed	permission	tree_min.c	21	1	`tree_down` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->left->right->left` owns points to
+890	fold.failed	internal	tree_min.c	21	1	internal check: Viper's own fold of the empty tree that ends the tree `t->left->right` owns
+892	assert.failed	permission	tree_min.c	21	1	`tree_down` returns without holding the tree `t->left->right->right` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+893	assert.failed	permission	tree_min.c	21	1	`tree_down` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->left->right->right` owns points to
+894	assert.failed	permission	tree_min.c	21	1	`tree_down` returns while `t->left->right->left` and `t->left->right->right` point to the same node
+895	fold.failed	internal	tree_min.c	21	1	internal check: Viper's own fold of the tree `t->left->right` owns
+897	assert.failed	permission	tree_min.c	21	1	`tree_down` returns without holding the tree `t->left->left` owns
+898	assert.failed	permission	tree_min.c	21	1	`tree_down` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->left->left` owns points to
+899	assert.failed	permission	tree_min.c	21	1	`tree_down` returns without holding the tree `t->left->right` owns
+900	assert.failed	permission	tree_min.c	21	1	`tree_down` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->left->right` owns points to
+901	assert.failed	permission	tree_min.c	21	1	`tree_down` returns while `t->left->left` and `t->left->right` point to the same node
+902	fold.failed	internal	tree_min.c	21	1	internal check: Viper's own fold of the tree `t->left` owns
+905	fold.failed	internal	tree_min.c	21	1	internal check: Viper's own fold of the empty tree that ends the tree `t` owns
+908	assert.failed	internal	tree_min.c	21	1	returns without owning the whole allocation `t->right` points to, which its contract promises
+909	assert.failed	permission	tree_min.c	21	1	returns without owning the whole allocation `t->right` points to, which its contract promises
+910	assert.failed	permission	tree_min.c	21	1	returns without owning the whole allocation `t->right` points to, which its contract promises
+911	assert.failed	internal	tree_min.c	21	1	the liveness cell of a block is at slot -2
+912	assert.failed	internal	tree_min.c	21	1	the lengths of a block
+913	assert.failed	permission	tree_min.c	21	1	returns without owning the whole allocation `t->right` points to, which its contract promises
+914	assert.failed	uninitialized	tree_min.c	21	1	returns `t->right->left` without a value, but its contract promises the whole allocation with its contents
+915	assert.failed	internal	tree_min.c	21	1	the range of the value under its flag
+916	assert.failed	permission	tree_min.c	21	1	returns without owning the whole allocation `t->right` points to, which its contract promises
+917	assert.failed	uninitialized	tree_min.c	21	1	returns `t->right->right` without a value, but its contract promises the whole allocation with its contents
+918	assert.failed	internal	tree_min.c	21	1	the range of the value under its flag
+920	fold.failed	internal	tree_min.c	21	1	internal check: Viper's own fold of the empty tree that ends the tree `t->right` owns
+923	assert.failed	internal	tree_min.c	21	1	returns without owning the whole allocation `t->right->left` points to, which its contract promises
+924	assert.failed	permission	tree_min.c	21	1	returns without owning the whole allocation `t->right->left` points to, which its contract promises
+925	assert.failed	permission	tree_min.c	21	1	returns without owning the whole allocation `t->right->left` points to, which its contract promises
+926	assert.failed	internal	tree_min.c	21	1	the liveness cell of a block is at slot -2
+927	assert.failed	internal	tree_min.c	21	1	the lengths of a block
+928	assert.failed	permission	tree_min.c	21	1	returns without owning the whole allocation `t->right->left` points to, which its contract promises
+929	assert.failed	uninitialized	tree_min.c	21	1	returns `t->right->left->left` without a value, but its contract promises the whole allocation with its contents
+930	assert.failed	internal	tree_min.c	21	1	the range of the value under its flag
+931	assert.failed	permission	tree_min.c	21	1	returns without owning the whole allocation `t->right->left` points to, which its contract promises
+932	assert.failed	uninitialized	tree_min.c	21	1	returns `t->right->left->right` without a value, but its contract promises the whole allocation with its contents
+933	assert.failed	internal	tree_min.c	21	1	the range of the value under its flag
+935	fold.failed	internal	tree_min.c	21	1	internal check: Viper's own fold of the empty tree that ends the tree `t->right->left` owns
+937	assert.failed	permission	tree_min.c	21	1	`tree_down` returns without holding the tree `t->right->left->left` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+938	assert.failed	permission	tree_min.c	21	1	`tree_down` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->right->left->left` owns points to
+940	fold.failed	internal	tree_min.c	21	1	internal check: Viper's own fold of the empty tree that ends the tree `t->right->left` owns
+942	assert.failed	permission	tree_min.c	21	1	`tree_down` returns without holding the tree `t->right->left->right` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+943	assert.failed	permission	tree_min.c	21	1	`tree_down` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->right->left->right` owns points to
+944	assert.failed	permission	tree_min.c	21	1	`tree_down` returns while `t->right->left->left` and `t->right->left->right` point to the same node
+945	fold.failed	internal	tree_min.c	21	1	internal check: Viper's own fold of the tree `t->right->left` owns
+948	fold.failed	internal	tree_min.c	21	1	internal check: Viper's own fold of the empty tree that ends the tree `t->right` owns
+951	assert.failed	internal	tree_min.c	21	1	returns without owning the whole allocation `t->right->right` points to, which its contract promises
+952	assert.failed	permission	tree_min.c	21	1	returns without owning the whole allocation `t->right->right` points to, which its contract promises
+953	assert.failed	permission	tree_min.c	21	1	returns without owning the whole allocation `t->right->right` points to, which its contract promises
+954	assert.failed	internal	tree_min.c	21	1	the liveness cell of a block is at slot -2
+955	assert.failed	internal	tree_min.c	21	1	the lengths of a block
+956	assert.failed	permission	tree_min.c	21	1	returns without owning the whole allocation `t->right->right` points to, which its contract promises
+957	assert.failed	uninitialized	tree_min.c	21	1	returns `t->right->right->left` without a value, but its contract promises the whole allocation with its contents
+958	assert.failed	internal	tree_min.c	21	1	the range of the value under its flag
+959	assert.failed	permission	tree_min.c	21	1	returns without owning the whole allocation `t->right->right` points to, which its contract promises
+960	assert.failed	uninitialized	tree_min.c	21	1	returns `t->right->right->right` without a value, but its contract promises the whole allocation with its contents
+961	assert.failed	internal	tree_min.c	21	1	the range of the value under its flag
+963	fold.failed	internal	tree_min.c	21	1	internal check: Viper's own fold of the empty tree that ends the tree `t->right->right` owns
+965	assert.failed	permission	tree_min.c	21	1	`tree_down` returns without holding the tree `t->right->right->left` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+966	assert.failed	permission	tree_min.c	21	1	`tree_down` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->right->right->left` owns points to
+968	fold.failed	internal	tree_min.c	21	1	internal check: Viper's own fold of the empty tree that ends the tree `t->right->right` owns
+970	assert.failed	permission	tree_min.c	21	1	`tree_down` returns without holding the tree `t->right->right->right` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+971	assert.failed	permission	tree_min.c	21	1	`tree_down` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->right->right->right` owns points to
+972	assert.failed	permission	tree_min.c	21	1	`tree_down` returns while `t->right->right->left` and `t->right->right->right` point to the same node
+973	fold.failed	internal	tree_min.c	21	1	internal check: Viper's own fold of the tree `t->right->right` owns
+975	assert.failed	permission	tree_min.c	21	1	`tree_down` returns without holding the tree `t->right->left` owns
+976	assert.failed	permission	tree_min.c	21	1	`tree_down` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->right->left` owns points to
+977	assert.failed	permission	tree_min.c	21	1	`tree_down` returns without holding the tree `t->right->right` owns
+978	assert.failed	permission	tree_min.c	21	1	`tree_down` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->right->right` owns points to
+979	assert.failed	permission	tree_min.c	21	1	`tree_down` returns while `t->right->left` and `t->right->right` point to the same node
+980	fold.failed	internal	tree_min.c	21	1	internal check: Viper's own fold of the tree `t->right` owns
+982	assert.failed	permission	tree_min.c	21	1	`tree_down` returns without holding the tree `t->left` owns
+983	assert.failed	permission	tree_min.c	21	1	`tree_down` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->left` owns points to
+984	assert.failed	permission	tree_min.c	21	1	`tree_down` returns without holding the tree `t->right` owns
+985	assert.failed	permission	tree_min.c	21	1	`tree_down` returns, but this function does not hold the whole liveness cell of the allocation the tree `t->right` owns points to
+986	assert.failed	permission	tree_min.c	21	1	`tree_down` returns while `t->left` and `t->right` point to the same node
+987	fold.failed	internal	tree_min.c	21	1	internal check: Viper's own fold of the tree `t` owns
+989	assert.failed	permission	tree_min.c	21	1	promises the tree `t` owns on return, but this function does not hold it	tree_min.c:11:this is the postcondition
+990	assert.failed	permission	tree_min.c	21	1	promises the tree `t` owns on return, but this function does not hold the whole liveness cell of its allocation	tree_min.c:11:this is the postcondition
+992	assert.failed	leak	tree_min.c	21	1	`tree_down` may return while it still owns an allocation that its `ensures` does not hand back
+993	assert.failed	leak	tree_min.c	20	3	`tree_down` may return while it still owns the tree `t` that this loop walks, which its `ensures` does not hand back
+994	assert.failed	leak	tree_min.c	21	1	`tree_down` may return while it still owns a tree of `struct tree`, which its `ensures` does not hand back
+995	assert.failed	leak	tree_min.c	21	1	`tree_down` may return while it still holds the part of a list a walk has passed, which it has not put back
+996	assert.failed	leak	tree_min.c	21	1	`tree_down` may return while it still holds the part of a list a walk has passed, which it has not put back
+1001	not.wellformed	internal	tree_min.c	9	6	internal check: well-formedness of the contract of `tree_down (well-formedness)`
+1002	not.wellformed	internal	tree_min.c	9	6	internal check: well-formedness of the contract of `tree_down (well-formedness)`

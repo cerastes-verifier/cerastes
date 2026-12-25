@@ -1,0 +1,53 @@
+// expect: error apply:wand.not.found @ L20
+// expect: error assert:assertion.false @ L52
+// Record 0077 item 14 rests on Silicon's wands (Audit K's `w_sanity.vpr`): a wand is used once; a script takes the
+// cursor's unit from the left side, not from the state outside; the values behind an `apply` are those the passed
+// node had at the `package`, not fresh ones and not those of before the step (the last row is a claim about those,
+// and fails).
+field f: Int
+field nx: Ref
+
+predicate P(x: Ref) { (x != null) ==> (acc(x.f) && acc(x.nx) && acc(P(x.nx), write)) }
+predicate PW(x: Ref) { acc(P(x), write) }
+
+// a wand applied once is used up: the second `apply` fails
+method twice(x: Ref)
+  requires acc(P(x), write)
+{
+  package acc(PW(x), write) --* acc(PW(x), write)
+  fold acc(PW(x), write)
+  apply acc(PW(x), write) --* acc(PW(x), write)
+  apply acc(PW(x), write) --* acc(PW(x), write)
+}
+
+// a step as cerastes writes it: the script takes the cursor's instance from the left side, so the one held outside is
+// still held behind the `package`; the passed node's values behind the `apply` are those it had at the `package`
+method step(h: Ref)
+  requires acc(P(h), write) && h != null
+{
+  var v: Ref
+  var wp: Ref
+  unfold acc(P(h), write)
+  h.f := 5
+  fold acc(P(h), write)
+  package acc(PW(h), write) --* acc(PW(h), write)
+  wp := h
+  unfold acc(P(h), write)
+  h.f := 7
+  v := h.nx
+  package acc(PW(v), write) --* acc(PW(h), write) {
+    unfold acc(PW(v), write)
+    fold acc(P(wp), write)
+    fold acc(PW(wp), write)
+    apply acc(PW(wp), write) --* acc(PW(h), write)
+  }
+  assert perm(P(v)) == write
+  fold acc(PW(v), write)
+  apply acc(PW(v), write) --* acc(PW(h), write)
+  unfold acc(PW(h), write)
+  assert perm(acc(PW(v), write) --* acc(PW(h), write)) == none
+  unfold acc(P(h), write)
+  assert h.f == 7
+  assert h.nx == v
+  assert h.f == 5
+}

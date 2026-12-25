@@ -1,0 +1,15 @@
+# edg-backend, briefing 1: Step 0 (build, tools, the base for Commit Q)
+
+Read `$S/briefings/common.md` first; then the plan's §0, §1 (Commit Q), §3 "Step 0", §5, §6. **Your files in this session:** `src/backend/`, `src/driver/`, `include/cerastes.h`, `include/cerastes_run.h`, `internal/encoding.md`, `$S/tools/`. Role name `edg-backend`. **Share here:** 1 verifier run (none is needed for this briefing).
+
+**Step A, the build and the tools.**
+1. **First of all `memrun`** (a minute; others wait for it): copy it from `$W/internal/pending/s13/s1/tools/`, slice `cerastes-s14.slice`, 20G for the session, 12G a run. Then the other tools of that directory that the plan's §0 names or that these need: `baseline.sh`, `mkwt.sh`, `devwt.sh`, `testwt.sh`, `sidecut.sh`, `snap.sh`, `land.sh`, `postland.sh`, `prove.sh`, `proof.sh`, `runtests.sh`, `rejtexts.py`, `rowdiff.py`,
+   `cmpvpr.py`, `cmptexts.py`, `cmprej.sh`, `static-stages.sh`, `lintf.sh`, `lintst.sh`, `unnest.py` (as the model for a later tool), `watchdog.sh`; from `$W/internal/pending/m4.7/s6/tools/` what is missing there. This worktree's paths everywhere (`.claude/worktrees/s14`, `build/s14/s1`, refs `refs/tmp/s14-s1-*`, branch `s14` in `land.sh`, the lock `build/s14/build.lock`). **No copied tool may still
+   name `s13` or `m4.7`** (`grep -rnE "worktrees/(s13|m4)|build/(s13|m4)|s13-s1|cerastes-s13" $S/tools` is empty); the watchdog's patterns name `worktrees/s14/` only. shellcheck them. `lintf.sh` names the self-test's files one by one: keep that.
+2. Submodules: `git -C $W submodule update --init --reference <the main checkout's module dir> <path>` for `third_party/edg`, `third_party/silicon` (with its own submodule `silver`), `third_party/vlibc`; the modules of the main checkout stand in `/home/matt/Documents/cerastes/cerastes/.git/modules/third_party/*` (read only there; `internal/notes/side-sessions.md` has the recipe). Then `scripts/bootstrap.sh --build-only`
+   from `$W` through a script file, under `flock $W/build/s14/build.lock`.
+3. Start the watchdog detached (`setsid nohup $S/tools/watchdog.sh 64800 >/dev/null 2>&1 < /dev/null &`), and give its pid in your state file. It is the one process that outlives your hand-back.
+
+**Step B, the base for Commit Q's proof** (not the session's baseline: that one comes after Commit Q): a frozen build of HEAD as `$S/frozen/base0` (README last), its VIR self-test files `$S/base0/st` and its regeneration `$S/base0/vpr`; **no** rejections and no raw texts. 14 jobs (no Silicon). Give the counts. The live worktree `$W/build` must be a complete build of HEAD when you hand back: three agents edit `src/` and `scripts/` right after.
+
+**Hand back** (report 1, `$S/edg-backend-report-1.md`): what stands where, the counts, the build's time, anything that did not work. I resume you after Commit Q for the baseline, `unwand.py` and `cmpspike.py`; in the time between, read `$S/tools/unnest.py`, the planning's `tools/kw.py` and two of its `vpr/` files, so that `unwand.py` can start at once.

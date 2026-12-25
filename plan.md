@@ -7,7 +7,7 @@ plan (`.claude/plans/`), `internal/handoff.md` and the record items its plan nam
 row's notes (`internal/notes/<session>.md`).
 
 This file holds what is live, at most about 45 KB; `CLAUDE.md` names it without importing it (owner, 2026-12-04), so
-planning sessions and the orchestrator read it and agents do not. The last change is the close of M4.7
+planning sessions and the orchestrator read it and agents do not. The last change is the merge of S14's session 1 into `main` (2026-12-25), after the close of M4.7
 (2026-12-24/25); before it that of its session 7, S13 and S17 on the branch `joined` (2026-12-24), M4.7's planned parts (2026-12-23), S16's and M4.6's closes and the plannings of S12, M5b and S16 (2026-12-22/23); the changes before it are in `git log -- plan.md`, and the long rows and lists that left this
 file are in `internal/notes/`. Earlier states: `git show ba090a85:plan.md` (before the planning of M4.6), `git show
 2bd31a32:plan.md` (before the re-plan of 2026-12-04), `git show 840576e6:plan.md` (before the re-plan of 2026-12-01),
@@ -70,7 +70,7 @@ Cerastes/
     differential/verifast/  # original //@ versions from the VeriFast PRs
   scripts/
     bootstrap.sh  check.sh  run_tests.py  mutate.py  lint_viper.py  build_docs.sh
-  .claude/agents/           # orchestrator (an execution session's main session); subagents (soundness-auditor, test-mutator, edg-backend, il-analyst)
+  .claude/agents/           # orchestrator (an execution session's main session); subagents (soundness-auditor, test-mutator, edg-backend, il-analyst, counsel, advisor)
 ```
 
 ### Test format (used from M0 on)
@@ -198,14 +198,14 @@ rows and scope sentences as they stood: `internal/notes/done.md`).
 | 4 | **S11 The loop place of a pointer into a heap structure's member** | done sessions only | **done** (2026-12-22): 1 session; record 0065 item 19 (`.claude/plans/s11-loop-places.md`) |
 | 5 | **S12 A `return` inside a loop** | done sessions only | **done** (2026-12-23; its full check, joined with M4.7's: the full check green but for one Silicon time limit under load, which passes alone): 1 session of the planned 1 |
 | 6 | **S13 Deeper automatic folds** | done sessions only | **done** (2026-12-24; its full check, the joint one with M4.7 and S17: `8680fa92`, green): 1 session of the planned 1; one Fable read of its diff is owed before row 9 (`m4.8.md`) |
-| 7 | **S14 Walks that keep their structure (magic wands)** | done sessions only (any time before row 9; strings do not use wands: the owner, 2026-12-14) | 2 (3), sized at its planning |
+| 7 | **S14 Walks that keep their structure (magic wands)** | done sessions only (any time before row 9) | **session 1 of 2 (likely 3) done** (2026-12-25, in `main`; `.claude/plans/s14-kept-walks.md`): Parts K, N, C; left: F, P, D, its full check, the first of the merged tree; **the next to run** |
 | 8 | **S15 `const` objects** | M4.6 (before row 9) | sized at its planning |
 | 9 | **M4.8 C parity close-out** | rows 1, 2, 4 to 8, 10 and 11, M4.5e1f | 1 (2) |
 | 10 | **S16 Three older holes** (questions 727, 763 and 671) | done sessions only | **done** (2026-12-23): 2 sessions (`.claude/plans/s16-leak-receiver-lend.md`); left: `internal/notes/m8.md` and `m4.8.md`, "From S16" |
 
 **Row 11, M5b's pin move** (the owner, 2026-12-22, question 1001; a table row once `m4.7` and `s16`, which edit the
 rows beside it, are merged): the EDG pin to the merged fork, with the cerastes side of M5b's fork rules. Needs row 2
-merged and M5b's fork sessions (done); rows 3 and 9 need it; 1 (2); **the next to plan** (M4.7 is done).
+merged and M5b's fork sessions (done); rows 3 and 9 need it; 1 (2); **the next to plan** (M4.7 is done); it runs after row 7's session 2, which changes the same files.
 
 **Row 12, S17 Contracts that also run** (the owner, 2026-12-24): **done** (2026-12-24; its full check, joined with M4.7's and S13's: `8680fa92`, green): 1 session of the planned 1; record 0008, "Amended by S17".
 
@@ -222,7 +222,7 @@ item 17); the row freeze stays parked (`internal/notes/s9.md`).
 |---|---|
 | **M4.6 Chars and strings** (record 0075) | **done** (2026-12-22); what it built: `internal/notes/done.md`; not built, with homes (M8, S15): its plan's §1 |
 | **M4.5e1f Range call rows** | the minimum read amount over a range at a call (question 238, a false alarm, fail closed) and `owns_range`'s row order D (question 242) |
-| **S14 Walks that keep their structure (magic wands)** | the owner's row of 2026-12-10 (question 571): a loop that walks a list or tree and keeps it, encoded with Viper's magic wands by an encoder rule (spiked at M4.5f3's planning: lists, trees, a leak row per wand); the port `push_all.c`, whose count must ride on the wand; the pinned `leak` of a kept walk (`internal/notes/s14.md`) |
+| **S14 Walks that keep their structure (magic wands)** | a loop that walks a list or tree and keeps it, by an encoder rule over Viper's magic wands; over a user's predicate with `CERASTES_KEEPS(when, then)`; the port `push_all.c` (its plan; `internal/notes/s14.md`) |
 | **S15 `const` objects** | the owner's row of 2026-12-15 (question 580): what question 78 named and M4.6 does not build, on M4.6's read-only storage: `const` structure objects and members, `const` array members and compound literals, `&K` of a `const` global, `static const` scalars, `owns`/`owning` of a `const` place, pointer conversions that change qualifiers and a result that points into an argument (`strchr`); sized at its planning (`internal/notes/s15.md`) |
 | **S10 Security evaluation** | a Claude Mythos 5.2 agent evaluates the whole application, the analysis of pointers and memory management first; after M4.8; its findings are fixed in a session of their own, which closes M4. Candidate outside reference: Krebbers' C semantics (CH2O), whose example programs could be ported as tests (`internal/notes/references.md`) |
 | **M4.8 C parity close-out** | the VeriFast C differential set, the M4 mutation run (record 0067's check over the whole corpus), the Memory and ownership page complete, M4's acceptance, the deferred list for M8; the internal errors and false alarms of `internal/notes/m4.8.md`, to which its planning applies the consumer rule (the owner, question 499: "we are deferring too much to M4.8"); question 529 against CH2O's semantics of `<` |
@@ -477,9 +477,10 @@ Execution sessions close under the same budgets (`.claude/agents/orchestrator.md
 `claude --agent orchestrator --model opus --effort xhigh` in the session's worktree and the milestone's name;
 `.claude/agents/orchestrator.md` holds the standing rules (it supersedes the original opening and closing prompts).
 The flags are needed: a saved effort level wins over the file's. The ensemble: the orchestrator (Opus at `xhigh`),
-the soundness-auditor (Fable at `xhigh`), and Sonnet agents with disjoint files (edg-backend, il-analyst,
-test-mutator; a lint-owner only until record 0067's spike). Only the orchestrator calls the advisor (owner,
-2026-12-04).
+the soundness-auditor, and Sonnet agents with disjoint files (edg-backend, il-analyst, test-mutator, a lint-owner).
+**Fable is used where a plan names a call** (owner, 2026-12-24, question 1401): the `advisor`'s one read of a record
+before it is filed, and one audit of each session's riskiest new semantics; every other audit round and re-read is
+Opus, and so is `counsel`, the advisor of the orchestrator's checkpoints and of the Sonnet agents, who call it directly.
 
 **Running a session** (the re-plan of 2026-12-04, decisions 1 and 4 and the changes the owner approved):
 - **Build only what a consumer needs** (M4's consumer rule); a form without one is pinned at once, not built.
@@ -490,7 +491,7 @@ test-mutator; a lint-owner only until record 0067's spike). Only the orchestrato
   regressions against the base are found by the differential (byte-identical regeneration, the rejection corpus).
   A wrong program that verifies always blocks. **A finding that fails closed and is still open after three rounds
   is pinned with a home and committed** (decision 4).
-- **Questions** go to the advisor first; one that blocks a commit or a part goes to the owner the moment it blocks,
+- **Questions** go to `counsel` first; one that blocks a commit or a part goes to the owner the moment it blocks,
   by the handoff's §4 (a push notification, the question in text in the session, a 15-minute timer, then the
   recommended fail-closed answer, built and logged; never the question dialog, which blocks the whole session).
 - **Mutation tables** run at a part's end in a background lane, not on the lowering lane; each lane has its own build

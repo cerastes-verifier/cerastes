@@ -1,0 +1,11 @@
+# Audit Q (Opus, 30 minutes): Commit Q, one row of record 0073 item 17 at depth 1 (question 1208)
+
+You are the soundness-auditor, a fresh instance. Read `$S/briefings/common.md` (you spawn no agent; the counsel rule there is the implementers'); the plan's §1 "Commit Q"; record 0073 item 17, "(C2, payloads)" as it stands in the snapshot; `internal/questions.md` 1208 and 1415; il-analyst-l's report 1, the lint-owner's report 1, the test-mutator's report 1 in `$S/`. Write your report and your probes under `$S/audit-q/` (through Bash; you edit nothing else).
+**Share:** 1 verifier run at a time through `$S/tools/memrun`; lints with `CERASTES_JOBS=1`.
+**What is read:** the snapshot's diff to HEAD (commit and binaries are named in my message): `src/vir/lower.cpp` (the payload separation row loses its condition `h.depth > 1`), `src/viper/selftest_cases100.inc`, `scripts/lint_viper.py` with its tests, two or three tests, the record.
+1. The row at depth 1: in which hand-overs does it stand now (a call, a return, a landing, a loop's entry and back edge), with which sites? Is it only added assertions, so that nothing that failed can verify now?
+2. Is a correct program refused by it that was accepted: a record taken out of the first node and handed over beside the list, a new record, a null payload, two payloads, an `int` payload, a record of another node type, two sites, a holder that is itself the site, an application where the site is the result?
+3. The lint: does it admit the rows only in their place (right before the fold, one per payload and site of the clause list)? Does it accept a text now that the base lint refused and that the encoder does not write (compare the base lint and the new one over mutants of two of the changed files)?
+4. The regeneration's proof: the changed files are the eight tests and four self-test cases and the changes are this row alone: reproduce from the directories the reports name.
+5. Every `expect:` line changed in the diff: only `own_deep_limit_root_payload_site.c` (`lifetime` to `permission`, the owner's word).
+Report: `$S/audit-q/report.md`: the verdict first (blocking / should fix / note, each with file:line), then what you reproduced and what you did not reach. Hand back at most 30 lines.

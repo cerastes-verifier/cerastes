@@ -510,6 +510,9 @@ void scan_assigned(const Stmt& s, std::set<int>& assigned, std::set<int>& declar
         case Stmt::Kind::Check:
             scan_assigned_expr(s.expr, assigned);
             break;
+        // record 0077 item 7: a give-back writes no VIR variable
+        case Stmt::Kind::GiveBack:
+            break;
         case Stmt::Kind::If:
             scan_assigned_expr(s.expr, assigned);
             if (s.then_body != nullptr)
@@ -1925,6 +1928,73 @@ const Stmt* Builder::loop(const Expr* c, std::vector<Clause> invariants, std::ve
 const Stmt* Builder::with_keyword_loc(const Stmt* loop, SrcLoc keyword)
 {
     const_cast<Stmt*>(loop)->keyword_loc = std::move(keyword);
+    return loop;
+}
+
+namespace {
+// the `unfolds` of record 0077 item 10 as a Stmt list in front of those of `block` (a new Block around `block` when it is none); `block` belongs to one loop only
+const Stmt* in_front(Builder& b, const Stmt* block, std::vector<const Stmt*> unfolds)
+{
+    for (const Stmt* u : unfolds)
+    {
+        if (u == nullptr || u->kind != Stmt::Kind::Unfold || !u->inserted)
+        {
+            throw std::logic_error("only an inserted `unfold` stands before a loop's test or in its step");
+        }
+    }
+    if (block->kind == Stmt::Kind::Block)
+    {
+        std::vector<const Stmt*>& stmts {const_cast<Stmt*>(block)->stmts};
+        stmts.insert(stmts.begin(), unfolds.begin(), unfolds.end());
+        return block;
+    }
+    unfolds.push_back(block);
+    return b.block(std::move(unfolds), block->loc);
+}
+} // namespace
+
+const Stmt* Builder::with_head_unfolds(const Stmt* loop, std::vector<const Stmt*> unfolds)
+{
+    if (unfolds.empty())
+    {
+        return loop;
+    }
+    if (loop == nullptr || loop->kind != Stmt::Kind::While || loop->body == nullptr)
+    {
+        throw std::logic_error("an `unfold` before the test of something that is no loop with a body");
+    }
+    for (const Stmt* u : unfolds)
+    {
+        if (u != nullptr)
+        {
+            const_cast<Stmt*>(u)->at_head = true;
+        }
+    }
+    const_cast<Stmt*>(loop)->body = in_front(*this, loop->body, std::move(unfolds));
+    return loop;
+}
+
+const Stmt* Builder::with_step_unfolds(const Stmt* loop, std::vector<const Stmt*> unfolds)
+{
+    if (unfolds.empty())
+    {
+        return loop;
+    }
+    if (loop == nullptr || loop->kind != Stmt::Kind::While || loop->step == nullptr)
+    {
+        throw std::logic_error("an `unfold` in the step of something that is no loop with a step");
+    }
+    const_cast<Stmt*>(loop)->step = in_front(*this, loop->step, std::move(unfolds));
+    return loop;
+}
+
+const Stmt* Builder::with_keeps(const Stmt* loop, KeepsClause keeps)
+{
+    if (loop == nullptr || loop->kind != Stmt::Kind::While)
+    {
+        throw std::logic_error("`CERASTES_KEEPS` on something that is no loop");
+    }
+    const_cast<Stmt*>(loop)->keeps = std::move(keeps);
     return loop;
 }
 
@@ -5435,6 +5505,7 @@ private:
             case Stmt::Kind::GhostDecl:
             case Stmt::Kind::GhostAssign:
             case Stmt::Kind::GhostCall:
+            case Stmt::Kind::GiveBack:
                 break;
         }
         stmt(s->then_body);
@@ -5885,6 +5956,815 @@ std::map<const Function*, int> call_cycles(const Program& p)
         }
     }
     return out;
+}
+
+// ---- kept walks (record 0077 item 1) ----------------------------------------------------------------------------------------
+
+namespace {
+
+// the structure a pointer type points to, else null
+const StructType* pointed_struct(const Type& t)
+{
+    return t.is_ptr() && t.pointee != nullptr && t.pointee->is_struct() ? t.pointee->struct_type : nullptr;
+}
+
+// `v->m` over the node `node`, one link to the same node: the member index of `m`, -1 for anything else
+int kept_link_step(const Expr* e, const Var* v, const StructType& node)
+{
+    LinkChain chain;
+    if (e == nullptr || !link_chain(*e, chain) || chain.holder || chain.root != v || chain.members.size() != 1U)
+    {
+        return -1;
+    }
+    return pointed_struct(node.members[static_cast<size_t>(chain.members[0U])].type) == &node ? chain.members[0U] : -1;
+}
+
+// the structures an owning path of one or more edges leads to from `st`
+std::set<const StructType*> owned_below(const StructType& st)
+{
+    std::set<const StructType*> seen;
+    std::vector<const StructType*> todo {&st};
+    while (!todo.empty())
+    {
+        const StructType* at {todo.back()};
+        todo.pop_back();
+        for (const StructMember& m : at->members)
+        {
+            const StructType* t {owning_edge(m)};
+            if (t != nullptr && seen.insert(t).second)
+            {
+                todo.push_back(t);
+            }
+        }
+    }
+    return seen;
+}
+
+bool shares_a_cycle(const StructType& st)
+{
+    for (const StructType* t : owned_below(st))
+    {
+        if (t != &st && owned_below(*t).count(&st) != 0U)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Whether a statement of `s` or an expression in it writes the local `v`
+bool writes_local(const Stmt* s, const Var* v)
+{
+    bool found {false};
+    each_stmt(s,
+              [&](const Stmt& x)
+              {
+                  if ((x.kind == Stmt::Kind::Assign || x.kind == Stmt::Kind::Decl) && x.var == v)
+                  {
+                      found = true;
+                  }
+              });
+    each_stmt_expr(s,
+                   [&](const Expr& e)
+                   {
+                       if (e.kind == Expr::Kind::AssignE && e.var == v)
+                       {
+                           found = true;
+                       }
+                   });
+    return found;
+}
+
+// `v = x`: `x` an unmarked local that the body declares with the initializer `v->m` and that nothing in the loop writes again
+int kept_via_local(const Stmt& loop, const Var* x, const Var* v, const StructType& node)
+{
+    if (x == nullptr || x == v || x->owning || x->ref_to_uninit || x->address_taken || x->ghost)
+    {
+        return -1;
+    }
+    int link {-1};
+    int definitions {0};
+    for (const Stmt* part : {loop.body, loop.step})
+    {
+        each_stmt(part,
+                  [&](const Stmt& d)
+                  {
+                      if ((d.kind == Stmt::Kind::Decl || d.kind == Stmt::Kind::Assign) && d.var == x)
+                      {
+                          ++definitions;
+                          link = d.kind == Stmt::Kind::Decl && part == loop.body ? kept_link_step(d.expr, v, node) : -1;
+                      }
+                  });
+        each_stmt_expr(part,
+                       [&](const Expr& e)
+                       {
+                           if (e.kind == Expr::Kind::AssignE && e.var == x)
+                           {
+                               definitions += 2;
+                           }
+                       });
+    }
+    return definitions == 1 ? link : -1;
+}
+
+// whether `t` is a pointer to the structure `node`, or a structure or an array that holds such a pointer in itself (not through a further pointer)
+bool holds_pointer_to(const Type& t, const StructType& node)
+{
+    if (t.is_ptr())
+    {
+        return pointed_struct(t) == &node;
+    }
+    if (t.is_array())
+    {
+        return t.element != nullptr && holds_pointer_to(*t.element, node);
+    }
+    return t.is_struct() && t.struct_type != nullptr &&
+           std::any_of(t.struct_type->members.begin(), t.struct_type->members.end(),
+                       [&](const StructMember& m)
+                       {
+                           return holds_pointer_to(m.type, node);
+                       });
+}
+
+// record 0077 item 1: whether a value or a cell of type `t` is, or holds, a pointer to a node.  `node` is the structure the walked predicate is over (for a user's predicate no node of
+// `holds_node`, and the only one)
+bool holds_a_node_pointer(const Type& t, const StructType& node)
+{
+    return holds_node(t) || holds_pointer_to(t, node);
+}
+
+// no block atom of `g`'s contract may cover a node: each is over a `bool`, an integer or a structure that holds no pointer to one (`void` is refused)
+bool block_atoms_cover_no_node(const Function& g, const StructType& node)
+{
+    for (const AtomSite& site : contract_block_atoms(g))
+    {
+        const Expr* p {site.atom->a};
+        if (p == nullptr || !p->type.is_ptr() || p->type.pointee == nullptr)
+        {
+            return false;
+        }
+        const Type& t {*p->type.pointee};
+        if (!(t.is_bool() || t.is_int() || (t.is_struct() && !holds_a_node_pointer(t, node))))
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+// no permission atom or range of `g`'s contract has a pointee that is, or holds, a pointer to a node: through such a cell the callee could write a link
+bool permission_atoms_reach_no_link(const Function& g, const StructType& node)
+{
+    for (const AtomSite& site : contract_atoms(g))
+    {
+        if (site.atom->atom == AtomKind::Live)
+        {
+            continue;
+        }
+        const Expr* p {site.atom->a};
+        if (p == nullptr || !p->type.is_ptr() || p->type.pointee == nullptr || p->type.pointee->is_void() ||
+            holds_a_node_pointer(*p->type.pointee, node))
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool kept_calls_ok(const Stmt& loop, const StructType& node)
+{
+    std::vector<const Function*> callees;
+    calls_in_stmt(&loop, callees, false);
+    return std::all_of(callees.begin(), callees.end(),
+                       [&](const Function* g)
+                       {
+                           return !g->deallocates && !holds_instance(*g) && block_atoms_cover_no_node(*g, node) &&
+                                  permission_atoms_reach_no_link(*g, node);
+                       });
+}
+
+bool kept_stores_ok(const Stmt& loop, const StructType& node)
+{
+    bool ok {true};
+    each_stmt(&loop,
+              [&](const Stmt& x)
+              {
+                  if (x.kind == Stmt::Kind::Store && (x.expr == nullptr || holds_a_node_pointer(x.expr->type, node)))
+                  {
+                      ok = false;
+                  }
+                  if ((x.kind == Stmt::Kind::ArrayZero || x.kind == Stmt::Kind::ArrayCopy) &&
+                      (x.addr == nullptr || x.addr->type.pointee == nullptr ||
+                       holds_a_node_pointer(*x.addr->type.pointee, node)))
+                  {
+                      ok = false;
+                  }
+              });
+    each_stmt_expr(&loop,
+                   [&](const Expr& e)
+                   {
+                       if (e.kind == Expr::Kind::StoreE && holds_a_node_pointer(e.type, node))
+                       {
+                           ok = false;
+                       }
+                   });
+    return ok;
+}
+
+bool kept_folds_ok(const Stmt& loop)
+{
+    bool ok {true};
+    each_stmt(&loop,
+              [&](const Stmt& x)
+              {
+                  if (x.kind == Stmt::Kind::Fold || (x.kind == Stmt::Kind::Unfold && !x.inserted))
+                  {
+                      ok = false;
+                  }
+              });
+    return ok;
+}
+
+bool kept_jumps_ok(const Function& f, const Stmt& loop)
+{
+    bool ok {true};
+    each_stmt(&loop,
+              [&](const Stmt& x)
+              {
+                  if (x.kind == Stmt::Kind::Goto || x.kind == Stmt::Kind::Label)
+                  {
+                      ok = false;
+                  }
+              });
+    each_stmt(f.body,
+              [&](const Stmt& x)
+              {
+                  if (x.kind == Stmt::Kind::Goto)
+                  {
+                      ok = false;
+                  }
+              });
+    return ok;
+}
+
+bool kept_inner_loops_ok(const Function& f, const Stmt& loop)
+{
+    bool ok {true};
+    for (const Stmt* part : {loop.body, loop.step})
+    {
+        each_stmt(part,
+                  [&](const Stmt& x)
+                  {
+                      if (x.kind == Stmt::Kind::While && x.form != LoopForm::DoOnce && is_predicate_loop(x) &&
+                          !kept_walk(f, x))
+                      {
+                          ok = false;
+                      }
+                  });
+    }
+    return ok;
+}
+
+} // namespace
+
+const char* kept_reject_name(KeptReject why)
+{
+    switch (why)
+    {
+        case KeptReject::kept:
+            return "kept";
+        case KeptReject::form:
+            return "form";
+        case KeptReject::no_instance:
+            return "no_instance";
+        case KeptReject::instances:
+            return "instances";
+        case KeptReject::cursor:
+            return "cursor";
+        case KeptReject::predicate:
+            return "predicate";
+        case KeptReject::mutual:
+            return "mutual";
+        case KeptReject::keeps_clause:
+            return "keeps_clause";
+        case KeptReject::assigned_in_condition:
+            return "assigned_in_condition";
+        case KeptReject::assigned_in_inner_loop:
+            return "assigned_in_inner_loop";
+        case KeptReject::assignment:
+            return "assignment";
+        case KeptReject::no_assignment:
+            return "no_assignment";
+        case KeptReject::call:
+            return "call";
+        case KeptReject::node_store:
+            return "node_store";
+        case KeptReject::written_fold:
+            return "written_fold";
+        case KeptReject::jump:
+            return "jump";
+        case KeptReject::inner_loop:
+            return "inner_loop";
+    }
+    return "?";
+}
+
+std::optional<KeptWalk> kept_walk(const Function& f, const Stmt& loop, KeptReject* why)
+{
+    const auto no = [why](KeptReject r) -> std::optional<KeptWalk>
+    {
+        if (why != nullptr)
+        {
+            *why = r;
+        }
+        return std::nullopt;
+    };
+    if (loop.kind != Stmt::Kind::While || loop.form != LoopForm::While)
+    {
+        return no(KeptReject::form);
+    }
+    const std::vector<LoopInstance> instances {loop_instances(loop)};
+    if (instances.empty())
+    {
+        return no(KeptReject::no_instance);
+    }
+    if (instances.size() != 1U)
+    {
+        return no(KeptReject::instances);
+    }
+    const Expr* inst {instances[0U].instance};
+    const Var* v {inst->a != nullptr && inst->a->kind == Expr::Kind::Local ? inst->a->var : nullptr};
+    if (v == nullptr || v->owning || v->ref_to_uninit || v->address_taken || v->ghost || v->compound_literal ||
+        v->zero_filled)
+    {
+        return no(KeptReject::cursor);
+    }
+    const Function* pred {inst->callee};
+    const StructType* node {pointed_struct(v->type)};
+    if (pred == nullptr || !is_list_predicate(*pred) || pred->params.size() != 1U || node == nullptr ||
+        pointed_struct(pred->params[0U].type) != node)
+    {
+        return no(KeptReject::predicate);
+    }
+    if (shares_a_cycle(*node))
+    {
+        return no(KeptReject::mutual);
+    }
+    if (loop.keeps)
+    {
+        return no(KeptReject::keeps_clause);
+    }
+    bool in_condition {false};
+    each_expr(loop.expr,
+              [&](const Expr& e)
+              {
+                  if (e.kind == Expr::Kind::AssignE && e.var == v)
+                  {
+                      in_condition = true;
+                  }
+              });
+    if (in_condition)
+    {
+        return no(KeptReject::assigned_in_condition);
+    }
+    bool in_inner {false};
+    for (const Stmt* part : {loop.body, loop.step})
+    {
+        each_stmt(part,
+                  [&](const Stmt& x)
+                  {
+                      if (x.kind == Stmt::Kind::While && x.form != LoopForm::DoOnce && writes_local(&x, v))
+                      {
+                          in_inner = true;
+                      }
+                  });
+    }
+    if (in_inner)
+    {
+        return no(KeptReject::assigned_in_inner_loop);
+    }
+    std::set<int> links;
+    bool other {false};
+    for (const Stmt* part : {loop.body, loop.step})
+    {
+        each_stmt(part,
+                  [&](const Stmt& x)
+                  {
+                      if (x.var != v || (x.kind != Stmt::Kind::Assign && x.kind != Stmt::Kind::Decl))
+                      {
+                          return;
+                      }
+                      int m {-1};
+                      if (x.kind == Stmt::Kind::Assign && x.expr != nullptr)
+                      {
+                          m = x.expr->kind == Expr::Kind::Local ? kept_via_local(loop, x.expr->var, v, *node)
+                                                                : kept_link_step(x.expr, v, *node);
+                      }
+                      if (m < 0)
+                      {
+                          other = true;
+                      }
+                      else
+                      {
+                          links.insert(m);
+                      }
+                  });
+        // an assignment used as a value is no shape of the rule
+        each_stmt_expr(part,
+                       [&](const Expr& e)
+                       {
+                           if (e.kind == Expr::Kind::AssignE && e.var == v)
+                           {
+                               other = true;
+                           }
+                       });
+    }
+    if (other)
+    {
+        return no(KeptReject::assignment);
+    }
+    if (links.empty())
+    {
+        return no(KeptReject::no_assignment);
+    }
+    if (!kept_calls_ok(loop, *node))
+    {
+        return no(KeptReject::call);
+    }
+    if (!kept_stores_ok(loop, *node))
+    {
+        return no(KeptReject::node_store);
+    }
+    if (!kept_folds_ok(loop))
+    {
+        return no(KeptReject::written_fold);
+    }
+    if (!kept_jumps_ok(f, loop))
+    {
+        return no(KeptReject::jump);
+    }
+    if (!kept_inner_loops_ok(f, loop))
+    {
+        return no(KeptReject::inner_loop);
+    }
+    KeptWalk w;
+    w.loop = &loop;
+    w.cursor = v;
+    w.instance = inst;
+    w.clause = instances[0U].clause;
+    w.predicate = pred;
+    w.links.assign(links.begin(), links.end());
+    w.loc = loop.keyword_loc.known() ? loop.keyword_loc : loop.loc;
+    if (why != nullptr)
+    {
+        *why = KeptReject::kept;
+    }
+    return w;
+}
+
+namespace {
+void kept_walks_in(const Function& f, const Stmt* s, std::vector<const Stmt*>& around, std::vector<KeptWalk>& out)
+{
+    if (s == nullptr)
+    {
+        return;
+    }
+    const bool loop {s->kind == Stmt::Kind::While && s->form != LoopForm::DoOnce};
+    if (loop)
+    {
+        if (std::optional<KeptWalk> w {kept_walk(f, *s)})
+        {
+            w->number = static_cast<int>(out.size());
+            w->enclosing = around;
+            out.push_back(std::move(*w));
+        }
+        around.push_back(s);
+    }
+    for (const Stmt* c : {s->then_body, s->else_body, s->body, s->step})
+    {
+        kept_walks_in(f, c, around, out);
+    }
+    for (const Stmt* c : s->stmts)
+    {
+        kept_walks_in(f, c, around, out);
+    }
+    if (loop)
+    {
+        around.pop_back();
+    }
+}
+} // namespace
+
+std::vector<KeptWalk> kept_walks(const Function& f)
+{
+    std::vector<KeptWalk> out;
+    std::vector<const Stmt*> around;
+    kept_walks_in(f, f.body, around, out);
+    return out;
+}
+
+// ---- the give-back of a kept walk (record 0077 items 5 and 7) ------------------------------------------------------------------
+
+namespace {
+
+// a pre-order over the statements of a body, GiveBack statements left out: each statement's parent and the interval of the numbers of its subtree
+struct StmtTree
+{
+    struct Node
+    {
+        const Stmt* parent {nullptr};
+        int enter {0};
+        int exit {0};
+    };
+    std::map<const Stmt*, Node> nodes;
+    // a statement stands twice: no position is one position, so nothing is placed
+    bool shared {false};
+    int count {0};
+
+    void add(const Stmt* s, const Stmt* parent)
+    {
+        if (s == nullptr || s->kind == Stmt::Kind::GiveBack)
+        {
+            return;
+        }
+        const auto [at, fresh] = nodes.emplace(s, Node {parent, count, 0});
+        if (!fresh)
+        {
+            shared = true;
+            return;
+        }
+        ++count;
+        for (const Stmt* c : {s->then_body, s->else_body, s->body, s->step})
+        {
+            add(c, s);
+        }
+        for (const Stmt* c : s->stmts)
+        {
+            add(c, s);
+        }
+        at->second.exit = count;
+    }
+
+    // whether `t` is `s` or a statement around it
+    bool around(const Stmt* t, const Stmt* s) const
+    {
+        for (const Stmt* at {s}; at != nullptr; at = nodes.at(at).parent)
+        {
+            if (at == t)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+};
+
+bool mentions(const Stmt& s, const Var* v)
+{
+    std::set<int> used;
+    collect_local_uses(&s, used);
+    return used.count(v->id) != 0U;
+}
+
+// whether the first statement of `s` that mentions `v` assigns it without reading it (`p = h;`, a `for` initialization `p = h`): a second walk may begin there
+bool starts_over(const Stmt& s, const Var* v)
+{
+    if (s.kind == Stmt::Kind::Assign)
+    {
+        std::set<int> read;
+        collect_local_uses_expr(s.expr, read);
+        return s.var == v && read.count(v->id) == 0U;
+    }
+    if (s.kind == Stmt::Kind::Block)
+    {
+        for (const Stmt* c : s.stmts)
+        {
+            if (c != nullptr && mentions(*c, v))
+            {
+                return starts_over(*c, v);
+            }
+        }
+    }
+    return false;
+}
+
+// the statement the give-back of `w` stands right behind (record 0077 item 7)
+const Stmt* give_back_anchor(const Function& f, const KeptWalk& w, const StmtTree& tree)
+{
+    const Stmt* bound {w.enclosing.empty() ? f.body : w.enclosing.back()->body};
+    const Stmt* behind {w.loop};
+    const Stmt* child {w.loop};
+    while (child != bound)
+    {
+        const Stmt* up {tree.nodes.at(child).parent};
+        if (up == nullptr)
+        {
+            break;
+        }
+        if (up->kind == Stmt::Kind::Block)
+        {
+            const auto from {std::find(up->stmts.begin(), up->stmts.end(), child)};
+            const Stmt* last {child};
+            for (auto it {from == up->stmts.end() ? from : from + 1}; it != up->stmts.end(); ++it)
+            {
+                const Stmt* s {*it};
+                if (s == nullptr || s->kind == Stmt::Kind::GiveBack)
+                {
+                    continue;
+                }
+                if (starts_over(*s, w.cursor))
+                {
+                    // `G` stands before this statement, and no outer block is looked at
+                    return last;
+                }
+                last = s;
+                if (mentions(*s, w.cursor))
+                {
+                    behind = s;
+                }
+            }
+        }
+        child = up;
+    }
+    return behind;
+}
+
+} // namespace
+
+SrcLoc give_back_loc(const Stmt& behind)
+{
+    if (behind.kind == Stmt::Kind::While && behind.form != LoopForm::DoOnce)
+    {
+        if (behind.body != nullptr && behind.body->end_loc.known())
+        {
+            return behind.body->end_loc;
+        }
+        return behind.keyword_loc.known() ? behind.keyword_loc : behind.loc;
+    }
+    if (behind.kind == Stmt::Kind::Block)
+    {
+        if (behind.end_loc.known())
+        {
+            return behind.end_loc;
+        }
+        for (auto it {behind.stmts.rbegin()}; it != behind.stmts.rend(); ++it)
+        {
+            if (*it != nullptr && (*it)->kind != Stmt::Kind::GiveBack)
+            {
+                return give_back_loc(**it);
+            }
+        }
+    }
+    return behind.loc;
+}
+
+GiveBackPlan plan_give_backs(const Function& f)
+{
+    GiveBackPlan plan;
+    const std::vector<KeptWalk> walks {kept_walks(f)};
+    if (walks.empty())
+    {
+        return plan;
+    }
+    StmtTree tree;
+    tree.add(f.body, nullptr);
+    if (tree.shared)
+    {
+        plan.problem = "a statement stands twice in a function with a kept walk";
+        return plan;
+    }
+    std::vector<const Stmt*> anchors;
+    for (const KeptWalk& w : walks)
+    {
+        anchors.push_back(give_back_anchor(f, w, tree));
+    }
+    // the later walk first at one place (record 0077 item 7)
+    for (size_t i {walks.size()}; i-- > 0U;)
+    {
+        plan.behind[anchors[i]].push_back(walks[i].loop);
+    }
+    for (const auto& [s, node] : tree.nodes)
+    {
+        const bool is_break {s->kind == Stmt::Kind::Break};
+        const bool is_return {s->kind == Stmt::Kind::Return};
+        if (!is_break && !is_return && s->kind != Stmt::Kind::Continue)
+        {
+            continue;
+        }
+        // the construct a `break` or `continue` names
+        const Stmt* target {nullptr};
+        for (const Stmt* at {node.parent}; !is_return && at != nullptr; at = tree.nodes.at(at).parent)
+        {
+            if ((at->kind == Stmt::Kind::While || at->kind == Stmt::Kind::Switch) && at->jump_id == s->jump_id)
+            {
+                target = at;
+                break;
+            }
+        }
+        std::vector<KeptAction> actions;
+        // innermost first: a walk inside another has the higher number
+        for (size_t i {walks.size()}; i-- > 0U;)
+        {
+            const Stmt* loop {walks[i].loop};
+            const StmtTree::Node& l {tree.nodes.at(loop)};
+            const bool inside {l.enter < node.enter && node.enter < l.exit};
+            // the statement stands between where the loop begins and the give-back's place
+            const bool passed {l.enter <= node.enter && node.enter < tree.nodes.at(anchors[i]).exit};
+            if (is_return)
+            {
+                if (inside)
+                {
+                    actions.push_back(KeptAction {KeptAction::Kind::Step, loop});
+                }
+                if (passed)
+                {
+                    actions.push_back(KeptAction {KeptAction::Kind::GiveBack, loop});
+                }
+            }
+            else if (inside)
+            {
+                // a `break` of the walk itself takes its step; a `continue` of it is the back edge
+                if (is_break && target == loop)
+                {
+                    actions.push_back(KeptAction {KeptAction::Kind::Step, loop});
+                }
+            }
+            else if (passed && target != nullptr && target != anchors[i] && tree.around(target, anchors[i]))
+            {
+                // a jump of a construct that holds the place leaves the place behind
+                actions.push_back(KeptAction {KeptAction::Kind::GiveBack, loop});
+            }
+        }
+        if (!actions.empty())
+        {
+            plan.jumps.emplace(s, std::move(actions));
+        }
+    }
+    return plan;
+}
+
+void place_give_backs(Program& p)
+{
+    for (Function& f : p.functions())
+    {
+        if (f.body == nullptr)
+        {
+            continue;
+        }
+        const GiveBackPlan plan {plan_give_backs(f)};
+        for (const auto& [jump, actions] : plan.jumps)
+        {
+            const_cast<Stmt*>(jump)->kept_actions = actions;
+        }
+        if (plan.behind.empty())
+        {
+            continue;
+        }
+        StmtTree tree;
+        tree.add(f.body, nullptr);
+        for (const auto& [behind, walks] : plan.behind)
+        {
+            std::vector<const Stmt*> gives;
+            for (const Stmt* loop : walks)
+            {
+                Stmt* g {p.new_stmt()};
+                g->kind = Stmt::Kind::GiveBack;
+                g->loc = give_back_loc(*behind);
+                g->walk = loop;
+                gives.push_back(g);
+            }
+            Stmt* parent {const_cast<Stmt*>(tree.nodes.at(behind).parent)};
+            if (parent == nullptr)
+            {
+                throw std::logic_error("a give-back behind a function's whole body");
+            }
+            if (parent->kind == Stmt::Kind::Block)
+            {
+                const auto at {std::find(parent->stmts.begin(), parent->stmts.end(), behind)};
+                parent->stmts.insert(at + 1, gives.begin(), gives.end());
+                continue;
+            }
+            // the slot is no Block (`if (c) while (..) ..;`): a new Block of the statement and its give-backs
+            gives.insert(gives.begin(), behind);
+            Stmt* block {p.new_stmt()};
+            block->kind = Stmt::Kind::Block;
+            block->loc = behind->loc;
+            block->stmts = std::move(gives);
+            bool placed {false};
+            for (const Stmt** slot : {&parent->then_body, &parent->else_body, &parent->body})
+            {
+                if (*slot == behind)
+                {
+                    *slot = block;
+                    placed = true;
+                }
+            }
+            if (!placed)
+            {
+                throw std::logic_error("a give-back behind a statement in a slot that takes no block");
+            }
+        }
+    }
 }
 
 } // namespace cerastes::vir

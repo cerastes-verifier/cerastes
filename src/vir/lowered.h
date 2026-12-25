@@ -106,7 +106,15 @@ struct LExpr
         ForPermPred,
         // Record 0069 item 8 (M4.5f1 Part B): the body of a getter's Viper function, `unfolding acc(<text>(a), wildcard) in b` (text: the Viper predicate's name, `a`: the Ref argument,
         // `b`: the value read under the unfolding).  Only the whole body of a `pg_` function (a program that has a getter).
-        Unfolding
+        Unfolding,
+        // ---- magic wands (record 0077, S14) ----
+        // Wand: `a --* b`, the left side and the right side; each side is a PredAcc of a `PW_` predicate, or an `and_` chain whose leftmost operand is one.  Only the whole
+        // condition of an invariant, of a `Package` or of an `Apply`, the operand of PermOfWand, the resource of ForPermWand.
+        Wand,
+        // `perm(a)`, `a` a Wand
+        PermOfWand,
+        // `forperm <binders> [a] :: b`, `a` a Wand over the binders.  Only the whole condition of an `Assert`
+        ForPermWand
     } kind {Kind::IntLit};
     // IntLit: a decimal (possibly negative); Var: the name; Fn: the prelude function; ModPow2, DivPow2: the divisor,
     // 2^k, a decimal; Old: the label (empty: none); Forall: the binder's name;
@@ -156,11 +164,17 @@ E forall_(std::string binder, std::vector<E> triggers, E body);
 E forall_(std::vector<LVar> binders, std::vector<std::vector<E>> trigger_sets, E body);
 E for_perm(E body); // `forperm t: Ref [t.tok] :: body` (decision 0047 item 7), body over the binder `t` (`var("t")`)
 // Record 0069: `acc(pred(recv), amount)` (a null `amount`: `acc(pred(recv))`), `perm(pred(recv))`, and `forperm x: Ref [pred(x)] :: body` with `body` over the binder `x` (`var("x")`).
-// `pred` is a Viper predicate name (`P_<name>__<id>` or `PL_<name>__<id>`); anything else is refused (std::logic_error), as `dom` refuses a function of no domain.
+// `pred` is a Viper predicate name (`P_<name>__<id>`, `PL_<name>__<id>`, or `PW_<name>__<id>`, the wrapper of record 0077 item 2); anything else is refused (std::logic_error), as `dom` refuses
+// a function of no domain.
 E pred_acc(const std::string& pred, E recv, E amount);
 E perm_of_pred(const std::string& pred, E recv);
 E for_perm_pred(const std::string& pred, E body);
 bool is_predicate_name(const std::string& name);
+// Record 0077 item 2: `lhs --* rhs`; std::logic_error unless each side is a PredAcc of a `PW_` predicate, or an `and_` chain whose leftmost operand is one.
+E wand(E lhs, E rhs);
+// `perm(w)`, and `forperm <binders> [w] :: body` (at least one binder, distinct valid identifiers); std::logic_error unless `w` is a Wand
+E perm_of_wand(E w);
+E for_perm_wand(std::vector<LVar> binders, E w, E body);
 // Record 0069 item 8: `unfolding acc(pred(recv), wildcard) in body`; `pred` as above.
 E unfolding_(const std::string& pred, E recv, E body);
 E perm_div(E a, int divisor); // `a / divisor`, a Perm over a positive Int literal (decision 0037 item 6)
@@ -243,7 +257,11 @@ struct LStmt
         CaseSplit,
         // Record 0069 item 6: `fold <expr>` and `unfold <expr>`, `expr` a PredAcc; `check` is the map entry of the line (fold.failed / unfold.failed, category `internal`)
         Fold,
-        Unfold
+        Unfold,
+        // Record 0077 (S14): `package <expr>` and `apply <expr>`, `expr` a Wand; `check` is the line's first map entry (package.failed / apply.failed).  A Package's
+        // `then_body` is its script (Fold, Unfold and Apply only; empty: no braces)
+        Package,
+        Apply
     } kind {Kind::Block};
     // CaseSplit (decision 0037 items 8-9): the no-op `if (<expr>) { }`, one line, that makes Silicon branch on whether two terms are equal.
     // Assign: target; Call: the method; Goto, Label: the label; Comment: the text; FieldAssign: the receiver variable
@@ -251,6 +269,8 @@ struct LStmt
     std::string field; // FieldAssign: the field written
     E expr;            // Assign: value; Assert: the condition; If, While: the condition
     Check check;       // Assert; Call (its call.precondition backstop)
+    // Package, Apply: further map entries of the statement's own line (Part F: a script line's second row by Silicon's reason)
+    std::vector<Check> more_checks;
     // Call: the callee has a termination measure, so Silicon may report termination.failed here
     bool has_termination {false};
     Check termination;   // Call: that check (decision 0013 item 8)

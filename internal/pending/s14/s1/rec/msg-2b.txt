@@ -1,0 +1,8 @@
+S14 Commit 2b (record 0077 item 11, the reader's half of Part F): `CERASTES_KEEPS(when, then)` and `cerastes_whole` are read and checked, behind a refusal
+
+For a walk over a predicate of the user's own (`nodes(n)`), one loop clause will say what the kept part carries. This commit has the clause's reader, its place in the VIR and every refusal of a clause that item 11 does not allow; a clause that it does allow is refused with "not built yet", so nothing of it reaches the lowering before Part F (S14's second session).
+
+- `include/cerastes.h` and `include/cerastes_run.h` have the two names (a program run with its contracts on ignores the clause).
+- `check_program` refuses a loop with a clause as a second fence, with a self-test case.
+- No program of the corpus changes: its Viper and the self-test are byte for byte those of Commit 2; rejection outputs differ in line numbers of `cerastes.h` only. Two names are new and protected: a program that defines a macro `keeps`, or a function or macro `cerastes_whole`, is refused now.
+- Audit CB and the re-read R2 (Opus; the plan names no audit for this commit): nothing blocking

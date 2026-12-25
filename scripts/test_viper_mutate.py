@@ -237,6 +237,247 @@ REC_MAP = "\n".join(["3\ttermination.failed\ttermination\tt.c\t3\t3\tthe measure
                      "19\ttermination.failed\ttermination\tt.c\t21\t3\tthe call in h", ""])
 
 
+# record 0077 item 13: a kept walk in the emitted shapes, small: a walk that may be left by a `return` (`stop`) or a `break` (`brk`), a give-back on
+# the normal path and one in the landing, and a use of the whole list behind the landing's
+WALK = """field nx: Ref
+predicate PL_n(p: Ref) { (p != null) ==> (acc(p.nx) && acc(PL_n(p.nx), write)) }
+predicate PW_n(x: Ref) { acc(PL_n(x), write) }
+method f_walk__1(p_h__0: Ref, stop: Bool, brk: Bool)
+  requires acc(PL_n(p_h__0), write)
+  ensures acc(PL_n(p_h__0), write)
+{
+  var v: Ref
+  var w_h_0: Ref
+  var w_p_0: Ref
+  var w_c_0: Ref
+  v := p_h__0
+  w_c_0 := null
+  w_h_0 := v
+  package acc(PW_n(v), write) --* acc(PW_n(w_h_0), write)
+  while (v != null)
+    invariant acc(PL_n(v), write)
+    invariant acc(PW_n(v), write) --* acc(PW_n(w_h_0), write)
+  {
+    w_p_0 := v
+    unfold acc(PL_n(v), write)
+    v := v.nx
+    if (stop) {
+      if (v != w_p_0) {
+        assert (w_p_0 != null) && (v == w_p_0.nx)
+        package acc(PW_n(v), write) --* acc(PW_n(w_h_0), write) {
+          unfold acc(PW_n(v), write)
+          fold acc(PL_n(w_p_0), write)
+          fold acc(PW_n(w_p_0), write)
+          apply acc(PW_n(w_p_0), write) --* acc(PW_n(w_h_0), write)
+        }
+      }
+      w_c_0 := v
+      goto l_ret__1
+    }
+    if (brk) {
+      if (v != w_p_0) {
+        assert (w_p_0 != null) && (v == w_p_0.nx)
+        package acc(PW_n(v), write) --* acc(PW_n(w_h_0), write) {
+          unfold acc(PW_n(v), write)
+          fold acc(PL_n(w_p_0), write)
+          fold acc(PW_n(w_p_0), write)
+          apply acc(PW_n(w_p_0), write) --* acc(PW_n(w_h_0), write)
+        }
+      }
+      w_c_0 := v
+      goto l_brk__1
+    }
+    if (v != w_p_0) {
+      assert (w_p_0 != null) && (v == w_p_0.nx)
+      package acc(PW_n(v), write) --* acc(PW_n(w_h_0), write) {
+        unfold acc(PW_n(v), write)
+        fold acc(PL_n(w_p_0), write)
+        fold acc(PW_n(w_p_0), write)
+        apply acc(PW_n(w_p_0), write) --* acc(PW_n(w_h_0), write)
+      }
+    }
+  }
+  label l_brk__1
+  w_c_0 := v
+  if (perm(acc(PW_n(w_c_0), write) --* acc(PW_n(w_h_0), write)) > none) {
+    fold acc(PW_n(w_c_0), write)
+    apply acc(PW_n(w_c_0), write) --* acc(PW_n(w_h_0), write)
+    unfold acc(PW_n(w_h_0), write)
+  }
+  goto l_end
+  label l_ret__1
+  if (w_r_0 && (perm(acc(PW_n(w_c_0), write) --* acc(PW_n(w_h_0), write)) > none)) {
+    fold acc(PW_n(w_c_0), write)
+    apply acc(PW_n(w_c_0), write) --* acc(PW_n(w_h_0), write)
+    unfold acc(PW_n(w_h_0), write)
+  }
+  label l_end
+  assert perm(PL_n(p_h__0)) == write
+}
+"""
+# the same with the ghost that says the walk ran, declared and set, so that Silicon reads the landing's guard
+WALK = WALK.replace("  var w_c_0: Ref\n", "  var w_c_0: Ref\n  var w_r_0: Bool\n").replace("  w_h_0 := v\n", "  w_h_0 := v\n  w_r_0 := true\n")
+
+
+def walk_line(text: str, which: int = 0) -> int:
+    return [n for n, line in enumerate(WALK.split("\n"), start=1) if line.strip() == text][which]
+
+
+class WalkTests(unittest.TestCase):
+    lines = WALK.split("\n")
+
+    def muts(self, cls, positive=False):
+        return [m for m in vm.walk_mutants(self.lines, frozenset({cls}), positive)]
+
+    def test_every_give_back_is_dropped_as_a_whole_block(self):
+        muts = self.muts("walk-giveback-dropped")
+        first = walk_line("if (perm(acc(PW_n(w_c_0), write) --* acc(PW_n(w_h_0), write)) > none) {")
+        second = walk_line("if (w_r_0 && (perm(acc(PW_n(w_c_0), write) --* acc(PW_n(w_h_0), write)) > none)) {")
+        self.assertEqual([sorted(m.drops) for m in muts], [list(range(first, first + 5)), list(range(second, second + 5))])
+
+    def test_a_give_back_is_moved_behind_the_next_statement_and_not_behind_a_goto(self):
+        # the normal path's give-back stands before `goto l_end` (moved, it would be dead code: the dropped class); the landing's moves past
+        # `label l_end`, which says nothing, and the row behind it
+        muts = self.muts("walk-giveback-moved")
+        second = walk_line("if (w_r_0 && (perm(acc(PW_n(w_c_0), write) --* acc(PW_n(w_h_0), write)) > none)) {")
+        row = walk_line("assert perm(PL_n(p_h__0)) == write")
+        self.assertEqual([m.move for m in muts], [(second, second + 4, row)])
+
+    def test_a_moved_block_takes_its_map_entries_with_it(self):
+        lines = ["method m()", "{", "  if (c) {", "    assert a", "  }", "  assert b", "}"]
+        mp = "4\tassert.failed\tleak\tt.c\t1\t1\tin\n6\tassert.failed\tleak\tt.c\t2\t1\tout\n"
+        mut = vm.MoveMutant("walk-giveback-moved", 3, "d", move=(3, 5, 6))
+        text, map_text = vm.apply_mutant(lines, mp, mut)
+        self.assertEqual(text.split("\n"), ["method m()", "{", "  assert b", "  if (c) {", "    assert a", "  }", "}"])
+        self.assertEqual([(r.vpr_line, r.line) for r in vm.parse_map(map_text)], [(5, 1), (3, 2)])
+
+    def test_a_block_is_moved_behind_the_whole_next_statement_and_out_of_the_block_it_closes(self):
+        code = ["{", "  if (g) {", "  }", "  while (c)", "    invariant p", "  {", "    x := 1", "  }", "  if (d) {", "    if (g) {", "    }", "  } else {",
+                "    y := 1", "  }", "  label l", "}"]
+        self.assertEqual(vm.moved_behind(code, 2), 7)  # the loop, whole
+        self.assertEqual(vm.moved_behind(code, 10), 13)  # out of the block it closes, `else` and all
+        self.assertIsNone(vm.moved_behind(code, 13))  # only a label and the method's brace are left
+
+    def test_a_give_back_moves_past_what_says_nothing_but_not_past_the_name_it_reads(self):
+        code = ["{", "  if (g(w)) {", "  }", "  res := false", "  var t: Int", "  assert p", "}"]
+        self.assertEqual(vm.moved_behind(code, 2, 1), 5)
+        code[3] = "  w := null"
+        self.assertEqual(vm.moved_behind(code, 2, 1), 3)
+        code[3] = "  res := x.f"
+        self.assertEqual(vm.moved_behind(code, 2, 1), 3)
+
+    def test_a_step_that_no_advance_precedes_has_no_mutant(self):
+        lines = list(self.lines)
+        lines.insert(walk_line("if (stop) {") - 1, "    if (v == null) {")
+        lines.insert(walk_line("if (stop) {"), "    }")
+        self.assertEqual(len(vm.walk_mutants(lines, frozenset({"walk-step-dropped"}), False)), 3)
+        lines = [x for x in self.lines if x.strip() != "v := v.nx"]
+        self.assertEqual(vm.walk_mutants(lines, frozenset({"walk-step-dropped", "walk-linkrow-dropped"}), False), [])
+
+    def test_a_step_in_a_landing_counts_the_advance_before_the_jump_and_not_before_the_step(self):
+        # the `return`'s step taken out of its jump's block and put into the landing, which stands behind all of the loop's text
+        def landing(*returns_before: str):
+            lines = list(self.lines)
+            first = lines.index("      if (v != w_p_0) {")
+            step = lines[first:first + 9]
+            del lines[first:first + 9]
+            at = lines.index("  label l_ret__1") + 1
+            lines[at:at] = step
+            for before in returns_before:
+                k = next(i for i, x in enumerate(lines) if x.strip() == before)
+                lines[k:k] = ["    if (brk) {", "      goto l_ret__1", "    }"]
+            return lines
+
+        def count(lines):
+            return len(vm.walk_mutants(lines, frozenset({"walk-step-dropped"}), False))
+
+        def rows(lines):
+            return len(vm.walk_mutants(lines, frozenset({"walk-linkrow-dropped"}), False))
+
+        behind = landing()
+        self.assertEqual((count(behind), rows(behind)), (3, 3))
+        # the only jump to the landing stands before the advance: the step's guard is false there
+        before = [x for x in behind if x.strip() != "goto l_ret__1"]
+        k = before.index("    v := v.nx")
+        before[k:k] = ["    if (stop) {", "      goto l_ret__1", "    }"]
+        self.assertEqual((count(before), rows(before)), (2, 2))
+        # a second jump before the advance takes nothing from the one behind it, and a jump from before the walk keeps the step too
+        self.assertEqual(count(landing("v := v.nx")), 3)
+        early = list(before)
+        early[early.index("  v := p_h__0"):early.index("  v := p_h__0")] = ["  if (brk) {", "    goto l_ret__1", "  }"]
+        self.assertEqual(count(early), 3)
+        # another label between: no `return` landing, so the line of the step counts as before
+        other = list(before)
+        other[other.index("  label l_ret__1") + 1:other.index("  label l_ret__1") + 1] = ["  label l_other"]
+        k = other.index("    v := v.nx")
+        other[k:k] = ["    if (brk) {", "      goto l_other", "    }"]
+        self.assertEqual(count(other), 3)
+
+    def test_every_step_is_dropped_and_no_other_block(self):
+        muts = self.muts("walk-step-dropped")
+        heads = [walk_line("if (v != w_p_0) {", k) for k in range(3)]
+        self.assertEqual([m.line for m in muts], heads)
+        self.assertEqual([len(m.drops) for m in muts], [9, 9, 9])
+        # an `if` over the same two names without a `package` is no step
+        other = ["  if (v != w_p_0) {", "    assert true", "  }"]
+        self.assertEqual(vm.walk_mutants(other, frozenset({"walk-step-dropped"}), False), [])
+
+    def test_the_link_row_is_dropped_only_for_a_must_fail_test_and_no_other_row_of_a_step(self):
+        muts = self.muts("walk-linkrow-dropped")
+        self.assertEqual([sorted(m.drops) for m in muts], [[walk_line("assert (w_p_0 != null) && (v == w_p_0.nx)", k)] for k in range(3)])
+        self.assertEqual(self.muts("walk-linkrow-dropped", positive=True), [])
+        rows = list(self.lines)
+        rows[walk_line("assert (w_p_0 != null) && (v == w_p_0.nx)") - 1] = "        assert (w_p_0 != null) ==> (v == w_p_0.nx)"
+        self.assertEqual(len(vm.walk_mutants(rows, frozenset({"walk-linkrow-dropped"}), False)), 2)
+
+    def test_the_cursor_of_a_jump_is_dropped_only_where_the_label_does_not_say_it_again(self):
+        # the `return`'s jump: killable.  The `break`'s label states `w_c_0 := v` again: the mutant would be the same program.  The exit's own
+        # assignment stands behind a label, not behind a step
+        muts = self.muts("walk-wc-dropped")
+        self.assertEqual([sorted(m.drops) for m in muts], [[walk_line("w_c_0 := v")]])
+
+    def test_a_walk_with_no_give_back_or_no_step_identified_is_named(self):
+        self.assertEqual(vm.unmutated_walks(self.lines, frozenset(vm.CLASSES)), [])
+        blind = [x.replace("> none", ">= write") for x in self.lines]
+        self.assertEqual(vm.unmutated_walks(blind, frozenset(vm.CLASSES)), ["walk 0: no walk-giveback-dropped mutant"])
+        self.assertEqual(vm.unmutated_walks(blind, frozenset({"walk-step-dropped"})), [])
+
+    def test_the_walk_classes_are_classes_of_the_tool_and_generate_runs_them_without_target_rows(self):
+        self.assertTrue(set(vm.WALK_CLASSES) <= set(vm.CLASSES))
+        self.assertEqual({m.cls for m in vm.generate(self.lines, [])}, set(vm.WALK_CLASSES))
+        self.assertNotIn("walk-linkrow-dropped", {m.cls for m in vm.generate(self.lines, [], positive=True)})
+
+    def test_a_verified_case_keeps_a_mutant_that_verifies_as_its_survivor(self):
+        self.assertEqual(vm.judge(set(), vm.Run(True, [], None, 1.0, 1.0), [])[0], "same")
+        err = rt.ReportedError("assert", "assertion.false", 3, "t.vpr", "Assert might fail. Assertion false might not hold. (t.vpr@3.3)")
+        self.assertEqual(vm.judge(set(), vm.Run(False, [err], None, 1.0, 1.0), [])[0], "new")
+
+    def test_a_verified_test_is_a_case_only_for_the_walk_classes_and_only_with_a_walk(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as tmp:
+            test = Path(tmp) / "t.c"
+            test.write_text("// expect: verified\nint x;\n")
+            rel = rt.rel(test)
+            vpr = Path(tmp) / "vpr"
+            kept = vpr / f"{rel}.c23.vpr"  # as `load_case` looks for it (a test outside the repository keeps its absolute path)
+            kept.parent.mkdir(parents=True, exist_ok=True)
+            kept.write_text(WALK)
+            Path(str(kept) + ".map").write_text("")
+            case = vm.load_case(test, vpr)
+            self.assertIsInstance(case, vm.Case, case)
+            self.assertEqual(case.expected, set())
+            self.assertEqual(vm.row_targets(case, frozenset(vm.CLASSES), "all"), ([], None))
+            self.assertEqual(vm.load_case(test, vpr, frozenset({"assert-dropped"})), "expect: verified")
+            kept.write_text(SMALL)
+            self.assertEqual(vm.load_case(test, vpr), "expect: verified, and its Viper holds no kept walk")
+
+    def test_the_summary_names_every_surviving_walk_mutant(self):
+        rs = [vm.Result("a.c", "c23", "walk-giveback-dropped", 7, "line 7: x", "same", 1.0, 1.0),
+              vm.Result("b.c", "c23", "walk-giveback-dropped", 9, "line 9: y", "new", 1.0, 1.0)]
+        text = vm.summarize(rs)
+        self.assertIn("walk survivor: a.c (c23) walk-giveback-dropped, line 7: x", text)
+        self.assertNotIn("b.c", text)
+
+
 class MeasureTests(unittest.TestCase):
     lines = REC.split("\n")
     rows = vm.parse_map(REC_MAP)
@@ -639,6 +880,14 @@ class SiliconTests(unittest.TestCase):
         self.assertIsNone(bad)
         ms = [r for r in results if r.cls == "measure-dropped"]
         self.assertEqual([(r.line, r.kind, r.verdict) for r in ms], [(3, "verified", "killed")])
+
+    def test_every_walk_mutant_of_a_verifying_walk_is_killed_and_the_break_and_link_row_have_none(self):
+        case = vm.Case("t.c", "c23", WALK.split("\n"), "", [], set())
+        results, bad = vm.mutate_case(case, self.env, Path(self.tmp.name) / "walk", frozenset(vm.CLASSES), "all", 0, 1, 4)
+        self.assertIsNone(bad)
+        walk = [r for r in results if r.cls != "base"]
+        self.assertEqual(sorted({r.cls for r in walk}), ["walk-giveback-dropped", "walk-giveback-moved", "walk-step-dropped", "walk-wc-dropped"])
+        self.assertEqual([(r.cls, r.line, r.kind, r.detail) for r in walk if r.verdict != "killed"], [])
 
     def test_a_result_carries_the_row_it_changed(self):
         self.assertEqual(self.of("assert-dropped", 4)[0].row, "assert x > 1")

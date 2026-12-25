@@ -1,0 +1,645 @@
+42	not.wellformed	internal	c4_two_walks.c	9	5	internal check: well-formedness of the contract of `nodes_min_max`
+43	not.wellformed	internal	c4_two_walks.c	10	5	internal check: well-formedness of the contract of `nodes_min_max`
+44	not.wellformed	internal	c4_two_walks.c	9	5	internal check: well-formedness of the contract of `nodes_min_max`
+44	postcondition.violated	internal	c4_two_walks.c	9	5	internal check: Silicon's own check of the postcondition of `nodes_min_max`
+45	not.wellformed	internal	c4_two_walks.c	11	5	internal check: well-formedness of the contract of `nodes_min_max`
+45	postcondition.violated	internal	c4_two_walks.c	11	5	internal check: Silicon's own check of the postcondition of `nodes_min_max`
+72	assert.failed	lifetime	c4_two_walks.c	13	20	uses `n` after the object it points to may have ended
+76	assert.failed	internal	c4_two_walks.c	15	32	this loop begins without owning the whole allocation `a` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand
+77	assert.failed	permission	c4_two_walks.c	15	32	this loop begins without owning the whole allocation `a` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand
+78	assert.failed	permission	c4_two_walks.c	15	32	this loop begins without owning the whole allocation `a` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand
+79	assert.failed	internal	c4_two_walks.c	15	32	the liveness cell of a block is at slot -2
+80	assert.failed	internal	c4_two_walks.c	15	32	the lengths of a block
+81	assert.failed	permission	c4_two_walks.c	15	32	this loop begins without owning the whole allocation `a` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand
+82	assert.failed	uninitialized	c4_two_walks.c	15	32	this loop's invariant needs the list `a` owns when the loop begins, while `a->next` has no value
+83	assert.failed	internal	c4_two_walks.c	15	32	the range of the value under its flag
+84	assert.failed	permission	c4_two_walks.c	15	32	this loop begins without owning the whole allocation `a` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand
+85	assert.failed	uninitialized	c4_two_walks.c	15	32	this loop's invariant needs the list `a` owns when the loop begins, while `a->value` has no value
+86	assert.failed	internal	c4_two_walks.c	15	32	the range of the value under its flag
+88	fold.failed	internal	c4_two_walks.c	15	32	internal check: Viper's own fold of the empty list that ends the list `a` owns
+91	assert.failed	internal	c4_two_walks.c	15	32	this loop begins without owning the whole allocation `a->next` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand
+92	assert.failed	permission	c4_two_walks.c	15	32	this loop begins without owning the whole allocation `a->next` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand
+93	assert.failed	permission	c4_two_walks.c	15	32	this loop begins without owning the whole allocation `a->next` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand
+94	assert.failed	internal	c4_two_walks.c	15	32	the liveness cell of a block is at slot -2
+95	assert.failed	internal	c4_two_walks.c	15	32	the lengths of a block
+96	assert.failed	permission	c4_two_walks.c	15	32	this loop begins without owning the whole allocation `a->next` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand
+97	assert.failed	uninitialized	c4_two_walks.c	15	32	this loop's invariant needs the list `a` owns when the loop begins, while `a->next->next` has no value
+98	assert.failed	internal	c4_two_walks.c	15	32	the range of the value under its flag
+99	assert.failed	permission	c4_two_walks.c	15	32	this loop begins without owning the whole allocation `a->next` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand
+100	assert.failed	uninitialized	c4_two_walks.c	15	32	this loop's invariant needs the list `a` owns when the loop begins, while `a->next->value` has no value
+101	assert.failed	internal	c4_two_walks.c	15	32	the range of the value under its flag
+103	fold.failed	internal	c4_two_walks.c	15	32	internal check: Viper's own fold of the empty list that ends the list `a->next` owns
+106	assert.failed	internal	c4_two_walks.c	15	32	this loop begins without owning the whole allocation `a->next->next` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand
+107	assert.failed	permission	c4_two_walks.c	15	32	this loop begins without owning the whole allocation `a->next->next` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand
+108	assert.failed	permission	c4_two_walks.c	15	32	this loop begins without owning the whole allocation `a->next->next` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand
+109	assert.failed	internal	c4_two_walks.c	15	32	the liveness cell of a block is at slot -2
+110	assert.failed	internal	c4_two_walks.c	15	32	the lengths of a block
+111	assert.failed	permission	c4_two_walks.c	15	32	this loop begins without owning the whole allocation `a->next->next` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand
+112	assert.failed	uninitialized	c4_two_walks.c	15	32	this loop's invariant needs the list `a` owns when the loop begins, while `a->next->next->next` has no value
+113	assert.failed	internal	c4_two_walks.c	15	32	the range of the value under its flag
+114	assert.failed	permission	c4_two_walks.c	15	32	this loop begins without owning the whole allocation `a->next->next` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand
+115	assert.failed	uninitialized	c4_two_walks.c	15	32	this loop's invariant needs the list `a` owns when the loop begins, while `a->next->next->value` has no value
+116	assert.failed	internal	c4_two_walks.c	15	32	the range of the value under its flag
+118	fold.failed	internal	c4_two_walks.c	15	32	internal check: Viper's own fold of the empty list that ends the list `a->next->next` owns
+121	assert.failed	internal	c4_two_walks.c	15	32	this loop begins without owning the whole allocation `a->next->next->next` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand
+122	assert.failed	permission	c4_two_walks.c	15	32	this loop begins without owning the whole allocation `a->next->next->next` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand
+123	assert.failed	permission	c4_two_walks.c	15	32	this loop begins without owning the whole allocation `a->next->next->next` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand
+124	assert.failed	internal	c4_two_walks.c	15	32	the liveness cell of a block is at slot -2
+125	assert.failed	internal	c4_two_walks.c	15	32	the lengths of a block
+126	assert.failed	permission	c4_two_walks.c	15	32	this loop begins without owning the whole allocation `a->next->next->next` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand
+127	assert.failed	uninitialized	c4_two_walks.c	15	32	this loop's invariant needs the list `a` owns when the loop begins, while `a->next->next->next->next` has no value
+128	assert.failed	internal	c4_two_walks.c	15	32	the range of the value under its flag
+129	assert.failed	permission	c4_two_walks.c	15	32	this loop begins without owning the whole allocation `a->next->next->next` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand
+130	assert.failed	uninitialized	c4_two_walks.c	15	32	this loop's invariant needs the list `a` owns when the loop begins, while `a->next->next->next->value` has no value
+131	assert.failed	internal	c4_two_walks.c	15	32	the range of the value under its flag
+133	fold.failed	internal	c4_two_walks.c	15	32	internal check: Viper's own fold of the empty list that ends the list `a->next->next->next` owns
+135	assert.failed	permission	c4_two_walks.c	15	32	this loop begins without holding the list `a->next->next->next->next` owns: cerastes folds 4 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+136	assert.failed	permission	c4_two_walks.c	15	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `a->next->next->next->next` owns points to
+137	fold.failed	internal	c4_two_walks.c	15	32	internal check: Viper's own fold of the list `a->next->next->next` owns
+139	assert.failed	permission	c4_two_walks.c	15	32	this loop begins without holding the list `a->next->next->next` owns
+140	assert.failed	permission	c4_two_walks.c	15	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `a->next->next->next` owns points to
+141	fold.failed	internal	c4_two_walks.c	15	32	internal check: Viper's own fold of the list `a->next->next` owns
+143	assert.failed	permission	c4_two_walks.c	15	32	this loop begins without holding the list `a->next->next` owns
+144	assert.failed	permission	c4_two_walks.c	15	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `a->next->next` owns points to
+145	fold.failed	internal	c4_two_walks.c	15	32	internal check: Viper's own fold of the list `a->next` owns
+147	assert.failed	permission	c4_two_walks.c	15	32	this loop begins without holding the list `a->next` owns
+148	assert.failed	permission	c4_two_walks.c	15	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `a->next` owns points to
+149	fold.failed	internal	c4_two_walks.c	15	32	internal check: Viper's own fold of the list `a` owns
+151	assert.failed	permission	c4_two_walks.c	15	32	this loop's invariant needs the list `a` owns, which the function does not hold when the loop begins
+152	assert.failed	permission	c4_two_walks.c	15	32	this loop's invariant needs the list `a` owns, but this function does not hold the whole liveness cell of its allocation when the loop begins
+155	package.failed	internal	c4_two_walks.c	15	32	internal check: the kept part of this loop's walk
+157	invariant.not.established	internal	c4_two_walks.c	16	3	internal check: automatic range invariant of `lo`
+157	invariant.not.preserved	internal	c4_two_walks.c	16	3	internal check: automatic range invariant of `lo`
+158	invariant.not.established	internal	c4_two_walks.c	16	3	internal check: the loop keeps `a` well-formed
+158	invariant.not.preserved	internal	c4_two_walks.c	16	3	internal check: the loop keeps `a` well-formed
+159	invariant.not.established	internal	c4_two_walks.c	15	32	internal check: the unit of `the list `a` owns` in this loop invariant
+159	invariant.not.preserved	internal	c4_two_walks.c	15	32	internal check: the unit of `the list `a` owns` in this loop invariant
+160	invariant.not.established	internal	c4_two_walks.c	15	32	internal check: the kept part of this loop's walk
+160	invariant.not.preserved	internal	c4_two_walks.c	15	32	internal check: the kept part of this loop's walk
+161	termination.failed	termination	c4_two_walks.c	16	3	the list `a` owns may not get shorter in this loop
+161	predicateinstance.no.access	termination	c4_two_walks.c	16	3	at a recursive call the list or tree this measure counts is open, or is not the one passed on, so the call cannot be shown to descend
+164	assert.failed	lifetime	c4_two_walks.c	16	10	uses `a` after the object it points to may have ended
+169	unfold.failed	internal	c4_two_walks.c	17	5	internal check: Viper's own unfold of the list `a` owns
+171	assert.failed	null-dereference	c4_two_walks.c	17	10	dereferences `a`, which may be null
+172	assert.failed	permission	c4_two_walks.c	17	10	reads `a->value` without owning it: the object it points to may have ended, or `a` may be one past the end of its object
+173	assert.failed	uninitialized	c4_two_walks.c	17	10	`a->value` may be read here before it is given a value
+176	unfold.failed	internal	c4_two_walks.c	18	7	internal check: Viper's own unfold of the list `a` owns
+178	assert.failed	null-dereference	c4_two_walks.c	18	13	dereferences `a`, which may be null
+179	assert.failed	permission	c4_two_walks.c	18	13	reads `a->value` without owning it: the object it points to may have ended, or `a` may be one past the end of its object
+180	assert.failed	uninitialized	c4_two_walks.c	18	13	`a->value` may be read here before it is given a value
+184	unfold.failed	internal	c4_two_walks.c	20	5	internal check: Viper's own unfold of the list `a` owns
+186	assert.failed	null-dereference	c4_two_walks.c	20	10	dereferences `a`, which may be null
+187	assert.failed	permission	c4_two_walks.c	20	10	reads `a->next` without owning it: the object it points to may have ended, or `a` may be one past the end of its object
+188	assert.failed	uninitialized	c4_two_walks.c	20	10	`a->next` may be read here before it is given a value
+190	assert.failed	lifetime	c4_two_walks.c	20	10	uses `a->next` after the object it points to may have ended
+193	assert.failed	internal	c4_two_walks.c	21	3	an iteration of this loop ends without owning the whole allocation `a` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:15:this is the loop invariant
+194	assert.failed	permission	c4_two_walks.c	21	3	an iteration of this loop ends without owning the whole allocation `a` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:15:this is the loop invariant
+195	assert.failed	permission	c4_two_walks.c	21	3	an iteration of this loop ends without owning the whole allocation `a` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:15:this is the loop invariant
+196	assert.failed	internal	c4_two_walks.c	21	3	the liveness cell of a block is at slot -2	c4_two_walks.c:15:this is the loop invariant
+197	assert.failed	internal	c4_two_walks.c	21	3	the lengths of a block	c4_two_walks.c:15:this is the loop invariant
+198	assert.failed	permission	c4_two_walks.c	21	3	an iteration of this loop ends without owning the whole allocation `a` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:15:this is the loop invariant
+199	assert.failed	uninitialized	c4_two_walks.c	21	3	this loop's invariant needs the list `a` owns when an iteration ends, while `a->next` has no value	c4_two_walks.c:15:this is the loop invariant
+200	assert.failed	internal	c4_two_walks.c	21	3	the range of the value under its flag	c4_two_walks.c:15:this is the loop invariant
+201	assert.failed	permission	c4_two_walks.c	21	3	an iteration of this loop ends without owning the whole allocation `a` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:15:this is the loop invariant
+202	assert.failed	uninitialized	c4_two_walks.c	21	3	this loop's invariant needs the list `a` owns when an iteration ends, while `a->value` has no value	c4_two_walks.c:15:this is the loop invariant
+203	assert.failed	internal	c4_two_walks.c	21	3	the range of the value under its flag	c4_two_walks.c:15:this is the loop invariant
+205	fold.failed	internal	c4_two_walks.c	21	3	internal check: Viper's own fold of the empty list that ends the list `a` owns
+208	assert.failed	internal	c4_two_walks.c	21	3	an iteration of this loop ends without owning the whole allocation `a->next` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:15:this is the loop invariant
+209	assert.failed	permission	c4_two_walks.c	21	3	an iteration of this loop ends without owning the whole allocation `a->next` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:15:this is the loop invariant
+210	assert.failed	permission	c4_two_walks.c	21	3	an iteration of this loop ends without owning the whole allocation `a->next` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:15:this is the loop invariant
+211	assert.failed	internal	c4_two_walks.c	21	3	the liveness cell of a block is at slot -2	c4_two_walks.c:15:this is the loop invariant
+212	assert.failed	internal	c4_two_walks.c	21	3	the lengths of a block	c4_two_walks.c:15:this is the loop invariant
+213	assert.failed	permission	c4_two_walks.c	21	3	an iteration of this loop ends without owning the whole allocation `a->next` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:15:this is the loop invariant
+214	assert.failed	uninitialized	c4_two_walks.c	21	3	this loop's invariant needs the list `a` owns when an iteration ends, while `a->next->next` has no value	c4_two_walks.c:15:this is the loop invariant
+215	assert.failed	internal	c4_two_walks.c	21	3	the range of the value under its flag	c4_two_walks.c:15:this is the loop invariant
+216	assert.failed	permission	c4_two_walks.c	21	3	an iteration of this loop ends without owning the whole allocation `a->next` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:15:this is the loop invariant
+217	assert.failed	uninitialized	c4_two_walks.c	21	3	this loop's invariant needs the list `a` owns when an iteration ends, while `a->next->value` has no value	c4_two_walks.c:15:this is the loop invariant
+218	assert.failed	internal	c4_two_walks.c	21	3	the range of the value under its flag	c4_two_walks.c:15:this is the loop invariant
+220	fold.failed	internal	c4_two_walks.c	21	3	internal check: Viper's own fold of the empty list that ends the list `a->next` owns
+223	assert.failed	internal	c4_two_walks.c	21	3	an iteration of this loop ends without owning the whole allocation `a->next->next` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:15:this is the loop invariant
+224	assert.failed	permission	c4_two_walks.c	21	3	an iteration of this loop ends without owning the whole allocation `a->next->next` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:15:this is the loop invariant
+225	assert.failed	permission	c4_two_walks.c	21	3	an iteration of this loop ends without owning the whole allocation `a->next->next` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:15:this is the loop invariant
+226	assert.failed	internal	c4_two_walks.c	21	3	the liveness cell of a block is at slot -2	c4_two_walks.c:15:this is the loop invariant
+227	assert.failed	internal	c4_two_walks.c	21	3	the lengths of a block	c4_two_walks.c:15:this is the loop invariant
+228	assert.failed	permission	c4_two_walks.c	21	3	an iteration of this loop ends without owning the whole allocation `a->next->next` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:15:this is the loop invariant
+229	assert.failed	uninitialized	c4_two_walks.c	21	3	this loop's invariant needs the list `a` owns when an iteration ends, while `a->next->next->next` has no value	c4_two_walks.c:15:this is the loop invariant
+230	assert.failed	internal	c4_two_walks.c	21	3	the range of the value under its flag	c4_two_walks.c:15:this is the loop invariant
+231	assert.failed	permission	c4_two_walks.c	21	3	an iteration of this loop ends without owning the whole allocation `a->next->next` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:15:this is the loop invariant
+232	assert.failed	uninitialized	c4_two_walks.c	21	3	this loop's invariant needs the list `a` owns when an iteration ends, while `a->next->next->value` has no value	c4_two_walks.c:15:this is the loop invariant
+233	assert.failed	internal	c4_two_walks.c	21	3	the range of the value under its flag	c4_two_walks.c:15:this is the loop invariant
+235	fold.failed	internal	c4_two_walks.c	21	3	internal check: Viper's own fold of the empty list that ends the list `a->next->next` owns
+238	assert.failed	internal	c4_two_walks.c	21	3	an iteration of this loop ends without owning the whole allocation `a->next->next->next` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:15:this is the loop invariant
+239	assert.failed	permission	c4_two_walks.c	21	3	an iteration of this loop ends without owning the whole allocation `a->next->next->next` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:15:this is the loop invariant
+240	assert.failed	permission	c4_two_walks.c	21	3	an iteration of this loop ends without owning the whole allocation `a->next->next->next` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:15:this is the loop invariant
+241	assert.failed	internal	c4_two_walks.c	21	3	the liveness cell of a block is at slot -2	c4_two_walks.c:15:this is the loop invariant
+242	assert.failed	internal	c4_two_walks.c	21	3	the lengths of a block	c4_two_walks.c:15:this is the loop invariant
+243	assert.failed	permission	c4_two_walks.c	21	3	an iteration of this loop ends without owning the whole allocation `a->next->next->next` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:15:this is the loop invariant
+244	assert.failed	uninitialized	c4_two_walks.c	21	3	this loop's invariant needs the list `a` owns when an iteration ends, while `a->next->next->next->next` has no value	c4_two_walks.c:15:this is the loop invariant
+245	assert.failed	internal	c4_two_walks.c	21	3	the range of the value under its flag	c4_two_walks.c:15:this is the loop invariant
+246	assert.failed	permission	c4_two_walks.c	21	3	an iteration of this loop ends without owning the whole allocation `a->next->next->next` points to: the loop's invariant needs the list `a` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:15:this is the loop invariant
+247	assert.failed	uninitialized	c4_two_walks.c	21	3	this loop's invariant needs the list `a` owns when an iteration ends, while `a->next->next->next->value` has no value	c4_two_walks.c:15:this is the loop invariant
+248	assert.failed	internal	c4_two_walks.c	21	3	the range of the value under its flag	c4_two_walks.c:15:this is the loop invariant
+250	fold.failed	internal	c4_two_walks.c	21	3	internal check: Viper's own fold of the empty list that ends the list `a->next->next->next` owns
+252	assert.failed	permission	c4_two_walks.c	21	3	an iteration of this loop ends without holding the list `a->next->next->next->next` owns: cerastes folds 4 nodes back here, write `CERASTES_FOLD` for the nodes beyond	c4_two_walks.c:15:this is the loop invariant
+253	assert.failed	permission	c4_two_walks.c	21	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `a->next->next->next->next` owns points to	c4_two_walks.c:15:this is the loop invariant
+254	fold.failed	internal	c4_two_walks.c	21	3	internal check: Viper's own fold of the list `a->next->next->next` owns
+256	assert.failed	permission	c4_two_walks.c	21	3	an iteration of this loop ends without holding the list `a->next->next->next` owns	c4_two_walks.c:15:this is the loop invariant
+257	assert.failed	permission	c4_two_walks.c	21	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `a->next->next->next` owns points to	c4_two_walks.c:15:this is the loop invariant
+258	fold.failed	internal	c4_two_walks.c	21	3	internal check: Viper's own fold of the list `a->next->next` owns
+260	assert.failed	permission	c4_two_walks.c	21	3	an iteration of this loop ends without holding the list `a->next->next` owns	c4_two_walks.c:15:this is the loop invariant
+261	assert.failed	permission	c4_two_walks.c	21	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `a->next->next` owns points to	c4_two_walks.c:15:this is the loop invariant
+262	fold.failed	internal	c4_two_walks.c	21	3	internal check: Viper's own fold of the list `a->next` owns
+264	assert.failed	permission	c4_two_walks.c	21	3	an iteration of this loop ends without holding the list `a->next` owns	c4_two_walks.c:15:this is the loop invariant
+265	assert.failed	permission	c4_two_walks.c	21	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `a->next` owns points to	c4_two_walks.c:15:this is the loop invariant
+266	fold.failed	internal	c4_two_walks.c	21	3	internal check: Viper's own fold of the list `a` owns
+268	assert.failed	permission	c4_two_walks.c	21	3	this loop's invariant needs the list `a` owns, which the function does not hold when an iteration ends	c4_two_walks.c:15:this is the loop invariant
+269	assert.failed	permission	c4_two_walks.c	21	3	this loop's invariant needs the list `a` owns, but this function does not hold the whole liveness cell of its allocation when an iteration ends	c4_two_walks.c:15:this is the loop invariant
+271	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `a` points to, without owning it	c4_two_walks.c:15:this is the loop invariant
+272	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `a` points to, without owning it	c4_two_walks.c:15:this is the loop invariant
+273	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `a` points to, without owning it	c4_two_walks.c:15:this is the loop invariant
+274	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the liveness cell of a block is at slot -2	c4_two_walks.c:15:this is the loop invariant
+275	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the lengths of a block	c4_two_walks.c:15:this is the loop invariant
+276	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `a` points to, without owning it	c4_two_walks.c:15:this is the loop invariant
+277	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `a->next` to have a value; it may not have one here	c4_two_walks.c:15:this is the loop invariant
+278	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	c4_two_walks.c:15:this is the loop invariant
+279	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `a` points to, without owning it	c4_two_walks.c:15:this is the loop invariant
+280	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `a->value` to have a value; it may not have one here	c4_two_walks.c:15:this is the loop invariant
+281	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	c4_two_walks.c:15:this is the loop invariant
+282	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: a kept walk passes one node an iteration, and that node must still point to the next	c4_two_walks.c:15:this is the loop invariant
+284	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `a->next` points to, without owning it	c4_two_walks.c:15:this is the loop invariant
+285	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `a->next` points to, without owning it	c4_two_walks.c:15:this is the loop invariant
+286	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `a->next` points to, without owning it	c4_two_walks.c:15:this is the loop invariant
+287	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the liveness cell of a block is at slot -2	c4_two_walks.c:15:this is the loop invariant
+288	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the lengths of a block	c4_two_walks.c:15:this is the loop invariant
+289	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `a->next` points to, without owning it	c4_two_walks.c:15:this is the loop invariant
+290	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `a->next->next` to have a value; it may not have one here	c4_two_walks.c:15:this is the loop invariant
+291	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	c4_two_walks.c:15:this is the loop invariant
+292	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `a->next` points to, without owning it	c4_two_walks.c:15:this is the loop invariant
+293	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `a->next->value` to have a value; it may not have one here	c4_two_walks.c:15:this is the loop invariant
+294	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	c4_two_walks.c:15:this is the loop invariant
+296	fold.failed	internal	c4_two_walks.c	21	3	internal check: Viper's own fold of the empty list that ends the list `a->next` owns
+299	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `a->next->next` points to, without owning it	c4_two_walks.c:15:this is the loop invariant
+300	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `a->next->next` points to, without owning it	c4_two_walks.c:15:this is the loop invariant
+301	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `a->next->next` points to, without owning it	c4_two_walks.c:15:this is the loop invariant
+302	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the liveness cell of a block is at slot -2	c4_two_walks.c:15:this is the loop invariant
+303	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the lengths of a block	c4_two_walks.c:15:this is the loop invariant
+304	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `a->next->next` points to, without owning it	c4_two_walks.c:15:this is the loop invariant
+305	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `a->next->next->next` to have a value; it may not have one here	c4_two_walks.c:15:this is the loop invariant
+306	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	c4_two_walks.c:15:this is the loop invariant
+307	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `a->next->next` points to, without owning it	c4_two_walks.c:15:this is the loop invariant
+308	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `a->next->next->value` to have a value; it may not have one here	c4_two_walks.c:15:this is the loop invariant
+309	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	c4_two_walks.c:15:this is the loop invariant
+311	fold.failed	internal	c4_two_walks.c	21	3	internal check: Viper's own fold of the empty list that ends the list `a->next->next` owns
+314	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `a->next->next->next` points to, without owning it	c4_two_walks.c:15:this is the loop invariant
+315	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `a->next->next->next` points to, without owning it	c4_two_walks.c:15:this is the loop invariant
+316	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `a->next->next->next` points to, without owning it	c4_two_walks.c:15:this is the loop invariant
+317	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the liveness cell of a block is at slot -2	c4_two_walks.c:15:this is the loop invariant
+318	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the lengths of a block	c4_two_walks.c:15:this is the loop invariant
+319	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `a->next->next->next` points to, without owning it	c4_two_walks.c:15:this is the loop invariant
+320	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `a->next->next->next->next` to have a value; it may not have one here	c4_two_walks.c:15:this is the loop invariant
+321	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	c4_two_walks.c:15:this is the loop invariant
+322	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `a->next->next->next` points to, without owning it	c4_two_walks.c:15:this is the loop invariant
+323	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `a->next->next->next->value` to have a value; it may not have one here	c4_two_walks.c:15:this is the loop invariant
+324	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	c4_two_walks.c:15:this is the loop invariant
+326	fold.failed	internal	c4_two_walks.c	21	3	internal check: Viper's own fold of the empty list that ends the list `a->next->next->next` owns
+328	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends without holding the list `a->next->next->next->next` owns	c4_two_walks.c:15:this is the loop invariant
+329	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `a->next->next->next->next` owns points to	c4_two_walks.c:15:this is the loop invariant
+330	fold.failed	internal	c4_two_walks.c	21	3	internal check: Viper's own fold of the list `a->next->next->next` owns
+332	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends without holding the list `a->next->next->next` owns	c4_two_walks.c:15:this is the loop invariant
+333	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `a->next->next->next` owns points to	c4_two_walks.c:15:this is the loop invariant
+334	fold.failed	internal	c4_two_walks.c	21	3	internal check: Viper's own fold of the list `a->next->next` owns
+336	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends without holding the list `a->next->next` owns	c4_two_walks.c:15:this is the loop invariant
+337	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `a->next->next` owns points to	c4_two_walks.c:15:this is the loop invariant
+338	fold.failed	internal	c4_two_walks.c	21	3	internal check: Viper's own fold of the list `a->next` owns
+340	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends without holding the list `a->next` owns	c4_two_walks.c:15:this is the loop invariant
+341	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `a->next` owns points to	c4_two_walks.c:15:this is the loop invariant
+342	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation `a` points to	c4_two_walks.c:15:this is the loop invariant
+343	package.failed	internal	c4_two_walks.c	21	3	internal check: the kept part of this loop's walk
+344	unfold.failed	internal	c4_two_walks.c	21	3	internal check: Viper's own unfold of the list the walk has left
+345	fold.failed	internal	c4_two_walks.c	21	3	internal check: Viper's own fold of the node the walk passed
+346	fold.failed	internal	c4_two_walks.c	21	3	internal check: Viper's own fold of the list from the node the walk passed
+347	apply.failed	internal	c4_two_walks.c	21	3	internal check: Viper's own apply of the kept part
+350	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+351	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still holds a list of `struct node` that the loop does not carry to the next iteration
+352	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still holds the part of a list a walk has passed, which the loop does not carry to the next iteration
+353	assert.failed	leak	c4_two_walks.c	21	3	an iteration of this loop may end while it still holds the part of a list a walk has passed, which the loop does not carry to the next iteration
+359	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: putting it back needs to own the whole allocation `a` points to, without owning it
+360	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: putting it back needs to own the whole allocation `a` points to, without owning it
+361	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: putting it back needs to own the whole allocation `a` points to, without owning it
+362	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: the liveness cell of a block is at slot -2
+363	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: the lengths of a block
+364	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: putting it back needs to own the whole allocation `a` points to, without owning it
+365	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: the walk's last node is closed, which needs the list `a` owns, while `a->next` has no value
+366	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: the range of the value under its flag
+367	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: putting it back needs to own the whole allocation `a` points to, without owning it
+368	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: the walk's last node is closed, which needs the list `a` owns, while `a->value` has no value
+369	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: the range of the value under its flag
+371	fold.failed	internal	c4_two_walks.c	21	3	internal check: Viper's own fold of the empty list that ends the list `a` owns
+374	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: putting it back needs to own the whole allocation `a->next` points to, without owning it
+375	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: putting it back needs to own the whole allocation `a->next` points to, without owning it
+376	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: putting it back needs to own the whole allocation `a->next` points to, without owning it
+377	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: the liveness cell of a block is at slot -2
+378	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: the lengths of a block
+379	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: putting it back needs to own the whole allocation `a->next` points to, without owning it
+380	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: the walk's last node is closed, which needs the list `a` owns, while `a->next->next` has no value
+381	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: the range of the value under its flag
+382	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: putting it back needs to own the whole allocation `a->next` points to, without owning it
+383	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: the walk's last node is closed, which needs the list `a` owns, while `a->next->value` has no value
+384	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: the range of the value under its flag
+386	fold.failed	internal	c4_two_walks.c	21	3	internal check: Viper's own fold of the empty list that ends the list `a->next` owns
+389	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: putting it back needs to own the whole allocation `a->next->next` points to, without owning it
+390	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: putting it back needs to own the whole allocation `a->next->next` points to, without owning it
+391	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: putting it back needs to own the whole allocation `a->next->next` points to, without owning it
+392	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: the liveness cell of a block is at slot -2
+393	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: the lengths of a block
+394	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: putting it back needs to own the whole allocation `a->next->next` points to, without owning it
+395	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: the walk's last node is closed, which needs the list `a` owns, while `a->next->next->next` has no value
+396	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: the range of the value under its flag
+397	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: putting it back needs to own the whole allocation `a->next->next` points to, without owning it
+398	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: the walk's last node is closed, which needs the list `a` owns, while `a->next->next->value` has no value
+399	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: the range of the value under its flag
+401	fold.failed	internal	c4_two_walks.c	21	3	internal check: Viper's own fold of the empty list that ends the list `a->next->next` owns
+404	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: putting it back needs to own the whole allocation `a->next->next->next` points to, without owning it
+405	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: putting it back needs to own the whole allocation `a->next->next->next` points to, without owning it
+406	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: putting it back needs to own the whole allocation `a->next->next->next` points to, without owning it
+407	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: the liveness cell of a block is at slot -2
+408	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: the lengths of a block
+409	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: putting it back needs to own the whole allocation `a->next->next->next` points to, without owning it
+410	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: the walk's last node is closed, which needs the list `a` owns, while `a->next->next->next->next` has no value
+411	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: the range of the value under its flag
+412	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: putting it back needs to own the whole allocation `a->next->next->next` points to, without owning it
+413	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: the walk's last node is closed, which needs the list `a` owns, while `a->next->next->next->value` has no value
+414	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: the range of the value under its flag
+416	fold.failed	internal	c4_two_walks.c	21	3	internal check: Viper's own fold of the empty list that ends the list `a->next->next->next` owns
+418	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: the walk's last node is closed without holding the list `a->next->next->next->next` owns
+419	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: the walk's last node is closed, but this function does not hold the whole liveness cell of the allocation the list `a->next->next->next->next` owns points to
+420	fold.failed	internal	c4_two_walks.c	21	3	internal check: Viper's own fold of the list `a->next->next->next` owns
+422	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: the walk's last node is closed without holding the list `a->next->next->next` owns
+423	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: the walk's last node is closed, but this function does not hold the whole liveness cell of the allocation the list `a->next->next->next` owns points to
+424	fold.failed	internal	c4_two_walks.c	21	3	internal check: Viper's own fold of the list `a->next->next` owns
+426	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: the walk's last node is closed without holding the list `a->next->next` owns
+427	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: the walk's last node is closed, but this function does not hold the whole liveness cell of the allocation the list `a->next->next` owns points to
+428	fold.failed	internal	c4_two_walks.c	21	3	internal check: Viper's own fold of the list `a->next` owns
+430	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: the walk's last node is closed without holding the list `a->next` owns
+431	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: the walk's last node is closed, but this function does not hold the whole liveness cell of the allocation the list `a->next` owns points to
+432	fold.failed	internal	c4_two_walks.c	21	3	internal check: Viper's own fold of the list `a` owns
+434	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: this function does not hold the list `a` owns
+435	assert.failed	permission	c4_two_walks.c	21	3	cannot put the list back together after the loop at line 16: this function does not hold the whole liveness cell of the allocation the walk stopped at
+436	fold.failed	internal	c4_two_walks.c	21	3	internal check: Viper's own fold of the list the walk has left
+437	apply.failed	internal	c4_two_walks.c	21	3	internal check: Viper's own apply of the kept part
+438	unfold.failed	internal	c4_two_walks.c	21	3	internal check: Viper's own unfold of the whole list
+440	assert.failed	lifetime	c4_two_walks.c	22	20	uses `n` after the object it points to may have ended
+444	assert.failed	internal	c4_two_walks.c	24	32	this loop begins without owning the whole allocation `b` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand
+445	assert.failed	permission	c4_two_walks.c	24	32	this loop begins without owning the whole allocation `b` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand
+446	assert.failed	permission	c4_two_walks.c	24	32	this loop begins without owning the whole allocation `b` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand
+447	assert.failed	internal	c4_two_walks.c	24	32	the liveness cell of a block is at slot -2
+448	assert.failed	internal	c4_two_walks.c	24	32	the lengths of a block
+449	assert.failed	permission	c4_two_walks.c	24	32	this loop begins without owning the whole allocation `b` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand
+450	assert.failed	uninitialized	c4_two_walks.c	24	32	this loop's invariant needs the list `b` owns when the loop begins, while `b->next` has no value
+451	assert.failed	internal	c4_two_walks.c	24	32	the range of the value under its flag
+452	assert.failed	permission	c4_two_walks.c	24	32	this loop begins without owning the whole allocation `b` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand
+453	assert.failed	uninitialized	c4_two_walks.c	24	32	this loop's invariant needs the list `b` owns when the loop begins, while `b->value` has no value
+454	assert.failed	internal	c4_two_walks.c	24	32	the range of the value under its flag
+456	fold.failed	internal	c4_two_walks.c	24	32	internal check: Viper's own fold of the empty list that ends the list `b` owns
+459	assert.failed	internal	c4_two_walks.c	24	32	this loop begins without owning the whole allocation `b->next` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand
+460	assert.failed	permission	c4_two_walks.c	24	32	this loop begins without owning the whole allocation `b->next` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand
+461	assert.failed	permission	c4_two_walks.c	24	32	this loop begins without owning the whole allocation `b->next` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand
+462	assert.failed	internal	c4_two_walks.c	24	32	the liveness cell of a block is at slot -2
+463	assert.failed	internal	c4_two_walks.c	24	32	the lengths of a block
+464	assert.failed	permission	c4_two_walks.c	24	32	this loop begins without owning the whole allocation `b->next` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand
+465	assert.failed	uninitialized	c4_two_walks.c	24	32	this loop's invariant needs the list `b` owns when the loop begins, while `b->next->next` has no value
+466	assert.failed	internal	c4_two_walks.c	24	32	the range of the value under its flag
+467	assert.failed	permission	c4_two_walks.c	24	32	this loop begins without owning the whole allocation `b->next` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand
+468	assert.failed	uninitialized	c4_two_walks.c	24	32	this loop's invariant needs the list `b` owns when the loop begins, while `b->next->value` has no value
+469	assert.failed	internal	c4_two_walks.c	24	32	the range of the value under its flag
+471	fold.failed	internal	c4_two_walks.c	24	32	internal check: Viper's own fold of the empty list that ends the list `b->next` owns
+474	assert.failed	internal	c4_two_walks.c	24	32	this loop begins without owning the whole allocation `b->next->next` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand
+475	assert.failed	permission	c4_two_walks.c	24	32	this loop begins without owning the whole allocation `b->next->next` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand
+476	assert.failed	permission	c4_two_walks.c	24	32	this loop begins without owning the whole allocation `b->next->next` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand
+477	assert.failed	internal	c4_two_walks.c	24	32	the liveness cell of a block is at slot -2
+478	assert.failed	internal	c4_two_walks.c	24	32	the lengths of a block
+479	assert.failed	permission	c4_two_walks.c	24	32	this loop begins without owning the whole allocation `b->next->next` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand
+480	assert.failed	uninitialized	c4_two_walks.c	24	32	this loop's invariant needs the list `b` owns when the loop begins, while `b->next->next->next` has no value
+481	assert.failed	internal	c4_two_walks.c	24	32	the range of the value under its flag
+482	assert.failed	permission	c4_two_walks.c	24	32	this loop begins without owning the whole allocation `b->next->next` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand
+483	assert.failed	uninitialized	c4_two_walks.c	24	32	this loop's invariant needs the list `b` owns when the loop begins, while `b->next->next->value` has no value
+484	assert.failed	internal	c4_two_walks.c	24	32	the range of the value under its flag
+486	fold.failed	internal	c4_two_walks.c	24	32	internal check: Viper's own fold of the empty list that ends the list `b->next->next` owns
+489	assert.failed	internal	c4_two_walks.c	24	32	this loop begins without owning the whole allocation `b->next->next->next` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand
+490	assert.failed	permission	c4_two_walks.c	24	32	this loop begins without owning the whole allocation `b->next->next->next` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand
+491	assert.failed	permission	c4_two_walks.c	24	32	this loop begins without owning the whole allocation `b->next->next->next` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand
+492	assert.failed	internal	c4_two_walks.c	24	32	the liveness cell of a block is at slot -2
+493	assert.failed	internal	c4_two_walks.c	24	32	the lengths of a block
+494	assert.failed	permission	c4_two_walks.c	24	32	this loop begins without owning the whole allocation `b->next->next->next` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand
+495	assert.failed	uninitialized	c4_two_walks.c	24	32	this loop's invariant needs the list `b` owns when the loop begins, while `b->next->next->next->next` has no value
+496	assert.failed	internal	c4_two_walks.c	24	32	the range of the value under its flag
+497	assert.failed	permission	c4_two_walks.c	24	32	this loop begins without owning the whole allocation `b->next->next->next` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand
+498	assert.failed	uninitialized	c4_two_walks.c	24	32	this loop's invariant needs the list `b` owns when the loop begins, while `b->next->next->next->value` has no value
+499	assert.failed	internal	c4_two_walks.c	24	32	the range of the value under its flag
+501	fold.failed	internal	c4_two_walks.c	24	32	internal check: Viper's own fold of the empty list that ends the list `b->next->next->next` owns
+503	assert.failed	permission	c4_two_walks.c	24	32	this loop begins without holding the list `b->next->next->next->next` owns: cerastes folds 4 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+504	assert.failed	permission	c4_two_walks.c	24	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `b->next->next->next->next` owns points to
+505	fold.failed	internal	c4_two_walks.c	24	32	internal check: Viper's own fold of the list `b->next->next->next` owns
+507	assert.failed	permission	c4_two_walks.c	24	32	this loop begins without holding the list `b->next->next->next` owns
+508	assert.failed	permission	c4_two_walks.c	24	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `b->next->next->next` owns points to
+509	fold.failed	internal	c4_two_walks.c	24	32	internal check: Viper's own fold of the list `b->next->next` owns
+511	assert.failed	permission	c4_two_walks.c	24	32	this loop begins without holding the list `b->next->next` owns
+512	assert.failed	permission	c4_two_walks.c	24	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `b->next->next` owns points to
+513	fold.failed	internal	c4_two_walks.c	24	32	internal check: Viper's own fold of the list `b->next` owns
+515	assert.failed	permission	c4_two_walks.c	24	32	this loop begins without holding the list `b->next` owns
+516	assert.failed	permission	c4_two_walks.c	24	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `b->next` owns points to
+517	fold.failed	internal	c4_two_walks.c	24	32	internal check: Viper's own fold of the list `b` owns
+519	assert.failed	permission	c4_two_walks.c	24	32	this loop's invariant needs the list `b` owns, which the function does not hold when the loop begins
+520	assert.failed	permission	c4_two_walks.c	24	32	this loop's invariant needs the list `b` owns, but this function does not hold the whole liveness cell of its allocation when the loop begins
+523	package.failed	internal	c4_two_walks.c	24	32	internal check: the kept part of this loop's walk
+525	invariant.not.established	internal	c4_two_walks.c	25	3	internal check: automatic range invariant of `hi`
+525	invariant.not.preserved	internal	c4_two_walks.c	25	3	internal check: automatic range invariant of `hi`
+526	invariant.not.established	internal	c4_two_walks.c	25	3	internal check: the loop keeps `b` well-formed
+526	invariant.not.preserved	internal	c4_two_walks.c	25	3	internal check: the loop keeps `b` well-formed
+527	invariant.not.established	internal	c4_two_walks.c	24	32	internal check: the unit of `the list `b` owns` in this loop invariant
+527	invariant.not.preserved	internal	c4_two_walks.c	24	32	internal check: the unit of `the list `b` owns` in this loop invariant
+528	invariant.not.established	internal	c4_two_walks.c	24	32	internal check: the kept part of this loop's walk
+528	invariant.not.preserved	internal	c4_two_walks.c	24	32	internal check: the kept part of this loop's walk
+529	termination.failed	termination	c4_two_walks.c	25	3	the list `b` owns may not get shorter in this loop
+529	predicateinstance.no.access	termination	c4_two_walks.c	25	3	at a recursive call the list or tree this measure counts is open, or is not the one passed on, so the call cannot be shown to descend
+532	assert.failed	lifetime	c4_two_walks.c	25	10	uses `b` after the object it points to may have ended
+537	unfold.failed	internal	c4_two_walks.c	26	5	internal check: Viper's own unfold of the list `b` owns
+539	assert.failed	null-dereference	c4_two_walks.c	26	10	dereferences `b`, which may be null
+540	assert.failed	permission	c4_two_walks.c	26	10	reads `b->value` without owning it: the object it points to may have ended, or `b` may be one past the end of its object
+541	assert.failed	uninitialized	c4_two_walks.c	26	10	`b->value` may be read here before it is given a value
+544	unfold.failed	internal	c4_two_walks.c	27	7	internal check: Viper's own unfold of the list `b` owns
+546	assert.failed	null-dereference	c4_two_walks.c	27	13	dereferences `b`, which may be null
+547	assert.failed	permission	c4_two_walks.c	27	13	reads `b->value` without owning it: the object it points to may have ended, or `b` may be one past the end of its object
+548	assert.failed	uninitialized	c4_two_walks.c	27	13	`b->value` may be read here before it is given a value
+552	unfold.failed	internal	c4_two_walks.c	29	5	internal check: Viper's own unfold of the list `b` owns
+554	assert.failed	null-dereference	c4_two_walks.c	29	10	dereferences `b`, which may be null
+555	assert.failed	permission	c4_two_walks.c	29	10	reads `b->next` without owning it: the object it points to may have ended, or `b` may be one past the end of its object
+556	assert.failed	uninitialized	c4_two_walks.c	29	10	`b->next` may be read here before it is given a value
+558	assert.failed	lifetime	c4_two_walks.c	29	10	uses `b->next` after the object it points to may have ended
+561	assert.failed	internal	c4_two_walks.c	30	3	an iteration of this loop ends without owning the whole allocation `b` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:24:this is the loop invariant
+562	assert.failed	permission	c4_two_walks.c	30	3	an iteration of this loop ends without owning the whole allocation `b` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:24:this is the loop invariant
+563	assert.failed	permission	c4_two_walks.c	30	3	an iteration of this loop ends without owning the whole allocation `b` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:24:this is the loop invariant
+564	assert.failed	internal	c4_two_walks.c	30	3	the liveness cell of a block is at slot -2	c4_two_walks.c:24:this is the loop invariant
+565	assert.failed	internal	c4_two_walks.c	30	3	the lengths of a block	c4_two_walks.c:24:this is the loop invariant
+566	assert.failed	permission	c4_two_walks.c	30	3	an iteration of this loop ends without owning the whole allocation `b` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:24:this is the loop invariant
+567	assert.failed	uninitialized	c4_two_walks.c	30	3	this loop's invariant needs the list `b` owns when an iteration ends, while `b->next` has no value	c4_two_walks.c:24:this is the loop invariant
+568	assert.failed	internal	c4_two_walks.c	30	3	the range of the value under its flag	c4_two_walks.c:24:this is the loop invariant
+569	assert.failed	permission	c4_two_walks.c	30	3	an iteration of this loop ends without owning the whole allocation `b` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:24:this is the loop invariant
+570	assert.failed	uninitialized	c4_two_walks.c	30	3	this loop's invariant needs the list `b` owns when an iteration ends, while `b->value` has no value	c4_two_walks.c:24:this is the loop invariant
+571	assert.failed	internal	c4_two_walks.c	30	3	the range of the value under its flag	c4_two_walks.c:24:this is the loop invariant
+573	fold.failed	internal	c4_two_walks.c	30	3	internal check: Viper's own fold of the empty list that ends the list `b` owns
+576	assert.failed	internal	c4_two_walks.c	30	3	an iteration of this loop ends without owning the whole allocation `b->next` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:24:this is the loop invariant
+577	assert.failed	permission	c4_two_walks.c	30	3	an iteration of this loop ends without owning the whole allocation `b->next` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:24:this is the loop invariant
+578	assert.failed	permission	c4_two_walks.c	30	3	an iteration of this loop ends without owning the whole allocation `b->next` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:24:this is the loop invariant
+579	assert.failed	internal	c4_two_walks.c	30	3	the liveness cell of a block is at slot -2	c4_two_walks.c:24:this is the loop invariant
+580	assert.failed	internal	c4_two_walks.c	30	3	the lengths of a block	c4_two_walks.c:24:this is the loop invariant
+581	assert.failed	permission	c4_two_walks.c	30	3	an iteration of this loop ends without owning the whole allocation `b->next` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:24:this is the loop invariant
+582	assert.failed	uninitialized	c4_two_walks.c	30	3	this loop's invariant needs the list `b` owns when an iteration ends, while `b->next->next` has no value	c4_two_walks.c:24:this is the loop invariant
+583	assert.failed	internal	c4_two_walks.c	30	3	the range of the value under its flag	c4_two_walks.c:24:this is the loop invariant
+584	assert.failed	permission	c4_two_walks.c	30	3	an iteration of this loop ends without owning the whole allocation `b->next` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:24:this is the loop invariant
+585	assert.failed	uninitialized	c4_two_walks.c	30	3	this loop's invariant needs the list `b` owns when an iteration ends, while `b->next->value` has no value	c4_two_walks.c:24:this is the loop invariant
+586	assert.failed	internal	c4_two_walks.c	30	3	the range of the value under its flag	c4_two_walks.c:24:this is the loop invariant
+588	fold.failed	internal	c4_two_walks.c	30	3	internal check: Viper's own fold of the empty list that ends the list `b->next` owns
+591	assert.failed	internal	c4_two_walks.c	30	3	an iteration of this loop ends without owning the whole allocation `b->next->next` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:24:this is the loop invariant
+592	assert.failed	permission	c4_two_walks.c	30	3	an iteration of this loop ends without owning the whole allocation `b->next->next` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:24:this is the loop invariant
+593	assert.failed	permission	c4_two_walks.c	30	3	an iteration of this loop ends without owning the whole allocation `b->next->next` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:24:this is the loop invariant
+594	assert.failed	internal	c4_two_walks.c	30	3	the liveness cell of a block is at slot -2	c4_two_walks.c:24:this is the loop invariant
+595	assert.failed	internal	c4_two_walks.c	30	3	the lengths of a block	c4_two_walks.c:24:this is the loop invariant
+596	assert.failed	permission	c4_two_walks.c	30	3	an iteration of this loop ends without owning the whole allocation `b->next->next` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:24:this is the loop invariant
+597	assert.failed	uninitialized	c4_two_walks.c	30	3	this loop's invariant needs the list `b` owns when an iteration ends, while `b->next->next->next` has no value	c4_two_walks.c:24:this is the loop invariant
+598	assert.failed	internal	c4_two_walks.c	30	3	the range of the value under its flag	c4_two_walks.c:24:this is the loop invariant
+599	assert.failed	permission	c4_two_walks.c	30	3	an iteration of this loop ends without owning the whole allocation `b->next->next` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:24:this is the loop invariant
+600	assert.failed	uninitialized	c4_two_walks.c	30	3	this loop's invariant needs the list `b` owns when an iteration ends, while `b->next->next->value` has no value	c4_two_walks.c:24:this is the loop invariant
+601	assert.failed	internal	c4_two_walks.c	30	3	the range of the value under its flag	c4_two_walks.c:24:this is the loop invariant
+603	fold.failed	internal	c4_two_walks.c	30	3	internal check: Viper's own fold of the empty list that ends the list `b->next->next` owns
+606	assert.failed	internal	c4_two_walks.c	30	3	an iteration of this loop ends without owning the whole allocation `b->next->next->next` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:24:this is the loop invariant
+607	assert.failed	permission	c4_two_walks.c	30	3	an iteration of this loop ends without owning the whole allocation `b->next->next->next` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:24:this is the loop invariant
+608	assert.failed	permission	c4_two_walks.c	30	3	an iteration of this loop ends without owning the whole allocation `b->next->next->next` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:24:this is the loop invariant
+609	assert.failed	internal	c4_two_walks.c	30	3	the liveness cell of a block is at slot -2	c4_two_walks.c:24:this is the loop invariant
+610	assert.failed	internal	c4_two_walks.c	30	3	the lengths of a block	c4_two_walks.c:24:this is the loop invariant
+611	assert.failed	permission	c4_two_walks.c	30	3	an iteration of this loop ends without owning the whole allocation `b->next->next->next` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:24:this is the loop invariant
+612	assert.failed	uninitialized	c4_two_walks.c	30	3	this loop's invariant needs the list `b` owns when an iteration ends, while `b->next->next->next->next` has no value	c4_two_walks.c:24:this is the loop invariant
+613	assert.failed	internal	c4_two_walks.c	30	3	the range of the value under its flag	c4_two_walks.c:24:this is the loop invariant
+614	assert.failed	permission	c4_two_walks.c	30	3	an iteration of this loop ends without owning the whole allocation `b->next->next->next` points to: the loop's invariant needs the list `b` owns, and cerastes folds the open nodes back on demand	c4_two_walks.c:24:this is the loop invariant
+615	assert.failed	uninitialized	c4_two_walks.c	30	3	this loop's invariant needs the list `b` owns when an iteration ends, while `b->next->next->next->value` has no value	c4_two_walks.c:24:this is the loop invariant
+616	assert.failed	internal	c4_two_walks.c	30	3	the range of the value under its flag	c4_two_walks.c:24:this is the loop invariant
+618	fold.failed	internal	c4_two_walks.c	30	3	internal check: Viper's own fold of the empty list that ends the list `b->next->next->next` owns
+620	assert.failed	permission	c4_two_walks.c	30	3	an iteration of this loop ends without holding the list `b->next->next->next->next` owns: cerastes folds 4 nodes back here, write `CERASTES_FOLD` for the nodes beyond	c4_two_walks.c:24:this is the loop invariant
+621	assert.failed	permission	c4_two_walks.c	30	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `b->next->next->next->next` owns points to	c4_two_walks.c:24:this is the loop invariant
+622	fold.failed	internal	c4_two_walks.c	30	3	internal check: Viper's own fold of the list `b->next->next->next` owns
+624	assert.failed	permission	c4_two_walks.c	30	3	an iteration of this loop ends without holding the list `b->next->next->next` owns	c4_two_walks.c:24:this is the loop invariant
+625	assert.failed	permission	c4_two_walks.c	30	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `b->next->next->next` owns points to	c4_two_walks.c:24:this is the loop invariant
+626	fold.failed	internal	c4_two_walks.c	30	3	internal check: Viper's own fold of the list `b->next->next` owns
+628	assert.failed	permission	c4_two_walks.c	30	3	an iteration of this loop ends without holding the list `b->next->next` owns	c4_two_walks.c:24:this is the loop invariant
+629	assert.failed	permission	c4_two_walks.c	30	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `b->next->next` owns points to	c4_two_walks.c:24:this is the loop invariant
+630	fold.failed	internal	c4_two_walks.c	30	3	internal check: Viper's own fold of the list `b->next` owns
+632	assert.failed	permission	c4_two_walks.c	30	3	an iteration of this loop ends without holding the list `b->next` owns	c4_two_walks.c:24:this is the loop invariant
+633	assert.failed	permission	c4_two_walks.c	30	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `b->next` owns points to	c4_two_walks.c:24:this is the loop invariant
+634	fold.failed	internal	c4_two_walks.c	30	3	internal check: Viper's own fold of the list `b` owns
+636	assert.failed	permission	c4_two_walks.c	30	3	this loop's invariant needs the list `b` owns, which the function does not hold when an iteration ends	c4_two_walks.c:24:this is the loop invariant
+637	assert.failed	permission	c4_two_walks.c	30	3	this loop's invariant needs the list `b` owns, but this function does not hold the whole liveness cell of its allocation when an iteration ends	c4_two_walks.c:24:this is the loop invariant
+639	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `b` points to, without owning it	c4_two_walks.c:24:this is the loop invariant
+640	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `b` points to, without owning it	c4_two_walks.c:24:this is the loop invariant
+641	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `b` points to, without owning it	c4_two_walks.c:24:this is the loop invariant
+642	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the liveness cell of a block is at slot -2	c4_two_walks.c:24:this is the loop invariant
+643	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the lengths of a block	c4_two_walks.c:24:this is the loop invariant
+644	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `b` points to, without owning it	c4_two_walks.c:24:this is the loop invariant
+645	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `b->next` to have a value; it may not have one here	c4_two_walks.c:24:this is the loop invariant
+646	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	c4_two_walks.c:24:this is the loop invariant
+647	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `b` points to, without owning it	c4_two_walks.c:24:this is the loop invariant
+648	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `b->value` to have a value; it may not have one here	c4_two_walks.c:24:this is the loop invariant
+649	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	c4_two_walks.c:24:this is the loop invariant
+650	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: a kept walk passes one node an iteration, and that node must still point to the next	c4_two_walks.c:24:this is the loop invariant
+652	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `b->next` points to, without owning it	c4_two_walks.c:24:this is the loop invariant
+653	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `b->next` points to, without owning it	c4_two_walks.c:24:this is the loop invariant
+654	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `b->next` points to, without owning it	c4_two_walks.c:24:this is the loop invariant
+655	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the liveness cell of a block is at slot -2	c4_two_walks.c:24:this is the loop invariant
+656	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the lengths of a block	c4_two_walks.c:24:this is the loop invariant
+657	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `b->next` points to, without owning it	c4_two_walks.c:24:this is the loop invariant
+658	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `b->next->next` to have a value; it may not have one here	c4_two_walks.c:24:this is the loop invariant
+659	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	c4_two_walks.c:24:this is the loop invariant
+660	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `b->next` points to, without owning it	c4_two_walks.c:24:this is the loop invariant
+661	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `b->next->value` to have a value; it may not have one here	c4_two_walks.c:24:this is the loop invariant
+662	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	c4_two_walks.c:24:this is the loop invariant
+664	fold.failed	internal	c4_two_walks.c	30	3	internal check: Viper's own fold of the empty list that ends the list `b->next` owns
+667	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `b->next->next` points to, without owning it	c4_two_walks.c:24:this is the loop invariant
+668	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `b->next->next` points to, without owning it	c4_two_walks.c:24:this is the loop invariant
+669	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `b->next->next` points to, without owning it	c4_two_walks.c:24:this is the loop invariant
+670	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the liveness cell of a block is at slot -2	c4_two_walks.c:24:this is the loop invariant
+671	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the lengths of a block	c4_two_walks.c:24:this is the loop invariant
+672	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `b->next->next` points to, without owning it	c4_two_walks.c:24:this is the loop invariant
+673	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `b->next->next->next` to have a value; it may not have one here	c4_two_walks.c:24:this is the loop invariant
+674	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	c4_two_walks.c:24:this is the loop invariant
+675	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `b->next->next` points to, without owning it	c4_two_walks.c:24:this is the loop invariant
+676	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `b->next->next->value` to have a value; it may not have one here	c4_two_walks.c:24:this is the loop invariant
+677	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	c4_two_walks.c:24:this is the loop invariant
+679	fold.failed	internal	c4_two_walks.c	30	3	internal check: Viper's own fold of the empty list that ends the list `b->next->next` owns
+682	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `b->next->next->next` points to, without owning it	c4_two_walks.c:24:this is the loop invariant
+683	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `b->next->next->next` points to, without owning it	c4_two_walks.c:24:this is the loop invariant
+684	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `b->next->next->next` points to, without owning it	c4_two_walks.c:24:this is the loop invariant
+685	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the liveness cell of a block is at slot -2	c4_two_walks.c:24:this is the loop invariant
+686	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the lengths of a block	c4_two_walks.c:24:this is the loop invariant
+687	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `b->next->next->next` points to, without owning it	c4_two_walks.c:24:this is the loop invariant
+688	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `b->next->next->next->next` to have a value; it may not have one here	c4_two_walks.c:24:this is the loop invariant
+689	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	c4_two_walks.c:24:this is the loop invariant
+690	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `b->next->next->next` points to, without owning it	c4_two_walks.c:24:this is the loop invariant
+691	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `b->next->next->next->value` to have a value; it may not have one here	c4_two_walks.c:24:this is the loop invariant
+692	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	c4_two_walks.c:24:this is the loop invariant
+694	fold.failed	internal	c4_two_walks.c	30	3	internal check: Viper's own fold of the empty list that ends the list `b->next->next->next` owns
+696	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends without holding the list `b->next->next->next->next` owns	c4_two_walks.c:24:this is the loop invariant
+697	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `b->next->next->next->next` owns points to	c4_two_walks.c:24:this is the loop invariant
+698	fold.failed	internal	c4_two_walks.c	30	3	internal check: Viper's own fold of the list `b->next->next->next` owns
+700	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends without holding the list `b->next->next->next` owns	c4_two_walks.c:24:this is the loop invariant
+701	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `b->next->next->next` owns points to	c4_two_walks.c:24:this is the loop invariant
+702	fold.failed	internal	c4_two_walks.c	30	3	internal check: Viper's own fold of the list `b->next->next` owns
+704	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends without holding the list `b->next->next` owns	c4_two_walks.c:24:this is the loop invariant
+705	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `b->next->next` owns points to	c4_two_walks.c:24:this is the loop invariant
+706	fold.failed	internal	c4_two_walks.c	30	3	internal check: Viper's own fold of the list `b->next` owns
+708	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends without holding the list `b->next` owns	c4_two_walks.c:24:this is the loop invariant
+709	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `b->next` owns points to	c4_two_walks.c:24:this is the loop invariant
+710	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation `b` points to	c4_two_walks.c:24:this is the loop invariant
+711	package.failed	internal	c4_two_walks.c	30	3	internal check: the kept part of this loop's walk
+712	unfold.failed	internal	c4_two_walks.c	30	3	internal check: Viper's own unfold of the list the walk has left
+713	fold.failed	internal	c4_two_walks.c	30	3	internal check: Viper's own fold of the node the walk passed
+714	fold.failed	internal	c4_two_walks.c	30	3	internal check: Viper's own fold of the list from the node the walk passed
+715	apply.failed	internal	c4_two_walks.c	30	3	internal check: Viper's own apply of the kept part
+718	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+719	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still holds a list of `struct node` that the loop does not carry to the next iteration
+720	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still holds the part of a list a walk has passed, which the loop does not carry to the next iteration
+721	assert.failed	leak	c4_two_walks.c	30	3	an iteration of this loop may end while it still holds the part of a list a walk has passed, which the loop does not carry to the next iteration
+727	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: putting it back needs to own the whole allocation `b` points to, without owning it
+728	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: putting it back needs to own the whole allocation `b` points to, without owning it
+729	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: putting it back needs to own the whole allocation `b` points to, without owning it
+730	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: the liveness cell of a block is at slot -2
+731	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: the lengths of a block
+732	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: putting it back needs to own the whole allocation `b` points to, without owning it
+733	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: the walk's last node is closed, which needs the list `b` owns, while `b->next` has no value
+734	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: the range of the value under its flag
+735	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: putting it back needs to own the whole allocation `b` points to, without owning it
+736	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: the walk's last node is closed, which needs the list `b` owns, while `b->value` has no value
+737	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: the range of the value under its flag
+739	fold.failed	internal	c4_two_walks.c	30	3	internal check: Viper's own fold of the empty list that ends the list `b` owns
+742	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: putting it back needs to own the whole allocation `b->next` points to, without owning it
+743	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: putting it back needs to own the whole allocation `b->next` points to, without owning it
+744	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: putting it back needs to own the whole allocation `b->next` points to, without owning it
+745	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: the liveness cell of a block is at slot -2
+746	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: the lengths of a block
+747	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: putting it back needs to own the whole allocation `b->next` points to, without owning it
+748	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: the walk's last node is closed, which needs the list `b` owns, while `b->next->next` has no value
+749	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: the range of the value under its flag
+750	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: putting it back needs to own the whole allocation `b->next` points to, without owning it
+751	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: the walk's last node is closed, which needs the list `b` owns, while `b->next->value` has no value
+752	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: the range of the value under its flag
+754	fold.failed	internal	c4_two_walks.c	30	3	internal check: Viper's own fold of the empty list that ends the list `b->next` owns
+757	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: putting it back needs to own the whole allocation `b->next->next` points to, without owning it
+758	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: putting it back needs to own the whole allocation `b->next->next` points to, without owning it
+759	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: putting it back needs to own the whole allocation `b->next->next` points to, without owning it
+760	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: the liveness cell of a block is at slot -2
+761	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: the lengths of a block
+762	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: putting it back needs to own the whole allocation `b->next->next` points to, without owning it
+763	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: the walk's last node is closed, which needs the list `b` owns, while `b->next->next->next` has no value
+764	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: the range of the value under its flag
+765	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: putting it back needs to own the whole allocation `b->next->next` points to, without owning it
+766	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: the walk's last node is closed, which needs the list `b` owns, while `b->next->next->value` has no value
+767	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: the range of the value under its flag
+769	fold.failed	internal	c4_two_walks.c	30	3	internal check: Viper's own fold of the empty list that ends the list `b->next->next` owns
+772	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: putting it back needs to own the whole allocation `b->next->next->next` points to, without owning it
+773	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: putting it back needs to own the whole allocation `b->next->next->next` points to, without owning it
+774	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: putting it back needs to own the whole allocation `b->next->next->next` points to, without owning it
+775	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: the liveness cell of a block is at slot -2
+776	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: the lengths of a block
+777	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: putting it back needs to own the whole allocation `b->next->next->next` points to, without owning it
+778	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: the walk's last node is closed, which needs the list `b` owns, while `b->next->next->next->next` has no value
+779	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: the range of the value under its flag
+780	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: putting it back needs to own the whole allocation `b->next->next->next` points to, without owning it
+781	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: the walk's last node is closed, which needs the list `b` owns, while `b->next->next->next->value` has no value
+782	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: the range of the value under its flag
+784	fold.failed	internal	c4_two_walks.c	30	3	internal check: Viper's own fold of the empty list that ends the list `b->next->next->next` owns
+786	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: the walk's last node is closed without holding the list `b->next->next->next->next` owns
+787	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: the walk's last node is closed, but this function does not hold the whole liveness cell of the allocation the list `b->next->next->next->next` owns points to
+788	fold.failed	internal	c4_two_walks.c	30	3	internal check: Viper's own fold of the list `b->next->next->next` owns
+790	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: the walk's last node is closed without holding the list `b->next->next->next` owns
+791	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: the walk's last node is closed, but this function does not hold the whole liveness cell of the allocation the list `b->next->next->next` owns points to
+792	fold.failed	internal	c4_two_walks.c	30	3	internal check: Viper's own fold of the list `b->next->next` owns
+794	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: the walk's last node is closed without holding the list `b->next->next` owns
+795	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: the walk's last node is closed, but this function does not hold the whole liveness cell of the allocation the list `b->next->next` owns points to
+796	fold.failed	internal	c4_two_walks.c	30	3	internal check: Viper's own fold of the list `b->next` owns
+798	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: the walk's last node is closed without holding the list `b->next` owns
+799	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: the walk's last node is closed, but this function does not hold the whole liveness cell of the allocation the list `b->next` owns points to
+800	fold.failed	internal	c4_two_walks.c	30	3	internal check: Viper's own fold of the list `b` owns
+802	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: this function does not hold the list `b` owns
+803	assert.failed	permission	c4_two_walks.c	30	3	cannot put the list back together after the loop at line 25: this function does not hold the whole liveness cell of the allocation the walk stopped at
+804	fold.failed	internal	c4_two_walks.c	30	3	internal check: Viper's own fold of the list the walk has left
+805	apply.failed	internal	c4_two_walks.c	30	3	internal check: Viper's own apply of the kept part
+806	unfold.failed	internal	c4_two_walks.c	30	3	internal check: Viper's own unfold of the whole list
+810	assert.failed	internal	c4_two_walks.c	31	3	returns without owning the whole allocation `n` points to, which its contract promises
+811	assert.failed	permission	c4_two_walks.c	31	3	returns without owning the whole allocation `n` points to, which its contract promises
+812	assert.failed	permission	c4_two_walks.c	31	3	returns without owning the whole allocation `n` points to, which its contract promises
+813	assert.failed	internal	c4_two_walks.c	31	3	the liveness cell of a block is at slot -2
+814	assert.failed	internal	c4_two_walks.c	31	3	the lengths of a block
+815	assert.failed	permission	c4_two_walks.c	31	3	returns without owning the whole allocation `n` points to, which its contract promises
+816	assert.failed	uninitialized	c4_two_walks.c	31	3	returns `n->next` without a value, but its contract promises the whole allocation with its contents
+817	assert.failed	internal	c4_two_walks.c	31	3	the range of the value under its flag
+818	assert.failed	permission	c4_two_walks.c	31	3	returns without owning the whole allocation `n` points to, which its contract promises
+819	assert.failed	uninitialized	c4_two_walks.c	31	3	returns `n->value` without a value, but its contract promises the whole allocation with its contents
+820	assert.failed	internal	c4_two_walks.c	31	3	the range of the value under its flag
+822	fold.failed	internal	c4_two_walks.c	31	3	internal check: Viper's own fold of the empty list that ends the list `n` owns
+825	assert.failed	internal	c4_two_walks.c	31	3	returns without owning the whole allocation `n->next` points to, which its contract promises
+826	assert.failed	permission	c4_two_walks.c	31	3	returns without owning the whole allocation `n->next` points to, which its contract promises
+827	assert.failed	permission	c4_two_walks.c	31	3	returns without owning the whole allocation `n->next` points to, which its contract promises
+828	assert.failed	internal	c4_two_walks.c	31	3	the liveness cell of a block is at slot -2
+829	assert.failed	internal	c4_two_walks.c	31	3	the lengths of a block
+830	assert.failed	permission	c4_two_walks.c	31	3	returns without owning the whole allocation `n->next` points to, which its contract promises
+831	assert.failed	uninitialized	c4_two_walks.c	31	3	returns `n->next->next` without a value, but its contract promises the whole allocation with its contents
+832	assert.failed	internal	c4_two_walks.c	31	3	the range of the value under its flag
+833	assert.failed	permission	c4_two_walks.c	31	3	returns without owning the whole allocation `n->next` points to, which its contract promises
+834	assert.failed	uninitialized	c4_two_walks.c	31	3	returns `n->next->value` without a value, but its contract promises the whole allocation with its contents
+835	assert.failed	internal	c4_two_walks.c	31	3	the range of the value under its flag
+837	fold.failed	internal	c4_two_walks.c	31	3	internal check: Viper's own fold of the empty list that ends the list `n->next` owns
+840	assert.failed	internal	c4_two_walks.c	31	3	returns without owning the whole allocation `n->next->next` points to, which its contract promises
+841	assert.failed	permission	c4_two_walks.c	31	3	returns without owning the whole allocation `n->next->next` points to, which its contract promises
+842	assert.failed	permission	c4_two_walks.c	31	3	returns without owning the whole allocation `n->next->next` points to, which its contract promises
+843	assert.failed	internal	c4_two_walks.c	31	3	the liveness cell of a block is at slot -2
+844	assert.failed	internal	c4_two_walks.c	31	3	the lengths of a block
+845	assert.failed	permission	c4_two_walks.c	31	3	returns without owning the whole allocation `n->next->next` points to, which its contract promises
+846	assert.failed	uninitialized	c4_two_walks.c	31	3	returns `n->next->next->next` without a value, but its contract promises the whole allocation with its contents
+847	assert.failed	internal	c4_two_walks.c	31	3	the range of the value under its flag
+848	assert.failed	permission	c4_two_walks.c	31	3	returns without owning the whole allocation `n->next->next` points to, which its contract promises
+849	assert.failed	uninitialized	c4_two_walks.c	31	3	returns `n->next->next->value` without a value, but its contract promises the whole allocation with its contents
+850	assert.failed	internal	c4_two_walks.c	31	3	the range of the value under its flag
+852	fold.failed	internal	c4_two_walks.c	31	3	internal check: Viper's own fold of the empty list that ends the list `n->next->next` owns
+855	assert.failed	internal	c4_two_walks.c	31	3	returns without owning the whole allocation `n->next->next->next` points to, which its contract promises
+856	assert.failed	permission	c4_two_walks.c	31	3	returns without owning the whole allocation `n->next->next->next` points to, which its contract promises
+857	assert.failed	permission	c4_two_walks.c	31	3	returns without owning the whole allocation `n->next->next->next` points to, which its contract promises
+858	assert.failed	internal	c4_two_walks.c	31	3	the liveness cell of a block is at slot -2
+859	assert.failed	internal	c4_two_walks.c	31	3	the lengths of a block
+860	assert.failed	permission	c4_two_walks.c	31	3	returns without owning the whole allocation `n->next->next->next` points to, which its contract promises
+861	assert.failed	uninitialized	c4_two_walks.c	31	3	returns `n->next->next->next->next` without a value, but its contract promises the whole allocation with its contents
+862	assert.failed	internal	c4_two_walks.c	31	3	the range of the value under its flag
+863	assert.failed	permission	c4_two_walks.c	31	3	returns without owning the whole allocation `n->next->next->next` points to, which its contract promises
+864	assert.failed	uninitialized	c4_two_walks.c	31	3	returns `n->next->next->next->value` without a value, but its contract promises the whole allocation with its contents
+865	assert.failed	internal	c4_two_walks.c	31	3	the range of the value under its flag
+867	fold.failed	internal	c4_two_walks.c	31	3	internal check: Viper's own fold of the empty list that ends the list `n->next->next->next` owns
+869	assert.failed	permission	c4_two_walks.c	31	3	`nodes_min_max` returns without holding the list `n->next->next->next->next` owns: cerastes folds 4 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+870	assert.failed	permission	c4_two_walks.c	31	3	`nodes_min_max` returns, but this function does not hold the whole liveness cell of the allocation the list `n->next->next->next->next` owns points to
+871	fold.failed	internal	c4_two_walks.c	31	3	internal check: Viper's own fold of the list `n->next->next->next` owns
+873	assert.failed	permission	c4_two_walks.c	31	3	`nodes_min_max` returns without holding the list `n->next->next->next` owns
+874	assert.failed	permission	c4_two_walks.c	31	3	`nodes_min_max` returns, but this function does not hold the whole liveness cell of the allocation the list `n->next->next->next` owns points to
+875	fold.failed	internal	c4_two_walks.c	31	3	internal check: Viper's own fold of the list `n->next->next` owns
+877	assert.failed	permission	c4_two_walks.c	31	3	`nodes_min_max` returns without holding the list `n->next->next` owns
+878	assert.failed	permission	c4_two_walks.c	31	3	`nodes_min_max` returns, but this function does not hold the whole liveness cell of the allocation the list `n->next->next` owns points to
+879	fold.failed	internal	c4_two_walks.c	31	3	internal check: Viper's own fold of the list `n->next` owns
+881	assert.failed	permission	c4_two_walks.c	31	3	`nodes_min_max` returns without holding the list `n->next` owns
+882	assert.failed	permission	c4_two_walks.c	31	3	`nodes_min_max` returns, but this function does not hold the whole liveness cell of the allocation the list `n->next` owns points to
+883	fold.failed	internal	c4_two_walks.c	31	3	internal check: Viper's own fold of the list `n` owns
+885	assert.failed	permission	c4_two_walks.c	31	3	promises the list `n` owns on return, but this function does not hold it	c4_two_walks.c:11:this is the postcondition
+886	assert.failed	permission	c4_two_walks.c	31	3	promises the list `n` owns on return, but this function does not hold the whole liveness cell of its allocation	c4_two_walks.c:11:this is the postcondition
+888	assert.failed	missing-return	c4_two_walks.c	32	1	control may reach the end of `nodes_min_max` without returning a value
+890	assert.failed	leak	c4_two_walks.c	32	1	`nodes_min_max` may return while it still owns an allocation that its `ensures` does not hand back
+891	assert.failed	leak	c4_two_walks.c	21	3	`nodes_min_max` may return while it still owns the list `a` that this loop walks, which its `ensures` does not hand back
+892	assert.failed	leak	c4_two_walks.c	30	3	`nodes_min_max` may return while it still owns the list `b` that this loop walks, which its `ensures` does not hand back
+893	assert.failed	leak	c4_two_walks.c	32	1	`nodes_min_max` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+894	assert.failed	leak	c4_two_walks.c	32	1	`nodes_min_max` may return while it still holds the part of a list a walk has passed, which it has not put back
+895	assert.failed	leak	c4_two_walks.c	32	1	`nodes_min_max` may return while it still holds the part of a list a walk has passed, which it has not put back
+900	not.wellformed	internal	c4_two_walks.c	9	5	internal check: well-formedness of the contract of `nodes_min_max (well-formedness)`
+901	not.wellformed	internal	c4_two_walks.c	9	5	internal check: well-formedness of the contract of `nodes_min_max (well-formedness)`

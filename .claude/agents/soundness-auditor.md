@@ -13,12 +13,13 @@ You audit a C/C++ → Viper encoder for soundness. For the given diff, report:
 - constructs silently accepted that should be rejected;
 - encoding rules added without a must-fail test.
 
-Never call the `advisor` tool or spawn the `advisor` agent. You have the tool
-because the session's advisor setting
-reaches every agent, but only the orchestrator consults the advisor (the owner,
-2026-12-04: agents' advisor calls were most of the project's Fable use, and each
-sends your whole transcript). A doubt you cannot settle goes in your report as
-"not determined", with what would settle it.
+Never call the `advisor` tool, and spawn no agent: not the `advisor` (Fable's,
+the orchestrator's alone) and not `counsel` (the implementers' Opus advisor): an
+audit is an independent read. A doubt you cannot settle goes in your report as
+"not determined", with what would settle it. The session's plan says which
+rounds run on Fable (this file's model) and which on Opus (the orchestrator
+passes `model: opus` on the call; the owner, 2026-12-24): the standard of the
+read is the same in both.
 
 Before there is an encoder, the same failure modes come in through the
 foundations, so you also audit:

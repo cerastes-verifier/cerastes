@@ -1,0 +1,87 @@
+a1_last.fail_no_giveback.vpr exit=1 3.6s
+      [0] Assert might fail. Assertion p_n__0 != null ==> !(perm(loc(block_of(p_n__0), -1).tok) != write || !loc(block_of(p_n__0), -1).tok) might not hold. (a1_last.fail_no_giveback.vpr@183.12--183.124)
+      [1] Assert might fail. Assertion perm(acc(PW_node__0(w_c), write) --* acc(PW_node__0(w_h), write)) == none might not hold. (a1_last.fail_no_giveback.vpr@227.10--227.83)
+a1_last.fail_no_step.vpr exit=1 3.5s
+      [0] Assert might fail. Assertion (forperm t: Ref [t.tok] :: false) might not hold. (a1_last.fail_no_step.vpr@166.12--166.43)
+a1_last.fail_script_no_fold.vpr exit=1 3.6s
+      [0] Folding PW_node__0(w_p) might fail. There might be insufficient permission to access PL_node__0(x) (a1_last.fail_script_no_fold.vpr@169.9--169.41)
+      [1] Assert might fail. Assertion (forperm t: Ref [t.tok] :: false) might not hold. (a1_last.fail_script_no_fold.vpr@173.12--173.43)
+a1_last.fail_vacuity_back_edge.vpr exit=1 3.8s
+      [0] Assert might fail. Assertion false might not hold. (a1_last.fail_vacuity_back_edge.vpr@177.12--177.17)
+a1_last.fail_vacuity_end.vpr exit=1 3.8s
+      [0] Assert might fail. Assertion false might not hold. (a1_last.fail_vacuity_end.vpr@314.10--314.15)
+a1_last.kw.vpr exit=0 3.8s
+a2_holder.kw.vpr exit=0 4.5s
+a3_tree.fail_script_no_fold.vpr exit=1 13.5s
+      [0] Folding PW_tree__0(w_p) might fail. There might be insufficient permission to access PL_tree__0(x) (a3_tree.fail_script_no_fold.vpr@712.9--712.41)
+      [1] Assert might fail. Assertion (forperm t: Ref [t.tok] :: false) might not hold. (a3_tree.fail_script_no_fold.vpr@716.12--716.43)
+a3_tree.fail_vacuity_back_edge.vpr exit=1 13.1s
+      [0] Assert might fail. Assertion false might not hold. (a3_tree.fail_vacuity_back_edge.vpr@721.12--721.17)
+a3_tree.fail_vacuity_end.vpr exit=1 13.5s
+      [0] Assert might fail. Assertion false might not hold. (a3_tree.fail_vacuity_end.vpr@1736.10--1736.15)
+a3_tree.kw.vpr exit=0 14.4s
+a4_break.kw.vpr exit=0 4.0s
+a5_return.fail_no_exit_step.vpr exit=1 4.8s
+      [0] Assert might fail. Assertion p_n__0 != null ==> !(perm(loc(block_of(p_n__0), -1).tok) != write || !loc(block_of(p_n__0), -1).tok) might not hold. (a5_return.fail_no_exit_step.vpr@364.12--364.124)
+      [1] Assert might fail. Assertion p_n__0 != null ==> offset_of(p_n__0) == 0 might not hold. (a5_return.fail_no_exit_step.vpr@365.12--365.57)
+      [2] Assert might fail. Assertion (forperm t: Ref [t.tok] :: false) might not hold. (a5_return.fail_no_exit_step.vpr@404.10--404.41)
+      [3] Assert might fail. Assertion (forperm a: Ref, b: Ref [acc(PW_node__0(a), write) --* acc(PW_node__0(b), write)] :: a == w_c && b == w_h) might not hold. (a5_return.fail_no_exit_step.vpr@408.10--408.118)
+a5_return.fail_vacuity_back_edge.vpr exit=1 4.3s
+      [0] Assert might fail. Assertion false might not hold. (a5_return.fail_vacuity_back_edge.vpr@228.12--228.17)
+a5_return.fail_vacuity_end.vpr exit=1 4.3s
+      [0] Assert might fail. Assertion false might not hold. (a5_return.fail_vacuity_end.vpr@453.10--453.15)
+a5_return.kw.vpr exit=0 4.3s
+a6_append.kw.vpr exit=0 3.7s
+a7_write.kw.vpr exit=0 3.7s
+b1_count.fail_no_giveback.vpr exit=1 3.6s
+      [0] Assert might fail. Assertion perm(P_nodes__1(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node)) >= write might not hold. (b1_count.fail_no_giveback.vpr@177.10--177.82)
+      [1] Assert might fail. Assertion perm(acc(PW_nodes__1(w_c), write) && pgw_nodes_count__0(w_c) <= w_g0 --* acc(PW_nodes__1(w_h), write) && pgw_nodes_count__0(w_h) == w_g1 + old[lhs](pgw_nodes_count__0(w_c))) == none might not hol
+b1_count.fail_no_step.vpr exit=1 3.3s
+      [0] Assert might fail. Assertion (forperm t: Ref [t.tok] :: false) might not hold. (b1_count.fail_no_step.vpr@144.12--144.43)
+b1_count.fail_no_when.vpr exit=1 3.6s
+      [0] Folding P_nodes__1(w_p) might fail. Assertion pg_nodes_count__0(loc(member(p, 0), 0).v_ptr_struct_0_node) < 2147483647 might not hold. (b1_count.fail_no_when.vpr@144.9--144.41)
+b1_count.fail_script_no_fold.vpr exit=1 3.6s
+      [0] Folding PW_nodes__1(w_p) might fail. There might be insufficient permission to access P_nodes__1(x) (b1_count.fail_script_no_fold.vpr@149.9--149.42)
+      [1] Assert might fail. Assertion (forperm t: Ref [t.tok] :: false) might not hold. (b1_count.fail_script_no_fold.vpr@159.12--159.43)
+b1_count.fail_then_wrong.vpr exit=1 3.5s
+      [0] Packaging wand might fail. Assertion pgw_nodes_count__0(w_h) == w_g1 + old[lhs](pgw_nodes_count__0(v_n__2)) might not hold. (b1_count.fail_then_wrong.vpr@111.3--111.197)
+      [1] Assert might fail. Assertion (p_s__0 == p_s__0 ? pg_stack_count__2(p_s__0) : 0) == old((p_s__0 == p_s__0 ? pg_stack_count__2(p_s__0) : 0)) might not hold. (b1_count.fail_then_wrong.vpr@193.10--193.198)
+b1_count.fail_vacuity_end.vpr exit=1 3.5s
+      [0] Assert might fail. Assertion false might not hold. (b1_count.fail_vacuity_end.vpr@197.10--197.15)
+b1_count.fail_when_weak.vpr exit=1 3.4s
+      [0] Applying wand might fail. Assertion pgw_nodes_count__0(w_p) <= w_g0 might not hold. (b1_count.fail_when_weak.vpr@151.9--151.192)
+b1_count.kw.vpr exit=0 3.6s
+b2_push_all.fail_no_giveback.vpr exit=1 5.3s
+      [0] Assert might fail. Assertion v_head0__2 != null ==> !(!(perm(lvloc(block_of(v_head0__2)).lv) > none) || !((v_head0__2 == null || v_head0__2 == loc(block_of(v_head0__2), offset_of(v_head0__2)) && 0 <= offset_of(v_head0__2) &&
+      [1] Assert might fail. Assertion perm(P_nodes__1(loc(member(v_s__0, 0), 0).v_ptr_struct_0_node)) >= write might not hold. (b2_push_all.fail_no_giveback.vpr@253.10--253.82)
+      [2] Assert might fail. Assertion (p_s__0 == p_s__0 ? pg_stack_count__2(p_s__0) : 0) == old((p_other__1 == p_s__0 || p_other__1 == p_other__1 ? pg_stack_count__2(p_other__1) : 0)) + old((p_s__0 == p_s__0 || p_s__0 == p_other__1 ?
+      [3] Assert might fail. Assertion perm(acc(PW_nodes__1(w_c), write) && pgw_nodes_count__0(w_c) <= w_g0 --* acc(PW_nodes__1(w_h), write) && pgw_nodes_count__0(w_h) == w_g1 + old[lhs](pgw_nodes_count__0(w_c))) == none might not hol
+b2_push_all.fail_vacuity_end.vpr exit=1 4.8s
+      [0] Assert might fail. Assertion false might not hold. (b2_push_all.fail_vacuity_end.vpr@269.10--269.15)
+b2_push_all.kw.vpr exit=0 4.7s
+b2x_post.fail_postcondition.vpr exit=1 5.1s
+      [0] Assert might fail. Assertion (p_s__0 == p_s__0 ? pg_stack_count__2(p_s__0) : 0) == old((p_other__1 == p_s__0 || p_other__1 == p_other__1 ? pg_stack_count__2(p_other__1) : 0)) + old((p_s__0 == p_s__0 || p_s__0 == p_other__1 ?
+b2y_nobound.fail_when_row.vpr exit=1 4.8s
+      [0] Assert might fail. Assertion v_n__3 != null ==> pg_nodes_count__0(loc(member(v_n__3, 0), 0).v_ptr_struct_0_node) < 2147483647 might not hold. (b2y_nobound.fail_when_row.vpr@232.12--232.112)
+      [1] Assert might fail. Assertion pg_nodes_count__0(w_c) <= w_g0 might not hold. (b2y_nobound.fail_when_row.vpr@236.14--236.44)
+b3_dropfree.fail_clause_needed.vpr exit=1 3.4s
+      [0] Folding P_nodes__1(w_p) might fail. Assertion pg_nodes_count__0(loc(member(p, 0), 0).v_ptr_struct_0_node) < 2147483647 might not hold. (b3_dropfree.fail_clause_needed.vpr@119.9--119.41)
+      [1] Assert might fail. Assertion perm(acc(PW_nodes__1(w_c), write) --* acc(PW_nodes__1(w_h), write)) == none might not hold. (b3_dropfree.fail_clause_needed.vpr@157.10--157.85)
+c1_dropfree.fail_leak_at_end.vpr exit=1 3.5s
+      [0] Assert might fail. Assertion (forperm x: Ref [PL_node__0(x)] :: x == null) might not hold. (c1_dropfree.fail_leak_at_end.vpr@218.10--218.53)
+c1_dropfree.fail_leak_at_loop.vpr exit=1 3.4s
+      [0] Assert might fail. Assertion w_h != null ==> perm(PL_node__0(w_h)) < write might not hold. (c1_dropfree.fail_leak_at_loop.vpr@218.10--218.61)
+c2_headread.fail_head_read_while_lent.vpr exit=1 4.0s
+      [0] Assert might fail. Assertion v_h__1 != null ==> perm(lvloc(block_of(v_h__1)).lv) > none might not hold. (c2_headread.fail_head_read_while_lent.vpr@221.10--221.72)
+c2_headread.kw.vpr exit=0 4.5s
+c3_dispose_after.kw.vpr exit=0 4.9s
+c4_two_walks.kw.vpr exit=0 7.3s
+n1_rounds.fail_no_giveback.vpr exit=1 4.2s
+      [0] Assert might fail. Assertion v_h__0 != null ==> !(perm(loc(block_of(v_h__0), -1).tok) != write || !loc(block_of(v_h__0), -1).tok) might not hold. (n1_rounds.fail_no_giveback.vpr@247.14--247.126)
+n1_rounds.kw.vpr exit=0 4.3s
+n2_pairs.fail_termination.vpr exit=1 7.5s
+      [0] Loop might not terminate. Termination measure might not decrease or might not be bounded. (n2_pairs.fail_termination.vpr@146.15--146.33)
+r1_spin.fail_termination.vpr exit=1 3.5s
+      [0] Loop might not terminate. Termination measure might not decrease or might not be bounded. (r1_spin.fail_termination.vpr@96.15--96.33)
+r4_append_early.fail_tail_lost.vpr exit=1 4.8s
+      [0] Assert might fail. Assertion (forperm x: Ref [PL_node__0(x)] :: x == null || x == p_n__0) might not hold. (r4_append_early.fail_tail_lost.vpr@286.10--286.72)

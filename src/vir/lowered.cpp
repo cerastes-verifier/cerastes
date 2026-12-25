@@ -232,10 +232,73 @@ E for_perm(E body)
 
 bool is_predicate_name(const std::string& name)
 {
-    // record 0071 item 2: `P_<name>__<id>` (a user's read predicate) or `PL_<name>__<id>` (a list predicate cerastes writes)
+    // record 0071 item 2: `P_<name>__<id>` (a user's read predicate) or `PL_<name>__<id>` (a list predicate cerastes writes); record 0077 item 2: `PW_<name>__<id>` (the wrapper
+    // of one of them)
     return ((name.compare(0U, 2U, "P_") == 0 && name.size() > 2U) ||
-            (name.compare(0U, 3U, "PL_") == 0 && name.size() > 3U)) &&
+            (name.compare(0U, 3U, "PL_") == 0 && name.size() > 3U) ||
+            (name.compare(0U, 3U, "PW_") == 0 && name.size() > 3U)) &&
            is_identifier(name);
+}
+
+namespace {
+// a side of a wand (record 0077 item 2): the wrapper's instance, then conjuncts
+bool is_wand_side(const E& side)
+{
+    const LExpr* at {side.get()};
+    while (at != nullptr && at->kind == LExpr::Kind::Bin && at->bin == BinOp::And)
+    {
+        at = at->a.get();
+    }
+    return at != nullptr && at->kind == LExpr::Kind::PredAcc && at->text.compare(0U, 3U, "PW_") == 0;
+}
+} // namespace
+
+E wand(E lhs, E rhs)
+{
+    if (!is_wand_side(lhs) || !is_wand_side(rhs))
+    {
+        throw std::logic_error("a side of a wand is an instance of a `PW_` predicate, then conjuncts");
+    }
+    auto e {make(LExpr::Kind::Wand)};
+    e->a = std::move(lhs);
+    e->b = std::move(rhs);
+    return e;
+}
+
+E perm_of_wand(E w)
+{
+    if (!w || w->kind != LExpr::Kind::Wand)
+    {
+        throw std::logic_error("`perm` of something that is no wand");
+    }
+    auto e {make(LExpr::Kind::PermOfWand)};
+    e->a = std::move(w);
+    return e;
+}
+
+E for_perm_wand(std::vector<LVar> binders, E w, E body)
+{
+    if (!w || w->kind != LExpr::Kind::Wand)
+    {
+        throw std::logic_error("a `forperm` over something that is no wand");
+    }
+    std::set<std::string> names;
+    for (const LVar& v : binders)
+    {
+        if (!is_identifier(v.name) || !names.insert(v.name).second)
+        {
+            throw std::logic_error("`" + v.name + "` is no binder of a `forperm` over a wand");
+        }
+    }
+    if (binders.empty())
+    {
+        throw std::logic_error("a `forperm` over a wand has at least one binder");
+    }
+    auto e {make(LExpr::Kind::ForPermWand)};
+    e->binders = std::move(binders);
+    e->a = std::move(w);
+    e->b = std::move(body);
+    return e;
 }
 
 E pred_acc(const std::string& pred, E recv, E amount)

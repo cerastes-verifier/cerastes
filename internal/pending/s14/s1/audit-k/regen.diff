@@ -1,0 +1,6 @@
+DIFF tests/memory/negative/own_list_loop_dispose_drop_node.c.c++20.vpr
+DIFF tests/memory/negative/own_list_loop_dispose_drop_node.c.c23.vpr
+DIFF tests/memory/negative/own_list_loop_walk_keeps.c.c++20.vpr
+DIFF tests/memory/negative/own_list_loop_walk_keeps.c.c23.vpr
+DIFF tests/memory/negative/pred_place_loop_owning_framed_leak.c.c++20.vpr
+DIFF tests/memory/negative/pred_place_loop_owning_framed_leak.c.c23.vpr

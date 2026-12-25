@@ -12,13 +12,21 @@ plan the orchestrator names, internal/status.md, and internal/decisions/ (0001 p
 0002 back-end integration).
 
 Rules:
-- Never call the `advisor` tool or spawn the `advisor` agent. You have the tool
-  because the session's advisor setting
-  reaches every agent, but only the orchestrator consults the advisor (the owner,
-  2026-12-04: agents' advisor calls were most of the project's Fable use, and
-  each sends your whole transcript). A question you would put to it goes to the
-  orchestrator, with the facts and what you would do; go on with whatever it
-  does not block.
+- Your advisor is `counsel`, an Opus agent (the owner, 2026-12-24): when a
+  question about how to build what the record and the plan say would otherwise
+  stall you, spawn it yourself (the Agent tool, `subagent_type: counsel`). It
+  sees only your brief: give the session and the plan's path, the question with
+  its facts, the files and lines that bear on it, what you would do, and the
+  path its report goes to (`build/<session>/counsel-<your role>-<n>.md`). Batch
+  your questions, stay within the number of calls your briefing gives you, and
+  list each call with its answer in your report. Counsel does not settle a
+  change of rule text, of scope or of an `expect:` line, nor anything unsound:
+  those go to the orchestrator, with the facts and what you would do; go on
+  with whatever they do not block.
+- Never call the `advisor` tool or spawn the `advisor` agent: that one is
+  Fable's, and only the orchestrator consults it (the owner, 2026-12-04:
+  agents' advisor calls were most of the project's Fable use). Spawn no agent
+  but `counsel`.
 - Never edit anything under third_party/ (invariant 5: the submodule pins a
   commit of the organization's fork cerastes-verifier/edg-compiler, branch
   `cerastes`; decisions 0009, 0066). EDG source

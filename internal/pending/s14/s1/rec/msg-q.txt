@@ -1,0 +1,10 @@
+S14 Commit Q (questions 1208 and 1415, the owner's yes of 2026-12-24): a record handed over by a block site beside the list whose first node owns it is `permission` also where only one node can be open
+
+The payload separation row of record 0073 item 17 ("(C2, payloads)") stood only where a hand-over folds more than one level. It stands at every depth now: `take(s, r)` with `r` the record of the list's first node was a false `lifetime` at a call, and `return r` ended in Silicon's own failure (exit 3); both are `permission` at the line. Fails closed before and after; only assertions are added.
+
+- `src/vir/lower.cpp` (`fold_node`): the condition on the depth is gone. The Viper of eight tests and of four self-test cases changes by these rows alone (16,082 files compared).
+- The two pins the owner's yes covers: `own_deep_limit_root_payload_site.c` goes from `lifetime` to `permission`; the self-test case `s13f_root_payload_site_one_level_has_no_row` is turned round (`..._has_its_row`). No other `expect:` line changes. New: `own_deep_root_payload_site_return.c`, the `return` form with its positive twin, and `own_deep_root_payload_site_call.c`, the correct calls (the first pin's `twin:` line names it now).
+- The lint requires the rows at every level of a fold on demand; the mutation class `deep-separation-dropped` drops them in a fold of one level too. Its fixture `deep_payload_d2.vpr` with its map is regenerated (`take`'s own return, a hand-over of one level, gains two rows); `deep_payload_d1` is new.
+- `error-messages.adoc` names the message for a record that a node of the list owns.
+- Record 0073 item 17, `internal/encoding.md`, `internal/notes/m8.md` (the entry goes out).
+- Audit Q (Opus): nothing blocking; its three should-fix items are in.

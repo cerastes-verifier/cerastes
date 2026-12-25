@@ -1,0 +1,5 @@
+S14, Commit R: record 0077, "Walks that keep their structure", before the code: a loop may walk a list or tree and keep it, by an encoder rule over Viper's magic wands
+
+Written from the approved plan's §2 and read by the advisor (Fable) before it was filed. His read, and il-analyst-L's question about table T-P the same evening, found one unsound place in the approved text, repaired here before any code (question 1416, the owner: "I'm good with 1416"): `apply` gives back a wand's right side whatever its left side held, so a walk that cuts the link of the node it passes would have leaked the rest unseen. The link row (item 5) asserts that the cursor is still a link of the passed node; run in Silicon both ways (`internal/pending/s14/s1/cut/`).
+
+Also: questions 1417 (a listed limit, exit 3 on a rare correct program, M8), 1418 (the leak row's own text) and 1419 (a chain that starts at the walking pointer may stand in the condition); pointers in records 0038, 0067, 0070, 0071 and 0073; the advisor's two reports and counsel's. Documents only.

@@ -1,0 +1,286 @@
+42	not.wellformed	internal	cond_chain.c	9	6	internal check: well-formedness of the contract of `nodes_seek`
+43	not.wellformed	internal	cond_chain.c	9	6	internal check: well-formedness of the contract of `nodes_seek`
+44	not.wellformed	internal	cond_chain.c	10	5	internal check: well-formedness of the contract of `nodes_seek`
+45	not.wellformed	internal	cond_chain.c	11	5	internal check: well-formedness of the contract of `nodes_seek`
+45	postcondition.violated	internal	cond_chain.c	11	5	internal check: Silicon's own check of the postcondition of `nodes_seek`
+64	assert.failed	lifetime	cond_chain.c	13	20	uses `h` after the object it points to may have ended
+67	assert.failed	internal	cond_chain.c	14	33	this loop begins without owning the whole allocation `c` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand
+68	assert.failed	permission	cond_chain.c	14	33	this loop begins without owning the whole allocation `c` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand
+69	assert.failed	permission	cond_chain.c	14	33	this loop begins without owning the whole allocation `c` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand
+70	assert.failed	internal	cond_chain.c	14	33	the liveness cell of a block is at slot -2
+71	assert.failed	internal	cond_chain.c	14	33	the lengths of a block
+72	assert.failed	permission	cond_chain.c	14	33	this loop begins without owning the whole allocation `c` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand
+73	assert.failed	uninitialized	cond_chain.c	14	33	this loop's invariant needs the list `c` owns when the loop begins, while `c->next` has no value
+74	assert.failed	internal	cond_chain.c	14	33	the range of the value under its flag
+75	assert.failed	permission	cond_chain.c	14	33	this loop begins without owning the whole allocation `c` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand
+76	assert.failed	uninitialized	cond_chain.c	14	33	this loop's invariant needs the list `c` owns when the loop begins, while `c->value` has no value
+77	assert.failed	internal	cond_chain.c	14	33	the range of the value under its flag
+79	fold.failed	internal	cond_chain.c	14	33	internal check: Viper's own fold of the empty list that ends the list `c` owns
+82	assert.failed	internal	cond_chain.c	14	33	this loop begins without owning the whole allocation `c->next` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand
+83	assert.failed	permission	cond_chain.c	14	33	this loop begins without owning the whole allocation `c->next` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand
+84	assert.failed	permission	cond_chain.c	14	33	this loop begins without owning the whole allocation `c->next` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand
+85	assert.failed	internal	cond_chain.c	14	33	the liveness cell of a block is at slot -2
+86	assert.failed	internal	cond_chain.c	14	33	the lengths of a block
+87	assert.failed	permission	cond_chain.c	14	33	this loop begins without owning the whole allocation `c->next` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand
+88	assert.failed	uninitialized	cond_chain.c	14	33	this loop's invariant needs the list `c` owns when the loop begins, while `c->next->next` has no value
+89	assert.failed	internal	cond_chain.c	14	33	the range of the value under its flag
+90	assert.failed	permission	cond_chain.c	14	33	this loop begins without owning the whole allocation `c->next` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand
+91	assert.failed	uninitialized	cond_chain.c	14	33	this loop's invariant needs the list `c` owns when the loop begins, while `c->next->value` has no value
+92	assert.failed	internal	cond_chain.c	14	33	the range of the value under its flag
+94	fold.failed	internal	cond_chain.c	14	33	internal check: Viper's own fold of the empty list that ends the list `c->next` owns
+97	assert.failed	internal	cond_chain.c	14	33	this loop begins without owning the whole allocation `c->next->next` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand
+98	assert.failed	permission	cond_chain.c	14	33	this loop begins without owning the whole allocation `c->next->next` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand
+99	assert.failed	permission	cond_chain.c	14	33	this loop begins without owning the whole allocation `c->next->next` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand
+100	assert.failed	internal	cond_chain.c	14	33	the liveness cell of a block is at slot -2
+101	assert.failed	internal	cond_chain.c	14	33	the lengths of a block
+102	assert.failed	permission	cond_chain.c	14	33	this loop begins without owning the whole allocation `c->next->next` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand
+103	assert.failed	uninitialized	cond_chain.c	14	33	this loop's invariant needs the list `c` owns when the loop begins, while `c->next->next->next` has no value
+104	assert.failed	internal	cond_chain.c	14	33	the range of the value under its flag
+105	assert.failed	permission	cond_chain.c	14	33	this loop begins without owning the whole allocation `c->next->next` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand
+106	assert.failed	uninitialized	cond_chain.c	14	33	this loop's invariant needs the list `c` owns when the loop begins, while `c->next->next->value` has no value
+107	assert.failed	internal	cond_chain.c	14	33	the range of the value under its flag
+109	fold.failed	internal	cond_chain.c	14	33	internal check: Viper's own fold of the empty list that ends the list `c->next->next` owns
+111	assert.failed	permission	cond_chain.c	14	33	this loop begins without holding the list `c->next->next->next` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+112	assert.failed	permission	cond_chain.c	14	33	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `c->next->next->next` owns points to
+113	fold.failed	internal	cond_chain.c	14	33	internal check: Viper's own fold of the list `c->next->next` owns
+115	assert.failed	permission	cond_chain.c	14	33	this loop begins without holding the list `c->next->next` owns
+116	assert.failed	permission	cond_chain.c	14	33	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `c->next->next` owns points to
+117	fold.failed	internal	cond_chain.c	14	33	internal check: Viper's own fold of the list `c->next` owns
+119	assert.failed	permission	cond_chain.c	14	33	this loop begins without holding the list `c->next` owns
+120	assert.failed	permission	cond_chain.c	14	33	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `c->next` owns points to
+121	fold.failed	internal	cond_chain.c	14	33	internal check: Viper's own fold of the list `c` owns
+123	assert.failed	permission	cond_chain.c	14	33	this loop's invariant needs the list `c` owns, which the function does not hold when the loop begins
+124	assert.failed	permission	cond_chain.c	14	33	this loop's invariant needs the list `c` owns, but this function does not hold the whole liveness cell of its allocation when the loop begins
+127	package.failed	internal	cond_chain.c	14	33	internal check: the kept part of this loop's walk
+129	invariant.not.established	internal	cond_chain.c	15	3	internal check: the loop keeps `c` well-formed
+129	invariant.not.preserved	internal	cond_chain.c	15	3	internal check: the loop keeps `c` well-formed
+130	invariant.not.established	internal	cond_chain.c	14	33	internal check: the unit of `the list `c` owns` in this loop invariant
+130	invariant.not.preserved	internal	cond_chain.c	14	33	internal check: the unit of `the list `c` owns` in this loop invariant
+131	invariant.not.established	invariant-entry	cond_chain.c	14	3	this loop invariant may not hold on entry
+131	invariant.not.preserved	invariant-preserved	cond_chain.c	14	3	this loop invariant may not be preserved by an iteration
+132	invariant.not.established	internal	cond_chain.c	14	33	internal check: the kept part of this loop's walk
+132	invariant.not.preserved	internal	cond_chain.c	14	33	internal check: the kept part of this loop's walk
+133	termination.failed	termination	cond_chain.c	15	3	the list `c` owns may not get shorter in this loop
+133	predicateinstance.no.access	termination	cond_chain.c	15	3	at a recursive call the list or tree this measure counts is open, or is not the one passed on, so the call cannot be shown to descend
+137	unfold.failed	internal	cond_chain.c	15	3	internal check: Viper's own unfold of the list `c` owns
+140	unfold.failed	internal	cond_chain.c	15	3	internal check: Viper's own unfold of the list `c->next` owns
+142	assert.failed	null-dereference	cond_chain.c	15	11	dereferences `c`, which may be null
+143	assert.failed	permission	cond_chain.c	15	11	reads `c->next` without owning it: the object it points to may have ended, or `c` may be one past the end of its object
+144	assert.failed	uninitialized	cond_chain.c	15	11	`c->next` may be read here before it is given a value
+146	assert.failed	lifetime	cond_chain.c	15	11	uses `c->next` after the object it points to may have ended
+147	assert.failed	null-dereference	cond_chain.c	15	30	dereferences `c`, which may be null
+148	assert.failed	permission	cond_chain.c	15	30	reads `c->next` without owning it: the object it points to may have ended, or `c` may be one past the end of its object
+149	assert.failed	uninitialized	cond_chain.c	15	30	`c->next` may be read here before it is given a value
+151	assert.failed	null-dereference	cond_chain.c	15	36	dereferences `c->next`, which may be null
+152	assert.failed	permission	cond_chain.c	15	36	reads `(c->next)->value` without owning it: the object it points to may have ended, or `c->next` may be one past the end of its object
+153	assert.failed	uninitialized	cond_chain.c	15	36	`(c->next)->value` may be read here before it is given a value
+158	unfold.failed	internal	cond_chain.c	16	5	internal check: Viper's own unfold of the list `c` owns
+160	assert.failed	null-dereference	cond_chain.c	16	10	dereferences `c`, which may be null
+161	assert.failed	permission	cond_chain.c	16	10	reads `c->next` without owning it: the object it points to may have ended, or `c` may be one past the end of its object
+162	assert.failed	uninitialized	cond_chain.c	16	10	`c->next` may be read here before it is given a value
+164	assert.failed	lifetime	cond_chain.c	16	10	uses `c->next` after the object it points to may have ended
+167	assert.failed	internal	cond_chain.c	17	3	an iteration of this loop ends without owning the whole allocation `c` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand	cond_chain.c:14:this is the loop invariant
+168	assert.failed	permission	cond_chain.c	17	3	an iteration of this loop ends without owning the whole allocation `c` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand	cond_chain.c:14:this is the loop invariant
+169	assert.failed	permission	cond_chain.c	17	3	an iteration of this loop ends without owning the whole allocation `c` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand	cond_chain.c:14:this is the loop invariant
+170	assert.failed	internal	cond_chain.c	17	3	the liveness cell of a block is at slot -2	cond_chain.c:14:this is the loop invariant
+171	assert.failed	internal	cond_chain.c	17	3	the lengths of a block	cond_chain.c:14:this is the loop invariant
+172	assert.failed	permission	cond_chain.c	17	3	an iteration of this loop ends without owning the whole allocation `c` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand	cond_chain.c:14:this is the loop invariant
+173	assert.failed	uninitialized	cond_chain.c	17	3	this loop's invariant needs the list `c` owns when an iteration ends, while `c->next` has no value	cond_chain.c:14:this is the loop invariant
+174	assert.failed	internal	cond_chain.c	17	3	the range of the value under its flag	cond_chain.c:14:this is the loop invariant
+175	assert.failed	permission	cond_chain.c	17	3	an iteration of this loop ends without owning the whole allocation `c` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand	cond_chain.c:14:this is the loop invariant
+176	assert.failed	uninitialized	cond_chain.c	17	3	this loop's invariant needs the list `c` owns when an iteration ends, while `c->value` has no value	cond_chain.c:14:this is the loop invariant
+177	assert.failed	internal	cond_chain.c	17	3	the range of the value under its flag	cond_chain.c:14:this is the loop invariant
+179	fold.failed	internal	cond_chain.c	17	3	internal check: Viper's own fold of the empty list that ends the list `c` owns
+182	assert.failed	internal	cond_chain.c	17	3	an iteration of this loop ends without owning the whole allocation `c->next` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand	cond_chain.c:14:this is the loop invariant
+183	assert.failed	permission	cond_chain.c	17	3	an iteration of this loop ends without owning the whole allocation `c->next` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand	cond_chain.c:14:this is the loop invariant
+184	assert.failed	permission	cond_chain.c	17	3	an iteration of this loop ends without owning the whole allocation `c->next` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand	cond_chain.c:14:this is the loop invariant
+185	assert.failed	internal	cond_chain.c	17	3	the liveness cell of a block is at slot -2	cond_chain.c:14:this is the loop invariant
+186	assert.failed	internal	cond_chain.c	17	3	the lengths of a block	cond_chain.c:14:this is the loop invariant
+187	assert.failed	permission	cond_chain.c	17	3	an iteration of this loop ends without owning the whole allocation `c->next` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand	cond_chain.c:14:this is the loop invariant
+188	assert.failed	uninitialized	cond_chain.c	17	3	this loop's invariant needs the list `c` owns when an iteration ends, while `c->next->next` has no value	cond_chain.c:14:this is the loop invariant
+189	assert.failed	internal	cond_chain.c	17	3	the range of the value under its flag	cond_chain.c:14:this is the loop invariant
+190	assert.failed	permission	cond_chain.c	17	3	an iteration of this loop ends without owning the whole allocation `c->next` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand	cond_chain.c:14:this is the loop invariant
+191	assert.failed	uninitialized	cond_chain.c	17	3	this loop's invariant needs the list `c` owns when an iteration ends, while `c->next->value` has no value	cond_chain.c:14:this is the loop invariant
+192	assert.failed	internal	cond_chain.c	17	3	the range of the value under its flag	cond_chain.c:14:this is the loop invariant
+194	fold.failed	internal	cond_chain.c	17	3	internal check: Viper's own fold of the empty list that ends the list `c->next` owns
+197	assert.failed	internal	cond_chain.c	17	3	an iteration of this loop ends without owning the whole allocation `c->next->next` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand	cond_chain.c:14:this is the loop invariant
+198	assert.failed	permission	cond_chain.c	17	3	an iteration of this loop ends without owning the whole allocation `c->next->next` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand	cond_chain.c:14:this is the loop invariant
+199	assert.failed	permission	cond_chain.c	17	3	an iteration of this loop ends without owning the whole allocation `c->next->next` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand	cond_chain.c:14:this is the loop invariant
+200	assert.failed	internal	cond_chain.c	17	3	the liveness cell of a block is at slot -2	cond_chain.c:14:this is the loop invariant
+201	assert.failed	internal	cond_chain.c	17	3	the lengths of a block	cond_chain.c:14:this is the loop invariant
+202	assert.failed	permission	cond_chain.c	17	3	an iteration of this loop ends without owning the whole allocation `c->next->next` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand	cond_chain.c:14:this is the loop invariant
+203	assert.failed	uninitialized	cond_chain.c	17	3	this loop's invariant needs the list `c` owns when an iteration ends, while `c->next->next->next` has no value	cond_chain.c:14:this is the loop invariant
+204	assert.failed	internal	cond_chain.c	17	3	the range of the value under its flag	cond_chain.c:14:this is the loop invariant
+205	assert.failed	permission	cond_chain.c	17	3	an iteration of this loop ends without owning the whole allocation `c->next->next` points to: the loop's invariant needs the list `c` owns, and cerastes folds the open nodes back on demand	cond_chain.c:14:this is the loop invariant
+206	assert.failed	uninitialized	cond_chain.c	17	3	this loop's invariant needs the list `c` owns when an iteration ends, while `c->next->next->value` has no value	cond_chain.c:14:this is the loop invariant
+207	assert.failed	internal	cond_chain.c	17	3	the range of the value under its flag	cond_chain.c:14:this is the loop invariant
+209	fold.failed	internal	cond_chain.c	17	3	internal check: Viper's own fold of the empty list that ends the list `c->next->next` owns
+211	assert.failed	permission	cond_chain.c	17	3	an iteration of this loop ends without holding the list `c->next->next->next` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond	cond_chain.c:14:this is the loop invariant
+212	assert.failed	permission	cond_chain.c	17	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `c->next->next->next` owns points to	cond_chain.c:14:this is the loop invariant
+213	fold.failed	internal	cond_chain.c	17	3	internal check: Viper's own fold of the list `c->next->next` owns
+215	assert.failed	permission	cond_chain.c	17	3	an iteration of this loop ends without holding the list `c->next->next` owns	cond_chain.c:14:this is the loop invariant
+216	assert.failed	permission	cond_chain.c	17	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `c->next->next` owns points to	cond_chain.c:14:this is the loop invariant
+217	fold.failed	internal	cond_chain.c	17	3	internal check: Viper's own fold of the list `c->next` owns
+219	assert.failed	permission	cond_chain.c	17	3	an iteration of this loop ends without holding the list `c->next` owns	cond_chain.c:14:this is the loop invariant
+220	assert.failed	permission	cond_chain.c	17	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `c->next` owns points to	cond_chain.c:14:this is the loop invariant
+221	fold.failed	internal	cond_chain.c	17	3	internal check: Viper's own fold of the list `c` owns
+223	assert.failed	permission	cond_chain.c	17	3	this loop's invariant needs the list `c` owns, which the function does not hold when an iteration ends	cond_chain.c:14:this is the loop invariant
+224	assert.failed	permission	cond_chain.c	17	3	this loop's invariant needs the list `c` owns, but this function does not hold the whole liveness cell of its allocation when an iteration ends	cond_chain.c:14:this is the loop invariant
+226	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `c` points to, without owning it	cond_chain.c:14:this is the loop invariant
+227	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `c` points to, without owning it	cond_chain.c:14:this is the loop invariant
+228	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `c` points to, without owning it	cond_chain.c:14:this is the loop invariant
+229	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the liveness cell of a block is at slot -2	cond_chain.c:14:this is the loop invariant
+230	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the lengths of a block	cond_chain.c:14:this is the loop invariant
+231	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `c` points to, without owning it	cond_chain.c:14:this is the loop invariant
+232	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `c->next` to have a value; it may not have one here	cond_chain.c:14:this is the loop invariant
+233	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	cond_chain.c:14:this is the loop invariant
+234	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `c` points to, without owning it	cond_chain.c:14:this is the loop invariant
+235	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `c->value` to have a value; it may not have one here	cond_chain.c:14:this is the loop invariant
+236	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	cond_chain.c:14:this is the loop invariant
+237	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: a kept walk passes one node an iteration, and that node must still point to the next	cond_chain.c:14:this is the loop invariant
+239	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `c->next` points to, without owning it	cond_chain.c:14:this is the loop invariant
+240	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `c->next` points to, without owning it	cond_chain.c:14:this is the loop invariant
+241	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `c->next` points to, without owning it	cond_chain.c:14:this is the loop invariant
+242	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the liveness cell of a block is at slot -2	cond_chain.c:14:this is the loop invariant
+243	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the lengths of a block	cond_chain.c:14:this is the loop invariant
+244	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `c->next` points to, without owning it	cond_chain.c:14:this is the loop invariant
+245	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `c->next->next` to have a value; it may not have one here	cond_chain.c:14:this is the loop invariant
+246	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	cond_chain.c:14:this is the loop invariant
+247	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `c->next` points to, without owning it	cond_chain.c:14:this is the loop invariant
+248	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `c->next->value` to have a value; it may not have one here	cond_chain.c:14:this is the loop invariant
+249	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	cond_chain.c:14:this is the loop invariant
+251	fold.failed	internal	cond_chain.c	17	3	internal check: Viper's own fold of the empty list that ends the list `c->next` owns
+254	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `c->next->next` points to, without owning it	cond_chain.c:14:this is the loop invariant
+255	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `c->next->next` points to, without owning it	cond_chain.c:14:this is the loop invariant
+256	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `c->next->next` points to, without owning it	cond_chain.c:14:this is the loop invariant
+257	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the liveness cell of a block is at slot -2	cond_chain.c:14:this is the loop invariant
+258	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the lengths of a block	cond_chain.c:14:this is the loop invariant
+259	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `c->next->next` points to, without owning it	cond_chain.c:14:this is the loop invariant
+260	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `c->next->next->next` to have a value; it may not have one here	cond_chain.c:14:this is the loop invariant
+261	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	cond_chain.c:14:this is the loop invariant
+262	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs to own the whole allocation `c->next->next` points to, without owning it	cond_chain.c:14:this is the loop invariant
+263	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `c->next->next->value` to have a value; it may not have one here	cond_chain.c:14:this is the loop invariant
+264	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: the range of the value under its flag	cond_chain.c:14:this is the loop invariant
+266	fold.failed	internal	cond_chain.c	17	3	internal check: Viper's own fold of the empty list that ends the list `c->next->next` owns
+268	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends without holding the list `c->next->next->next` owns	cond_chain.c:14:this is the loop invariant
+269	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `c->next->next->next` owns points to	cond_chain.c:14:this is the loop invariant
+270	fold.failed	internal	cond_chain.c	17	3	internal check: Viper's own fold of the list `c->next->next` owns
+272	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends without holding the list `c->next->next` owns	cond_chain.c:14:this is the loop invariant
+273	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `c->next->next` owns points to	cond_chain.c:14:this is the loop invariant
+274	fold.failed	internal	cond_chain.c	17	3	internal check: Viper's own fold of the list `c->next` owns
+276	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends without holding the list `c->next` owns	cond_chain.c:14:this is the loop invariant
+277	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `c->next` owns points to	cond_chain.c:14:this is the loop invariant
+278	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation `c` points to	cond_chain.c:14:this is the loop invariant
+279	package.failed	internal	cond_chain.c	17	3	internal check: the kept part of this loop's walk
+280	unfold.failed	internal	cond_chain.c	17	3	internal check: Viper's own unfold of the list the walk has left
+281	fold.failed	internal	cond_chain.c	17	3	internal check: Viper's own fold of the node the walk passed
+282	fold.failed	internal	cond_chain.c	17	3	internal check: Viper's own fold of the list from the node the walk passed
+283	apply.failed	internal	cond_chain.c	17	3	internal check: Viper's own apply of the kept part
+286	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+287	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still holds a list of `struct node` that the loop does not carry to the next iteration
+288	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still holds the part of a list a walk has passed, which the loop does not carry to the next iteration
+289	assert.failed	leak	cond_chain.c	17	3	an iteration of this loop may end while it still holds the part of a list a walk has passed, which the loop does not carry to the next iteration
+295	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: putting it back needs to own the whole allocation `c` points to, without owning it
+296	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: putting it back needs to own the whole allocation `c` points to, without owning it
+297	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: putting it back needs to own the whole allocation `c` points to, without owning it
+298	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: the liveness cell of a block is at slot -2
+299	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: the lengths of a block
+300	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: putting it back needs to own the whole allocation `c` points to, without owning it
+301	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: the walk's last node is closed, which needs the list `c` owns, while `c->next` has no value
+302	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: the range of the value under its flag
+303	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: putting it back needs to own the whole allocation `c` points to, without owning it
+304	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: the walk's last node is closed, which needs the list `c` owns, while `c->value` has no value
+305	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: the range of the value under its flag
+307	fold.failed	internal	cond_chain.c	17	3	internal check: Viper's own fold of the empty list that ends the list `c` owns
+310	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: putting it back needs to own the whole allocation `c->next` points to, without owning it
+311	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: putting it back needs to own the whole allocation `c->next` points to, without owning it
+312	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: putting it back needs to own the whole allocation `c->next` points to, without owning it
+313	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: the liveness cell of a block is at slot -2
+314	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: the lengths of a block
+315	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: putting it back needs to own the whole allocation `c->next` points to, without owning it
+316	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: the walk's last node is closed, which needs the list `c` owns, while `c->next->next` has no value
+317	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: the range of the value under its flag
+318	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: putting it back needs to own the whole allocation `c->next` points to, without owning it
+319	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: the walk's last node is closed, which needs the list `c` owns, while `c->next->value` has no value
+320	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: the range of the value under its flag
+322	fold.failed	internal	cond_chain.c	17	3	internal check: Viper's own fold of the empty list that ends the list `c->next` owns
+325	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: putting it back needs to own the whole allocation `c->next->next` points to, without owning it
+326	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: putting it back needs to own the whole allocation `c->next->next` points to, without owning it
+327	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: putting it back needs to own the whole allocation `c->next->next` points to, without owning it
+328	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: the liveness cell of a block is at slot -2
+329	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: the lengths of a block
+330	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: putting it back needs to own the whole allocation `c->next->next` points to, without owning it
+331	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: the walk's last node is closed, which needs the list `c` owns, while `c->next->next->next` has no value
+332	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: the range of the value under its flag
+333	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: putting it back needs to own the whole allocation `c->next->next` points to, without owning it
+334	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: the walk's last node is closed, which needs the list `c` owns, while `c->next->next->value` has no value
+335	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: the range of the value under its flag
+337	fold.failed	internal	cond_chain.c	17	3	internal check: Viper's own fold of the empty list that ends the list `c->next->next` owns
+339	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: the walk's last node is closed without holding the list `c->next->next->next` owns
+340	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: the walk's last node is closed, but this function does not hold the whole liveness cell of the allocation the list `c->next->next->next` owns points to
+341	fold.failed	internal	cond_chain.c	17	3	internal check: Viper's own fold of the list `c->next->next` owns
+343	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: the walk's last node is closed without holding the list `c->next->next` owns
+344	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: the walk's last node is closed, but this function does not hold the whole liveness cell of the allocation the list `c->next->next` owns points to
+345	fold.failed	internal	cond_chain.c	17	3	internal check: Viper's own fold of the list `c->next` owns
+347	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: the walk's last node is closed without holding the list `c->next` owns
+348	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: the walk's last node is closed, but this function does not hold the whole liveness cell of the allocation the list `c->next` owns points to
+349	fold.failed	internal	cond_chain.c	17	3	internal check: Viper's own fold of the list `c` owns
+351	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: this function does not hold the list `c` owns
+352	assert.failed	permission	cond_chain.c	17	3	cannot put the list back together after the loop at line 15: this function does not hold the whole liveness cell of the allocation the walk stopped at
+353	fold.failed	internal	cond_chain.c	17	3	internal check: Viper's own fold of the list the walk has left
+354	apply.failed	internal	cond_chain.c	17	3	internal check: Viper's own apply of the kept part
+355	unfold.failed	internal	cond_chain.c	17	3	internal check: Viper's own unfold of the whole list
+358	assert.failed	internal	cond_chain.c	18	1	returns without owning the whole allocation `h` points to, which its contract promises
+359	assert.failed	permission	cond_chain.c	18	1	returns without owning the whole allocation `h` points to, which its contract promises
+360	assert.failed	permission	cond_chain.c	18	1	returns without owning the whole allocation `h` points to, which its contract promises
+361	assert.failed	internal	cond_chain.c	18	1	the liveness cell of a block is at slot -2
+362	assert.failed	internal	cond_chain.c	18	1	the lengths of a block
+363	assert.failed	permission	cond_chain.c	18	1	returns without owning the whole allocation `h` points to, which its contract promises
+364	assert.failed	uninitialized	cond_chain.c	18	1	returns `h->next` without a value, but its contract promises the whole allocation with its contents
+365	assert.failed	internal	cond_chain.c	18	1	the range of the value under its flag
+366	assert.failed	permission	cond_chain.c	18	1	returns without owning the whole allocation `h` points to, which its contract promises
+367	assert.failed	uninitialized	cond_chain.c	18	1	returns `h->value` without a value, but its contract promises the whole allocation with its contents
+368	assert.failed	internal	cond_chain.c	18	1	the range of the value under its flag
+370	fold.failed	internal	cond_chain.c	18	1	internal check: Viper's own fold of the empty list that ends the list `h` owns
+373	assert.failed	internal	cond_chain.c	18	1	returns without owning the whole allocation `h->next` points to, which its contract promises
+374	assert.failed	permission	cond_chain.c	18	1	returns without owning the whole allocation `h->next` points to, which its contract promises
+375	assert.failed	permission	cond_chain.c	18	1	returns without owning the whole allocation `h->next` points to, which its contract promises
+376	assert.failed	internal	cond_chain.c	18	1	the liveness cell of a block is at slot -2
+377	assert.failed	internal	cond_chain.c	18	1	the lengths of a block
+378	assert.failed	permission	cond_chain.c	18	1	returns without owning the whole allocation `h->next` points to, which its contract promises
+379	assert.failed	uninitialized	cond_chain.c	18	1	returns `h->next->next` without a value, but its contract promises the whole allocation with its contents
+380	assert.failed	internal	cond_chain.c	18	1	the range of the value under its flag
+381	assert.failed	permission	cond_chain.c	18	1	returns without owning the whole allocation `h->next` points to, which its contract promises
+382	assert.failed	uninitialized	cond_chain.c	18	1	returns `h->next->value` without a value, but its contract promises the whole allocation with its contents
+383	assert.failed	internal	cond_chain.c	18	1	the range of the value under its flag
+385	fold.failed	internal	cond_chain.c	18	1	internal check: Viper's own fold of the empty list that ends the list `h->next` owns
+388	assert.failed	internal	cond_chain.c	18	1	returns without owning the whole allocation `h->next->next` points to, which its contract promises
+389	assert.failed	permission	cond_chain.c	18	1	returns without owning the whole allocation `h->next->next` points to, which its contract promises
+390	assert.failed	permission	cond_chain.c	18	1	returns without owning the whole allocation `h->next->next` points to, which its contract promises
+391	assert.failed	internal	cond_chain.c	18	1	the liveness cell of a block is at slot -2
+392	assert.failed	internal	cond_chain.c	18	1	the lengths of a block
+393	assert.failed	permission	cond_chain.c	18	1	returns without owning the whole allocation `h->next->next` points to, which its contract promises
+394	assert.failed	uninitialized	cond_chain.c	18	1	returns `h->next->next->next` without a value, but its contract promises the whole allocation with its contents
+395	assert.failed	internal	cond_chain.c	18	1	the range of the value under its flag
+396	assert.failed	permission	cond_chain.c	18	1	returns without owning the whole allocation `h->next->next` points to, which its contract promises
+397	assert.failed	uninitialized	cond_chain.c	18	1	returns `h->next->next->value` without a value, but its contract promises the whole allocation with its contents
+398	assert.failed	internal	cond_chain.c	18	1	the range of the value under its flag
+400	fold.failed	internal	cond_chain.c	18	1	internal check: Viper's own fold of the empty list that ends the list `h->next->next` owns
+402	assert.failed	permission	cond_chain.c	18	1	`nodes_seek` returns without holding the list `h->next->next->next` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+403	assert.failed	permission	cond_chain.c	18	1	`nodes_seek` returns, but this function does not hold the whole liveness cell of the allocation the list `h->next->next->next` owns points to
+404	fold.failed	internal	cond_chain.c	18	1	internal check: Viper's own fold of the list `h->next->next` owns
+406	assert.failed	permission	cond_chain.c	18	1	`nodes_seek` returns without holding the list `h->next->next` owns
+407	assert.failed	permission	cond_chain.c	18	1	`nodes_seek` returns, but this function does not hold the whole liveness cell of the allocation the list `h->next->next` owns points to
+408	fold.failed	internal	cond_chain.c	18	1	internal check: Viper's own fold of the list `h->next` owns
+410	assert.failed	permission	cond_chain.c	18	1	`nodes_seek` returns without holding the list `h->next` owns
+411	assert.failed	permission	cond_chain.c	18	1	`nodes_seek` returns, but this function does not hold the whole liveness cell of the allocation the list `h->next` owns points to
+412	fold.failed	internal	cond_chain.c	18	1	internal check: Viper's own fold of the list `h` owns
+414	assert.failed	permission	cond_chain.c	18	1	promises the list `h` owns on return, but this function does not hold it	cond_chain.c:11:this is the postcondition
+415	assert.failed	permission	cond_chain.c	18	1	promises the list `h` owns on return, but this function does not hold the whole liveness cell of its allocation	cond_chain.c:11:this is the postcondition
+417	assert.failed	leak	cond_chain.c	18	1	`nodes_seek` may return while it still owns an allocation that its `ensures` does not hand back
+418	assert.failed	leak	cond_chain.c	17	3	`nodes_seek` may return while it still owns the list `c` that this loop walks, which its `ensures` does not hand back
+419	assert.failed	leak	cond_chain.c	18	1	`nodes_seek` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+420	assert.failed	leak	cond_chain.c	18	1	`nodes_seek` may return while it still holds the part of a list a walk has passed, which it has not put back
+421	assert.failed	leak	cond_chain.c	18	1	`nodes_seek` may return while it still holds the part of a list a walk has passed, which it has not put back
+426	not.wellformed	internal	cond_chain.c	9	6	internal check: well-formedness of the contract of `nodes_seek (well-formedness)`
+427	not.wellformed	internal	cond_chain.c	9	6	internal check: well-formedness of the contract of `nodes_seek (well-formedness)`

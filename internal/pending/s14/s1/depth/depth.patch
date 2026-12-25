@@ -1,0 +1,72 @@
+diff --git a/src/vir/vir.cpp b/src/vir/vir.cpp
+index 84b7fd4806..0ab068dd64 100644
+--- a/src/vir/vir.cpp
++++ b/src/vir/vir.cpp
+@@ -3264,8 +3264,32 @@ void freed_by(const Stmt* s, std::set<const Var*>& out)
+     }
+ }
+ 
++// The most assignments to `v` that one path through `s` executes: an `if` takes one arm, every other statement's parts are summed (a `switch`'s arms too: an upper bound)
++int moves(const Stmt* s, const Var* v)
++{
++    if (s == nullptr)
++    {
++        return 0;
++    }
++    if (s->kind == Stmt::Kind::If)
++    {
++        return std::max(moves(s->then_body, v), moves(s->else_body, v));
++    }
++    int n {s->kind == Stmt::Kind::Assign && s->var == v ? 1 : 0};
++    for (const Stmt* c : {s->body, s->step})
++    {
++        n += moves(c, v);
++    }
++    for (const Stmt* c : s->stmts)
++    {
++        n += moves(c, v);
++    }
++    return n;
++}
++
+ struct OpenerWalk
+ {
++    const Function* function {nullptr};
+     std::set<const Var*> opened;               // the variables of (i) and (iii)
+     std::map<const Var*, int> definitions;     // those that count
+     std::vector<std::set<const Var*>> freeing; // one per loop around the statement: what its body and step free
+@@ -3346,6 +3370,13 @@ struct OpenerWalk
+             freeing.emplace_back();
+             freed_by(s->body, freeing.back());
+             freed_by(s->step, freeing.back());
++            // a kept walk's step closes the node it passed, so a cursor that moves at most once on a path through an iteration holds no more than its own node open: its
++            // definitions there count nothing.  Moved twice (`v = v->m`, later `v = x`), it can leave a node open beside that one, and they count
++            const std::optional<KeptWalk> walk {kept_walk(*function, *s)};
++            if (walk && moves(s->body, walk->cursor) + moves(s->step, walk->cursor) <= 1)
++            {
++                freeing.back().insert(walk->cursor);
++            }
+         }
+         if ((s->kind == Stmt::Kind::Decl && s->expr != nullptr) || s->kind == Stmt::Kind::Assign)
+         {
+@@ -3393,6 +3424,7 @@ int open_nodes(const Function& f)
+         return 0;
+     }
+     OpenerWalk w;
++    w.function = &f;
+     // a parameter's entry is a definition of its copy
+     for (const std::unique_ptr<Var>& v : f.locals())
+     {
+diff --git a/src/vir/vir.h b/src/vir/vir.h
+index 5d48556e58..b0f17b86e0 100644
+--- a/src/vir/vir.h
++++ b/src/vir/vir.h
+@@ -1674,7 +1674,7 @@ bool requires_sites_loop_ok(const Function& f);
+ bool stmt_holds_inserted_fold(const Stmt* s);
+ // Record 0073 item 17 (S13): how many nodes `f` can have open, counted over the whole body with no flow analysis.  For each pointer variable to a node that (i) an `unfold` statement of `f` names, inserted or written,
+ // or (ii) is a parameter on which `f`'s `requires` has a block site, or (iii) takes its value from a call whose `ensures` has a block site over the result: the number of its definitions (a parameter's
+-// entry, an initializer, an assignment), where a definition inside a loop whose body also calls `free(v)` counts nothing; at least 1.  Plus one per (iv) store of a call's result into a link, and one per distinct chain of an inserted `unfold` (record 0073 item 18: the root and the members).  A `do ... while (0)`
++// entry, an initializer, an assignment), where a definition inside a loop whose body also calls `free(v)` counts nothing, nor one of a kept walk's cursor inside that walk's body or step where the walk moves it at most once on a path through an iteration (record 0077); at least 1.  Plus one per (iv) store of a call's result into a link, and one per distinct chain of an inserted `unfold` (record 0073 item 18: the root and the members).  A `do ... while (0)`
+ // is no loop; a function without a body has none.  IT HAS NO SOUNDNESS CONTENT: too low, a hand-over reports what a fold of fewer nodes reports; too high, a guard is evaluated for nothing.
+ int open_nodes(const Function& f);
+ // Record 0073 item 3: THE definition of a node and of what holds one.  The owning graph has an edge from a structure to the pointee structure of each of its owning pointer members (a by-value member and a non-owning

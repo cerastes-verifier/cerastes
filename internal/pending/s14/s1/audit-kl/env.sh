@@ -1,0 +1,1 @@
+. /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s14/build/s14/s1/k1-wt/build/env.sh; export CERASTES_JOBS=1; A=/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s14/build/s14/s1/audit-kl

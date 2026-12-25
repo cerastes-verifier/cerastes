@@ -1,0 +1,15 @@
+#include <cerastes.h>
+#include <stdlib.h>
+struct node { CERASTES_OWNING struct node *next; int value; };
+
+int f(struct node *h, int k)
+    CERASTES_REQUIRES(h == NULL || cerastes_owns_block(h))
+    CERASTES_ENSURES(h == NULL || cerastes_owns_block(h))
+{
+  struct node *n = h;
+  CERASTES_INVARIANT(n == NULL || cerastes_owns_block(n))
+  while (n != NULL && n->value != k) {
+    n = n->next;
+  }
+  return n != NULL ? 1 : 0;
+}
