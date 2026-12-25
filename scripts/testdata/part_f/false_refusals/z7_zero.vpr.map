@@ -1,0 +1,97 @@
+41	not.wellformed	internal	z7_zero.c	7	19	internal check: well-formedness of the contract of `nodes_count`
+49	not.wellformed	internal	z7_zero.c	7	19	internal check: well-formedness of the contract of `nodes_count`
+50	postcondition.violated	postcondition	z7_zero.c	12	3	`nodes_count` may return a value that its postcondition does not allow	z7_zero.c:9:this is the postcondition
+50	not.wellformed	internal	z7_zero.c	7	19	internal check: well-formedness of the contract of `nodes_count`
+51	termination.failed	termination	z7_zero.c	12	3	the measure of `nodes_count` may not decrease at a recursive call, or may not be bounded below by zero
+54	termination.failed	termination	z7_zero.c	12	70	the measure of `nodes_count` may not decrease at this call, or may not be bounded below by zero	z7_zero.c:10:this is the measure
+59	not.wellformed	internal	z7_zero.c	18	5	internal check: well-formedness of the contract of `f`
+60	not.wellformed	internal	z7_zero.c	18	5	internal check: well-formedness of the contract of `f`
+61	not.wellformed	internal	z7_zero.c	18	5	internal check: well-formedness of the contract of `f`
+62	not.wellformed	internal	z7_zero.c	19	5	internal check: well-formedness of the contract of `f`
+63	not.wellformed	internal	z7_zero.c	18	5	internal check: well-formedness of the contract of `f`
+63	postcondition.violated	internal	z7_zero.c	18	5	internal check: Silicon's own check of the postcondition of `f`
+64	not.wellformed	internal	z7_zero.c	20	5	internal check: well-formedness of the contract of `f`
+64	postcondition.violated	internal	z7_zero.c	20	5	internal check: Silicon's own check of the postcondition of `f`
+94	assert.failed	lifetime	z7_zero.c	22	20	uses `h` after the object it points to may have ended
+97	assert.failed	permission	z7_zero.c	24	27	this loop's invariant needs `nodes(n)`, which the function does not hold when the loop begins
+98	assert.failed	permission	z7_zero.c	24	27	this loop's invariant needs `nodes(n)`, but this function does not hold the whole liveness cell of its allocation when the loop begins
+99	assert.failed	permission	z7_zero.c	24	70	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+100	assert.failed	permission	z7_zero.c	25	33	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+103	assert.failed	overflow	z7_zero.c	26	44	signed `int` subtraction may overflow
+105	assert.failed	conversion	z7_zero.c	26	83	the value may not fit in `int` (a conversion to a signed type must be exact)
+107	package.failed	invariant-entry	z7_zero.c	26	3	the fact of this loop's `CERASTES_KEEPS` may not hold when the loop begins
+109	invariant.not.established	internal	z7_zero.c	27	3	internal check: automatic range invariant of `i`
+109	invariant.not.preserved	internal	z7_zero.c	27	3	internal check: automatic range invariant of `i`
+110	invariant.not.established	internal	z7_zero.c	27	3	internal check: the loop keeps `n` well-formed
+110	invariant.not.preserved	internal	z7_zero.c	27	3	internal check: the loop keeps `n` well-formed
+111	invariant.not.established	internal	z7_zero.c	24	27	internal check: the unit of `nodes(n)` in this loop invariant
+111	invariant.not.preserved	internal	z7_zero.c	24	27	internal check: the unit of `nodes(n)` in this loop invariant
+112	invariant.not.established	overflow	z7_zero.c	24	57	signed `int` subtraction may overflow
+112	invariant.not.preserved	overflow	z7_zero.c	24	57	signed `int` subtraction may overflow
+113	invariant.not.established	invariant-entry	z7_zero.c	24	3	this loop invariant may not hold on entry
+113	invariant.not.preserved	invariant-preserved	z7_zero.c	24	3	this loop invariant may not be preserved by an iteration
+114	invariant.not.established	internal	z7_zero.c	24	27	internal check: the kept part of this loop's walk
+114	invariant.not.preserved	internal	z7_zero.c	24	27	internal check: the kept part of this loop's walk
+115	invariant.not.established	overflow	z7_zero.c	26	44	signed `int` subtraction may overflow
+115	invariant.not.preserved	overflow	z7_zero.c	26	44	signed `int` subtraction may overflow
+116	invariant.not.established	internal	z7_zero.c	26	3	internal check: a ghost of this loop's `CERASTES_KEEPS`
+116	invariant.not.preserved	internal	z7_zero.c	26	3	internal check: a ghost of this loop's `CERASTES_KEEPS`
+117	invariant.not.established	conversion	z7_zero.c	26	83	the value may not fit in `int` (a conversion to a signed type must be exact)
+117	invariant.not.preserved	conversion	z7_zero.c	26	83	the value may not fit in `int` (a conversion to a signed type must be exact)
+118	invariant.not.established	internal	z7_zero.c	26	3	internal check: a ghost of this loop's `CERASTES_KEEPS`
+118	invariant.not.preserved	internal	z7_zero.c	26	3	internal check: a ghost of this loop's `CERASTES_KEEPS`
+119	termination.failed	termination	z7_zero.c	25	3	the measure of this loop may not decrease, or may not be bounded below by zero
+122	assert.failed	lifetime	z7_zero.c	27	10	uses `n` after the object it points to may have ended
+126	assert.failed	permission	z7_zero.c	27	48	unfolds `nodes(n)`, which this function does not hold
+127	unfold.failed	internal	z7_zero.c	27	48	internal check: Viper's own unfold of `nodes(n)`
+128	assert.failed	null-dereference	z7_zero.c	27	55	dereferences `n`, which may be null
+129	assert.failed	permission	z7_zero.c	27	55	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+130	assert.failed	uninitialized	z7_zero.c	27	55	`n->next` may be read here before it is given a value
+132	assert.failed	lifetime	z7_zero.c	27	55	uses `n->next` after the object it points to may have ended
+134	assert.failed	overflow	z7_zero.c	27	64	signed `int` addition may overflow
+136	assert.failed	permission	z7_zero.c	27	68	this loop's invariant needs `nodes(n)`, which the function does not hold when an iteration ends	z7_zero.c:24:this is the loop invariant
+137	assert.failed	permission	z7_zero.c	27	68	this loop's invariant needs `nodes(n)`, but this function does not hold the whole liveness cell of its allocation when an iteration ends	z7_zero.c:24:this is the loop invariant
+138	assert.failed	permission	z7_zero.c	24	70	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+139	assert.failed	permission	z7_zero.c	25	33	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+140	assert.failed	overflow	z7_zero.c	26	44	signed `int` subtraction may overflow
+142	assert.failed	conversion	z7_zero.c	26	83	the value may not fit in `int` (a conversion to a signed type must be exact)
+145	assert.failed	leak	z7_zero.c	27	68	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: a kept walk passes one node an iteration, and that node must still point to the next	z7_zero.c:24:this is the loop invariant
+146	package.failed	invariant-preserved	z7_zero.c	26	3	the fact of this loop's `CERASTES_KEEPS` may not hold when an iteration ends
+147	unfold.failed	internal	z7_zero.c	27	68	internal check: Viper's own unfold of the list the walk has left
+148	fold.failed[assertion.false]	fold	z7_zero.c	26	3	an iteration may leave a node behind for which `nodes_count(n->next) < 2147483647` may not hold: the condition of `CERASTES_KEEPS` must imply it
+148	fold.failed[insufficient.permission]	leak	z7_zero.c	27	68	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed	z7_zero.c:24:this is the loop invariant
+149	fold.failed	internal	z7_zero.c	27	68	internal check: Viper's own fold of the list from the node the walk passed
+150	apply.failed	invariant-preserved	z7_zero.c	26	3	the condition of this loop's `CERASTES_KEEPS` may not hold for the list one node back
+154	package.failed	invariant-preserved	z7_zero.c	26	3	the fact of this loop's `CERASTES_KEEPS` may not hold when an iteration ends
+155	apply.failed	invariant-preserved	z7_zero.c	26	3	the condition of this loop's `CERASTES_KEEPS` may not hold for the list one node back
+161	assert.failed	leak	z7_zero.c	27	68	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+162	assert.failed	leak	z7_zero.c	27	68	an iteration of this loop may end while it still holds a second `nodes` over the pointer that the loop's invariant carries once (an instance of a null pointer too: unfold it)
+163	assert.failed	leak	z7_zero.c	27	68	an iteration of this loop may end while it still holds a `nodes` that the loop does not carry to the next iteration (an instance of a null pointer too: unfold it)
+164	assert.failed	leak	z7_zero.c	27	68	an iteration of this loop may end while it still holds the part of a list a walk has passed, which the loop does not carry to the next iteration
+165	assert.failed	leak	z7_zero.c	27	68	an iteration of this loop may end while it still holds the part of a list a walk has passed, which the loop does not carry to the next iteration
+170	assert.failed	permission	z7_zero.c	27	68	cannot put the list back together after the loop at line 27: this function does not hold the whole liveness cell of the allocation the walk stopped at
+171	assert.failed	fold	z7_zero.c	27	68	the list this loop keeps (line 27) cannot be given back here: the first condition of its `CERASTES_KEEPS` may not hold	z7_zero.c:26:this is the loop's `CERASTES_KEEPS`
+172	fold.failed	internal	z7_zero.c	27	68	internal check: Viper's own fold of the list the walk has left
+173	apply.failed	internal	z7_zero.c	27	68	internal check: Viper's own apply of the kept part
+174	unfold.failed	internal	z7_zero.c	27	68	internal check: Viper's own unfold of the whole list
+177	assert.failed	permission	z7_zero.c	28	3	promises `nodes(h)` on return, but this function does not hold it	z7_zero.c:20:this is the postcondition
+178	assert.failed	permission	z7_zero.c	28	3	promises `nodes(h)` on return, but this function does not hold the whole liveness cell of its allocation	z7_zero.c:20:this is the postcondition
+180	assert.failed	missing-return	z7_zero.c	29	1	control may reach the end of `f` without returning a value
+182	assert.failed	leak	z7_zero.c	29	1	`f` may return while it still owns an allocation that its `ensures` does not hand back
+183	assert.failed	leak	z7_zero.c	29	1	`f` may return while it still holds a second `nodes` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)
+184	assert.failed	leak	z7_zero.c	29	1	`f` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+185	assert.failed	leak	z7_zero.c	27	68	`f` may return while it still owns the list `n` that this loop walks, which it has not put back
+186	assert.failed	leak	z7_zero.c	29	1	`f` may return while it still holds the part of a list a walk has passed, which it has not put back
+187	assert.failed	leak	z7_zero.c	29	1	`f` may return while it still holds the part of a list a walk has passed, which it has not put back
+197	not.wellformed	internal	z7_zero.c	7	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+198	not.wellformed	internal	z7_zero.c	7	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+199	not.wellformed	internal	z7_zero.c	7	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+200	not.wellformed	internal	z7_zero.c	7	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+201	not.wellformed	internal	z7_zero.c	7	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+202	not.wellformed	internal	z7_zero.c	7	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+205	assert.failed	null-dereference	z7_zero.c	12	70	reads `n->next` under `nodes(n)`, which holds no object when `n` is null
+206	assert.failed	overflow	z7_zero.c	12	57	signed `int` addition may overflow
+211	not.wellformed	internal	z7_zero.c	18	5	internal check: well-formedness of the contract of `f (well-formedness)`
+212	not.wellformed	internal	z7_zero.c	18	5	internal check: well-formedness of the contract of `f (well-formedness)`
+213	not.wellformed	internal	z7_zero.c	18	5	internal check: well-formedness of the contract of `f (well-formedness)`
+214	not.wellformed	internal	z7_zero.c	18	5	internal check: well-formedness of the contract of `f (well-formedness)`

@@ -739,6 +739,153 @@ void test_marked_rows(Checks& c)
     }
 }
 
+// ---- the two marked rows of a K2 walk's `fold` line (record 0077 item 12) --------------------------------
+
+void test_marked_pair(Checks& c)
+{
+    const std::string map {"20\tfold.failed[assertion.false]\tfold\tt.c\t4\t1\tmay not hold\n"
+                           "20\tfold.failed[insufficient.permission]\tleak\tt.c\t9\t5\tthe node cannot be closed\n"
+                           // the same pair on another line, with one row written twice
+                           "21\tfold.failed[assertion.false]\tfold\tt.c\t4\t1\tmay not hold\n"
+                           "21\tfold.failed[assertion.false]\tfold\tt.c\t4\t1\tmay not hold\n"
+                           "21\tfold.failed[insufficient.permission]\tleak\tt.c\t9\t5\tthe node cannot be closed\n"
+                           // two marked rows of one reason
+                           "22\tfold.failed[assertion.false]\tfold\tt.c\t4\t1\tmay not hold\n"
+                           "22\tfold.failed[assertion.false]\tfold\tt.c\t5\t1\tmay not hold either\n"
+                           // a marked row beside an unmarked one
+                           "23\tfold.failed[assertion.false]\tfold\tt.c\t4\t1\tmay not hold\n"
+                           "23\tfold.failed\tinternal\tt.c\t9\t5\tViper's own fold\n"
+                           // two marked rows and a third one
+                           "24\tfold.failed[assertion.false]\tfold\tt.c\t4\t1\tmay not hold\n"
+                           "24\tfold.failed[insufficient.permission]\tleak\tt.c\t9\t5\tthe node cannot be closed\n"
+                           "24\tfold.failed\tinternal\tt.c\t9\t5\tViper's own fold\n"
+                           // one marked row alone
+                           "25\tfold.failed[insufficient.permission]\tleak\tt.c\t9\t5\tthe node cannot be closed\n"
+                           // two unmarked rows that say different things
+                           "26\tfold.failed\tfold\tt.c\t4\t1\tmay not hold\n"
+                           "26\tfold.failed\tleak\tt.c\t9\t5\tthe node cannot be closed\n"
+                           // the rows of a `package`: an unmarked row
+                           "27\tpackage.failed\tinvariant-preserved\tt.c\t4\t1\tthe fact may not hold\n"};
+    std::string problem;
+    const std::vector<MapRow> rows {parse_position_map(map, &problem)};
+    c.expect(problem.empty() && rows.size() == 16U, "a map with the marked rows of a `fold` parses");
+    if (rows.size() != 16U)
+    {
+        return;
+    }
+    c.eq(rows[0U].viper_id, std::string("fold.failed"), "a marked fold row's id is the part before the bracket");
+    c.eq(rows[0U].expected_reason, std::string("assertion.false"), "a marked fold row's assertion reason is read");
+    c.eq(rows[1U].expected_reason, std::string("insufficient.permission"),
+         "a marked fold row's permission reason is read");
+
+    auto err = [](int line, const char* reason)
+    {
+        SiliconError e;
+        e.viper_id = "fold.failed";
+        e.reason = reason;
+        e.file = "program.vpr";
+        e.line = line;
+        e.message = std::string("fold.failed at ") + std::to_string(line);
+        return e;
+    };
+    auto map_one = [&rows](const SiliconError& e)
+    {
+        SiliconVerdict v;
+        v.errors = {e};
+        return map_errors(v, rows, "program.vpr");
+    };
+    for (int line : {20, 21})
+    {
+        const MappedVerdict a {map_one(err(line, "assertion.false"))};
+        c.expect(a.failures.empty() && a.errors.size() == 1U && a.errors[0U].category == "fold" &&
+                     a.errors[0U].line == 4,
+                 "the assertion row of the pair is picked by the reason");
+        const MappedVerdict m {map_one(err(line, "insufficient.permission"))};
+        c.expect(m.failures.empty() && m.errors.size() == 1U && m.errors[0U].category == "leak" &&
+                     m.errors[0U].line == 9,
+                 "the permission row of the pair is picked by the reason");
+    }
+    {
+        SiliconVerdict v;
+        v.errors = {err(20, "assertion.false"), err(20, "insufficient.permission")};
+        const MappedVerdict m {map_errors(v, rows, "program.vpr")};
+        c.expect(m.failures.empty() && m.errors.size() == 2U, "both reasons on one line are both reported");
+    }
+    for (const char* reason : {"qp.not.injective", "wand.not.found", "division.by.zero", "receiver.null"})
+    {
+        const MappedVerdict m {map_one(err(20, reason))};
+        c.expect(m.errors.empty() && m.failures.size() == 1U,
+                 std::string("a third reason on a pair, ") + reason + ", is a tool failure");
+    }
+    for (int line : {22, 23, 24, 26})
+    {
+        for (const char* reason : {"assertion.false", "insufficient.permission"})
+        {
+            const MappedVerdict m {map_one(err(line, reason))};
+            c.expect(m.errors.empty() && m.failures.size() == 1U,
+                     "another pair of rows on one line is a tool failure, line " + std::to_string(line));
+        }
+    }
+    {
+        const MappedVerdict a {map_one(err(25, "insufficient.permission"))};
+        c.expect(a.failures.empty() && a.errors.size() == 1U, "one marked fold row alone maps with its reason");
+        const MappedVerdict b {map_one(err(25, "assertion.false"))};
+        c.expect(b.errors.empty() && b.failures.size() == 1U, "one marked fold row alone refuses the other reason");
+    }
+    // a malformed bracket on the other ids and reasons is refused
+    for (const char* bad :
+         {"fold.failed[qp.not.injective]", "fold.failed[]", "fold.failed[assertion.false",
+          "fold.failed[assertion.false]x", "fold.failed[assertion.false][insufficient.permission]",
+          "fold.failed[wand.not.found]", "unfold.failed[assertion.false]", "package.failed[assertion.false]",
+          "package.failed[insufficient.permission]", "apply.failed[assertion.false]", "assert.failed[assertion.false]"})
+    {
+        std::string why;
+        parse_position_map(std::string("10\t") + bad + "\tfold\tt.c\t5\t3\tm\n", &why);
+        c.expect(!why.empty(), std::string("a malformed id `") + bad + "` is a problem");
+    }
+
+    // The pinned Silicon's own texts for the lines of record 0077 item 12 (measured on the planning's K2 programs, S14)
+    struct Real
+    {
+        const char* text;
+        const char* id;
+        const char* reason;
+    };
+    for (
+        const Real& r :
+        {Real {
+             "Folding P_nodes__1(w_p) might fail. Assertion pg_nodes_count__0(loc(member(p, 0), 0).v_ptr_struct_0_node) < "
+             "2147483647 might not hold. (program.vpr@144.9--144.41)",
+             "fold.failed", "assertion.false"},
+         Real {"Folding PW_nodes__1(w_p) might fail. There might be insufficient permission to access P_nodes__1(x) "
+               "(program.vpr@149.9--149.42)",
+               "fold.failed", "insufficient.permission"},
+         Real {
+             "Packaging wand might fail. Assertion pgw_nodes_count__0(w_h) == w_g1 + old[lhs](pgw_nodes_count__0(v_n__2)) "
+             "might not hold. (program.vpr@111.3--111.197)",
+             "package.failed", "assertion.false"},
+         Real {"Packaging wand might fail. There might be insufficient permission to access PW_nodes__1(w_h) "
+               "(program.vpr@147.7--151.8)",
+               "package.failed", "insufficient.permission"},
+         Real {"Applying wand might fail. Assertion pgw_nodes_count__0(w_p) <= w_g0 might not hold. "
+               "(program.vpr@151.9--151.192)",
+               "apply.failed", "assertion.false"}})
+    {
+        const SiliconError e {classify_silicon_message(r.text)};
+        c.eq(e.viper_id, std::string(r.id), std::string("a real text's id: ") + r.id);
+        c.eq(e.reason, std::string(r.reason), std::string("a real text's reason: ") + r.id + " " + r.reason);
+        c.expect(e.file == "program.vpr" && e.line > 0, std::string("a real text's position: ") + r.id);
+    }
+    {
+        // a `package` that fails for a permission has no row for it: the tool fails (record 0077 item 12: internal)
+        const SiliconError e {classify_silicon_message(
+            "Packaging wand might fail. There might be insufficient permission to access PW_nodes__1(w_h) "
+            "(program.vpr@27.7--31.8)")};
+        const MappedVerdict m {map_one(e)};
+        c.expect(m.errors.empty() && m.failures.size() == 1U, "a permission failure of a `package` is a tool failure");
+    }
+}
+
 // ---- the permission failure on a measured instance (decision 0074 item 20) -----------------------------
 
 void test_instance_measure_row(Checks& c)
@@ -2388,6 +2535,7 @@ int run_selftest(const SiliconTools& tools)
     test_silicon_output(c);
     test_report(c);
     test_marked_rows(c);
+    test_marked_pair(c);
     test_instance_measure_row(c);
     test_emit_plumbing(c);
     test_emit_function(c);

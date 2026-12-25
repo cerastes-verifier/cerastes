@@ -371,19 +371,34 @@ void stmt(Printer& p, const low::LStmt& s, int indent)
         case K::Fold:
         case K::Unfold:
         {
+            std::vector<low::Check> checks {s.check};
             if (!s.more_checks.empty())
             {
-                p.problem("a second map entry on a `fold` or `unfold` line is not built");
+                // record 0077 item 12 (K2's script `fold acc(P(w_p))`): two marked rows of `fold.failed`, told apart by Silicon's reason, and no other line has a second entry.  The first is the value clause
+                // (`fold`), the second the passed node's permissions (`leak`)
+                const low::Check* other {s.more_checks.size() == 1U ? &s.more_checks[0U] : nullptr};
+                if (s.kind != K::Fold || other == nullptr || s.check.viper_id != "fold.failed" ||
+                    s.check.expected_reason != "assertion.false" || s.check.meta.category != "fold" ||
+                    other->viper_id != "fold.failed" || other->expected_reason != "insufficient.permission" ||
+                    other->meta.category != "leak")
+                {
+                    p.problem(
+                        "the map entries of a `fold` or `unfold` line with a second entry are not K2's two marked "
+                        "rows of `fold.failed`");
+                }
+                checks.insert(checks.end(), s.more_checks.begin(), s.more_checks.end());
+                p.line(indent, std::string(s.kind == K::Fold ? "fold " : "unfold ") + expr(s.expr, true), checks);
+                break;
             }
             // the map entry of the line is Silicon's own `fold.failed` / `unfold.failed`, category `internal` (record 0069 item 6: every row of a fold is explicit, so Viper's own check
             // is a backstop; audit A1, should-fix 4)
             const char* id {s.kind == K::Fold ? "fold.failed" : "unfold.failed"};
-            if (s.check.viper_id != id || s.check.meta.category != "internal")
+            if (s.check.viper_id != id || !s.check.expected_reason.empty() || s.check.meta.category != "internal")
             {
                 p.problem(std::string("the check of a `") + (s.kind == K::Fold ? "fold" : "unfold") +
                           "` line is not `" + id + "` with category internal");
             }
-            p.line(indent, std::string(s.kind == K::Fold ? "fold " : "unfold ") + expr(s.expr, true), {s.check});
+            p.line(indent, std::string(s.kind == K::Fold ? "fold " : "unfold ") + expr(s.expr, true), checks);
             break;
         }
         // record 0077: a `package` with its script, and an `apply`; the line's first map entry is Silicon's own `package.failed` / `apply.failed`

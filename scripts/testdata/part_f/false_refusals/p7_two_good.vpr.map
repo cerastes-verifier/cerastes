@@ -1,0 +1,104 @@
+41	not.wellformed	internal	p7_two_good.c	7	19	internal check: well-formedness of the contract of `nodes_count`
+49	not.wellformed	internal	p7_two_good.c	7	19	internal check: well-formedness of the contract of `nodes_count`
+50	postcondition.violated	postcondition	p7_two_good.c	12	3	`nodes_count` may return a value that its postcondition does not allow	p7_two_good.c:9:this is the postcondition
+50	not.wellformed	internal	p7_two_good.c	7	19	internal check: well-formedness of the contract of `nodes_count`
+51	termination.failed	termination	p7_two_good.c	12	3	the measure of `nodes_count` may not decrease at a recursive call, or may not be bounded below by zero
+54	termination.failed	termination	p7_two_good.c	12	70	the measure of `nodes_count` may not decrease at this call, or may not be bounded below by zero	p7_two_good.c:10:this is the measure
+59	not.wellformed	internal	p7_two_good.c	18	5	internal check: well-formedness of the contract of `f`
+60	not.wellformed	internal	p7_two_good.c	18	5	internal check: well-formedness of the contract of `f`
+61	not.wellformed	internal	p7_two_good.c	19	5	internal check: well-formedness of the contract of `f`
+62	not.wellformed	internal	p7_two_good.c	18	5	internal check: well-formedness of the contract of `f`
+62	postcondition.violated	internal	p7_two_good.c	18	5	internal check: Silicon's own check of the postcondition of `f`
+63	not.wellformed	internal	p7_two_good.c	20	5	internal check: well-formedness of the contract of `f`
+63	postcondition.violated	internal	p7_two_good.c	20	5	internal check: Silicon's own check of the postcondition of `f`
+89	assert.failed	lifetime	p7_two_good.c	22	20	uses `h` after the object it points to may have ended
+92	assert.failed	permission	p7_two_good.c	24	27	this loop's invariant needs `nodes(n)`, which the function does not hold when the loop begins
+93	assert.failed	permission	p7_two_good.c	24	27	this loop's invariant needs `nodes(n)`, but this function does not hold the whole liveness cell of its allocation when the loop begins
+94	assert.failed	permission	p7_two_good.c	24	70	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+95	assert.failed	permission	p7_two_good.c	24	92	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+96	assert.failed	permission	p7_two_good.c	25	33	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+99	assert.failed	overflow	p7_two_good.c	26	44	signed `int` subtraction may overflow
+102	package.failed	invariant-entry	p7_two_good.c	26	3	the fact of this loop's `CERASTES_KEEPS` may not hold when the loop begins
+104	invariant.not.established	internal	p7_two_good.c	27	3	internal check: automatic range invariant of `i`
+104	invariant.not.preserved	internal	p7_two_good.c	27	3	internal check: automatic range invariant of `i`
+105	invariant.not.established	internal	p7_two_good.c	27	3	internal check: the loop keeps `n` well-formed
+105	invariant.not.preserved	internal	p7_two_good.c	27	3	internal check: the loop keeps `n` well-formed
+106	invariant.not.established	internal	p7_two_good.c	24	27	internal check: the unit of `nodes(n)` in this loop invariant
+106	invariant.not.preserved	internal	p7_two_good.c	24	27	internal check: the unit of `nodes(n)` in this loop invariant
+107	invariant.not.established	overflow	p7_two_good.c	24	57	signed `int` subtraction may overflow
+107	invariant.not.preserved	overflow	p7_two_good.c	24	57	signed `int` subtraction may overflow
+108	invariant.not.established	overflow	p7_two_good.c	24	79	signed `int` addition may overflow
+108	invariant.not.preserved	overflow	p7_two_good.c	24	79	signed `int` addition may overflow
+109	invariant.not.established	invariant-entry	p7_two_good.c	24	3	this loop invariant may not hold on entry
+109	invariant.not.preserved	invariant-preserved	p7_two_good.c	24	3	this loop invariant may not be preserved by an iteration
+110	invariant.not.established	internal	p7_two_good.c	24	27	internal check: the kept part of this loop's walk
+110	invariant.not.preserved	internal	p7_two_good.c	24	27	internal check: the kept part of this loop's walk
+111	invariant.not.established	overflow	p7_two_good.c	26	44	signed `int` subtraction may overflow
+111	invariant.not.preserved	overflow	p7_two_good.c	26	44	signed `int` subtraction may overflow
+112	invariant.not.established	internal	p7_two_good.c	26	3	internal check: a ghost of this loop's `CERASTES_KEEPS`
+112	invariant.not.preserved	internal	p7_two_good.c	26	3	internal check: a ghost of this loop's `CERASTES_KEEPS`
+113	invariant.not.established	internal	p7_two_good.c	26	3	internal check: a ghost of this loop's `CERASTES_KEEPS`
+113	invariant.not.preserved	internal	p7_two_good.c	26	3	internal check: a ghost of this loop's `CERASTES_KEEPS`
+114	termination.failed	termination	p7_two_good.c	25	3	the measure of this loop may not decrease, or may not be bounded below by zero
+117	assert.failed	lifetime	p7_two_good.c	27	10	uses `n` after the object it points to may have ended
+121	assert.failed	permission	p7_two_good.c	27	48	unfolds `nodes(n)`, which this function does not hold
+122	unfold.failed	internal	p7_two_good.c	27	48	internal check: Viper's own unfold of `nodes(n)`
+123	assert.failed	null-dereference	p7_two_good.c	27	55	dereferences `n`, which may be null
+124	assert.failed	permission	p7_two_good.c	27	55	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+125	assert.failed	uninitialized	p7_two_good.c	27	55	`n->next` may be read here before it is given a value
+127	assert.failed	lifetime	p7_two_good.c	27	55	uses `n->next` after the object it points to may have ended
+129	assert.failed	overflow	p7_two_good.c	27	64	signed `int` addition may overflow
+131	assert.failed	permission	p7_two_good.c	27	68	this loop's invariant needs `nodes(n)`, which the function does not hold when an iteration ends	p7_two_good.c:24:this is the loop invariant
+132	assert.failed	permission	p7_two_good.c	27	68	this loop's invariant needs `nodes(n)`, but this function does not hold the whole liveness cell of its allocation when an iteration ends	p7_two_good.c:24:this is the loop invariant
+133	assert.failed	permission	p7_two_good.c	24	70	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+134	assert.failed	permission	p7_two_good.c	24	92	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+135	assert.failed	permission	p7_two_good.c	25	33	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+136	assert.failed	overflow	p7_two_good.c	26	44	signed `int` subtraction may overflow
+140	assert.failed	leak	p7_two_good.c	27	68	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: a kept walk passes one node an iteration, and that node must still point to the next	p7_two_good.c:24:this is the loop invariant
+141	package.failed	invariant-preserved	p7_two_good.c	26	3	the fact of this loop's `CERASTES_KEEPS` may not hold when an iteration ends
+142	unfold.failed	internal	p7_two_good.c	27	68	internal check: Viper's own unfold of the list the walk has left
+143	fold.failed[assertion.false]	fold	p7_two_good.c	26	3	an iteration may leave a node behind for which `nodes_count(n->next) < 2147483647` may not hold: the condition of `CERASTES_KEEPS` must imply it
+143	fold.failed[insufficient.permission]	leak	p7_two_good.c	27	68	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed	p7_two_good.c:24:this is the loop invariant
+144	fold.failed	internal	p7_two_good.c	27	68	internal check: Viper's own fold of the list from the node the walk passed
+145	apply.failed	invariant-preserved	p7_two_good.c	26	3	the condition of this loop's `CERASTES_KEEPS` may not hold for the list one node back
+149	package.failed	invariant-preserved	p7_two_good.c	26	3	the fact of this loop's `CERASTES_KEEPS` may not hold when an iteration ends
+150	apply.failed	invariant-preserved	p7_two_good.c	26	3	the condition of this loop's `CERASTES_KEEPS` may not hold for the list one node back
+156	assert.failed	leak	p7_two_good.c	27	68	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+157	assert.failed	leak	p7_two_good.c	27	68	an iteration of this loop may end while it still holds a second `nodes` over the pointer that the loop's invariant carries once (an instance of a null pointer too: unfold it)
+158	assert.failed	leak	p7_two_good.c	27	68	an iteration of this loop may end while it still holds a `nodes` that the loop does not carry to the next iteration (an instance of a null pointer too: unfold it)
+159	assert.failed	leak	p7_two_good.c	27	68	an iteration of this loop may end while it still holds the part of a list a walk has passed, which the loop does not carry to the next iteration
+160	assert.failed	leak	p7_two_good.c	27	68	an iteration of this loop may end while it still holds the part of a list a walk has passed, which the loop does not carry to the next iteration
+165	assert.failed	permission	p7_two_good.c	27	68	cannot put the list back together after the loop at line 27: this function does not hold the whole liveness cell of the allocation the walk stopped at
+166	assert.failed	fold	p7_two_good.c	27	68	the list this loop keeps (line 27) cannot be given back here: the first condition of its `CERASTES_KEEPS` may not hold	p7_two_good.c:26:this is the loop's `CERASTES_KEEPS`
+167	fold.failed	internal	p7_two_good.c	27	68	internal check: Viper's own fold of the list the walk has left
+168	apply.failed	internal	p7_two_good.c	27	68	internal check: Viper's own apply of the kept part
+169	unfold.failed	internal	p7_two_good.c	27	68	internal check: Viper's own unfold of the whole list
+172	assert.failed	permission	p7_two_good.c	28	3	promises `nodes(h)` on return, but this function does not hold it	p7_two_good.c:20:this is the postcondition
+173	assert.failed	permission	p7_two_good.c	28	3	promises `nodes(h)` on return, but this function does not hold the whole liveness cell of its allocation	p7_two_good.c:20:this is the postcondition
+174	assert.failed	permission	p7_two_good.c	28	3	promises `nodes(h)` and `nodes(g)` on return, held once each (twice when both are for the same empty object), which this function does not hold	p7_two_good.c:20:this is the postcondition
+175	assert.failed	permission	p7_two_good.c	28	3	promises `nodes(g)` on return, but this function does not hold the whole liveness cell of its allocation	p7_two_good.c:20:this is the postcondition
+176	assert.failed	permission	p7_two_good.c	28	3	the `ensures` of `f` calls `nodes_count(h)` without holding `nodes(h)`	p7_two_good.c:20:this is the postcondition
+177	assert.failed	postcondition	p7_two_good.c	28	3	the postcondition of `f` may not hold	p7_two_good.c:20:this is the postcondition
+179	assert.failed	missing-return	p7_two_good.c	29	1	control may reach the end of `f` without returning a value
+181	assert.failed	leak	p7_two_good.c	29	1	`f` may return while it still owns an allocation that its `ensures` does not hand back
+182	assert.failed	leak	p7_two_good.c	29	1	`f` may return while it still holds more `nodes` over the same pointer than its `ensures` hands back (twice when its two instances are for the same pointer; an instance of a null pointer too: unfold it)
+183	assert.failed	leak	p7_two_good.c	29	1	`f` may return while it still holds more `nodes` over the same pointer than its `ensures` hands back (twice when its two instances are for the same pointer; an instance of a null pointer too: unfold it)
+184	assert.failed	leak	p7_two_good.c	29	1	`f` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+185	assert.failed	leak	p7_two_good.c	27	68	`f` may return while it still owns the list `n` that this loop walks, which it has not put back
+186	assert.failed	leak	p7_two_good.c	29	1	`f` may return while it still holds the part of a list a walk has passed, which it has not put back
+187	assert.failed	leak	p7_two_good.c	29	1	`f` may return while it still holds the part of a list a walk has passed, which it has not put back
+197	not.wellformed	internal	p7_two_good.c	7	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+198	not.wellformed	internal	p7_two_good.c	7	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+199	not.wellformed	internal	p7_two_good.c	7	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+200	not.wellformed	internal	p7_two_good.c	7	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+201	not.wellformed	internal	p7_two_good.c	7	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+202	not.wellformed	internal	p7_two_good.c	7	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+205	assert.failed	null-dereference	p7_two_good.c	12	70	reads `n->next` under `nodes(n)`, which holds no object when `n` is null
+206	assert.failed	overflow	p7_two_good.c	12	57	signed `int` addition may overflow
+217	not.wellformed	internal	p7_two_good.c	18	5	internal check: well-formedness of the contract of `f (well-formedness)`
+218	not.wellformed	internal	p7_two_good.c	18	5	internal check: well-formedness of the contract of `f (well-formedness)`
+219	not.wellformed	internal	p7_two_good.c	18	5	internal check: well-formedness of the contract of `f (well-formedness)`
+220	not.wellformed	internal	p7_two_good.c	18	5	internal check: well-formedness of the contract of `f (well-formedness)`
+221	not.wellformed	internal	p7_two_good.c	18	5	internal check: well-formedness of the contract of `f (well-formedness)`
+224	assert.failed	permission	p7_two_good.c	20	60	the contract of `f` calls `nodes_count(h)` without holding `nodes(h)`
+225	assert.failed	permission	p7_two_good.c	20	97	the contract of `f` calls `nodes_count(h)` without holding `nodes(h)`

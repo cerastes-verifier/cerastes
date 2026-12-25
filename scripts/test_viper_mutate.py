@@ -78,6 +78,46 @@ class MapTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             vm.parse_map("7\tassert.failed\tassertion\n")
 
+    def test_the_three_marked_ids_are_read_and_every_other_bracket_is_refused(self):
+        def one(vid):
+            return vm.parse_map(f"7\t{vid}\tfold\tt.c\t3\t1\tmsg\n")[0]
+
+        for vid, reason in sorted(vm.MARKED_IDS):
+            row = one(f"{vid}[{reason}]")
+            self.assertEqual((row.viper_id, row.reason), (vid, reason))
+        for vid in ("fold.failed[assertion.false", "fold.failed[]", "fold.failed[timeout]", "assert.failed[assertion.false]",
+                    "apply.failed[assertion.false]", "fold.failed[insufficient.permission]]", "[assertion.false]"):
+            with self.subTest(vid=vid):
+                with self.assertRaises(ValueError):
+                    one(vid)
+        self.assertEqual(vm.MARKED_IDS, frozenset({("assert.failed", "insufficient.permission"), ("fold.failed", "assertion.false"),
+                                                   ("fold.failed", "insufficient.permission")}))
+
+    def test_two_marked_rows_of_one_line_are_told_apart_by_the_reason_and_every_other_pair_is_refused(self):
+        def rows(*pairs):
+            return vm.parse_map("".join(f"5\t{vid}\t{cat}\tt.c\t{line}\t1\t{cat} msg\n" for vid, cat, line in pairs))
+
+        def fold_error(reason):
+            return rt.ReportedError("fold", reason, 5, "t.vpr", "Folding P(x) might fail. Assertion false might not hold. (t.vpr@5.3)")
+
+        both = rows(("fold.failed[assertion.false]", "fold", 3), ("fold.failed[insufficient.permission]", "leak", 9))
+        self.assertEqual(vm.map_errors([fold_error("assertion.false")], both), ({("fold", "t.c", 3)}, []))
+        self.assertEqual(vm.map_errors([fold_error("insufficient.permission")], both), ({("leak", "t.c", 9)}, []))
+        mapped, problems = vm.map_errors([fold_error("receiver.null")], both)
+        self.assertEqual((mapped, len(problems)), (set(), 1))
+        # the same rows twice are one row
+        self.assertEqual(vm.map_errors([fold_error("assertion.false")], both + both), ({("fold", "t.c", 3)}, []))
+        # a marked and an unmarked row, two unmarked rows, two rows of one reason and three rows are refused
+        for bad in (rows(("fold.failed[assertion.false]", "fold", 3), ("fold.failed", "leak", 9)),
+                    rows(("fold.failed", "fold", 3), ("fold.failed", "leak", 9)),
+                    rows(("fold.failed[assertion.false]", "fold", 3), ("fold.failed[assertion.false]", "fold", 4)),
+                    both + rows(("fold.failed[assertion.false]", "fold", 4))):
+            mapped, problems = vm.map_errors([fold_error("assertion.false")], bad)
+            self.assertEqual((mapped, len(problems)), (set(), 1), bad)
+        # one row alone is mapped whatever the reason, as before (the driver asks its reason; the harness compares categories)
+        alone = rows(("fold.failed", "fold", 3))
+        self.assertEqual(vm.map_errors([fold_error("assertion.false")], alone), ({("fold", "t.c", 3)}, []))
+
     def test_the_viper_id_of_a_message_comes_from_its_fixed_text(self):
         self.assertEqual(vm.viper_id_of("Assert might fail. Assertion x > 1 might not hold. (t.vpr@4.3--4.14)"), "assert.failed")
         self.assertEqual(vm.viper_id_of("Postcondition of m might not hold. Assertion false might not hold. (t.vpr@2.3)"), "postcondition.violated")
@@ -317,6 +357,177 @@ method f_walk__1(p_h__0: Ref, stop: Bool, brk: Bool)
 """
 # the same with the ghost that says the walk ran, declared and set, so that Silicon reads the landing's guard
 WALK = WALK.replace("  var w_c_0: Ref\n", "  var w_c_0: Ref\n  var w_r_0: Bool\n").replace("  w_h_0 := v\n", "  w_h_0 := v\n  w_r_0 := true\n")
+
+
+
+
+# the same of a walk over a user's predicate (record 0077 item 11): the wand carries the clause's conditions, the ghosts are written behind the step, the
+# step's `else` packages the wand again where a ghost changed, and the give-back asks for the cursor's instance too; `assume v != w_p_0` stands for the
+# liveness cells that keep the two apart in the emitted text
+WALK_K2 = """field nx: Ref
+predicate PL_n(p: Ref) { (p != null) ==> (acc(p.nx) && acc(PL_n(p.nx), write)) }
+predicate PW_n(x: Ref) { acc(PL_n(x), write) }
+function pg_len(x: Ref): Int
+  requires acc(PL_n(x), wildcard)
+  ensures result >= 0
+{ unfolding acc(PL_n(x), wildcard) in (x == null ? 0 : 1 + pg_len(x.nx)) }
+function pgw_len(x: Ref): Int
+  requires acc(PW_n(x), wildcard)
+  ensures result >= 0
+{ unfolding acc(PW_n(x), wildcard) in pg_len(x) }
+method f_walk__1(p_h__0: Ref, stop: Bool, brk: Bool)
+  requires acc(PL_n(p_h__0), write)
+  ensures acc(PL_n(p_h__0), write)
+{
+  var v: Ref
+  var i: Int
+  var w_h_0: Ref
+  var w_p_0: Ref
+  var w_c_0: Ref
+  var w_r_0: Bool
+  var w_g0_0: Int
+  var w_n0_0: Int
+  w_c_0 := null
+  v := p_h__0
+  i := 0
+  w_h_0 := v
+  w_r_0 := true
+  w_g0_0 := i
+  package (acc(PW_n(v), write) && (pgw_len(v) >= 0)) --* (acc(PW_n(w_h_0), write) && (pgw_len(w_h_0) == (w_g0_0 + old[lhs](pgw_len(v)))))
+  while (v != null)
+    invariant acc(PL_n(v), write)
+    invariant (acc(PW_n(v), write) && (pgw_len(v) >= 0)) --* (acc(PW_n(w_h_0), write) && (pgw_len(w_h_0) == (w_g0_0 + old[lhs](pgw_len(v)))))
+    invariant w_g0_0 == i
+  {
+    w_p_0 := v
+    unfold acc(PL_n(v), write)
+    v := v.nx
+    assume v != w_p_0
+    i := i + 1
+    if (stop) {
+      w_n0_0 := i
+      if (v != w_p_0) {
+        assert (w_p_0 != null) && (v == w_p_0.nx)
+        package (acc(PW_n(v), write) && (pgw_len(v) >= 0)) --* (acc(PW_n(w_h_0), write) && (pgw_len(w_h_0) == (w_n0_0 + old[lhs](pgw_len(v))))) {
+          unfold acc(PW_n(v), write)
+          fold acc(PL_n(w_p_0), write)
+          fold acc(PW_n(w_p_0), write)
+          apply (acc(PW_n(w_p_0), write) && (pgw_len(w_p_0) >= 0)) --* (acc(PW_n(w_h_0), write) && (pgw_len(w_h_0) == (w_g0_0 + old[lhs](pgw_len(w_p_0)))))
+        }
+      } else {
+        if (w_n0_0 != w_g0_0) {
+          package (acc(PW_n(v), write) && (pgw_len(v) >= 0)) --* (acc(PW_n(w_h_0), write) && (pgw_len(w_h_0) == (w_n0_0 + old[lhs](pgw_len(v))))) {
+            apply (acc(PW_n(v), write) && (pgw_len(v) >= 0)) --* (acc(PW_n(w_h_0), write) && (pgw_len(w_h_0) == (w_g0_0 + old[lhs](pgw_len(v)))))
+          }
+        }
+      }
+      w_g0_0 := w_n0_0
+      w_c_0 := v
+      goto l_ret__1
+    }
+    if (brk) {
+      w_n0_0 := i
+      if (v != w_p_0) {
+        assert (w_p_0 != null) && (v == w_p_0.nx)
+        package (acc(PW_n(v), write) && (pgw_len(v) >= 0)) --* (acc(PW_n(w_h_0), write) && (pgw_len(w_h_0) == (w_n0_0 + old[lhs](pgw_len(v))))) {
+          unfold acc(PW_n(v), write)
+          fold acc(PL_n(w_p_0), write)
+          fold acc(PW_n(w_p_0), write)
+          apply (acc(PW_n(w_p_0), write) && (pgw_len(w_p_0) >= 0)) --* (acc(PW_n(w_h_0), write) && (pgw_len(w_h_0) == (w_g0_0 + old[lhs](pgw_len(w_p_0)))))
+        }
+      } else {
+        if (w_n0_0 != w_g0_0) {
+          package (acc(PW_n(v), write) && (pgw_len(v) >= 0)) --* (acc(PW_n(w_h_0), write) && (pgw_len(w_h_0) == (w_n0_0 + old[lhs](pgw_len(v))))) {
+            apply (acc(PW_n(v), write) && (pgw_len(v) >= 0)) --* (acc(PW_n(w_h_0), write) && (pgw_len(w_h_0) == (w_g0_0 + old[lhs](pgw_len(v)))))
+          }
+        }
+      }
+      w_g0_0 := w_n0_0
+      w_c_0 := v
+      goto l_brk__1
+    }
+    w_n0_0 := i
+    if (v != w_p_0) {
+      assert (w_p_0 != null) && (v == w_p_0.nx)
+      package (acc(PW_n(v), write) && (pgw_len(v) >= 0)) --* (acc(PW_n(w_h_0), write) && (pgw_len(w_h_0) == (w_n0_0 + old[lhs](pgw_len(v))))) {
+        unfold acc(PW_n(v), write)
+        fold acc(PL_n(w_p_0), write)
+        fold acc(PW_n(w_p_0), write)
+        apply (acc(PW_n(w_p_0), write) && (pgw_len(w_p_0) >= 0)) --* (acc(PW_n(w_h_0), write) && (pgw_len(w_h_0) == (w_g0_0 + old[lhs](pgw_len(w_p_0)))))
+      }
+    } else {
+      if (w_n0_0 != w_g0_0) {
+        package (acc(PW_n(v), write) && (pgw_len(v) >= 0)) --* (acc(PW_n(w_h_0), write) && (pgw_len(w_h_0) == (w_n0_0 + old[lhs](pgw_len(v))))) {
+          apply (acc(PW_n(v), write) && (pgw_len(v) >= 0)) --* (acc(PW_n(w_h_0), write) && (pgw_len(w_h_0) == (w_g0_0 + old[lhs](pgw_len(v)))))
+        }
+      }
+    }
+    w_g0_0 := w_n0_0
+  }
+  label l_brk__1
+  w_c_0 := v
+  if (w_r_0 && (perm((acc(PW_n(w_c_0), write) && (pgw_len(w_c_0) >= 0)) --* (acc(PW_n(w_h_0), write) && (pgw_len(w_h_0) == (w_g0_0 + old[lhs](pgw_len(w_c_0)))))) > none) && (perm(PL_n(w_c_0)) >= write)) {
+    fold acc(PW_n(w_c_0), write)
+    apply (acc(PW_n(w_c_0), write) && (pgw_len(w_c_0) >= 0)) --* (acc(PW_n(w_h_0), write) && (pgw_len(w_h_0) == (w_g0_0 + old[lhs](pgw_len(w_c_0)))))
+    unfold acc(PW_n(w_h_0), write)
+  }
+  goto l_end
+  label l_ret__1
+  if (w_r_0 && (perm((acc(PW_n(w_c_0), write) && (pgw_len(w_c_0) >= 0)) --* (acc(PW_n(w_h_0), write) && (pgw_len(w_h_0) == (w_g0_0 + old[lhs](pgw_len(w_c_0)))))) > none) && (perm(PL_n(w_c_0)) >= write)) {
+    fold acc(PW_n(w_c_0), write)
+    apply (acc(PW_n(w_c_0), write) && (pgw_len(w_c_0) >= 0)) --* (acc(PW_n(w_h_0), write) && (pgw_len(w_h_0) == (w_g0_0 + old[lhs](pgw_len(w_c_0)))))
+    unfold acc(PW_n(w_h_0), write)
+  }
+  label l_end
+  assert perm(PL_n(p_h__0)) == write
+}
+
+"""
+
+
+def k2_line(text: str, which: int = 0) -> int:
+    return [n for n, line in enumerate(WALK_K2.split("\n"), start=1) if line.strip() == text][which]
+
+
+class WalkOfAPredicateTests(unittest.TestCase):
+    lines = WALK_K2.split("\n")
+
+    def muts(self, cls, positive=False):
+        return [m for m in vm.walk_mutants(self.lines, frozenset({cls}), positive)]
+
+    def test_the_walk_its_give_backs_and_its_steps_are_found(self):
+        shapes = vm.walk_shapes(self.lines)
+        self.assertEqual(shapes.walks, {"0"})
+        self.assertEqual([n for n, _a, _b in shapes.givebacks], ["0", "0"])
+        self.assertEqual(len(shapes.steps), 3)
+        self.assertEqual(vm.unmutated_walks(self.lines, frozenset(vm.CLASSES)), [])
+
+    def test_a_give_back_is_dropped_with_its_guard_and_a_step_with_its_else(self):
+        drop = self.muts("walk-giveback-dropped")
+        self.assertEqual([len(m.drops) for m in drop], [5, 5])
+        steps = self.muts("walk-step-dropped")
+        first = steps[0]
+        end = max(first.drops)
+        self.assertEqual(len(first.drops), end - first.line + 1)
+        self.assertIn("} else {", [self.lines[n - 1].strip() for n in first.drops])
+
+    def test_the_link_row_of_every_step_is_found(self):
+        self.assertEqual(len(self.muts("walk-linkrow-dropped")), 3)
+        self.assertEqual(self.muts("walk-linkrow-dropped", positive=True), [])
+
+    def test_the_cursor_of_a_jump_is_found_behind_the_ghosts_of_the_step(self):
+        # `w_g0_0 := w_n0_0` stands between the step and `w_c_0 := v`: the `return`'s jump is a mutant, the `break`'s label says it again
+        muts = self.muts("walk-wc-dropped")
+        self.assertEqual([sorted(m.drops) for m in muts], [[k2_line("w_c_0 := v")]])
+        # the twin: a statement of another name between them is no ghost, so nothing is identified
+        other = list(self.lines)
+        other[other.index("      w_c_0 := v") - 1] = "      x := w_n0_0"
+        self.assertEqual(vm.walk_mutants(other, frozenset({"walk-wc-dropped"}), False), [])
+
+    def test_a_wand_of_other_walks_or_of_another_wrapper_is_no_give_back(self):
+        text = WALK_K2.replace("apply (acc(PW_n(w_c_0), write) && (pgw_len(w_c_0) >= 0)) --* (acc(PW_n(w_h_0), write)", "apply (acc(PW_m(w_c_0), write) && (pgw_len(w_c_0) >= 0)) --* (acc(PW_m(w_h_0), write)")
+        blind = text.replace("perm((acc(PW_n(w_c_0), write) && (pgw_len(w_c_0) >= 0)) --* (acc(PW_n(w_h_0)", "perm((acc(PW_n(w_c_0), write) && (pgw_len(w_c_0) >= 0)) --* (acc(PW_m(w_h_0)")
+        self.assertEqual(vm.walk_shapes(blind.split("\n")).givebacks, [])
 
 
 def walk_line(text: str, which: int = 0) -> int:
@@ -884,6 +1095,14 @@ class SiliconTests(unittest.TestCase):
     def test_every_walk_mutant_of_a_verifying_walk_is_killed_and_the_break_and_link_row_have_none(self):
         case = vm.Case("t.c", "c23", WALK.split("\n"), "", [], set())
         results, bad = vm.mutate_case(case, self.env, Path(self.tmp.name) / "walk", frozenset(vm.CLASSES), "all", 0, 1, 4)
+        self.assertIsNone(bad)
+        walk = [r for r in results if r.cls != "base"]
+        self.assertEqual(sorted({r.cls for r in walk}), ["walk-giveback-dropped", "walk-giveback-moved", "walk-step-dropped", "walk-wc-dropped"])
+        self.assertEqual([(r.cls, r.line, r.kind, r.detail) for r in walk if r.verdict != "killed"], [])
+
+    def test_every_walk_mutant_of_a_verifying_walk_over_a_predicate_is_killed(self):
+        case = vm.Case("t.c", "c23", WALK_K2.split("\n"), "", [], set())
+        results, bad = vm.mutate_case(case, self.env, Path(self.tmp.name) / "walk_k2", frozenset(vm.CLASSES), "all", 0, 1, 4)
         self.assertIsNone(bad)
         walk = [r for r in results if r.cls != "base"]
         self.assertEqual(sorted({r.cls for r in walk}), ["walk-giveback-dropped", "walk-giveback-moved", "walk-step-dropped", "walk-wc-dropped"])

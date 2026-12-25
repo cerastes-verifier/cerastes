@@ -23138,7 +23138,66 @@ private:
         } nesting {cx_, e};
         const Expr* x {expr_node(e)};
         cx_.use_own = saved;
-        return macro_node ? macro_site(e, x) : x;
+        return macro_node ? macro_site(e, x) : cx_.keeps_clause ? keeps_constant(x) : x;
+    }
+
+    // Record 0077 item 11: a part of a `CERASTES_KEEPS` condition without a variable, a call or a memory read is a constant.  `x`, built by `expr` in such a condition, as the `Const` of its
+    // type when it is a conversion, a unary `+` or `-`, or a `+`, `-` or `*` of integer constants and the value fits the type, so that no row of it can fail (cerastes does not wrap); else `x`.
+    // Bottom-up: such an operand is a `Const` already, before `keeps_split` collects the ghosts.  An enumeration type and a type of more than 64 bits are not folded.
+    const Expr* keeps_constant(const Expr* x)
+    {
+        const auto narrow = [](const vir::Type& ty)
+        {
+            return ty.is_int() && ty.int_type != nullptr && !ty.int_type->is_fn && ty.int_type->bits <= 64;
+        };
+        const auto value = [&narrow](const Expr* a, __int128* out)
+        {
+            return a != nullptr && a->kind == Expr::Kind::Const && narrow(a->type) && parse_i128(a->value, out);
+        };
+        if (x == nullptr || !narrow(x->type) || x->type.int_type->is_enum)
+        {
+            return x;
+        }
+        __int128 l {0};
+        __int128 r {0};
+        __int128 v {0};
+        if (x->kind == Expr::Kind::Convert && value(x->a, &l))
+        {
+            v = l;
+        }
+        else if (x->kind == Expr::Kind::Unary && (x->uop == vir::UnaryOp::Plus || x->uop == vir::UnaryOp::Neg) &&
+                 value(x->a, &l))
+        {
+            v = x->uop == vir::UnaryOp::Neg ? -l : l;
+        }
+        else if (x->kind == Expr::Kind::Binary &&
+                 (x->bop == vir::BinaryOp::Add || x->bop == vir::BinaryOp::Sub || x->bop == vir::BinaryOp::Mul) &&
+                 value(x->a, &l) && value(x->b, &r))
+        {
+            const bool over {x->bop == vir::BinaryOp::Add   ? __builtin_add_overflow(l, r, &v)
+                             : x->bop == vir::BinaryOp::Sub ? __builtin_sub_overflow(l, r, &v)
+                                                            : __builtin_mul_overflow(l, r, &v)};
+            if (over)
+            {
+                return x;
+            }
+        }
+        else
+        {
+            return x;
+        }
+        const vir::dec::Range range {vir::dec::range_of(*x->type.int_type)};
+        __int128 lo {0};
+        __int128 hi {0};
+        if (!parse_i128(range.lo, &lo) || !parse_i128(range.hi, &hi) || v < lo || v > hi)
+        {
+            return x;
+        }
+        const std::string d {v < 0 ? std::to_string(static_cast<long long>(v))
+                                   : std::to_string(static_cast<unsigned long long>(v))};
+        const Expr* c {b_.int_const(x->type, d, x->loc)};
+        b_.text(c, x->c_text.empty() ? d : x->c_text);
+        return c;
     }
 
     const Expr* expr_node(an_expr_node_ptr e)
@@ -41464,10 +41523,17 @@ private:
         }
     }
 
+    // A loop's `CERASTES_KEEPS` as read: the VIR clause and the attribute's position (where `vir::kept_walk`'s refusal of the loop stands).
+    struct ReadKeeps
+    {
+        vir::KeepsClause clause;
+        a_source_position at {};
+    };
+
     // The `invariant` and `decreases` clauses written before a loop.  A loop without a measure is rejected (0013 item 3).
     // `require_measure` is false only for `do ... while (0)` (0014 item 5).
     bool encode_loop_clauses(a_statement_ptr s, std::vector<vir::Clause>& invariants, std::vector<vir::Clause>& measure,
-                             bool require_measure = true, bool atoms_ok = true,
+                             std::optional<ReadKeeps>& keeps_out, bool require_measure = true, bool atoms_ok = true,
                              vir::LoopForm form = vir::LoopForm::While)
     {
         bool ok {true};
@@ -41658,14 +41724,11 @@ private:
                 ok = false;
             }
         }
-        if (keeps != nullptr)
+        if (keeps != nullptr && ok)
         {
-            // record 0077, Part F: every program with the clause is refused, so the loop is not built (an earlier report stands where `ok` is false already)
-            if (ok)
-            {
-                read_keeps(keeps, invariants, form);
-            }
-            ok = false;
+            // record 0077 item 11: the clause goes onto the loop (an earlier report stands where `ok` is false already, and the loop is not built)
+            keeps_out = read_keeps(keeps, invariants, form);
+            ok = keeps_out.has_value();
         }
         return ok;
     }
@@ -41685,16 +41748,15 @@ private:
         }
     }
 
-    // Item 1 (K2), the part of it that names no statement of the loop (the walk's assignments and calls are Part F's): the instance is over a pointer variable without marker whose address is not
-    // taken, and its predicate is a user's nullable predicate that nests itself over one link.
+    // Item 1 (K2), the part of it that names no statement of the loop (the walk's assignments and calls are `vir::kept_walk`'s, asked once the program is read): the instance is over a pointer variable
+    // without marker whose address is not taken, and its predicate is one a walk may be over (`vir::is_walkable_user_predicate`, one definition with `kept_walk`).
     static bool walks_user_predicate(const Expr& instance)
     {
         const Expr* a {instance.a};
         const vir::Function* p {instance.callee};
         return a != nullptr && a->kind == Expr::Kind::Local && a->var != nullptr && !a->var->address_taken &&
                !a->var->owning && !a->var->ref_to_uninit && !a->var->ghost && !a->var->compound_literal &&
-               p != nullptr && p->predicate && !p->list_predicate && p->pbody.nullable &&
-               p->pbody.only_link() != nullptr && p->pbody.only_link()->callee == p;
+               p != nullptr && vir::is_walkable_user_predicate(*p);
     }
 
     static bool is_getter_application(const Expr& e)
@@ -41781,6 +41843,45 @@ private:
         return e.args.empty() ? std::string() : other;
     }
 
+    // Item 11: an operation on a getter's value with a constant operand for which its own row is false in every run: the lowering leaves out a row over constants alone only where it
+    // holds (a shift's row is over the count, `<<`'s also over its left operand).  Empty: none; else what is wrong.
+    static std::string keeps_false_constant(const Expr& e)
+    {
+        const auto negative_or_at_least = [](const Expr* x, int limit)
+        {
+            __int128 v {0};
+            return x != nullptr && x->kind == Expr::Kind::Const && x->type.is_int() && parse_i128(x->value, &v) &&
+                   (v < 0 || (limit >= 0 && v >= limit));
+        };
+        if (e.kind == Expr::Kind::SeqAt)
+        {
+            return negative_or_at_least(e.b, -1) ? "a negative constant index into a sequence in `CERASTES_KEEPS`" : "";
+        }
+        if (e.kind != Expr::Kind::Binary || e.b == nullptr)
+        {
+            return std::string();
+        }
+        if ((e.bop == vir::BinaryOp::Div || e.bop == vir::BinaryOp::Rem) && e.b->kind == Expr::Kind::Const &&
+            e.b->value == "0")
+        {
+            return "a division or a remainder by zero in `CERASTES_KEEPS`";
+        }
+        if (e.bop != vir::BinaryOp::Shl && e.bop != vir::BinaryOp::Shr)
+        {
+            return std::string();
+        }
+        if (e.type.int_type == nullptr || negative_or_at_least(e.b, e.type.int_type->bits))
+        {
+            return "a shift by a constant count that is negative or not less than the width of the shifted type, in "
+                   "`CERASTES_KEEPS`";
+        }
+        if (e.bop == vir::BinaryOp::Shl && e.type.int_type->is_signed && negative_or_at_least(e.a, -1))
+        {
+            return "a left shift of a negative constant in `CERASTES_KEEPS`";
+        }
+        return std::string();
+    }
+
     // Item 11 over one condition `e` of the clause: a getter's application must be one of the walked predicate's over the walking pointer, a part with no application is a ghost (appended to
     // `clause.ghosts`, but for a literal), and between them only the operations below stand.  Empty: accepted; else why not.
     static std::string keeps_split(const Expr& e, const Expr& instance, vir::KeepsClause& clause)
@@ -41811,7 +41912,9 @@ private:
             {
                 return why;
             }
-            if (!e.type.is_bool() && !e.type.is_int() && !e.type.is_seq())
+            // a pointer to a function is an `Int` in VIR (record 0076 item 2) and no integer type in C: it gets no ghost
+            const bool integer {e.type.is_int() && !e.type.int_type->is_fn};
+            if (!e.type.is_bool() && !integer && !e.type.is_seq())
             {
                 return "a part of `CERASTES_KEEPS` that applies no getter and is of no integer, `bool` or sequence type";
             }
@@ -41848,12 +41951,33 @@ private:
                 }
             }
         }
+        if (std::string why {keeps_false_constant(e)}; !why.empty())
+        {
+            return why;
+        }
+        // question 1424: these operations have an obligation on one operand alone (`m != 0`, `0 <= i`); over a part without a getter it would stand in the wand over a ghost alone, and Silicon
+        // takes a bound variable of item 6's `forperm` only as a whole argument.  So each operand holds a getter's application or is a literal
+        const auto one_sided = [](const Expr& x)
+        {
+            return !holds_getter_application(x) && x.kind != Expr::Kind::Const;
+        };
+        const bool division {e.kind == Expr::Kind::Binary &&
+                             (e.bop == vir::BinaryOp::Div || e.bop == vir::BinaryOp::Rem ||
+                              e.bop == vir::BinaryOp::Shl || e.bop == vir::BinaryOp::Shr)};
+        const bool slice {e.kind == Expr::Kind::SeqTake || e.kind == Expr::Kind::SeqDrop};
+        if ((division || slice || e.kind == Expr::Kind::SeqAt) &&
+            ((e.a != nullptr && one_sided(*e.a)) || (e.b != nullptr && one_sided(*e.b))))
+        {
+            return std::string(slice ? "a `take` or a `drop`" : "a division, a remainder, a shift or an index") +
+                   " between a getter's value and an expression without one that is no constant, in `CERASTES_KEEPS`";
+        }
         return e.args.empty() ? std::string() : "an operation on a getter's value that `CERASTES_KEEPS` does not take";
     }
 
-    // The attribute `a` = `keeps` or `keeps(when, then)` of a loop of form `form` whose invariants have been read into `invariants`.  It builds the clause as VIR and reports: every program with
-    // the clause is refused until Part F builds the lowering.  Exactly one report per call, or one made by the reader of an expression.
-    void read_keeps(an_attribute_ptr a, const std::vector<vir::Clause>& invariants, vir::LoopForm form)
+    // The attribute `a` = `keeps` or `keeps(when, then)` of a loop of form `form` whose invariants have been read into `invariants`, as a VIR clause; nothing after a report.  Whether the loop is a
+    // kept walk (its assignments, calls, stores and jumps) is `vir::kept_walk`'s, asked once the program is read (`settle_keeps_loops`).
+    std::optional<ReadKeeps> read_keeps(an_attribute_ptr a, const std::vector<vir::Clause>& invariants,
+                                        vir::LoopForm form)
     {
         std::vector<const Expr*> instances;
         for (const vir::Clause& c : invariants)
@@ -41862,10 +41986,8 @@ private:
         }
         if (form != vir::LoopForm::While || instances.size() != 1U || !walks_user_predicate(*instances.front()))
         {
-            reject(
-                Diag::unsupported_annotation, a->position,
-                "`CERASTES_KEEPS` on a loop that is no walk over a user's predicate (record 0077 item 1: a `while` or `for` loop whose invariants hold exactly one instance `P(v)` of a nullable predicate that nests itself over one link, `v` a pointer variable without a marker whose address is not taken; a walk of a list or tree owned through members takes no clause: M8)");
-            return;
+            refuse_keeps_no_walk(a->position);
+            return std::nullopt;
         }
         const Expr& instance {*instances.front()};
         std::vector<an_expr_node_ptr> args;
@@ -41879,7 +42001,7 @@ private:
         if (!arguments_of(a).empty() && args.size() != 2U)
         {
             reject(Diag::unsupported_expression, a->position, "this form of \"cerastes::keeps\"");
-            return;
+            return std::nullopt;
         }
         vir::KeepsClause clause;
         clause.loc = loc_of(a->position);
@@ -41912,7 +42034,7 @@ private:
             if (c == nullptr)
             {
                 drop_clause(arg->position, "a `CERASTES_KEEPS` clause"); // reported, or the end of the run fails closed
-                return;
+                return std::nullopt;
             }
             (i == 0U ? clause.when : clause.then) = c;
         }
@@ -41924,11 +42046,133 @@ private:
             {
                 reject(Diag::unsupported_annotation, args.empty() ? a->position : args[i]->position,
                        why + " (record 0077 item 11: M8)");
-                return;
+                return std::nullopt;
             }
         }
-        reject(Diag::unsupported_annotation, a->position,
-               "a walk over a user's predicate with `CERASTES_KEEPS` (not built yet: record 0077, Part F)");
+        return ReadKeeps {std::move(clause), a->position};
+    }
+
+    void attach_keeps(const Stmt* loop, std::optional<ReadKeeps>& keeps)
+    {
+        if (keeps)
+        {
+            b_.with_keeps(loop, std::move(keeps->clause));
+        }
+    }
+    void note_keeps(const Stmt* loop, const std::optional<ReadKeeps>& keeps)
+    {
+        if (keeps)
+        {
+            keeps_loops_.push_back(KeepsLoop {cx_.fn, keeps->at, loop});
+        }
+    }
+
+    void refuse_keeps_no_walk(const a_source_position& at)
+    {
+        reject(
+            Diag::unsupported_annotation, at,
+            "`CERASTES_KEEPS` on a loop that is no walk over a user's predicate (record 0077 item 1: a `while` or `for` loop whose invariants hold exactly one instance `P(v)` of a nullable predicate that nests itself over one link, `v` a pointer variable without a marker whose address is not taken; a walk of a list or tree owned through members takes no clause: M8)");
+    }
+
+    // Record 0077 item 1: the loops with a clause that were built, by function; `vir::kept_walk` asks about the whole body (a `goto` after the loop) and the callees' contracts, which are
+    // complete only once every body is read and the atoms of `static` locals are added, so the last word on each loop is `settle_keeps_loops`, at the end of the program.
+    struct KeepsLoop
+    {
+        const vir::Function* fn {nullptr};
+        a_source_position at {};
+        const Stmt* loop {nullptr};
+    };
+    std::vector<KeepsLoop> keeps_loops_;
+    void settle_keeps_loops()
+    {
+        for (const KeepsLoop& l : keeps_loops_)
+        {
+            vir::KeptReject why {vir::KeptReject::kept};
+            if (vir::kept_walk(*l.fn, *l.loop, &why))
+            {
+                continue;
+            }
+            refuse_keeps(l, why);
+        }
+    }
+
+    // The refusal of the clause on a loop that `vir::kept_walk` does not name, in the words of the user's loop.
+    void refuse_keeps(const KeepsLoop& l, vir::KeptReject why)
+    {
+        std::vector<const Expr*> instances;
+        for (const vir::Clause& c : l.loop->invariants)
+        {
+            instance_conjuncts(*c.expr, instances);
+        }
+        // read_keeps built the clause over exactly one instance of a walkable predicate on a pointer variable
+        std::string cursor {"?"};
+        std::string link {"?"};
+        std::string predicate {"?"};
+        if (instances.size() == 1U && walks_user_predicate(*instances.front()))
+        {
+            const Expr& instance {*instances.front()};
+            const vir::Function& p {*instance.callee};
+            const int member {p.pbody.only_link()->member};
+            const vir::Type& parameter {p.params[0U].type};
+            const vir::StructType* node {parameter.is_ptr() && parameter.pointee != nullptr &&
+                                                 parameter.pointee->is_struct()
+                                             ? parameter.pointee->struct_type
+                                             : nullptr};
+            cursor = instance.a->var->name;
+            predicate = p.c_name;
+            if (node != nullptr && member >= 0 && static_cast<size_t>(member) < node->members.size())
+            {
+                link = node->members[static_cast<size_t>(member)].name;
+            }
+        }
+        std::string what;
+        switch (why)
+        {
+            case vir::KeptReject::assigned_in_condition:
+                what = "on a walk that assigns its walking pointer `" + cursor + "` in the loop's condition";
+                break;
+            case vir::KeptReject::assigned_in_inner_loop:
+                what = "on a walk that assigns its walking pointer `" + cursor + "` in a loop inside it";
+                break;
+            case vir::KeptReject::assignment:
+                what = "on a walk whose walking pointer `" + cursor + "` is assigned other than by `" + cursor + " = " +
+                       cursor + "->" + link + "`, directly or through a local of the body initialized with `" + cursor +
+                       "->" + link + "`";
+                break;
+            case vir::KeptReject::no_assignment:
+                what = "on a walk that never moves its walking pointer `" + cursor + "`";
+                break;
+            case vir::KeptReject::call:
+                what =
+                    "on a walk that calls a function which may free memory, or whose contract holds an instance of a predicate or hands over a node";
+                break;
+            case vir::KeptReject::node_store:
+                what = "on a walk that writes a link, or stores a pointer to a node into memory";
+                break;
+            case vir::KeptReject::written_fold:
+                what = "on a walk with a `fold` or an `unfold` other than `CERASTES_UNFOLD` of `" + predicate +
+                       "` over `" + cursor + "` or over a local of the loop's body, and `CERASTES_FOLD(" + predicate +
+                       "(" + cursor + "))`";
+                break;
+            case vir::KeptReject::jump:
+                what = "on a loop with a `goto` or a label, or in a function with a `goto`";
+                break;
+            case vir::KeptReject::inner_loop:
+                what =
+                    "on a walk that holds a loop with an instance, a `fold` or an `unfold` that is no walk of this kind itself";
+                break;
+            case vir::KeptReject::kept:
+            case vir::KeptReject::form:
+            case vir::KeptReject::no_instance:
+            case vir::KeptReject::instances:
+            case vir::KeptReject::cursor:
+            case vir::KeptReject::predicate:
+            case vir::KeptReject::mutual:
+            case vir::KeptReject::keeps_clause:
+                refuse_keeps_no_walk(l.at);
+                return;
+        }
+        reject(Diag::unsupported_annotation, l.at, "`CERASTES_KEEPS` " + what + " (record 0077 item 1: M8)");
     }
 
     // The variables a statement declares anywhere inside it (a `Decl` of a body, a step, a nested block or loop).
@@ -42164,13 +42408,23 @@ private:
             // the `requires` atoms the function got since its loop was read (`add_static_local_atoms`: a function with a `static` local, or that calls one, holds the local's atom)
             // (a block site over a pointer parameter whose closure holds nothing but list instances stays in the frame: record 0071 item 11)
             const bool atom {!requires_atoms_stay_in_frame(*l.fn)};
+            const bool entry_global {l.fn == prog_.entry() && !prog_.globals().empty()};
+            if (atom || entry_global || owner)
+            {
+                // record 0077 item 1: one error a fault.  A loop refused here is not judged for its clause too (a callee's `static` node pointer also makes its call one a kept walk may not hold)
+                std::erase_if(keeps_loops_,
+                              [&l](const KeepsLoop& k)
+                              {
+                                  return k.loop == l.loop;
+                              });
+            }
             if (atom)
             {
                 reject_at(
                     Diag::unsupported_statement, l.at,
                     "a loop whose invariant holds an instance of a predicate, or that holds a `fold` or an `unfold`, in a function whose `requires` holds a permission or block atom, written or implied by a `static` local of the function or of a function it calls (the loop would carry a place beside the instance) (record 0070 item 11: M8)");
             }
-            if (l.fn == prog_.entry() && !prog_.globals().empty())
+            if (entry_global)
             {
                 reject_at(
                     Diag::unsupported_statement, l.at,
@@ -47852,7 +48106,8 @@ private:
                 }
                 std::vector<vir::Clause> inv;
                 std::vector<vir::Clause> measure;
-                const bool inv_ok {encode_loop_clauses(s, inv, measure)};
+                std::optional<ReadKeeps> keeps;
+                const bool inv_ok {encode_loop_clauses(s, inv, measure, keeps)};
                 const std::set<const vir::Var*> held {loop_held_nodes()};
                 check_condition(s->expr);
                 cx_.in_loop_cond = true;
@@ -47869,8 +48124,10 @@ private:
                     const Stmt* loop {b_.with_keyword_loc(b_.loop(c, std::move(inv), std::move(measure), body, nullptr,
                                                                   vir::LoopForm::While, id, loc_of(s->position)),
                                                           keyword_loc_of(s))};
+                    attach_keeps(loop, keeps);
                     if (!loop_dereferences_list_node(s, loop, c, nullptr, s->position) && predicate_loop_ok(s, loop))
                     {
+                        note_keeps(loop, keeps);
                         out.push_back(loop);
                     }
                 }
@@ -47888,7 +48145,9 @@ private:
                 const bool once {is_zero_constant(s->expr) && !names_object(s->expr)};
                 std::vector<vir::Clause> inv;
                 std::vector<vir::Clause> measure;
-                const bool inv_ok {encode_loop_clauses(s, inv, measure, !once, /*atoms_ok=*/!once,
+                // the clause is refused on a `do ... while` by `read_keeps`, so `keeps` stays empty here
+                std::optional<ReadKeeps> keeps;
+                const bool inv_ok {encode_loop_clauses(s, inv, measure, keeps, !once, /*atoms_ok=*/!once,
                                                        once ? vir::LoopForm::DoOnce : vir::LoopForm::DoWhile)};
                 const std::set<const vir::Var*> held {loop_held_nodes()};
                 check_condition(s->expr);
@@ -47944,7 +48203,8 @@ private:
                 }
                 std::vector<vir::Clause> inv;
                 std::vector<vir::Clause> measure;
-                const bool inv_ok {encode_loop_clauses(s, inv, measure)};
+                std::optional<ReadKeeps> keeps;
+                const bool inv_ok {encode_loop_clauses(s, inv, measure, keeps)};
                 const std::set<const vir::Var*> held {loop_held_nodes()};
                 if (s->expr != nullptr)
                 {
@@ -47985,8 +48245,10 @@ private:
                                 step_stmt, vir::LoopForm::While, id, loc_of(s->position)),
                         keyword_loc_of(s))};
                     const a_source_position step_pos {fl->increment != nullptr ? fl->increment->position : s->position};
+                    attach_keeps(loop, keeps);
                     if (!loop_dereferences_list_node(s, loop, c, step_stmt, step_pos) && predicate_loop_ok(s, loop))
                     {
+                        note_keeps(loop, keeps);
                         whole.push_back(loop);
                     }
                 }
@@ -48270,6 +48532,15 @@ private:
         f->definition_runs = definition_runs(r);
         settle_predicate_loops_of(f); // record 0070 item 11, R1
         settle_kept_loops(f);         // record 0077 item 10
+        // record 0077 item 1: a loop with a clause of a body that had a report is not judged (the run is refused already)
+        if (reported_count() != reported_before)
+        {
+            std::erase_if(keeps_loops_,
+                          [f](const KeepsLoop& l)
+                          {
+                              return l.fn == f;
+                          });
+        }
         // Only a complete function body can be judged: after a rejection a label or a declaration may be missing.
         if (reported_count() == reported_before)
         {
@@ -52085,6 +52356,7 @@ void Encoder::run(const IlEntities& ents)
     require_measures_in_cycles();
     check_pure_cycles(); // record 0062 item 10
     settle_predicate_loops();
+    settle_keeps_loops(); // record 0077 item 1: after the atoms of `static` locals, which a callee's contract holds
     check_block_static_assertions(ents);
     check_dropped_clauses();
     // record 0074 item 18: every spec-only variable and marked statement that stands where this reader reads it is one it read or refused

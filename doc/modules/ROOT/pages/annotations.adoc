@@ -1153,9 +1153,69 @@ a local whose address is taken, or a structure or array local, and, in `main`, w
 global variable. A list held by reference is the exception: the local `head` of `push(&head, i)`, and `cerastes_owns(*n)` beside
 the list `nodes(*n)`, may stand in such a loop and in its function
 (xref:memory.adoc#list-by-reference[A list taken by reference]). What an iteration drops is a `leak` at the end of the iteration ("an iteration of this
-loop may end while it still holds a `nodes` ..."). A loop that does none of this is verified as before,
+loop may end while it still holds a `nodes` ..."). A loop that leaves the nodes
+where they are needs one more clause (<<keeps>>). A loop that does none of this is verified as before,
 even in a function that folds: an instance held outside it stays outside it, so a call in its body that
 needs the instance is `permission`.
+
+[#keeps]
+=== A loop that keeps its list: keeps
+
+A loop as above gives up each node that it passes: it frees the node or hands it on. A loop that leaves
+the nodes where they are (a count, a search, a walk to the last node) says so with one more clause beside
+its invariants, `CERASTES_KEEPS(when, then)`, and holds the whole list again afterwards:
+
+[source,c]
+----
+include::example$annotations/keeps_count.c[tag=loop]
+----
+
+While the loop runs, the function holds the part that is still ahead, `nodes(n)`, and, for the nodes
+behind it, a promise: _given back `nodes(n)`, if `when` is true of it, the function holds the whole list
+again, and `then` is true_. The two conditions speak of the part that is given back with a getter over the
+walking pointer, `nodes_count(n)`, and `then` speaks of the whole list with `cerastes_whole(nodes_count(n))`,
+the value of the same getter over the list that the loop began with.
+
+* `then` is what the function knows of the whole list after the loop. Here it is that the whole is as
+  long as the `i` nodes passed and the ones ahead.
+* `when` is what the part ahead must satisfy so that every node behind it can be closed again. The body of
+  `nodes` bounds the rest of the list, `nodes_count(n->next) < INT_MAX`, so the part ahead may not be so long
+  that a node behind it breaks this bound. A predicate that bounds nothing needs `true`.
+* `CERASTES_KEEPS()` is `CERASTES_KEEPS(true, true)`: the list is kept, and nothing is said of its values.
+
+cerastes checks `then` where the loop begins, when the whole list is the part ahead
+(xref:error-messages.adoc#_invariant_entry[`invariant-entry`]), and both conditions at the end of every
+iteration (xref:error-messages.adoc#_invariant_preserved[`invariant-preserved`], and
+xref:error-messages.adoc#_fold[`fold`] where `when` does not give what the predicate's body asks of a node that is passed).
+Where the list is given back after the loop, `when` must be true of the part the walk stopped at, with what the function did to it since: a list appended there may make it too long
+(`fold`: "cannot be given back here").
+
+The loop itself is written as any walk: `unfold` the instance, use the node, move the walking pointer on. *Write
+no `fold` for the node that is passed*: cerastes closes it. Each iteration passes at most one node, and its
+link must still point to the next one (`leak`, at the closing brace of the loop's body).
+
+*After the loop* the list is given back right behind the last statement of the block that uses the walking pointer, and the
+function must hold `nodes(n)` there: a loop that leaves by `break` with the node unfolded folds it first, or
+does so after the loop, `CERASTES_FOLD(nodes(n))`. If it does not hold it there, the list is not put together again: `permission` (and often `postcondition`)
+at a `return` that promises the list, or `leak`, at the end of the function, or at the closing brace of the loop's body where the function gave away what was ahead. Until then the list is _lent_: the function cannot hand it over or look at its
+values. Write what the walk found into a local (`bool found = n != NULL;`) before the list is used.
+
+A clause may use getters of the walked predicate over the walking pointer whose `requires` is exactly the
+instance, and expressions of integer, `bool` or sequence type over locals, parameters and constants that read no memory (not `cerastes_old`
+or `cerastes_old_value`: state such a fact in the invariant). Between a getter's value and an expression that is neither one nor a constant, a division, a remainder, a shift, and `cerastes_seq_at`, `cerastes_seq_take` and `cerastes_seq_drop` are not
+supported yet. An overflow of a sum with a getter's value, `i + nodes_count(n)`, is reported as
+`invariant-entry` or `invariant-preserved` at the clause, with the condition that holds it. The
+loop is a `while` or a `for` whose invariants hold one instance, of a predicate that holds for null and nests
+itself over one link; the walking pointer moves only by its link, `n = n->next` or through a local that was initialized
+with it; and the loop frees nothing, writes no link, calls no function whose contract holds a node, and the function has
+no `goto`. On any other loop the clause is rejected (`cerastes-unsupported_annotation`). The loop's condition cannot
+read the node, `while (n != NULL && n->value != key)`: the node is still folded there (`permission`), so write that test in the body and leave by `break`. A walk inside a walk of the
+same list may be reported as `leak`, though it is right, when the two clauses have the same form (`CERASTES_KEEPS()` on both, say). The form that verifies: unfold the current node, start
+the inner walk at the next one (`struct node *m = n->next;`), and let both clauses carry the length, as in the example above. A walk over a list
+or a tree owned through members takes no clause at all: cerastes keeps it by itself
+(xref:memory.adoc#kept-walks[A loop that walks a list and keeps it]).
+
+For another compiler `CERASTES_KEEPS(...)` expands to nothing.
 
 [#lists-fold-unfold]
 === fold, unfold and decreases over a list

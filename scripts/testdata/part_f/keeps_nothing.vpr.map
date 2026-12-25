@@ -1,0 +1,68 @@
+82	not.wellformed	internal	keeps_nothing.c	12	33	internal check: well-formedness of the contract of `node_values`
+83	postcondition.violated	postcondition	keeps_nothing.c	16	3	the sequence `node_values` returns may hold a value outside the range of `int`
+83	not.wellformed	internal	keeps_nothing.c	12	33	internal check: well-formedness of the contract of `node_values`
+84	termination.failed	termination	keeps_nothing.c	16	3	the measure of `node_values` may not decrease at a recursive call, or may not be bounded below by zero
+87	termination.failed	termination	keeps_nothing.c	16	140	the measure of `node_values` may not decrease at this call, or may not be bounded below by zero	keeps_nothing.c:14:this is the measure
+92	not.wellformed	internal	keeps_nothing.c	24	6	internal check: well-formedness of the contract of `nodes_has_zero`
+93	not.wellformed	internal	keeps_nothing.c	25	5	internal check: well-formedness of the contract of `nodes_has_zero`
+94	not.wellformed	internal	keeps_nothing.c	26	5	internal check: well-formedness of the contract of `nodes_has_zero`
+94	postcondition.violated	internal	keeps_nothing.c	26	5	internal check: Silicon's own check of the postcondition of `nodes_has_zero`
+110	assert.failed	lifetime	keeps_nothing.c	28	20	uses `head` after the object it points to may have ended
+113	assert.failed	permission	keeps_nothing.c	30	27	this loop's invariant needs `nodes(n)`, which the function does not hold when the loop begins
+114	assert.failed	permission	keeps_nothing.c	30	27	this loop's invariant needs `nodes(n)`, but this function does not hold the whole liveness cell of its allocation when the loop begins
+115	assert.failed	permission	keeps_nothing.c	31	50	this loop invariant calls `node_values(n)` without holding `nodes(n)`
+118	package.failed	invariant-entry	keeps_nothing.c	32	3	the fact of this loop's `CERASTES_KEEPS` may not hold when the loop begins
+120	invariant.not.established	internal	keeps_nothing.c	33	3	internal check: the loop keeps `n` well-formed
+120	invariant.not.preserved	internal	keeps_nothing.c	33	3	internal check: the loop keeps `n` well-formed
+121	invariant.not.established	internal	keeps_nothing.c	30	27	internal check: the unit of `nodes(n)` in this loop invariant
+121	invariant.not.preserved	internal	keeps_nothing.c	30	27	internal check: the unit of `nodes(n)` in this loop invariant
+122	invariant.not.established	internal	keeps_nothing.c	30	27	internal check: the kept part of this loop's walk
+122	invariant.not.preserved	internal	keeps_nothing.c	30	27	internal check: the kept part of this loop's walk
+123	termination.failed	termination	keeps_nothing.c	31	3	the measure of this loop may not decrease, or may not be bounded below by zero
+126	assert.failed	lifetime	keeps_nothing.c	33	10	uses `n` after the object it points to may have ended
+130	assert.failed	permission	keeps_nothing.c	34	30	unfolds `nodes(n)`, which this function does not hold
+131	unfold.failed	internal	keeps_nothing.c	34	30	internal check: Viper's own unfold of `nodes(n)`
+132	assert.failed	null-dereference	keeps_nothing.c	35	10	dereferences `n`, which may be null
+133	assert.failed	permission	keeps_nothing.c	35	10	reads `n->value` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+134	assert.failed	uninitialized	keeps_nothing.c	35	10	`n->value` may be read here before it is given a value
+138	assert.failed	null-dereference	keeps_nothing.c	38	10	dereferences `n`, which may be null
+139	assert.failed	permission	keeps_nothing.c	38	10	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+140	assert.failed	uninitialized	keeps_nothing.c	38	10	`n->next` may be read here before it is given a value
+142	assert.failed	lifetime	keeps_nothing.c	38	10	uses `n->next` after the object it points to may have ended
+144	assert.failed	permission	keeps_nothing.c	39	3	this loop's invariant needs `nodes(n)`, which the function does not hold when an iteration ends	keeps_nothing.c:30:this is the loop invariant
+145	assert.failed	permission	keeps_nothing.c	39	3	this loop's invariant needs `nodes(n)`, but this function does not hold the whole liveness cell of its allocation when an iteration ends	keeps_nothing.c:30:this is the loop invariant
+146	assert.failed	permission	keeps_nothing.c	31	50	this loop invariant calls `node_values(n)` without holding `nodes(n)`
+148	assert.failed	leak	keeps_nothing.c	39	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: a kept walk passes one node an iteration, and that node must still point to the next	keeps_nothing.c:30:this is the loop invariant
+149	package.failed	invariant-preserved	keeps_nothing.c	32	3	the fact of this loop's `CERASTES_KEEPS` may not hold when an iteration ends
+150	unfold.failed	internal	keeps_nothing.c	39	3	internal check: Viper's own unfold of the list the walk has left
+151	fold.failed[assertion.false]	fold	keeps_nothing.c	32	3	an iteration may leave a node behind for which the body of `nodes` may not hold: the condition of `CERASTES_KEEPS` must imply it
+151	fold.failed[insufficient.permission]	leak	keeps_nothing.c	39	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed	keeps_nothing.c:30:this is the loop invariant
+152	fold.failed	internal	keeps_nothing.c	39	3	internal check: Viper's own fold of the list from the node the walk passed
+153	apply.failed	invariant-preserved	keeps_nothing.c	32	3	the condition of this loop's `CERASTES_KEEPS` may not hold for the list one node back
+156	assert.failed	leak	keeps_nothing.c	39	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+157	assert.failed	leak	keeps_nothing.c	39	3	an iteration of this loop may end while it still holds a second `nodes` over the pointer that the loop's invariant carries once (an instance of a null pointer too: unfold it)
+158	assert.failed	leak	keeps_nothing.c	39	3	an iteration of this loop may end while it still holds a `nodes` that the loop does not carry to the next iteration (an instance of a null pointer too: unfold it)
+159	assert.failed	leak	keeps_nothing.c	39	3	an iteration of this loop may end while it still holds the part of a list a walk has passed, which the loop does not carry to the next iteration
+160	assert.failed	leak	keeps_nothing.c	39	3	an iteration of this loop may end while it still holds the part of a list a walk has passed, which the loop does not carry to the next iteration
+165	assert.failed	permission	keeps_nothing.c	39	3	cannot put the list back together after the loop at line 33: this function does not hold the whole liveness cell of the allocation the walk stopped at
+166	fold.failed	internal	keeps_nothing.c	39	3	internal check: Viper's own fold of the list the walk has left
+167	apply.failed	internal	keeps_nothing.c	39	3	internal check: Viper's own apply of the kept part
+168	unfold.failed	internal	keeps_nothing.c	39	3	internal check: Viper's own unfold of the whole list
+171	assert.failed	permission	keeps_nothing.c	40	3	promises `nodes(head)` on return, but this function does not hold it	keeps_nothing.c:26:this is the postcondition
+172	assert.failed	permission	keeps_nothing.c	40	3	promises `nodes(head)` on return, but this function does not hold the whole liveness cell of its allocation	keeps_nothing.c:26:this is the postcondition
+174	assert.failed	missing-return	keeps_nothing.c	41	1	control may reach the end of `nodes_has_zero` without returning a value
+176	assert.failed	leak	keeps_nothing.c	41	1	`nodes_has_zero` may return while it still owns an allocation that its `ensures` does not hand back
+177	assert.failed	leak	keeps_nothing.c	41	1	`nodes_has_zero` may return while it still holds a second `nodes` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)
+178	assert.failed	leak	keeps_nothing.c	41	1	`nodes_has_zero` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+179	assert.failed	leak	keeps_nothing.c	39	3	`nodes_has_zero` may return while it still owns the list `n` that this loop walks, which it has not put back
+180	assert.failed	leak	keeps_nothing.c	41	1	`nodes_has_zero` may return while it still holds the part of a list a walk has passed, which it has not put back
+181	assert.failed	leak	keeps_nothing.c	41	1	`nodes_has_zero` may return while it still holds the part of a list a walk has passed, which it has not put back
+191	not.wellformed	internal	keeps_nothing.c	12	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+192	not.wellformed	internal	keeps_nothing.c	12	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+193	not.wellformed	internal	keeps_nothing.c	12	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+194	not.wellformed	internal	keeps_nothing.c	12	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+195	not.wellformed	internal	keeps_nothing.c	12	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+196	not.wellformed	internal	keeps_nothing.c	12	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+199	assert.failed	null-dereference	keeps_nothing.c	16	119	reads `n->value` under `nodes(n)`, which holds no object when `n` is null
+200	assert.failed	null-dereference	keeps_nothing.c	16	140	reads `n->next` under `nodes(n)`, which holds no object when `n` is null
+205	not.wellformed	internal	keeps_nothing.c	24	6	internal check: well-formedness of the contract of `nodes_has_zero (well-formedness)`

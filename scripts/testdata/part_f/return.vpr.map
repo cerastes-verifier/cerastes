@@ -1,0 +1,241 @@
+41	not.wellformed	internal	return.c	12	19	internal check: well-formedness of the contract of `nodes_count`
+49	not.wellformed	internal	return.c	12	19	internal check: well-formedness of the contract of `nodes_count`
+50	postcondition.violated	postcondition	return.c	17	3	`nodes_count` may return a value that its postcondition does not allow	return.c:14:this is the postcondition
+50	not.wellformed	internal	return.c	12	19	internal check: well-formedness of the contract of `nodes_count`
+51	termination.failed	termination	return.c	17	3	the measure of `nodes_count` may not decrease at a recursive call, or may not be bounded below by zero
+54	termination.failed	termination	return.c	17	70	the measure of `nodes_count` may not decrease at this call, or may not be bounded below by zero	return.c:15:this is the measure
+59	not.wellformed	internal	return.c	25	6	internal check: well-formedness of the contract of `nodes_has`
+60	not.wellformed	internal	return.c	25	6	internal check: well-formedness of the contract of `nodes_has`
+61	not.wellformed	internal	return.c	26	5	internal check: well-formedness of the contract of `nodes_has`
+62	not.wellformed	internal	return.c	27	5	internal check: well-formedness of the contract of `nodes_has`
+62	postcondition.violated	internal	return.c	27	5	internal check: Silicon's own check of the postcondition of `nodes_has`
+88	assert.failed	lifetime	return.c	29	20	uses `head` after the object it points to may have ended
+91	assert.failed	permission	return.c	31	27	this loop's invariant needs `nodes(n)`, which the function does not hold when the loop begins
+92	assert.failed	permission	return.c	31	27	this loop's invariant needs `nodes(n)`, but this function does not hold the whole liveness cell of its allocation when the loop begins
+93	assert.failed	permission	return.c	31	70	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+94	assert.failed	permission	return.c	31	92	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+95	assert.failed	permission	return.c	32	33	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+98	assert.failed	overflow	return.c	33	44	signed `int` subtraction may overflow
+101	package.failed	invariant-entry	return.c	33	3	the fact of this loop's `CERASTES_KEEPS` may not hold when the loop begins
+103	invariant.not.established	internal	return.c	34	3	internal check: automatic range invariant of `i`
+103	invariant.not.preserved	internal	return.c	34	3	internal check: automatic range invariant of `i`
+104	invariant.not.established	internal	return.c	34	3	internal check: the loop keeps `n` well-formed
+104	invariant.not.preserved	internal	return.c	34	3	internal check: the loop keeps `n` well-formed
+105	invariant.not.established	internal	return.c	31	27	internal check: the unit of `nodes(n)` in this loop invariant
+105	invariant.not.preserved	internal	return.c	31	27	internal check: the unit of `nodes(n)` in this loop invariant
+106	invariant.not.established	overflow	return.c	31	57	signed `int` subtraction may overflow
+106	invariant.not.preserved	overflow	return.c	31	57	signed `int` subtraction may overflow
+107	invariant.not.established	overflow	return.c	31	79	signed `int` addition may overflow
+107	invariant.not.preserved	overflow	return.c	31	79	signed `int` addition may overflow
+108	invariant.not.established	invariant-entry	return.c	31	3	this loop invariant may not hold on entry
+108	invariant.not.preserved	invariant-preserved	return.c	31	3	this loop invariant may not be preserved by an iteration
+109	invariant.not.established	internal	return.c	31	27	internal check: the kept part of this loop's walk
+109	invariant.not.preserved	internal	return.c	31	27	internal check: the kept part of this loop's walk
+110	invariant.not.established	overflow	return.c	33	44	signed `int` subtraction may overflow
+110	invariant.not.preserved	overflow	return.c	33	44	signed `int` subtraction may overflow
+111	invariant.not.established	internal	return.c	33	3	internal check: a ghost of this loop's `CERASTES_KEEPS`
+111	invariant.not.preserved	internal	return.c	33	3	internal check: a ghost of this loop's `CERASTES_KEEPS`
+112	invariant.not.established	internal	return.c	33	3	internal check: a ghost of this loop's `CERASTES_KEEPS`
+112	invariant.not.preserved	internal	return.c	33	3	internal check: a ghost of this loop's `CERASTES_KEEPS`
+113	termination.failed	termination	return.c	32	3	the measure of this loop may not decrease, or may not be bounded below by zero
+116	assert.failed	lifetime	return.c	34	10	uses `n` after the object it points to may have ended
+120	assert.failed	permission	return.c	35	30	unfolds `nodes(n)`, which this function does not hold
+121	unfold.failed	internal	return.c	35	30	internal check: Viper's own unfold of `nodes(n)`
+122	assert.failed	null-dereference	return.c	36	10	dereferences `n`, which may be null
+123	assert.failed	permission	return.c	36	10	reads `n->value` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+124	assert.failed	uninitialized	return.c	36	10	`n->value` may be read here before it is given a value
+126	assert.failed	internal	return.c	37	30	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+127	assert.failed	permission	return.c	37	30	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+128	assert.failed	permission	return.c	37	30	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+129	assert.failed	internal	return.c	37	30	the liveness cell of a block is at slot -2
+130	assert.failed	internal	return.c	37	30	the lengths of a block
+131	assert.failed	permission	return.c	37	30	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+132	assert.failed	uninitialized	return.c	37	30	folds `nodes(n)`, which needs `n->next` to have a value; it may not have one here
+133	assert.failed	internal	return.c	37	30	the range of the value under its flag
+134	assert.failed	permission	return.c	37	30	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+135	assert.failed	uninitialized	return.c	37	30	folds `nodes(n)`, which needs `n->value` to have a value; it may not have one here
+136	assert.failed	internal	return.c	37	30	the range of the value under its flag
+137	assert.failed	permission	return.c	37	30	folds `nodes(n)` without holding `nodes(n->next)`
+138	assert.failed	permission	return.c	37	30	folds `nodes(n)`, which needs `nodes(n->next)`, but this function does not hold the whole liveness cell of its allocation
+139	assert.failed	fold	return.c	37	30	folds `nodes(n)` while `nodes_count(n->next) < 2147483647` may not hold	return.c:22:this is a value clause of `nodes`
+140	fold.failed	internal	return.c	37	30	internal check: Viper's own fold of `nodes(n)`
+142	assert.failed	overflow	return.c	38	7	signed `int` subtraction may overflow	return.c:33:in the `CERASTES_KEEPS` of this loop
+146	assert.failed	leak	return.c	38	7	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: a kept walk passes one node an iteration, and that node must still point to the next	return.c:31:this is the loop invariant
+147	package.failed	invariant-preserved	return.c	38	7	the fact of this loop's `CERASTES_KEEPS` may not hold when an iteration ends	return.c:33:this is the loop's `CERASTES_KEEPS`
+148	unfold.failed	internal	return.c	38	7	internal check: Viper's own unfold of the list the walk has left
+149	fold.failed[assertion.false]	fold	return.c	38	7	an iteration may leave a node behind for which `nodes_count(n->next) < 2147483647` may not hold: the condition of `CERASTES_KEEPS` must imply it	return.c:33:this is the loop's `CERASTES_KEEPS`
+149	fold.failed[insufficient.permission]	leak	return.c	38	7	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed	return.c:31:this is the loop invariant
+150	fold.failed	internal	return.c	38	7	internal check: Viper's own fold of the list from the node the walk passed
+151	apply.failed	invariant-preserved	return.c	38	7	the condition of this loop's `CERASTES_KEEPS` may not hold for the list one node back	return.c:33:this is the loop's `CERASTES_KEEPS`
+155	package.failed	invariant-preserved	return.c	38	7	the fact of this loop's `CERASTES_KEEPS` may not hold when an iteration ends	return.c:33:this is the loop's `CERASTES_KEEPS`
+156	apply.failed	invariant-preserved	return.c	38	7	the condition of this loop's `CERASTES_KEEPS` may not hold for the list one node back	return.c:33:this is the loop's `CERASTES_KEEPS`
+165	assert.failed	null-dereference	return.c	40	10	dereferences `n`, which may be null
+166	assert.failed	permission	return.c	40	10	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+167	assert.failed	uninitialized	return.c	40	10	`n->next` may be read here before it is given a value
+169	assert.failed	lifetime	return.c	40	10	uses `n->next` after the object it points to may have ended
+171	assert.failed	overflow	return.c	41	6	signed `int` addition may overflow
+173	assert.failed	permission	return.c	42	3	this loop's invariant needs `nodes(n)`, which the function does not hold when an iteration ends	return.c:31:this is the loop invariant
+174	assert.failed	permission	return.c	42	3	this loop's invariant needs `nodes(n)`, but this function does not hold the whole liveness cell of its allocation when an iteration ends	return.c:31:this is the loop invariant
+175	assert.failed	permission	return.c	31	70	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+176	assert.failed	permission	return.c	31	92	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+177	assert.failed	permission	return.c	32	33	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+178	assert.failed	overflow	return.c	33	44	signed `int` subtraction may overflow
+182	assert.failed	leak	return.c	42	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: a kept walk passes one node an iteration, and that node must still point to the next	return.c:31:this is the loop invariant
+183	package.failed	invariant-preserved	return.c	33	3	the fact of this loop's `CERASTES_KEEPS` may not hold when an iteration ends
+184	unfold.failed	internal	return.c	42	3	internal check: Viper's own unfold of the list the walk has left
+185	fold.failed[assertion.false]	fold	return.c	33	3	an iteration may leave a node behind for which `nodes_count(n->next) < 2147483647` may not hold: the condition of `CERASTES_KEEPS` must imply it
+185	fold.failed[insufficient.permission]	leak	return.c	42	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed	return.c:31:this is the loop invariant
+186	fold.failed	internal	return.c	42	3	internal check: Viper's own fold of the list from the node the walk passed
+187	apply.failed	invariant-preserved	return.c	33	3	the condition of this loop's `CERASTES_KEEPS` may not hold for the list one node back
+191	package.failed	invariant-preserved	return.c	33	3	the fact of this loop's `CERASTES_KEEPS` may not hold when an iteration ends
+192	apply.failed	invariant-preserved	return.c	33	3	the condition of this loop's `CERASTES_KEEPS` may not hold for the list one node back
+198	assert.failed	leak	return.c	42	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+199	assert.failed	leak	return.c	42	3	an iteration of this loop may end while it still holds a second `nodes` over the pointer that the loop's invariant carries once (an instance of a null pointer too: unfold it)
+200	assert.failed	leak	return.c	42	3	an iteration of this loop may end while it still holds a `nodes` that the loop does not carry to the next iteration (an instance of a null pointer too: unfold it)
+201	assert.failed	leak	return.c	42	3	an iteration of this loop may end while it still holds the part of a list a walk has passed, which the loop does not carry to the next iteration
+202	assert.failed	leak	return.c	42	3	an iteration of this loop may end while it still holds the part of a list a walk has passed, which the loop does not carry to the next iteration
+207	assert.failed	permission	return.c	42	3	cannot put the list back together after the loop at line 34: this function does not hold the whole liveness cell of the allocation the walk stopped at
+208	assert.failed	fold	return.c	42	3	the list this loop keeps (line 34) cannot be given back here: the first condition of its `CERASTES_KEEPS` may not hold	return.c:33:this is the loop's `CERASTES_KEEPS`
+209	fold.failed	internal	return.c	42	3	internal check: Viper's own fold of the list the walk has left
+210	apply.failed	internal	return.c	42	3	internal check: Viper's own apply of the kept part
+211	unfold.failed	internal	return.c	42	3	internal check: Viper's own unfold of the whole list
+214	assert.failed	permission	return.c	44	3	promises `nodes(head)` on return, but this function does not hold it	return.c:27:this is the postcondition
+215	assert.failed	permission	return.c	44	3	promises `nodes(head)` on return, but this function does not hold the whole liveness cell of its allocation	return.c:27:this is the postcondition
+216	assert.failed	permission	return.c	44	3	the `ensures` of `nodes_has` calls `nodes_count(head)` without holding `nodes(head)`	return.c:27:this is the postcondition
+217	assert.failed	postcondition	return.c	44	3	the postcondition of `nodes_has` may not hold	return.c:27:this is the postcondition
+219	assert.failed	missing-return	return.c	45	1	control may reach the end of `nodes_has` without returning a value
+223	assert.failed	permission	return.c	38	7	cannot put the list back together after the loop at line 34: this function does not hold the whole liveness cell of the allocation the walk stopped at
+224	assert.failed	fold	return.c	38	7	the list this loop keeps (line 34) cannot be given back here: the first condition of its `CERASTES_KEEPS` may not hold	return.c:33:this is the loop's `CERASTES_KEEPS`
+225	fold.failed	internal	return.c	38	7	internal check: Viper's own fold of the list the walk has left
+226	apply.failed	internal	return.c	38	7	internal check: Viper's own apply of the kept part
+227	unfold.failed	internal	return.c	38	7	internal check: Viper's own unfold of the whole list
+229	assert.failed	permission	return.c	38	7	promises `nodes(head)` on return, but this function does not hold it	return.c:27:this is the postcondition
+230	assert.failed	permission	return.c	38	7	promises `nodes(head)` on return, but this function does not hold the whole liveness cell of its allocation	return.c:27:this is the postcondition
+231	assert.failed	permission	return.c	38	7	the `ensures` of `nodes_has` calls `nodes_count(head)` without holding `nodes(head)`	return.c:27:this is the postcondition
+232	assert.failed	postcondition	return.c	38	7	the postcondition of `nodes_has` may not hold	return.c:27:this is the postcondition
+235	assert.failed	leak	return.c	45	1	`nodes_has` may return while it still owns an allocation that its `ensures` does not hand back
+236	assert.failed	leak	return.c	45	1	`nodes_has` may return while it still holds a second `nodes` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)
+237	assert.failed	leak	return.c	45	1	`nodes_has` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+238	assert.failed	leak	return.c	42	3	`nodes_has` may return while it still owns the list `n` that this loop walks, which it has not put back
+239	assert.failed	leak	return.c	45	1	`nodes_has` may return while it still holds the part of a list a walk has passed, which it has not put back
+240	assert.failed	leak	return.c	45	1	`nodes_has` may return while it still holds the part of a list a walk has passed, which it has not put back
+245	not.wellformed	internal	return.c	47	6	internal check: well-formedness of the contract of `nodes_has_early`
+246	not.wellformed	internal	return.c	47	6	internal check: well-formedness of the contract of `nodes_has_early`
+247	not.wellformed	internal	return.c	48	5	internal check: well-formedness of the contract of `nodes_has_early`
+248	not.wellformed	internal	return.c	49	5	internal check: well-formedness of the contract of `nodes_has_early`
+248	postcondition.violated	internal	return.c	49	5	internal check: Silicon's own check of the postcondition of `nodes_has_early`
+275	assert.failed	lifetime	return.c	51	20	uses `head` after the object it points to may have ended
+278	assert.failed	permission	return.c	53	27	this loop's invariant needs `nodes(n)`, which the function does not hold when the loop begins
+279	assert.failed	permission	return.c	53	27	this loop's invariant needs `nodes(n)`, but this function does not hold the whole liveness cell of its allocation when the loop begins
+280	assert.failed	permission	return.c	53	70	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+281	assert.failed	permission	return.c	53	92	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+282	assert.failed	permission	return.c	54	33	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+285	assert.failed	overflow	return.c	55	44	signed `int` subtraction may overflow
+288	package.failed	invariant-entry	return.c	55	3	the fact of this loop's `CERASTES_KEEPS` may not hold when the loop begins
+290	invariant.not.established	internal	return.c	56	3	internal check: automatic range invariant of `i`
+290	invariant.not.preserved	internal	return.c	56	3	internal check: automatic range invariant of `i`
+291	invariant.not.established	internal	return.c	56	3	internal check: the loop keeps `n` well-formed
+291	invariant.not.preserved	internal	return.c	56	3	internal check: the loop keeps `n` well-formed
+292	invariant.not.established	internal	return.c	53	27	internal check: the unit of `nodes(n)` in this loop invariant
+292	invariant.not.preserved	internal	return.c	53	27	internal check: the unit of `nodes(n)` in this loop invariant
+293	invariant.not.established	overflow	return.c	53	57	signed `int` subtraction may overflow
+293	invariant.not.preserved	overflow	return.c	53	57	signed `int` subtraction may overflow
+294	invariant.not.established	overflow	return.c	53	79	signed `int` addition may overflow
+294	invariant.not.preserved	overflow	return.c	53	79	signed `int` addition may overflow
+295	invariant.not.established	invariant-entry	return.c	53	3	this loop invariant may not hold on entry
+295	invariant.not.preserved	invariant-preserved	return.c	53	3	this loop invariant may not be preserved by an iteration
+296	invariant.not.established	internal	return.c	53	27	internal check: the kept part of this loop's walk
+296	invariant.not.preserved	internal	return.c	53	27	internal check: the kept part of this loop's walk
+297	invariant.not.established	overflow	return.c	55	44	signed `int` subtraction may overflow
+297	invariant.not.preserved	overflow	return.c	55	44	signed `int` subtraction may overflow
+298	invariant.not.established	internal	return.c	55	3	internal check: a ghost of this loop's `CERASTES_KEEPS`
+298	invariant.not.preserved	internal	return.c	55	3	internal check: a ghost of this loop's `CERASTES_KEEPS`
+299	invariant.not.established	internal	return.c	55	3	internal check: a ghost of this loop's `CERASTES_KEEPS`
+299	invariant.not.preserved	internal	return.c	55	3	internal check: a ghost of this loop's `CERASTES_KEEPS`
+300	termination.failed	termination	return.c	54	3	the measure of this loop may not decrease, or may not be bounded below by zero
+303	assert.failed	lifetime	return.c	56	10	uses `n` after the object it points to may have ended
+307	assert.failed	permission	return.c	57	30	unfolds `nodes(n)`, which this function does not hold
+308	unfold.failed	internal	return.c	57	30	internal check: Viper's own unfold of `nodes(n)`
+309	assert.failed	null-dereference	return.c	58	14	dereferences `n`, which may be null
+310	assert.failed	permission	return.c	58	14	reads `n->value` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+311	assert.failed	uninitialized	return.c	58	14	`n->value` may be read here before it is given a value
+313	assert.failed	null-dereference	return.c	59	10	dereferences `n`, which may be null
+314	assert.failed	permission	return.c	59	10	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+315	assert.failed	uninitialized	return.c	59	10	`n->next` may be read here before it is given a value
+317	assert.failed	lifetime	return.c	59	10	uses `n->next` after the object it points to may have ended
+319	assert.failed	overflow	return.c	60	6	signed `int` addition may overflow
+323	assert.failed	overflow	return.c	62	7	signed `int` subtraction may overflow	return.c:55:in the `CERASTES_KEEPS` of this loop
+327	assert.failed	leak	return.c	62	7	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: a kept walk passes one node an iteration, and that node must still point to the next	return.c:53:this is the loop invariant
+328	package.failed	invariant-preserved	return.c	62	7	the fact of this loop's `CERASTES_KEEPS` may not hold when an iteration ends	return.c:55:this is the loop's `CERASTES_KEEPS`
+329	unfold.failed	internal	return.c	62	7	internal check: Viper's own unfold of the list the walk has left
+330	fold.failed[assertion.false]	fold	return.c	62	7	an iteration may leave a node behind for which `nodes_count(n->next) < 2147483647` may not hold: the condition of `CERASTES_KEEPS` must imply it	return.c:55:this is the loop's `CERASTES_KEEPS`
+330	fold.failed[insufficient.permission]	leak	return.c	62	7	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed	return.c:53:this is the loop invariant
+331	fold.failed	internal	return.c	62	7	internal check: Viper's own fold of the list from the node the walk passed
+332	apply.failed	invariant-preserved	return.c	62	7	the condition of this loop's `CERASTES_KEEPS` may not hold for the list one node back	return.c:55:this is the loop's `CERASTES_KEEPS`
+336	package.failed	invariant-preserved	return.c	62	7	the fact of this loop's `CERASTES_KEEPS` may not hold when an iteration ends	return.c:55:this is the loop's `CERASTES_KEEPS`
+337	apply.failed	invariant-preserved	return.c	62	7	the condition of this loop's `CERASTES_KEEPS` may not hold for the list one node back	return.c:55:this is the loop's `CERASTES_KEEPS`
+346	assert.failed	permission	return.c	64	3	this loop's invariant needs `nodes(n)`, which the function does not hold when an iteration ends	return.c:53:this is the loop invariant
+347	assert.failed	permission	return.c	64	3	this loop's invariant needs `nodes(n)`, but this function does not hold the whole liveness cell of its allocation when an iteration ends	return.c:53:this is the loop invariant
+348	assert.failed	permission	return.c	53	70	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+349	assert.failed	permission	return.c	53	92	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+350	assert.failed	permission	return.c	54	33	this loop invariant calls `nodes_count(n)` without holding `nodes(n)`
+351	assert.failed	overflow	return.c	55	44	signed `int` subtraction may overflow
+355	assert.failed	leak	return.c	64	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: a kept walk passes one node an iteration, and that node must still point to the next	return.c:53:this is the loop invariant
+356	package.failed	invariant-preserved	return.c	55	3	the fact of this loop's `CERASTES_KEEPS` may not hold when an iteration ends
+357	unfold.failed	internal	return.c	64	3	internal check: Viper's own unfold of the list the walk has left
+358	fold.failed[assertion.false]	fold	return.c	55	3	an iteration may leave a node behind for which `nodes_count(n->next) < 2147483647` may not hold: the condition of `CERASTES_KEEPS` must imply it
+358	fold.failed[insufficient.permission]	leak	return.c	64	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed	return.c:53:this is the loop invariant
+359	fold.failed	internal	return.c	64	3	internal check: Viper's own fold of the list from the node the walk passed
+360	apply.failed	invariant-preserved	return.c	55	3	the condition of this loop's `CERASTES_KEEPS` may not hold for the list one node back
+364	package.failed	invariant-preserved	return.c	55	3	the fact of this loop's `CERASTES_KEEPS` may not hold when an iteration ends
+365	apply.failed	invariant-preserved	return.c	55	3	the condition of this loop's `CERASTES_KEEPS` may not hold for the list one node back
+371	assert.failed	leak	return.c	64	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+372	assert.failed	leak	return.c	64	3	an iteration of this loop may end while it still holds a second `nodes` over the pointer that the loop's invariant carries once (an instance of a null pointer too: unfold it)
+373	assert.failed	leak	return.c	64	3	an iteration of this loop may end while it still holds a `nodes` that the loop does not carry to the next iteration (an instance of a null pointer too: unfold it)
+374	assert.failed	leak	return.c	64	3	an iteration of this loop may end while it still holds the part of a list a walk has passed, which the loop does not carry to the next iteration
+375	assert.failed	leak	return.c	64	3	an iteration of this loop may end while it still holds the part of a list a walk has passed, which the loop does not carry to the next iteration
+380	assert.failed	permission	return.c	64	3	cannot put the list back together after the loop at line 56: this function does not hold the whole liveness cell of the allocation the walk stopped at
+381	assert.failed	fold	return.c	64	3	the list this loop keeps (line 56) cannot be given back here: the first condition of its `CERASTES_KEEPS` may not hold	return.c:55:this is the loop's `CERASTES_KEEPS`
+382	fold.failed	internal	return.c	64	3	internal check: Viper's own fold of the list the walk has left
+383	apply.failed	internal	return.c	64	3	internal check: Viper's own apply of the kept part
+384	unfold.failed	internal	return.c	64	3	internal check: Viper's own unfold of the whole list
+387	assert.failed	permission	return.c	66	3	promises `nodes(head)` on return, but this function does not hold it	return.c:49:this is the postcondition
+388	assert.failed	permission	return.c	66	3	promises `nodes(head)` on return, but this function does not hold the whole liveness cell of its allocation	return.c:49:this is the postcondition
+389	assert.failed	permission	return.c	66	3	the `ensures` of `nodes_has_early` calls `nodes_count(head)` without holding `nodes(head)`	return.c:49:this is the postcondition
+390	assert.failed	postcondition	return.c	66	3	the postcondition of `nodes_has_early` may not hold	return.c:49:this is the postcondition
+392	assert.failed	missing-return	return.c	67	1	control may reach the end of `nodes_has_early` without returning a value
+396	assert.failed	permission	return.c	62	7	cannot put the list back together after the loop at line 56: this function does not hold the whole liveness cell of the allocation the walk stopped at
+397	assert.failed	fold	return.c	62	7	the list this loop keeps (line 56) cannot be given back here: the first condition of its `CERASTES_KEEPS` may not hold	return.c:55:this is the loop's `CERASTES_KEEPS`
+398	fold.failed	internal	return.c	62	7	internal check: Viper's own fold of the list the walk has left
+399	apply.failed	internal	return.c	62	7	internal check: Viper's own apply of the kept part
+400	unfold.failed	internal	return.c	62	7	internal check: Viper's own unfold of the whole list
+402	assert.failed	permission	return.c	62	7	promises `nodes(head)` on return, but this function does not hold it	return.c:49:this is the postcondition
+403	assert.failed	permission	return.c	62	7	promises `nodes(head)` on return, but this function does not hold the whole liveness cell of its allocation	return.c:49:this is the postcondition
+404	assert.failed	permission	return.c	62	7	the `ensures` of `nodes_has_early` calls `nodes_count(head)` without holding `nodes(head)`	return.c:49:this is the postcondition
+405	assert.failed	postcondition	return.c	62	7	the postcondition of `nodes_has_early` may not hold	return.c:49:this is the postcondition
+408	assert.failed	leak	return.c	67	1	`nodes_has_early` may return while it still owns an allocation that its `ensures` does not hand back
+409	assert.failed	leak	return.c	67	1	`nodes_has_early` may return while it still holds a second `nodes` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)
+410	assert.failed	leak	return.c	67	1	`nodes_has_early` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+411	assert.failed	leak	return.c	64	3	`nodes_has_early` may return while it still owns the list `n` that this loop walks, which it has not put back
+412	assert.failed	leak	return.c	67	1	`nodes_has_early` may return while it still holds the part of a list a walk has passed, which it has not put back
+413	assert.failed	leak	return.c	67	1	`nodes_has_early` may return while it still holds the part of a list a walk has passed, which it has not put back
+423	not.wellformed	internal	return.c	12	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+424	not.wellformed	internal	return.c	12	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+425	not.wellformed	internal	return.c	12	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+426	not.wellformed	internal	return.c	12	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+427	not.wellformed	internal	return.c	12	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+428	not.wellformed	internal	return.c	12	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+431	assert.failed	null-dereference	return.c	17	70	reads `n->next` under `nodes(n)`, which holds no object when `n` is null
+432	assert.failed	overflow	return.c	17	57	signed `int` addition may overflow
+443	not.wellformed	internal	return.c	25	6	internal check: well-formedness of the contract of `nodes_has (well-formedness)`
+444	not.wellformed	internal	return.c	25	6	internal check: well-formedness of the contract of `nodes_has (well-formedness)`
+445	not.wellformed	internal	return.c	25	6	internal check: well-formedness of the contract of `nodes_has (well-formedness)`
+446	not.wellformed	internal	return.c	25	6	internal check: well-formedness of the contract of `nodes_has (well-formedness)`
+449	assert.failed	permission	return.c	27	51	the contract of `nodes_has` calls `nodes_count(head)` without holding `nodes(head)`
+450	assert.failed	permission	return.c	27	91	the contract of `nodes_has` calls `nodes_count(head)` without holding `nodes(head)`
+461	not.wellformed	internal	return.c	47	6	internal check: well-formedness of the contract of `nodes_has_early (well-formedness)`
+462	not.wellformed	internal	return.c	47	6	internal check: well-formedness of the contract of `nodes_has_early (well-formedness)`
+463	not.wellformed	internal	return.c	47	6	internal check: well-formedness of the contract of `nodes_has_early (well-formedness)`
+464	not.wellformed	internal	return.c	47	6	internal check: well-formedness of the contract of `nodes_has_early (well-formedness)`
+467	assert.failed	permission	return.c	49	51	the contract of `nodes_has_early` calls `nodes_count(head)` without holding `nodes(head)`
+468	assert.failed	permission	return.c	49	91	the contract of `nodes_has_early` calls `nodes_count(head)` without holding `nodes(head)`

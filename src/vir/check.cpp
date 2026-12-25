@@ -1984,6 +1984,10 @@ private:
         {
             clause(c, Mode::NoValues);
         }
+        for (const Expr* c : keeps_conditions(s))
+        {
+            full(c, mode);
+        }
         for (const Stmt* t : {s.then_body, s.else_body, s.body, s.step})
         {
             if (t != nullptr)
@@ -8926,11 +8930,6 @@ private:
 
                 // A side effect or a call in a loop condition runs at every evaluation (decisions 0020 and 0021), except in the condition of a
                 // `do ... while (0)`, which is no loop: there a call is refused (Ctx::Annot).
-                // record 0077 item 11: the reader refuses every program that carries the clause (Part F is not built); a loop that reaches here with one is a bug
-                if (s.keeps)
-                {
-                    err(s.loc, "a loop with a `CERASTES_KEEPS` (record 0077 item 11: its rules are not built)");
-                }
                 kept_unfolds(s);
                 if (s.form != LoopForm::DoOnce)
                 {
@@ -9016,6 +9015,10 @@ private:
                     getter_measure_rules(c, once ? nullptr : &s);
                     measure(c, Ctx::Annot, "decreases", /*memory_ok=*/true);
                     in_loop_measure_ = false;
+                }
+                if (s.keeps)
+                {
+                    keeps_clause(s);
                 }
                 inv_loop_ = nullptr;
                 targets_.push_back(Target {s.jump_id, true});
@@ -11534,6 +11537,235 @@ private:
         }
     }
 
+    // ---- the clause `CERASTES_KEEPS` of a kept walk over a user's predicate (record 0077 items 1 and 11) -------------------------------------------
+
+    // What `keeps_part` collects from the two conditions of one clause
+    struct KeepsNodes
+    {
+        const Function* predicate {nullptr}; // the walked predicate
+        const Var* cursor {nullptr};
+        std::vector<const Expr*> ghosts; // the maximal getter-free parts that are no literal, in the order of reading
+    };
+
+    static bool getter_application(const Expr& e)
+    {
+        return e.kind == Expr::Kind::Apply && e.callee != nullptr && is_getter(*e.callee);
+    }
+
+    static bool holds_getter_application(const Expr& e)
+    {
+        if (getter_application(e))
+        {
+            return true;
+        }
+        for (const Expr* x : {e.a, e.b, e.c})
+        {
+            if (x != nullptr && holds_getter_application(*x))
+            {
+                return true;
+            }
+        }
+        for (const Expr* x : e.args)
+        {
+            if (x != nullptr && holds_getter_application(*x))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // the node kinds of a part that applies no getter and reads no memory (`Encoder::keeps_part_problem`)
+    static bool keeps_part_shape(const Expr& e)
+    {
+        switch (e.kind)
+        {
+            case Expr::Kind::Local:
+                if (e.var == nullptr || e.var->address_taken)
+                {
+                    return false;
+                }
+                break;
+            case Expr::Kind::Const:
+            case Expr::Kind::Unary:
+            case Expr::Kind::Binary:
+            case Expr::Kind::Cond:
+            case Expr::Kind::Convert:
+            case Expr::Kind::ToBool:
+            case Expr::Kind::BoolToInt:
+            case Expr::Kind::ReportAt:
+            case Expr::Kind::Null:
+            case Expr::Kind::SeqEmpty:
+            case Expr::Kind::SeqOne:
+            case Expr::Kind::SeqLen:
+            case Expr::Kind::SeqAt:
+            case Expr::Kind::SeqCat:
+            case Expr::Kind::SeqTake:
+            case Expr::Kind::SeqDrop:
+            case Expr::Kind::SeqEq:
+                break;
+            default:
+                return false;
+        }
+        for (const Expr* x : {e.a, e.b, e.c})
+        {
+            if (x != nullptr && !keeps_part_shape(*x))
+            {
+                return false;
+            }
+        }
+        return e.args.empty();
+    }
+
+    // One condition of the clause, by positive identification.  Appends what it finds to `out`; false (with a report) on anything else
+    bool keeps_part(const Expr& e, const SrcLoc& at, KeepsNodes& out)
+    {
+        if (getter_application(e))
+        {
+            const Function& g {*e.callee};
+            const Expr* a {e.args.size() == 1U ? e.args[0U] : nullptr};
+            if (!is_single_instance_getter(g) || g.requires_[0U].expr->callee != out.predicate || a == nullptr ||
+                a->kind != Expr::Kind::Local || a->var != out.cursor)
+            {
+                err(at,
+                    "a `CERASTES_KEEPS` with an application that is no getter of the walked predicate over the walking pointer (record 0077 item 11)");
+                return false;
+            }
+            return true;
+        }
+        if (!holds_getter_application(e))
+        {
+            if (e.kind == Expr::Kind::Const)
+            {
+                return true;
+            }
+            // a pointer to a function is an `Int` in VIR (record 0076 item 2) and no integer type in C
+            const bool integer {e.type.is_int() && !e.type.int_type->is_fn};
+            if (!keeps_part_shape(e) || !(e.type.is_bool() || integer || e.type.is_seq()))
+            {
+                err(at,
+                    "a `CERASTES_KEEPS` with a part that applies no getter and reads memory, or is of no integer, `bool` or sequence type (record 0077 item 11)");
+                return false;
+            }
+            out.ghosts.push_back(&e);
+            return true;
+        }
+        switch (e.kind)
+        {
+            case Expr::Kind::Unary:
+            case Expr::Kind::Binary:
+            case Expr::Kind::Cond:
+            case Expr::Kind::Convert:
+            case Expr::Kind::ToBool:
+            case Expr::Kind::BoolToInt:
+            case Expr::Kind::ReportAt:
+            case Expr::Kind::SeqOne:
+            case Expr::Kind::SeqLen:
+            case Expr::Kind::SeqAt:
+            case Expr::Kind::SeqCat:
+            case Expr::Kind::SeqTake:
+            case Expr::Kind::SeqDrop:
+            case Expr::Kind::SeqEq:
+                break;
+            default:
+                err(at,
+                    "a `CERASTES_KEEPS` with an operation on a getter's value that it does not take (record 0077 item 11)");
+                return false;
+        }
+        for (const Expr* x : {e.a, e.b, e.c})
+        {
+            if (x != nullptr && !keeps_part(*x, at, out))
+            {
+                return false;
+            }
+        }
+        if (!e.args.empty())
+        {
+            err(at, "a `CERASTES_KEEPS` with an operation that has arguments (record 0077 item 11)");
+            return false;
+        }
+        return true;
+    }
+
+    // every node of `e`, `e` first
+    static void expression_nodes(const Expr& e, std::vector<const Expr*>& out)
+    {
+        out.push_back(&e);
+        for (const Expr* x : {e.a, e.b, e.c})
+        {
+            if (x != nullptr)
+            {
+                expression_nodes(*x, out);
+            }
+        }
+        for (const Expr* x : e.args)
+        {
+            if (x != nullptr)
+            {
+                expression_nodes(*x, out);
+            }
+        }
+    }
+
+    // Item 11's backstops: the clause stands only on a kept walk over a user's predicate, `when` and `then` are Bool conditions of the shapes above, `ghosts` are exactly the maximal getter-free parts
+    // (each once), and `whole`, a list of node addresses that a copy of the expression would lose silently, names each application under `cerastes_whole` once in `then` and nowhere in `when`
+    void keeps_clause(const Stmt& s)
+    {
+        const KeepsClause& k {*s.keeps};
+        const SrcLoc at {k.loc.known() ? k.loc : s.loc};
+        const std::optional<KeptWalk> w {fn_ != nullptr ? kept_walk(*fn_, s) : std::nullopt};
+        if (!w || !w->user_predicate)
+        {
+            err(at,
+                "a `CERASTES_KEEPS` on a loop that is no kept walk over a user's predicate (record 0077 items 1 and 11)");
+            return;
+        }
+        if (k.when == nullptr || k.then == nullptr || !k.when->type.is_bool() || !k.then->type.is_bool())
+        {
+            err(at, "a `CERASTES_KEEPS` without two `bool` conditions (record 0077 item 11)");
+            return;
+        }
+        KeepsNodes nodes;
+        nodes.predicate = w->predicate;
+        nodes.cursor = w->cursor;
+        if (!keeps_part(*k.when, at, nodes) || !keeps_part(*k.then, at, nodes))
+        {
+            return;
+        }
+        if (nodes.ghosts != k.ghosts ||
+            std::set<const Expr*>(k.ghosts.begin(), k.ghosts.end()).size() != k.ghosts.size())
+        {
+            err(at,
+                "a `CERASTES_KEEPS` whose ghosts are not its maximal parts without a getter, each once (record 0077 item 11)");
+            return;
+        }
+        std::vector<const Expr*> in_when;
+        std::vector<const Expr*> in_then;
+        expression_nodes(*k.when, in_when);
+        expression_nodes(*k.then, in_then);
+        std::set<const Expr*> seen;
+        for (const Expr* x : k.whole)
+        {
+            if (x == nullptr || !seen.insert(x).second || !getter_application(*x) ||
+                std::count(in_then.begin(), in_then.end(), x) != 1 ||
+                std::count(in_when.begin(), in_when.end(), x) != 0)
+            {
+                err(at,
+                    "a `CERASTES_KEEPS` whose `cerastes_whole` marks are not applications of a getter, each once in its second condition and none in its first (record 0077 item 11)");
+                return;
+            }
+        }
+        // the conditions are checked as an invariant's (their getters over the walking pointer's instance, which the rules above have named)
+        in_invariant_ = true;
+        in_keeps_ = true;
+        for (const Expr* e : {k.when, k.then})
+        {
+            expr(*e, Ctx::Annot, false);
+        }
+        in_keeps_ = false;
+        in_invariant_ = false;
+    }
+
     static bool step_shape(const Stmt& s)
     {
         switch (s.kind)
@@ -12785,6 +13017,10 @@ private:
         }
         ro_clauses(s->invariants, cx);
         ro_clauses(s->measure, cx);
+        for (const Expr* c : keeps_conditions(*s))
+        {
+            ro_walk(c, RoAllow::No, cx);
+        }
         ro_stmt(s->then_body, cx);
         ro_stmt(s->else_body, cx);
         ro_stmt(s->body, cx);
@@ -13343,7 +13579,7 @@ private:
                     "' outside the `requires` and `ensures` of a function with a body, the invariant of a `while` or `for` loop and a measure that is the application alone (record 0069 item 8, record 0070 items 8, 10 and 12: the body of a `pure` function that is no getter, a function with no body and a getter inside a measure's arithmetic are M8; in a getter's value only the application on the nested instance stands)");
             return;
         }
-        if (inv_getter && !in_old_value_)
+        if (inv_getter && !in_old_value_ && !in_keeps_)
         {
             if (!invariant_getter_rules(e, g))
             {
@@ -14202,6 +14438,8 @@ private:
     std::set<const Expr*> seen_effects_;
     // checking a loop invariant clause: a permission atom of a pointer variable is accepted (decision 0040 item 5)
     bool in_invariant_ {false};
+    // the conditions of a loop's `CERASTES_KEEPS` are being checked (`keeps_clause`, which has checked its getter applications)
+    bool in_keeps_ {false};
     // a loop's `decreases` (Ctx::Annot, memory read like an invariant's; decision 0064 item 10)
     bool in_loop_measure_ {false};
     // the `while`, `for` and `do` loops (not a `do ... while (0)`) around the statement being checked (`list_site_handover_in_loop`)
