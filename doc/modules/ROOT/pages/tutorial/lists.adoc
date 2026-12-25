@@ -193,13 +193,69 @@ include::example$tutorial/lists_dispose_loop_no_unfold_error.c[tag=source]
 lists_dispose_loop_no_unfold_error.c:57: error: permission: reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
 ----
 
+[#keeps-loop]
+== A loop that keeps its list
+
+A loop that only counts the nodes, or looks for one, must not free them: the caller wants its list back. Such a loop unfolds a
+node, uses it and moves on, and what it leaves behind needs one more clause. `CERASTES_KEEPS(when, then)` says what the
+nodes behind the walking pointer promise: given back `nodes(n)`, if `when` is true of it, they are the whole list again, and `then` is true of the whole.
+
+[source,c]
+----
+include::example$tutorial/lists_keeps.c[tag=count]
+----
+
+[source,console]
+----
+lists_keeps.c: verified (6 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+----
+
+Read the clause at some moment of the walk, with `i` nodes passed. The whole list is as long as those `i` nodes and the ones
+still ahead: `cerastes_whole(nodes_count(n)) == i + nodes_count(n)`. When the walk begins, `i` is 0 and the whole is what lies ahead; when it ends, nothing
+lies ahead, so the whole list has `i` nodes, which is what the `ensures` promises. The first condition,
+`nodes_count(n) \<= INT_MAX - i`, is there for the predicate: every node bounds the rest of its list, `nodes_count(n->next) < INT_MAX`, and
+the nodes behind can be closed again only if the part ahead is short enough.
+
+There is no `fold` in the loop: cerastes closes each node that the walk has passed, and right after the loop the
+function holds `nodes(list)` again. Without the clause, the loop is one that gives up its nodes, as `list_dispose` above: an iteration that does not
+free its node leaks it, and at the end there is no list to hand back:
+
+[source,c]
+----
+include::example$tutorial/lists_keeps_no_clause_error.c[tag=count]
+----
+
+[source,console]
+----
+lists_keeps_no_clause_error.c:65: error: leak: an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+lists_keeps_no_clause_error.c:66: error: permission: promises `nodes(list)` on return, but this function does not hold it
+lists_keeps_no_clause_error.c:55: note: this is the postcondition
+----
+
+A `then` that is one off is reported at the clause, for the moment the loop begins, when the whole list is the part ahead. The `ensures` then fails too, since
+it rests on that fact:
+
+[source,c]
+----
+include::example$tutorial/lists_keeps_wrong_fact_error.c[tag=count]
+----
+
+[source,console]
+----
+lists_keeps_wrong_fact_error.c:61: error: invariant-entry: the fact of this loop's `CERASTES_KEEPS` may not hold when the loop begins
+lists_keeps_wrong_fact_error.c:67: error: postcondition: the postcondition of `list_length` may not hold
+lists_keeps_wrong_fact_error.c:55: note: this is the postcondition
+----
+
+xref:annotations.adoc#keeps[A loop that keeps its list] has the rules.
+
 == A recursion over the list
 
 The sum of the values recurses on the next node after the `unfold`, and folds the list again
 before it returns. Its measure is the length; its result is a `long long`, bounded by the
 length times the range of `int`, which the recursion's own addition needs. The contract bounds the
-result; it does not say that the result is the sum of the values (that needs a predicate that
-carries the values, which a later version adds).
+result; it does not say that the result is the sum of the values (that needs the values
+themselves: xref:tutorial/sequences.adoc[What a list holds]).
 
 [source,c]
 ----
@@ -295,6 +351,36 @@ include::example$tutorial/lists_owning_second_unset_error.c[tag=second]
 lists_owning_second_unset_error.c:66: error: uninitialized: returns `s->head->next->value` without a value, but its contract promises the whole allocation with its contents
 ----
 
+=== Walking it
+
+Over owning fields a walk that keeps the list needs no clause. `stack_contains` looks for a value, and
+`list_append` goes to the last node and links a list behind it; both are written as any C programmer writes them:
+
+[source,c]
+----
+include::example$tutorial/lists_owning_walk.c[tags=contains;append]
+----
+
+[source,console]
+----
+lists_owning_walk.c: verified (8 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+----
+
+The invariant holds the list that is still ahead. cerastes sets the nodes behind the walking pointer aside, and puts the list
+together again after the last statement that uses that pointer: right after the loop in `stack_contains`, and after `+n->next = tail+`
+in `list_append`. Until then the list is lent, so what the walk found is kept in a local before the list is used
+(xref:memory.adoc#kept-walks[A loop that walks a list and keeps it]). A walk that looks at the list too early is reported:
+
+[source,c]
+----
+include::example$tutorial/lists_owning_walk_lent_error.c[tag=add]
+----
+
+[source,console]
+----
+lists_owning_walk_lent_error.c:42: error: permission: calls `stack_push` without owning the whole allocation `s->head` points to: `stack_push` needs the list `s->head` owns, and cerastes folds the open nodes back on demand
+----
+
 == What is next
 
 A predicate of your own has one parameter and at most one instance of the rest; a list
@@ -304,5 +390,5 @@ yet, nor is a loop over instances that also uses another object it owns
 a node may own two subtrees, or structures may own each other: the next chapter,
 xref:tutorial/trees.adoc[A tree that owns its subtrees], builds a binary search tree that way.
 The ports of VeriFast's
-`stack.c`, `sum.c` and `popn.c` among the tests (`tests/memory/verifast/`) put the pieces of
+`stack.c`, `sum.c`, `popn.c` and `push_all.c` among the tests (`tests/memory/verifast/`) put the pieces of
 this chapter together with predicates of their own.
