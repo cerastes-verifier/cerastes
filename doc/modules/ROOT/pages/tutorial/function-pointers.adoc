@@ -189,7 +189,7 @@ include::example$tutorial/fnptr_build_loop.c[tag=push]
 include::example$tutorial/fnptr_build_loop.c[tag=loop]
 ----
 
-The invariant holds what each iteration needs and gives back: the list that `head` points to, and its length. After `push` and `++i` the length is `i` again. `nodes(head)` is
+The invariant holds what each iteration needs and gives back: the list that `head` points to, and its length. After `push` and `pass:[++i]` the length is `i` again. `nodes(head)` is
 read anew each time, so it is the empty list before the first iteration, the longer list at the end of each one, and the whole list
 after the loop, where `filter` takes it. The empty list has to be folded once before the loop, as any list does.
 

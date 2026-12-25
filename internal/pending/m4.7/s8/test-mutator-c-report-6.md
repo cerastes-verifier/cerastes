@@ -12,3 +12,6 @@ New (C++20, `static_header_<name>.cpp`):
 - typedef_name names, in contracts, an `inline slot_t slot` and an `inline` function with a `slot_t *` parameter (no `extern`): both accept sides of the rule. Passing the address as a parameter would not reach the linkage test.
 - typeof_name leaves out the audit program's unused `void other(void);`.
 - typedef_name's probes are in bump, arm and main; the header's `tag` (no `requires`) has none.
+
+## Added after the final read (841R2)
+- negative/static_header_enum_typeof_name.cpp (px_enum_typeof): rejected cerastes-unsupported_annotation @ header L9, L10 (`slot`); 1 passed on q841d; q841c accepted it (front end); compiles with gcc and clang; header check 8383 of 8383 with the control caught [R, S/test-mutator-c/enum.log]. It ran alone: Q841 is 52 drafts, 51 of them in report 6's full run.
