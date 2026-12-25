@@ -43403,6 +43403,28 @@ class KeptWalkTests(unittest.TestCase):
         drop_step(new, jumps[0])
         self.assertEqual(self.problems(lines, new, map_text), [])
 
+    def test_a_first_jump_behind_an_assignment_of_the_cursor_is_no_test(self):
+        # the loop's test is read only from the body's first `goto`: with `for_break`'s first two `break`s gone, the third is the first, and it stands behind `v_c__2 := t__N`, so without its step it is a user's `break`
+        lines, map_text = self.base("for_break.vpr")
+        jumps = [i for i, l in enumerate(lines) if l.strip() == "goto l_brk__1"]
+        self.assertEqual(len(jumps), 3)
+
+        def block(jump):
+            """The 0-based head of the statement of the loop's body that holds line `jump`."""
+            return max(i for i in range(jump) if lines[i].startswith("    if (") and self.close(lines, i) > jump)
+
+        first, second, third = (block(j) for j in jumps)
+        alone = lines[:first] + lines[self.close(lines, first) + 1:second] + lines[self.close(lines, second) + 1:]
+        self.assertEqual([l.strip() for l in alone].count("goto l_brk__1"), 1)
+        self.assertEqual(self.problems(lines, alone, map_text), [])
+        head = alone.index(lines[third], first)
+        jump = next(i for i in range(head, len(alone)) if alone[i].strip() == "goto l_brk__1")
+        self.assertTrue(any(re.fullmatch(r"v_c__2 := t__[0-9]+", l.strip()) for l in alone[:head]))
+        stepless = alone[:head + 1] + alone[jump:]
+        probs = self.problems(lines, stepless, map_text)
+        self.assertEqual(len(probs), 1, probs)
+        self.assertIn("has the step and `w_c_0 := v_c__2` before it", probs[0])
+
     def step_at(self, ls, jump):
         """The 0-based first line of the fold on demand of the step that stands before the `goto` at line `jump`."""
         head = max(i for i in range(jump) if ls[i].strip().startswith("if (v_c__2 != w_p_0)"))

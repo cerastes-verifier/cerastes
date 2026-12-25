@@ -2466,7 +2466,7 @@ class LoopTestClassTests(unittest.TestCase):
         self.assertGreaterEqual(total, len(self.FILES))
 
     def test_a_test_beside_another_jump_to_its_label_is_no_mutant(self):
-        # the label keeps a jump, and the lint admits the loop: a dropped test there only loses facts after the loop
+        # the label keeps a jump, and the lint admits the loop with its test dropped: a gap that is unsound for such a text, since the paths that left by the test are then not checked behind the loop (no encoder writes it)
         lines = ["method m()", "{", "  while (true)", "  {", "    if (!(c)) {", "      goto l_brk__1", "    }", "    if (d) {", "      goto l_brk__1", "    }", "  }", "  label l_brk__1", "}"]
         self.assertEqual(lm.generate(lines, frozenset({"loop-test-dropped"}), "contracts"), [])
         del lines[7:10]
