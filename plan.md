@@ -7,7 +7,7 @@ plan (`.claude/plans/`), `internal/handoff.md` and the record items its plan nam
 row's notes (`internal/notes/<session>.md`).
 
 This file holds what is live, at most about 45 KB; `CLAUDE.md` names it without importing it (owner, 2026-12-04), so
-planning sessions and the orchestrator read it and agents do not. The last change is the merge of S14's session 1 into `main` (2026-12-25), after the close of M4.7
+planning sessions and the orchestrator read it and agents do not. The last change is the close of S14 (2026-12-25), after the planning of M5b's pin move, the merge of S14's session 1 into `main` (2026-12-25) and the close of M4.7
 (2026-12-24/25); before it that of its session 7, S13 and S17 on the branch `joined` (2026-12-24), M4.7's planned parts (2026-12-23), S16's and M4.6's closes and the plannings of S12, M5b and S16 (2026-12-22/23); the changes before it are in `git log -- plan.md`, and the long rows and lists that left this
 file are in `internal/notes/`. Earlier states: `git show ba090a85:plan.md` (before the planning of M4.6), `git show
 2bd31a32:plan.md` (before the re-plan of 2026-12-04), `git show 840576e6:plan.md` (before the re-plan of 2026-12-01),
@@ -198,14 +198,14 @@ rows and scope sentences as they stood: `internal/notes/done.md`).
 | 4 | **S11 The loop place of a pointer into a heap structure's member** | done sessions only | **done** (2026-12-22): 1 session; record 0065 item 19 (`.claude/plans/s11-loop-places.md`) |
 | 5 | **S12 A `return` inside a loop** | done sessions only | **done** (2026-12-23; its full check, joined with M4.7's: the full check green but for one Silicon time limit under load, which passes alone): 1 session of the planned 1 |
 | 6 | **S13 Deeper automatic folds** | done sessions only | **done** (2026-12-24; its full check, the joint one with M4.7 and S17: `8680fa92`, green): 1 session of the planned 1; one Fable read of its diff is owed before row 9 (`m4.8.md`) |
-| 7 | **S14 Walks that keep their structure (magic wands)** | done sessions only (any time before row 9) | **session 1 of 2 (likely 3) done** (2026-12-25, in `main`; `.claude/plans/s14-kept-walks.md`): Parts K, N, C; left: F, P, D, its full check, the first of the merged tree; **the next to run** |
+| 7 | **S14 Walks that keep their structure (magic wands)** | done sessions only (any time before row 9) | **built** (2026-12-25): 2 sessions of the planned 2 (likely 3); record 0077 and question 1421 (`.claude/plans/s14-kept-walks.md`); its full check is the joint one with row 8's session 1, on the joined tree |
 | 8 | **S15 `const` objects** | M4.6 (before row 9) | sized at its planning |
 | 9 | **M4.8 C parity close-out** | rows 1, 2, 4 to 8, 10 and 11, M4.5e1f | 1 (2) |
 | 10 | **S16 Three older holes** (questions 727, 763 and 671) | done sessions only | **done** (2026-12-23): 2 sessions (`.claude/plans/s16-leak-receiver-lend.md`); left: `internal/notes/m8.md` and `m4.8.md`, "From S16" |
 
 **Row 11, M5b's pin move** (the owner, question 1001): the EDG pin to the merged fork, with cerastes's side of M5b's fork
-rules. **Planned** (2026-12-25, `.claude/plans/m5b-pin-move.md`): 1 (2); it runs after rows 7 and 8 are in `main` (the
-owner, question 1041); rows 3 and 9 need it.
+rules. **Planned** (2026-12-25, `.claude/plans/m5b-pin-move.md`): 1 (2); it runs after row 7 and row 8's Commit 2 are in
+`main` (the owner, questions 1041 and 1505); rows 3 and 9 need it.
 
 **Row 12, S17 Contracts that also run** (the owner, 2026-12-24): **done** (2026-12-24; its full check, joined with M4.7's and S13's: `8680fa92`, green): 1 session of the planned 1; record 0008, "Amended by S17".
 
@@ -225,7 +225,7 @@ item 17); the row freeze stays parked (`internal/notes/s9.md`).
 |---|---|
 | **M4.6 Chars and strings** (record 0075) | **done** (2026-12-22); what it built: `internal/notes/done.md`; not built, with homes (M8, S15): its plan's §1 |
 | **M4.5e1f Range call rows** | the minimum read amount over a range at a call (question 238, a false alarm, fail closed) and `owns_range`'s row order D (question 242) |
-| **S14 Walks that keep their structure (magic wands)** | a loop that walks a list or tree and keeps it, by an encoder rule over Viper's magic wands; over a user's predicate with `CERASTES_KEEPS(when, then)`; the port `push_all.c` (its plan; `internal/notes/s14.md`) |
+| **S14 Walks that keep their structure (magic wands)** (record 0077) | **built** (2026-12-25); what it built: `internal/notes/done.md`; not built, with homes (M8): `m8.md`, "From S14 session 1" and "session 2" |
 | **S15 `const` objects** | the owner's row of 2026-12-15 (question 580): what question 78 named and M4.6 does not build, on M4.6's read-only storage: `const` structure objects and members, `const` array members and compound literals, `&K` of a `const` global, `static const` scalars, `owns`/`owning` of a `const` place, pointer conversions that change qualifiers and a result that points into an argument (`strchr`); sized at its planning (`internal/notes/s15.md`) |
 | **S10 Security evaluation** | a Claude Mythos 5.2 agent evaluates the whole application, the analysis of pointers and memory management first; after M4.8; its findings are fixed in a session of their own, which closes M4. Candidate outside reference: Krebbers' C semantics (CH2O), whose example programs could be ported as tests (`internal/notes/references.md`) |
 | **M4.8 C parity close-out** | the VeriFast C differential set, the M4 mutation run (record 0067's check over the whole corpus), the Memory and ownership page complete, M4's acceptance, the deferred list for M8; the internal errors and false alarms of `internal/notes/m4.8.md`, to which its planning applies the consumer rule (the owner, question 499: "we are deferring too much to M4.8"); question 529 against CH2O's semantics of `<` |

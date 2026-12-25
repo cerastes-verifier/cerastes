@@ -1,0 +1,15 @@
+from h import *
+t, m = load(A/"v4/l1.c.vpr"); L = t.split("\n"); full = list(range(1, len(L)+1))
+show("unaltered", t, m)
+lab = next(i for i, l in enumerate(L, 1) if l == "  label l_ret__1")
+tok = next(i for i in range(lab, len(L)) if ".tok) != write) || (!" in L[i-1])
+c = [i for i, l in enumerate(L, 1) if re.match(r"  t__\d+ := f_has__\d+\(", l)][-1]
+o = [n for n in full if n != c]; o.insert(o.index(tok)+1, c)
+show("a call among a landing's rows", *permute(t, m, o))
+# the message of a body unfold's row (control for the run's message)
+t, m = load(A/"v4/w1.c.vpr"); L = t.split("\n")
+u = next(i for i, l in enumerate(L, 1) if l.strip() == "unfold acc(PL_node__0(v_h__0), write)")
+r = next(x for x in m.split("\n") if x.startswith(f"{u}\t")); print(r)
+show("control: body unfold's message changed", t, m.replace(r, r.rsplit("\t", 1)[0] + "\tthe program is correct"))
+show("control: malformed row on the body unfold's if", t, m.replace(r, f"{u-1}\tfoo.bar\tinternal\tw1.c\t1\t1\tx\n" + r))
+L2 = L[:]; L2[u-1] += " /* x */"; show("control: block comment on the body unfold", "\n".join(L2), m)

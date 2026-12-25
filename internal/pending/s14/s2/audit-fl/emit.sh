@@ -1,0 +1,2 @@
+S=/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s14/build/s14/s2; . $S/g1-wt/build/env.sh
+for f in "$@"; do n=$(basename $f); n=${n%.*}; rm -f $S/audit-fl/o/$n.vpr*; nice -n 10 timeout 60 $S/frozen/f1/cerastes verify --cerastes_verify_selftest=silicon_timeout $f --keep-vpr=$S/audit-fl/o/$n.vpr > $S/audit-fl/o/$n.out 2>&1; echo "$n rc=$? $(ls $S/audit-fl/o/$n.vpr 2>/dev/null | wc -l) $(grep -E 'error #' $S/audit-fl/o/$n.out | head -2 | cut -c100-330)"; [ -f $S/audit-fl/o/$n.vpr ] && echo $S/audit-fl/o/$n.vpr | python3 $S/audit-fl/h.py | cut -c1-600; done

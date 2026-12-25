@@ -1,0 +1,2 @@
+grep -rlE '^  if \(\(\((p_[A-Za-z0-9_]+|res) != null\) && \(perm\(loc\(member' /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s14/build/s14/s2/e2/vpr /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s14/build/s14/s2/e2/st --include=*.vpr | sort > /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s14/build/s14/s2/audit-el/block-files.txt
+wc -l /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s14/build/s14/s2/audit-el/block-files.txt
