@@ -42595,6 +42595,765 @@ class DeepFoldTests(unittest.TestCase):
         self.assertIsNotNone(lv.landing_statement_problem(list(enumerate(block[:k - 1] + block[k:], start=1)), None))
 
 
+class KeptWalkTests(unittest.TestCase):
+    """Record 0077 items 2 to 7 and 13 (`lint_kept_walks`): a kept walk's machinery, each line as the one shape in its one place, and every `package`, `apply`, `--*`, wrapper `PW_`, `pgw_` name and ghost
+    `w_h_<n>` outside those shapes refused.  The fixtures `testdata/part_k/` are the encoder's own output (see its README).  Each mutant is one change of a clean fixture and must be refused for its one
+    reason.  Where a give-back stands is not derivable from the text (listed below)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_k"
+    FIXTURES = ("a1_last.vpr", "a4_break.vpr", "a5_return.vpr", "c4_two_walks.vpr", "inner_return.vpr", "n1_rounds.vpr", "tree_min.vpr", "walk_in_walk.vpr", "return_behind_inner.vpr",
+                "walks_in_if.vpr")
+    STEP = "if (v_n__0 != w_p_0) {"
+    LINK = "assert (w_p_0 != null) && (v_n__0 == loc(member(w_p_0, 0), 0).v_ptr_struct_0_node)"
+    _CACHE: dict = {}
+
+    @classmethod
+    def base(cls, name):
+        if name not in cls._CACHE:
+            cls._CACHE[name] = ((cls.DATA / name).read_text().split("\n"), (cls.DATA / (name + ".map")).read_text())
+        lines, map_text = cls._CACHE[name]
+        return list(lines), map_text
+
+    def problems(self, old, new, map_text):
+        return lv.lint_vpr("\n".join(new), ListPredicateTests.aligned_map(old, new, map_text), "t.vpr", "t.vpr.map")
+
+    def refused(self, name, change, fragment):
+        old, map_text = self.base(name)
+        new = list(old)
+        change(new)
+        self.assertNotEqual(old, new, "the mutant changes nothing")
+        problems = self.problems(old, new, map_text)
+        self.assertTrue(any(fragment in p for p in problems), (name, fragment, [p[:300] for p in problems[:5]]))
+
+    @staticmethod
+    def find(lines, start, nth=0):
+        """The 0-based line of the `nth` line whose text starts with `start`."""
+        return [i for i, l in enumerate(lines) if l.strip().startswith(start)][nth]
+
+    @staticmethod
+    def count(lines, start):
+        return sum(1 for l in lines if l.strip().startswith(start))
+
+    @staticmethod
+    def close(lines, i):
+        ind = lines[i][:len(lines[i]) - len(lines[i].lstrip())]
+        return next(k for k in range(i + 1, len(lines)) if lines[k] == ind + "}")
+
+    def swap(self, old, new, start, nth=0):
+        def change(ls):
+            i = self.find(ls, start, nth)
+            ls[i] = ls[i].replace(old, new, 1)
+        return change
+
+    def drop(self, start, nth=0, n=1):
+        def change(ls):
+            i = self.find(ls, start, nth)
+            del ls[i:i + n]
+        return change
+
+    def drop_block(self, start, nth=0):
+        def change(ls):
+            i = self.find(ls, start, nth)
+            del ls[i:self.close(ls, i) + 1]
+        return change
+
+    def before(self, start, line, nth=0):
+        def change(ls):
+            ls.insert(self.find(ls, start, nth), line)
+        return change
+
+    def after(self, start, line, nth=0):
+        def change(ls):
+            ls.insert(self.find(ls, start, nth) + 1, line)
+        return change
+
+    def test_the_fixtures_are_clean(self):
+        for name in self.FIXTURES:
+            with self.subTest(name):
+                lines, map_text = self.base(name)
+                self.assertTrue(any(l.strip().startswith("package ") for l in lines), "a fixture without a wand")
+                self.assertEqual(self.problems(lines, lines, map_text), [])
+
+    def test_a_file_without_a_walks_word_is_read_as_before(self):
+        lines = ["method m()", "{", "}"]
+        self.assertEqual(lv.lint_kept_walks(lv.Source(lines, [""] * 3), [], {}, None, self.fail).done, frozenset())
+
+    def test_the_rows_of_a_measure_stand_behind_the_wand(self):
+        # a written `decreases` of the walk's loop has its own rows (its arithmetic's range): they take no permission and stand between the wand and the measure
+        lines, map_text = self.base("a1_last.vpr")
+        at = self.find(lines, "invariant acc(PW_") + 1
+        new = lines[:at] + ["    invariant !((v_n__0 == null) && (v_n__0 != null))"] + lines[at:]
+        entries = [raw.split("\t", 1) for raw in map_text.split("\n") if raw.strip()]
+        head = next(rest for n, rest in entries if int(n) == at)
+        moved = [f"{int(n) + (1 if int(n) > at else 0)}\t{rest}" for n, rest in entries]
+        moved += [f"{at + 1}\t{head.replace('internal', 'overflow')}"]
+        self.assertEqual(lv.lint_vpr("\n".join(new), "\n".join(moved) + "\n", "t.vpr", "t.vpr.map"), [])
+
+    # ---- item 2: the wrapper and the ghosts ----
+
+    def test_the_wrapper_is_its_exact_body(self):
+        name = "a1_last.vpr"
+        why = "the wrapper of a walked predicate is exactly"
+        body = "acc(PL_node__0(x), write) &&"
+        with self.subTest("the liveness cell dropped"):
+            self.refused(name, self.swap(" && ((x != null) ==> acc(lvloc(block_of(x)).lv, write))", "", body), why)
+        with self.subTest("a part of the instance"):
+            self.refused(name, self.swap("acc(PL_node__0(x), write)", "acc(PL_node__0(x), 1/2)", body), why)
+        with self.subTest("an added conjunct"):
+            self.refused(name, self.swap("acc(PL_node__0(x), write)", "acc(PL_node__0(x), write) && true", body), why)
+
+    def test_a_wrapper_stands_once_and_for_a_walk(self):
+        name = "a1_last.vpr"
+
+        def wrapper(ls):
+            i = self.find(ls, "predicate PW_node__0(x: Ref)")
+            return i, self.close(ls, i)
+
+        def twice(ls):
+            i, j = wrapper(ls)
+            ls[j + 1:j + 1] = ls[i:j + 1]
+
+        def other(ls):
+            i, j = wrapper(ls)
+            k = self.find(ls, "predicate PL_node__0(")
+            e = self.close(ls, k)
+            ls[e + 1:e + 1] = [l.replace("PL_node__0", "PL_other__9") for l in ls[k:e + 1]]
+            i, j = wrapper(ls)
+            ls[j + 1:j + 1] = [l.replace("PW_node__0", "PW_other__9").replace("PL_node__0", "PL_other__9") for l in ls[i:j + 1]]
+
+        with self.subTest("declared twice"):
+            self.refused(name, twice, "is declared twice")
+        with self.subTest("walked by no method"):
+            self.refused(name, other, "is walked by no method")
+
+    def test_the_ghosts_are_declared_once_and_all_four(self):
+        name = "a1_last.vpr"
+        with self.subTest("one dropped"):
+            self.refused(name, self.drop("var w_p_0: Ref"), "declares the ghosts")
+        with self.subTest("the ran ghost dropped"):
+            self.refused(name, self.drop("var w_r_0: Bool"), "declares the ghosts")
+        with self.subTest("the ran ghost of another type"):
+            self.refused(name, self.swap("Bool", "Ref", "var w_r_0: Bool"), "stand only in the shapes of a kept walk")
+        with self.subTest("the ran ghost declared elsewhere"):
+            def first(ls):
+                i = self.find(ls, "var w_r_0: Bool")
+                row = ls.pop(i)
+                ls.insert(self.find(ls, "var w_h_0: Ref"), row)
+            self.refused(name, first, "is declared right behind")
+        with self.subTest("twice"):
+            self.refused(name, self.after("var w_p_0: Ref", "  var w_p_0: Ref"), "declared twice")
+        with self.subTest("a ghost assigned another value"):
+            self.refused(name, self.after("w_c_0 := v_n__0", "  w_h_0 := v_n__0"), "stand only in the shapes of a kept walk")
+
+    def test_the_ghosts_are_set_to_null_where_the_record_says(self):
+        why = "stands once at the method's start"
+        for g in ("h", "p", "c"):
+            with self.subTest("dropped at the start", ghost=g):
+                self.refused("a1_last.vpr", self.drop(f"w_{g}_0 := null"), why)
+            with self.subTest("dropped at the loop around the walk", ghost=g):
+                self.refused("n1_rounds.vpr", self.drop(f"w_{g}_0 := null", 1), why)
+        with self.subTest("the ran ghost's reset dropped at the start"):
+            self.refused("a1_last.vpr", self.drop("w_r_0 := false"), why)
+        with self.subTest("the ran ghost's reset dropped at the loop around the walk"):
+            self.refused("n1_rounds.vpr", self.drop("w_r_0 := false", 1), why)
+        with self.subTest("twice"):
+            self.refused("a1_last.vpr", self.after("w_h_0 := null", "  w_h_0 := null"), why)
+        with self.subTest("in the walk's own loop"):
+            self.refused("a1_last.vpr", self.after("w_p_0 := v_n__0", "    w_h_0 := null"), "stands only at the method's start")
+        with self.subTest("after the loop"):
+            self.refused("a1_last.vpr", self.before("label l_end", "  w_h_0 := null"), "stands once at the method's start")
+
+    def test_the_ran_ghost_is_set_and_read_where_the_record_says(self):
+        name = "a1_last.vpr"
+        why = "stand only in the shapes of a kept walk"
+        head = "if (w_r_0 && (perm(acc(PW_node__0(w_c_0), write) --* acc(PW_node__0(w_h_0), write)) > none)) {"
+        with self.subTest("the give-back without the conjunct"):
+            self.refused(name, self.swap("w_r_0 && (perm", "(perm", head), why)
+        with self.subTest("the give-back under another conjunct"):
+            self.refused(name, self.swap("w_r_0 &&", "true &&", head), why)
+        with self.subTest("the give-back under `||`"):
+            self.refused(name, self.swap("w_r_0 &&", "w_r_0 ||", head), why)
+        with self.subTest("not set at the entry"):
+            self.refused(name, self.drop("w_r_0 := true"), why)
+        with self.subTest("set to false at the entry"):
+            self.refused(name, self.swap(":= true", ":= false", "w_r_0 := true"), why)
+        with self.subTest("set behind the entry package"):
+            def later(ls):
+                i = self.find(ls, "w_r_0 := true")
+                ls[i], ls[i + 1] = ls[i + 1], ls[i]
+            self.refused(name, later, why)
+        with self.subTest("set a second time"):
+            self.refused(name, self.after("w_c_0 := v_n__0", "  w_r_0 := true"), why)
+        with self.subTest("reset to true"):
+            self.refused(name, self.swap(":= false", ":= true", "w_r_0 := false"), why)
+        with self.subTest("read in a row"):
+            self.refused(name, self.before("label l_end", "  assert w_r_0"), why)
+
+    # ---- items 3 and 4: the entry, the invariant, the body's first line ----
+
+    def test_the_entry_and_the_loop(self):
+        name = "a1_last.vpr"
+        wand = "acc(PW_node__0(v_n__0), write) --* acc(PW_node__0(w_h_0), write)"
+        why = "stand only in the shapes of a kept walk"
+        with self.subTest("the entry package dropped"):
+            self.refused(name, self.drop("package " + wand), why)
+        with self.subTest("w_h is not the cursor"):
+            self.refused(name, self.swap(":= v_n__0", ":= p_n__0", "w_h_0 := v_n__0"), why)
+        with self.subTest("the sides swapped"):
+            self.refused(name, self.swap(wand, "acc(PW_node__0(w_h_0), write) --* acc(PW_node__0(v_n__0), write)", "package acc("), why)
+        with self.subTest("a part of one side"):
+            self.refused(name, self.swap(wand, "acc(PW_node__0(v_n__0), 1/2) --* acc(PW_node__0(w_h_0), write)", "package acc("), why)
+        with self.subTest("a conjunct in the wand (K2's WHEN)"):
+            self.refused(name, self.swap(wand, "acc(PW_node__0(v_n__0), write) && true --* acc(PW_node__0(w_h_0), write)", "package acc("), why)
+        with self.subTest("a script on the entry package"):
+            def scripted(ls):
+                i = self.find(ls, "package " + wand)
+                ls[i] += " {"
+                ls[i + 1:i + 1] = ["  }"]
+            self.refused(name, scripted, why)
+        with self.subTest("the wand invariant dropped"):
+            self.refused(name, self.drop("invariant acc(PW_"), "holds the invariant")
+        with self.subTest("the wand invariant of another cursor"):
+            self.refused(name, self.swap("PW_node__0(v_n__0)", "PW_node__0(p_n__0)", "invariant acc(PW_"), "holds the invariant")
+        with self.subTest("the wand invariant is not the last"):
+            def before(ls):
+                i = self.find(ls, "invariant acc(PW_")
+                ls[i - 1], ls[i] = ls[i], ls[i - 1]
+            self.refused(name, before, "the last `invariant` of its loop that takes a permission")
+        with self.subTest("a permission behind the wand"):
+            self.refused(name, self.after("invariant acc(PW_", "    invariant acc(PL_node__0(p_n__0), write)"), "takes a permission")
+        with self.subTest("w_p is not first in the body"):
+            def later(ls):
+                i = self.find(ls, "w_p_0 := v_n__0")
+                ls[i], ls[i + 1] = ls[i + 1], ls[i]
+            self.refused(name, later, "the body of the walk's loop begins with")
+        with self.subTest("a wrapper the file does not declare"):
+            self.refused(name, self.swap("PW_node__0(v_n__0), write) --* acc(PW_node__0(w_h_0)", "PW_other__9(v_n__0), write) --* acc(PW_other__9(w_h_0)", "package acc("),
+                         "over a wrapper of this file")
+
+    # ---- item 5: the step ----
+
+    def test_the_step_is_guarded_and_whole(self):
+        name = "a1_last.vpr"
+        with self.subTest("the guard dropped"):
+            def unguarded(ls):
+                i = self.find(ls, self.STEP)
+                del ls[self.close(ls, i)]
+                del ls[i]
+            self.refused(name, unguarded, "stand only in the shapes of a kept walk")
+        with self.subTest("the guard weakened"):
+            self.refused(name, self.swap("v_n__0 != w_p_0", "true", self.STEP), "stand only in the shapes of a kept walk")
+        for what, start in (("the script without its fold", "fold acc(PL_node__0(w_p_0), write)"), ("without its second fold", "fold acc(PW_node__0(w_p_0), write)"),
+                            ("without its apply", "apply acc(PW_node__0(w_p_0), write)"), ("without its unfold", "unfold acc(PW_node__0(v_n__0), write)")):
+            with self.subTest(what):
+                self.refused(name, self.drop(start), "ends with `package")
+        with self.subTest("the script out of order"):
+            def reorder(ls):
+                i = self.find(ls, "fold acc(PL_node__0(w_p_0), write)")
+                ls[i], ls[i + 1] = ls[i + 1], ls[i]
+            self.refused(name, reorder, "ends with `package")
+        with self.subTest("the apply's sides swapped"):
+            self.refused(name, self.swap("acc(PW_node__0(w_p_0), write) --* acc(PW_node__0(w_h_0), write)", "acc(PW_node__0(w_h_0), write) --* acc(PW_node__0(w_p_0), write)", "apply acc(PW_node__0(w_p_0)"),
+                         "ends with `package")
+        with self.subTest("the back edge's step dropped"):
+            self.refused(name, self.drop_block(self.STEP), "has no step right before its leak rows")
+        with self.subTest("a row behind the step"):
+            def later(ls):
+                i = self.find(ls, self.STEP)
+                ls.insert(self.close(ls, i) + 1, "    assert true")
+            self.refused(name, later, "stands right before the leak rows")
+
+    def test_the_link_row_is_what_makes_the_wand_sound(self):
+        name = "a1_last.vpr"
+        why = "has the link row"
+        link = self.LINK[len("assert (w_p_0 != null) && "):]
+        with self.subTest("dropped"):
+            self.refused(name, self.drop(self.LINK), why)
+        with self.subTest("weakened by a disjunct"):
+            self.refused(name, self.swap(link, f"({link} || true)", self.LINK), why)
+        with self.subTest("weakened to the non-null test alone"):
+            self.refused(name, self.swap(" && " + link, "", self.LINK), why)
+        with self.subTest("another pointer"):
+            self.refused(name, self.swap("(v_n__0 == ", "(p_n__0 == ", self.LINK), why)
+        with self.subTest("a constant"):
+            self.refused(name, self.swap("loc(member(w_p_0, 0), 0).v_ptr_struct_0_node)", "null)", self.LINK), why)
+        with self.subTest("the link of another pointer"):
+            self.refused(name, self.swap("member(w_p_0, 0)", "member(p_n__0, 0)", self.LINK), why)
+        with self.subTest("a member the loop does not pass"):
+            self.refused(name, self.swap("member(w_p_0, 0), 0).v_ptr_struct_0_node)", "member(w_p_0, 1), 0).v_int)", self.LINK), why)
+        with self.subTest("twice"):
+            self.refused(name, self.after(self.LINK, "      " + self.LINK), why)
+        with self.subTest("behind the nested blocks"):
+            def moved(ls):
+                i = self.find(ls, self.LINK)
+                row = ls.pop(i)
+                ls.insert(self.close(ls, i) + 1, row)
+            self.refused(name, moved, "no fold of an empty instance")
+        with self.subTest("the cursor assigned another way"):
+            self.refused(name, self.swap("v_n__0 := t__0", "v_n__0 := p_n__0", "v_n__0 := t__0"), "assigns its cursor only")
+        with self.subTest("the temporary read from another node"):
+            self.refused(name, self.swap("member(v_n__0, 0)", "member(p_n__0, 0)", "t__0 := loc("), "assigns its cursor only")
+        with self.subTest("no assignment of the cursor"):
+            self.refused(name, self.drop("v_n__0 := t__0"), "assigns its cursor only")
+
+    def test_the_link_row_of_two_links_names_both(self):
+        name = "tree_min.vpr"
+        start = "assert (w_p_0 != null) && ((v_t__0 =="
+        why = "has the link row"
+        with self.subTest("the second dropped"):
+            def one(ls):
+                i = self.find(ls, start)
+                ls[i] = ls[i].split(" || ")[0].replace("&& ((", "&& (") + ")"
+            self.refused(name, one, why)
+        with self.subTest("the second's member swapped for the first's"):
+            self.refused(name, self.swap("member(w_p_0, 1)", "member(w_p_0, 0)", start), why)
+        with self.subTest("weakened by a third disjunct"):
+            self.refused(name, self.swap("v_ptr_struct_0_tree))", "v_ptr_struct_0_tree) || true)", start), why)
+
+    def test_the_rows_before_the_step_are_those_of_the_fold_of_the_passed_node(self):
+        name = "a1_last.vpr"
+        why = "rows before the step"
+        with self.subTest("a fold of an empty instance at the root"):
+            def null_fold(ls):
+                i = self.find(ls, self.LINK) + 1
+                ls[i:i] = ["      if (((w_p_0 != null) && (perm(loc(member(w_p_0, 0), 0).v_ptr_struct_0_node) > none)) && (loc(member(w_p_0, 0), 0).v_ptr_struct_0_node == null)) {",
+                           "        fold acc(PL_node__0(null), write)", "      }"]
+            self.refused(name, null_fold, why)
+        with self.subTest("a statement among the rows"):
+            self.refused(name, self.after(self.STEP, "      label l_user_x__1"), why)
+        with self.subTest("a separation row"):
+            self.refused(name, self.after(self.STEP, "      assert (w_p_0 != null) ==> (block_of(w_p_0) != block_of(p_n__0))"), "separation row")
+        with self.subTest("the held row dropped"):
+            self.refused(name, self.drop("assert (w_p_0 != null) ==> (perm(PL_node__0("), why)
+        with self.subTest("the held row weakened"):
+            self.refused(name, self.swap(">= write", "> none", "assert (w_p_0 != null) ==> (perm(PL_node__0("), why)
+        with self.subTest("the liveness row of the passed node dropped"):
+            self.refused(name, self.drop("assert (w_p_0 != null) ==> (perm(lvloc(block_of(w_p_0)).lv) == write)"), "liveness row")
+        with self.subTest("the liveness row of the passed node weakened"):
+            self.refused(name, self.swap("== write", "> none", "assert (w_p_0 != null) ==> (perm(lvloc(block_of(w_p_0)).lv) == write)"), "liveness row")
+        with self.subTest("a nested block under another condition"):
+            nested = "if (((((w_p_0 != null)"
+            self.refused(name, self.swap("< write)) {", "<= write)) {", nested), why)
+        with self.subTest("the nested block of one of two links dropped"):
+            self.refused("tree_min.vpr", self.drop_block("if (((((w_p_0 != null)", 1), why)
+
+    def test_a_jump_out_of_the_loop_has_the_step_and_w_c(self):
+        jump = "has the step and `w_c_0 := v_n__0` before it"
+        with self.subTest("the step before a return dropped"):
+            self.refused("a5_return.vpr", self.drop_block(self.STEP), jump)
+        with self.subTest("the step before a break dropped"):
+            self.refused("a4_break.vpr", self.drop_block(self.STEP), jump)
+        with self.subTest("the step before a return in an inner loop dropped, in its landing"):
+            lines, _m = self.base("inner_return.vpr")
+            self.assertEqual(self.count(lines, self.STEP), 2)
+            self.refused("inner_return.vpr", self.drop_block(self.STEP, 1), "in its landing, once")
+        for name in ("a4_break.vpr", "a5_return.vpr"):
+            with self.subTest("w_c before the jump dropped", file=name):
+                self.refused(name, self.drop("w_c_0 := v_n__0"), "stands right before the leak rows of its back edge, or before")
+        with self.subTest("w_c after the loop dropped"):
+            def late(ls):
+                i = next(k for k, l in enumerate(ls) if l.strip().startswith("label l_brk"))
+                del ls[i + 1]
+            self.refused("a5_return.vpr", late, "right after the loop of the walk 0 stands")
+
+    def test_a_jump_that_stays_in_the_walk_needs_no_step(self):
+        lines, map_text = self.base("a1_last.vpr")
+        at = self.find(lines, "w_p_0 := v_n__0") + 1
+        inner = lines[:at] + ["    goto l_brk__9", "    label l_brk__9"] + lines[at:]
+        self.assertEqual(self.problems(lines, inner, map_text), [])
+        self.refused("a1_last.vpr", self.after("w_p_0 := v_n__0", "    goto l_brk__9"), "has the step and `w_c_0 := v_n__0` before it")
+
+    # ---- item 6: the rows ----
+
+    def test_every_row_stands_once_and_says_what_it_must(self):
+        for name in self.FIXTURES:
+            for row_start, why in (("assert forperm a: Ref, b: Ref [", "rows `assert forperm a: Ref, b: Ref"), ("assert forperm x: Ref [PW_", "rows `assert forperm x: Ref [PW_"),
+                                   ("assert ((w_h_0 != null)", "the K1 row of the walk 0")):
+                lines, _m = self.base(name)
+                for nth in range(self.count(lines, row_start)):
+                    with self.subTest(file=name, row=row_start, nth=nth, what="dropped"):
+                        self.refused(name, self.drop(row_start, nth), why)
+                    with self.subTest(file=name, row=row_start, nth=nth, what="twice"):
+                        self.refused(name, lambda ls, nth=nth, row_start=row_start: ls.insert(self.find(ls, row_start, nth), ls[self.find(ls, row_start, nth)]), why)
+
+    def test_the_walks_own_back_edge_has_the_wrappers_row(self):
+        lines, _m = self.base("a1_last.vpr")
+        self.assertEqual(self.count(lines, "assert forperm x: Ref [PW_node__0(x)] :: false"), 2)
+
+    def test_a_weakened_row_is_refused(self):
+        name = "a1_last.vpr"
+        with self.subTest("the back edge's wand row exempts every wand"):
+            self.refused(name, self.swap("(b == w_h_0)", "true", "assert forperm a: Ref, b: Ref ["), "rows `assert forperm a: Ref, b: Ref")
+        with self.subTest("the end's wand row exempts a wand"):
+            self.refused(name, self.swap(":: false", ":: true", "assert forperm a: Ref, b: Ref [", 1), "rows `assert forperm a: Ref, b: Ref")
+        with self.subTest("the wrapper's row exempts"):
+            self.refused(name, self.swap(":: false", ":: x == null", "assert forperm x: Ref [PW_"), "rows `assert forperm x: Ref [PW_")
+        k1 = "assert ((w_h_0 != null)"
+        with self.subTest("the K1 row's exemption wider"):
+            self.refused(name, self.swap("(w_h_0 != p_n__0))", "(w_h_0 != p_n__0) && false)", k1), "the K1 row of the walk 0")
+        with self.subTest("the K1 row exempts another pointer"):
+            self.refused(name, self.swap("(w_h_0 != p_n__0)", "(w_h_0 != v_n__0)", k1), "the K1 row of the walk 0")
+        with self.subTest("the K1 row of an amount"):
+            self.refused(name, self.swap("< write", "<= write", k1), "the K1 row of the walk 0")
+        with self.subTest("the K1 row behind the ordinary row"):
+            def behind(ls):
+                i = self.find(ls, k1)
+                ls[i], ls[i + 1] = ls[i + 1], ls[i]
+            self.refused(name, behind, "stands before the ordinary row")
+        with self.subTest("the back edge's row over another cursor"):
+            self.refused(name, self.swap("(a == v_n__0)", "(a == p_n__0)", "assert forperm a: Ref, b: Ref ["), "rows `assert forperm a: Ref, b: Ref")
+        with self.subTest("an ordinary row the K1 row cannot copy"):
+            self.refused(name, self.swap("(x == p_n__0)", "(x != p_n__0)", "assert forperm x: Ref [PL_node__0(x)] :: (x == null) || (x == p_n__0)"), "has no one row")
+
+    def test_the_exemption_the_k1_row_copies(self):
+        self.assertEqual(lv._kept_handed("false"), [])
+        self.assertEqual(lv._kept_handed("(x == null) || (x == p)"), ["p"])
+        self.assertEqual(lv._kept_handed("((x == null) || (x == p)) || (x == loc(member(q, 0), 0).v_ptr_struct_0_node)"), ["p", "loc(member(q, 0), 0).v_ptr_struct_0_node"])
+        for other in ("true", "x != p", "(x == p) || c", "x == loc(member(x, 0), 0).v_int", "c && (x == p)"):
+            with self.subTest(other):
+                self.assertIsNone(lv._kept_handed(other))
+
+    def test_the_backstops_of_a_loop_around_a_walk(self):
+        name = "n1_rounds.vpr"
+        lines, _m = self.base(name)
+        for start, why in (("assert forperm x: Ref [PW_", "rows `assert forperm x: Ref [PW_"), ("assert forperm a: Ref, b: Ref [", "rows `assert forperm a: Ref, b: Ref"),
+                           ("assert ((w_h_0 != null)", "the K1 row of the walk 0")):
+            self.assertGreaterEqual(self.count(lines, start), 1, start)
+            for nth in range(self.count(lines, start)):
+                with self.subTest(row=start, nth=nth):
+                    self.refused(name, self.drop(start, nth), why)
+
+    def test_two_walks_of_one_method_are_read_apart(self):
+        name = "c4_two_walks.vpr"
+        with self.subTest("the second walk's loop holds the first's wand"):
+            self.refused(name, self.swap("acc(PW_node__0(w_h_1), write)", "acc(PW_node__0(w_h_0), write)", "invariant acc(PW_node__0(v_b__3)"), "holds the invariant")
+        with self.subTest("the second's give-back uses the first's ghosts"):
+            self.refused(name, self.swap("w_h_1), write)) > none", "w_h_0), write)) > none", "if (w_r_1 && (perm(acc(PW_node__0(w_c_1)"), "stand only in the shapes of a kept walk")
+        with self.subTest("the second's K1 row dropped"):
+            self.refused(name, self.drop("assert ((w_h_1 != null)"), "the K1 row of the walk 1")
+
+    # ---- item 7: the give-back ----
+
+    def test_the_give_back_is_whole(self):
+        name = "a1_last.vpr"
+        head = "if (w_r_0 && (perm(acc(PW_node__0(w_c_0), write) --* acc(PW_node__0(w_h_0), write)) > none)) {"
+        shape = "behind the fold on demand of a give-back"
+        with self.subTest("dropped"):
+            self.refused(name, self.drop_block(head), "has no give-back")
+        with self.subTest("without the fold on demand"):
+            def bare(ls):
+                i = self.find(ls, head) + 1
+                del ls[i:self.close(ls, i) + 1]
+            self.refused(name, bare, "begins with the fold on demand")
+        with self.subTest("the guard weakened"):
+            self.refused(name, self.swap("> none", ">= none", head), "stand only in the shapes of a kept walk")
+        for what, start in (("without the held row", "assert perm(PL_node__0(w_c_0)) >= write"), ("without the liveness row", "assert (w_c_0 != null) ==> (perm(lvloc(block_of(w_c_0)).lv) == write)"),
+                            ("without its fold", "fold acc(PW_node__0(w_c_0), write)"), ("without the apply", "apply acc(PW_node__0(w_c_0)"), ("without its unfold", "unfold acc(PW_node__0(w_h_0), write)")):
+            with self.subTest(what):
+                self.refused(name, self.drop(start), shape)
+        with self.subTest("a statement added"):
+            self.refused(name, self.before("unfold acc(PW_node__0(w_h_0)", "    v_n__0 := null"), shape)
+        with self.subTest("before its loop"):
+            def early(ls):
+                i = self.find(ls, head)
+                end = self.close(ls, i) + 1
+                block, ls[i:end] = ls[i:end], []
+                k = self.find(ls, "w_h_0 := v_n__0")
+                ls[k:k] = block
+            self.refused(name, early, "stands after its loop")
+
+    def test_what_the_text_does_not_say_about_the_place_of_a_give_back(self):
+        # listed admissions (record 0077 item 13; `internal/notes/s9.md`): where a give-back stands is computed from the source's mentions of the cursor, which the text does not hold.  A second give-back
+        # further down reads as one (its guard makes it a no-op once the place's has run), and the one in a `return`'s landing may be dropped (the other one stands).  The check of the place
+        # is the must-verify walk tests, item 6's rows and `viper_mutate.py`'s walk classes: a give-back dropped or moved, a step or the link row dropped.
+        with self.subTest("a second give-back further down, behind a jump"):
+            lines, map_text = self.base("a1_last.vpr")
+            head = self.find(lines, "if (w_r_0 && (perm(acc(PW_node__0(w_c_0)")
+            block = lines[head:self.close(lines, head) + 1]
+            at = self.find(lines, "label l_end") - 1
+            new = lines[:at] + block + lines[at:]
+            entries = [raw.split("\t", 1) for raw in map_text.split("\n") if raw.strip()]
+            moved = [f"{int(n) + (len(block) if int(n) > at else 0)}\t{rest}" for n, rest in entries]
+            copied = [f"{at + 1 + int(n) - (head + 1)}\t{rest}" for n, rest in entries if head + 1 <= int(n) <= head + len(block)]
+            self.assertEqual(lv.lint_vpr("\n".join(new), "\n".join(moved + copied) + "\n", "t.vpr", "t.vpr.map"), [])
+        with self.subTest("the give-back of a landing dropped"):
+            lines, map_text = self.base("a5_return.vpr")
+            new = list(lines)
+            self.drop_block("if (w_r_0 && (perm(acc(PW_node__0(w_c_0)", 1)(new)
+            self.assertEqual(self.problems(lines, new, map_text), [])
+
+    # ---- item 6 and record 0067 item 15: a row stands for what is held where it stands ----
+
+    ROWS_ALONE = "stand only leak rows"
+
+    def move(self, src_start, dest, nth=0, block=False):
+        """Moves the line (or the whole block) that starts with `src_start` to right before the line `dest` finds."""
+        def change(ls):
+            i = self.find(ls, src_start, nth)
+            end = self.close(ls, i) + 1 if block else i + 1
+            moved = ls[i:end]
+            del ls[i:end]
+            k = dest(ls)
+            ls[k:k] = moved
+        return change
+
+    def test_no_give_back_stands_between_or_behind_the_leak_rows(self):
+        head = "if (w_r_0 && (perm(acc(PW_node__0(w_c_0)"
+        for name in ("a1_last.vpr", "a4_break.vpr"):
+            with self.subTest("between the end's rows", file=name):
+                self.refused(name, self.move(head, lambda ls: self.find(ls, "label l_end") + 3, block=True), self.ROWS_ALONE)
+            with self.subTest("behind the end's rows", file=name):
+                self.refused(name, self.move(head, lambda ls: self.find(ls, "assert forperm x: Ref [PW_", 1) + 1, block=True), self.ROWS_ALONE)
+        with self.subTest("between the rows of the loop around the walk"):
+            self.refused("n1_rounds.vpr", self.move(head, lambda ls: self.find(ls, "assert ((w_h_0 != null)") , block=True), self.ROWS_ALONE)
+
+    def test_no_step_stands_between_or_behind_the_leak_rows(self):
+        step = "if (v_n__0 != w_p_0) {"
+        with self.subTest("between the walk's own rows"):
+            self.refused("a1_last.vpr", self.move(step, lambda ls: self.find(ls, "assert forperm a: Ref"), block=True), self.ROWS_ALONE)
+        with self.subTest("behind them"):
+            self.refused("a1_last.vpr", self.move(step, lambda ls: self.find(ls, "assert forperm x: Ref [PW_") + 1, block=True), self.ROWS_ALONE)
+
+    def test_no_row_stands_early(self):
+        for name, row, dest in (("a1_last.vpr", "assert forperm a: Ref, b: Ref [", lambda ls: self.find(ls, "w_p_0 := v_n__0") + 1),
+                                ("a1_last.vpr", "assert forperm x: Ref [PW_", lambda ls: self.find(ls, "w_p_0 := v_n__0") + 1),
+                                ("a1_last.vpr", "assert forperm a: Ref, b: Ref [", lambda ls: self.find(ls, "if (v_n__0 != w_p_0) {")),
+                                ("a4_break.vpr", "assert forperm x: Ref [PW_", lambda ls: self.find(ls, "w_p_0 := v_n__0") + 1),
+                                ("n1_rounds.vpr", "assert ((w_h_0 != null)", lambda ls: self.find(ls, "w_r_0 := false", 1) + 1),
+                                ("n1_rounds.vpr", "assert forperm a: Ref, b: Ref [", lambda ls: self.find(ls, "w_r_0 := false", 1) + 1)):
+            with self.subTest(file=name, row=row):
+                # (the last of the rows that start so: the walk's loop's or the enclosing loop's, never the method's end's)
+                self.refused(name, self.move(row, dest, 0), self.ROWS_ALONE)
+        with self.subTest("before the label a `continue` lands on"):
+            def labelled(ls):
+                i = self.find(ls, "assert forperm x: Ref [PW_")
+                ls[i:i] = ["    label l_cont__9"]
+                row = ls.pop(i + 1)
+                ls.insert(i, row)
+            self.refused("a1_last.vpr", labelled, self.ROWS_ALONE)
+
+    # ---- item 5: the jumps (S2, N1) ----
+
+    def test_a_goto_that_leaves_the_walk_is_its_break_or_its_return(self):
+        why = "leaves the loop of the walk 0"
+        for label in ("l_cont__9", "l_user_x__1", "l_brk__9", "l_end"):
+            with self.subTest(label):
+                def stray(ls, label=label):
+                    i = self.find(ls, "w_p_0 := v_n__0") + 1
+                    ls[i:i] = [f"    goto {label}"]
+                    k = self.find(ls, "label l_end")
+                    ls[k:k] = [f"  label {label}"] if label != "l_end" else []
+                self.refused("a1_last.vpr", stray, why)
+
+    def test_a_step_and_a_give_back_stand_where_the_record_says(self):
+        step = "if (v_n__0 != w_p_0) {"
+        head = "if (w_r_0 && (perm(acc(PW_node__0(w_c_0)"
+        with self.subTest("a second step in a landing whose jump has one"):
+            def twice(ls):
+                i = self.find(ls, step, 0)
+                block = ls[i:self.close(ls, i) + 1] + ["    w_c_0 := v_n__0"]
+                k = self.find(ls, "label l_ret__1") + 1
+                ls[k:k] = block
+            self.refused("a5_return.vpr", twice, "stands once for a `return`")
+        with self.subTest("a step before the method's last jump"):
+            def late(ls):
+                i = self.find(ls, step, 0)
+                block = ls[i:self.close(ls, i) + 1] + ["  w_c_0 := v_n__0"]
+                k = self.find(ls, "goto l_end")
+                ls[k:k] = block
+            self.refused("a1_last.vpr", late, "at a jump stands in the walk's loop")
+        with self.subTest("a landing's step behind its give-back"):
+            def behind(ls):
+                i = self.find(ls, step, 1)
+                j = self.close(ls, i)
+                block = ls[i:j + 2]
+                del ls[i:j + 2]
+                k = self.find(ls, head, 1)
+                ls[self.close(ls, k) + 1:self.close(ls, k) + 1] = block
+            self.refused("inner_return.vpr", behind, "stands before its give-back")
+        with self.subTest("a second give-back in one landing"):
+            def two(ls):
+                k = self.find(ls, head, 1)
+                block = ls[k:self.close(ls, k) + 1]
+                ls[k:k] = block
+            self.refused("a5_return.vpr", two, "a landing has one give-back")
+        with self.subTest("a second give-back in one block"):
+            def both(ls):
+                k = self.find(ls, head)
+                ls[k:k] = ls[k:self.close(ls, k) + 1]
+            self.refused("a1_last.vpr", both, "stands twice in one block")
+        with self.subTest("a give-back under a condition of the program"):
+            def conditional(ls):
+                k = self.find(ls, head)
+                end = self.close(ls, k) + 1
+                ls[k:end] = ["  if (p_n__0 != null) {"] + ["  " + l for l in ls[k:end]] + ["  }"]
+            self.refused("a1_last.vpr", conditional, "not under a condition of the program")
+        with self.subTest("a give-back behind the loop around its walk"):
+            self.refused("n1_rounds.vpr", self.move(head, lambda ls: self.find(ls, "label l_end") - 1, block=True), "stays inside the loop around its walk")
+
+    # ---- a `return` directly in the loop behind a walk inside it, and the resets of a walk under an `if` (re-read R1) ----
+
+    def landing(self, lines):
+        """(the `label l_ret__1` of `return_behind_inner`, the inner give-back, the outer step, the outer `w_c := v`), 0-based: the landing of the `return` directly in the outer walk, behind the inner one."""
+        label = self.find(lines, "label l_ret__1")
+        inner = next(i for i in range(label, len(lines)) if lines[i].strip().startswith("if (w_r_1 && "))
+        step = next(i for i in range(label, len(lines)) if lines[i].strip().startswith("if (v_t__0 != w_p_0)"))
+        return label, inner, step, next(i for i in range(step, len(lines)) if lines[i].strip() == "w_c_0 := v_t__0")
+
+    def test_a_return_behind_an_inner_walk_has_its_step_in_its_landing(self):
+        name = "return_behind_inner.vpr"
+        lines, _m = self.base(name)
+        label, inner, step, after = self.landing(lines)
+        self.assertTrue(label < inner < step < after, "the fixture's landing: the inner give-back, then the outer step")
+        with self.subTest("the step before the inner give-back"):
+            def early(ls):
+                block = ls[step:after + 1]
+                del ls[step:after + 1]
+                ls[inner:inner] = block
+            self.refused(name, early, "a step of the walk 0 at a jump")
+        with self.subTest("without the inner give-back, the step is in no landing"):
+            self.refused(name, lambda ls: ls.__delitem__(slice(inner, self.close(ls, inner) + 1)), "has the step and `w_c_0 := v_t__0` before it")
+        with self.subTest("an inner give-back behind the step"):
+            def behind(ls):
+                block = ls[inner:self.close(ls, inner) + 1]
+                ls[after + 1:after + 1] = block
+            self.refused(name, behind, "a step of the walk 0 at a jump")
+        with self.subTest("the step dropped"):
+            self.refused(name, lambda ls: ls.__delitem__(slice(step, after + 1)), "has the step and `w_c_0 := v_t__0` before it")
+
+    def test_a_return_directly_in_the_loop_without_an_inner_walk_has_its_step_before_its_goto(self):
+        lines, _m = self.base("a5_return.vpr")
+        step = self.find(lines, self.STEP)
+        after = next(i for i in range(step, len(lines)) if lines[i].strip() == "w_c_0 := v_n__0")
+        label = self.find(lines, "label l_ret__1")
+
+        def landed(ls):
+            block = ls[step:after + 1]
+            del ls[step:after + 1]
+            at = label - len(block) + 1
+            ls[at:at] = block
+        self.refused("a5_return.vpr", landed, "has the step and `w_c_0 := v_n__0` before it")
+
+    def test_the_resets_of_a_walk_under_an_if_stand_atop_the_block_around_it(self):
+        why = "stands once at the method's start and once at the top"
+        with self.subTest("the method's reset behind the walk's `if`"):
+            def late(ls):
+                row = ls.pop(self.find(ls, "w_r_0 := false"))
+                # (the last give-back of the walk stands at the method's own level, behind the `if` that holds the walk)
+                ls.insert([k for k, l in enumerate(ls) if l.strip().startswith("if (w_r_0 && ")][-1], row)
+            self.refused("walks_in_if.vpr", late, why)
+        for ghost, zero in (("w_h_1", "null"), ("w_p_1", "null"), ("w_c_1", "null"), ("w_r_1", "false")):
+            with self.subTest("the reset of the loop around, behind the walk under an `if`", ghost=ghost):
+                lines, _m = self.base("return_behind_inner.vpr")
+                top = self.find(lines, "while (((v_k__1")
+                at = next(i for i in range(top, len(lines)) if lines[i].strip() == f"{ghost} := {zero}")
+                back = next(i for i in range(at, len(lines)) if lines[i].strip().startswith("if (w_r_1 && "))
+
+                def behind(ls, at=at, back=back):
+                    row = ls.pop(at)
+                    ls.insert(back - 1, row)
+                self.refused("return_behind_inner.vpr", behind, why)
+
+    # ---- N3 and N4 ----
+
+    def test_a_call_with_several_targets_writes_the_cursor(self):
+        self.refused("a1_last.vpr", self.after("v_n__0 := t__0", "    t__0, v_n__0 := f_none__1()"), "assigns its cursor only")
+
+    def test_the_rows_of_a_step_have_one_position(self):
+        lines, map_text = self.base("a1_last.vpr")
+        for what, start in (("the link row", self.LINK), ("a row of the step's fold", "assert (w_p_0 != null) ==> (offset_of(w_p_0) == 0)"), ("the script's apply", "apply acc(PW_node__0(w_p_0)")):
+            with self.subTest(what):
+                n = self.find(lines, start) + 1
+                changed = []
+                for raw in map_text.split("\n"):
+                    if raw.strip() and int(raw.split("\t")[0]) == n:
+                        parts = raw.split("\t")
+                        parts[4] = "1"
+                        raw = "\t".join(parts)
+                    changed.append(raw)
+                problems = lv.lint_vpr("\n".join(lines), "\n".join(changed), "t.vpr", "t.vpr.map")
+                self.assertTrue(any("have one position" in p for p in problems), (what, [p[:200] for p in problems[:4]]))
+
+    # ---- item 13: default deny ----
+
+    def test_a_wand_outside_a_shape_is_refused(self):
+        name = "a1_last.vpr"
+        why = "stand only in the shapes of a kept walk"
+        for what, line in (("a package", "  package acc(PW_node__0(p_n__0), write) --* acc(PW_node__0(p_n__0), write)"),
+                           ("an apply", "  apply acc(PW_node__0(p_n__0), write) --* acc(PW_node__0(p_n__0), write)"),
+                           ("a fold of the wrapper", "  fold acc(PW_node__0(p_n__0), write)"),
+                           ("a wand's perm", "  assert perm(acc(PL_node__0(p_n__0), write) --* acc(PL_node__0(p_n__0), write)) >= write"),
+                           ("a label of the next part", "  assert old[lhs](true)"),
+                           ("a ghost read", "  assert w_h_0 == w_h_0"),
+                           ("a ghost of the next part", "  var w_g0_0: Int"),
+                           ("a getter of the next part", "  assert pgw_length__1(p_n__0) == 0")):
+            with self.subTest(what):
+                self.refused(name, self.before("label l_end", line), why)
+        with self.subTest("a wand invariant of another loop"):
+            self.refused("n1_rounds.vpr", self.after("invariant ", "    invariant acc(PW_node__0(p_h__0), write) --* acc(PW_node__0(p_h__0), write)"), why)
+        with self.subTest("a wrapper in a contract"):
+            self.refused(name, self.after("requires acc(PL_", "  requires acc(PW_node__0(p_n__0), write)"), why)
+        with self.subTest("a wrapper in a measure"):
+            self.refused(name, self.swap("decreases PL_node__0(", "decreases PW_node__0(", "decreases PL_node__0("), why)
+
+    def test_a_step_at_a_jump_stands_before_its_jump_and_a_give_back_in_no_other_loop(self):
+        with self.subTest("a jump's step and its w_c where no jump follows"):
+            def stray(ls):
+                i = self.find(ls, self.STEP)
+                block = ls[i:self.close(ls, i) + 1] + ["    w_c_0 := v_n__0"]
+                k = self.find(ls, "label l_end")
+                ls[k:k] = block
+            self.refused("a1_last.vpr", stray, "stands before a jump")
+        with self.subTest("a give-back in a loop that is not around its walk"):
+            def looped(ls):
+                i = self.find(ls, "if (w_r_0 && (perm(acc(PW_node__0(w_c_0)")
+                block = ls[i:self.close(ls, i) + 1]
+                k = self.find(ls, "label l_end")
+                ls[k:k] = ["  while (false)", "    invariant true", "  {"] + ["  " + l for l in block] + ["  }"]
+            self.refused("a1_last.vpr", looped, "stands in no loop but those around its walk")
+
+    def test_no_statement_hides_on_a_line_of_a_walk(self):
+        # the lines of a step and a give-back are blank for the rules that read a method: each is one statement, and the lexical gates read them as written (invariant 4)
+        name = "a1_last.vpr"
+        rows = (("a row of the step", "assert (w_p_0 != null) ==> (offset_of(w_p_0) == 0)"), ("a row of the give-back", "assert (w_c_0 != null) ==> (offset_of(w_c_0) == 0)"),
+                ("a nested row of the step", "assert (loc(member(w_p_0, 0), 0).v_ptr_struct_0_node != null) ==> (offset_of("))
+        for what, start in rows:
+            for added, why in ((" inhale false", "without `// cerastes:inhale-ok"), ("; v_n__0 := null", "is one `assert` and nothing else"), (" v_n__0 := null", "is one `assert` and nothing else"),
+                               (" && [true, false]", "`[`: an inhale-exhale"), (" assume false", "without `// cerastes:inhale-ok"), (" label l_user_x__1", "is one `assert` and nothing else")):
+                with self.subTest(what, added=added):
+                    self.refused(name, lambda ls, start=start, added=added: ls.__setitem__(self.find(ls, start), ls[self.find(ls, start)] + added), why)
+        for what, head in (("the step's closing line", self.STEP), ("the give-back's closing line", "if (w_r_0 && (perm(acc(PW_node__0(w_c_0)")):
+            with self.subTest(what):
+                def tail(ls, head=head):
+                    ls[self.close(ls, self.find(ls, head))] += " v_n__0 := null"
+                self.refused(name, tail, "stand only in the shapes of a kept walk")
+
+    def test_the_entries_of_a_walks_lines(self):
+        lines, map_text = self.base("a1_last.vpr")
+        cases = (("the package", "package acc(", 0, "the map entry of a `package` line"), ("the script's apply", "apply acc(PW_node__0(w_p_0)", 0, "the map entry of a `apply` line"),
+                 ("the give-back's fold", "fold acc(PW_node__0(w_c_0)", 0, "the map entry of a `fold` line"), ("the wand invariant", "invariant acc(PW_", 0, "the wand's `invariant`"),
+                 ("the back edge's wand row", "assert forperm a: Ref", 0, "with the category `leak`"), ("the link row", self.LINK, 0, "the link row"),
+                 ("a row of the step", "assert (w_p_0 != null) ==> (offset_of(w_p_0) == 0)", 0, "a row of the step"), ("the held row of the give-back", "assert perm(PL_node__0(w_c_0))", 0, "the category `permission`"))
+        for what, start, nth, fragment in cases:
+            with self.subTest(what):
+                n = self.find(lines, start, nth) + 1
+                changed = []
+                for raw in map_text.split("\n"):
+                    if raw.strip() and int(raw.split("\t")[0]) == n:
+                        parts = raw.split("\t")
+                        parts[2] = "termination"
+                        raw = "\t".join(parts)
+                    changed.append(raw)
+                problems = lv.lint_vpr("\n".join(lines), "\n".join(changed), "t.vpr", "t.vpr.map")
+                self.assertTrue(any(fragment in p for p in problems), (what, [p[:200] for p in problems[:4]]))
+            with self.subTest(what, entry="dropped"):
+                n = self.find(lines, start, nth) + 1
+                changed = [raw for raw in map_text.split("\n") if not (raw.strip() and int(raw.split("\t")[0]) == n)]
+                if what != "the wand invariant":  # (an `invariant` line without an entry is the general rule's)
+                    problems = lv.lint_vpr("\n".join(lines), "\n".join(changed), "t.vpr", "t.vpr.map")
+                    self.assertTrue(any(fragment in p for p in problems), (what, [p[:200] for p in problems[:4]]))
+
+
 class ChainUnfoldTests(unittest.TestCase):
     """Record 0073 item 18 and "The lint" of "Amended by S13": the inserted `unfold` over a chain of links (`chain_unfold_problem`).  The fixtures `testdata/predicates/chain_*.vpr` are the EMITTER's own output
     (the S13 build with Parts F and V, the `.c` beside each says how): a holder's chain of one, two and three links, a node variable's, a tree's (and `free(t->left)`), a chain in a loop whose invariant holds

@@ -168,6 +168,24 @@ std::string expr(const E& e, bool top = false)
             std::string s {"unfolding acc(" + e->text + "(" + expr(e->a, true) + "), wildcard) in " + expr(e->b, true)};
             return top ? s : "(" + s + ")";
         }
+        // record 0077 (S14): magic wands
+        case LExpr::Kind::Wand:
+        {
+            std::string s {expr(e->a) + " --* " + expr(e->b)};
+            return top ? s : "(" + s + ")";
+        }
+        case LExpr::Kind::PermOfWand:
+            return "perm(" + expr(e->a, true) + ")";
+        case LExpr::Kind::ForPermWand:
+        {
+            // only ever the whole condition of an assert
+            std::string s {"forperm "};
+            for (size_t i {0U}; i < e->binders.size(); ++i)
+            {
+                s += (i != 0U ? ", " : "") + e->binders[i].name + ": " + type_name(e->binders[i].type);
+            }
+            return s + " [" + expr(e->a, true) + "] :: " + expr(e->b, true);
+        }
     }
     return "?";
 }
@@ -353,6 +371,10 @@ void stmt(Printer& p, const low::LStmt& s, int indent)
         case K::Fold:
         case K::Unfold:
         {
+            if (!s.more_checks.empty())
+            {
+                p.problem("a second map entry on a `fold` or `unfold` line is not built");
+            }
             // the map entry of the line is Silicon's own `fold.failed` / `unfold.failed`, category `internal` (record 0069 item 6: every row of a fold is explicit, so Viper's own check
             // is a backstop; audit A1, should-fix 4)
             const char* id {s.kind == K::Fold ? "fold.failed" : "unfold.failed"};
@@ -362,6 +384,43 @@ void stmt(Printer& p, const low::LStmt& s, int indent)
                           "` line is not `" + id + "` with category internal");
             }
             p.line(indent, std::string(s.kind == K::Fold ? "fold " : "unfold ") + expr(s.expr, true), {s.check});
+            break;
+        }
+        // record 0077: a `package` with its script, and an `apply`; the line's first map entry is Silicon's own `package.failed` / `apply.failed`
+        case K::Package:
+        case K::Apply:
+        {
+            const bool package {s.kind == K::Package};
+            const char* word {package ? "package" : "apply"};
+            if (!s.expr || s.expr->kind != LExpr::Kind::Wand)
+            {
+                p.problem(std::string("a `") + word + "` line without a wand");
+            }
+            if (s.check.viper_id != (package ? "package.failed" : "apply.failed"))
+            {
+                p.problem(std::string("the check of a `") + word + "` line is not `" + word + ".failed`");
+            }
+            std::vector<low::Check> checks {s.check};
+            checks.insert(checks.end(), s.more_checks.begin(), s.more_checks.end());
+            if (!package || s.then_body.empty())
+            {
+                if (!package && !s.then_body.empty())
+                {
+                    p.problem("an `apply` line with a script");
+                }
+                p.line(indent, std::string(word) + " " + expr(s.expr, true), checks);
+                break;
+            }
+            for (const low::LStmt& t : s.then_body)
+            {
+                if (t.kind != K::Fold && t.kind != K::Unfold && t.kind != K::Apply)
+                {
+                    p.problem("a script of a `package` holds a statement that is no `fold`, `unfold` or `apply`");
+                }
+            }
+            p.line(indent, std::string(word) + " " + expr(s.expr, true) + " {", checks);
+            stmts(p, s.then_body, indent + 1);
+            p.line(indent, "}");
             break;
         }
         case K::CaseSplit:

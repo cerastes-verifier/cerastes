@@ -29,6 +29,23 @@ The mutants model an encoder that drops or weakens one row (`CLASSES`):
                      or no longer reports it): an extra error, or a lost error of another category, is a survivor (`judge_measure`).  A test that expects a
                      `termination` error at a call and gets no mutant is named on stderr
 
+The five classes of a kept walk (record 0077 item 13: where a give-back stands is not derivable from the text, so this check is its check).  They
+are read from the walk's own lines by positive identification (`walk_shapes`), not from the map's check rows, so they run for every case whose
+Viper holds a walk, a `verified` test's too (the lane: a dropped give-back must make a must-verify test fail; `verified` cases have these classes
+only, and a mutant that still verifies is their survivor):
+
+  walk-giveback-dropped  a give-back's whole block, `if (... perm(W(w_c_N, w_h_N)) > none ...) { ... }`, removed
+  walk-giveback-moved    the same block moved behind the next statement of its method (behind the block it closes, where it is that block's last;
+                         no mutant where the next statement is a `goto`: that is the dropped class); a `label`, a `var` and the assignment of a
+                         literal or a name to a variable the block does not mention are passed too: the block behind them is the same program
+  walk-step-dropped      a step's whole `if (v != w_p_N) { ... package ... }` removed, its `else` with it; no mutant (nor a link row's) for a step
+                         that no assignment of `v` stands before since `w_p_N := v`, a `return` before the advance: its guard is false
+  walk-linkrow-dropped   the link row `assert (w_p_N != null) && (...)` of a step removed; not for a `verified` case, which cannot exercise a row
+  walk-wc-dropped        `w_c_N := v` behind a step that a jump takes (`break`, `return`, a landing), removed; no mutant where the label the jump
+                         goes to states the same assignment again (a `break`'s does)
+
+A walk (numbered N) for which no give-back or no step is identified is named on stderr.  `--summary` lists every surviving walk mutant.
+
 By default (`--rows expected`) the rows mutated are the CHECK rows (an `assert`, `requires`, `ensures` or `invariant` line with a map entry whose category is not `internal`) that map to a C line the test
 expects an error at: the rows the twin is about.  `--rows all` mutates every check row (a row no must-fail test is about can only be a survivor).
 
@@ -84,7 +101,9 @@ sys.path.insert(0, str(_HERE))
 import lint_mutate as lm  # noqa: E402  (the mutant record and `apply`: the generator's own)
 import run_tests as rt  # noqa: E402  (the header reader and Silicon's output parser)
 
-CLASSES = ("assert-dropped", "exhale-dropped", "clause-dropped", "conjunct-dropped", "bound-widened", "amount-raised", "guard-true", "measure-dropped")
+WALK_CLASSES = ("walk-giveback-dropped", "walk-giveback-moved", "walk-step-dropped", "walk-linkrow-dropped", "walk-wc-dropped")
+CLASSES = ("assert-dropped", "exhale-dropped", "clause-dropped", "conjunct-dropped", "bound-widened", "amount-raised", "guard-true", "measure-dropped",
+           *WALK_CLASSES)
 # the raw outcomes that make a mutant a survivor: the one place the record's two readings differ
 SURVIVOR_KINDS = frozenset({"same"})
 # JVM options of the mutation runs: a run is dominated by the JVM's own JIT and collector threads (11 CPU-s against 3 with these, measured on one test
@@ -418,8 +437,191 @@ def say_unselected(case: "Case", measures: list[int] | None) -> None:
         print(f"no measure-dropped mutant for {case.test}: it expects {', '.join(gaps)} at a call and no method head holds a `decreases` for it", file=sys.stderr)
 
 
+# ----------------------------------------------------------------------------------------------------------------------
+# a kept walk's text (record 0077; lower.cpp's shapes): positive identification
+# ----------------------------------------------------------------------------------------------------------------------
+
+# the guard of a give-back: it names the wand from the cursor where the walk was left to where it began, over one wrapper
+GIVEBACK_RE = re.compile(r"^\s*if \(.*\bperm\(acc\(PW_(\w+)\(w_c_(\d+)\), write\) --\* acc\(PW_\1\(w_h_\2\), write\)\) > none\b.*\) \{$")
+STEP_RE = re.compile(r"^\s*if \([A-Za-z_]\w* != w_p_(\d+)\) \{$")
+LINK_ROW_RE = re.compile(r"^\s*assert \(w_p_(\d+) != null\) && \(")
+LEFT_AT_RE = re.compile(r"^\s*w_c_(\d+) := (?!null$)[A-Za-z_]\w*$")
+GOTO_RE = re.compile(r"^\s*goto (\w+)$")
+LABEL_RE = re.compile(r"^\s*label (\w+)$")
+ENTRY_RE = re.compile(r"^\s*package acc\(PW_\w+\(\w+\), write\) --\* acc\(PW_\w+\(w_h_(\d+)\), write\)")
+
+
+@dataclasses.dataclass
+class MoveMutant(lm.Mutant):
+    """A block (1-based, inclusive) moved behind a later line; the position map moves with it."""
+    move: tuple[int, int, int] = (0, 0, 0)  # first, last, behind
+
+
+def code_of(line: str) -> str:
+    return re.sub(r"\s*//.*$", "", line).rstrip()
+
+
+def block_end(code: list[str], start: int, depth: int = 0) -> int:
+    """The index of the line that closes the braces opened from line `start` on (`depth` braces already open before it)."""
+    for i in range(start, len(code)):
+        depth += code[i].count("{") - code[i].count("}")
+        if depth <= 0:
+            return i
+    return len(code) - 1
+
+
+def next_code(code: list[str], i: int) -> int | None:
+    return next((j for j in range(i + 1, len(code)) if code[j].strip()), None)
+
+
+def previous_code(code: list[str], i: int) -> int | None:
+    return next((j for j in range(i - 1, -1, -1) if code[j].strip()), None)
+
+
+@dataclasses.dataclass
+class Walks:
+    walks: set[str]  # the numbers of the walks of the text (their entry `package`)
+    givebacks: list[tuple[str, int, int]]  # (number, first index, last index)
+    steps: list[tuple[str, int, int]]
+    link_rows: list[int]
+    left_at: list[int]  # the `w_c := v` of a jump whose label does not say it again
+
+    def live_steps(self, code: list[str]) -> list[tuple[str, int, int]]:
+        """The steps that can run: the guard `v != w_p_N` is false where no line assigns `v` since `w_p_N := v` (no path does, then)."""
+        out: list[tuple[str, int, int]] = []
+        for number, a, b in self.steps:
+            cursor = code[a].strip()[len("if ("):].split(" ", 1)[0]
+            top = next((i for i in range(a - 1, -1, -1) if code[i].strip() == f"w_p_{number} := {cursor}"), None)
+            if top is None or any(code[i].strip().startswith(f"{cursor} := ") for i in range(top, a)):
+                out.append((number, a, b))
+        return out
+
+
+def walk_shapes(lines: list[str]) -> Walks:
+    code = [code_of(x) for x in lines]
+    out = Walks(set(), [], [], [], [])
+    for i, c in enumerate(code):
+        if m := ENTRY_RE.match(c):
+            if not c.endswith("{"):
+                out.walks.add(m.group(1))
+        if m := GIVEBACK_RE.match(c):
+            end = block_end(code, i)
+            body = [x.strip() for x in code[i:end]]
+            number = m.group(2)
+            if any(x.startswith("apply acc(PW_") for x in body) and any(x.startswith("unfold acc(PW_") and f"(w_h_{number})" in x for x in body):
+                out.givebacks.append((number, i, end))
+        if m := STEP_RE.match(c):
+            end = block_end(code, i)
+            if any(x.strip().startswith("package acc(PW_") for x in code[i:end]):
+                out.steps.append((m.group(1), i, end))
+    for number, a, b in out.live_steps(code):
+        out.link_rows += [k for k in range(a + 1, b) if (m := LINK_ROW_RE.match(code[k])) and m.group(1) == number]
+    step_ends = {b for _n, _a, b in out.steps}
+    labels = {m.group(1): i for i, c in enumerate(code) if (m := LABEL_RE.match(c))}
+    for i, c in enumerate(code):
+        if LEFT_AT_RE.match(c) is None or previous_code(code, i) not in step_ends:
+            continue
+        j = next_code(code, i)
+        m = GOTO_RE.match(code[j]) if j is not None else None
+        if m is None:
+            continue
+        target = labels.get(m.group(1))
+        behind = next_code(code, target) if target is not None else None
+        if behind is not None and code[behind].strip() == c.strip():
+            continue  # the label says it again: the mutant would be the same program
+        out.left_at.append(i)
+    return out
+
+
+def moved_behind(code: list[str], end: int, start: int | None = None) -> int | None:
+    """The index of the line behind which a block that ends at `end` goes: the end of the next statement of its method, or of the block that the
+    block at `end` is the last statement of; None where there is no such place (the method ends, or a `goto` follows: the block would be dead)."""
+    block = "\n".join(code[start:end + 1]) if start is not None else None
+
+    def says_nothing(line: str) -> bool:
+        if re.match(r"^\s*(label|var) ", line):
+            return True
+        m = re.match(r"^\s*([A-Za-z_]\w*) := (true|false|null|-?\d+|[A-Za-z_]\w*)$", line)
+        return m is not None and block is not None and re.search(rf"\b{m.group(1)}\b", block) is None
+
+    j = next_code(code, end)
+    while j is not None and says_nothing(code[j]):
+        j = next_code(code, j)
+    if j is None or GOTO_RE.match(code[j]):
+        return None
+    text = code[j].strip()
+    if text.startswith("}"):
+        if code[j] == "}":
+            return None  # the method's own brace
+        return block_end(code, j + 1, 1) if text.endswith("{") else j
+    if text.startswith("while "):
+        opening = next((k for k in range(j, len(code)) if code[k].strip() == "{"), None)
+        return None if opening is None else block_end(code, opening)
+    return block_end(code, j) if code[j].count("{") > code[j].count("}") else j
+
+
+def walk_mutants(lines: list[str], classes: frozenset[str], positive: bool) -> list[lm.Mutant]:
+    shapes = walk_shapes(lines)
+    code = [code_of(x) for x in lines]
+    out: list[lm.Mutant] = []
+
+    def block(a: int, b: int) -> set[int]:
+        return set(range(a + 1, b + 2))
+
+    if "walk-giveback-dropped" in classes:
+        for _n, a, b in shapes.givebacks:
+            out.append(lm.Mutant("walk-giveback-dropped", a + 1, f"line {a + 1}: the give-back's block dropped", drops=block(a, b)))
+    if "walk-giveback-moved" in classes:
+        for _n, a, b in shapes.givebacks:
+            behind = moved_behind(code, b, a)
+            if behind is not None:
+                out.append(MoveMutant("walk-giveback-moved", a + 1, f"line {a + 1}: the give-back's block moved behind line {behind + 1}",
+                                      move=(a + 1, b + 1, behind + 1)))
+    if "walk-step-dropped" in classes:
+        for _n, a, b in shapes.live_steps(code):
+            out.append(lm.Mutant("walk-step-dropped", a + 1, f"line {a + 1}: the step's `if` dropped", drops=block(a, b)))
+    if "walk-linkrow-dropped" in classes and not positive:
+        for k in shapes.link_rows:
+            out.append(lm.Mutant("walk-linkrow-dropped", k + 1, f"line {k + 1}: the link row dropped", drops={k + 1}))
+    if "walk-wc-dropped" in classes:
+        for k in shapes.left_at:
+            out.append(lm.Mutant("walk-wc-dropped", k + 1, f"line {k + 1}: the cursor where the walk is left not recorded at the jump", drops={k + 1}))
+    return out
+
+
+def unmutated_walks(lines: list[str], classes: frozenset[str]) -> list[str]:
+    """The walks of a text for which no give-back or no step is identified, though the class is asked for: a silent gap otherwise."""
+    shapes = walk_shapes(lines)
+    out: list[str] = []
+    for cls, found in (("walk-giveback-dropped", shapes.givebacks), ("walk-step-dropped", shapes.steps)):
+        if cls in classes:
+            out += [f"walk {n}: no {cls} mutant" for n in sorted(shapes.walks - {x[0] for x in found})]
+    return out
+
+
+def apply_mutant(lines: list[str], map_text: str, mut: lm.Mutant) -> tuple[str, str]:
+    """`lm.apply`, and for a `MoveMutant` the block and the map entries of its lines moved together."""
+    if not isinstance(mut, MoveMutant):
+        return lm.apply(lines, map_text, mut)
+    first, last, behind = mut.move
+    assert first <= last < behind <= len(lines)
+    new = lines[:first - 1] + lines[last:behind] + lines[first - 1:last] + lines[behind:]
+    entries: list[str] = []
+    for e in map_text.split("\n"):
+        f = e.split("\t")
+        if f[0].isdigit():
+            n = int(f[0])
+            if first <= n <= last:
+                n += behind - last
+            elif last < n <= behind:
+                n -= last - first + 1
+            e = "\t".join([str(n), *f[1:]])
+        entries.append(e)
+    return "\n".join(new), "\n".join(entries)
+
+
 def generate(lines: list[str], targets: list[int], classes: frozenset[str] = frozenset(CLASSES), exhales: list[int] | None = None,
-             measures: list[int] | None = None) -> list[lm.Mutant]:
+             measures: list[int] | None = None, positive: bool = False) -> list[lm.Mutant]:
     """Every mutant of the classes for the rows `targets` (and the `exhales` statements dropped, and the `measures` clauses dropped), in a
     deterministic order; a mutant whose text equals the original is left out."""
     out: list[lm.Mutant] = []
@@ -441,7 +643,7 @@ def generate(lines: list[str], targets: list[int], classes: frozenset[str] = fro
         for cls, desc, new in body_variants(body, ind, kw):
             if cls in classes and new != lines[n - 1]:
                 out.append(lm.Mutant(cls, n, f"line {n}: {desc}", edits={n: new}))
-    return out
+    return out + walk_mutants(lines, classes, positive)
 
 
 def sample(muts: list[lm.Mutant], per_class: int, rng: random.Random) -> list[lm.Mutant]:
@@ -538,7 +740,8 @@ def judge(base: set[Mapped], run: Run, rows: list[MapRow]) -> tuple[str, str]:
     if run.problem and not run.errors:
         return "invalid", run.problem
     if run.verified:
-        return "verified", "the mutant verifies"
+        # a `verified` case (a walk positive) has no expected error to lose: the mutant that still verifies is its survivor
+        return ("verified", "the mutant verifies") if base else ("same", "")
     mapped, problems = map_errors(run.errors, rows)
     if problems and not mapped:
         # an error the map does not explain: Silicon rejected the mutation (a type error has no id) or reports at a line the map lacks
@@ -584,12 +787,14 @@ class Case:
     expected: set[Mapped]
 
 
-def load_case(test: Path, vpr_dir: Path) -> Case | str:
-    """The case of one test (or why there is none: a skipped test is named, never silently dropped)."""
+def load_case(test: Path, vpr_dir: Path, classes: frozenset[str] = frozenset(CLASSES)) -> Case | str:
+    """The case of one test (or why there is none: a skipped test is named, never silently dropped).  A `verified` test is a case only for the
+    walk classes and only where a kept Viper of it holds a walk."""
     exp = rt.read_header(test)
     if isinstance(exp, rt.HeaderError):
         return f"header error: {exp}"
-    if exp.kind != "error":
+    positive = exp.kind == "verified" and bool(classes & set(WALK_CLASSES))
+    if exp.kind != "error" and not positive:
         return f"expect: {exp.kind}"
     rel = rt.rel(test)
     for mode in exp.modes:
@@ -597,8 +802,27 @@ def load_case(test: Path, vpr_dir: Path) -> Case | str:
         if base.is_file() and Path(str(base) + ".map").is_file():
             text = base.read_text()
             map_text = Path(str(base) + ".map").read_text()
-            return Case(rel, mode, text.split("\n"), map_text, parse_map(map_text), expected_mapped(exp, rel))
+            if positive and not walk_shapes(text.split("\n")).walks:
+                return "expect: verified, and its Viper holds no kept walk"
+            return Case(rel, mode, text.split("\n"), map_text, parse_map(map_text), set() if positive else expected_mapped(exp, rel))
     return "no kept Viper for any mode"
+
+
+def row_targets(case: Case, classes: frozenset[str], rows_mode: str) -> tuple[list[int], list[int] | None]:
+    """The check rows and method measures to mutate: none for a `verified` case (dropping a row of a verifying program shows nothing)."""
+    if not case.expected:
+        return [], None
+    expected_lines = {(f, n) for _c, f, n in case.expected}
+    targets = check_rows(case.lines, case.rows, expected_lines if rows_mode == "expected" else None, case.test)
+    measures = measure_rows(case.lines, case.rows, case.expected if rows_mode == "expected" else None, case.test) if "measure-dropped" in classes else None
+    if measures is not None:
+        say_unselected(case, measures)
+    return targets, measures
+
+
+def say_unwalked(case: Case, classes: frozenset[str]) -> None:
+    for gap in unmutated_walks(case.lines, classes):
+        print(f"{gap} identified for {case.test}", file=sys.stderr)
 
 
 def mutate_case(case: Case, env: dict[str, str], work: Path, classes: frozenset[str], rows_mode: str, per_class: int, seed: int,
@@ -614,12 +838,9 @@ def mutate_case(case: Case, env: dict[str, str], work: Path, classes: frozenset[
         why = base_run.problem or ("; ".join(base_problems) if base_problems else
                                    f"base {sorted(base_mapped)} != expected {sorted(case.expected)}")
         return [], Result(case.test, case.mode, "base", 0, "the unmutated Viper", "invalid", base_run.cpu, base_run.wall, why)
-    expected_lines = {(f, n) for _c, f, n in case.expected}
-    targets = check_rows(case.lines, case.rows, expected_lines if rows_mode == "expected" else None, case.test)
-    measures = measure_rows(case.lines, case.rows, case.expected if rows_mode == "expected" else None, case.test) if "measure-dropped" in classes else None
-    if measures is not None:
-        say_unselected(case, measures)
-    muts = generate(case.lines, targets, classes, measures=measures)
+    targets, measures = row_targets(case, classes, rows_mode)
+    say_unwalked(case, classes)
+    muts = generate(case.lines, targets, classes, measures=measures, positive=not case.expected)
     muts = sample(muts, per_class, random.Random(f"{seed}:{case.test}"))
     if limit:
         muts = muts[:limit]
@@ -627,12 +848,13 @@ def mutate_case(case: Case, env: dict[str, str], work: Path, classes: frozenset[
 
     def one(args: tuple[int, lm.Mutant]) -> Result:
         i, mut = args
-        text, _map = lm.apply(case.lines, case.map_text, mut)
+        text, map2 = apply_mutant(case.lines, case.map_text, mut)
         path = work / f"m{i}.vpr"
         path.write_text(text)
         run = run_silicon(path, env, jvm_opts=jvm_opts)
         path.unlink()
-        kind, detail = (judge_measure if mut.cls == "measure-dropped" else judge)(base_mapped, run, case.rows)
+        rows = parse_map(map2) if isinstance(mut, MoveMutant) else case.rows
+        kind, detail = (judge_measure if mut.cls == "measure-dropped" else judge)(base_mapped, run, rows)
         return Result(case.test, case.mode, mut.cls, mut.line, mut.desc, kind, run.cpu, run.wall, detail, case.lines[mut.line - 1].strip())
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
@@ -669,6 +891,8 @@ def summarize(results: list[Result]) -> str:
             continue
         lines.append(f"| {cls} | {len(cs)} | {sum(r.verdict == 'survivor' for r in cs)} | {sum(r.verdict == 'killed' for r in cs)} | "
                      f"{sum(r.verdict == 'invalid' for r in cs)} | {sum(r.cpu for r in cs) / len(cs):.2f} |")
+    # a walk mutant is judged test by test (a give-back that one test notices may survive in another), so every survivor is named
+    lines += [f"walk survivor: {r.test} ({r.mode}) {r.cls}, {r.desc}" for r in rows if r.cls in WALK_CLASSES and r.verdict == "survivor"]
     return "\n".join(lines)
 
 
@@ -840,17 +1064,15 @@ def main(argv: list[str] | None = None) -> int:
     all_results: list[Result] = []
     sink = args.out.open("w") if args.out else None
     for test in collect(args.tests):
-        case = load_case(test, args.vpr_dir)
+        case = load_case(test, args.vpr_dir, classes)
         if isinstance(case, str):
             print(f"skipped {test}: {case}", file=sys.stderr)
             continue
         if args.count_only:
-            exp_lines = {(f, n) for _c, f, n in case.expected}
-            targets = check_rows(case.lines, case.rows, exp_lines if args.rows == "expected" else None, case.test)
-            measures = measure_rows(case.lines, case.rows, case.expected if args.rows == "expected" else None, case.test) if "measure-dropped" in classes else None
-            if measures is not None:
-                say_unselected(case, measures)
-            muts = sample(generate(case.lines, targets, classes, measures=measures), args.max_per_class, random.Random(f"{args.seed}:{case.test}"))
+            targets, measures = row_targets(case, classes, args.rows)
+            say_unwalked(case, classes)
+            muts = sample(generate(case.lines, targets, classes, measures=measures, positive=not case.expected), args.max_per_class,
+                          random.Random(f"{args.seed}:{case.test}"))
             for m in muts:
                 all_results.append(Result(case.test, case.mode, m.cls, m.line, m.desc, "uncounted", 0.0, 0.0))
             continue

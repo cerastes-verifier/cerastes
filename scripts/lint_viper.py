@@ -495,6 +495,19 @@ a loop's measure.  For a formal's pointee the invariant holds the written `owns(
 the cell is, the amounts' two guarded rows, the liveness) stand right before the separation rows in both runs, so after the framing row and before the first leak row; the getter's guarded read has two arms
 (the automatic place, then the written atom), and `old(..)` reads the formal's cell bare, where the `requires` holds the instance over it.
 
+A walk that keeps its structure (record 0077, S14; `lint_kept_walks`; a node predicate: record 0077 item 11's clause is refused).  The wrapper `PW_<P>` of the walked predicate by its exact body; the ghosts
+`w_h_<n>`, `w_p_<n>`, `w_c_<n>` (set to `null`) and `w_r_<n>: Bool` (whether the walk ran; `false`) at the method's start and atop each loop around the walk; `w_h_<n> := v`, `w_r_<n> := true` and `package W(v, w_h_<n>)` (`W(a, b)` = `acc(PW(a), write) --* acc(PW(b), write)`) before the
+loop, `W(v, w_h_<n>)` its last invariant that takes a permission (the measure's own rows may follow), `w_p_<n> := v` first in its body; the step `if (v != w_p_<n>) { rows of a fold of P(w_p); the LINK ROW `assert (w_p != null) && ((v == w_p.m) || ...)` over the links the
+loop's assignments pass, which makes the wand sound; the nested blocks and the links' rows; package .. { unfold PW(v); fold P(w_p); fold PW(w_p); apply W(w_p, w_h) } }` before the leak rows of the back edge and before
+`w_c_<n> := v` at every jump out; the give-back `if (w_r && (perm(W(w_c, w_h)) > none)) { fold on demand of P(w_c); two rows; fold PW(w_c); apply; unfold PW(w_h) }` after the loop or before a jump; the `forperm` rows of
+item 6 at every back edge and end, with K1's row `w_h != null && w_h != <handed>` before the ordinary row.  Accepted lines are blank for the rules that read a method (`KeptView`); the lexical gates read the file
+as written, and an accepted row is one `assert`.  Default deny: every other `package`, `apply`, `--*`, `lhs`, `perm(acc(..))`, `PW_`, `pgw_` and ghost is refused.  Not read: WHERE a give-back stands (the source's
+mentions of the cursor decide it; its check is the must-verify walk tests, item 6's rows and `viper_mutate.py`'s walk classes: a give-back dropped or moved, a step or the link row dropped).
+Where the text shows it, the place is read: from the first leak row of a method's end, of a walk's loop and of each loop around it to
+the block's end stand only leak rows (the text as written: no step and no give-back between or behind them, no row early or where a jump lands); a jump leaves a walk only to the loop's own `l_brk` or into a
+`return`'s landing, with its one step; a give-back stands after its loop, in a block that holds the walk or before a jump, once per block and landing, inside the loop around its walk; the rows of one step have
+one position.
+
 A comment is `//` to the end of the line.  The lexical gate (record 0067 item 15 (h)) refuses on the raw text any `\r`, any `/*` or `*/`, and a `"` or `@` on a
 line that does not start with `//` after spaces and tabs: the lint and Silicon then read the same comments.  Exit status: 0 clean, 1 problems, 2 usage error, or a file whose result did not arrive from its process.
 """
@@ -592,6 +605,9 @@ KIND_IDS = {
     "invariant": {"invariant.not.established", "invariant.not.preserved"},
     "call": {"call.precondition", "termination.failed"},
     "decreases": {"termination.failed"},
+    # record 0077 item 12: the two statements of a kept walk that are no check line (`lint_kept_walks` reads their entries, category `internal`)
+    "package": {"package.failed", "wand.not.found"},
+    "apply": {"apply.failed", "wand.not.found"},
 }
 
 
@@ -24512,6 +24528,736 @@ def lint_held_lends(src: Source, decls: list[Decl], add: Callable[[int, str], No
     return out
 
 
+# ---------------------------------------------------------------------------
+# Record 0077 (S14): a walk that keeps its structure.  `lint_kept_walks` reads every line of the walk's machinery (the wrapper `PW_`, the ghost locals, the entry `package`, the wand invariant, the step, the rows,
+# the give-back) by positive identification and hands the file to the other rules without it (`KeptView`); every other line that holds `package`, `apply`, `--*`, `lhs`, `perm(acc(`, a `PW_` or `pgw_` name or a
+# ghost `w_<k>_<n>` is refused (default deny).  Only K1 (a node predicate): what record 0077 item 11 adds for a user's predicate with a clause (the ghosts `w_g`/`w_n`, conjuncts inside a wand, `old[lhs]`,
+# `pgw_`) is Part F and refused here.  Not read, by construction: WHERE a give-back stands (item 7: its place is computed from the source's mentions of the cursor, which the text does not hold; the
+# must-verify walk tests, item 6's rows and `viper_mutate.py`'s walk classes, a give-back dropped or moved, a step or the link row dropped, are its check: `internal/notes/s9.md`).
+# ---------------------------------------------------------------------------
+
+_KEPT_PW = r"PW_[A-Za-z0-9_]+__[0-9]+"
+KEPT_WAND = rf"acc\((?P<pw>{_KEPT_PW})\((?P<a>{_IDENT})\), write\) --\* acc\((?P=pw)\((?P<b>{_IDENT})\), write\)"
+KEPT_WORD_RE = re.compile(r"(?<![\w$'.])(?:package|apply|lhs)(?![\w$'])|--\*|(?<![\w$'])(?:PW|pgw)_|(?<![\w$'.])w_[a-z]+[0-9]*_[0-9]+(?![\w$'])|(?<![\w$'.])perm\s*\(\s*acc\s*\(", re.A)
+# What a row the kept rules accept may not hold: the rows of a step and of a give-back are blanked for the rules that read a method, so a line must be ONE `assert` and no other statement behind it
+# (Viper needs no `;` between two statements)
+_KEPT_STATEMENT_RE = re.compile(r"(?<![\w$'.])(?:inhale|exhale|assume|assert|fold|unfold|apply|package|goto|label|var|havoc|quasihavoc|refute|while|if|else)(?![\w$'])|:=|;|\{|\}|\[|\]", re.A)
+# every leak row a judged block may hold, from its first one to its end: a `forperm` row (tokens, predicates, wands, wrappers), the counted `<= write` row and the snapshots of their exemptions; K1's row is read
+# by `k1_row`, which names it
+_KEPT_ANY_ROW_RE = re.compile(rf"assert (?:forperm |perm\({PRED_ID}\(.*\)\) <= write\Z)", re.A)
+# a leak row of a back edge or of a method's end, as the step's position is read (item 5: the step stands right before the first of them)
+_KEPT_LEAK_ROW_RE = re.compile(rf"assert (?:forperm |perm\({PRED_ID}\({_IDENT}\)\) <= write|\(+w_h_[0-9]+ != null\))", re.A)
+
+
+def kept_wand(pw: str, a: str, b: str) -> str:
+    return f"acc({pw}({a}), write) --* acc({pw}({b}), write)"
+
+
+def kept_pred(pw: str) -> str:
+    """The node predicate that the wrapper `pw` wraps (item 2: `PW_<name>__<id>` over `PL_<name>__<id>`)."""
+    return "PL_" + pw[len("PW_"):]
+
+
+class KeptView(NamedTuple):
+    """What `lint_kept_walks` accepted: the lines to read as blank, the wand invariant lines (read as `invariant true`: a blank line would end a loop's header), the names of the wrappers it accepted, and the
+    rows whose `[` is item 6's `forperm` (the bracket gate reads the file as written and admits those lines alone)."""
+    done: frozenset[int]
+    invariants: frozenset[int]
+    wrappers: frozenset[str]
+    brackets: frozenset[int] = frozenset()
+
+    def view(self, src: Source) -> Source:
+        if not self.done and not self.invariants:
+            return src
+        return Source(["" if n in self.done else ("    invariant true" if n in self.invariants else c) for n, c in enumerate(src.code, start=1)], src.comments)
+
+
+@dataclasses.dataclass
+class KeptWalkText:
+    """One walk as the text shows it: the suffix `n` of its ghosts, the cursor `v`, the wrapper and the node predicate, the lines of its entry `package` and its loop."""
+    n: str
+    v: str
+    pw: str
+    pred: str
+    package: int
+    loop: "ViperLoop | None" = None
+
+
+class KeptBlocks:
+    """The brace structure of a method: for each line the line whose `{` opens the innermost block around it, and for each opening line its closing line."""
+
+    def __init__(self, src: Source, d: Decl):
+        self.opener: dict[int, int] = {}
+        self.close: dict[int, int] = {}
+        stack: list[int] = []
+        for n in range(d.body_line, d.end_line + 1):
+            code = src.code[n - 1]
+            self.opener[n] = stack[-1] if stack else 0
+            for ch in code:
+                if ch == "{":
+                    stack.append(n)
+                elif ch == "}" and stack:
+                    opened = stack.pop()
+                    if opened != n:
+                        self.close[opened] = n
+
+
+class KeptText(NamedTuple):
+    """What the rules of a kept walk read: the file, the stripped text of its lines, the declared shapes, the position map by line (None: no map) and the report."""
+    src: Source
+    text: list[str]
+    shapes: dict[str, PredShape]
+    by_line: dict[int, list["MapEntry"]]
+    entries: list["MapEntry"] | None
+    add: Callable[[int, str], None]
+    brackets: set[int]
+
+    def t(self, n: int) -> str:
+        return self.text[n - 1] if n else ""
+
+    def line_entries(self, n: int, kind: str) -> None:
+        """record 0077 item 12: a `package`, `apply`, `fold` or `unfold` line of a kept walk has its entry (a row stands before each: all `internal`)."""
+        if self.entries is None:
+            return
+        ids = KIND_IDS[kind] if kind in KIND_IDS else {f"{kind}.failed"}
+        es = self.by_line.get(n, [])
+        if not es or any(e.error_id not in ids or e.category != "internal" for e in es):
+            self.add(n, f"the map entry of a `{kind}` line of a kept walk is {' or '.join(sorted(ids))} with the category `internal`: a row stands before each (record 0077 item 12)")
+
+    def row_entries(self, n: int, categories: Container[str], what: str) -> None:
+        if self.entries is None:
+            return
+        es = self.by_line.get(n, [])
+        if not es or any(e.error_id != "assert.failed" or e.category not in categories for e in es):
+            self.add(n, f"the map entry of {what} is `assert.failed` with the category " + " or ".join(f"`{c}`" for c in sorted(categories)) + " (record 0077 items 5 to 7)")
+
+    def wand_invariant_entries(self, n: int) -> None:
+        if self.entries is not None and any(e.category != "internal" for e in self.by_line.get(n, [])):
+            self.add(n, "the map entries of the wand's `invariant` of a kept walk have the category `internal` (record 0077 item 12)")
+
+    def block_entries(self, lines: list[int], category: str, what: str) -> None:
+        """The map entries of every row and every fold of a step's or a give-back's rows: a row's category is `category` (record 0077 item 5: every row of the step is `leak`; item 7: of the give-back
+        `permission`); a row is one statement."""
+        for n in lines:
+            if self.t(n).startswith("assert "):
+                if _KEPT_STATEMENT_RE.search(self.t(n)[len("assert "):]):
+                    self.add(n, f"a row of a kept walk's step or give-back is one `assert` and nothing else: `{_clip_text(self.t(n))}` (record 0077 item 13)")
+                self.row_entries(n, (category,), what)
+            elif self.t(n).startswith("fold "):
+                self.line_entries(n, "fold")
+
+
+def lint_kept_walks(src: Source, decls: list[Decl], by_line: dict[int, list["MapEntry"]], entries: list["MapEntry"] | None, add: Callable[[int, str], None]) -> KeptView:
+    """Record 0077 items 2 to 7 (and 13, the lint's own): every walk's lines, each as the one shape in its one place; returns the view in which they are gone for the other rules.  A file that names none of the
+    walk's words is returned untouched."""
+    if not any(KEPT_WORD_RE.search(c) for c in src.code):
+        return KeptView(frozenset(), frozenset(), frozenset())
+    text = [c.strip() for c in src.code]
+    k = KeptText(src, text, predicate_shapes(src, decls), by_line, entries, add, set())
+    done: set[int] = set()
+    inv_lines: set[int] = set()
+    wrappers: dict[str, int] = {}
+
+    # ---- item 2: the wrapper, `predicate PW_<P>(x: Ref) { acc(PL(x), write) && ((x != null) ==> acc(lvloc(block_of(x)).lv, write)) }` -------------------------------------------------------------------
+    head_re = re.compile(rf"predicate (?P<pw>{_KEPT_PW})\(x: Ref\) \{{\Z")
+    for d in decls:
+        if d.kind != "predicate" or not d.name.startswith("PW_"):
+            continue
+        lines = [n for n in range(d.line, d.end_line + 1) if k.t(n)]
+        m = head_re.match(k.t(d.line))
+        pred = kept_pred(d.name)
+        body = f"acc({pred}(x), write) && ((x != null) ==> acc(lvloc(block_of(x)).lv, write))"
+        if (m is None or m.group("pw") != d.name or len(lines) != 3 or k.t(lines[1]) != body or k.t(lines[2]) != "}" or pred not in k.shapes or not is_list_pred(pred)
+                or not k.shapes[pred].nested):
+            add(d.line, f"the wrapper of a walked predicate is exactly `predicate {d.name}(x: Ref) {{`, `{body}`, `}}`, over a declared node predicate (record 0077 item 2)")
+            continue
+        if d.name in wrappers:
+            add(d.line, f"`{d.name}` is declared twice (record 0077 item 2)")
+        wrappers[d.name] = d.line
+        done.update(range(d.line, d.end_line + 1))
+
+    used: set[str] = set()
+    for d in decls:
+        if d.kind != "method" or not d.has_body:
+            continue
+        body = [n for n in range(d.body_line + 1, d.end_line) if k.t(n)]
+        if d.name.endswith("__wf") or not any(KEPT_WORD_RE.search(k.t(n)) for n in body):
+            continue  # (a `__wf` method holds no walk: its words are refused by the net below)
+        used.update(_lint_kept_method(k, d, body, wrappers, done, inv_lines))
+    for pw, line in wrappers.items():
+        if pw not in used:
+            add(line, f"the wrapper `{pw}` is walked by no method of this file (record 0077 item 2: it exists for a walk)")
+
+    # ---- the net: every word of the walk that no shape has read --------------------------------------------------------------------------------------------------------------------------------------------------
+    for n, code in enumerate(src.code, start=1):
+        if n not in done and n not in inv_lines and KEPT_WORD_RE.search(code):
+            add(n, "`package`, `apply`, `--*`, `lhs`, `perm(acc(..))`, a wrapper `PW_..`, a `pgw_` function and a walk's ghost `w_h_<n>`, `w_p_<n>`, `w_c_<n>`, `w_r_<n>` stand only in the shapes of a kept walk (record 0077 "
+                   f"items 2 to 7): `{_clip_text(code.strip())}` is none of them")
+    return KeptView(frozenset(done), frozenset(inv_lines), frozenset(wrappers), frozenset(k.brackets))
+
+
+def _lint_kept_method(k: KeptText, d: Decl, body: list[int], wrappers: Container[str], done: set[int], inv_lines: set[int]) -> set[str]:
+    """The walks of one method (record 0077 items 2 to 7); returns the wrappers they walk."""
+    src, add, t = k.src, k.add, k.t
+    order = {n: i for i, n in enumerate(body)}
+
+    def prev_line(n: int, skip: int = 1) -> int:
+        i = order[n] - skip
+        return body[i] if i >= 0 else 0
+
+    def next_line(n: int, skip: int = 1) -> int:
+        i = order[n] + skip
+        return body[i] if i < len(body) else 0
+
+    blocks = KeptBlocks(src, d)
+    loops = viper_loops(src, d)
+
+    def inside(a: "ViperLoop", b: "ViperLoop") -> bool:
+        return b.open < a.open and a.close < b.close
+
+    # ---- the ghost locals: `var w_h_<n>: Ref`, `w_p`, `w_c`, and `var w_r_<n>: Bool` right behind `w_c` (whether the walk ran, question 1417), each once, all four of one walk --------------------------------------------------------------------------------------------------------------
+    declared: dict[str, set[str]] = {}
+    for n in body:
+        m = re.fullmatch(r"var w_(?P<k>[hpc])_(?P<n>0|[1-9][0-9]*): Ref", t(n)) or re.fullmatch(r"var w_(?P<k>r)_(?P<n>0|[1-9][0-9]*): Bool", t(n))
+        if m is not None and m.group("k") == "r" and t(prev_line(n)) != f"var w_c_{m.group('n')}: Ref":
+            add(n, f"the ghost `w_r_{m.group('n')}` of a kept walk is declared right behind `w_c_{m.group('n')}` (record 0077 item 2)")
+        if m is not None:
+            if m.group("k") in declared.setdefault(m.group("n"), set()):
+                add(n, f"the ghost `w_{m.group('k')}_{m.group('n')}` of a kept walk is declared twice (record 0077 item 2)")
+            declared[m.group("n")].add(m.group("k"))
+            done.add(n)
+
+    # ---- item 3: the entry, `w_h_<n> := v` and right behind it `package W(v, w_h_<n>)` without a script --------------------------------------------------------------------------------------------------
+    walks: dict[str, KeptWalkText] = {}
+    for n in body:
+        pm = re.fullmatch(rf"package {KEPT_WAND}", t(n))
+        if pm is None:
+            continue
+        gm = re.fullmatch(r"w_h_(?P<n>0|[1-9][0-9]*)", pm.group("b"))
+        v, pw = pm.group("a"), pm.group("pw")
+        if gm is None or t(prev_line(n)) != f"w_r_{gm.group('n')} := true" or t(prev_line(n, 2)) != f"w_h_{gm.group('n')} := {v}":
+            continue  # (the net refuses it)
+        key = gm.group("n")
+        if key in walks:
+            add(n, f"the entry `package` of the walk {key} stands once (record 0077 item 3)")
+            continue
+        if pw not in wrappers:
+            add(n, f"the entry `package` of a kept walk is over a wrapper of this file, `{pw}` is none (record 0077 item 2)")
+            continue
+        walks[key] = KeptWalkText(key, v, pw, kept_pred(pw), n)
+        done.update([prev_line(n, 2), prev_line(n), n])
+        k.line_entries(n, "package")
+    used = {w.pw for w in walks.values()}
+    for key in declared:
+        if key not in walks:
+            add(d.line, f"the ghosts `w_*_{key}` are declared and no entry `package` of the walk {key} stands (record 0077 item 3)")
+    for w in walks.values():
+        if declared.get(w.n) != {"h", "p", "c", "r"}:
+            add(w.package, f"the walk {w.n} declares the ghosts `w_h_{w.n}`, `w_p_{w.n}`, `w_c_{w.n}` and `w_r_{w.n}` (record 0077 item 2)")
+
+        # ---- items 3 and 4: the loop holds the wand as its last invariant, over the instance `PL(v)` alone; its body begins with `w_p_<n> := v` --------------------------------------------------------
+        wand_inv = f"invariant {kept_wand(w.pw, w.v, f'w_h_{w.n}')}"
+        holders = [lp for lp in loops if any(t(n) == wand_inv for n, _r in lp.invariants)]
+        if len(holders) != 1 or holders[0].head < w.package:
+            add(w.package, f"the loop that follows the entry `package` of the walk {w.n} holds the invariant `{wand_inv[len('invariant '):]}`, and only that loop (record 0077 item 3)")
+            continue
+        lp = holders[0]
+        if any(o is not lp and w.package < o.head < lp.head for o in loops) or any(not re.fullmatch(r"(?:label [\w$']+|assert .*)", t(n)) for n in body if w.package < n < lp.head):
+            add(w.package, f"between the entry `package` of the walk {w.n} and its `while` stand only rows and the loop's label (record 0077 item 3)")
+            continue
+        # (the measure's own rows, a range of its arithmetic or the permission of a read of it, stand behind the wand: they take no permission)
+        at = next(i for i, (n, _r) in enumerate(lp.invariants) if t(n) == wand_inv)
+        behind = [t(n) for n, _r in lp.invariants[at + 1:]]
+        if any(re.search(r"(?<![\w$'.])acc\s*\(|--\*", x) or PRED_WORD_RE.search(x) or KEPT_WORD_RE.search(x) for x in behind):
+            add(lp.head, f"the wand of the walk {w.n} is the last `invariant` of its loop that takes a permission, before the measure and the measure's own rows (record 0077 item 3)")
+            continue
+        units = loop_units(src, d, lp, k.shapes)
+        if [(p, x) for p, x, _k in units] != [(w.pred, w.v)]:
+            add(lp.head, f"the loop of a kept walk holds exactly one instance, `{w.pred}({w.v})` over its cursor (record 0077 item 1)")
+            continue
+        first = next_line(lp.open)
+        if t(first) != f"w_p_{w.n} := {w.v}":
+            add(lp.open, f"the body of the walk's loop begins with `w_p_{w.n} := {w.v}` (record 0077 item 4)")
+            continue
+        w.loop = lp
+        inv_lines.add(lp.invariants[at][0])
+        k.wand_invariant_entries(lp.invariants[at][0])
+        done.add(first)
+
+    if any(w.loop is None for w in walks.values()):
+        return used
+
+    def enclosing(w: KeptWalkText) -> list["ViperLoop"]:
+        return sorted((lp for lp in loops if inside(w.loop, lp)), key=lambda lp: lp.open)
+
+    # ---- item 5: the step `if (v != w_p_<n>) { <the rows of a fold of P(w_p)>; package W(v, w_h) { .. } }` ----------------------------------------------------------------------------------------------
+    steps: dict[str, list[tuple[int, int]]] = {w.n: [] for w in walks.values()}
+    for w in walks.values():
+        head = f"if ({w.v} != w_p_{w.n}) {{"
+        for n in body:
+            if t(n) != head or n not in blocks.close or t(blocks.close[n]) != "}":
+                continue  # (the block's closing line is `}` alone, or the net refuses the head)
+            why = _kept_step_problem(k, d, w, n, blocks.close[n])
+            if why is not None:
+                add(why[0], why[1])
+                continue
+            if k.entries is not None:
+                # the rows of one step have one position: the closing brace of the loop at the back edge (that of the rows behind it), the jump's at a jump
+                held = {(e.file, e.line, e.column) for m_ in range(n, blocks.close[n] + 1) for e in k.by_line.get(m_, [])}
+                behind = next_line(blocks.close[n])
+                if _KEPT_LEAK_ROW_RE.match(t(behind)) is not None and behind in k.by_line:
+                    held |= {(e.file, e.line, e.column) for e in k.by_line[behind]}
+                if len(held) > 1:
+                    add(n, f"the rows of one step of the walk {w.n} have one position in the source, at the back edge that of the rows behind them: " + ", ".join(f"{f}:{line}:{col}" for f, line, col in sorted(held))
+                           + " (record 0077 item 5)")
+            steps[w.n].append((n, blocks.close[n]))
+            done.update(range(n, blocks.close[n] + 1))
+
+    # ---- item 7: the give-back `if (w_r && (perm(W(w_c, w_h)) > none)) { <fold on demand>; rows; fold PW; apply; unfold PW }` ----------------------------------------------------------------------------------------
+    backs: dict[str, list[tuple[int, int]]] = {w.n: [] for w in walks.values()}
+    for w in walks.values():
+        head = f"if (w_r_{w.n} && (perm({kept_wand(w.pw, f'w_c_{w.n}', f'w_h_{w.n}')}) > none)) {{"
+        for n in body:
+            if t(n) != head or n not in blocks.close or t(blocks.close[n]) != "}":
+                continue
+            why = _kept_giveback_problem(k, d, w, n, blocks.close[n])
+            if why is not None:
+                add(why[0], why[1])
+                continue
+            if n < w.loop.close:
+                add(n, f"the give-back of the walk {w.n} stands after its loop, or in a `return`'s landing (record 0077 item 7)")
+                continue
+            if any(lp.open < n < lp.close and not inside(w.loop, lp) for lp in loops):
+                add(n, f"the give-back of the walk {w.n} stands in no loop but those around its walk (record 0077 item 7: its place is in a block around the walk, or before a jump that passes it)")
+                continue
+            backs[w.n].append((n, blocks.close[n]))
+            done.update(range(n, blocks.close[n] + 1))
+        if not backs[w.n]:
+            add(w.loop.close, f"the walk {w.n} has no give-back `{head}` (record 0077 item 7: there is always one, right after the loop at the latest)")
+
+    # ---- item 5: `w_c_<n> := v` behind every step that stands at a jump, and once right after the loop --------------------------------------------------------------------------------------------------------
+    for w in walks.values():
+        assign = f"w_c_{w.n} := {w.v}"
+        lp = w.loop
+        step_close = {c for _o, c in steps[w.n]}
+        after = next_line(lp.close)
+        if t(after).startswith("label l_brk"):
+            after = next_line(after)
+        if t(after) != assign:
+            add(lp.close, f"right after the loop of the walk {w.n} stands `{assign}` (record 0077 item 5)")
+        else:
+            done.add(after)
+        for n in body:
+            if t(n) == assign and n != after:
+                if prev_line(n) in step_close:
+                    done.add(n)
+        for o, c in steps[w.n]:
+            nxt = next_line(c)
+            if t(nxt) != assign and not (blocks.opener.get(o) == lp.open and _KEPT_LEAK_ROW_RE.match(t(nxt))):
+                add(o, f"a step of the walk {w.n} stands right before the leak rows of its back edge, or before `{assign}` at a jump (record 0077 item 5)")
+            elif t(nxt) == assign:
+                rest = [t(n) for n in body if n > nxt and blocks.opener.get(n) == blocks.opener.get(o)]
+                first = next((x for x in rest if x.startswith(("goto ", "label ", "while "))), "")
+                if not first.startswith("goto "):
+                    add(o, f"a step of the walk {w.n} that stands before `{assign}` stands before a jump: a `goto` follows it in its block (record 0077 item 5)")
+        if not any(blocks.opener.get(o) == lp.open and _KEPT_LEAK_ROW_RE.match(t(next_line(c))) for o, c in steps[w.n]):
+            add(lp.close, f"the back edge of the walk {w.n} has no step right before its leak rows (record 0077 item 5)")
+        _kept_jumps(k, d, w, body, blocks, loops, steps[w.n], backs[w.n], prev_line, next_line, enclosing(w))
+
+    # ---- item 2: the ghosts are set to `null` at the method's start and at the top of each enclosing loop's body, nowhere else -------------------------------------------------------------------------
+    for w in walks.values():
+        places = [d.body_line] + [lp.open for lp in enclosing(w)]
+        for ghost, zero in ((f"w_h_{w.n}", "null"), (f"w_p_{w.n}", "null"), (f"w_c_{w.n}", "null"), (f"w_r_{w.n}", "false")):
+            found: dict[int, list[int]] = {}
+            for n in body:
+                if t(n) == f"{ghost} := {zero}":
+                    found.setdefault(blocks.opener.get(n, 0), []).append(n)
+            for place in places:
+                at = found.pop(place, [])
+                if len(at) != 1 or any(place < lp.head < at[0] for lp in loops):
+                    add(at[0] if at else place, f"`{ghost} := {zero}` stands once at the method's start and once at the top of the body of each loop around the walk, before any loop inside it (record 0077 item 2)")
+                done.update(at)
+            for at in found.values():
+                add(at[0], f"`{ghost} := {zero}` stands only at the method's start and at the top of the body of a loop around the walk (record 0077 item 2)")
+
+    # ---- item 6: the rows ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+    ends = [n for n in body if END_LABEL_RE.match(src.code[n - 1]) is not None and blocks.opener.get(n) == d.body_line]
+
+    read_rows: set[int] = set()
+
+    def row_lines(where: str, lines: list[int], want: str, what: str, edge: int) -> None:
+        found = [n for n in lines if t(n) == want]
+        if len(found) != 1:
+            add(found[1] if len(found) > 1 else edge, f"{where} has {len(found)} rows `{_clip_text(want, 160)}` (exactly one: record 0077 item 6)")
+        for n in found:
+            done.add(n)
+            read_rows.add(n)
+            k.brackets.add(n)
+            k.row_entries(n, ("leak",), what)
+
+    def k1_row(where: str, lines: list[int], w: KeptWalkText, edge: int) -> None:
+        ordinary = [(n, m) for n in lines if (m := PRED_FORPERM_ROW_RE.match(src.code[n - 1])) is not None and m.group("pred") == w.pred]
+        if len(ordinary) != 1:
+            add(edge, f"{where} has no one row `assert forperm x: Ref [{w.pred}(x)] :: ...` for the row of the walk {w.n} to copy the exemption of (record 0077 item 6)")
+            return
+        n0, om = ordinary[0]
+        handed = _kept_handed(om.group("ex"))
+        if handed is None:
+            add(n0, f"the exemption of the row of `{w.pred}` beside the walk {w.n} is `false` or a disjunction of `x == <pointer>` (record 0077 item 6: the K1 row is that exemption for the walk's head)")
+            return
+        head = f"w_h_{w.n}"
+        cond = f"{head} != null"
+        for term in handed:
+            cond = f"({cond}) && ({head} != {term})"
+        want = f"assert ({cond}) ==> (perm({w.pred}({head})) < write)"
+        found = [n for n in lines if t(n) == want]
+        if len(found) != 1:
+            add(found[1] if len(found) > 1 else n0, f"{where} has {len(found)} rows `{_clip_text(want, 200)}`: the K1 row of the walk {w.n}, the ordinary row's exemption for `{head}`, stands once before it (record 0077 item 6)")
+        for n in found:
+            if n > n0:
+                add(n, f"the K1 row of the walk {w.n} stands before the ordinary row of `{w.pred}` (record 0077 item 6)")
+            done.add(n)
+            read_rows.add(n)
+            k.row_entries(n, ("leak",), "the K1 row of a kept walk")
+
+    if len(ends) != 1:
+        add(d.line, "a method with a kept walk has one `label l_end` at the top level of its body, its end rows behind it (record 0077 item 6)")
+    else:
+        lines = [n for n in body if n > ends[0] and blocks.opener.get(n) == d.body_line]
+        for pw in sorted(used):
+            row_lines("the end of the method", lines, f"assert forperm x: Ref [{pw}(x)] :: false", "the wrapper's row", ends[0])
+            row_lines("the end of the method", lines, f"assert forperm a: Ref, b: Ref [{kept_wand(pw, 'a', 'b')}] :: false", "the wand's row", ends[0])
+        for w in walks.values():
+            if not enclosing(w):
+                k1_row("the end of the method", lines, w, ends[0])
+    for lp in loops:
+        inner = [w for w in walks.values() if inside(w.loop, lp)]
+        own = [w for w in walks.values() if w.loop is lp]
+        if not inner and not own:
+            continue
+        lines = [n for n in body if lp.open < n < lp.close and blocks.opener.get(n) == lp.open]
+        where = f"the back edge of the walk {own[0].n}" if own else "the back edge of a loop around a walk"
+        for w in own:
+            row_lines(where, lines, f"assert forperm a: Ref, b: Ref [{kept_wand(w.pw, 'a', 'b')}] :: (a == {w.v}) && (b == w_h_{w.n})", "the wand's row", lp.close)
+        for pw in sorted({w.pw for w in inner + own}):
+            row_lines(where, lines, f"assert forperm x: Ref [{pw}(x)] :: false", "the wrapper's row", lp.close)
+            if not any(w.pw == pw for w in own):
+                row_lines(where, lines, f"assert forperm a: Ref, b: Ref [{kept_wand(pw, 'a', 'b')}] :: false", "the wand's row", lp.close)
+        for w in inner:
+            around = enclosing(w)
+            if around and around[-1] is lp:
+                k1_row("the back edge of the loop around the walk", lines, w, lp.close)
+
+    # ---- item 6 and record 0067 item 15: a leak row stands for what the block holds where it stands, so from a judged block's first leak row to its end stand only leak rows.  Read on the text as written (the
+    # walk's lines are blank for the older rules that say this): no step and no give-back stands between or behind the rows, and no row early, where a later statement changes what is held, or where a jump lands
+    def is_leak(n: int) -> bool:
+        return n in read_rows or _KEPT_ANY_ROW_RE.match(t(n)) is not None or EXEMPTION_SNAPSHOT_RE.match(src.code[n - 1]) is not None
+
+    judged: list[tuple[str, list[int]]] = []
+    if len(ends) == 1:
+        judged.append(("the method's end", [n for n in body if ends[0] < n < blocks.close.get(d.body_line, d.end_line)]))
+    for lp in loops:
+        if not any(inside(w.loop, lp) or w.loop is lp for w in walks.values()):
+            continue
+        rows = [n for n in body if lp.open < n < lp.close]
+        first = next((n for n in rows if blocks.opener.get(n) == lp.open and is_leak(n)), None)
+        if first is not None:
+            judged.append(("the back edge of a walk's loop or of a loop around it", [n for n in rows if n >= first]))
+    for where, rows in judged:
+        bad = next((n for n in rows if not is_leak(n)), None)
+        if bad is not None:
+            add(bad, f"from the first leak row to the end of {where} stand only leak rows: `{_clip_text(t(bad), 120)}` (record 0067 item 15, record 0077 item 6: a row stands for what is held where it stands)")
+    return used
+
+
+def _kept_handed(exemption: str) -> list[str] | None:
+    """The pointers, but `null`, that the exemption of an ordinary leak row hands on: `false`, or a disjunction of `x == <term>` (None for any other form)."""
+    def atoms(e: str) -> list[str] | None:
+        e = _strip_wrap(e)
+        parts = _split_top(e, "||")
+        if len(parts) > 1:
+            out: list[str] = []
+            for p in parts:
+                sub = atoms(p)
+                if sub is None:
+                    return None
+                out += sub
+            return out
+        if e == "false":
+            return []
+        m = re.fullmatch(r"x == (?P<t>.+)", e)
+        if m is None or re.search(r"(?<![\w$'.])x(?![\w$'])", m.group("t")) is not None:
+            return None
+        return [] if m.group("t") == "null" else [m.group("t")]
+
+    return atoms(exemption)
+
+
+def _kept_links(k: KeptText, w: KeptWalkText) -> set[str] | None:
+    """Item 5, the link row's links: the members `m` that the assignments of the cursor in the walk's loop pass, each `v := loc(member(v, m), 0).v_T` directly or through locals of the body; None when the loop
+    assigns the cursor in another way, or not at all."""
+    links = {e.k: e.t for e in k.shapes[w.pred].nested}
+    assigns: dict[str, list[str]] = {}
+    for n in range(w.loop.open + 1, w.loop.close):
+        if (m := re.fullmatch(rf"(?P<lhs>{_IDENT}(?:\s*,\s*{_IDENT})*) := (?P<rhs>.+)", k.t(n))) is not None:
+            targets = [x.strip() for x in m.group("lhs").split(",")]
+            for x in targets:
+                # (a call with several targets writes each of them, and none of them by a link)
+                assigns.setdefault(x, []).append(m.group("rhs") if len(targets) == 1 else "")
+
+    def resolve(rhs: str, seen: frozenset[str]) -> set[str] | None:
+        m = re.fullmatch(rf"loc\(member\({re.escape(w.v)}, (?P<k>[0-9]+)\), 0\)\.v_(?P<t>{_IDENT})", rhs)
+        if m is not None:
+            i = m.group("k")
+            return {i} if links.get(i) == m.group("t") else None
+        if rhs == w.v or rhs in seen or rhs not in assigns:
+            return None
+        out: set[str] = set()
+        for r in assigns[rhs]:
+            sub = resolve(r, seen | {rhs})
+            if sub is None:
+                return None
+            out |= sub
+        return out
+
+    passed: set[str] = set()
+    for rhs in assigns.get(w.v, []):
+        sub = resolve(rhs, frozenset())
+        if sub is None:
+            return None
+        passed |= sub
+    return passed or None
+
+
+def _kept_step_problem(k: KeptText, d: Decl, w: KeptWalkText, head: int, close: int) -> tuple[int, str] | None:
+    """(line, why) when the block of the step's head at `head` is not item 5's: the rows of a fold of `P(w_p)` as assertions, the link row right behind them, then 0073 item 17's nested blocks over the links of
+    `w_p` (without the empty instances' folds), the held rows, the liveness row of `w_p`, then `package W(v, w_h) {`, the four lines of the script and `}`, the `}` of the step right behind it."""
+    t = k.t
+    lines = [n for n in range(head + 1, close) if t(n)]
+    wp = f"w_p_{w.n}"
+    wand = kept_wand(w.pw, w.v, f"w_h_{w.n}")
+    script = [f"unfold acc({w.pw}({w.v}), write)", f"fold acc({w.pred}({wp}), write)", f"fold acc({w.pw}({wp}), write)", f"apply {kept_wand(w.pw, wp, f'w_h_{w.n}')}"]
+    want = [f"package {wand} {{", *script, "}"]
+    if len(lines) < len(want) or [t(n) for n in lines[-len(want):]] != want:
+        return head, (f"the step of a kept walk ends with `package {_clip_text(wand, 120)} {{` and its script `unfold`, `fold {w.pred}(w_p)`, `fold {w.pw}(w_p)`, `apply` in this order, then `}}` (record 0077 item 5)")
+    pre = lines[:-len(want)]
+    pkg = lines[-len(want)]
+    k.line_entries(pkg, "package")
+    for n, kind in zip(lines[-len(want) + 1:-1], ("unfold", "fold", "fold", "apply")):
+        k.line_entries(n, kind)
+    passed = _kept_links(k, w)
+    if passed is None:
+        return head, f"the loop of the walk {w.n} assigns its cursor only `v := v->m` over a link of `{w.pred}`, directly or through a local, at least once (record 0077 item 1)"
+    links = k.shapes[w.pred].nested
+    lks = [f"loc(member({wp}, {e.k}), 0).v_{e.t}" for e in links]
+    over = [f"{w.v} == {lk}" for e, lk in zip(links, lks) if e.k in passed]
+    reach = over[0]
+    for extra in over[1:]:
+        reach = f"({reach}) || ({extra})"
+    link_row = f"assert ({wp} != null) && ({reach})"
+    # the rows as a fold on demand over `w_p`: a synthetic block around them, read by the readers of that block (no block site beside a loop's instance)
+    synthetic = Source([f"if (perm({w.pred}({wp})) < write) {{", *[t(n) for n in pre], f"fold acc({w.pred}({wp}), write)", "}"], [""] * (len(pre) + 3))
+
+    def real(line: int) -> int:
+        return pre[line - 2] if 2 <= line <= len(pre) + 1 else pkg
+
+    rows_why = f"the rows before the step of a kept walk are those of a fold of `{w.pred}({wp})` (record 0077 item 5)"
+    found = fold_block_items(synthetic, 1)
+    if found is None:
+        return head, f"{rows_why}: only rows and nested blocks"
+    items = found[0][:-1]
+
+    def text(it: FoldItem) -> str:
+        return synthetic.code[it.first - 1]
+
+    at = [i for i, it in enumerate(items) if not it.is_if and text(it) == link_row]
+    if len(at) != 1:
+        return (head, f"the step of a kept walk has the link row `{_clip_text(link_row, 260)}` once, right behind the rows of the fold of the passed node: it is what makes the wand sound (record 0077 items 5 and 14)")
+    before, after = items[:at[0]], items[at[0] + 1:]
+    bad = [it for it in before if it.is_if or not text(it).startswith("assert ") or PRED_WORD_RE.search(text(it)) or _SEP_WORD in text(it)]
+    if bad:
+        return real(bad[0].first), f"{rows_why}: before the link row stand only rows that name no predicate, no fold of an empty instance and no separation row"
+    nested = []
+    for it in after:
+        if not it.is_if:
+            break
+        nested.append(it)
+    tail = after[len(nested):]
+    nested_ifs = [f"if ((((({wp} != null) && (perm({lk}) > none)) && {_flag_of(lk)}) && ({lk} != null)) && (perm({e.callee}({lk})) < write)) {{" for e, lk in zip(links, lks)]
+    if nested and [text(it).strip() for it in nested] != nested_ifs:
+        return real(nested[0].first), (f"{rows_why}: behind the link row stand the nested blocks of the passed node, one per link in member order, all or none, with no fold of an empty instance "
+                                       "(record 0073 item 17, record 0077 item 5)")
+    depths = set()
+    cap = fold_depth_cap(k.shapes, w.pred)
+    for i, (it, e) in enumerate(zip(nested, links)):
+        if cap < 2:
+            return real(it.first), f"{rows_why}: `{w.pred}` closes one node deep at most"
+        try:
+            child = read_fold_block(synthetic, it.first, e.callee, lks[i], k.shapes, [], cap, 2)
+        except FoldProblem as p:
+            return real(p.line), f"{rows_why}: {p.why}"
+        depths.add(child.depth)
+    if len(depths) > 1:
+        return head, f"{rows_why}: the nested blocks have one depth (record 0073 item 17)"
+    bad = [it for it in tail if it.is_if or not text(it).startswith("assert ") or _SEP_WORD in text(it)]
+    if bad:
+        return real(bad[0].first), f"{rows_why}: behind the nested blocks stand only the rows of the links"
+    held = [norm_viper(f"assert ({wp} != null) ==> (perm({e.callee}({lk})) >= write)") for e, lk in zip(links, lks)]
+    named = [it for it in tail if PRED_WORD_RE.search(text(it))]
+    if [norm_viper(text(it)) for it in named] != held or (nested and tail[0] != named[0]):
+        return real(tail[0].first) if tail else head, f"{rows_why}: behind the nested blocks stand first the held row of the first link, and the held rows of the links, one per link in member order, are the only rows that name a predicate (record 0073 item 8)"
+    live = f"assert ({wp} != null) ==> (perm(lvloc(block_of({wp})).lv) == write)"
+    if not tail or text(tail[-1]) != live:
+        return real(tail[-1].first) if tail else head, f"{rows_why}: the last row is the liveness row of the passed node `{live}` (record 0077 item 5)"
+    k.block_entries(pre, "leak", "a row of the step's fold of the node this iteration passed")
+    for it in (items[at[0]], *named, tail[-1]):
+        k.row_entries(real(it.first), ("leak",), "the link row, a held row and the liveness row of a step")
+    return None
+
+
+def _kept_giveback_problem(k: KeptText, d: Decl, w: KeptWalkText, head: int, close: int) -> tuple[int, str] | None:
+    """(line, why) when the block of the give-back at `head` is not item 7's: the fold on demand over `w_c` (`if (perm(P(w_c)) < write) { .. }`), the held row and the liveness row, `fold acc(PW(w_c), write)`,
+    `apply W(w_c, w_h)`, `unfold acc(PW(w_h), write)`, nothing else."""
+    src, t = k.src, k.t
+    c, h = f"w_c_{w.n}", f"w_h_{w.n}"
+    lines = [n for n in range(head + 1, close) if t(n)]
+    fold_head = f"if (perm({w.pred}({c})) < write) {{"
+    tail = [f"assert perm({w.pred}({c})) >= write", f"assert ({c} != null) ==> (perm(lvloc(block_of({c})).lv) == write)", f"fold acc({w.pw}({c}), write)", f"apply {kept_wand(w.pw, c, h)}",
+            f"unfold acc({w.pw}({h}), write)"]
+    if not lines or t(lines[0]) != fold_head:
+        return head, f"the give-back of a kept walk begins with the fold on demand `{fold_head}` over the cursor it was left at (record 0077 item 7)"
+    found = fold_block_items(src, lines[0])
+    if found is None:
+        return lines[0], "the fold on demand of a give-back is a block of rows and folds (record 0077 item 7)"
+    rest = [n for n in lines if n > found[1]]
+    if [t(n) for n in rest] != tail:
+        return (rest[0] if rest else head), ("behind the fold on demand of a give-back stand exactly the held row, the liveness row, `fold acc(PW(w_c), write)`, `apply` and `unfold acc(PW(w_h), write)` "
+                                             "(record 0077 item 7)")
+    try:
+        read_fold_block(src, lines[0], w.pred, c, k.shapes, [], fold_depth_cap(k.shapes, w.pred))
+    except FoldProblem as p:
+        return p.line, f"the fold on demand of a give-back (record 0077 item 7): {p.why}"
+    k.block_entries([n for n in lines if lines[0] <= n <= found[1]], "permission", "a row of the give-back")
+    for n in rest[:2]:
+        k.row_entries(n, ("permission",), "a row of the give-back")
+    for n, kind in zip(rest[2:], ("fold", "apply", "unfold")):
+        k.line_entries(n, kind)
+    return None
+
+
+def _kept_jumps(k: KeptText, d: Decl, w: KeptWalkText, body: list[int], blocks: KeptBlocks, loops: list["ViperLoop"], steps: list[tuple[int, int]], backs: list[tuple[int, int]], prev_line: Callable[..., int],
+                next_line: Callable[..., int], around: list["ViperLoop"]) -> None:
+    """Item 5: every jump that leaves the loop other than by its own test is the loop's own `break` or a `return`, with the step and `w_c_<n> := v` before it: in its own block, or, for a `return` out of a loop
+    inside the walk's or behind the give-back of a walk inside it, in its landing; and no other step or give-back stands anywhere (item 7's places that the text shows).  The loop's test is the first `goto` of the body when it is the loop's own break label
+    and stands alone in an `if (!(..))` directly in the body."""
+    lp, t = w.loop, k.t
+    assign = f"w_c_{w.n} := {w.v}"
+    after = next_line(lp.close)
+    brk = t(after)[len("label "):] if t(after).startswith("label l_brk") else None
+    inside_labels = {t(n)[len("label "):] for n in body if lp.open < n < lp.close and t(n).startswith("label ")}  # (where a `break` of a loop or `switch` inside the walk's lands)
+    gotos = [n for n in body if lp.open < n < lp.close and re.fullmatch(r"goto [\w$']+", t(n)) and t(n)[len("goto "):] not in inside_labels]
+    if gotos and brk is not None and t(gotos[0]) == f"goto {brk}":
+        test = blocks.opener.get(gotos[0], 0)
+        if test and t(test).startswith("if (!(") and blocks.opener.get(test) == lp.open and prev_line(gotos[0]) == test and next_line(gotos[0]) == blocks.close.get(test):
+            gotos = gotos[1:]
+    landings: list[tuple[str, int, int]] = []  # (the label, its line, the line of the landing's `goto l_end`)
+    for n in body:
+        if (m := re.fullmatch(r"label (l_ret__[0-9]+)", t(n))) is not None:
+            end = next((x for x in body if x > n and t(x) == "goto l_end"), 0)
+            landings.append((m.group(1), n, end))
+
+    def landing_of(n: int) -> tuple[str, int, int] | None:
+        return next((x for x in landings if x[1] < n < x[2]), None)
+
+    def in_inner_loop(n: int) -> bool:
+        return any(lp.open < o.open and o.close < lp.close and o.open < n < o.close for o in loops)
+
+    def behind_inner_back(landing: tuple[str, int, int], o: int) -> bool:
+        """Whether the step at line `o` of the landing stands behind the give-backs of the walks inside this one's loop: at least one stands before it and none after it (record 0077 item 5: after those, before this
+        walk's own).  Then the step of a `return` that stands directly in the loop is in its landing too: `ret()` puts a step before the `goto` only where it is the jump's first action."""
+        inner: list[int] = []
+        for n in body:
+            if landing[1] < n < landing[2] and (m := re.match(r"if \(w_r_([0-9]+) && ", t(n))) is not None and m.group(1) != w.n:
+                entry = next((x for x in body if t(x) == f"w_r_{m.group(1)} := true"), 0)
+                if lp.open < entry < lp.close:
+                    inner.append(n)
+        return bool(inner) and all(n < o for n in inner)
+
+    def leaving(n: int) -> bool:
+        return t(n) == f"goto {brk}" or re.fullmatch(r"goto l_ret__[0-9]+", t(n)) is not None
+
+    back_close = {c for _o, c in backs}
+    back_open = {c: o for o, c in backs}
+    jump_steps: dict[int, int] = {}  # the head of a step that stands at a jump -> the line of its `w_c := v`
+    for o, c in steps:
+        if t(next_line(c)) == assign:
+            jump_steps[o] = next_line(c)
+
+    def stepped(at: int) -> bool:
+        """Whether, going back from line `at` over give-backs, `w_c := v` stands right behind a step."""
+        n = prev_line(at)
+        while n in back_close:
+            n = prev_line(back_open[n])
+        return n in jump_steps.values()
+
+    gotos_by_label: dict[str, int] = {}
+    for g in body:
+        if (m := re.fullmatch(r"goto (l_ret__[0-9]+)", t(g))) is not None:
+            gotos_by_label[m.group(1)] = g
+
+    for o, at in jump_steps.items():
+        landing = landing_of(o)
+        if lp.open < o < lp.close:
+            first = next((x for x in body if x > at and blocks.opener.get(x) == blocks.opener.get(o) and t(x).startswith(("goto ", "label ", "while "))), 0)
+            if not in_inner_loop(o) and first and leaving(first):
+                continue
+        elif landing is not None:
+            g = gotos_by_label.get(landing[0], 0)
+            if lp.open < g < lp.close and (in_inner_loop(g) or behind_inner_back(landing, o)):
+                continue
+        k.add(o, f"a step of the walk {w.n} at a jump stands in the walk's loop right before the jump that leaves it, or, for a `return` out of a loop inside the walk's or behind the give-back of a walk inside it, in its landing (record 0077 item 5)")
+
+    for g in gotos:
+        label = t(g)[len("goto "):]
+        if label == brk and not in_inner_loop(g):
+            if not stepped(g):
+                k.add(g, f"a jump that leaves the loop of the walk {w.n} has the step and `{assign}` before it, in its block (record 0077 item 5)")
+        elif re.fullmatch(r"l_ret__[0-9]+", label):
+            there = [o for o in jump_steps if any(x[0] == label and x[1] < o < x[2] for x in landings)]
+            in_landing = len(there) == 1 and not stepped(g) and behind_inner_back(next(x for x in landings if x[0] == label), there[0])
+            if not in_inner_loop(g) and not in_landing:
+                if not stepped(g):
+                    k.add(g, f"a jump that leaves the loop of the walk {w.n} has the step and `{assign}` before it, in its block (record 0077 item 5)")
+                elif there:
+                    k.add(there[0], f"the step of the walk {w.n} stands once for a `return`: it is before the `goto {label}`, so none stands in the landing (record 0077 item 5)")
+            elif len(there) != 1:
+                k.add(g, f"a `return` out of a loop inside the walk {w.n} has the step and `{assign}` in its landing, once (record 0077 item 5)")
+        else:
+            k.add(g, f"`goto {label}` leaves the loop of the walk {w.n}: a jump leaves it only to the loop's own break label or into a `return`'s landing (record 0077 item 5)")
+
+    seen_landing: set[tuple[str, int]] = set()
+    previous: tuple[int, int] | None = None
+    for o, c in sorted(backs):
+        landing = landing_of(o)
+        if landing is not None:
+            if landing in seen_landing:
+                k.add(o, f"a landing has one give-back of the walk {w.n} (record 0077 item 7)")
+            seen_landing.add(landing)
+            if any(landing[1] < x < landing[2] and x > o for x in jump_steps):
+                k.add(o, f"in a landing the step of the walk {w.n} stands before its give-back (record 0077 items 5 and 7)")
+            continue
+        if around and not around[-1].open < o < around[-1].close:
+            k.add(o, f"the give-back of the walk {w.n} stays inside the loop around its walk (record 0077 item 7)")
+        opener = blocks.opener.get(o, 0)
+        holds_walk = opener == d.body_line or (opener < lp.head and lp.close < blocks.close.get(opener, 0))
+        first = next((x for x in body if x > c and blocks.opener.get(x) == opener and t(x).startswith(("goto ", "label ", "while "))), 0)
+        if not holds_walk and not re.fullmatch(r"goto l_(?:end|brk__[0-9]+|cont__[0-9]+)", t(first)):
+            k.add(o, f"the give-back of the walk {w.n} stands in a block that holds its walk, or before a jump that passes its place: not under a condition of the program (record 0077 item 7)")
+        if previous is not None and blocks.opener.get(previous[0]) == opener and not any(t(x).startswith("goto ") and previous[1] < x < o for x in body):
+            k.add(o, f"a give-back of the walk {w.n} stands twice in one block (record 0077 item 7)")
+        previous = (o, c)
+
+
 def lint_vpr(text: str, map_text: str | None, name: str = "<vpr>",
              map_name: str | None = None) -> list[str]:
     """Problems of one Viper file with its position map (None: the map is missing): the rules of `_lint_vpr_variants` and the type witness's (record 0064 item 17,
@@ -24650,6 +25396,15 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     src = lint_kept_static_lends(src, decls, add).view(src)  # record 0076 item 8: the lend of an atom a callee keeps beside `static` locals; an accepted amount loses their terms
     held_lends = lint_held_lends(src, decls, add)  # question 668: the lend of a formal's place beside a held group; an accepted amount is read below in its plain `perm(..)` form
     src = held_lends.view(src)
+    # record 0077: a kept walk's lines are read here, by their own shapes, and every other rule reads the file without them (`unkept` keeps them for the position map's checks)
+    kept_entries = parse_map(map_text, "")[0] if map_text is not None else None
+    kept_by_line: dict[int, list[MapEntry]] = {}
+    for e in kept_entries or []:
+        kept_by_line.setdefault(e.vpr_line, []).append(e)
+    unkept = src
+    kept = lint_kept_walks(src, decls, kept_by_line, kept_entries, add)
+    src = kept.view(src)
+    decls = [d for d in decls if d.name not in kept.wrappers]
     args = lint_entry_args(src, decls, add)  # record 0075 items 17 and 18 (Part M): the entry's arguments; its thirteen rows of `program_start` are read here and blanked for the rules that read that method's clauses
     global _ENTRY_AMOUNTS, _ENTRY_AMT_LINES
     _ENTRY_AMOUNTS, _ENTRY_AMT_LINES = (frozenset({args.entry}) if args.amt_line else frozenset()), (frozenset({args.amt_line}) if args.amt_line else frozenset())
@@ -24667,7 +25422,8 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     for lineno in sorted(seq_lines):
         if not has_block:
             add(lineno, "a sequence type `Seq[Int]` in a file with no prelude block of the `sq_` functions (record 0074 items 11 and 19)")
-    for lineno, (code, comment) in enumerate(zip(src.code, src.comments), start=1):
+    # (the G rules below read `unkept`: a line of a kept walk is blank in `src`, and no lexical gate may be bypassed by it)
+    for lineno, (code, comment) in enumerate(zip(unkept.code, unkept.comments), start=1):
         if m := INHALE_WORD_RE.search(code):
             tag = INHALE_TAG_RE.search(comment) if comment else None
             if tag is None:
@@ -24685,7 +25441,9 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
         if STRING_OR_ANNOTATION_RE.search(raw) and not raw.lstrip(" \t").startswith("//"):
             add(lineno, "`\"` or `@`: a Viper string literal or annotation can hold `//` or `/*` and hide an `inhale` or an inhale-exhale `[A, B]` from every rule that reads the code "
                         "(invariant 4; record 0067 item 15 (h)): the encoder writes neither, so a line with one that does not start with `//` is refused")
-    for lineno, code in enumerate(src.code, start=1):
+    for lineno, code in enumerate(unkept.code, start=1):
+        if lineno in kept.brackets:
+            continue  # record 0077 item 6: a wand's or a wrapper's `forperm` row, accepted as its whole text
         # record 0067 item 15 (a): a G rule, never marked and independent of the row rules: an inhale-exhale assertion `[A, B]` is `inhale A` where it is assumed
         # (invariant 4 by another spelling), so any `[` in the code that is not `old[<label>]` or a `forperm`'s `[r.f]` is refused
         rest = BRACKET_ALLOWED_RE.sub("", code)
@@ -24700,7 +25458,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
             add(lineno, why)
         if (why := seq_membership_problem(code)) is not None:
             add(lineno, why)
-    for lineno, code in enumerate(src.code, start=1):
+    for lineno, code in enumerate(unkept.code, start=1):
         # record 0067 item 15 (i) and (j), audit A5r3: two G rules on the code (comments taken out), never marked
         if DIGIT_GLUED_RE.search(code):
             add(lineno, "a number directly followed by a letter: `0inhale` is `0` then `inhale` to Silicon but one token to the lint's word patterns, so a keyword glued to a number is hidden "
@@ -24731,7 +25489,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
             elif not tag.group("reason"):
                 add(d.line, "`// cerastes:trusted-contract` needs a reason")
     ok_axioms = tagged_axiom_lines(src, decls, add)
-    for lineno, code in enumerate(src.code, start=1):
+    for lineno, code in enumerate(unkept.code, start=1):
         if re.search(r"\baxiom\b", code) and lineno not in ok_axioms:
             add(lineno, "`axiom`: the prelude has no axioms but the ones of the memory model's Block domain, "
                         "each with `// cerastes:axiom-ok <record>` right above it (decision 0012 item 11, "
@@ -24748,7 +25506,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     exempt_ensures = bit_range_ensures_lines(src, decls)
     call_word_re = re.compile(r"(?<![\w$'])(" + "|".join(map(re.escape, sorted(methods))) + r")\s*\(") \
         if methods else None
-    for lineno, code in enumerate(src.code, start=1):
+    for lineno, code in enumerate(unkept.code, start=1):
         # every check is on its own line (decision 0012 item 13), so that its map entry
         # is the line: a keyword that does not start its line, or a second one, hides one
         words = list(CHECK_WORD_RE.finditer(code))
@@ -24921,7 +25679,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
                                 f"assertion, has the category `{e.category}`: `forperm` is only a `leak` row (decision 0047 item 7)")
     nlines = len(full.code) - (1 if full.code and full.code[-1] == "" and text.endswith("\n") else 0)
     for lineno, group in sorted(by_line.items()):
-        if lineno > nlines or not full.code[lineno - 1].strip():
+        if lineno > nlines or not (full.code[lineno - 1].strip() or unkept.code[lineno - 1].strip()):
             for e in group:
                 problems.append(f"{map_name or name + MAP_SUFFIX}:{e.map_line}: entry for "
                                 f"{name} line {lineno}, which is "

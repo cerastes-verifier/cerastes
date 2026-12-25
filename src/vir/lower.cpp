@@ -26,6 +26,7 @@
 #include <deque>
 #include <functional>
 #include <map>
+#include <optional>
 #include <set>
 #include <tuple>
 
@@ -1004,6 +1005,7 @@ public:
                 predicate_decl(f); // record 0069 item 3
             }
         }
+        wrapper_decls(); // record 0077 item 2
         for (const Function& f : prog_.functions())
         {
             function(f);
@@ -2746,6 +2748,8 @@ private:
         std::set<int> garrays;
         // Decision 0038 item 7a: the rows of each `return` inside a loop, written after every loop as `l_ret__<k>` (k = index + 1)
         std::vector<std::vector<low::LStmt>> landings;
+        // Record 0077: the kept walks of the function (`vir::kept_walks`), in pre-order
+        std::vector<vir::KeptWalk> walks;
     };
 
     // A place a loop frames (decision 0038 item 3): a cell, or the place a pointer parameter's `requires` atoms name through the formal.
@@ -3579,6 +3583,7 @@ private:
             case Stmt::Kind::GhostDecl:
             case Stmt::Kind::GhostAssign:
             case Stmt::Kind::GhostCall: // record 0074 item 16 (Part L)
+            case Stmt::Kind::GiveBack:
                 break;
         }
     }
@@ -10638,11 +10643,18 @@ private:
         int depth {1};
         std::vector<E> sites;
         std::function<low::Meta(const std::string&)> separation;
+        // record 0077 item 5: the cursor the passed node must still point to
+        E cursor {};
     };
 
     low::Meta fold_meta(const FoldHandOver& h, const char* category, const std::string& message)
     {
         low::Meta m {meta(category, h.at, message)};
+        if (kept_rows_)
+        {
+            // record 0077 items 5 and 7: every row of a kept walk's step and give-back, the backstops among them, has its own category and opens with its own words
+            m = meta(kept_rows_->category, h.at, kept_rows_->prefix + message);
+        }
         if (h.note_loc.known())
         {
             m.has_note = true;
@@ -10657,7 +10669,8 @@ private:
     // `if (a != null && perm(V) > none && D && V != null && perm(Q(V)) < write) { <the separation rows>; <this function over V with left - 1> }` (`D` the link's flag cell: a link that was never given a value
     // is one error, not five), and only then per link the held row and the liveness row ((C1): a nested fold of one link can consume the instance that another link needs).  False: an internal error is recorded
     bool fold_node(const FoldHandOver& h, const Function& pred, const E& a, const std::string& arg, int left,
-                   const std::string& quoted, std::vector<low::LStmt>& rows)
+                   const std::string& quoted, std::vector<low::LStmt>& rows,
+                   const std::vector<int>* step_links = nullptr)
     {
         const E guard {low::bin(low::BinOp::Ne, a, low::null_())};
         const auto row = [&](const char* category, E cond, const std::string& message)
@@ -10713,7 +10726,8 @@ private:
             const std::string nested {owns_text(*l.q, l.text)};
             // the advice stands at the last level only (record 0073 item 17, Texts)
             std::string advice;
-            if (left == 1)
+            // a kept walk holds no written `fold` (record 0077 item 1), so its rows give no advice to write one
+            if (left == 1 && !kept_rows_)
             {
                 advice = (h.depth == 1 ? std::string(": cerastes folds one node back")
                                        : ": cerastes folds " + std::to_string(h.depth) + " nodes back here") +
@@ -10727,10 +10741,46 @@ private:
                 h.who + ", but this function does not hold the whole liveness cell of the allocation " + nested +
                     " points to");
         };
+        if (step_links != nullptr)
+        {
+            // record 0077 item 5: the passed node still points to the cursor, `v`, by one of the links the walk goes by; the kept part is sound only with this row
+            E passes;
+            for (size_t x {0U}; x < links.size(); ++x)
+            {
+                if (std::find(step_links->begin(), step_links->end(), pred.pbody.links[x].member) == step_links->end())
+                {
+                    continue;
+                }
+                const E one {low::bin(low::BinOp::Eq, h.cursor, links[x].value)};
+                passes = passes ? low::bin(low::BinOp::Or, passes, one) : one;
+            }
+            if (!passes)
+            {
+                internal_error(h.at,
+                               "a kept walk that goes by no link of its node reached lowering (record 0077 item 1)");
+                return false;
+            }
+            low::Meta m {
+                meta("leak", h.at,
+                     "an iteration of this loop may end while it still owns an allocation that the loop does not "
+                     "carry to the next iteration: a kept walk passes one node an iteration, and that node must "
+                     "still point to the next")};
+            if (h.note_loc.known())
+            {
+                m.has_note = true;
+                m.note_loc = h.note_loc;
+                m.note_text = h.note_text;
+            }
+            emit_assert(rows, low::and_(guard, passes), std::move(m));
+        }
         // record 0073 item 8: per link, in member order, the empty instance, the held row and the liveness row (item 17: with more levels, the nested blocks before all of the latter two)
         for (const LinkAt& l : links)
         {
-            empty_instance(l);
+            // record 0077 item 5: the `unfold` that opened the passed node left the empty instances of its links
+            if (step_links == nullptr)
+            {
+                empty_instance(l);
+            }
             if (left == 1)
             {
                 held_rows(l);
@@ -10806,6 +10856,14 @@ private:
                     low::implies(guard, low::implies(present, low::bin(low::BinOp::Ne, block_of(leaf), block_of(q)))),
                     h.separation(block));
             }
+        }
+        if (step_links != nullptr)
+        {
+            // record 0077 item 5: the passed node's liveness cell goes into the kept part with it; the script of the step's `package` folds the node
+            row("permission", low::bin(low::BinOp::Eq, live_perm(a), low::write_perm()),
+                h.who + ", but this function does not hold the whole liveness cell of the allocation " +
+                    (arg.empty() ? std::string("the pointer") : "`" + arg + "`") + " points to");
+            return true;
         }
         low::LStmt l;
         l.kind = low::LStmt::Kind::Fold;
@@ -14547,6 +14605,8 @@ private:
         };
         switch (s->kind)
         {
+            case Stmt::Kind::GiveBack:
+                return after;
             case Stmt::Kind::Decl:
             case Stmt::Kind::Assign:
             case Stmt::Kind::ExprStmt:
@@ -22821,6 +22881,368 @@ private:
         return full_exprs({&e}, out, pointer_copy ? &e : nullptr).front();
     }
 
+    // ---- kept walks (record 0077; S14 Part K) ----
+
+    // The kept walk whose loop is `loop`, or null
+    const vir::KeptWalk* walk_of(const Stmt* loop) const
+    {
+        for (const vir::KeptWalk& w : fn_.walks)
+        {
+            if (w.loop == loop)
+            {
+                return &w;
+            }
+        }
+        return nullptr;
+    }
+    // `w_h_<n>`, `w_p_<n>`, `w_c_<n>`: the cursor where the loop began, at the top of the iteration, and where the loop was left; `w_r_<n>`: the walk ran (item 2)
+    static std::string walk_ghost(const char* which, const vir::KeptWalk& w)
+    {
+        return std::string("w_") + which + "_" + std::to_string(w.number);
+    }
+    // `PW_<name>__<id>`, the wrapper of the walked predicate `PL_<name>__<id>` (item 2)
+    static std::string wrapper_name(const Function& pred)
+    {
+        return "PW_" + method_name(pred).substr(3U);
+    }
+    // `acc(PW(a), write) --* acc(PW(b), write)`
+    E wand_of(const vir::KeptWalk& w, const E& a, const E& b)
+    {
+        const std::string pw {wrapper_name(*w.predicate)};
+        return low::wand(low::pred_acc(pw, a, low::write_perm()), low::pred_acc(pw, b, low::write_perm()));
+    }
+    E cursor_value(const vir::KeptWalk& w)
+    {
+        return low::var(var_name(*w.cursor));
+    }
+    // The instance of the walk's invariant over `ptr`, spelled as the cursor
+    InstRow cursor_inst(const vir::KeptWalk& w, const E& ptr)
+    {
+        return InstRow {w.predicate, ptr, instance_text(*w.instance, w.instance->a->c_text), w.instance->a->c_text};
+    }
+    // One wrapper for each predicate that some loop of the program walks (item 2)
+    void wrapper_decls()
+    {
+        std::set<const Function*> walked;
+        for (const Function& f : prog_.functions())
+        {
+            if (!f.predicate && f.body != nullptr)
+            {
+                for (const vir::KeptWalk& w : vir::kept_walks(f))
+                {
+                    walked.insert(w.predicate);
+                }
+            }
+        }
+        for (const Function& f : prog_.functions())
+        {
+            if (walked.count(&f) != 0U)
+            {
+                low::LPredicate d;
+                d.name = wrapper_name(f);
+                d.formal = low::LVar {"x", low::LType::Ref};
+                d.body = instance_unit(f, low::var("x"));
+                out_.predicates.push_back(std::move(d));
+            }
+        }
+    }
+    void kept_setup(const Function& f)
+    {
+        fn_.walks = vir::kept_walks(f);
+        for (const vir::KeptWalk& w : fn_.walks)
+        {
+            if (!heap_ || w.user_predicate || w.predicate == nullptr || w.cursor == nullptr || w.instance == nullptr ||
+                w.instance->a == nullptr)
+            {
+                // fail closed: K2 is Part F's, and a walk over a list is in a heap program
+                internal_error(w.loc, "a kept walk that this lowering does not build reached it (record 0077)");
+                fn_.walks.clear();
+                return;
+            }
+            for (const char* which : {"h", "p", "c"})
+            {
+                fn_.snapshots.push_back(low::LVar {walk_ghost(which, w), low::LType::Ref});
+            }
+            fn_.snapshots.push_back(low::LVar {walk_ghost("r", w), low::LType::Bool});
+        }
+    }
+    // Item 2: the ghosts of the walks are null, and no walk has run, at the method's start (`loop` null) and at the top of the body of each loop around the walk
+    void kept_resets(const Stmt* loop, std::vector<low::LStmt>& out)
+    {
+        for (const vir::KeptWalk& w : fn_.walks)
+        {
+            if (loop == nullptr || std::find(w.enclosing.begin(), w.enclosing.end(), loop) != w.enclosing.end())
+            {
+                for (const char* which : {"h", "p", "c"})
+                {
+                    assign(out, walk_ghost(which, w), low::null_());
+                }
+                assign(out, walk_ghost("r", w), low::bool_lit(false));
+            }
+        }
+    }
+    // A line of Viper's own that only `internal` errors can report (item 12's last row)
+    low::Check internal_check(const char* id, const SrcLoc& at, const std::string& what)
+    {
+        return low::Check {id, meta("internal", at, "internal check: " + what)};
+    }
+    low::LStmt kept_line(low::LStmt::Kind kind, E expr, const char* id, const SrcLoc& at, const std::string& what)
+    {
+        low::LStmt l;
+        l.kind = kind;
+        l.expr = std::move(expr);
+        l.check = internal_check(id, at, what);
+        return l;
+    }
+    low::LStmt kept_package(E wand, std::vector<low::LStmt> script, const SrcLoc& at)
+    {
+        low::LStmt l {kept_line(low::LStmt::Kind::Package, std::move(wand), "package.failed", at,
+                                "the kept part of this loop's walk")};
+        l.then_body = std::move(script);
+        return l;
+    }
+
+    // Item 5 (K1), the step of the walk `w` at `at`, after the fold on demand over the cursor: where the cursor moved (`v != w_p`), the rows of a fold of the passed node
+    // `w_p` as `leak` assertions (among them the link row, that `w_p` still points to `v`), the open nodes below it folded first, and the `package` whose script closes
+    // `w_p` into the kept part
+    void kept_step(const vir::KeptWalk& w, const SrcLoc& at, std::vector<low::LStmt>& out)
+    {
+        const Function& pred {*w.predicate};
+        const E v {cursor_value(w)};
+        const E wp {low::var(walk_ghost("p", w))};
+        const E wh {low::var(walk_ghost("h", w))};
+        std::vector<low::LStmt> body;
+        {
+            const InstRow i {cursor_inst(w, wp)};
+            FoldHandOver h;
+            h.at = at;
+            h.who_needs = "keeping the node this iteration passed in the kept list needs";
+            h.who = "an iteration of this loop ends";
+            h.note_loc = w.instance->loc;
+            h.note_text = "this is the loop invariant";
+            h.depth = fold_depth(i);
+            h.cursor = v;
+            const std::optional<KeptRows> saved {kept_rows_};
+            kept_rows_ = KeptRows {
+                "leak", "an iteration of this loop may end while it still owns an allocation that the loop does "
+                        "not carry to the next iteration: the node this iteration passed cannot be closed: "};
+            const bool ok {fold_node(h, pred, wp, i.arg, h.depth, i.quoted(), body, &w.links)};
+            kept_rows_ = saved;
+            if (!ok)
+            {
+                return;
+            }
+        }
+        const std::string pw {wrapper_name(pred)};
+        std::vector<low::LStmt> script;
+        script.push_back(kept_line(low::LStmt::Kind::Unfold, low::pred_acc(pw, v, low::write_perm()), "unfold.failed",
+                                   at, "Viper's own unfold of the list the walk has left"));
+        script.push_back(kept_line(low::LStmt::Kind::Fold, low::pred_acc(method_name(pred), wp, low::write_perm()),
+                                   "fold.failed", at, "Viper's own fold of the node the walk passed"));
+        script.push_back(kept_line(low::LStmt::Kind::Fold, low::pred_acc(pw, wp, low::write_perm()), "fold.failed", at,
+                                   "Viper's own fold of the list from the node the walk passed"));
+        script.push_back(kept_line(low::LStmt::Kind::Apply, wand_of(w, wp, wh), "apply.failed", at,
+                                   "Viper's own apply of the kept part"));
+        body.push_back(kept_package(wand_of(w, v, wh), std::move(script), at));
+        std::vector<low::LStmt> guarded {guarded_stmts(low::bin(low::BinOp::Ne, v, wp), std::move(body))};
+        out.insert(out.end(), std::make_move_iterator(guarded.begin()), std::make_move_iterator(guarded.end()));
+    }
+
+    // Item 7, `G` of the walk `w` at `at`: where the walk ran (a walk that did not, with its ghosts null, must not take the wand `W(null, null)` of a walk around it) and the kept part is held, the cursor's node is folded on demand, with its rows, and the wand applied: the function holds
+    // the whole list from the head again
+    void kept_give_back(const vir::KeptWalk& w, const SrcLoc& at, std::vector<low::LStmt>& out)
+    {
+        const Function& pred {*w.predicate};
+        const E wc {low::var(walk_ghost("c", w))};
+        const E wh {low::var(walk_ghost("h", w))};
+        const std::string lead {"cannot put the list back together after the loop at line " +
+                                std::to_string(w.loc.line) + ": "};
+        const InstRow i {cursor_inst(w, wc)};
+        std::vector<low::LStmt> body;
+        {
+            const std::optional<KeptRows> saved {kept_rows_};
+            kept_rows_ = KeptRows {"permission", lead};
+            body = fold_on_demand(i, at, "putting it back needs", "the walk's last node is closed", false,
+                                  std::string(), SrcLoc {}, std::string(), std::string(), false, fold_depth(i),
+                                  std::vector<E> {}, std::function<low::Meta(const std::string&)> {});
+            kept_rows_ = saved;
+        }
+        emit_assert(body, low::bin(low::BinOp::Ge, low::perm_of_pred(method_name(pred), wc), low::write_perm()),
+                    meta("permission", at, lead + "this function does not hold " + i.quoted()));
+        emit_assert(body,
+                    low::implies(low::bin(low::BinOp::Ne, wc, low::null_()),
+                                 low::bin(low::BinOp::Eq, live_perm(wc), low::write_perm())),
+                    meta("permission", at,
+                         lead + "this function does not hold the whole liveness cell of the allocation the walk "
+                                "stopped at"));
+        const std::string pw {wrapper_name(pred)};
+        body.push_back(kept_line(low::LStmt::Kind::Fold, low::pred_acc(pw, wc, low::write_perm()), "fold.failed", at,
+                                 "Viper's own fold of the list the walk has left"));
+        body.push_back(kept_line(low::LStmt::Kind::Apply, wand_of(w, wc, wh), "apply.failed", at,
+                                 "Viper's own apply of the kept part"));
+        body.push_back(kept_line(low::LStmt::Kind::Unfold, low::pred_acc(pw, wh, low::write_perm()), "unfold.failed",
+                                 at, "Viper's own unfold of the whole list"));
+        std::vector<low::LStmt> guarded {
+            guarded_stmts(low::and_(low::var(walk_ghost("r", w)),
+                                    low::bin(low::BinOp::Gt, low::perm_of_wand(wand_of(w, wc, wh)), low::no_perm())),
+                          std::move(body))};
+        out.insert(out.end(), std::make_move_iterator(guarded.begin()), std::make_move_iterator(guarded.end()));
+    }
+
+    // Item 5, a jump that leaves the walk's loop: the fold on demand over the cursor and its rows, the step, then `w_c := v`
+    void kept_jump_step(const vir::KeptWalk& w, const SrcLoc& at, std::vector<low::LStmt>& out)
+    {
+        const std::vector<InstRow> rows {cursor_inst(w, cursor_value(w))};
+        loop_unit_rows(loop_instances(*w.loop), rows, InstMode::LoopEdge, out, at);
+        kept_step(w, at, out);
+        assign(out, walk_ghost("c", w), cursor_value(w));
+    }
+    // What `vir::place_give_backs` set on the jump `s`, from its action `from` on (items 5 and 7)
+    void kept_action(const KeptAction& a, const Stmt& s, std::vector<low::LStmt>& out)
+    {
+        const vir::KeptWalk* w {walk_of(a.walk)};
+        if (w == nullptr)
+        {
+            internal_error(s.loc, "an action of a loop that is no kept walk reached lowering (record 0077)");
+            return;
+        }
+        if (a.kind == KeptAction::Kind::Step)
+        {
+            kept_jump_step(*w, s.loc, out);
+        }
+        else
+        {
+            kept_give_back(*w, s.loc, out);
+        }
+    }
+    void kept_actions(const Stmt& s, size_t from, std::vector<low::LStmt>& out)
+    {
+        for (size_t k {from}; k < s.kept_actions.size(); ++k)
+        {
+            kept_action(s.kept_actions[k], s, out);
+        }
+    }
+
+    // Item 6, K1's row, before the ordinary rows of the walked predicate `pf`: the head of a walk is not still held unless the function, or the loop around the walk, hands
+    // it on (`handed`).  It stands at the function's ends for a walk in no loop, and at the back edge of the innermost loop around the walk otherwise
+    void kept_list_rows(const Function& f, const Function& pf, const std::vector<E>& handed, bool at_end,
+                        std::vector<low::LStmt>& out)
+    {
+        for (const vir::KeptWalk& w : fn_.walks)
+        {
+            const bool here {at_end ? w.enclosing.empty()
+                                    : !w.enclosing.empty() && !loop_stack_.empty() &&
+                                          w.enclosing.back() == loop_stack_.back()};
+            if (w.predicate != &pf || !here)
+            {
+                continue;
+            }
+            const E wh {low::var(walk_ghost("h", w))};
+            E cond {low::bin(low::BinOp::Ne, wh, low::null_())};
+            for (const E& p : handed)
+            {
+                cond = low::and_(cond, low::bin(low::BinOp::Ne, wh, p));
+            }
+            const SrcLoc& at {w.loop->body != nullptr && w.loop->body->end_loc.known() ? w.loop->body->end_loc : w.loc};
+            const std::string walked {"it still owns the " + std::string(node_noun(pf)) + " `" + w.instance->a->c_text +
+                                      "` that this loop walks, which "};
+            emit_assert(
+                out,
+                low::implies(cond, low::bin(low::BinOp::Lt, low::perm_of_pred(method_name(pf), wh), low::write_perm())),
+                meta("leak", at,
+                     at_end ? "`" + f.c_name + "` may return while " + walked + "its `ensures` does not hand back"
+                            : "an iteration of the loop around this one may end while " + walked +
+                                  "that loop does not carry to the next iteration"));
+        }
+    }
+    // The walked predicates of `walks`, in the program's order
+    std::vector<const Function*> walked_preds(const std::vector<const vir::KeptWalk*>& walks) const
+    {
+        std::vector<const Function*> preds;
+        for (const Function& pf : prog_.functions())
+        {
+            if (std::any_of(walks.begin(), walks.end(),
+                            [&](const vir::KeptWalk* w)
+                            {
+                                return w->predicate == &pf;
+                            }))
+            {
+                preds.push_back(&pf);
+            }
+        }
+        return preds;
+    }
+    // `assert forperm a: Ref, b: Ref [acc(PW(a), write) --* acc(PW(b), write)] :: <but>`: no wand of the shape is held but the one `but` allows
+    void wand_row(const Function& pred, const E& but, const low::Meta& m, std::vector<low::LStmt>& out)
+    {
+        const std::string pw {wrapper_name(pred)};
+        const E shape {low::wand(low::pred_acc(pw, low::var("a"), low::write_perm()),
+                                 low::pred_acc(pw, low::var("b"), low::write_perm()))};
+        emit_assert(
+            out, low::for_perm_wand({low::LVar {"a", low::LType::Ref}, low::LVar {"b", low::LType::Ref}}, shape, but),
+            m);
+    }
+    void wrapper_row(const Function& pred, const low::Meta& m, std::vector<low::LStmt>& out)
+    {
+        emit_assert(out, low::for_perm_pred(wrapper_name(pred), low::bool_lit(false)), m);
+    }
+    // Item 6 at the back edge of `s`: where `s` is a walk, only the kept part of its own cursor is held; where `s` is around walks, none of theirs is
+    void kept_edge_rows(const Stmt& s, const SrcLoc& at, std::vector<low::LStmt>& out)
+    {
+        const vir::KeptWalk* own {walk_of(&s)};
+        std::vector<const vir::KeptWalk*> inside;
+        for (const vir::KeptWalk& w : fn_.walks)
+        {
+            if (std::find(w.enclosing.begin(), w.enclosing.end(), &s) != w.enclosing.end())
+            {
+                inside.push_back(&w);
+            }
+        }
+        std::vector<const vir::KeptWalk*> shapes {inside};
+        if (own != nullptr)
+        {
+            shapes.push_back(own);
+        }
+        const std::string held {"an iteration of this loop may end while it still holds the part of a list a walk has "
+                                "passed, which the loop does not carry to the next iteration"};
+        for (const Function* p : walked_preds(shapes))
+        {
+            E but {low::bool_lit(false)};
+            if (own != nullptr && own->predicate == p)
+            {
+                but = low::and_(low::bin(low::BinOp::Eq, low::var("a"), cursor_value(*own)),
+                                low::bin(low::BinOp::Eq, low::var("b"), low::var(walk_ghost("h", *own))));
+            }
+            wand_row(*p, but, meta("leak", at, held), out);
+        }
+        // (the backstop of the wrapper at the walk's own back edge too)
+        for (const Function* p : walked_preds(shapes))
+        {
+            wrapper_row(*p, meta("leak", at, held), out);
+        }
+    }
+    // Item 6's backstops at the function's ends: no wand and no wrapper is held
+    void kept_end_rows(const Function& f, std::vector<low::LStmt>& out)
+    {
+        std::vector<const vir::KeptWalk*> all;
+        for (const vir::KeptWalk& w : fn_.walks)
+        {
+            all.push_back(&w);
+        }
+        const std::string held {"`" + f.c_name +
+                                "` may return while it still holds the part of a list a walk has passed, which it has "
+                                "not put back"};
+        const std::vector<const Function*> preds {walked_preds(all)};
+        for (const Function* p : preds)
+        {
+            wand_row(*p, low::bool_lit(false), meta("leak", f.end_loc, held), out);
+        }
+        for (const Function* p : preds)
+        {
+            wrapper_row(*p, meta("leak", f.end_loc, held), out);
+        }
+    }
+
     // ---- statements ----
 
     // `if (g) { rows }`, or the rows themselves for a null guard
@@ -23025,10 +23447,12 @@ private:
                 internal_error(s.loc, "a case label outside the body of its switch reached lowering");
                 break;
             case Stmt::Kind::Break:
+                kept_actions(s, 0U, out);
                 leave_to(out, fn_.jump_depth, s, s.loc);
                 jump(out, "l_brk__" + std::to_string(s.jump_id));
                 break;
             case Stmt::Kind::Continue:
+                kept_actions(s, 0U, out);
                 leave_to(out, fn_.jump_depth, s, s.loc);
                 jump(out, "l_cont__" + std::to_string(s.jump_id));
                 break;
@@ -23062,6 +23486,17 @@ private:
             // record 0074 items 16 and 18 (Part L): a lemma call
             case Stmt::Kind::GhostCall:
                 ghost_call(s, out);
+                break;
+            // record 0077 item 7 (S14 Part K)
+            case Stmt::Kind::GiveBack:
+                if (const vir::KeptWalk* w {walk_of(s.walk)}; w != nullptr)
+                {
+                    kept_give_back(*w, s.loc.known() ? s.loc : w->loc, out);
+                }
+                else
+                {
+                    internal_error(s.loc, "a give-back of a loop that is no kept walk reached lowering (record 0077)");
+                }
                 break;
         }
     }
@@ -23195,6 +23630,7 @@ private:
             case Stmt::Kind::GhostDecl:
             case Stmt::Kind::GhostAssign:
             case Stmt::Kind::GhostCall: // record 0074 item 16 (Part L)
+            case Stmt::Kind::GiveBack:
                 break;
         }
     }
@@ -23266,6 +23702,7 @@ private:
             case Stmt::Kind::GhostDecl:
             case Stmt::Kind::GhostAssign:
             case Stmt::Kind::GhostCall: // record 0074 item 16 (Part L)
+            case Stmt::Kind::GiveBack:
                 break;
         }
     }
@@ -23329,6 +23766,7 @@ private:
             case Stmt::Kind::GhostDecl:
             case Stmt::Kind::GhostAssign:
             case Stmt::Kind::GhostCall: // record 0074 item 16 (Part L)
+            case Stmt::Kind::GiveBack:
                 break;
         }
     }
@@ -23444,6 +23882,10 @@ private:
         for (low::LStmt& st : body)
         {
             f(st.check);
+            for (low::Check& c : st.more_checks)
+            {
+                f(c);
+            }
             f(st.termination);
             f(st.decreases_check);
             f(st.decreases_instance);
@@ -23525,8 +23967,18 @@ private:
             LV v {full_expr(*s.expr, out, s.expr->type.is_ptr())};
             assign(out, kResult, v.e);
         }
+        // record 0077 items 5 and 7: the step of the walk whose loop holds this `return` directly stands here, where the loop's state is; every other action stands with the
+        // rows below, so a `return` that also leaves a loop inside the walk has them in its landing
+        size_t kept_done {0U};
+        if (!s.kept_actions.empty() && !loop_stack_.empty() && s.kept_actions.front().kind == KeptAction::Kind::Step &&
+            s.kept_actions.front().walk == loop_stack_.back())
+        {
+            kept_action(s.kept_actions.front(), s, out);
+            kept_done = 1U;
+        }
         // decision 0038 item 7a: inside a loop, the rows written from here on are moved to a landing
         const size_t after_value {out.size()};
+        kept_actions(s, kept_done, out);
         // Leaving every open block that holds cells: innermost first (decision 0032 item 8), after the value and before the postconditions.
         for (size_t k {fn_.scopes.size()}; k-- > 0U;)
         {
@@ -25192,6 +25644,7 @@ private:
                          "`" + f.c_name +
                              "` may return while it still owns an allocation that its `ensures` does not hand back"));
         predicate_leak_rows(f, f.end_loc, out, &env);
+        kept_end_rows(f, out);
     }
 
     // Record 0069 item 7: `forperm t [t.tok]` sees only top-level tokens, so a token inside a folded instance is invisible to it.  For each read predicate a second row: no instance of
@@ -25210,6 +25663,7 @@ private:
                 // record 0071 item 12: the row of a list predicate is `forperm x [P(x)] :: x == null || E`, `E` the leaf's snapshot or the pointer of each `ensures` list instance (at a function's end) or the
                 // pointer of each list instance the loop's invariants carry (at a back edge: the variables' current values; none for a loop that carries none), and no `<= write` row (a null instance holds nothing)
                 E exempt {low::bin(low::BinOp::Eq, low::var("x"), low::null_())};
+                std::vector<E> handed; // the pointers `exempt` names, for record 0077 item 6's row
                 if (env == nullptr)
                 {
                     if (loop_carried != nullptr)
@@ -25220,9 +25674,11 @@ private:
                             {
                                 exempt =
                                     low::bin(low::BinOp::Or, exempt, low::bin(low::BinOp::Eq, low::var("x"), c.ptr));
+                                handed.push_back(c.ptr);
                             }
                         }
                     }
+                    kept_list_rows(f, pf, handed, false, out);
                     emit_assert(out, low::for_perm_pred(method_name(pf), exempt),
                                 meta("leak", at,
                                      std::string("an iteration of this loop may end while it still holds ") +
@@ -25262,7 +25718,9 @@ private:
                         return;
                     }
                     exempt = low::bin(low::BinOp::Or, exempt, low::bin(low::BinOp::Eq, low::var("x"), ptr));
+                    handed.push_back(ptr);
                 }
+                kept_list_rows(f, pf, handed, true, out);
                 emit_assert(out, low::for_perm_pred(method_name(pf), exempt),
                             meta("leak", at,
                                  "`" + f.c_name + "` may return while it still owns " + node_phrase_a(pf) + " of `" +
@@ -26117,6 +26575,8 @@ private:
             case Stmt::Kind::Goto:
             case Stmt::Kind::Label:
                 return false;
+            case Stmt::Kind::GiveBack:
+                return true;
             case Stmt::Kind::ExprStmt:
             case Stmt::Kind::Return:
             case Stmt::Kind::Check:
@@ -26179,6 +26639,7 @@ private:
             case Stmt::Kind::GhostDecl:
             case Stmt::Kind::GhostAssign:
             case Stmt::Kind::GhostCall: // record 0074 item 16 (Part L)
+            case Stmt::Kind::GiveBack:
                 break;
         }
     }
@@ -26939,6 +27400,7 @@ private:
             // reach), so `writes_in` records nothing for them, here and where `need_lb` reads a whole body: a function that folds may hold loops
             case Stmt::Kind::Fold:
             case Stmt::Kind::Unfold:
+            case Stmt::Kind::GiveBack:
                 break;
             case Stmt::Kind::ExprStmt:
             case Stmt::Kind::Return:
@@ -29058,6 +29520,7 @@ private:
         const int saved_loop {cur_loop_};
         cur_loop_ = loop_number;
         loop_stack_.push_back(&s);
+        const vir::KeptWalk* kept {walk_of(&s)}; // record 0077: this loop is a kept walk
         LoopWrites writes;
         writes_in(&s, writes);
         // record 0070 items 10 and 11: a predicate loop carries the units of its invariant's instances, each a Viper `invariant` line of its own, and nothing else of the heap
@@ -30873,6 +31336,17 @@ private:
             w.invariants.push_back(std::move(inv));
             prior = low::and_(prior, v.e);
         }
+        if (kept != nullptr)
+        {
+            // record 0077 item 3: the wand over the cursor and the head is the last invariant before the measure
+            low::LInvariant wi;
+            wi.expr = wand_of(*kept, cursor_value(*kept), low::var(walk_ghost("h", *kept)));
+            for (const char* id : {"invariant.not.established", "invariant.not.preserved"})
+            {
+                wi.checks.push_back(internal_check(id, kept->instance->loc, "the kept part of this loop's walk"));
+            }
+            w.invariants.push_back(std::move(wi));
+        }
 
         std::string
             list_measure_text; // record 0071 item 10: "the list `n` owns" when the loop's measure is that list instance (record 0073 item 2: "the tree `n` owns" for a tree)
@@ -31028,6 +31502,14 @@ private:
         {
             out.push_back(std::move(st));
         }
+        if (kept != nullptr)
+        {
+            // record 0077 item 3: `w_h` is the cursor where the loop begins, the walk has run, and the empty wand over it
+            assign(out, walk_ghost("h", *kept), cursor_value(*kept));
+            assign(out, walk_ghost("r", *kept), low::bool_lit(true));
+            out.push_back(kept_package(wand_of(*kept, cursor_value(*kept), low::var(walk_ghost("h", *kept))), {},
+                                       kept->instance->loc));
+        }
         if (!arrays.empty() || !ranges.empty() || !harrs.empty() || !wars.empty())
         {
             label(out, array_label);
@@ -31037,6 +31519,12 @@ private:
         std::set<int> continues;
         collect_jumps(*s.body, breaks, continues);
         const std::string n {std::to_string(s.jump_id)};
+        if (kept != nullptr)
+        {
+            // record 0077 item 4: the cursor at the top of the iteration
+            assign(w.then_body, walk_ghost("p", *kept), cursor_value(*kept));
+        }
+        kept_resets(&s, w.then_body); // record 0077 item 2
         // The ghost of each written atom that loads, taken at the top of the iteration (decision 0045 item 12): the body's splits name the atom's object by it.
         for (const WAtom& a : wats)
         {
@@ -31290,6 +31778,11 @@ private:
             }
             framings.clear();
         }
+        if (kept != nullptr)
+        {
+            // record 0077 item 5: the step of the iteration, after the fold on demand over the cursor and its rows, before the leak rows
+            kept_step(*kept, s.body != nullptr && s.body->end_loc.known() ? s.body->end_loc : s.loc, w.then_body);
+        }
         if (heap_ && (loop_may_allocate(s) || !wbs.empty() || pred_loop))
         {
             std::vector<low::LStmt> hoisted;
@@ -31308,6 +31801,8 @@ private:
             predicate_leak_rows(*fn_.f, s.body != nullptr && s.body->end_loc.known() ? s.body->end_loc : s.loc,
                                 w.then_body, nullptr, pred_loop ? &unit_rows : nullptr);
         }
+        // record 0077 item 6: the wand rows of the walk and of the walks this loop encloses, whether or not the token row above stands
+        kept_edge_rows(s, s.body != nullptr && s.body->end_loc.known() ? s.body->end_loc : s.loc, w.then_body);
         if (!wats.empty() && !pred_loop)
         {
             written_checks(wats, places, true, s.body != nullptr && s.body->end_loc.known() ? s.body->end_loc : s.loc,
@@ -31349,6 +31844,11 @@ private:
         for (low::LStmt& st : splits)
         {
             out.push_back(std::move(st));
+        }
+        if (kept != nullptr)
+        {
+            // record 0077 item 5: the cursor where the loop was left
+            assign(out, walk_ghost("c", *kept), cursor_value(*kept));
         }
         active_w_.resize(active_before);
         active_lbs_.resize(lbs_before);
@@ -34396,6 +34896,7 @@ private:
             case Stmt::Kind::GhostDecl:
             case Stmt::Kind::GhostAssign:
             case Stmt::Kind::GhostCall: // record 0074 item 16 (Part L)
+            case Stmt::Kind::GiveBack:
                 break;
         }
     }
@@ -34895,6 +35396,7 @@ private:
         }
         if (f.body != nullptr)
         {
+            kept_setup(f); // record 0077
             find_flagged(*f.body, fn_.flagged);
             // decision 0054 item 5: every owning global and `static` local has its ghosts in every method with a body
             for (const Global& g : prog_.globals())
@@ -35363,6 +35865,7 @@ private:
             const bool saved_ghost {ghost_stmt_};
             annot_ = f.lemma;
             ghost_stmt_ = f.lemma;
+            kept_resets(nullptr, m.body); // record 0077 item 2
             stmt(*f.body, m.body);
             annot_ = saved_annot;
             ghost_stmt_ = saved_ghost;
@@ -38462,6 +38965,13 @@ private:
     low::LProgram out_;
     mutable std::vector<Diag> errors_;
     Fn fn_;
+    // Record 0077 items 5 and 7: while a kept walk's step or give-back is written, the category and the opening words of its rows (`fold_meta`)
+    struct KeptRows
+    {
+        const char* category {nullptr};
+        std::string prefix;
+    };
+    std::optional<KeptRows> kept_rows_;
     std::vector<Diag> rejections_;
     std::map<const Function*, int> component_; // the recursion component of each function (compute_cycles)
     std::set<const Function*> on_cycle_; // the functions on a cycle of calls (compute_cycles; record 0073 item 10)

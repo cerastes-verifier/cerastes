@@ -362,6 +362,10 @@ CLAUSE_OR_ROW_RE = re.compile(r"^\s*(requires|ensures|invariant|assert) ")
 CLASSES = ("ensures-false", "row-dropped", "row-doubled", "count-restated", "clause-regrouped", "clause-regrouped-equiv",
            "witness-entry-renamed", "witness-type-bogus", "witness-ref-bogus", "witness-entry-dropped", "witness-entry-doubled",
            "witness-comment-dropped", "loaded-restated", "witness-added-head", "witness-added-formal",
+           "kept-step-guard-dropped", "kept-script-line-dropped", "kept-sides-swapped", "kept-wand-row-dropped", "kept-wand-row-weakened", "kept-giveback-line-dropped", "kept-giveback-fold-dropped",
+           "kept-package-outside",
+           "kept-link-row-dropped", "kept-link-row-weakened", "kept-link-row-reaimed",
+           "kept-ran-ghost", "kept-row-moved", "kept-give-back-behind-rows", "kept-reset-moved",
            "deep-head-conjunct-dropped", "deep-head-link-other", "deep-head-predicate-other", "deep-after-held", "deep-held-dropped", "deep-foreign-link", "deep-separation-dropped",
            "deep-subtree-dropped", "deep-null-fold-dropped", "list-unit-dropped",
            "chain-head-conjunct", "chain-unfold-other-path",
@@ -499,6 +503,7 @@ TG_CLASSES = frozenset(CLASSES[CLASSES.index("tg-alloc-struct"):CLASSES.index("a
 ARG_CLASSES = frozenset(CLASSES[CLASSES.index("arg-decl-dropped"):CLASSES.index("held-term-dropped")])
 HELD_CLASSES = frozenset(CLASSES[CLASSES.index("held-term-dropped"):CLASSES.index("lend-term-dropped")])
 LEND_CLASSES = frozenset(CLASSES[CLASSES.index("lend-term-dropped"):])
+KEPT_CLASSES = frozenset(CLASSES[CLASSES.index("kept-step-guard-dropped"):CLASSES.index("deep-head-conjunct-dropped")])
 DEEP_CLASSES = frozenset(CLASSES[CLASSES.index("deep-head-conjunct-dropped"):CLASSES.index("chain-head-conjunct")])
 CHAIN_CLASSES = frozenset(CLASSES[CLASSES.index("chain-head-conjunct"):CLASSES.index("landing-jump-swapped")])
 LANDING_CLASSES = frozenset(CLASSES[CLASSES.index("landing-jump-swapped"):CLASSES.index("fnptr-ext-ensures-changed")])
@@ -544,6 +549,7 @@ class Mutant:
     double_after: int = 0  # a line to state twice (0: none)
     inserts: list[tuple[int, str, int]] = field(default_factory=list)  # (after this line, a new line, the line whose map entries it takes (0: none)); the later lines and the map shift
     retags: dict[int, tuple[str, str]] = field(default_factory=dict)  # line -> (category, message) of its map entries, the text left alone
+    carry: bool = False  # an inserted line takes the map entries its template line had before the drops (a moved line keeps its entry)
 
 
 def methods_of(lines: list[str]) -> list[Method]:
@@ -2681,6 +2687,154 @@ def list_unit_mutants(lines: list[str], meths: list[Method]) -> list[Mutant]:
     return out
 
 
+# record 0077: a walk that keeps its structure: the step, the wand rows, the give-back
+_KEPT_WAND = re.compile(r"acc\((?P<pw>PW_[A-Za-z0-9_]+__[0-9]+)\((?P<a>[A-Za-z_]\w*)\), write\) --\* acc\((?P=pw)\((?P<b>[A-Za-z_]\w*)\), write\)")
+_KEPT_STEP = re.compile(r"^\s*if \((?P<v>\w+) != w_p_[0-9]+\) \{$")
+_KEPT_BACK = re.compile(r"^\s*if \(w_r_[0-9]+ && \(perm\(acc\(PW_.*\)\) > none\)\) \{$")
+# record 0077 question 1417: the ghost that says whether the walk ran
+_KEPT_RAN = re.compile(r"^\s*w_r_[0-9]+ := false$")
+_KEPT_RESET = re.compile(r"^\s*w_(?=[hpc]_[0-9]+ := null$|r_[0-9]+ := false$)[hpcr]_(?P<n>[0-9]+) := (?:null|false)$")
+_KEPT_ROW = re.compile(r"^\s*assert (?:forperm (?:a: Ref, b: Ref \[acc\(PW_|x: Ref \[PW_)|\(+w_h_[0-9]+ != null\))")
+# record 0077 item 5: the link row, `assert (w_p != null) && ((v == <w_p.m>) || ...)`, which is what makes the wand sound
+_KEPT_LINK = re.compile(r"^(?P<head>\s*assert \(w_p_[0-9]+ != null\) && )\((?P<reach>.*)\)$")
+
+
+def _block_end(lines: list[str], n: int) -> int:
+    """The line (1-based) of the `}` that closes the block whose head is line `n`."""
+    ind = lines[n - 1][:len(lines[n - 1]) - len(lines[n - 1].lstrip())]
+    return next(k for k in range(n + 1, len(lines) + 1) if lines[k - 1] == ind + "}")
+
+
+def _openers(lines: list[str]) -> dict[int, int]:
+    """For each line (1-based) the line whose `{` opens the innermost block around it (0: none)."""
+    out: dict[int, int] = {}
+    stack: list[int] = []
+    for n, line in enumerate(lines, start=1):
+        out[n] = stack[-1] if stack else 0
+        for ch in line.split("//")[0]:
+            if ch == "{":
+                stack.append(n)
+            elif ch == "}" and stack:
+                stack.pop()
+    return out
+
+
+def kept_move_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -> list[Mutant]:
+    """The classes of record 0077 items 2 and 6 that move a line: a row of a walk to the top of its block, or before a `continue`'s label (`kept-row-moved`); a give-back between the leak rows of a method's end or
+    of a back edge (`kept-give-back-behind-rows`); a walk's ghost reset from the top of its block to right before the walk's give-back, behind the walk (`kept-reset-moved`)."""
+    out: list[Mutant] = []
+    heads = sorted(m.line for m in meths)
+    opener = _openers(lines)
+
+    def moved(cls: str, src_lines: list[int], dest: int, desc: str) -> None:
+        if cls in classes:
+            out.append(Mutant(cls, src_lines[0], desc, drops=set(src_lines), inserts=[(dest, lines[n - 1], n) for n in src_lines], carry=True))
+
+    for meth in meths:
+        stop = next((h for h in heads if h > meth.line), len(lines) + 1)
+        span = range(meth.line, stop)
+        if not any("PW_" in lines[n - 1] for n in span):
+            continue
+        end_label = next((n for n in span if lines[n - 1].strip() == "label l_end"), 0)
+        rows = [n for n in span if _KEPT_ROW.match(lines[n - 1])]
+        for n in rows:
+            block = opener[n]
+            if end_label and n > end_label:
+                moved("kept-row-moved", [n], end_label - 1, f"{meth.name}: a row of the method's end before its label")
+                continue
+            # (behind the walk's `w_p := v`, which must stay first: the move is refused for where the row stands)
+            top = block + 1 if block and lines[block].strip().startswith("w_p_") else block
+            if block and n > top + 1:
+                moved("kept-row-moved", [n], top, f"{meth.name}: a row of a back edge at the top of the body")
+            conts = [k for k in span if block < k < n and opener[k] == block and lines[k - 1].strip().startswith("label l_cont")]
+            if conts:
+                moved("kept-row-moved", [n], conts[0] - 1, f"{meth.name}: a row of a back edge before the label a `continue` lands on")
+        for n in span:
+            rm = _KEPT_RESET.match(lines[n - 1])
+            if rm is None:
+                continue
+            behind = next((k for k in span if k > n and _KEPT_BACK.match(lines[k - 1]) and f"if (w_r_{rm.group('n')} " in lines[k - 1]), 0)
+            if behind:
+                moved("kept-reset-moved", [n], behind - 1, f"{meth.name}: a ghost of a walk reset behind the walk, before its give-back")
+        for n in span:
+            if not _KEPT_BACK.match(lines[n - 1]):
+                continue
+            give_back = list(range(n, _block_end(lines, n) + 1))
+            for block in sorted({opener[r] for r in rows}):
+                first = next((r for r in span if opener[r] == block and r > (end_label if block == opener[end_label] else 0) and lines[r - 1].strip().startswith("assert forperm ")), 0)
+                if first and first not in give_back:
+                    moved("kept-give-back-behind-rows", give_back, first, f"{meth.name}: a give-back behind the first leak row of a block")
+    return out
+
+
+def kept_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -> list[Mutant]:
+    """The classes of record 0077: one change of one line or block of a kept walk, in a method with a body."""
+    out: list[Mutant] = []
+    heads = sorted(m.line for m in meths)
+
+    def emit(cls: str, line: int, desc: str, **kw) -> None:
+        if cls in classes:
+            out.append(Mutant(cls, line, desc, **kw))
+
+    for meth in meths:
+        stop = next((h for h in heads if h > meth.line), len(lines) + 1)
+        span = range(meth.line, stop)
+        if not any("PW_" in lines[n - 1] for n in span):
+            continue
+        outside = None
+        for n in span:
+            line = lines[n - 1]
+            text = line.strip()
+            ind = line[:len(line) - len(line.lstrip())]
+            if _KEPT_STEP.match(line):
+                close = _block_end(lines, n)
+                emit("kept-step-guard-dropped", n, f"{meth.name}: the step without its guard", drops={n, close})
+                for k in range(n + 1, close):
+                    inner = lines[k - 1].strip()
+                    if inner.startswith(("unfold acc(PW_", "fold acc(PL_", "fold acc(PW_", "apply acc(PW_")):
+                        emit("kept-script-line-dropped", k, f"{meth.name}: the script without `{inner.split('(')[0]}`", drops={k})
+            elif _KEPT_RAN.match(line):
+                emit("kept-ran-ghost", n, f"{meth.name}: the walk's ran ghost not reset", drops={n})
+                emit("kept-ran-ghost", n, f"{meth.name}: the walk's ran ghost reset to `true`", edits={n: line.replace(":= false", ":= true")})
+            elif _KEPT_BACK.match(line):
+                emit("kept-ran-ghost", n, f"{meth.name}: a give-back without its ran conjunct", edits={n: re.sub(r"if \(w_r_[0-9]+ && \((perm\(.*\) > none)\)\) \{$", r"if (\1) {", line)})
+                close = _block_end(lines, n)
+                for k in range(n + 1, close):
+                    inner = lines[k - 1]
+                    t = inner.strip()
+                    if inner.startswith(ind + "  ") and not inner.startswith(ind + "    "):
+                        if t.startswith("if (perm(PL_"):
+                            end = _block_end(lines, k)
+                            emit("kept-giveback-fold-dropped", k, f"{meth.name}: a give-back without its fold on demand", drops=set(range(k, end + 1)))
+                        elif t.startswith(("assert perm(PL_", "assert (w_c_", "fold acc(PW_", "apply acc(PW_", "unfold acc(PW_")):
+                            emit("kept-giveback-line-dropped", k, f"{meth.name}: a give-back without `{t[:40]}`", drops={k})
+            if (lr := _KEPT_LINK.match(line)) is not None:
+                emit("kept-link-row-dropped", n, f"{meth.name}: the step without its link row", drops={n})
+                emit("kept-link-row-weakened", n, f"{meth.name}: the link row weakened by a disjunct", edits={n: f"{lr.group('head')}(({lr.group('reach')}) || true)"})
+                if (cm := re.search(r"(?P<v>\w+) == loc\(member\((?P<wp>w_p_[0-9]+), ", line)) is not None:
+                    emit("kept-link-row-reaimed", n, f"{meth.name}: the link row over the passed node itself", edits={n: line.replace(f"{cm.group('v')} ==", f"{cm.group('wp')} ==", 1)})
+                    emit("kept-link-row-reaimed", n, f"{meth.name}: the link row against a constant", edits={n: f"{line[:cm.start()]}{cm.group('v')} == null))"})
+            if (wm := _KEPT_WAND.search(line)) is not None and text.startswith(("package ", "apply ", "invariant ", "assert forperm", "if (perm(", "if (w_r_")):
+                swapped = f"acc({wm.group('pw')}({wm.group('b')}), write) --* acc({wm.group('pw')}({wm.group('a')}), write)"
+                emit("kept-sides-swapped", n, f"{meth.name}: the wand's sides swapped", edits={n: line[:wm.start()] + swapped + line[wm.end():]})
+            if _KEPT_ROW.match(line):
+                emit("kept-wand-row-dropped", n, f"{meth.name}: a row of the walk dropped", drops={n})
+                if line.rstrip().endswith(":: false"):
+                    emit("kept-wand-row-weakened", n, f"{meth.name}: the row exempts everything", edits={n: line.rstrip()[: -len("false")] + "true"})
+                elif "< write" in line:
+                    emit("kept-wand-row-weakened", n, f"{meth.name}: the K1 row admits a whole instance", edits={n: line.replace("< write", "<= write")})
+                elif " && (b == " in line:
+                    emit("kept-wand-row-weakened", n, f"{meth.name}: the row exempts any second end", edits={n: re.sub(r"\(b == \w+\)", "true", line)})
+            if text == "label l_end":
+                outside = (n, ind)
+        if outside is not None:
+            pw = next((m.group("pw") for n in span if (m := _KEPT_WAND.search(lines[n - 1])) is not None), None)
+            if pw is not None:
+                n, ind = outside
+                emit("kept-package-outside", n, f"{meth.name}: a `package` outside a shape", inserts=[(n - 2, f"{ind}package acc({pw}(null), write) --* acc({pw}(null), write)", 0)])
+    return out
+
+
 def deep_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -> list[Mutant]:
     """The classes of record 0073 item 17's nested blocks: one change of one nested block of one method."""
     out: list[Mutant] = []
@@ -4040,6 +4194,8 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
         out += lend_mutants(lines, classes)
     if classes & LANDING_CLASSES and scope == "contracts":
         out += landing_mutants(lines, meths, classes)
+    if classes & KEPT_CLASSES and scope == "contracts":
+        out += kept_mutants(lines, meths, classes) + kept_move_mutants(lines, meths, classes)
     if classes & DEEP_CLASSES and scope == "contracts":
         out += deep_mutants(lines, meths, classes)
     if "list-unit-dropped" in classes and scope == "contracts":
@@ -4172,6 +4328,7 @@ def apply(lines: list[str], map_text: str | None, mut: Mutant) -> tuple[str, str
                 f[2], f[6] = mut.retags[int(f[0])]
             retagged.append("\t".join(f))
         entries = retagged
+    before = entries
     if entries is not None and mut.drops:
         entries = [e for e in entries if not (re.match(r"\d+", e) and int(re.match(r"\d+", e).group()) in mut.drops)]
     if mut.double_after:
@@ -4190,7 +4347,7 @@ def apply(lines: list[str], map_text: str | None, mut: Mutant) -> tuple[str, str
                     shifted.append(e)
             entries = shifted
     if mut.inserts:
-        templates = {t: [e.split("\t") for e in (entries or []) if e.split("\t")[0] == str(t)] for _a, _x, t in mut.inserts if t}
+        templates = {t: [e.split("\t") for e in ((before if mut.carry else entries) or []) if e.split("\t")[0] == str(t)] for _a, _x, t in mut.inserts if t}
         for _i, (after, text, t) in sorted(enumerate(mut.inserts), key=lambda x: (-x[1][0], -x[0])):
             new.insert(after, text)
             if entries is not None:

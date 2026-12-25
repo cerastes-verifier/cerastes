@@ -100,6 +100,8 @@ public:
     LowerOptions lower_options;
     // Checks on the emitted Viper of a lowering case: each returns the problem, or "" (decision 0064 item 6, audit round 1 issue 8: the scope exits give up what the allocation gave)
     std::vector<std::function<std::string(const std::string&)>> text_checks;
+    // A rejection case's change of the program after its give-backs were placed (record 0077: `check_program` compares them with what `place_give_backs` computes)
+    std::function<void()> after_place;
     // A vacuity twin (record 0060 Part C): the builders of the range-call cases end their caller with `check(false)` and record its position here
     bool vac_tail {false};
     SrcLoc vac_loc;
@@ -1648,6 +1650,7 @@ void define_quantifier_loops();
 #include "selftest_cases96.inc"
 #include "selftest_cases97.inc"
 #include "selftest_cases100.inc"
+#include "selftest_cases101.inc"
 
 namespace {
 
@@ -1778,6 +1781,8 @@ bool run_lowering_case(const Case& c, const std::string& dir, std::string& probl
     }
     Kit k;
     c.build(k);
+    // record 0077 item 7: as the driver does, before check_program (nothing is placed in a program without a kept walk)
+    place_give_backs(k.prog);
     std::vector<Diag> diags {check_program(k.prog)};
     if (!diags.empty())
     {
@@ -2198,6 +2203,7 @@ int main(int argc, char** argv)
     define_static_leaks();
     define_s13f_cases();
     define_s13v_cases();
+    define_s14k_cases();
     int bad {0};
     for (const Case& c : lowering_cases())
     {
@@ -2216,6 +2222,12 @@ int main(int argc, char** argv)
             std::fprintf(stderr, "CASE %s\n", r.name.c_str());
         } // TRACE-TEMP
         r.build(k);
+        // record 0077 item 7: as the driver does
+        place_give_backs(k.prog);
+        if (k.after_place)
+        {
+            k.after_place();
+        }
         const std::vector<Diag> d {check_program(k.prog)};
         if (r.where == Reject::Where::Raw)
         {

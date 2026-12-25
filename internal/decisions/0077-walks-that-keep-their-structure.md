@@ -1,7 +1,7 @@
 # 0077 — Walks that keep their structure (S14)
 
 - **Status:** **filed** (2026-12-25, S14 session 1, before code: invariant 6), written from the plan's §2 (`.claude/plans/s14-kept-walks.md`, approved by the owner on 2026-12-24; the sentences his approval did not see are question 1413's, from a cold read) and read by the advisor (Fable) before it was filed (`internal/pending/s14/s1/advisor-report-1.md` and `-2.md`): his read found one unsound place in the approved text, repaired here before any code (question 1416: the link row of item 5, the call and store clauses of item 1, item 14; run in Silicon both ways, `internal/pending/s14/s1/cut/`). To be revised only by the tables T-K, T-J, T-P and T-O below and by the
-  audits (K, KL, C; F, FL, P). From its filing on, this record wins over the plan. Measured before it was written: `internal/pending/s14/planning/spikes.md` (13 programs verify, each of 30 must-fail variants fails at its own row); the rule differs from the spiked Viper in the ten points listed there, none of which was run before Part K, and in two more: the link row (run) and the test before K2's `else` package (item 5; not run).
+  audits (K, KL, C; F, FL, P). Revised before Commit 1 by Audits K and KL: items 2, 3, 6, 7 and 9 (the ghost `w_r`), 8 (limits as run), 13 (the leak rows are the last of their block). From its filing on, this record wins over the plan. Measured before it was written: `internal/pending/s14/planning/spikes.md` (13 programs verify, each of 30 must-fail variants fails at its own row); the rule differs from the spiked Viper in the ten points listed there, none of which was run before Part K, and in two more: the link row (run) and the test before K2's `else` package (item 5; not run).
   The owner's decisions (`internal/questions.md`, "The planning of S14"): **1402** both halves, structures owned through `owning` members (**K1**) and a user's predicate (**K2**); **1403** the loop clause `CERASTES_KEEPS(when, then)` with `cerastes_whole(g(n))`; **1404** a dereference of the walking pointer in the condition of a kept walk; **1405** a kept walk inside another loop; **1406** a list that is walked and then dropped stays `leak` at the loop.
   Settled by the planner for his review: **1407** (fixed give-back places), **1408** (K2 only with the clause), **1409** (ghosts for the clause's parts that apply no getter), **1410** (a walk inside a walk of the same list), **1411** (no new category), **1413**.
 - **Parts:** items 1 to 9, 12 to 14 for K1: Part K with N (Commit 1). Item 10: Part C (Commit 2). Item 11's reader: Commit 2b; K2 in the lowering: Part F (session 2).
@@ -35,10 +35,10 @@ Any other loop is lowered as today, byte for byte. (Soundness does not rest on t
 acc(lvloc(block_of(x)).lv, write)) }` (the unit; never a measure, never in a method's contract or a predicate's body; of functions, only in item 11's `pgw_`). The wand of loop `L`:
 `W(a, b, g) = (acc(PW(a), write) [&& WHEN]) --* (acc(PW(b), write) [&& THEN])`. Ghost locals per loop, set to `null` or zero
 at the function's start and at the top of the body of each loop that encloses `L`: `w_h` (the cursor when the loop began), `w_p` (at the top of the iteration), `w_c` (when the loop
-was left); K2: `w_g<k>` and `w_n<k>` per ghost of item 11.
+was left), and `w_r`, a `Bool`, `false` at those places (whether `L` has begun since: question 1417); K2: `w_g<k>` and `w_n<k>` per ghost of item 11.
 
-**3. Entry and invariant.** After today's entry rows: `w_h := v`, the ghosts, `package W(v, w_h, g)` (no script). The loop
-gains, as its last invariants before the measure, `invariant W(v, w_h, g)` and K2 `invariant w_g<k> == <expression k>`. The
+**3. Entry and invariant.** After today's entry rows: `w_h := v`, `w_r := true`, the ghosts, `package W(v, w_h, g)` (no script). The loop
+gains, as its last invariants before the measure (a written measure's own obligations count to it), `invariant W(v, w_h, g)` and K2 `invariant w_g<k> == <expression k>`. The
 measure is unchanged.
 
 **4. The body** begins with `w_p := v`. Item 10's `unfold`s stand after it, before the test.
@@ -46,7 +46,8 @@ measure is unchanged.
 **5. The step** stands at the back edge, after today's fold on demand over `v` and its rows and before the leak rows, and
 before every jump that leaves the loop other than its own test (`break`, `return`; at a jump, K1's fold on demand over `v`
 stands first, and `w_c := v` last). A `return` that also leaves a loop inside `L` has `L`'s fold on demand, step and
-`w_c := v` in its landing (0038 item 7a), after the give-backs of the walks inside `L` and before `L`'s own (table T-J).
+`w_c := v` in its landing (0038 item 7a), after the give-backs of the walks inside `L` and before `L`'s own (table T-J); so has a `return` directly in `L`
+that stands between a walk inside `L` and that walk's place: the inner give-back comes first, so all of them stand in the landing.
 - K1, before the step, under `v != w_p`; every row among them is reported as `leak` at the body's closing brace:
   1. the block's rows of a fold of `P(w_p)` (0073 item 8; today's text and ": the node this iteration passed cannot be closed: <the row's own text>");
   2. **the link row** `assert (w_p != null) && ((v == <w_p.m1>) || ...)` over the links `m` that the loop's assignments pass (the `m` of `v = v->m` and of the initializer of `x`; today's text and ": a
@@ -72,8 +73,8 @@ today's token row stands there).
   back"; inside a loop: "an iteration of the loop around this one may end while it still owns the list `n` that this loop walks, which that loop does not carry to the next iteration"; the noun as 0073 item 2 has it). It stands at
   the function's ends for a walk in no loop, and at the back edge of the innermost enclosing loop for one inside a loop
   (beyond that loop `w_h` is unknown, and the ordinary row reports).
-- **K2's row**, after the ordinary rows of `P`, at every function end and enclosing back edge: `assert perm(W(w_c, w_h,
-  w_g)) == none`: `leak` at `L`'s closing brace.
+- **K2's row**, after the ordinary rows of `P`, at every function end and enclosing back edge: `assert w_r ==> (perm(W(w_c, w_h,
+  w_g)) == none)`: `leak` at `L`'s closing brace.
 - **The backstops**, at every function end and at the back edge of every loop that encloses `L`: per wand shape `assert
   forperm ... [W(a, b, e)] :: false`, and per wrapper, at `L`'s own back edge too, `assert forperm x: Ref [PW(x)] :: false` (`leak`; never the only
   report). At the back edge of a loop that is itself a kept walk, the first bullet's row stands in place of `::
@@ -89,7 +90,7 @@ today's token row stands there).
 - **Before a jump that passes the place:** between the value and the rows of every `return` that stands between
   where `L` begins and its place (it stands with the `return`'s rows: in its landing where the `return` stands in a loop); before a `break` or `continue` of an enclosing loop, `switch` or `do ... while (0)` that
   stands between `L` and its place and whose target construct holds that place (a jump that stays in front of the place passes nothing).
-- **`G`:** `if (perm(W(w_c, w_h, w_g)) > none[ K2: && perm(P(w_c)) >= write]) { [K1: the fold on demand over w_c (0073 item 17)
+- **`G`:** `if (w_r && perm(W(w_c, w_h, w_g)) > none[ K2: && perm(P(w_c)) >= write]) { [K1: the fold on demand over w_c (0073 item 17)
   with its rows, then the held and liveness rows] [K2: the liveness row; assert WHEN over w_c and w_g] fold acc(PW(w_c),
   write); apply W(w_c, w_h, w_g); unfold acc(PW(w_h), write) }`.
 - The rows of `G` are reported at the statement it stands right behind (a loop: its closing brace), at a jump at the jump.
@@ -102,11 +103,15 @@ handing it over, reading through its head, or copying a pointer to a passed node
 limit; the page says: use the walking pointer first). An ordinary form meets it: `if (p == NULL) insert(s, k);` after a search (the `if` mentions the
 cursor, so the list is lent through its body: write `bool found = p != NULL;` first). `return h;` inside the walk is no such use: a loop that names a second pointer into the structure is refused at the loop
 (0070 item 11, as today): leave by `break` and return after the loop. Both are pinned beside their mended forms. The cursor of a walk inside a loop is declared inside that loop, or that loop's
-own invariant holds it (0070 item 11 refuses it at that loop otherwise); in the second form that loop's back edge asks for it.
+own invariant holds it (0070 item 11 refuses it at that loop otherwise); in the second form that loop's back edge asks for it. A second walk with the same cursor under an `if` starts while the list is lent (`p = h` there is
+`lifetime`): give it a cursor of its own. A walk that writes the node it has just moved to (`p = p->next; if (p != NULL) { p->value = 1; }`) is
+`termination`, 0071's older limit of a write into a node that is folded back in a loop: write the node before moving on. A function whose contract hands the head over by its block site (`h != NULL && cerastes_owns_block(h)`) gets the folded list back and is `permission` at its end, as after a call that takes
+the list and returns it (older than this record: question 1421): write `CERASTES_UNFOLD(cerastes_owns_block(h));` behind the loop, or the contract as `h != NULL && (h == NULL || cerastes_owns_block(h))`.
 
 **9. Nested** (1405). A kept walk may stand wherever today's rules allow a loop that holds an instance inside the loops
-around it; item 7 keeps `G` inside `B`; item 6's rows stand at each enclosing back edge. 1410's form is pinned. **Listed limit** (fails closed, exit 3; no test can expect it; M8): an iteration of an outer kept walk that runs with a null cursor (a `for (;;)` over an empty list) and
-does not run the inner walk over the same predicate: the inner give-back's guard (ghosts `null`) finds the outer walk's wand `W(null, null)` and takes it; a ghost that says whether the inner walk ran would mend it.
+around it; item 7 keeps `G` inside `B`; item 6's rows stand at each enclosing back edge. 1410's form is pinned. An inner walk that did not run on a path has `w_r == false`, so its give-back does nothing there: without that ghost it took
+the outer walk's `W(null, null)` in an iteration with a null cursor, and a correct program ended in exit 3 (question 1417, Audit K). Where `w_r` is false the walk has made no wand since the last reset, so skipping its give-back loses
+nothing; a wand held all the same meets item 6's rows.
 
 **10. The cursor in a condition or a `for` step** (K1; lifts 0071 item 6's refusal for kept walks only). The inserted
 `unfold`s of the condition (0071 item 6, 0073 item 18) stand at the top of each iteration, before the test, for the cursor and for a chain that starts at it (`n->next->value`); those of the step
@@ -139,10 +144,11 @@ over getter-free expressions of integer, `bool` or sequence type that read no me
 **13. The lint** (record 0067; default deny). Tokens `package`, `apply`, `--*` and the label `lhs`; the bracket gate admits a
 `forperm` over a wand in exactly item 6's rows; the `PW_` declaration and the `pgw_` functions by their exact bodies; each
 of items 3 to 7 as a shape in its place, read from the loop's own unit and cursor; every `package`, `apply` and `--*` outside
-those shapes is refused; item 6's rows are present at every back edge and end that item 6 names; the link row stands before every `package` whose script holds a `fold`; no `PW_` in a `decreases`, a
+those shapes is refused; item 6's rows are present at every back edge and end that item 6 names, and from a block's first leak row to its closing brace stand only leak rows (a give-back between or behind them would hide a list from
+the row before it: Audit KL); the link row stands before every `package` whose script holds a `fold`; no `PW_` in a `decreases`, a
 method's contract or a predicate's body, and of functions only in item 11's `pgw_`; every `acc` of a wand or a script is `write`; the landings of 0038 item 9a(4) admit the step and the give-back of the method's own walks; `KIND_IDS` for
 the lines of item 12. Where a give-back stands is not derivable from the text: an admission in `internal/notes/s9.md`, with
-`viper_mutate.py` on the twins as its check.
+the must-verify walk tests, item 6's rows and `viper_mutate.py`'s walk classes (a give-back dropped or moved, a step or the link row dropped) as its check.
 
 **14. Why it is sound.** cerastes writes no `inhale`: a `package` is proved by Silicon from the state it takes away, an `apply`
 exchanges, and the rows are assertions. **But an `apply` returns its right side whatever its left side held, and no leak row looks inside a wand,** so a wand must be proved *from* its left

@@ -1,0 +1,33 @@
+diff --git a/src/viper/selftest_cases101.inc b/src/viper/selftest_cases101.inc
+index 0609df11d7..183e3fbce8 100644
+--- a/src/viper/selftest_cases101.inc
++++ b/src/viper/selftest_cases101.inc
+@@ -389,7 +389,7 @@ void define_s14k_cases()
+                k.iff(k.ne(k.pn(n), k.nul(d.SP)), k.blk({deep_unfold(k, d, n), k.es(k.call(d.frn, {k.pn(n)}))}))};
+            f->body = k.blk({loop, drop});
+            k.done(f);
+-           k.fail_only("permission", drop->loc, 28U, 1U, "cannot put the list back together after the loop");
++           k.fail_only("permission", drop->loc, 15U, 1U, "cannot put the list back together after the loop");
+        });
+     rc("s14k_reject_give_back_missing", "do not stand where record 0077 item 7 puts them",
+        [](Kit& k)
+diff --git a/src/viper/selftest_cases55.inc b/src/viper/selftest_cases55.inc
+index 9d085ef89f..f2fff96f71 100644
+--- a/src/viper/selftest_cases55.inc
++++ b/src/viper/selftest_cases55.inc
+@@ -419,13 +419,13 @@ void define_list_part_c_cases()
+        "a walk that reads the node and moves on: the node it opened stays open at the back edge",
+        [=](Kit& k)
+        {
+-           k.fail_only("leak", loop_program_c(k, 7), 33U, 32U);
++           k.fail_only("leak", loop_program_c(k, 7), 20U, 19U);
+        });
+     lc("listpc_walk_with_two_nodes_open",
+        "a walk that opens the node and the one after it: two nodes are open at the back edge",
+        [=](Kit& k)
+        {
+-           k.fail_only("leak", loop_program_c(k, 8), 46U, 45U);
++           k.fail_only("leak", loop_program_c(k, 8), 33U, 32U);
+        });
+     lc("listpc_never_opens", "a loop over a list whose body leaves n: the measure does not get shorter",
+        [=](Kit& k)

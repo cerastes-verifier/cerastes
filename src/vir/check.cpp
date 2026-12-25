@@ -5812,6 +5812,7 @@ private:
                         " (decision 0015 item 2)");
             }
             stmt(*f.body);
+            give_back_rules(f);
             address_argument_rules();
             // The backstop of the encoder's own report (decision 0020 item 4): a modification unsequenced with another access.
             for (const SequenceProblem& p : sequence_problems(f))
@@ -8163,6 +8164,7 @@ private:
             case Stmt::Kind::Return:
             case Stmt::Kind::GhostCall:
                 return true;
+            case Stmt::Kind::GiveBack:
             case Stmt::Kind::Assign:
             case Stmt::Kind::ExprStmt:
             case Stmt::Kind::While:
@@ -8443,6 +8445,11 @@ private:
                 "a statement that a lemma's body does not hold (record 0074 item 16: blocks, `if`, local declarations with an initializer, `check`, `fold`, `unfold`, `return;` and lemma calls)");
             return;
         }
+        if (s.at_head && head_ok_.count(&s) == 0U)
+        {
+            err(s.loc,
+                "a statement marked as standing before a loop's test that is no first statement of a kept walk's body (record 0077 item 10)");
+        }
         // record 0069 item 4: the statements whose whole value may be a call of an instance-holding function
         if (s.kind == Stmt::Kind::ExprStmt || s.kind == Stmt::Kind::Return ||
             ((s.kind == Stmt::Kind::Decl || s.kind == Stmt::Kind::Assign) && s.var != nullptr && !s.var->address_taken))
@@ -8649,6 +8656,12 @@ private:
 
                 // A side effect or a call in a loop condition runs at every evaluation (decisions 0020 and 0021), except in the condition of a
                 // `do ... while (0)`, which is no loop: there a call is refused (Ctx::Annot).
+                // record 0077 item 11: the reader refuses every program that carries the clause (Part F is not built); a loop that reaches here with one is a bug
+                if (s.keeps)
+                {
+                    err(s.loc, "a loop with a `CERASTES_KEEPS` (record 0077 item 11: its rules are not built)");
+                }
+                kept_unfolds(s);
                 if (s.form != LoopForm::DoOnce)
                 {
                     ++loop_depth_; // the condition, the body and the step of a loop run at each iteration (`list_site_handover_in_loop`)
@@ -8744,7 +8757,7 @@ private:
                     {
                         err(s.step->loc, "a loop step on a `do` loop");
                     }
-                    else if (!step_shape(*s.step))
+                    else if (!step_shape(*s.step) && !kept_step_shape(*s.step))
                     {
                         err(s.step->loc,
                             "a loop step that is not an assignment or an expression statement (or a block of them, or an if with both arms such steps)");
@@ -9052,6 +9065,14 @@ private:
                 break;
             case Stmt::Kind::GhostCall:
                 err(s.loc, "a lemma call that is not directly in a block (record 0074 item 16)");
+                break;
+            // record 0077 item 7: `G` of a kept walk; where it may stand is `give_back_rules`'
+            case Stmt::Kind::GiveBack:
+                if (s.walk == nullptr || s.walk->kind != Stmt::Kind::While || s.var != nullptr || s.expr != nullptr ||
+                    s.addr != nullptr)
+                {
+                    err(s.loc, "a give-back that names no loop, or holds an operand (record 0077 item 7)");
+                }
                 break;
             // decision 0063 item 4 (M4.5e1e1 part A): built by the Builder, accepted by no check yet (the zero fill of an array member: part C; the copy: part E)
             case Stmt::Kind::ArrayZero:
@@ -11088,6 +11109,161 @@ private:
     // A loop step: an Assign or ExprStmt, a Block of steps (a discarded comma `i++, j--`, decision 0020), or an If whose two arms are both
     // present and each a step (a `void` `?:` in a `for` step is an `if`, decision 0025 item 3: the encoder always builds both arms, an empty
     // block for `(void)0`).  A one-armed If stays refused.
+    // Record 0077 item 10: a kept walk's `for` step with its inserted `unfold`s: a Block whose direct statements are inserted `unfold`s (not marked `at_head`) or step shapes.  `kept_unfolds` has
+    // checked that the loop is a kept walk and each `unfold` is over its cursor.
+    static bool kept_step_shape(const Stmt& s)
+    {
+        if (s.kind != Stmt::Kind::Block)
+        {
+            return false;
+        }
+        for (const Stmt* c : s.stmts)
+        {
+            if (c == nullptr || !((c->kind == Stmt::Kind::Unfold && c->inserted && !c->at_head) || step_shape(*c)))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // What `body` holds of record 0077 items 5 and 7: each give-back under the statement it stands right behind (the last one before it in its Block that is none), and each statement's marks
+    void collect_give_backs(const Function& f, const Stmt& s, std::map<const Stmt*, std::vector<const Stmt*>>& behind,
+                            std::map<const Stmt*, std::vector<KeptAction>>& jumps)
+    {
+        if (!s.kept_actions.empty())
+        {
+            if (s.kind != Stmt::Kind::Break && s.kind != Stmt::Kind::Continue && s.kind != Stmt::Kind::Return)
+            {
+                err(s.loc, "marks of a kept walk on a statement that is no jump (record 0077 item 5)");
+            }
+            jumps.emplace(&s, s.kept_actions);
+        }
+        const Stmt* last {nullptr};
+        for (const Stmt* c : s.stmts)
+        {
+            if (c == nullptr)
+            {
+                continue;
+            }
+            if (c->kind != Stmt::Kind::GiveBack)
+            {
+                last = c;
+                collect_give_backs(f, *c, behind, jumps);
+                continue;
+            }
+            if (s.kind != Stmt::Kind::Block || last == nullptr)
+            {
+                err(c->loc, "a give-back that does not stand behind a statement of a block (record 0077 item 7)");
+                continue;
+            }
+            behind[last].push_back(c->walk);
+            const SrcLoc at {give_back_loc(*last)};
+            if (c->loc.line != at.line || c->loc.column != at.column || c->loc.file != at.file)
+            {
+                err(c->loc,
+                    "a give-back that does not take the position of the statement it stands behind (record 0077 item 7)");
+            }
+        }
+        for (const Stmt* c : {s.then_body, s.else_body, s.body, s.step})
+        {
+            if (c == nullptr)
+            {
+                continue;
+            }
+            if (c->kind == Stmt::Kind::GiveBack)
+            {
+                err(c->loc, "a give-back that is no direct statement of a block (record 0077 item 7)");
+                continue;
+            }
+            collect_give_backs(f, *c, behind, jumps);
+        }
+    }
+
+    // Record 0077 items 5 and 7: the give-backs and the marks of `f` are exactly what `plan_give_backs` computes with them ignored (so also: `place_give_backs` ran)
+    void give_back_rules(const Function& f)
+    {
+        std::map<const Stmt*, std::vector<const Stmt*>> behind;
+        std::map<const Stmt*, std::vector<KeptAction>> jumps;
+        collect_give_backs(f, *f.body, behind, jumps);
+        const GiveBackPlan plan {plan_give_backs(f)};
+        if (!plan.problem.empty())
+        {
+            err(f.loc, plan.problem + " (record 0077 item 7)");
+        }
+        if (behind != plan.behind)
+        {
+            err(f.loc, "the give-backs of '" + f.c_name +
+                           "' do not stand where record 0077 item 7 puts them (place_give_backs)");
+        }
+        if (jumps != plan.jumps)
+        {
+            err(f.loc, "the jumps of '" + f.c_name +
+                           "' do not carry the marks of record 0077 items 5 and 7 (place_give_backs)");
+        }
+    }
+
+    // Record 0077 item 10: an `unfold` before a loop's test (Stmt::at_head: the first statements of the body Block) or in its `for` step is cerastes's own, of a kept walk, over the walking
+    // pointer.  Positive identification; the other statements of a step are `step_shape`'s.
+    void kept_unfolds(const Stmt& loop)
+    {
+        std::vector<const Stmt*> found;
+        if (loop.form == LoopForm::While && loop.body != nullptr && loop.body->kind == Stmt::Kind::Block)
+        {
+            for (const Stmt* c : loop.body->stmts)
+            {
+                if (c == nullptr || !c->at_head)
+                {
+                    break;
+                }
+                head_ok_.insert(c);
+                found.push_back(c);
+            }
+        }
+        if (loop.step != nullptr && loop.step->kind == Stmt::Kind::Block)
+        {
+            for (const Stmt* c : loop.step->stmts)
+            {
+                if (c != nullptr && c->kind == Stmt::Kind::Unfold)
+                {
+                    found.push_back(c);
+                }
+            }
+        }
+        if (found.empty())
+        {
+            return;
+        }
+        const std::optional<KeptWalk> w {fn_ != nullptr ? kept_walk(*fn_, loop) : std::nullopt};
+        if (!w)
+        {
+            err(loop.loc,
+                "an `unfold` before a loop's test or in its step, and the loop is no kept walk (record 0077 item 10)");
+            return;
+        }
+        for (const Stmt* u : found)
+        {
+            const Var* root {nullptr};
+            if (u->kind == Stmt::Kind::Unfold && u->inserted && u->expr != nullptr && u->expr->a != nullptr)
+            {
+                LinkChain chain;
+                if (u->expr->a->kind == Expr::Kind::Local)
+                {
+                    root = u->expr->a->var;
+                }
+                else if (link_chain(*u->expr->a, chain))
+                {
+                    root = chain.root;
+                }
+            }
+            if (root == nullptr || root != w->cursor)
+            {
+                err(u->loc,
+                    "a statement before a loop's test or in its step that is no inserted `unfold` over the walking pointer (record 0077 item 10)");
+            }
+        }
+    }
+
     static bool step_shape(const Stmt& s)
     {
         switch (s.kind)
@@ -11125,6 +11301,7 @@ private:
             case Stmt::Kind::GhostDecl:
             case Stmt::Kind::GhostAssign:
             case Stmt::Kind::GhostCall: // record 0074 item 16: a lemma call is never a loop's step
+            case Stmt::Kind::GiveBack:
                 return false;
         }
         // Never reached: the switch above lists every Stmt::Kind; a kind it lacks is not a step.
@@ -13797,6 +13974,8 @@ private:
     std::set<const Expr*> fold_instances_;
     // the instances of the inserted `unfold`s over a chain of links (record 0073 item 18): `instance_argument` reads the chain for these alone
     std::set<const Expr*> chain_instances_;
+    // record 0077 item 10: the statements marked `at_head` that stand where one may (the first statements of a kept walk's body Block)
+    std::set<const Stmt*> head_ok_;
     // Record 0070 item 8: the instance the `unfolding` being checked opens (an application in its value may stand on the nested instance)
     const Expr* unfolded_inst_ {nullptr};
     // Record 0069 item 1 (audit A1, should-fix 1): the predicates some Instance names; a predicate Function that none names is refused (an unread predicate is as before: the encoder
@@ -13957,6 +14136,7 @@ struct GotoWalk
             case Stmt::Kind::GhostDecl:
             case Stmt::Kind::GhostAssign:
             case Stmt::Kind::GhostCall: // record 0074 item 16: no label, jump or declaration
+            case Stmt::Kind::GiveBack:
                 break;
         }
     }
@@ -14733,6 +14913,8 @@ private:
             // record 0074 item 16 (Part L): a lemma call's arguments are annotation expressions (no write exists in them): its operands are unsequenced siblings like any call's
             case Stmt::Kind::GhostCall:
                 expr(s->expr);
+                break;
+            case Stmt::Kind::GiveBack:
                 break;
             case Stmt::Kind::Store:
             {

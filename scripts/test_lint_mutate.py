@@ -2440,6 +2440,76 @@ class DeepClassTests(unittest.TestCase):
             self.assertEqual(lm.generate(f.read_text().split("\n"), lm.DEEP_CLASSES, "trusted", None), [], f.name)
 
 
+class KeptClassTests(unittest.TestCase):
+    """Record 0077's classes over `testdata/part_k/*.vpr` (a walk that keeps its structure: the step's guard dropped, the script without a `fold`, `apply` or `unfold`, a wand's sides swapped, a row dropped or
+    weakened, a give-back without its fold on demand or another line, a `package` outside a shape, the link row, which makes the wand sound, dropped, weakened by a disjunct or aimed at another pointer or a
+    constant, the ghost of whether the walk ran (question 1417): its conjunct of the give-back's guard dropped, its reset dropped or `true`, a row or a give-back moved, or a walk's ghost reset behind the walk, so that a leak row stands where it
+    reads the wrong state); the real lint refuses every mutant."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_k"
+
+    def test_every_mutant_changes_the_unit_and_the_real_lint_refuses_it(self):
+        import lint_viper as lv
+        counts: collections.Counter = collections.Counter()
+        for f in sorted(self.DATA.glob("*.vpr")):
+            lines, map_text = f.read_text().split("\n"), Path(str(f) + ".map").read_text()
+            self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "t.vpr", "t.vpr.map"), [], f.name)
+            for m in lm.generate(lines, lm.KEPT_CLASSES, "contracts", map_text):
+                mt, mm = lm.apply(lines, map_text, m)
+                self.assertNotEqual(mt, "\n".join(lines), (f.name, m.cls, m.desc))
+                self.assertTrue(lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map"), (f.name, m.cls, m.line, m.desc))
+                counts[m.cls] += 1
+        self.assertEqual(sorted(counts), sorted(lm.KEPT_CLASSES), counts)
+        self.assertGreaterEqual(min(counts.values()), 4, counts)
+
+    def test_every_link_row_of_every_fixture_has_each_mutant(self):
+        for f in sorted(self.DATA.glob("*.vpr")):
+            lines, map_text = f.read_text().split("\n"), Path(str(f) + ".map").read_text()
+            rows = [n for n, t in enumerate(lines, start=1) if re.match(r"\s*assert \(w_p_[0-9]+ != null\) && \(", t)]
+            self.assertTrue(rows, f.name)
+            for cls, per_row in (("kept-link-row-dropped", 1), ("kept-link-row-weakened", 1), ("kept-link-row-reaimed", 2)):
+                got = collections.Counter(m.line for m in lm.generate(lines, frozenset({cls}), "contracts", map_text))
+                self.assertEqual(got, {n: per_row for n in rows}, (f.name, cls))
+
+    def test_the_ran_ghost_has_each_of_its_three_mutants(self):
+        for f in sorted(self.DATA.glob("*.vpr")):
+            lines, map_text = f.read_text().split("\n"), Path(str(f) + ".map").read_text()
+            descs = {m.desc.split(": ", 1)[1] for m in lm.generate(lines, frozenset({"kept-ran-ghost"}), "contracts", map_text)}
+            self.assertEqual(sorted(descs), ["a give-back without its ran conjunct", "the walk's ran ghost not reset", "the walk's ran ghost reset to `true`"], f.name)
+
+    def test_a_moved_line_keeps_its_map_entry_and_is_refused_for_where_it_stands(self):
+        import lint_viper as lv
+        for f in sorted(self.DATA.glob("*.vpr")):
+            lines, map_text = f.read_text().split("\n"), Path(str(f) + ".map").read_text()
+            for m in lm.generate(lines, frozenset({"kept-row-moved", "kept-give-back-behind-rows"}), "contracts", map_text):
+                self.assertTrue(m.carry, m.desc)
+                mt, mm = lm.apply(lines, map_text, m)
+                count = lambda text: sum(1 for e in text.split("\n") if e.strip())  # noqa: E731
+                self.assertEqual(count(mm), count(map_text), (f.name, m.desc))
+                problems = lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map")
+                self.assertTrue(any("stand only leak rows" in p or "rows `assert " in p or "stays inside the loop" in p or "stands after its loop" in p or "stands in no loop" in p or "K1 row" in p
+                                    for p in problems), (f.name, m.cls, m.line, m.desc, [p[:200] for p in problems[:4]]))
+
+    def test_every_reset_of_a_walks_ghost_is_moved_behind_the_walk_and_refused_for_it(self):
+        import lint_viper as lv
+        for f in sorted(self.DATA.glob("*.vpr")):
+            lines, map_text = f.read_text().split("\n"), Path(str(f) + ".map").read_text()
+            resets = [n for n, t in enumerate(lines, start=1) if lm._KEPT_RESET.match(t)]
+            got = lm.generate(lines, frozenset({"kept-reset-moved"}), "contracts", map_text)
+            self.assertEqual(sorted(m.line for m in got), resets, f.name)
+            for m in got:
+                mt, mm = lm.apply(lines, map_text, m)
+                problems = lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map")
+                self.assertTrue(any("stands once at the method's start" in p or "stands only at the method's start" in p for p in problems), (f.name, m.line, [p[:200] for p in problems[:4]]))
+
+    def test_the_classes_are_fifteen_apart_from_the_others_and_change_contracts_scope_only(self):
+        self.assertEqual(len(lm.KEPT_CLASSES), 15)
+        self.assertTrue(lm.KEPT_CLASSES <= set(lm.CLASSES))
+        self.assertFalse(lm.KEPT_CLASSES & (lm.DEEP_CLASSES | lm.LEND_CLASSES | lm.CHAIN_CLASSES | lm.LANDING_CLASSES))
+        for f in sorted(self.DATA.glob("*.vpr")):
+            self.assertEqual(lm.generate(f.read_text().split("\n"), lm.KEPT_CLASSES, "trusted", None), [], f.name)
+
+
 class ChainClassTests(unittest.TestCase):
     """Record 0073 item 18's classes over `testdata/predicates/chain_*.vpr` (the inserted `unfold` over a chain of links: a conjunct of the head dropped or two exchanged, the `unfold` over another path than
     its head's); the real lint refuses every mutant."""

@@ -1,0 +1,61 @@
+// expect: error permission @ L51
+// mode: c23, c++20
+// twin: tests/memory/own_walk_append.c
+// Pins: 0077 item 7 (G's held row): the node the cursor stands on is freed after the walk, so the list cannot be put back together
+// Pre-registered from record 0077 (S14), before any run on a build with kept walks; item 7: the rows stand at the statement the give-back stands behind (a loop: its closing brace)
+#include <cerastes.h>
+#include <stdlib.h>
+
+struct node {
+  CERASTES_OWNING struct node *next;
+  int value;
+};
+
+struct node *node_new(int value)
+    CERASTES_ENSURES(r, (r == NULL || cerastes_owns_block(r)) && r != NULL)
+{
+  struct node *n = (struct node *)malloc(sizeof(struct node));
+  if (n == NULL) {
+    abort();
+  }
+  n->next = NULL;
+  n->value = value;
+  return n;
+}
+
+void nodes_dispose(struct node *n)
+    CERASTES_REQUIRES(n == NULL || cerastes_owns_block(n))
+{
+  CERASTES_INVARIANT(n == NULL || cerastes_owns_block(n))
+  while (n != NULL) {
+    struct node *next = n->next;
+    free(n);
+    n = next;
+  }
+}
+
+void nodes_append(struct node *n, struct node *m)
+    CERASTES_REQUIRES(n != NULL && (n == NULL || cerastes_owns_block(n)) && (m == NULL || cerastes_owns_block(m)))
+    CERASTES_ENSURES(n == NULL || cerastes_owns_block(n))
+{
+  struct node *c = n;
+  CERASTES_INVARIANT((c == NULL || cerastes_owns_block(c)) && c != NULL)
+  for (;;) {
+    struct node *next = c->next;
+    if (next == NULL) {
+      break;
+    }
+    c = next;
+  }
+  nodes_dispose(m);
+  free(c);  // <- here
+}
+
+int main(void)
+{
+  struct node *a = node_new(1);
+  struct node *b = node_new(2);
+  nodes_append(a, b);
+  nodes_dispose(a);
+  return 0;
+}

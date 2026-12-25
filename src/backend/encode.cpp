@@ -50855,6 +50855,8 @@ void verify_encode()
     }
 
     vir::Program& program {enc.program()};
+    // record 0077 items 5 and 7: the give-backs of the kept walks and the jumps' marks, before check_program recomputes and compares them
+    vir::place_give_backs(program);
     std::vector<vir::Diag> problems {vir::check_program(program)};
     if (!problems.empty())
     {

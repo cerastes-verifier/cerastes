@@ -25,6 +25,7 @@
 #include <deque>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <utility>
@@ -804,6 +805,38 @@ enum class LoopForm
     DoOnce
 };
 
+struct Stmt;
+
+// Record 0077 item 11: a loop's `CERASTES_KEEPS(when, then)` as the encoder reads it.  `when` and `then` are Bool expressions over applications `g(v)` of getters of the walked predicate
+// (`g`'s `requires` exactly one instance of it over its one parameter; `v` the walking pointer, a `Local`) and over getter-free parts.  `ghosts` lists, in the order of reading (`when`
+// first), each maximal getter-free part that is no `Const`: a node of `when` or of `then`, the part `k` being `w_g<k>` (entry) and `w_n<k>` (step).  `whole`: the `Apply` nodes of `then`
+// written under `cerastes_whole`.  Part F lowers it; until then the encoder refuses every program that has one, and check_program refuses a loop that carries one.
+struct KeepsClause
+{
+    const Expr* when {nullptr};
+    const Expr* then {nullptr};
+    std::vector<const Expr*> ghosts;
+    std::vector<const Expr*> whole;
+    // the attribute
+    SrcLoc loc;
+};
+
+// Record 0077 items 5 and 7: one thing the lowering writes before a jump that leaves a kept walk's loop, or passes its give-back place
+struct KeptAction
+{
+    enum class Kind
+    {
+        // the step of `walk`: [K1] the fold on demand over the cursor, item 5's blocks and rows, the `package`, then `w_c := v`
+        Step,
+        // the give-back `G` of `walk`
+        GiveBack
+    };
+    Kind kind {Kind::Step};
+    // the loop statement of the kept walk
+    const Stmt* walk {nullptr};
+    bool operator==(const KeptAction&) const = default;
+};
+
 struct Stmt
 {
     enum class Kind
@@ -859,7 +892,10 @@ struct Stmt
         // `expr` is an `Expr::Kind::Call` (type void) of a lemma (`Function::lemma`); each argument is an annotation expression of exactly the parameter's type (a pointer argument a `Null` or an unmarked pointer
         // `Local`).  It stands only as a direct statement of a Block in a verified function (an ordinary function's body or a lemma's).  Lowered as the method call of an ordinary call, with the callee's
         // `requires` as rows at the statement's line.  `var` is null.
-        GhostCall
+        GhostCall,
+        // ---- a kept walk's give-back (record 0077 item 7; appended, S14) ----
+        // `G` of the kept walk whose loop is `walk`.  No `var`, `expr`, `addr` or child.  A direct statement of a Block, inserted by `place_give_backs` alone (check_program compares).
+        GiveBack
     };
     Kind kind {Kind::Block};
     SrcLoc loc;
@@ -896,10 +932,18 @@ struct Stmt
     // Fold, Unfold: cerastes inserted the statement (record 0071 item 6: the `unfold` before a statement that dereferences a list node), the user did not write it.  Only an `unfold` of a list instance
     // over a pointer variable is admitted (check_program); it is lowered as a guarded `unfold` with no row (item 6), and every rule keyed on a `fold` or an `unfold` statement sees it as a written one.
     bool inserted {false};
+    // Unfold with `inserted` only (record 0077 item 10): one of the first statements of the body Block of a kept walk, lowered at the top of each iteration BEFORE the loop's test (after `w_p := v`)
+    bool at_head {false};
     // If only, record 0076 item 5: a branch of a dispatcher (`fp == f` for the implementer `fn_impl`).  While `then_body` is lowered every map entry but an `internal` one gets
     // the category `function-type`, the position `fn_site` (the implementer's first conversion to the type) and a message that names `fn_impl` and the type.
     const Function* fn_impl {nullptr};
     SrcLoc fn_site;
+    // While: the loop's `CERASTES_KEEPS` (record 0077 item 11)
+    std::optional<KeepsClause> keeps;
+    // GiveBack: the loop statement of its kept walk
+    const Stmt* walk {nullptr};
+    // Break, Continue and Return only (record 0077 items 5 and 7): what the lowering writes before the jump, in execution order (innermost first), set by `place_give_backs`
+    std::vector<KeptAction> kept_actions;
 };
 
 // ---- functions and programs ----------------------------------------------------------------------------------
@@ -1735,6 +1779,92 @@ struct LoopByRef
     std::set<int> framed_params;    // B2: the parameters whose place `*n` it leaves in the frame
 };
 LoopByRef predicate_loop_by_ref(const Function& f, const Stmt& loop);
+
+// ---- kept walks (record 0077 item 1) ----------------------------------------------------------------------------------------
+// Why a loop is no kept walk; `kept` is the one value that goes with a walk.  Each value is one named test, listed in the order the tests run.
+enum class KeptReject
+{
+    kept,
+    // not a `While` statement of `LoopForm::While` (`do ... while`, `do ... while (0)`)
+    form,
+    // the invariants hold no instance conjunct
+    no_instance,
+    // they hold two or more
+    instances,
+    // the instance's argument is no `Local`, or its variable is marked (`owning`, `ref_to_uninit`, a ghost, a compound literal, zero-filled) or its address is taken
+    cursor,
+    // not a node predicate whose node is the cursor's (K1); a user's predicate needs the clause of K2 (not built)
+    predicate,
+    // the node's structure lies on a cycle of the owning graph with another structure
+    mutual,
+    // the loop has a `CERASTES_KEEPS` (a walk over a user's predicate: not built)
+    keeps_clause,
+    // an assignment to the cursor in the condition
+    assigned_in_condition,
+    // an assignment to the cursor in a loop inside the loop
+    assigned_in_inner_loop,
+    // an assignment to the cursor that is neither `v = v->m` nor `v = x`
+    assignment,
+    no_assignment,
+    // a call of a function that frees, or whose contract holds an instance, or a block atom that may cover a node
+    call,
+    // a store of a value that is, or holds, a pointer to a node
+    node_store,
+    // a `fold`, or an `unfold` that cerastes did not insert
+    written_fold,
+    // a `goto` or a label in the loop, or a `goto` anywhere in the function
+    jump,
+    // a loop inside it that is neither an ordinary loop (`is_predicate_loop` false) nor a kept walk
+    inner_loop
+};
+// the enumerator's name
+const char* kept_reject_name(KeptReject why);
+
+struct KeptWalk
+{
+    // the loop's identity
+    const Stmt* loop {nullptr};
+    // `v`
+    const Var* cursor {nullptr};
+    // the Instance node of the invariant over `v`
+    const Expr* instance {nullptr};
+    // its index in `loop->invariants`
+    int clause {0};
+    // `I`
+    const Function* predicate {nullptr};
+    // false: K1; true: K2 (a user's predicate with `CERASTES_KEEPS`: not built, never set)
+    bool user_predicate {false};
+    // the member indices `m` that the loop's assignments pass, ascending, each once
+    std::vector<int> links;
+    // the loop's keyword, or the statement's position when that is unknown
+    SrcLoc loc;
+    // Filled by `kept_walks` only: 0, 1, ... in pre-order of the function's body (the suffix of the walk's ghost names), and the loops (form other than DoOnce)
+    // around `loop`, outermost first (empty: a walk in no loop)
+    int number {0};
+    std::vector<const Stmt*> enclosing;
+};
+// THE definition of a kept walk (record 0077 item 1), by positive identification.  `f` is read for a `goto` anywhere in its body (when the body is set); a caller
+// that asks while the body is being built must have that test from `check_program`.  `why` gets the first failing test.
+std::optional<KeptWalk> kept_walk(const Function& f, const Stmt& loop, KeptReject* why = nullptr);
+// Every kept walk of `f`, in pre-order, with `number` and `enclosing`
+std::vector<KeptWalk> kept_walks(const Function& f);
+// Record 0077 items 5 and 7: where the give-backs of `f`'s kept walks stand and what its jumps do, computed on the body with every GiveBack statement ignored.  `place_give_backs` writes it and
+// check_program compares what is there with it.
+struct GiveBackPlan
+{
+    // for each statement a give-back stands right behind: the walk loops whose `G` stand there, in order (the later walk first)
+    std::map<const Stmt*, std::vector<const Stmt*>> behind;
+    // for each `break`, `continue` and `return` that does something: Stmt::kept_actions
+    std::map<const Stmt*, std::vector<KeptAction>> jumps;
+    // non-empty: nothing can be placed (check_program reports it)
+    std::string problem;
+};
+GiveBackPlan plan_give_backs(const Function& f);
+// The position of the rows of a give-back that stands right behind `behind`: a loop's closing brace (else its keyword), any other statement's position
+SrcLoc give_back_loc(const Stmt& behind);
+// Record 0077 items 5 and 7: inserts the GiveBack statements and sets `kept_actions` in every function body of `p`.  Call once, after the program is built and before
+// check_program, which computes the same placement and refuses any difference.  A program without a kept walk is not touched.
+void place_give_backs(Program& p);
 // Whether the structure (or a structure it holds by value) has an `owning` member: a variable of it is an owner of the lowering (decision 0055).
 bool struct_has_owning_member(const StructType& st);
 // Record 0069 item 8 (M4.5f1 Part B): a GETTER is a `pure` function whose contract holds an instance (the encoder builds it: the `requires` are instances over distinct pointer parameters, the
@@ -2248,6 +2378,12 @@ public:
                      const Stmt* step, LoopForm form, int jump_id, SrcLoc loc);
     // Records the position of `loop`'s keyword (Stmt::keyword_loc) and returns it; `loop` must be a node of this Builder's Program built by loop()/while_stmt().
     const Stmt* with_keyword_loc(const Stmt* loop, SrcLoc keyword);
+    // Record 0077 item 10 (a kept walk's condition and `for` step dereference its cursor): the inserted `unfold`s of the condition go to the front of the loop's body (Stmt::at_head), those of the
+    // step to the front of its `step`.  `loop` is a node of this Builder's Program built by loop(); a body or a step that is no Block is wrapped in one.  `unfolds` are from unfold_stmt(.., true).
+    const Stmt* with_head_unfolds(const Stmt* loop, std::vector<const Stmt*> unfolds);
+    const Stmt* with_step_unfolds(const Stmt* loop, std::vector<const Stmt*> unfolds);
+    // Record 0077 item 11: the loop's `CERASTES_KEEPS`
+    const Stmt* with_keeps(const Stmt* loop, KeepsClause keeps);
     const Stmt* switch_stmt(const Expr* scrutinee, const Stmt* body, int jump_id, SrcLoc loc);
     // null: `default`; a value needs the folded form below
     const Stmt* case_label(const Expr* value_or_null, SrcLoc loc);
