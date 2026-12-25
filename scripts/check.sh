@@ -24,6 +24,14 @@
 # question 656): `static` and `tests-K-of-N`, never `long`; scripts/check_parts.py gives each part's test runs the same
 # --pr-base as the unsplit PR tier's, and the parts together make exactly its Silicon runs and run its stages (the token
 # table is not one of them).
+#
+# CERASTES_CHECK_KEEP_GOING unset or 0 (the default): the check stops at the first stage that fails.  1 (decision 0016,
+# question 813; any other value, the empty string included, is an error): when the tests stage fails and every failed
+# run is the driver's Silicon time limit (run_tests.py's status 75), the later stages run on the same output, then the
+# lost tests run alone (-j 1, their Viper in build/check-alone/vpr, so that build/vpr stays what the tests stage left),
+# and the check ends with status 1 and a line that starts with "check.sh: NOT green:" and ends with the status of the run
+# alone.  Any other failure stops at once.
+# CI does not set it.
 
 set -euo pipefail
 
@@ -31,6 +39,14 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 step() { printf '\n==== %s\n' "$*"; }
+
+# After every final line, green or not: a check whose time limits were multiplied says so (audit H1, A2).  The value is
+# only reported here; run_tests.py refuses a wrong one.
+report_time_scale() {
+  if [[ -n "${CERASTES_TIME_SCALE:-}" ]]; then
+    printf 'check.sh: time scale %s (CERASTES_TIME_SCALE): every time limit of the harness was multiplied by it\n' "$CERASTES_TIME_SCALE"
+  fi
+}
 
 pr_base="${CERASTES_CHECK_BASE:-}"
 if [[ -n "$pr_base" ]]; then
@@ -52,6 +68,21 @@ fi
 long_flag=""
 if [[ "$long_tier" == 1 ]]; then
   long_flag="--long"
+fi
+
+keep_going="${CERASTES_CHECK_KEEP_GOING-0}"
+case "$keep_going" in
+  0 | 1) ;;
+  *)
+    echo "check.sh: CERASTES_CHECK_KEEP_GOING=$keep_going is not 0 or 1 (unset it, or set 1 to go on after tests lost to the Silicon time limit: decision 0016)" >&2
+    exit 1
+    ;;
+esac
+time_limit_report=build/check-time-limits.txt
+keep_going_flag=""
+if [[ "$keep_going" == 1 ]]; then
+  keep_going_flag="--time-limit-report=$time_limit_report"
+  rm -f "$time_limit_report"
 fi
 
 part="${CERASTES_CHECK_PART:-}"
@@ -134,10 +165,32 @@ if runs "harness self-test"; then
 fi
 
 step "tests"
+tests_status=0
 if [[ -z "$part" ]]; then
-  python3 scripts/run_tests.py --pr-base="$pr_base" ${long_flag:+"$long_flag"}
+  if python3 scripts/run_tests.py --pr-base="$pr_base" ${long_flag:+"$long_flag"} ${keep_going_flag:+"$keep_going_flag"}; then
+    tests_status=0
+  else
+    tests_status=$?
+  fi
 elif runs tests; then
-  python3 scripts/check_parts.py run-tests "$part"
+  if python3 scripts/check_parts.py run-tests "$part" ${keep_going_flag:+"$keep_going_flag"}; then
+    tests_status=0
+  else
+    tests_status=$?
+  fi
+fi
+# status 75 with keep-going: every failed run was lost to the time limit; remembered in tests_status, the later stages run,
+# and the check ends red below.  Every other failure stops here with its status.
+lost_runs=0
+if (( tests_status == 75 )) && [[ "$keep_going" == 1 ]]; then
+  if [[ ! -s "$time_limit_report" ]]; then
+    echo "check.sh: the tests stage ended with status 75 and $time_limit_report is empty or missing" >&2
+    exit 1
+  fi
+  lost_runs="$(awk 'END { print NR }' "$time_limit_report")"
+  printf 'check.sh: %s test run(s) lost to the Silicon time limit in the tests stage; the later stages run all the same, and the check will end red\n' "$lost_runs"
+elif (( tests_status != 0 )); then
+  exit "$tests_status"
 fi
 
 step "viper lint"
@@ -217,6 +270,49 @@ fi
 
 python3 scripts/edg_tree.py describe --verify-build
 python3 scripts/vlibc_tree.py describe
+# Keep-going only: the tests stage lost runs to the time limit and every later stage above was green.  The lost tests run
+# alone, after everything that reads build/vpr, and the check ends red whatever they give.
+if (( tests_status != 0 )); then
+  step "the tests lost to the time limit, alone"
+  lost_tests=()
+  while IFS= read -r test_file; do
+    if [[ -n "$test_file" ]]; then
+      lost_tests+=("$test_file")
+    fi
+  done < <(sed 's/ \[[^]]*\]$//' "$time_limit_report" | sort -u)
+  # A list with no test (the report is gone or empty by now) is nothing to run alone: run_tests.py without a path would
+  # run the whole tree.
+  passed_alone=0
+  if (( ${#lost_tests[@]} == 0 )); then
+    alone="nothing was run alone: $time_limit_report names no test"
+  else
+    if python3 scripts/run_tests.py -j 1 --vpr-dir build/check-alone/vpr "${lost_tests[@]}" | tee build/check-time-limits-alone.log; then
+      alone_status=0
+    else
+      alone_status=$?
+    fi
+    # a lost run passed alone only when its own PASS line is there
+    passed_alone="$(awk 'NR == FNR { lost["PASS  " $0] = 1; next } $0 in lost { n++; delete lost[$0] } END { print n + 0 }' "$time_limit_report" build/check-time-limits-alone.log)"
+    alone="the run alone ended with status $alone_status"
+  fi
+  scope="the check"
+  if [[ -n "$part" ]]; then
+    scope="part $part"
+  fi
+  if [[ -n "$pr_base" ]]; then
+    scope="$scope in the PR tier"
+  fi
+  printf '\ncheck.sh: NOT green: %s: %s test run(s) reached the Silicon time limit in the tests stage, %s passed alone and %s did not; every later stage was green; %s\n' "$scope" "$lost_runs" "$passed_alone" "$((lost_runs - passed_alone))" "$alone"
+  report_time_scale
+  if [[ -z "$part" ]]; then
+    if [[ "$long_tier" == 1 ]]; then
+      printf 'check.sh: long tier: ran (CERASTES_LONG=1)\n'
+    else
+      printf 'check.sh: long tier: skipped (set CERASTES_LONG=1 to run tests/long)\n'
+    fi
+  fi
+  exit 1
+fi
 if [[ -n "$part" ]]; then
   # a part of the PR tier says so: its last line is what gets quoted as evidence
   if [[ -n "$pr_base" ]]; then
@@ -224,6 +320,7 @@ if [[ -n "$part" ]]; then
   else
     printf '\ncheck.sh: part %s green (not the full check)\n' "$part"
   fi
+  report_time_scale
   exit 0
 fi
 if [[ -n "$pr_base" ]]; then
@@ -231,6 +328,7 @@ if [[ -n "$pr_base" ]]; then
 else
   printf '\ncheck.sh: all green\n'
 fi
+report_time_scale
 if [[ "$long_tier" == 1 ]]; then
   printf 'check.sh: long tier: ran (CERASTES_LONG=1)\n'
 else

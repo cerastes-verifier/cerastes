@@ -26,7 +26,9 @@ unless CERASTES_REQUIRE_E2E=1 (scripts/check.sh sets it), in which case they
 fail: a missing front end must not silently turn them off.
 """
 
+import collections
 import contextlib
+import datetime
 import hashlib
 import io
 import json
@@ -40,6 +42,7 @@ import sys
 import tempfile
 import time
 import tomllib
+import types
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -4320,7 +4323,10 @@ VIR_REJECTIONS_FLOOR = 1571
 CHECK_SH_PR_BASE = 'pr_base="${CERASTES_CHECK_BASE:-}"'
 # Decision 0057: the full test run passes `--long` exactly when `long_flag` holds it (CERASTES_LONG=1); the VIR
 # self-test's run names a path and never gets it.
-CHECK_SH_TESTS_RUN = 'python3 scripts/run_tests.py --pr-base="$pr_base" ${long_flag:+"$long_flag"}'
+CHECK_SH_TESTS_RUN = ('python3 scripts/run_tests.py --pr-base="$pr_base" ${long_flag:+"$long_flag"} '
+                      '${keep_going_flag:+"$keep_going_flag"}')
+# the line that runs them: its exit status is read by the `else` branch (keep-going, question 813)
+CHECK_SH_TESTS_LINE = f"if {CHECK_SH_TESTS_RUN}; then"
 CHECK_SH_LONG_PR_CONFLICT = (
     'if [[ -n "$pr_base" && "$long_tier" == 1 ]]; then',
     'echo "check.sh: CERASTES_LONG=1 cannot be combined with the PR tier, which never runs tests/long '
@@ -4338,7 +4344,7 @@ CHECK_SH_PR_BASE_USES = (
     'if [[ -n "$pr_base" ]]; then',
     CHECK_SH_TOKEN_TABLE_IF,
     "printf 'check.sh: the PR tier, against %s (decision 0016 item 14)\\n' \"$pr_base\"",
-    CHECK_SH_TESTS_RUN,
+    CHECK_SH_TESTS_LINE,
     'python3 scripts/run_tests.py --pr-base="$pr_base" --expect-passed "$vir_cases" build/vir-selftest',
     CHECK_SH_LONG_PR_CONFLICT[0],
 )
@@ -4368,14 +4374,141 @@ CHECK_SH_LONG_REPORT = (
     "printf 'check.sh: long tier: skipped (set CERASTES_LONG=1 to run tests/long)\\n'",
     "fi",
 )
-CHECK_SH_LONG_USES = frozenset((*CHECK_SH_LONG_READ, *CHECK_SH_LONG_REPORT, CHECK_SH_TESTS_RUN))
+CHECK_SH_LONG_USES = frozenset((*CHECK_SH_LONG_READ, *CHECK_SH_LONG_REPORT, CHECK_SH_TESTS_LINE))
+# Decision 0016, question 813: CERASTES_CHECK_KEEP_GOING is read and validated once, and turns into the harness's option.
+CHECK_SH_KEEP_GOING_READ = (
+    'keep_going="${CERASTES_CHECK_KEEP_GOING-0}"',
+    'case "$keep_going" in',
+    "0 | 1) ;;",
+    "*)",
+    'echo "check.sh: CERASTES_CHECK_KEEP_GOING=$keep_going is not 0 or 1 (unset it, or set 1 to go on after tests lost '
+    'to the Silicon time limit: decision 0016)" >&2',
+    "exit 1",
+    ";;",
+    "esac",
+    "time_limit_report=build/check-time-limits.txt",
+    'keep_going_flag=""',
+    'if [[ "$keep_going" == 1 ]]; then',
+    'keep_going_flag="--time-limit-report=$time_limit_report"',
+    'rm -f "$time_limit_report"',
+    "fi",
+)
+# The tests stage: its status is remembered; only 75 (every failed run lost to the time limit) under keep-going goes on.
+CHECK_SH_TESTS_STAGE = (
+    'step "tests"',
+    "tests_status=0",
+    'if [[ -z "$part" ]]; then',
+    CHECK_SH_TESTS_LINE,
+    "tests_status=0",
+    "else",
+    "tests_status=$?",
+    "fi",
+    "elif runs tests; then",
+    'if python3 scripts/check_parts.py run-tests "$part" ${keep_going_flag:+"$keep_going_flag"}; then',
+    "tests_status=0",
+    "else",
+    "tests_status=$?",
+    "fi",
+    "fi",
+    "lost_runs=0",
+    'if (( tests_status == 75 )) && [[ "$keep_going" == 1 ]]; then',
+    'if [[ ! -s "$time_limit_report" ]]; then',
+    'echo "check.sh: the tests stage ended with status 75 and $time_limit_report is empty or missing" >&2',
+    "exit 1",
+    "fi",
+    r'''lost_runs="$(awk 'END { print NR }' "$time_limit_report")"''',
+    "printf 'check.sh: %s test run(s) lost to the Silicon time limit in the tests stage; the later stages run all the "
+    "same, and the check will end red\\n' \"$lost_runs\"",
+    "elif (( tests_status != 0 )); then",
+    'exit "$tests_status"',
+    "fi",
+)
+# Audit H1, A2: every final line is followed by the report of CERASTES_TIME_SCALE, which check.sh does nothing else with.
+CHECK_SH_TIME_SCALE_REPORT = (
+    "report_time_scale() {",
+    'if [[ -n "${CERASTES_TIME_SCALE:-}" ]]; then',
+    "printf 'check.sh: time scale %s (CERASTES_TIME_SCALE): every time limit of the harness was multiplied by it\\n' "
+    '"$CERASTES_TIME_SCALE"',
+    "fi",
+    "}",
+)
+# A part's end: its green line, the report, exit 0.  The whole check's is CHECK_SH_GREEN.
+CHECK_SH_PART_END = (
+    'if [[ -n "$part" ]]; then',
+    'if [[ -n "$pr_base" ]]; then',
+    "printf '\\ncheck.sh: part %s green in the PR tier (not the full check)\\n' \"$part\"",
+    "else",
+    "printf '\\ncheck.sh: part %s green (not the full check)\\n' \"$part\"",
+    "fi",
+    "report_time_scale",
+    "exit 0",
+    "fi",
+)
+# After every later stage: the lost tests alone, and a red end with the NOT green line, never a green one.
+CHECK_SH_LOST_BLOCK = (
+    "if (( tests_status != 0 )); then",
+    'step "the tests lost to the time limit, alone"',
+    "lost_tests=()",
+    "while IFS= read -r test_file; do",
+    'if [[ -n "$test_file" ]]; then',
+    'lost_tests+=("$test_file")',
+    "fi",
+    r'''done < <(sed 's/ \[[^]]*\]$//' "$time_limit_report" | sort -u)''',
+    # an empty list is nothing to run alone: run_tests.py without a path would run the whole tree
+    "passed_alone=0",
+    "if (( ${#lost_tests[@]} == 0 )); then",
+    'alone="nothing was run alone: $time_limit_report names no test"',
+    "else",
+    'if python3 scripts/run_tests.py -j 1 --vpr-dir build/check-alone/vpr "${lost_tests[@]}" | tee '
+    "build/check-time-limits-alone.log; then",
+    "alone_status=0",
+    "else",
+    "alone_status=$?",
+    "fi",
+    r'''passed_alone="$(awk 'NR == FNR { lost["PASS  " $0] = 1; next } $0 in lost { n++; delete lost[$0] } END { print n + 0 }' "$time_limit_report" build/check-time-limits-alone.log)"''',
+    'alone="the run alone ended with status $alone_status"',
+    "fi",
+    'scope="the check"',
+    'if [[ -n "$part" ]]; then',
+    'scope="part $part"',
+    "fi",
+    'if [[ -n "$pr_base" ]]; then',
+    'scope="$scope in the PR tier"',
+    "fi",
+    "printf '\\ncheck.sh: NOT green: %s: %s test run(s) reached the Silicon time limit in the tests stage, %s passed "
+    "alone and %s did not; every later stage was green; %s\\n' \"$scope\" \"$lost_runs\" \"$passed_alone\" "
+    '"$((lost_runs - passed_alone))" "$alone"',
+    "report_time_scale",
+    'if [[ -z "$part" ]]; then',
+    'if [[ "$long_tier" == 1 ]]; then',
+    "printf 'check.sh: long tier: ran (CERASTES_LONG=1)\\n'",
+    "else",
+    "printf 'check.sh: long tier: skipped (set CERASTES_LONG=1 to run tests/long)\\n'",
+    "fi",
+    "fi",
+    "exit 1",
+    "fi",
+)
 CHECK_SH_GREEN = (
     'if [[ -n "$pr_base" ]]; then',
     "printf '\\ncheck.sh: green in the PR tier (not the full check)\\n'",
     "else",
     "printf '\\ncheck.sh: all green\\n'",
     "fi",
+    "report_time_scale",
 )
+# The end of check.sh (audit H2, D1): these are its last active lines, in this order, with nothing between them or after
+# them, so that no `if`, function or group can stand around the end after lost tests or the green lines.
+CHECK_SH_TAIL = (
+    "python3 scripts/edg_tree.py describe --verify-build",
+    "python3 scripts/vlibc_tree.py describe",
+    *CHECK_SH_LOST_BLOCK,
+    *CHECK_SH_PART_END,
+    *CHECK_SH_GREEN,
+    *CHECK_SH_LONG_REPORT,
+)
+# Audit H2, D-N1: the script uses none of these, and each can leave it, or run a text, past every other rule.
+CHECK_SH_REFUSED_WORDS = re.compile(r"(?<![\w.$/-])(exec|trap|eval)(?![\w.-])")
 
 
 def check_sh_problems(text):
@@ -4387,8 +4520,10 @@ def check_sh_problems(text):
     if not any(re.match(r"^set -[A-Za-z]*e", l) for l in lines):
         problems.append("check.sh does not `set -e`")
     for l in lines:
-        if "set +e" in l:
-            problems.append(f"`set +e`: {l.strip()}")
+        if re.search(r"(?<![\w-])set[ \t]+\+", l):
+            problems.append(f"`set +e` or another option switched off (`set +`): {l.strip()}")
+        for word in CHECK_SH_REFUSED_WORDS.findall(l):
+            problems.append(f"`{word}` in check.sh: {l.strip()}")
     def index(pattern, what):
         for i, l in enumerate(lines):
             if re.search(pattern, l):
@@ -4407,7 +4542,7 @@ def check_sh_problems(text):
     # binary under test is verified against the tree after the tests ran
     edg = index(r"^\s*python3 scripts/edg_tree\.py check\s*$", "the EDG tree guard")
     boot = index(r"^\s*scripts/bootstrap\.sh --build-only\s*$", "the build step")
-    tests = index(r'^\s*' + re.escape(CHECK_SH_TESTS_RUN) + r'\s*$', "the test run")
+    tests = index(r'^\s*' + re.escape(CHECK_SH_TESTS_LINE) + r'\s*$', "the test run")
     verify = index(r"^\s*python3 scripts/edg_tree\.py describe --verify-build\s*$",
                    "the build verification")
     green = index(r"all green", "the final green line")
@@ -4463,6 +4598,8 @@ def check_sh_problems(text):
                         "exactly as pinned")
     if None not in (pr_base, edg) and not pr_base < edg:
         problems.append("CERASTES_CHECK_BASE must be read before the EDG tree guard")
+    problems += check_sh_keep_going_problems(body)
+    problems += check_sh_time_scale_problems(body)
     # M3: the self-test of the walker oracle runs with the harness self-test (the
     # end-to-end classes must fail, not skip: CERASTES_REQUIRE_E2E), and the
     # oracle itself checks every walker golden after the tests ran
@@ -4570,6 +4707,74 @@ def check_sh_problems(text):
     return problems
 
 
+def check_sh_keep_going_problems(body):
+    """The keep-going mode (decision 0016, question 813): a change that lets check.sh go on after a failure must not be
+    able to end green.  `body` is check.sh's active lines, stripped."""
+    problems = []
+
+    def starts(pinned):
+        return [i for i in range(len(body)) if tuple(body[i:i + len(pinned)]) == pinned]
+    pieces = []
+    for what, pinned in (("the reading of CERASTES_CHECK_KEEP_GOING", CHECK_SH_KEEP_GOING_READ),
+                         ("the tests stage", CHECK_SH_TESTS_STAGE), ("the end after lost tests", CHECK_SH_LOST_BLOCK)):
+        found = starts(pinned)
+        if len(found) != 1:
+            problems.append(f"{what} must be present exactly once, exactly as pinned")
+        pieces.append(found[0] if len(found) == 1 else None)
+    read, stage, lost = pieces
+    # a line of the mode stands as often as the pinned blocks hold it, and nowhere else: a second `tests_status=0` is
+    # itself a pinned line
+    pinned_count = collections.Counter((*CHECK_SH_KEEP_GOING_READ, *CHECK_SH_TESTS_STAGE, *CHECK_SH_LOST_BLOCK))
+    body_count = collections.Counter(body)
+    for l in body_count:
+        if re.search(r"KEEP_GOING|keep_going|tests_status|lost_runs|lost_tests|time_limit|time-limit|alone", l) \
+                and body_count[l] != pinned_count[l]:
+            problems.append(f"the keep-going mode only in the pinned lines: {l}")
+    describes = [i for i, l in enumerate(body) if l in ("python3 scripts/edg_tree.py describe --verify-build",
+                                                         "python3 scripts/vlibc_tree.py describe")]
+    green = starts(CHECK_SH_GREEN)
+    edg = [i for i, l in enumerate(body) if l == "python3 scripts/edg_tree.py check"]
+    if read is not None and edg and not read < edg[0]:
+        problems.append("CERASTES_CHECK_KEEP_GOING must be read before the EDG tree guard")
+    if stage is not None and lost is not None and not stage + len(CHECK_SH_TESTS_STAGE) <= lost:
+        problems.append("the end after lost tests must come after the tests stage")
+    if tuple(body[-len(CHECK_SH_TAIL):]) != CHECK_SH_TAIL:
+        problems.append("the last lines of check.sh must be the two tree reports, the end after lost tests, a part's end, "
+                        "the green lines and the long tier's report, with nothing between them or after them")
+    if stage is not None and body[stage + len(CHECK_SH_TESTS_STAGE):][:1] != ['step "viper lint"']:
+        problems.append('the line after the tests stage must be `step "viper lint"`')
+    if lost is not None:
+        if describes and not describes[-1] < lost:
+            problems.append("the end after lost tests must come after the two tree reports")
+        if len(green) == 1 and not lost + len(CHECK_SH_LOST_BLOCK) <= green[0]:
+            problems.append("the end after lost tests must come before the green lines")
+        # nothing before it may leave the script with another status than a failure or the tests stage's own
+        for l in body[:lost]:
+            for argument in re.findall(r"(?<![\w-])exit(?![\w-])[ \t]*([^;}&|]*)", l):
+                if argument.strip() not in ("1", '"$tests_status"'):
+                    problems.append(f"only `exit 1` or the tests stage's status before the end after lost tests: {l}")
+    return problems
+
+
+def check_sh_time_scale_problems(body):
+    """Every final line of check.sh reports CERASTES_TIME_SCALE (audit H1, A2), and nothing else of check.sh reads it."""
+    problems = []
+
+    def count(pinned):
+        return sum(1 for i in range(len(body)) if tuple(body[i:i + len(pinned)]) == pinned)
+    if count(CHECK_SH_TIME_SCALE_REPORT) != 1:
+        problems.append("report_time_scale must be present exactly once, exactly as pinned")
+    if count(CHECK_SH_PART_END) != 1:
+        problems.append("a part's end must be present exactly once, exactly as pinned")
+    # the calls: the end after lost tests, the part's end, the whole check's green lines
+    pinned = collections.Counter((*CHECK_SH_TIME_SCALE_REPORT, *CHECK_SH_PART_END, *CHECK_SH_LOST_BLOCK, *CHECK_SH_GREEN))
+    found = collections.Counter(body)
+    for l in found:
+        if re.search(r"report_time_scale|CERASTES_TIME_SCALE", l) and found[l] != pinned[l]:
+            problems.append(f"the time scale's report only in the pinned lines: {l}")
+    return problems
+
+
 def workflow_problems(text):
     """The same for .github/workflows/docs.yml: its build job runs the plain
     lint, then the build, then `--html build/doc`, as plain steps."""
@@ -4623,6 +4828,11 @@ class WiringCheckTests(unittest.TestCase):
     SH = """\
 #!/usr/bin/env bash
 set -euo pipefail
+report_time_scale() {
+  if [[ -n "${CERASTES_TIME_SCALE:-}" ]]; then
+    printf 'check.sh: time scale %s (CERASTES_TIME_SCALE): every time limit of the harness was multiplied by it\\n' "$CERASTES_TIME_SCALE"
+  fi
+}
 pr_base="${CERASTES_CHECK_BASE:-}"
 if [[ -n "$pr_base" ]]; then
   printf 'check.sh: the PR tier, against %s (decision 0016 item 14)\\n' "$pr_base"
@@ -4643,6 +4853,20 @@ long_flag=""
 if [[ "$long_tier" == 1 ]]; then
   long_flag="--long"
 fi
+keep_going="${CERASTES_CHECK_KEEP_GOING-0}"
+case "$keep_going" in
+  0 | 1) ;;
+  *)
+    echo "check.sh: CERASTES_CHECK_KEEP_GOING=$keep_going is not 0 or 1 (unset it, or set 1 to go on after tests lost to the Silicon time limit: decision 0016)" >&2
+    exit 1
+    ;;
+esac
+time_limit_report=build/check-time-limits.txt
+keep_going_flag=""
+if [[ "$keep_going" == 1 ]]; then
+  keep_going_flag="--time-limit-report=$time_limit_report"
+  rm -f "$time_limit_report"
+fi
 step "edg tree"
 python3 scripts/edg_tree.py check
 step "vlibc tree"
@@ -4657,7 +4881,31 @@ step "harness self-test"
 export CERASTES_REQUIRE_E2E=1
 python3 scripts/run_selftests.py
 step "tests"
-python3 scripts/run_tests.py --pr-base="$pr_base" ${long_flag:+"$long_flag"}
+tests_status=0
+if [[ -z "$part" ]]; then
+  if python3 scripts/run_tests.py --pr-base="$pr_base" ${long_flag:+"$long_flag"} ${keep_going_flag:+"$keep_going_flag"}; then
+    tests_status=0
+  else
+    tests_status=$?
+  fi
+elif runs tests; then
+  if python3 scripts/check_parts.py run-tests "$part" ${keep_going_flag:+"$keep_going_flag"}; then
+    tests_status=0
+  else
+    tests_status=$?
+  fi
+fi
+lost_runs=0
+if (( tests_status == 75 )) && [[ "$keep_going" == 1 ]]; then
+  if [[ ! -s "$time_limit_report" ]]; then
+    echo "check.sh: the tests stage ended with status 75 and $time_limit_report is empty or missing" >&2
+    exit 1
+  fi
+  lost_runs="$(awk 'END { print NR }' "$time_limit_report")"
+  printf 'check.sh: %s test run(s) lost to the Silicon time limit in the tests stage; the later stages run all the same, and the check will end red\\n' "$lost_runs"
+elif (( tests_status != 0 )); then
+  exit "$tests_status"
+fi
 step "viper lint"
 python3 scripts/lint_viper.py
 step "vir self-test"
@@ -4686,11 +4934,59 @@ scripts/build_docs.sh
 python3 scripts/check_doc_examples.py --html build/doc
 python3 scripts/edg_tree.py describe --verify-build
 python3 scripts/vlibc_tree.py describe
+if (( tests_status != 0 )); then
+  step "the tests lost to the time limit, alone"
+  lost_tests=()
+  while IFS= read -r test_file; do
+    if [[ -n "$test_file" ]]; then
+      lost_tests+=("$test_file")
+    fi
+  done < <(sed 's/ \\[[^]]*\\]$//' "$time_limit_report" | sort -u)
+  passed_alone=0
+  if (( ${#lost_tests[@]} == 0 )); then
+    alone="nothing was run alone: $time_limit_report names no test"
+  else
+    if python3 scripts/run_tests.py -j 1 --vpr-dir build/check-alone/vpr "${lost_tests[@]}" | tee build/check-time-limits-alone.log; then
+      alone_status=0
+    else
+      alone_status=$?
+    fi
+    passed_alone="$(awk 'NR == FNR { lost["PASS  " $0] = 1; next } $0 in lost { n++; delete lost[$0] } END { print n + 0 }' "$time_limit_report" build/check-time-limits-alone.log)"
+    alone="the run alone ended with status $alone_status"
+  fi
+  scope="the check"
+  if [[ -n "$part" ]]; then
+    scope="part $part"
+  fi
+  if [[ -n "$pr_base" ]]; then
+    scope="$scope in the PR tier"
+  fi
+  printf '\\ncheck.sh: NOT green: %s: %s test run(s) reached the Silicon time limit in the tests stage, %s passed alone and %s did not; every later stage was green; %s\\n' "$scope" "$lost_runs" "$passed_alone" "$((lost_runs - passed_alone))" "$alone"
+  report_time_scale
+  if [[ -z "$part" ]]; then
+    if [[ "$long_tier" == 1 ]]; then
+      printf 'check.sh: long tier: ran (CERASTES_LONG=1)\\n'
+    else
+      printf 'check.sh: long tier: skipped (set CERASTES_LONG=1 to run tests/long)\\n'
+    fi
+  fi
+  exit 1
+fi
+if [[ -n "$part" ]]; then
+  if [[ -n "$pr_base" ]]; then
+    printf '\\ncheck.sh: part %s green in the PR tier (not the full check)\\n' "$part"
+  else
+    printf '\\ncheck.sh: part %s green (not the full check)\\n' "$part"
+  fi
+  report_time_scale
+  exit 0
+fi
 if [[ -n "$pr_base" ]]; then
   printf '\\ncheck.sh: green in the PR tier (not the full check)\\n'
 else
   printf '\\ncheck.sh: all green\\n'
 fi
+report_time_scale
 if [[ "$long_tier" == 1 ]]; then
   printf 'check.sh: long tier: ran (CERASTES_LONG=1)\\n'
 else
@@ -4762,7 +5058,7 @@ jobs:
         verify = "python3 scripts/edg_tree.py describe --verify-build\n"
         green = "printf '\\ncheck.sh: all green\\n'\n"
         boot = "scripts/bootstrap.sh --build-only\n"
-        tests = CHECK_SH_TESTS_RUN + "\n"
+        tests = CHECK_SH_TESTS_LINE + "\n"
         mutations = {
             "guard commented out": self.SH.replace(guard, "# " + guard),
             "guard removed": self.SH.replace(guard, ""),
@@ -4804,7 +5100,7 @@ jobs:
         describe = "python3 scripts/vlibc_tree.py describe\n"
         boot = "scripts/bootstrap.sh --build-only\n"
         edg = "python3 scripts/edg_tree.py check\n"
-        tests = CHECK_SH_TESTS_RUN + "\n"
+        tests = CHECK_SH_TESTS_LINE + "\n"
         mutations = {}
         for name, line in (("tree guard", tree), ("resolution", resolve), ("contract check", contracts),
                            ("self-tests", test), ("report", describe)):
@@ -4839,7 +5135,7 @@ jobs:
         # only for the full check
         reading = 'pr_base="${CERASTES_CHECK_BASE:-}"\n'
         guard = "python3 scripts/edg_tree.py check\n"
-        tests = CHECK_SH_TESTS_RUN + "\n"
+        tests = CHECK_SH_TESTS_LINE + "\n"
         vrun = 'python3 scripts/run_tests.py --pr-base="$pr_base" --expect-passed "$vir_cases" build/vir-selftest\n'
         pr_green = "  printf '\\ncheck.sh: green in the PR tier (not the full check)\\n'\n"
         green = "printf '\\ncheck.sh: all green\\n'\n"
@@ -4892,7 +5188,7 @@ jobs:
         selftest = "python3 scripts/run_selftests.py\n"
         oracle = "python3 scripts/walker_oracle.py\n"
         export = "export CERASTES_REQUIRE_E2E=1\n"
-        tests = CHECK_SH_TESTS_RUN + "\n"
+        tests = CHECK_SH_TESTS_LINE + "\n"
         verify = "python3 scripts/edg_tree.py describe --verify-build\n"
         out = {}
         lint = "python3 scripts/lint_viper.py\n"
@@ -5059,7 +5355,7 @@ jobs:
         lines = [l for l in active_lines(self.SH) if l.strip()]
         guard = lines.index("python3 scripts/edg_tree.py check")
         self.assertLess(guard, lines.index("scripts/bootstrap.sh --build-only"))
-        self.assertLess(lines.index(CHECK_SH_TESTS_RUN),
+        self.assertLess([l.strip() for l in lines].index(CHECK_SH_TESTS_LINE),
                         lines.index("python3 scripts/edg_tree.py describe --verify-build"))
         self.assertLess(lines.index("python3 scripts/edg_tree.py describe --verify-build"),
                         len(lines) - 1)
@@ -5926,7 +6222,7 @@ CI_YML_CONCURRENCY = {
 # through this one line
 CI_YML_SELECT_ENV = "CERASTES_CI_SELECT: ${{ inputs.profiles }}"
 CI_YML_SELECT_RUN = ('python3 -I scripts/ci_profile.py matrix --event "$CERASTES_CI_EVENT" '
-                     '--select "$CERASTES_CI_SELECT" >> "$GITHUB_OUTPUT"')
+                     '--select "$CERASTES_CI_SELECT" --attempt "$CERASTES_CI_ATTEMPT" >> "$GITHUB_OUTPUT"')
 # decision 0072 item 2: the one `shell` line of ci.yml, allowed once and only where the pattern tree pins it
 # (jobs.check-windows.defaults.run.shell): setup-wsl's wrapper, which runs a step in WSL 2
 CI_YML_WSL_SHELL = "shell: wsl-bash {0}"
@@ -6064,7 +6360,8 @@ def _ci_yml_expected():
                      "with": {"persist-credentials": "false"}},
                     {"name": _YML_STEP_NAME, "id": "select",
                      "env": {"CERASTES_CI_EVENT": "${{ github.event_name }}",
-                             "CERASTES_CI_SELECT": "${{ inputs.profiles }}"},
+                             "CERASTES_CI_SELECT": "${{ inputs.profiles }}",
+                             "CERASTES_CI_ATTEMPT": "${{ github.run_attempt }}"},
                      "run": CI_YML_SELECT_RUN},
                 ]},
             "check": _ci_yml_check_job("macos", "scripts/ci.sh", True),
@@ -6296,7 +6593,7 @@ class CiGuardTests(unittest.TestCase):
                    "ImageOS:ImageVersion\n")
     CHECK_STEP = "      - name: Check everything\n" + CHECK_RUN
     SELECT_RUN = ('        run: python3 -I scripts/ci_profile.py matrix --event "$CERASTES_CI_EVENT" '
-                  '--select "$CERASTES_CI_SELECT" >> "$GITHUB_OUTPUT"\n')
+                  '--select "$CERASTES_CI_SELECT" --attempt "$CERASTES_CI_ATTEMPT" >> "$GITHUB_OUTPUT"\n')
     JOB_NAME = "    name: check (${{ matrix.label }})\n"
     RUNS_ON = "    runs-on: ${{ matrix.runner }}\n"
 
@@ -6393,6 +6690,7 @@ class CiGuardTests(unittest.TestCase):
                 ("the selection step", "      - name: Select the toolchains\n"), ("its id", "        id: select\n"),
                 ("its environment", "        env:\n"), ("its event", "          CERASTES_CI_EVENT: ${{ github.event_name }}\n"),
                 ("its input", "          " + CI_YML_SELECT_ENV + "\n"), ("its run", self.SELECT_RUN),
+                ("its attempt", "          CERASTES_CI_ATTEMPT: ${{ github.run_attempt }}\n"),
                 ("ci.sh run", ci_run), ("ci-linux.sh run", self.LINUX_RUN), ("check.sh run", check_run),
                 ("ci.sh step", self.CI_STEP), ("ci-linux.sh step", self.LINUX_STEP), ("check.sh step", self.CHECK_STEP),
                 ("cache save step", "      - name: Save the Silicon build\n"),
@@ -6540,6 +6838,13 @@ class CiGuardTests(unittest.TestCase):
         sub("another event variable", "          CERASTES_CI_EVENT:", "          CERASTES_CI_EVENT_X:")
         sub("an extra variable in the selection environment", "          CERASTES_CI_EVENT: ${{ github.event_name }}\n",
             "          CERASTES_CI_EVENT: ${{ github.event_name }}\n          PATH: /x\n")
+        # audit H3, finding 1: the attempt reaches the script, or a re-run of all jobs takes another day's turn
+        sub("the attempt not passed", ' --attempt "$CERASTES_CI_ATTEMPT"', "")
+        sub("the attempt fixed", '--attempt "$CERASTES_CI_ATTEMPT"', "--attempt 1")
+        sub("the attempt not in the environment", "          CERASTES_CI_ATTEMPT: ${{ github.run_attempt }}\n", "")
+        sub("the attempt's variable fixed", "CERASTES_CI_ATTEMPT: ${{ github.run_attempt }}", "CERASTES_CI_ATTEMPT: 1")
+        sub("the attempt from the run number", "${{ github.run_attempt }}\n        run:", "${{ github.run_number }}\n        run:")
+        sub("the attempt in the command", '--attempt "$CERASTES_CI_ATTEMPT"', '--attempt "${{ github.run_attempt }}"')
         sub("the selection without isolation", "python3 -I scripts/ci_profile.py matrix", "python3 scripts/ci_profile.py matrix")
         sub("the selection output elsewhere", ' >> "$GITHUB_OUTPUT"', " > /dev/null")
         sub("the selection ignored", self.SELECT_RUN, self.SELECT_RUN[:-1] + " || true\n")
@@ -7833,7 +8138,7 @@ class CiProfileTests(unittest.TestCase):
         profiles = ci_profile.load()
         self.assertEqual(profiles["windows-wsl2"]["cadence"], "every")
         self.assertEqual(ci_reference_problems(profiles), [])
-        for cadence in ("every", "nightly", "dispatch"):
+        for cadence in ("every", "nightly", "rotating", "dispatch"):
             m = {n: dict(p) for n, p in profiles.items()}
             m["windows-wsl2"]["cadence"] = cadence
             self.assertEqual(ci_reference_problems(m), [])
@@ -7890,6 +8195,9 @@ class CiProfileTests(unittest.TestCase):
             m[name]["cadence"] = "nightly"
             cases[f"{name} at nightly"] = m
             m = mutated()
+            m[name]["cadence"] = "rotating"
+            cases[f"{name} at rotating"] = m
+            m = mutated()
             m[name]["cadence"] = "dispatch"
             cases[f"{name} at dispatch"] = m
             m = mutated()
@@ -7921,7 +8229,8 @@ class CiProfileTests(unittest.TestCase):
                            ("a GCC build", self.edit("ubuntu-26.04", 'build = "clang"', 'build = "gcc"')),
                            ("fewer jobs", self.edit("macos-27", "jobs = 3", "jobs = 2")),
                            ("a dispatch profile promoted", self.edit(self.DISPATCH, 'cadence = "dispatch"', 'cadence = "every"')),
-                           ("a reference at nightly", self.edit("ubuntu-26.04", 'cadence = "every"', 'cadence = "nightly"'))):
+                           ("a reference at nightly", self.edit("ubuntu-26.04", 'cadence = "every"', 'cadence = "nightly"')),
+                           ("a reference at rotating", self.edit("macos-27", 'cadence = "every"', 'cadence = "rotating"'))):
             with self.subTest(what):
                 self.assertNotEqual(text, self.TOML)
                 self.assertEqual(self.problems_of_text(text), [], "the schema accepts it")
@@ -7984,6 +8293,8 @@ class CiProfileTests(unittest.TestCase):
         edit("an unknown cadence", M, 'cadence = "every"', 'cadence = "weekly"')
         edit("a cadence that is a number", M, 'cadence = "every"', "cadence = 1")
         edit("a cadence in capitals", M, 'cadence = "every"', 'cadence = "Every"')
+        edit("a rotating cadence in capitals", M, 'cadence = "every"', 'cadence = "Rotating"')
+        edit("a cadence near rotating", M, 'cadence = "every"', 'cadence = "rotate"')
         for profile_name, what in ((M, "macOS"), (L, "Linux")):
             edit(f"a missing time_scale on {what}", profile_name, "time_scale = 4\n", "")
             for bad in ("0", "9", "-4", '"4"', "true", "4.0", "3.5"):
@@ -8120,8 +8431,17 @@ class CiProfileTests(unittest.TestCase):
         alone = ci_profile.problems_of({"schema": 1, "profile": [dict(profile)]}, REAL_ROOT)
         self.assertTrue(any("`ubuntu-26.04` is no profile" in p for p in alone), alone)
 
+    def test_the_rotating_cadence_is_admitted(self):
+        # decision 1702: a rotating profile is a profile like a nightly one, exclusions included; `nightly` stays valid
+        for cadence in ("rotating", "nightly", "dispatch"):
+            text = self.edit(self.DISPATCH, 'cadence = "dispatch"', f'cadence = "{cadence}"')
+            with self.subTest(cadence):
+                self.assertEqual(self.problems_of_text(text), [])
+                self.assertEqual(self.problems_of_text(self.with_exclusions(self.exclusion(), text=text)), [])
+        self.assertIn("rotating", ci_profile.CADENCES)
+
     def test_a_windows_profile_may_have_any_cadence_but_no_exclusions(self):
-        for cadence in ("dispatch", "nightly", "weekly"):
+        for cadence in ("dispatch", "nightly", "rotating", "weekly"):
             text = self.edit("windows-wsl2", 'cadence = "every"', f'cadence = "{cadence}"')
             self.assertEqual(bool(self.problems_of_text(text)), cadence == "weekly", cadence)
         problems = self.problems_of_text(self.with_exclusions(self.exclusion(), profile="windows-wsl2"))
@@ -8239,9 +8559,244 @@ class CiSelectionTests(unittest.TestCase):
         "f": {"platform": "macos", "runner": "macos-26", "cadence": "dispatch", "jobs": 3, "time_scale": 8},
     }
     SCRIPT = REAL_ROOT / "scripts" / "ci_profile.py"
+    # rotating profiles between the others, so that the index is the one among the rotating, in the file's order
+    ROTATING = {
+        "r0": dict(SYNTHETIC["b"], cadence="rotating"),
+        "a": SYNTHETIC["a"],
+        "r1": dict(SYNTHETIC["b"], cadence="rotating"),
+        "c": SYNTHETIC["c"],
+        "r2": dict(SYNTHETIC["a"], cadence="rotating"),
+        "e": SYNTHETIC["e"],
+    }
+    # the four Linux toolchains of the real file that take turns, in its order (decision 1702): a lost or moved one is a
+    # profile that stops running at night
+    REAL_ROTATING = ["ubuntu-26.04-clang20-gcc15", "ubuntu-26.04-clang22-gcc14", "ubuntu-26.04-gcc15-build",
+                     "ubuntu-24.04"]
 
     def select(self, event, chosen=""):
         return ci_profile.select(self.SYNTHETIC, event, chosen)
+
+    def test_the_schedule_and_a_dispatch_without_names_take_one_rotating_profile_in_turn(self):
+        for event, chosen in (("schedule", ""), ("workflow_dispatch", ""), ("workflow_dispatch", " \n "),
+                              ("workflow_dispatch", ",")):
+            for day in range(1, 367):
+                turn = ("r0", "r1", "r2")[day % 3]
+                expected = [n for n in self.ROTATING if n in ("a", "c") or n == turn]
+                with self.subTest(event=event, chosen=chosen, day=day):
+                    self.assertEqual(ci_profile.select(self.ROTATING, event, chosen, day), expected)
+        # one rotating profile runs every day; with none nothing is added
+        for day in (1, 2, 366):
+            one = {n: p for n, p in self.ROTATING.items() if n not in ("r0", "r2")}
+            self.assertEqual(ci_profile.select(one, "schedule", "", day), ["a", "r1", "c"])
+            self.assertEqual(ci_profile.select(self.SYNTHETIC, "schedule", "", day), ["a", "b", "c", "d"])
+            self.assertIsNone(ci_profile.rotating_of(self.SYNTHETIC, day))
+
+    def test_names_all_pull_requests_and_pushes_do_not_rotate(self):
+        for day in range(1, 9):
+            with self.subTest(day=day):
+                for event in ("pull_request", "push"):
+                    self.assertEqual(ci_profile.select(self.ROTATING, event, "", day), ["a"], event)
+                self.assertEqual(ci_profile.select(self.ROTATING, "workflow_dispatch", "all", day), list(self.ROTATING))
+                for name in ("r0", "r1", "r2"):
+                    self.assertEqual(ci_profile.select(self.ROTATING, "workflow_dispatch", name, day), [name])
+                self.assertEqual(ci_profile.select(self.ROTATING, "workflow_dispatch", "r2,r0 e", day), ["r0", "r2", "e"])
+        for event, chosen, turns in (("schedule", "", True), ("workflow_dispatch", "", True), ("workflow_dispatch", " , ", True),
+                                     ("workflow_dispatch", "all", False), ("workflow_dispatch", "r0", False),
+                                     ("push", "", False), ("pull_request", "", False)):
+            with self.subTest(event=event, chosen=chosen):
+                self.assertIs(ci_profile.takes_a_turn(event, chosen), turns)
+
+    def test_the_day_is_the_utc_day_of_the_year(self):
+        def at(year, month, day, hour, offset):
+            zone = datetime.timezone(datetime.timedelta(hours=offset))
+            return ci_profile.utc_day_of_year(datetime.datetime(year, month, day, hour, 30, tzinfo=zone))
+        self.assertEqual(at(2026, 1, 1, 0, 0), 1)
+        self.assertEqual(at(2026, 12, 31, 7, 0), 365)
+        self.assertEqual(at(2028, 12, 31, 7, 0), 366)
+        # another zone's date is not taken: 23:30 at UTC-5 on the last day of 2026 is the first day of 2027
+        self.assertEqual(at(2026, 12, 31, 23, -5), 1)
+        self.assertEqual(at(2027, 1, 1, 0, 5), 365)
+        # without a day, `select` takes the clock's
+        for day in (1, 2, 3):
+            with mock.patch.object(ci_profile, "utc_day_of_year", lambda now=None: day):
+                self.assertEqual(ci_profile.select(self.ROTATING, "schedule"),
+                                 ci_profile.select(self.ROTATING, "schedule", "", day))
+
+    def test_the_matrix_command_takes_the_day_from_the_utc_clock(self):
+        # at any hour, one of the two zones has another local date than UTC: a day read from local time is found
+        for zone in ("Etc/GMT-14", "Etc/GMT+12"):
+            with self.subTest(zone):
+                before = time.gmtime().tm_yday
+                proc = subprocess.run([sys.executable, "-I", str(self.SCRIPT), "matrix", "--event", "schedule"],
+                                      capture_output=True, text=True, cwd=REAL_ROOT, env=dict(os.environ, TZ=zone))
+                after = time.gmtime().tm_yday
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+                logged = re.fullmatch(r"ci_profile\.py: day ([0-9]+) of the year \(UTC\): the rotating profile of this "
+                                      r"run is (\S+)\n", proc.stderr)
+                self.assertIsNotNone(logged, proc.stderr)
+                day = int(logged.group(1))
+                self.assertIn(day, (before, after))
+                self.assertEqual(logged.group(2), self.REAL_ROTATING[day % 4])
+                ran = {e["profile"] for e in self.outputs(proc.stdout)["linux"]}
+                self.assertEqual(ran, {"ubuntu-26.04", self.REAL_ROTATING[day % 4]})
+
+    def test_a_nightly_of_the_real_file_is_the_references_windows_and_one_rotating_profile(self):
+        profiles = ci_profile.load()
+        self.assertEqual([n for n, p in profiles.items() if p["cadence"] == "rotating"], self.REAL_ROTATING)
+        self.assertEqual([n for n, p in profiles.items() if p["cadence"] == "nightly"], [])
+        self.assertEqual({profiles[n]["platform"] for n in self.REAL_ROTATING}, {"linux"})
+        full = ["static", *(f"tests-{k}-of-12" for k in range(1, 13))]
+        for event in ("schedule", "workflow_dispatch"):
+            turns = []
+            for day in range(1, 9):
+                with self.subTest(event=event, day=day):
+                    proc = self.matrix("--event", event, "--day", str(day))
+                    self.assertEqual(proc.returncode, 0, proc.stderr)
+                    turn = self.REAL_ROTATING[day % 4]
+                    turns.append(turn)
+                    self.assertEqual(proc.stderr, f"ci_profile.py: day {day} of the year (UTC): the rotating profile "
+                                                  f"of this run is {turn}\n")
+                    got = self.outputs(proc.stdout)
+                    self.assertEqual([(e["profile"], e["part"]) for e in got["macos"]],
+                                     [("macos-27", part) for part in full])
+                    self.assertEqual([(e["profile"], e["part"]) for e in got["linux"]],
+                                     [(n, part) for n in ("ubuntu-26.04", turn) for part in full])
+                    self.assertEqual([e["profile"] for e in got["windows"]], ["windows-wsl2"])
+                    self.assertEqual((len(got["macos"]), len(got["linux"]), len(got["windows"])), (13, 26, 1))
+                    self.assertEqual(sum(map(len, got.values())), 40, "a nightly is forty check jobs")
+            # two of the eight days each, the four in the file's order (day 4 is index 0)
+            self.assertEqual(collections.Counter(turns), {n: 2 for n in self.REAL_ROTATING})
+            self.assertEqual(turns[3:7], self.REAL_ROTATING)
+
+    def test_a_push_of_the_real_file_is_thirteen_jobs(self):
+        for event in ("pull_request", "push"):
+            for day in ("1", "2", "3", "4"):
+                with self.subTest(event=event, day=day):
+                    proc = self.matrix("--event", event, "--day", day)
+                    self.assertEqual((proc.returncode, proc.stderr), (0, ""))
+                    got = self.outputs(proc.stdout)
+                    self.assertEqual((len(got["macos"]), len(got["linux"]), len(got["windows"])), (5, 7, 1))
+                    self.assertEqual({e["profile"] for e in got["linux"]}, {"ubuntu-26.04"})
+
+    def test_a_dispatch_with_names_or_all_says_nothing_of_a_rotation(self):
+        for chosen in ("all", "ubuntu-24.04", "macos-27"):
+            with self.subTest(chosen):
+                proc = self.matrix("--event", "workflow_dispatch", "--select", chosen, "--day", "1")
+                self.assertEqual((proc.returncode, proc.stderr), (0, ""))
+                got = self.outputs(proc.stdout)
+                ran = list(dict.fromkeys(e["profile"] for e in got["linux"]))
+                if chosen == "all":
+                    self.assertEqual([n for n in self.REAL_ROTATING if n in ran], self.REAL_ROTATING)
+                else:
+                    self.assertEqual(ran, [chosen] if chosen.startswith("ubuntu") else [])
+
+    TURN_EVENTS = (("schedule", None), ("workflow_dispatch", ""), ("workflow_dispatch", " , "))
+    NO_TURN_EVENTS = (("push", None), ("pull_request", None), ("workflow_dispatch", "all"),
+                      ("workflow_dispatch", "ubuntu-24.04"), ("workflow_dispatch", "macos-27, ubuntu-26.04"))
+
+    @staticmethod
+    def selection(event, chosen, *more):
+        return ("--event", event, *(() if chosen is None else ("--select", chosen)), "--day", "1", *more)
+
+    @staticmethod
+    def later_attempt(attempt):
+        return (f"ci_profile.py: attempt {attempt} of a run that takes a turn of the rotation: the turn belongs to the first "
+                "attempt's day; dispatch the profiles that failed by name (Re-run failed jobs works only before a re-run of "
+                "all jobs)\n")
+
+    def test_the_first_attempt_is_the_run_without_the_argument(self):
+        for event, chosen in (*self.TURN_EVENTS, *self.NO_TURN_EVENTS):
+            with self.subTest(event=event, chosen=chosen):
+                plain = self.run_main("matrix", *self.selection(event, chosen))
+                self.assertEqual(plain[0], 0, plain[2])
+                self.assertEqual(len(plain[1].splitlines()), 3)
+                self.assertEqual(self.run_main("matrix", *self.selection(event, chosen, "--attempt", "1")), plain)
+
+    def test_a_later_attempt_of_a_run_that_takes_a_turn_is_refused(self):
+        # audit H3, finding 1: "Re-run all jobs" on a later day would take that day's turn and could end green
+        for event, chosen in self.TURN_EVENTS:
+            for attempt in ("2", "3", "10"):
+                with self.subTest(event=event, chosen=chosen, attempt=attempt):
+                    self.assertEqual(self.run_main("matrix", *self.selection(event, chosen, "--attempt", attempt)),
+                                     (1, "", self.later_attempt(attempt)))
+        # the command line as the workflow gives it, the empty input of a schedule included
+        proc = self.matrix("--event", "schedule", "--select", "", "--day", "1", "--attempt", "2")
+        self.assertEqual((proc.returncode, proc.stdout, proc.stderr), (1, "", self.later_attempt(2)))
+
+    def test_a_later_attempt_of_a_run_that_takes_no_turn_is_the_first(self):
+        for event, chosen in self.NO_TURN_EVENTS:
+            with self.subTest(event=event, chosen=chosen):
+                first = self.run_main("matrix", *self.selection(event, chosen, "--attempt", "1"))
+                self.assertEqual(first[0], 0, first[2])
+                self.assertEqual(self.run_main("matrix", *self.selection(event, chosen, "--attempt", "2")), first)
+        # a file with no rotating profile has no turn to lose
+        with mock.patch.object(ci_profile, "load", lambda *a, **k: self.SYNTHETIC):
+            for event, chosen in self.TURN_EVENTS:
+                with self.subTest(event=event, chosen=chosen):
+                    status, out, err = self.run_main("matrix", *self.selection(event, chosen, "--attempt", "2"))
+                    self.assertEqual((status, err), (0, ""))
+                    self.assertEqual(len(out.splitlines()), 3)
+        with mock.patch.object(ci_profile, "load", lambda *a, **k: self.ROTATING):
+            status, out, err = self.run_main("matrix", *self.selection("schedule", None, "--attempt", "2"))
+            self.assertEqual((status, out, err), (1, "", self.later_attempt(2)))
+
+    def test_an_attempt_is_a_positive_integer(self):
+        for attempt in ("0", "x", "", "-1", "+1", "01", "1.5", " 1", "1 ", "1\n", "\u0662"):
+            for event in ("schedule", "push"):
+                with self.subTest(attempt=attempt, event=event):
+                    status, out, err = self.run_main("matrix", "--event", event, "--attempt", attempt)
+                    self.assertEqual((status, out), (1, ""), err)
+                    self.assertTrue(err.startswith("ci_profile.py: "), err)
+                    self.assertIn("not an attempt of a run", err)
+        status, out, err = self.run_main("matrix", "--event", "schedule", "--attempt")
+        self.assertEqual((status, out), (1, ""), err)
+
+    def test_the_attempt_is_not_read_from_the_environment(self):
+        # the self-tests call `matrix` inside CI jobs, where a re-run has GITHUB_RUN_ATTEMPT=2
+        with mock.patch.dict(os.environ, {"GITHUB_RUN_ATTEMPT": "2", "CERASTES_CI_ATTEMPT": "2"}):
+            status, out, err = self.run_main("matrix", *self.selection("schedule", None))
+            proc = self.matrix("--event", "schedule", "--day", "1")
+        self.assertEqual(status, 0, err)
+        self.assertEqual((proc.returncode, proc.stdout), (0, out), proc.stderr)
+
+    def test_mutants_of_the_refusal_behave_differently(self):
+        source = self.SCRIPT.read_text()
+
+        def outcome(text):
+            module = types.ModuleType("ci_profile_mutant")
+            module.__file__ = str(self.SCRIPT)
+            exec(compile(text, str(self.SCRIPT), "exec"), module.__dict__)
+            seen = []
+            for event, chosen, attempt in (("schedule", None, "1"), ("schedule", None, "2"), ("push", None, "2"),
+                                           ("workflow_dispatch", "all", "2")):
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+                    status = module.main(["matrix", *self.selection(event, chosen, "--attempt", attempt)])
+                seen.append((status, bool(out.getvalue())))
+            return seen
+
+        real = outcome(source)
+        self.assertEqual(real, [(0, True), (1, False), (0, True), (0, True)])
+        condition = "if turn is not None and attempt > 1:"
+        for what, new in (("inverted", "if turn is not None and attempt <= 1:"), ("never", "if False:"),
+                          ("every run", "if attempt > 1:"), ("the first too", "if turn is not None:"),
+                          ("from the third", "if turn is not None and attempt > 2:")):
+            with self.subTest(what):
+                self.assertEqual(source.count(condition), 1)
+                self.assertNotEqual(outcome(source.replace(condition, new)), real)
+
+    def test_the_day_is_from_1_to_366(self):
+        for day in ("1", "366"):
+            self.assertEqual(self.matrix("--event", "schedule", "--day", day).returncode, 0, day)
+        for day in ("0", "367", "1000", "x", "", "-1", "+1", "01", "1.5", " 1", "1 ", "1\n", "\u0661"):
+            for event in ("schedule", "push"):
+                with self.subTest(day=day, event=event):
+                    proc = self.matrix("--event", event, "--day", day)
+                    self.assertEqual((proc.returncode, proc.stdout), (1, ""), proc.stderr)
+                    self.assertTrue(proc.stderr.startswith("ci_profile.py: "), proc.stderr)
+                    self.assertIn("day of the year", proc.stderr)
+        proc = self.matrix("--event", "schedule", "--day")
+        self.assertEqual((proc.returncode, proc.stdout), (1, ""), proc.stderr)
 
     def test_pull_requests_and_pushes_run_the_every_profiles(self):
         for event in ("pull_request", "push"):
@@ -8318,7 +8873,7 @@ class CiSelectionTests(unittest.TestCase):
         # question 656: the PR tier is spread over the parts of `[parts]` (pr_macos, pr_linux), Windows is one job
         self.assertEqual(proc.stdout.splitlines(), [
             'macos=[{"profile":"macos-27","runner":"xcode-27","jobs":3,"time_scale":4,"label":"macos-27-static","part":"static"},{"profile":"macos-27","runner":"xcode-27","jobs":3,"time_scale":4,"label":"macos-27-tests-1-of-4","part":"tests-1-of-4"},{"profile":"macos-27","runner":"xcode-27","jobs":3,"time_scale":4,"label":"macos-27-tests-2-of-4","part":"tests-2-of-4"},{"profile":"macos-27","runner":"xcode-27","jobs":3,"time_scale":4,"label":"macos-27-tests-3-of-4","part":"tests-3-of-4"},{"profile":"macos-27","runner":"xcode-27","jobs":3,"time_scale":4,"label":"macos-27-tests-4-of-4","part":"tests-4-of-4"}]',
-            'linux=[{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"time_scale":4,"label":"ubuntu-26.04-static","part":"static"},{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"time_scale":4,"label":"ubuntu-26.04-tests-1-of-4","part":"tests-1-of-4"},{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"time_scale":4,"label":"ubuntu-26.04-tests-2-of-4","part":"tests-2-of-4"},{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"time_scale":4,"label":"ubuntu-26.04-tests-3-of-4","part":"tests-3-of-4"},{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"time_scale":4,"label":"ubuntu-26.04-tests-4-of-4","part":"tests-4-of-4"}]',
+            'linux=[{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"time_scale":4,"label":"ubuntu-26.04-static","part":"static"},{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"time_scale":4,"label":"ubuntu-26.04-tests-1-of-6","part":"tests-1-of-6"},{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"time_scale":4,"label":"ubuntu-26.04-tests-2-of-6","part":"tests-2-of-6"},{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"time_scale":4,"label":"ubuntu-26.04-tests-3-of-6","part":"tests-3-of-6"},{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"time_scale":4,"label":"ubuntu-26.04-tests-4-of-6","part":"tests-4-of-6"},{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"time_scale":4,"label":"ubuntu-26.04-tests-5-of-6","part":"tests-5-of-6"},{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"time_scale":4,"label":"ubuntu-26.04-tests-6-of-6","part":"tests-6-of-6"}]',
             'windows=[{"profile":"windows-wsl2","runner":"windows-2025","jobs":4}]'])
         for line in proc.stdout.splitlines():
             self.assertEqual(len(line.splitlines()), 1)
@@ -15189,10 +15744,23 @@ class VprLockTests(unittest.TestCase):
             with self.assertRaises(rt.UsageError) as caught:
                 rt.lock_vpr_dir()
             self.assertLess(time.monotonic() - started, 5, "it must not wait")
-            self.assertIn("another run_tests.py is using build/vpr", str(caught.exception))
-            self.assertIn(f"pid {proc.pid}", str(caught.exception))
+            self.assertIn(f"another run_tests.py is using {self.dir / 'vpr'} (pid {proc.pid});", str(caught.exception))
         finally:
             self.release(proc)
+
+    def test_the_lock_s_text_names_the_directory_of_the_run(self):
+        # build/vpr as before without --vpr-dir, and the directory that option gave otherwise
+        import fcntl
+        for name in ("build/vpr", "build/check-alone/vpr"):
+            with self.subTest(name), mock.patch.object(rt, "ROOT", self.dir.resolve()), \
+                    mock.patch.object(rt, "VPR_DIR", self.dir.resolve() / name):
+                lock = self.dir.resolve() / f"{name}.lock"
+                lock.parent.mkdir(parents=True, exist_ok=True)
+                with open(lock, "w") as held:
+                    fcntl.flock(held, fcntl.LOCK_EX)
+                    with self.assertRaises(rt.UsageError) as caught:
+                        rt.lock_vpr_dir()
+                self.assertIn(f"another run_tests.py is using {name} (pid ", str(caught.exception))
 
     def test_the_lock_is_free_again_when_the_holder_ends(self):
         proc = self.holder()
@@ -15221,8 +15789,307 @@ class VprLockTests(unittest.TestCase):
             self.assertEqual(len(rt._VPR_LOCKS), 2)
 
 
+class TimeLimitReportTests(FakeVerifierCase):
+    """`--time-limit-report` (check.sh's keep-going mode, decision 0016, question 813): exit status 75 only when every
+    failed run failed only at the driver's Silicon time limit; any doubt is an ordinary failure."""
+
+    LIMIT = "cerastes: error: Silicon did not finish within {n} seconds (--timeout)"
+
+    def setUp(self):
+        super().setUp()
+        # the option takes only a file below build/, and build/ is the repository's
+        (REAL_ROOT / "build").mkdir(exist_ok=True)
+        tmp = tempfile.TemporaryDirectory(dir=REAL_ROOT / "build", prefix="time-limit-report-test.")
+        self.addCleanup(tmp.cleanup)
+        self.build_dir = Path(tmp.name).resolve()
+        self.report = self.build_dir / "report.txt"
+
+    def slow(self, name, *directives, expects=("verified",), seconds=300, modes=None):
+        """A test whose verify run ends as the driver's does at its time limit."""
+        return self.vtest(name, list(expects), f"// err: {self.LIMIT.format(n=seconds)}", "// exit: 3", *directives,
+                          modes=modes)
+
+    def run_report(self, *args):
+        return self.run_harness(f"--time-limit-report={self.report}", *args)
+
+    def lines(self):
+        return self.report.read_text().splitlines()
+
+    def fail_names(self, out):
+        return [l[len("FAIL  "):] for l in out.splitlines() if l.startswith("FAIL  ")]
+
+    def test_the_line_is_the_drivers(self):
+        source = (REAL_ROOT / "src" / "driver" / "pipeline.cpp").read_text()
+        self.assertIn('fail("Silicon did not finish within " + std::to_string(options.timeout_seconds) + '
+                      '" seconds (--timeout)");', source)
+        self.assertIn('r.err += "cerastes: error: " + why + "\\n";', source)
+        for seconds in (0, 300, 1200, 86400):
+            self.assertIsNotNone(rt._DRIVER_TIME_LIMIT_RE.fullmatch(self.LIMIT.format(n=seconds)))
+
+    def test_only_time_limits_is_75_and_the_file_names_each_run_as_the_fail_line_does(self):
+        a = self.slow("a.c", modes="c23, c++20")
+        b = self.slow("b.c", seconds=1200, expects=("error check @ L3",))
+        ok = self.vtest("c.c", ["verified"], self.ok("c.c"))
+        status, out, err = self.run_report(a, b, ok)
+        self.assertEqual(status, rt.TIME_LIMIT_STATUS, out + err)
+        self.assertEqual(rt.TIME_LIMIT_STATUS, 75)
+        self.assertEqual(self.lines(), self.fail_names(out))
+        self.assertEqual(len(self.lines()), 3)
+        self.assertEqual(sorted(l.split(" ")[1] for l in self.lines()), ["[c++20]", "[c23]", "[c23]"])
+        self.assertIn("1 passed, 3 failed", out)
+        # without the option: the same output, status 1, and no file
+        self.report.unlink()
+        plain_status, plain_out, _ = self.run_harness(a, b, ok)
+        self.assertEqual(plain_status, 1)
+        self.assertFalse(self.report.exists())
+        strip = lambda text: [l for l in text.splitlines() if not l.startswith("build/vpr: run ")]
+        self.assertEqual(strip(plain_out), strip(out))
+
+    def test_nothing_failed_is_0_and_an_empty_file(self):
+        status, out, _ = self.run_report(self.vtest("a.c", ["verified"], self.ok("a.c")))
+        self.assertEqual(status, 0, out)
+        self.assertEqual(self.report.read_text(), "")
+        self.assertEqual(sorted(p.name for p in self.report.parent.glob("report.txt*")), ["report.txt"], "no temporary left")
+
+    def test_a_time_limit_beside_another_failure_is_1_and_the_file_holds_the_time_limit_only(self):
+        slow = self.slow("a.c")
+        bad = self.vtest("b.c", ["verified"], "// out: nonsense", "// exit: 1")
+        status, out, _ = self.run_report(slow, bad)
+        self.assertEqual(status, 1, out)
+        self.assertEqual(self.lines(), [f"{rt.rel(self.dir / 'a.c')} [c23]"])
+        self.assertIn("0 passed, 2 failed", out)
+
+    def test_what_is_not_the_drivers_time_limit_alone_is_an_ordinary_failure(self):
+        line = self.LIMIT.format(n=300)
+        warned = '"{f}", line 4 (col. 1): warning #20: m'
+        cases = {
+            "a signal that was not the limit": ("// err: cerastes: error: Silicon was killed by a signal", "// exit: 3"),
+            "no message": ("// exit: 3",),
+            "another tool failure": ("// err: cerastes: error: Silicon gave no verdict", "// exit: 3"),
+            "status 1 with the line": (f"// err: {line}", "// exit: 1"),
+            "status 0 with the line": (f"// err: {line}", self.ok("t.c")),
+            "status 2 with the line": (f"// err: {line}", "// exit: 2"),
+            "a line before it": ("// err: something else", f"// err: {line}", "// exit: 3"),
+            "a line after it": (f"// err: {line}", "// err: something else", "// exit: 3"),
+            "output beside it": ("// out: {f}: verified", f"// err: {line}", "// exit: 3"),
+            "a warning the test does not list": (f"// err: {warned}", f"// err: {line}", "// exit: 3"),
+            "the line with a tail": (f"// err: {line} again", "// exit: 3"),
+            "the line indented": (f"// err:  {line}", "// exit: 3"),
+            "not a number": (f"// err: {self.LIMIT.format(n='many')}", "// exit: 3"),
+        }
+        for what, directives in cases.items():
+            with self.subTest(what):
+                test = self.vtest("t.c", ["verified"], *directives)
+                status, out, _ = self.run_report(test)
+                self.assertEqual(status, 1, out)
+                self.assertEqual(self.lines(), [], what)
+
+    def test_the_harness_s_own_limit_and_a_crash_are_never_75(self):
+        for flag in ("sleep", "crash"):
+            with self.subTest(flag):
+                test = self.vtest("s.c", ["verified"], f"// {flag}", f"// err: {self.LIMIT.format(n=300)}", "// exit: 3")
+                with mock.patch.object(rt, "VERIFY_TIMEOUT_S", 1):
+                    status, out, _ = self.run_report(test)
+                self.assertEqual(status, 1, out)
+                self.assertEqual(self.lines(), [])
+
+    def test_a_rejection_test_at_the_time_limit_is_an_ordinary_failure(self):
+        test = self.slow("r.c", expects=("rejected undefined_identifier @ L3",))
+        status, out, _ = self.run_report(test)
+        self.assertEqual(status, 1, out)
+        self.assertEqual(self.lines(), [])
+        # nor when the diagnostic the test expects stands before the line: Silicon should not have been reached
+        exp = rt.parse_header("// expect: rejected assign_where_compare_meant @ L5\n", ".c")
+        registry = rt.TagRegistry({"assign_where_compare_meant": 20}, {20: "assign_where_compare_meant"})
+        diagnostics = '"t.c", line 5: error #20: m\n1 error detected in the compilation of "t.c".\n'
+        self.assertEqual(rt.fe_output_problems(diagnostics, exp.diags, registry, "t.c"), [])
+        run = rt.ToolRun(3, "", diagnostics + self.LIMIT.format(n=300) + "\n")
+        self.assertFalse(rt.time_limit_failure(run, exp, registry, "t.c"))
+
+    def test_a_bad_header_beside_a_time_limit_is_1(self):
+        slow = self.slow("a.c")
+        broken = self.write("h.c", header="// expect: nothing")
+        status, out, _ = self.run_report(slow, broken)
+        self.assertEqual(status, 1, out)
+        self.assertEqual(self.lines(), [f"{rt.rel(self.dir / 'a.c')} [c23]"])
+
+    def test_expect_passed_is_never_75(self):
+        slow = self.slow("a.c")
+        ok = self.vtest("c.c", ["verified"], self.ok("c.c"))
+        for count in ("1", "2"):
+            with self.subTest(count=count):
+                status, out, err = self.run_report("--expect-passed", count, slow, ok)
+                self.assertEqual(status, 1, out + err)
+
+    def test_only_the_warnings_the_test_lists_may_stand_before_the_line(self):
+        exp = rt.parse_header("// expect: verified\n// expect: frontend-warning assign_where_compare_meant @ L5\n", ".c")
+        registry = rt.TagRegistry({"assign_where_compare_meant": 20}, {20: "assign_where_compare_meant"})
+        warned = '"t.c", line 5: warning #20: m\n    a && (y = 2);\n         ^\n'
+        line = self.LIMIT.format(n=300)
+
+        def limit(stderr, listed=exp, tags=registry):
+            return rt.time_limit_failure(rt.ToolRun(3, "", stderr), listed, tags, "t.c")
+        self.assertTrue(limit(f"{warned}\n{line}\n"))
+        self.assertTrue(limit(f"{line}\n", rt.parse_header("// expect: verified\n", ".c"), None))
+        # another line than the listed warning's, no warning at all, no registry, and a warning nobody listed
+        self.assertFalse(limit(f"{warned.replace('line 5', 'line 6')}\n{line}\n"))
+        self.assertFalse(limit(f"{line}\n"))
+        self.assertFalse(limit(f"{warned}\n{line}\n", tags=None))
+        self.assertFalse(limit(f"{warned}\n{line}\n", rt.parse_header("// expect: verified\n", ".c")))
+
+    def test_an_earlier_report_is_removed_before_anything_else(self):
+        for args in ([str(self.dir.parent / "no-such-dir")], [str(self.dir / "none.c")]):
+            with self.subTest(args=args):
+                self.report.write_text("stale\n")
+                status, out, err = self.run_report(*args)
+                self.assertNotEqual(status, 0, out + err)
+                self.assertFalse(self.report.exists() and "stale" in self.report.read_text())
+        self.report.write_text("stale\n")
+        with mock.patch.dict(os.environ, {"CERASTES_TIME_SCALE": "9"}):
+            status, _, _ = self.run_report(str(self.dir))
+        self.assertEqual(status, 2)
+        self.assertFalse(self.report.exists())
+
+    def refused(self, value, *args):
+        status, out, err = self.run_harness(f"--time-limit-report={value}", *args)
+        self.assertEqual(status, 2, out + err)
+        self.assertIn("run_tests.py: --time-limit-report", err)
+        self.assertIn("not a file under build/", err)
+        self.assertEqual(self.verify_calls(), [], "nothing ran")
+
+    def test_a_report_outside_build_is_refused_before_anything_is_removed(self):
+        # audit H2, D5: the option removes what it names, so a mistyped command line must not lose a file
+        test = self.vtest("a.c", ["verified"], self.ok("a.c"))
+        outside = self.dir.parent / "outside.txt"
+        outside.write_text("keep\n")
+        link = self.build_dir / "link.txt"
+        link.symlink_to(outside)
+        out_dir = self.build_dir / "out"
+        out_dir.symlink_to(self.dir.parent, target_is_directory=True)
+        up = "build/" + os.path.relpath(outside, REAL_ROOT / "build")
+        self.assertIn("/../", up)
+        cases = {
+            "a path outside build": str(outside),
+            "a test file": str(test),
+            "a test file of the repository": "tests/scalar/abs_value.c",
+            "out through ..": up,
+            "out through a link to a file": str(link),
+            "out through a link to a directory": str(out_dir / "outside.txt"),
+            "build itself": "build",
+            "nothing": "",
+        }
+        before = test.read_text()
+        for what, value in cases.items():
+            with self.subTest(what):
+                if what == "a test file of the repository":
+                    # never give a tracked file to a harness that might remove it: the check of the path alone
+                    with self.assertRaises(rt.UsageError):
+                        rt.time_limit_report_path(value)
+                    continue
+                self.refused(value, test)
+                self.assertEqual(outside.read_text(), "keep\n")
+                self.assertEqual(test.read_text(), before)
+                self.assertTrue(link.is_symlink())
+        # FILE forgotten: the first test takes its place, and is refused rather than removed
+        status, _, err = self.run_harness("--time-limit-report", test, self.dir)
+        self.assertEqual(status, 2, err)
+        self.assertEqual(test.read_text(), before)
+
+    def test_a_report_below_build_is_taken_relative_to_the_root(self):
+        test = self.vtest("a.c", ["verified"], self.ok("a.c"))
+        relative = str(self.report.relative_to(REAL_ROOT))
+        status, out, err = self.run_harness("--time-limit-report", relative, test)  # the run's own cwd is elsewhere
+        self.assertEqual(status, 0, out + err)
+        self.assertEqual(self.report.read_text(), "")
+        self.assertEqual(rt.time_limit_report_path("build/check-time-limits.txt"),
+                         (REAL_ROOT / "build" / "check-time-limits.txt").resolve())
+
+    def test_a_report_that_cannot_be_removed_is_an_error(self):
+        self.report.mkdir()
+        status, out, err = self.run_report(self.vtest("a.c", ["verified"], self.ok("a.c")))
+        self.assertEqual(status, 2, out + err)
+        self.assertIn("--time-limit-report", err)
+        self.assertEqual(self.verify_calls(), [])
+
+    def test_the_report_is_written_whole_or_not_at_all(self):
+        target = self.dir.parent / "out" / "r.txt"
+        rt.write_time_limit_report(target, ["a [c23]", "b [c23]"])
+        self.assertEqual(target.read_text(), "a [c23]\nb [c23]\n")
+        with mock.patch.object(rt.os, "replace", side_effect=OSError("no")), self.assertRaises(OSError):
+            rt.write_time_limit_report(target, ["c [c23]"])
+        self.assertEqual(target.read_text(), "a [c23]\nb [c23]\n")
+        self.assertEqual(sorted(p.name for p in target.parent.iterdir()), ["r.txt"])
+
+    def test_an_excluded_run_at_the_limit_is_not_listed(self):
+        outcome = rt.Outcome("t.c [c23]", ["x"], time_limit=True)
+        done = rt.apply_exclusions(self.dir / "t.c", [outcome], [rt.Exclusion((self.dir / "t.c").resolve(), None, "r")], "p")
+        self.assertEqual([(o.label, o.time_limit, o.problems) for o in done], [(rt.DIVERGES, False, [])])
+
+
+class VprDirOptionTests(unittest.TestCase):
+    """`--vpr-dir`: check.sh runs the tests lost to the time limit with a Viper directory of their own, so that
+    build/vpr stays what the tests stage left.  A run empties the directory, so only a `vpr` under build/ is taken."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name).resolve()
+        for patcher in (mock.patch.object(rt, "ROOT", self.root), mock.patch.object(rt, "VPR_DIR", self.root / "build" / "vpr")):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def test_a_vpr_directory_under_build(self):
+        for value in ("build/check-alone/vpr", str(self.root / "build" / "x" / "vpr")):
+            with self.subTest(value):
+                self.assertEqual(rt.alone_vpr_dir(value), (self.root / value).resolve())
+
+    def test_anything_else_is_refused(self):
+        for value in ("vpr", "build", "build/x", "build/vpr/x", "tests/vpr", "build/../vpr", "build/../tests/vpr",
+                      "/tmp/vpr", "", "build/check-alone/VPR"):
+            with self.subTest(value), self.assertRaises(rt.UsageError):
+                rt.alone_vpr_dir(value)
+
+    def test_build_vpr_and_what_is_below_it_are_refused(self):
+        # audit H2, D-N2: the option exists to leave build/vpr alone
+        (self.root / "build" / "vpr").mkdir(parents=True)
+        (self.root / "build" / "y").mkdir()
+        (self.root / "build" / "y" / "vpr").symlink_to("../vpr", target_is_directory=True)
+        (self.root / "build" / "z").mkdir()
+        (self.root / "build" / "z" / "vpr").symlink_to("../vpr/w/vpr", target_is_directory=True)
+        for value in ("build/vpr", str(self.root / "build" / "vpr"), "build/vpr/x/vpr", "build/vpr/vpr",
+                      "build/x/../vpr", "build/y/vpr", "build/z/vpr"):
+            with self.subTest(value), self.assertRaises(rt.UsageError):
+                rt.alone_vpr_dir(value)
+        # a `vpr` below build/ whose name only starts the same is another directory
+        self.assertEqual(rt.alone_vpr_dir("build/vpr2/vpr"), self.root / "build" / "vpr2" / "vpr")
+
+    def test_main_refuses_it_before_it_runs_anything(self):
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(rt.main(["--vpr-dir", "tests/vpr"]), 2)
+        self.assertIn("not a directory named `vpr` under build/", err.getvalue())
+        self.assertEqual(rt.VPR_DIR, self.root / "build" / "vpr")
+
+
 class VerifyRunTests(FakeVerifierCase):
     # -- the three verdicts through rt.main -----------------------------------
+
+    def test_vpr_dir_keeps_the_viper_apart_and_leaves_build_vpr(self):
+        root = self.dir.parent
+        kept = root / "build" / "vpr" / "MANIFEST"
+        kept.parent.mkdir(parents=True)
+        kept.write_text("from the tests stage\n")
+        with mock.patch.object(rt, "ROOT", root), mock.patch.object(rt, "VPR_DIR", self.vpr_dir):
+            t = self.vtest("a.c", ["verified"], self.ok("a.c"))  # its paths are relative to the patched root
+            status, out, err = self.run_harness("--vpr-dir", "build/check-alone/vpr", t)
+        self.assertEqual(status, 0, out + err)
+        self.assertEqual(kept.read_text(), "from the tests stage\n")
+        alone = root / "build" / "check-alone" / "vpr"
+        self.assertTrue((alone / "MANIFEST").is_file())
+        keep = [a for a in self.verify_calls()[-1]["argv"] if a.startswith("--keep-vpr=")]
+        self.assertIn("check-alone/vpr", keep[0])
+        self.assertIn("\nbuild/check-alone/vpr: run ", "\n" + out)
+        self.assertNotIn("\nbuild/vpr: run ", "\n" + out)
 
     def test_a_run_that_expects_viper_takes_the_vpr_lock_and_another_does_not(self):
         t = self.vtest("a.c", ["verified"], self.ok("a.c"))
@@ -16949,7 +17816,7 @@ class TimeScaleRunTests(VerifierMixin, DiagRunCase):
         self.assert_last_argument(self.LONG, "--timeout=400")
         lines = self.lines(out)
         self.assertEqual(lines[0], self.START.format(n=1))
-        self.assertEqual(lines[-1], "3 passed, 0 failed, 0 skipped")
+        self.assertEqual(lines[-1], "3 passed, 0 failed, 0 skipped, time scale 1")
         self.assertIn(self.HEADING, lines)
 
     def test_at_4_the_command_and_the_harness_limits_are_scaled(self):
@@ -16968,13 +17835,13 @@ class TimeScaleRunTests(VerifierMixin, DiagRunCase):
         self.assertEqual(out.splitlines()[0], self.START.format(n=4))  # before the `build/vpr:` line too
         at = lines.index(self.HEADING)
         self.assertEqual(lines[at - 1], "")
-        self.assertEqual(lines[-2:], ["", "3 passed, 0 failed, 0 skipped"])
+        self.assertEqual(lines[-2:], ["", "3 passed, 0 failed, 0 skipped, time scale 4"])
         listed = lines[at + 1:-2]
         self.assertEqual(sorted(l.split()[1] + " " + l.split()[2] for l in listed),
                          sorted([f"{self.PLAIN} [c23]", f"{self.LONG} [c23]", f"{self.LONG} [c++20]"]))  # all, once each
         for line in listed:
             self.assertRegex(line, r"^ +\d+\.\d  \S+ \[(c23|c\+\+20)\]$")
-        self.assertEqual(self.summary(out), "3 passed, 0 failed, 0 skipped")
+        self.assertEqual(self.summary(out), "3 passed, 0 failed, 0 skipped, time scale 4")
 
     def test_the_seconds_are_the_wall_time_of_the_run_and_the_slowest_comes_first(self):
         self.scale("2")
@@ -17081,6 +17948,190 @@ class TimeScaleNativeTests(NativeCase):
                         self.assertEqual(limit, expected[kind], kind)
 
 
+class KeepGoingWiringTests(unittest.TestCase):
+    """check.sh's keep-going mode (decision 0016, question 813): every line that lets the check go on after a failed
+    tests run is pinned, so that no edit of it can end green.  Mutations of the fixture of WiringCheckTests; the runs of
+    the real check.sh in a sandbox are in test_check_parts.py."""
+
+    SH = WiringCheckTests.SH
+
+    def test_the_fixture_and_the_real_check_sh_are_fine(self):
+        for text in (self.SH, (REAL_ROOT / "scripts" / "check.sh").read_text()):
+            self.assertEqual(check_sh_problems(text), [])
+            body = [l.strip() for l in active_lines(text) if l.strip()]
+            self.assertEqual(check_sh_keep_going_problems(body), [])
+
+    def mutations(self):
+        sh = self.SH
+        stage_75 = "(( tests_status == 75 ))"
+        lost, part_end, green = self.end_pieces()
+        long_tier = 'if [[ "$long_tier" == 1 ]]; then\n'
+        return {
+            "the reading removed": sh.replace('keep_going="${CERASTES_CHECK_KEEP_GOING-0}"\n', ""),
+            "an empty value taken as unset": sh.replace("${CERASTES_CHECK_KEEP_GOING-0}", "${CERASTES_CHECK_KEEP_GOING:-0}"),
+            "the mode on by default": sh.replace("${CERASTES_CHECK_KEEP_GOING-0}", "${CERASTES_CHECK_KEEP_GOING-1}"),
+            "another value accepted": sh.replace('case "$keep_going" in\n  0 | 1) ;;', 'case "$keep_going" in\n  0 | 1 | 2) ;;'),
+            "the validation warns only": sh.replace('decision 0016)" >&2\n    exit 1\n', 'decision 0016)" >&2\n'),
+            "the variable's test inverted": sh.replace('if [[ "$keep_going" == 1 ]]; then\n  keep_going_flag',
+                                                       'if [[ "$keep_going" != 1 ]]; then\n  keep_going_flag'),
+            "the report option dropped": sh.replace(' ${keep_going_flag:+"$keep_going_flag"}; then\n    tests_status=0\n  else\n    tests_status=$?\n  fi\nelif',
+                                                    '; then\n    tests_status=0\n  else\n    tests_status=$?\n  fi\nelif'),
+            "the part's report option dropped": sh.replace('run-tests "$part" ${keep_going_flag:+"$keep_going_flag"}', 'run-tests "$part"'),
+            "the flag set always": sh.replace('keep_going_flag=""\n', 'keep_going_flag="--time-limit-report=$time_limit_report"\n'),
+            "another status than 75": sh.replace(stage_75, "(( tests_status == 1 ))"),
+            "any status goes on": sh.replace(stage_75, "(( tests_status != 0 ))"),
+            "75 goes on without the variable": sh.replace(stage_75 + ' && [[ "$keep_going" == 1 ]]', stage_75),
+            "the mode's test inverted": sh.replace(stage_75 + ' && [[ "$keep_going" == 1 ]]', stage_75 + ' && [[ "$keep_going" != 1 ]]'),
+            "the other statuses go on": sh.replace('  exit "$tests_status"\n', ""),
+            "the other statuses exit 0": sh.replace('  exit "$tests_status"\n', "  exit 0\n"),
+            "a status forgotten": sh.replace("  else\n    tests_status=$?\n", "  else\n    tests_status=0\n", 1),
+            "a status forgotten before the end": sh.replace('step "viper lint"\n', 'tests_status=0\nstep "viper lint"\n'),
+            "an exit 0 before the end": sh.replace('step "viper lint"\n', 'step "viper lint"\nexit 0\n'),
+            "an exit 0 in a trap": sh.replace('step "viper lint"\n', 'trap "exit 0" EXIT\nstep "viper lint"\n'),
+            "an exit of no status": sh.replace('step "viper lint"\n', 'exit\nstep "viper lint"\n'),
+            "the exit at the end removed": sh.replace("  fi\n  exit 1\nfi\nif [[ -n", "  fi\nfi\nif [[ -n"),
+            "the end exits 0": sh.replace("  fi\n  exit 1\nfi\nif [[ -n", "  fi\n  exit 0\nfi\nif [[ -n"),
+            "the end's condition inverted": sh.replace("if (( tests_status != 0 )); then\n  step", "if (( tests_status == 0 )); then\n  step"),
+            "the NOT green line says green": sh.replace("check.sh: NOT green:", "check.sh: green:"),
+            **self.moved_end_mutations(),
+            # audit H2, D1: the block as pinned, but something around it
+            "the end skipped in the whole check with the long tier": sh.replace(
+                lost, 'quiet=""\nif [[ -z "$part" ]]; then\n' + long_tier + "quiet=1\nfi\nfi\n"
+                'if [[ -z "$quiet" ]]; then\n' + lost + "fi\n"),
+            "the end skipped on a terminal": sh.replace(lost, "if [[ ! -t 1 ]]; then\n" + lost + "fi\n"),
+            "the end skipped in CI": sh.replace(lost, 'if [[ -z "${GITHUB_ACTIONS:-}" ]]; then\n' + lost + "fi\n"),
+            "the end never run": sh.replace(lost, "if false; then\n" + lost + "fi\n"),
+            "the end in a group in the background": sh.replace(lost, "{\n" + lost + "} &\nwait\n"),
+            "the end and the green lines skipped together": sh.replace(
+                lost + part_end + green, "if false; then\n" + lost + part_end + green + "fi\n"),
+            "the tests stage never run": sh.replace('step "tests"\n', 'if false; then\nstep "tests"\n').replace(
+                'step "viper lint"\n', 'fi\nstep "viper lint"\n'),
+            "the alone run removed": sh.replace("    if python3 scripts/run_tests.py -j 1", "    if true # "),
+            "an empty list of lost tests runs the whole tree": sh.replace(
+                "  if (( ${#lost_tests[@]} == 0 )); then", "  if (( ${#lost_tests[@]} == 999 )); then"),
+            "an empty name taken for a lost test": sh.replace('if [[ -n "$test_file" ]]; then', 'if [[ -z "$x" ]]; then'),
+            "the alone status left out of the last line": sh.replace('green; %s\\n\'', "green\\n'").replace(
+                ' "$alone"\n', "\n"),
+            # audit H2, D-N1
+            "a red stage left by exec": sh.replace('step "docs"\n', 'step "docs"\nif [[ -t 1 ]]; then exec true; fi\n'),
+            "an EXIT trap": sh.replace('step "viper lint"\n', "trap 'true' EXIT\nstep \"viper lint\"\n"),
+            "an eval": sh.replace('step "viper lint"\n', 'eval "$x"\nstep "viper lint"\n'),
+            "errexit switched off": sh.replace('step "viper lint"\n', 'set +o errexit\nstep "viper lint"\n'),
+            "the alone run can end the script": sh.replace(
+                'build/check-time-limits-alone.log; then\n      alone_status=0\n', 'build/check-time-limits-alone.log; then\n      exit 0\n'),
+            "a PASS line of any name counts": sh.replace("$0 in lost { n++; delete lost[$0] }", "/^PASS/ { n++ }"),
+        }
+
+    def end_pieces(self):
+        """The fixture's end after lost tests, its part's end and its whole check's green lines: three adjacent pieces.
+        The end begins at the start of a line: `if (( tests_status != 0 )); then` also ends the tests stage's `elif`."""
+        sh = self.SH
+        start = sh.index("\nif (( tests_status != 0 )); then") + 1
+        part = sh.index('if [[ -n "$part" ]]; then\n  if [[ -n "$pr_base" ]]; then\n', start)
+        green = sh.index('if [[ -n "$pr_base" ]]; then\n  printf \'\\ncheck.sh: green', part + 1)
+        report = sh.index('if [[ "$long_tier" == 1 ]]; then\n  printf', green)
+        return sh[start:part], sh[part:green], sh[green:report]
+
+    def moved_end_mutations(self):
+        sh = self.SH
+        lost, part_end, green = self.end_pieces()
+        whole = lost + part_end + green
+        return {
+            "the end removed": sh.replace(lost, ""),
+            "the end after the green lines": sh.replace(whole, part_end + green + lost),
+            "the NOT green branch swapped with the green one": sh.replace(whole, green + part_end + lost),
+        }
+
+    def test_the_moved_end_mutants_are_found_for_their_own_reason(self):
+        # audit H2, D2: only the end block is removed or moved; the stages before it stay, and the rule about the end
+        # itself fires
+        sh = self.SH
+        lost = self.end_pieces()[0]
+        self.assertTrue(lost.startswith("if (( tests_status != 0 )); then\n  step "))
+        self.assertNotIn("lint_viper", lost)
+        self.assertNotIn("vir-selftest", lost)
+        before = sh[:sh.index(lost)]
+        needles = {
+            "the end removed": "the end after lost tests must be present exactly once, exactly as pinned",
+            "the end after the green lines": "the end after lost tests must come before the green lines",
+            "the NOT green branch swapped with the green one": "the end after lost tests must come before the green lines",
+        }
+        mutants = self.moved_end_mutations()
+        self.assertEqual(len(set(mutants.values())), 3, "three different mutants")
+        for what, text in mutants.items():
+            with self.subTest(what):
+                self.assertTrue(text.startswith(before), "a stage before the end was changed")
+                problems = check_sh_problems(text)
+                self.assertIn(needles[what], problems)
+                self.assertFalse([p for p in problems if re.search(r"Viper lint|VIR|walker|order must be", p)], problems)
+
+    def test_mutations_of_the_keep_going_mode_are_found(self):
+        for what, text in self.mutations().items():
+            with self.subTest(what):
+                self.assertNotEqual(text, self.SH, "mutation did not apply")
+                self.assertTrue(check_sh_problems(text), what)
+
+    def test_each_of_the_guards_rules_fires_by_itself(self):
+        # the rules besides the pinned blocks, each on a line the blocks do not cover
+        body = [l.strip() for l in active_lines(self.SH) if l.strip()]
+        lost = body.index("if (( tests_status != 0 )); then")
+        for line, needle in (("tests_status=0", "only in the pinned lines"), ("export CERASTES_CHECK_KEEP_GOING=1", "pinned"),
+                             ("exit 0", "only `exit 1`"), ('exit "$x"', "only `exit 1`")):
+            with self.subTest(line):
+                mutated = body[:lost] + [line] + body[lost:]
+                self.assertTrue(any(needle in p for p in check_sh_keep_going_problems(mutated)), line)
+        # the two rules of the file's end and of the line after the tests stage, each on a line that means nothing
+        after = body.index('step "viper lint"')
+        for where, needle in ((len(body), "the last lines of check.sh"), (lost, "the last lines of check.sh"),
+                              (after, "the line after the tests stage")):
+            with self.subTest(needle, where=where):
+                problems = check_sh_keep_going_problems(body[:where] + [":"] + body[where:])
+                self.assertEqual([needle in p for p in problems], [True], problems)
+
+    def test_exec_trap_eval_and_options_switched_off_are_refused_wherever_they_stand(self):
+        for line, needle in (("exec true", "`exec`"), ("command exec true", "`exec`"), ("x && exec true", "`exec`"),
+                             ("trap 'exec true' EXIT", "`trap`"), ('eval "$x"', "`eval`"), ("set +o errexit", "`set +"),
+                             ("set +u", "`set +")):
+            with self.subTest(line):
+                text = self.SH.replace('step "viper lint"\n', line + '\nstep "viper lint"\n')
+                self.assertTrue(any(needle in p for p in check_sh_problems(text)), check_sh_problems(text))
+        # not the words inside other names
+        for line in ("python3 scripts/trap_table.py", "x=eval_count", "python3 scripts/x.py --exec-limit"):
+            with self.subTest(line):
+                text = self.SH.replace('step "viper lint"\n', line + '\nstep "viper lint"\n')
+                self.assertFalse([p for p in check_sh_problems(text) if re.search(r"`(exec|trap|eval)`", p)], line)
+
+
+class TimeScaleReportWiringTests(unittest.TestCase):
+    """check.sh reports CERASTES_TIME_SCALE after every final line (audit H1, A2); the runs of the real script are in
+    test_check_parts.py."""
+
+    SH = WiringCheckTests.SH
+
+    def test_mutations_are_found(self):
+        sh = self.SH
+        call = "  report_time_scale\n"
+        mutations = {
+            "the function removed": sh[:sh.index("report_time_scale() {")] + sh[sh.index('pr_base="'):],
+            "the function says nothing when set": sh.replace('if [[ -n "${CERASTES_TIME_SCALE:-}" ]]', 'if [[ -z "${CERASTES_TIME_SCALE:-}" ]]'),
+            "another variable": sh.replace("${CERASTES_TIME_SCALE:-}", "${CERASTES_SCALE:-}"),
+            "no report after NOT green": sh.replace('"$alone"\n' + call, '"$alone"\n'),
+            "no report after a part's line": sh.replace(call + "  exit 0\n", "  exit 0\n"),
+            "no report after the green line": sh.replace("fi\nreport_time_scale\n", "fi\n"),
+            "the report before the green line": sh.replace("fi\nreport_time_scale\n", "fi\n").replace(
+                'if [[ -n "$pr_base" ]]; then\n  printf \'\\ncheck.sh: green',
+                'report_time_scale\nif [[ -n "$pr_base" ]]; then\n  printf \'\\ncheck.sh: green'),
+            "the variable set by check.sh": sh.replace('step "tests"\n', 'export CERASTES_TIME_SCALE=4\nstep "tests"\n'),
+            "the variable unset by check.sh": sh.replace('step "tests"\n', 'unset CERASTES_TIME_SCALE\nstep "tests"\n'),
+            "the function redefined": sh.replace('step "tests"\n', 'report_time_scale() { :; }\nstep "tests"\n'),
+        }
+        self.assertEqual(check_sh_problems(sh), [])
+        for what, text in mutations.items():
+            with self.subTest(what):
+                self.assertNotEqual(text, sh, "mutation did not apply")
+                self.assertTrue(check_sh_problems(text), what)
+
+
 class LongTierWiringTests(unittest.TestCase):
     """check.sh and the long tier (decision 0057 item 3): CERASTES_LONG is read once, anything but unset, 0 or 1
     stops the check, 1 with the PR tier is refused, the full test run gets `--long` exactly then, and the last line
@@ -17095,7 +18146,7 @@ class LongTierWiringTests(unittest.TestCase):
     FLAG = 'long_flag=""\nif [[ "$long_tier" == 1 ]]; then\n  long_flag="--long"\nfi\n'
     CASE = ('case "$long_tier" in\n  0 | 1) ;;\n  *)\n    echo "check.sh: CERASTES_LONG=$long_tier is not 0 or 1 '
             '(unset it, or set 1 to run tests/long: decision 0057)" >&2\n    exit 1\n    ;;\nesac\n')
-    TESTS = CHECK_SH_TESTS_RUN + "\n"
+    TESTS = CHECK_SH_TESTS_LINE + "\n"
     REPORT = ('if [[ "$long_tier" == 1 ]]; then\n  printf \'check.sh: long tier: ran (CERASTES_LONG=1)\\n\'\nelse\n'
               '  printf \'check.sh: long tier: skipped (set CERASTES_LONG=1 to run tests/long)\\n\'\nfi\n')
 
@@ -17187,9 +18238,12 @@ class LongTierWiringTests(unittest.TestCase):
     def run_head(self, tail, bash="bash", **env):
         script = "set -euo pipefail\nstep() { :; }\n" + self.head() + tail
         # the job's own environment (ci.yml sets the part, the tier and the base at job level) must not reach the head under test
-        clean = {k: v for k, v in os.environ.items() if k not in ("CERASTES_LONG", "CERASTES_CHECK_BASE", "CERASTES_CHECK_PART")}
+        clean = {k: v for k, v in os.environ.items()
+                 if k not in ("CERASTES_LONG", "CERASTES_CHECK_BASE", "CERASTES_CHECK_PART", "CERASTES_CHECK_KEEP_GOING")}
         clean.update(env)
-        return subprocess.run([bash, "-c", script], capture_output=True, text=True, env=clean, timeout=60)
+        # a directory of its own: with keep-going on, the head removes the report of an earlier run
+        with tempfile.TemporaryDirectory() as d:
+            return subprocess.run([bash, "-c", script], capture_output=True, text=True, env=clean, cwd=d, timeout=60)
 
     def bashes(self):
         found = ["bash"]
@@ -17231,15 +18285,36 @@ class LongTierWiringTests(unittest.TestCase):
     def test_the_test_run_gets_the_flag_exactly_when_the_tier_is_on(self):
         real = (REAL_ROOT / "scripts" / "check.sh").read_text()
         # (the line sits inside the `if` of the default run, below the parts' branch of decision 0016 item 15: indented)
-        line = next(l.strip() for l in real.split("\n") if l.strip().startswith("python3 scripts/run_tests.py --pr-base=\"$pr_base\" ${long"))
-        probe = line.replace("python3 scripts/run_tests.py", "printf '[%s]'") + "\necho\n"
+        line = next(l.strip() for l in real.split("\n") if l.strip().startswith("if python3 scripts/run_tests.py --pr-base=\"$pr_base\" ${long"))
+        probe = line[len("if "):-len("; then")].replace("python3 scripts/run_tests.py", "printf '[%s]'") + "\necho\n"
         for bash in self.bashes():
             for env, shown in (({}, "[--pr-base=]"), ({"CERASTES_LONG": "0"}, "[--pr-base=]"),
                                ({"CERASTES_LONG": "1"}, "[--pr-base=][--long]"),
-                               ({"CERASTES_CHECK_BASE": "origin/main"}, "[--pr-base=origin/main]")):
+                               ({"CERASTES_CHECK_BASE": "origin/main"}, "[--pr-base=origin/main]"),
+                               ({"CERASTES_CHECK_KEEP_GOING": "0"}, "[--pr-base=]"),
+                               ({"CERASTES_CHECK_KEEP_GOING": "1"},
+                                "[--pr-base=][--time-limit-report=build/check-time-limits.txt]"),
+                               ({"CERASTES_CHECK_KEEP_GOING": "1", "CERASTES_LONG": "1"},
+                                "[--pr-base=][--long][--time-limit-report=build/check-time-limits.txt]")):
                 with self.subTest(bash=bash, env=env):
                     r = self.run_head(probe, bash, **env)
                     self.assertEqual((r.returncode, r.stdout.strip().splitlines()[-1]), (0, shown), r.stderr)
+
+    def test_the_values_of_the_keep_going_variable(self):
+        cases = [(None, 0, "0|"), ("0", 0, "0|"), ("1", 0, "1|--time-limit-report=build/check-time-limits.txt"),
+                 ("", 1, None), ("2", 1, None), ("yes", 1, None), ("01", 1, None), (" 1", 1, None), ("1 ", 1, None),
+                 ("-1", 1, None), ("true", 1, None), ("10", 1, None)]
+        for bash in self.bashes():
+            for value, status, shown in cases:
+                with self.subTest(bash=bash, value=value):
+                    env = {} if value is None else {"CERASTES_CHECK_KEEP_GOING": value}
+                    r = self.run_head('printf "%s|%s\\n" "$keep_going" "$keep_going_flag"\n', bash, **env)
+                    self.assertEqual(r.returncode, status, r.stderr)
+                    if shown is None:
+                        self.assertEqual(r.stdout, "")  # stopped before anything else ran
+                        self.assertIn("CERASTES_CHECK_KEEP_GOING=" + value + " is not 0 or 1", r.stderr)
+                    else:
+                        self.assertEqual(r.stdout, shown + "\n", r.stderr)
 
     def test_the_report_says_what_ran(self):
         real = (REAL_ROOT / "scripts" / "check.sh").read_text()
@@ -19466,6 +20541,27 @@ class RealDriverTests(unittest.TestCase):
     def test_a_declarations_only_file_has_nothing_to_verify(self):
         # twin of the test above: no function with a body is exit 2, never "verified (0 functions)"
         self.refusal(self.run_driver("verify", "decl.cpp"), "nothing to verify")
+
+    def test_the_harness_reads_the_real_time_limit_output_as_a_time_limit(self):
+        # scripts/run_tests.py --time-limit-report reads this output (check.sh's keep-going mode, question 813)
+        run = self.run_driver("verify", "one.cpp", "--cerastes_verify_selftest=silicon_timeout")
+        exp = rt.parse_header("// expect: verified\n", ".cpp")
+        tool = rt.ToolRun(run.returncode, run.stdout, run.stderr)
+        self.assertTrue(rt.time_limit_failure(tool, exp, None, "one.cpp"), run.stderr)
+        # a test that lists a warning: the driver prints it first, and the run is still a time limit; without the listing it
+        # is not one
+        env = rt.load_env()
+        warned = REAL_ROOT / "tests" / "scalar" / "negative" / "discarded_and_assign_warn_post.c"
+        listed = rt.read_header(warned)
+        self.assertTrue(listed.diags)
+        run = self.run_driver("verify", str(warned), "--std=c23", "--cerastes_verify_selftest=silicon_timeout")
+        tool = rt.ToolRun(run.returncode, run.stdout, run.stderr)
+        self.assertTrue(rt.time_limit_failure(tool, listed, rt.load_registry(env), str(warned)), run.stderr)
+        self.assertFalse(rt.time_limit_failure(tool, exp, None, str(warned)), run.stderr)
+        # twin: a tool failure of another kind is not
+        other = self.run_driver("verify", "one.cpp", "--cerastes_verify_selftest=abort")
+        self.assertFalse(rt.time_limit_failure(rt.ToolRun(other.returncode, other.stdout, other.stderr), exp, None,
+                                               "one.cpp"), other.stderr)
 
     def test_the_silicon_timeout_hook_is_exit_3_and_keeps_the_files(self):
         out = self.cwd / "kept.vpr"

@@ -9,7 +9,9 @@ of the check, so that the nightly run can spread it over several jobs, each well
                                         (exit 0 either way: any other exit is an error, which check.sh does not read as `no`;
                                         in the PR tier, CERASTES_CHECK_BASE set, the token table is `no` in every part)
   check_parts.py tests PART             the test files PART runs, one repository-relative path per line
-  check_parts.py run-tests PART         scripts/run_tests.py over exactly those files (--pr-base=$CERASTES_CHECK_BASE in the PR tier)
+  check_parts.py run-tests PART [--time-limit-report=FILE]
+                                        scripts/run_tests.py over exactly those files (--pr-base=$CERASTES_CHECK_BASE in the PR tier;
+                                        the option is passed on, and with it the exit status may be 75: check.sh's keep-going mode)
   check_parts.py vir PART DIR COUNT     the VIR self-test's cases in DIR (COUNT of them): the share of PART is run
                                         through the harness (--pr-base likewise) and linted
   check_parts.py verify [N ...]         the partition self-check over this tree: for each N (default: the counts
@@ -55,6 +57,8 @@ sys.path.insert(0, str(HERE))
 import run_tests as rt  # noqa: E402  (the same discovery as the harness: the two cannot drift)
 
 ROOT = rt.ROOT
+# the one option of the harness that `run-tests` passes on (check.sh with CERASTES_CHECK_KEEP_GOING=1)
+REPORT_OPTION = "--time-limit-report="
 PART_RE = re.compile(r"(static|long|tests-([1-9][0-9]*)-of-([1-9][0-9]*))\Z", re.ASCII)
 MAX_SLICES = 64
 
@@ -246,7 +250,7 @@ def pr_args(environ: "dict[str, str] | os._Environ[str] | None" = None) -> list[
     return [f"--pr-base={base}"] if base else []
 
 
-def run_tests_of(part: str) -> int:
+def run_tests_of(part: str, extra: "tuple[str, ...]" = ()) -> int:
     validate(part)  # check.sh validated it too: no part ever runs under an environment it refuses
     tests = universe()
     kind, _, n = parse(part)
@@ -262,7 +266,7 @@ def run_tests_of(part: str) -> int:
         print(f"check_parts.py: {part} has no test file", file=sys.stderr)
         return 1
     rt.install_stop_handlers()
-    return rt.main([*pr_args(), *(str(ROOT / name) for name in share)])
+    return rt.main([*pr_args(), *extra, *(str(ROOT / name) for name in share)])
 
 
 def run_vir(part: str, directory: Path, count: int) -> int:
@@ -303,6 +307,9 @@ def main(argv: list[str]) -> int:
             return 0
         if argv[:1] == ["run-tests"] and len(argv) == 2:
             return run_tests_of(argv[1])
+        if argv[:1] == ["run-tests"] and len(argv) == 3 and argv[2].startswith(REPORT_OPTION) \
+                and len(argv[2]) > len(REPORT_OPTION):
+            return run_tests_of(argv[1], (argv[2],))
         if argv[:1] == ["vir"] and len(argv) == 4 and argv[3].isdigit():
             return run_vir(argv[1], Path(argv[2]), int(argv[3]))
         if argv[:1] == ["verify"] and all(a.isdigit() for a in argv[1:]):

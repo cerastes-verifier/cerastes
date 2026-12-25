@@ -8,7 +8,10 @@
 #                 runner up)
 #   runner        a GitHub label; ci_profile.py knows each one's OS version
 #   cadence       every (pull requests, pushes to main, the nightly run, dispatches), nightly (the nightly run
-#                 and dispatches) or dispatch (only a dispatch that names it, or `all`)
+#                 and a dispatch that names none), rotating (the same two, but only ONE rotating profile a day:
+#                 the one whose index among the rotating profiles, in this file's order, is the UTC day of the
+#                 year, 1 to 366, modulo their number; decision 0053) or dispatch (only a dispatch that names
+#                 it, or `all`).  A dispatch that names a profile, or `all`, runs it whatever its cadence.
 #   jobs          CERASTES_JOBS (3 on GitHub's macOS runners, 4 on its Linux and Windows ones)
 #   time_scale    macOS and Linux only: CERASTES_TIME_SCALE (scripts/run_tests.py), 1 to 8, by which the harness
 #                 multiplies every time limit on these hosted runners (decision 0016); a Windows profile has none
@@ -32,7 +35,7 @@
 # in parts too: `static` and `tests-K-of-N` for K = 1 to pr_N (pr_macos, pr_linux: the same names, the tier chosen by
 # CERASTES_CHECK_BASE), never `long`; their jobs are the `every` profiles' (the two references).
 # The jobs assert these majors and record the exact builds (decision 0053 item 1).  A new toolchain starts as
-# `dispatch` and becomes `nightly` once a full check on it is green.  The two references (`every`) are pinned
+# `dispatch` and becomes `rotating` once a full check on it is green.  The two references (`every`) are pinned
 # in the harness self-test too: changing one is a reviewed change of both files.
 
 schema = 1
@@ -72,7 +75,7 @@ build = "clang"
 name = "ubuntu-26.04-clang20-gcc15"
 platform = "linux"
 runner = "ubuntu-26.04"
-cadence = "nightly"
+cadence = "rotating"
 jobs = 4
 time_scale = 4
 ubuntu_version = "26.04"
@@ -85,7 +88,7 @@ build = "clang"
 name = "ubuntu-26.04-clang22-gcc14"
 platform = "linux"
 runner = "ubuntu-26.04"
-cadence = "nightly"
+cadence = "rotating"
 jobs = 4
 time_scale = 4
 ubuntu_version = "26.04"
@@ -98,7 +101,7 @@ build = "clang"
 name = "ubuntu-26.04-gcc15-build"
 platform = "linux"
 runner = "ubuntu-26.04"
-cadence = "nightly"
+cadence = "rotating"
 jobs = 4
 time_scale = 4
 ubuntu_version = "26.04"
@@ -113,7 +116,7 @@ build = "gcc"
 name = "ubuntu-24.04"
 platform = "linux"
 runner = "ubuntu-24.04"
-cadence = "nightly"
+cadence = "rotating"
 jobs = 4
 time_scale = 4
 ubuntu_version = "24.04"
@@ -198,20 +201,29 @@ jobs = 4
 linux_profile = "ubuntu-26.04"
 
 # ---- the parts of the full check ------------------------------------------------------------------------------
-# Eight slices of the tests per platform: about 4,100 test runs and VIR cases in each, so that a slice finishes in two to
-# three hours on the 3- and 4-core runners (the whole check was cancelled at six hours before it left the tests).  The
-# long tier (tests/long, decision 0057: tests of up to an hour each, measured on the box) is not run by the nightly run,
-# as before; `long = true` adds its job (the part `long`), which the workflow runs with CERASTES_LONG=1 (the matrix entry's
+# Twelve slices of the tests per platform.  With eight, a part of the nightly took 4.6 to 5.0 hours on macOS and up to
+# 5 h 15 min on Linux (the runs of 2026-12-17 to 12-25) against the six hours GitHub allows a job, with several hundred
+# tests about to land.  With twelve the tests of a part are a third fewer; each part still pays the fixed stages (the
+# build among them), so a whole job shrinks by less: perhaps three and a half to four hours, not measured until the
+# first nightly.  The other half of the nightly's size is the number of profiles: the organization is on GitHub's free
+# plan (20 jobs at once), and the 55 jobs of the nightly held every slot for eleven hours or more, so that pushes waited
+# hours behind it; the four Linux toolchains that are not the reference take turns now (`rotating` above).
+# The long tier (tests/long, decision 0057: tests of up to an hour each, measured on the box) is not run by the nightly
+# run; `long = true` adds its job (the part `long`), which the workflow runs with CERASTES_LONG=1 (the matrix entry's
 # part decides it; every other part gets 0).  Its time on a hosted runner is not measured: turn it on, read the first night.
 [parts]
-macos = 8
-linux = 8
+macos = 12
+linux = 12
 long = false
 
 # The PR tier's parts (pull requests and pushes): the unsplit PR tier job needed 5.3 to 5.9 hours on macOS and 3.7 to 5.9 on
 # Linux (GitHub cancels a job at six, and one push ran out of time in its tests stage).  About 45 minutes of stages need no
 # test (`static`) and about 232 (Linux, 4 cores) or 310 (macOS, 3 cores) minutes of tests, Viper lint and VIR cases are
-# spread over the parts: 4 parts end in about 70 to 95 minutes (Linux) and 90 to 130 (macOS) by the measured jobs, which no
-# part has yet confirmed.  Eleven jobs a push: static and 4 parts on each platform, and Windows.
+# spread over the parts, so a part ends in an hour or two on an ordinary push.  A large merge push changes many tests,
+# which all reach Silicon: with 4 parts, `ubuntu-26.04-tests-3-of-4` of 3452b1b6 ran 6.1 hours and was cancelled
+# (2026-12-24), the one job that reached the six hours since the check runs in parts.  So Linux has 6 parts (the owner,
+# 2026-12-25, question 1712), which would have been about a third fewer tests a part (not measured); macOS stays at 4
+# (GitHub drops macOS jobs that find no runner, and has not dropped a Linux one).  Thirteen jobs a push: static and 4
+# parts on macOS, static and 6 on Linux, and Windows.
 pr_macos = 4
-pr_linux = 4
+pr_linux = 6

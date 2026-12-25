@@ -131,8 +131,18 @@ CERASTES_TIME_SCALE, an integer from 1 to 8, multiplies every time limit of the 
 ours: CI's jobs set it (scripts/ci_toolchains.toml, `time_scale`; decision 0016), and no session sets it for its own
 check.  Unset, every command and every limit is as if it did not exist.  Set, an ordinary verify run's command gets
 `--timeout=<300 * scale>` when the scale is above 1, a long test's `// timeout:` is scaled the same way, the run names
-the scale at its start and lists its slowest `cerastes verify` runs before its summary line; any other value is a usage
-error (exit status 2).
+the scale at its start, lists its slowest `cerastes verify` runs before its summary line and ends that line with
+`, time scale <scale>`; any other value is a usage error (exit status 2).
+
+`--time-limit-report FILE` (check.sh's keep-going mode, decision 0016) writes to FILE, at the end of the run, one line
+per run that failed only because `cerastes verify` ended with the driver's Silicon time limit (exit status 3 and its
+"Silicon did not finish within <n> seconds" line), named as the `FAIL` line names it (test and mode).  When at least
+one run failed and every failed run is of that kind, the exit status is TIME_LIMIT_STATUS (75); every other status and
+all output are as without the option.  FILE must be below build/ (anything else, `..` and links resolved, is a usage
+error before anything is removed); it is removed at the start of the run and written atomically.
+
+`--vpr-dir DIR` makes the run keep its Viper in DIR instead of build/vpr; DIR must be a directory named `vpr` under
+build/, other than build/vpr and what is below it (check.sh runs the lost tests alone this way, so that build/vpr stays what its tests stage left).
 
 The exit status is 1 if any test fails and 2 on usage or environment errors
 (including when no test is selected).
@@ -210,6 +220,11 @@ TIME_SCALE_MAX = 8
 # With the variable set, a run lists this many of its slowest `cerastes verify` runs.
 SLOWEST_RUNS_SHOWN = 10
 JOBS_VARIABLE = "CERASTES_JOBS"
+# The exit status of a run with `--time-limit-report` whose failed runs are all the driver's Silicon time limit
+# (decision 0016; check.sh reads it).  EX_TEMPFAIL: nothing else in this script returns it.
+TIME_LIMIT_STATUS = 75
+# The line `cerastes verify` ends with when Silicon reaches `--timeout` (src/driver/pipeline.cpp), whole.
+_DRIVER_TIME_LIMIT_RE = re.compile(r"cerastes: error: Silicon did not finish within [0-9]+ seconds \(--timeout\)")
 
 
 def time_scale(environ: "dict[str, str] | os._Environ[str] | None" = None) -> int | None:
@@ -2080,6 +2095,68 @@ def evaluate_verify(run: ToolRun, exp: Expectation, registry: TagRegistry | None
     return problems
 
 
+def time_limit_failure(run: ToolRun, exp: Expectation, registry: TagRegistry | None, filename: str) -> bool:
+    """Whether a failed `cerastes verify` run failed only because Silicon reached the driver's time limit.
+
+    Exit status 3, nothing on stdout, and on stderr the driver's line as the last one, after only the warnings the
+    test lists (`frontend-warning`; none when it lists none).  A test that expects a rejection is never such a run:
+    Silicon should not have been reached.  Everything else is False, so that a doubt is an ordinary failure.  The
+    harness's own limit (`run.returncode` None), a signal and a crash are False too.
+    """
+    if run.returncode != VERIFY_TOOL_FAILURE or exp.kind not in ("verified", "error") or run.stdout.strip():
+        return False
+    lines = run.stderr.rstrip("\n").split("\n")
+    if _DRIVER_TIME_LIMIT_RE.fullmatch(lines[-1]) is None:
+        return False
+    before = "".join(f"{line}\n" for line in lines[:-1])
+    if not exp.diags:
+        return not before
+    # a listed warning that did not come is a failure of its own
+    return registry is not None and not fe_output_problems(before, exp.diags, registry, filename)
+
+
+def write_time_limit_report(path: Path, names: list[str]) -> None:
+    """`--time-limit-report`: one line per run in `names`, written whole or not at all."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    handle = tempfile.NamedTemporaryFile("w", encoding="utf-8", errors="surrogateescape", dir=path.parent,
+                                         prefix=f"{path.name}.", delete=False)
+    try:
+        with handle:
+            handle.write("".join(f"{name}\n" for name in names))
+        os.replace(handle.name, path)
+    except BaseException:
+        Path(handle.name).unlink(missing_ok=True)
+        raise
+
+
+def path_under_build(value: str) -> tuple[Path, bool]:
+    """`value` (relative to the repository root) with every link and `..` resolved, and whether that is below
+    build/.  Both of the options below destroy what they are given: nothing outside build/ is taken."""
+    path = Path(value)
+    path = (path if path.is_absolute() else ROOT / path).resolve()
+    return path, (ROOT / "build").resolve() in path.parents
+
+
+def time_limit_report_path(value: str) -> Path:
+    """`--time-limit-report`: a file below build/, since a run removes it before anything else (a path outside
+    build/ would be a test or a source that a mistyped command line loses)."""
+    path, inside = path_under_build(value)
+    if not inside:
+        raise UsageError(f"--time-limit-report {value}: not a file under build/")
+    return path
+
+
+def alone_vpr_dir(value: str) -> Path:
+    """`--vpr-dir`: a directory named `vpr` under build/, since a run empties it (reset_vpr_dir); not build/vpr,
+    which the option exists to leave alone, nor anything below it (a run there is a file the lint does not expect)."""
+    path, inside = path_under_build(value)
+    default = (ROOT / "build" / "vpr").resolve()
+    if path.name != "vpr" or not inside or path == default or default in path.parents:
+        raise UsageError(f"--vpr-dir {value}: not a directory named `vpr` under build/ other than build/vpr "
+                         "and what is below it")
+    return path
+
+
 def verify_command(env: dict[str, str], path: Path, mode: str, vpr: Path,
                    options: list[str] | tuple[str, ...] = (), timeout: int | None = None,
                    scale: int = 1) -> list[str]:
@@ -2202,7 +2279,7 @@ def lock_vpr_dir() -> None:
         handle.seek(0)
         pid = handle.read().strip() or "unknown"
         handle.close()
-        raise UsageError(f"another run_tests.py is using build/vpr (pid {pid}); wait for it or stop it "
+        raise UsageError(f"another run_tests.py is using {rel(VPR_DIR)} (pid {pid}); wait for it or stop it "
                          f"(the lock is {rel(path)})") from None
     handle.seek(0)
     handle.truncate()
@@ -2506,6 +2583,7 @@ class Outcome:
     output: str = ""
     label: str | None = None  # status shown instead of PASS (UPDATED, ...)
     notes: list[str] = dataclasses.field(default_factory=list)  # not failures
+    time_limit: bool = False  # failed only because Silicon reached the driver's time limit (time_limit_failure)
 
 
 @dataclasses.dataclass
@@ -3055,7 +3133,8 @@ def run_verify(path: Path, exp: Expectation, env: dict[str, str],
         if run.returncode in (VERIFY_OK, VERIFY_ERRORS) and vpr_expected(exp):
             problems += vpr_problems(vpr, rel(path),
                                      [rel(h) for h in helper_bodies_included(path)])
-        outcomes.append(Outcome(f"{rel(path)} [{mode}]", problems, run.stdout + run.stderr))
+        outcomes.append(Outcome(f"{rel(path)} [{mode}]", problems, run.stdout + run.stderr,
+                                time_limit=time_limit_failure(run, exp, opts.registry, rel(path))))
     return outcomes
 
 
@@ -3591,12 +3670,37 @@ def main(argv: list[str] | None = None) -> int:
                              "run skips them and counts them in the summary; a path inside "
                              f"{LONG_DIR}/ named on the command line is run either way (check.sh passes it "
                              "when CERASTES_LONG=1; not with --pr-base, which never selects a long test)")
+    parser.add_argument("--time-limit-report", metavar="FILE",
+                        help="write FILE, a file under build/, with the runs that failed only at the driver's Silicon time limit, and exit "
+                             f"{TIME_LIMIT_STATUS} when every failed run is one (check.sh's "
+                             "CERASTES_CHECK_KEEP_GOING=1, decision 0016)")
+    parser.add_argument("--vpr-dir", metavar="DIR",
+                        help="keep the Viper in DIR, a directory named `vpr` under build/ and not build/vpr or "
+                             "below it, instead of build/vpr")
     parser.add_argument("--pr-base", metavar="REF", default="",
                         help="the PR tier of CI (decision 0016 item 14): Silicon runs only for the "
                              "tests changed since `git merge-base REF HEAD`, the doc examples and a "
                              f"fixed 1-in-{PR_SAMPLE} sample, every other run as usual; an empty REF "
                              "(check.sh's default) runs everything")
     args = parser.parse_args(argv)
+    report = None
+    if args.time_limit_report is not None:
+        try:
+            report = time_limit_report_path(args.time_limit_report)  # refused before anything is removed
+            report.unlink(missing_ok=True)  # first of all: a report of an earlier run is never read as this one's
+        except UsageError as err:
+            print(f"run_tests.py: {err}", file=sys.stderr)
+            return 2
+        except OSError as err:
+            print(f"run_tests.py: --time-limit-report {args.time_limit_report}: {err}", file=sys.stderr)
+            return 2
+    if args.vpr_dir is not None:
+        global VPR_DIR
+        try:
+            VPR_DIR = alone_vpr_dir(args.vpr_dir)
+        except UsageError as err:
+            print(f"run_tests.py: {err}", file=sys.stderr)
+            return 2
     try:
         scale = time_scale()  # read once; an invalid value is refused in every mode, also those that run no tool
     except UsageError as err:
@@ -3740,7 +3844,8 @@ def main(argv: list[str] | None = None) -> int:
             run_id = make_run_id(manifest)
             lock_vpr_dir()
             reset_vpr_dir(manifest, run_id)
-            print(f"build/vpr: run {run_id}, {len(manifest)} files expected")
+            shown = "build/vpr" if args.vpr_dir is None else rel(VPR_DIR)
+            print(f"{shown}: run {run_id}, {len(manifest)} files expected")
         except UsageError as err:
             print(f"run_tests.py: {err}", file=sys.stderr)
             return 2
@@ -3796,14 +3901,23 @@ def main(argv: list[str] | None = None) -> int:
         summary += f", {updated} goldens updated, {unchanged} unchanged"
     if args.pr_base:
         summary += f", {left} Silicon runs left to the full check (PR tier)"
+    if scale is not None:  # a green run with longer limits says so where it is quoted: its last line
+        summary += f", time scale {scale}"
     if scale is not None and opts.verify_times:
         print_slowest_runs(opts.verify_times)
     print(f"\n{summary}")
+    lost = [o.name for o in outcomes if o.problems and o.time_limit]
+    if report is not None:
+        write_time_limit_report(report, lost)
     if args.expect_passed is not None and not failed and passed + left != args.expect_passed:
         print(f"run_tests.py: expected exactly {args.expect_passed} passing tests, "
               f"got {passed}" + (f" and {left} left to the full check" if args.pr_base else ""),
               file=sys.stderr)
         return 1
+    # TIME_LIMIT_STATUS only when every failed run is a time limit; with --expect-passed a failed run already
+    # misses the count, so that such a run is an ordinary failure
+    if failed and report is not None and args.expect_passed is None and len(lost) == failed:
+        return TIME_LIMIT_STATUS
     return 1 if failed else 0
 
 

@@ -781,11 +781,35 @@ as described above. Set, the run:
 - multiplies the harness's own limits: `VERIFY_TIMEOUT_S`, a long test's `<seconds> + 120`, `SILICON_TIMEOUT_S`,
   `FRONTEND_TIMEOUT_S`, `NATIVE_TIMEOUT_S` and the 60 seconds of a compiler's `--version` and of `xcrun`;
 - lists its ten slowest `cerastes verify` runs (test, mode and wall seconds) before its summary line, so that the scale
-  can be tuned from a CI log.
+  can be tuned from a CI log;
+- ends its summary line with `, time scale <k>`, 1 included, so that a green run with longer limits says so.
+
+`check.sh` does the same for the whole check: with the variable set (not empty), every final line, green or not, is
+followed by `check.sh: time scale <value> (CERASTES_TIME_SCALE): every time limit of the harness was multiplied by it`.
+It only reports the value; the harness refuses a wrong one.
 
 Any other value, the empty string included, stops every run of `run_tests.py`, also `--check-headers`, with exit status 2
 and a line that names the variable. The variable does not reach the other scripts that run a tool (`viper_mutate.py`,
 `run_contracts.py`, `rejections.py`, `regen_vpr.py`, `mutate.py`): their limits are their own.
+
+**Going on after a time limit** (question 813, decision 0016). A full check under heavy load now and then loses one test
+to the driver's limit although it passes alone, and `check.sh` stops at the red tests stage. `CERASTES_CHECK_KEEP_GOING=1`
+(unset or `0`: the check as always; any other value, the empty string included, stops it) lets it go on in one case only:
+every failed run of the tests stage is the driver's Silicon time limit. `check.sh` then runs the later stages on the same
+output (any failure among them stops it), runs the lost tests alone last (`run_tests.py -j 1`, their Viper in
+`build/check-alone/vpr`, so that `build/vpr` stays what the tests stage left) and ends with exit status 1 and a line that
+starts with `check.sh: NOT green:` and says how many runs reached the limit, how many of them passed alone and how many
+did not, and ends with the exit status of the run alone (or says that nothing was run alone, when the report names no
+test by then). It never ends green, also when every lost run passes alone. The line is evidence that the only thing
+missing is a time limit only when it says `0 did not` and the run alone ended with status 0: the run alone also runs the
+lost tests' other modes and their native compiles, and a failure there shows in that status. CI does not set the
+variable. The harness's side is `run_tests.py --time-limit-report FILE` (a file below `build/`, since the run removes it
+first; anything else is a usage error before anything is removed), which writes one line per run that failed only
+because `cerastes verify` ended with exit status 3 and its `Silicon did not finish within <n> seconds` line (with
+`frontend-warning` lines, after exactly those warnings; never for a `rejected` test), named as the `FAIL` line names it,
+and exits 75 when at least one run failed and every failed run is of that kind; with anything else failed, the harness's
+own limit, a signal or `--expect-passed` among them, the status is what it is without the option. `--vpr-dir DIR` (a
+directory named `vpr` under `build/`, other than `build/vpr` and what is below it) keeps a run's Viper apart.
 
 ## Long-running tests
 
@@ -1306,20 +1330,26 @@ with a `<div style="white-space:pre">`), a `++` pair that eats text, or `**`
 pairs (they render as well-formed HTML). Only the source lint catches those,
 so the two checks are both required.
 
-`check.sh` runs the examples as tests, both checks, and the docs build. Two
-workflows run in CI. `.github/workflows/ci.yml` runs `scripts/check.sh` once for every toolchain profile
+`check.sh` runs the examples as tests, both checks, and the docs build. Three
+workflows run in CI: `ci.yml`, `docs.yml` and `rerun.yml`, which re-runs the failed jobs of a run of `CI`
+when every job that is not green is one that no runner took (decision 0016 item 19).
+`.github/workflows/ci.yml` runs `scripts/check.sh` once for every toolchain profile
 its event selects: the full check every night at 07:00 UTC and on `workflow_dispatch`, the PR tier on pull
 requests and pushes to `main` ([The PR tier](#the-pr-tier---pr-base-cerastes_check_base)), so the examples
 run as tests there too (every one, in both tiers). The toolchains are the toolchain profiles of
 `scripts/ci_toolchains.toml` (decision 0053), read and validated by `scripts/ci_profile.py`: a name, a
 GitHub runner label, a cadence (`every`: pull requests, pushes, the nightly run and dispatches; `nightly`:
-the nightly run and dispatches; `dispatch`: only a dispatch that names it, or `all`), `CERASTES_JOBS`, the
+the nightly run and a dispatch that names no profile; `rotating`: the same two, but only one `rotating`
+profile a day, the one whose index among the `rotating` profiles, in the file's order, is the UTC day of
+the year, 1 to 366, modulo their number (`ci_profile.py matrix --day N` gives the day for a test, and the
+run's log names the choice); `dispatch`: only a dispatch that names it, or `all`; a dispatch runs every
+profile it names, and every profile for `all`), `CERASTES_JOBS`, the
 declared majors (the Command Line Tools, Apple clang, the SDK and GCC on macOS; Ubuntu's release, glibc,
 clang with libc++ and GCC on Linux), the compiler that builds EDG and cerastes (`clang`, or `gcc` on Linux)
 and optional exclusions. A first job, `profiles`, prints the two job matrices (`ci_profile.py matrix`);
 the jobs `check` (macOS, `scripts/ci.sh <profile>`) and `check-linux` (Linux, `scripts/ci-linux.sh <profile>`,
 decision 0031) run one job per profile of their matrix, each then running the same `scripts/check.sh`, with
-`CERASTES_CI_PROFILE` and `CERASTES_JOBS` from the matrix. The two reference profiles are the only `every`
+`CERASTES_CI_PROFILE`, `CERASTES_JOBS` and (macOS and Linux) `CERASTES_TIME_SCALE` from the matrix. The two reference profiles are the only `every`
 ones: `macos-27` (GitHub's `xcode-27` runner, `CERASTES_JOBS=3`, decision 0016) and `ubuntu-26.04` (x86-64,
 `CERASTES_JOBS=4`), and every test must give the same outcome on both platforms. There the native-ok runs
 use `clang-21` (labelled `clang` instead of `Apple clang`, `CLANG_FAMILY` in `run_tests.py`) and Ubuntu's

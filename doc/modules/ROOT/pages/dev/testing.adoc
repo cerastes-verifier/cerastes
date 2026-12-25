@@ -125,8 +125,20 @@ driver's 300 seconds there. A CI job therefore runs with `CERASTES_TIME_SCALE` s
 `time_scale` (`scripts/ci_toolchains.toml`; 4 today): the harness multiplies every time limit of the run by it, so an
 ordinary verify test gets `--timeout=1200`, a long test four times its `// timeout:`, and the harness's own limits grow
 alike. Such a run names the scale in its first line and lists its ten slowest `cerastes verify` runs with their wall
-seconds before the summary line. Unset, which is how you and a session's own check run the tests, nothing changes; a
-value that is not one digit from 1 to 8 is a usage error (exit status 2). Decision 0016 item 18.
+seconds before the summary line, which then ends with `, time scale 4`; `scripts/check.sh` repeats the scale after its
+last line, so that a scaled check cannot be taken for an ordinary one. Unset, which is how you and a session's own check
+run the tests, nothing changes; a value that is not one digit from 1 to 8 is a usage error (exit status 2). Decision 0016
+item 18.
+
+[#keep-going]
+=== A time limit under load: `CERASTES_CHECK_KEEP_GOING`
+
+On a heavily loaded machine a full check can lose a test to the driver's time limit although the test passes alone, and
+`scripts/check.sh` stops at the first red stage. `CERASTES_CHECK_KEEP_GOING=1 scripts/check.sh` goes on in exactly that
+case: when every failed run of the tests stage is such a time limit, the later stages run, then the lost tests run alone,
+and the check ends with `check.sh: NOT green:` and the counts, with exit status 1. It never prints "all green": read it
+as evidence for the later stages and for the lost tests alone, not as a green check. Any other failure stops the check
+at once. Decision 0016 item 20.
 
 == Mutation testing
 
@@ -251,29 +263,42 @@ The setup scripts check each version by its major and write the exact builds to 
 `build/ci-toolchain.txt`. An image update within those majors does not stop a job; a test whose result changes still
 does. Every test must give the same outcome on every profile, unless the profile records an exclusion for it (below).
 
-Which profiles run depends on the trigger. A profile's `cadence` field is `every`, `nightly` or `dispatch`:
+Which profiles run depends on the trigger. A profile's `cadence` field is `every`, `rotating`, `nightly` or `dispatch`:
 
 * Pull requests and pushes to `main` run the `every` profiles: the two references, in the PR tier (decision
   {gh}/internal/decisions/0016-ci.md[0016], item 14). Tests that reach Silicon run only if they changed relative to the
   base, are documentation examples, or fall in a fixed one-in-eight sample; everything else runs. You can rehearse it
   with `CERASTES_CHECK_BASE=main scripts/check.sh`, which ends with `check.sh: green in the PR tier (not the full check)`.
-  On GitHub each reference profile runs the PR tier as five jobs, so that each fits the six-hour job limit (decision
-  {gh}/internal/decisions/0016-ci.md[0016], item 15): `static` (every stage that runs no test) and `tests-1-of-4` to
-  `tests-4-of-4` (a fourth of the tests, of the VIR self-test's cases and the lint of their Viper, sliced by a hash of
-  the path), each with `CERASTES_CHECK_BASE` set, so that together they make exactly the Silicon runs of the unsplit PR
+  On GitHub each reference profile runs the PR tier as several jobs, so that each fits the six-hour job limit (decision
+  {gh}/internal/decisions/0016-ci.md[0016], items 15 and 21): `static` (every stage that runs no test) and `tests-1-of-N` to
+  `tests-N-of-N` (a share of the tests, of the VIR self-test's cases and the lint of their Viper, sliced by a hash of
+  the path; N is 4 on macOS and 6 on Linux, so a push makes 5 macOS jobs, 7 Linux jobs and the Windows job), each with `CERASTES_CHECK_BASE` set, so that together they make exactly the Silicon runs of the unsplit PR
   tier and each test runs in one part. The PR tier runs neither the token table nor the long tier. The numbers of
   slices are `pr_macos` and `pr_linux` in the `[parts]` table of `scripts/ci_toolchains.toml`, and job names carry the
   part (`check (ubuntu-26.04-tests-2-of-4)`). `CERASTES_CHECK_BASE=main CERASTES_CHECK_PART=<part> scripts/check.sh`
   runs one part locally and ends with `check.sh: part <part> green in the PR tier (not the full check)`. The Windows job
   below is an `every` profile too, run as one job.
-* The nightly run (07:00 UTC) runs the full check on the `every` and `nightly` profiles, each macOS and Linux profile
+* The nightly run (07:00 UTC) runs the full check on the `every` profiles, on any `nightly` profile, and on one of the
+  `rotating` profiles, which take turns by the UTC day of the year (the four Linux toolchains beside the reference: each
+  is checked every fourth night; the job log of `profiles` names the night's one; a green nightly speaks for the
+  references and that night's toolchain only, so a rotating toolchain that was red is cleared by its own next turn or by
+  a dispatch that names it). Each macOS and Linux profile is
   split into parts that each fit GitHub's six-hour job limit (decision {gh}/internal/decisions/0016-ci.md[0016],
-  item 15): `static` (the stages that run no test) and `tests-1-of-8` to `tests-8-of-8` (the tests, sliced by a hash of
-  their path). `CERASTES_CHECK_PART=<part> scripts/check.sh` runs one part locally and ends with `check.sh: part <part>
+  items 15 and 21): `static` (the stages that run no test) and `tests-1-of-12` to `tests-12-of-12` (the tests, sliced by a
+  hash of their path): 40 jobs a night. `CERASTES_CHECK_PART=<part> scripts/check.sh` runs one part locally and ends with `check.sh: part <part>
   green (not the full check)`; with the variable unset `check.sh` runs the whole check. The long tier (`tests/long`) is
   a part of its own, `long`, which the nightly does not run.
-* A manual dispatch runs the full check. With an empty `profiles` input it runs the same profiles as the nightly run;
-  `all` runs every profile; a list of names (separated by commas or spaces) runs exactly those.
+* A manual dispatch runs the full check. With an empty `profiles` input it runs the same profiles as the nightly run
+  of that day; `all` runs every profile; a list of names (separated by commas or spaces) runs exactly those, so any
+  `rotating` profile can be checked on demand. "Re-run all jobs" of a nightly run is refused by the job
+  `profiles` (on another day it would take that day's turn): to repeat a failed night, use "Re-run failed jobs" (before
+  any re-run of all jobs) or a dispatch that names the profiles that failed.
+
+A second workflow, `rerun.yml`, runs after every run of `CI`. GitHub sometimes gives a job no runner at all (the job ends
+`cancelled` with no step); when every job of a push's, a nightly's or a dispatch's run that is not green is such a job,
+it re-runs the failed jobs, up to a third attempt. A run with a real failure is left as it is, and so is a pull
+request's run (`gh run rerun <id> --failed` re-runs one by hand). A green run whose attempt number is above 1 was
+re-run: its earlier attempts show why. Decision {gh}/internal/decisions/0016-ci.md[0016], item 19.
 
 The Windows job (decision {gh}/internal/decisions/0072-windows-wsl2.md[0072]) runs cerastes in Ubuntu 26.04 under
 WSL 2 on GitHub's `windows-2025` runner. It replaced an MSYS2 MINGW64 job (decision
@@ -341,7 +366,7 @@ cerastes with `pass:[g++]-<gcc_major>`. EDG still emulates clang, so the scrape 
 
 A new profile starts as `dispatch`. Run a full check on it, either as a dispatch naming it or, for Linux, in an
 `ubuntu` container on an x86-64 machine (`scripts/ci-linux.sh <profile>`, then `scripts/check.sh`). Move it to
-`nightly` once that check is green.
+`rotating` once that check is green.
 
 To run the same setup locally, use `scripts/bootstrap.sh`. It takes the profile's compilers from
 `CERASTES_CLANG_MAJOR`, `CERASTES_GCC_MAJOR` and `CERASTES_BUILD_COMPILER` and records them in `build/toolchain.env`.
