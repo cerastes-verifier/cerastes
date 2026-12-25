@@ -1,6 +1,8 @@
 # Re-read R3 (Opus), S14 session 1: the repair of R2's items in the Viper lint (a75486f791 -> ed40c07466), 2026-12-25 01:11 to 01:26 EST
 
-**Verdict: nothing blocking; two should-fix, both small (one missing test, one text that calls an unsound gap harmless), and notes. No new admission that lets a wrong program verify; one older gap is narrower than its record says.**
+**Verdict: nothing blocking; two should-fix, both small (one missing test, one text that calls an unsound gap harmless), and notes. No new admission that lets a wrong program verify; the break-label rule covers less than its record says.**
+
+This text replaces the draft of 01:24 that was copied to `internal/pending/s14/s1/audit-r3-report.md`: counts corrected (question 1: 313 mutants; question 2: 55), the unfinished line of "Not reached" filled in, the probes' sources added. Both should-fix items are in 0c54636f69 and 5f0505c65b (read, not rerun).
 
 [R] = run or read by me this session; [I] = inferred. `A` = `$W/build/s14/s1/audit-r3`. "Commit 1" = b608b658b5, "c4" = a75486f791, "new" = ed40c07466; `$W/scripts/lint_viper.py` is byte-equal to new. No inhale, assume, axiom or trusted row in the diff [R].
 
@@ -27,11 +29,11 @@ None.
 - c. The global arm admits only texts of failing programs, as the builder says: `cerastes_reads(g_go)` beside the list's instance is refused by the encoder (M8) [R].
 
 ## The questions
-1. **`_kept_test`.** Admitted now and refused by Commit 1: only a stepless FIRST `goto` in `if (!t__N)`, `if (!loc(member(..), i).v_bool)` or the global form, with the cursor unassigned before it [R, about 260 structural mutants of 5 fixtures; the sweep over `a4_break` was not read to its end].
+1. **`_kept_test`.** Admitted now and refused by Commit 1: only a stepless FIRST `goto` in `if (!t__N)`, `if (!loc(member(..), i).v_bool)` or the global form, with the cursor unassigned before it [R, 313 structural mutants of 5 fixtures: one such text, break 1 of `for_break.vpr` stepless; Commit 1 refuses `cond_flag` as emitted, so its 59 say nothing here].
    There `v == w_p`, the step does nothing, and the give-back repeats the fold on demand. [R] `for_break.vpr` with break 1 stepless gives the same single Silicon error as the original.
    - It refuses more than Commit 1: `if (!(..))` behind an assignment of the cursor (0 -> 1 problem) [R].
    - The assignment is seen inside an `if`; written with other spacing, as a call's target or in a list it is refused by item 1's rule; a second stepless jump, one inside another `if`, and a moved or dropped `w_p := v` are refused [R].
-2. **`_kept_head_unfolds`.** Admitted now, refused by c4: the block dropped or moved behind the test, for the cursor (`cond_flag`), for the chain's link alone (dropped only) or for both (`cond_chain`). The root's block alone dropped or moved stays refused by record 0073 item 18's rule; every order "read before an `unfold` that stands there" stays refused [R, 60 mutants].
+2. **`_kept_head_unfolds`.** Admitted now, refused by c4: the block dropped or moved behind the test, for the cursor (`cond_flag`), for the chain's link alone (dropped only) or for both (`cond_chain`). The root's block alone dropped or moved stays refused by record 0073 item 18's rule; every order "read before an `unfold` that stands there" stays refused [R, 55 mutants].
    **It fails closed** [R, Silicon]: 4 such texts of programs that verify, each one error, `perm(..) > none might not hold`.
 3. **The break-label rule.** Texts that pass without the test: should-fix 2, note b.
    - Another loop's jump: in `walk_in_walk` either test dropped is refused; an inner jump to the outer label is refused by item 5. In ordinary loops it takes two faults (the loop whose jump went astray loses its own label's) [I].
@@ -41,5 +43,11 @@ None.
 4. **The tests that assert less.** No other rule relied on them [R, by reading]: `_kept_head_unfolds` returns nothing, and the chain's own rule has its own refusals. A dropped head `unfold` is now seen only by Silicon; an encoder that lost it would turn the must-verify tests of `while (c->flag)` and `c->next->value` red [I]. `viper_mutate.py` has no class for it.
 
 ## Not reached
-KEPT_CLASS_LINE
-`run_selftests.py`, `run_tests.py`, the lint over a regenerated suite (the builder's 21593 files are his claim). 14 Silicon runs through `memrun`, one at a time. To rerun: the `old`, `mid`, `new` trees are `git archive` of the three commits with `internal` and `build` linked; they were deleted.
+`test_lint_mutate.py KeptClassTests` with the condition of should-fix 1 removed: cut when `build/s14/s1` was deleted at 01:26; only its class `kept-jump-step-dropped` was run (4 of 4 refused without the condition).
+`run_selftests.py`, `run_tests.py`, the lint over a regenerated suite (the builder's 21593 files are his claim). 14 Silicon runs through `memrun`, one at a time. To rerun: the `old`, `mid`, `new` trees are `git archive` of the three commits with `internal` and `build` linked; all probes, mutants and logs under `A` went with that deletion.
+
+## The probes of should-fix 2 (C, contract `CERASTES_ENSURES(true)`)
+- h1: `bool more(int k)` declared only; `int i = 0;` invariant `i >= 0 && i <= 10`, decreases `10 - i`; `while (more(i)) { if (i >= 10) { break; } ++i; } return 100 / (i - 3);`. Mutant: the block `if (!t__0) { goto l_brk__1 }` dropped.
+- h2: `requires k >= 0 && k <= 10`, same loop clauses; `do { if (i >= 10) { return 0; } ++i; } while (i != k); return 100 / (i - k);`. Mutant: the test's block moved behind the loop's `}`, before the label.
+- h3: as h2 with `while (i != k) { if (i >= 10) { return 0; } ++i; }`. Mutant: the `while`'s condition replaced by `true`.
+Only h1 was run in Silicon as emitted (it reports the division); h2 and h3 divide by zero by reading: both leave by the test with `i == k`.
