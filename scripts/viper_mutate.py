@@ -25,9 +25,9 @@ The mutants model an encoder that drops or weakens one row (`CLASSES`):
   measure-dropped    the `decreases` clause of a method (record 0073 item 10: the method's instance measure, `decreases PL(p)`), the whole line, for a
                      method that holds a `termination` row at a C line the test expects an error at (the caller of the non-descending call); with
                      `--rows all`, every method that holds a `termination` row.  A `decreases` clause carries no check line of its own (the error
-                     is reported at the call), so no other class reaches it.  KILLED means the expected `termination` error is lost (the mutant verifies
-                     or no longer reports it): an extra error, or a lost error of another category, is a survivor (`judge_measure`).  A test that expects a
-                     `termination` error at a call and gets no mutant is named on stderr
+                     is reported at the call), so no other class reaches it.  KILLED means an expected `termination` error is lost (the mutant verifies
+                     or reports fewer of them at a line): an extra error, or a lost error of another category, is a survivor (`judge_measure`).  A test
+                     that expects a `termination` error at a call and gets no mutant is named on stderr
 
 The five classes of a kept walk (record 0077 item 13: where a give-back stands is not derivable from the text, so this check is its check).  They
 are read from the walk's own lines by positive identification (`walk_shapes`), not from the map's check rows, so they run for every case whose
@@ -51,13 +51,15 @@ A walk (numbered N) for which no give-back or no step is identified is named on 
 By default (`--rows expected`) the rows mutated are the CHECK rows (an `assert`, `requires`, `ensures` or `invariant` line with a map entry whose category is not `internal`) that map to a C line the test
 expects an error at: the rows the twin is about.  `--rows all` mutates every check row (a row no must-fail test is about can only be a survivor).
 
-The verdict of one mutant, against the unmutated Viper's own mapped errors (the base, which must equal the test's expected errors, or the
-test is skipped):
+The verdict of one mutant is against the base: one run of the unmutated Viper per case and mode.  Errors are compared by COUNT, per
+(category, file, C line), the count being that of the reports the driver would print there (`map_errors`): the harness matches one `expect:`
+line with one report, so two `expect:` lines at one line need two.  The base's counts must equal those of the test's `expect:` lines (and the
+unmutated Viper of a `verified` case must verify), or the case is not mutated and is reported as an invalid base with both lists.
 
-  survivor   Silicon reports exactly the errors of the base: the test's `expect:` lines still pass, no twin notices the dropped or weakened
-             row.  This is "a row no twin exercises" (record 0067 item 2, its gloss; the check's purpose).
-  killed     an expected error is lost, or the mutant verifies, or it reports an error the base did not: the test would fail.  (A killed mutant
-             says: some twin exercises this row.)  `kind` says which: `lost`, `verified`, `new`.
+  survivor   as many reports as the base at every (category, file, C line): the test's `expect:` lines still pass, no twin notices the
+             dropped or weakened row.  This is "a row no twin exercises" (record 0067 item 2, its gloss; the check's purpose).
+  killed     fewer reports than the base somewhere, or the mutant verifies, or more somewhere (a new place included): the test would
+             fail.  (A killed mutant says: some twin exercises this row.)  `kind` says which: `lost`, `verified`, `new`.
   invalid    Silicon did not give a clean verdict on the mutant (a parse or type error of the mutation, no verdict, a timeout): not counted.
 
 NOTE for the reader of record 0067 item 2, whose sentence reads "a mutant that still reports the test's expected error is caught; a mutant that
@@ -79,6 +81,7 @@ the user+system time of the java process tree that the harness waited for (`os.w
 from __future__ import annotations
 
 import argparse
+import collections
 import concurrent.futures
 import dataclasses
 import json
@@ -131,6 +134,7 @@ class MapRow:
     line: int
     reason: str  # the expected reason of a marked row (`assert.failed[insufficient.permission]`), else ""
     message: str = ""
+    note: str = ""  # the eighth field, `<file>:<line>:<text>`, else ""
 
 
 # the brackets a map row may carry, one id and one reason each (`src/driver/report.cpp`'s `marked_id_ok`; decision 0059 item 7, record 0077 item 12:
@@ -161,7 +165,7 @@ def parse_map(text: str) -> list[MapRow]:
             if row is None:
                 raise ValueError(f"the position map line {n} is a `{category}` entry without its message grammar")
             category = f"{category}:{row}"
-        rows.append(MapRow(int(f[0]), viper_id, category, f[3], int(f[4]), reason, f[6]))
+        rows.append(MapRow(int(f[0]), viper_id, category, f[3], int(f[4]), reason, f[6], f[7] if len(f) == 8 else ""))
     return rows
 
 
@@ -176,13 +180,15 @@ def viper_id_of(message: str) -> str:
 
 
 Mapped = tuple[str, str, int]  # (category, file, C line); the file of the test's own errors is its path
+Counts = collections.Counter  # of `Mapped`: the number of reports at each
 
 
-def map_errors(errors: list[rt.ReportedError], rows: list[MapRow]) -> tuple[set[Mapped], list[str]]:
-    """The C-line errors of Silicon's errors and the problems (an error the map does not explain: the driver's refusal).  As the driver reads them: rows of one
-    line and id that say the same thing are one; two marked rows of one line and id whose reasons differ are told apart by Silicon's reason (record 0077
-    item 12: the two rows of a K2 walk's `fold`); any other pair is refused."""
-    out: set[Mapped] = set()
+def map_errors(errors: list[rt.ReportedError], rows: list[MapRow]) -> tuple[Counts, list[str]]:
+    """How many reports the driver prints at each C line for Silicon's errors, and the problems (an error the map does not explain: the driver's refusal).  As the
+    driver reads them: rows of one line and id that say the same thing are one; two marked rows of one line and id whose reasons differ are told apart by
+    Silicon's reason (record 0077 item 12: the two rows of a K2 walk's `fold`); any other pair is refused.  Errors whose rows agree in category, file, C line,
+    message and note are one report, whatever their Viper lines: the driver prints a report once (`std::unique` over `render_error`)."""
+    reports: set[tuple[Mapped, str, str]] = set()
     problems: list[str] = []
     for e in errors:
         vid = viper_id_of(e.message)
@@ -202,8 +208,8 @@ def map_errors(errors: list[rt.ReportedError], rows: list[MapRow]) -> tuple[set[
         elif len(hits) != 1:
             problems.append(f"the position map has several different entries for {vid} at Viper line {e.line}")
             continue
-        out.add((hits[0].category, hits[0].file, hits[0].line))
-    return out, problems
+        reports.add(((hits[0].category, hits[0].file, hits[0].line), hits[0].message, hits[0].note))
+    return Counts(where for where, _message, _note in reports), problems
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -418,7 +424,7 @@ def method_spans(lines: list[str]) -> list[tuple[int, int]]:
     return spans
 
 
-def measure_rows(lines: list[str], rows: list[MapRow], expected: set[Mapped] | None, test_file: str) -> list[int]:
+def measure_rows(lines: list[str], rows: list[MapRow], expected: Counts | None, test_file: str) -> list[int]:
     """The 1-based Viper lines of the method `decreases` clauses to drop (class measure-dropped, record 0073 item 10): the `decreases <measure>`
     lines of the HEAD of every method (before its body's `{`) that holds a map row of category `termination` AT A CALL (a Viper line that calls a
     generated method: a loop's termination row, on its `while` or `decreases` line, and a method's own measure row never select a method) and, when
@@ -445,7 +451,7 @@ def measure_rows(lines: list[str], rows: list[MapRow], expected: set[Mapped] | N
     return chosen
 
 
-def unselected_terminations(lines: list[str], rows: list[MapRow], expected: set[Mapped], test_file: str, measures: list[int] | None) -> list[str]:
+def unselected_terminations(lines: list[str], rows: list[MapRow], expected: Counts, test_file: str, measures: list[int] | None) -> list[str]:
     """The expected `termination` errors AT A CALL of a test that no `measure-dropped` mutant covers (no method head with a `decreases` holds the call):
     a silent gap otherwise.  Empty when the class selected a clause; a termination error expected at a loop is not a call and is not listed."""
     if measures:
@@ -784,8 +790,14 @@ class Result:
         return "invalid" if self.kind == "invalid" else ("survivor" if self.kind in SURVIVOR_KINDS else "killed")
 
 
-def judge(base: set[Mapped], run: Run, rows: list[MapRow]) -> tuple[str, str]:
-    """(kind, detail) of a mutant's run against the base's mapped errors."""
+def changed(keys: Counts, base: Counts, mapped: Counts) -> str:
+    """`category@Ln` for each of `keys`, with the base's count and the mutant's where one of them is above one."""
+    return ", ".join(f"{k[0]}@L{k[2]}" + (f" ({base[k]} -> {mapped[k]})" if max(base[k], mapped[k]) > 1 else "") for k in sorted(keys))
+
+
+def judge(base: Counts, run: Run, rows: list[MapRow]) -> tuple[str, str]:
+    """(kind, detail) of a mutant's run against the base's counts of mapped errors."""
+    base = Counts(base)  # a set of places: one report at each
     if run.problem and not run.errors:
         return "invalid", run.problem
     if run.verified:
@@ -799,31 +811,33 @@ def judge(base: set[Mapped], run: Run, rows: list[MapRow]) -> tuple[str, str]:
     lost = base - mapped
     extra = mapped - base
     if problems:
-        extra |= {("unmapped", "?", 0)}
+        extra[("unmapped", "?", 0)] += 1
     if not lost and not extra:
         return "same", ""
     if lost:
-        return "lost", "lost " + ", ".join(f"{c}@L{n}" for c, _f, n in sorted(lost))
-    return "new", "new " + ", ".join(f"{c}@L{n}" for c, _f, n in sorted(extra))
+        return "lost", "lost " + changed(lost, base, mapped)
+    return "new", "new " + changed(extra, base, mapped)
 
 
-def judge_measure(base: set[Mapped], run: Run, rows: list[MapRow]) -> tuple[str, str]:
-    """(kind, detail) of a `measure-dropped` mutant: it is KILLED only when the expected `termination` error is LOST (the mutant verifies, or
-    Silicon no longer reports a `termination` error the base reported); an extra error, or the loss of an error of another category, with every
+def judge_measure(base: Counts, run: Run, rows: list[MapRow]) -> tuple[str, str]:
+    """(kind, detail) of a `measure-dropped` mutant: it is KILLED only when an expected `termination` error is LOST (the mutant verifies, or
+    Silicon reports fewer `termination` errors at a line than the base did); an extra error, or the loss of an error of another category, with every
     expected termination error kept, is a survivor (kind `same`: the twin does not exercise the clause)."""
+    base = Counts(base)
     kind, detail = judge(base, run, rows)
     if kind in ("invalid", "verified"):
         return kind, detail
     mapped, _problems = map_errors(run.errors, rows)
-    lost = {e for e in base - mapped if e[0] == "termination"}
+    lost = Counts({k: n for k, n in (base - mapped).items() if k[0] == "termination"})
     if lost:
-        return "lost", "lost " + ", ".join(f"{c}@L{n}" for c, _f, n in sorted(lost))
+        return "lost", "lost " + changed(lost, base, mapped)
     return "same", "every expected termination error is kept" + (f" ({detail})" if detail else "")
 
 
-def expected_mapped(exp: rt.Expectation, test_path: str) -> set[Mapped]:
-    return {(f"{e.category}:{e.reason}" if e.category == rt.FUNCTION_TYPE else e.category, e.file or test_path, e.line)
-            for e in exp.errors}
+def expected_mapped(exp: rt.Expectation, test_path: str) -> Counts:
+    """The reports the test's `expect:` lines ask for: one for each line, two lines of one category at one line are two."""
+    return Counts((f"{e.category}:{e.reason}" if e.category == rt.FUNCTION_TYPE else e.category, e.file or test_path, e.line)
+                  for e in exp.errors)
 
 
 @dataclasses.dataclass
@@ -833,7 +847,7 @@ class Case:
     lines: list[str]
     map_text: str
     rows: list[MapRow]
-    expected: set[Mapped]
+    expected: Counts
 
 
 def load_case(test: Path, vpr_dir: Path, classes: frozenset[str] = frozenset(CLASSES)) -> Case | str:
@@ -853,7 +867,7 @@ def load_case(test: Path, vpr_dir: Path, classes: frozenset[str] = frozenset(CLA
             map_text = Path(str(base) + ".map").read_text()
             if positive and not walk_shapes(text.split("\n")).walks:
                 return "expect: verified, and its Viper holds no kept walk"
-            return Case(rel, mode, text.split("\n"), map_text, parse_map(map_text), set() if positive else expected_mapped(exp, rel))
+            return Case(rel, mode, text.split("\n"), map_text, parse_map(map_text), Counts() if positive else expected_mapped(exp, rel))
     return "no kept Viper for any mode"
 
 
@@ -876,16 +890,18 @@ def say_unwalked(case: Case, classes: frozenset[str]) -> None:
 
 def mutate_case(case: Case, env: dict[str, str], work: Path, classes: frozenset[str], rows_mode: str, per_class: int, seed: int,
                 jobs: int, limit: int = 0, jvm_opts: list[str] | None = None) -> tuple[list[Result], Result | None]:
-    """Run the base and the mutants of one case.  The second result is a `base-differs` marker (the base Silicon does not reproduce the
-    expected errors: no mutant is run)."""
+    """Run the base and the mutants of one case.  The second result is a `base-differs` marker (the unmutated Viper does not give as many
+    reports at each place as the test expects, or that of a `verified` case does not verify: no mutant is run)."""
     work.mkdir(parents=True, exist_ok=True)
     base_path = work / "base.vpr"
     base_path.write_text("\n".join(case.lines))
     base_run = run_silicon(base_path, env, jvm_opts=jvm_opts)
     base_mapped, base_problems = map_errors(base_run.errors, case.rows)
-    if base_run.problem or base_problems or base_mapped != case.expected:
+    expected = Counts(case.expected)
+    if base_run.problem or base_problems or base_mapped != expected or not (expected or base_run.verified):
         why = base_run.problem or ("; ".join(base_problems) if base_problems else
-                                   f"base {sorted(base_mapped)} != expected {sorted(case.expected)}")
+                                   f"base {sorted(base_mapped.elements())} != expected {sorted(expected.elements())}"
+                                   if base_mapped != expected else "expect: verified, and the unmutated Viper does not verify")
         return [], Result(case.test, case.mode, "base", 0, "the unmutated Viper", "invalid", base_run.cpu, base_run.wall, why)
     targets, measures = row_targets(case, classes, rows_mode)
     say_unwalked(case, classes)
