@@ -382,7 +382,7 @@ passed (xref:verifying.adoc#strict-init[The strict initialization mode]).
 [#structures]
 == Structures
 
-A structure whose members are integers, `bool`, enumerations, pointers and other
+A structure whose members are integers, `bool`, enumerations, pointers, function pointers (<<function-pointers>>) and other
 such structures can be a local, the object a pointer points to, and the subject
 of a contract. Each member is an object of its own: `pt.x` and `pt.y` are
 different objects, and `&pt.x` points to `pt.x` only. A structure local is
@@ -645,7 +645,7 @@ member (`+cerastes_owns_range(p->data, n)+`) or pass it to a quantifier or a
 
 Not supported yet, each rejected with a diagnostic: unions, bit-fields,
 `const`, `volatile` and `_Atomic` members, anonymous members, members
-that are `void *` or pointers to functions, `packed` structures, structures
+that are `void *`, `packed` structures, structures
 from system headers (such as `FILE`), structures defined inside a function, and
 in pass:[C++] every class feature beyond a C structure (member functions,
 constructors, base classes, access control, `static` members, default member
@@ -1694,8 +1694,8 @@ A contract cannot yet name
 part of a global array or one of its elements (`cerastes_owns_range(table, n)`,
 `&table[2]`), take its address plus an offset (`table + i`), or pass it to a
 quantifier or a `pure` function (a loop invariant and a `check` can). A `const`
-global array and a global initialized with `&table[2]`
-are not supported yet; a global array declared without a bound or a braced
+global array is read-only (<<const-arrays>>); a global initialized with `&table[2]`
+is not supported yet; a global array declared without a bound or a braced
 initializer (`int table[];`) is rejected, as the compilers warn about it.
 
 A global or `static` local array may hold structures (`+static struct point grid[3] = {{1, 2}, {3}};+`). Each element takes a list of its own, and what the lists
@@ -1779,7 +1779,8 @@ compilers. The local is then rejected at its declaration
 (`cerastes-unsupported_declaration`). Two outputs are accepted, each on what the result itself points to (`cerastes_owns(*r)`, not `cerastes_owns(r->in)`): a pointer to the local's own type where the local is a single scalar or a structure
 with exactly one scalar member; and, for a structure whose members, those of nested structures included, all have one type and are no arrays, a pointer to that type
 (`+int *+` for a `static struct { int a; int b; }`, but not for a `static struct { char c; int k; }`). A `+struct point *+` beside a
-`static struct point { int x; int y; }` is rejected: the other function could return the address of `y`. Otherwise declare the variable at file scope.
+`static struct point { int x; int y; }` is rejected: the other function could return the address of `y`. cerastes judges this by types: where some function of the file returns an `+int *+` under a permission, it may hand out any
+`static int` that it can reach, so a counter whose address nobody takes is rejected too. Otherwise declare the variable at file scope.
 
 The address may also leave the file without a permission: `return &s;` under `r != NULL` alone, a store in a global or through a pointer, an argument of a function defined elsewhere. That function may still
 return it one day under a permission of its own. So a `static` local whose address leaves in such a way is rejected as well, with no exception for its type, where the file calls a function defined elsewhere, or through a function type, that
@@ -1948,6 +1949,8 @@ include::example$memory/function_pointer_table.c[tag=result]
   value; a callback in ghost code or in a measure.
 * A file in which many `static` locals (more than three or four) live beside callbacks or functions defined in other files may take minutes, or run out of
   memory: a call that may come back speaks of each of them (<<static-locals-callbacks,Calls that may come back>>). Move them to file scope.
+* A call through a pointer that is lent a local array, in a function that has or reaches a `static` local of another type, can end in a tool failure ("cerastes bug", exit
+  status 3) although the program is correct. Move the `static` variable to file scope.
 
 [[string-literals]]
 == String literals
@@ -2987,7 +2990,7 @@ with a value in each of its cells, or a null payload, and two payloads of one no
 point to the same object. Freeing the node without its payload is a
 xref:error-messages.adoc#_leak[`leak`], as dropping a list is. A node with a payload is
 handed over closed, as a list: `cerastes_owns_block` of the node itself is not supported
-yet (M4.8, below). A loop invariant may name the payload of a node the function holds open,
+yet (below). A loop invariant may name the payload of a node the function holds open,
 `+cerastes_owns_block(c->rec)+` or `+cerastes_live(c->rec)+`, as it names any other block.
 
 An entry handed over with a record whose `score` was never written:
@@ -3032,12 +3035,12 @@ stores the tree it gets back; `set_dispose` hands it to `tree_dispose` and frees
   `cerastes_owns_block` that covers it, and a clause written over that other member
   beside such a block, and so a node with a payload under `cerastes_owns_block` of the
   node itself (write the nodes it starts, `n == NULL || cerastes_owns_block(n)`,
-  instead): planned, M4.8;
+  instead);
 * a payload that is not one integer or one such structure: a counted block of characters
-  (a string: M8), a structure with an owning or marked member, an array member or a
+  (a string), a structure with an owning or marked member, an array member or a
   structure member held by value (a record with `char name[16]`), a pointer to a pointer,
-  and a marked payload (M8); and `cerastes_owns` or `cerastes_reads` of a node's payload
-  member (`+cerastes_owns(e->rec)+`: M8; written over the object it points to,
+  and a marked payload; and `cerastes_owns` or `cerastes_reads` of a node's payload
+  member (`+cerastes_owns(e->rec)+`; written over the object it points to,
   `+cerastes_owns(*e->val)+`, it is not rejected but reported as `permission` at the
   contract);
 * (each item of this one names a tree and other nodes too, where it names a list) a local, global,
@@ -3105,22 +3108,22 @@ stores the tree it gets back; `set_dispose` hands it to `tree_dispose` and frees
   `n == NULL || cerastes_owns_block(n)` holds (`+n->value+`), or a node below the first
   one of `cerastes_owns_block(n)` (`+n->next->value+`): `permission` at the read, and, for
   a read in an `ensures`, a `postcondition` at the `return`;
-* a loop that walks a list and keeps it (`leak` at the end of an iteration: it needs a
-  magic wand, planned with S14);
+* a loop that walks a list and keeps it (`leak` at the end of an iteration; a later
+  version adds what it needs);
 * a loop whose body writes into the node it keeps for the next iteration
   (`termination`: the verifier's termination check does not keep the list's length
-  across that write; a body that only reads it verifies; a listed limit, M8);
+  across that write; a body that only reads it verifies);
 * an ordinary loop, one whose invariant holds no list, that reads the first node of a
   structure (`+s->head+`) that the function holds otherwise than by a
   `cerastes_owns_block` of its `requires` (a structure it allocated itself), or of a
-  structure with two or more lists or trees: `lifetime` (M8); reading it from a structure
+  structure with two or more lists or trees: `lifetime`; reading it from a structure
   of the `requires` with one list or tree verifies, in a loop nested in other ordinary
   loops too, and in a tree node's own link (`+t->left+`) the loop is refused, as a loop
   over the tree;
 * a recursive call on a subtree that the function wrote and folded back, or that a call
   borrowed and handed back before it (`+tree_peek(t->left); tree_walk(t->left);+`):
   `termination` at the call (the verifier keeps the fact that a subtree is smaller only
-  until the subtree changes hands; a listed limit, M8); and a call back into the
+  until the subtree changes hands); and a call back into the
   recursion from a loop over the nodes of a function's list (`items_dispose` walking its
   items in a loop and calling `folder_dispose(i->sub)` for each): `termination` at the
   call (the fact reaches only the first node; write the walk as recursion, one function
@@ -3425,7 +3428,7 @@ A callback may also be compared with a function's name: `w->on_click == positive
 `w->on_click != positive_part` says which one it is not, and leaves `NULL` possible. The function has to satisfy the callback's type, as everywhere its name
 is used as a pointer; where it does not, the error stands at the comparison in the predicate
 (xref:error-messages.adoc#_function_type[`function-type`]). A call through the callback still knows only what the type's contract says, not
-what this one function promises beyond it. In C a predicate or a getter that names a `static` function has to be `static` too, or the compilers warn (and `[[maybe_unused]]`, where only annotations use it).
+what this one function promises beyond it. In C a predicate or a getter that names a `static` function has to be `static` too, or the compilers warn (and, in front of the macro, marked `+[[maybe_unused]]+`, where only annotations use it).
 A predicate that nothing in the file uses is not read, so its function is proved only in a file that uses the predicate.
 
 While the instance is folded, a getter names the callback:
@@ -3463,9 +3466,11 @@ predicate_callback_getter_error.c:91: error: postcondition: the postcondition of
 predicate_callback_getter_error.c:84: note: this is the postcondition
 ----
 
-A getter of type `int` may also compare the callback itself and return the answer (`cerastes_unfolding(armed(w), w->on_click == positive_part ? 1 : 0)`). As with every getter, a caller
+A getter of type `int` (in C not `bool`) may also compare the callback itself and return the answer (`cerastes_unfolding(armed(w), w->on_click == positive_part ? 1 : 0)`). As with every getter, a caller
 knows its value from a contract, or by unfolding and folding the instance, not from the predicate's body. The `ensures` of
-`armed_handler` says that the callback is not null; without it a caller that holds the folded instance does not know that. The value is
+`armed_handler` says that the callback is not null; without it a caller that holds the folded instance does not know that. Such an
+`ensures` may say `r != NULL` or `r == NULL` and nothing else. A getter must not read memory in a branch that the predicate rules out (`w->on_click == NULL ? 0 : w->count` where the
+predicate says `w->on_click == NULL`): `cerastes verify` then ends with exit status 3, a tool failure and never a verification. Leave the branch out. The value is
 for annotations only: to call the callback, unfold the instance and read the member. Not supported yet: such a value as a condition of its own (write `!= NULL`), in a
 measure, in ghost code, in another predicate, or in the contract of a pure function or a lemma; and the direct form `cerastes_unfolding(armed(w), w->on_click)` in a contract.
 
@@ -3479,7 +3484,7 @@ on return, so a function that stores another pointer in `*n` owes the list at th
 include::example$memory/predicate_place.c[tag=filter]
 ----
 
-A getter applies to `*n` in the same way, and may be the measure. A call passes the pointer on, or the address of a link, `&v->next` or `&s->head`:
+A getter applies to `*n` in the same way, and may be the function's measure. A call passes the pointer on, or the address of a link, `&v->next` or `&s->head`:
 
 [source,c]
 ----
@@ -3509,6 +3514,8 @@ include::example$memory/predicate_address.c[tag=source]
 Its address may be taken for nothing else. Give the local a value before
 the first such call, `NULL` where the function only stores into it (`struct node *head = NULL; make(&head);`). A getter may be applied to it in a `CERASTES_CHECK` (`nodes_count(head) == 1`), and there too it is the list of that moment; the
 local is read before the whole check, so a guard in it (`k == 0 || nodes_count(head) == 1`) does not help where the local has no list yet.
+Each call that takes `&head` makes the next one slower to verify: in one function up to six take seconds, eight about a minute, and ten do not finish within the default
+time limit (exit status 3, no verdict). Write a loop, or split the function.
 
 A loop builds a list with `push(&head, i)` when its invariant holds the list. `nodes(head)` is the list that `head` points to each time the invariant is read, so it
 holds before the first iteration for the empty list, and at the end of each for the longer one:
@@ -3540,7 +3547,7 @@ such locals in one loop, a getter over such a local as the loop's `decreases` (c
 One of the two clauses may hold `cerastes_owns(*n)` alone, as in a function that makes a list (`CERASTES_REQUIRES(cerastes_owns(*n))`,
 `CERASTES_ENSURES(cerastes_owns(*n) && nodes(*n))`) or gives one up. Inside the function, read `*n` into a local before `CERASTES_UNFOLD` or
 `CERASTES_FOLD`. A contract may hold two lists, each by value or by reference (`cerastes_owns(*a) && nodes(*a) && cerastes_owns(*b) && nodes(*b)`); both may be
-empty. Not supported yet: a third list in such a contract; a list over any other loaded place (`nodes(s->head)` in a contract: write a predicate
+empty. A function that gives up two lists by reference keeps both instances and says that they are empty (`*a == NULL && *b == NULL`). Not supported yet: a third list in such a contract; a list over any other loaded place (`nodes(s->head)` in a contract: write a predicate
 over `s`); `cerastes_reads(*n)` in place of `cerastes_owns(*n)`; and the address of a parameter (`&p`: copy it into a local first).
 
 A loop in such a function that uses `n` holds the link and the list in its invariant, in the order of a contract, and may compare the list with the one that the function was given:
@@ -3685,7 +3692,7 @@ These are rejected with a diagnostic, never approximated
 * `void *` other than an allocation's result converted at once to `T *`, the
   argument of `free` (<<heap>>) and a pointer to plain `char` passed to `memcpy`,
   `memcmp` or `memset` (xref:verifying.adoc#string-h[`<string.h>`]), and pointers to
-  unions, to functions and to structures that are not supported;
+  unions and to structures that are not supported (function pointers: <<function-pointers>>);
 * strings inside a structure or behind a pointer in memory, and the other limits of
   xref:annotations.adoc#strings[Strings], <<string-literals>> and <<program-arguments>>;
 * `restrict`: on a parameter it is rejected because cerastes does not model the

@@ -1434,6 +1434,9 @@ fold_error.c:37: error: fold: folds `nodes(n)` while `nodes_count(n->next) < 214
 fold_error.c:24: note: this is a value clause of `nodes`
 ----
 
+A clause over a callback (xref:memory.adoc#predicates[Predicates]) is checked in the same way: "folds `armed(w)` while `w->on_click != NULL` may not hold", or "... while
+`w->on_click == positive_part` may not hold". Set the callback before the `fold`, or test it.
+
 *How to fix it.* Give the function the fact the clause needs. Here `push` puts a node in front of
 `rest`, so the new list is one longer, and only a caller can promise that `rest` is short enough: its
 `requires` says so with `nodes_count(rest) < INT_MAX`:
@@ -1449,7 +1452,7 @@ A function becomes a function pointer of a type it does not satisfy. A call thro
 does not say which function it calls, so cerastes checks the call against the pointer's *type*. What the
 type grants, every function it may point to can rely on, and nothing more. A plain function type such as
 `int (int)` says nothing about the values of its arguments and hands over no memory. The place where a
-function becomes a pointer (an argument, an initializer, an assignment) is therefore where cerastes
+function becomes a pointer (an argument, an initializer, an assignment, a `return`, a comparison with its name, in a contract or a predicate too) is therefore where cerastes
 proves that the function meets the type, once for each function and type. A function that asks for more is
 reported there. The brackets hold the category of the check that failed, followed by its own text, and the
 note points at the clause:

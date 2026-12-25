@@ -101,6 +101,8 @@ covers, in C23 and in pass:[C++]20:
   with leaks reported, and predicates that hand the ownership of one allocation
   from function to function as a unit
   (xref:memory.adoc[Memory and ownership]).
+* *Function pointers:* a contract on a function type, callbacks in structures and tables
+  (xref:memory.adoc#function-pointers[Function pointers]).
 
 Every message the tool prints is on xref:error-messages.adoc[Error messages].
 

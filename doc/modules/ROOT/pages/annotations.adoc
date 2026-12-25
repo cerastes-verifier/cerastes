@@ -134,9 +134,9 @@ of a function type may carry them (<<function-types>>).
 `requires(p)` is a precondition. The expression is not evaluated; it is
 type-checked, and it must convert to `bool`. It sees the function's
 parameters, `this` and the members declared before it in a member function, and
-the names visible at the declaration. Of the variables outside the function,
-`cerastes verify` accepts only constants
-(xref:verifying.adoc#constants[named constants]); the same holds for `ensures`,
+the names visible at the declaration. Of the variables outside the function it may name
+constants (xref:verifying.adoc#constants[named constants]) and the file's global
+variables (xref:memory.adoc#globals[Global variables]); the same holds for `ensures`,
 `invariant`, `decreases` and `check`.
 
 [source,cpp]
@@ -407,6 +407,7 @@ The rules:
 * The contract follows the rules of a contract on a function that is only declared: it may use `cerastes_owns`,
   `cerastes_reads`, `cerastes_old`, the strings (`cerastes_string`, `cerastes_owns_string`, `cerastes_strlen`:
   <<strings,Strings>>) and the result's name, and it may not hold a predicate instance, `decreases` or a marker on a parameter.
+  So a function whose own contract holds an instance satisfies no function type (`function-type`, with `permission` or `leak` in the brackets).
 * A function that becomes a pointer to a type with strings may ask for the same kind of string on the same parameter, or for none; the
   length it sees is the caller's:
 +
@@ -420,7 +421,9 @@ include::example$annotations/function_type_strings.c[tag=type]
 * Each typedef with a contract is a type of its own. A pointer to one is not accepted where a pointer to another is expected, nor
   where the type has the same parameters and result and no contract, although the compilers take it: a function's name can be
   converted to each.
-* A second declaration of the typedef that writes the function type out again repeats the contract.
+* A second declaration of the typedef that writes the function type out again repeats the contract. One difference is not noticed: where the two declarations differ only in the
+  function type of a table's elements, cerastes and the compilers read the first. Two files that write them in a different order read two contracts, and a wrong program can
+  be reported as verified. Declare such a typedef once, in one header.
 * The typedef names the function type itself and stands at file or namespace scope: a typedef of a *pointer* to a function, an
   alias-declaration (`using`), a typedef in a block or a class take no contract. A function cannot be declared through a typedef with a contract
   (`keep_if f;`): write its declaration and its contract out.
@@ -541,7 +544,7 @@ there, so the declaration only names the permission it borrows and returns:
 include::example$annotations/not_invalidating_bodiless.c[tag=source]
 ----
 
-A contract nothing verifies is trusted (the contract manifest, M6), and the marker adds
+A contract nothing verifies is trusted, and the marker adds
 to it. A written `ensures` that contradicts the added equality (`+p->data != old(p->data)+`)
 makes every call of a bodiless declaration vacuous, as `ensures(false)` does; without
 the marker the tie reported by the check of the contract itself would have shown it.
@@ -994,7 +997,9 @@ test may be over a null pointer: it then holds nothing, and is still an instance
 every ownership annotation is an instance (but for that `cerastes_owns(*n)`), a pointer is the argument of at most one instance in the
 `requires` and one in the `ensures`, and neither the function, its parameters nor its result carries
 a marker or `owning`. An instance under `!`, `||`, `?:` or a condition, or in the contract of a
-function without a body, is rejected (`cerastes-unsupported_annotation`).
+function without a body, is rejected (`cerastes-unsupported_annotation`). A function whose contract holds an instance may not reach a `static` local: its own, one of a function
+that it calls, or, where it calls a function defined elsewhere or through a function pointer, one of any function that other files can call or that became a function pointer.
+cerastes rejects it at the function (`cerastes-unsupported_expression`, "an atom beside an instance"). Declare the other function `static`, or pass the value in as an argument.
 
 At a call, the caller must hold each instance of the callee's `requires` (`permission`: "calls
 `cell_set`, which needs `cell(c)`, which this function does not hold"), its pointer must not be null (unless the predicate has the null
@@ -1128,12 +1133,12 @@ two lists that may both be empty): those two may both be null, and the function 
 predicate for null twice ("this loop's invariant needs `nodes(n)` and `nodes(m)`, held once each (twice
 when both are for the same empty object), ..."). Two in one contract are read the same way, and there they may also be of two different predicates, unless one of them is over a list
 held by reference (`nodes(*n)`, xref:memory.adoc#list-by-reference[A list by reference]). Three or
-more instances of one predicate must still be of different allocations even when they are null (a false alarm,
-planned for M8). After an
+more instances of one predicate must still be of different allocations even when they are null (a false alarm
+that a later version removes). After an
 instance, the same invariant may apply a getter to it (`stack_count(s) == ...`), and it may name
 `cerastes_old_value(stack_count(s))`, the value when the function was entered, for a parameter that the
 function never assigns and whose instance its `requires` holds. A loop's `decreases` may be a getter's
-value over an instance of its invariant (`CERASTES_DECREASES(nodes_count(n))`), and a function's over an
+value over an instance of its invariant (`CERASTES_DECREASES(nodes_count(n))`; not over a list held by reference: count with an integer), and a function's over an
 instance of its `requires`; the getter must state `0 \<= r` in its `ensures`, or the measure is reported
 (`termination`).
 
@@ -1234,7 +1239,7 @@ it is planned:
 * a predicate whose body is more than `cerastes_owns_block(p)`, the null test `p == NULL || (...)`, one
   instance of a predicate over a link (xref:memory.adoc#predicates[a list]), comparisons of a
   getter's value over that link with constants (xref:error-messages.adoc#_fold[`fold`]) and of a callback with `NULL` or a function: a value
-  parameter or a second parameter (M8); any other condition or value, a second instance, a read of
+  parameter or a second parameter; any other condition or value, a second instance, a read of
   memory, or `owns`, `reads`, `live` and ranges (later);
 * in a loop: an instance in the invariant of a `do ... while`, a getter's call in an invariant that is
   not over an instance written before it in the same invariant, a getter's call inside the arithmetic of
@@ -1245,7 +1250,7 @@ it is planned:
   address is taken (but for xref:memory.adoc#list-by-reference[one that holds a list]), or a structure or array local, or, in `main`, while the program has a global
   variable (later);
 * the direct form `cerastes_unfolding` in a contract over a
-  predicate with the null test or a nested instance, a read of a pointer member as a value, a getter
+  predicate with the null test or a nested instance, a read of a pointer member as a value (but a callback, in a getter), a getter
   that calls another getter anywhere but on the nested instance, an `unfold` of `NULL` itself (write a
   variable), a getter's call in a pure function that is not a getter, and an ownership
   annotation beside an instance in one contract (later);
@@ -1270,7 +1275,7 @@ carries a `requires`, an `ensures` or a `decreases`. It checks a function it rea
 calls it, and counts it among the functions it verified. A pure function that nothing calls and that has no
 contract is not read, and its body is not checked (a `CERASTES_CHECK` in it is not proved either), except that no pure function and no predicate, read or not, may use a global variable (a standard library's included) or a function
 that is neither pure nor a predicate: another file can call it as an ordinary function. That holds for a name in a `sizeof`, a `decltype` or a `static_assert`
-too, and such a body holds no lambda, no `asm` statement and no `+__func__+`. One that only `cerastes_forall` names is inlined at the
+too (but for the name that a callback is compared with, `p->cb == add_one`, in a predicate or a getter), and such a body holds no lambda, no `asm` statement and no `+__func__+`. One that only `cerastes_forall` names is inlined at the
 quantifier (<<forall>>).
 
 [source,c]
@@ -1284,7 +1289,7 @@ A pure function that `cerastes verify` reads:
   contract manifest of a later milestone lifts it);
 * returns `bool`, an integer type, an enumeration, a sequence (<<sequences>>) or, in a getter, a callback that its instance holds
   (xref:memory.adoc#predicates[a structure that holds a callback]), and takes parameters of those
-  types or pointers to them (or to pointers), and, in a getter, pointers to structures that are the arguments of
+  types (no callback) or pointers to them (or to pointers), and, in a getter, pointers to structures that are the arguments of
   its instances (<<getters>>);
 * has a body that is exactly one `return` statement, around which braces and block-scope static assertions may
   stand (each assertion is checked as in any function);
@@ -2017,7 +2022,7 @@ member you specialize without one, `cerastes-sequence`; a
 construction through a constructor you specialized is `cerastes-unsupported_annotation_expression`; a member
 called in code is `cerastes-spec_call_in_code`; a ghost local or a lemma local of the class without an
 initializer is `cerastes-ghost`, as in C; and a class template of your own, even one named `seq`, is
-`cerastes-unsupported_declaration` until pass:[C++] classes (M7). In a lemma a few uses beside a sequence of the
+`cerastes-unsupported_declaration` until a later version supports pass:[C++] classes. In a lemma a few uses beside a sequence of the
 class are not read yet (an address constant in the lemma's code, `p == &a[1]`): they are `cerastes-ghost`, at
 the use.
 

@@ -1690,6 +1690,9 @@ when it is verified. Where this file does so itself, cerastes compares the funct
 the type's; whether the function keeps its contract is proved where its body is verified
 (xref:memory.adoc#function-pointers[Function pointers]).
 
+cerastes takes two functions to have two addresses, as C says. A linker option that merges functions with the same code (`--icf=all`, `/OPT:ICF`) breaks this: a proved
+`p->cb != f` can then be false. Do not link a verified program with it.
+
 The same holds for the file's global variables
 (xref:memory.adoc#globals[Memory and ownership]): a function defined elsewhere
 changes only the globals its contract names; code that runs before `main` in
@@ -1711,7 +1714,7 @@ Both are false when the program runs. The file that defines `where` has the same
 in a function that owns what its parameter points to, it takes the parameter to be another object than its own `static` local, or than the one
 `where` returns, although the other file may pass `where()` itself, also where `where` promises no permission. Until cerastes compares the contracts of several
 files, call such a function from its own file only (declare it `static`), or make the variable a file-scope one that the
-contracts name.
+contracts name (the other file, which can only declare it `extern`, cannot be verified yet).
 
 A function defined elsewhere that returns a pointer is trusted to return the address of an object of the type
 it declares. One that converts another object's address on the way, by a cast or through a `+void *+`

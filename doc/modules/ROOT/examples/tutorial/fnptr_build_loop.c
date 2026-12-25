@@ -49,6 +49,7 @@ void filter(struct node **n, test_fn *keep)
   }
 }
 
+// tag::push[]
 void push(struct node **n, int value)
     CERASTES_REQUIRES(cerastes_owns(*n) && nodes(*n) && nodes_count(*n) < INT_MAX)
     CERASTES_ENSURES(cerastes_owns(*n) && nodes(*n) && nodes_count(*n) == cerastes_old_value(nodes_count(*n)) + 1)
@@ -63,6 +64,7 @@ void push(struct node **n, int value)
   CERASTES_FOLD(nodes(m));
   *n = m;
 }
+// end::push[]
 
 void nodes_dispose(struct node *n)
     CERASTES_REQUIRES(nodes(n))

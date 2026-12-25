@@ -177,14 +177,19 @@ also where the file merely contains another function with one that other files c
 == A list built in a loop
 
 A program rarely writes one `push` after another. It builds its list in a loop, passes the address of the same `head` each time, and
-filters the result:
+filters the result. `push` takes the link as `filter` does. It asks for a list shorter than `INT_MAX` and promises one that is longer by one:
+
+[source,c]
+----
+include::example$tutorial/fnptr_build_loop.c[tag=push]
+----
 
 [source,c]
 ----
 include::example$tutorial/fnptr_build_loop.c[tag=loop]
 ----
 
-The invariant holds what each iteration needs and gives back: the list that `head` points to, and its length. `nodes(head)` is
+The invariant holds what each iteration needs and gives back: the list that `head` points to, and its length. After `push` and `++i` the length is `i` again. `nodes(head)` is
 read anew each time, so it is the empty list before the first iteration, the longer list at the end of each one, and the whole list
 after the loop, where `filter` takes it. The empty list has to be folded once before the loop, as any list does.
 
