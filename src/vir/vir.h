@@ -1490,6 +1490,14 @@ public:
     // returns `f`'s number: one positive number per function for the whole Program, whatever the types.
     int fn_convert(FnType* k, const Function* f, SrcLoc site);
 
+    // Record 0076 item 24: called once, after the last reader that may convert a function (the predicates and the pending contracts of function types) and before the first
+    // reader of the implementers: the dispatchers' branches are written from them.  From then on `fn_convert` throws (an internal error) for a new number, a new implementer
+    // or an earlier site; a conversion that changes nothing passes.
+    void seal_fn_types()
+    {
+        fn_types_sealed_ = true;
+    }
+
     // Arena (used by the Builder).
     Expr* new_expr()
     {
@@ -1510,6 +1518,7 @@ private:
         fn_int_types_; // the value types of the function types, apart for the same reason
     std::deque<FnType> fn_types_;
     std::map<const Function*, int> fn_numbers_; // the numbers fn_convert gave
+    bool fn_types_sealed_ {false};              // seal_fn_types
     std::deque<Function> functions_;
     std::deque<NamedConst> named_consts_;
     std::deque<Global> globals_;

@@ -819,7 +819,17 @@ int Program::fn_convert(FnType* k, const Function* f, SrcLoc site)
 {
     const auto n {fn_numbers_.find(f)};
     const int number {n != fn_numbers_.end() ? n->second : static_cast<int>(fn_numbers_.size()) + 1};
-    fn_numbers_.emplace(f, number);
+    const auto sealed {
+        [this, k, f]
+        {
+            if (fn_types_sealed_)
+            {
+                throw std::logic_error("Program::fn_convert: `" + f->c_name + "` is converted to a pointer to `" +
+                                       k->c_name +
+                                       "` after the function types were sealed, and no dispatcher would have its "
+                                       "branch (record 0076 item 24)");
+            }
+        }};
     for (FnType::Implementer& i : k->implementers)
     {
         if (i.f == f)
@@ -828,11 +838,14 @@ int Program::fn_convert(FnType* k, const Function* f, SrcLoc site)
             if (site.file == i.site.file &&
                 (site.line < i.site.line || (site.line == i.site.line && site.column < i.site.column)))
             {
+                sealed();
                 i.site = std::move(site);
             }
             return number;
         }
     }
+    sealed();
+    fn_numbers_.emplace(f, number);
     k->implementers.push_back(FnType::Implementer {f, number, std::move(site)});
     return number;
 }

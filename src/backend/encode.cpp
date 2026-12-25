@@ -12468,7 +12468,7 @@ private:
         }
     }
 
-    // The end of the reading (the run function, after every body is encoded and before the cycle checks of `pure` functions): step 2 for every predicate that only
+    // The end of the reading (at the completion point, `complete_fn_types`, after every body is encoded and before the cycle checks of `pure` functions): step 2 for every predicate that only
     // step 1 met (a nested predicate no contract names), the graph, and step 3.  The loop runs to the end of a list that step 2 may lengthen.
     void finish_predicates()
     {
@@ -29749,7 +29749,8 @@ private:
         cx_ = Ctx();
     }
 
-    // The completion point (record 0076 item 7): after the last body is read, before any reader of the call graph.  The dispatchers' bodies are written, each caller
+    // The completion point (record 0076 item 7): after the last body is read, before any reader of the call graph.  The predicates are read to their ends here (item
+    // 24: a predicate read later could convert a function that no dispatcher's branches would hold), then the dispatchers' bodies are written, each caller
     // through `k` gets a marked edge to every implementer of `k` that has a body, and a cycle that holds a marked edge is refused.  For the implicit atoms of
     // `static` locals alone (item 8), every `fnptr_ext_<k>`, its dispatcher, every caller through a pointer and every function used only through its contract
     // count as calling every escaped function.
@@ -29763,6 +29764,9 @@ private:
                 fn_dispatcher(&prog_.fn_types()[i]);
             }
         }
+        // record 0070 item 1: steps 2 and 3 of every predicate step 1 met, and the graph; before the cycle checks of `pure` functions.  Here (record 0076 item 24):
+        // after all that creates a function today (their numbers stand in Viper's names), before anything reads the implementers.
+        finish_predicates();
         check_implementer_strings();
         const std::set<a_routine_ptr> escaped {escaped_functions()};
         // item 8: a call of a function without a body whose contract gives it a pointer to `k` (`granted_fn_types`) counts as a call through `k` by the caller:
@@ -50334,8 +50338,6 @@ void Encoder::run(const IlEntities& ents)
     check_unused_contract_types(); // record 0076 item 1: after every reader of a type
     complete_fn_types(); // record 0076 item 7: the dispatchers, their edges and the recursion refusal, before any reader of the call graph
     add_static_local_atoms(); // decision 0041 item 12: before any contract is read to classify calls or loops
-    // record 0070 item 1: steps 2 and 3 of every predicate step 1 met, and the graph; before the cycle checks of `pure` functions
-    finish_predicates();
     settle_instance_measures();
     require_measures_in_cycles();
     check_pure_cycles(); // record 0062 item 10
