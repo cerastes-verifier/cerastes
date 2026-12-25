@@ -203,11 +203,14 @@ rows and scope sentences as they stood: `internal/notes/done.md`).
 | 9 | **M4.8 C parity close-out** | rows 1, 2, 4 to 8, 10 and 11, M4.5e1f | 1 (2) |
 | 10 | **S16 Three older holes** (questions 727, 763 and 671) | done sessions only | **done** (2026-12-23): 2 sessions (`.claude/plans/s16-leak-receiver-lend.md`); left: `internal/notes/m8.md` and `m4.8.md`, "From S16" |
 
-**Row 11, M5b's pin move** (the owner, 2026-12-22, question 1001; a table row once `m4.7` and `s16`, which edit the
-rows beside it, are merged): the EDG pin to the merged fork, with the cerastes side of M5b's fork rules. Needs row 2
-merged and M5b's fork sessions (done); rows 3 and 9 need it; 1 (2); **the next to plan** (M4.7 is done); it runs after row 7's session 2, which changes the same files.
+**Row 11, M5b's pin move** (the owner, question 1001): the EDG pin to the merged fork, with cerastes's side of M5b's fork
+rules. **Planned** (2026-12-25, `.claude/plans/m5b-pin-move.md`): 1 (2); it runs after rows 7 and 8 are in `main` (the
+owner, question 1041); rows 3 and 9 need it.
 
 **Row 12, S17 Contracts that also run** (the owner, 2026-12-24): **done** (2026-12-24; its full check, joined with M4.7's and S13's: `8680fa92`, green): 1 session of the planned 1; record 0008, "Amended by S17".
+
+**Row 13, S18** (the owner, 2026-12-25, questions 842 (b) and 1210 (b); `internal/notes/s18.md`): a contract in a header uses
+nothing that the `.c` file defines; the read's condition in front of the inserted `unfold`. A planning first; 1; row 9 needs it.
 
 Any time, blocking nothing: **M4.5e1f** (M4.6's planning found no port that meets question 238), the vlibc
 `<stdlib.h>` shim session, the vlibc `<string.h>` side session of M4.6 (`.claude/plans/m4-6-vlibc-string.md`: done, on
