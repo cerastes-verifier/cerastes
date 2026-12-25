@@ -1,0 +1,271 @@
+// `requires box(p) && box_cb(p) == inc` and it comes back
+// expect: verified
+// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
+
+// the memory model (decision 0032 item 5, decision 0028 item 2): one value field and one flag field per cell type, the liveness cell
+field v_fn_1_int_x20_x28int_x29: Int
+field d_fn_1_int_x20_x28int_x29: Bool
+field v_int: Int
+field d_int: Bool
+field tok: Bool
+field lv: Bool
+
+// cerastes:domain-ok 0028
+domain Block {
+  function loc(b: Block, i: Int): Ref
+  function len(b: Block): Int
+  function block_of(r: Ref): Block
+  function offset_of(r: Ref): Int
+  function member(r: Ref, k: Int): Block
+  function parent_of(b: Block): Ref
+  function index_of(b: Block): Int
+  function lvloc(b: Block): Ref
+  // cerastes:axiom-ok 0033
+  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
+  // cerastes:axiom-ok 0034
+  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
+  // cerastes:axiom-ok 0035
+  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
+  // cerastes:axiom-ok 0036
+  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
+}
+
+// C/C++ predicate `box`
+predicate P_box__5(p: Ref) {
+  (((((((((((((p != null) && ((p == null) || (((p == loc(block_of(p), offset_of(p))) && (0 <= offset_of(p))) && (offset_of(p) <= len(block_of(p)))))) && (offset_of(p) == 0)) && acc(loc(block_of(p), (-1)).tok)) && loc(block_of(p), (-1)).tok) && (lvloc(block_of(p)) == loc(block_of(p), (-2)))) && ((len(block_of(p)) == 1) && ((len(member(p, 0)) == 1) && (len(member(p, 1)) == 1)))) && acc(loc(member(p, 0), 0).v_fn_1_int_x20_x28int_x29)) && acc(loc(member(p, 0), 0).d_fn_1_int_x20_x28int_x29)) && acc(loc(member(p, 1), 0).v_int)) && acc(loc(member(p, 1), 0).d_int)) && (loc(member(p, 1), 0).d_int ==> (((-2147483648) <= loc(member(p, 1), 0).v_int) && (loc(member(p, 1), 0).v_int <= 2147483647)))) && loc(member(p, 0), 0).d_fn_1_int_x20_x28int_x29) && loc(member(p, 1), 0).d_int
+}
+
+// C/C++ function `box_cb` (a getter, record 0069)
+function pg_box_cb__8(p_p__0: Ref): Int
+  requires acc(P_box__5(p_p__0), wildcard)
+  decreases
+{
+  unfolding acc(P_box__5(p_p__0), wildcard) in loc(member(p_p__0, 0), 0).v_fn_1_int_x20_x28int_x29
+}
+
+// C/C++ contract type `int (int)`: a function this unit did not convert
+// cerastes:trusted-contract a function this unit did not convert to `int (int)`: another unit's proof
+method fnptr_ext_1(p_a0__0: Int, p_fp__1: Int) returns (res: Int)
+  requires ((-2147483648) <= p_a0__0) && (p_a0__0 <= 2147483647)
+  requires (p_a0__0 >= 0) && (p_a0__0 <= 100) // cerastes:type-clause
+  ensures ((-2147483648) <= res) && (res <= 2147483647)
+  ensures (p_a0__0 <= res) && (res <= 200) // cerastes:type-clause
+  decreases _
+
+// C/C++ contract type `int (int)`: the dispatcher
+method fnptr_call_1(p_a0__0: Int, p_fp__1: Int) returns (res: Int)
+  requires ((-2147483648) <= p_a0__0) && (p_a0__0 <= 2147483647)
+  requires (p_a0__0 >= 0) && (p_a0__0 <= 100) // cerastes:type-clause
+  requires p_fp__1 != 0
+  ensures ((-2147483648) <= res) && (res <= 2147483647)
+  ensures (p_a0__0 <= res) && (res <= 200) // cerastes:type-clause
+  decreases
+{
+  var v_a0__0: Int
+  var v_fp__1: Int
+  var t__0: Int
+  var t__1: Int
+  var t__2: Int
+  v_a0__0 := p_a0__0
+  v_fp__1 := p_fp__1
+  if (v_fp__1 == 1) {
+    assert (v_a0__0 >= 0) && (v_a0__0 <= 1000)
+    t__0 := f_inc__2(v_a0__0)
+    res := t__0
+    assert (p_a0__0 <= res) && (res <= 200)
+    assert forperm t: Ref [t.tok] :: false
+    assert forperm x: Ref [P_box__5(x)] :: false
+    goto l_end
+  }
+  if (v_fp__1 == 2) {
+    assert (v_a0__0 >= 0) && (v_a0__0 <= 1000)
+    t__1 := f_other__3(v_a0__0)
+    res := t__1
+    assert (p_a0__0 <= res) && (res <= 200)
+    assert forperm t: Ref [t.tok] :: false
+    assert forperm x: Ref [P_box__5(x)] :: false
+    goto l_end
+  }
+  assert (v_a0__0 >= 0) && (v_a0__0 <= 100)
+  t__2 := fnptr_ext_1(v_a0__0, v_fp__1)
+  res := t__2
+  assert (p_a0__0 <= res) && (res <= 200)
+  assert forperm t: Ref [t.tok] :: false
+  assert forperm x: Ref [P_box__5(x)] :: false
+  goto l_end
+  assert false
+  label l_end
+}
+
+// C/C++ function `inc`
+method f_inc__2(p_x__0: Int) returns (res: Int)
+  requires ((-2147483648) <= p_x__0) && (p_x__0 <= 2147483647)
+  requires (p_x__0 >= 0) && (p_x__0 <= 1000)
+  ensures ((-2147483648) <= res) && (res <= 2147483647)
+  ensures res == (p_x__0 + 1)
+  decreases
+{
+  var v_x__0: Int
+  v_x__0 := p_x__0
+  assert !(((v_x__0 + 1) < (-2147483648)) || (2147483647 < (v_x__0 + 1)))
+  res := v_x__0 + 1
+  assert res == (p_x__0 + 1)
+  goto l_end
+  assert false
+  label l_end
+  assert forperm t: Ref [t.tok] :: false
+  assert forperm x: Ref [P_box__5(x)] :: false
+}
+
+// C/C++ function `other`
+method f_other__3(p_x__0: Int) returns (res: Int)
+  requires ((-2147483648) <= p_x__0) && (p_x__0 <= 2147483647)
+  requires (p_x__0 >= 0) && (p_x__0 <= 1000)
+  ensures ((-2147483648) <= res) && (res <= 2147483647)
+  ensures res == (p_x__0 + 1)
+  decreases
+{
+  var v_x__0: Int
+  v_x__0 := p_x__0
+  assert !(((v_x__0 + 1) < (-2147483648)) || (2147483647 < (v_x__0 + 1)))
+  res := v_x__0 + 1
+  assert res == (p_x__0 + 1)
+  goto l_end
+  assert false
+  label l_end
+  assert forperm t: Ref [t.tok] :: false
+  assert forperm x: Ref [P_box__5(x)] :: false
+}
+
+// C/C++ function `reg`
+method f_reg__4()
+  decreases
+{
+  var v_p0__0: Int
+  var v_p1__1: Int
+  v_p0__0 := 1
+  v_p1__1 := 2
+  label l_end
+  assert forperm t: Ref [t.tok] :: false
+  assert forperm x: Ref [P_box__5(x)] :: false
+}
+
+// C/C++ function `malloc`
+// cerastes:trusted-contract vlibc: malloc returns NULL or one new block; typed view: one struct box, decision 0047
+method f_malloc__6() returns (res: Ref) // cerastes:struct-types res=struct_0_box
+  ensures ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))) && (((res != null) && (offset_of(res) < len(block_of(res)))) ==> ((len(member(res, 0)) == 1) && (len(member(res, 1)) == 1)))
+  ensures (!(res == null)) ==> (((((((((((((res != null) && ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res)))))) && (offset_of(res) == 0)) && acc(loc(block_of(res), (-1)).tok)) && loc(block_of(res), (-1)).tok) && (lvloc(block_of(res)) == loc(block_of(res), (-2)))) && acc(lvloc(block_of(res)).lv)) && ((len(block_of(res)) == 1) && ((len(member(res, 0)) == 1) && (len(member(res, 1)) == 1)))) && acc(loc(member(res, 0), 0).v_fn_1_int_x20_x28int_x29)) && acc(loc(member(res, 0), 0).d_fn_1_int_x20_x28int_x29)) && acc(loc(member(res, 1), 0).v_int)) && acc(loc(member(res, 1), 0).d_int)) && (loc(member(res, 1), 0).d_int ==> (((-2147483648) <= loc(member(res, 1), 0).v_int) && (loc(member(res, 1), 0).v_int <= 2147483647))))
+  decreases _
+
+// C/C++ function `free`
+// cerastes:trusted-contract vlibc: free ends the allocation; typed view: one struct box, decision 0047
+method f_free__7(p_ptr__0: Ref) // cerastes:struct-types p_ptr__0=struct_0_box
+  requires ((p_ptr__0 == null) || (((p_ptr__0 == loc(block_of(p_ptr__0), offset_of(p_ptr__0))) && (0 <= offset_of(p_ptr__0))) && (offset_of(p_ptr__0) <= len(block_of(p_ptr__0))))) && (((p_ptr__0 != null) && (offset_of(p_ptr__0) < len(block_of(p_ptr__0)))) ==> ((len(member(p_ptr__0, 0)) == 1) && (len(member(p_ptr__0, 1)) == 1)))
+  requires (!(p_ptr__0 == null)) ==> (((((((((((((p_ptr__0 != null) && ((p_ptr__0 == null) || (((p_ptr__0 == loc(block_of(p_ptr__0), offset_of(p_ptr__0))) && (0 <= offset_of(p_ptr__0))) && (offset_of(p_ptr__0) <= len(block_of(p_ptr__0)))))) && (offset_of(p_ptr__0) == 0)) && acc(loc(block_of(p_ptr__0), (-1)).tok)) && loc(block_of(p_ptr__0), (-1)).tok) && (lvloc(block_of(p_ptr__0)) == loc(block_of(p_ptr__0), (-2)))) && acc(lvloc(block_of(p_ptr__0)).lv)) && ((len(block_of(p_ptr__0)) == 1) && ((len(member(p_ptr__0, 0)) == 1) && (len(member(p_ptr__0, 1)) == 1)))) && acc(loc(member(p_ptr__0, 0), 0).v_fn_1_int_x20_x28int_x29)) && acc(loc(member(p_ptr__0, 0), 0).d_fn_1_int_x20_x28int_x29)) && acc(loc(member(p_ptr__0, 1), 0).v_int)) && acc(loc(member(p_ptr__0, 1), 0).d_int)) && (loc(member(p_ptr__0, 1), 0).d_int ==> (((-2147483648) <= loc(member(p_ptr__0, 1), 0).v_int) && (loc(member(p_ptr__0, 1), 0).v_int <= 2147483647))))
+  decreases _
+
+// C/C++ function `run`
+method f_run__9(p_p__0: Ref) // cerastes:struct-types p_p__0=struct_0_box
+  requires ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))) && (((p_p__0 != null) && (offset_of(p_p__0) < len(block_of(p_p__0)))) ==> ((len(member(p_p__0, 0)) == 1) && (len(member(p_p__0, 1)) == 1)))
+  requires (((p_p__0 != null) && acc(P_box__5(p_p__0), write)) && acc(lvloc(block_of(p_p__0)).lv, write)) && (((p_p__0 == p_p__0) ? pg_box_cb__8(p_p__0) : 0) == 1)
+  ensures (((p_p__0 != null) && acc(P_box__5(p_p__0), write)) && acc(lvloc(block_of(p_p__0)).lv, write)) && (((p_p__0 == p_p__0) ? pg_box_cb__8(p_p__0) : 0) == 1)
+  decreases
+{
+  var v_p__0: Ref
+  var t__0: Int
+  v_p__0 := p_p__0
+  assert perm(P_box__5(v_p__0)) >= write
+  unfold acc(P_box__5(v_p__0), write)
+  assert v_p__0 != null
+  assert perm(loc(member(v_p__0, 0), 0).v_fn_1_int_x20_x28int_x29) > none
+  assert loc(member(v_p__0, 0), 0).d_fn_1_int_x20_x28int_x29
+  assert (1 >= 0) && (1 <= 100)
+  assert loc(member(v_p__0, 0), 0).v_fn_1_int_x20_x28int_x29 != 0
+  t__0 := fnptr_call_1(1, loc(member(v_p__0, 0), 0).v_fn_1_int_x20_x28int_x29)
+  assert v_p__0 != null
+  assert (v_p__0 == null) || (((v_p__0 == loc(block_of(v_p__0), offset_of(v_p__0))) && (0 <= offset_of(v_p__0))) && (offset_of(v_p__0) <= len(block_of(v_p__0))))
+  assert !((perm(loc(block_of(v_p__0), (-1)).tok) != write) || (!loc(block_of(v_p__0), (-1)).tok))
+  assert offset_of(v_p__0) == 0
+  assert lvloc(block_of(v_p__0)) == loc(block_of(v_p__0), (-2))
+  assert (len(block_of(v_p__0)) == 1) && ((len(member(v_p__0, 0)) == 1) && (len(member(v_p__0, 1)) == 1))
+  assert !((perm(loc(member(v_p__0, 0), 0).v_fn_1_int_x20_x28int_x29) != write) || (perm(loc(member(v_p__0, 0), 0).d_fn_1_int_x20_x28int_x29) != write))
+  assert loc(member(v_p__0, 0), 0).d_fn_1_int_x20_x28int_x29
+  assert !((perm(loc(member(v_p__0, 1), 0).v_int) != write) || (perm(loc(member(v_p__0, 1), 0).d_int) != write))
+  assert loc(member(v_p__0, 1), 0).d_int
+  assert loc(member(v_p__0, 1), 0).d_int ==> (((-2147483648) <= loc(member(v_p__0, 1), 0).v_int) && (loc(member(v_p__0, 1), 0).v_int <= 2147483647))
+  fold acc(P_box__5(v_p__0), write)
+  assert perm(P_box__5(p_p__0)) >= write
+  assert p_p__0 != null
+  assert perm(lvloc(block_of(p_p__0)).lv) == write
+  assert perm(P_box__5(p_p__0)) > none
+  assert true && (((p_p__0 == p_p__0) ? pg_box_cb__8(p_p__0) : 0) == 1)
+  label l_end
+  assert forperm t: Ref [t.tok] :: false
+  assert forperm x: Ref [P_box__5(x)] :: x == p_p__0
+}
+
+// well-formedness of the contract of C/C++ function `int (int)`
+method fnptr_ext_1__wf(p_a0__0: Int, p_fp__1: Int, res: Int)
+  requires ((-2147483648) <= p_a0__0) && (p_a0__0 <= 2147483647)
+  requires ((-2147483648) <= res) && (res <= 2147483647)
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
+
+// well-formedness of the contract of C/C++ function `inc`
+method f_inc__2__wf(p_x__0: Int, res: Int)
+  requires ((-2147483648) <= p_x__0) && (p_x__0 <= 2147483647)
+  requires ((-2147483648) <= res) && (res <= 2147483647)
+  decreases
+{
+  assert ((p_x__0 >= 0) && (p_x__0 <= 1000)) ==> (!(((p_x__0 + 1) < (-2147483648)) || (2147483647 < (p_x__0 + 1))))
+}
+
+// well-formedness of the contract of C/C++ function `other`
+method f_other__3__wf(p_x__0: Int, res: Int)
+  requires ((-2147483648) <= p_x__0) && (p_x__0 <= 2147483647)
+  requires ((-2147483648) <= res) && (res <= 2147483647)
+  decreases
+{
+  assert ((p_x__0 >= 0) && (p_x__0 <= 1000)) ==> (!(((p_x__0 + 1) < (-2147483648)) || (2147483647 < (p_x__0 + 1))))
+}
+
+// well-formedness of the contract of C/C++ function `malloc`
+method f_malloc__6__wf(res: Ref) // cerastes:struct-types res=struct_0_box
+  requires ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))) && (((res != null) && (offset_of(res) < len(block_of(res)))) ==> ((len(member(res, 0)) == 1) && (len(member(res, 1)) == 1)))
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
+
+// well-formedness of the contract of C/C++ function `free`
+method f_free__7__wf(p_ptr__0: Ref) // cerastes:struct-types p_ptr__0=struct_0_box
+  requires ((p_ptr__0 == null) || (((p_ptr__0 == loc(block_of(p_ptr__0), offset_of(p_ptr__0))) && (0 <= offset_of(p_ptr__0))) && (offset_of(p_ptr__0) <= len(block_of(p_ptr__0))))) && (((p_ptr__0 != null) && (offset_of(p_ptr__0) < len(block_of(p_ptr__0)))) ==> ((len(member(p_ptr__0, 0)) == 1) && (len(member(p_ptr__0, 1)) == 1)))
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
+
+// well-formedness of the contract of C/C++ function `box_cb`
+method pg_box_cb__8__wf(p_p__0: Ref, res: Int, hv_0_m0_pre: Int) // cerastes:struct-types p_p__0=struct_0_box
+  requires ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))) && (((p_p__0 != null) && (offset_of(p_p__0) < len(block_of(p_p__0)))) ==> ((len(member(p_p__0, 0)) == 1) && (len(member(p_p__0, 1)) == 1)))
+  requires ((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (offset_of(p_p__0) == 0)) && (lvloc(block_of(p_p__0)) == loc(block_of(p_p__0), (-2)))) && ((len(block_of(p_p__0)) == 1) && ((len(member(p_p__0, 0)) == 1) && (len(member(p_p__0, 1)) == 1)))
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
+
+// cerastes:domain-ok 0061
+domain Hvq_f_run__9 {
+  function hva_f_run__9__pg_box_cb__8_pre(x0: Ref): Int
+}
+
+// well-formedness of the contract of C/C++ function `run`
+method f_run__9__wf(p_p__0: Ref) // cerastes:struct-types p_p__0=struct_0_box
+  requires ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))) && (((p_p__0 != null) && (offset_of(p_p__0) < len(block_of(p_p__0)))) ==> ((len(member(p_p__0, 0)) == 1) && (len(member(p_p__0, 1)) == 1)))
+  decreases
+{
+  assert (p_p__0 != null) ==> (p_p__0 == p_p__0)
+  assert (((p_p__0 != null) && (hva_f_run__9__pg_box_cb__8_pre(p_p__0) == 1)) && (p_p__0 != null)) ==> (p_p__0 == p_p__0)
+}

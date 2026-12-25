@@ -9511,6 +9511,263 @@ def _seq_value_ok(e: str, x: str, nullable: bool) -> bool:
     return value(e)
 
 
+def getter_value(src: Source, d: Decl) -> tuple[str, str] | None:
+    """(the unfolded formal, the value text) of the getter `d`'s body `unfolding acc(P(x), wildcard) in <value>`, or None where the body has no such line (`lint_getters` reports it)."""
+    body = [c.strip() for _n, c in _pf_body_text(src, d) if c.strip()]
+    if body and body[-1] == "}":
+        body.pop()
+    elif body and body[-1].endswith("}"):
+        body[-1] = body[-1][:-1].rstrip()
+    bm = PG_BODY_RE.match(body[0]) if body else None
+    if bm is None:
+        return None
+    return bm.group("x"), " ".join([body[0][bm.start("e"):], *body[1:]])
+
+
+# record 0076 item 24 (iii): the cell of a callback in a getter's value is read as `loc(member(x, k), 0).v_fn_..`, under the guard `x != null` of a nullable predicate
+_CB_LEAF_RE = re.compile(rf"loc\(member\((?P<x>{_IDENT}),(?P<k>{_NAT})\),0\)\.v_(?P<t>fn_[1-9][0-9]*_[A-Za-z0-9_]+)", re.A)
+
+
+def _cb_leaf(text: str, x: str) -> str | None:
+    """The suffix of `text` when it is exactly a read of a callback's cell of a member of `x`, bare or `(x != null) ? <read> : 0` (the guarded unit of a nullable predicate), else None."""
+    t = _strip_wrap(text.strip())
+    parts = _split_top(t, "?")
+    if len(parts) == 2:
+        rest = _split_top(parts[1], ":")
+        if len(rest) != 2 or norm_viper(_strip_wrap(parts[0].strip())) != f"{x}!=null" or norm_viper(rest[1]) != "0":
+            return None
+        t = _strip_wrap(rest[0].strip())
+    m = _CB_LEAF_RE.fullmatch(norm_viper(t))
+    return m.group("t") if m is not None and m.group("x") == x else None
+
+
+def _cb_value(text: str, x: str, leaves: list[str], conditions: list[str]) -> bool:
+    """Whether `text` is a value of a function type in a getter's body (record 0076 item 24 (iii)): the read of a callback's cell (bare or guarded), `0`, or `c ? V : V` of two such; `leaves` gets the
+    suffix of each read in value position, `conditions` each `c`."""
+    if (suffix := _cb_leaf(text, x)) is not None:
+        leaves.append(suffix)
+        return True
+    t = _strip_wrap(text.strip())
+    if norm_viper(t) == "0":
+        return True
+    parts = _split_top(t, "?")
+    if len(parts) != 2:
+        return False
+    rest = _split_top(parts[1], ":")
+    if len(rest) != 2:
+        return False
+    conditions.append(parts[0])
+    return _cb_value(rest[0], x, leaves, conditions) and _cb_value(rest[1], x, leaves, conditions)
+
+
+def callback_getters(src: Source, decls: list[Decl]) -> dict[str, str]:
+    """{name: cell suffix} of the getters whose result is a callback (record 0076 item 24 (iii)): an `Int` getter with no `// cerastes:result` tag (the tag is an integer's; an enumeration's getter has none
+    either) whose value is a value of a function type (`_cb_value`) that reads the cells of one suffix.  A getter whose value reads none (`return NULL`) is not one: it has nothing to say."""
+    out: dict[str, str] = {}
+    for d in decls:
+        if d.kind != "function" or not d.name.startswith("pg_") or not d.has_body or PG_NAME_RE.match(d.name) is None:
+            continue
+        comment = src.comments[d.line - 1] if d.line - 1 < len(src.comments) else ""
+        if pf_signature(src, d)[1] != "Int" or PF_RESULT_TAG_RE.search(comment) is not None or (value := getter_value(src, d)) is None:
+            continue
+        leaves: list[str] = []
+        if _cb_value(value[1], value[0], leaves, []) and len(set(leaves)) == 1:
+            out[d.name] = leaves[0]
+    return out
+
+
+def fn_cell_uses(text: str, x: str) -> tuple[list[tuple[str, str]], int]:
+    """The comparisons of a callback's cell in the getter value text `text` over the unfolded `x`, as (suffix, literal) for each `==` and `!=` whose one side is such a cell (bare or guarded) and whose other
+    side is a literal (`0` for null, else a function's number); and how many reads of a cell they consume (record 0076 item 24 (iii): the only use of a callback's cell in a getter beside the value itself)."""
+    tree = _fn_tree(_FNPTR_TOKEN_RE.findall(text))
+    out: list[tuple[str, str]] = []
+    consumed = 0
+
+    def unit(seg: list) -> str | None:
+        while len(seg) == 1 and isinstance(seg[0], list):
+            seg = seg[0]
+        return _cb_leaf(_cb_text(seg), x)
+
+    def walk(items: list) -> None:
+        nonlocal consumed
+        segments, delims = _fn_split(items, _FN_DELIMS)
+        for i, delim in enumerate(delims):
+            if delim not in ("==", "!="):
+                continue
+            for cell, other in ((segments[i], segments[i + 1]), (segments[i + 1], segments[i])):
+                if (suffix := unit(cell)) is not None and len(other) == 1 and isinstance(other[0], str) and re.fullmatch(r"0|[1-9][0-9]*", other[0]) is not None:
+                    out.append((suffix, other[0]))
+                    consumed += 1
+                    break
+        for seg in segments:
+            for v in seg:
+                if isinstance(v, list):
+                    walk(v)
+
+    if tree is not None:
+        walk(tree)
+    return out, consumed
+
+
+def _cb_text(items: list) -> str:
+    """The token tree `items` as text again."""
+    return " ".join(f"({_cb_text(v)})" if isinstance(v, list) else v for v in items)
+
+
+def _fn_cell_count(text: str) -> int:
+    """How many reads of a callback's cell (a value field `v_fn_..`) stand in `text`."""
+    return len(_FN_ROW_FIELD_RE.findall(text))
+
+
+def getter_cell_problem(value: str, x: str, is_callback: bool) -> str | None:
+    """Why the getter value `value` over the unfolded `x` uses a callback's cell outside what record 0076 item 24 (iii) allows, or None: in a getter whose result is a callback, as the value (with its
+    conditions' comparisons); in any other getter only as an operand of `==` or `!=` with `0` or a function's number."""
+    total = _fn_cell_count(value)
+    if not is_callback:
+        _found, consumed = fn_cell_uses(value, x)
+        if consumed != total:
+            return ("the value reads a callback's cell outside `==` and `!=` with NULL (`0`) or a function's number: in a getter that returns no callback, that is its only use "
+                    "(record 0076 item 24 (iii))")
+        return None
+    leaves: list[str] = []
+    conditions: list[str] = []
+    if not _cb_value(value, x, leaves, conditions):
+        return "the value of a getter that returns a callback is the cell's read, NULL (`0`) or `c ? V : V` of two such (record 0076 item 24 (iii))"
+    used = len(leaves) + sum(fn_cell_uses(c, x)[1] for c in conditions)
+    if used != total:
+        return "a condition of the value reads a callback's cell outside `==` and `!=` with NULL (`0`) or a function's number (record 0076 item 24 (iii))"
+    return None
+
+
+def fn_number_problem(dispatchers: dict[str, FnDispatch], suffix: str, number: str) -> str | None:
+    """Why the number `number` that stands for a function of the cell type `suffix` (record 0076 item 24 (ii)) is not proved, or None: it is the number of a branch of every dispatcher whose type's name
+    the suffix spells, at least one (the dispatcher is found by the type's name, which the trusted method's reason gives: `fn_suffix_of_type`)."""
+    candidates = [d for d in dispatchers.values() if d.type_name is not None and fn_suffix_of_type(d.type_name, suffix)]
+    missing = [d for d in candidates if number not in {b.number for b in d.branches}]
+    if not candidates:
+        return "no dispatcher of the member's type stands in the file"
+    if missing:
+        return f"`fnptr_call_{missing[0].k}` has no branch for it"
+    return None
+
+
+def lint_callback_getter_numbers(src: Source, decls: list[Decl], dispatchers: dict[str, FnDispatch], add: Callable[[int, str], None]) -> None:
+    """Record 0076 item 24 (ii) and (iii): a function's number that a getter's value compares a callback's cell with is the number of a branch of a dispatcher of the cell's type."""
+    for d in decls:
+        if d.kind != "function" or not d.name.startswith("pg_") or not d.has_body or PG_NAME_RE.match(d.name) is None or (value := getter_value(src, d)) is None:
+            continue
+        for suffix, number in fn_cell_uses(value[1], value[0])[0]:
+            if number != "0" and (why := fn_number_problem(dispatchers, suffix, number)) is not None:
+                add(d.line, f"`function {d.name}` compares a callback's cell with the number {number}, but {why}: a function that a getter names is an implementer of the member's type, proved by a branch "
+                            "(record 0076 item 24)")
+
+
+def lint_callback_applications(src: Source, decls: list[Decl], getters: dict[str, str], dispatchers: dict[str, FnDispatch], add: Callable[[int, str], None]) -> None:
+    """Record 0076 item 24 (iii): where the value of a getter that returns a callback stands.  An application `(G ? pg_g(a) : 0)`, or `old(..)` of it, is a side of `==` or `!=` whose other side is `0`, the
+    number of a branch of the dispatcher of the getter's type, a variable (`lint_fnptr_values` unifies it with the getter's cell type and holds its uses to equality), a cell of that type, another such
+    application of the same type, or a `?:` of these; it stands in a method (not a `__wf` method), and no predicate, function or other line names the getter."""
+    if not getters:
+        return
+    names = frozenset(getters)
+    word = re.compile(r"(?<![\w$'.])(?P<g>" + "|".join(map(re.escape, sorted(names))) + r")(?![\w$'])\s*\(")
+    methods = frozenset(d.name for d in decls if d.kind == "method")
+    reader = _FnCellReader(methods)
+    owner: dict[int, Decl] = {}
+    for d in decls:
+        for n in range(d.line, (d.end_line or d.line) + 1):
+            owner[n] = d
+
+    def unit_items(items: list) -> str | None:
+        """The suffix of `items` when it is `G ? pg_g ( a ) : 0`, unparenthesized."""
+        segments, delims = _fn_split(items, frozenset({"?", ":"}))
+        if delims == ["?", ":"] and len(segments[1]) == 2 and isinstance(segments[1][0], str) and segments[1][0] in names and isinstance(segments[1][1], list) and segments[2] == ["0"]:
+            return getters[segments[1][0]]
+        return None
+
+    def unit_of(seg: list) -> tuple[str, list] | None:
+        """(suffix, the unit's items) when the operand `seg` is a unit, parenthesized or not, or `old(..)` of one."""
+        if len(seg) == 1 and isinstance(seg[0], list):
+            if (suffix := unit_items(seg[0])) is not None:
+                return suffix, seg[0]
+            return unit_of(seg[0])
+        if _fn_is_old(seg):
+            if (suffix := unit_items(seg[-1])) is not None:
+                return suffix, seg[-1]
+            return unit_of(seg[-1])
+        return None
+
+    def other_ok(seg: list, suffix: str, line: int) -> bool:
+        """Whether `seg` may stand on the other side of an application of the cell type `suffix`."""
+        if (u := unit_of(seg)) is not None:
+            return u[0] == suffix
+        if len(seg) == 1 and isinstance(seg[0], list):
+            segments, delims = _fn_split(seg[0], _FN_DELIMS)
+            if not delims:
+                return other_ok(seg[0], suffix, line)
+            return set(delims) <= {"?", ":"} and all(other_ok(s, suffix, line) for i, s in enumerate(segments) if i and (i == len(delims) or delims[i] != "?"))
+        if _fn_is_old(seg):
+            return other_ok([seg[-1]], suffix, line)
+        if reader.is_read(seg):
+            return fn_value_field(seg[-1]) == suffix
+        if len(seg) != 1:
+            return False
+        if re.fullmatch(r"0|[1-9][0-9]*", seg[0]) is not None:
+            if seg[0] != "0" and (why := fn_number_problem(dispatchers, suffix, seg[0])) is not None:
+                add(line, f"an application of a getter that returns a callback is compared with the number {seg[0]}, but {why} (record 0076 item 24)")
+            return True
+        return re.fullmatch(r"[A-Za-z_$][\w$']*", seg[0]) is not None and seg[0] not in ("null", "true", "false")
+
+    for n, code in fn_logical_lines(src):
+        found = word.findall(code)
+        if not found:
+            continue
+        d = owner.get(n)
+        if d is not None and d.line == n and d.name in names and found == [d.name] and re.match(r"\s*function\s", code):
+            continue
+        if d is None or d.kind != "method" or d.name.endswith("__wf"):
+            add(n, f"a {d.kind if d is not None else 'line'} applies `{found[0]}`, a getter that returns a callback: such an application stands in a method's clause or check alone, as an operand of `==` or "
+                   "`!=` (record 0076 item 24 (iii))")
+            continue
+        tree = _fn_tree(_FNPTR_TOKEN_RE.findall(code))
+        if tree is None:
+            add(n, f"`{found[0]}` stands on a line whose parentheses do not match (record 0076 item 24 (iii))")
+            continue
+        judged = 0
+
+        def walk(items: list, expected: bool = False) -> None:
+            nonlocal judged
+            if unit_items(items) is not None:
+                if not expected:
+                    add(n, f"an application of a getter that returns a callback is not an operand of `==` or `!=` (record 0076 item 24 (iii))")
+                judged += 1
+                segments, _delims = _fn_split(items, frozenset({"?", ":"}))
+                for x in segments[0] + segments[1][1]:
+                    if isinstance(x, list):
+                        walk(x)
+                return
+            segments, delims = _fn_split(items, _FN_DELIMS)
+            for i, seg in enumerate(segments):
+                u = unit_of(seg)
+                if u is None:
+                    for x in seg:
+                        if isinstance(x, list):
+                            walk(x)
+                    continue
+                suffix, unit = u
+                sides = [(delims[i - 1], segments[i - 1]) if i else (None, []), (delims[i], segments[i + 1]) if i < len(delims) else (None, [])]
+                compared = [(dl, other) for dl, other in sides if dl in ("==", "!=")]
+                if not compared:
+                    add(n, f"an application of a getter that returns a callback is not an operand of `==` or `!=` (record 0076 item 24 (iii))")
+                elif not all(other_ok(other, suffix, n) for _dl, other in compared):
+                    add(n, f"an application of a getter that returns a callback is compared with something that is no value of its type: `0`, a function's number, a variable, a cell of the type or another such "
+                           "application (record 0076 item 24 (iii))")
+                walk(unit, True)
+
+        walk(tree)
+        if judged != len(found):
+            add(n, f"an application of `{found[0]}`, a getter that returns a callback, is not the guarded `(G ? {found[0]}(a) : 0)` (record 0076 item 24 (iii))")
+
+
 def lint_getters(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
     """Record 0069 item 12 and record 0070 item 8 (Part B), the getter's Viper function `pg_<name>__<id>` (a G rule, by default deny; every name a rule captures is looked up, never trusted as text).  A
     `pg_` function is bodied with exactly one `decreases` line: empty, or exactly `P(x)` of the instance its body unfolds when (and only when) its body applies the function itself; its `ensures`
@@ -9529,6 +9786,7 @@ def lint_getters(src: Source, decls: list[Decl], add: Callable[[int, str], None]
     measures = decreases_measures(src)
     shapes = predicate_shapes(src, decls)
     getters = getter_table(src, decls)
+    callbacks = callback_getters(src, decls)
     edges: dict[str, set[str]] = {}
     # a line is `hva_fact_problem`'s (and skipped here) only when it applies a ghost function that a `domain-ok 0061` domain of the file declares: the word `hva_` anywhere else is no ghost
     hva_fns = [g for g in ghost_function_types(src, decls) if g.startswith("hva_")]
@@ -9592,8 +9850,13 @@ def lint_getters(src: Source, decls: list[Decl], add: Callable[[int, str], None]
         instances: list[tuple[str, str]] = []
         if ret == "Seq[Int]" and sum(1 for kw, _l, _t in clauses if kw == "ensures") != 1:
             add(d.line, f"{what}: a getter that returns `Seq[Int]` has exactly one `ensures`, `sq_in(result, lo, hi)` (record 0074 item 11)")
+        if d.name in callbacks and sum(1 for kw, _l, _t in clauses if kw == "ensures") > 1:
+            add(d.line, f"{what}: a getter that returns a callback has at most one `ensures`, `result != 0` or `result == 0` (record 0076 item 24 (iii))")
         for kw, line, text in clauses:
-            if kw == "ensures":
+            if kw == "ensures" and d.name in callbacks:
+                if norm_viper(_strip_wrap(text)) not in ("result!=0", "result==0"):
+                    add(line, f"{what}: an `ensures` of a getter that returns a callback is `result != 0` or `result == 0`, one comparison (record 0076 item 24 (iii))")
+            elif kw == "ensures":
                 why = _getter_ensures_problem(text, ret)
                 if why is not None:
                     add(line, f"{what}: an `ensures` of a getter is a conjunction of comparisons of `result` and an integer constant (record 0070 item 8): {why}")
@@ -9676,7 +9939,13 @@ def lint_getters(src: Source, decls: list[Decl], add: Callable[[int, str], None]
             add(n, f"{what}: the value of a getter that returns `Seq[Int]` is built of `sq_empty()`, `sq_one(<leaf>)`, `sq_cat(v, v)`, `sq_take(v, k)`, `sq_drop(v, k)`, an application `g(<link>)` of a getter over the nested instance "
                    f"and, over a nullable predicate, the null test of `{x}` as a conditional (`({x} == null) ? v : v`, `(x != null) ? v : v`, either spelling `(((x == null) ? 1 : 0) != 0)`), each leaf and each application "
                    f"under `({x} != null) ? ... : 0` or `: sq_empty()` (record 0074 item 8)")
-        allowed = {_leaf_over(x, leaf): t for leaf, t in table.items() if not is_fn_suffix(t)}  # record 0076 item 9: no getter reads a function pointer
+        allowed = {_leaf_over(x, leaf): t for leaf, t in table.items()}
+        if _fn_cell_count(e):
+            # record 0076 item 24 (iii): a getter reads a callback's cell as its value (when its result is a callback) or compares it; the direct form over a callback is not built (0069 item 9)
+            if d.name.startswith("pg_unf__"):
+                add(n, f"{what}: the direct form `cerastes_unfolding` reads no callback's cell (record 0076 item 24)")
+            elif (why := getter_cell_problem(e, x, d.name in callbacks)) is not None:
+                add(n, f"{what}: {why}")
         for fm in re.finditer(r"\.\s*(?P<f>[A-Za-z_$][\w$']*)", erest):
             f = fm.group("f")
             if not f.startswith("v_"):
@@ -9753,6 +10022,8 @@ def lint_getters(src: Source, decls: list[Decl], add: Callable[[int, str], None]
         tag = PF_RESULT_TAG_RE.search(src.comments[d.line - 1]) if d.line - 1 < len(src.comments) else None
         res_ranges = {(int(tag.group(1)), int(tag.group(2)))} if tag is not None else enum_ranges
         param_names = [n_ for n_, _t in pf_signature(src, d)[0]]
+        if d.name in callbacks:
+            res_ranges = set()  # record 0076 item 2: no range of a function pointer, so none of the result
         own_ranges: dict[str, set[tuple[int, int]]] = {}
         for kw2, _l2, text2 in clauses:
             if kw2 == "requires":
@@ -9776,6 +10047,12 @@ def lint_getters(src: Source, decls: list[Decl], add: Callable[[int, str], None]
                 if want is not None:
                     ghost_rows[name] = (ix if shapes[ipred].nullable else None, want)
         wg0 = getter_nested_wf(src, decls, d)
+        # record 0076 item 24 (iii): the definition check has a ghost of a callback's cell and states nothing of it
+        cell_ghosts = {f"hv_{param_names.index(ix)}_m{mm.group(1)}_pre" for ipred, ix in instances if ipred in predicates and ix in param_names
+                       for leaf, (t, _rg) in pred_leaf_ranges(src, predicates[ipred]).items() if is_fn_suffix(t) and (mm := re.fullmatch(rf"loc\(member\(p, ({_NAT})\), 0\)", leaf)) is not None}
+        for kw, line, text in clause_texts(src, wf):
+            if kw == "requires" and any(re.search(rf"(?<![\w$']){re.escape(g)}(?![\w$'])", text) for g in cell_ghosts):
+                add(line, f"`method {wf.name}`: a `requires` names the ghost of a callback's cell: the definition check states nothing of it, no range and not the member clause (record 0076 item 24 (iii))")
         for kw, line, text in clause_texts(src, wf):
             if kw != "requires" or "lvloc(" in text or judged_by_hva(line, text) or (wg0 is not None and re.search(rf"(?<![\w$']){re.escape(wg0['ghost'])}(?![\w$'])", text) is not None):
                 continue
@@ -9887,7 +10164,10 @@ def lint_wf_formals(src: Source, decls: list[Decl], add: Callable[[int, str], No
             for ipred, ix in getter_instances(src, f):
                 if ipred in predicates and ix in names:
                     for leaf, (t, _rg) in pred_leaf_ranges(src, predicates[ipred]).items():
-                        if not t.startswith("ptr_") and not is_fn_suffix(t):
+                        # record 0076 item 24 (iii): a callback's cell has a ghost only where the value reads it
+                        value = getter_value(src, f) if is_fn_suffix(t) else None
+                        read = value is not None and value[0] == ix and norm_viper(f"{_leaf_over(ix, leaf)}.v_{t}") in norm_viper(value[1])
+                        if not t.startswith("ptr_") and (not is_fn_suffix(t) or read):
                             mm = re.fullmatch(rf"loc\(member\(p, ({_NAT})\), 0\)", leaf)
                             possible.add((f"hv_{names.index(ix)}_m{mm.group(1)}_pre" if mm is not None else f"hv_{names.index(ix)}_pre", "Bool" if t == "bool" else "Int"))
             wg = getter_nested_wf(src, decls, f)
@@ -25874,8 +26154,9 @@ def lint_fnptr_body(src: Source, info: FnDispatch, ext_name: str, heads: dict[st
 _FNPTR_OPERAND_END = frozenset({"&&", "||", "==>", "<==>", "==", "!=", ",", ":=", "?", ":", "::", "{", "}", "assert", "assume", "inhale", "exhale", "requires", "ensures", "invariant", "if", "while"})
 
 
-def _fnptr_values_of(items: list) -> list[tuple[str, str]]:
-    """The names and literals an operand (tokens and parenthesized groups) can have: a name or a literal, the arms of `?:`, `old(x)`; nothing for anything else."""
+def _fnptr_values_of(items: list, apps: dict[str, str] | None = None) -> list[tuple[str, str]]:
+    """The names and literals an operand (tokens and parenthesized groups) can have: a name or a literal, the arms of `?:`, `old(x)`, an application of a getter of a callback (`apps`: {getter: cell suffix},
+    record 0076 item 24 (iii)) as a cell; nothing for anything else."""
     if len(items) == 1:
         x = items[0]
         if isinstance(x, list):
@@ -25884,21 +26165,23 @@ def _fnptr_values_of(items: list) -> list[tuple[str, str]]:
                 if ":" not in arms:
                     return []
                 at = arms.index(":")
-                return _fnptr_values_of(arms[:at]) + _fnptr_values_of(arms[at + 1:])
-            return _fnptr_values_of(x)
+                return _fnptr_values_of(arms[:at], apps) + _fnptr_values_of(arms[at + 1:], apps)
+            return _fnptr_values_of(x, apps)
         if x.isdigit():
             return [("literal", x)]
         return [("name", x)] if re.fullmatch(r"[A-Za-z_$][\w$']*", x) and x not in ("null", "true", "false") else []
+    if apps and len(items) == 2 and isinstance(items[0], str) and items[0] in apps and isinstance(items[1], list):
+        return [("cell", apps[items[0]])]
     if len(items) == 2 and items[0] == "-" and isinstance(items[1], str) and items[1].isdigit():
         return [("literal", "-" + items[1])]
     if len(items) == 2 and items[0] == "old" and isinstance(items[1], list):
-        return _fnptr_values_of(items[1])
+        return _fnptr_values_of(items[1], apps)
     if len(items) >= 2 and items[-2] == "." and isinstance(items[-1], str) and fn_value_field(items[-1]) is not None:
         return [("cell", fn_value_field(items[-1]))]
     return []
 
 
-def fnptr_comparisons(line: str) -> list[tuple[list, list]]:
+def fnptr_comparisons(line: str, apps: dict[str, str] | None = None) -> list[tuple[list, list]]:
     """The two sides of every `==` and `!=` of a line, each as `_fnptr_values_of` reads it."""
     if "==" not in line and "!=" not in line:
         return []
@@ -25927,7 +26210,7 @@ def fnptr_comparisons(line: str) -> list[tuple[list, list]]:
                 hi = i + 1
                 while hi < len(items) and not (isinstance(items[hi], str) and items[hi] in _FNPTR_OPERAND_END):
                     hi += 1
-                out.append((_fnptr_values_of(items[lo:i]), _fnptr_values_of(items[i + 1:hi])))
+                out.append((_fnptr_values_of(items[lo:i], apps), _fnptr_values_of(items[i + 1:hi], apps)))
 
     walk(root)
     return out
@@ -25939,7 +26222,7 @@ class _FnptrToken(str):
     at: int
 
 
-def fnptr_compared(tokens: list[str]) -> set[int]:
+def fnptr_compared(tokens: list[str], apps: dict[str, str] | None = None) -> set[int]:
     """The places of the names that are one whole side of a comparison standing alone in parentheses, `(v == w)` or `(w != v)`, `w` a value (`_fnptr_values_of`: a name, a literal, a cell, the arms of
     `?:`).  The group is a `Bool`, so what stands outside its parentheses is no use of `v` (`n + ((v == 0) ? 1 : 0)` adds 0 or 1 to `n`)."""
     root: list = []
@@ -25964,7 +26247,7 @@ def fnptr_compared(tokens: list[str]) -> set[int]:
         if len(at) != 1:
             continue
         sides = (group[:at[0]], group[at[0] + 1:])
-        if not all(_fnptr_values_of(side) for side in sides):
+        if not all(_fnptr_values_of(side, apps) for side in sides):
             continue
         for side in sides:
             while len(side) == 1 and isinstance(side[0], list):
@@ -25974,7 +26257,7 @@ def fnptr_compared(tokens: list[str]) -> set[int]:
     return out
 
 
-def lint_fnptr_values(src: Source, heads: dict[str, FnHead], dispatchers: dict[str, FnDispatch], add: Callable[[int, str], None]) -> None:
+def lint_fnptr_values(src: Source, heads: dict[str, FnHead], dispatchers: dict[str, FnDispatch], add: Callable[[int, str], None], apps: dict[str, str] | None = None) -> None:
     """Record 0076 item 2: no range or other fact about a function pointer.  The variables that hold one are found from the dispatchers' pointer formals, through assignments, arguments
     and results; each of them stands only beside `==`, `!=`, `:=`, a `,` of a call or an arm of `?:` (or is a whole side of a comparison in parentheses of its own, `fnptr_compared`, whatever stands outside
     them), and is compared with, or given, no literal but 0 and a number that the
@@ -26007,16 +26290,17 @@ def lint_fnptr_values(src: Source, heads: dict[str, FnHead], dispatchers: dict[s
         return (method, x)
 
     logical = fn_logical_lines(src)
+    applied = re.compile(r"(?<![\w$'.])(?:" + "|".join(map(re.escape, sorted(apps))) + r")(?![\w$'])") if apps else None
     for method, head in heads.items():
         d = head.decl
         for n, code in logical:
-            if not (d.line <= n <= d.end_line) or ".v_fn_" not in code:
+            if not (d.line <= n <= d.end_line) or (".v_fn_" not in code and (applied is None or not applied.search(code))):
                 continue
-            pairs = [sides for sides in fnptr_comparisons(code) if any(kind == "cell" for side in sides for kind, _v in side)]
+            pairs = [sides for sides in fnptr_comparisons(code, apps) if any(kind == "cell" for side in sides for kind, _v in side)]
             tree = _fn_tree(_FNPTR_TOKEN_RE.findall(code))
             if tree is not None and tree.count(":=") == 1:
                 at = tree.index(":=")
-                sides = (_fnptr_arms_of(tree[:at]), _fnptr_arms_of(tree[at + 1:]))
+                sides = (_fnptr_arms_of(tree[:at], apps), _fnptr_arms_of(tree[at + 1:], apps))
                 if any(kind == "cell" for side in sides for kind, _v in side):
                     pairs.append(sides)
             for sides in pairs:
@@ -26028,7 +26312,7 @@ def lint_fnptr_values(src: Source, heads: dict[str, FnHead], dispatchers: dict[s
             if (call := fn_call(code.strip(), heads)) is not None:
                 for a, (formal, _type) in zip(call[2], heads[call[1]].formals):
                     tree = _fn_tree(_FNPTR_TOKEN_RE.findall(a))
-                    for value in _fnptr_arms_of(tree or []):
+                    for value in _fnptr_arms_of(tree or [], apps):
                         if value[0] == "cell":
                             union(node(method, value), (call[1], formal))
     for method, head in heads.items():
@@ -26059,7 +26343,7 @@ def lint_fnptr_values(src: Source, heads: dict[str, FnHead], dispatchers: dict[s
                     elif name_re.fullmatch(a):
                         union(target, (method, a))
     comparisons = [(method, sides, head.decl.line) for method, head in heads.items() if head.decl.has_body
-                   for n in range(head.decl.line, head.decl.end_line + 1) for sides in fnptr_comparisons(src.code[n - 1])]
+                   for n in range(head.decl.line, head.decl.end_line + 1) for sides in fnptr_comparisons(src.code[n - 1], apps)]
     changed = True
     while changed:
         changed = False
@@ -26125,7 +26409,7 @@ def lint_fnptr_values(src: Source, heads: dict[str, FnHead], dispatchers: dict[s
             if not word.search(code):
                 continue
             tokens = _FNPTR_TOKEN_RE.findall(code)
-            compared = fnptr_compared(tokens)
+            compared = fnptr_compared(tokens, apps)
             for i, tok in enumerate(tokens):
                 if tok not in names or (i and tokens[i - 1] == "."):
                     continue
@@ -26207,12 +26491,9 @@ def lint_member_clause_numbers(src: Source, decls: list[Decl], dispatchers: dict
         for k, t, op, number in shape.member_clauses:
             if number == "0":
                 continue
-            candidates = [d for d in dispatchers.values() if d.type_name is not None and fn_suffix_of_type(d.type_name, t)]
-            missing = [d for d in candidates if number not in {b.number for b in d.branches}]
-            if candidates and not missing:
+            if (why := fn_number_problem(dispatchers, t, number)) is None:
                 continue
             line = next(d.line for d in decls if d.kind == "predicate" and d.name == name)
-            why = f"`fnptr_call_{missing[0].k}` has no branch for it" if candidates else "no dispatcher of the member's type stands in the file"
             add(line, f"`predicate {name}`: the clause over member {k} compares its cell with the number {number} (`{op}`), but {why}: a function that a predicate names is an implementer of the member's "
                       "type, proved by a branch (record 0076 item 24 (ii))")
 
@@ -26283,12 +26564,12 @@ def _fn_split(items: list, at: frozenset[str]) -> tuple[list[list], list[str]]:
     return segments, delims
 
 
-def _fnptr_arms_of(items: list) -> list[tuple[str, str]]:
+def _fnptr_arms_of(items: list, apps: dict[str, str] | None = None) -> list[tuple[str, str]]:
     """`_fnptr_values_of`, and the arms of a `?:` that stands without its own parentheses."""
     segments, delims = _fn_split(items, frozenset({"?", ":"}))
     if not delims:
-        return _fnptr_values_of(items)
-    return [v for i, s in enumerate(segments) if i and (i == len(delims) or delims[i] != "?") for v in _fnptr_values_of(s)]
+        return _fnptr_values_of(items, apps)
+    return [v for i, s in enumerate(segments) if i and (i == len(delims) or delims[i] != "?") for v in _fnptr_values_of(s, apps)]
 
 
 def _fn_has_cell(items: list) -> bool:
@@ -26306,8 +26587,9 @@ class _FnCellReader:
     value) is a fact about the value or a use no K has, and is refused.  Under a user's quantifier (`forall q0 ..`, record 0061) the other side and the other arms are a read or the literal 0: no
     function's number (no designator stands in a quantifier) and no name (record 0076 item 10).  A lowering's quantified row is read by `fn_row_problems`."""
 
-    def __init__(self, methods: frozenset[str]) -> None:
+    def __init__(self, methods: frozenset[str], apps: frozenset[str] = frozenset()) -> None:
         self.methods = methods
+        self.apps = apps  # the getters that return a callback (record 0076 item 24 (iii)): where their applications stand is `lint_callback_applications`'
         self.why: list[str] = []
         self.user_quantified = False  # whether the operand being read stands under a user's quantifier
 
@@ -26372,6 +26654,8 @@ class _FnCellReader:
             return self.value_expression(seg[0])
         if _fn_is_old(seg):
             return self.value([seg[-1]])
+        if len(seg) == 2 and isinstance(seg[0], str) and seg[0] in self.apps and isinstance(seg[1], list):
+            return True
         good = len(seg) == 1 and (seg[0].isdigit() or (re.fullmatch(r"[A-Za-z_$][\w$']*", seg[0]) is not None and seg[0] not in ("null", "true", "false")))
         if good and self.user_quantified and seg[0] != "0":
             self.why.append("under a quantifier a function pointer is compared with null or with another element, never with a function's number or a name (record 0076 item 10: no designator stands in a quantifier)")
@@ -26594,7 +26878,10 @@ def lint_fn_cells(src: Source, decls: list[Decl], add: Callable[[int, str], None
     quantified permission over one (a predicate over a structure with a table member is not built).  A quantified permission of a method is an array's, range's or block's row, whose shape the older
     rules pin; `ro_rows` are the lines of the read-only groups that `lint_read_only` read."""
     methods = frozenset(d.name for d in decls if d.kind == "method")
+    apps = frozenset(callback_getters(src, decls))
+    # record 0076 item 24 (iii): a getter's body reads a callback's cell, which `lint_getters` judges; every other line of a function or domain reads none
     closed = [(d.line, d.end_line, d.kind) for d in decls if d.kind in ("function", "domain")]
+    getter_bodies = [(d.body_line, d.end_line) for d in decls if d.kind == "function" and d.has_body and PG_NAME_RE.match(d.name) is not None]
     shapes = predicate_shapes(src, decls)
     user_predicates = [(d.line, d.end_line, d.name) for d in decls if d.kind == "predicate" and not is_list_pred(d.name)]
     node_predicates = [(d.line, d.end_line) for d in decls if d.kind == "predicate" and is_list_pred(d.name)]
@@ -26610,6 +26897,8 @@ def lint_fn_cells(src: Source, decls: list[Decl], add: Callable[[int, str], None
         if not fields:
             continue
         kind = next((k for first, last, k in closed if first <= n <= last), None)
+        if kind is not None and any(first <= n <= last for first, last in getter_bodies):
+            continue
         if kind is not None:
             add(n, f"a {kind} reads or holds the cell of a function pointer (`{fields[0]}`): not built (record 0076 item 9)")
             continue
@@ -26632,7 +26921,7 @@ def lint_fn_cells(src: Source, decls: list[Decl], add: Callable[[int, str], None
             if _fn_value_fields(tree) != _fn_permitted_values(tree) + len(sh.member_clauses if sh is not None else ()):
                 add(n, "a user's predicate reads the value of a function pointer outside its member clauses (`p->m` compared with `NULL` or a function), the last conjuncts of its body (record 0076 items 9 and 24)")
             continue
-        reader = _FnCellReader(methods)
+        reader = _FnCellReader(methods, apps)
         if reader.expression(tree):
             reader.why.append("a function pointer value stands alone")
         for why in dict.fromkeys(reader.why):
@@ -26767,9 +27056,12 @@ def lint_fnptr(src: Source, decls: list[Decl], map_text: str | None, map_name: s
             here.add(b.number)
             if number_of.setdefault(b.callee, b.number) != b.number or function_of.setdefault(b.number, b.callee) != b.callee:
                 add(b.lines.start, f"the number {b.number} of `{b.callee}` is not one number for one function across the unit (record 0076 item 2)")
+    apps = callback_getters(src, decls)
     if dispatchers or any(FNPTR_FIELD_RE.match(code) for code in src.code):
-        lint_fnptr_values(src, heads, dispatchers, add)
+        lint_fnptr_values(src, heads, dispatchers, add, apps)
     lint_member_clause_numbers(src, decls, dispatchers, add)
+    lint_callback_getter_numbers(src, decls, dispatchers, add)
+    lint_callback_applications(src, decls, apps, dispatchers, add)
 
     branch_of: dict[int, tuple[FnDispatch, FnBranch]] = {n: (i, b) for i in dispatchers.values() for b in i.branches for n in b.lines}
     outside = frozenset(n for i in dispatchers.values() for n in range(i.head.decl.line, i.head.decl.end_line + 1) if n not in branch_of)

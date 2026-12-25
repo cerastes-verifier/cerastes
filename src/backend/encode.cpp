@@ -399,6 +399,9 @@ private:
         // item 9: `cerastes_old_value(g(...))` in a loop invariant is being read: each argument is a bare parameter, written as a `Formal`; the parameters met (checked, once
         // the body is read, against the assignments of the function)
         bool old_value_app {false};
+        // record 0076 item 24 (iii): the applications that stand as an operand of `==` or `!=` (`compared_application`), the one position of a getter of a pointer to a
+        // function's value
+        std::set<an_expr_node_ptr> fn_apps;
         struct OldParam
         {
             int param {0};
@@ -11043,7 +11046,18 @@ private:
                 continue;
             }
             if (f->pure && k == Annot::ensures && !contract_instances_of(r, Annot::requires_).empty() &&
-                !getter_ensures_ok(c = bare_truth(c)))
+                is_fn_type(f->ret))
+            {
+                // record 0076 item 24 (iii): a getter of a pointer to a function has at most one `ensures`, one comparison of the result with a null pointer
+                // constant, proved by Silicon
+                if (!f->ensures_.empty() || !callback_ensures_ok(c = bare_truth(c)))
+                {
+                    reject(Diag::unsupported_annotation, a->position, kCallbackEnsuresText);
+                    continue;
+                }
+            }
+            else if (f->pure && k == Annot::ensures && !contract_instances_of(r, Annot::requires_).empty() &&
+                     !getter_ensures_ok(c = bare_truth(c)))
             {
                 // record 0070 item 8: a getter's `ensures(r, C)`, `C` a conjunction of comparisons of `r` and integer constants, proved by Silicon
                 reject(
@@ -11210,6 +11224,31 @@ private:
         };
         return (operand(c->a, Expr::Kind::Result) && operand(c->b, Expr::Kind::Const)) ||
                (operand(c->a, Expr::Kind::Const) && operand(c->b, Expr::Kind::Result));
+    }
+
+    static constexpr const char* kCallbackEnsuresText {
+        "an `ensures` on a getter whose value is a pointer to a function other than one comparison of the result with a null pointer constant, `r != NULL` or "
+        "`r == NULL` (a comparison with a function or a second clause: M8, record 0076 item 24)"};
+    static bool callback_ensures_ok(const Expr* c)
+    {
+        while (c != nullptr && (c->kind == Expr::Kind::ToBool || c->kind == Expr::Kind::BoolToInt))
+        {
+            c = c->a;
+        }
+        if (c == nullptr || c->kind != Expr::Kind::Binary ||
+            (c->bop != vir::BinaryOp::Eq && c->bop != vir::BinaryOp::Ne) || c->a == nullptr || c->b == nullptr)
+        {
+            return false;
+        }
+        auto result = [](const Expr* x)
+        {
+            return x->kind == Expr::Kind::Result && is_fn_type(x->type);
+        };
+        auto null = [](const Expr* x)
+        {
+            return x->kind == Expr::Kind::Const && is_fn_type(x->type) && x->value == "0";
+        };
+        return (result(c->a) && null(c->b)) || (null(c->a) && result(c->b));
     }
 
     // Record 0070 item 8 (question 551): the measure a getter writes is exactly `P(p)`, the instance its body unfolds, and only when its value applies the getter to
@@ -11582,11 +11621,19 @@ private:
     // The type of the result of `r`: a function pointer (record 0076 item 11) or a pointer to a cell (item 9) is every declaration's own.
     VType result_vtype(a_routine_ptr r, const a_source_position& at)
     {
-        if (il_fn_depth(return_type(r)) >= 0 && reads_fn_parameters(r))
+        if (il_fn_depth(return_type(r)) >= 0 && (reads_fn_parameters(r) || callback_getter(r)))
         {
             return fn_signature_type(r, std::nullopt, return_type(r), at);
         }
         return routine_vtype(r, return_type(r));
+    }
+
+    // Record 0076 item 24 (iii): a getter whose result is a pointer to a function: a `pure` function that is no predicate and whose `requires` holds an instance.
+    // Its result's type is read as each declaration spells it, as any function's is (item 1).
+    bool callback_getter(a_routine_ptr r)
+    {
+        return marked(r, Annot::pure) && !marked(r, Annot::predicate) && return_type(r) != nullptr &&
+               il_fn_depth(return_type(r)) == 0 && !getter_instance_params(r).empty();
     }
 
     // ---- pure functions as Viper functions (record 0062) -------------------------------------------------------------
@@ -14309,7 +14356,7 @@ private:
         // record 0074 item 7: a `pure` function may return a sequence (check_signature judges the element type)
         // (a lookalike of the class, a `seq<const int>` for one, is read by check_signature too, which refuses it with the tag `sequence`)
         const bool seq_result {is_seq_typed(return_type(r)) || seq_class_of(return_type(r)).kind != SeqClassKind::none};
-        if (!seq_result && (rt == nullptr || rt->kind != tk_integer))
+        if (!seq_result && (rt == nullptr || rt->kind != tk_integer) && !callback_getter(r))
         {
             // `bool`, the integer types and the enumerations are all `tk_integer` entries
             return fail(
@@ -15082,6 +15129,11 @@ private:
             }
             return nullptr;
         }
+        if (is_fn_type(g->ret))
+        {
+            return refuse(
+                "whose value is a pointer to a function (a value clause compares integers: record 0076 item 24)");
+        }
         const vir::PredicateBody::Link& nested {*pf->pbody.only_link()};
         const vir::Function* q {nested.callee};
         const vir::Clause* inst {g->requires_.size() == 1U ? &g->requires_[0U] : nullptr};
@@ -15156,6 +15208,15 @@ private:
             Diag::unsupported_annotation, at,
             "a pointer argument of the getter \"" + name +
                 "\" that is neither a pointer parameter of the contract nor, in an `ensures`, the result (a loaded pointer, an offset: M8, decision 0069 item 8)");
+    }
+
+    // Record 0076 item 24: the positions of an application whose value is a pointer to a function: an operand of `==` or `!=` (`fn_apps`) in a contract, a loop invariant
+    // or a `check` of a function that is neither `pure`, a predicate nor a lemma.  Positive identification; the other rules of a getter's application stand beside.
+    bool callback_application_ok(an_expr_node_ptr e, bool in_measure) const
+    {
+        const bool placed {cx_.contract || (cx_.loop_clause && cx_.loop_invariant) || cx_.check_statement};
+        return cx_.fn_apps.count(e) != 0U && placed && !in_measure && cx_.pure_fn == nullptr && !cx_.pure_body &&
+               cx_.fn != nullptr && !cx_.fn->pure && !cx_.fn->lemma && !cx_.fn->predicate;
     }
 
     // `g(e_1, ..., e_m)`, a call of a `pure` function in an annotation (record 0062 item 4).  Where an application may not stand it is the rejection that
@@ -15236,6 +15297,15 @@ private:
                        "a call of the getter \"" + name + "\" " + where + " (decision 0069 item 8)");
                 return static_cast<const Expr*>(nullptr);
             };
+            if (is_fn_type(f->ret) && !callback_application_ok(e, in_measure))
+            {
+                reject(
+                    Diag::unsupported_annotation, at,
+                    "a call of the getter \"" + name +
+                        "\", whose value is a pointer to a function, anywhere but as an operand of `==` or `!=` in a `requires`, an `ensures`, a loop invariant or a "
+                        "`check` of a function with a body that is neither `pure`, a predicate nor a lemma (M8, record 0076 item 24)");
+                return nullptr;
+            }
             if (cx_.pure_fn != nullptr)
             {
                 return refuse_getter(
@@ -16027,6 +16097,159 @@ private:
         return nullptr;
     }
 
+    // Record 0076 item 24 (iii): whether `n` has a pointer to a function for its value (a function's own name included).  The sequence macros type their values as
+    // `cerastes_seq_any_`, a pointer to a function that no value is (`is_seq_machinery`).
+    static bool is_callback_node(an_expr_node_ptr n)
+    {
+        n = peel_value(n);
+        return n != nullptr && (n->kind == enk_routine || (il_fn_depth(n->type) == 0 && !is_seq_machinery(n)));
+    }
+    // Positive identification of the two nodes of the sequence macros whose type is `cerastes_seq_any_` (decision 0074 item 2): a call of `cerastes_seq_new_` or
+    // `cerastes_seq_op_` of the header, and the conversion of a sequence to that type.  Their operands are judged as any are.
+    static bool is_seq_machinery(an_expr_node_ptr n)
+    {
+        if (n == nullptr || n->kind != enk_operation)
+        {
+            return false;
+        }
+        if (n->variant.operation.kind == eok_cast)
+        {
+            an_expr_node_ptr o {n->variant.operation.operands};
+            return o != nullptr && o->next == nullptr && seq_any_operand(n) == o && seq_shape(o->type).shaped;
+        }
+        a_routine_ptr callee {is_call_kind(n->variant.operation.kind) ? direct_callee(n) : nullptr};
+        const char* name {callee != nullptr ? callee->source_corresp.name : nullptr};
+        return name != nullptr && declared_in_cerastes_header(callee) &&
+               (std::strcmp(name, "cerastes_seq_new_") == 0 || std::strcmp(name, "cerastes_seq_op_") == 0);
+    }
+    // `p->m`, a member of pointer-to-function type of the structure the parameter `root` of the getter points to
+    bool is_callback_member(an_expr_node_ptr n, int root) const
+    {
+        n = peel_value(n);
+        if (n == nullptr || n->kind != enk_operation || n->variant.operation.kind != eok_points_to_field ||
+            il_fn_depth(n->type) != 0)
+        {
+            return false;
+        }
+        const auto ops {operands_of(n)};
+        an_expr_node_ptr base {ops.size() == 2U ? peel_place(ops[0U]) : nullptr};
+        if (base == nullptr || base->kind != enk_param_ref)
+        {
+            return false;
+        }
+        const ParamRef pr {interpret_param_ref(base, cx_.annot, cx_.binder_present)};
+        return pr.kind == ParamRef::Kind::param && static_cast<int>(pr.num) - 1 == root;
+    }
+
+    // Item 24 (iii), the value `n` of a getter's `cerastes_unfolding`, walked to its end: positive identification of every pointer to a function in it.  `value`: `n`
+    // stands where the value of a getter of such a type does: `p->m`, a null pointer constant, or `c ? V : V` of two such.  Elsewhere `p->m` stands only as an
+    // operand of `==` or `!=` beside a null pointer constant or a function's name (the name's node is admitted: `getter_names_`).  `direct`: the direct form of a
+    // contract holds none (0069 item 9).  False after a report.
+    bool getter_callbacks(an_expr_node_ptr n, int root, bool value, bool direct, const std::string& name,
+                          const a_source_position& site, int depth)
+    {
+        n = peel_value(n);
+        if (n == nullptr || depth > 1000)
+        {
+            return true;
+        }
+        const a_source_position at {n->position.seq != 0U ? n->position : site};
+        auto refuse = [&](const std::string& why)
+        {
+            if (direct)
+            {
+                reject(
+                    Diag::unsupported_annotation, at,
+                    "`cerastes_unfolding(P(a), E)` whose value reads a pointer to a function (write a getter: M8, record 0076 item 24)");
+            }
+            else
+            {
+                reject_args(Diag::pure_function, at, {name, why});
+            }
+            return false;
+        };
+        const std::string operand {
+            "its value holds a pointer to a function other than as `p->m`, a member of the structure its parameter points to, beside a null pointer constant or a "
+            "function's name as an operand of `==` or `!=` (the bare or negated member, two members compared, a member of another structure, a call and any other "
+            "use of it are M8, record 0076 item 24)"};
+        if (value)
+        {
+            if (is_callback_member(n, root) ||
+                (n->kind != enk_routine && il_fn_depth(n->type) == 0 && fn_source(n).kind == FnSource::Kind::null))
+            {
+                return true;
+            }
+            if (is_fn_conditional(n))
+            {
+                const auto ops {operands_of(n)};
+                return ops.size() == 3U && getter_callbacks(ops[0U], root, false, direct, name, site, depth + 1) &&
+                       getter_callbacks(ops[1U], root, true, direct, name, site, depth + 1) &&
+                       getter_callbacks(ops[2U], root, true, direct, name, site, depth + 1);
+            }
+            return refuse(
+                "the value of a getter of a pointer to a function is `p->m`, a member of the structure its parameter points to, a null pointer constant or "
+                "`c ? V : V` of two such (a function's name, another getter's value and any other expression are M8, record 0076 item 24)");
+        }
+        if (direct && is_callback_node(n))
+        {
+            return refuse(operand);
+        }
+        if (n->kind == enk_operation && (n->variant.operation.kind == eok_eq || n->variant.operation.kind == eok_ne))
+        {
+            const auto ops {operands_of(n)};
+            if (ops.size() == 2U && (is_callback_node(ops[0U]) || is_callback_node(ops[1U])))
+            {
+                const bool member0 {is_callback_member(ops[0U], root)};
+                if (member0 != is_callback_member(ops[1U], root))
+                {
+                    an_expr_node_ptr other {ops[member0 ? 1U : 0U]};
+                    const FnSource::Kind kind {fn_source(peel_value(other)).kind};
+                    if (kind == FnSource::Kind::designator)
+                    {
+                        getter_names_.insert(other);
+                        getter_names_.insert(peel_value(other));
+                        return true;
+                    }
+                    // a null constant, or a cast that folds to a function's address (refused where it is read, with that rule's text)
+                    if (kind == FnSource::Kind::null || kind == FnSource::Kind::refused)
+                    {
+                        return true;
+                    }
+                }
+                return refuse(operand);
+            }
+        }
+        if (is_callback_node(n))
+        {
+            return refuse(operand);
+        }
+        if (n->kind == enk_operation)
+        {
+            an_expr_node_ptr o {n->variant.operation.operands};
+            // a call's first operand names what is called, and `cerastes_forall` names its function: neither is a value
+            bool skip_names {false};
+            if (is_call_kind(n->variant.operation.kind) && o != nullptr && o->kind == enk_routine)
+            {
+                skip_names = spec_fn(o->variant.routine.ptr) == SpecFn::forall;
+                o = o->next;
+            }
+            for (; o != nullptr; o = o->next)
+            {
+                if (skip_names && is_callback_node(o) && fn_source(peel_value(o)).kind == FnSource::Kind::designator)
+                {
+                    continue;
+                }
+                if (!getter_callbacks(o, root, false, direct, name, site, depth + 1))
+                {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+    // the function's names that `getter_callbacks` admitted (record 0076 item 24): the only ones `fn_designator` reads in a `pure` function
+    std::set<an_expr_node_ptr> getter_names_;
+
     // `unfolding P(p) in E` over the parameters of `g`: `call_node` is the call of `cerastes_unfolding_` (its operand the instance), `value_node` the value, both
     // over `enk_param_ref`s of `g`'s parameters, and `cx_` is set for the body of `g`.  `direct` says which form it is (a getter's body, or the direct form of a
     // contract), for the tag and the text of a refusal.  Null after a report at `site`.
@@ -16098,10 +16321,17 @@ private:
                                     ? rname(pred) + "(" + (!arg->c_text.empty() ? arg->c_text : std::string("?")) + ")"
                                     : std::string("?")};
         const Expr* inst {b_.instance(pf, arg, text, loc_of(site))};
+        // record 0076 item 24 (iii): what of a pointer to a function the value holds, judged over the IL before it is read
+        const bool callback_value {!direct && is_fn_type(g->ret)};
+        if (!getter_callbacks(value_node, direct ? -1 : arg->index, callback_value, direct, rname(cx_.routine), site,
+                              0))
+        {
+            return nullptr;
+        }
         // record 0070 item 8: a getter's value may apply a getter over the nested instance of the predicate it unfolds (the direct form applies nothing)
         cx_.nested_pred = direct ? nullptr : pf;
         cx_.nested_root = direct ? -1 : arg->index;
-        const Expr* x {expr(value_node)};
+        const Expr* x {callback_value ? value_as(g->ret, value_node) : expr(value_node)};
         cx_.nested_pred = nullptr;
         cx_.nested_root = -1;
         if (x == nullptr)
@@ -29347,9 +29577,35 @@ private:
         return b_.cond(c, a, d, loc_of(e->position));
     }
 
+    // The call that an operand of `==` or `!=` is: the node itself, or the one that `cerastes_old_value` reads; null for anything else (record 0076 item 24).
+    an_expr_node_ptr compared_application(an_expr_node_ptr o)
+    {
+        o = peel_value(o);
+        if (o != nullptr && o->kind == enk_operation && o->variant.operation.kind == eok_indirect)
+        {
+            const auto ops {operands_of(o)};
+            if (ops.size() == 1U)
+            {
+                if (an_expr_node_ptr old {old_value_call_of(ops[0U])}; old != nullptr)
+                {
+                    const auto cops {operands_of(old)};
+                    o = cops.size() == 2U ? peel_value(class_value_root(peel_one_generated_cast(cops[1U]))) : nullptr;
+                }
+            }
+        }
+        return o != nullptr && o->kind == enk_operation && is_call_kind(o->variant.operation.kind) ? o : nullptr;
+    }
+
     // `==`, `!=` with a function pointer: an untyped side (a name, a null constant) takes the other side's type.
     const Expr* fn_comparison(an_expr_node_ptr e, const std::vector<an_expr_node_ptr>& ops, vir::BinaryOp op)
     {
+        for (an_expr_node_ptr o : ops)
+        {
+            if (an_expr_node_ptr app {compared_application(o)})
+            {
+                cx_.fn_apps.insert(app);
+            }
+        }
         const bool u0 {is_fn_untyped(ops[0U])};
         const bool u1 {is_fn_untyped(ops[1U])};
         if (u0 && u1)
@@ -29381,9 +29637,16 @@ private:
         }
         const std::string name {rname(r)};
         const std::string what {"the name of the function \"" + name + "\" as a value"};
-        if (cx_.forall != nullptr || cx_.pure_body || cx_.pure_fn != nullptr)
+        if (cx_.forall == nullptr && !cx_.pure_body && cx_.pure_fn != nullptr && cx_.annot == Annot::ensures &&
+            callback_getter(cx_.pure_fn))
         {
-            // record 0076 item 10: a quantifier's `pure` function compares an element with null or with another element, never with a function by name
+            reject(Diag::unsupported_annotation, n->position, kCallbackEnsuresText);
+            return nullptr;
+        }
+        if (cx_.forall != nullptr || ((cx_.pure_body || cx_.pure_fn != nullptr) && getter_names_.count(n) == 0U))
+        {
+            // record 0076 item 10: a quantifier's `pure` function compares an element with null or with another element, never with a function by name; a getter
+            // compares the callback it reads with one (item 24: `getter_callbacks` admits those nodes)
             reject(Diag::unsupported_expression, n->position,
                    what + " in a quantifier's or a `pure` function (it would make the function an implementer inside a "
                           "specification: M8, record 0076 item 10)");

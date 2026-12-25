@@ -376,6 +376,7 @@ CLASSES = ("ensures-false", "row-dropped", "row-doubled", "count-restated", "cla
            "place-sep-call-dropped", "place-sep-return-dropped", "place-sep-blockof", "place-sep-other", "place-sep-moved", "place-snapshot-early", "place-snapshot-other",
            "place-exempt-unsnapped", "place-live-unguarded", "place-unit-amount", "place-owns-half", "place-owns-after", "place-second-instance", "place-live-line",
            "fn-clause-row-dropped", "fn-clause-row-weakened", "fn-clause-row-cell", "fn-clause-row-moved", "fn-clause-row-category", "fn-clause-body",
+           "cb-application", "cb-ensures", "cb-wf-fact", "cb-getter-value",
            "pair-row-dropped", "pair-counted-form", "pair-counted-plain", "pair-strict-beside", "pair-weak-form", "pair-strict-weakened", "pair-separation", "pair-leak-bound", "pair-call-cell", "pair-call-argument", "pair-result-term",
            "pair-leak-category", "pair-cell-row-apart", "pair-guard-ghost",
            "guard-row-dropped", "guard-row-condition",
@@ -509,7 +510,8 @@ FNPTR_CLASSES = frozenset(CLASSES[CLASSES.index("fnptr-ext-ensures-changed"):CLA
 CELL_CLASSES = frozenset(CLASSES[CLASSES.index("fn-cell-fact"):CLASSES.index("fn-elem-range")])
 ELEM_CLASSES = frozenset(CLASSES[CLASSES.index("fn-elem-range"):CLASSES.index("place-sep-call-dropped")])
 PLACE_CLASSES = frozenset(CLASSES[CLASSES.index("place-sep-call-dropped"):CLASSES.index("fn-clause-row-dropped")])
-CLAUSE_CLASSES = frozenset(CLASSES[CLASSES.index("fn-clause-row-dropped"):CLASSES.index("pair-row-dropped")])
+CLAUSE_CLASSES = frozenset(CLASSES[CLASSES.index("fn-clause-row-dropped"):CLASSES.index("cb-application")])
+CB_CLASSES = frozenset(CLASSES[CLASSES.index("cb-application"):CLASSES.index("pair-row-dropped")])
 PAIR_CLASSES = frozenset(CLASSES[CLASSES.index("pair-row-dropped"):CLASSES.index("guard-row-dropped")])
 GUARD_ROW_CLASSES = frozenset(CLASSES[CLASSES.index("guard-row-dropped"):CLASSES.index("ref-row-dropped")])
 REF_CLASSES = frozenset(CLASSES[CLASSES.index("ref-row-dropped"):CLASSES.index("str-window-line")])
@@ -3385,6 +3387,99 @@ def clause_mutants(lines: list[str], classes: frozenset[str], map_text: str | No
     return out
 
 
+_CB_HEAD_RE = re.compile(r"^function (?P<g>pg_[A-Za-z0-9_$']+__[0-9]+)\(.*\): Int\s*$")
+_CB_FIELD_RE = re.compile(r"\.v_fn_[0-9]+_[A-Za-z0-9_]+")
+
+
+def _cb_group(line: str, at: int) -> tuple[int, int] | None:
+    """(start, end) of the innermost parenthesized group of `line` around the position `at`, the closing one past its `)`."""
+    depth = 0
+    for i in range(at - 1, -1, -1):
+        if line[i] == ")":
+            depth += 1
+        elif line[i] == "(":
+            if depth == 0:
+                level = 0
+                for j in range(i, len(line)):
+                    level += 1 if line[j] == "(" else -1 if line[j] == ")" else 0
+                    if level == 0:
+                        return i, j + 1
+                return None
+            depth -= 1
+    return None
+
+
+def callback_getter_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
+    """The `cb-*` classes (record 0076 item 24 (ii), (iii)) over the getters that read a callback's cell: an application of a getter that returns a callback (a `Int` getter with no result tag whose value
+    reads a cell and no `==`, `!=` beside it) made an order, an operand of `+` or unguarded, or compared with a number no dispatcher has a branch for; its `ensures` made an order, another number or two
+    comparisons; a fact over the ghost of the cell or over the result in its `__wf` method; and a number or a comparison in a getter's value made another."""
+    out: list[Mutant] = []
+    callbacks: dict[str, int] = {}   # name: line of its head (1-based)
+    readers: dict[str, tuple[int, int]] = {}   # any getter that reads a cell: name: (head line, body line)
+    for i, line in enumerate(lines):
+        if not (m := re.match(r"^function (?P<g>pg_[A-Za-z0-9_$']+__[0-9]+)\(", line)):
+            continue
+        g = m.group("g")
+        end = next((j for j in range(i, len(lines)) if lines[j] == "}"), len(lines) - 1)
+        body = next((j for j in range(i, end) if " in " in lines[j] and "unfolding acc(" in lines[j]), None)
+        if body is None or _CB_FIELD_RE.search(lines[body]) is None:
+            continue
+        readers[g] = (i + 1, body + 1)
+        value = lines[body].split(" in ", 1)[1]
+        if _CB_HEAD_RE.match(line) and re.search(r"(==|!=)\s*[0-9]", value.replace("!= null", "")) is None:
+            callbacks[g] = i + 1
+            if "cb-ensures" in classes:
+                for j in range(i, body):
+                    if (em := re.match(r"^(?P<ind>\s*)ensures (?P<e>result (?:!=|==) 0)\s*$", lines[j])) is not None:
+                        e, ind = em.group("e"), em.group("ind")
+                        for what, new in (("made an order", e.replace("!=", ">=").replace("==", ">=")), ("about the number 1", e.replace(" 0", " 1")), ("stated twice", f"({e}) && ({e})")):
+                            out.append(Mutant("cb-ensures", j + 1, f"{g}: its `ensures` {what}", {j + 1: f"{ind}ensures {new}"}))
+    for g, (_head, body) in readers.items():
+        if "cb-getter-value" not in classes:
+            break
+        line = lines[body - 1]
+        for m in re.finditer(r"(?P<field>\.v_fn_[0-9]+_[A-Za-z0-9_]+)(?P<close>\)*) (?P<op>==|!=) (?P<n>[1-9][0-9]*)", line):
+            for what, new in (("a number no branch has", f"{m.group('field')}{m.group('close')} {m.group('op')} 999999"), ("an order", f"{m.group('field')}{m.group('close')} < {m.group('n')}")):
+                out.append(Mutant("cb-getter-value", body, f"{g}: the comparison of its value made {what}", {body: line[:m.start()] + new + line[m.end():]}))
+        if g in callbacks:
+            m = list(_CB_FIELD_RE.finditer(line))[-1]
+            out.append(Mutant("cb-getter-value", body, f"{g}: the value made a sum", {body: line[:m.end()] + " + 1" + line[m.end():]}))
+    for g in callbacks:
+        if "cb-wf-fact" not in classes:
+            break
+        head = next((i for i, line in enumerate(lines) if line.startswith(f"method {g}__wf(")), None)
+        if head is None:
+            continue
+        rows = [j for j in range(head, len(lines)) if lines[j].startswith("  requires ")]
+        rows = rows[:next((k for k in range(1, len(rows)) if rows[k] != rows[k - 1] + 1), len(rows))]
+        ghosts = re.findall(r"\b(hv_[0-9]+_m[0-9]+_pre): Int", lines[head])
+        for j in rows[:1]:
+            for what, fact in [("the result", "res >= 0"), *[(f"the ghost {h}", f"{h} >= 0") for h in ghosts]]:
+                out.append(Mutant("cb-wf-fact", j + 1, f"{g}: a fact of {what} in the definition check", {j + 1: f"{lines[j]} && ({fact})"}))
+    if "cb-application" in classes:
+        kind = ""
+        for i, line in enumerate(lines):
+            if (dm := re.match(r"^(method|function|predicate|domain)\b", line)) is not None:
+                kind = dm.group(1)
+            if kind != "method":
+                continue
+            for g in callbacks:
+                for m in re.finditer(rf"(?<![\w$'.]){re.escape(g)}\(", line):
+                    if (span := _cb_group(line, m.start())) is None:
+                        continue
+                    a, b = span
+                    unit = line[a:b]
+                    muts = [("as an operand of `+`", f"({unit} + 1)"), ("unguarded", unit[unit.index(g):unit.rindex(" : 0)")])]
+                    for what, new in muts:
+                        out.append(Mutant("cb-application", i + 1, f"{g}: an application {what}", {i + 1: line[:a] + new + line[b:]}))
+                    if (cm := re.match(r" (==|!=) ", line[b:])) is not None:
+                        out.append(Mutant("cb-application", i + 1, f"{g}: an application ordered", {i + 1: line[:b] + " < " + line[b + cm.end():]}))
+                        if (nm := re.match(r"[0-9]+", line[b + cm.end():])) is not None and nm.group(0) != "0":
+                            at = b + cm.end()
+                            out.append(Mutant("cb-application", i + 1, f"{g}: an application compared with a number no branch has", {i + 1: line[:at] + "999999" + line[at + nm.end():]}))
+    return out
+
+
 _GHOST_BIND_RE = re.compile(r"^\s*t__[0-9]+ := (?:\(offset_of\(p_|str_fz_)")
 _CALL_LINE_RE = re.compile(r"^\s*(?:t__[0-9]+(?:, t__[0-9]+)* := )?(?:f|fnptr)_[\w$']+\(")
 _SPLIT_LINE_RE = re.compile(r"^(?P<ind>\s*)if \((?P<l>.+) == (?P<r>.+)\) \{ \}$")
@@ -3995,6 +4090,8 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
         out += place_mutants(lines, meths, classes, scope)
     if classes & CLAUSE_CLASSES:
         out += clause_mutants(lines, classes, map_text)
+    if classes & CB_CLASSES:
+        out += callback_getter_mutants(lines, classes)
     if classes & PAIR_CLASSES:
         out += pair_mutants(lines, meths, classes, scope, map_text)
     if classes & GUARD_ROW_CLASSES:

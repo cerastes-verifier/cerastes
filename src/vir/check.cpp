@@ -1377,8 +1377,176 @@ private:
     enum class Mode
     {
         Code, // code, an annotation or a contract: a value may stand
-        NoValues // a measure, a constant, an initializer of static storage, a specification function: no value of a function type
+        NoValues, // a measure, a constant, an initializer of static storage, a specification function: no value of a function type
+        Getter // the value and the `ensures` of a getter that reads a callback, after `getter_shape` has accepted them (record 0076 item 24 (iii))
     };
+
+    // ---- a getter that reads a callback (record 0076 item 24 (iii)) ----
+
+    // Whether `f` is a getter whose value is a pointer to a function (`pg_` of it is `Int`)
+    static bool fn_getter(const Function& f)
+    {
+        return is_getter(f) && !f.direct_form && fn_int(f.ret);
+    }
+
+    // Whether the contracts, loop invariants and `check`s of `f` may apply such a getter: a function with a body that is neither a specification function nor a method of a function type
+    static bool states_callbacks(const Function& f)
+    {
+        return f.body != nullptr && !f.pure && !f.predicate && !f.lemma && f.fn_dispatch == nullptr &&
+               f.fn_ext == nullptr;
+    }
+
+    // Whether `e` is an application of a getter of a callback, under `cerastes_old_value` or a report position: it stands only as an operand of `==` or `!=`
+    static bool fn_application(const Expr* e)
+    {
+        for (; e != nullptr; e = e->a)
+        {
+            if (e->kind == Expr::Kind::Apply)
+            {
+                return fn_int(e->type);
+            }
+            if (e->kind != Expr::Kind::OldValue && e->kind != Expr::Kind::ReportAt)
+            {
+                break;
+            }
+        }
+        return false;
+    }
+
+    // Whether `e` holds such an application anywhere (ghost code and the argument of a specification function hold none)
+    static bool holds_fn_application(const Expr* e)
+    {
+        std::set<const Expr*> seen; // an expression is a DAG
+        std::vector<const Expr*> work {e};
+        while (!work.empty())
+        {
+            const Expr* x {work.back()};
+            work.pop_back();
+            if (x == nullptr || !seen.insert(x).second)
+            {
+                continue;
+            }
+            if (x->kind == Expr::Kind::Apply && fn_int(x->type))
+            {
+                return true;
+            }
+            work.insert(work.end(), {x->a, x->b, x->c});
+            work.insert(work.end(), x->args.begin(), x->args.end());
+        }
+        return false;
+    }
+
+    // Whether `x` is the read `p->m` of a callback that is a member of the object the unfolded parameter `p` names; its address is remembered (`getter_cells_`), the one address of a cell of
+    // a pointer to a function that a specification function may hold
+    bool own_callback(const Expr* x, int unfolded)
+    {
+        if (x == nullptr || x->kind != Expr::Kind::Deref || !fn_int(x->type) || x->a == nullptr ||
+            x->a->kind != Expr::Kind::MemberAddr || x->a->a == nullptr || x->a->a->kind != Expr::Kind::Formal ||
+            x->a->a->index != unfolded)
+        {
+            return false;
+        }
+        getter_cells_.insert(x->a);
+        return true;
+    }
+
+    // A condition, or a value that is no callback: a callback stands in it only as `p->m == f`, `!= f`, `== NULL`, `!= NULL`, either side first
+    void getter_plain(const Expr* x, int unfolded)
+    {
+        if (x == nullptr)
+        {
+            return;
+        }
+        if (x->kind == Expr::Kind::Binary && (x->bop == BinaryOp::Eq || x->bop == BinaryOp::Ne) && x->a != nullptr &&
+            x->b != nullptr && (fn_int(x->a->type) || fn_int(x->b->type)))
+        {
+            const bool left {own_callback(x->a, unfolded) && x->b->kind == Expr::Kind::Const};
+            if (!left && !(x->a->kind == Expr::Kind::Const && own_callback(x->b, unfolded)))
+            {
+                err(x->loc,
+                    "a getter compares a pointer to a function other than a member of the object its instance names with null or a function (record 0076 item 24)");
+            }
+            return;
+        }
+        if (fn_int(x->type))
+        {
+            err(x->loc,
+                "a getter reads a pointer to a function other than in a comparison with null or a function (record 0076 item 24)");
+            return;
+        }
+        for (const Expr* y : {x->a, x->b, x->c})
+        {
+            getter_plain(y, unfolded);
+        }
+        for (const Expr* y : x->args)
+        {
+            getter_plain(y, unfolded);
+        }
+    }
+
+    // The value of a getter of a callback: the cell, null, or `?:` of two such
+    void getter_value(const Expr* v, const Function& g, int unfolded)
+    {
+        if (v != nullptr && v->type == g.ret)
+        {
+            if (own_callback(v, unfolded) || (v->kind == Expr::Kind::Const && v->value == "0"))
+            {
+                return;
+            }
+            if (v->kind == Expr::Kind::Cond)
+            {
+                getter_plain(v->a, unfolded);
+                getter_value(v->b, g, unfolded);
+                getter_value(v->c, g, unfolded);
+                return;
+            }
+        }
+        err(v != nullptr ? v->loc : g.loc,
+            "the value of the getter '" + g.c_name +
+                "' of a pointer to a function that is no member of the object its instance names, null or `?:` of these (record 0076 item 24)");
+    }
+
+    // The value of a getter: `Mode::Getter` for a shape accepted here, else `Mode::NoValues` (the defects that the walk would report stand beside it)
+    Mode getter_shape(const Function& f)
+    {
+        const Expr* u {f.pure_body};
+        if (!is_getter(f) || f.direct_form || u == nullptr || u->kind != Expr::Kind::Unfolding || u->a == nullptr ||
+            u->a->a == nullptr || u->a->a->kind != Expr::Kind::Formal || u->b == nullptr)
+        {
+            return Mode::NoValues;
+        }
+        const int unfolded {u->a->a->index};
+        const size_t before {diags_.size()};
+        if (fn_int(f.ret))
+        {
+            getter_value(u->b, f, unfolded);
+        }
+        else
+        {
+            getter_plain(u->b, unfolded);
+        }
+        return diags_.size() == before ? Mode::Getter : Mode::NoValues;
+    }
+
+    // The `ensures` of a getter of a callback: at most one clause, the comparison of the result with null
+    bool getter_ensures(const Function& f)
+    {
+        if (!fn_getter(f) || f.ensures_.size() != 1U)
+        {
+            return false;
+        }
+        const Expr* e {f.ensures_.front().expr};
+        if (e == nullptr || e->kind != Expr::Kind::Binary || (e->bop != BinaryOp::Eq && e->bop != BinaryOp::Ne) ||
+            e->a == nullptr || e->b == nullptr)
+        {
+            return false;
+        }
+        const auto null {[](const Expr& x)
+                         {
+                             return x.kind == Expr::Kind::Const && x.value == "0";
+                         }};
+        return (e->a->kind == Expr::Kind::Result && null(*e->b)) || (null(*e->a) && e->b->kind == Expr::Kind::Result);
+    }
 
     void err(const SrcLoc& loc, std::string reason)
     {
@@ -1653,7 +1821,7 @@ private:
     void result_rule(const Function& f)
     {
         // A pointer TO a pointer to a function is a pointer like any other
-        if (fn_int(f.ret) && !returns_fn(f))
+        if (fn_int(f.ret) && !returns_fn(f) && !fn_getter(f))
         {
             err(f.loc,
                 "the result of '" + f.c_name +
@@ -1683,6 +1851,7 @@ private:
     void function(const Function& f)
     {
         cur_ = &f;
+        getter_cells_.clear();
         const bool spec {f.pure || f.predicate || f.lemma};
         const Mode mode {spec ? Mode::NoValues : Mode::Code};
         result_rule(f);
@@ -1707,9 +1876,10 @@ private:
         {
             clause(c, mode);
         }
+        const Mode ensures {getter_ensures(f) ? Mode::Getter : mode};
         for (const Clause& c : f.ensures_)
         {
-            clause(c, mode);
+            clause(c, ensures);
         }
         for (const Clause& c : f.decreases_)
         {
@@ -1721,12 +1891,23 @@ private:
         }
         if (f.pure_body != nullptr)
         {
+            const Mode value {getter_shape(f)};
             visited_.clear();
-            expr(*f.pure_body, Mode::NoValues);
+            expr(*f.pure_body, value);
         }
         if (f.body != nullptr)
         {
             stmt(*f.body, mode);
+        }
+    }
+
+    // an application of a getter of a callback is no condition and no statement's value: it is compared
+    void bare_application(const Expr& e)
+    {
+        if (fn_application(&e))
+        {
+            err(e.loc,
+                "the value of a getter of a pointer to a function that is compared with nothing (record 0076 item 24)");
         }
     }
 
@@ -1735,6 +1916,7 @@ private:
         if (c.expr != nullptr)
         {
             visited_.clear();
+            bare_application(*c.expr);
             expr(*c.expr, mode);
         }
     }
@@ -1744,6 +1926,7 @@ private:
         if (e != nullptr)
         {
             visited_.clear();
+            bare_application(*e);
             expr(*e, mode);
         }
     }
@@ -1782,6 +1965,11 @@ private:
             case Stmt::Kind::GhostDecl:
             case Stmt::Kind::GhostAssign:
                 none_of(s.expr, "ghost code holds");
+                if (holds_fn_application(s.expr))
+                {
+                    err(s.loc,
+                        "ghost code holds the value of a getter of a pointer to a function (record 0076 item 24)");
+                }
                 break;
             default:
                 break;
@@ -1884,6 +2072,11 @@ private:
             case Expr::Kind::ReportAt:
             case Expr::Kind::Old:
                 return &c == e.a && e.type == c.type;
+            // record 0076 item 24: `cerastes_old_value(g(p))`, and the value of a getter of a callback under its `unfolding`
+            case Expr::Kind::OldValue:
+                return &c == e.a && e.type == c.type && fn_application(&c);
+            case Expr::Kind::Unfolding:
+                return &c == e.b && e.type == c.type;
             default:
                 return false;
         }
@@ -1895,8 +2088,9 @@ private:
         {
             return;
         }
-        // a specification function holds nothing that leads to a pointer to a function, its address included (the next commit opens a predicate's value clause)
-        if (holds_fn(e.type) && !fn_int(e.type) && cur_ != nullptr && (cur_->pure || cur_->predicate || cur_->lemma))
+        // a specification function holds nothing that leads to a pointer to a function, its address included, but the address a getter reads its own callback through
+        if (holds_fn(e.type) && !fn_int(e.type) && cur_ != nullptr && (cur_->pure || cur_->predicate || cur_->lemma) &&
+            getter_cells_.count(&e) == 0U)
         {
             err(e.loc, "a pointer to a pointer to a function in a specification function (record 0076: M8)");
         }
@@ -1943,6 +2137,14 @@ private:
                 err(e.loc,
                     "an operation on a pointer to a function other than `==` and `!=` with a pointer of the same function type, a condition, `?:`, an assignment or a call argument of that type (record 0076 item 2)");
             }
+            // record 0076 item 24: a getter's callback is compared, never a condition, an argument or a value of another operation
+            if (fn_application(c) &&
+                !(e.kind == Expr::Kind::ReportAt || e.kind == Expr::Kind::OldValue ||
+                  (e.kind == Expr::Kind::Binary && (e.bop == BinaryOp::Eq || e.bop == BinaryOp::Ne))))
+            {
+                err(e.loc,
+                    "the value of a getter of a pointer to a function other than as an operand of `==` or `!=` (record 0076 item 24)");
+            }
             // record 0076 item 10: a quantifier's body reads an element only to compare it (the trailing arguments are values outside the binder)
             const bool outer {in_forall_};
             in_forall_ = in_forall_ || (e.kind == Expr::Kind::Forall && c == e.a);
@@ -1955,6 +2157,16 @@ private:
             {
                 expr(*a.root, mode);
             }
+        }
+        if (((e.kind == Expr::Kind::Apply) || (e.kind == Expr::Kind::Call && e.callee != nullptr && e.callee->lemma)) &&
+            std::any_of(e.args.begin(), e.args.end(),
+                        [](const Expr* x)
+                        {
+                            return holds_fn_application(x);
+                        }))
+        {
+            err(e.loc,
+                "the argument of a specification function holds the value of a getter of a pointer to a function (record 0076 item 24)");
         }
         if (e.kind == Expr::Kind::Call && e.callee != nullptr && e.callee->fn_ext != nullptr &&
             (cur_ == nullptr || cur_->fn_dispatch != e.callee->fn_ext))
@@ -2036,8 +2248,35 @@ private:
                                    "` (record 0076 items 3 and 11)");
                 }
                 break;
+            // record 0076 item 24: an application of a getter of the same function type, in a function that may state it
+            case Expr::Kind::Apply:
+                if (e.callee == nullptr || !fn_getter(*e.callee) || e.callee->ret != e.type || cur_ == nullptr ||
+                    !states_callbacks(*cur_))
+                {
+                    err(e.loc,
+                        "a value of a pointer to `" + k->c_name +
+                            "` that is not the application of a getter of that type in the contract, the invariant or a `check` of a function with a body (record 0076 item 24)");
+                }
+                break;
+            // record 0076 item 24: `cerastes_old_value(g(p))` of such a getter
+            case Expr::Kind::OldValue:
+                if (!fn_application(e.a))
+                {
+                    err(e.loc, "an old value of a pointer to `" + k->c_name +
+                                   "` that is no application of a getter (record 0076 item 24)");
+                }
+                break;
+            // record 0076 item 24: the one `unfolding` that is the value of a getter of a callback
+            case Expr::Kind::Unfolding:
+                if (cur_ == nullptr || !fn_getter(*cur_) || cur_->pure_body != &e)
+                {
+                    err(e.loc,
+                        "a pointer to `" + k->c_name +
+                            "` under an `unfolding` that is not the value of a getter of that type (record 0076 item 24)");
+                }
+                break;
             case Expr::Kind::Result:
-                if (cur_ == nullptr || !returns_fn(*cur_) || cur_->ret != e.type)
+                if (cur_ == nullptr || !(returns_fn(*cur_) || fn_getter(*cur_)) || cur_->ret != e.type)
                 {
                     err(e.loc, "`cerastes_result` of a pointer to `" + k->c_name +
                                    "` outside the contract of a function that returns it (record 0076 item 11)");
@@ -2626,6 +2865,8 @@ private:
     std::map<const Function*, int> number_of_;
     std::map<int, const Function*> function_of_;
     std::set<const Expr*> visited_; // of the expression being walked (a DAG)
+    std::set<const Expr*>
+        getter_cells_; // of the current function: the addresses through which a getter reads its own callback (record 0076 item 24)
     const Function* cur_ {nullptr};
     bool in_forall_ {false}; // walking a quantifier's body (record 0076 item 10)
 };
@@ -4197,6 +4438,11 @@ private:
     {
         const std::string who {"a value clause of the predicate '" + f.c_name + "'"};
         const SrcLoc at {c.loc.known() ? c.loc : f.loc};
+        if ((c.lhs != nullptr && fn_int(c.lhs->type)) || (c.rhs != nullptr && fn_int(c.rhs->type)))
+        {
+            err(at, who + " compares a pointer to a function (record 0076 item 24)");
+            return;
+        }
         if (c.op != BinaryOp::Lt && c.op != BinaryOp::Le && c.op != BinaryOp::Gt && c.op != BinaryOp::Ge &&
             c.op != BinaryOp::Eq && c.op != BinaryOp::Ne)
         {

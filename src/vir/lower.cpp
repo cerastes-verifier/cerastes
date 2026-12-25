@@ -36969,7 +36969,8 @@ private:
         lf.name = fn_.method;
         lf.comment = is_getter(f) ? "C/C++ function `" + f.c_name + "` (a getter, record 0069)"
                                   : "C/C++ function `" + f.c_name + "` (a `pure` function, record 0062)";
-        if (f.ret.is_int() && f.ret.int_type != nullptr && !f.ret.int_type->is_enum)
+        // record 0076 item 24 (iii): a getter of a pointer to a function returns an `Int` of which nothing is stated (item 2): no range tag
+        if (f.ret.is_int() && f.ret.int_type != nullptr && !f.ret.int_type->is_enum && !f.ret.int_type->is_fn)
         {
             const dec::Range r {dec::range_of(*f.ret.int_type)};
             lf.result_tag = r.lo + " " + r.hi;
@@ -37306,7 +37307,8 @@ private:
         {
             const Function& g {*w.callee};
             const E app {low::fn(w.ghost, w.args)};
-            if (g.ret.is_int() && g.ret.int_type != nullptr && !g.ret.int_type->is_enum)
+            // (no range of a pointer to a function: record 0076 items 2 and 24)
+            if (g.ret.is_int() && g.ret.int_type != nullptr && !g.ret.int_type->is_enum && !g.ret.int_type->is_fn)
             {
                 facts.push_back(range_check(app, *g.ret.int_type));
             }

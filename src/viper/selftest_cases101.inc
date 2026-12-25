@@ -1,5 +1,5 @@
 // (included by selftest.cpp) M4.7 session 8, Part Q (record 0076 item 24, question 740): what a predicate says about a callback.  `sq_*` are the programs, `sq_*_rej_*` check_program's refusals.  (i) the member clause
-// `p->cb == NULL`; (ii) `p->cb == f` and `p->cb != f`, with the seal of the function types.
+// `p->cb == NULL`; (ii) `p->cb == f` and `p->cb != f`, with the seal of the function types; (iii) a getter that returns or compares the callback.
 namespace {
 
 // The clause `p->cb <op> <other>` over the member `member` (name `name`) of the predicate `P`'s structure: `designator` null is a null pointer constant, written `null_text`
@@ -556,8 +556,659 @@ void define_sq_fn_cases()
        });
 }
 
+// ---- (iii) a getter that reads a callback ----
+
+enum class SqClause
+{
+    None,
+    NotNull,
+    Null,
+    Inc,
+    Other // `p->cb == other`
+};
+
+// `box(p)` of `sq_fns` with the clause `clause`
+SqFns sq_get_box(Kit& k, SqClause clause, bool nullable = false)
+{
+    const SqFns s {sq_fns(k, nullable)};
+    switch (clause)
+    {
+        case SqClause::None:
+            break;
+        case SqClause::NotNull:
+            sq_clause(k, s.P, 0, "cb", BinaryOp::Ne);
+            break;
+        case SqClause::Null:
+            sq_clause(k, s.P, 0, "cb", BinaryOp::Eq);
+            break;
+        case SqClause::Inc:
+            sq_fn_clause(k, s.P, 0, "cb", BinaryOp::Eq, s.c.t, s.c.inc);
+            break;
+        case SqClause::Other:
+            sq_fn_clause(k, s.P, 0, "cb", BinaryOp::Eq, s.c.t, s.other);
+            break;
+    }
+    return s;
+}
+
+// The getter `name` of type `ret` over `box(p)`: `unfolding box(p) in value(p)`; `ens`, when set, is its one `ensures` (of its result)
+Function* sq_getter(Kit& k, const SqFns& s, const std::string& name, Type ret,
+                    const std::function<const Expr*(Function*)>& value,
+                    const std::function<const Expr*(Function*)>& ens = {})
+{
+    Function* g {k.fn(name, ret, {{"p", s.SP}})};
+    g->pure = true;
+    k.req(g, pred_inst(k, s.P, k.F(g, 0)));
+    if (ens)
+    {
+        k.ens(g, ens(g));
+    }
+    g->pure_body = k.b.unfolding(pred_inst(k, s.P, k.F(g, 0)), value(g), name + "(p)", k.at());
+    k.done(g);
+    return g;
+}
+
+// `K *box_cb(struct box *p) { return cerastes_unfolding(box(p), p->cb); }` (`p == NULL ? NULL : p->cb` when `nullable`), `ensures r != NULL` or `r == NULL` when `ens` says so
+Function* sq_box_cb(Kit& k, const SqFns& s, BinaryOp ens = BinaryOp::Lt, bool nullable = false,
+                    const std::string& name = "box_cb")
+{
+    std::function<const Expr*(Function*)> e;
+    if (ens == BinaryOp::Ne || ens == BinaryOp::Eq)
+    {
+        e = [&](Function* g)
+        {
+            const Expr* r {k.R(g)};
+            const Expr* n {k.b.fn_null(s.c.t, k.at())};
+            return ens == BinaryOp::Eq ? k.eq(r, n) : k.ne(r, n);
+        };
+    }
+    return sq_getter(
+        k, s, name, FnSel::ptr(s.c.t),
+        [&](Function* g)
+        {
+            const Expr* cell {k.leaf(k.F(g, 0), 0)};
+            return nullable ? k.cond(k.eq(k.F(g, 0), k.nul(s.SP)), k.b.fn_null(s.c.t, k.at()), cell) : cell;
+        },
+        e);
+}
+
+// `g(p)` in a contract of `f` (its formal `arg`), and in a body (the parameter's variable)
+const Expr* sq_app(Kit& k, const Function* g, Function* f, int arg = 0)
+{
+    return k.b.apply(g, {k.F(f, arg)}, g->c_name + "(p)", k.at());
+}
+const Expr* sq_app_in(Kit& k, const Function* g, Function* f, int arg = 0)
+{
+    return k.b.apply(g, {k.pn(f->param_var(arg))}, g->c_name + "(p)", k.at());
+}
+
+enum class SqGet
+{
+    Kept,      // `ensures box(p) && box_cb(p) == cerastes_old_value(box_cb(p))`: verifies
+    Changed,   // the body stores `other` before the `fold`: that `ensures` fails
+    Known,     // `check(box_cb(p) != NULL)` with `box` folded: the getter's `ensures` says the callback is there
+    NotKnown,  // without the getter's `ensures` that `check` fails
+    AfterCall, // `check false` after the call
+    Vacuity,   // `check false` after the `unfold` in `run` and at the end of `make`
+    Unguarded // over a nullable `box`, the value reads `p->cb` without the `p == NULL ? NULL : ..`: `null-dereference` in the getter
+};
+
+// `run` over `box` with `p->cb != NULL` and `box_cb`
+void sq_get_program(Kit& k, SqGet mode, bool nullable = false)
+{
+    const SqFns s {sq_get_box(k, SqClause::NotNull, nullable)};
+    // (under a nullable `box` the getter's `ensures` would not be true: `p == NULL` gives null)
+    Function* g {sq_box_cb(k, s, mode == SqGet::NotKnown || nullable ? BinaryOp::Lt : BinaryOp::Ne,
+                           nullable && mode != SqGet::Unguarded)};
+    if (mode == SqGet::Unguarded)
+    {
+        k.fail("null-dereference", g->pure_body->b->loc);
+    }
+    Function* run {k.fn("run", k.vd, {{"p", s.SP}})};
+    if (nullable)
+    {
+        k.req(run, k.ne(k.F(run, 0), k.nul(s.SP)));
+    }
+    k.req(run, pred_inst(k, s.P, k.F(run, 0)));
+    const Expr* before {k.b.old_value(sq_app(k, g, run), "cerastes_old_value(box_cb(p))", k.at())};
+    k.ens(run, k.land(pred_inst(k, s.P, k.F(run, 0)), k.eq(sq_app(k, g, run), before)));
+    const Var* p {run->param_var(0)};
+    std::vector<const Stmt*> in;
+    if (mode == SqGet::Known || mode == SqGet::NotKnown)
+    {
+        const Stmt* c {k.chk(k.ne(sq_app_in(k, g, run), k.b.fn_null(s.c.t, k.at())))};
+        if (mode == SqGet::NotKnown)
+        {
+            k.fail("check", c->loc);
+        }
+        in.push_back(c);
+    }
+    in.push_back(k.b.unfold_stmt(pred_inst(k, s.P, k.pn(p)), k.at()));
+    if (mode == SqGet::Vacuity)
+    {
+        const Stmt* c {k.chk(k.no())};
+        k.fail("check", c->loc);
+        in.push_back(c);
+    }
+    in.push_back(k.es(sel_through(k, s.c.t, k.leaf(k.pn(p), 0))));
+    if (mode == SqGet::AfterCall)
+    {
+        const Stmt* c {k.chk(k.no())};
+        k.fail("check", c->loc);
+        in.push_back(c);
+    }
+    if (mode == SqGet::Changed)
+    {
+        in.push_back(k.lstore(k.pn(p), 0, FnSel::value(k, s.c.t, s.other)));
+    }
+    in.push_back(k.b.fold_stmt(pred_inst(k, s.P, k.pn(p)), k.at()));
+    run->body = k.blk(in);
+    k.done(run);
+    if (mode == SqGet::Changed)
+    {
+        k.fail("postcondition", run->end_loc);
+    }
+    Function* mk {k.fn("make", k.vd)};
+    Var* q {k.local(mk, "q", s.SP)};
+    std::vector<const Stmt*> held {
+        k.lstore(k.pn(q), 0, FnSel::value(k, s.c.t, s.c.inc)), k.lstore(k.pn(q), 1, k.num(k.i32, "1")),
+        k.b.fold_stmt(pred_inst(k, s.P, k.pn(q)), k.at()),     k.es(k.call(run, {k.pn(q)})),
+        k.b.unfold_stmt(pred_inst(k, s.P, k.pn(q)), k.at()),   k.es(k.call(s.fr, {k.pn(q)}))};
+    mk->body = k.blk({k.decl(q, k.call(s.ma, {})), k.iff(k.ne(k.pn(q), k.nul(s.SP)), k.blk(held))});
+    k.done(mk);
+    FnSel::body(k, s.c.t);
+    sel_no_range(k);
+}
+
+// `struct box *p` held folded: `requires box(p) && box_cb(p) == inc` (the clause of `box` says nothing), `run` unfolds, calls and folds, and `box_cb(p) == inc` comes back.  `other`: the body stores
+// `other` before the `fold`
+void sq_get_equals_program(Kit& k, bool other)
+{
+    const SqFns s {sq_get_box(k, SqClause::None)};
+    Function* g {sq_box_cb(k, s)};
+    Function* run {k.fn("run", k.vd, {{"p", s.SP}})};
+    const auto is_inc = [&]()
+    {
+        return k.eq(sq_app(k, g, run), k.b.fn_value(s.c.t, s.c.inc, k.at()));
+    };
+    k.req(run, k.land(pred_inst(k, s.P, k.F(run, 0)), is_inc()));
+    k.ens(run, k.land(pred_inst(k, s.P, k.F(run, 0)), is_inc()));
+    const Var* p {run->param_var(0)};
+    std::vector<const Stmt*> in {k.b.unfold_stmt(pred_inst(k, s.P, k.pn(p)), k.at()),
+                                 k.es(sel_through(k, s.c.t, k.leaf(k.pn(p), 0)))};
+    if (other)
+    {
+        in.push_back(k.lstore(k.pn(p), 0, FnSel::value(k, s.c.t, s.other)));
+    }
+    in.push_back(k.b.fold_stmt(pred_inst(k, s.P, k.pn(p)), k.at()));
+    run->body = k.blk(in);
+    k.done(run);
+    if (other)
+    {
+        k.fail("postcondition", run->end_loc);
+    }
+    FnSel::body(k, s.c.t);
+    sel_no_range(k);
+}
+
+// The function that returns the callback (item 11): `K *get(struct box *p) requires box(p) ensures box(p) && r == box_cb(p) { unfold box(p); K *v = p->cb; fold box(p); return v; }` (`other`: `return
+// other;`), and a caller: `void use(struct box *p) requires box(p) ensures box(p) { K *v = get(p); check(v == box_cb(p)); check(v != NULL); v(1); }`
+void sq_get_result_program(Kit& k, bool other)
+{
+    const SqFns s {sq_get_box(k, SqClause::NotNull)};
+    Function* g {sq_box_cb(k, s, BinaryOp::Ne)};
+    Function* get {k.fn("get", FnSel::ptr(s.c.t), {{"p", s.SP}})};
+    k.req(get, pred_inst(k, s.P, k.F(get, 0)));
+    k.ens(get, k.land(pred_inst(k, s.P, k.F(get, 0)), k.eq(k.R(get), sq_app(k, g, get))));
+    const Var* p {get->param_var(0)};
+    Var* v {k.local(get, "v", FnSel::ptr(s.c.t))};
+    const Stmt* ret {k.ret(other ? FnSel::value(k, s.c.t, s.other) : k.v(v))};
+    get->body = k.blk({k.b.unfold_stmt(pred_inst(k, s.P, k.pn(p)), k.at()), k.decl(v, k.leaf(k.pn(p), 0)),
+                       k.b.fold_stmt(pred_inst(k, s.P, k.pn(p)), k.at()), ret});
+    k.done(get);
+    if (other)
+    {
+        k.fail("postcondition", ret->loc);
+    }
+    Function* use {k.fn("use", k.vd, {{"p", s.SP}})};
+    k.req(use, pred_inst(k, s.P, k.F(use, 0)));
+    k.ens(use, pred_inst(k, s.P, k.F(use, 0)));
+    Var* w {k.local(use, "w", FnSel::ptr(s.c.t))};
+    use->body = k.blk({k.decl(w, k.call(get, {k.pv(use, 0)})), k.chk(k.eq(k.v(w), sq_app_in(k, g, use))),
+                       k.chk(k.ne(k.v(w), k.b.fn_null(s.c.t, k.at()))), k.es(sel_through(k, s.c.t, k.v(w)))});
+    k.done(use);
+    FnSel::body(k, s.c.t);
+    sel_no_range(k);
+}
+
+// Two holders: `requires box(p) && box(q) && box_cb(p) == box_cb(q)`, `check(box_cb(p) == box_cb(q))`; `wrong`: `check(box_cb(p) != box_cb(q))`
+void sq_get_two_holders_program(Kit& k, bool wrong)
+{
+    const SqFns s {sq_get_box(k, SqClause::None)};
+    Function* g {sq_box_cb(k, s)};
+    Function* run {k.fn("run", k.vd, {{"p", s.SP}, {"q", s.SP}})};
+    const auto same = [&]()
+    {
+        return k.eq(sq_app(k, g, run, 0), sq_app(k, g, run, 1));
+    };
+    k.req(run, pred_inst(k, s.P, k.F(run, 0)));
+    k.req(run, pred_inst(k, s.P, k.F(run, 1)));
+    k.req(run, same());
+    k.ens(run, pred_inst(k, s.P, k.F(run, 0)));
+    k.ens(run, pred_inst(k, s.P, k.F(run, 1)));
+    const Stmt* c {k.chk(wrong ? k.ne(sq_app_in(k, g, run, 0), sq_app_in(k, g, run, 1))
+                               : k.eq(sq_app_in(k, g, run, 0), sq_app_in(k, g, run, 1)))};
+    if (wrong)
+    {
+        k.fail("check", c->loc);
+    }
+    run->body = k.blk({c});
+    k.done(run);
+    FnSel::body(k, s.c.t);
+    sel_no_range(k);
+}
+
+// A getter that compares: `int box_is_inc(struct box *p) { return cerastes_unfolding(box(p), p->cb == inc ? 1 : 0); }` over a `box` whose clause says `p->cb == inc` or `p->cb == other`:
+// after `unfold box(p); fold box(p);`, `check(box_is_inc(p) == 1)` holds for the first
+void sq_get_compare_program(Kit& k, SqClause clause)
+{
+    const SqFns s {sq_get_box(k, clause)};
+    Function* g {sq_getter(k, s, "box_is_inc", k.i32,
+                           [&](Function* f)
+                           {
+                               return k.cond(k.eq(k.leaf(k.F(f, 0), 0), k.b.fn_value(s.c.t, s.c.inc, k.at())),
+                                             k.num(k.i32, "1"), k.num(k.i32, "0"));
+                           })};
+    Function* run {k.fn("run", k.vd, {{"p", s.SP}})};
+    k.req(run, pred_inst(k, s.P, k.F(run, 0)));
+    k.ens(run, pred_inst(k, s.P, k.F(run, 0)));
+    // (the value is known after an `unfold` and a `fold`: the snapshot holds what the clause says)
+    const Var* p {run->param_var(0)};
+    const Stmt* c {k.chk(k.eq(sq_app_in(k, g, run), k.num(k.i32, "1")))};
+    if (clause != SqClause::Inc)
+    {
+        k.fail("check", c->loc);
+    }
+    run->body = k.blk(
+        {k.b.unfold_stmt(pred_inst(k, s.P, k.pn(p)), k.at()), k.b.fold_stmt(pred_inst(k, s.P, k.pn(p)), k.at()), c});
+    k.done(run);
+    FnSel::body(k, s.c.t);
+    sel_no_range(k);
+}
+
+// The bool getter `box_cb_ok(p)` (`p->cb != NULL`), over a nullable `box` when `nullable` (`p != NULL && p->cb != NULL`)
+void sq_get_bool_program(Kit& k, bool clause, bool nullable)
+{
+    const SqFns s {sq_get_box(k, clause ? SqClause::NotNull : SqClause::None, nullable)};
+    Function* g {sq_getter(k, s, "box_cb_ok", k.bl,
+                           [&](Function* f)
+                           {
+                               const Expr* there {k.ne(k.leaf(k.F(f, 0), 0), k.b.fn_null(s.c.t, k.at()))};
+                               return nullable ? k.land(k.ne(k.F(f, 0), k.nul(s.SP)), there) : there;
+                           })};
+    Function* run {k.fn("run", k.vd, {{"p", s.SP}})};
+    if (nullable)
+    {
+        k.req(run, k.ne(k.F(run, 0), k.nul(s.SP)));
+    }
+    k.req(run, k.land(pred_inst(k, s.P, k.F(run, 0)), sq_app(k, g, run)));
+    k.ens(run, pred_inst(k, s.P, k.F(run, 0)));
+    const Var* p {run->param_var(0)};
+    const Expr* call {sel_through(k, s.c.t, k.leaf(k.pn(p), 0))};
+    run->body = k.blk({k.b.unfold_stmt(pred_inst(k, s.P, k.pn(p)), k.at()), k.es(call),
+                       k.b.fold_stmt(pred_inst(k, s.P, k.pn(p)), k.at())});
+    k.done(run);
+    FnSel::body(k, s.c.t);
+    sel_no_range(k);
+}
+
+// The getter's `ensures` with a predicate whose clause does or does not give it: `ens` `!=` or `==`
+void sq_get_ensures_program(Kit& k, SqClause clause, BinaryOp ens)
+{
+    const SqFns s {sq_get_box(k, clause)};
+    Function* g {sq_box_cb(k, s, ens)};
+    Function* run {k.fn("run", k.vd, {{"p", s.SP}})};
+    k.req(run, pred_inst(k, s.P, k.F(run, 0)));
+    k.ens(run, pred_inst(k, s.P, k.F(run, 0)));
+    const Expr* app {sq_app_in(k, g, run)};
+    const Stmt* c {
+        k.chk(ens == BinaryOp::Ne ? k.ne(app, k.b.fn_null(s.c.t, k.at())) : k.eq(app, k.b.fn_null(s.c.t, k.at())))};
+    run->body = k.blk({c});
+    k.done(run);
+    const bool proved {(ens == BinaryOp::Ne && (clause == SqClause::NotNull || clause == SqClause::Inc)) ||
+                       (ens == BinaryOp::Eq && clause == SqClause::Null)};
+    if (!proved)
+    {
+        k.fail("postcondition", g->pure_body->loc);
+    }
+    FnSel::body(k, s.c.t);
+    sel_no_range(k);
+}
+
+// A loop whose invariant holds `box(p) && box_cb(p) == inc`
+void sq_get_loop_program(Kit& k, bool wrong)
+{
+    const SqFns s {sq_get_box(k, SqClause::None)};
+    Function* g {sq_box_cb(k, s)};
+    Function* run {k.fn("run", k.vd, {{"p", s.SP}})};
+    const auto is = [&](const Function* f, bool body)
+    {
+        return k.eq(body ? sq_app_in(k, g, run) : sq_app(k, g, run), k.b.fn_value(s.c.t, f, k.at()));
+    };
+    k.req(run, k.land(pred_inst(k, s.P, k.F(run, 0)), is(s.c.inc, false)));
+    k.ens(run, pred_inst(k, s.P, k.F(run, 0)));
+    Var* i {k.local(run, "i", k.i32)};
+    const Clause inv {k.land(k.land(k.land(k.le(k.num(k.i32, "0"), k.v(i)), k.le(k.v(i), k.num(k.i32, "3"))),
+                                    pred_inst(k, s.P, k.pn(run->param_var(0)))),
+                             is(wrong ? s.other : s.c.inc, true)),
+                      k.at()};
+    const Stmt* loop {k.whl(k.lt(k.v(i), k.num(k.i32, "3")), {inv}, {Clause {k.sub(k.num(k.i32, "3"), k.v(i)), k.at()}},
+                            k.blk({k.asg(i, k.add(k.v(i), k.num(k.i32, "1")))}))};
+    if (wrong)
+    {
+        k.fail("invariant-entry", inv.loc);
+    }
+    run->body = k.blk({k.decl(i, k.num(k.i32, "0")), loop, k.chk(is(s.c.inc, true))});
+    k.done(run);
+    FnSel::body(k, s.c.t);
+    sel_no_range(k);
+}
+
+// The refusals of check_program for item 24 (iii): each program is a getter or a function over `box` with the one defect
+void sq_refused(const std::string& name, const std::string& must, const std::function<void(Kit&, const SqFns&)>& make)
+{
+    rc(name, must,
+       [=](Kit& k)
+       {
+           const SqFns s {sq_get_box(k, SqClause::NotNull)};
+           make(k, s);
+           FnSel::body(k, s.c.t);
+       });
+}
+
+void define_sq_getter_refusals()
+{
+    const std::string value {"that is no member of the object its instance names, null or `?:` of these"};
+    const std::string compares {
+        "compares a pointer to a function other than a member of the object its instance names"};
+    sq_refused("sq_rej_get_value_is_a_function", value,
+               [](Kit& k, const SqFns& s)
+               {
+                   sq_getter(k, s, "box_cb", FnSel::ptr(s.c.t),
+                             [&](Function*)
+                             {
+                                 return k.b.fn_value(s.c.t, s.c.inc, k.at());
+                             });
+               });
+    sq_refused("sq_rej_get_value_is_another_getters", value,
+               [](Kit& k, const SqFns& s)
+               {
+                   const Function* g {sq_box_cb(k, s)};
+                   sq_getter(k, s, "box_cb2", FnSel::ptr(s.c.t),
+                             [&](Function* f)
+                             {
+                                 return sq_app(k, g, f);
+                             });
+               });
+    sq_refused("sq_rej_get_compares_two_members", compares,
+               [](Kit& k, const SqFns& s)
+               {
+                   sq_getter(k, s, "box_same", k.bl,
+                             [&](Function* f)
+                             {
+                                 return k.eq(k.leaf(k.F(f, 0), 0), k.leaf(k.F(f, 0), 0));
+                             });
+               });
+    sq_refused("sq_rej_get_bare_condition", "a getter reads a pointer to a function other than in a comparison",
+               [](Kit& k, const SqFns& s)
+               {
+                   sq_getter(k, s, "box_has", k.i32,
+                             [&](Function* f)
+                             {
+                                 return k.cond(k.b.to_bool(k.leaf(k.F(f, 0), 0), k.at()), k.num(k.i32, "1"),
+                                               k.num(k.i32, "0"));
+                             });
+               });
+    sq_refused("sq_rej_get_ensures_a_function",
+               "in a measure, a constant, an initializer of static storage or a specification function",
+               [](Kit& k, const SqFns& s)
+               {
+                   sq_getter(
+                       k, s, "box_cb", FnSel::ptr(s.c.t),
+                       [&](Function* f)
+                       {
+                           return k.leaf(k.F(f, 0), 0);
+                       },
+                       [&](Function* f)
+                       {
+                           return k.eq(k.R(f), k.b.fn_value(s.c.t, s.c.inc, k.at()));
+                       });
+               });
+    const auto in_run = [](Kit& k, const SqFns& s, const std::function<void(Function*, const Function*)>& body)
+    {
+        const Function* g {sq_box_cb(k, s)};
+        Function* run {k.fn("run", k.vd, {{"p", s.SP}})};
+        k.req(run, pred_inst(k, s.P, k.F(run, 0)));
+        k.ens(run, pred_inst(k, s.P, k.F(run, 0)));
+        body(run, g);
+        k.done(run);
+    };
+    sq_refused("sq_rej_get_bare_check", "compared with nothing",
+               [=](Kit& k, const SqFns& s)
+               {
+                   in_run(k, s,
+                          [&](Function* run, const Function* g)
+                          {
+                              run->body = k.blk({k.chk(sq_app_in(k, g, run))});
+                          });
+               });
+    sq_refused("sq_rej_get_argument", "the value of a getter of a pointer to a function other than as an operand",
+               [=](Kit& k, const SqFns& s)
+               {
+                   Function* sink {k.fn("sink", k.vd, {{"f", FnSel::ptr(s.c.t)}})};
+                   sink->body = k.blk({});
+                   k.done(sink);
+                   in_run(k, s,
+                          [&](Function* run, const Function* g)
+                          {
+                              run->body = k.blk({k.es(k.call(sink, {sq_app_in(k, g, run)}))});
+                          });
+               });
+    sq_refused("sq_rej_get_ghost", "ghost code holds the value of a getter",
+               [=](Kit& k, const SqFns& s)
+               {
+                   in_run(k, s,
+                          [&](Function* run, const Function* g)
+                          {
+                              Var* b {k.local(run, "b", k.bl)};
+                              b->ghost = true;
+                              run->body = k.blk(
+                                  {k.b.ghost_decl(b, k.ne(sq_app_in(k, g, run), k.b.fn_null(s.c.t, k.at())), k.at())});
+                          });
+               });
+    sq_refused("sq_rej_get_lemma_contract",
+               "in a measure, a constant, an initializer of static storage or a specification function",
+               [](Kit& k, const SqFns& s)
+               {
+                   const Function* g {sq_box_cb(k, s)};
+                   Function* lem {k.fn("lem", k.vd, {{"p", s.SP}})};
+                   lem->lemma = true;
+                   k.req(lem, pred_inst(k, s.P, k.F(lem, 0)));
+                   k.req(lem, k.ne(sq_app(k, g, lem), k.b.fn_null(s.c.t, k.at())));
+                   lem->body = k.blk({});
+                   k.done(lem);
+               });
+    sq_refused("sq_rej_get_no_body", "that is not the application of a getter of that type",
+               [](Kit& k, const SqFns& s)
+               {
+                   const Function* g {sq_box_cb(k, s)};
+                   Function* ext {k.fn("ext", k.vd, {{"p", s.SP}})};
+                   ext->trusted_reason = "external";
+                   k.req(ext, pred_inst(k, s.P, k.F(ext, 0)));
+                   k.req(ext, k.ne(sq_app(k, g, ext), k.b.fn_null(s.c.t, k.at())));
+                   k.done(ext);
+               });
+    sq_refused("sq_rej_get_pure_not_a_getter", "which a specification function or a function type cannot return",
+               [](Kit& k, const SqFns& s)
+               {
+                   Function* g {k.fn("pick", FnSel::ptr(s.c.t), {{"x", k.i32}})};
+                   g->pure = true;
+                   g->pure_body = k.b.fn_null(s.c.t, k.at());
+                   k.done(g);
+               });
+    sq_refused("sq_rej_get_value_of_another_type", value,
+               [](Kit& k, const SqFns& s)
+               {
+                   FnType* t2 {FnSel::type(k, "int (int) 2", k.i32, {k.i32})};
+                   sq_getter(k, s, "box_cb", FnSel::ptr(t2),
+                             [&](Function* f)
+                             {
+                                 return k.leaf(k.F(f, 0), 0);
+                             });
+               });
+    sq_refused("sq_rej_get_direct_form",
+               "in a measure, a constant, an initializer of static storage or a specification function",
+               [](Kit& k, const SqFns& s)
+               {
+                   Function* g {sq_box_cb(k, s)};
+                   g->direct_form = true;
+               });
+    sq_refused("sq_rej_get_pure_contract",
+               "in a measure, a constant, an initializer of static storage or a specification function",
+               [](Kit& k, const SqFns& s)
+               {
+                   const Function* g {sq_box_cb(k, s)};
+                   Function* h {k.fn("h", k.i32, {{"p", s.SP}})};
+                   h->pure = true;
+                   k.req(h, pred_inst(k, s.P, k.F(h, 0)));
+                   k.req(h, k.ne(sq_app(k, g, h), k.b.fn_null(s.c.t, k.at())));
+                   h->pure_body = k.b.unfolding(pred_inst(k, s.P, k.F(h, 0)), k.num(k.i32, "1"), "h(p)", k.at());
+                   k.done(h);
+               });
+    sq_refused("sq_rej_get_value_clause", "compares a pointer to a function (record 0076 item 24)",
+               [](Kit& k, const SqFns& s)
+               {
+                   const Function* g {sq_box_cb(k, s)};
+                   Function* Q {pred_make(k, "outer", s.SP)};
+                   predbody_nest(Q, s.P, 1);
+                   PredicateBody::ValueClause vc;
+                   vc.op = BinaryOp::Ne;
+                   vc.lhs = k.b.apply(g, {k.leaf(k.F(Q, 0), 1)}, "box_cb(p)", k.at());
+                   vc.rhs = k.b.fn_null(s.c.t, k.at());
+                   vc.loc = k.at();
+                   vc.text = "box_cb(p) != NULL";
+                   Q->pbody.clauses.push_back(vc);
+               });
+}
+
+void define_sq_getter_cases()
+{
+    const auto get = [](const std::string& name, const std::string& what, SqGet mode, bool nullable = false)
+    {
+        lc(name, what,
+           [=](Kit& k)
+           {
+               sq_get_program(k, mode, nullable);
+               sel_has(k, "function pg_box_cb__");
+           });
+    };
+    get("sq_get_kept", "`box_cb(p)` is what `p->cb` holds: it comes back across `unfold`, a call and `fold`",
+        SqGet::Kept);
+    get("sq_get_changed", "a store of another function before the `fold` changes `box_cb(p)`", SqGet::Changed);
+    get("sq_get_known",
+        "the getter's `ensures r != NULL` tells a caller with a folded `box` that the callback is there", SqGet::Known);
+    get("sq_get_not_known", "without that `ensures` the caller does not know", SqGet::NotKnown);
+    get("sq_get_after_call", "`check false` after the call fails", SqGet::AfterCall);
+    get("sq_get_vacuity", "`check false` after the `unfold` fails", SqGet::Vacuity);
+    get("sq_get_nullable_box", "over a nullable `box`: `p == NULL ? NULL : p->cb`", SqGet::Kept, true);
+    get("sq_get_nullable_unguarded", "without the guard the value reads a member of no object", SqGet::Unguarded, true);
+    lc("sq_get_equals", "`requires box(p) && box_cb(p) == inc` and it comes back",
+       [](Kit& k)
+       {
+           sq_get_equals_program(k, false);
+       });
+    lc("sq_get_equals_changed", "with `other` stored it does not",
+       [](Kit& k)
+       {
+           sq_get_equals_program(k, true);
+       });
+    lc("sq_get_result",
+       "`ensures r == box_cb(p)` of the function that returns the callback, and its caller calls through",
+       [](Kit& k)
+       {
+           sq_get_result_program(k, false);
+       });
+    lc("sq_get_result_wrong", "returning another function breaks it",
+       [](Kit& k)
+       {
+           sq_get_result_program(k, true);
+       });
+    lc("sq_get_two_holders", "two holders with one callback: `box_cb(p) == box_cb(q)`",
+       [](Kit& k)
+       {
+           sq_get_two_holders_program(k, false);
+       });
+    lc("sq_get_two_holders_wrong", "and the `!=` of them fails",
+       [](Kit& k)
+       {
+           sq_get_two_holders_program(k, true);
+       });
+    lc("sq_get_compare", "a getter `p->cb == inc ? 1 : 0` over a `box` that holds `p->cb == inc`",
+       [](Kit& k)
+       {
+           sq_get_compare_program(k, SqClause::Inc);
+       });
+    lc("sq_get_compare_other", "over one that holds `p->cb == other` it is not 1",
+       [](Kit& k)
+       {
+           sq_get_compare_program(k, SqClause::Other);
+       });
+    lc("sq_get_bool", "a `bool` getter `p->cb != NULL` in a `requires`, and the call follows",
+       [](Kit& k)
+       {
+           sq_get_bool_program(k, true, false);
+       });
+    lc("sq_get_bool_no_clause", "the same without a clause: the getter's value is the `requires`'s",
+       [](Kit& k)
+       {
+           sq_get_bool_program(k, false, false);
+       });
+    lc("sq_get_bool_nullable", "over a nullable `box`",
+       [](Kit& k)
+       {
+           sq_get_bool_program(k, false, true);
+       });
+    const auto ens = [](const std::string& name, const std::string& what, SqClause clause, BinaryOp op)
+    {
+        lc(name, what,
+           [=](Kit& k)
+           {
+               sq_get_ensures_program(k, clause, op);
+           });
+    };
+    ens("sq_get_ensures_not_null", "`ensures r != NULL` over `p->cb != NULL`", SqClause::NotNull, BinaryOp::Ne);
+    ens("sq_get_ensures_inc", "`ensures r != NULL` over `p->cb == inc`", SqClause::Inc, BinaryOp::Ne);
+    ens("sq_get_ensures_null", "`ensures r == NULL` over `p->cb == NULL`", SqClause::Null, BinaryOp::Eq);
+    ens("sq_get_ensures_without_the_clause", "`ensures r != NULL` without the clause: `postcondition`", SqClause::None,
+        BinaryOp::Ne);
+    ens("sq_get_ensures_null_over_not_null", "`ensures r == NULL` over `p->cb != NULL`: `postcondition`",
+        SqClause::NotNull, BinaryOp::Eq);
+    lc("sq_get_loop", "a loop invariant `box(p) && box_cb(p) == inc`",
+       [](Kit& k)
+       {
+           sq_get_loop_program(k, false);
+       });
+    lc("sq_get_loop_wrong", "and `== other` is false at its entry",
+       [](Kit& k)
+       {
+           sq_get_loop_program(k, true);
+       });
+    define_sq_getter_refusals();
+}
+
 void define_sq_cases()
 {
+    define_sq_getter_cases();
     define_sq_fn_cases();
     const auto null_case = [](const std::string& name, const std::string& what, SqMode mode, bool nullable)
     {

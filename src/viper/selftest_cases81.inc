@@ -691,8 +691,8 @@ void define_fnptr_predicate_cases()
        {
            sel_getter_program(k, true);
        });
-    rc("fnptr_pred_rej_getter_reads_the_callback",
-       "in a measure, a constant, an initializer of static storage or a specification function",
+    // record 0076 item 24 (iii): until it, this was the refusal "... a specification function"
+    lc("fnptr_pred_getter_reads_the_callback", "a getter `p->cb != NULL` over `box`, and `run` requires it",
        [](Kit& k)
        {
            const SelPred s {sel_pred(k, false, false)};
@@ -702,7 +702,17 @@ void define_fnptr_predicate_cases()
            g->pure_body = k.b.unfolding(pred_inst(k, s.P, k.F(g, 0)),
                                         k.ne(k.leaf(k.F(g, 0), 0), k.b.fn_null(s.c.t, k.at())), "box_cb_ok(p)", k.at());
            k.done(g);
+           Function* run {k.fn("run", k.vd, {{"p", s.SP}})};
+           const auto ok = [&]()
+           {
+               return k.b.apply(g, {k.F(run, 0)}, "box_cb_ok(p)", k.at());
+           };
+           k.req(run, k.land(pred_inst(k, s.P, k.F(run, 0)), ok()));
+           k.ens(run, k.land(pred_inst(k, s.P, k.F(run, 0)), ok()));
+           run->body = k.blk({});
+           k.done(run);
            FnSel::body(k, s.c.t);
+           sel_no_range(k);
        });
     lc("fnptr_pred_unfold_call",
        "`box(p)` holds `p->cb != NULL`: the fold after the store owes it, the `unfold` gives it, and the call through `p->cb` needs no test",

@@ -2398,6 +2398,56 @@ class ClauseClassTests(unittest.TestCase):
         self.assertFalse([m for m in mutants if m.desc.endswith("made `== 0`")])
 
 
+class CallbackGetterClassTests(unittest.TestCase):
+    """Record 0076 item 24's classes over `testdata/q740_getter/` (the lowering's own units): the clauses that name a function and the getters that read a callback; the real lint refuses every mutant."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "q740_getter"
+    CLAUSE_UNITS = ("sq_null", "sq_eq_guarded", "sq_ne_guarded_stored_inc", "sq_two_callbacks")
+    GETTER_UNITS = ("sq_get_result", "sq_get_ensures_inc", "sq_get_ensures_null", "sq_get_nullable_box", "sq_get_loop", "sq_get_two_holders", "sq_get_equals", "sq_get_compare", "sq_get_bool")
+
+    def read(self, name):
+        return (self.DATA / f"{name}.vpr").read_text().split("\n"), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def test_the_classes(self):
+        self.assertEqual(sorted(lm.CB_CLASSES), ["cb-application", "cb-ensures", "cb-getter-value", "cb-wf-fact"])
+        self.assertFalse(lm.CB_CLASSES & lm.CLAUSE_CLASSES)
+
+    def mutate(self, names, classes):
+        import lint_viper as lv
+        from unittest import mock
+        counts: collections.Counter = collections.Counter()
+        with mock.patch.object(lv, "TOKEN_CHECK", False):
+            for name in names:
+                lines, map_text = self.read(name)
+                self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "t.vpr", "t.vpr.map"), [], name)
+                for m in lm.generate(lines, classes, "contracts", map_text):
+                    mt, mm = lm.apply(lines, map_text, m)
+                    self.assertNotEqual((mt, mm), ("\n".join(lines), map_text), (name, m.cls, m.desc))
+                    self.assertTrue(lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map"), (name, m.cls, m.line, m.desc))
+                    counts[m.cls] += 1
+        return counts
+
+    def test_every_mutant_of_a_clause_that_names_a_function_is_refused(self):
+        counts = self.mutate(self.CLAUSE_UNITS, lm.CLAUSE_CLASSES)
+        for cls, least in (("fn-clause-row-dropped", 8), ("fn-clause-row-weakened", 64), ("fn-clause-row-cell", 16), ("fn-clause-body", 39)):
+            self.assertGreaterEqual(counts[cls], least, counts)
+
+    def test_every_mutant_of_a_getter_and_an_application_is_refused(self):
+        counts = self.mutate(self.GETTER_UNITS, lm.CB_CLASSES)
+        # the generator finds the sites: a change that loses them shows here
+        for cls, least in (("cb-application", 14), ("cb-ensures", 6), ("cb-wf-fact", 6), ("cb-getter-value", 8)):
+            self.assertGreaterEqual(counts[cls], least, counts)
+
+    def test_the_rule_of_the_applications_is_what_refuses_an_order_or_a_sum(self):
+        import lint_viper as lv
+        from unittest import mock
+        lines, map_text = self.read("sq_get_ensures_inc")
+        with mock.patch.object(lv, "TOKEN_CHECK", False), mock.patch.object(lv, "lint_callback_applications", lambda *a: None):
+            mutants = lm.generate(lines, frozenset({"cb-application"}), "contracts", map_text)
+            clean = [m for m in mutants if not lv.lint_vpr(*lm.apply(lines, map_text, m), "t.vpr", "t.vpr.map")]
+        self.assertTrue(clean)
+
+
 class WindowClassTests(unittest.TestCase):
     """Audit S1's classes (M4.7) over emitted files (the fixtures of test_lint_viper.py's StringCallWindowTests and ReadOnlyComputedUseTests): each class changes what it says, and the real lint refuses every mutant."""
 

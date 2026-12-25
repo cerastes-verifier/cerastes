@@ -38781,7 +38781,7 @@ class FnptrEmittedTests(unittest.TestCase):
         self.assertTrue(any("`1` is given to a pointer" in p and "an implementer without a branch" in p for p in probs), probs)
         # the rule is the join of the comparison: with the comparison gone nothing ties `q` to `p`, and the dropped branch is not seen (check.cpp is the guard there)
         import unittest.mock as mock
-        with mock.patch.object(lv, "fnptr_comparisons", lambda line: []):
+        with mock.patch.object(lv, "fnptr_comparisons", lambda *a: []):
             self.assertFalse(any("an implementer without a branch" in p for p in self.dropped("fnptr_compare", 1)))
 
     def test_a_number_compared_with_the_pointer_itself_has_its_branch(self):
@@ -40182,7 +40182,8 @@ class MemberClauseUnitTests(unittest.TestCase):
                 # the predicate's head line: its two lines are one expression to the cell rule
                 self.assertTrue(any("outside its member clauses" in p and f".vpr:{at}:" in p for p in probs), probs)
 
-    def test_no_getter_reads_the_cell_or_has_a_ghost_for_it(self):
+    def test_an_integer_getter_reads_no_cell_as_its_value_and_has_no_ghost_for_one(self):
+        # record 0076 item 24 (iii): a getter reads a callback's cell as its value only when its result is a callback; this one is an `int`'s (the result tag)
         name = "fnptr_pred_getter_over_another_member"
         lines, _m = self.read(name)
         at = next(i for i, line in enumerate(lines) if "unfolding acc(P_box__4(" in line)
@@ -40190,16 +40191,144 @@ class MemberClauseUnitTests(unittest.TestCase):
         changed[at] = changed[at].replace("loc(member(p_p__0, 1), 0).v_int", f"loc(member(p_p__0, 0), 0).v_{_CELL_K}")
         self.assertNotEqual(changed[at], lines[at])
         probs = self.lint(name, changed)
-        self.assertTrue(any("a function reads or holds the cell" in p and f".vpr:{at + 1}:" in p for p in probs), probs)
-        with mock.patch.object(lv, "lint_fn_cells", lambda *a: None):  # the getter's own rule refuses it too
-            probs = self.lint(name, changed)
-        self.assertTrue(any("is no leaf of the predicate" in p for p in probs), probs)
+        self.assertTrue(any("in a getter that returns no callback" in p for p in probs), probs)
         head = next(i for i, line in enumerate(lines) if line.startswith("method pg_box_n__7__wf("))
         changed = list(lines)
         changed[head] = changed[head].replace("hv_0_m1_pre: Int)", "hv_0_m1_pre: Int, hv_0_m0_pre: Int)")
         self.assertNotEqual(changed[head], lines[head])
         probs = self.lint(name, changed)
         self.assertTrue(any("is no ghost of the definition check" in p and f".vpr:{head + 1}:" in p for p in probs), probs)
+
+
+class CallbackGetterTests(unittest.TestCase):
+    """Record 0076 item 24 (ii) and (iii) on units (`testdata/q740_getter/`, the lowering's own text of VIR self-test cases `sq_*`): the member clauses that name a function, the getters that read a
+    callback, their `ensures` and definition checks, and where the applications of one stand."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "q740_getter"
+    CLAUSE_UNITS = ("sq_null", "sq_eq_guarded", "sq_ne_guarded_stored_inc", "sq_two_callbacks")
+    GETTER_UNITS = {"sq_get_result": "pg_box_cb__8", "sq_get_ensures_inc": "pg_box_cb__8", "sq_get_ensures_null": "pg_box_cb__8", "sq_get_nullable_box": "pg_box_cb__8",
+                    "sq_get_loop": "pg_box_cb__8", "sq_get_two_holders": "pg_box_cb__8", "sq_get_equals": "pg_box_cb__8", "sq_get_compare": None, "sq_get_bool": None}
+    CELL = f"loc(member(p_p__0, 0), 0).v_{_CELL_K}"
+    APP = "((perm(P_box__5(v_p__0)) > none) ? pg_box_cb__8(v_p__0) : 0)"
+    NOT_OPERAND = "is not an operand of `==` or `!=`"
+    OTHER = "compared with something that is no value of its type"
+
+    def read(self, name):
+        return (self.DATA / f"{name}.vpr").read_text(), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def lint(self, name, old=None, new=None, count=1, text=None):
+        src, map_text = self.read(name)
+        src = src if text is None else text
+        if old is not None:
+            self.assertIn(old, src)
+            src = src.replace(old, new, count)
+        return lv.lint_vpr(src, map_text, f"{name}.vpr", f"{name}.vpr.map")
+
+    def refused(self, probs, fragment):
+        self.assertTrue(any(fragment in p for p in probs), probs)
+
+    def test_the_units_are_clean(self):
+        for name in (*self.CLAUSE_UNITS, *self.GETTER_UNITS):
+            with self.subTest(name=name):
+                self.assertEqual(self.lint(name), [])
+
+    def test_the_getter_of_a_callback_is_the_untagged_one_whose_value_is_the_cell(self):
+        for name, getter in self.GETTER_UNITS.items():
+            src, decls, _problems, _blocks = lv.masked_source(self.read(name)[0])
+            with self.subTest(name=name):
+                self.assertEqual(lv.callback_getters(src, decls), {getter: _CELL_K} if getter else {})
+
+    def test_where_an_application_stands(self):
+        app = self.APP
+        for old, new, fragment in ((f"{app} != 0", f"{app} < 5", self.NOT_OPERAND), (f"{app} != 0", f"({app} + 1) != 0", self.NOT_OPERAND), (f"{app} != 0", app, self.NOT_OPERAND),
+                                   (f"{app} != 0", f"!{app}", self.NOT_OPERAND), (f"{app} != 0", f"{app} != null", self.OTHER), (f"{app} != 0", f"{app} != true", self.OTHER),
+                                   (f"{app} != 0", "pg_box_cb__8(v_p__0) != 0", "is not the guarded"),
+                                   (f"{app} != 0", "((perm(P_box__5(v_p__0)) > none) ? pg_box_cb__8(v_p__0) : 1) != 0", "is not the guarded")):
+            with self.subTest(new=new):
+                self.refused(self.lint("sq_get_ensures_inc", old, new), fragment)
+        # a comparison under `!` is still a comparison
+        self.assertEqual(self.lint("sq_get_ensures_inc", f"{app} != 0", f"!({app} != 0)"), [])
+
+    def test_a_number_that_an_application_is_compared_with_is_a_branchs(self):
+        app = self.APP
+        self.refused(self.lint("sq_get_loop", f"{app} == 1", f"{app} == 7"), "compared with the number 7")
+        with mock.patch.object(lv, "lint_fnptr_values", lambda *a: None):
+            self.refused(self.lint("sq_get_loop", f"{app} == 1", f"{app} == 7"), "compared with the number 7")
+
+    def test_an_application_outside_a_method_is_refused(self):
+        src = self.read("sq_get_ensures_inc")[0]
+        head = next(line for line in src.split("\n") if line.startswith("function pg_box_cb__8("))
+        probs = self.lint("sq_get_ensures_inc", head, "predicate P_q__9(p: Ref) {\n  pg_box_cb__8(p) != 0\n}\n" + head)
+        self.refused(probs, "a predicate applies `pg_box_cb__8`")
+
+    def test_an_application_given_to_a_variable_is_no_operand(self):
+        app = self.APP
+        line = next(line for line in self.read("sq_get_ensures_inc")[0].split("\n") if line.strip() == f"assert {app} != 0")
+        self.refused(self.lint("sq_get_ensures_inc", line, f"{line.replace(f'assert {app} != 0', f'assert {app}')}"), self.NOT_OPERAND)
+        ind = line[:len(line) - len(line.lstrip())]
+        self.refused(self.lint("sq_get_ensures_inc", line, f"{ind}v_w__1 := {app}"), self.NOT_OPERAND)
+
+    def test_a_variable_that_an_application_is_compared_with_is_a_function_pointer(self):
+        # `lint_fnptr_values` unifies the variable with the getter's cell type: an order or arithmetic on it is refused there
+        app = f"v_w__1 == {self.APP}"
+        probs = self.lint("sq_get_result", f"assert {app}", f"assert {app} && v_w__1 < 5")
+        self.refused(probs, "no fact is stated but equality")
+
+    def test_the_ensures_is_one_comparison_with_null(self):
+        for new in ("result >= 0", "result == 1", "(result != 0) && (result != 0)", "result != 0 || true"):
+            with self.subTest(new=new):
+                self.refused(self.lint("sq_get_result", "ensures result != 0", f"ensures {new}"), "of a getter that returns a callback is `result != 0` or `result == 0`")
+
+    def test_the_definition_check_states_nothing_of_the_cell(self):
+        src = self.read("sq_get_result")[0]
+        head = next(line for line in src.split("\n") if line.startswith("method pg_box_cb__8__wf(")) + "\n"
+        for row, fragment in (("  requires ((-2147483648) <= res) && (res <= 2147483647)\n", "of a getter's definition check is the range of its result"),
+                              ("  requires hv_0_m0_pre != 0\n", "names the ghost of a callback's cell"), ("  requires (0 <= hv_0_m0_pre) && (hv_0_m0_pre <= 1)\n", "names the ghost of a callback's cell")):
+            with self.subTest(row=row):
+                self.refused(self.lint("sq_get_result", head, head + row), fragment)
+        # a ghost of a callback's cell only where the value reads it
+        self.refused(self.lint("sq_get_compare", "hv_0_m0_pre: Int", "hv_0_m0_pre: Int, hv_0_m7_pre: Int"), "is no ghost of the definition check")
+
+    def test_the_value_of_a_getter_that_compares_the_callback(self):
+        value = f"in ({self.CELL} == 1) ? 1 : 0"
+        self.refused(self.lint("sq_get_compare", value, f"in ({self.CELL} == 7) ? 1 : 0"), "compares a callback's cell with the number 7")
+        for new in (f"in ({self.CELL} < 1) ? 1 : 0", f"in {self.CELL} + 1", f"in ({self.CELL} == v_x__0) ? 1 : 0", f"in ({self.CELL} == {self.CELL}) ? 1 : 0"):
+            with self.subTest(new=new):
+                self.refused(self.lint("sq_get_compare", value, new), "reads a callback's cell outside")
+
+    def test_the_value_of_a_getter_that_returns_the_callback(self):
+        # a self-application: no value of a getter that returns a callback, so the getter's own rules refuse it
+        self.refused(self.lint("sq_get_result", f"in {self.CELL}", "in pg_box_cb__8(p_p__0)"), "the value applies the getter")
+        self.refused(self.lint("sq_get_result", f"in {self.CELL}", f"in {self.CELL} + 1"), "outside `==` and `!=`")
+
+    def test_the_spellings_of_the_value(self):
+        x, leaf, other = "p", f"loc(member(p, 0), 0).v_{_CELL_K}", "loc(member(p, 1), 0).v_fn_2_y"
+        guarded = f"(p != null) ? {leaf} : 0"
+        for value, want in ((leaf, True), (guarded, True), (f"({guarded})", True), ("0", True), (f"(p == null) ? 0 : ({guarded})", True), (f"({leaf} != 0) ? {leaf} : 0", True),
+                            (f"(p != null) ? {leaf} : 1", False), (f"{leaf} + 0", False), ("1", False), (f"loc(member(q, 0), 0).v_{_CELL_K}", False),
+                            (f"(p == null) ? {leaf} : pg_g__1(p)", False)):
+            with self.subTest(value=value):
+                self.assertEqual(lv._cb_value(value, x, [], []), want)
+        for value, is_callback, ok in ((guarded, True, True), (f"(({guarded}) == 1) ? 1 : 0", False, True), (f"(({guarded}) != 0) ? 1 : 0", False, True), (f"(({guarded}) > 0) ? 1 : 0", False, False),
+                                       (f"(({guarded}) == p_y) ? 1 : 0", False, False), (leaf, False, False), (f"(({leaf} == 0) ? 1 : 0) != 0", False, True),
+                                       (f"(({leaf} < 1) ? 1 : 0) != 0", False, False), (f"({leaf} < 1) ? {leaf} : 0", True, False), (f"({leaf} != 0) ? {leaf} : {other}", True, True),
+                                       (f"{leaf} == 1", True, False)):
+            with self.subTest(value=value, is_callback=is_callback):
+                self.assertEqual(lv.getter_cell_problem(value, x, is_callback) is None, ok, lv.getter_cell_problem(value, x, is_callback))
+
+    def test_an_application_ghost_of_a_callback_getter_has_no_fact(self):
+        # record 0076 item 2: no range and no other fact of a function pointer, also of the `hva_` ghost that stands for an application in `f__wf`
+        text, map_text = self.read("sq_get_equals")
+        ghost = "hva_f_run__9__pg_box_cb__8_pre(p_p__0)"
+        at = text.index("  decreases\n", text.index("method f_run__9__wf("))
+        for fact in (f"((-2147483648) <= {ghost}) && ({ghost} <= 2147483647)", f"{ghost} != 0", f"0 <= {ghost}"):
+            with self.subTest(fact=fact):
+                probs = lv.lint_vpr(text[:at] + f"  requires {fact}\n" + text[at:], map_text, "u.vpr", "u.vpr.map")
+                self.refused(probs, "application ghost")
+
+    def test_the_direct_form_reads_no_cell(self):
+        text = self.read("sq_get_compare")[0].replace("pg_box_is_inc__8", "pg_unf__8")
+        self.refused(self.lint("sq_get_compare", text=text), "the direct form `cerastes_unfolding` reads no callback's cell")
 
 
 class FnCellFlowTests(unittest.TestCase):

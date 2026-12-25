@@ -3428,7 +3428,46 @@ is used as a pointer; where it does not, the error stands at the comparison in t
 what this one function promises beyond it. In C a predicate or a getter that names a `static` function has to be `static` too, or the compilers warn (and `[[maybe_unused]]`, where only annotations use it).
 A predicate that nothing in the file uses is not read, so its function is proved only in a file that uses the predicate.
 
-While the instance is folded nothing can be said about the callback: a getter cannot read it.
+While the instance is folded, a getter names the callback:
+
+[source,c]
+----
+include::example$memory/predicate_callback_getter.c[tag=getter]
+----
+
+A contract, a loop's invariant and a `CERASTES_CHECK` compare its value with `==` or `!=`: with `NULL`, with a function's name, with another callback of the same
+type, or with the value from before the call. So a contract can say which callback is set, and that a call leaves it as it was:
+
+[source,c]
+----
+include::example$memory/predicate_callback_getter.c[tag=arm]
+----
+
+A caller then knows it without looking inside:
+
+[source,c]
+----
+include::example$memory/predicate_callback_getter.c[tag=main]
+----
+
+A press that puts another function in the place of the first breaks its promise (line 91 of the whole file, its `return`):
+
+[source,c]
+----
+include::example$memory/predicate_callback_getter_error.c[tag=press]
+----
+
+[source,console]
+----
+predicate_callback_getter_error.c:91: error: postcondition: the postcondition of `widget_press` may not hold
+predicate_callback_getter_error.c:84: note: this is the postcondition
+----
+
+A getter of type `int` may also compare the callback itself and return the answer (`cerastes_unfolding(armed(w), w->on_click == positive_part ? 1 : 0)`). As with every getter, a caller
+knows its value from a contract, or by unfolding and folding the instance, not from the predicate's body. The `ensures` of
+`armed_handler` says that the callback is not null; without it a caller that holds the folded instance does not know that. The value is
+for annotations only: to call the callback, unfold the instance and read the member. Not supported yet: such a value as a condition of its own (write `!= NULL`), in a
+measure, in ghost code, in another predicate, or in the contract of a pure function or a lemma; and the direct form `cerastes_unfolding(armed(w), w->on_click)` in a contract.
 
 [[list-by-reference]]
 A function that may change a list's first link takes a pointer to that link, `+struct node **n+`. Its contract holds the link and the list at it, in this

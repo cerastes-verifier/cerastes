@@ -1282,7 +1282,8 @@ A pure function that `cerastes verify` reads:
 
 * is defined in a file that it verifies (a call of a pure function with no body in the program is rejected: the
   contract manifest of a later milestone lifts it);
-* returns `bool`, an integer type, an enumeration or a sequence (<<sequences>>), and takes parameters of those
+* returns `bool`, an integer type, an enumeration, a sequence (<<sequences>>) or, in a getter, a callback that its instance holds
+  (xref:memory.adoc#predicates[a structure that holds a callback]), and takes parameters of those
   types or pointers to them (or to pointers), and, in a getter, pointers to structures that are the arguments of
   its instances (<<getters>>);
 * has a body that is exactly one `return` statement, around which braces and block-scope static assertions may
