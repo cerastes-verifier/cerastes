@@ -44,7 +44,8 @@ enum class Annot
     uninit,
     ref_to_uninit,
     must_init,
-    not_invalidating
+    not_invalidating,
+    keeps
 };
 
 inline bool is_registered_cerastes(an_attribute_ptr a)
@@ -70,6 +71,7 @@ inline Annot classify(an_attribute_ptr a)
         {"decreases", Annot::decreases}, {"owning", Annot::owning},
         {"uninit", Annot::uninit},       {"ref_to_uninit", Annot::ref_to_uninit},
         {"must_init", Annot::must_init}, {"not_invalidating", Annot::not_invalidating},
+        {"keeps", Annot::keeps},
     };
     for (const auto& n : kNames)
     {

@@ -63,6 +63,7 @@ _Static_assert(0, "cerastes.h: the cerastes front end is running (__CERASTES__ i
 #  define CERASTES_ENSURES(...) [[cerastes::ensures(__VA_ARGS__)]]
 #  define CERASTES_POST(...) [[cerastes::ensures(__VA_ARGS__)]]
 #  define CERASTES_INVARIANT(...) [[cerastes::invariant(__VA_ARGS__)]]
+#  define CERASTES_KEEPS(...) [[cerastes::keeps(__VA_ARGS__)]]
 #  define CERASTES_DECREASES(...) [[cerastes::decreases(__VA_ARGS__)]]
 #  define CERASTES_CHECK(...) [[cerastes::check(__VA_ARGS__)]]
 #  define CERASTES_FOLD(...) [[cerastes::fold(__VA_ARGS__)]]
@@ -81,6 +82,7 @@ _Static_assert(0, "cerastes.h: the cerastes front end is running (__CERASTES__ i
 #  define CERASTES_ENSURES(...)
 #  define CERASTES_POST(...)
 #  define CERASTES_INVARIANT(...)
+#  define CERASTES_KEEPS(...)
 #  define CERASTES_DECREASES(...)
 #  define CERASTES_CHECK(...)
 #  define CERASTES_FOLD(...)
@@ -121,6 +123,9 @@ _Static_assert(0, "cerastes.h: the cerastes front end is running (__CERASTES__ i
 // compiler it is `(e)`, so that a getter's body compiles and runs as the plain read.  `cerastes_old_value(e)` is the entry value of a getter's
 // application or of a direct `cerastes_unfolding(P, e)`, the one in an `ensures`; it is a macro over `__typeof__` like `cerastes_old`, only
 // ever expanded inside a contract macro, so with another compiler it expands to nothing with its contract.
+// `CERASTES_KEEPS(when, then)` (record 0077 item 11) is a loop clause beside `CERASTES_INVARIANT` on a walk over a user's predicate: under the condition `when` the loop keeps the part it has
+// passed, so that the whole satisfies `then` afterwards; `CERASTES_KEEPS()` is `(true, true)`.  `cerastes_whole(g(v))`, `g` a getter and `v` the walking pointer, is the value of `g` over the
+// whole; it stands in `then` only.  Verification of such a walk is not built yet: the front end reads the clause and refuses the program.
 #ifdef __cplusplus
 extern "C" {
 bool cerastes_owns(...) noexcept;
@@ -140,6 +145,7 @@ bool cerastes_forall(...) noexcept;
 const void* cerastes_old_(const void*) noexcept;
 bool cerastes_unfolding_(bool) noexcept;
 const void* cerastes_old_value_(...) noexcept;
+const void* cerastes_whole_(...) noexcept;
 }
 #else
 _Bool cerastes_owns(...);
@@ -157,9 +163,11 @@ _Bool cerastes_forall(...);
 const void* cerastes_old_(const void*);
 _Bool cerastes_unfolding_(_Bool);
 const void* cerastes_old_value_(...);
+const void* cerastes_whole_(...);
 #endif
 #define cerastes_old(e) (*(__typeof__(e)*)cerastes_old_(&(e)))
 #define cerastes_old_value(e) (*(__typeof__(e)*)cerastes_old_value_((e)))
+#define cerastes_whole(e) (*(__typeof__(e)*)cerastes_whole_((e)))
 #ifdef CERASTES_ATTRIBUTES_
 #  define cerastes_unfolding(P, e) (cerastes_unfolding_(P), (e))
 #else

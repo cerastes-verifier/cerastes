@@ -116,6 +116,8 @@ bool is_cerastes_name(std::string_view n)
         "cerastes_string", "cerastes_owns_string", "cerastes_strlen", "owns_string",
         // decision 0069 item 11: the two header macros and their functions
         "cerastes_unfolding", "cerastes_unfolding_", "cerastes_old_value", "cerastes_old_value_",
+        // record 0077 item 11
+        "keeps", "cerastes_whole", "cerastes_whole_",
         // decision 0074 items 1 and 2 (`CERASTES_GHOST` and `CERASTES_LEMMA` are protected by their prefix)
         "cerastes_seq", "cerastes_seq_empty", "cerastes_seq_of", "cerastes_seq_len", "cerastes_seq_at",
         "cerastes_seq_concat", "cerastes_seq_take", "cerastes_seq_drop", "cerastes_seq_tag_", "cerastes_seq_any_",

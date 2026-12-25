@@ -399,10 +399,18 @@ private:
         // item 9: `cerastes_old_value(g(...))` in a loop invariant is being read: each argument is a bare parameter, written as a `Formal`; the parameters met (checked, once
         // the body is read, against the assignments of the function)
         bool old_value_app {false};
+        // record 0077 item 11: a condition of `CERASTES_KEEPS` is being read (`keeps_clause`), `keeps_then` its second one, the only place of `cerastes_whole`; `keeps_cursor` the walking
+        // pointer, `keeps_whole` the applications written under `cerastes_whole`
+        bool keeps_clause {false};
+        bool keeps_then {false};
+        const vir::Var* keeps_cursor {nullptr};
+        std::vector<const Expr*> keeps_whole;
         struct OldParam
         {
             int param {0};
             a_source_position at {};
+            // the application stands in a condition of `CERASTES_KEEPS` (the refusal says so)
+            bool keeps {false};
         };
         std::vector<OldParam> old_params;
         // the hidden objects of compound literals met since the enclosing block's last statement began (decision 0044
@@ -15511,6 +15519,16 @@ private:
                     (a->kind == Expr::Kind::Local && a->var != nullptr &&
                      (measure_getter ? invariant_holds_instance(pred, a->var) : loop_prior_holds(pred, a->var))) ||
                     (!measure_getter && place_of_loop != nullptr && loop_prior_holds_place(pred, place_of_loop))};
+                if (!held && cx_.keeps_clause)
+                {
+                    // record 0077 item 11: the getters of the clause are applied to the walking pointer and are the walked predicate's
+                    reject(Diag::unsupported_annotation, ops[i]->position,
+                           "a getter \"" + name +
+                               "\" in `CERASTES_KEEPS` over something other than the walking pointer `" +
+                               (cx_.keeps_cursor != nullptr ? cx_.keeps_cursor->name : std::string("?")) +
+                               "` of the walked predicate (record 0077 item 11: M8)");
+                    return nullptr;
+                }
                 if (!held)
                 {
                     reject(Diag::unsupported_annotation, ops[i]->position,
@@ -15568,7 +15586,8 @@ private:
                 reject(
                     Diag::unsupported_annotation, ops[i]->position,
                     "a pointer argument of the getter \"" + name + "\" in " +
-                        (cx_.old_value_app ? "`cerastes_old_value` in a loop invariant" : "a function's `decreases`") +
+                        (cx_.old_value_app ? "`cerastes_old_value` in " + clause_place(cx_.keeps_clause)
+                                           : std::string("a function's `decreases`")) +
                         " over a parameter of which the `requires` of this function holds no instance of the predicate of the getter (the guard would not hold: M8, record 0070 items 9 and 12)");
                 return nullptr;
             }
@@ -15736,6 +15755,12 @@ private:
         return false;
     }
 
+    // Where a `cerastes_old_value` refusal of a loop clause says it stands: a condition of `CERASTES_KEEPS` is read as an invariant is (record 0077 item 11).
+    static std::string clause_place(bool keeps)
+    {
+        return keeps ? "`CERASTES_KEEPS`" : "a loop invariant";
+    }
+
     // An argument of the getter in `cerastes_old_value(g(...))` of a loop invariant (item 9): a parameter's local copy, read as the parameter itself (Viper's `old(e)` freezes the
     // heap, not locals: the value on entry of the parameter is the formal), whose address is not taken; that the function never assigns it is checked when the body is read
     // (`settle_old_value_params`).  Null after a report.
@@ -15746,11 +15771,11 @@ private:
         {
             reject(
                 Diag::unsupported_annotation, at,
-                "an argument of \"" + name +
-                    "\" in `cerastes_old_value` in a loop invariant that is not a bare parameter whose address is not taken (a local, the result, an expression: M8, record 0070 item 9)");
+                "an argument of \"" + name + "\" in `cerastes_old_value` in " + clause_place(cx_.keeps_clause) +
+                    " that is not a bare parameter whose address is not taken (a local, the result, an expression: M8, record 0070 item 9)");
             return nullptr;
         }
-        cx_.old_params.push_back(Ctx::OldParam {a->var->param_index, at});
+        cx_.old_params.push_back(Ctx::OldParam {a->var->param_index, at, cx_.keeps_clause});
         const Expr* formal {b_.formal(*cx_.fn, a->var->param_index, a->loc)};
         b_.text(formal, a->var->name);
         return formal;
@@ -15771,7 +15796,7 @@ private:
             {
                 reject(
                     Diag::unsupported_annotation, p.at,
-                    "`cerastes_old_value` in a loop invariant over the parameter \"" +
+                    "`cerastes_old_value` in " + clause_place(p.keeps) + " over the parameter \"" +
                         f->params[static_cast<size_t>(p.param)].name +
                         "\", which the function assigns (the value on entry would not be the value in the loop: M8, record 0070 item 9, record 0065 item 14)");
             }
@@ -16595,8 +16620,8 @@ private:
         {
             if (loop_invariant)
             {
-                return refuse(
-                    "of `cerastes_unfolding(P(a), E)` in a loop invariant (only a getter's application: M8, record 0070 item 9)");
+                return refuse("of `cerastes_unfolding(P(a), E)` in " + clause_place(cx_.keeps_clause) +
+                              " (only a getter's application: M8, record 0070 item 9)");
             }
             app = direct_form(value, operands_of(value));
             if (app == nullptr)
@@ -16639,17 +16664,81 @@ private:
     // The call of `cerastes_old_value_` that the operand of a dereference is the `(T *)` conversion of, or null.
     static an_expr_node_ptr old_value_call_of(an_expr_node_ptr operand)
     {
+        an_expr_node_ptr c {cast_operand(operand)};
+        a_routine_ptr callee {c != nullptr ? direct_callee(c) : nullptr};
+        return callee != nullptr && spec_fn(callee) == SpecFn::old_value_c ? c : nullptr;
+    }
+
+    // The same for `cerastes_whole_` (record 0077 item 11).
+    static an_expr_node_ptr whole_call_of(an_expr_node_ptr operand)
+    {
+        an_expr_node_ptr c {cast_operand(operand)};
+        a_routine_ptr callee {c != nullptr ? direct_callee(c) : nullptr};
+        return callee != nullptr && spec_fn(callee) == SpecFn::whole_c ? c : nullptr;
+    }
+
+    // What `operand` converts where it is a conversion of one operand (the `(T *)` of the two macros' expansions), else null.
+    static an_expr_node_ptr cast_operand(an_expr_node_ptr operand)
+    {
         if (operand != nullptr && operand->kind == enk_operation && operand->variant.operation.kind == eok_cast &&
             operand->variant.operation.operands != nullptr && operand->variant.operation.operands->next == nullptr)
         {
-            an_expr_node_ptr c {operand->variant.operation.operands};
-            a_routine_ptr callee {direct_callee(c)};
-            if (callee != nullptr && spec_fn(callee) == SpecFn::old_value_c)
-            {
-                return c;
-            }
+            return operand->variant.operation.operands;
         }
         return nullptr;
+    }
+
+    // `cerastes_whole(g(v))` (record 0077 item 11): `ind` the dereference of the macro's expansion `*(T *)cerastes_whole_(e)` and `call_node` its call.  It stands in the second condition of
+    // `CERASTES_KEEPS` alone, over an application of a getter; the application is returned and noted in `cx_.keeps_whole`.  Null after a report.
+    const Expr* whole_form(an_expr_node_ptr ind, an_expr_node_ptr call_node)
+    {
+        auto refuse = [&](const std::string& why)
+        {
+            reject(Diag::unsupported_annotation, ind->position, why + " (record 0077 item 11)");
+            return static_cast<const Expr*>(nullptr);
+        };
+        if (!cx_.keeps_then)
+        {
+            return refuse("`cerastes_whole` outside the second condition of `CERASTES_KEEPS`");
+        }
+        const auto cops {operands_of(call_node)};
+        an_expr_node_ptr value {cops.size() == 2U ? peel_value(class_value_root(peel_one_generated_cast(cops[1U])))
+                                                  : nullptr};
+        a_routine_ptr callee {value != nullptr && value->kind == enk_operation &&
+                                      is_call_kind(value->variant.operation.kind)
+                                  ? direct_callee(value)
+                                  : nullptr};
+        const std::string no_application {"`cerastes_whole` of something that is not a getter's application"};
+        if (callee == nullptr || !marked(callee, Annot::pure) || marked(callee, Annot::predicate))
+        {
+            return refuse(no_application);
+        }
+        const Expr* app {application(value, callee, operands_of(value))};
+        if (app == nullptr)
+        {
+            return nullptr;
+        }
+        if (app->kind != Expr::Kind::Apply || app->callee == nullptr || !vir::is_getter(*app->callee))
+        {
+            return refuse(no_application);
+        }
+        cx_.keeps_whole.push_back(app);
+        if (is_seq_typed(ind->type))
+        {
+            // a sequence-valued getter (record 0074 item 8): the dereference's type is the sequence type, and `finish` reads no sequence
+            const VType st {seq_vtype(ind->type)};
+            if (!st.ok)
+            {
+                reject_type(st, ind->position);
+                return nullptr;
+            }
+            if (app->type != st.t)
+            {
+                return refuse("`cerastes_whole` whose type is not the type of the getter's value");
+            }
+            return app;
+        }
+        return finish(ind, app);
     }
 
     // Whether the operands of a comma are `cerastes_unfolding_(P)` and a value: the expansion of `cerastes_unfolding(P, e)`.
@@ -22934,7 +23023,8 @@ private:
         strlen_term,      // `cerastes_strlen(s)` and `cerastes::strlen(s)` (record 0075 item 4)
         forall,           // `cerastes_forall` (record 0061 item 2); `cerastes::forall` is `unsupported`
         unfolding_c, // `cerastes_unfolding_` (record 0069 items 8 and 9): the first operand of the comma `cerastes_unfolding(P, e)` expands to
-        old_value_c // `cerastes_old_value_` (record 0069 item 10): the call under `*(T *)` that `cerastes_old_value(e)` expands to
+        old_value_c, // `cerastes_old_value_` (record 0069 item 10): the call under `*(T *)` that `cerastes_old_value(e)` expands to
+        whole_c // `cerastes_whole_` (record 0077 item 11): the call under `*(T *)` that `cerastes_whole(g(v))` expands to
     };
     // The routine is one of the functions <cerastes.h> declares (decision 0047, audit N6: `owns_block` and `zeroed` are entities, not names).
     static bool declared_in_cerastes_header(a_routine_ptr r)
@@ -22951,9 +23041,9 @@ private:
         if ((n == "cerastes::owns_block" || n == "cerastes_owns_block" || n == "cerastes_owns_vlibc_block" ||
              n == "cerastes_zeroed" || n == "cerastes::owns_range" || n == "cerastes::reads_range" ||
              n == "cerastes_owns_range" || n == "cerastes_reads_range" || n == "cerastes_forall" ||
-             n == "cerastes_unfolding_" || n == "cerastes_old_value_" || n == "cerastes::string" ||
-             n == "cerastes_string" || n == "cerastes::owns_string" || n == "cerastes_owns_string" ||
-             n == "cerastes::strlen" || n == "cerastes_strlen") &&
+             n == "cerastes_unfolding_" || n == "cerastes_old_value_" || n == "cerastes_whole_" ||
+             n == "cerastes::string" || n == "cerastes_string" || n == "cerastes::owns_string" ||
+             n == "cerastes_owns_string" || n == "cerastes::strlen" || n == "cerastes_strlen") &&
             !declared_in_cerastes_header(r))
         {
             return SpecFn::none;
@@ -23017,6 +23107,10 @@ private:
         if (n == "cerastes_old_value_")
         {
             return SpecFn::old_value_c; // record 0069 item 10
+        }
+        if (n == "cerastes_whole_")
+        {
+            return SpecFn::whole_c; // record 0077 item 11
         }
         if (n == "cerastes::forall")
         {
@@ -32836,6 +32930,10 @@ private:
         {
             return old_value_form(e, ov); // record 0069 item 10: `cerastes_old_value(e)`
         }
+        if (an_expr_node_ptr w {whole_call_of(ops[0U])}; w != nullptr && (cx_.contract || cx_.annotation))
+        {
+            return whole_form(e, w); // record 0077 item 11: `cerastes_whole(g(v))`
+        }
         if (cx_.contract && cx_.const_depth == 0)
         {
             return contract_read(e, ops); // decision 0037 items 5 and 7
@@ -33946,7 +34044,8 @@ private:
         {
             return true;
         }
-        if (k == eok_indirect && ops.size() == 1U && old_value_call_of(ops[0U]) != nullptr &&
+        if (k == eok_indirect && ops.size() == 1U &&
+            (old_value_call_of(ops[0U]) != nullptr || whole_call_of(ops[0U]) != nullptr) &&
             (cx_.contract || cx_.annotation))
         {
             // record 0074 item 8: `*(T *)cerastes_old_value_(e)` over a sequence-valued getter's application is the entry value (indirect_read reads it, `old_value_form` judges where)
@@ -40084,6 +40183,7 @@ private:
     {
         bool ok {true};
         bool has_decreases {false};
+        an_attribute_ptr keeps {nullptr}; // record 0077 item 11: the one `CERASTES_KEEPS` of the loop
         // record 0070 items 9 to 12: what the clauses of this loop may use (an instance, a getter, an old value) depends on its form; the instances read so far are its own
         cx_.loop_form = form;
         cx_.loop_stmt = s;
@@ -40114,6 +40214,17 @@ private:
                     ok = false;
                     drop_clause(a->position, "a loop measure"); // reported, or the end of the run fails closed
                 }
+                continue;
+            }
+            if (k == Annot::keeps)
+            {
+                if (keeps != nullptr)
+                {
+                    reject(Diag::unsupported_annotation, a->position,
+                           "a second `CERASTES_KEEPS` on one loop (record 0077 item 11: M8)");
+                    ok = false;
+                }
+                keeps = a;
                 continue;
             }
             if (k != Annot::invariant)
@@ -40258,7 +40369,277 @@ private:
                 ok = false;
             }
         }
+        if (keeps != nullptr)
+        {
+            // record 0077, Part F: every program with the clause is refused, so the loop is not built (an earlier report stands where `ok` is false already)
+            if (ok)
+            {
+                read_keeps(keeps, invariants, form);
+            }
+            ok = false;
+        }
         return ok;
+    }
+
+    // ---- the clause `CERASTES_KEEPS` of a walk over a user's predicate (record 0077 items 1 and 11) -----------------------------------------------------------
+    // The instance conjuncts of an invariant, in order.
+    static void instance_conjuncts(const Expr& e, std::vector<const Expr*>& out)
+    {
+        if (e.kind == Expr::Kind::Instance)
+        {
+            out.push_back(&e);
+        }
+        else if (e.kind == Expr::Kind::Binary && e.bop == vir::BinaryOp::LAnd)
+        {
+            instance_conjuncts(*e.a, out);
+            instance_conjuncts(*e.b, out);
+        }
+    }
+
+    // Item 1 (K2), the part of it that names no statement of the loop (the walk's assignments and calls are Part F's): the instance is over a pointer variable without marker whose address is not
+    // taken, and its predicate is a user's nullable predicate that nests itself over one link.
+    static bool walks_user_predicate(const Expr& instance)
+    {
+        const Expr* a {instance.a};
+        const vir::Function* p {instance.callee};
+        return a != nullptr && a->kind == Expr::Kind::Local && a->var != nullptr && !a->var->address_taken &&
+               !a->var->owning && !a->var->ref_to_uninit && !a->var->ghost && !a->var->compound_literal &&
+               p != nullptr && p->predicate && !p->list_predicate && p->pbody.nullable &&
+               p->pbody.only_link() != nullptr && p->pbody.only_link()->callee == p;
+    }
+
+    static bool is_getter_application(const Expr& e)
+    {
+        return e.kind == Expr::Kind::Apply && e.callee != nullptr && vir::is_getter(*e.callee);
+    }
+
+    static bool holds_getter_application(const Expr& e)
+    {
+        if (is_getter_application(e))
+        {
+            return true;
+        }
+        for (const Expr* x : {e.a, e.b, e.c})
+        {
+            if (x != nullptr && holds_getter_application(*x))
+            {
+                return true;
+            }
+        }
+        for (const Expr* x : e.args)
+        {
+            if (x != nullptr && holds_getter_application(*x))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Item 11, "over getter-free expressions of integer, `bool` or sequence type that read no memory": by positive identification of the node kinds.  `cerastes_strlen(p)` is refused as a read of
+    // memory (the length of the string at `p`; record 0075 item 4 does not list this clause).  Empty: `e` is such a part; else why not.
+    static std::string keeps_part_problem(const Expr& e)
+    {
+        const std::string other {"a part of `CERASTES_KEEPS` that it does not take"};
+        switch (e.kind)
+        {
+            case Expr::Kind::Const:
+            case Expr::Kind::Unary:
+            case Expr::Kind::Binary:
+            case Expr::Kind::Cond:
+            case Expr::Kind::Convert:
+            case Expr::Kind::ToBool:
+            case Expr::Kind::BoolToInt:
+            case Expr::Kind::ReportAt:
+            case Expr::Kind::Null:
+            case Expr::Kind::SeqEmpty:
+            case Expr::Kind::SeqOne:
+            case Expr::Kind::SeqLen:
+            case Expr::Kind::SeqAt:
+            case Expr::Kind::SeqCat:
+            case Expr::Kind::SeqTake:
+            case Expr::Kind::SeqDrop:
+            case Expr::Kind::SeqEq:
+                break;
+            case Expr::Kind::Local:
+                if (e.var == nullptr || e.var->address_taken)
+                {
+                    return "an expression that reads memory in `CERASTES_KEEPS`";
+                }
+                break;
+            case Expr::Kind::Deref:
+            case Expr::Kind::Atom:
+            case Expr::Kind::Instance:
+            case Expr::Kind::Unfolding:
+            case Expr::Kind::StrLen:
+                return "an expression that reads memory in `CERASTES_KEEPS`";
+            case Expr::Kind::Apply:
+            case Expr::Kind::Forall:
+                return "a call of a `pure` function that is no getter, or a `cerastes_forall`, in `CERASTES_KEEPS`";
+            default:
+                return other;
+        }
+        for (const Expr* x : {e.a, e.b, e.c})
+        {
+            if (x != nullptr)
+            {
+                if (std::string why {keeps_part_problem(*x)}; !why.empty())
+                {
+                    return why;
+                }
+            }
+        }
+        return e.args.empty() ? std::string() : other;
+    }
+
+    // Item 11 over one condition `e` of the clause: a getter's application must be one of the walked predicate's over the walking pointer, a part with no application is a ghost (appended to
+    // `clause.ghosts`, but for a literal), and between them only the operations below stand.  Empty: accepted; else why not.
+    static std::string keeps_split(const Expr& e, const Expr& instance, vir::KeepsClause& clause)
+    {
+        if (is_getter_application(e))
+        {
+            const vir::Function& g {*e.callee};
+            if (!vir::is_single_instance_getter(g) || g.requires_[0U].expr->callee != instance.callee ||
+                e.args.size() != 1U)
+            {
+                return "a getter in `CERASTES_KEEPS` whose `requires` is not exactly one instance of the walked predicate over its one parameter";
+            }
+            // the reader has refused any other argument (`application`); this is its backstop
+            const Expr* a {e.args[0U]};
+            if (a == nullptr || a->kind != Expr::Kind::Local || a->var != instance.a->var)
+            {
+                return "a getter in `CERASTES_KEEPS` over something other than the walking pointer of the walked predicate";
+            }
+            return std::string();
+        }
+        if (!holds_getter_application(e))
+        {
+            if (e.kind == Expr::Kind::Const)
+            {
+                return std::string();
+            }
+            if (std::string why {keeps_part_problem(e)}; !why.empty())
+            {
+                return why;
+            }
+            if (!e.type.is_bool() && !e.type.is_int() && !e.type.is_seq())
+            {
+                return "a part of `CERASTES_KEEPS` that applies no getter and is of no integer, `bool` or sequence type";
+            }
+            clause.ghosts.push_back(&e);
+            return std::string();
+        }
+        switch (e.kind)
+        {
+            case Expr::Kind::Unary:
+            case Expr::Kind::Binary:
+            case Expr::Kind::Cond:
+            case Expr::Kind::Convert:
+            case Expr::Kind::ToBool:
+            case Expr::Kind::BoolToInt:
+            case Expr::Kind::ReportAt:
+            case Expr::Kind::SeqOne:
+            case Expr::Kind::SeqLen:
+            case Expr::Kind::SeqAt:
+            case Expr::Kind::SeqCat:
+            case Expr::Kind::SeqTake:
+            case Expr::Kind::SeqDrop:
+            case Expr::Kind::SeqEq:
+                break;
+            default:
+                return "an operation on a getter's value that `CERASTES_KEEPS` does not take";
+        }
+        for (const Expr* x : {e.a, e.b, e.c})
+        {
+            if (x != nullptr)
+            {
+                if (std::string why {keeps_split(*x, instance, clause)}; !why.empty())
+                {
+                    return why;
+                }
+            }
+        }
+        return e.args.empty() ? std::string() : "an operation on a getter's value that `CERASTES_KEEPS` does not take";
+    }
+
+    // The attribute `a` = `keeps` or `keeps(when, then)` of a loop of form `form` whose invariants have been read into `invariants`.  It builds the clause as VIR and reports: every program with
+    // the clause is refused until Part F builds the lowering.  Exactly one report per call, or one made by the reader of an expression.
+    void read_keeps(an_attribute_ptr a, const std::vector<vir::Clause>& invariants, vir::LoopForm form)
+    {
+        std::vector<const Expr*> instances;
+        for (const vir::Clause& c : invariants)
+        {
+            instance_conjuncts(*c.expr, instances);
+        }
+        if (form != vir::LoopForm::While || instances.size() != 1U || !walks_user_predicate(*instances.front()))
+        {
+            reject(
+                Diag::unsupported_annotation, a->position,
+                "`CERASTES_KEEPS` on a loop that is no walk over a user's predicate (record 0077 item 1: a `while` or `for` loop whose invariants hold exactly one instance `P(v)` of a nullable predicate that nests itself over one link, `v` a pointer variable without a marker whose address is not taken; a walk of a list or tree owned through members takes no clause: M8)");
+            return;
+        }
+        const Expr& instance {*instances.front()};
+        std::vector<an_expr_node_ptr> args;
+        for (const AnnotArg& g : arguments_of(a))
+        {
+            if (g.kind == AnnotArg::Kind::expression && g.expr != nullptr)
+            {
+                args.push_back(g.expr);
+            }
+        }
+        if (!arguments_of(a).empty() && args.size() != 2U)
+        {
+            reject(Diag::unsupported_expression, a->position, "this form of \"cerastes::keeps\"");
+            return;
+        }
+        vir::KeepsClause clause;
+        clause.loc = loc_of(a->position);
+        cx_.keeps_whole.clear();
+        for (size_t i {0U}; i < 2U; ++i)
+        {
+            if (args.empty())
+            {
+                (i == 0U ? clause.when : clause.then) = b_.bool_const(true, clause.loc);
+                continue;
+            }
+            const an_expr_node_ptr arg {args[i]};
+            cx_.annotation = true;
+            cx_.loop_clause = true;
+            cx_.loop_invariant = true;
+            cx_.keeps_clause = true;
+            cx_.keeps_then = i == 1U;
+            cx_.keeps_cursor = instance.a->var;
+            // an atom is read as in a `while` loop's invariant, so that `keeps_split` refuses it as what it is (a read of memory), never with the `do ... while (0)` text
+            cx_.invariant_atoms_ok = true;
+            truth_context(arg);
+            mark_forall_positions(arg, 0);
+            const Expr* c {clause_bool(expr(arg), arg->position)};
+            cx_.invariant_atoms_ok = false;
+            cx_.keeps_then = false;
+            cx_.keeps_clause = false;
+            cx_.loop_invariant = false;
+            cx_.loop_clause = false;
+            cx_.annotation = false;
+            if (c == nullptr)
+            {
+                drop_clause(arg->position, "a `CERASTES_KEEPS` clause"); // reported, or the end of the run fails closed
+                return;
+            }
+            (i == 0U ? clause.when : clause.then) = c;
+        }
+        clause.whole = cx_.keeps_whole;
+        for (size_t i {0U}; i < 2U; ++i)
+        {
+            if (const std::string why {keeps_split(*(i == 0U ? clause.when : clause.then), instance, clause)};
+                !why.empty())
+            {
+                reject(Diag::unsupported_annotation, args.empty() ? a->position : args[i]->position,
+                       why + " (record 0077 item 11: M8)");
+                return;
+            }
+        }
+        reject(Diag::unsupported_annotation, a->position,
+               "a walk over a user's predicate with `CERASTES_KEEPS` (not built yet: record 0077, Part F)");
     }
 
     // The variables a statement declares anywhere inside it (a `Decl` of a body, a step, a nested block or loop).

@@ -129,7 +129,7 @@ over getter-free expressions of integer, `bool` or sequence type that read no me
   An arithmetic obligation of the clause that involves a getter's value is a conjunct of the side it stands on (table T-O).
 - `then` must hold where the loop begins, when the whole is the part the loop holds.
 - Refused at the clause (`unsupported_annotation`, M8): `cerastes_whole` in `when` or over anything but `g(v)`; a getter over anything but the cursor or with more arguments;
-  `cerastes_old_value`; a side effect; a memory read, an address-taken local's included.
+  `cerastes_old_value`; a side effect; a memory read, an address-taken local's included; `cerastes_strlen` (0075 item 4 does not list this clause).
 
 **12. Rows by Silicon's error** (no new category; a line of a step or give-back at a jump is reported at the jump, with the clause in the note):
 

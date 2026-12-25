@@ -953,6 +953,7 @@ int main()
     CERASTES_GHOST(int ghost = 1;)
     CERASTES_FOLD(small_node(&one));
     CERASTES_UNFOLD(small_node(&one));
+    CERASTES_KEEPS(value >= 0, cerastes_whole(value) >= 0)
     CERASTES_INVARIANT(value >= 0)
     while (value < 0) {
         ++value;

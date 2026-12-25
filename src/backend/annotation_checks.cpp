@@ -1266,7 +1266,7 @@ void check_attribute(an_attribute_ptr a, a_routine_ptr owner, a_statement_ptr st
     {
         sc.member_class = owner->source_corresp.parent_scope->variant.assoc_type;
     }
-    if ((k == Annot::invariant || k == Annot::decreases) && stmt != nullptr)
+    if ((k == Annot::invariant || k == Annot::decreases || k == Annot::keeps) && stmt != nullptr)
     {
         // A variable declared in the condition of a while or for loop.
         if ((stmt->kind == stmk_while || stmt->kind == stmk_for) && stmt->expr != nullptr &&
@@ -1741,6 +1741,8 @@ bool is_protected_macro_name(const std::string& n, const std::set<std::string>& 
         "cerastes_string", "cerastes_owns_string", "cerastes_strlen", "owns_string",
         // decision 0069 item 11
         "cerastes_unfolding", "cerastes_unfolding_", "cerastes_old_value", "cerastes_old_value_",
+        // record 0077 item 11: the loop clause's attribute name and `cerastes_whole`
+        "keeps", "cerastes_whole", "cerastes_whole_",
         // decision 0074 item 13 (M4.5f3 Part E): the attribute name `ghost` of `CERASTES_GHOST` and `CERASTES_LEMMA`
         "ghost",
         // decision 0074 items 1 and 2 (`CERASTES_GHOST` and `CERASTES_LEMMA` are protected by their prefix)
@@ -3882,7 +3884,8 @@ an_expr_node_ptr peel_old_value_argument(an_expr_node_ptr a)
 }
 
 // The dereference of `cerastes_old_value(e)`'s expansion `*(T *)cerastes_old_value_(e)`: an `eok_indirect` whose only operand is an `eok_cast` whose only operand is a
-// call of the function `cerastes_old_value_` with one argument (P87 (c)'s shape V1).  The argument is returned.
+// call of the function `cerastes_old_value_` with one argument (P87 (c)'s shape V1).  The argument is returned.  `cerastes_whole(e)` (record 0077 item 11) is the
+// same expansion over `cerastes_whole_`, and its copy is excused by the same rule.
 bool is_old_value_dereference(an_expr_node_ptr e, an_expr_node_ptr* argument)
 {
     if (e == nullptr || e->kind != enk_operation || e->variant.operation.kind != eok_indirect)
@@ -3902,7 +3905,8 @@ bool is_old_value_dereference(an_expr_node_ptr e, an_expr_node_ptr* argument)
     }
     a_routine_ptr callee {direct_callee(call)};
     if (callee == nullptr || callee->source_corresp.name == nullptr ||
-        std::strcmp(callee->source_corresp.name, "cerastes_old_value_") != 0)
+        (std::strcmp(callee->source_corresp.name, "cerastes_old_value_") != 0 &&
+         std::strcmp(callee->source_corresp.name, "cerastes_whole_") != 0))
     {
         return false;
     }

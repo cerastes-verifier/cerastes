@@ -749,6 +749,37 @@ void define_s14c_cases()
            f->body = k.blk({loop});
            k.done(f);
        });
+    // Record 0077 item 11: the clause's rules are not built.  The program is the walk of `s14c_walk_cond_next` without its condition's read, with a clause on its loop: `check_program` refuses the loop
+    // (so it never reaches lowering), and `kept_walk` does not name it (`KeptReject::keeps_clause`), which the second case sees through the rule about an `unfold` before a test.
+    rc("s14c_reject_loop_with_a_keeps_clause", "a loop with a `CERASTES_KEEPS`",
+       [](Kit& k)
+       {
+           const Deep d {deep_kit(k, 1U)};
+           Function* f {walk_fn(k, d, "walk")};
+           const Var* n {f->param_var(0)};
+           const Stmt* loop {walk_loop(k, d, n, walk_body(k, d, f, n, 1, "nx"), k.jid())};
+           KeepsClause keeps;
+           keeps.when = k.yes();
+           keeps.then = k.yes();
+           k.b.with_keeps(loop, std::move(keeps));
+           f->body = k.blk({loop});
+           k.done(f);
+       });
+    rc("s14c_reject_head_unfold_in_a_loop_with_a_keeps_clause", "and the loop is no kept walk",
+       [](Kit& k)
+       {
+           const Deep d {deep_kit(k, 1U)};
+           Function* f {walk_fn(k, d, "walk")};
+           const Var* n {f->param_var(0)};
+           const Stmt* loop {walk_c_loop(k, d, n, k.ne(k.pn(n), k.nul(d.SP)), {}, step_body(k, d, f, n, "nx"),
+                                         {deep_unfold(k, d, n)}, k.jid())};
+           KeepsClause keeps;
+           keeps.when = k.yes();
+           keeps.then = k.yes();
+           k.b.with_keeps(loop, std::move(keeps));
+           f->body = k.blk({loop});
+           k.done(f);
+       });
 }
 
 } // namespace

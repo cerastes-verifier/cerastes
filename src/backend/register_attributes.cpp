@@ -63,6 +63,9 @@ const an_attr_registration kAttributes[] {
     // result-name signature code, decision 0007 item 6); it needs RAF_ENTITY_ATTACHED.
     {"ensures", "(R,Xb)", "r", kTypeContract},
     {"invariant", "(Xb)", "s:+i!", RAF_NO_FLAGS},
+    // keeps (record 0077 item 11): the clause of a walk over a user's predicate, `keeps(when, then)`; `keeps()` is `(true, true)`.  A statement annotation like `invariant`; at most one a
+    // loop (the encoder refuses a second).
+    {"keeps", "(?Xb,Xb)", "s:+i!", RAF_NO_FLAGS},
     // decreases (decision 0013): the termination measure, a list of integer expressions; written before a loop
     // (like `invariant`) or after the parameter list (a contract, like `requires`).  One name with two targets: the
     // flags only matter for the routine placement.

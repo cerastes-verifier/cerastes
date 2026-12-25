@@ -728,6 +728,7 @@ public:
 
 // What any ordinary compiler gets (record 0008, S17 item 1): nothing runs for these.
 #define CERASTES_INVARIANT(...)
+#define CERASTES_KEEPS(...)
 #define CERASTES_DECREASES(...)
 #define CERASTES_FOLD(...)
 #define CERASTES_UNFOLD(...)
@@ -763,6 +764,7 @@ public:
 // The entry value is not there at run time: an unknown of `e`'s type, `e` never evaluated.
 #define cerastes_old(e) (::cerastes::detail_::made_<::cerastes::detail_::plain_t_<__typeof__(e)>>())
 #define cerastes_old_value(e) (::cerastes::detail_::made_<::cerastes::detail_::plain_t_<__typeof__(e)>>())
+#define cerastes_whole(e) (::cerastes::detail_::made_<::cerastes::detail_::plain_t_<__typeof__(e)>>())
 #define cerastes_unfolding(P, e) (e)
 
 #define cerastes_seq(T) __typeof__(T (*)(struct cerastes_seq_tag_*))
