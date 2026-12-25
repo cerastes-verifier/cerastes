@@ -27,6 +27,7 @@ to the handoff.
 | `s13.md` | S13 Deeper automatic folds: done (2026-12-24) but for the joint full check; a pointer to its plan and record |
 | `s14.md` | S14 Walks that keep their structure: a pointer to its plan (2026-12-24) and to the planning's spikes |
 | `s15.md` | S15 `const` objects (the owner, 2026-12-15: what question 78 named and M4.6 does not build), with the sites and pins that name it |
+| `s18.md` | S18: the two repairs the owner asked for on 2026-12-25, questions 842 (b) and 1210 (b), each in full with his answer |
 | `s9.md` | the Viper lint's open list (S9 as planned before record 0067) |
 | `side-sessions.md` | the EDG box session, the vlibc shim session, the claims audit |
 | `standard-contracts.md` | C++26 contracts (`pre`, `post`, `contract_assert`) beside the attributes: what g++ 16 and EDG do, measured; Part A is S17 (done 2026-12-24), Part B, reading them in `cerastes verify`, stands beside M6 |
