@@ -231,8 +231,8 @@ the advisor; the lint-owner's reports and the table in `internal/pending/m4.5e2/
     Added time: about one minute per lint command at 8 jobs.
 
 18. **Magic wands** (S14): the tokens `package`, `apply`, `--*` and the label `lhs`, and the shapes that may hold them, are record 0077 item 13's.
-19. **Every loop keeps its exit** (S14, re-read R2; G rule, every method): each `label l_brk__N` has a `goto l_brk__N` before it in its method. Without it a text whose loop lost its test linted clean, and everything behind that
-    loop held vacuously: two programs that divide by zero after the loop verified in Silicon (`internal/pending/s14/s1/audit-r2/`). The encoder never wrote such a text.
+19. **A break label has a jump to it** (S14, re-read R2; G rule, every method): each `label l_brk__N` has a `goto l_brk__N` before it in its method. Without it a text whose loop lost its test linted clean, and everything behind that
+    loop held vacuously: two programs that divide by zero after the loop verified in Silicon (`internal/pending/s14/s1/audit-r2/`). The encoder never wrote such a text. It does not see every loop that lost its test: `internal/notes/s9.md` lists the texts that still pass (re-read R3).
 
 ## Consequences
 

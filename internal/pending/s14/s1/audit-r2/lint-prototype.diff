@@ -1,0 +1,24 @@
+--- /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s14/build/s14/s1/audit-r2/c4/scripts/lint_viper.py	2026-12-24 23:28:05.000000000 -0500
++++ /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s14/build/s14/s1/audit-r2/fix/scripts/lint_viper.py	2026-12-24 23:44:24.368146893 -0500
+@@ -25148,8 +25148,8 @@
+     return None
+ 
+ 
+-# the head of the block of a loop's own test: `if (!(..)) {`, or `if (!t__N) {` for a condition that is a temporary (a call's result, a `||` or `&&` over one, a loaded `bool`)
+-_KEPT_TEST_RE = re.compile(r"if \(!(?:\(.*\)|t__[0-9]+)\) \{\Z")
++# the head of the block of a loop's own test: `if (!(..)) {`, or `if (!t__N) {` for a condition that is a temporary (a call's result, a `||` or `&&` over one), or over a member of type `bool` that the condition loads bare
++_KEPT_TEST_RE = re.compile(r"if \(!(?:\(.*\)|t__[0-9]+|loc\(member\(.*\), (?:0|[1-9][0-9]*)\)\.v_bool)\) \{\Z")
+ 
+ 
+ def _kept_test(k: KeptText, w: KeptWalkText, body: list[int], blocks: KeptBlocks, gotos: list[int], brk: str | None, prev_line: Callable[..., int], next_line: Callable[..., int]) -> int:
+@@ -25159,7 +25159,9 @@
+         return 0
+     test = blocks.opener.get(gotos[0], 0)
+     if test and _KEPT_TEST_RE.match(k.t(test)) and blocks.opener.get(test) == w.loop.open and prev_line(gotos[0]) == test and next_line(gotos[0]) == blocks.close.get(test):
+-        return test
++        # (leaving by the test needs no step because the cursor is still `w_p`: item 10; behind an assignment of the cursor the jump is a user's `break`, whose step is missing)
++        moved = re.compile(rf"(?:[\w$']+\s*,\s*)*{re.escape(w.v)}(?:\s*,\s*[\w$']+)* := ")
++        return 0 if any(w.loop.open < n < test and moved.match(k.t(n)) for n in body) else test
+     return 0
+ 
+ 

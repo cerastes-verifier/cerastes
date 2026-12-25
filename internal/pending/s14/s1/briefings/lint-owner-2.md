@@ -1,0 +1,17 @@
+# lint-owner, second instance, briefing 2: the lint of Part K (role name `lint-owner-b`)
+
+You are a test-mutator instance that owns the Viper lint, and you take over from lint-owner (his context is full): `$S/lint-owner-state.md` (restore steps, the remaining list, the draft of the sentence for `internal/notes/s9.md`), `$S/lint-owner-report-1.md`. Read `$S/briefings/common.md` first; then the record 0077 (`$W/internal/decisions/0077-walks-that-keep-their-structure.md`, or `$S/rec/0077-draft.md` until it is filed) items 2 to 7, 9, 12, **13**, 14; record 0067 items 1, 3, 17; record 0073 "**The lint**"; record 0038 item 9a; `$S/part-k-rows.md` (il-analyst-l-b: **the emitted text**, which wins over the spikes' form); `$S/briefings/auditor-kl.md` (what the audit will ask).
+**Your files:** `scripts/lint_viper.py`, `scripts/lint_mutate.py`, `scripts/viper_tokens/`, `scripts/token_check.py`, their tests (`test_lint_viper.py`, `test_lint_mutate.py`, `test_viper_tokens.py`), `scripts/testdata/`. No verifier run; lints with `CERASTES_JOBS=1`, 4 when you lint a corpus. HEAD holds Commit Q when you start to edit $W (I say so in my message).
+
+**The work:** the lint of record item 13 for K1. Default deny, positive identification: each of items 3 to 7 as one shape in its one place, read from the loop's own unit and cursor; every `package`, `apply`, `--*`, wand `forperm`, `perm(<wand>)` and `PW_` name outside those shapes is refused. The saved first version (`$S/lint-owner/k-saved/`) was written against an older text; the changes since:
+1. **The link row** (item 5, item 14: it makes the wand sound; question 1416): `assert (w_p != null) && ((v == <w_p.m1>) || ...)` before every `package` whose script holds a `fold`, right behind the block's rows of the fold over `w_p` and before the nested blocks. A step without it, with another pointer, a constant, or a link of another structure is refused; `lint_mutate.py` gets classes for it (dropped, weakened by a disjunct, re-aimed).
+2. No fold of an empty instance among the rows before the step (0073's lint demands one before each nested block: not here); the liveness row of `w_p` ends them.
+3. `forperm x: Ref [PW_(x)] :: false` at the walk's own back edge too; item 6's rows at every back edge and end that item 6 names, whether or not a token row stands there.
+4. No `PW_` in a `decreases`, a method's contract or a predicate's body; every `acc` of a wand or a script is `write`.
+5. The landings (0038 item 9a(4)): the step and the give-back of the method's own walks; 9a(5) stays (their rows have the jump's position).
+6. K1's leak row before the ordinary rows, with the ordinary row's exemption at `w_h` (item 6).
+7. K2 (ghosts, conjuncts in a wand, `old[lhs]`, `pgw_`) is Part F's: refuse all of it now.
+8. `KIND_IDS` for item 12's lines that K1 has.
+Classes in `lint_mutate.py` as in the first briefing (`$S/briefings/lint-owner-1.md`, Step 2) plus 1's.
+**Proof before you hand back** (report 1): the base regeneration `$S/base/vpr` lints without a new message; the regeneration of Part K (I name it when it stands; until then il-analyst-l-b's own output) lints clean; every wrong variant whose fault is a shape is refused; your three test files pass (split `test_lint_mutate.py` by class: whole it takes 37 minutes; run it whole once, last). The lint's time over the regeneration against the base's.
+Hand back early if the emitted text contradicts the record: do not widen a rule to fit it.

@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# build $W, then the frozen snapshot k2 with its proofs
+flock /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s14/build/s14/build.lock nice -n 5 cmake --build /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s14/build/cmake -j 16 > /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s14/build/s14/s1/w-build.log 2>&1; echo "W build rc=$?" > /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s14/build/s14/s1/k2-start.txt
+cp /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s14/build/cerastes /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s14/build/cerastes-fe /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s14/build/cerastes-vir-selftest /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s14/build/s14/s1/wbin/ 2>/dev/null
+bash /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s14/build/s14/s1/tools/baseline.sh k2 b61d03c6eb81bd4efcee643429e259dea6d2f646 12 > /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s14/build/s14/s1/k2.log 2>&1

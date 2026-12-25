@@ -1,0 +1,45 @@
+--- /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s14/build/s14/s1/audit-r1/k3/scripts/lint_viper.py	2026-12-24 22:28:36.000000000 -0500
++++ /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s14/build/s14/s1/audit-r1/k3p/scripts/lint_viper.py	2026-12-24 22:50:13.823342441 -0500
+@@ -24873,7 +24873,7 @@
+                     found.setdefault(blocks.opener.get(n, 0), []).append(n)
+             for place in places:
+                 at = found.pop(place, [])
+-                if len(at) != 1 or any(lp.head < at[0] and blocks.opener.get(lp.head, 0) == place for lp in loops):
++                if len(at) != 1 or any(place < lp.head < at[0] for lp in loops):
+                     add(at[0] if at else place, f"`{ghost} := {zero}` stands once at the method's start and once at the top of the body of each loop around the walk, before any loop of that block (record 0077 item 2)")
+                 done.update(at)
+             for at in found.values():
+@@ -25171,6 +25171,15 @@
+     def in_inner_loop(n: int) -> bool:
+         return any(lp.open < o.open and o.close < lp.close and o.open < n < o.close for o in loops)
+ 
++    def behind_inner_back(landing: tuple[str, int, int], o: int) -> bool:
++        """Whether a give-back of a walk inside this one's loop stands before line `o` in the landing: then the step of a `return` that stands directly in the loop is in its landing too (it comes behind that give-back)."""
++        for n in body:
++            if landing[1] < n < o and (m := re.match(r"if \(w_r_([0-9]+) && ", t(n))) is not None and m.group(1) != w.n:
++                entry = next((x for x in body if t(x) == f"w_r_{m.group(1)} := true"), 0)
++                if lp.open < entry < lp.close:
++                    return True
++        return False
++
+     def leaving(n: int) -> bool:
+         return t(n) == f"goto {brk}" or re.fullmatch(r"goto l_ret__[0-9]+", t(n)) is not None
+ 
+@@ -25201,7 +25210,7 @@
+                 continue
+         elif landing is not None:
+             g = gotos_by_label.get(landing[0], 0)
+-            if lp.open < g < lp.close and in_inner_loop(g):
++            if lp.open < g < lp.close and (in_inner_loop(g) or behind_inner_back(landing, o)):
+                 continue
+         k.add(o, f"a step of the walk {w.n} at a jump stands in the walk's loop right before the jump that leaves it, or, for a `return` out of a loop inside the walk's, in its landing (record 0077 item 5)")
+ 
+@@ -25212,7 +25221,7 @@
+                 k.add(g, f"a jump that leaves the loop of the walk {w.n} has the step and `{assign}` before it, in its block (record 0077 item 5)")
+         elif re.fullmatch(r"l_ret__[0-9]+", label):
+             there = [o for o in jump_steps if any(x[0] == label and x[1] < o < x[2] for x in landings)]
+-            if not in_inner_loop(g):
++            if not in_inner_loop(g) and not (len(there) == 1 and not stepped(g) and behind_inner_back(next(x for x in landings if x[0] == label), there[0])):
+                 if not stepped(g):
+                     k.add(g, f"a jump that leaves the loop of the walk {w.n} has the step and `{assign}` before it, in its block (record 0077 item 5)")
+                 elif there:

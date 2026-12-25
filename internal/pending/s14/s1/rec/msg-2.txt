@@ -1,0 +1,10 @@
+S14 Commit 2 (Part C, record 0077 item 10): a loop that keeps its list or tree may read through its walking pointer in its condition and in its `for` step
+
+`while (n->next != NULL) { n = n->next; }`, `while (n != NULL && n->value != key)`, `while (n->next != NULL && n->next->value < x)` and `for (p = h; p != NULL; p = p->next)` verify for structures owned through `owning` members. Every other loop keeps the refusal, with its text; a kept walk whose condition also reads through another node pointer is refused with that pointer's name.
+
+- The reader asks `vir::kept_walk` about the built loop; the inserted `unfold`s stand at the top of each iteration, before the test (`Stmt::at_head`), or in the step. Leaving by the test needs no step; the give-back closes a node that is still open.
+- No program that had Viper before has other Viper (16,088 files identical; the outputs of the rejection runs identical).
+- Listed limit, pinned: a step that reads the pointer after it moved it (`c = c->next, s = c != NULL ? c->value : 0`) is `permission` (M8).
+- The lint reads the `unfold`s before a kept walk's test, over its own pointer or a chain from it only, and a test over a temporary (`if (!t__0)`), which it had refused; the re-read R2 (Opus): nothing blocking; its items are in, among them an older gap: a text whose loop had lost its test linted clean, and everything behind the loop held vacuously. Every loop's break label needs a jump to it now (record 0067 item 19)
+- Audit C (Opus): nothing blocking; its two missing rejection tests and the rejection cases of `check_program`'s new rules are in.
+- From Commit 1's mutation lane (441 mutants over 100 cases, 324 killed, the survivors explained; no must-verify test survives a dropped give-back or a dropped step): one test pair for the step in a `return`'s landing.

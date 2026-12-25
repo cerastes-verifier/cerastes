@@ -1,0 +1,13 @@
+# il-analyst-L, third instance, briefing 3: Part C in the lowering, then the audits' fixes (role name `il-analyst-l-c`)
+
+You take over from il-analyst-l-b (state `$S/il-analyst-l-b-state.md`, report `$S/il-analyst-l-b-report-1.md`, the emitted text `$S/part-k-rows.md`): Part K with N is built and is snapshot k1 (commit 207386f912fe44dc87c3a3d21525f9da76873c21 = $W/src as it stands). Read `$S/briefings/common.md` first; then record 0077 (`$W/internal/decisions/0077-walks-that-keep-their-structure.md`) items 4, 5, 7, **10**, 12; the plan's §3 "Part C"; `$S/interface-notes.md`, `$S/il-analyst-v-b/patches.md` ("For il-analyst-l-b (item 10)"); `$S/edg-backend-b-report-2.md` (the reader's side); record 0071 item 6, record 0073 item 18.
+**Your files:** `src/vir/lower.cpp`, `src/viper/selftest*.inc` (new cases for this part go into `selftest_cases101.inc`), `src/viper/selftest.cpp`, `scripts/check.sh`'s two case floors. **Share:** 2 verifier runs here, 2 on the old computer. $W/src stays as it is (it is being audited): work in a side tree, `$S/tools/devwt.sh il-analyst-l-c-wt 207386f912fe44dc87c3a3d21525f9da76873c21`, with `$S/edg-backend-b/partc.patch` applied.
+
+**Part C (Commit 2), about an hour:**
+1. The body's leading statements with `Stmt::at_head` (inserted `unfold`s of the condition, for the cursor and for a chain that starts at it) are lowered at the top of each iteration, after `w_p := v` and before the condition is evaluated; those of the `for` step stand in the step already. A condition that is read before the loop too (does today's lowering evaluate it once more anywhere: at the entry, for the measure, after the loop?) must have its node open there or not be read there: say what you found.
+2. Leaving by the test needs no step (`v == w_p`: `kept_walk` refuses an assignment in the condition); the node may be open and `G`'s fold on demand closes it. A `for` step `p = p->next` after `continue`.
+3. Self-test cases: the head `unfold` before the test, a chain, the `for` step, the give-back with an open node, a must-fail (a null cursor in the condition).
+4. End to end from C: the test-mutator's drafts `$S/test-mutator/C/tests/memory/` (5 positives, 5 twins), both modes, once. A program without a kept walk whose condition dereferences keeps its Viper byte for byte: regeneration of your build against a regeneration of k1 (make both, no Silicon; `$S/tools/`).
+Hand back report 1 with the patch against k1 (`$S/il-analyst-l-c/partc-lower.patch`) and the emitted text of one head `unfold` for the lint-owner (`$S/part-c-rows.md`).
+
+**After that** you hold `lower.cpp` for the fixes of Audit K (it runs now) and Audit KL: I send them.

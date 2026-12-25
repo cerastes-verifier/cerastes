@@ -1,0 +1,10 @@
+# Counsel call 3 of S14 session 1 (the orchestrator's checkpoint before Commit 1)
+
+**Session:** S14 session 1; plan `/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s14/.claude/plans/s14-kept-walks.md` (§1, §3 "Part K with N", §4, §6, §7 "Acceptance"). W = the worktree, S = W/build/s14/s1; state log `S/orchestrator-state.md`. **Report path:** `S/counsel-report-3.md`. About 15 minutes. It blocks Commit 1.
+
+**The change:** W's working tree against HEAD (a2c9915b5e); the snapshot is in the last line of my message. The commit message: `S/rec/msg-1.txt`.
+**Evidence:** Audit K (`S/audit-k/report.md`: no wrong program verifies), Audit KL (`S/audit-kl/report.md`: not clean; fixed) and the re-read R1 (`S/audit-r1/report.md`); the proofs over the final source k2 (`S/k2/steps.txt`; `unwand.py` over the regeneration and the self-test: 0 unexplained; rejections and 6,088 raw texts identical); the tests' run (`S/test-mutator-c-report-2.md`); the lint-owner's report 2; `S/il-analyst-v-c-report-1.md` for 1420.
+- Q1. The plan's acceptance for Commit 1: "the planning's K and N programs verify in both modes; every row of items 5 to 7 has a must-fail twin or a listed reason; `unwand.py` exact; no `expect:` line changed; Audits K and KL passed". Is each met by the evidence, and is anything in the diff outside it (an `expect:` line, a golden, a changed condition, a file that belongs to another part)? The two self-test cases in `selftest_cases55.inc` whose map count and index change: settled as test mechanics by the advisor (report 1, finding 1).
+- Q2. The record as it stands after the amendments (items 2, 3, 6, 7, 8, 9, 13; questions 1416 to 1421; `m8.md`; `s9.md`; `encoding.md`): does a sentence contradict the code or another sentence?
+- Q3. 1420 (not taken) and 1417 (repaired after Audit K, inside Commit 1, re-read by R1): both mine to settle?
+- Q4. 1421 goes to the owner at the close as an open question with a recommended default (leave it to M8, page and pins say the way out). Right?
