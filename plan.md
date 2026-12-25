@@ -209,8 +209,9 @@ rules. **Planned** (2026-12-25, `.claude/plans/m5b-pin-move.md`): 1 (2); it runs
 
 **Row 12, S17 Contracts that also run** (the owner, 2026-12-24): **done** (2026-12-24; its full check, joined with M4.7's and S13's: `8680fa92`, green): 1 session of the planned 1; record 0008, "Amended by S17".
 
-**Row 13, S18** (the owner, 2026-12-25, questions 842 (b) and 1210 (b); `internal/notes/s18.md`): a contract in a header uses
-nothing that the `.c` file defines; the read's condition in front of the inserted `unfold`. A planning first; 1; row 9 needs it.
+**Row 13, S18** (the owner, 2026-12-25, questions 842 (b) and 1210 (b)): nothing of a `.c` file reaches a header; the read's
+condition in front of the inserted `unfold`. **Planned** (2026-12-25, `.claude/plans/s18-header-contracts-and-guarded-links.md`):
+2 (3); it runs after row 11's Commit 1 and S15's session 2 (question 1704); row 9 needs it.
 
 Any time, blocking nothing: **M4.5e1f** (M4.6's planning found no port that meets question 238), the vlibc
 `<stdlib.h>` shim session, the vlibc `<string.h>` side session of M4.6 (`.claude/plans/m4-6-vlibc-string.md`: done, on
