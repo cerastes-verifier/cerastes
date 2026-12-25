@@ -43,7 +43,7 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   deep-after-held            a nested block moved behind the held row that follows it
   deep-held-dropped          a held row of a nested block dropped
   deep-foreign-link          a nested block over a link of another node
-  deep-separation-dropped    a separation row of a nested block, or a payload's of any block with nested blocks, dropped
+  deep-separation-dropped    a separation row of a nested block, or a payload's of any block of a fold on demand, one level included (question 1208), dropped
   deep-subtree-dropped       one nested block of a node of several links dropped
   deep-null-fold-dropped     the null instance's fold right before a nested block dropped
   list-unit-dropped          the units over one root's leaves dropped from a clause while another root's stand (audit FL-1)
@@ -2640,6 +2640,25 @@ def deep_blocks(lines: list[str], first: int, stop: int) -> list[tuple[int, int,
 _LIST_UNIT = re.compile(r"acc\(PL_[A-Za-z0-9_]+__[0-9]+\((?P<l>loc\(member\((?P<root>[A-Za-z_$][\w$']*), [0-9]+\), 0\)\.v_ptr_struct_[A-Za-z0-9_]+)\), write\)")
 
 
+_ROOT_FOLD_HEAD = re.compile(r"^(?P<ind>\s*)if \(perm\((?P<pred>PL_[A-Za-z0-9_]+__[0-9]+)\(.+\)\) < write\) \{$")
+
+
+def one_level_payload_rows(lines: list[str], first: int, stop: int) -> list[int]:
+    """The (C2) payload rows of the blocks of a fold on demand of ONE level among the lines `first` to `stop` - 1 (record 0073 item 17, question 1208): the direct `assert .. != block_of(..)` lines of
+    a block `if (perm(PL(a)) < write) {` that holds no nested block (a root's own separation rows stand before the run of blocks, never inside one)."""
+    out: list[int] = []
+    for n in range(first, stop):
+        m = _ROOT_FOLD_HEAD.match(lines[n - 1])
+        if m is None:
+            continue
+        ind = m.group("ind")
+        close = next((k for k in range(n + 1, stop) if lines[k - 1] == ind + "}"), None)
+        if close is None or deep_blocks(lines, n + 1, close):
+            continue
+        out += [k for k in range(n + 1, close) if lines[k - 1].startswith(f"{ind}  assert ") and "!= block_of(" in lines[k - 1]]
+    return out
+
+
 def list_unit_mutants(lines: list[str], meths: list[Method]) -> list[Mutant]:
     """`list-unit-dropped` (audit FL-1): in a clause of a method with a body that holds list units over two or more roots, the units of one root (each `acc` and its liveness permission) written `true`
     while the other roots' stand: that root's block site then has no unit, and is no plain site either."""
@@ -2669,6 +2688,9 @@ def deep_mutants(lines: list[str], meths: list[Method], classes: frozenset[str])
     predicates = sorted({m.group(1) for line in lines if (m := re.match(r"^predicate (PL_[A-Za-z0-9_]+__[0-9]+)\(p: Ref\)", line))})
     for meth in meths:
         stop = next((h for h in heads if h > meth.line), len(lines) + 1)
+        for k in one_level_payload_rows(lines, meth.line, stop):
+            if "deep-separation-dropped" in classes:
+                out.append(Mutant("deep-separation-dropped", k, f"{meth.name}: a payload's separation row of a fold on demand of one level dropped", drops={k}))
         blocks = deep_blocks(lines, meth.line, stop)
         if not blocks:
             continue

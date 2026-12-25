@@ -2523,7 +2523,7 @@ below the one handed over. A written `CERASTES_FOLD` stays one node deep (`null_
   least 1; a definition inside a loop (no `do ... while (0)`) whose body or step frees the variable counts nothing. Plus one per store of a call's result into a link (iv), counted over the whole body with
   no flow analysis; since Part V also plus one per distinct chain of an inserted `unfold` (below). `d = max(1, min(open_nodes, cap))`, the cap by the most links any node predicate that the instance's predicate reaches (itself included) has: 8 for one link, 4 for two, 3 for three,
   2 for more (at most 15 blocks at a hand-over of nodes with up to three links). A hand-over of the literal `NULL` has `d` = 1. **It has no soundness content:** too low, a hand-over reports what a fold of fewer nodes
-  reports; too high, a guard is evaluated for nothing. With `d` = 1 the Viper is byte for byte that of the fold of one node.
+  reports; too high, a guard is evaluated for nothing. With `d` = 1 the Viper is that of the fold of one node, byte for byte (since S14's Commit Q that fold has the (C2, payloads) rows below too).
 - *The code.* `fold_on_demand(i, at, .., depth, sites, separation)` fills a `FoldHandOver` (position, words, depth, the pointers of the block sites of the clause list, the factory of a separation row) and calls
   `fold_node(h, pred, a, arg, left, quoted, rows)`, which appends the rows of one node and its `fold`, recursing with `left - 1` over each link; the root's `if (perm(P(a)) < write)` and the empty instance
   of a second instance of one predicate (record 0073 item 6) stay in `fold_on_demand`, at the root only. The callers pass `sites` as for the root's separation rows: the callee's `requires` sites at a call, the
@@ -2539,21 +2539,21 @@ below the one handed over. A written `CERASTES_FOLD` stays one node deep (`null_
     }
   for each link, in member order: the held row, the liveness row                  // (C1)
   <the sibling rows, the payload rows and their sibling rows, as before>
-  <the hand-over's d > 1, root and nested alike: per payload m, per q: assert (a != null) ==> ((a->m != null) ==> (block_of(a->m) != block_of(q)))>   // (C2, payloads)
+  <at every depth, root and nested alike: per payload m, per q: assert (a != null) ==> ((a->m != null) ==> (block_of(a->m) != block_of(q)))>   // (C2, payloads)
   fold acc(P(a), write)
   ```
   With `left` = 1 (and `d` = 1) each link keeps the old interleaving: empty fold, held row, liveness row.
 - *The order.* (C1) the held and liveness rows of all links stand after all the nested blocks: a nested fold of one link can consume the instance another link needs (one closed node under two parents),
   and a held row in front of it would pass while Viper's own `fold` failed. (C2) the separation rows of the clause list are repeated at the head of every nested block: a node two links below the list that a block
-  site of the same list also hands over would be folded away and the next guard would read a cell no longer held. (C2, payloads) with `d` > 1 (`h.depth > 1`) every node that is folded, the root included, also separates each of its payloads from every site,
-  right before its `fold` (Audit F, B1: with the row in the nested blocks only, the first node's record handed over beside its list went from `permission` to Silicon's own failure once a second node was open). With `d` = 1
-  there is no such row: that record is a false `lifetime` at a call and exit 3 at a `return`, as before S13 (question 1208, M8). `D` keeps a link that was never given a value at one error, not five.
+  site of the same list also hands over would be folded away and the next guard would read a cell no longer held. (C2, payloads) every node that is folded, the root included, at every depth `d`, `d` = 1 too (S14's Commit Q,
+  question 1208), also separates each of its payloads from every site, right before its `fold` (S13's Audit F, B1: with the row in the nested blocks only, the first node's record handed over beside its list went from
+  `permission` to Silicon's own failure once a second node was open). Without it such a record was a false `lifetime` at a call and exit 3 at a `return` with `d` = 1; it is `permission` at both now. `D` keeps a link that was never given a value at one error, not five.
   Order at a hand-over as before: separation rows, every fold, the instances' rows, the leak rows last.
 - *The texts.* A nested row reads as the root's over the longer path (`s->head->next`); the nested separation rows carry the note "this is the postcondition" at a return, as the root's do (`separation`,
   `note_of`). The held row's advice stands at the last level only: "cerastes folds one node back" with `d` = 1, "cerastes folds <d> nodes back here" with more, each with "write `CERASTES_FOLD` for the nodes beyond".
   The block rows of a call and of a loop say "cerastes folds the open nodes back on demand" where `d` > 1.
 - *Who checks what.* The lint reads the nested blocks by positive identification (`read_fold_block`, recursive: the head built from the outer argument, the link and the pointee's predicate, the separation rows
-  in their places, the payload separation rows before the `fold` at every level of a fold that has nested blocks, every link with a block, one depth below every link, at most `fold_depth_cap`, none over `null`, the map entries of a `fold` and `unfold` over a link path of any depth; `_landing_fold_body` for a
+  in their places, the payload separation rows before the `fold` at every level of every fold, with nested blocks or without, every link with a block, one depth below every link, at most `fold_depth_cap`, none over `null`, the map entries of a `fold` and `unfold` over a link path of any depth; `_landing_fold_body` for a
   landing) and admits a plain block site beside a list unit (`plain_block_site_atoms`: `take(s, r)`). It cannot see the depth itself (a list's one nested block dropped whole is the form of `d` = 1) nor a row that
   names no predicate: those are `viper_mutate.py`'s, and `lint_mutate.py`'s nine `deep-*` classes are what the lint must refuse. Viper's own `fold` (`fold.failed`, `internal`) stands behind every row.
 

@@ -784,7 +784,10 @@ right is missing:
   the same contract may share a block ("calls `stack_pop` with the list `+s->head+`
   owns, but it may share a block with a block site of its `requires`{empty}", and at a
   `return`, "promises the list `+s->head+` owns on return, but it may share a block with
-  a block site of the `ensures`{empty}"); when two lists of one contract may be the same
+  a block site of the `ensures`{empty}"); the same for a record that a node of the list owns and
+  that the contract also asks for by itself ("calls `take` with the allocation
+  `+s->entries->rec+` points to, but it may share a block with a block site of its
+  `requires`{empty}"); when two lists of one contract may be the same
   ("passes the same pointer for the list `+a->head+` owns and the list `+b->head+` owns
   to `stack_push_both`, which needs both, but they may be the same object"); at a
   written `fold` or `unfold` ("folds the list `m` owns without holding the list

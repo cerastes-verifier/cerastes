@@ -42391,7 +42391,7 @@ class DeepFoldTests(unittest.TestCase):
             self.refused(name, lambda ls: ls.__delitem__(root + 1), "a separation row stands in the block of a fold on demand at its place alone")
 
     def test_the_payload_separation_rows_of_every_level_with_nested_blocks(self):
-        # record 0073 item 17, (C2) for payloads, audit F B1: per payload and block site, right before the `fold`, at every level of a block with nested blocks, the root included
+        # record 0073 item 17, (C2) for payloads, audit F B1: per payload and block site, right before the `fold`, at every level of a block with nested blocks, the root included, and of a block without (question 1208)
         name = "deep_payload_d2.vpr"
         lines, _m = self.base(name)
         i = self.heads(lines)[0]
@@ -42417,12 +42417,74 @@ class DeepFoldTests(unittest.TestCase):
         with self.subTest("in a block without nested blocks that is the root"):
             flat = next((k for k, l in enumerate(lines) if l.startswith("    fold acc(") and k + 1 < len(lines) and lines[k + 1] == "  }" and self.flat_block(lines, k)), None)
             self.assertIsNotNone(flat)
-            self.refused(name, lambda ls: ls.insert(flat, "    " + lines[root_fold - 1].strip()), "a separation row stands in the block of a fold on demand at its place alone")
+            # `take`'s return, a hand-over of one level: its two rows (question 1208) stand before its `fold`, and dropping either is refused
+            self.assertTrue(c2(lines[flat - 1]) and c2(lines[flat - 2]) and not c2(lines[flat - 3]), lines[flat - 3:flat])
+            self.refused(name, lambda ls: ls.__delitem__(flat - 1), why)
+            self.refused(name, lambda ls: ls.__delitem__(slice(flat - 2, flat)), why)
 
     def flat_block(self, lines, fold):
         """Whether the root block whose `fold` is line `fold` holds no nested block."""
         top = next(k for k in range(fold, 0, -1) if lines[k].startswith("  if (perm(PL_"))
         return not any(lines[k].strip().startswith("if (((((") for k in range(top, fold))
+
+    # ---- the payload rows of a hand-over of ONE level (question 1208): the same rows as a deeper root's, right before the `fold` of a block with no nested block ----
+
+    D1 = "deep_payload_d1.vpr"
+
+    def d1_folds(self, lines):
+        """The 0-based lines of the `fold` of every hand-over block of `deep_payload_d1.vpr` (four: `take`'s return, `one`'s call and return, `first`'s return), each with its four payload rows (two payloads
+        by two block sites) right before it."""
+        folds = [i for i, l in enumerate(lines) if l.startswith("    fold acc(PL_entry__0(loc(member(")]
+        self.assertEqual(len(folds), 4)
+        for f in folds:
+            self.assertEqual([("!= block_of(" in lines[k], ".v_ptr_" in lines[k]) for k in range(f - 4, f)], [(True, True)] * 4, lines[f - 4:f])
+            self.assertNotIn("!= block_of(", lines[f - 5])
+        return folds
+
+    def test_the_payload_separation_rows_of_a_hand_over_of_one_level(self):
+        lines, map_text = self.base(self.D1)
+        self.assertFalse(self.heads(lines), "a fixture of one level has no nested block")
+        self.assertEqual(self.problems(lines, lines, map_text), [])
+        why = "separation rows of its node's payloads"
+        place = "a separation row stands in the block of a fold on demand at its place alone"
+        for f in self.d1_folds(lines):
+            row = f - 4
+            with self.subTest(f, what="the first dropped"):
+                self.refused(self.D1, lambda ls: ls.__delitem__(row), why)
+            with self.subTest(f, what="the last dropped"):
+                self.refused(self.D1, lambda ls: ls.__delitem__(f - 1), why)
+            with self.subTest(f, what="all dropped"):
+                self.refused(self.D1, lambda ls: ls.__delitem__(slice(row, f)), why)
+            with self.subTest(f, what="one payload's dropped"):
+                self.refused(self.D1, lambda ls: ls.__delitem__(slice(row, row + 2)), why)
+            with self.subTest(f, what="over another name"):
+                self.refused(self.D1, lambda ls: ls.__setitem__(f - 1, re.sub(r"!= block_of\(\w+\)\)\)$", "!= block_of(zz__9)))", ls[f - 1])), why)
+            with self.subTest(f, what="the order is payload by payload, not site by site"):
+                self.refused(self.D1, lambda ls: ls.__setitem__(slice(row, f), [ls[row], ls[row + 2], ls[row + 1], ls[row + 3]]), why)
+            with self.subTest(f, what="before the other rows"):
+                self.refused(self.D1, lambda ls: ls.__setitem__(slice(row - 1, f), ls[row:f] + [ls[row - 1]]), why)
+            with self.subTest(f, what="twice"):
+                self.refused(self.D1, lambda ls: ls.insert(f, ls[f - 1]), why)
+            with self.subTest(f, what="a fifth"):
+                self.refused(self.D1, lambda ls: ls.insert(row, ls[f - 1]), place)
+
+    def test_the_payload_rows_of_one_level_follow_the_block_sites_of_the_hand_over(self):
+        # the sites are read from the root's separation rows over the block's argument (`separation_sites`): a site with no row of its own has no payload row either
+        lines, _m = self.base(self.D1)
+        top = next(i for i, l in enumerate(lines) if l.startswith("  if (perm(PL_entry__0("))
+        rows = [top - 2, top - 1]
+        self.assertTrue(all("!= block_of(" in lines[r] and ".v_ptr_struct_1_entry) != block_of(" in lines[r] for r in rows), lines[top - 3:top])
+        self.refused(self.D1, lambda ls: ls.__delitem__(rows[1]), "separation rows of its node's payloads")
+        self.refused(self.D1, lambda ls: ls.__delitem__(slice(rows[0], top)), "a separation row stands in the block of a fold on demand at its place alone")
+
+    def test_the_block_sites_of_a_hand_over_of_one_level_are_not_demanded_of_the_text(self):
+        # listed admission: the text says which block sites a hand-over has only through its root's separation rows, so a text that drops them together with the payload rows of the block reads as a hand-over
+        # without a block site.  That the rows are there is `viper_mutate.py`'s (record 0073 item 16)
+        lines, map_text = self.base(self.D1)
+        folds = self.d1_folds(lines)
+        top = next(i for i, l in enumerate(lines) if l.startswith("  if (perm(PL_entry__0("))
+        dropped = set(range(folds[0] - 4, folds[0])) | {top - 2, top - 1}
+        self.assertEqual(self.problems(lines, [l for i, l in enumerate(lines) if i not in dropped], map_text), [])
 
     def test_a_plain_block_site_stands_beside_a_list(self):
         # record 0071 item 4, record 0073 "Amended by S13" ((C2) for payloads, `take(s, r)`): the block site of a record beside a holder's list; a part of it is an atom beside an instance

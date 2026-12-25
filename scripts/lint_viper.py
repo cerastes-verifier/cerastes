@@ -263,7 +263,7 @@ acc(PL(null), write) }]; the nested held row; fold acc(PL(a), write) }` with the
 written list `unfold` (item 9) right after its row `assert perm(PL(v)) >= write`, and the written list `fold` (items 8 and 9) ending a run of rows that holds the null instance's fold (three lines, one spelling) right before
 the nested instance's held row, once, and no other row that names a predicate (`lint_list_blocks`); record 0073 item 17's NESTED blocks of a fold on demand (`read_fold_block`, recursive): right behind
 the fold of each link's null instance, `if (((((a != null) && (perm(V) > none)) && D) && (V != null)) && (perm(Q(V)) < write)) {` (V the link's value, D its flag cell, Q its pointee predicate) around
-the (C2) separation rows of V against the block sites of the hand-over, the fold on demand of `Q(V)` by this same rule, and `fold acc(Q(V), write)` (with nested blocks every level, the root too, ends in the (C2) rows of its payloads); every link has one,
+the (C2) separation rows of V against the block sites of the hand-over, the fold on demand of `Q(V)` by this same rule, and `fold acc(Q(V), write)` (every level of every hand-over, with nested blocks or without, the root too, ends in the (C2) rows of its payloads: question 1208); every link has one,
 the pairs stand together, the rows of the links behind all of them (C1), one depth below every link, at most `fold_depth_cap`, none over `null`; the map entry of a `fold` and of an `unfold` over a
 link path of any depth (`link_path`); record 0073 item 18's `unfold` over a CHAIN of links, `if (r != null && perm(V1) > none && V1 != null && ... && perm(<first link cell of Vk>) == none &&
 perm(Q(Vk)) >= write) { unfold acc(Q(Vk), write) }` (`chain_unfold_problem`: the head built from the path, shortest chain first, in a loop only behind the root variable's own `unfold`); the value rule `if (!((x != null) ==> ((offset_of(x) == 0 && tok == write) || perm(PL(x)) >= write))) { assert false }`; the held row `assert perm(PL(F->m)) >=
@@ -6753,8 +6753,9 @@ _SEP_WORD = "!= block_of("
 def read_fold_block(src: Source, head: int, pred: str, a: str, shapes: dict[str, PredShape], sites: list[str], cap: int, level: int = 1) -> FoldRead:
     """Record 0071 item 8, record 0073 items 8 and 17: the block whose head is line `head`, the fold of `pred` over `a`, at `level` (1: the root, the block `if (perm(PL(a)) < write) {`; deeper: a nested
     block); `sites` are the block sites of the hand-over (the separation rows before the run of blocks), `cap` the depth cap.  Returns what it classified, or raises `FoldProblem` at the first line that is
-    not of the record's form.  Positive identification: every line of the block is one of the record's, a line with a predicate name among them in exactly its place.  The (C2) payload rows are required at every level of a
-    block that has nested blocks, the root included, and refused in a block that has none and is the root (record 0073 item 17, audit F B1)."""
+    not of the record's form.  Positive identification: every line of the block is one of the record's, a line with a predicate name among them in exactly its place.  The (C2) payload rows are required at every level of
+    every block, nested or not, the root included (record 0073 item 17; audit F B1; question 1208): one per payload member of the node and per block site of the hand-over, right before the `fold`;
+    none where the hand-over has no block site or the node no payload (a `separation` word anywhere else in a block is refused)."""
     if pred not in shapes or not is_list_pred(pred) or not shapes[pred].nested:
         raise FoldProblem(head, f"a fold on demand is over a list predicate declared in the file (record 0071 item 8): `{pred}` is not one")
     found = fold_block_items(src, head)
@@ -6796,19 +6797,19 @@ def read_fold_block(src: Source, head: int, pred: str, a: str, shapes: dict[str,
                 raise FoldProblem(body[k].first if k < len(body) else head, f"a nested block of a fold on demand starts with the separation rows of its node, one per block site of the hand-over, in order: `{_clip_text(w, 200)}` (record 0073 item 17, (C2))")
         separation.update(it.first for it in body[:len(want)])
         body = body[len(want):]
-    # (C2) for payloads, at EVERY level of a hand-over that has nested blocks, the root included (audit F, B1): right before the `fold`, one row per payload member of the node and per block site
-    if level > 1 or nested:
-        payload_want = [f"assert ({a} != null) ==> ((loc(member({a}, {k}), 0).v_{t} != null) ==> (block_of(loc(member({a}, {k}), 0).v_{t}) != block_of({q})))" for k, t in shapes[pred].payload_members for q in sites]
-        if payload_want:
-            tail = body[-len(payload_want):]
-            if len(body) < len(payload_want) or [it.is_if for it in tail] != [False] * len(payload_want) or [text(it) for it in tail] != payload_want:
-                raise FoldProblem(tail[0].first if tail else head, "a block of a fold on demand with nested blocks, and each nested block, has right before its `fold` the separation rows of its node's payloads, one per payload member and per block site of the "
-                                                                   f"hand-over, in order: `{_clip_text(payload_want[0], 200)}` (record 0073 item 17, (C2) for payloads)")
-            separation.update(it.first for it in tail)
-            body = body[:-len(payload_want)]
+    # (C2) for payloads, at EVERY level of every hand-over, the root included, with nested blocks or without (audit F, B1; question 1208): right before the `fold`, one row per payload member of the node and
+    # per block site of the hand-over
+    payload_want = [f"assert ({a} != null) ==> ((loc(member({a}, {k}), 0).v_{t} != null) ==> (block_of(loc(member({a}, {k}), 0).v_{t}) != block_of({q})))" for k, t in shapes[pred].payload_members for q in sites]
+    if payload_want:
+        tail = body[-len(payload_want):]
+        if len(body) < len(payload_want) or [it.is_if for it in tail] != [False] * len(payload_want) or [text(it) for it in tail] != payload_want:
+            raise FoldProblem(tail[0].first if tail else head, "every block of a fold on demand, and each nested block, has right before its `fold` the separation rows of its node's payloads, one per payload member and per block site of the "
+                                                               f"hand-over, in order: `{_clip_text(payload_want[0], 200)}` (record 0073 item 17, (C2) for payloads)")
+        separation.update(it.first for it in tail)
+        body = body[:-len(payload_want)]
     for it in body:
         if not it.is_if and _SEP_WORD in text(it):
-            raise FoldProblem(it.first, "a separation row stands in the block of a fold on demand at its place alone (record 0073 item 17, (C2): a node's own at the head of its nested block, a payload's right before the `fold` where there are nested blocks); "
+            raise FoldProblem(it.first, "a separation row stands in the block of a fold on demand at its place alone (record 0073 item 17, (C2): a node's own at the head of its nested block, a payload's right before the `fold`); "
                                         "the root node's own stand before the run of blocks (record 0071 item 4)")
     held_rows = [norm_viper(f"assert ({a} != null) ==> (perm({e.callee}({lk})) >= write)") for e, lk in zip(links, lks)]
     one_row = (f"a fold on demand's one row that names a predicate is the nested instance's held row `assert ({_clip_text(a)} != null) ==> (perm({pred}(<its own link>)) >= write)`, once "
@@ -7044,7 +7045,7 @@ def lint_list_blocks(src: Source, decls: list[Decl], shapes: dict[str, PredShape
     names a predicate stays refused by `lint_predicates`' net).  Returns (the lines it has classified, the separation rows of nested blocks among them).
       * record 0073 item 17, the nested blocks of a fold on demand (`read_fold_block`): behind the fold of each link's null instance, `if (((((a != null) && (perm(V) > none)) && D) && (V != null)) &&
         (perm(Q(V)) < write)) {` (V the link's value, D its flag cell, Q its pointee predicate), the (C2) separation rows of V per block site of the hand-over, the fold on demand of `Q(V)` by this same
-        rule and `fold acc(Q(V), write)`; where a hand-over has nested blocks every level, the root's included, ends in its (C2) payload rows right before the `fold`; every link has one, in member order, the pairs one right after another, the links' held and liveness rows behind all of them (C1); the
+        rule and `fold acc(Q(V), write)`; every level of every hand-over, the root's included, with nested blocks or without, ends in its (C2) payload rows (one per payload member and block site of the hand-over) right before the `fold` (question 1208); every link has one, in member order, the pairs one right after another, the links' held and liveness rows behind all of them (C1); the
         depth is the same below every link and at most `fold_depth_cap`; no nested block over `null`.
       * the fold on demand: `if (perm(PL(a)) < write) {`, then only `assert` lines (the rows of 0070 item 6's fold; the one that names the predicate is the nested instance's held row
         `assert (a != null) ==> (perm(PL(loc(member(a, k), 0).v_ptr_struct_T)) >= write)`, once, over the list predicate's own link), then `fold acc(PL(a), write)` of the SAME `a`, then `}`; `PL` a declared

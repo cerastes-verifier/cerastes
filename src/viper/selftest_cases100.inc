@@ -580,7 +580,7 @@ void define_s13f_cases()
            const SrcLoc at {deep_payload_program(k, true)};
            k.fail("permission", at, 1U, "", "with the allocation `h->next->rec` points to, but it may share a block");
        });
-    // ---- the ROOT node's payload handed over by a block site too: its row stands where more than one level is folded ----
+    // ---- the ROOT node's payload handed over by a block site too: its row stands at every depth, one level included ----
     lc("s13f_root_payload_site_call_fails",
        "item 17 (C2, payloads) at the root: the record handed over by the block site is the first node's payload, with a second node open",
        [](Kit& k)
@@ -598,13 +598,13 @@ void define_s13f_cases()
                   "promises the allocation `h->rec` points to on return, but it may share a block");
            k.require_note("on return, but it may share a block with a block site of the `ensures`", note);
        });
-    lc("s13f_root_payload_site_one_level_has_no_row",
-       "a hand-over of one level keeps item 8's rows at the root: no separation row for the payload; a new record beside the list verifies",
+    lc("s13f_root_payload_site_one_level_has_its_row",
+       "a hand-over of one level has the root's payload separation row too (question 1208): no nested block; a new record beside the list verifies",
        [](Kit& k)
        {
            deep_root_payload_program(k, false, false);
            deep_blocks(k, 0U);
-           k.forbid_map("the allocation `h->rec` points to, but it may share a block");
+           k.require_map("permission", "with the allocation `h->rec` points to, but it may share a block");
        });
     // ---- at a return: the nested separation rows carry the root's note ----
     lc("s13f_return_second_node_fails",

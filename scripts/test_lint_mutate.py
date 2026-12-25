@@ -2408,6 +2408,19 @@ class DeepClassTests(unittest.TestCase):
         self.assertEqual(sorted(counts), sorted(lm.DEEP_CLASSES), counts)
         self.assertGreaterEqual(min(counts.values()), 5, counts)
 
+    def test_the_payload_rows_of_a_fold_on_demand_of_one_level_are_dropped_one_by_one(self):
+        # question 1208: the rows stand at a depth of one too; `deep_payload_d1.vpr` holds four hand-over blocks without a nested block, each with four rows (two payloads by two block sites)
+        import lint_viper as lv
+        lines, map_text = (self.DATA / "deep_payload_d1.vpr").read_text().split("\n"), (self.DATA / "deep_payload_d1.vpr.map").read_text()
+        self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "t.vpr", "t.vpr.map"), [])
+        rows = [i + 1 for f, line in enumerate(lines) if line.startswith("    fold acc(PL_entry__0(loc(member(") for i in range(f - 4, f)]
+        self.assertEqual(len(rows), 16)
+        got = lm.generate(lines, frozenset(["deep-separation-dropped"]), "contracts", map_text)
+        self.assertEqual(sorted(m.line for m in got), rows)
+        for m in got:
+            mt, mm = lm.apply(lines, map_text, m)
+            self.assertTrue(lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map"), (m.line, m.desc))
+
     def test_the_head_the_mutants_start_from_is_the_emitted_one(self):
         # the control: the generator's spelling of the five conjuncts, none dropped, is the line in the file, so a mutant differs from it by its one change and nothing else
         seen = 0

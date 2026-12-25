@@ -10792,22 +10792,19 @@ private:
                 "the fold on demand of a node with a payload that is no owning member of the node reached lowering (record 0073 item 8: check_program refuses it)");
             return false;
         }
-        // record 0073 item 17 (C2, payloads): where the hand-over folds more than one level (`h.depth` > 1), at every node, the root too, each payload is separated from every block site of the clause list, `a != null ==>
-        // a->m != null ==> block_of(a->m) != block_of(q)`: a block that is also handed over by a block site would be folded away with the node.  With one level the root keeps item 8's rows
-        if (h.depth > 1)
+        // record 0073 item 17 (C2, payloads): at every level of a hand-over, the root included, at every depth, each payload is separated from every block site of the clause list, `a != null ==> a->m != null ==>
+        // block_of(a->m) != block_of(q)`: a block that is also handed over by a block site would be folded away with the node.  A loop's invariant has no block site beside an instance, so no row stands there
+        for (const PredicateBody::Payload& pay : pred.pbody.payloads)
         {
-            for (const PredicateBody::Payload& pay : pred.pbody.payloads)
+            const E leaf {member_leaf(pred, pay.member, pay.loc, "payload", a)};
+            const E present {low::bin(low::BinOp::Ne, leaf, low::null_())};
+            const std::string block {"the allocation `" + arg + "->" + pay.member_name + "` points to"};
+            for (const E& q : h.sites)
             {
-                const E leaf {member_leaf(pred, pay.member, pay.loc, "payload", a)};
-                const E present {low::bin(low::BinOp::Ne, leaf, low::null_())};
-                const std::string block {"the allocation `" + arg + "->" + pay.member_name + "` points to"};
-                for (const E& q : h.sites)
-                {
-                    emit_assert(rows,
-                                low::implies(guard, low::implies(present, low::bin(low::BinOp::Ne, block_of(leaf),
-                                                                                   block_of(q)))),
-                                h.separation(block));
-                }
+                emit_assert(
+                    rows,
+                    low::implies(guard, low::implies(present, low::bin(low::BinOp::Ne, block_of(leaf), block_of(q)))),
+                    h.separation(block));
             }
         }
         low::LStmt l;
@@ -10820,7 +10817,8 @@ private:
     }
 
     // Record 0071 item 8 (step A3): the FOLD ON DEMAND of a list instance at a hand-over (a call, a return): `if (perm(P(a)) < write) { <the rows of 0070 item 6's fold>; fold acc(P(a), write) }`.  The
-    // rows speak of the hand-over; with depth 1 the nested row is a plain held row (one node deep), and with more (record 0073 item 17) the open nodes below are folded first (`fold_node`).  Question 563: when
+    // rows speak of the hand-over; with depth 1 the nested row is a plain held row (one node deep), and with more (record 0073 item 17) the open nodes below are folded first (`fold_node`).  The payload separation rows
+    // (item 17 (C2, payloads)) stand before each node's `fold` at every depth, 1 too.  Question 563: when
     // `a`'s owning member is held and holds NULL, the fold of the null instance comes first (`fold acc(P(null), write)`, which has no row and holds nothing), so that a node whose `next` was stored NULL can
     // be handed over.  `who` completes "... without owning the whole allocation".  `loop_why`: at a loop's entry and back edge (item 8) the permission rows read "<who> without owning the whole allocation `n`
     // points to: <loop_why>".  `depth` is `fold_depth(i)`, `sites` and `separation` the clause list's block sites and the entry of a nested separation row
