@@ -480,7 +480,10 @@ tagged in S5 are `platform: macos`: `tests/scalar/negative/reject_assert_shape_{
 are the `assert` rows of `tests/memory/negative/matrix_row_truth_const{,_c}`, in
 `matrix_row_truth_const_assert_{linux,macos}.cpp` and `matrix_row_truth_const_assert_c_{linux,macos}.c`: `assert` is
 the platform's own macro, so what the front end folds from it (and the tag of the rejection, which both platforms
-give) differs between macOS and glibc, and each platform has its own file with its own tags.
+give) differs between macOS and glibc, and each platform has its own file with its own tags. Two more (the CI side
+session, question 1704) are the `register` asm label of question 836, where the name is an architecture's and not a C
+library's: `tests/memory/negative/register_asm_label.c` (`ebx`) is `platform: linux`, because `ebx` is no arm64 register
+and there the front end's `bad_reg_name` comes first, and `register_asm_label_macos.c` (`x19`) is `platform: macos`.
 
 ### Categories for C and C++ tests
 
