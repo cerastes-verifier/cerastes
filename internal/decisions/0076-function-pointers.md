@@ -715,3 +715,5 @@ Filed before each part's code (invariant 6), from the plan's §2 (`.claude/plans
 | equal and not null | fails at the held row of the second instance (`permission`), as the strict build does; the plan expected the pair row |
 | a caller that holds one instance only | fails at the held row of the other |
 | an instance that is not returned, a null one too; a second null unit | `leak`; the two predicates' leak rows need no change |
+
+*2026-12-25, amended by 0078 item 3 (S15, Part C; question 1504): item 10's last point — `K *const *` converts to `K **` and back, and an `owns` atom over it is accepted and asks `write`; where such a pointer may stand is unchanged.*

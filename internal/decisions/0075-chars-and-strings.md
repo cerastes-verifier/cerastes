@@ -1118,3 +1118,7 @@ vacuous contract would make them verify); `nohint_fail` is moot after question 6
 - Process: a VIR self-test case's description is its `.vpr`'s first line and the harness reads header keys there (the
   self-test now refuses such a description); a case's expectation is checked against every error Silicon reports, not
   the first only; the nightly in parts is the first check to run the VIR stage of every Linux profile.
+
+*2026-12-25, amended by 0078 item 2 (S15, Part L): item 11 (a) and (f) — a local `const` array is no ordinary local array any more: its cells are held at `write / 2` from the end of its initialization to its scope exit. Reads, folded reads and lends are unchanged.*
+
+*2026-12-25, amended by 0078 item 3 (S15, Part C): items 3 and 11 (c) — `cerastes_owns_string(s)` over a pointer to `const` is accepted and asks `write`; the address of a `const` array or of a literal behind a written cast that only drops `const` is its address, at the same places.*

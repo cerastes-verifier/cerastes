@@ -2801,5 +2801,97 @@ class ChainClassTests(unittest.TestCase):
             self.assertEqual(lm.generate(f.read_text().split("\n"), lm.CHAIN_CLASSES, "trusted", None), [], f.name)
 
 
+class RoCastClassTests(unittest.TestCase):
+    """The classes of RO5's one admitted store (record 0078 item 3), over `testdata/ro_cast/`: each class generates its mutants and the lint refuses every one by RO5."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "ro_cast"
+
+    def test_every_class_generates_and_ro5_refuses_every_mutant(self):
+        import lint_viper as lv
+        seen = collections.Counter()
+        for name in ("temporary", "local", "frozen"):
+            lines = (self.DATA / f"{name}.vpr").read_text(encoding="utf-8").split("\n")
+            map_text = (self.DATA / f"{name}.vpr.map").read_text(encoding="utf-8")
+            self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "F"), [], name)
+            self.assertEqual(lm.generate(lines, lm.RO_CAST_CLASSES, "trusted", map_text), [])
+            for m in lm.generate(lines, lm.RO_CAST_CLASSES, "contracts", map_text):
+                seen[m.cls] += 1
+                text, mapped = lm.apply(lines, map_text, m)
+                problems = lv.lint_vpr(text, mapped, "F")
+                why = ("through a local tied to one",) if m.cls == "ro-cast-given" else ("a store through a read-only block's address", "not a local")
+                self.assertTrue(any(w in p for p in problems for w in why), (name, m.cls, m.desc, problems[:3]))
+        self.assertEqual(set(seen), lm.RO_CAST_CLASSES)
+        self.assertEqual(seen["ro-cast-row-weakened"], 15)
+        self.assertEqual(seen["ro-cast-row-dropped"], 3)
+        self.assertEqual(seen["ro-cast-given"], 9)
+        self.assertEqual(seen["ro-cast-two-statements"], 9)
+        self.assertEqual(seen["ro-cast-freeze-between"], 1)
+
+    def test_the_classes_are_ten_and_stand_apart(self):
+        self.assertEqual(len(lm.RO_CAST_CLASSES), 10)
+        self.assertFalse(lm.RO_CAST_CLASSES & (lm.RO_CLASSES | lm.FREEZE_CLASSES | lm.LEND_CLASSES | lm.CH_CLASSES))
+
+
+class TestFreezeClasses(unittest.TestCase):
+    """The classes of record 0078's frozen `const` locals, over `testdata/freezes/` (a scalar and an array; a `const` parameter copy and structure with loops and `return`s; a `const` array declared directly in a `switch` body; and the self-test's emitted `cof_*` text): each class generates mutants,
+    and the lint refuses every one of them."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "freezes"
+
+    def mutants(self, name):
+        lines = (self.DATA / f"{name}.vpr").read_text(encoding="utf-8").split("\n")
+        map_text = (self.DATA / f"{name}.vpr.map").read_text(encoding="utf-8")
+        return lines, map_text, lm.generate(lines, lm.FREEZE_CLASSES, "contracts", map_text)
+
+    def test_every_class_generates_and_the_lint_kills_every_mutant(self):
+        import lint_viper as lv
+        seen = set()
+        emitted = sorted(p.name[:-len(".vpr")] for p in self.DATA.glob("emitted_*.vpr"))
+        self.assertEqual(len(emitted), 16)
+        new = {c for c in lm.FREEZE_CLASSES if c.startswith(("freeze-method-", "freeze-ensures-", "freeze-old-", "freeze-count-", "freeze-array-", "freeze-type-", "freeze-call-"))}
+        new -= {"freeze-call-category"}
+        self.assertEqual(len(new), 12)
+        share = {c for c in lm.FREEZE_CLASSES if c.startswith("freeze-share-")}
+        share -= {"freeze-share-cap-dropped"}
+        self.assertEqual(len(share), 8)
+        # an audit class is refused by the rule that was written for it
+        why = {"freeze-reassigned": "is assigned after", "freeze-exit-dropped": "record 0078", "freeze-call-category": "category `internal`", "freeze-share-cap-dropped": "`Perm` local",
+               "freeze-moved-down": "record 0078", "freeze-conditional": "record 0078", "freeze-row-weakened": "record 0078",
+               # Audit LL2's late freezes, each by the condition written for it
+               "freeze-conditional-address": "bound a second time", "freeze-filled-store": "out of an initializer's order", "freeze-second-fill": "a second zero fill", "freeze-fill-late": "behind a store into it"}
+        for name in ("scalar_array", "struct_param", "switch_array", "global_array", "beside_list", "fnptr_table", "copy_struct", "zero_fill", "cond_address", *emitted):
+            lines, map_text, muts = self.mutants(name)
+            self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "F"), [], name)
+            for m in muts:
+                seen.add(m.cls)
+                text, mapped = lm.apply(lines, map_text, m)
+                problems = lv.lint_vpr(text, mapped, "F")
+                self.assertNotEqual(problems, [], (name, m.cls, m.desc))
+                if m.cls in new:
+                    # refused by the rule of the freeze itself, not only by a rule that happens to read the changed line
+                    self.assertTrue(any("record 0078" in p for p in problems), (name, m.cls, m.desc, problems[:3]))
+                if m.cls in why:
+                    self.assertTrue(any(why[m.cls] in p for p in problems), (name, m.cls, m.desc, problems[:3]))
+                if m.cls in share:
+                    # an amount that is not the pinned one is refused by the rule of the `Perm` locals
+                    self.assertTrue(any("`Perm` local" in p for p in problems), (name, m.cls, m.desc, problems[:3]))
+        self.assertEqual(seen, lm.FREEZE_CLASSES)
+
+    def test_the_late_freezes_of_audit_ll2_are_reached(self):
+        # a freeze behind a store through a conditional address, behind a store into an element the fill had written, behind a second fill, and the fill behind a store: both arrays of each fixture
+        # (a local and a structure's array member)
+        for name, classes in (("cond_address", ("freeze-conditional-address",)), ("zero_fill", ("freeze-filled-store", "freeze-second-fill", "freeze-fill-late"))):
+            _lines, _map, muts = self.mutants(name)
+            for c in classes:
+                self.assertEqual(sum(1 for m in muts if m.cls == c), 2, (name, c))
+
+    def test_the_classes_are_the_forty_four_and_stand_apart(self):
+        self.assertEqual(len(lm.FREEZE_CLASSES), 44)
+        self.assertTrue(lm.FREEZE_CLASSES <= set(lm.CLASSES))
+        self.assertFalse(lm.FREEZE_CLASSES & (lm.RO_CLASSES | lm.LEND_CLASSES | lm.CH_CLASSES))
+        lines, map_text, _muts = self.mutants("scalar_array")
+        self.assertEqual(lm.generate(lines, lm.FREEZE_CLASSES, "trusted", map_text), [])
+
+
 if __name__ == "__main__":
     unittest.main()

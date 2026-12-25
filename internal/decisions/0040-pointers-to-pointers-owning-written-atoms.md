@@ -332,3 +332,5 @@ P8 (written atoms on Silicon), P62 (the IL of this record's shapes) and S30 (Sil
 *2026-11-26, amended by 0064 (M4.5e1e2, Part D): item 5 — a written atom in a loop invariant may be `owns(*p)` or `owns(p->a)` on a structure with an array member of scalars (0064 item 15, as built: one entry per array leaf, at `write`).*
 
 *2026-12-23, amended by 0038's S12 amendment (item 7a): Consequences — a `return` inside a loop no longer needs the written atom for the place of a parameter the function assigns; an access inside the loop still does.*
+
+*2026-12-25, amended by 0078 item 3 (S15, Part C): item 2, "Pointer comparisons in contracts across qualifiers", is withdrawn for `const` at the pointee's top level: every `const` object of an accepted program is held below `write`, so a contract may compare, convert, own and mark `owning` across it, and a write to a `const` object is `permission`. The conversion that drops a top-level `const` (`(int *)cp`) is accepted in code too. `volatile`, `_Atomic`, and a qualifier changed below the pointee stay refused.*

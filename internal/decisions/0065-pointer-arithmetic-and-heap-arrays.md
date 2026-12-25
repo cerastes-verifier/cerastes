@@ -1386,3 +1386,5 @@ table goes to the orchestrator and is not built on). The column "Taken" is fille
   change to an existing program's Viper or map is the owner's.
 - What this record leaves rejected has a home in item 1's table; `plan.md`'s M8 entry "From M4.5e2's plan" and
   M4.5f1's row (question 451) list them.
+
+*2026-12-25, amended by 0078 item 3 (S15, Part C): item 7, "Across qualifiers" (question 531) — an ordering and a difference of two pointers whose pointees differ by `const` at the top level are accepted in a contract; the rules on what orders them stand.*

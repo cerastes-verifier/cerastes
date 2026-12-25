@@ -1,0 +1,92 @@
+34	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+35	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+35	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+36	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+36	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+37	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+37	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+38	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+38	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+39	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+39	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+44	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the trusted contract of the allocation of an array of `unsigned char`
+45	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the trusted contract of the allocation of an array of `unsigned char`
+45	postcondition.violated	internal	t.c	31	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `unsigned char`
+46	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the trusted contract of the allocation of an array of `unsigned char`
+46	postcondition.violated	internal	t.c	31	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `unsigned char`
+47	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the trusted contract of the allocation of an array of `unsigned char`
+47	postcondition.violated	internal	t.c	31	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `unsigned char`
+48	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the trusted contract of the allocation of an array of `unsigned char`
+48	postcondition.violated	internal	t.c	31	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `unsigned char`
+49	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the trusted contract of the allocation of an array of `unsigned char`
+49	postcondition.violated	internal	t.c	31	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `unsigned char`
+53	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+54	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+55	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+55	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int`
+56	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+56	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int`
+57	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+57	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int`
+58	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+58	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int`
+64	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `unsigned char`
+65	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `unsigned char`
+66	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `unsigned char`
+66	postcondition.violated	internal	t.c	31	3	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `unsigned char`
+67	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `unsigned char`
+67	postcondition.violated	internal	t.c	31	3	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `unsigned char`
+68	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `unsigned char`
+68	postcondition.violated	internal	t.c	31	3	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `unsigned char`
+69	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `unsigned char`
+69	postcondition.violated	internal	t.c	31	3	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `unsigned char`
+88	call.precondition	internal	t.c	2	3	internal check: Silicon's own check of the allocation of `a`
+89	call.precondition	internal	t.c	14	3	internal check: Silicon's own check of the allocation of `b`
+90	call.precondition	internal	t.c	31	3	internal check: Silicon's own check of the allocation of `c`
+91	assert.failed	out-of-bounds	t.c	8	3	writes `a[0]`, whose index may be outside `a`
+93	assert.failed	permission	t.c	8	3	writes `a[0]` without owning it: a callee may have kept its object
+96	assert.failed	out-of-bounds	t.c	13	3	writes `a[1]`, whose index may be outside `a`
+98	assert.failed	permission	t.c	13	3	writes `a[1]` without owning it: a callee may have kept its object
+101	assert.failed[insufficient.permission]	internal	t.c	2	3	internal check: the values of the elements of the `const` object `a` are held whole where its initialization ends
+102	assert.failed[insufficient.permission]	internal	t.c	2	3	internal check: the flags of the elements of the `const` object `a` are held whole where its initialization ends
+103	call.precondition	internal	t.c	2	3	internal check: Silicon's own check of where the initialization of the `const` object `a` ends
+104	assert.failed	out-of-bounds	t.c	20	3	writes `b[0]`, whose index may be outside `b`
+106	assert.failed	permission	t.c	20	3	writes `b[0]` without owning it: a callee may have kept its object
+109	assert.failed	out-of-bounds	t.c	25	3	writes `b[1]`, whose index may be outside `b`
+111	assert.failed	permission	t.c	25	3	writes `b[1]` without owning it: a callee may have kept its object
+114	assert.failed	out-of-bounds	t.c	30	3	writes `b[2]`, whose index may be outside `b`
+116	assert.failed	permission	t.c	30	3	writes `b[2]` without owning it: a callee may have kept its object
+119	assert.failed[insufficient.permission]	internal	t.c	14	3	internal check: the values of the elements of the `const` object `b` are held whole where its initialization ends
+120	assert.failed[insufficient.permission]	internal	t.c	14	3	internal check: the flags of the elements of the `const` object `b` are held whole where its initialization ends
+121	call.precondition	internal	t.c	14	3	internal check: Silicon's own check of where the initialization of the `const` object `b` ends
+122	assert.failed	out-of-bounds	t.c	37	3	writes `c[0]`, whose index may be outside `c`
+124	assert.failed	permission	t.c	37	3	writes `c[0]` without owning it: a callee may have kept its object
+127	assert.failed	out-of-bounds	t.c	42	3	writes `c[1]`, whose index may be outside `c`
+129	assert.failed	permission	t.c	42	3	writes `c[1]` without owning it: a callee may have kept its object
+132	assert.failed[insufficient.permission]	internal	t.c	31	3	internal check: the values of the elements of the `const` object `c` are held whole where its initialization ends
+133	assert.failed[insufficient.permission]	internal	t.c	31	3	internal check: the flags of the elements of the `const` object `c` are held whole where its initialization ends
+134	call.precondition	internal	t.c	31	3	internal check: Silicon's own check of where the initialization of the `const` object `c` ends
+135	assert.failed	out-of-bounds	t.c	46	3	reads `a[1]`, whose index may be outside `a`
+136	assert.failed	permission	t.c	46	3	reads `a[1]` without owning it: a callee may have kept its object
+137	assert.failed	uninitialized	t.c	46	3	`a[1]` may be read here before it is given a value
+138	assert.failed	check	t.c	49	3	this `check` may not hold
+139	assert.failed	out-of-bounds	t.c	53	3	reads `b[2]`, whose index may be outside `b`
+140	assert.failed	permission	t.c	53	3	reads `b[2]` without owning it: a callee may have kept its object
+141	assert.failed	uninitialized	t.c	53	3	`b[2]` may be read here before it is given a value
+142	assert.failed	check	t.c	56	3	this `check` may not hold
+143	assert.failed	out-of-bounds	t.c	60	3	reads `c[0]`, whose index may be outside `c`
+144	assert.failed	permission	t.c	60	3	reads `c[0]` without owning it: a callee may have kept its object
+145	assert.failed	uninitialized	t.c	60	3	`c[0]` may be read here before it is given a value
+146	assert.failed	check	t.c	63	3	this `check` may not hold
+147	assert.failed[insufficient.permission]	lifetime	t.c	65	3	the address of an element of `c` may still be in use when its lifetime ends
+148	assert.failed[insufficient.permission]	lifetime	t.c	65	3	the address of an element of `c` may still be in use when its lifetime ends
+149	assert.failed	internal	t.c	65	3	internal check: the elements of `c` are held at the const share where its lifetime ends
+150	assert.failed	lifetime	t.c	65	3	the address of `c` may still be in use when its lifetime ends
+154	assert.failed[insufficient.permission]	lifetime	t.c	65	3	the address of an element of `b` may still be in use when its lifetime ends
+155	assert.failed[insufficient.permission]	lifetime	t.c	65	3	the address of an element of `b` may still be in use when its lifetime ends
+156	assert.failed	internal	t.c	65	3	internal check: the elements of `b` are held at the const share where its lifetime ends
+157	assert.failed	lifetime	t.c	65	3	the address of `b` may still be in use when its lifetime ends
+161	assert.failed[insufficient.permission]	lifetime	t.c	65	3	the address of an element of `a` may still be in use when its lifetime ends
+162	assert.failed[insufficient.permission]	lifetime	t.c	65	3	the address of an element of `a` may still be in use when its lifetime ends
+163	assert.failed	internal	t.c	65	3	internal check: the elements of `a` are held at the const share where its lifetime ends
+164	assert.failed	lifetime	t.c	65	3	the address of `a` may still be in use when its lifetime ends

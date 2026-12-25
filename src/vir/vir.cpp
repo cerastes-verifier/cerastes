@@ -647,6 +647,22 @@ void Function::mark_address_taken(const Var* v)
     locals_[static_cast<size_t>(v->id)]->address_taken = true;
 }
 
+void Function::mark_frozen(const Var* v)
+{
+    if (v == nullptr || v->id < 0 || static_cast<size_t>(v->id) >= locals_.size() ||
+        locals_[static_cast<size_t>(v->id)].get() != v)
+    {
+        return;
+    }
+    Var& local {*locals_[static_cast<size_t>(v->id)]};
+    local.frozen = true;
+    if (local.is_param_copy && local.param_index >= 0 && static_cast<size_t>(local.param_index) < params.size() &&
+        param_var(local.param_index) == v)
+    {
+        params[static_cast<size_t>(local.param_index)].frozen = true;
+    }
+}
+
 Global* Program::add_global(std::string c_name, Type type, SrcLoc loc, const Function* owner)
 {
     Global& g {globals_.emplace_back()};
@@ -1986,6 +2002,16 @@ const Stmt* Builder::with_step_unfolds(const Stmt* loop, std::vector<const Stmt*
     }
     const_cast<Stmt*>(loop)->step = in_front(*this, loop->step, std::move(unfolds));
     return loop;
+}
+
+const Stmt* Builder::with_freezes(const Stmt* s, const Var* v)
+{
+    if (s == nullptr || v == nullptr || (s->freezes != nullptr && s->freezes != v))
+    {
+        throw std::logic_error("with_freezes: no statement, no variable, or a statement that freezes another variable");
+    }
+    const_cast<Stmt*>(s)->freezes = v;
+    return s;
 }
 
 const Stmt* Builder::with_keeps(const Stmt* loop, KeepsClause keeps)

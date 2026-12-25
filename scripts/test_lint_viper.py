@@ -35053,6 +35053,134 @@ class LiteralBlockTests(unittest.TestCase):
 READ_ONLY_DATA = Path(__file__).resolve().parent / "testdata" / "part_c2"
 
 
+class ReadOnlyCastStoreTests(unittest.TestCase):
+    """RO5 since record 0078 item 3 (a cast may drop `const`): a store through a local tied to a `const` array's block passes only directly behind its own full-permission row, mapped `permission`.  Over
+    `testdata/ro_cast/`: `temporary` (a store through a cast, `t__0`), `local` (a user's pointer, `v_p__0`, in a branch) and `frozen` (a store through a cast behind the freeze of a `const` local), all real emissions of
+    programs that Silicon refuses.  Each test changes one thing."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "ro_cast"
+    WHY = "a store through a read-only block's address"
+    CASES = (("temporary", "t__0", "v_p__0"), ("local", "v_p__0", "t__4"), ("frozen", "t__0", "v_p__0"))  # (fixture, receiver, another local tied to the block)
+
+    def load(self, name):
+        return (self.DATA / f"{name}.vpr").read_text(encoding="utf-8").split("\n"), (self.DATA / f"{name}.vpr.map").read_text(encoding="utf-8")
+
+    def parts(self, name, r):
+        lines, _ = self.load(name)
+        row = next(n for n, t in enumerate(lines, start=1) if t.strip() == f"assert !((perm({r}.v_schar) != write) || (perm({r}.d_schar) != write))")
+        return row, lines[row - 1], lines[row], lines[row + 1]
+
+    def problems(self, name, **mutant):
+        lines, map_text = self.load(name)
+        text, mapped = lm.apply(lines, map_text, lm.Mutant("t", 0, "t", **mutant))
+        return lv.lint_vpr(text, mapped, "F")
+
+    def refused(self, name, **mutant):
+        problems = self.problems(name, **mutant)
+        self.assertTrue(any(self.WHY in p for p in problems), (name, mutant, [p[:200] for p in problems[:4]]))
+
+    def test_the_emissions_are_clean(self):
+        for name, r, _other in self.CASES:
+            with self.subTest(name):
+                self.assertEqual(self.problems(name), [])
+                row, _a, value, flag = self.parts(name, r)
+                self.assertTrue(value.strip().startswith(f"{r}.v_schar := ") and flag.strip().startswith(f"{r}.d_schar := "))
+
+    def test_no_permission_is_given_to_a_local_tied_to_the_block(self):
+        why = "through a local tied to one"
+        tag = "// cerastes:inhale-ok 0032 test"
+        for name, r, other in self.CASES:
+            row, text, _value, _flag = self.parts(name, r)
+            ind = text[:len(text) - len(text.lstrip())]
+            for line in (f"{ind}inhale acc({r}.v_schar, write / 2) && acc({r}.d_schar, write / 2) {tag}", f"{ind}assume perm({r}.v_schar) == write {tag}",
+                         f"{ind}inhale acc({other}.v_schar, write / 2) {tag}", f"{ind}{r} := {other} inhale acc({r}.v_schar, write / 2) {tag}",
+                         f"{ind}assert true inhale acc(loc(GB_K__0(), 0).v_schar, write) {tag}"):
+                with self.subTest((name, line)):
+                    problems = self.problems(name, inserts=[(row - 1, line, 0)])
+                    self.assertTrue(any(why in p for p in problems), (name, line, [p[:200] for p in problems[:4]]))
+        # a local that is not tied to the block is this rule's business no more than before
+        row = self.parts("local", "v_p__0")[0]
+        self.assertFalse(any(why in p for p in self.problems("local", inserts=[(row - 1, f"      inhale acc(v_other__9.v_schar, write) {tag}", 0)])))
+
+    def test_no_line_that_another_rule_blanks_stands_between(self):
+        lines, map_text = self.load("frozen")
+        self.assertEqual(self.problems("frozen"), [])
+        row = self.parts("frozen", "t__0")[0]
+        freeze = next(n for n, t in enumerate(lines, start=1) if t.strip().startswith("exhale acc(v_x__1.v_schar, write / 2) &&"))
+        self.assertLess(freeze, row)
+        # the freeze itself (its row and its `exhale`) between the store's row and the store: an accepted freeze, which the other rules read blank
+        pair = [(freeze - 2, lines[row - 1], row), (freeze, lines[row], row + 1), (freeze, lines[row + 1], row + 2)]
+        self.refused("frozen", drops={row, row + 1, row + 2}, inserts=pair, carry=True)
+
+    def test_the_stores_lines_are_read_whole(self):
+        for name, r, other in self.CASES:
+            row, _text, value, flag = self.parts(name, r)
+            for n, line in ((row + 1, f"{value} {other}.v_schar := 9"), (row + 1, f"{value} {r} := {other}"), (row + 1, f"{value};"), (row + 1, f"{value} label l_x"),
+                            (row + 1, f"{value} fz_arr_int(0)"), (row + 2, f"{flag} {other}.v_schar := 9"), (row + 2, f"{flag} {r} := {other}"), (row + 2, flag.replace(":= true", ":= false"))):
+                with self.subTest((name, line)):
+                    self.refused(name, edits={n: line})
+
+    def test_one_expression(self):
+        for text in ("0", "-0", "t__0", "null", "loc(block_of(t__1), offset_of(t__1) + 0).v_schar + 0", "f()", "(a) ? (b) : loc(c, 0).v_int", "a ? 0 : 1", "!a.v_bool", "((x * 2) \\ 3) % 4", "f(a ? b : c, d)"):
+            with self.subTest(text):
+                self.assertTrue(lv.ro_one_expression(text))
+        for text in ("", "3 q.v_int", "3 q.v_int := 9", "3 p := q", "3;", "3 }", "3 exhale acc(x.v_int)", "f(a) g(b)", "(a) (b)", "a ?", "a ? b", "a : b", "(a", "a)", "a, b", "(a, b)", "a +", "a . 0", "x[0]"):
+            with self.subTest(text):
+                self.assertFalse(lv.ro_one_expression(text))
+
+    def test_the_row_dropped_or_weakened(self):
+        for name, r, other in self.CASES:
+            row, text, _value, _flag = self.parts(name, r)
+            ind, v, d = text[:len(text) - len(text.lstrip())], f"perm({r}.v_schar)", f"perm({r}.d_schar)"
+            self.refused(name, drops={row})
+            for new in (f"!(({v} < (write / 2)) || ({d} < (write / 2)))", f"!(({v} != write) || ({d} != write)) || true", f"!((({v} != write) || ({d} != write)) && false)",
+                        f"false ==> !(({v} != write) || ({d} != write))", f"!(({v} != write))", f"!(({v} != none) || ({d} != none))", f"!(({d} != write) || ({v} != write))"):
+                with self.subTest((name, new)):
+                    self.refused(name, edits={row: f"{ind}assert {new}"})
+            with self.subTest((name, "another local")):
+                self.refused(name, edits={row: text.replace(r, other)})
+            with self.subTest((name, "another field")):
+                self.refused(name, edits={row: text.replace("schar", "int")})
+
+    def test_nothing_stands_between_the_row_and_its_stores(self):
+        for name, r, other in self.CASES:
+            row, text, value, flag = self.parts(name, r)
+            ind = text[:len(text) - len(text.lstrip())]
+            for after in (row, row + 1):
+                for line in (f"{ind}{r} := {other}", f"{ind}assert true", f"{ind}label l_x", "  }"):
+                    with self.subTest((name, after, line)):
+                        self.refused(name, inserts=[(after, line, 0)])
+            # a condition that holds the row and not the store
+            self.refused(name, inserts=[(row - 1, f"{ind}if (false) {{", 0), (row, f"{ind}}}", 0)])
+            # the flag alone behind the row, and a second store behind the pair
+            self.refused(name, drops={row + 1})
+            self.refused(name, inserts=[(row + 2, value, row + 1)])
+
+    def test_the_rows_entry_is_the_permission_one(self):
+        for name, r, _other in self.CASES:
+            row = self.parts(name, r)[0]
+            with self.subTest(name):
+                self.refused(name, retags={row: ("conversion", "another message")})
+                lines, map_text = self.load(name)
+                entries = map_text.split("\n")
+                for what, changed in (("none", [e for e in entries if e.split("\t")[0] != str(row)]),
+                                      ("another error id", ["\t".join([f[0], "call.precondition", *f[2:]]) if (f := e.split("\t"))[0] == str(row) else e for e in entries])):
+                    problems = lv.lint_vpr("\n".join(lines), "\n".join(changed), "F")
+                    self.assertTrue(any(self.WHY in p for p in problems), (name, what, problems[:3]))
+
+    def test_the_receiver_is_a_local_and_never_the_blocks_address(self):
+        for name, r, _other in self.CASES:
+            row, text, value, flag = self.parts(name, r)
+            expr = f"loc(block_of({r}), offset_of({r}) + 0)"
+            with self.subTest((name, "an expression")):
+                self.refused(name, edits={row: text.replace(f"perm({r}.", f"perm({expr}."), row + 1: value.replace(f"{r}.", f"{expr}."), row + 2: flag.replace(f"{r}.", f"{expr}.")})
+            with self.subTest((name, "the block's address local")):
+                self.refused(name, edits={row: text.replace(f"{r}.", "ga_K__0."), row + 1: value.replace(f"{r}.", "ga_K__0."), row + 2: flag.replace(f"{r}.", "ga_K__0.")})
+            for field in ("lv", "tok"):
+                with self.subTest((name, field)):
+                    self.refused(name, inserts=[(row + 2, f"  {r}.{field} := true", 0)])
+
+
 class ReadOnlyBlockTests(unittest.TestCase):
     """Record 0075 items 9, 11 and 18 (M4.6 Part C2; part-c2-vir.md section 4; rules RO1 to RO6 of the lint's "Read-only blocks" section): a `const` array is a tagged `GB_` block held at `write / 2` by `program_start` and, as the
     same group, by every function that names it or calls one that does.  The base programs are the emitter's own files (`scripts/testdata/part_c2/emitted_*.vpr`, copies of the frozen c2 VIR self-test's output and of the regeneration's
@@ -44273,6 +44401,675 @@ class LemmaEntrySnapshotTests(unittest.TestCase):
             self.assertFalse(lv.ref_read_ok(value, True), value)
         self.assertFalse(lv.ref_read_ok(f"(p_s__0 != null) ? {leaf} : null", False))
 
+
+class TestFrozenLocals(unittest.TestCase):
+    """Record 0078 items 2 and 13, `lint_freezes`: a `const` local's half is given up once where its initialization ends and its exits and loop rows state the half from there.  Over `testdata/freezes/`:
+    `scalar_array` (a `const int` whose address is taken and a `const int[3]`, a loop) and `struct_param` (a `const` parameter copy and a `const` structure with an array member, two loops and two `return`s
+    in loops, one before the declaration: its landing is printed behind the freeze and states `write`), `zero_fill` (a partly written `const` array and a `const` structure's array member, beside an array
+    that is written afterwards), `cond_address` (stores through `c ? &a[1] : &o`, behind the freezes of a `const` array and a `const` structure), `switch_array` (a `const` array declared directly in a `switch` body without `default`: the freeze at its
+    statement and before each `goto l_brk__1` above it), and three programs whose older rules read every method: `global_array` (a global: the global facts), `beside_list` (a predicate: the leak rows behind
+    `label l_end`), `fnptr_table` (a `const` table of function pointers: what a quantified row may state of one).  `fz_arr_<t>` is kept from those rules by its whole text alone.  Each test changes one thing."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "freezes"
+
+    def load(self, name):
+        return (self.DATA / f"{name}.vpr").read_text(encoding="utf-8").split("\n"), (self.DATA / f"{name}.vpr.map").read_text(encoding="utf-8")
+
+    def problems(self, name, **mutant):
+        lines, map_text = self.load(name)
+        text, mapped = lm.apply(lines, map_text, lm.Mutant("t", 0, "t", **mutant))
+        return lv.lint_vpr(text, mapped, "F")
+
+    def at(self, name, text, k=0):
+        """The 1-based line of the `k`-th line of `name` that is `text`."""
+        lines, _ = self.load(name)
+        return [n for n, line in enumerate(lines, start=1) if line.strip() == text][k]
+
+    def all_at(self, name, *parts):
+        lines, _ = self.load(name)
+        return [n for n, line in enumerate(lines, start=1) if all(p in line for p in parts)]
+
+    def line(self, name, n):
+        return self.load(name)[0][n - 1]
+
+    def refused(self, why, name, **mutant):
+        problems = self.problems(name, **mutant)
+        self.assertTrue(any(why in p for p in problems), (why, [p[:250] for p in problems[:5]]))
+
+    SCALAR = "exhale acc(v_k__0.v_int, write / 2) && acc(v_k__0.d_int, write / 2)"
+    BLOCK = "does not stand in the block where the local's cells are allocated"
+    ELSEWHERE = "an `exhale` with an amount below `write` is the freeze of one `const` local"
+    ROWS = "is not behind the rows (category `internal`)"
+
+    NAMES = ("scalar_array", "struct_param", "switch_array", "zero_fill", "cond_address")
+    OLDER = ("global_array", "beside_list", "fnptr_table", "copy_struct")
+    METHOD = "is not the freeze of an array of record 0078 item 2"
+    CALL = "a call of a `fz_arr_` method is the freeze of one `const` array"
+    CELLS = "does not give up the half of exactly the cells"
+    # the VIR self-test's `cof_*` text as `build/cerastes-vir-selftest` writes it (record 0078; `src/viper/selftest_cases105.inc`), a `const` array, structure, parameter copy, structure parameter with an array member,
+    # loops and `return`s, a `switch` with edge freezes, branches, a function-pointer array
+    # (the last four have a loop's written `reads` atom beside a frozen cell: its amount on a frozen cell, with a guard, in nested loops with two atoms; and an `owns` atom)
+    EMITTED = tuple(f"emitted_{n}" for n in ("array", "array_types", "struct", "param", "param_struct", "loop_jumps", "switch_nested", "switch_array_default", "branches", "fnptr",
+                                            "moved_from_cell", "kept_written", "nest_two", "moved_owns", "scalar_store", "owned_switch"))
+
+    def test_the_fixtures_are_clean(self):
+        for name in (*self.NAMES, *self.OLDER, *self.EMITTED):
+            with self.subTest(name):
+                self.assertEqual(self.problems(name), [])
+
+    def test_the_view_leaves_no_amount_in_the_accepted_lines(self):
+        for name in (*self.NAMES, *self.EMITTED):
+            with self.subTest(name):
+                src, decls, _seq, _blocks = lv.masked_source("\n".join(self.load(name)[0]))
+                problems = []
+                view = lv.lint_freezes(src, decls, self.load(name)[1], lambda n, why: problems.append((n, why))).view(src)
+                self.assertEqual(problems, [])
+                body = [c for d in decls if d.kind == "method" and d.has_body for c in view.code[d.body_line - 1:d.end_line]]
+                self.assertEqual([c for c in body if "write / 2" in c and "exhale" in c], [])
+                self.assertEqual([c for c in body if "perm(" in c and "(write / 2)" in c], [])
+
+    def test_the_freeze_of_an_array_member_of_a_structure_reads_its_bound_temporary(self):
+        # `fz__0 := loc(member(v_s__0, 2), 0)` names the block of the member; bound to another member, the rows and the `exhale`s are not the allocation's
+        n = self.at("emitted_struct", "fz__0 := loc(member(v_s__0, 2), 0)")
+        self.refused("v_s__0", "emitted_struct", edits={n: "  fz__0 := loc(member(v_s__0, 3), 0)"})
+
+    def edges(self):
+        """The calls of the freezes of `switch_array`: the dispatch's, the `case 0` break's, the declaration's."""
+        rows = self.all_at("switch_array", "  fz_arr_int(v_a__2, 2)")
+        self.assertEqual(len(rows), 3)
+        return rows
+
+    def freeze_of(self, call):
+        """The lines of the freeze whose call is at `call`: the two rows before, the call."""
+        return [call - 2, call - 1, call]
+
+    EDGE = "without the freeze before it"
+
+    def test_the_freeze_on_an_edge_dropped(self):
+        for first in self.edges()[:2]:
+            with self.subTest(first):
+                self.refused(self.EDGE, "switch_array", drops=set(self.freeze_of(first)))
+
+    def test_the_declarations_freeze_dropped_from_a_switch(self):
+        main = self.edges()[2]
+        self.assertTrue(self.problems("switch_array", drops=set(self.freeze_of(main))))
+
+    def test_a_freeze_on_an_edge_before_a_jump_behind_the_declarations(self):
+        main = self.edges()[2]
+        block = self.freeze_of(main)
+        jumps = [n for n in self.all_at("switch_array", "goto l_brk__1") if n > main]
+        self.assertEqual(len(jumps), 2)
+        for jump in jumps:
+            with self.subTest(jump):
+                self.assertTrue(self.problems("switch_array", inserts=[(jump - 1, self.line("switch_array", k), k) for k in block]))
+
+    def test_a_break_right_behind_the_declarations_freeze(self):
+        # the declaration's freeze may stand directly before a `goto l_brk__1` (`const int k = 5; break;`); with a write of the local behind it, it is the jump's freeze and the declaration's is missing
+        main = self.edges()[2]
+        last = self.freeze_of(main)[-1]
+        jumped = self.problems("switch_array", inserts=[(last, "  goto l_brk__1", 0)])
+        self.assertFalse([p for p in jumped if "freeze" in p], jumped)
+        row = self.all_at("switch_array", "assert !((perm(t__2.v_int) != write)")[0]
+        written = [(last, "  goto l_brk__1", 0), (last, "  t__2 := loc(block_of(v_a__2), offset_of(v_a__2) + 1)", 0), (last, self.line("switch_array", row), row), (last, "  t__2.v_int := 2", 0)]
+        self.refused("the declaration's is missing", "switch_array", inserts=written)
+
+    def test_a_freeze_on_an_edge_that_is_no_jumps(self):
+        main = self.edges()[2]
+        block = self.freeze_of(main)
+        jumps = [n for n in self.all_at("switch_array", "goto l_brk__1") if n < main]
+        inside = self.at("switch_array", "label l_case__1_2")
+        self.assertTrue(jumps and inside)
+        self.refused("a second freeze", "switch_array", inserts=[(inside, self.line("switch_array", k), k) for k in block])
+
+    def test_the_rows_of_a_freeze_on_an_edge(self):
+        first = self.edges()[0]
+        self.refused(self.ROWS, "switch_array", drops={first - 2, first - 1})
+
+    def test_the_exact_row_of_an_array_leaf_dropped(self):
+        for name in self.NAMES:
+            rows = [n for n, line in enumerate(self.load(name)[0], start=1) if lm.FZ_EXACT_ROW.match(line)]
+            self.assertTrue(rows, name)
+            for n in rows:
+                with self.subTest((name, n)):
+                    self.refused("lack the exact amount of an array leaf's first cell", name, drops={n})
+
+    def test_the_exact_row_at_another_amount_or_category(self):
+        rows = [n for n, line in enumerate(self.load("scalar_array")[0], start=1) if lm.FZ_EXACT_ROW.match(line)]
+        text = self.line("scalar_array", rows[0])
+        self.assertTrue(self.problems("scalar_array", edits={rows[0]: text.replace("== (write / 2)", "== write")}))
+        lines, map_text = self.load("scalar_array")
+        other = "\n".join(line.replace("\tinternal\t", "\tpermission\t") if line.startswith(f"{rows[0]}\t") else line for line in map_text.split("\n"))
+        self.assertTrue(any("lack the exact amount" in p for p in lv.lint_vpr("\n".join(lines), other, "F")))
+
+    def test_the_exact_row_before_the_marked_rows(self):
+        rows = [n for n, line in enumerate(self.load("scalar_array")[0], start=1) if lm.FZ_EXACT_ROW.match(line)]
+        n = rows[0]
+        self.refused("lack the exact amount", "scalar_array", drops={n}, inserts=[(n - 3, self.line("scalar_array", n), n)])
+
+    def test_the_freeze_dropped(self):
+        n = self.at("scalar_array", self.SCALAR)
+        self.refused("although the text holds no accepted freeze of it", "scalar_array", drops={n})
+
+    def test_the_freeze_twice(self):
+        n = self.at("scalar_array", self.SCALAR)
+        self.refused("a second freeze", "scalar_array", inserts=[(n, "  v_s__9 := 0", 0), (n, self.line("scalar_array", n), n)])
+
+    def test_the_freeze_twice_with_a_statement_between(self):
+        n = self.at("scalar_array", self.SCALAR)
+        self.refused("a second freeze", "scalar_array", inserts=[(n + 1, self.line("scalar_array", n), 0)])
+
+    def test_another_amount(self):
+        n = self.at("scalar_array", self.SCALAR)
+        for amount in ("write / 4", "write", "none"):
+            with self.subTest(amount):
+                problems = self.problems("scalar_array", edits={n: self.line("scalar_array", n).replace("write / 2", amount)})
+                self.assertTrue(problems, amount)
+
+    def test_one_field_of_a_cell_dropped(self):
+        n = self.at("scalar_array", self.SCALAR)
+        for keep in ("exhale acc(v_k__0.v_int, write / 2)", "exhale acc(v_k__0.d_int, write / 2)"):
+            with self.subTest(keep):
+                self.refused("is not the value and the flag of one cell", "scalar_array", edits={n: "  " + keep})
+
+    # The freeze of an array: the method `fz_arr_<t>` by its whole text, and a call of it only as a freeze.
+
+    def call(self, name="scalar_array", text="fz_arr_int(v_a__2, 3)"):
+        return self.at(name, text)
+
+    def method(self, name="scalar_array", t="int"):
+        """The lines of `fz_arr_<t>`: its head, and its last line `}`."""
+        head = self.at(name, f"method fz_arr_{t}(r: Ref, n: Int)")
+        return head, next(n for n in range(head, 10**6) if self.line(name, n) == "}")
+
+    def test_the_method_is_pinned_by_its_text_and_not_by_its_name(self):
+        head, close = self.method()
+        src, decls, _seq, _blocks = lv.masked_source("\n".join(self.load("scalar_array")[0]))
+        decl = next(d for d in decls if d.name == "fz_arr_int")
+        self.assertTrue(lv.is_pinned_freeze(src, decl))
+        row = lambda k: self.line("scalar_array", head + k)
+        tag = "// cerastes:trusted-contract the freeze of an array"
+        for what, mutant in (("the body dropped", dict(drops={close - 1, close})),
+                             ("trusted instead of proved", dict(drops={close - 1, close}, inserts=[(head - 1, tag, 0)])),
+                             ("tagged", dict(inserts=[(head - 1, tag, 0)])),
+                             ("an `ensures` at `write`", dict(edits={head + 3: row(3).replace(", write / 2)", ")")})),
+                             ("a clause on the values dropped", dict(drops={head + 5})),
+                             ("a `requires` dropped", dict(drops={head + 1})),
+                             ("a clause more", dict(inserts=[(head + 6, "  ensures n == 0", 0)])),
+                             ("the measure dropped", dict(drops={head + 7})),
+                             ("a measure that is assumed", dict(edits={head + 7: "  decreases _"})),
+                             ("a statement in the body", dict(inserts=[(close - 1, "  assert true", 0)])),
+                             ("another bound", dict(edits={head + 1: row(1).replace("k < n", "k <= n")}))):
+            with self.subTest(what):
+                self.refused(self.METHOD, "scalar_array", **mutant)
+                lines, map_text = self.load("scalar_array")
+                text, _mapped = lm.apply(lines, map_text, lm.Mutant("t", 0, "t", **mutant))
+                msrc, mdecls, _s, _b = lv.masked_source(text)
+                self.assertFalse(lv.is_pinned_freeze(msrc, next(d for d in mdecls if d.name == "fz_arr_int")))
+
+    def test_a_method_that_is_not_pinned_is_exempt_from_nothing(self):
+        head, _close = self.method()
+        self.refused("`forall` outside the shapes", "scalar_array", edits={head + 3: self.line("scalar_array", head + 3).replace("write / 2", "write / 4")})
+
+    def test_the_older_rules_keep_from_the_method_by_its_text_and_not_by_its_name(self):
+        # one clause changed: the method is an ordinary one, and each older rule reads it
+        for name, t, why in (("global_array", "int", "must take the global facts"), ("beside_list", "int", "`label l_end` at the top level"), ("fnptr_table", "fn_1_int_x20_x28int_x29", "function pointer's value")):
+            with self.subTest(name):
+                head, _close = self.method(name, t)
+                row = self.line(name, head + 5)
+                self.refused(why, name, edits={head + 5: row.replace(" == old(", " != old(")})
+                self.refused(self.METHOD, name, edits={head + 5: row.replace(" == old(", " != old(")})
+
+    def test_a_call_of_the_pinned_method_takes_its_map_entry(self):
+        lines, map_text = self.load("scalar_array")
+        call = self.call()
+        without = "\n".join(line for line in map_text.split("\n") if not line.startswith(f"{call}\t"))
+        self.assertNotEqual(without, map_text)
+        self.assertTrue(any("line has no entry in the position map" in p for p in lv.lint_vpr("\n".join(lines), without, "F")))
+
+    def test_the_method_stands_only_where_it_is_called(self):
+        call = self.call()
+        self.refused("that no statement calls", "scalar_array", drops={call})
+        head, close = self.method()
+        again = [(close, self.line("scalar_array", n), n) for n in range(head, close + 1)]
+        self.refused("stands once for each element cell type", "scalar_array", inserts=again)
+
+    def test_the_call_over_fewer_or_more_slots(self):
+        # `N - 1` verifies in Silicon and leaves the last element at `write`: only this rule sees it
+        call = self.call()
+        for count in (0, 1, 2, 4):
+            with self.subTest(count):
+                self.refused(self.CELLS, "scalar_array", edits={call: f"  fz_arr_int(v_a__2, {count})"})
+        call = self.call("struct_param", "fz_arr_int(fz__0, 3)")
+        self.refused(self.CELLS, "struct_param", edits={call: "  fz_arr_int(fz__0, 2)"})
+
+    def test_the_call_over_another_array_or_of_another_type(self):
+        call = self.call("emitted_array_types", "fz_arr_int(v_a__0, 2)")
+        self.assertTrue(self.problems("emitted_array_types", edits={call: "  fz_arr_int(v_b__1, 2)"}))
+        self.refused("although the text holds no accepted freeze", "emitted_array_types", edits={call: "  fz_arr_int(v_b__1, 3)"})
+        self.refused(self.CELLS, "emitted_array_types", edits={call: "  fz_arr_uchar(v_a__0, 2)"})
+        # a method the unit does not carry
+        self.refused(self.CALL, "scalar_array", edits={self.call(): "  fz_arr_uchar(v_a__2, 3)"})
+
+    def test_a_call_of_no_shape_of_a_freeze(self):
+        call = self.call()
+        for line in ("fz_arr_int(v_a__2, 3 - 0)", "fz_arr_int(v_a__2, n__0)", "fz_arr_int(loc(block_of(v_a__2), 0), 3)", "fz_arr_int(v_k__0, 3)", "fz_arr_int(v_q__1, 3)", "fz_arr_int(t__2, 3)",
+                     "fz_arr_int(v_a__2,3)", "t__9 := fz_arr_int(v_a__2, 3)"):
+            with self.subTest(line):
+                self.assertTrue(self.problems("scalar_array", edits={call: "  " + line}))
+        self.refused(self.CALL, "scalar_array", edits={call: "  fz_arr_int(loc(block_of(v_a__2), 0), 3)"})
+
+    def test_the_temporary_of_a_member_is_bound_once(self):
+        n = self.at("emitted_struct", "fz__0 := loc(member(v_s__0, 2), 0)")
+        self.refused(self.CALL, "emitted_struct", inserts=[(n, self.line("emitted_struct", n), 0)])
+
+    def test_a_call_in_a_method_that_freezes_nothing(self):
+        n = self.at("scalar_array", "method f_get__0(p_p__0: Ref, amt_0: Perm) returns (res: Int)")
+        label = next(k for k in range(n, 10**6) if self.line("scalar_array", k).strip() == "label l_end")
+        self.assertTrue(self.problems("scalar_array", inserts=[(label - 1, "  fz_arr_int(p_p__0, 1)", self.call())]))
+        self.refused(self.CALL, "scalar_array", inserts=[(label - 1, "  fz_arr_int(p_p__0, 1)", self.call())])
+
+    def test_the_call_dropped_doubled_or_moved(self):
+        call = self.call()
+        self.refused("although the text holds no accepted freeze", "scalar_array", drops={call})
+        self.refused(self.CELLS, "scalar_array", inserts=[(call, self.line("scalar_array", call), call)])
+        self.refused("a second freeze", "scalar_array", inserts=[(call + 1, self.line("scalar_array", call), call)])
+        lines, _ = self.load("scalar_array")
+        store = max(n for n in self.all_at("scalar_array", ".v_int := ") if n < call)
+        self.refused(self.ROWS, "scalar_array", drops={call}, inserts=[(store - 1, lines[call - 1], call)], carry=True)
+
+    def test_the_quantified_exhales_are_no_freeze(self):
+        # the text an array's freeze had: two quantified `exhale`s at the half, which is now only a run of a scope exit
+        call = self.call()
+        exit_row = self.all_at("scalar_array", "  exhale forall", "v_a__2", "write / 2")[0]
+        over = "  exhale forall k: Int :: { loc(block_of(v_a__2), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(v_a__2), k)."
+        self.refused("a quantified `exhale` at `write / 2` is no freeze", "scalar_array", drops={call},
+                     inserts=[(call, over + "v_int, write / 2)", exit_row), (call, over + "d_int, write / 2)", exit_row)])
+
+    def test_one_leaf_of_a_structure_dropped(self):
+        n = self.at("struct_param", "exhale acc(loc(member(v_s__3, 2), 0).v_schar, write / 2) && acc(loc(member(v_s__3, 2), 0).d_schar, write / 2)")
+        self.refused("does not give up the half of exactly the cells", "struct_param", drops={n})
+
+    def test_the_liveness_cell_in_the_freeze(self):
+        n = self.at("scalar_array", self.SCALAR)
+        problems = self.problems("scalar_array", edits={n: self.line("scalar_array", n) + " && acc(lvloc(block_of(v_k__0)).lv, write / 2)"})
+        self.assertTrue(problems)
+
+    def test_the_rows_before_the_freeze(self):
+        row = self.at("scalar_array", self.SCALAR) - 1
+        self.refused(self.ROWS, "scalar_array", drops={row})
+        lines, map_text = self.load("scalar_array")
+        other = "\n".join(line.replace("\tinternal\t", "\tpermission\t") if line.startswith(f"{row}\t") else line for line in map_text.split("\n"))
+        self.assertTrue(any(self.ROWS in p for p in lv.lint_vpr("\n".join(lines), other, "F")))
+
+    def test_the_freeze_in_another_block(self):
+        n = self.at("scalar_array", self.SCALAR)
+        self.refused(self.BLOCK, "scalar_array", inserts=[(n - 2, "  if (true) {", 0), (n, "  }", 0)])
+
+    def test_an_exit_at_write_behind_the_freeze(self):
+        for n in self.all_at("scalar_array", "exhale (acc(v_k__0.v_int, write / 2)"):
+            with self.subTest(n):
+                self.refused("behind the freeze gives up its cells at `write / 2`", "scalar_array", edits={n: self.line("scalar_array", n).replace(", write / 2)", ")")})
+
+    def test_the_rows_of_an_exit_at_write_behind_the_freeze(self):
+        for n in self.all_at("scalar_array", "assert !(", "(write / 2)", "lvloc(block_of(v_k__0))"):
+            with self.subTest(n):
+                self.refused("behind the freeze state every cell at `write / 2`", "scalar_array", edits={n: self.line("scalar_array", n).replace("(write / 2)", "write")})
+
+    def test_a_half_exit_before_the_freeze(self):
+        # the landing of the `return` in the loop before the declaration is printed behind the freeze and judged at its `goto`
+        first = self.at("struct_param", "label l_ret__1")
+        second = self.at("struct_param", "label l_ret__2")
+        cells = [n for n in self.all_at("struct_param", "exhale (acc(loc(member(v_s__3, 0), 0).v_int)") if first < n < second]
+        self.assertEqual(len(cells), 1)
+        halved = lm.fz_half(self.line("struct_param", cells[0]))
+        self.refused("before the freeze gives up its cells at `write`", "struct_param", edits={cells[0]: halved})
+
+    def test_a_whole_exit_in_a_landing_behind_the_freeze(self):
+        second = self.at("struct_param", "label l_ret__2")
+        cells = [n for n in self.all_at("struct_param", "exhale (acc(loc(member(v_s__3, 0), 0).v_int, write / 2)") if n > second]
+        self.assertEqual(len(cells), 1)
+        self.refused("behind the freeze gives up its cells at `write / 2`", "struct_param", edits={cells[0]: self.line("struct_param", cells[0]).replace(", write / 2)", ")")})
+
+    def test_the_liveness_cell_of_an_exit_halved(self):
+        for n in self.all_at("scalar_array", "exhale acc(lvloc(block_of(v_a__2)).lv)"):
+            with self.subTest(n):
+                self.refused("liveness cell", "scalar_array", edits={n: "  exhale acc(lvloc(block_of(v_a__2)).lv, write / 2)"})
+
+    def test_a_loop_row_behind_the_freeze_without_the_half(self):
+        rows = self.all_at("struct_param", "invariant forall", "t__9", "write / 2")
+        self.assertEqual(len(rows), 2)
+        self.refused("behind its freeze states `write / 2`", "struct_param", edits={rows[0]: self.line("struct_param", rows[0]).replace(", write / 2)", ")")})
+
+    def test_a_loop_row_before_the_freeze_at_the_half(self):
+        rows = [n for n in self.all_at("struct_param", "invariant forall", "t__0", ").v_int)") if self.line("struct_param", n).endswith(").v_int)")]
+        self.assertEqual(len(rows), 1)
+        self.refused("before its freeze states no amount", "struct_param", edits={rows[0]: self.line("struct_param", rows[0]).replace(").v_int)", ").v_int, write / 2)")})
+
+    def test_a_loop_entry_row_behind_the_freeze_without_the_half(self):
+        rows = self.all_at("scalar_array", "  assert forall", "v_a__2", "write / 2")
+        _lines, map_text = self.load("scalar_array")
+        entry = [n for n in rows if any(line.startswith(f"{n}\t") and "this loop begins without the permission to " in line for line in map_text.split("\n"))]
+        self.assertTrue(entry)
+        self.refused("behind its freeze states `write / 2`", "scalar_array", edits={entry[0]: self.line("scalar_array", entry[0]).replace(", write / 2)", ")")})
+
+    def test_an_amount_elsewhere(self):
+        n = self.at("scalar_array", "assert ((res >= 7) ? 1 : 0) != 0")
+        for what, line in (("an eighth of a cell", "  exhale acc(v_k__0.v_int, write / 8)"), ("a variable amount", "  exhale acc(v_k__0.v_int, kq)"), ("a wildcard", "  exhale acc(v_k__0.v_int, wildcard)"),
+                           ("a half of a pointer's liveness cell", "  exhale acc(lvloc(block_of(v_q__1)).lv, write / 2)"), ("a predicate", "  exhale acc(P_x__0(v_q__1), write / 2)")):
+            with self.subTest(what):
+                self.refused(self.ELSEWHERE, "scalar_array", inserts=[(n - 1, line, 0)])
+
+    def test_a_store_behind_the_freeze_needs_its_row(self):
+        n = self.at("scalar_array", self.SCALAR)
+        store = "  v_k__0.v_int := 9"
+        self.refused("a store into `v_k__0` behind its freeze", "scalar_array", inserts=[(n, store, 0)])
+        row = self.line("scalar_array", n - 1)
+        problems = self.problems("scalar_array", inserts=[(n, row, n - 1), (n, store, 0)])
+        self.assertFalse([p for p in problems if "behind its freeze" in p], problems)
+
+    def test_a_fill_behind_the_freeze(self):
+        n = self.call()
+        self.refused("a fill into `v_a__2` behind its freeze", "scalar_array", inserts=[(n, "  zero_arr_int(v_a__2, 3)", 0)])
+
+    def test_a_jump_past_the_freeze_to_an_exit_behind_it(self):
+        freeze = self.call("struct_param", "fz_arr_int(fz__0, 3)")
+        start = self.at("struct_param", "v_s__3 := alloc_struct_0_S()")
+        jump = [(start, "  goto l_brk__9", 0), (freeze, "  label l_brk__9", 0)]
+        self.refused("a jump past the freeze of `v_s__3`", "struct_param", inserts=jump)
+        # the same jump with an exit of its own before it, as a loop's `break` has one, is no path to that exit
+        exit_rows = self.all_at("struct_param", "exhale acc(lvloc(block_of(v_s__3)).lv)")[0]
+        first = self.line("struct_param", exit_rows)
+        carried = [(start, first, 0), (start, "  goto l_brk__9", 0), (freeze, "  label l_brk__9", 0)]
+        self.assertFalse([p for p in self.problems("struct_param", inserts=carried) if "a jump past the freeze" in p])
+        # another local's freeze by a call may stand between that exit and the jump
+        between = [(start, first, 0), (start, "  fz_arr_int(v_other__9, 3)", 0), (start, "  goto l_brk__9", 0), (freeze, "  label l_brk__9", 0)]
+        self.assertFalse([p for p in self.problems("struct_param", inserts=between) if "a jump past the freeze" in p])
+
+
+    # The amount of a loop's written `reads` atom that takes at most the share (`_share_snapshots`).
+
+    PERM = "a snapshot is `perm(...)`, `none`, `write` or a conditional of those"
+
+    def share(self, name, field="v"):
+        """(the line number, the line) of the first clamped `aw_<field>` snapshot of `name`."""
+        lines, _ = self.load(name)
+        return next((n, t) for n, t in enumerate(lines, start=1) if t.lstrip().startswith(f"aw_{field}") and "(write / 2) : perm(" in t)
+
+    def shared(self, name, edit, field="v"):
+        n, text = self.share(name, field)
+        changed = edit(text)
+        self.assertNotEqual(changed, text)
+        self.refused(self.PERM, name, edits={n: changed})
+
+    def test_the_clamped_amount_is_read_as_the_plain_perm(self):
+        for name in ("emitted_moved_from_cell", "emitted_kept_written", "emitted_nest_two"):
+            with self.subTest(name):
+                lines, map_text = self.load(name)
+                src, decls, _seq, _blocks = lv.masked_source("\n".join(lines))
+                view = lv.lint_freezes(src, decls, map_text, lambda n, why: self.fail((n, why))).view(src)
+                clamped = [c for c in src.code if c.lstrip().startswith("aw_") and "(write / 2)" in c]
+                self.assertGreaterEqual(len(clamped), 2)
+                self.assertEqual([c for c in view.code if c.lstrip().startswith("aw_") and "(write / 2)" in c], [])
+
+    def test_another_fraction_or_comparison(self):
+        for name in ("emitted_moved_from_cell", "emitted_kept_written"):
+            for field in ("v", "d"):
+                with self.subTest((name, field)):
+                    self.shared(name, lambda t: t.replace("write / 2", "write / 4"), field)
+                    self.shared(name, lambda t: t.replace("? (write / 2)", "? (write / 4)"), field)
+                    self.shared(name, lambda t: t.replace("(write / 2) < perm(", "(write / 2) <= perm("), field)
+                    self.shared(name, lambda t: t.replace("((write / 2) < perm(v_c__4.%s_int))" % field, "(perm(v_c__4.%s_int) < (write / 2))" % field), field)
+
+    def test_another_receiver_or_field(self):
+        for name in ("emitted_moved_from_cell", "emitted_kept_written"):
+            with self.subTest(name):
+                self.shared(name, lambda t: t[:t.rindex("perm(v_c__4.v_int)")] + "perm(v_k__6.v_int)")
+                self.shared(name, lambda t: t.replace("< perm(v_c__4.v_int)", "< perm(v_k__6.v_int)"))
+                self.shared(name, lambda t: t.replace("perm(v_c__4.v_int)", "perm(v_c__4.d_int)"))
+                # another receiver in every place: the atom's entry rows are not that cell's
+                self.shared(name, lambda t: t.replace("perm(v_c__4.v_int)", "perm(v_x__3.v_int)"))
+
+    def test_a_guard_that_is_not_the_atoms(self):
+        self.shared("emitted_kept_written", lambda t: t.replace("((!", "((", 1))
+        self.shared("emitted_kept_written", lambda t: t.replace("((!", "((-", 1))
+        self.shared("emitted_kept_written", lambda t: t.replace("(v_c__4 != v_k__3))) && ((write", "(v_c__4 != p_q__1))) && ((write"))
+        self.shared("emitted_moved_from_cell", lambda t: t.replace(":= ((write / 2) < perm(v_c__4.v_int))", ":= ((!(true)) && ((write / 2) < perm(v_c__4.v_int)))"))
+
+    def test_the_form_without_a_frozen_cell_of_the_field(self):
+        n, _text = self.share("emitted_moved_from_cell")
+        freeze = self.all_at("emitted_moved_from_cell", "  exhale acc(", ", write / 2) && acc(")
+        self.assertEqual(len(freeze), 1)
+        self.refused(self.PERM, "emitted_moved_from_cell", drops=set(freeze))
+        # frozen, but below the loop's snapshot: not before the loop
+        lines, _ = self.load("emitted_moved_from_cell")
+        row = freeze[0] - 1
+        self.refused(self.PERM, "emitted_moved_from_cell", drops={row, freeze[0]}, inserts=[(n + 3, lines[row - 1], row), (n + 3, lines[freeze[0] - 1], freeze[0])], carry=True)
+        # a cell of another field is frozen: the atom's amounts and rows are over `v_uchar`, which no frozen local has
+        text = "\n".join(lines)
+        other = "\n".join(line.replace("v_c__4.v_int", "v_c__4.v_uchar") for line in text.split("\n"))
+        self.assertNotEqual(other, text)
+        self.assertTrue(any(self.PERM in p and "v_uchar" in p for p in lv.lint_vpr(other, self.load("emitted_moved_from_cell")[1], "F")))
+
+    def test_the_form_on_an_owns_amount_or_on_a_place(self):
+        n = self.at("emitted_moved_owns", "aw_v0__0 := write")
+        clamp = "  aw_v0__0 := ((write / 2) < perm(v_c__4.v_int)) ? (write / 2) : perm(v_c__4.v_int)"
+        self.refused(self.PERM, "emitted_moved_owns", edits={n: clamp})
+        # even with a row that asks `> none` of the cell beside the `== write` one
+        row = self.at("emitted_moved_owns", "assert perm(v_c__4.v_int) == write")
+        lines, _ = self.load("emitted_moved_owns")
+        self.refused(self.PERM, "emitted_moved_owns", edits={n: clamp}, inserts=[(row, "  assert perm(v_c__4.v_int) > none", row)])
+        place = self.at("emitted_moved_from_cell", "kv_v_k__6__0 := perm(v_k__6.v_int)")
+        self.refused(self.PERM, "emitted_moved_from_cell", edits={place: "  kv_v_k__6__0 := ((write / 2) < perm(v_k__6.v_int)) ? (write / 2) : perm(v_k__6.v_int)"})
+
+
+    # What stands between the allocation and the freeze is an initialization alone (`_initialization_problem`; Audit LL 1).
+
+    def store_freeze(self):
+        """`emitted_scalar_store` (`const int k = 7`, a reader, then `*(int *)&k = 2`): the lines, the freeze's row and `exhale`, the last store, and the reader's lines between."""
+        lines, _ = self.load("emitted_scalar_store")
+        freeze = self.at("emitted_scalar_store", "exhale acc(v_k__0.v_int, write / 2) && acc(v_k__0.d_int, write / 2)")
+        store = self.at("emitted_scalar_store", "v_k__0.d_int := true", 1)
+        return lines, [freeze - 1, freeze], store, set(range(freeze + 1, store - 3))
+
+    def moved(self, why, extra=frozenset()):
+        lines, block, store, _reader = self.store_freeze()
+        self.refused(why, "emitted_scalar_store", drops=set(block) | set(extra), inserts=[(store, lines[k - 1], k) for k in block], carry=True)
+
+    def test_the_freeze_moved_behind_a_store_that_must_fail(self):
+        _lines, _block, _store, reader = self.store_freeze()
+        self.moved("where the local is an argument of a call")
+        # without the reader the second store alone shows it
+        self.moved("a second store into one cell of the local", reader)
+
+    def before_the_freeze(self, why, *new, name="scalar_array", text="fz_arr_int(v_a__2, 3)"):
+        n = self.at(name, text) - 3
+        self.refused(why, name, inserts=[(n, "  " + t, 0) for t in new])
+
+    def test_what_may_not_stand_before_the_freeze(self):
+        kept = "where an address of the local is"
+        self.before_the_freeze(kept, "v_q__1 := v_a__2")
+        self.before_the_freeze(kept, "t__9 := loc(block_of(v_a__2), offset_of(v_a__2) + 0)", "v_q__1 := t__9")
+        self.before_the_freeze(kept, "v_q__1 := (s__1 > 0) ? v_a__2 : null")
+        self.before_the_freeze("where an address of the local is stored", "v_q__1.v_ptr_int := v_a__2")
+        self.before_the_freeze("where the local is an argument of a call", "f_get__0(v_a__2, write)")
+        self.before_the_freeze("by a constant index", "t__9 := loc(block_of(v_a__2), offset_of(v_a__2) + s__1)", "t__9.v_int := 1")
+        self.before_the_freeze("by a constant index", "t__9 := loc(block_of(v_a__2), offset_of(v_a__2) + 3)", "t__9.v_int := 1")
+        self.before_the_freeze("a second store into one cell", "t__9 := loc(block_of(v_a__2), offset_of(v_a__2) + 1)", "t__9.v_int := 1")
+        # a value read keeps no address
+        n = self.at("scalar_array", "fz_arr_int(v_a__2, 3)") - 3
+        problems = self.problems("scalar_array", inserts=[(n, "  s__1 := v_k__0.v_int", 0)])
+        self.assertFalse([p for p in problems if kept in p], problems)
+
+    def test_a_copy_into_the_local_is_its_one_store(self):
+        copy = self.at("copy_struct", "copy_arr_int(t__5, t__6, 3, t__7)")
+        lines, _ = self.load("copy_struct")
+        twice = "a second store into the elements of one array of the local"
+        self.refused(twice, "copy_struct", inserts=[(copy, lines[copy - 1], copy)])
+        self.refused("a second store into one cell of the local", "copy_struct", inserts=[(copy, "  t__99 := loc(member(v_v__1, 1), 2)", 0), (copy, "  t__99.v_int := 4", 0)])
+        self.refused(twice, "copy_struct", inserts=[(copy - 1, "  t__99 := loc(member(v_v__1, 1), 0)", 0), (copy - 1, "  t__99.v_int := 4", 0)])
+        # (an element out of turn is refused at its own store, before the copy is read)
+        self.refused("out of an initializer's order", "copy_struct", inserts=[(copy - 1, "  t__99 := loc(member(v_v__1, 1), 2)", 0), (copy - 1, "  t__99.v_int := 4", 0)])
+        self.refused("which copies from the local", "copy_struct", inserts=[(copy, "  copy_arr_int(t__5, t__5, 3, t__7)", copy)])
+
+    def test_a_local_assigned_behind_its_allocation(self):
+        n = self.at("scalar_array", self.SCALAR)
+        self.refused("is assigned after its allocation", "scalar_array", inserts=[(n, "  v_k__0 := v_q__1", 0)])
+
+    # Every statement and row of a freeze or an exit is read whole (Audit LL 2).
+
+    def test_a_conditional_freeze_or_exit(self):
+        n = self.at("scalar_array", self.SCALAR)
+        v, d = "acc(v_k__0.v_int, write / 2)", "acc(v_k__0.d_int, write / 2)"
+        for what in (f"(false ==> {v}) && (false ==> {d})", f"(true ? true : {v}) && {d}", f"{v} && (false ==> {d})", f"{v} && {d} && false"):
+            with self.subTest(what):
+                self.assertTrue(self.problems("scalar_array", edits={n: "  exhale " + what}))
+                self.refused(self.ELSEWHERE, "scalar_array", edits={n: "  exhale " + what})
+        for out in self.all_at("scalar_array", "exhale (acc(v_k__0.v_int, write / 2)"):
+            text = self.line("scalar_array", out)
+            for new in (text.replace("acc(v_k__0.v_int, write / 2)", "(false ==> acc(v_k__0.v_int, write / 2))"), text + " && false"):
+                with self.subTest(new):
+                    self.assertTrue(self.problems("scalar_array", edits={out: new}))
+
+    def test_a_conditional_exit_of_a_frozen_local_is_no_exit(self):
+        # under a condition it gives nothing up, and no other rule reads it for a scalar
+        for out in self.all_at("scalar_array", "exhale (acc(v_k__0.v_int, write / 2)"):
+            text = self.line("scalar_array", out)
+            with self.subTest(out):
+                self.refused("that is no scope exit of it", "scalar_array", edits={out: text.replace("exhale ", "exhale false ==> ")})
+
+    def test_a_weakened_row(self):
+        row = self.at("scalar_array", self.SCALAR) - 1
+        text = self.line("scalar_array", row)
+        v = "perm(v_k__0.v_int) != write"
+        for new in (text.replace(v, f"{v} && false && {v}"), text.replace(v, f"{v} && false"), text.replace(" != write) || ", " != write - write) || "), text.replace(v, f"({v} ? false : false)")):
+            with self.subTest(new):
+                self.refused(self.ROWS, "scalar_array", edits={row: new})
+        for k in self.all_at("scalar_array", "assert !(", "(write / 2)", "lvloc(block_of(v_k__0))"):
+            half = self.line("scalar_array", k)
+            v = "perm(v_k__0.v_int) != (write / 2)"
+            for new in (half.replace(v, f"{v} && false && {v}"), half.replace("(perm(v_k__0.d_int) != (write / 2))", "(perm(v_k__0.v_int) != (write / 2))")):
+                with self.subTest(new):
+                    self.assertNotEqual(new, half)
+                    self.refused("behind the freeze state every cell", "scalar_array", edits={k: new})
+        for k in self.all_at("scalar_array", "assert perm(lvloc(block_of(v_a__2)).lv) == write"):
+            self.refused("behind the freeze state every cell", "scalar_array", edits={k: "  assert perm(lvloc(block_of(v_a__2)).lv) == none || perm(lvloc(block_of(v_a__2)).lv) == write"})
+
+    def test_a_weakened_row_of_a_store_behind_the_freeze(self):
+        lines, _block, store, _reader = self.store_freeze()
+        row = store - 2
+        v = "perm(v_k__0.v_int) != write"
+        self.assertIn(v, lines[row - 1])
+        for new in (lines[row - 1].replace(v, f"{v} && false && {v}"), lines[row - 1].replace(v, "perm(v_k__0.v_int) != none")):
+            with self.subTest(new):
+                self.refused("without the row that asks `write` for it", "emitted_scalar_store", edits={row: new})
+
+    def test_the_exits_of_a_frozen_local_dropped_whole(self):
+        lines, _ = self.load("scalar_array")
+        outs = self.all_at("scalar_array", "exhale (acc(v_k__0.v_int, write / 2)")
+        drops = set(outs) | {n - 1 for n in outs}
+        self.refused("has no scope exit", "scalar_array", drops=drops)
+
+    def test_the_call_of_a_freeze_is_mapped_internal(self):
+        call = self.call()
+        self.refused("not one of category `internal`", "scalar_array", retags={call: ("permission", "another message")})
+
+    def test_one_line_of_a_capped_pair_alone(self):
+        for field in ("v", "d"):
+            with self.subTest(field):
+                n, text = self.share("emitted_moved_from_cell", field)
+                self.refused(self.PERM, "emitted_moved_from_cell", edits={n: text.split(":=")[0] + f":= perm(v_c__4.{field}_int)"})
+
+    # Audit LL2: a freeze that stands behind a store into the local that is none of the initializer's
+    AT_A = "assert forall k: Int :: { loc(block_of(v_a__2), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(v_a__2), k).v_int)"
+    TWICE = "binds an address of the local to a temporary that is bound a second time"
+    ORDER = "a store into an array of the local out of an initializer's order"
+
+    def array_freeze(self, name, x):
+        """The lines of the freeze of the array `x` in `name`: its two rows and the call."""
+        call = self.at(name, f"fz_arr_int({x}, 3)")
+        return [call - 2, call - 1, call]
+
+    def moved_rows(self, name, block, behind):
+        lines, _ = self.load(name)
+        return {"drops": set(block), "inserts": [(behind, lines[k - 1], k) for k in block], "carry": True}
+
+    def element(self, x, k, at):
+        """A store into element `k` of the array `x` in front of line `at`, as the lowering writes one."""
+        return {"inserts": [(at - 1, line, 0) for line in (f"  t__990 := loc(block_of({x}), offset_of({x}) + {k})", "  t__990.v_int := 9", "  t__990.d_int := true")]}
+
+    def test_a_late_freeze_behind_a_store_through_a_conditional_address(self):
+        name = "cond_address"
+        binding = self.at(name, "t__14 := loc(block_of(v_b__1), offset_of(v_b__1) + 1)")
+        turned = {binding: self.line(name, binding).replace("v_b__1", "v_a__4")}
+        store = self.at(name, "t__14.d_int := true")
+        # the pointer at the `const` array and the freeze in its place: Silicon refuses the store, and the text is the initialization's alone
+        self.assertEqual(self.problems(name, edits=turned), [])
+        self.refused(self.TWICE, name, edits=turned, **self.moved_rows(name, self.array_freeze(name, "v_a__4"), store))
+        # the local in the second branch
+        other = self.at(name, "t__14 := v_o__2")
+        self.refused(self.TWICE, name, edits={other: "    t__14 := loc(block_of(v_a__4), offset_of(v_a__4) + 1)"}, **self.moved_rows(name, self.array_freeze(name, "v_a__4"), store))
+        # a structure's array member
+        binding = self.at(name, "t__15 := loc(member(v_u__3, 0), 1)")
+        store = self.at(name, "t__15.d_int := true")
+        first = self.at(name, "assert !((perm(loc(member(v_s__5, 1), 0).v_int) != write) || (perm(loc(member(v_s__5, 1), 0).d_int) != write))")
+        last = self.at(name, "fz_arr_int(fz__0, 3)")
+        self.refused(self.TWICE, name, edits={binding: "    t__15 := loc(member(v_s__5, 0), 1)"}, **self.moved_rows(name, range(first, last + 1), store))
+
+    def test_a_temporary_of_the_initialization_is_a_slot_of_the_local(self):
+        name = "cond_address"
+        binding = self.at(name, "t__0 := loc(block_of(v_b__1), offset_of(v_b__1) + 0)")
+        self.refused("that is none of its slots", name, edits={binding: "  t__0 := loc(block_of(v_b__1), offset_of(v_b__1) + offset_of(v_a__4))"})
+
+    def test_a_store_whose_receiver_holds_an_address_of_the_local_is_one_of_its_cells(self):
+        name = "cond_address"
+        top = self.array_freeze(name, "v_a__4")[0]
+        self.refused("whose receiver holds an address of the local and is none of its cells", name,
+                     inserts=[(top - 1, "  (v_c__0 != 0 ? loc(block_of(v_a__4), 1) : v_o__2).v_int := 9", 0)])
+
+    def test_an_element_left_to_the_fill_is_not_stored(self):
+        name = "zero_fill"
+        top = self.at(name, self.AT_A)
+        self.refused(self.ORDER, name, **self.element("v_a__2", 2, top))
+        # the one store that reads as the initializer's own: the next element (internal/notes/s9.md)
+        self.assertEqual(self.problems(name, **self.element("v_a__2", 1, top)), [])
+        # without a fill the order stands as well: `{1, 2, 3}` with the store of element 1 gone leaves element 2 out of turn
+        name = "cond_address"
+        gone = {self.at(name, "t__8.v_int := 2"), self.at(name, "t__8.d_int := true")}
+        self.refused(self.ORDER, name, drops=gone)
+
+    def test_one_fill_per_array_in_front_of_its_stores(self):
+        name = "zero_fill"
+        top = self.at(name, self.AT_A)
+        fill = self.at(name, "zero_arr_int(v_a__2, 3)")
+        flag = self.at(name, "t__1.d_int := true")
+        again = [(top - 1, self.line(name, fill), fill)]
+        self.refused("a second zero fill of one array of the local", name, inserts=again)
+        self.refused("a zero fill of an array of the local behind a store into it", name, drops={fill}, inserts=[(flag, self.line(name, fill), fill)], carry=True)
+        self.refused("which is of none of the local's arrays", name, edits={fill: "  zero_arr_int(loc(block_of(v_a__2), offset_of(v_a__2) + 1), 2)"})
+        # a structure's array member
+        member = self.at(name, "zero_arr_int(t__2, 3)")
+        first = self.at(name, "fz__0 := loc(member(v_s__3, 0), 0)")
+        self.refused("a second zero fill of one array of the local", name, inserts=[(first - 1, self.line(name, member), member)])
+
+    def test_a_copy_and_a_fill_do_not_write_one_array(self):
+        name = "copy_struct"
+        lines, _ = self.load(name)
+        copy = next(n for n, line in enumerate(lines, start=1) if line.strip().startswith("copy_arr_int("))
+        dest = lines[copy - 1].strip()[len("copy_arr_int("):].split(",")[0]
+        declared = next(n for n, line in enumerate(lines, start=1) if line.startswith("method copy_arr_int("))
+        zero = (declared - 1, "method zero_arr_int(r: Ref, n: Int)", 0)
+        fill = f"  zero_arr_int({dest}, 3)"
+        self.refused("a second store into the elements of one array", name, inserts=[zero, (copy - 1, fill, 0)])
+        self.refused("a zero fill of an array of the local behind a store into it", name, inserts=[zero, (copy, fill, 0)])
+
+    def test_only_the_pinned_method_is_kept_from_the_older_rules(self):
+        name = "scalar_array"
+        lines, _ = self.load(name)
+        # another declaration under the method's name is no freeze: the older rules read it as they read any
+        for other, why in (("function fz_arr_int(n: Int): Int", "bodyless `function fz_arr_int`"), ("predicate fz_arr_int(n: Int)", "`predicate fz_arr_int`: the head is"),
+                           ("domain fz_arr_int {\n}", "`domain fz_arr_int`: the prelude has no domains")):
+            with self.subTest(other):
+                self.refused(why, name, inserts=[(len(lines) - 1, line, 0) for line in other.split("\n")])
 
 class ReturnUnfoldTests(unittest.TestCase):
     """Record 0071 item 6, last bullet, and item 14 (question 1421): the guarded `unfold` of a node that the `ensures` hands back by its block, before the block rows of a `return` (in its landing) and of a body's

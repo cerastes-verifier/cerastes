@@ -1,0 +1,40 @@
+31	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+32	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+33	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+33	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int`
+34	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+34	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int`
+35	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+35	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int`
+36	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+36	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int`
+43	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+43	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+44	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+44	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+45	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+45	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+46	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+46	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+47	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+47	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+48	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+48	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+49	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+49	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+54	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `f`
+55	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `f`
+56	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `f`
+65	call.precondition	internal	t.c	5	3	internal check: Silicon's own check of the allocation of `p`
+67	assert.failed	internal	t.c	5	3	internal check: the entry copy of `p` is writable
+71	assert.failed	internal	t.c	5	3	internal check: the entry copy of `p` is writable
+75	assert.failed	internal	t.c	5	3	internal check: the entry copy of `p` is writable
+79	assert.failed	internal	t.c	5	3	internal check: `p.a` of the `const` object `p` is held whole where its initialization ends
+80	assert.failed[insufficient.permission]	internal	t.c	5	3	internal check: the values of the elements of `p.v` of the `const` object `p` are held whole where its initialization ends
+81	assert.failed[insufficient.permission]	internal	t.c	5	3	internal check: the flags of the elements of `p.v` of the `const` object `p` are held whole where its initialization ends
+83	call.precondition	internal	t.c	5	3	internal check: Silicon's own check of where the initialization of `p.v` of the `const` object `p` ends
+84	assert.failed	lifetime	t.c	7	3	the address of `p.a` may still be in use when its lifetime ends
+86	assert.failed[insufficient.permission]	lifetime	t.c	7	3	the address of an element of `p.v` may still be in use when its lifetime ends
+87	assert.failed[insufficient.permission]	lifetime	t.c	7	3	the address of an element of `p.v` may still be in use when its lifetime ends
+88	assert.failed	internal	t.c	7	3	internal check: the elements of `p.v` are held at the const share where its lifetime ends
+89	assert.failed	lifetime	t.c	7	3	the address of `p` may still be in use when its lifetime ends

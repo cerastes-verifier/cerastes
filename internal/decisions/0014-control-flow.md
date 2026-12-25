@@ -166,3 +166,5 @@ decrease from each iteration to the next (0013).
 *2026-10-29, amended by 0038 (M4.5b1c1): item 4 — a `break`, `continue` or `goto` that leaves a block holding cells first writes those cells' scope exits (0032 item 8), innermost first, at the jump; a loop that touches memory carries the automatic invariant of 0038 item 3, and its condition, when it touches memory, uses the top-test shape (0038 item 2).*
 
 *2026-12-23, amended by 0038's S12 amendment (item 7a): a `return` inside a loop is `goto l_ret__<k>`, its landing after every loop, which ends in `goto l_end`.*
+
+*2026-12-25, amended by 0078 (S15, Part L): items 1 and 7 — a `case` or `default` label behind the declaration of a frozen `const` local in the same `switch` body, and a `goto` past one, are refused also where the declaration has no initializer.*

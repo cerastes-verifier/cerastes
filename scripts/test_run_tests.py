@@ -10263,6 +10263,22 @@ class NativePolicyTests(RootedCase):
         ok = self.header("tests/annotations/w.cpp", "// expect: verified\n// expect: native-ok\n")
         self.assertIsInstance(ok, rt.Expectation)
 
+    def test_only_a_c_only_verified_test_of_a_refused_warning_is_free_of_native_ok(self):
+        self.assertEqual(rt.NATIVE_REFUSED_WARNING_TAGS, {"bad_return_value_type"})
+        warn = "// expect: frontend-warning bad_return_value_type @ L3\n"
+        only = "// mode: c23\n// c-only: a return that drops const\n"
+        ok = self.header("tests/memory/a.c", "// expect: verified\n" + warn + only + "int x;\n")
+        self.assertIsInstance(ok, rt.Expectation)
+        for name, text in (
+                ("b.c", "// expect: verified\n" + only + "int x;\n"),
+                ("c.c", "// expect: verified\n" + warn + "// mode: c23, c++20\nint x;\n"),
+                ("d.c", "// expect: verified\n// expect: frontend-warning assign_where_compare_meant @ L3\n"
+                        + only + "int x;\n")):
+            with self.subTest(name):
+                err = self.header(f"tests/memory/{name}", text)
+                self.assertIsInstance(err, rt.HeaderError)
+                self.assertIn("native-ok", str(err))
+
     def test_other_places_are_free(self):
         for rel in ("tests/il/a.cpp", "tests/annotationsX/a.cpp", "tests/a.cpp",
                     "doc/modules/ROOT/examples/other/a.cpp",
@@ -15298,7 +15314,8 @@ class EvaluateVerifyTests(unittest.TestCase):
 
     def test_a_verified_or_error_test_may_list_only_the_allowed_warnings(self):
         # decision 0025 item 4: the list is closed (VERIFY_WARNING_TAGS); a `rejected` test may list any
-        self.assertEqual(rt.VERIFY_WARNING_TAGS, {"assign_where_compare_meant", "pointer_outside_base_object"})
+        self.assertEqual(rt.VERIFY_WARNING_TAGS,
+                         {"assign_where_compare_meant", "pointer_outside_base_object", "bad_return_value_type"})
         for outcome in ("verified", "error overflow @ L5"):
             text = f"// expect: {outcome}\n// expect: frontend-warning declared_but_not_referenced @ L9\nint x;\n"
             with self.subTest(outcome), self.assertRaises(rt.HeaderError) as ctx:

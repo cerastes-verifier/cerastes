@@ -945,6 +945,9 @@ struct Stmt
     const Stmt* walk {nullptr};
     // Break, Continue and Return only (record 0077 items 5 and 7): what the lowering writes before the jump, in execution order (innermost first), set by `place_give_backs`
     std::vector<KeptAction> kept_actions;
+    // Record 0078 item 2: the frozen local whose initialization ends with this statement: after it the variable's cells are held at the const share (Builder::with_freezes).
+    // A direct statement of the Block that declares the variable: its Decl, or a Store, ArrayZero or ArrayCopy into it.  Null: none.  A parameter's copy has no such statement.
+    const Var* freezes {nullptr};
 };
 
 // ---- functions and programs ----------------------------------------------------------------------------------
@@ -977,7 +980,7 @@ struct Var
     // points to (the value rule, the scope-exit and reassignment rows, the loop place on its current value).  The
     // encoder sets it, on the Var that new_local returns, only on a pointer variable that is neither address-taken nor
     // a parameter copy nor a compound literal, of a pointer-to-object type that is not `void *` and not a pointer to a
-    // `const` or `volatile` type; check_program refuses any other Var with it.
+    // `volatile` type or to a row of `const` elements (record 0078 item 3); check_program refuses any other Var with it (of what the VIR types show).
     bool owning {false};
     // `[[cerastes::ref_to_uninit]]` on this owning pointer local (decision 0058 item 4, question 202): its pointee may hold no value, so the closure over the pointee's
     // owning fields closes nothing (flags unknown); set by the encoder beside `owning`
@@ -989,6 +992,9 @@ struct Var
     // A ghost local (record 0074 item 15, Part G): of an integer or sequence type, declared by a GhostDecl, written by GhostAssigns, named only by ghost statements and by annotation expressions (a `check`, a
     // loop invariant), never by code.  Set only by Function::new_ghost_local; check_program refuses a code use of it.
     bool ghost {false};
+    // Record 0078 item 2: a `const` object held as a cell.  From the end of its initialization (Stmt::freezes; a parameter's copy: right after the copy-in) the lowering holds its
+    // cells at the const share `write / 2`.  Only on a cell (`address_taken`).  Set with Function::mark_frozen; check_program's frozen_rules states the shapes.
+    bool frozen {false};
 };
 
 // A named constant (decision 0017): a file-scope `const` object (global), or a `const` local of a function that a case
@@ -1095,7 +1101,7 @@ struct Global
     std::vector<GlobalLeaf> elems;
     ArrayRest rest {ArrayRest::Zero};
     // `[[cerastes::owning]]` and `[[cerastes::ref_to_uninit]]` on this pointer global or `static` local (decision 0054 item 5; the encoder sets them, on a
-    // mutable pointer-to-object variable that is not `void *`, a pointer to a function or to a `const`/`volatile` type, whose every declaration carries
+    // mutable pointer-to-object variable that is not `void *`, a pointer to a function, to a `volatile` type or to a row of `const` elements, whose every declaration carries
     // the attribute and whose initializer is absent or null).  `owning`: the variable owns the heap block it points to, so every `owns(g)` of it in a
     // contract is followed by the block site `g == NULL || owns_block(g)` (the deep atom, which the encoder adds), `main` holds it from `program_start`
     // with no block, and `main`'s leak row exempts it.  `ref_to_uninit`: the plain mode of the deep atom becomes the marked mode (flags unknown); under
@@ -1154,6 +1160,8 @@ struct Param
     // `[[cerastes::not_invalidating]]` on a pointer parameter (decision 0058 item 2): the contract returns everything it takes through the parameter and
     // keeps every pointer on the way to it.  Not an initialization marker, so separate from `init`.  Set by the encoder before the contract is read.
     bool not_invalidating {false};
+    // Record 0078 item 2: the parameter's copy is a frozen cell (equal to its Var's `frozen`; Function::mark_frozen sets both).
+    bool frozen {false};
 };
 
 // ---- function types (record 0076 items 1, 2 and 5) --------------------------------------------------------------
@@ -1373,6 +1381,9 @@ struct Function
     // Mark `v` (a local of this function) as address-taken: a cell (decision 0032 item 4).  A foreign pointer is ignored; check_program
     // reports the unmarked `&v` of a foreign variable.
     void mark_address_taken(const Var* v);
+    // Mark `v` (a local of this function) as frozen (record 0078 item 2; Var::frozen); on a parameter's copy also Param::frozen.  It does not mark `v` as address-taken: a
+    // frozen variable must be a cell (check_program).  A foreign pointer is ignored.
+    void mark_frozen(const Var* v);
 
 private:
     std::vector<std::unique_ptr<Var>> locals_; // all Vars (parameter copies and locals)
@@ -2405,6 +2416,9 @@ public:
     // step to the front of its `step`.  `loop` is a node of this Builder's Program built by loop(); a body or a step that is no Block is wrapped in one.  `unfolds` are from unfold_stmt(.., true).
     const Stmt* with_head_unfolds(const Stmt* loop, std::vector<const Stmt*> unfolds);
     const Stmt* with_step_unfolds(const Stmt* loop, std::vector<const Stmt*> unfolds);
+    // Record 0078 item 2: records that the initialization of the frozen local `v` ends with `s` (Stmt::freezes) and returns `s`; `s` may already stand in a block.
+    // std::logic_error when either is null or `s` freezes another variable.
+    const Stmt* with_freezes(const Stmt* s, const Var* v);
     // Record 0077 item 11: the loop's `CERASTES_KEEPS`
     const Stmt* with_keeps(const Stmt* loop, KeepsClause keeps);
     const Stmt* switch_stmt(const Expr* scrutinee, const Stmt* body, int jump_id, SrcLoc loc);

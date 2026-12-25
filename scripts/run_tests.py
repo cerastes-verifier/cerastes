@@ -437,7 +437,12 @@ CERASTES_TAG_PREFIX = "cerastes-"
 # #170 (`pointer_outside_base_object`, "pointer points outside of underlying object") fires on a constant
 # offset past the end of an array (`g + 5` over `int g[4]`, `a + 4 - 2` over `int a[4]`), a form that clang and
 # GCC accept silently at every tier and that cerastes reads as the bound row of record 0065 item 2 (question 480).
-VERIFY_WARNING_TAGS = frozenset({"assign_where_compare_meant", "pointer_outside_base_object"})
+# `bad_return_value_type` (C only; record 0078 item 3, question 1522) is C's warning for a `return` that takes `const`
+# off a pointer's pointee, a conversion cerastes reads since S15; `error` tests of what follows from it list it too.
+VERIFY_WARNING_TAGS = frozenset({"assign_where_compare_meant", "pointer_outside_base_object", "bad_return_value_type"})
+# The warnings of VERIFY_WARNING_TAGS that no ordinary compiler lets through -Werror: a `c-only` positive test that
+# lists one is not `native-ok` (policy_problem).
+NATIVE_REFUSED_WARNING_TAGS = frozenset({"bad_return_value_type"})
 
 # The categories of `// expect: error <category> @ L<n>` in a C or C++ test:
 # the table of decision 0011 item 10, which the driver, this harness, the
@@ -910,6 +915,10 @@ def policy_problem(path: Path, text: str, exp: Expectation) -> str | None:
                         "does not define __CERASTES__, so the annotations are not parsed "
                         "(use golden, frontend-error or frontend-warning)")
     if exp.kind not in POSITIVE_KINDS or exp.native_ok or path.suffix == ".vpr":
+        return None
+    if exp.kind == "verified" and exp.c_only is not None \
+            and any(d.tag in NATIVE_REFUSED_WARNING_TAGS for d in exp.diags):
+        # the ordinary compilers refuse the program under -Werror, so it cannot be native-ok
         return None
     for directory in NATIVE_POLICY_DIRS:
         if under_area(path, directory):

@@ -233,6 +233,8 @@ private:
         vir::Function* fn {nullptr};
         std::map<a_variable_ptr, vir::Var*> vars;
         std::set<a_variable_ptr> pending; // declared, initializer not yet seen
+        // record 0078 item 2: the declaration of each frozen local that is declared alone (a structure or an array), which an initializer that writes nothing ends at
+        std::map<const vir::Var*, const Stmt*> frozen_decls;
         // The IL nodes with a side effect (assignment, ++/--, call) encoded in this function (decision 0020 item 10).
         std::set<an_expr_node_ptr> encoded_effects;
         // The IL position of each AssignE built (for the report of vir::sequence_problems, decision 0020 item 4).
@@ -701,8 +703,9 @@ private:
     // vtype's, a pointer included.
     // `is_param`: the type of a parameter, where a pointer to a row (`int a[][3]`, `int a[2][3]`, `int (*a)[3]`, and their typedef'd spellings: one adjusted type,
     // P83 (d), P84 (b)) is read (decision 0064 item 13); a result, a local, a member and a cast keep vtype's rejection of every pointer to an array (M8).
+    // `const_struct_ok` (record 0078 item 2): the parameter of an ordinary function, whose copy is a frozen cell; a `const` structure everywhere else stays refused.
     VType signature_vtype(a_type_ptr type, bool allow_restrict = false, a_type_qualifier_set extra_quals = 0U,
-                          bool is_param = false)
+                          bool is_param = false, bool const_struct_ok = false)
     {
         a_type_ptr t {type != nullptr ? skip_typerefs(type) : nullptr};
         if (is_param && t != nullptr && t->kind == tk_pointer && !t->variant.pointer.is_reference &&
@@ -720,11 +723,19 @@ private:
             // a rejected struct is reported again where a signature uses it (as before decision 0044)
             return vtype(type, true, allow_restrict, extra_quals);
         }
-        if (r.ok && ((f_get_type_qualifiers(type, TRUE) | extra_quals) & TQ_CONST) != 0U)
+        const bool const_struct {r.ok && ((f_get_type_qualifiers(type, TRUE) | extra_quals) & TQ_CONST) != 0U};
+        const std::string const_why {const_struct && const_struct_ok ? const_struct_reason(*r.t.struct_type) : ""};
+        if (const_struct && !const_struct_ok)
         {
             r.ok = false;
             r.diag = Diag::unsupported_declaration;
             r.name += " (a `const` struct by value: const objects: S15, decision 0044 item 3)";
+        }
+        else if (!const_why.empty())
+        {
+            r.ok = false;
+            r.diag = Diag::unsupported_declaration;
+            r.name += " (" + const_why + ")";
         }
         else if (r.ok && type_holds_list(r.t))
         {
@@ -3320,7 +3331,7 @@ private:
             // identity a comparison of them does, and is refused as the comparison is (the same tag and text)
             reject(
                 Diag::unsupported_expression, e->position,
-                "a contract comparing pointers whose pointees differ in qualifiers (it would let a const object be written through the other)");
+                "a contract comparing pointers whose pointees differ in a qualifier other than `const` at the pointee's top level (`volatile`, a qualifier below the pointee, `const` of a row's elements; record 0078 item 3)");
             return nullptr;
         }
         VType nt;
@@ -5449,7 +5460,8 @@ private:
     std::map<an_expr_node_ptr, vir::Literal*> lit_blocks_; // looked up, never iterated
 
     // The canonical string node of the literal an expression is, through the shapes the front end gives it: the node itself, a folded address constant (its written tree), a generated cast, the decay, `p + n`
-    // and `&p[n]` over a literal.  Null for anything else (a written cast, a conditional, a call ...): such a literal is no site.
+    // and `&p[n]` over a literal, and a written cast that changes only the pointee's `const` (record 0078 item 3).  Null for anything else (another written
+    // cast, a conditional, a call ...): such a literal is no site.
     an_expr_node_ptr literal_node_of(an_expr_node_ptr n) const
     {
         for (int guard {0}; n != nullptr && guard < 16; ++guard)
@@ -5485,7 +5497,8 @@ private:
             }
             const an_expr_operator_kind k {n->variant.operation.kind};
             const std::vector<an_expr_node_ptr> ops {operands_of(n)};
-            if (((k == eok_cast && n->compiler_generated) || k == eok_array_to_pointer || k == eok_address_of) &&
+            if (((k == eok_cast && (n->compiler_generated || is_const_only_pointer_cast(n))) ||
+                 k == eok_array_to_pointer || k == eok_address_of) &&
                 ops.size() == 1U)
             {
                 n = ops[0U];
@@ -5556,12 +5569,12 @@ private:
     }
     // ---- the address of a read-only block (record 0075 item 11 (c), Part C2) --------------------------------------------------------------------------------------------
     // The places a read-only block's address may stand: a call argument, the initial or assigned value of a pointer local to plain `char`.  Each registers the node (the written tree: a folded
-    // address constant is its `expr`, generated conversions peeled) in `ro_sites_`; the readers of such an address (the decay of K, `&K[i]`) refuse a node no site registered: `return K`, `K == p`,
+    // address constant is its `expr`, generated conversions and written casts of the pointee's `const` alone (record 0078 item 3) peeled) in `ro_sites_`; the readers of such an address (the decay of K, `&K[i]`) refuse a node no site registered: `return K`, `K == p`,
     // a store of it, a conditional's arm, `K + 1`, a member, a global's initializer.
     std::set<an_expr_node_ptr> ro_sites_;
     an_expr_node_ptr ro_site_key(an_expr_node_ptr n) const
     {
-        for (int guard {0}; n != nullptr && guard < 4; ++guard)
+        for (int guard {0}; n != nullptr && guard < 8; ++guard)
         {
             n = peel_generated_conversions(peel_value(n));
             if (n != nullptr && n->kind == enk_constant && n->variant.constant.ptr != nullptr &&
@@ -5569,6 +5582,11 @@ private:
                 (n->variant.constant.ptr->expr != nullptr || n->variant.constant.ptr->local_expr_ref))
             {
                 n = expr_node_from_constant(n->variant.constant.ptr);
+                continue;
+            }
+            if (is_const_only_pointer_cast(n))
+            {
+                n = n->variant.operation.operands;
                 continue;
             }
             break;
@@ -5694,7 +5712,7 @@ private:
         {
             reject(
                 Diag::unsupported_expression, pos,
-                "a string literal as a value at this place (a literal is read-only static storage: it is the argument for a string, range or byte-range parameter or for a pointer parameter that holds no atom, the initial or assigned value of a pointer local or parameter to \"char\", the base of a subscript, an indirection or a pointer addition, or a returned value; a conditional's arm, a cast of a literal, a member or an array of pointers initialized with one, a global or `static` pointer initialized with one, a comparison operand or any other place: M8, record 0075 item 10)");
+                "a string literal as a value at this place (a literal is read-only static storage: it is the argument for a string, range or byte-range parameter or for a pointer parameter that holds no atom, the initial or assigned value of a pointer local or parameter to \"char\", the base of a subscript, an indirection or a pointer addition, or a returned value; a conditional's arm, a cast of a literal that changes more than `const`, a member or an array of pointers initialized with one, a global or `static` pointer initialized with one, a comparison operand or any other place: M8, record 0075 item 10)");
         }
     }
     // The C spelling of a literal's bytes for messages (`"abc"`, cut after 24 bytes).
@@ -6244,7 +6262,7 @@ private:
     std::set<a_routine_ptr> pure_sig_;
     // As signature_vtype, for the parameter or the result of the routine `r`: a `pure` function being read may hold a sequence (item 3), every other routine may not.
     VType routine_vtype(a_routine_ptr r, a_type_ptr type, bool allow_restrict = false,
-                        a_type_qualifier_set extra_quals = 0U, bool is_param = false)
+                        a_type_qualifier_set extra_quals = 0U, bool is_param = false, bool const_struct_ok = false)
     {
         if (!byte_shapes_.empty() && byte_shapes_.count(r) != 0U && byte_void_pointer(type, extra_quals, nullptr))
         {
@@ -6255,7 +6273,7 @@ private:
             // a `pure` function being read, and a lemma (record 0074 items 3 and 16; `lemma_signature_rules` judges the rest)
             return seq_vtype(type, extra_quals);
         }
-        return signature_vtype(type, allow_restrict, extra_quals, is_param);
+        return signature_vtype(type, allow_restrict, extra_quals, is_param, const_struct_ok);
     }
 
     void reject_type(const VType& t, const a_source_position& p)
@@ -7436,7 +7454,10 @@ private:
         {
             return fn_signature_type(r, pk, p->type, at);
         }
-        VType pt {routine_vtype(r, p->type, true, quals, true)};
+        // record 0078 item 2: a `const` structure by value, for a function that is verified or trusted as an ordinary one (not `pure`, not a lemma)
+        const bool const_struct_ok {!routine_is_spec_only(r) && pure_sig_.count(r) == 0U &&
+                                    pure_reading_.count(r) == 0U};
+        VType pt {routine_vtype(r, p->type, true, quals, true, const_struct_ok)};
         if (!pt.ok || il_fn_depth(p->type) >= 0 || !il_fn_in_chain(p->type))
         {
             return pt;
@@ -7795,27 +7816,16 @@ private:
                 {
                     a_type_ptr pe {pt->variant.pointer.type != nullptr ? skip_typerefs(pt->variant.pointer.type)
                                                                        : nullptr};
-                    // decision 0058 item 2 (question 203): `not_invalidating` on a pointer to a `const` object is accepted; the rule below is an owner's and an
-                    // initializer's
-                    if (kind != Annot::not_invalidating && pt->variant.pointer.type != nullptr &&
+                    // decision 0058 item 2 (question 203) and record 0078 item 3: `not_invalidating` and `owning` on a pointer to a `const` object are accepted;
+                    // the rule below is an initializer's
+                    if ((kind == Annot::must_init || kind == Annot::ref_to_uninit) &&
+                        pt->variant.pointer.type != nullptr &&
                         (f_get_type_qualifiers(pt->variant.pointer.type, TRUE) & TQ_CONST) != 0U)
                     {
-                        if (kind == Annot::owning)
-                        {
-                            reject(Diag::unsupported_annotation, ns[0U]->position,
-                                   "\"cerastes::owning\" on parameter " + pname +
-                                       " (a pointer to a `const` object: a function that only reads `*" +
-                                       (pname.empty() || pname[0U] != '"' ? std::string("p")
-                                                                          : pname.substr(1U, pname.size() - 2U)) +
-                                       "` takes `reads`, decision 0040 item 2)");
-                        }
-                        else
-                        {
-                            reject(
-                                Diag::unsupported_annotation, ns[0U]->position,
-                                "\"" + an + "\" on parameter " + pname +
-                                    " (a pointer to a `const` object: nothing could initialize it, decision 0042 item 4)");
-                        }
+                        reject(
+                            Diag::unsupported_annotation, ns[0U]->position,
+                            "\"" + an + "\" on parameter " + pname +
+                                " (a pointer to a `const` object: nothing could initialize it, decision 0042 item 4)");
                         bad = true;
                     }
                     else if (pe != nullptr && pe->kind == tk_routine)
@@ -8615,9 +8625,17 @@ private:
             {
                 continue;
             }
-            // audit 2 N1, like owns_block's N12: a block of a const or volatile object could never be freed without a
-            // cast
-            if (pointee_qualified(return_type(r)))
+            // record 0078 item 3: `owning` over `const` is accepted (the block is writable through the token's holder); `volatile` and a row of `const` elements
+            // are not.  A `ref_to_uninit` result stays refused over both: nothing could initialize a `const` object.
+            if (a == owning && pointee_volatile_or_const_row(return_type(r)))
+            {
+                reject(
+                    Diag::unsupported_annotation, a->position,
+                    marker(a) +
+                        " on a function that returns a pointer to a `volatile` object or to a row of `const` elements (an owned block is writable, record 0078 item 3)");
+                return;
+            }
+            if (a == uninit && pointee_qualified(return_type(r)))
             {
                 reject(
                     Diag::unsupported_annotation, a->position,
@@ -10335,6 +10353,7 @@ private:
         std::set<int> lib_restricted;
         // A definition's own parameter variables carry the qualifiers too (C++ strips the top-level ones from the parameter type, P58).
         std::vector<a_type_qualifier_set> var_quals;
+        std::vector<a_variable_ptr> var_params;
         if (has_body_here)
         {
             if (a_scope_ptr bs = body_scope(r))
@@ -10342,6 +10361,7 @@ private:
                 for (a_variable_ptr v {bs->variant.routine.parameters}; v != nullptr; v = v->next)
                 {
                     var_quals.push_back(v->type != nullptr ? f_get_type_qualifiers(v->type, TRUE) : 0U);
+                    var_params.push_back(v);
                 }
             }
         }
@@ -10357,6 +10377,13 @@ private:
             {
                 // decision 0044 item 3: the copy of a by-value struct is a block, like every struct local
                 f->mark_address_taken(f->param_var(k));
+            }
+            // record 0078 item 2: the copy of a `const` parameter that is a cell is frozen, by the qualifiers of the definition's own declaration (the lowering
+            // freezes it right after its copy-in; `encode_body` makes the address-taken one a cell)
+            if (!f->lemma && !f->pure && pk < var_params.size() && is_const_object(var_params[pk]) &&
+                (pt.t.is_struct() || var_params[pk]->address_taken))
+            {
+                f->mark_frozen(f->param_var(k));
             }
             if (pt.restrict_q && restrict_lib_ok_)
             {
@@ -19314,7 +19341,10 @@ private:
     // with `*failed` false when `v` is not such a local (the use stays a local read, which the case label then rejects).
     const Expr* local_const_use(a_variable_ptr v, const a_source_position& pos, bool* failed)
     {
-        if (v->address_taken && (cx_.local_const_inits.count(v) != 0U || cx_.local_consts.count(v) != 0U))
+        const auto held {cx_.vars.find(v)};
+        // (record 0078 item 2: a frozen local's value cannot change, so a case value may name it)
+        const bool frozen {held != cx_.vars.end() && held->second->frozen};
+        if (v->address_taken && !frozen && (cx_.local_const_inits.count(v) != 0U || cx_.local_consts.count(v) != 0U))
         {
             // A constant a case value names is checked as written in the prologue and its uses are literals; a cell of the same name could
             // be written through its address (decision 0032 item 4), so the two are not combined.
@@ -19374,6 +19404,114 @@ private:
         return ((f_get_type_qualifiers(v->type, TRUE) | f_get_type_qualifiers(t->variant.array.element_type, TRUE)) &
                 TQ_CONST) != 0U ||
                v->is_constexpr;
+    }
+
+    // Record 0078 item 2: why a `const` structure of the type `st` is not held at the const share; empty when it is.  A positive identification: a scalar member
+    // (`bool`, an integer, an enumeration, a pointer, a function pointer included) and an array member of integers, characters or function pointers, nested
+    // structures through their own leaves; no `owning` or marked member.  A function pointer's VIR type is an integer type (`vir::IntType::is_fn`), so the
+    // array test's `is_int` takes it.
+    static std::string const_struct_reason(const vir::StructType& st)
+    {
+        for (const vir::StructLeaf& lf : vir::struct_object_leaves(st))
+        {
+            if (lf.owning || lf.ref_to_uninit)
+            {
+                return "a `const` struct with an `owning` or marked member: const objects: M8, record 0078 item 2";
+            }
+            if (lf.aggregate_element)
+            {
+                return "a `const` struct with an array member of structures or of rows: const objects: S15, record 0078 item 2";
+            }
+            if (lf.array && !(lf.element.is_int() && !is_enum_type(lf.element)))
+            {
+                return "a `const` struct with an array member of `bool`, of an enumeration or of pointers: const objects: S15, record 0078 item 2";
+            }
+            if (!lf.array && !(lf.type.is_bool() || lf.type.is_int() || lf.type.is_ptr()))
+            {
+                return "a `const` struct with a member this version does not hold at the const share: M8, record 0078 item 2";
+            }
+        }
+        return {};
+    }
+
+    // Whether `s` writes into the local `var`: a `Store`, `ArrayZero` or `ArrayCopy` whose address is `&var` under member and element addresses.
+    static bool writes_local(const Stmt& s, const vir::Var* var)
+    {
+        if (s.kind != Stmt::Kind::Store && s.kind != Stmt::Kind::ArrayZero && s.kind != Stmt::Kind::ArrayCopy)
+        {
+            return false;
+        }
+        const Expr* a {s.addr};
+        while (a != nullptr && (a->kind == Expr::Kind::MemberAddr || a->kind == Expr::Kind::ElemAddr))
+        {
+            a = a->a;
+        }
+        return a != nullptr && a->kind == Expr::Kind::AddrOf && a->var == var;
+    }
+
+    // Whether a statement of `out`, which holds the statements of the initialization of the frozen local `var`, names `var` otherwise than as the object it
+    // writes: the local's own initializer reads it or takes its address (`const struct S m = m;`), which check_program's `frozen_rules` would report as an
+    // internal error.
+    static bool initialized_from_itself(const vir::Var* var, const std::vector<const Stmt*>& out)
+    {
+        for (const Stmt* s : out)
+        {
+            std::set<int> named;
+            if (writes_local(*s, var))
+            {
+                vir::collect_local_uses_expr(s->expr, named);
+                for (const Expr* a {s->addr}; a != nullptr; a = a->a)
+                {
+                    if (a->kind == Expr::Kind::ElemAddr)
+                    {
+                        vir::collect_local_uses_expr(a->b, named);
+                    }
+                }
+            }
+            else if (s->kind == Stmt::Kind::Decl && s->var == var)
+            {
+                vir::collect_local_uses_expr(s->expr, named);
+            }
+            else
+            {
+                vir::collect_local_uses(s, named);
+            }
+            if (named.count(var->id) != 0U)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Record 0078 item 2: the statement that ends the initialization of the frozen local `var` is the last one of `out` (the statements of the declaration or
+    // of the `stmk_init`) that declares it or writes into it; where there is none, the declaration itself (`cx_.frozen_decls`: an array initialized `{}` writes
+    // nothing).  A local with neither is refused.
+    void place_freeze(const vir::Var* var, const std::vector<const Stmt*>& out, const a_source_position& at)
+    {
+        if (initialized_from_itself(var, out))
+        {
+            reject(Diag::unsupported_declaration, at, "a local variable used in its own initializer");
+            return;
+        }
+        for (auto it {out.rbegin()}; it != out.rend(); ++it)
+        {
+            if (((*it)->kind == Stmt::Kind::Decl && (*it)->var == var) || writes_local(**it, var))
+            {
+                b_.with_freezes(*it, var);
+                return;
+            }
+        }
+        if (auto d {cx_.frozen_decls.find(var)}; d != cx_.frozen_decls.end())
+        {
+            b_.with_freezes(d->second, var);
+            return;
+        }
+        if (reported_count() == 0U)
+        {
+            reject(Diag::unsupported_declaration, at,
+                   "a `const` local whose initialization this version cannot place (M8, record 0078 item 2)");
+        }
     }
 
     // Classifies and encodes the file-scope variables of verified files (decision 0017 items 1, 2, 4): each is a named constant
@@ -23326,7 +23464,8 @@ private:
     }
 
     // Whether the operands of a comparison, as written (before the front end's conversion to a composite type), are pointers whose pointee types
-    // differ in qualifiers at any level.  A null pointer constant has no pointee of its own and never counts.
+    // differ in qualifiers at any level, `const` at the pointee's top level aside (record 0078 item 3; a row's elements' `const` counts).  A null pointer
+    // constant has no pointee of its own and never counts.
     static bool pointee_qualifiers_differ(an_expr_node_ptr x, an_expr_node_ptr y)
     {
         x = peel_place(x);
@@ -23349,7 +23488,9 @@ private:
             {
                 return false;
             }
-            if (f_get_type_qualifiers(px, TRUE) != f_get_type_qualifiers(py, TRUE))
+            const bool top {guard == 0 && skip_typerefs(px)->kind != tk_array && skip_typerefs(py)->kind != tk_array};
+            const a_type_qualifier_set ignored {static_cast<a_type_qualifier_set>(top ? TQ_CONST : 0U)};
+            if (((f_get_type_qualifiers(px, TRUE) ^ f_get_type_qualifiers(py, TRUE)) & ~ignored) != 0U)
             {
                 return true;
             }
@@ -23513,10 +23654,11 @@ private:
         }
         if (cx_.contract && (a->type.is_ptr() && c->type.is_ptr()) && pointee_qualifiers_differ(ops[0U], ops[1U]))
         {
-            // Decision 0040 item 2 (audit round 2, B1): a trusted contract may not state an equality of pointers whose pointees differ in qualifiers.
+            // Decision 0040 item 2 (audit round 2, B1), record 0078 item 3: a trusted contract may not state an equality of pointers whose pointees differ in
+            // qualifiers, `const` at the top level aside.
             reject(
                 Diag::unsupported_expression, e->position,
-                "a contract comparing pointers whose pointees differ in qualifiers (it would let a const object be written through the other)");
+                "a contract comparing pointers whose pointees differ in a qualifier other than `const` at the pointee's top level (`volatile`, a qualifier below the pointee, `const` of a row's elements; record 0078 item 3)");
             return nullptr;
         }
         if (a->type.is_ptr() || c->type.is_ptr())
@@ -23894,10 +24036,6 @@ private:
     // `ensures`, and the same over any pointer place_pointer reads (`p->q->x`, `(*pp)->x`, `(**pp).x`, `gp->x`, `s.q->x`, `*p->q`): the base pointer is the
     // read, the members are MemberAddr steps (P70 H3: `dot_field(indirect(X), m)` and `points_to_field(X, m)` are one place).  Null (reported) otherwise.
     // `old(*p).x` is rejected with a pointer to `old(p->x)`.
-    // the IL type of the pointer the last contract_place_address started its member chain from (the `const` rule)
-    a_type_ptr place_base_type_ {nullptr};
-    // (function, root and steps) whose `owns` of a member of a const struct was reported
-    std::set<std::pair<const vir::Function*, std::string>> const_member_owns_reported_;
     const Expr* contract_place_address(an_expr_node_ptr n, int depth = 0)
     {
         const Expr* a {contract_place_address_raw(n, depth)};
@@ -23964,7 +24102,6 @@ private:
         };
         if (n->kind == enk_param_ref)
         {
-            place_base_type_ = nullptr;
             return param_reference(n);
         }
         if (n->kind == enk_variable && n->variant.variable.ptr != nullptr &&
@@ -23978,7 +24115,6 @@ private:
                            "a member access on `" + gl->c_name + "`, which is not a struct");
                     return nullptr;
                 }
-                place_base_type_ = nullptr;
                 return b_.global_addr(gl, loc_of(at));
             }
         }
@@ -24021,8 +24157,6 @@ private:
                     "a member of an element of anything but a pointer parameter to verified structures, a global or `static` array of structures or an array member of structures reached by members from a pointer parameter, a global or the result in a contract (a base read from memory, `p[e].a[j]`: decision 0064 items 7 and 14; Part D, Part E)");
                 return nullptr;
             }
-            place_base_type_ =
-                (ops[0U]->type != nullptr && has_type_kind(ops[0U]->type, tk_pointer)) ? ops[0U]->type : ops[1U]->type;
             return ea;
         }
         if (k == eok_ref_indirect)
@@ -24052,7 +24186,6 @@ private:
                        "a member of something that is not a pointer to a verified struct");
                 return nullptr;
             }
-            place_base_type_ = in->type;
             return pf;
         }
         if (k == eok_points_to_field)
@@ -24071,7 +24204,6 @@ private:
             {
                 return nullptr;
             }
-            place_base_type_ = in->type;
             return spell_loaded_place(member_of(pf, ops[1U], at));
         }
         if (k == eok_dot_field)
@@ -24531,7 +24663,7 @@ private:
         rejected
     };
     OffsetBase offset_base_form(an_expr_node_ptr n, const std::string& what, const a_source_position& at,
-                                const Expr** address, bool* pointee_const = nullptr)
+                                const Expr** address)
     {
         if (!kPointerArithmeticAnnotations || n == nullptr || n->kind != enk_operation)
         {
@@ -24647,13 +24779,6 @@ private:
                     "\" at a negative constant offset (a range or an element below the pointer: M8, decision 0065 items 1 and 8, question 512; as `p - k` is refused)");
             return OffsetBase::rejected;
         }
-        if (pointee_const != nullptr)
-        {
-            // `const T *p`: the pointee's qualifier is read from the pointer operand's own type (an element's lvalue type does not carry it)
-            const a_type_ptr pt {skip_typerefs((first ? ops[0U] : ops[1U])->type)};
-            *pointee_const = pt != nullptr && pt->kind == tk_pointer && pt->variant.pointer.type != nullptr &&
-                             (f_get_type_qualifiers(pt->variant.pointer.type, TRUE) & TQ_CONST) != 0U;
-        }
         *address = ea;
         return OffsetBase::built;
     }
@@ -24674,8 +24799,7 @@ private:
     const Expr* element_atom(an_expr_node_ptr e, bool owns, const std::string& name, an_expr_node_ptr element)
     {
         const Expr* ea {nullptr};
-        bool is_const {false};
-        if (offset_base_form(element, name, e->position, &ea, &is_const) != OffsetBase::built)
+        if (offset_base_form(element, name, e->position, &ea) != OffsetBase::built)
         {
             return nullptr;
         }
@@ -24686,7 +24810,7 @@ private:
                    "\"" + name + "\" of something other than a pointer parameter's element (M8, decision 0065 item 1)");
             return nullptr;
         }
-        if (!range_pointee_ok(e, owns, name, *pf, is_const, "reads"))
+        if (!range_pointee_ok(e, name, *pf))
         {
             return nullptr;
         }
@@ -24806,7 +24930,7 @@ private:
                     reject(
                         Diag::unsupported_annotation, e->position,
                         "\"" + name + "\" of the `const` array `" + g->c_name +
-                            "` (a read-only block is held through its implicit read group wherever it is named, record 0075 item 9; an explicit atom on a `const` place: S15, record 0075 item 11)");
+                            "` (a read-only block is held through its implicit read group wherever it is named, record 0075 item 9; an explicit atom on a read-only block: M8, record 0075 item 11)");
                     return nullptr;
                 }
                 const vir::AtomKind gk {fn == SpecFn::owns ? vir::AtomKind::Owns : vir::AtomKind::Reads};
@@ -24860,33 +24984,6 @@ private:
                        "\"" + name + "\" of a place not reached from a pointer parameter or a global");
                 return nullptr;
             }
-            if (fn == SpecFn::owns)
-            { // decision 0040 item 2 / 0043 item 2: no write permission to a const object
-                a_type_ptr rt {place_base_type_ != nullptr ? skip_typerefs(place_base_type_) : nullptr};
-                if (rt != nullptr && rt->kind == tk_pointer && rt->variant.pointer.type != nullptr &&
-                    (f_get_type_qualifiers(rt->variant.pointer.type, TRUE) & TQ_CONST) != 0U)
-                {
-                    std::vector<int> steps;
-                    vir::place_root(addr, &steps);
-                    std::string key {
-                        std::to_string(rootE->kind == Expr::Kind::Formal
-                                           ? rootE->index
-                                           : 1000000 + (rootE->global != nullptr ? rootE->global->id : 0))};
-                    for (int st : steps)
-                    {
-                        key += "," + std::to_string(st);
-                    }
-                    if (!const_member_owns_reported_.insert({cx_.fn, key}).second)
-                    {
-                        return nullptr; // once per place root: the first atom says it
-                    }
-                    reject(
-                        Diag::unsupported_annotation, e->position,
-                        "\"" + name +
-                            "\" of a member of a `const` struct (a function that only reads it takes `reads`, decisions 0040 item 2, 0043 item 2)");
-                    return nullptr;
-                }
-            }
             const vir::AtomKind kind {fn == SpecFn::owns ? vir::AtomKind::Owns : vir::AtomKind::Reads};
             const Expr* atom {b_.atom(kind, addr, -1, loc_of(e->position))};
             atom_pos_[atom] = e->position;
@@ -24926,19 +25023,6 @@ private:
         if (pf == nullptr)
         {
             return nullptr;
-        }
-        if (fn == SpecFn::owns && pn->type != nullptr)
-        { // decision 0040 item 2 (re-audit of B1): a contract may not give write permission to a const place
-            // the pointer's own type: its pointee is the place, whose qualifier is the innermost level (P70 H5)
-            a_type_ptr pt {skip_typerefs(pn->type)};
-            if (pt != nullptr && pt->kind == tk_pointer && pt->variant.pointer.type != nullptr &&
-                (f_get_type_qualifiers(pt->variant.pointer.type, TRUE) & TQ_CONST) != 0U)
-            {
-                reject(Diag::unsupported_annotation, e->position,
-                       "\"" + name + "\" of a `const` place (a function that only reads `" + obj_text(*pf) +
-                           "` takes `reads(" + obj_text(*pf) + ")`, decision 0040 item 2)");
-                return nullptr;
-            }
         }
         const vir::AtomKind kind {fn == SpecFn::owns    ? vir::AtomKind::Owns
                                   : fn == SpecFn::reads ? vir::AtomKind::Reads
@@ -25040,9 +25124,8 @@ private:
     }
 
     // The pointee of a range atom's parameter (record 0060 item 3, decision 0064 items 7 and 13; shared with the element atom of record 0065 item 9): a structure that
-    // range_element_reason accepts, or a bool, an integer, an enumeration, a pointer or a row; `owns` of a `const` pointee is refused (decision 0040 item 2).  False when reported.
-    bool range_pointee_ok(an_expr_node_ptr e, bool owns, const std::string& name, const Expr& pf, bool is_const,
-                          const char* reads_form)
+    // range_element_reason accepts, or a bool, an integer, an enumeration, a pointer or a row.  False when reported.
+    bool range_pointee_ok(an_expr_node_ptr e, const std::string& name, const Expr& pf)
     {
         if (pf.type.pointee->is_struct())
         {
@@ -25062,13 +25145,6 @@ private:
                 Diag::unsupported_annotation, e->position,
                 "\"" + name +
                     "\" over something other than bool, integers, enumerations, pointers, structures and rows (decision 0060 item 3, decision 0064 items 7 and 13)");
-            return false;
-        }
-        if (owns && is_const)
-        { // decision 0040 item 2: no write permission to a const object
-            reject(Diag::unsupported_annotation, e->position,
-                   "\"" + name + "\" of a `const` pointee (a function that only reads it takes `" + reads_form +
-                       "`, decisions 0040 item 2, 0060 item 3)");
             return false;
         }
         return true;
@@ -25182,14 +25258,9 @@ private:
                 return nullptr;
             }
         }
+        if (!range_pointee_ok(e, name, *pf))
         {
-            a_type_ptr pt {skip_typerefs(bn->type)};
-            const bool is_const {pt != nullptr && pt->kind == tk_pointer && pt->variant.pointer.type != nullptr &&
-                                 (f_get_type_qualifiers(pt->variant.pointer.type, TRUE) & TQ_CONST) != 0U};
-            if (!range_pointee_ok(e, owns, name, *pf, is_const, "reads_range"))
-            {
-                return nullptr;
-            }
+            return nullptr;
         }
         // The count: the written expression with only the top-level generated conversion peeled (P79 (a): a generated cast has no `expr_range`), an integer
         // type other than bool.
@@ -25510,16 +25581,6 @@ private:
         {
             return refuse(
                 "of a pointer to something other than \"char\", \"signed char\" or \"unsigned char\" (a wide or UTF character, \"bool\", the other integers, a structure, a pointer: M8, record 0075 item 3)");
-        }
-        if (owns)
-        {
-            a_type_ptr pt {skip_typerefs(bn->type)};
-            if (pt != nullptr && pt->kind == tk_pointer && pt->variant.pointer.type != nullptr &&
-                (f_get_type_qualifiers(pt->variant.pointer.type, TRUE) & TQ_CONST) != 0U)
-            {
-                return refuse(
-                    "of a pointer to `const` (a function that only reads the string takes \"cerastes_string\": record 0075 item 3)");
-            }
         }
         const VType szt {class_size_type(e->position)};
         if (!szt.ok)
@@ -28953,16 +29014,18 @@ private:
                 {
                     const a_type_qualifier_set tq {f_get_type_qualifiers(tp, TRUE)};
                     const a_type_qualifier_set fq {f_get_type_qualifiers(fp, TRUE)};
-                    if ((fq & ~tq) == 0U)
+                    // record 0078 item 3: a difference of `const` alone at the pointee's top level, added or dropped, is the identity, in code and in a contract;
+                    // inside a byte-range definition (record 0075 item 15) the conversions stay as they were
+                    const bool lifted {cx_.byte_defn == nullptr && tq != fq && pointees_differ_only_in_const(tp, fp)};
+                    if ((fq & ~tq) == 0U || lifted)
                     {
-                        // decision 0040 item 2 (re-audit of B1): a contract may not add or drop a pointee qualifier, in
-                        // any conversion
-                        if (cx_.contract && tq != fq)
+                        // decision 0040 item 2 (re-audit of B1): a contract may not add or drop any other pointee qualifier, in any conversion
+                        if (cx_.contract && tq != fq && !lifted)
                         {
                             reject(
                                 Diag::unsupported_expression, e->position,
-                                "a conversion in a contract that adds or drops a qualifier of the pointee (`int *` to `const int *`): the contract would equate a "
-                                "`const` object with a writable one (decision 0040 item 2)");
+                                "a conversion in a contract that adds or drops a qualifier of the pointee other than `const` at its top level (`int *` to "
+                                "`volatile int *`), or the `const` of a row's elements (decision 0040 item 2, record 0078 item 3)");
                             return nullptr;
                         }
                         const Expr* x {expr(operand)};
@@ -29042,7 +29105,7 @@ private:
                 }
             }
         }
-        if (e->compiler_generated && to_depth == from_depth)
+        if (to_depth == from_depth)
         {
             a_type_ptr tp {skip_typerefs(e->type)->variant.pointer.type};
             a_type_ptr fp {skip_typerefs(operand->type)->variant.pointer.type};
@@ -29050,30 +29113,13 @@ private:
             {
                 const a_type_qualifier_set tq {f_get_type_qualifiers(tp, TRUE)};
                 const a_type_qualifier_set fq {f_get_type_qualifiers(fp, TRUE)};
-                if (tq == fq)
+                // the front end's own conversion that changes nothing (the value's function type is its own, which the destination compares), or adds `const` in
+                // code; record 0078 item 3: `const` of the immediate pointee added or dropped, written or not, in code and in a contract (`K **`, `K *const *`)
+                if ((e->compiler_generated &&
+                     (tq == fq || (!cx_.contract && tq == (fq | static_cast<a_type_qualifier_set>(TQ_CONST))))) ||
+                    (cx_.byte_defn == nullptr && tq != fq && pointees_differ_only_in_const(tp, fp)))
                 {
-                    return expr(operand); // the value's function type is its own, which the destination compares
-                }
-                // `const` added to the immediate pointee only, as for every pointer (record 0076 item 10: a `K **` where a `K *const *` is expected, as an `int *`
-                // for a `const int *`); in a contract neither direction (decision 0040 item 2)
-                if (tq == (fq | static_cast<a_type_qualifier_set>(TQ_CONST)))
-                {
-                    if (cx_.contract)
-                    {
-                        reject(
-                            Diag::unsupported_expression, e->position,
-                            "a conversion in a contract that adds or drops a qualifier of the pointee (`K **` to `K *const *`): the contract would equate a "
-                            "`const` object with a writable one (decision 0040 item 2)");
-                        return nullptr;
-                    }
                     return expr(operand);
-                }
-                if ((fq & ~tq & static_cast<a_type_qualifier_set>(TQ_CONST)) != 0U)
-                {
-                    reject(
-                        Diag::unsupported_expression, e->position,
-                        "a conversion that takes the `const` from the cells a pointer leads to (`K *const *` to `K **`: the cells could be written, decision 0040 item 2, record 0076 item 10)");
-                    return nullptr;
                 }
             }
         }
@@ -32357,12 +32403,13 @@ private:
                            "` (an owned range beyond a parameter: M8, decisions 0060 item 13 and 0065 items 1 and 22)");
                 r.bad = true;
             }
-            else if (pointee_qualified(v->type))
+            else if (pointee_volatile_or_const_row(v->type))
             {
-                reject(Diag::unsupported_annotation, at,
-                       "\"cerastes::owning\" on `" + name +
-                           "` (a pointer to a `const` or `volatile` object: nothing may be written through an "
-                           "owner, decision 0052 item 3)");
+                reject(
+                    Diag::unsupported_annotation, at,
+                    "\"cerastes::owning\" on `" + name +
+                        "` (a pointer to a `volatile` object or to a row of `const` elements: nothing may be written through an "
+                        "owner, decision 0052 item 3, record 0078 item 3)");
                 r.bad = true;
             }
             else
@@ -38226,6 +38273,54 @@ private:
         return (f_get_type_qualifiers(t->variant.pointer.type, TRUE) & (TQ_CONST | TQ_VOLATILE)) != 0U;
     }
 
+    // Record 0078 item 3: what still refuses an owner of the pointee: `volatile`, and `const` on a row, whose elements' `const` is not the pointee's top level
+    // until Part A.
+    static bool pointee_volatile_or_const_row(a_type_ptr pointer_type)
+    {
+        a_type_ptr t {pointer_type != nullptr ? skip_typerefs(pointer_type) : nullptr};
+        if (t == nullptr || t->kind != tk_pointer || t->variant.pointer.type == nullptr)
+        {
+            return false;
+        }
+        const a_type_qualifier_set q {f_get_type_qualifiers(t->variant.pointer.type, TRUE)};
+        return (q & TQ_VOLATILE) != 0U ||
+               ((q & TQ_CONST) != 0U && skip_typerefs(t->variant.pointer.type)->kind == tk_array);
+    }
+
+    // Record 0078 item 3: the two pointee types are one type but for `const` at their top level (also: not even that).  An array (a row) is never one: its
+    // elements' `const` is not the pointee's top level, and a `typedef`'d row would show it in the typeref's own qualifiers.
+    static bool pointees_differ_only_in_const(a_type_ptr a, a_type_ptr b)
+    {
+        if (a == nullptr || b == nullptr || skip_typerefs(a)->kind == tk_array || skip_typerefs(b)->kind == tk_array)
+        {
+            return false;
+        }
+        const a_type_qualifier_set qa {f_get_type_qualifiers(a, TRUE)};
+        const a_type_qualifier_set qb {f_get_type_qualifiers(b, TRUE)};
+        return ((qa ^ qb) & ~static_cast<a_type_qualifier_set>(TQ_CONST)) == 0U &&
+               f_identical_types(a, b, ITF_IGNORE_TOP_LEVEL_QUALIFIERS) != 0;
+    }
+
+    // Record 0078 item 3: a pointer cast (written or generated) whose pointees differ by `const` at the top level only, or not at all: the identity in the
+    // VIR.  Never a cast through `void *` or a character type, of `volatile`, of a row, below the pointee, or a reference cast.
+    static bool is_const_only_pointer_cast(an_expr_node_ptr n)
+    {
+        if (n == nullptr || n->kind != enk_operation || n->variant.operation.kind != eok_cast)
+        {
+            return false;
+        }
+        an_expr_node_ptr o {n->variant.operation.operands};
+        if (o == nullptr || o->next != nullptr || n->type == nullptr || o->type == nullptr)
+        {
+            return false;
+        }
+        a_type_ptr t {skip_typerefs(n->type)};
+        a_type_ptr ot {skip_typerefs(o->type)};
+        return t->kind == tk_pointer && !t->variant.pointer.is_reference && ot->kind == tk_pointer &&
+               !ot->variant.pointer.is_reference &&
+               pointees_differ_only_in_const(t->variant.pointer.type, ot->variant.pointer.type);
+    }
+
     // ---- the counted allocation, `(T *)malloc(n * sizeof(T))` (record 0065 item 1 as amended 2026-12-04, item 16; Part H1) ----
     // The one spelling of an array block: the size is the IL product `multiply(count, sizeof(T))` (the sizeof on the right, folded by the front end to a
     // constant whose original expression is `sizeof(T)` of a type identical to the cast's pointee), `T` one of `short`, `int`, `long`, `long long` and their unsigned forms, the count an
@@ -38732,12 +38827,12 @@ private:
                     "supported (decision 0047 item 11; `void *` objects: M8)");
             return nullptr;
         }
-        if (pointee_qualified(cast->type))
+        if (pointee_volatile_or_const_row(cast->type))
         {
             reject(
                 Diag::unsupported_expression, cast->position,
                 "the result of `" + name +
-                    "` converted to a pointer to a `const` or `volatile` object (decision 0047 item 2: `const` objects: S15)");
+                    "` converted to a pointer to a `volatile` object or to a row of `const` elements (decision 0047 item 2, record 0078 item 3)");
             return nullptr;
         }
         VType to;
@@ -38959,12 +39054,12 @@ private:
                     "` of a `void *` operand: the layout of the block comes from the pointer's static type (decision 0047 item 2)");
             return nullptr;
         }
-        if (pointee_qualified(operand->type))
+        if (pointee_volatile_or_const_row(operand->type))
         {
             reject(
                 Diag::unsupported_expression, e->position,
                 "`" + name +
-                    "` of a pointer to a `const` or `volatile` object (decision 0047 item 2: `const` objects are in S15)");
+                    "` of a pointer to a `volatile` object or to a row of `const` elements (decision 0047 item 2, record 0078 item 3)");
             return nullptr;
         }
         VType from;
@@ -39157,12 +39252,11 @@ private:
                                "M8, decisions 0054 item 2 and 0065 item 1)"}));
             return nullptr;
         }
-        if (pointee_qualified(a->type))
+        if (pointee_volatile_or_const_row(a->type))
         {
-            reject(
-                Diag::unsupported_annotation, e->position,
-                "\"" + name +
-                    "\" of a pointer to a `const` object (a function that only reads it takes `reads`, decision 0040 item 2)");
+            reject(Diag::unsupported_annotation, e->position,
+                   "\"" + name +
+                       "\" of a pointer to a `volatile` object or to a row of `const` elements (record 0078 item 3)");
             return nullptr;
         }
         const Expr* atom {b_.atom(vir::AtomKind::OwnsBlock, p, -1, loc_of(e->position))};
@@ -39249,12 +39343,11 @@ private:
                                            "M8, decisions 0054 item 4 and 0065 item 1)"}));
             return nullptr;
         }
-        if (pointee_qualified(a->type))
+        if (pointee_volatile_or_const_row(a->type))
         {
-            reject(
-                Diag::unsupported_annotation, e->position,
-                "\"" + name +
-                    "\" of a pointer to a `const` object (a function that only reads it takes `reads`, decision 0040 item 2)");
+            reject(Diag::unsupported_annotation, e->position,
+                   "\"" + name +
+                       "\" of a pointer to a `volatile` object or to a row of `const` elements (record 0078 item 3)");
             return nullptr;
         }
         const Expr* atom {b_.atom(vir::AtomKind::OwnsBlock, x, -1, loc_of(e->position))};
@@ -42574,12 +42667,12 @@ private:
             }
             if (vt.t.is_struct())
             {
-                // Decision 0043 item 4: a struct local is a block of its struct type (always a cell).  A `const` one waits for S15; an initializer is expanded
-                // into leaf stores (item 6).
-                if ((f_get_type_qualifiers(v->type, TRUE) & TQ_CONST) != 0U)
+                // Decision 0043 item 4: a struct local is a block of its struct type (always a cell).  A `const` one is frozen (record 0078 item 2) when every leaf
+                // is one the const share covers; an initializer is expanded into leaf stores (item 6).
+                if (const std::string why {is_const_object(v) ? const_struct_reason(*vt.t.struct_type) : ""};
+                    !why.empty())
                 {
-                    reject(Diag::unsupported_declaration, at,
-                           "a `const` struct local (const objects: S15, decision 0043 item 2)");
+                    reject(Diag::unsupported_declaration, at, "a `const` struct local (" + why + ")");
                     cx_.rejected_vars.insert(v);
                     continue;
                 }
@@ -42646,7 +42739,8 @@ private:
                            std::string("`") + (v->source_corresp.name ? v->source_corresp.name : "?") + "`");
                     marked = false;
                 }
-                if (!marked && v->init_kind == initk_none && verify_config().strict_init && !is_const_object(v))
+                if (!marked && v->init_kind == initk_none && verify_config().strict_init &&
+                    !(is_const_object(v) && !vt.t.is_struct()))
                 {
                     const std::string n {v->source_corresp.name ? v->source_corresp.name : "?"};
                     reject(
@@ -42664,7 +42758,8 @@ private:
             // Decision 0019 item 1: a non-const local of an accepted scalar type without an initializer is ordinary; reading it
             // before an assignment is an `uninitialized` verification error (Silicon decides it on each path).  A const one can
             // never be given a value (C++ error #257): still rejected.
-            if (v->init_kind == initk_none && is_const_object(v))
+            // (a `const` structure without one is frozen at its declaration, its flags false: record 0078 item 2)
+            if (v->init_kind == initk_none && is_const_object(v) && !vt.t.is_struct())
             {
                 reject(Diag::unsupported_declaration, at, "a const local variable without an initializer");
                 cx_.rejected_vars.insert(v);
@@ -42680,17 +42775,6 @@ private:
                     "a `void *` parameter of a byte-range definition is named in a type of the local variable `" +
                         std::string(v->source_corresp.name != nullptr ? v->source_corresp.name : "?") +
                         "` (record 0075 item 15: a byte-range definition reads each `void *` parameter at its one conversion and in the `return` only; M8)");
-                cx_.rejected_vars.insert(v);
-                continue;
-            }
-            if (is_fn_type(vt.t) && v->address_taken && is_const_object(v))
-            {
-                // record 0076 item 9: a cell of a `const` object is read-only storage
-                vt.ok = false;
-                vt.diag = Diag::unsupported_type;
-                vt.name +=
-                    " (a `const` function pointer whose address is taken, a `const` object as a cell: S15, record 0076 item 9)";
-                reject_type(vt, at);
                 cx_.rejected_vars.insert(v);
                 continue;
             }
@@ -42716,11 +42800,21 @@ private:
             {
                 cx_.fn->mark_address_taken(var); // a struct local is always a cell (decision 0043 item 4)
             }
+            // record 0078 item 2: every `const` local that is a cell is frozen where its initialization ends (place_freeze, here or at its `stmk_init`)
+            const bool frozen {var->address_taken && (is_const_object(v) || is_const_array_object(v))};
+            if (frozen)
+            {
+                cx_.fn->mark_frozen(var);
+            }
             if (v->init_kind == initk_none || vt.t.is_struct() || vt.t.is_array())
             {
                 // initk_none and no `stmk_init` statement (P28): the declaration alone, with no initializer expression.  A struct local is declared alone in
                 // every case: its initializer is leaf stores (decision 0043 item 6), at the `stmk_init` (dynamic) or at once (a constant).
                 out.push_back(b_.decl(var, nullptr, loc_of(at)));
+                if (frozen)
+                {
+                    cx_.frozen_decls[var] = out.back();
+                }
                 if (vt.t.is_struct() && v->init_kind == initk_static)
                 {
                     struct_initializer(v, var, nullptr, v->initializer.constant, at, out);
@@ -42753,6 +42847,10 @@ private:
             else
             {
                 cx_.pending.insert(v);
+            }
+            if (frozen && cx_.pending.count(v) == 0U)
+            {
+                place_freeze(var, out, at);
             }
         }
     }
@@ -44079,6 +44177,37 @@ private:
         return ok;
     }
 
+    // The lvalue of `n` when `n` is how C++ copies a structure from or into a `const` one (record 0078 item 2): one compiler-generated `eok_lvalue_adjust`
+    // (il_def.h 13909: the same object at another type) of the same class that drops exactly `const` (`S m = c;`) or adds exactly it (`const S m = s;`),
+    // over a variable, a member, a subscript or `*p`; else `n`.
+    static an_expr_node_ptr const_copy_source(an_expr_node_ptr n)
+    {
+        if (n == nullptr || n->kind != enk_operation || n->variant.operation.kind != eok_lvalue_adjust ||
+            !n->compiler_generated || n->type == nullptr)
+        {
+            return n;
+        }
+        an_expr_node_ptr o {n->variant.operation.operands};
+        if (o == nullptr || o->next != nullptr || !o->is_lvalue || o->type == nullptr)
+        {
+            return n;
+        }
+        a_type_ptr cls {skip_typerefs(n->type)};
+        if (!is_struct_kind(cls) || skip_typerefs(o->type) != cls)
+        {
+            return n;
+        }
+        const a_type_qualifier_set to {f_get_type_qualifiers(n->type, TRUE)};
+        const a_type_qualifier_set from {f_get_type_qualifiers(o->type, TRUE)};
+        if (!(to == 0U && from == TQ_CONST) && !(to == TQ_CONST && from == 0U))
+        {
+            return n;
+        }
+        const bool place {o->kind == enk_variable || is_member_node(o) || is_subscript_node(o) ||
+                          (o->kind == enk_operation && o->variant.operation.kind == eok_indirect)};
+        return place ? o : n;
+    }
+
     // `lhs = src` of two structs, and the initializer `T t = src;` (item 7): the bases are evaluated once (a base that is not a variable's address or
     // a local pointer is read into a temporary first), every source leaf is read into a temporary, then every destination leaf is written.
     // `dest` is the destination's address (a chain of member addresses over a base) and `src_node` an lvalue of the same structure type.
@@ -44090,7 +44219,7 @@ private:
             return;
         }
         // The source: an lvalue of the structure's type (decision 0043 item 7); a `?:`, comma, assignment, call or compound literal is a struct value.
-        an_expr_node_ptr sn {src_node};
+        an_expr_node_ptr sn {const_copy_source(src_node)};
         // `u = mk().t;` and `struct T u = mk().t;`: a member of a call or a temporary is a struct value, not an object (decision 0044 items 2 and 5).
         const bool over_value {sn != nullptr && is_dot_node(peel_value(sn)) && member_chain_over_value(sn)};
         const bool lvalue_shape {!over_value && sn != nullptr &&
@@ -44951,6 +45080,20 @@ private:
     }
 
     void init_statement(a_statement_ptr s, Out& out)
+    {
+        a_dynamic_init_ptr d {s->variant.dynamic_init};
+        a_variable_ptr v {d != nullptr ? d->variable : nullptr};
+        const bool pending {v != nullptr && cx_.pending.count(v) != 0U};
+        initialize_local(s, out);
+        // record 0078 item 2: the initialization of a frozen local ends here
+        if (auto it {cx_.vars.find(v)}; pending && it != cx_.vars.end() && it->second->frozen)
+        {
+            place_freeze(it->second, out, v->source_corresp.decl_position);
+        }
+    }
+
+    // The initialization of a local that a `stmk_init` statement makes.
+    void initialize_local(a_statement_ptr s, Out& out)
     {
         a_dynamic_init_ptr d {s->variant.dynamic_init};
         if (d == nullptr || d->variable == nullptr)
@@ -47677,7 +47820,9 @@ private:
         cx_.targets.push_back(make_target(s, true, id, nullptr));
         Out inner;
         bool seen_label {false};
-        a_statement_ptr skipped {nullptr}; // a declaration of the body that a later label would jump over
+        a_statement_ptr skipped {nullptr};     // a declaration of the body that a later label would jump over
+        a_statement_ptr frozen_decl {nullptr}; // a declaration of a frozen local: no later label may stand behind it
+        a_variable_ptr frozen_var {nullptr};   // the local it declares
         for (a_statement_ptr c {body->variant.block.statements}; c != nullptr; c = c->next)
         {
             if (c->kind == stmk_switch_case)
@@ -47715,6 +47860,20 @@ private:
                                "\" (line " + std::to_string(dp.line) + ")");
                     ok = false;
                     skipped = nullptr;
+                    frozen_decl = nullptr;
+                }
+                else if (frozen_decl != nullptr)
+                {
+                    // record 0078 item 2: with or without an initializer, before the first label included
+                    const DiagPos dp {diag_position(frozen_decl->position)};
+                    const std::string n {frozen_var->source_corresp.name != nullptr ? frozen_var->source_corresp.name
+                                                                                    : "?"};
+                    reject(Diag::unsupported_statement, c->position,
+                           "a case label behind the declaration of the `const` object `" + n + "` (line " +
+                               std::to_string(dp.line) +
+                               "): put braces around the declaration and its uses (record 0078 item 2)");
+                    ok = false;
+                    frozen_decl = nullptr;
                 }
                 seen_label = true;
                 if (en->case_value == nullptr)
@@ -47819,6 +47978,23 @@ private:
                 skipped = c;
             }
             child_statement(c, inner);
+            if (frozen_decl == nullptr && c->kind == stmk_decl)
+            {
+                for (an_il_entity_list_entry_ptr en {c->variant.decl.entities}; en != nullptr; en = en->next)
+                {
+                    if (en->entity.kind != iek_variable)
+                    {
+                        continue;
+                    }
+                    a_variable_ptr dv {reinterpret_cast<a_variable_ptr>(en->entity.ptr)};
+                    if (auto it {cx_.vars.find(dv)}; it != cx_.vars.end() && it->second->frozen)
+                    {
+                        frozen_decl = c;
+                        frozen_var = dv;
+                        break;
+                    }
+                }
+            }
         }
         cx_.targets.pop_back();
         // Rule 2, judged only when every case could be read (the first enumerator in declaration order with no case).
@@ -48424,17 +48600,7 @@ private:
             // Decision 0037 item 4: a parameter whose address is taken is a cell (copied into a one-slot block at entry), a pointer parameter
             // included (decision 0040 item 2).
             // (a lemma's class-typed parameter whose every reference is a binding of the header's members is no cell: lemma_class_variable_excused)
-            if (p->address_taken && is_fn_type(f->params[static_cast<size_t>(k)].type) && is_const_object(p))
-            {
-                VType vt;
-                vt.diag = Diag::unsupported_type;
-                vt.name =
-                    f->params[static_cast<size_t>(k)].c_type_name +
-                    " (a `const` function pointer whose address is taken, a `const` object as a cell: S15, record 0076 item 9)";
-                reject_type(vt, p->source_corresp.decl_position);
-                cx_.rejected_vars.insert(p);
-            }
-            else if (p->address_taken && !(f->lemma && lemma_class_variable_excused(p, r)))
+            if (p->address_taken && !(f->lemma && lemma_class_variable_excused(p, r)))
             {
                 f->mark_address_taken(f->param_var(k));
             }
@@ -51259,11 +51425,11 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
             {
                 refuse_owning(own[0U]->position, "a `void *`: a pointer to an untyped object; decision 0055 item 2");
             }
-            else if (pointee_qualified(f->type))
+            else if (pointee_volatile_or_const_row(f->type))
             {
                 refuse_owning(
                     own[0U]->position,
-                    "a pointer to a `const` or `volatile` object: nothing may be written through an owner; decision 0055 item 2");
+                    "a pointer to a `volatile` object or to a row of `const` elements: nothing may be written through an owner; decision 0055 item 2, record 0078 item 3");
             }
             else if (pointer_to_aggregate_array_struct(f->type))
             {

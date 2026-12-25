@@ -36,6 +36,20 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   witness-added-formal     an entry added for a `Ref` formal or result of an `f_` method or of `program_start` that has none (a pointer to a scalar, a pointer to a pointer: the lowering
                            writes no entry for it).  Informational: the lint cannot know the C type, so such an entry is admitted where its group reads no table; it adds a restriction at most
 
+  The classes of record 0078's frozen `const` locals (contracts scope): the freeze dropped, doubled, at another amount (`write / 4`, `write`, `none`) or with one field (or one quantified row) dropped;
+  a half exit at `write` (its rows too), a whole exit at the half, the liveness cell of a half exit at the half; a loop row over a frozen array at the other amount
+  ; a freeze on an edge into a `switch`'s break label dropped, the declaration's freeze put once more before a jump behind it, the exact row of an array leaf's exit dropped
+  ; and the freeze of an array by `fz_arr_<t>`: the method's body dropped (also with the tag of a trusted contract in its place), that tag added, an `ensures` at `write`, a clause on the values
+  (`== old(..)`) dropped; a call over one slot fewer or one more, over another array, of another element type, dropped, doubled, moved in front of the last store, or replaced by the two quantified
+  `exhale`s at `write / 2` that an array's freeze was before
+  ; and the amount of a loop's written `reads` atom that takes at most the share (`aw_v`/`aw_d`): another fraction, the comparison turned round, another receiver or the other field in one of its places,
+  another guard, the form in a method whose freezes are dropped or whose frozen cells are of another field, on an `owns` atom's amount, on a `kv`/`kd` snapshot of a place, and on one line of the pair alone
+  ; and (Audit LL) the freeze of a declaration moved down behind the next store into the local or use of its address, a freeze or an exit made conditional, a term of a row weakened, every exit of a frozen
+  local dropped, the map category of a `fz_arr_` call, and the local assigned behind its freeze
+  ; and (Audit LL2) a freeze that stands too late for an initialization: behind a store through an address that a conditional binds in two branches (one branch of an existing store's pointer turned to the frozen
+  local), behind a store into an element that `zero_arr_*` had filled, behind a second fill of one array, and the fill itself moved behind a store of its array
+  (`freeze-dropped` ... `freeze-fill-late`)
+
   The classes of record 0073 item 17 (the nested blocks of a fold on demand; contracts scope, over the bodies):
   deep-head-conjunct-dropped one conjunct of a nested block's head dropped
   deep-head-link-other       the head over another member's link, or with the value for the flag cell
@@ -279,6 +293,10 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   ro-tag-doubled         the tag stated twice
   ro-store-added         a field store `loc(block_of(ga_K), offset_of(ga_K) + 0).v_F := 0` added after the address local's assignment (a method that holds the block)
   ro-store-expression    a store whose receiver is an expression over a local tied to the block (`t := loc(block_of(ga_K), ...)`, `loc(block_of(t), ...).v_F := 0`) added after the address local's assignment (Audit CL3 S1)
+  ro-cast-row-dropped .. ro-cast-receiver   the store through a local tied to the block that stands behind its own full-permission row (record 0078 item 3; RO5): the row dropped, weakened, over another
+                         local or field, the local assigned in between, the row's category changed, the receiver an expression
+  ro-cast-given, ro-cast-freeze-between, ro-cast-two-statements   the same store: a tagged `inhale` or an `assume` over the local tied to the block, on its own line or behind a statement; the method's freeze of a
+                         `const` local moved between the row and the store; a second store or an assignment of the local appended to the store's own line
   ro-label-renamed       a holder's `label l_end` and its `goto l_end` renamed `l_fin` and the rows of its returns dropped (Audit CL3 B1)
   ro-label-removed       a holder's `label l_end` removed and the rows of its returns dropped (Audit CL3 B1)
   ro-facts-moved         the global facts row of a holder's `requires` moved behind the groups (Audit CL3 S2)
@@ -362,7 +380,9 @@ METHOD_RE = re.compile(r"^method ([^\s(]+)\(")
 CLAUSE_RE = re.compile(r"^(\s*)(requires|ensures) (.*)$")
 KEYWORDS = ("requires", "ensures", "decreases")
 CLAUSE_OR_ROW_RE = re.compile(r"^\s*(requires|ensures|invariant|assert) ")
-CLASSES = ("ensures-false", "row-dropped", "row-doubled", "count-restated", "clause-regrouped", "clause-regrouped-equiv",
+# (the ten `ro-cast-*` stand first: every slice below starts at a later name, and `LEND_CLASSES` ends the tuple)
+CLASSES = ("ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign", "ro-cast-row-field", "ro-cast-reassigned", "ro-cast-category", "ro-cast-receiver", "ro-cast-given", "ro-cast-freeze-between", "ro-cast-two-statements",
+           "ensures-false", "row-dropped", "row-doubled", "count-restated", "clause-regrouped", "clause-regrouped-equiv",
            "witness-entry-renamed", "witness-type-bogus", "witness-ref-bogus", "witness-entry-dropped", "witness-entry-doubled",
            "witness-comment-dropped", "loaded-restated", "witness-added-head", "witness-added-formal",
            "loop-test-dropped",
@@ -412,6 +432,14 @@ CLASSES = ("ensures-false", "row-dropped", "row-doubled", "count-restated", "cla
            "ro-share-whole", "ro-share-smaller", "ro-share-larger", "ro-group-row-dropped", "ro-group-row-doubled", "ro-group-dropped", "ro-count-more", "ro-count-less", "ro-value-changed", "ro-value-moved",
            "ro-rest-bound", "ro-field-swapped", "ro-block-swapped", "ro-return-row-dropped", "ro-return-run-dropped", "ro-return-share", "ro-return-whole", "ro-tag-dropped", "ro-tag-doubled", "ro-store-added",
            "ro-store-expression", "ro-label-renamed", "ro-label-removed", "ro-facts-moved", "ro-group-moved", "ro-clause-value-added",
+           "freeze-dropped", "freeze-doubled", "freeze-quarter", "freeze-whole", "freeze-none", "freeze-field-dropped", "freeze-exit-whole",
+           "freeze-exit-liveness-half", "freeze-exit-half-early", "freeze-loop-row-amount",
+           "freeze-edge-dropped", "freeze-edge-late", "freeze-exact-row-dropped",
+           "freeze-method-body-dropped", "freeze-method-tagged", "freeze-ensures-whole", "freeze-old-dropped",
+           "freeze-count-less", "freeze-count-more", "freeze-array-swapped", "freeze-type-swapped", "freeze-call-dropped", "freeze-call-doubled", "freeze-call-moved", "freeze-call-quantified",
+           "freeze-share-fraction", "freeze-share-turned", "freeze-share-receiver", "freeze-share-field", "freeze-share-guard", "freeze-share-unfrozen", "freeze-share-owns", "freeze-share-place",
+           "freeze-share-cap-dropped", "freeze-moved-down", "freeze-conditional", "freeze-row-weakened", "freeze-exit-dropped", "freeze-call-category", "freeze-reassigned",
+           "freeze-conditional-address", "freeze-filled-store", "freeze-second-fill", "freeze-fill-late",
            "ch-zero-dropped", "ch-zero-widened", "ch-zero-narrowed", "ch-zero-value", "ch-zero-flag-dropped", "ch-zero-doubled", "ch-zero-outside", "ch-zero-in-malloc", "ch-tag-zero-claimed", "ch-tag-type-swapped",
            "ch-free-name-char",
            "av-ante-regrouped", "av-conseq-regrouped", "av-wf-regrouped", "av-tag-type", "av-tag-size", "av-tag-record", "av-tag-tail",
@@ -503,13 +531,15 @@ K_CLASSES = frozenset(CLASSES[CLASSES.index("k-binding-subterm"):CLASSES.index("
 SCALAR_TIE_CLASSES = frozenset(CLASSES[CLASSES.index("scalar-tie-root-swapped"):CLASSES.index("string-bound-dropped")])
 STRING_CLASSES = frozenset(CLASSES[CLASSES.index("string-bound-dropped"):CLASSES.index("lit-facts-dropped")])
 LIT_CLASSES = frozenset(CLASSES[CLASSES.index("lit-facts-dropped"):CLASSES.index("ro-share-whole")])
-RO_CLASSES = frozenset(CLASSES[CLASSES.index("ro-share-whole"):CLASSES.index("ch-zero-dropped")])
+RO_CLASSES = frozenset(CLASSES[CLASSES.index("ro-share-whole"):CLASSES.index("freeze-dropped")])
+FREEZE_CLASSES = frozenset(CLASSES[CLASSES.index("freeze-dropped"):CLASSES.index("ch-zero-dropped")])
 CH_CLASSES = frozenset(CLASSES[CLASSES.index("ch-zero-dropped"):CLASSES.index("av-ante-regrouped")])
 AV_CLASSES = frozenset(CLASSES[CLASSES.index("av-ante-regrouped"):CLASSES.index("tg-alloc-struct")])
 TG_CLASSES = frozenset(CLASSES[CLASSES.index("tg-alloc-struct"):CLASSES.index("arg-decl-dropped")])
 ARG_CLASSES = frozenset(CLASSES[CLASSES.index("arg-decl-dropped"):CLASSES.index("held-term-dropped")])
 HELD_CLASSES = frozenset(CLASSES[CLASSES.index("held-term-dropped"):CLASSES.index("lend-term-dropped")])
 LEND_CLASSES = frozenset(CLASSES[CLASSES.index("lend-term-dropped"):])
+RO_CAST_CLASSES = frozenset(c for c in CLASSES if c.startswith("ro-cast-"))
 KEPT_CLASSES = frozenset(CLASSES[CLASSES.index("kept-step-guard-dropped"):CLASSES.index("deep-head-conjunct-dropped")])
 DEEP_CLASSES = frozenset(CLASSES[CLASSES.index("deep-head-conjunct-dropped"):CLASSES.index("chain-head-conjunct")])
 CHAIN_CLASSES = frozenset(CLASSES[CLASSES.index("chain-head-conjunct"):CLASSES.index("landing-jump-swapped")])
@@ -1496,6 +1526,73 @@ def ro_runs(lines: list[str], owner: dict[int, "Method"]) -> list[list[tuple[int
     return runs
 
 
+# The one store the lint lets through a read-only block's address (record 0078 item 3; RO5): the row in front of it changed, or parted from it.
+RO_CAST_ROW = re.compile(r"^(?P<i>\s*)assert !\(\(perm\((?P<r>[\w$']+)\.v_(?P<t>[\w$']+)\) != write\) \|\| \(perm\((?P=r)\.d_(?P=t)\) != write\)\)$")
+
+
+def ro_cast_mutants(lines: list[str], classes: frozenset[str], map_text: str | None) -> list[Mutant]:
+    """Each store through a local tied to a tagged block, with its row dropped, weakened, over another local or another field, parted from it by an assignment of the local, mapped to another category, with the
+    receiver made an expression, with permission given to that local, with the method's freeze between the row and it, or with a second statement on its line."""
+    tags = {m.group(1) for text in lines if (m := re.match(r"\s*//[ \t]*cerastes:read-only-global[ \t]+GB_([\w$']+)", text))}
+    if not tags:
+        return []
+    block = re.compile(r"(?<![\w$'])(?:GB|ga)_(?:" + "|".join(map(re.escape, sorted(tags))) + r")(?![\w$'])")
+    out: list[Mutant] = []
+    tied: set[str] = set()
+    freezes: list[int] = []  # the freeze lines of the method so far
+    for n, text in enumerate(lines, start=1):
+        if text.startswith("method "):
+            tied = set()
+            freezes = []
+        if re.match(r"\s*exhale acc\([\w$']+\.v_[\w$']+, write / 2\) && acc\(", text):
+            freezes.append(n)
+        am = re.match(r"\s*(?P<l>[\w$']+) := (?P<e>.+)$", text)
+        if am is not None and (block.search(am.group("e")) or any(w in tied for w in re.findall(r"[A-Za-z_][\w$']*", am.group("e")))):
+            tied.add(am.group("l"))
+        rm = RO_CAST_ROW.match(text)
+        if rm is None or rm.group("r") not in tied or not lines[n].lstrip().startswith(f"{rm.group('r')}.v_{rm.group('t')} := "):
+            continue
+        ind, r, t = rm.group("i"), rm.group("r"), rm.group("t")
+        row = lambda recv, field, r=r, ind=ind: f"{ind}assert !((perm({recv}.v_{field}) != write) || (perm({recv}.d_{field}) != write))"
+        if "ro-cast-row-dropped" in classes:
+            out.append(Mutant("ro-cast-row-dropped", n, f"the row at {n} of a store through `{r}` dropped", drops={n}))
+        if "ro-cast-row-weakened" in classes:
+            v, d = f"perm({r}.v_{t})", f"perm({r}.d_{t})"
+            for what, new in (("at the half", f"!(({v} < (write / 2)) || ({d} < (write / 2)))"), ("with a disjunct", f"!(({v} != write) || ({d} != write)) || true"),
+                              ("with a conjunct", f"!((({v} != write) || ({d} != write)) && false)"), ("conditional", f"false ==> !(({v} != write) || ({d} != write))"), ("of the value alone", f"!(({v} != write))")):
+                out.append(Mutant("ro-cast-row-weakened", n, f"the row at {n} {what}", {n: f"{ind}assert {new}"}))
+        if "ro-cast-row-foreign" in classes:
+            out.append(Mutant("ro-cast-row-foreign", n, f"the row at {n} over another local", {n: row("v_other__9", t)}))
+        if "ro-cast-row-field" in classes:
+            out.append(Mutant("ro-cast-row-field", n, f"the row at {n} over another field", {n: row(r, t + "_other")}))
+        if "ro-cast-reassigned" in classes:
+            out.append(Mutant("ro-cast-reassigned", n, f"`{r}` assigned between the row at {n} and its store", inserts=[(n, f"{ind}{r} := {r}", 0)]))
+        if "ro-cast-category" in classes and map_text is not None:
+            out.append(Mutant("ro-cast-category", n, f"the row at {n} mapped to another category", retags={n: ("conversion", "another message")}))
+        if "ro-cast-receiver" in classes:
+            sm = re.match(rf"(?P<i>\s*){re.escape(r)}(?P<rest>\.v_.*)$", lines[n])
+            out.append(Mutant("ro-cast-receiver", n + 1, f"the receiver of the store at {n + 1} made an expression", {n + 1: f"{sm.group('i')}loc(block_of({r}), offset_of({r}) + 0){sm.group('rest')}"}))
+        if "ro-cast-given" in classes:
+            both = f"inhale acc({r}.v_{t}, write / 2) && acc({r}.d_{t}, write / 2) // cerastes:inhale-ok 0032 mutant"
+            out.append(Mutant("ro-cast-given", n, f"a tagged `inhale` over `{r}` before the row at {n}", inserts=[(n - 1, ind + both, 0)]))
+            out.append(Mutant("ro-cast-given", n, f"an `assume` over `{r}` before the row at {n}", inserts=[(n - 1, f"{ind}assume perm({r}.v_{t}) == write // cerastes:inhale-ok 0032 mutant", 0)]))
+            if lines[n - 2].strip() and "//" not in lines[n - 2]:
+                out.append(Mutant("ro-cast-given", n - 1, f"a tagged `inhale` over `{r}` behind the statement at {n - 1}", {n - 1: f"{lines[n - 2]} {both}"}))
+        if "ro-cast-freeze-between" in classes and freezes:
+            # the row moved above the freeze's row and the store below its `exhale`: an accepted freeze between the two
+            f = freezes[-1]
+            if f < n and lines[n + 1].lstrip().startswith(f"{r}.d_{t} := "):
+                out.append(Mutant("ro-cast-freeze-between", n, f"the freeze at {f} stands between the row at {n} and its store", drops={n, n + 1, n + 2},
+                                  inserts=[(f - 2, lines[n - 1], n), (f, lines[n], n + 1), (f, lines[n + 1], n + 2)], carry=True))
+        if "ro-cast-two-statements" in classes:
+            value = lines[n].split(" := ", 1)[1]
+            out.append(Mutant("ro-cast-two-statements", n + 1, f"a second store on the line of the store at {n + 1}", {n + 1: f"{lines[n]} v_other__9.v_{t} := {value}"}))
+            out.append(Mutant("ro-cast-two-statements", n + 1, f"`{r}` assigned on the line of the store at {n + 1}", {n + 1: f"{lines[n]} {r} := {r}"}))
+            if lines[n + 1].lstrip().startswith(f"{r}.d_{t} := "):
+                out.append(Mutant("ro-cast-two-statements", n + 2, f"a second store on the line of the flag's store at {n + 2}", {n + 2: f"{lines[n + 1]} v_other__9.v_{t} := {value}"}))
+    return out
+
+
 def ro_mutants(lines: list[str], meths: list[Method], classes: frozenset[str], scope: str) -> list[Mutant]:
     """The read-only classes: one row of a tagged block changed at a time, in the methods the scope names (`program_start` only under `trusted`)."""
     tags = [(n, m.group("g")) for n, text in enumerate(lines, start=1) if (m := RO_TAG.match(text))]
@@ -1672,6 +1769,467 @@ def ro_mutants(lines: list[str], meths: list[Method], classes: frozenset[str], s
                 if fm is not None:
                     out.append(Mutant("ro-store-added", n, f"{owner[n].name}: a store into {am.group('g')} after its address local's assignment",
                                       inserts=[(n, f"{am.group('ind')}loc(block_of({am.group('a')}), offset_of({am.group('a')}) + 0).{fm.group('f').replace('d_', 'v_')} := 0", 0)]))
+    return out
+
+
+# The frozen `const` locals of record 0078 (the lint's `lint_freezes`): one row of a freeze, of an exit of a local or of a loop over its array changed at a time.
+FZ_LIVE = re.compile(r"acc\(lvloc\(block_of\((?P<v>[\w$']+)\)\)\.lv(?P<a>, write / 2)?\)")
+FZ_LOOP_MESSAGES = ("this loop begins without the permission to ", "an iteration of this loop ends without the permission to ")
+# a parenthesized argument list, nested to four levels (the cells of a frozen local: `x`, `loc(member(x, k), 0)`, `loc(block_of(x), k)` and nestings)
+FZ_PARENS = r"\((?:[^()]|\((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*\))*\)"
+FZ_CELL = rf"(?:loc{FZ_PARENS}|[\w$']+)"
+FZ_BARE_ACC = re.compile(rf"acc\((?P<cell>{FZ_CELL}\.[vd]_[\w$']+)\)")
+FZ_EXACT_ROW = re.compile(r"^\s*assert perm\(loc\(block_of\([\w$']+\), 0\)\.v_[\w$']+\) == \(write / 2\)$")
+FZ_PERM_NE = re.compile(rf"(?P<p>perm\({FZ_CELL}\.[vd]_[\w$']+\) != )write\)")
+
+
+FZ_CALL = re.compile(r"^(?P<i>\s*)fz_arr_(?P<t>[\w$']+)\((?P<r>[\w$']+), (?P<n>[0-9]+)\)$")
+FZ_METHOD = re.compile(r"^method fz_arr_(?P<t>[\w$']+)\(")
+FZ_TAG = "// cerastes:trusted-contract the freeze of an array"
+
+
+def fz_runs(lines: list[str]) -> tuple[list[list[int]], list[list[int]]]:
+    """(the freeze runs, the exit runs): the consecutive `exhale` lines and calls of `fz_arr_<t>`; a run that gives a liveness cell up is an exit, one of amounts or calls alone a freeze."""
+    runs: list[list[int]] = []
+    for n, text in enumerate(lines, start=1):
+        if not (text.lstrip().startswith("exhale ") or FZ_CALL.match(text)):
+            continue
+        if runs and runs[-1][-1] == n - 1:
+            runs[-1].append(n)
+        else:
+            runs.append([n])
+    exits = [r for r in runs if any(FZ_LIVE.search(lines[n - 1]) for n in r)]
+    freezes = [r for r in runs if r not in exits and any("write / 2" in lines[n - 1] or FZ_CALL.match(lines[n - 1]) for n in r)]
+    return freezes, exits
+
+
+def fz_rows_before(lines: list[str], n: int) -> list[int]:
+    """The `assert` lines (and temporaries) right above line `n`."""
+    out: list[int] = []
+    k = n - 1
+    while k >= 1 and lines[k - 1].lstrip().startswith(("assert ", "t__", "fz__")):
+        out.append(k)
+        k -= 1
+    return out
+
+
+def fz_half(text: str) -> str:
+    """A cell's `acc` and `perm(..) != write` at the half (the liveness cell's left as it is)."""
+    text = FZ_BARE_ACC.sub(lambda m: f"acc({m.group('cell')}, write / 2)", text)
+    return FZ_PERM_NE.sub(lambda m: m.group("p") + "(write / 2))", text)
+
+
+def fz_whole(text: str) -> str:
+    return text.replace("(write / 2)", "write").replace(", write / 2)", ")")
+
+
+def fz_edge_mutants(lines: list[str], classes: frozenset[str], freezes: list[list[int]], map_text: str | None) -> list[Mutant]:
+    """A freeze on an edge (record 0078 item 2, "A `switch` body": a freeze run that a later run of the same locals follows, before a `goto l_brk__<n>`) dropped, and the freeze of the declaration put once more before a
+    jump to the break label that stands behind it."""
+    if not classes & {"freeze-edge-dropped", "freeze-edge-late"}:
+        return []
+    out: list[Mutant] = []
+    names = [frozenset(re.findall(r"(?<![\w$'])(v_[\w$']+)", " ".join(lines[n - 1] for n in run))) for run in freezes]
+    jumps = [n for n, text in enumerate(lines, start=1) if re.match(r"\s*goto l_brk__[0-9]+$", text)]
+
+    def methods_end(n: int) -> int:
+        return next((k for k in range(n, len(lines) + 1) if lines[k - 1] == "}"), len(lines))
+    for i, run in enumerate(freezes):
+        later = any(names[j] == names[i] and freezes[j][0] <= methods_end(run[0]) for j in range(i + 1, len(freezes)))
+        if later:
+            if "freeze-edge-dropped" in classes:
+                out.append(Mutant("freeze-edge-dropped", run[0], f"the freeze on an edge at {run[0]} dropped", drops=set(run)))
+            continue
+        # the freeze of the declaration: its rows and `exhale`s once more before a jump behind it
+        block = [k for k in fz_rows_before(lines, run[0]) if lines[k - 1].lstrip().startswith("assert ")][::-1] + run
+        for n in [n for n in jumps if run[-1] < n <= methods_end(run[0])]:
+            if "freeze-edge-late" in classes:
+                out.append(Mutant("freeze-edge-late", n, f"the freeze at {run[0]} once more before the jump at {n}", inserts=[(n - 1, lines[k - 1], k) for k in block]))
+    return out
+
+
+def fz_call_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
+    """The freeze of an array by `fz_arr_<t>`: one line of the method, or one call, changed at a time."""
+    out: list[Mutant] = []
+    types = [m.group("t") for text in lines if (m := FZ_METHOD.match(text))]
+    for start, text in enumerate(lines, start=1):
+        if FZ_METHOD.match(text) is None:
+            continue
+        close = next(k for k in range(start, len(lines) + 1) if lines[k - 1] == "}")
+        opened = close - 1
+        if "freeze-method-body-dropped" in classes:
+            out.append(Mutant("freeze-method-body-dropped", start, f"the body of the method at {start} dropped", drops={opened, close}))
+            out.append(Mutant("freeze-method-body-dropped", start, f"the method at {start} trusted instead of proved", drops={opened, close}, inserts=[(start - 1, FZ_TAG, 0)]))
+        if "freeze-method-tagged" in classes:
+            out.append(Mutant("freeze-method-tagged", start, f"the method at {start} with a trusted-contract tag", inserts=[(start - 1, FZ_TAG, 0)]))
+        for n in range(start + 1, opened):
+            row = lines[n - 1]
+            if "freeze-ensures-whole" in classes and row.startswith("  ensures ") and ", write / 2)" in row:
+                out.append(Mutant("freeze-ensures-whole", n, f"the `ensures` at {n} at `write`", {n: row.replace(", write / 2)", ")")}))
+            if "freeze-old-dropped" in classes and row.startswith("  ensures ") and " == old(" in row:
+                out.append(Mutant("freeze-old-dropped", n, f"the clause on the values at {n} dropped", drops={n}))
+    # the arrays a method can name: its allocations of arrays and the temporaries of its freezes
+    methods: list[tuple[int, int]] = []
+    for start, text in enumerate(lines, start=1):
+        if text.startswith("method "):
+            methods.append((start, next((k for k in range(start, len(lines) + 1) if lines[k - 1] == "}"), start)))
+    for n, text in enumerate(lines, start=1):
+        cm = FZ_CALL.match(text)
+        if cm is None:
+            continue
+        ind, t, r, count = cm.group("i"), cm.group("t"), cm.group("r"), int(cm.group("n"))
+
+        def call(t2: str, r2: str, c2: int) -> str:
+            return f"{ind}fz_arr_{t2}({r2}, {c2})"
+
+        start, end = next(((a, b) for a, b in methods if a < n <= b), (1, len(lines)))
+        if "freeze-count-less" in classes:
+            out.append(Mutant("freeze-count-less", n, f"call at {n} over one slot fewer", {n: call(t, r, count - 1)}))
+        if "freeze-count-more" in classes:
+            out.append(Mutant("freeze-count-more", n, f"call at {n} over one slot more", {n: call(t, r, count + 1)}))
+        if "freeze-array-swapped" in classes:
+            others = {m.group("x") for k in range(start, end + 1) if (m := re.match(r"\s*(?P<x>[\w$']+) := (?:alloc_arr_[\w$']+\(|loc\(member\()", lines[k - 1]))
+                      and not m.group("x").startswith("t__")} - {r}
+            for other in sorted(others):
+                out.append(Mutant("freeze-array-swapped", n, f"call at {n} over `{other}`", {n: call(t, other, count)}))
+        if "freeze-type-swapped" in classes:
+            for other in sorted(set(types) - {t}) or ["uchar" if t != "uchar" else "int"]:
+                out.append(Mutant("freeze-type-swapped", n, f"call at {n} of the freeze of `{other}`", {n: call(other, r, count)}))
+        if "freeze-call-dropped" in classes:
+            out.append(Mutant("freeze-call-dropped", n, f"call at {n} dropped", drops={n}))
+        if "freeze-call-doubled" in classes:
+            out.append(Mutant("freeze-call-doubled", n, f"call at {n} stated twice", inserts=[(n, text, n)]))
+        if "freeze-call-moved" in classes:
+            store = next((k for k in range(n - 1, start, -1) if re.match(r"\s*[^ ]+\.v_[\w$']+ := ", lines[k - 1])), None)
+            if store is not None:
+                out.append(Mutant("freeze-call-moved", n, f"call at {n} moved in front of the store at {store}", drops={n}, inserts=[(store - 1, text, n)], carry=True))
+        exhaled = next((k for k in range(start, end + 1) if lines[k - 1].lstrip().startswith("exhale ")), 0)
+        if "freeze-call-quantified" in classes and exhaled:
+            # the two rows take the map entries of an `exhale` of the method, so that no rule of the map refuses them
+            over = f"{ind}exhale forall k: Int :: {{ loc(block_of({r}), k) }} ((0 <= k) && (k < {count})) ==> acc(loc(block_of({r}), k)."
+            out.append(Mutant("freeze-call-quantified", n, f"call at {n} replaced by the two quantified `exhale`s", drops={n}, inserts=[(n, f"{over}v_{t}, write / 2)", exhaled), (n, f"{over}d_{t}, write / 2)", exhaled)]))
+    return out
+
+
+FZ_SHARE = re.compile(r"^(?P<i>\s*)(?P<lhs>aw_(?P<k>[vd])[0-9]+__[0-9]+) := (?P<c>.+) \? \(write / 2\) : perm\((?P<l>.+\.[vd]_[\w$']+)\)$")
+
+
+def fz_share_mutants(lines: list[str], classes: frozenset[str], freezes: list[list[int]]) -> list[Mutant]:
+    """The amount of a loop's written `reads` atom that takes at most the const share: one place of the line changed at a time, the method's freezes dropped, and the form put on the other amounts."""
+    out: list[Mutant] = []
+
+    def clamp(lhs: str, loc: str) -> str:
+        return f"  {lhs} := ((write / 2) < perm({loc})) ? (write / 2) : perm({loc})"
+
+    for start, text in enumerate(lines, start=1):
+        if not text.startswith("method "):
+            continue
+        end = next((k for k in range(start, len(lines) + 1) if lines[k - 1] == "}"), start)
+        body = range(start, end + 1)
+        shares = [(n, sm) for n in body if (sm := FZ_SHARE.match(lines[n - 1])) is not None]
+        for n, sm in shares:
+            line, loc, cond, ind = lines[n - 1], sm.group("l"), sm.group("c"), sm.group("i")
+            test = f"((write / 2) < perm({loc}))"
+            recv, field = loc.rsplit(".", 1)
+            if "freeze-share-fraction" in classes:
+                out.append(Mutant("freeze-share-fraction", n, f"amount at {n}: a quarter", {n: line.replace("write / 2", "write / 4")}))
+                out.append(Mutant("freeze-share-fraction", n, f"amount at {n}: a quarter taken where the half is compared", {n: line.replace("? (write / 2)", "? (write / 4)")}))
+            if "freeze-share-turned" in classes:
+                out.append(Mutant("freeze-share-turned", n, f"amount at {n}: the comparison turned round", {n: line.replace(test, f"(perm({loc}) < (write / 2))")}))
+            if "freeze-share-receiver" in classes:
+                other = f"v_other__9.{field}"
+                out.append(Mutant("freeze-share-receiver", n, f"amount at {n}: another receiver where nothing is clamped", {n: line[:line.rindex(f"perm({loc})")] + f"perm({other})"}))
+                out.append(Mutant("freeze-share-receiver", n, f"amount at {n}: another receiver compared", {n: line.replace(test, f"((write / 2) < perm({other}))")}))
+            if "freeze-share-field" in classes:
+                swapped = f"{recv}.{'d' if field[0] == 'v' else 'v'}{field[1:]}"
+                out.append(Mutant("freeze-share-field", n, f"amount at {n}: the other field", {n: line.replace(f"perm({loc})", f"perm({swapped})")}))
+            if "freeze-share-guard" in classes:
+                head = f"{ind}{sm.group('lhs')} := "
+                tail = f" ? (write / 2) : perm({loc})"
+                if cond == test:
+                    out.append(Mutant("freeze-share-guard", n, f"amount at {n}: a guard that is not the atom's", {n: f"{head}((!(true)) && {test}){tail}"}))
+                else:
+                    out.append(Mutant("freeze-share-guard", n, f"amount at {n}: the guard not negated", {n: line.replace("((!", "((", 1)}))
+                    out.append(Mutant("freeze-share-guard", n, f"amount at {n}: another guard", {n: f"{head}((!(true)) && {test}){tail}"}))
+        if shares and "freeze-share-unfrozen" in classes:
+            drops = {k for run in freezes for k in run if start < run[0] <= end}
+            out.append(Mutant("freeze-share-unfrozen", shares[0][0], f"the form at {shares[0][0]} in a method whose freezes are dropped", drops=drops))
+            # no frozen cell of the atom's field: its cell is read at a field no frozen local has, rows and all
+            recv = shares[0][1].group("l").rsplit(".", 1)[0]
+            field = re.compile(rf"(?<![\w$']){re.escape(recv)}\.(?P<f>[vd])_(?P<t>[\w$']+)")
+            edits = {k: field.sub(lambda m: f"{recv}.{m.group('f')}_{m.group('t')}_other", lines[k - 1]) for k in body if field.search(lines[k - 1])}
+            out.append(Mutant("freeze-share-unfrozen", shares[0][0], f"the form at {shares[0][0]} over a field of which no cell is frozen", edits))
+        if "freeze-share-cap-dropped" in classes:
+            for n, sm in shares:
+                out.append(Mutant("freeze-share-cap-dropped", n, f"amount at {n}: this line alone without the cap", {n: f"{sm.group('i')}{sm.group('lhs')} := perm({sm.group('l')})"}))
+        frozen = any(start < run[0] <= end for run in freezes)
+        for n in body:
+            t = lines[n - 1]
+            if frozen and "freeze-share-owns" in classes and (om := re.match(r"\s*(?P<lhs>aw_[vd][0-9]+__[0-9]+) := write$", t)):
+                flag = om.group("lhs")[3]
+                rows = (rm.group("l") for k in range(n + 1, end + 1) if (rm := re.match(rf"\s*assert perm\((?P<l>[^()]+(?:\([^()]*\))*\.{flag}_[\w$']+)\) == write$", lines[k - 1])))
+                if (loc := next(rows, None)) is not None:
+                    out.append(Mutant("freeze-share-owns", n, f"the form on the `owns` amount at {n}", {n: clamp(om.group("lhs"), loc)}))
+            if shares and "freeze-share-place" in classes and (km := re.match(r"\s*(?P<lhs>k[vd]_[\w$']+) := perm\((?P<l>.+\.[vd]_[\w$']+)\)$", t)):
+                out.append(Mutant("freeze-share-place", n, f"the form on the snapshot of a place at {n}", {n: clamp(km.group("lhs"), km.group("l"))}))
+    return out
+
+
+def fz_uses(line: str, names: set[str]) -> bool:
+    """Whether `line` stores into one of `names` (a local and the temporaries bound to its slots), keeps the address of one in another place, or hands it to a call."""
+    one = "|".join(map(re.escape, sorted(names)))
+    text = line.strip()
+    if text.startswith(("assert ", "exhale ", "invariant ", "if ", "var ")):
+        return False
+    if re.match(rf"(?:{one})\.[vd]_[\w$']+ := ", text) or re.match(rf"loc\((?:block_of|member)\((?:{one})\b[^=]*\.[vd]_[\w$']+ := ", text):
+        return True
+    am = re.match(r"(?P<lhs>[^=]+?) := (?P<e>.+)$", text)
+    if am is None or (am.group("lhs") in names and am.group("e").startswith("loc(")):
+        return False
+    # an amount's snapshot (`perm(..)`) reads no cell and keeps no address
+    held = re.sub(r"perm\((?:[^()]|\((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*\))*\)", "0", am.group("e"))
+    # nor does a read of a cell's value or flag (`loc(..).v_int`): the freeze moved behind one stands as well
+    while (fm := re.search(r"\.[vd]_[\w$']+", held)) is not None:
+        k, depth = fm.start(), 0
+        while k > 0 and held[k - 1] == ")" or depth:
+            k -= 1
+            depth += {")": 1, "(": -1}.get(held[k], 0)
+        while k > 0 and re.match(r"[\w$']", held[k - 1]):
+            k -= 1
+        held = held[:k] + "0" + held[fm.end():]
+    return re.search(rf"(?<![\w$'.])(?:{one})(?![\w$'.])", held) is not None
+
+
+FZ_FILL = re.compile(r"^(?P<i>\s*)zero_arr_(?P<t>[\w$']+)\((?P<first>[\w$']+), (?P<n>[0-9]+)\)$")
+
+
+def fz_late_mutants(lines: list[str], classes: frozenset[str], x: str, start: int, end: int, run: list[int]) -> list[Mutant]:
+    """A freeze of `x` that stands too late for an initialization (`run`: its statements, in the method of the lines `start` to `end`): behind a store through an address that a conditional binds, behind a
+    store into an element that a fill had written, behind a second fill, and with the fill behind a store of the array."""
+    out: list[Mutant] = []
+    # the freeze's own rows are the `assert`s right above it, past the bindings of its own temporaries: the rows of the initializer's last store stand above that store
+    top = run[0]
+    while lines[top - 2].lstrip().startswith(("assert ", "fz__")):
+        top -= 1
+    block = [k for k in range(top, run[0]) if lines[k - 1].lstrip().startswith("assert ")] + run
+    method = range(start, end + 1)
+    one = re.escape(x)
+
+    def stored(t: str, after: int) -> int | None:
+        """The line of the flag's store through the temporary `t`, below `after`."""
+        return next((j for j in range(after + 1, end) if re.match(rf"\s*{t}\.d_[\w$']+ := ", lines[j - 1])), None)
+
+    if "freeze-conditional-address" in classes:
+        allocs = {m.group("x"): m.group("f") for k in method if (m := re.match(r"\s*(?P<x>v_[\w$']+) := (?P<f>alloc_[\w$']+\(.*\))$", lines[k - 1]))}
+        for k in range(block[-1] + 1, end):
+            bm = re.match(r"\s*(?P<t>t__[0-9]+) := loc\((?:block_of|member)\((?P<y>v_[\w$']+)[,)]", lines[k - 1])
+            if bm is None or bm.group("y") == x or allocs.get(bm.group("y")) != allocs.get(x) or x not in allocs:
+                continue
+            if sum(1 for j in method if re.match(rf"\s*{bm.group('t')} := ", lines[j - 1])) < 2 or (at := stored(bm.group("t"), k)) is None:
+                continue
+            turned = re.sub(rf"(?<![\w$']){re.escape(bm.group('y'))}(?![\w$'])", x, lines[k - 1])
+            out.append(Mutant("freeze-conditional-address", block[0], f"the branch at {k} turned to `{x}` and its freeze moved behind the store at {at}", {k: turned},
+                              drops=set(block), inserts=[(at, lines[j - 1], j) for j in block], carry=True))
+    for f in [k for k in range(start, block[0]) if FZ_FILL.match(lines[k - 1])]:
+        fm = FZ_FILL.match(lines[f - 1])
+        first, ind, count = fm.group("first"), fm.group("i"), int(fm.group("n"))
+        if first == x:
+            element = rf"loc\(block_of\({one}\), offset_of\({one}\) \+ (?P<k>[0-9]+)\)"
+            address = lambda k: f"loc(block_of({x}), offset_of({x}) + {k})"
+        else:
+            member = next((m.group("m") for j in range(start, f) if (m := re.match(rf"\s*{first} := loc\(member\({one}, (?P<m>[0-9]+)\), 0\)$", lines[j - 1]))), None)
+            if member is None:
+                continue
+            element = rf"loc\(member\({one}, {member}\), (?P<k>[0-9]+)\)"
+            address = lambda k, member=member: f"loc(member({x}, {member}), {k})"
+        writes = [(int(m.group("k")), at) for j in range(f + 1, block[0]) if (m := re.match(rf"\s*(?P<t>t__[0-9]+) := {element}$", lines[j - 1])) and (at := stored(m.group("t"), j)) is not None]
+        if "freeze-filled-store" in classes and len(writes) + 1 < count:
+            over = len(writes) + 1
+            new = [f"{ind}t__990 := {address(over)}", f"{ind}t__990.v_{fm.group('t')} := 0", f"{ind}t__990.d_{fm.group('t')} := true"]
+            out.append(Mutant("freeze-filled-store", f, f"a store into the filled element {over} of the array of the fill at {f}, in front of the freeze", inserts=[(block[0] - 1, t, 0) for t in new]))
+        if "freeze-second-fill" in classes:
+            out.append(Mutant("freeze-second-fill", f, f"the fill at {f} once more in front of the freeze", inserts=[(block[0] - 1, lines[f - 1], f)]))
+        if "freeze-fill-late" in classes and writes:
+            out.append(Mutant("freeze-fill-late", f, f"the fill at {f} moved behind the store at {writes[0][1]}", drops={f}, inserts=[(writes[0][1], lines[f - 1], f)], carry=True))
+    return out
+
+
+def fz_audit_mutants(lines: list[str], classes: frozenset[str], freezes: list[list[int]], exits: list[list[int]], map_text: str | None) -> list[Mutant]:
+    """The freeze moved down, a statement or a row made to hold only sometimes, the exits of a local dropped, the call's category, and the local assigned again."""
+    out: list[Mutant] = []
+    bounds = [(n, next((k for k in range(n, len(lines) + 1) if lines[k - 1] == "}"), n)) for n, text in enumerate(lines, start=1) if text.startswith("method ")]
+
+    def method_of(n: int) -> tuple[int, int]:
+        return next(((a, b) for a, b in bounds if a < n <= b), (1, len(lines)))
+
+    def temps_of(n: int) -> dict[str, str]:
+        """The temporaries of the method of line `n`, each with the name it is bound to a slot of (a method has its own numbering)."""
+        a, b = method_of(n)
+        return {m.group("t"): m.group("x") for text in lines[a - 1:b] if (m := re.match(r"\s*(?P<t>(?:t|fz)__[0-9]+) := loc\((?:member|block_of)\((?P<x>[\w$']+)[,)]", text))}
+
+    def local_of(run: list[int]) -> str | None:
+        for name in re.findall(r"(?<![\w$'])(v_[\w$']+|fz__[0-9]+)(?![\w$'])", " ".join(lines[n - 1] for n in run)):
+            return temps_of(run[0]).get(name, name)
+        return None
+
+    def weaken(line: str) -> str | None:
+        """A term of a row that states less: a comparison guarded by `false`, or the liveness cell at `none` as well."""
+        if (m := re.match(r"^(\s*assert !\(.*?)(perm\((?:[^()]|\((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*\))*\) != (?:write|\(write / 2\)))(.*)$", line)) is not None:
+            return f"{m.group(1)}{m.group(2)} && false && {m.group(2)}{m.group(3)}"
+        if (m := re.match(r"^(\s*assert )(perm\(lvloc\(.*\)\.lv\)) == write$", line)) is not None:
+            return f"{m.group(1)}{m.group(2)} == none || {m.group(2)} == write"
+        if (m := re.match(r"^(\s*assert forall .* ==> )(acc\(.*\))$", line)) is not None:
+            return f"{m.group(1)}(false ==> {m.group(2)})"
+        return None
+
+    internal = {int(f[0]) for e in (map_text or "").split("\n") if len(f := e.split("\t")) >= 3 and f[0].isdigit() and f[2] == "internal"}
+
+    def conditional(line: str) -> list[str]:
+        """The `exhale` with every permission of it under a condition that does not hold, and with the first alone under one."""
+        spans = []
+        for m in re.finditer(r"(?<![\w$'.])acc\(", line):
+            depth = 0
+            for k in range(m.end() - 1, len(line)):
+                depth += {"(": 1, ")": -1}.get(line[k], 0)
+                if depth == 0:
+                    spans.append((m.start(), k + 1))
+                    break
+        if not spans or "forall" in line:
+            return []
+        every, last = "", 0
+        for a, b in spans:
+            every, last = every + line[last:a] + f"(false ==> {line[a:b]})", b
+        a, b = spans[0]
+        return [every + line[last:], line[:a] + f"(true ? true : {line[a:b]})" + line[b:]]
+
+    last_of: dict[tuple[int, str], int] = {}
+    for i, run in enumerate(freezes):
+        if (x := local_of(run)) is not None:
+            last_of[(method_of(run[0])[0], x)] = i
+    for (start, x), i in sorted(last_of.items()):
+        run = freezes[i]
+        end = method_of(run[0])[1]
+        names = {x} | {t for t, of in temps_of(run[0]).items() if of == x}
+        block = [k for k in fz_rows_before(lines, run[0]) if lines[k - 1].lstrip().startswith("assert ")][::-1] + run
+        if "freeze-moved-down" in classes:
+            used = next((k for k in range(run[-1] + 1, end) if k not in block and fz_uses(lines[k - 1], names)), None)
+            if used is not None:
+                out.append(Mutant("freeze-moved-down", run[0], f"the freeze of the declaration at {run[0]} moved behind line {used}", drops=set(block), inserts=[(used, lines[k - 1], k) for k in block], carry=True))
+        if "freeze-reassigned" in classes:
+            out.append(Mutant("freeze-reassigned", run[0], f"`{x}` assigned behind its freeze at {run[0]}", inserts=[(run[-1], f"  {x} := null", 0)]))
+        out += fz_late_mutants(lines, classes, x, start, end, run)
+    for run in freezes:
+        for n in run:
+            text = lines[n - 1]
+            cm = FZ_CALL.match(text)
+            if "freeze-conditional" in classes:
+                if cm is not None:
+                    out.append(Mutant("freeze-conditional", n, f"call at {n} in a branch", inserts=[(n - 1, "  if (false) {", 0), (n, "  }", 0)]))
+                else:
+                    out += [Mutant("freeze-conditional", n, f"freeze at {n} made conditional", {n: t}) for t in conditional(text)]
+            if cm is not None and "freeze-call-category" in classes and map_text is not None:
+                out.append(Mutant("freeze-call-category", n, f"the call at {n} mapped to another category", retags={n: ("permission", "another message")}))
+        if "freeze-row-weakened" in classes:
+            for k in fz_rows_before(lines, run[0]):
+                # the freeze's own rows: below the initializer's last store through a temporary
+                if any(re.match(r"\s*(?:t|fz)__[0-9]+\.[vd]_[\w$']+ := ", lines[j - 1]) for j in range(k + 1, run[0])):
+                    break
+                if k in internal and (t := weaken(lines[k - 1])) is not None:
+                    out.append(Mutant("freeze-row-weakened", k, f"row at {k} before a freeze weakened", {k: t}))
+    gone: dict[tuple[int, str], set[int]] = {}
+    for run in exits:
+        if not any("write / 2" in lines[n - 1] for n in run):
+            continue
+        rows = fz_rows_before(lines, run[0])
+        if "freeze-row-weakened" in classes:
+            for k in rows:
+                if ("(write / 2)" in lines[k - 1] or ".lv)" in lines[k - 1] or ", write / 2)" in lines[k - 1]) and (t := weaken(lines[k - 1])) is not None:
+                    out.append(Mutant("freeze-row-weakened", k, f"row at {k} before an exit weakened", {k: t}))
+        if "freeze-conditional" in classes:
+            for n in run:
+                out += [Mutant("freeze-conditional", n, f"exit at {n} made conditional", {n: t}) for t in conditional(lines[n - 1])]
+        if (lv := next((m.group("v") for n in run if (m := FZ_LIVE.search(lines[n - 1]))), None)) is not None:
+            gone.setdefault((method_of(run[0])[0], lv), set()).update(run)
+    if "freeze-row-weakened" in classes:
+        # the row that asks `write` for a store into a frozen local: what makes a write of a `const` object fail
+        for (start, x), i in sorted(last_of.items()):
+            run = freezes[i]
+            for n in range(run[-1] + 1, method_of(run[0])[1]):
+                if re.match(rf"\s*{re.escape(x)}\.[vd]_[\w$']+ := ", lines[n - 1]) is None:
+                    continue
+                k = next((k for k in range(n - 1, run[-1], -1) if lines[k - 1].lstrip().startswith("assert ")), None)
+                if k is not None and f"perm({x}." in lines[k - 1] and (t := weaken(lines[k - 1])) is not None:
+                    out.append(Mutant("freeze-row-weakened", k, f"the row of a store into `{x}` at {k} weakened", {k: t}))
+    if "freeze-exit-dropped" in classes:
+        for (start, x), drops in sorted(gone.items()):
+            if (start, x) not in last_of:
+                continue
+            end = next(b for a, b in bounds if a == start)
+            every = {n for run in exits if start < run[0] <= end and any((m := FZ_LIVE.search(lines[k - 1])) and m.group("v") == x for k in run) for n in run}
+            every |= {k for n in sorted(every) for k in fz_rows_before(lines, n) if lines[k - 1].lstrip().startswith("assert ") and x in lines[k - 1]}
+            out.append(Mutant("freeze-exit-dropped", min(every), f"every exit of `{x}` dropped", drops=every))
+    return out
+
+
+def freeze_mutants(lines: list[str], classes: frozenset[str], map_text: str | None) -> list[Mutant]:
+    out: list[Mutant] = []
+    freezes, exits = fz_runs(lines)
+    # a temporary bound to a member of a local names the member's block: `t__N := loc(member(X, k), 0)`
+    member_of = {m.group("t"): m.group("x") for text in lines if (m := re.match(r"\s*(?P<t>(?:t|fz)__[0-9]+) := loc\(member\((?P<x>[\w$']+), [0-9]+\), 0\)$", text))}
+    halved: set[str] = set()  # the locals that some freeze halves
+    for run in freezes:
+        first = run[0]
+        for name in re.findall(r"(?<![\w$'])(v_[\w$']+|(?:t|fz)__[0-9]+)(?![\w$'])", " ".join(lines[n - 1] for n in run)):
+            halved.add(member_of.get(name, name))
+        if "freeze-dropped" in classes:
+            out.append(Mutant("freeze-dropped", first, f"freeze at {first} dropped", drops=set(run)))
+        if "freeze-doubled" in classes:
+            out.append(Mutant("freeze-doubled", first, f"freeze at {first} stated twice", inserts=[(run[-1], lines[n - 1], n) for n in run]))
+        for cls, amount in (("freeze-quarter", "write / 4"), ("freeze-whole", "write"), ("freeze-none", "none")):
+            if cls in classes and any("write / 2" in lines[n - 1] for n in run):
+                out.append(Mutant(cls, first, f"freeze at {first} at `{amount}`", {n: lines[n - 1].replace("write / 2", amount) for n in run if "write / 2" in lines[n - 1]}))
+        if "freeze-field-dropped" in classes:
+            for n in run:
+                text = lines[n - 1]
+                m = re.match(r"^(\s*exhale )(acc\(.*, write / 2\)) && (acc\(.*, write / 2\))$", text)
+                if m is not None:
+                    for which, keep in (("value", m.group(3)), ("flag", m.group(2))):
+                        out.append(Mutant("freeze-field-dropped", n, f"freeze at {n}: the {which} field dropped", {n: m.group(1) + keep}))
+    out += fz_edge_mutants(lines, classes, freezes, map_text)
+    out += fz_call_mutants(lines, classes)
+    out += fz_share_mutants(lines, classes, freezes)
+    out += fz_audit_mutants(lines, classes, freezes, exits, map_text)
+    if "freeze-exact-row-dropped" in classes:
+        out += [Mutant("freeze-exact-row-dropped", n, f"exact row at {n} dropped", drops={n}) for n, text in enumerate(lines, start=1) if FZ_EXACT_ROW.match(text)]
+    for run in exits:
+        rows = fz_rows_before(lines, run[0])
+        half = any("write / 2" in lines[n - 1] for n in run)
+        if half:
+            if "freeze-exit-whole" in classes:
+                edits = {n: fz_whole(lines[n - 1]) for n in run + rows if "write / 2" in lines[n - 1]}
+                out.append(Mutant("freeze-exit-whole", run[0], f"half exit at {run[0]} at `write`", edits))
+            if "freeze-exit-liveness-half" in classes:
+                n = next(n for n in run if FZ_LIVE.search(lines[n - 1]))
+                out.append(Mutant("freeze-exit-liveness-half", n, f"exit at {n}: the liveness at half", {n: FZ_LIVE.sub(lambda m: f"acc(lvloc(block_of({m.group('v')})).lv, write / 2)", lines[n - 1])}))
+        elif "freeze-exit-half-early" in classes:
+            edits = {n: fz_half(lines[n - 1]) for n in run + rows if fz_half(lines[n - 1]) != lines[n - 1]}
+            if edits:
+                out.append(Mutant("freeze-exit-half-early", run[0], f"whole exit at {run[0]} at the half", edits))
+    if "freeze-loop-row-amount" in classes and halved:
+        loop_rows: set[int] = set()
+        for m in (map_text or "").split("\n"):
+            f = m.split("\t")
+            if len(f) >= 7 and f[6].startswith(FZ_LOOP_MESSAGES):
+                loop_rows.add(int(f[0]))
+        for n, text in enumerate(lines, start=1):
+            t = text.lstrip()
+            if not (t.startswith("invariant forall") or (t.startswith("assert forall") and n in loop_rows)):
+                continue
+            if not any(member_of.get(x, x) in halved for x in re.findall(r"block_of\(([\w$']+)\)", t)) or "acc(" not in t:
+                continue
+            new = fz_whole(text) if "write / 2" in text else fz_half(text)
+            if new != text:
+                out.append(Mutant("freeze-loop-row-amount", n, f"loop row at {n} at the wrong amount", {n: new}))
     return out
 
 
@@ -4513,6 +5071,10 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
         out += lit_mutants(lines, meths, classes, scope)
     if classes & RO_CLASSES:
         out += ro_mutants(lines, meths, classes, scope)
+    if classes & FREEZE_CLASSES and scope == "contracts":
+        out += freeze_mutants(lines, classes, map_text)
+    if classes & RO_CAST_CLASSES and scope == "contracts":
+        out += ro_cast_mutants(lines, classes, map_text)
     if classes & CH_CLASSES:
         out += ch_mutants(lines, meths, classes)
     if classes & AV_CLASSES:

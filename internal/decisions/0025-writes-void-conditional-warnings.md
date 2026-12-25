@@ -269,3 +269,5 @@ for `uninitialized` checks (item 1).
 *2026-10-29, amended by 0039 (M4.5b1c2): item 2 — writes and snapshots of cells are not placed by this item: a cell write follows every fixed point of its operands in both halves of its set, and a cell snapshot its guard's set, so neither crosses a memory call C orders with it (0039 items 2 and 4). Item 6 — R14, `return_local_address`: `return &x;` of an automatic local or a parameter, through parentheses, casts, either arm of `?:` and the right operand of `,` (clang `-Wreturn-stack-address`, GCC `-Wreturn-local-addr`; P61).*
 
 *2026-11-24, amended by 0062 (M4.5e1d): item 5 — the shape rules reach a read `pure` function's body, reported in the function (0062 item 3).*
+
+*2026-12-25, amended by 0078 item 3 (S15, Part C; question 1522): item 4 — the closed list of front-end warnings that a `verified` or `error` test may name gains `bad_return_value_type`, C's warning for a `return` that takes `const` off a pointer's pointee, a conversion that cerastes reads now. An ordinary compiler refuses such a program under `-Werror`, so a `c-only` `verified` test that lists it is not `native-ok` (`NATIVE_REFUSED_WARNING_TAGS`).*

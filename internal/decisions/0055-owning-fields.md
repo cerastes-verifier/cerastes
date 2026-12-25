@@ -490,3 +490,5 @@ keeps raw storage out of the profile. cerastes checks raw storage (0047).
   its `next` field is M4.5f4's (record 0071), trees and mutual ownership M4.5f5's.
 
 *2026-11-26, amended by 0064 (M4.5e1e2, Part D): items 2, 3, 5 and 7 — an `owning` member may stand beside an array member of scalars, and an owner (a parameter, a result, a local, a global, a member) may point at a structure with one (0064 item 15; question 293): owner sites pass over the array leaf, which is never an owner, the closure of an atom holds the array leaf's lines, and the loop carriers take the block's array parts. An element structure or an array member of aggregates beside or under an owner stays rejected (M4.8; question 348).*
+
+*2026-12-25, amended by 0078 item 3 (S15, Part C; question 1504): item 2 — `owning` is accepted on a member that points to a `const`-qualified object type; a pointer to `volatile` stays refused.*

@@ -67,7 +67,7 @@ include::example$memory/address_comparison.c[tag=source]
 ----
 
 Conversions between pointer types other than adding `const` to the object
-pointed to are not supported (<<pointers-to-pointers>>). Comparisons of order
+pointed to, or removing it with a cast (<<const-objects>>), are not supported (<<pointers-to-pointers>>). Comparisons of order
 (`<`, `+<=+`, `>`, `>=`) and the difference of two pointers come with pointer
 arithmetic (<<pointer-arithmetic>>).
 
@@ -123,7 +123,7 @@ loop, a write through a pointer to a pointer may change every pointer of that
 type, as a write through an `int *` may change every `int` (<<loops>>).
 
 A conversion may add `const` to the object a pointer points to (`+int **+` to
-`int *const *`), but not further down. `+int **+` to `+const int **+` would let a
+`int *const *`), and a cast may remove it (<<const-objects>>), but not further down. `+int **+` to `+const int **+` would let a
 `const` object be written through the original pointer, so it is rejected even
 when written as a cast, which compilers accept without a warning; `+int **+` to
 `const int *const *`, which pass:[C++] allows and C does not, is rejected in
@@ -256,14 +256,11 @@ A few more rules:
   behind it (`+cerastes_owns(**pp)+`, `cerastes_live(*pp)`;
   <<pointers-to-pointers>>). A guard may read through a pointer too:
   `+*pp == NULL || cerastes_owns(**pp)+`, after an atom that holds `*pp`.
-* A contract may not compare pointers whose objects differ in `const`
-  (`r == v` for `int *r` and `const int *v`, or `*pp == v`), nor convert a
-  pointer to one whose object differs in `const` (`(const int *)r`), nor own an
-  object it reaches through a pointer to `const` (`cerastes_owns(*v)` for
-  `const int *v`; a function that only reads it takes `cerastes_reads(*v)`).
-  Otherwise a function whose body is elsewhere could hand its caller a pointer
-  through which a `const` object is written, or write one itself, which C leaves
-  undefined. Each is rejected.
+* A contract may compare pointers whose objects differ in `const` (`r == v` for
+  `int *r` and `const int *v`), and may own an object that it reaches through a
+  pointer to `const` (`cerastes_owns(*v)` for `const int *v`). The caller then
+  needs an object that may be written: a `const` object is reported at the call
+  (<<const-objects>>). A function that only reads takes `cerastes_reads(*v)`.
 * A function that takes `cerastes_owns(*p)` in its `requires` and does not give
   it back in its `ensures` keeps the object. If that object is a local variable
   of the caller, the caller cannot end its lifetime: the closing brace of the
@@ -651,7 +648,7 @@ in pass:[C++] every class feature beyond a C structure (member functions,
 constructors, base classes, access control, `static` members, default member
 initializers). Initializers that elide the braces of an inner structure
 (`struct line l = {1, 2, 3, 4};`) and, in C, designators out of declaration
-order are rejected too, and so are `const` structure parameters and globals, a
+order are rejected too, and so are `const` structure globals and results, a
 structure `?:`, comma or assignment used as
 a value (`t = c ? a : b;`), the address of a `const` compound literal, a compound
 literal in a loop's condition or step, and a compound literal used as an object
@@ -1599,8 +1596,7 @@ Rejected in annotations: these forms in a termination measure
 function's body or its own contract; inside an index, a count or an argument
 of `cerastes_forall` (`p[q - p]`, `cerastes_owns_range(p, q - p)`: give the
 value a parameter of its own); an ordering or a difference of two addresses the
-compiler can compute (`&g[1] < &g[2]`, `&a[3] - &a[1]`); an ordering or a
-difference of an `int *` with a `const int *` in a contract; and
+compiler can compute (`&g[1] < &g[2]`, `&a[3] - &a[1]`); and
 `cerastes_live` of an element or of `p + i`.
 
 [#globals]
@@ -1910,8 +1906,8 @@ function_pointer_table_pass_error.c:39: error: precondition: the precondition of
 function_pointer_table_pass_error.c:28: note: this is the requirement of `run_first`
 ----
 
-A local may point to a `const` table too, as long as the program does not take the local's address. Such a pointer cannot be a structure's member, a global or a result yet, and nothing takes the
-`const` away.
+A local may point to a `const` table too, as long as the program does not take the local's address. Such a pointer cannot be a structure's member, a global or a result yet. A cast may take the
+`const` away; a write through the result into the table is reported (<<const-objects>>).
 
 A function may return a callback; its contract says that it is not null, or which functions it can be
 (`CERASTES_ENSURES(r, r == add_one || r == twice)`):
@@ -1942,7 +1938,7 @@ include::example$memory/function_pointer_table.c[tag=result]
   (`cerastes-function_pointer_recursion`); that no other call comes back is trusted (xref:verifying.adoc#callbacks-that-come-back[What a result means]). What a function of another file, or the function a pointer leads to, can call goes by its
   contract: a callback in an object that its `requires` lets it read. An operation of a table may call another one through
   the object (`o->status(d)`) when that one's contract does not hand it the table.
-* Not supported yet: a `const` function-pointer object, except a table (an array of one dimension) and a local or a parameter whose address is not taken,
+* Not supported yet: a `const` function-pointer object with static storage (a global, a `static` local), except a table (an array of one dimension),
   so also a `const` array of structures that hold a callback; a pointer to a `const` element (`+step_fn *const *+`) anywhere but as a parameter or a local; a predicate, a list or a tree over a structure with a table in it; an initializer that names its elements (`[2] = f`); copying the
   bytes of a function pointer or of a structure that holds one (`memcpy`, `memset`: assign the structure instead); an allocated block of several;
   a function type that takes or returns such a structure by
@@ -1982,7 +1978,7 @@ An array may be initialized from a literal: `char s[] = "abc";` and `char s[8] =
 global or a `static` local, of `char`, `signed char` or `unsigned char`) hold the literal's characters,
 its terminator when it fits, and zeros after it. A literal longer than the array is rejected.
 
-Not supported yet, each rejected: a literal as an arm of `?:`, in a cast, as the initializer of a
+Not supported yet, each rejected: a literal as an arm of `?:`, in a cast to another type than `char *` or `const char *`, as the initializer of a
 member, of an array element, of a global or of a `static` pointer, as a default argument, in a
 contract, a loop clause, a `check`, ghost code or a `pure` function; a pointer to `unsigned char` or
 `signed char` set to a literal; a comparison of a literal with anything but a null pointer (a literal
@@ -2018,11 +2014,75 @@ returns, the callee itself reads no literal and no `const` array, and either the
 predicate or the call stands under a test `if (p == q)` of the parameter against a pointer into that
 literal or array.
 
+[[const-objects]]
+== `const` objects
+
+An object that is declared `const` keeps the value its initializer gives it. The compiler refuses a write by the object's own name; C and
+pass:[C++] leave a write through a pointer undefined, and cerastes reports it. The rule is about the object, not about the pointer: a
+`+const int *+` may point to an `int` that others write.
+
+From the end of its initializer on, a function holds its `const` locals for reading only, and so its own copy of a parameter that its definition
+declares `const`. Such an object can be read, copied, and lent to a function that reads it (`cerastes_reads(*p)`,
+`cerastes_reads_range(p, n)`, a string); nothing can write it, and nothing owns it: a loop invariant over a pointer to it says
+`cerastes_reads(*p)`, not `cerastes_owns(*p)`. (And a loop that moves a pointer to other objects and writes through
+it says `cerastes_owns(*p)`: under `cerastes_reads(*p)`, in the scope of a `const` local of the same type whose address is taken, the write is reported as
+xref:error-messages.adoc#_permission[`permission`], since the pointer might point at that local.) That holds for integers, pointers and function pointers, for arrays of
+integers, characters or function pointers, and for structures of these:
+
+[source,c]
+----
+include::example$memory/const_objects.c[tag=source]
+----
+
+What a function knows about such an object is what its initializer says, so a wrong claim about it is reported:
+
+[source,c]
+----
+include::example$memory/const_objects_error.c[tag=source]
+----
+
+[source,console]
+----
+const_objects_error.c:20: error: check: this `check` may not hold
+----
+
+Removing `const`: C lets a cast remove the `const` from what a pointer points to, and a write through the result is defined where the object
+itself is not `const`. cerastes accepts the cast, in code and in contracts, and checks the write. So a function can search in a string it promises not
+to change and return a pointer into it that the caller may write through if the string is the caller's to write, as `strchr` does:
+
+[source,c]
+----
+include::example$memory/const_find.c[tag=source]
+----
+
+The same caller with a `const` array is reported at the write, and so it is with a string literal in place of `word`:
+
+[source,c]
+----
+include::example$memory/const_find_error.c[tag=source]
+----
+
+[source,console]
+----
+const_find_error.c:30: error: permission: writes `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+----
+
+The contract of `find` says only that `p` points somewhere into the string, so the message cannot name the `const` array; where a
+pointer's object is known, it does: "but `word` is a `const` object".
+
+`cerastes_owns`, `cerastes_owns_range`, `cerastes_owns_block`, `cerastes_owns_string` and `cerastes::owning` over a pointer to `const` ask for an
+object that may be written, as they do without the `const`. A block from `malloc` has no declared type, so it is not a `const` object, also where the
+pointer that owns it points to `const`; `free((void *)p)` frees it. The cast may remove or add `const` directly at the object the pointer points to,
+not further down (<<pointers-to-pointers>>), and not `volatile` or `_Atomic`.
+
+A `goto` or a `case` label may not jump past the declaration of a `const` array or structure, or of a `const` variable whose address the
+program takes, not even where the declaration has no initializer; and an initializer may not take the address of the object it initializes.
+
 [[const-arrays]]
 == `const` arrays
 
-An array of `const` integers, characters or function pointers (<<callback-tables>>) with an initializer is read-only. As a local it is an
-ordinary local array, which the compiler does not let the program write. As a global or a `static`
+An array of `const` integers, characters or function pointers (<<callback-tables>>) with an initializer is read-only. As a local it is a
+`const` object like any other (<<const-objects>>). As a global or a `static`
 local it is an object like a string literal: the program reads it, every function that reads it (and
 every function that calls one that does, and `main`) knows its values, and nothing may write it. It
 may be subscripted (in C a constant index must be a plain number: `K[1 + 1]`, `K[N - 1]` and
@@ -2039,10 +2099,9 @@ Not supported yet, each rejected: a `const` array of `bool`, enumerations, `vola
 elements; `K[i]` under `old`, in a quantifier, as the argument of a `pure` function or in a measure; a
 `pure` function, a predicate, a lemma, a contract of a function without a body, or the contract of `main`
 that names the array; `return K` and `K == p`; a call that passes a pointer into the array to a function
-that also reads it itself (`permission`); and the rest of `const`: `const` structures and members,
-`const` arrays of structures, of pointers to objects or of rows, `static const` scalars, the address of a whole
-`const` global (`&K`), `owns` or `owning` of a `const` place, `free` of a pointer to `const` or an
-allocation converted to one, and a conversion that removes `const` from what a pointer points to.
+that also reads it itself (`permission`); and the rest of `const`: `const` structures with static storage (globals and `static` locals),
+`const` members, a function whose result is a `const` structure, `const` arrays of structures, of pointers to objects or of rows, `static const` scalars, the address of a whole
+`const` global (`&K`), and `cerastes_owns` or `cerastes_reads` of a `const` array by its name.
 
 [[program-arguments]]
 == The program's arguments
@@ -3783,7 +3842,7 @@ These are rejected with a diagnostic, never approximated
   rejected as a type; in the type of a cast or of a compound literal it is
   accepted and promises nothing;
 * conversions between pointer types other than adding `const` to the object
-  pointed to; arithmetic and comparisons of order on `void *`, on pointers to
+  pointed to or removing it (<<const-objects>>); arithmetic and comparisons of order on `void *`, on pointers to
   functions and on pointers to the rows of a matrix (<<pointer-arithmetic>>).
 
 In C, the compiler's warnings about pointers of incompatible types

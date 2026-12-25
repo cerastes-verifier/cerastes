@@ -474,3 +474,5 @@ Written block invariants and owners in memory use the same carriers.
 *2026-11-26, amended by 0064 (M4.5e1e2, Part D): items 5 and 6 — an owning global, `static` local or address-taken local may point at a structure with an array member of scalars; its deep atom and its loop carriers hold the block's array parts (0064 item 15, "Owners in loops").*
 
 *2026-12-21, amended by 0076 (M4.7, Part X, before code): item 2, "Bodiless contracts" — the tie, the partner's guard and the distinctness assert are not drawn, and nothing is stated in their place, for a block site rooted at a `static` local (`Global::owner` set). No contract can name a `static` local: such a site comes only from the implicit atoms of 0076 item 8, whose clause every function of the unit that holds the local proves at its return. A written contract, an implicit mark on any other atom and a file-scope global keep every row.*
+
+*2026-12-25, amended by 0078 item 3 (S15, Part C; question 1504): item 5 — `owning` is accepted on a mutable global and on a `static` local that point to `const`; pointing to `volatile` they stay refused.*

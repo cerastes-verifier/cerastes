@@ -449,3 +449,12 @@ Finished sessions: `plan.md`'s Done table has a row each, `.claude/plans/` their
 - **A worktree that holds a session's uncommitted work can be stashed from outside** (VS Code's "stash and checkout"): look at `git stash list` when `git status` is suddenly clean, pause every agent, compare the stash's tree with the last snapshot ref, `git stash apply <sha>`, never `pop`; and cut a snapshot ref after each report, so that little is at stake.
 - **Put the verdict of a frozen snapshot, not of the live tree, into a commit message:** a commit's source was cut from the proved snapshot (`cut3.sh`) while the next commit's source already stood in the live tree. No hour was lost to waiting.
 - **Two sessions that talk early lose nothing:** the clash of two self-test file numbers, one edit in the other's function and the joint check were settled in five messages.
+
+## From S15 session 1 (2026-12-25)
+
+- **Ask of a rule that rests on "X is refused already": refused in which spelling?** The plan leaned on the `switch` reader refusing a jump past a declaration; it refused initialized ones only, and the hole would have verified a wrong program two commits later.
+- **An amount that a row states as a lower bound hides a skipped step;** where the step matters, state it exactly beside the bound.
+- **Time a new row shape on a quiet machine, with two and three objects in one function, before its audit:** the first shape of the array freeze was right and three to six times too slow, and only a test with three arrays showed it.
+- **A Viper method that Silicon proves (with a body, even an empty one) replaces a costly quantified statement without trusting anything;** the printer's default for a new method is a bodiless, trusted one: set the body, and let the lint demand it.
+- **A lint finding "closed" by its own author is a claim:** the re-read found two texts of the same kind and showed that the guard I had named could not see them.
+- **Measure the flips of a part in a worktree of its own while the part before it is being audited:** the owner's one question then waited for nothing.

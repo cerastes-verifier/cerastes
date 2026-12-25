@@ -1,0 +1,5 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 3.48s:
+  [0] Assert might fail. Assertion perm(v_q__1.v_int) >= write might not hold. (cl_fail_owns.vpr@200.10--200.37)
+
+exit 1
