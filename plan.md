@@ -7,9 +7,8 @@ plan (`.claude/plans/`), `internal/handoff.md` and the record items its plan nam
 row's notes (`internal/notes/<session>.md`).
 
 This file holds what is live, at most about 45 KB; `CLAUDE.md` names it without importing it (owner, 2026-12-04), so
-planning sessions and the orchestrator read it and agents do not. The last change is the close of M4.7's
-session 7, S13 and S17 on the branch `joined` (2026-12-24); before it M4.7's planned parts (2026-12-23), after the merges of S16's and M5b's
-`main` into it; before it, S16's and M4.6's closes and the plannings of S12, M5b and S16 (2026-12-22/23); the changes before it are in `git log -- plan.md`, and the long rows and lists that left this
+planning sessions and the orchestrator read it and agents do not. The last change is the close of M4.7
+(2026-12-24/25); before it that of its session 7, S13 and S17 on the branch `joined` (2026-12-24), M4.7's planned parts (2026-12-23), S16's and M4.6's closes and the plannings of S12, M5b and S16 (2026-12-22/23); the changes before it are in `git log -- plan.md`, and the long rows and lists that left this
 file are in `internal/notes/`. Earlier states: `git show ba090a85:plan.md` (before the planning of M4.6), `git show
 2bd31a32:plan.md` (before the re-plan of 2026-12-04), `git show 840576e6:plan.md` (before the re-plan of 2026-12-01),
 `git show 1fcc43b:plan.md` (the finished milestones' plans and appendices). The milestones were renumbered on 2026-10-20
@@ -194,7 +193,7 @@ rows and scope sentences as they stood: `internal/notes/done.md`).
 | # | Session | Needs | Estimate (likely) |
 |---|---|---|---|
 | 1 | **M4.6 Chars and strings** | done sessions only | **done** (2026-12-20; the full check of `1e4a48da` green): 8 sessions of the planned 8 (likely 9; ten accepted, question 627), against the 1 (2) of its row; record 0075 accepted; Commits R and 1 to 10 (`.claude/plans/m4-6-chars-and-strings.md`; each session's result in `internal/status.md`); session 9 (2026-12-20/21): question 663's rule P (`d73ea998`, decision 0037 item 12) and question 668's lend (`3ed5d389`); session 10 (2026-12-21/22): question 667, no configuration macro read in a verified file (`0d353fb0`, decision 0011 item 4; the source scan's reader, question 676); **session 11, the final** (2026-12-22): questions 679 and 683, text that the front end, gcc and clang read or evaluate differently is refused (`3a69b4aa`, `2e0ad030`; decisions 0074 item 18, 0011 item 4); the row is closed |
-| 2 | **M4.7 Function pointers** | done sessions only | **the planned parts done** (2026-12-23): 5 sessions of the planned 9 (likely 11); record 0076 accepted; Commits 1 to 10 (`bd865404` to `e29ce979`); **3 more before row 9** (the owner; `.claude/plans/m4-7-sessions-6-to-8.md`): session 6 done (2026-12-24: the check in parallel, 738 with 821, 823, 827, 803's arguments, 800, 801); session 7 done (2026-12-24: 803's loops, 824 and 828, and 832 to 836, 838 and 839, older holes found beside them; its full check, joined with S13's and S17's: `8680fa92`, green); left: 740's forms, the pages, the row's close (8) |
+| 2 | **M4.7 Function pointers** | done sessions only | **done** (2026-12-24; its full check: red on one Silicon time limit under load, that test passes alone, every other result green): 8 sessions: 5 for the planned parts (of the planned 9, likely 11) and the 3 that the owner added (`.claude/plans/m4-7-sessions-6-to-8.md`); record 0076; beside the parts, the older holes found on the way closed (738 and its kind, 824, 828, 832 to 836, 838, 839, 841); left: `internal/notes/m8.md` and `m4.8.md`, "From M4.7 session 6" to "8" |
 | 3 | **S10 Security evaluation** | row 9: **the last row of M4** (deferred, the owner, 2026-12-24) | 1, and one for its fixes |
 | 4 | **S11 The loop place of a pointer into a heap structure's member** | done sessions only | **done** (2026-12-22): 1 session; record 0065 item 19 (`.claude/plans/s11-loop-places.md`) |
 | 5 | **S12 A `return` inside a loop** | done sessions only | **done** (2026-12-23; its full check, joined with M4.7's: the full check green but for one Silicon time limit under load, which passes alone): 1 session of the planned 1 |
@@ -206,7 +205,7 @@ rows and scope sentences as they stood: `internal/notes/done.md`).
 
 **Row 11, M5b's pin move** (the owner, 2026-12-22, question 1001; a table row once `m4.7` and `s16`, which edit the
 rows beside it, are merged): the EDG pin to the merged fork, with the cerastes side of M5b's fork rules. Needs row 2
-merged and M5b's fork sessions (done); rows 3 and 9 need it; 1 (2), planned when M4.7 is in `main` (after its session 8).
+merged and M5b's fork sessions (done); rows 3 and 9 need it; 1 (2); **the next to plan** (M4.7 is done).
 
 **Row 12, S17 Contracts that also run** (the owner, 2026-12-24): **done** (2026-12-24; its full check, joined with M4.7's and S13's: `8680fa92`, green): 1 session of the planned 1; record 0008, "Amended by S17".
 

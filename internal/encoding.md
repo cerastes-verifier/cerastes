@@ -3029,13 +3029,13 @@ method f_apply__1(p_f__0: Int, p_x__1: Int) ... { assert v_f__0 != 0; t__0 := fn
   scope has the class or enumeration itself as its immediate type (`named_by_its_typedef`: the typedef-name for linkage purposes of C++ [dcl.typedef]): the front
   end also names it by an alias declaration or by a `typedef` of a `__typeof__`, which g++ and clang (alias: g++) do not. Its members and bases do not count. Any other type node is not external (g++ and clang keep
   in each file a variable of an unnamed struct, class or union type, or of a type of an unnamed namespace; the front end calls it external. An unnamed enumeration g++
-  shares and clang does not, and a local or a closure type is kept by one or both: all refused. `nm`, `build/m4.7/s8/edg-backend-d/nm/`).
+  shares and clang does not, and a local or a closure type is kept by one or both: all refused. `nm`, `internal/pending/m4.7/s8/nm-841/`).
 - **Counted only where the name is outside the primary file and a declaration (the body, the default argument) is in it** (`declared_in_primary`, either position): a
   registered named constant (`named_`, met as the variable in a folded constant's expression; its address is refused elsewhere), an enumerator or another constant with
   a name (the `a_constant`'s `source_corresp`), an element read `K[i]`, `*K`, `*(K + i)` of a read-only global array of integers (by node: the variable under an rvalue
   `eok_subscript` or `eok_indirect`; `sizeof (K)` and every other use of the name is counted as a variable's), a specification function (its body), a default argument
   that a call of a specification function takes (`generated_default_arg`: the copy keeps the declaration's position).
-- **Not compared** (a wrong pair of files can still verify; probes `build/m4.7/s8/{edg-backend-c,audit-841,audit-841r}/`; question 842): a header that means
+- **Not compared** (a wrong pair of files can still verify; probes `internal/pending/m4.7/s8/{edg-backend-c,audit-841,audit-841r}/`; question 842): a header that means
   something else in each file because of what stands above the `#include`, the language or the options the file is compiled with, or how the header is reached.
   Among the shapes: a type that each file declares above the `#include` (`sizeof (struct t)`, a `typedef`, a `typedef` of `__typeof__`, a contract type's contract);
   a macro that each file defines above the `#include` and the header reads (`r == N` with `#define N`, a header's `enum { N = V }`, a header's macro that pastes the

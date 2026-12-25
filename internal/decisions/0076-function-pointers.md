@@ -1,6 +1,6 @@
 # 0076 — Function pointers (M4.7)
 
-- **Status:** **accepted** (2026-12-23, M4.7 session 5: every part is built, "As built" at the end; the row's full check: `internal/status.md`). Filed 2026-12-21 (M4.7 session 1, after P94 and S62 (a) and (c) and after the orchestrator's advisor
+- **Status:** **accepted** (2026-12-23, M4.7 session 5; amended by sessions 6 to 8, 2026-12-24, items 19 to 24 and item 8: "As built", twice, at the end; the full checks: `internal/status.md`). Filed 2026-12-21 (M4.7 session 1, after P94 and S62 (a) and (c) and after the orchestrator's advisor
   checkpoint, before code: invariant 6), written from the plan's §2 (`.claude/plans/m4-7-function-pointers.md`,
   approved by the owner on 2026-12-21); to be revised only by the decision tables of P94 and S62 (below, "Facts and the
   branches taken") and by the audits (A, X, B, C, R, N, P, N2, D; F for the fork series). From its filing on, this
@@ -428,7 +428,7 @@ Each form is refused at its C line and pinned; its home is M8 unless said.
   predicate, a lemma, a spec function, a library routine, a variadic or `noreturn` function, a function whose contract
   holds `cerastes_string` (a plain type has no string to give it), or of a function no direct call could name; a
   function-pointer parameter, result, local or call in a `pure` function (item 10's element comparison apart), a
-  predicate, a getter, a lemma or ghost code (each reader refuses it itself, with the tag it has today for a type it
+  predicate or a getter (but item 24's clauses and getters), a lemma or ghost code (each reader refuses it itself, with the tag it has today for a type it
   cannot hold); one in a sequence or a measure; `owning`, the initialization markers and `not_invalidating` on one; a
   counted heap block of function pointers; the library's own callback routines (`qsort`, `bsearch`, `atexit`,
   `signal`: no contract, `void *`); C++'s own forms (references to functions, member pointers, lambdas, overload sets:
@@ -518,7 +518,22 @@ not guarantees):
 - **Audits:** every part had a full round and each fix a scoped re-read (`internal/pending/m4.7/s1` to `s5`). No wrong program is known to verify through a form of this record on this branch; what is trusted and what is unsound in principle is item 8, the "Consequences" and `internal/handoff.md` §5.
 - **Against the plan:** built beyond it: strings in a type's contract, the grants rule, list nodes with a callback, `K *const *`, matrices and compound literals of callbacks, quantifiers over a table in a `check`, `owns(*n)` alone in one clause list, `x = create()`. Not built though asked at some point: "Not built", with questions 800 and 801 for the owner.
 - **The sizes:** five sessions of the nine (likely eleven) planned.
-- **Still to be built in this row** (the owner, 2026-12-23; sessions 6 to 8, `.claude/plans/m4-7-sessions-6-to-8.md`; items 19 on, below; **built in session 6, 2026-12-24:** items 19 (`fa3dcfe7`, `21de9762`, `86a8ba2b`), 20 (`2cd4eb1b`), 21 (`24d3c678`) and 22 (`788cb965`); **session 7, the same day:** item 23 (`5b447159`, B1; `1e33b45f`, B2), the rest of item 19 (`5e4801d9`: questions 824, 828, 831) and what was found beside it, older than the row or this session (item 8: `06f2e7a9` and `6c6fa907`, questions 832 and 833; `e9ac057c`, 834 and 835; `c7b33450`, 836)): questions 738 (item 8 is unsound there), 803 (items 13 and 17), 801 (item 13; records 0070 item 4 and 0074 item 10), 800 and 740's third form (item 9). They amend this record before their code.
+
+## As built (sessions 6 to 8, 2026-12-24)
+
+The owner added three sessions on 2026-12-23 and 2026-12-24 (`.claude/plans/m4-7-sessions-6-to-8.md`); each item below amended this record before its code.
+
+| Item | Commits | What it holds |
+|---|---|---|
+| 19 | `fa3dcfe7`, `21de9762`, `86a8ba2b` (session 6), `5e4801d9` (session 7) | a handed-out `static` local beside any output that could be it (questions 738, 821, 823, 827, 824, 828, 831; unsound before) |
+| 20, 21, 22 | `2cd4eb1b`, `24d3c678`, `788cb965` (session 6) | arguments beside an instance; a table in a function type; two instances in one clause list |
+| 23 | `5b447159`, `1e33b45f` (session 7) | a loop over a list held by `&x` or at `*n` |
+| 24 | `21a0568b`, `f161e98c`, `a1de329b`, `88dc72af` (session 8) | what a predicate says about a callback |
+| 8, what other files and the compilers can do | `06f2e7a9`, `6c6fa907`, `e9ac057c`, `c7b33450`, `5cfea18c`, `957de575` (session 7), `e7c38b43` (session 8) | `#pragma weak` and `redefine_extname`, `#pragma pack`, unread bodies and C `inline`, reserved names and asm labels, the library's own functions, a header's `static` in a shared contract (questions 832 to 836, 838, 839, 841; each older than this row's code or independent of it, unsound before) |
+
+- **Audits:** every item had its round and each fix its re-read (`internal/pending/m4.7/s6` to `s8`). Parts B1 and B2 were read twice, by Opus in session 7 and by Fable in session 8 (question 829): nothing blocking in either. No wrong program is known to verify through a form of this record that keeps to one file; what is trusted of another file, and what is unsound in principle, is item 8, the "Consequences" and `internal/handoff.md` §5.
+- **What the row leaves:** "Not built", and `internal/notes/m8.md` and `m4.8.md`, "From M4.7 session 6" to "session 8". First among them: what reaches the linker is compared with nothing (M8), contracts of two files are compared with nothing (M6's manifest, M8), and many calls on one list by reference in one function take minutes (the cause and the smallest change: `m4.8.md`).
+- **The sizes:** eight sessions, five for the plan's nine (likely eleven) and the three that the owner added.
 
 ## Amended by sessions 6 to 8
 

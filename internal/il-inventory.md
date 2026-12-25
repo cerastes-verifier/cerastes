@@ -10007,7 +10007,7 @@ struct s { cb_fn *cb; int (*plain)(int); };
 - **The getter.** The body is `eok_comma(call of cerastes_unfolding_(call of P(p)), E)`; `E` is `eok_points_to_field` itself, `eok_question` with a `ck_integer` arm of the pointer type and a field arm (`p == NULL ? NULL : p->m`), or a comparison as above (`eok_eq(field, &inc)`), where `p` is the parameter (`enk_variable`; `enk_param_ref` in the copy the encoder reads). A C `bool` getter whose `E` is a comparison wraps the whole comma in `eok_bool_cast` (refused as any converted `bool` getter is); a C++ `int` getter wraps a comparison in a generated `eok_cast`.
 - **`cerastes_old_value(g(p))`** is `eok_indirect` over an `eok_cast` over the call of `cerastes_old_value_`, whose argument is the application under one generated cast.
 
-### M4.7 session 8 (question 841): positions and declarations of the names in a contract (both modes; probes `build/m4.7/s8/edg-backend-c/il*/`)
+### M4.7 session 8 (question 841): positions and declarations of the names in a contract (both modes; probe programs `internal/pending/m4.7/s8/edg-backend-c/`)
 
 - **A token of a contract's argument** (`CERASTES_ENSURES(...)` or the attribute spelling): the expression node's `position.seq` is the macro invocation's, `position.orig_seq` the token's own text; a header macro that
   writes the clause or the name gives the header's `orig_seq` with the `.c` file's `seq`; a `.c` macro that names in a header's clause gives the reverse; a `-D` macro's body token
@@ -10022,7 +10022,7 @@ struct s { cb_fn *cb; int (*plain)(int); };
   first included (`IlEntities::variable_secondary_decls`). A function's contract attributes are those of the first declaration that has them; a later identical copy is not in the IL (a differing one is
   error #3607), a declaration without them before is replaced. A repeated `typedef` of a function type keeps the first one's `requires`/`ensures` on the `tk_routine` entry.
 
-- **Linkage of types (C++; `il_def.h` `a_name_linkage_kind`, `il_display`, probes `build/m4.7/s8/edg-backend-d/nm/`).** A variable or function whose type has no linkage is still `nlk_cplusplus_external`. An
+- **Linkage of types (C++; `il_def.h` `a_name_linkage_kind`, `il_display`, probes `internal/pending/m4.7/s8/nm-841/`).** A variable or function whose type has no linkage is still `nlk_cplusplus_external`. An
   unnamed class or enumeration, a closure and a local class have `nlk_none` (a local one `is_local_to_function`); a class of an unnamed namespace has `nlk_internal`, but an enumeration there
   (`tk_integer` with `enum_type`) and a class nested in an unnamed class are `nlk_cplusplus_external`: the parent scopes decide (`a_namespace.has_internal_linkage`, `sck_class_struct_union`).
   g++ 16 and clang 21 keep a namespace variable of such a type local (`nm` `b`; g++ shares one of an unnamed enumeration, clang not; a member or base of such a type does not make a named class
@@ -10030,5 +10030,5 @@ struct s { cb_fn *cb; int (*plain)(int); };
 - **Names the front end gives an unnamed class or enumeration** (`decls.c`, `decl_typedef`; `originally_unnamed` stays set): the first `typedef`, alias declaration or (GNU C++) `typedef` of a `typeof` that
   reaches it, also from another scope, sets `source_corresp.name` and external `name_linkage`. g++ 16 keeps such an object per file for an alias and for `typeof`, clang 21 for `typeof` (`nm`). An ordinary
   `typedef struct { } T;` is a `trk_none` typeref in the class's scope whose `typeref.type` is the class; an alias is `trk_is_alias`; a `typedef` of `typeof` has a `trk_is_typeof_*` entry between; a
-  redeclared typedef adds no entry. Only the first shape counts (`build/m4.7/s8/edg-backend-d/r1/`, `r2/`).
+  redeclared typedef adds no entry. Only the first shape counts (`internal/pending/m4.7/s8/nm-841/`, `audit-841r/`).
 - **A default argument used by a call** is a copy of the parameter's `default_arg_expr` as an operand, with `generated_default_arg` set and the declaration's position (`orig_seq` too).

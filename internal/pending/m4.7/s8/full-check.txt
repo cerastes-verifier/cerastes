@@ -1,0 +1,107 @@
+# M4.7 session 8's full check of e7c38b43 on clang4 (container m4.7-s8-check, 48 jobs, 160 GB, the long tier in). Extract: every line that is not PASS/ok; the logs themselves are deleted.
+## 1. scripts/check.sh, 2026-12-25 03:34Z to 04:50Z: exit 1 at the stage tests, so it never printed 'all green'
+==== edg tree  [03:34:35]
+EDG tree: fork third_party/edg @ c8a18a5c (gitlink, clean)
+==== vlibc tree  [03:34:36]
+vlibc tree: third_party/vlibc @ 3e4d20f8 (gitlink, clean)
+==== build  [03:34:36]
+==> ninja -C build/edg
+==> silicon.jar is current (third_party/silicon/target/scala-2.13/silicon.jar)
+==> viper-tokens.jar is current (build/tools/viper-tokens.jar)
+warning: node v22.22.1 found; doc/.node-version asks for 26 (CI uses it)
+==> doc dependencies are current (doc/node_modules)
+==> cmake -S . -B build/cmake
+==> ninja -C build/cmake
+==> toolchain ready; source build/env.sh to use it
+    java     openjdk version "17.0.20.1" 2026-08-18
+    z3       Z3 version 4.16.0 - 64 bit
+    clang-format clang-format version 23.1.3
+    edg      upstream /work/cerastes/third_party/edg
+    vlibc    pinned /work/cerastes/third_party/vlibc
+    cpfe     build/edg/bin/cpfe
+    cerastes-fe build/cerastes-fe
+    cerastes build/cerastes
+    clang    /usr/bin/clang++-21
+    gcc      /usr/bin/g++-16
+    build    clang (/usr/bin/clang++-21)
+    silicon  third_party/silicon/target/scala-2.13/silicon.jar
+    node     v22.22.1, npm 9.2.0
+    antora   3.2.3
+==== lint  [03:34:40]
+format.sh: 164 files conform
+check_paths.py: 149707 paths checked (115636 in submodules), none that Windows or a case-insensitive file system refuses
+13694 of 13694 headers ok, 0 orphan golden files, 1 skipped
+check_doc_examples: OK: 31 pages, 636 source blocks, 637 example includes, 567 examples, 0 problems
+mutate: 415 tests, 13250 mutants generated, 838 reviewed equivalents, 1495 in the safe-direction bucket if they survive (8 more files named by the list were generated too)
+check_parts.py: 13694 test files, 41 long: a partition for N in [1, 2, 3, 4, 5, 6, 7, 8, 9]
+==== edg configuration  [03:35:30]
+edg configuration: ok
+edg options: 387 options match /work/cerastes/third_party/edg/src/cmd_line.c (compiled into the front end)
+check_vlibc_headers.sh: 11 compilations as non-system files, no diagnostics: vlibc's headers (C23 and C++20); vlibc source files compiled: src/alloc_core.c src/alloc_glue_posix.c src/string.c
+==== harness self-test  [03:35:38]
+test_run_tests: 1487 of 1487 tests run, 0 failures, 0 errors, 1 skipped, 0 expected failures, 0 unexpected successes, 177 units, 1311 s
+test_walker_oracle: 84 of 84 tests run, 0 failures, 0 errors, 0 skipped, 1 expected failures, 0 unexpected successes, 14 units, 42 s
+test_lint_viper: 2997 of 2997 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 249 units, 2417 s
+test_viper_tokens: 121 of 121 tests run, 0 failures, 0 errors, 1 skipped, 0 expected failures, 0 unexpected successes, 10 units, 98 s
+test_lint_mutate: 156 of 156 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 42 units, 1701 s
+test_lintcmp: 13 of 13 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 1 units, 0 s
+test_viper_mutate: 76 of 76 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 11 units, 25 s
+test_mutate: 392 of 392 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 26 units, 28 s
+test_vlibc_contracts: 190 of 190 tests run, 0 failures, 0 errors, 5 skipped, 0 expected failures, 0 unexpected successes, 13 units, 2 s
+test_object_identity: 45 of 45 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 12 units, 7 s
+test_check_paths: 33 of 33 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 11 units, 5 s
+test_check_parts: 51 of 51 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 7 units, 155 s
+test_run_contracts: 71 of 71 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 14 units, 19 s
+test_run_selftests: 46 of 46 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 8 units, 20 s
+run_selftests: OK: 14 suites, 5762 tests in 595 units, 465 s at 48 jobs
+==== tests  [03:43:22]
+build/vpr: run 20261225T034347Z-1d1fadb6, 16272 files expected
+FAIL  tests/run_contracts/atoms.cpp [c++20]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 300 seconds (--timeout)
+39242 passed, 1 failed, 12 skipped, native-ok runs: clang 7539, GCC 7539
+END [04:50:11]
+
+## 2. the later stages, from box-rest.sh on the same build and the same build/vpr, 04:51Z to 06:52Z (24 jobs; 24 CPUs from 05:00Z): exit 0
+==== viper lint
+lint_viper: 16272 files clean (run 20261225T034347Z-1d1fadb6)
+==== vir self-test
+cerastes-vir-selftest: 5348 lowering cases written to build/vir-selftest, 1662 rejection cases checked, 0 problems
+5348 passed, 0 failed, 0 skipped
+lint_viper: 5348 files clean
+==== token table
+.
+----------------------------------------------------------------------
+Ran 1 test in 78.353s
+OK
+==== walker oracle
+walker_oracle: 136 goldens, 1924 facts checked, 0 failed; unverifiable by il_display: attribute-entry-not-dumped=6, constant-entry-not-dumped (kind of tconst)=8, constant-entry-not-dumped (kind, value, operand)=1, dependent-type-kind (<tptk_*>)=246, listing-warning-line=2, statement-attribute-name-and-arg-lines=66, statement-att
+==== run-time contracts
+run_contracts: compiler /usr/bin/g++-16
+102 passed, 0 failed
+==== docs
+==> antora doc/local-playbook.yml
+check_doc_examples --html: OK: 32 html files, 636 code blocks in a cerastes language, 0 problems
+EDG tree: fork third_party/edg @ c8a18a5c (gitlink, clean)
+vlibc tree: third_party/vlibc @ 3e4d20f8 (gitlink, clean)
+check.sh, the stages after the tests (and lint, configuration): all green; tests and harness self-test: build/m47s8-check.log
+check.sh: long tier: ran (CERASTES_LONG=1)
+
+## 3. the failed test alone (-j 1), same build, last: exit 0
+build/vpr: run 20261225T065206Z-52fa08f9, 1 files expected
+PASS  canary native-ok [clang, c++]
+PASS  canary native-ok [GCC, c++]
+PASS  tests/run_contracts/atoms.cpp [c++20]
+PASS  tests/run_contracts/atoms.cpp [c++20] native-ok: clang
+PASS  tests/run_contracts/atoms.cpp [c++20] native-ok: GCC
+
+5 passed, 0 failed, 0 skipped, native-ok runs: clang 1, GCC 1
+
+2026-12-25T04:51:31Z the check ended with exit 1
+FAIL  tests/run_contracts/atoms.cpp [c++20]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 300 seconds (--timeout)
+2026-12-25T04:51:31Z the later stages start
+2026-12-25T06:52:05Z the later stages ended with exit 0
+2026-12-25T06:55:11Z alone, tests/run_contracts/atoms.cpp : exit 0: 5 passed, 0 failed, 0 skipped, native-ok runs: clang 1, GCC 1
+DONE
+
+## 4. on the workstation, alone, through memrun: verified, exit 0, 101 s and 84 s; the Viper has the same SHA-256 (afefa43e...) as the server's
