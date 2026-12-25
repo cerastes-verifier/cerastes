@@ -233,6 +233,8 @@ private:
         vir::Function* fn {nullptr};
         std::map<a_variable_ptr, vir::Var*> vars;
         std::set<a_variable_ptr> pending; // declared, initializer not yet seen
+        // record 0078 item 2: the declaration of each frozen local that is declared alone (a structure or an array), which an initializer that writes nothing ends at
+        std::map<const vir::Var*, const Stmt*> frozen_decls;
         // The IL nodes with a side effect (assignment, ++/--, call) encoded in this function (decision 0020 item 10).
         std::set<an_expr_node_ptr> encoded_effects;
         // The IL position of each AssignE built (for the report of vir::sequence_problems, decision 0020 item 4).
@@ -701,8 +703,9 @@ private:
     // vtype's, a pointer included.
     // `is_param`: the type of a parameter, where a pointer to a row (`int a[][3]`, `int a[2][3]`, `int (*a)[3]`, and their typedef'd spellings: one adjusted type,
     // P83 (d), P84 (b)) is read (decision 0064 item 13); a result, a local, a member and a cast keep vtype's rejection of every pointer to an array (M8).
+    // `const_struct_ok` (record 0078 item 2): the parameter of an ordinary function, whose copy is a frozen cell; a `const` structure everywhere else stays refused.
     VType signature_vtype(a_type_ptr type, bool allow_restrict = false, a_type_qualifier_set extra_quals = 0U,
-                          bool is_param = false)
+                          bool is_param = false, bool const_struct_ok = false)
     {
         a_type_ptr t {type != nullptr ? skip_typerefs(type) : nullptr};
         if (is_param && t != nullptr && t->kind == tk_pointer && !t->variant.pointer.is_reference &&
@@ -720,11 +723,19 @@ private:
             // a rejected struct is reported again where a signature uses it (as before decision 0044)
             return vtype(type, true, allow_restrict, extra_quals);
         }
-        if (r.ok && ((f_get_type_qualifiers(type, TRUE) | extra_quals) & TQ_CONST) != 0U)
+        const bool const_struct {r.ok && ((f_get_type_qualifiers(type, TRUE) | extra_quals) & TQ_CONST) != 0U};
+        const std::string const_why {const_struct && const_struct_ok ? const_struct_reason(*r.t.struct_type) : ""};
+        if (const_struct && !const_struct_ok)
         {
             r.ok = false;
             r.diag = Diag::unsupported_declaration;
             r.name += " (a `const` struct by value: const objects: S15, decision 0044 item 3)";
+        }
+        else if (!const_why.empty())
+        {
+            r.ok = false;
+            r.diag = Diag::unsupported_declaration;
+            r.name += " (" + const_why + ")";
         }
         else if (r.ok && type_holds_list(r.t))
         {
@@ -6244,7 +6255,7 @@ private:
     std::set<a_routine_ptr> pure_sig_;
     // As signature_vtype, for the parameter or the result of the routine `r`: a `pure` function being read may hold a sequence (item 3), every other routine may not.
     VType routine_vtype(a_routine_ptr r, a_type_ptr type, bool allow_restrict = false,
-                        a_type_qualifier_set extra_quals = 0U, bool is_param = false)
+                        a_type_qualifier_set extra_quals = 0U, bool is_param = false, bool const_struct_ok = false)
     {
         if (!byte_shapes_.empty() && byte_shapes_.count(r) != 0U && byte_void_pointer(type, extra_quals, nullptr))
         {
@@ -6255,7 +6266,7 @@ private:
             // a `pure` function being read, and a lemma (record 0074 items 3 and 16; `lemma_signature_rules` judges the rest)
             return seq_vtype(type, extra_quals);
         }
-        return signature_vtype(type, allow_restrict, extra_quals, is_param);
+        return signature_vtype(type, allow_restrict, extra_quals, is_param, const_struct_ok);
     }
 
     void reject_type(const VType& t, const a_source_position& p)
@@ -7436,7 +7447,10 @@ private:
         {
             return fn_signature_type(r, pk, p->type, at);
         }
-        VType pt {routine_vtype(r, p->type, true, quals, true)};
+        // record 0078 item 2: a `const` structure by value, for a function that is verified or trusted as an ordinary one (not `pure`, not a lemma)
+        const bool const_struct_ok {!routine_is_spec_only(r) && pure_sig_.count(r) == 0U &&
+                                    pure_reading_.count(r) == 0U};
+        VType pt {routine_vtype(r, p->type, true, quals, true, const_struct_ok)};
         if (!pt.ok || il_fn_depth(p->type) >= 0 || !il_fn_in_chain(p->type))
         {
             return pt;
@@ -10335,6 +10349,7 @@ private:
         std::set<int> lib_restricted;
         // A definition's own parameter variables carry the qualifiers too (C++ strips the top-level ones from the parameter type, P58).
         std::vector<a_type_qualifier_set> var_quals;
+        std::vector<a_variable_ptr> var_params;
         if (has_body_here)
         {
             if (a_scope_ptr bs = body_scope(r))
@@ -10342,6 +10357,7 @@ private:
                 for (a_variable_ptr v {bs->variant.routine.parameters}; v != nullptr; v = v->next)
                 {
                     var_quals.push_back(v->type != nullptr ? f_get_type_qualifiers(v->type, TRUE) : 0U);
+                    var_params.push_back(v);
                 }
             }
         }
@@ -10357,6 +10373,13 @@ private:
             {
                 // decision 0044 item 3: the copy of a by-value struct is a block, like every struct local
                 f->mark_address_taken(f->param_var(k));
+            }
+            // record 0078 item 2: the copy of a `const` parameter that is a cell is frozen, by the qualifiers of the definition's own declaration (the lowering
+            // freezes it right after its copy-in; `encode_body` makes the address-taken one a cell)
+            if (!f->lemma && !f->pure && pk < var_params.size() && is_const_object(var_params[pk]) &&
+                (pt.t.is_struct() || var_params[pk]->address_taken))
+            {
+                f->mark_frozen(f->param_var(k));
             }
             if (pt.restrict_q && restrict_lib_ok_)
             {
@@ -19314,7 +19337,10 @@ private:
     // with `*failed` false when `v` is not such a local (the use stays a local read, which the case label then rejects).
     const Expr* local_const_use(a_variable_ptr v, const a_source_position& pos, bool* failed)
     {
-        if (v->address_taken && (cx_.local_const_inits.count(v) != 0U || cx_.local_consts.count(v) != 0U))
+        const auto held {cx_.vars.find(v)};
+        // (record 0078 item 2: a frozen local's value cannot change, so a case value may name it)
+        const bool frozen {held != cx_.vars.end() && held->second->frozen};
+        if (v->address_taken && !frozen && (cx_.local_const_inits.count(v) != 0U || cx_.local_consts.count(v) != 0U))
         {
             // A constant a case value names is checked as written in the prologue and its uses are literals; a cell of the same name could
             // be written through its address (decision 0032 item 4), so the two are not combined.
@@ -19374,6 +19400,114 @@ private:
         return ((f_get_type_qualifiers(v->type, TRUE) | f_get_type_qualifiers(t->variant.array.element_type, TRUE)) &
                 TQ_CONST) != 0U ||
                v->is_constexpr;
+    }
+
+    // Record 0078 item 2: why a `const` structure of the type `st` is not held at the const share; empty when it is.  A positive identification: a scalar member
+    // (`bool`, an integer, an enumeration, a pointer, a function pointer included) and an array member of integers, characters or function pointers, nested
+    // structures through their own leaves; no `owning` or marked member.  A function pointer's VIR type is an integer type (`vir::IntType::is_fn`), so the
+    // array test's `is_int` takes it.
+    static std::string const_struct_reason(const vir::StructType& st)
+    {
+        for (const vir::StructLeaf& lf : vir::struct_object_leaves(st))
+        {
+            if (lf.owning || lf.ref_to_uninit)
+            {
+                return "a `const` struct with an `owning` or marked member: const objects: M8, record 0078 item 2";
+            }
+            if (lf.aggregate_element)
+            {
+                return "a `const` struct with an array member of structures or of rows: const objects: S15, record 0078 item 2";
+            }
+            if (lf.array && !(lf.element.is_int() && !is_enum_type(lf.element)))
+            {
+                return "a `const` struct with an array member of `bool`, of an enumeration or of pointers: const objects: S15, record 0078 item 2";
+            }
+            if (!lf.array && !(lf.type.is_bool() || lf.type.is_int() || lf.type.is_ptr()))
+            {
+                return "a `const` struct with a member this version does not hold at the const share: M8, record 0078 item 2";
+            }
+        }
+        return {};
+    }
+
+    // Whether `s` writes into the local `var`: a `Store`, `ArrayZero` or `ArrayCopy` whose address is `&var` under member and element addresses.
+    static bool writes_local(const Stmt& s, const vir::Var* var)
+    {
+        if (s.kind != Stmt::Kind::Store && s.kind != Stmt::Kind::ArrayZero && s.kind != Stmt::Kind::ArrayCopy)
+        {
+            return false;
+        }
+        const Expr* a {s.addr};
+        while (a != nullptr && (a->kind == Expr::Kind::MemberAddr || a->kind == Expr::Kind::ElemAddr))
+        {
+            a = a->a;
+        }
+        return a != nullptr && a->kind == Expr::Kind::AddrOf && a->var == var;
+    }
+
+    // Whether a statement of `out`, which holds the statements of the initialization of the frozen local `var`, names `var` otherwise than as the object it
+    // writes: the local's own initializer reads it or takes its address (`const struct S m = m;`), which check_program's `frozen_rules` would report as an
+    // internal error.
+    static bool initialized_from_itself(const vir::Var* var, const std::vector<const Stmt*>& out)
+    {
+        for (const Stmt* s : out)
+        {
+            std::set<int> named;
+            if (writes_local(*s, var))
+            {
+                vir::collect_local_uses_expr(s->expr, named);
+                for (const Expr* a {s->addr}; a != nullptr; a = a->a)
+                {
+                    if (a->kind == Expr::Kind::ElemAddr)
+                    {
+                        vir::collect_local_uses_expr(a->b, named);
+                    }
+                }
+            }
+            else if (s->kind == Stmt::Kind::Decl && s->var == var)
+            {
+                vir::collect_local_uses_expr(s->expr, named);
+            }
+            else
+            {
+                vir::collect_local_uses(s, named);
+            }
+            if (named.count(var->id) != 0U)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Record 0078 item 2: the statement that ends the initialization of the frozen local `var` is the last one of `out` (the statements of the declaration or
+    // of the `stmk_init`) that declares it or writes into it; where there is none, the declaration itself (`cx_.frozen_decls`: an array initialized `{}` writes
+    // nothing).  A local with neither is refused.
+    void place_freeze(const vir::Var* var, const std::vector<const Stmt*>& out, const a_source_position& at)
+    {
+        if (initialized_from_itself(var, out))
+        {
+            reject(Diag::unsupported_declaration, at, "a local variable used in its own initializer");
+            return;
+        }
+        for (auto it {out.rbegin()}; it != out.rend(); ++it)
+        {
+            if (((*it)->kind == Stmt::Kind::Decl && (*it)->var == var) || writes_local(**it, var))
+            {
+                b_.with_freezes(*it, var);
+                return;
+            }
+        }
+        if (auto d {cx_.frozen_decls.find(var)}; d != cx_.frozen_decls.end())
+        {
+            b_.with_freezes(d->second, var);
+            return;
+        }
+        if (reported_count() == 0U)
+        {
+            reject(Diag::unsupported_declaration, at,
+                   "a `const` local whose initialization this version cannot place (M8, record 0078 item 2)");
+        }
     }
 
     // Classifies and encodes the file-scope variables of verified files (decision 0017 items 1, 2, 4): each is a named constant
@@ -42320,12 +42454,12 @@ private:
             }
             if (vt.t.is_struct())
             {
-                // Decision 0043 item 4: a struct local is a block of its struct type (always a cell).  A `const` one waits for S15; an initializer is expanded
-                // into leaf stores (item 6).
-                if ((f_get_type_qualifiers(v->type, TRUE) & TQ_CONST) != 0U)
+                // Decision 0043 item 4: a struct local is a block of its struct type (always a cell).  A `const` one is frozen (record 0078 item 2) when every leaf
+                // is one the const share covers; an initializer is expanded into leaf stores (item 6).
+                if (const std::string why {is_const_object(v) ? const_struct_reason(*vt.t.struct_type) : ""};
+                    !why.empty())
                 {
-                    reject(Diag::unsupported_declaration, at,
-                           "a `const` struct local (const objects: S15, decision 0043 item 2)");
+                    reject(Diag::unsupported_declaration, at, "a `const` struct local (" + why + ")");
                     cx_.rejected_vars.insert(v);
                     continue;
                 }
@@ -42392,7 +42526,8 @@ private:
                            std::string("`") + (v->source_corresp.name ? v->source_corresp.name : "?") + "`");
                     marked = false;
                 }
-                if (!marked && v->init_kind == initk_none && verify_config().strict_init && !is_const_object(v))
+                if (!marked && v->init_kind == initk_none && verify_config().strict_init &&
+                    !(is_const_object(v) && !vt.t.is_struct()))
                 {
                     const std::string n {v->source_corresp.name ? v->source_corresp.name : "?"};
                     reject(
@@ -42410,7 +42545,8 @@ private:
             // Decision 0019 item 1: a non-const local of an accepted scalar type without an initializer is ordinary; reading it
             // before an assignment is an `uninitialized` verification error (Silicon decides it on each path).  A const one can
             // never be given a value (C++ error #257): still rejected.
-            if (v->init_kind == initk_none && is_const_object(v))
+            // (a `const` structure without one is frozen at its declaration, its flags false: record 0078 item 2)
+            if (v->init_kind == initk_none && is_const_object(v) && !vt.t.is_struct())
             {
                 reject(Diag::unsupported_declaration, at, "a const local variable without an initializer");
                 cx_.rejected_vars.insert(v);
@@ -42426,17 +42562,6 @@ private:
                     "a `void *` parameter of a byte-range definition is named in a type of the local variable `" +
                         std::string(v->source_corresp.name != nullptr ? v->source_corresp.name : "?") +
                         "` (record 0075 item 15: a byte-range definition reads each `void *` parameter at its one conversion and in the `return` only; M8)");
-                cx_.rejected_vars.insert(v);
-                continue;
-            }
-            if (is_fn_type(vt.t) && v->address_taken && is_const_object(v))
-            {
-                // record 0076 item 9: a cell of a `const` object is read-only storage
-                vt.ok = false;
-                vt.diag = Diag::unsupported_type;
-                vt.name +=
-                    " (a `const` function pointer whose address is taken, a `const` object as a cell: S15, record 0076 item 9)";
-                reject_type(vt, at);
                 cx_.rejected_vars.insert(v);
                 continue;
             }
@@ -42462,11 +42587,21 @@ private:
             {
                 cx_.fn->mark_address_taken(var); // a struct local is always a cell (decision 0043 item 4)
             }
+            // record 0078 item 2: every `const` local that is a cell is frozen where its initialization ends (place_freeze, here or at its `stmk_init`)
+            const bool frozen {var->address_taken && (is_const_object(v) || is_const_array_object(v))};
+            if (frozen)
+            {
+                cx_.fn->mark_frozen(var);
+            }
             if (v->init_kind == initk_none || vt.t.is_struct() || vt.t.is_array())
             {
                 // initk_none and no `stmk_init` statement (P28): the declaration alone, with no initializer expression.  A struct local is declared alone in
                 // every case: its initializer is leaf stores (decision 0043 item 6), at the `stmk_init` (dynamic) or at once (a constant).
                 out.push_back(b_.decl(var, nullptr, loc_of(at)));
+                if (frozen)
+                {
+                    cx_.frozen_decls[var] = out.back();
+                }
                 if (vt.t.is_struct() && v->init_kind == initk_static)
                 {
                     struct_initializer(v, var, nullptr, v->initializer.constant, at, out);
@@ -42499,6 +42634,10 @@ private:
             else
             {
                 cx_.pending.insert(v);
+            }
+            if (frozen && cx_.pending.count(v) == 0U)
+            {
+                place_freeze(var, out, at);
             }
         }
     }
@@ -43825,6 +43964,37 @@ private:
         return ok;
     }
 
+    // The lvalue of `n` when `n` is how C++ copies a structure from or into a `const` one (record 0078 item 2): one compiler-generated `eok_lvalue_adjust`
+    // (il_def.h 13909: the same object at another type) of the same class that drops exactly `const` (`S m = c;`) or adds exactly it (`const S m = s;`),
+    // over a variable, a member, a subscript or `*p`; else `n`.
+    static an_expr_node_ptr const_copy_source(an_expr_node_ptr n)
+    {
+        if (n == nullptr || n->kind != enk_operation || n->variant.operation.kind != eok_lvalue_adjust ||
+            !n->compiler_generated || n->type == nullptr)
+        {
+            return n;
+        }
+        an_expr_node_ptr o {n->variant.operation.operands};
+        if (o == nullptr || o->next != nullptr || !o->is_lvalue || o->type == nullptr)
+        {
+            return n;
+        }
+        a_type_ptr cls {skip_typerefs(n->type)};
+        if (!is_struct_kind(cls) || skip_typerefs(o->type) != cls)
+        {
+            return n;
+        }
+        const a_type_qualifier_set to {f_get_type_qualifiers(n->type, TRUE)};
+        const a_type_qualifier_set from {f_get_type_qualifiers(o->type, TRUE)};
+        if (!(to == 0U && from == TQ_CONST) && !(to == TQ_CONST && from == 0U))
+        {
+            return n;
+        }
+        const bool place {o->kind == enk_variable || is_member_node(o) || is_subscript_node(o) ||
+                          (o->kind == enk_operation && o->variant.operation.kind == eok_indirect)};
+        return place ? o : n;
+    }
+
     // `lhs = src` of two structs, and the initializer `T t = src;` (item 7): the bases are evaluated once (a base that is not a variable's address or
     // a local pointer is read into a temporary first), every source leaf is read into a temporary, then every destination leaf is written.
     // `dest` is the destination's address (a chain of member addresses over a base) and `src_node` an lvalue of the same structure type.
@@ -43836,7 +44006,7 @@ private:
             return;
         }
         // The source: an lvalue of the structure's type (decision 0043 item 7); a `?:`, comma, assignment, call or compound literal is a struct value.
-        an_expr_node_ptr sn {src_node};
+        an_expr_node_ptr sn {const_copy_source(src_node)};
         // `u = mk().t;` and `struct T u = mk().t;`: a member of a call or a temporary is a struct value, not an object (decision 0044 items 2 and 5).
         const bool over_value {sn != nullptr && is_dot_node(peel_value(sn)) && member_chain_over_value(sn)};
         const bool lvalue_shape {!over_value && sn != nullptr &&
@@ -44697,6 +44867,20 @@ private:
     }
 
     void init_statement(a_statement_ptr s, Out& out)
+    {
+        a_dynamic_init_ptr d {s->variant.dynamic_init};
+        a_variable_ptr v {d != nullptr ? d->variable : nullptr};
+        const bool pending {v != nullptr && cx_.pending.count(v) != 0U};
+        initialize_local(s, out);
+        // record 0078 item 2: the initialization of a frozen local ends here
+        if (auto it {cx_.vars.find(v)}; pending && it != cx_.vars.end() && it->second->frozen)
+        {
+            place_freeze(it->second, out, v->source_corresp.decl_position);
+        }
+    }
+
+    // The initialization of a local that a `stmk_init` statement makes.
+    void initialize_local(a_statement_ptr s, Out& out)
     {
         a_dynamic_init_ptr d {s->variant.dynamic_init};
         if (d == nullptr || d->variable == nullptr)
@@ -47423,7 +47607,9 @@ private:
         cx_.targets.push_back(make_target(s, true, id, nullptr));
         Out inner;
         bool seen_label {false};
-        a_statement_ptr skipped {nullptr}; // a declaration of the body that a later label would jump over
+        a_statement_ptr skipped {nullptr};     // a declaration of the body that a later label would jump over
+        a_statement_ptr frozen_decl {nullptr}; // a declaration of a frozen local: no later label may stand behind it
+        a_variable_ptr frozen_var {nullptr};   // the local it declares
         for (a_statement_ptr c {body->variant.block.statements}; c != nullptr; c = c->next)
         {
             if (c->kind == stmk_switch_case)
@@ -47461,6 +47647,20 @@ private:
                                "\" (line " + std::to_string(dp.line) + ")");
                     ok = false;
                     skipped = nullptr;
+                    frozen_decl = nullptr;
+                }
+                else if (frozen_decl != nullptr)
+                {
+                    // record 0078 item 2: with or without an initializer, before the first label included
+                    const DiagPos dp {diag_position(frozen_decl->position)};
+                    const std::string n {frozen_var->source_corresp.name != nullptr ? frozen_var->source_corresp.name
+                                                                                    : "?"};
+                    reject(Diag::unsupported_statement, c->position,
+                           "a case label behind the declaration of the `const` object `" + n + "` (line " +
+                               std::to_string(dp.line) +
+                               "): put braces around the declaration and its uses (record 0078 item 2)");
+                    ok = false;
+                    frozen_decl = nullptr;
                 }
                 seen_label = true;
                 if (en->case_value == nullptr)
@@ -47565,6 +47765,23 @@ private:
                 skipped = c;
             }
             child_statement(c, inner);
+            if (frozen_decl == nullptr && c->kind == stmk_decl)
+            {
+                for (an_il_entity_list_entry_ptr en {c->variant.decl.entities}; en != nullptr; en = en->next)
+                {
+                    if (en->entity.kind != iek_variable)
+                    {
+                        continue;
+                    }
+                    a_variable_ptr dv {reinterpret_cast<a_variable_ptr>(en->entity.ptr)};
+                    if (auto it {cx_.vars.find(dv)}; it != cx_.vars.end() && it->second->frozen)
+                    {
+                        frozen_decl = c;
+                        frozen_var = dv;
+                        break;
+                    }
+                }
+            }
         }
         cx_.targets.pop_back();
         // Rule 2, judged only when every case could be read (the first enumerator in declaration order with no case).
@@ -48162,17 +48379,7 @@ private:
             // Decision 0037 item 4: a parameter whose address is taken is a cell (copied into a one-slot block at entry), a pointer parameter
             // included (decision 0040 item 2).
             // (a lemma's class-typed parameter whose every reference is a binding of the header's members is no cell: lemma_class_variable_excused)
-            if (p->address_taken && is_fn_type(f->params[static_cast<size_t>(k)].type) && is_const_object(p))
-            {
-                VType vt;
-                vt.diag = Diag::unsupported_type;
-                vt.name =
-                    f->params[static_cast<size_t>(k)].c_type_name +
-                    " (a `const` function pointer whose address is taken, a `const` object as a cell: S15, record 0076 item 9)";
-                reject_type(vt, p->source_corresp.decl_position);
-                cx_.rejected_vars.insert(p);
-            }
-            else if (p->address_taken && !(f->lemma && lemma_class_variable_excused(p, r)))
+            if (p->address_taken && !(f->lemma && lemma_class_variable_excused(p, r)))
             {
                 f->mark_address_taken(f->param_var(k));
             }

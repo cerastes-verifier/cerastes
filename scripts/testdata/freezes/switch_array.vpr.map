@@ -1,0 +1,46 @@
+30	not.wellformed	internal	t.c	11	19	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+31	not.wellformed	internal	t.c	11	19	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+31	postcondition.violated	internal	t.c	11	19	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+32	not.wellformed	internal	t.c	11	19	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+32	postcondition.violated	internal	t.c	11	19	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+33	not.wellformed	internal	t.c	11	19	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+33	postcondition.violated	internal	t.c	11	19	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+34	not.wellformed	internal	t.c	11	19	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+34	postcondition.violated	internal	t.c	11	19	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+35	not.wellformed	internal	t.c	11	19	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+35	postcondition.violated	internal	t.c	11	19	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+39	not.wellformed	internal	t.c	11	19	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+40	not.wellformed	internal	t.c	11	19	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+41	not.wellformed	internal	t.c	11	19	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+41	postcondition.violated	internal	t.c	11	19	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int`
+42	not.wellformed	internal	t.c	11	19	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+42	postcondition.violated	internal	t.c	11	19	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int`
+43	not.wellformed	internal	t.c	11	19	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+43	postcondition.violated	internal	t.c	11	19	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int`
+44	not.wellformed	internal	t.c	11	19	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+44	postcondition.violated	internal	t.c	11	19	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int`
+51	not.wellformed	internal	t.c	3	5	internal check: well-formedness of the contract of `f`
+52	not.wellformed	internal	t.c	3	5	internal check: well-formedness of the contract of `f`
+52	postcondition.violated	internal	t.c	3	5	internal check: Silicon's own check of the postcondition of `f`
+64	call.precondition	internal	t.c	11	19	internal check: Silicon's own check of the allocation of `a`
+71	assert.failed[insufficient.permission]	internal	t.c	11	19	internal check: the values of the elements of the `const` object `a` are held whole where its initialization ends
+72	assert.failed[insufficient.permission]	internal	t.c	11	19	internal check: the flags of the elements of the `const` object `a` are held whole where its initialization ends
+73	call.precondition	internal	t.c	11	19	internal check: Silicon's own check of where the initialization of the `const` object `a` ends
+76	assert.failed[insufficient.permission]	internal	t.c	11	19	internal check: the values of the elements of the `const` object `a` are held whole where its initialization ends
+77	assert.failed[insufficient.permission]	internal	t.c	11	19	internal check: the flags of the elements of the `const` object `a` are held whole where its initialization ends
+78	call.precondition	internal	t.c	11	19	internal check: Silicon's own check of where the initialization of the `const` object `a` ends
+81	assert.failed	out-of-bounds	t.c	11	27	writes `a[0]`, whose index may be outside `a`
+83	assert.failed	permission	t.c	11	27	writes `a[0]` without owning it: a callee may have kept its object
+86	assert.failed	out-of-bounds	t.c	11	30	writes `a[1]`, whose index may be outside `a`
+88	assert.failed	permission	t.c	11	30	writes `a[1]` without owning it: a callee may have kept its object
+91	assert.failed[insufficient.permission]	internal	t.c	11	19	internal check: the values of the elements of the `const` object `a` are held whole where its initialization ends
+92	assert.failed[insufficient.permission]	internal	t.c	11	19	internal check: the flags of the elements of the `const` object `a` are held whole where its initialization ends
+93	call.precondition	internal	t.c	11	19	internal check: Silicon's own check of where the initialization of the `const` object `a` ends
+97	assert.failed	out-of-bounds	t.c	16	14	reads `a[0]`, whose index may be outside `a`
+98	assert.failed	permission	t.c	16	14	reads `a[0]` without owning it: a callee may have kept its object
+99	assert.failed	uninitialized	t.c	16	14	`a[0]` may be read here before it is given a value
+103	assert.failed[insufficient.permission]	lifetime	t.c	18	5	the address of an element of `a` may still be in use when its lifetime ends
+104	assert.failed[insufficient.permission]	lifetime	t.c	18	5	the address of an element of `a` may still be in use when its lifetime ends
+105	assert.failed	internal	t.c	18	5	internal check: the elements of `a` are held at the const share where its lifetime ends
+106	assert.failed	lifetime	t.c	18	5	the address of `a` may still be in use when its lifetime ends
+112	assert.failed	missing-return	t.c	20	1	control may reach the end of `f` without returning a value

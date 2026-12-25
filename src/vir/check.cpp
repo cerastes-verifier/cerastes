@@ -5687,6 +5687,307 @@ private:
         }
     }
 
+    // ---- frozen locals (record 0078 item 2) ------------------------------------------------------------------------
+
+    struct FreezePlace
+    {
+        const Stmt* stmt {nullptr};
+        // the Block `stmt` is a direct statement of, and its index there; null: it stands in no Block
+        const Stmt* block {nullptr};
+        size_t index {0U};
+    };
+
+    static bool frozen_scalar_type(const Type& t)
+    {
+        return t.is_bool() || t.is_int() || t.is_ptr();
+    }
+
+    // The shapes whose every cell the lowering gives up: a scalar, a one-dimensional array of scalars, a structure of such leaves.  A structure with an `owning` or `ref_to_uninit`
+    // member at any depth is none of them: its leaf has an owner's ghost or a marker's closure that no freeze rule covers (record 0078 item 3 keeps such a `const` structure refused).
+    static bool frozen_type(const Type& t)
+    {
+        if (frozen_scalar_type(t))
+        {
+            return true;
+        }
+        if (t.is_array())
+        {
+            return t.element != nullptr && t.count != 0U && frozen_scalar_type(*t.element);
+        }
+        if (!t.is_struct() || t.struct_type == nullptr)
+        {
+            return false;
+        }
+        for (const StructLeaf& leaf : struct_object_leaves(*t.struct_type))
+        {
+            if (leaf.owning || leaf.ref_to_uninit || !frozen_scalar_type(leaf.array ? leaf.element : leaf.type))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // Whether a node of `e` is `v` by name: a read, its address or a write of it.
+    static bool names_var(const Expr* e, const Var* v, std::set<const Expr*>& seen)
+    {
+        if (e == nullptr || !seen.insert(e).second)
+        {
+            return false;
+        }
+        if (e->var == v || names_var(e->a, v, seen) || names_var(e->b, v, seen) || names_var(e->c, v, seen))
+        {
+            return true;
+        }
+        for (const Expr* x : e->args)
+        {
+            if (names_var(x, v, seen))
+            {
+                return true;
+            }
+        }
+        for (const StrArg& s : e->str_args)
+        {
+            if (names_var(s.root, v, seen))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static bool names_var(const Expr* e, const Var* v)
+    {
+        std::set<const Expr*> seen;
+        return names_var(e, v, seen);
+    }
+
+    // Whether `s` is a Store, ArrayZero or ArrayCopy into the object `v` (member and element steps from `&v`) that names `v` nowhere else.
+    static bool writes_into(const Stmt& s, const Var* v)
+    {
+        if (s.kind != Stmt::Kind::Store && s.kind != Stmt::Kind::ArrayZero && s.kind != Stmt::Kind::ArrayCopy)
+        {
+            return false;
+        }
+        const Expr* a {s.addr};
+        while (a != nullptr && (a->kind == Expr::Kind::MemberAddr || a->kind == Expr::Kind::ElemAddr))
+        {
+            if (a->kind == Expr::Kind::ElemAddr && names_var(a->b, v))
+            {
+                return false;
+            }
+            a = a->a;
+        }
+        return a != nullptr && a->kind == Expr::Kind::AddrOf && a->var == v && !names_var(s.expr, v);
+    }
+
+    // The kinds a variable's initialization is made of; a jump, a label or any control flow is none of them.
+    static bool initialization_kind(const Stmt& s)
+    {
+        return s.kind == Stmt::Kind::Decl || s.kind == Stmt::Kind::Assign || s.kind == Stmt::Kind::ExprStmt ||
+               s.kind == Stmt::Kind::Store || s.kind == Stmt::Kind::ArrayZero || s.kind == Stmt::Kind::ArrayCopy ||
+               (s.kind == Stmt::Kind::Unfold && s.inserted) || s.kind == Stmt::Kind::GiveBack;
+    }
+
+    static void freeze_places(const Stmt* s, const Stmt* block, size_t index, std::vector<FreezePlace>& out)
+    {
+        if (s == nullptr)
+        {
+            return;
+        }
+        out.push_back(FreezePlace {s, block, index});
+        for (const Stmt* c : {s->then_body, s->else_body, s->body, s->step})
+        {
+            freeze_places(c, nullptr, 0U, out);
+        }
+        for (size_t k {0U}; k < s->stmts.size(); ++k)
+        {
+            freeze_places(s->stmts[k], s, k, out);
+        }
+    }
+
+    // Default deny: each frozen local is a cell of a type whose every cell the lowering gives half of up, exactly one statement of its declaring Block ends its
+    // initialization, nothing between the declaration and that statement names it but a write into it, and no case label of a switch stands behind its declaration.  A `goto`
+    // past the declaration is goto_problems'.  A store through the variable's address after that statement is not refused here: a write through a cast pointer is that very
+    // statement, and the lowering's write row reports it.
+    void frozen_rules(const Function& f)
+    {
+        const std::string item {" (record 0078 item 2)"};
+        for (size_t k {0U}; k < f.params.size(); ++k)
+        {
+            const Var& copy {*f.param_var(static_cast<int>(k))};
+            if (f.params[k].frozen != copy.frozen)
+            {
+                err(f.params[k].loc,
+                    "internal: the parameter '" + copy.name + "' and its copy disagree on being frozen" + item);
+            }
+            else if (copy.frozen && f.body == nullptr)
+            {
+                err(f.params[k].loc,
+                    "internal: a frozen parameter '" + copy.name + "' of a function without a body" + item);
+            }
+        }
+        std::vector<FreezePlace> all;
+        freeze_places(f.body, nullptr, 0U, all);
+        std::set<const Var*> frozen;
+        for (const auto& local : f.locals())
+        {
+            const Var& v {*local};
+            if (!v.frozen)
+            {
+                continue;
+            }
+            frozen.insert(&v);
+            if (!v.address_taken)
+            {
+                err(v.loc, "internal: the frozen local '" + v.name + "' is no cell" + item);
+            }
+            // an `owning` pointer local is frozen like any pointer: the half it gives up is of its own cell, never of the block it owns
+            if (v.ghost || v.compound_literal)
+            {
+                err(v.loc, "internal: the frozen local '" + v.name + "' is a ghost or a compound literal" + item);
+            }
+            if (!frozen_type(v.type))
+            {
+                err(v.loc,
+                    "internal: the frozen local '" + v.name + "' has a type whose const share is not given up" + item);
+            }
+        }
+        std::map<const Var*, FreezePlace> declared;
+        std::map<const Var*, std::vector<FreezePlace>> freezes;
+        for (const FreezePlace& p : all)
+        {
+            const Stmt& s {*p.stmt};
+            if (s.freezes != nullptr)
+            {
+                freezes[s.freezes].push_back(p);
+                if (frozen.count(s.freezes) == 0U || s.freezes->is_param_copy)
+                {
+                    err(s.loc, "internal: a statement freezes '" + s.freezes->name +
+                                   "', which is no frozen local declared before it in the same block" + item);
+                }
+            }
+            if (s.kind == Stmt::Kind::Decl && s.var != nullptr && frozen.count(s.var) != 0U && !s.var->is_param_copy)
+            {
+                declared.emplace(s.var, p);
+            }
+        }
+        if (frozen.empty())
+        {
+            return;
+        }
+        // no write by name but the declaration itself
+        for (const FreezePlace& p : all)
+        {
+            const Stmt& s {*p.stmt};
+            const auto written = [&](const Var* v, const SrcLoc& at)
+            {
+                err(at, "internal: a write by name to the frozen local '" + v->name + "' outside its initialization" +
+                            item);
+            };
+            if ((s.kind == Stmt::Kind::Assign || s.kind == Stmt::Kind::Decl) && s.var != nullptr &&
+                frozen.count(s.var) != 0U)
+            {
+                const auto d {declared.find(s.var)};
+                if (s.kind == Stmt::Kind::Assign || d == declared.end() || d->second.stmt != &s)
+                {
+                    written(s.var, s.loc);
+                }
+            }
+            std::vector<const Expr*> todo {s.expr, s.addr};
+            std::set<const Expr*> seen;
+            while (!todo.empty())
+            {
+                const Expr* e {todo.back()};
+                todo.pop_back();
+                if (e == nullptr || !seen.insert(e).second)
+                {
+                    continue;
+                }
+                if (e->kind == Expr::Kind::AssignE && e->var != nullptr && frozen.count(e->var) != 0U)
+                {
+                    written(e->var, e->loc);
+                }
+                todo.insert(todo.end(), {e->a, e->b, e->c});
+                todo.insert(todo.end(), e->args.begin(), e->args.end());
+            }
+        }
+        for (const auto& local : f.locals())
+        {
+            const Var* v {local.get()};
+            if (frozen.count(v) == 0U || v->is_param_copy)
+            {
+                continue;
+            }
+            const auto at {freezes.find(v)};
+            if (at == freezes.end())
+            {
+                err(v->loc, "internal: the frozen local '" + v->name + "' is declared and never frozen" + item);
+                continue;
+            }
+            if (at->second.size() != 1U)
+            {
+                err(at->second[1U].stmt->loc, "internal: a second statement freezes '" + v->name + "'" + item);
+                continue;
+            }
+            const FreezePlace& end {at->second[0U]};
+            const auto d {declared.find(v)};
+            if (d == declared.end() || end.block == nullptr || end.block != d->second.block ||
+                end.index < d->second.index)
+            {
+                err(end.stmt->loc, "internal: a statement freezes '" + v->name +
+                                       "', which is no frozen local declared before it in the same block" + item);
+                continue;
+            }
+            if (end.stmt != d->second.stmt && !writes_into(*end.stmt, v))
+            {
+                err(end.stmt->loc, "internal: the statement that freezes '" + v->name +
+                                       "' is neither its declaration nor a write into it" + item);
+            }
+            bool between {!names_var(d->second.stmt->expr, v)};
+            for (size_t k {d->second.index + 1U}; between && k <= end.index; ++k)
+            {
+                const Stmt* s {end.block->stmts[k]};
+                between = s != nullptr && initialization_kind(*s) &&
+                          (writes_into(*s, v) || (s->var != v && !names_var(s->expr, v) && !names_var(s->addr, v)));
+            }
+            if (!between)
+            {
+                err(end.stmt->loc, "internal: a statement between the declaration of the frozen local '" + v->name +
+                                       "' and its freeze is not of its initialization" + item);
+            }
+        }
+        // the cells of a switch body are reached by every label: one behind the declaration enters past the freeze
+        for (const FreezePlace& p : all)
+        {
+            if (p.stmt->kind != Stmt::Kind::Switch || p.stmt->body == nullptr)
+            {
+                continue;
+            }
+            std::vector<const Var*> passed;
+            for (const Stmt* c : p.stmt->body->stmts)
+            {
+                if (c == nullptr)
+                {
+                    continue;
+                }
+                if (c->kind == Stmt::Kind::Decl && c->var != nullptr && frozen.count(c->var) != 0U)
+                {
+                    passed.push_back(c->var);
+                }
+                else if (c->kind == Stmt::Kind::Case)
+                {
+                    for (const Var* v : passed)
+                    {
+                        err(c->loc, "internal: a case label behind the declaration of the frozen local '" + v->name +
+                                        "' in the body of its switch" + item);
+                    }
+                    passed.clear();
+                }
+            }
+        }
+    }
+
     void function(const Function& f)
     {
         if (f.ret.is_struct() && holds_node(f.ret))
@@ -6029,6 +6330,7 @@ private:
         atoms(f);
         marks(f);
         bodiless_statics(f);
+        frozen_rules(f);
         if (f.body == nullptr && !f.trusted_reason.empty() && !f.pure && !f.predicate && !f.lemma)
         {
             // decision 0037 item 12, amended in M4.6 session 9 (question 663): the pointer comparisons of a trusted contract
@@ -14456,8 +14758,10 @@ std::vector<GotoProblem> goto_problems(const Function& f)
                 for (size_t k {pos.index + 1U}; k < target->index && skipped == nullptr; ++k)
                 {
                     const Stmt* c {pos.block->stmts[k]};
-                    if (c != nullptr &&
-                        ((c->kind == Stmt::Kind::Decl && c->expr != nullptr) || c->kind == Stmt::Kind::GhostDecl))
+                    // a frozen local's declaration counts with or without an initializer: the freeze stands behind it (record 0078 item 2)
+                    if (c != nullptr && ((c->kind == Stmt::Kind::Decl &&
+                                          (c->expr != nullptr || (c->var != nullptr && c->var->frozen))) ||
+                                         c->kind == Stmt::Kind::GhostDecl))
                     {
                         skipped =
                             c; // a ghost local's declaration is a declaration with an initializer (record 0074 item 15)

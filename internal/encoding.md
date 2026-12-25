@@ -3074,3 +3074,34 @@ method f_apply__1(p_f__0: Int, p_x__1: Int) ... { assert v_f__0 != 0; t__0 := fn
 - **Reading** (`encode_loop_clauses` -> `read_keeps`, after the invariants): at most one per loop; the loop is `while` or `for` with exactly one instance `P(v)` among its invariant's conjuncts, `v` an unmarked pointer variable whose address is not taken, `P` a user's nullable predicate that nests itself over one link (`walks_user_predicate`; the walk's assignments and calls are Part F's). Each condition is read as a loop invariant's expression (`cx_.keeps_clause`: a getter not over `v`, or of another predicate, is refused in `application` with the clause's own text; `cx_.keeps_then` admits `cerastes_whole`, read by `whole_form`, the `Apply` noted in `KeepsClause::whole`).
 - **The VIR** (`vir::KeepsClause`): `when`, `then`, `ghosts`, `whole`. `keeps_split` accepts by node kind: an application of a single-instance getter of `P` over `v`; a part with no application (`keeps_part_problem`, by node kind: no read of memory, `cerastes_strlen` counting as one, no `pure` call, no quantifier; integer, `bool` or sequence type; a `Const` excepted it is a ghost, appended to `ghosts`, `when` first); and between applications only `Unary`, `Binary`, `Cond`, `Convert`, `ToBool`, `BoolToInt`, `ReportAt` and the sequence operations. Every other node is refused.
 - **Until Part F** every loop with the clause that the encoder reads is refused (`unsupported_annotation`, one report) and the loop is not built, so nothing of the clause reaches `check_program` or the lowering.
+
+### `const` objects (record 0078 items 1 and 2, S15 session 1: the encoder's side, as built; `encode.cpp`)
+
+A `const` or `constexpr` local, or a parameter's copy, that is a cell is **frozen** (`Var::frozen`, `Function::mark_frozen`): the lowering holds its cells at
+`write / 2` from the end of its initialization (`Stmt::freezes`, `Builder::with_freezes`).  The encoder's part is to mark every such cell and to name the
+statement; the permission rows are the lowering's (record 0078 item 2: an `exhale` for a scalar leaf, the method `fz_arr_T` for an array leaf).
+
+- **Which locals** (`declaration()`): a cell (address taken in code, a structure, an array) that `is_const_object` or `is_const_array_object` names.  An
+  address taken only in a contract or a `check` does not flag the variable (no cell), so such a `&k` stays refused as before.
+- **Which parameters** (the signature's reader, `function_of`): the copy of a parameter whose definition's own variable is `const`, when the copy is a cell
+  (a by-value structure, or address-taken).  Not a `pure` function or a lemma, whose parameters are no cells.
+- **Where the initialization ends** (table T-I; `place_freeze`): the last statement of the declaration or of its `stmk_init` that declares the local or
+  writes into it (`Store`, `ArrayZero`, `ArrayCopy` whose address is `&x` under member and element addresses); where there is none (an array initialized
+  `{}`, or without an initializer), the `Decl`.  Another declarator's statements may stand between (`const int a = 1, b[2] = {1, 2};`).
+- **The leaves of a `const` structure** (`const_struct_reason`): a scalar member (`bool`, an integer, an enumeration, a pointer, a function pointer) and
+  an array member of integers, characters or function pointers, through nested structures.  Refused, each with its own text: an `owning` or marked member;
+  an array member of structures or rows; an array member of `bool`, of an enumeration or of pointers.  A by-value `const` structure is a parameter of an
+  ordinary function only (a result, a function type's parameter, a `pure` function's, a predicate's stay refused).
+- **A `const` `owning` local whose address is taken** is frozen like any pointer: the freeze gives up half of its own cell, never anything of the block.
+- **Refused besides** (default deny): a `const` local whose initialization no statement ends
+  (`unsupported_declaration`); a `const` scalar without an initializer, as before (a structure without one is frozen at its declaration, its flags false,
+  and under `--strict-init` needs `CERASTES_UNINIT` like an array).
+- **`switch`** (the reader of the body): no `case` or `default` label may stand behind the declaration of a frozen local in the body's block, with or without
+  an initializer (`unsupported_statement`, naming braces); an initialized declaration keeps the older text.  A `goto` over one is `goto_problems`'.
+- **Constant expressions** (C++, `local_const_use`): a `case`, a `static_assert` or an array bound may name a frozen local: its value cannot change.
+- **A copy from or into a `const` structure in C++** (`const_copy_source`, `copy_struct`): `S m = c;` from a `const S` lvalue, and `const S m = s;` from an
+  `S` one (a variable, a member, a subscript, `*p`), are each one compiler-generated `eok_lvalue_adjust` that drops or adds exactly `const`; the copy reads
+  the object under it, as in C.  `static_cast<S>(c)` and `(S)c` are the same node, so the same copy.  Still refused in both languages: a structure member
+  initialized from a structure value in a list (`{c, 3}`: record 0044 item 15; C folds a `const` local's value there).
+- **Not built** (M8 or a later part of S15): a `const` structure result, `const` compound literals, `const` rows and matrices, every `const` object of
+  static storage that would need a cell (the gates of record 0075 item 11 and 0041 item 2 stand).

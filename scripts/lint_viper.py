@@ -12011,6 +12011,901 @@ def _landing_scope_exits(src: Source, d: Decl, x: str, at: int, landings: Landin
                           + " (decision 0064 item 6: every way out exhales exactly what the allocation gave)")
 
 
+# ---------------------------------------------------------------------------
+# Frozen `const` locals (record 0078 items 2 and 13; record 0067: default deny, positive identification)
+# ---------------------------------------------------------------------------
+# A `const` local or parameter copy that is a cell gives up half of its permission where its initialization ends (the freeze) and is held at `write / 2` from there to its scope exit.  A scalar leaf gives
+# it up by an `exhale`, an array leaf by a call of `fz_arr_<t>(r, N)`, a method that Silicon proves (`freeze_method_text`); the only `exhale` with an amount below `write` that a method's body may hold
+# is one of two shapes.  (The freeze of a local declared directly in a `switch` body, whose one exit stands behind the break label, is also lowered before
+# each `goto l_brk__<n>` above it in the text.)  (1) The freeze: once for each local the method allocates (a parameter's copy is allocated like any local), in the block of the
+# allocation, the whole of the allocation's cells, one `exhale acc(R.v_T, write / 2) && acc(R.d_T, write / 2)` per scalar cell and one call `fz_arr_T(r, N)` per array leaf (read as the two ranges `[0, N)` of
+# `v_T` and `d_T` over the block of `r`), never the liveness cell, behind the rows that state the cells are held at `write` (category `internal`).  Every statement and row of these shapes is read whole: a
+# conjunct is one `acc(..)`, a disjunct one comparison of one field's amount.  Between the allocation and the declaration's freeze each cell is stored once at most and no address of the local leaves it
+# (`_initialization_problem`): a freeze that stood behind a later store would leave that store unchecked.  (2) The exits of a frozen local behind its freeze (by the place of the jump, not of a landing):
+# the whole allocation at `write / 2`, the liveness cell whole, and the rows before the exit state the same amounts.  Exits and loop rows over a frozen local's whole array before the freeze are today's, at
+# `write`.  A quantified `exhale` at `write / 2` is a run of a frozen array's scope exit and no freeze.  An accepted line is rewritten to its form without the amount (the freeze lines are blanked), so every other rule reads the text of a program without a freeze; the lines that fail are reported and
+# left as they are.  One more place states the half: a loop's written `reads` atom takes at most the share of what its pointer's cell holds at the entry, where a cell of that field was frozen before the loop
+# (`_share_snapshots`); such a snapshot is read below as the plain `perm(..)`.  What the text cannot show: that a frozen local is exactly a `const` object (internal/notes/s9.md).
+FREEZE_AMOUNT = "write/2"
+FZ_LOOP_ROW_MESSAGES = ("this loop begins without the permission to ", "an iteration of this loop ends without the permission to ")
+FZ_ALLOC_RE = re.compile(r"^(?P<x>[A-Za-z_][\w$']*) := (?P<f>alloc_[\w$']+)\((?P<a>.*)\)$")
+# a temporary of the lowering: `t__<k>` (an exit binds an array member of a structure to one, as any structure's exit does), and `fz__<k>`, the freeze's own counter for the same binding (no `t__` is renumbered).
+# A freeze names `fz__` alone and an exit `t__` alone
+FZ_TEMP_RE = re.compile(r"^(?P<t>(?:t|fz)__[0-9]+) := (?P<e>.+)$")
+FZ_PLAIN_TEMP_RE = re.compile(r"(?<![\w$'])t__[0-9]+")
+FZ_OWN_TEMP_RE = re.compile(r"(?<![\w$'])fz__[0-9]+")
+FZ_STORE_RE = re.compile(r"^(?P<r>.+)\.(?P<f>[vd])_(?P<t>[\w$']+) := (?P<e>.+)$")
+FZ_ZERO_RE = re.compile(r"^zero_arr_[\w$']+\((?P<first>[^,]+),")
+FZ_AMOUNT_CONSTANT_RE = re.compile(r"^(?:write|none|[0-9]+/[0-9]+|write/[0-9]+)$")
+FZ_LOC_MEMBER_RE = re.compile(r"^loc\(member\((?P<e>.+),(?P<k>[0-9]+)\),(?P<i>[^,]+)\)$")
+FZ_LOC_BLOCK_RE = re.compile(r"^loc\(block_of\((?P<e>.+)\),(?P<i>[^,]+)\)$")
+FZ_GOTO_RE = re.compile(r"^goto (?P<l>[\w$']+)$")
+FZ_FIRST_CELL_RE = re.compile(r"^loc\(block_of\((?P<e>.+)\),0\)\.(?P<f>v_[\w$']+)$")
+FZ_HALF_PERM_RE = re.compile(r"\(\s*write\s*/\s*2\s*\)")
+FZ_HALF_ACC_RE = re.compile(r",\s*write\s*/\s*2\s*\)")
+FZ_METHOD_PREFIX = "fz_arr_"
+FZ_TEMP_WORD_RE = re.compile(r"(?:t|fz)__[0-9]+")
+FZ_FIELD_READ_RE = re.compile(r"\.(?:[vd]_[\w$']+|lv|tok)(?![\w$'])")
+FZ_ASSIGN_RE = re.compile(r"^(?P<lhs>[A-Za-z_][\w$']*) := (?P<e>.+)$")
+# a statement that is one call of a method, with or without targets
+FZ_ANY_CALL_RE = re.compile(r"^(?:[A-Za-z_][\w$']*(?:, [A-Za-z_][\w$']*)* := )?(?P<m>[A-Za-z_][\w$']*)\((?P<args>.*)\)$")
+FZ_METHOD_WORD_RE = re.compile(r"(?<![\w$'.])fz_arr_[\w$']*\s*\(")
+FZ_CALL_RE = re.compile(r"^fz_arr_(?P<t>[\w$']+)\((?P<r>[A-Za-z_][\w$']*), (?P<n>[0-9]+)\)$")
+FZ_SHARE_SNAPSHOT_RE = re.compile(r"^(?P<lhs>aw_(?P<k>[vd])(?P<atom>[0-9]+__[0-9]+)) := (?P<e>.+) \? \(write / 2\) : perm\((?P<l>.+\.(?P<f>[vd])_[\w$']+)\)$")
+
+
+def freeze_method_text(t: str) -> list[str]:
+    """`method fz_arr_<t>` as the lowering writes it (record 0078 item 2), line by line: it takes `write` of the value and the flag of every slot in `[0, n)`, gives half of each back with the cell's value, has
+    an empty `decreases` and a body with no statement.  Silicon proves it from that body: without the body, or with a trusted-contract tag, its `ensures` would be assumed."""
+    slot = "loc(block_of(r), k)"
+    over = f"forall k: Int :: {{ {slot} }} ((0 <= k) && (k < n)) ==> "
+    fields = (f"v_{t}", f"d_{t}")
+    return [f"method fz_arr_{t}(r: Ref, n: Int)",
+            *(f"  requires {over}acc({slot}.{f})" for f in fields),
+            *(f"  ensures {over}acc({slot}.{f}, write / 2)" for f in fields),
+            *(f"  ensures {over}({slot}.{f} == old({slot}.{f}))" for f in fields),
+            "  decreases", "{", "}"]
+
+
+def freeze_method_problem(src: Source, d: Decl) -> str | None:
+    """Why the method `d`, whose name starts `fz_arr_`, is not the pinned freeze of an array, or None."""
+    if trusted_tag(src, d.line) is not None:
+        return "it has a trusted-contract tag: nothing about it is trusted"
+    got = [src.code[n - 1].rstrip() for n in range(d.line, d.end_line + 1) if src.code[n - 1].strip()]
+    want = freeze_method_text(d.name[len(FZ_METHOD_PREFIX):])
+    if got != want:
+        k = next((i for i, (a, b) in enumerate(zip(got, want)) if a != b), min(len(got), len(want)))
+        return "its text is not the lowering's: expected " + (f"`{want[k].strip()}`" if k < len(want) else "no further line") + (f", found `{got[k].strip()}`" if k < len(got) else ", and the declaration ends before it")
+    return None
+
+
+def is_pinned_freeze(src: Source, d: Decl | None) -> bool:
+    """Whether `d` is a `fz_arr_<t>` with exactly the pinned text: only such a method is kept from the older rules (the global facts, the shapes of a quantified row, the rows at `label l_end`), by its clauses and
+    not by its name."""
+    return d is not None and d.kind == "method" and d.name.startswith(FZ_METHOD_PREFIX) and freeze_method_problem(src, d) is None
+
+
+def lint_freeze_methods(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
+    """Each `fz_arr_<t>` of the file is the pinned method, stands once, and is there only if some statement calls it."""
+    methods = [d for d in decls if d.kind == "method" and d.name.startswith(FZ_METHOD_PREFIX)]
+    if not methods:
+        return
+    called = {m.group().rstrip("( \t") for d in decls if d.kind == "method" and d.has_body for n in range(d.body_line, d.end_line + 1) for m in FZ_METHOD_WORD_RE.finditer(src.code[n - 1])}
+    seen: set[str] = set()
+    for d in methods:
+        why = freeze_method_problem(src, d)
+        if why is not None:
+            add(d.line, f"`method {d.name}` is not the freeze of an array of record 0078 item 2: {why}")
+        elif d.name in seen:
+            add(d.line, f"a second `method {d.name}`: the freeze of an array stands once for each element cell type (record 0078 item 2)")
+        elif d.name not in called:
+            add(d.line, f"`method {d.name}` that no statement calls: a program without a frozen array of this element type does not carry it (record 0078 item 2)")
+        seen.add(d.name)
+
+
+class FreezeView(NamedTuple):
+    rewritten: dict[int, str]
+    rows: set[int]  # the freezes' own rows (category `internal`): read here, blanked for the older rules, and their marked entries are this rule's
+    methods: frozenset[str]  # the pinned `fz_arr_<t>`s: read here by their whole text, blanked in the view, and no method of the older rules (a call of one still takes its map entry)
+
+    def view(self, src: Source) -> Source:
+        if not self.rewritten:
+            return src
+        return Source([self.rewritten.get(n, c) for n, c in enumerate(src.code, start=1)], src.comments)
+
+
+class FzAcc(NamedTuple):
+    recv: str  # squashed
+    field: str
+    amount: str | None  # squashed; None: no amount (`write`)
+
+
+class FzQuant(NamedTuple):
+    base: str  # the block of the quantifier's trigger `loc(B, k)`, squashed
+    lo: str
+    hi: str
+    acc: FzAcc | None  # the consequent when it is one `acc(loc(B, k).f[, a])`
+
+
+def fz_accs(text: str) -> list[FzAcc] | None:
+    """Every `acc(R.f[, a])` of `text`; None when one of them is not of that shape (no permission of a predicate or a wand is read here)."""
+    out: list[FzAcc] = []
+    for m in re.finditer(r"(?<![\w$'.])acc\(", text):
+        end = _group_end(text, m.end() - 1)
+        if end < 0:
+            return None
+        args = _split_top(text[m.end():end], ",")
+        if len(args) > 2:
+            return None
+        head = _squash(args[0])
+        hm = re.match(r"^(?P<r>.+)\.(?P<f>[vd]_[\w$']+|lv)$", head)
+        if hm is None:
+            return None
+        out.append(FzAcc(hm.group("r"), hm.group("f"), None if len(args) == 1 else _squash(args[1])))
+    return out
+
+
+def fz_amounts(code: str) -> list[str]:
+    """The second argument, squashed, of every `acc(` of `code` that has one (whatever the first argument is: a cell, a predicate, a wand's)."""
+    out: list[str] = []
+    for m in re.finditer(r"(?<![\w$'.])acc\(", code):
+        end = _group_end(code, m.end() - 1)
+        args = _split_top(code[m.end():end if end >= 0 else len(code)], ",")
+        if len(args) > 1:
+            out.append(_squash(args[-1]))
+    return out
+
+
+def fz_partial(code: str) -> bool:
+    """Whether an `exhale` states an amount that is not `write`."""
+    return any(a != "write" for a in fz_amounts(code))
+
+
+def fz_quant(rest: str) -> FzQuant | None:
+    """What follows `assert`, `exhale`, `invariant` or `ensures` as `forall k: Int :: { loc(B, k) } lo <= k && k < hi ==> BODY` (one binder)."""
+    head = QUANT_HEAD_RE.match(rest.strip())
+    if head is None:
+        return None
+    k = head.group("k")
+    trig = re.match(r"^loc\((?P<b>.+),\s*" + re.escape(k) + r"\s*\)$", head.group("trigger").strip(), re.S)
+    parts = _split_top(head.group("body"), "==>")
+    if trig is None or len(parts) != 2:
+        return None
+    try:
+        ante = [_squash(x) for x in _flatten_and(parts[0])]
+    except ValueError:
+        return None
+    if len(ante) != 2:
+        return None
+    lo = re.match(r"^(?P<lo>.+)<=" + re.escape(k) + r"$", ante[0])
+    hi = re.match(r"^" + re.escape(k) + r"<(?P<hi>.+)$", ante[1])
+    if lo is None or hi is None:
+        return None
+    base = _squash(trig.group("b"))
+    cons = _squash(_strip_wrap(parts[1]))
+    got = fz_accs(cons) if cons.startswith("acc(") and _group_end(cons, 3) == len(cons) - 1 else None
+    acc = None
+    if got is not None and len(got) == 1 and got[0].recv == f"loc({base},{k})":
+        acc = got[0]
+    return FzQuant(base, lo.group("lo"), hi.group("hi"), acc)
+
+
+def fz_comparison(term: str, op: str) -> tuple[str, str] | None:
+    """(L, a) of a squashed term that is `perm(L)<op>a` and nothing more, `a` being `write` or `(write/2)`."""
+    if not term.startswith("perm("):
+        return None
+    end = _group_end(term, 4)
+    if end < 0 or not term[end + 1:].startswith(op):
+        return None
+    amount = term[end + 1 + len(op):]
+    return (term[5:end], amount) if amount in ("write", "(write/2)", "write/2") else None
+
+
+class FzMethod:
+    """One method body as `lint_freezes` reads it: its statements by line, the blocks around each, the locals it allocates and the definitions of its temporaries."""
+
+    def __init__(self, src: Source, d: Decl, by_name: dict[str, Decl]) -> None:
+        self.d = d
+        self.raw = src.code
+        self.freezers = {name[len(FZ_METHOD_PREFIX):] for name, decl in by_name.items() if is_pinned_freeze(src, decl)}
+        self.methods = frozenset(by_name)  # what a statement can call; a domain's function (`loc`) is no call
+        self.text = {n: src.code[n - 1].strip() for n in range(d.body_line, d.end_line + 1)}
+        self.lines = [n for n, t in self.text.items() if t]
+        self.chains = block_chains(src, d)
+        self.landings = return_landings(src, d)[0]
+        allocs: dict[str, list[tuple[int, str, str]]] = {}
+        self.temps: dict[str, list[tuple[int, str]]] = {}
+        for n in self.lines:
+            if (m := FZ_TEMP_RE.match(self.text[n])) is not None:
+                self.temps.setdefault(m.group("t"), []).append((n, _squash(m.group("e"))))
+            elif (m := FZ_ALLOC_RE.match(self.text[n])) is not None:
+                allocs.setdefault(m.group("x"), []).append((n, m.group("f"), _squash(m.group("a"))))
+        self.alloc = {x: a[0] for x, a in allocs.items() if len(a) == 1}
+        self.leaves: dict[str, frozenset | None] = {x: self._leaves(by_name.get(f), arg, src) for x, (_n, f, arg) in self.alloc.items()}
+
+    def _leaves(self, alloc: Decl | None, arg: str, src: Source) -> frozenset | None:
+        """What the trusted allocation `alloc` gives, rooted at `r`: ("cell", R, field) and ("range", B, field, lo, hi); None when the lint cannot read it (an array of rows or of structures, a matrix)."""
+        if alloc is None or alloc.has_body:
+            return None
+        out: set = set()
+        for n in range(alloc.line, alloc.end_line + 1):
+            code = src.code[n - 1].strip()
+            if not code.startswith("ensures "):
+                continue
+            rest = code[len("ensures "):]
+            if rest.lstrip("(").startswith("forall"):
+                q = fz_quant(rest)
+                if q is None:
+                    return None
+                if q.acc is None:
+                    if "acc(" in rest:
+                        return None
+                    continue
+                if q.lo != "0" or q.acc.amount is not None:
+                    return None
+                hi = arg if q.hi == "n" else q.hi
+                out.add(("range", q.base, q.acc.field, q.lo, hi))
+                continue
+            got = fz_accs(rest)
+            if got is None:
+                return None
+            for a in got:
+                if a.field != "lv":
+                    out.add(("cell", a.recv, a.field))
+        return frozenset(out) if out else None
+
+    def resolve(self, recv: str, at: int) -> str:
+        """A temporary replaced by the last value it was given above the line `at`."""
+        for _ in range(8):
+            if recv not in self.temps:
+                return recv
+            before = [e for n, e in self.temps[recv] if n < at]
+            if not before:
+                return recv
+            recv = before[-1]
+        return recv
+
+    def cell(self, recv: str, at: int) -> tuple[str, str] | None:
+        """(X, the receiver rooted at `r`) of a cell receiver: `X`, or `loc(member(<cell>, k), 0)` over one, through temporaries."""
+        recv = self.resolve(recv, at)
+        if recv in self.alloc:
+            return recv, "r"
+        m = FZ_LOC_MEMBER_RE.match(recv)
+        if m is None or m.group("i") != "0":
+            return None
+        inner = self.cell(m.group("e"), at)
+        return None if inner is None else (inner[0], f"loc(member({inner[1]},{m.group('k')}),0)")
+
+    def block(self, base: str, at: int) -> tuple[str, str] | None:
+        """(X, the block rooted at `r`) of a quantifier's base: `block_of(<cell>)` (a member's slot is its own block) or `member(<cell>, k)`."""
+        m = re.match(r"^block_of\((?P<e>.+)\)$", base)
+        if m is not None:
+            got = self.cell(m.group("e"), at)
+            if got is None:
+                return None
+            x, rel = got
+            if rel == "r":
+                return x, "block_of(r)"
+            mm = re.match(r"^loc\((?P<mb>member\(.+\)),0\)$", rel)
+            return (x, mm.group("mb")) if mm else None
+        m = re.match(r"^member\((?P<e>.+),(?P<k>[0-9]+)\)$", base)
+        if m is not None:
+            got = self.cell(m.group("e"), at)
+            return None if got is None else (got[0], f"member({got[1]},{m.group('k')})")
+        return None
+
+    def root(self, recv: str, at: int) -> str | None:
+        """The local a receiver is a cell of, by name: any chain of slots and members over `X` or a temporary bound to one."""
+        recv = self.resolve(recv, at)
+        for _ in range(8):
+            if recv in self.alloc:
+                return recv
+            m = FZ_LOC_MEMBER_RE.match(recv) or FZ_LOC_BLOCK_RE.match(recv)
+            if m is None:
+                return None
+            recv = self.resolve(m.group("e"), at)
+        return None
+
+    def keys_of(self, code: str, at: int) -> list[tuple[str, tuple, str | None]] | None:
+        """(X, the leaf, the amount) of every permission a statement or clause states: an `exhale` or a quantified row over allocated locals.  None when one is of no such shape."""
+        out: list[tuple[str, tuple, str | None]] = []
+        rest = code.split(" ", 1)[1] if " " in code else ""
+        if rest.lstrip("(").startswith("forall"):
+            q = fz_quant(rest)
+            if q is None or q.acc is None:
+                return None
+            got = self.block(q.base, at)
+            if got is None:
+                return None
+            return [(got[0], ("range", got[1], q.acc.field, q.lo, q.hi), q.acc.amount)]
+        try:
+            conjuncts = [_squash(_strip_wrap(c)) for c in _flatten_and(rest)]
+        except ValueError:
+            return None
+        if not all(c.startswith("acc(") and _group_end(c, 3) == len(c) - 1 for c in conjuncts):
+            return None  # an implication, a ternary or any other term around an `acc` states that permission only sometimes
+        got = fz_accs(rest)
+        if got is None or len(got) != len(conjuncts):
+            return None
+        for a in got:
+            if a.field == "lv":
+                m = re.match(r"^lvloc\(block_of\((?P<e>.+)\)\)$", a.recv)
+                c = self.cell(m.group("e"), at) if m else None
+                if c is None or c[1] != "r":
+                    return None
+                out.append((c[0], ("lv",), a.amount))
+                continue
+            c = self.cell(a.recv, at)
+            if c is None:
+                return None
+            out.append((c[0], ("cell", c[1], a.field), a.amount))
+        return out
+
+    def call_keys(self, at: int) -> list[tuple[str, tuple, str | None]] | None:
+        """(X, the leaf, `write / 2`) of the call `fz_arr_T(r, N)` of line `at`: the two ranges `[0, N)` of `v_T` and `d_T` over the block of `r`, which is an allocated local or the `fz__` temporary, bound once, that
+        names a structure's array member.  None for any other call of a method of that name, and where the unit's `fz_arr_T` is not the pinned one."""
+        cm = FZ_CALL_RE.match(self.text[at])
+        if cm is None or cm.group("t") not in self.freezers:
+            return None
+        r = cm.group("r")
+        if r not in self.alloc and not (FZ_OWN_TEMP_RE.fullmatch(r) and len(self.temps.get(r, [])) == 1):
+            return None
+        got = self.block(f"block_of({r})", at)
+        if got is None:
+            return None
+        return [(got[0], ("range", got[1], f"{f}_{cm.group('t')}", "0", cm.group("n")), FREEZE_AMOUNT) for f in ("v", "d")]
+
+    def assert_claims(self, code: str, at: int) -> list[tuple[str, tuple, str | None]]:
+        """(X, the leaf, the amount claimed held) of the permission an `assert` states: a marked range row, `!((perm(R.f) != a) || ...)` or `perm(lvloc(..).lv) == write`."""
+        rest = code[len("assert "):]
+        if rest.lstrip("(").startswith("forall"):
+            return self.keys_of(code, at) or []
+        terms: list[tuple[str, str]] = []
+        if rest.startswith("!") and _one_group(rest[1:]):
+            for term in _flatten_or(rest[1:]):
+                got_term = fz_comparison(_squash(_strip_wrap(term)), "!=")
+                if got_term is None:
+                    return []
+                terms.append(got_term)
+        else:
+            got_term = fz_comparison(_squash(rest), "==")
+            if got_term is None:
+                return []
+            terms.append(got_term)
+        if len({loc for loc, _a in terms}) != len(terms):
+            return []
+        out: list[tuple[str, tuple, str | None]] = []
+        for loc, amount in terms:
+            if (em := FZ_FIRST_CELL_RE.match(loc)) is not None:
+                # the exact amount of an array leaf's first cell (record 0078 item 2: a quantified `acc` row at the half would pass with `write` in hand)
+                if (first := self.block(f"block_of({em.group('e')})", at)) is None:
+                    return []
+                out.append((first[0], ("exact", first[1], em.group("f")), None if (amount := _strip_wrap(amount)) == "write" else amount))
+                continue
+            got = self.keys_of(f"exhale acc({loc})", at)
+            if got is None:
+                return []
+            amount = _strip_wrap(amount)
+            out.append((got[0][0], got[0][1], None if amount == "write" else amount))
+        return out
+
+    def run_before(self, n: int, kinds: tuple[str, ...]) -> list[int]:
+        """The contiguous statements above the line `n` (blank lines skipped) that are `assert`s of `kinds` or the definitions of temporaries, nearest last."""
+        out: list[int] = []
+        for k in range(n - 1, self.d.body_line, -1):
+            t = self.text[k]
+            if not t:
+                continue
+            if not (t.startswith(kinds) or FZ_TEMP_RE.match(t)):
+                break
+            out.append(k)
+        out.reverse()
+        return out
+
+    def point(self, n: int) -> int:
+        """The place a statement of line `n` is run at: its own, or the `goto`'s when it stands in a landing."""
+        if self.landings is not None:
+            for _k, jump, label, end in self.landings.items:
+                if label < n < end:
+                    return jump
+        return n
+
+    def behind(self, x: str, frozen: dict[str, int], n: int) -> bool:
+        """Whether the place `n` (a `goto`'s for a landing) is behind the freeze of `x`: below it in the text, in its block."""
+        at = self.point(n)
+        line = frozen[x]
+        chain = self.chains[line]
+        return at > line and self.chains[at][:len(chain)] == chain
+
+
+def lint_freezes(src: Source, decls: list[Decl], map_text: str | None, add: Callable[[int, str], None]) -> FreezeView:
+    """The rows of frozen `const` locals (record 0078 items 2 and 13): see the block comment above."""
+    by_name = {d.name: d for d in decls if d.kind == "method"}
+    entries = parse_map(map_text, "")[0] if map_text is not None else []
+    by_line: dict[int, list[MapEntry]] = {}
+    for e in entries:
+        by_line.setdefault(e.vpr_line, []).append(e)
+    rewritten: dict[int, str] = {}
+    rows: set[int] = set()
+    lint_freeze_methods(src, decls, add)
+    pinned = [d for d in decls if is_pinned_freeze(src, d)]
+    for d in decls:
+        if d.kind == "method" and d.has_body:
+            _method_freezes(src, d, by_name, by_line, add, rewritten, rows)
+    for d in pinned:
+        rewritten.update({n: "" for n in range(d.line, d.end_line + 1)})
+    return FreezeView(rewritten, rows, frozenset(d.name for d in pinned))
+
+
+def _method_freezes(src: Source, d: Decl, by_name: dict[str, Decl], by_line: dict[int, list[MapEntry]], add: Callable[[int, str], None], rewritten: dict[int, str], read: set[int]) -> None:
+    lines = [src.code[n - 1].strip() for n in range(d.body_line, d.end_line + 1)]
+    if not any(re.search(r"(?<![\w$'])write\s*/", t) or (t.startswith("exhale ") and fz_partial(t)) or FZ_METHOD_WORD_RE.search(t) for t in lines):
+        return
+    m = FzMethod(src, d, by_name)
+    exhales = [n for n in m.lines if m.text[n].startswith("exhale ")]
+    calls = {n for n in m.lines if FZ_METHOD_WORD_RE.search(m.text[n])}
+    keys: dict[int, list | None] = {n: m.keys_of(m.text[n], n) for n in exhales}
+    keys.update({n: m.call_keys(n) for n in calls})
+
+    # the exits: a run of `exhale`s that ends in the one that gives up the liveness cell of a local
+    exits: dict[str, list[list[int]]] = {}
+    taken: set[int] = set()
+    for n in exhales:
+        k = keys[n]
+        if k is None:
+            continue
+        lv = [x for x, leaf, _a in k if leaf == ("lv",)]
+        if len(lv) != 1:
+            continue
+        x = lv[0]
+        run = [n]
+        for p in range(n - 1, d.body_line, -1):
+            if not m.text[p]:
+                continue
+            pk = keys.get(p)
+            if not m.text[p].startswith("exhale ") or pk is None or any(px != x or leaf == ("lv",) for px, leaf, _a in pk):
+                break
+            run.insert(0, p)
+        exits.setdefault(x, []).append(run)
+        taken.update(run)
+    # the freezes: every other `exhale` with an amount and every call of a `fz_arr_` method, grouped by the local
+    groups: list[tuple[str, list[int]]] = []
+    for n in sorted({*exhales, *calls}):
+        if n not in calls and (n in taken or not fz_partial(m.text[n])):
+            continue
+        k = keys[n]
+        roots = {x for x, _l, _a in k} if k else set()
+        if len(roots) != 1 or any(a != FREEZE_AMOUNT for _x, _l, a in k):
+            add(n, "a call of a `fz_arr_` method is the freeze of one `const` array and nothing else: `fz_arr_T(r, N)` of the unit's own method, `r` the array's first slot and `N` a literal "
+                   "(record 0078 items 2 and 13)" if n in calls else
+                   "an `exhale` with an amount below `write` is the freeze of one `const` local at `write / 2` or a scope exit of a frozen one, and nothing else (record 0078 items 2 and 13)")
+            continue
+        (x,) = roots
+        if groups and groups[-1][0] == x and all(not m.text[j] or FZ_TEMP_RE.match(m.text[j]) for j in range(groups[-1][1][-1] + 1, n) if j in m.text):
+            groups[-1][1].append(n)
+        else:
+            groups.append((x, [n]))
+    frozen: dict[str, int] = {}
+    mine: dict[str, list[list[int]]] = {}
+    for x, group in groups:
+        mine.setdefault(x, []).append(group)
+    freeze_lines = {n for _x, group in groups for n in group}
+    for x, its in mine.items():
+        main = its[-1]
+        own: set[int] = set()
+        why = _freeze_problem(m, x, main, keys, by_line, edge=False, rows=own, calls=calls)
+        if why is None:
+            why = _initialization_problem(m, x, main, freeze_lines, calls)
+        if why is None and any((am := FZ_ASSIGN_RE.match(m.text[n])) is not None and am.group("lhs") == x and n != m.alloc[x][0] for n in m.lines):
+            why = "is of a local that is assigned after its allocation: its cells would be another object's"
+        if why is not None:
+            add(main[0], f"the freeze of `{x}` {why} (record 0078 item 2)")
+        jumps = _jumps_past(m, x, main, exits.get(x, [])) if x in m.alloc else set()
+        edges: dict[int, list[int]] = {}
+        refused = why is not None
+        for group in its[:-1]:
+            goto = _goto_behind(m, group, freeze_lines, by_line)
+            if goto is None or goto not in jumps or goto in edges:
+                add(group[0], f"a second freeze of `{x}`: a `const` local gives its half up once on each path, at its declaration's statement and, for one declared directly in a `switch` body, before each jump to the "
+                              "break label that has not passed it (record 0078 item 2)")
+                continue
+            why = _freeze_problem(m, x, group, keys, by_line, edge=True, rows=own, calls=calls)
+            if why is not None:
+                add(group[0], f"the freeze of `{x}` {why} (record 0078 item 2)")
+                refused = True
+                continue
+            edges[goto] = group
+        for goto in sorted(jumps - set(edges)):
+            add(goto, f"a jump past the freeze of `{x}` to an exit behind it, without the freeze before it (record 0078 item 2: a frozen local declared directly in a `switch` body)")
+            refused = True
+        # the freeze of the declaration may stand before a `break`; a store into the local behind it shows that it is the edge's and the declaration's is missing
+        if (goto := _goto_behind(m, main, freeze_lines, by_line)) is not None and _label_behind(m, goto, main) and _stores_below(m, x, main[-1]):
+            add(main[0], f"the freeze of `{x}` stands before a jump to a label behind it and the local is written below: it is the jump's freeze and the declaration's is missing (record 0078 item 2)")
+            refused = True
+        if refused:
+            continue
+        frozen[x] = main[-1]
+        read.update(own)
+        for n in [*(n for group in [main, *edges.values()] for n in group), *own]:
+            rewritten[n] = ""
+    recognized = {n for x in frozen for run in exits.get(x, []) for n in run}
+    for x, line in frozen.items():
+        if not exits.get(x):
+            add(line, f"the frozen local `{x}` has no scope exit: its cells and its liveness cell are given up where it ends (record 0078 item 2)")
+        for n in exhales:
+            if n not in recognized and f"lvloc(block_of({x}))" in _squash(m.text[n]):
+                add(n, f"an `exhale` of the liveness cell of the frozen local `{x}` that is no scope exit of it (record 0078 item 2)")
+    for x, runs in exits.items():
+        for run in runs:
+            if x in frozen:
+                _frozen_exit(m, x, run, keys, frozen, by_line, add, rewritten)
+                continue
+            bad = [n for n in run if fz_partial(m.text[n])]
+            if bad:
+                add(bad[0], f"a scope exit of `{x}` gives up an amount below `write` although the text holds no accepted freeze of it (record 0078 item 13)")
+            claimed = [k for k in m.run_before(run[0], ("assert ",)) if m.text[k].startswith("assert ")
+                       and any(cx == x and a == FREEZE_AMOUNT for cx, _l, a in m.assert_claims(m.text[k], k))]
+            if claimed:
+                add(claimed[0], f"a row before a scope exit of `{x}` states the half although the text holds no accepted freeze of it (record 0078 item 13)")
+    _frozen_loop_rows(m, frozen, by_line, add, rewritten)
+    _frozen_stores(m, frozen, add)
+    _share_snapshots(m, frozen, rewritten)
+
+
+def _freeze_problem(m: FzMethod, x: str, group: list[int], keys: dict[int, list | None], by_line: dict[int, list[MapEntry]], edge: bool, rows: set[int], calls: set[int]) -> str | None:
+    """Why the statements `group` are not the freeze of the local `x`, or None."""
+    if x not in m.alloc:
+        return "is of a local the method does not allocate on exactly one line"
+    at, chain = m.alloc[x][0], m.chains[m.alloc[x][0]]
+    leaves = m.leaves[x]
+    if leaves is None:
+        return "is of a local whose allocation the lint cannot read (an array of rows or of structures)"
+    if any(n < at or (m.chains[n][:len(chain)] != chain if edge else m.chains[n] != chain) for n in group) or m.point(group[0]) != group[0]:
+        return "does not stand in the block where the local's cells are allocated, below the allocation"
+    if any(FZ_PLAIN_TEMP_RE.search(m.text[n]) for n in group):
+        return "names a `t__` temporary: the freeze binds its own (`fz__<k>`)"
+    given: list[tuple] = []
+    for n in group:
+        stmt = keys[n]
+        assert stmt is not None
+        text = m.text[n]
+        if n in calls:
+            # read as two ranges (`FzMethod.call_keys`)
+            if [e.category for e in by_line.get(n, [])] != ["internal"]:
+                return "has a call whose position map entry is not one of category `internal`"
+
+        elif not (len(stmt) == 2 and stmt[0][1][0] == stmt[1][1][0] == "cell" and stmt[0][1][1] == stmt[1][1][1]
+                  and stmt[0][1][2].startswith("v_") and stmt[1][1][2] == "d_" + stmt[0][1][2][2:] and len(_flatten_and(text[len("exhale "):])) == 2):
+            return ("has a statement that is not the value and the flag of one cell at `write / 2` (`exhale acc(R.v_T, write / 2) && acc(R.d_T, write / 2)`) or a call `fz_arr_T(r, N)` (a quantified `exhale` "
+                    "at `write / 2` is no freeze)")
+        given += [leaf for _x, leaf, _a in stmt]
+    if len(given) != len(set(given)) or set(given) != leaves:
+        return "does not give up the half of exactly the cells of the allocation, each once"
+    # the rows before: the cells are held at `write`
+    held: set[tuple] = set()
+    for k in m.run_before(group[0], ("assert ",)):
+        found = by_line.get(k, [])
+        if not m.text[k].startswith("assert ") or len(found) != 1 or found[0].category != "internal" or FZ_PLAIN_TEMP_RE.search(m.text[k]):
+            continue
+        claims = m.assert_claims(m.text[k], k)
+        marked = m.text[k].startswith("assert forall")
+        if claims and all(cx == x and leaf in leaves and a is None for cx, leaf, a in claims) and found[0].error_id == "assert.failed" and found[0].expected_reason == ("insufficient.permission" if marked else ""):
+            held |= {leaf for _x, leaf, _a in claims}
+            rows.add(k)
+    if not leaves <= held:
+        return "is not behind the rows (category `internal`) that state every cell it halves is held at `write`"
+    return None
+
+
+def fz_without_reads(text: str) -> str:
+    """`text` with every field access (`R.v_T`, `R.d_T`, `R.lv`, `R.tok`, R a name or an application) replaced by `0`: what a cell holds is read there, and no address of the cell goes anywhere."""
+    while (fm := FZ_FIELD_READ_RE.search(text)) is not None:
+        start = fm.start()
+        if text[:start].endswith(")"):
+            depth = 0
+            while start > 0:
+                start -= 1
+                depth += {")": 1, "(": -1}.get(text[start], 0)
+                if depth == 0:
+                    break
+        while start > 0 and (text[start - 1].isalnum() or text[start - 1] in "_$'"):
+            start -= 1
+        text = text[:start] + "0" + text[fm.end():]
+    return text
+
+
+def _initialization_problem(m: FzMethod, x: str, main: list[int], freeze_lines: set[int], calls: set[int]) -> str | None:
+    """Why the statements between the allocation of `x` and the freeze of its declaration are not an initialization alone, or None.  A store into `x` is checked against `write` only, so the freeze may stand
+    behind no store but the initializer's: each cell (an element by its constant index) is stored once at most, a trusted copy of an array into `x` is the one store of its elements, and no address of `x` is
+    bound to anything but a temporary of the lowering or handed to a call other than `zero_arr_*`."""
+    leaves = m.leaves[x] or frozenset()
+    # whether an address of `x` (the local, or a temporary bound to a slot of it) stands in `text` other than as the receiver of a field access
+    mentions = lambda text, n: any(w == x or (FZ_TEMP_WORD_RE.fullmatch(w) is not None and m.root(w, n) == x) for w in re.findall(r"(?<![\w$'.])[A-Za-z_][\w$']*", fz_without_reads(text)))
+    stored: set[tuple] = set()
+    whole: set[tuple] = set()  # the ranges a copy has written
+    for n in m.lines:
+        if not m.alloc[x][0] < n < main[0] or n in freeze_lines or n in calls:
+            continue
+        text = m.text[n]
+        if (sm := FZ_STORE_RE.match(text)) is not None:
+            if mentions(sm.group("e"), n):
+                return f"stands behind line {n}, where an address of the local is stored"
+            recv = _squash(sm.group("r"))
+            if m.root(recv, n) != x:
+                continue
+            key = _stored_cell(m, x, recv, f"{sm.group('f')}_{sm.group('t')}", n)
+            if key is None:
+                return f"stands behind the store of line {n}, which is not into one of the local's cells by a constant index"
+            if key in stored or key[:2] in whole:
+                return f"stands behind line {n}, a second store into one cell of the local: the initialization has ended before it"
+            stored.add(key)
+            continue
+        cm = FZ_ANY_CALL_RE.match(text)
+        if cm is not None and cm.group("m") in m.methods:
+            args = _split_top(cm.group("args"), ",") if cm.group("args") else []
+            name = cm.group("m")
+            if name.startswith(ARR_ZERO_PREFIX):
+                continue
+            if name.startswith(ARR_COPY_PREFIX) and args and mentions(args[0], n):
+                if any(mentions(a, n) for a in args[1:]):
+                    return f"stands behind line {n}, which copies from the local"
+                got = m.block(f"block_of({_squash(args[0])})", n)
+                if got is None:
+                    return f"stands behind the copy of line {n}, whose destination is not one of the local's arrays"
+                for f in ("v", "d"):
+                    rng = (got[1], f"{f}_{name[len(ARR_COPY_PREFIX):]}")
+                    if rng in whole or any(k[:2] == rng for k in stored):
+                        return f"stands behind line {n}, a second store into the elements of one array of the local: the initialization has ended before it"
+                    whole.add(rng)
+                continue
+            if mentions(cm.group("args"), n):
+                return f"stands behind line {n}, where the local is an argument of a call"
+        if (am := FZ_ASSIGN_RE.match(text)) is not None and mentions(am.group("e"), n):
+            if FZ_TEMP_WORD_RE.fullmatch(am.group("lhs")) is not None and am.group("e").startswith("loc("):
+                continue  # a temporary of the lowering bound to a slot of the local
+            return f"stands behind line {n}, where an address of the local is kept"
+    return None
+
+
+def _stored_cell(m: FzMethod, x: str, recv: str, field: str, at: int) -> tuple | None:
+    """(block or cell, field, index) of the store into `x` at the receiver `recv`, by the leaves of the allocation; None when it is none of them by a constant index."""
+    leaves = m.leaves[x] or frozenset()
+    recv = m.resolve(recv, at)
+    if (got := m.cell(recv, at)) is not None and got[0] == x and ("cell", got[1], field) in leaves:
+        return (got[1], field, "")
+    if (bm := FZ_LOC_BLOCK_RE.match(recv)) is not None:
+        im = re.fullmatch(r"offset_of\((?P<e>.+)\)\+(?P<i>[0-9]+)", bm.group("i"))
+        inner = m.cell(bm.group("e"), at)
+        if im is None or im.group("e") != bm.group("e") or inner is None or inner[0] != x or inner[1] != "r":
+            return None
+        base, index = "block_of(r)", int(im.group("i"))
+    elif (mm := FZ_LOC_MEMBER_RE.match(recv)) is not None:
+        inner = m.cell(mm.group("e"), at)
+        if inner is None or inner[0] != x or re.fullmatch(r"[0-9]+", mm.group("i")) is None:
+            return None
+        base, index = f"member({inner[1]},{mm.group('k')})", int(mm.group("i"))
+    else:
+        return None
+    for leaf in leaves:
+        if leaf[0] == "range" and leaf[1] == base and leaf[2] == field and leaf[4].isdigit() and index < int(leaf[4]):
+            return (base, field, index)
+    return None
+
+
+def _frozen_exit(m: FzMethod, x: str, run: list[int], keys: dict[int, list | None], frozen: dict[str, int], by_line: dict[int, list[MapEntry]], add: Callable[[int, str], None], rewritten: dict[int, str]) -> None:
+    half = m.behind(x, frozen, run[0])
+    want = FREEZE_AMOUNT if half else None
+    amount_text = "`write / 2`" if half else "`write`"
+    where = "behind the freeze" if half else "before the freeze"
+    given: list[tuple] = []
+    wrong = None
+    for n in run:
+        for _x, leaf, a in keys[n]:
+            given.append(leaf)
+            a = None if a == "write" else a
+            if a != (None if leaf == ("lv",) else want):
+                wrong = wrong or n
+    leaves = m.leaves[x]
+    if leaves is None or len(given) != len(set(given)) or set(given) != leaves | {("lv",)}:
+        add(run[0], f"a scope exit of the frozen local `{x}` does not give up exactly the cells and the liveness of its allocation, each once (record 0078 item 2)")
+        return
+    if wrong is not None:
+        add(wrong, f"a scope exit of the frozen local `{x}` {where} gives up its cells at {amount_text} and the liveness cell whole (record 0078 item 2)")
+        return
+    before = m.run_before(run[0], ("assert ",))
+    claims: list[tuple[int, str, tuple, str | None]] = []
+    for k in before:
+        if m.text[k].startswith("assert "):
+            claims += [(k, cx, leaf, a) for cx, leaf, a in m.assert_claims(m.text[k], k)]
+    mine = [(k, leaf, a) for k, cx, leaf, a in claims if cx == x]
+    if any(FZ_OWN_TEMP_RE.search(m.text[n]) for n in [*run, *(k for k, _l, _a in mine)]):
+        add(run[0], f"a scope exit of the frozen local `{x}` names a `fz__` temporary, which is the freeze's (record 0078 item 2)")
+        return
+    bad = [k for k, leaf, a in mine if a != (None if leaf == ("lv",) else want)]
+    if bad or not leaves | {("lv",)} <= {leaf for _k, leaf, _a in mine}:
+        add(bad[0] if bad else run[0], f"the rows before a scope exit of the frozen local `{x}` {where} state every cell at {amount_text} and the liveness cell at `write` (record 0078 item 2)")
+        return
+    exact: set[int] = set()
+    if half:
+        for leaf in sorted(leaves):
+            if leaf[0] != "range" or not leaf[2].startswith("v_"):
+                continue
+            marked = [k for k, got, _a in mine if got == leaf]
+            rows = [k for k, got, a in mine if got == ("exact", leaf[1], leaf[2]) and a == FREEZE_AMOUNT and len(found := by_line.get(k, [])) == 1 and found[0].category == "internal"]
+            if not rows or rows[0] < max(marked):
+                add(run[0], f"the rows before a scope exit of the frozen local `{x}` {where} lack the exact amount of an array leaf's first cell (`perm(loc(block_of(..), 0).v_T) == write / 2`, category `internal`, "
+                            "behind the marked rows: record 0078 item 2)")
+                return
+            exact.update(rows)
+        for n in run + sorted({k for k, _l, _a in mine}):
+            rewritten[n] = "" if n in exact else FZ_HALF_ACC_RE.sub(")", FZ_HALF_PERM_RE.sub("write", m.raw[n - 1]))
+
+
+def _frozen_loop_rows(m: FzMethod, frozen: dict[str, int], by_line: dict[int, list[MapEntry]], add: Callable[[int, str], None], rewritten: dict[int, str]) -> None:
+    """A loop's rows over the whole of a local's array (its invariants; the rows at its entry and back edge, by their map messages): `write / 2` behind the freeze, no amount before it, never the half of
+    another local."""
+    for n in m.lines:
+        text = m.text[n]
+        if text.startswith("invariant forall"):
+            pass
+        elif not (text.startswith("assert forall") and any(e.message.startswith(FZ_LOOP_ROW_MESSAGES) for e in by_line.get(n, []))):
+            continue
+        got = m.keys_of(text, n)
+        if not got:
+            continue
+        x, leaf, amount = got[0]
+        if x not in m.alloc or m.leaves[x] is None or leaf not in m.leaves[x]:
+            continue
+        if amount is not None and FZ_AMOUNT_CONSTANT_RE.match(amount) is None:
+            continue  # a snapshot's amount: a range place of a user's `reads_range`
+        half = x in frozen and m.behind(x, frozen, n)
+        if amount == "write":
+            amount = None
+        if amount != (FREEZE_AMOUNT if half else None):
+            add(n, f"a loop's row over `{x}` " + ("behind its freeze states `write / 2`" if half else "before its freeze states no amount") + " (record 0078 item 2)")
+        elif half:
+            rewritten[n] = FZ_HALF_ACC_RE.sub(")", m.raw[n - 1])
+
+
+def _frozen_stores(m: FzMethod, frozen: dict[str, int], add: Callable[[int, str], None]) -> None:
+    """Behind a freeze no store, fill or copy goes into the local by its name without the row that asks `write` for it (which fails: that is the point of a cast's write in a must-fail program)."""
+    for n in m.lines:
+        text = m.text[n]
+        if (zm := FZ_ZERO_RE.match(text)) is not None:
+            x = m.root(_squash(zm.group("first")), n)
+            if x in frozen and m.behind(x, frozen, n):
+                add(n, f"a fill into `{x}` behind its freeze: the initialization ends before it (record 0078 item 2)")
+            continue
+        sm = FZ_STORE_RE.match(text)
+        if sm is None:
+            continue
+        recv = _squash(sm.group("r"))
+        x = m.root(recv, n)
+        if x not in frozen or not m.behind(x, frozen, n):
+            continue
+        # the row names the cell as the store does, or by the expression the store's temporary was bound to
+        wants = {(f"{r}.v_{sm.group('t')}", "write") for r in (recv, m.resolve(recv, n))}
+        ok = False
+        for k in range(n - 1, m.d.body_line, -1):
+            t = m.text[k]
+            if not t:
+                continue
+            if t.startswith("assert "):
+                # `!(..)`, each disjunct one comparison: a term beside them could make the row hold without the permission
+                code = t[len("assert "):]
+                terms = [fz_comparison(_squash(_strip_wrap(c)), "!=") for c in _flatten_or(code[1:])] if code.startswith("!") and _one_group(code[1:]) else []
+                if terms and None not in terms and wants & set(terms):
+                    ok = True
+                    break
+                continue
+            if not (FZ_TEMP_RE.match(t) or FZ_STORE_RE.match(t)):
+                break
+        if not ok:
+            add(n, f"a store into `{x}` behind its freeze without the row that asks `write` for it (record 0078 item 2)")
+
+
+def _share_snapshots(m: FzMethod, frozen: dict[str, int], rewritten: dict[int, str]) -> None:
+    """The amount of a loop's written `reads` atom that may come to point at a frozen cell (record 0078 item 2): `aw_v<a>__<l> := T ? (write / 2) : perm(R.v_T)` and its flag's row, where T is
+    `((write / 2) < perm(R.v_T))`, or `((!(N)) && ((write / 2) < perm(R.v_T)))` with N the atom's own "on no automatic place"; the same R and field throughout.  Accepted only for a `reads` atom (its rows at
+    the loop's entry ask `perm(R.f) > none`, none asks `write`) and behind the freeze of a local that has a cell of that field: such a line is read by the older rules as `aw_.. := perm(R.f)`, the text of
+    a loop without a frozen cell.  Every other line is left as it is, and the rule of the `Perm` locals refuses an amount that is computed."""
+    accepted: dict[str, dict[str, tuple[int, str, str]]] = {}  # atom -> {`v` or `d`: (line, condition, receiver)}
+    for n in m.lines:
+        sm = FZ_SHARE_SNAPSHOT_RE.match(m.text[n])
+        if sm is None or sm.group("k") != sm.group("f"):
+            continue
+        loc, field = sm.group("l"), sm.group("l").rsplit(".", 1)[1]
+        if _group_end(f"({loc})", 0) != len(loc) + 1:
+            continue
+        if not any(m.behind(x, frozen, n) and any(leaf[0] == "cell" and leaf[2] == field for leaf in (m.leaves[x] or ())) for x in frozen):
+            continue
+        # the atom's row "on no automatic place, the amounts are positive", at the loop's entry: the first below the snapshot that names them
+        amounts = f"((aw_v{sm.group('atom')} > none) && (aw_d{sm.group('atom')} > none))"
+        row = next((k for k in m.lines if k > n and m.text[k].startswith("assert ") and m.text[k].endswith(" ==> " + amounts)), None)
+        if row is None:
+            continue
+        rows: list[str] = []
+        for k in range(row - 1, m.d.body_line, -1):
+            if not m.text[k]:
+                continue
+            if not m.text[k].startswith("assert ") or "aw_" in m.text[k]:
+                break
+            rows.append(m.text[k])
+        asks = re.compile(r"^assert (?:.+ ==> \()?perm\(" + re.escape(loc) + r"\) (?P<op>>|==) (?P<a>none|write)\)?$")
+        got = [am.group("op") + am.group("a") for t in rows if (am := asks.match(t)) is not None]
+        if not got or set(got) != {">none"}:
+            continue
+        test = f"((write / 2) < perm({loc}))"
+        head = sm.group("e")
+        cond = ""
+        if head != test:
+            tail = f" && {test})"
+            cond = head[1:-len(tail)] if head.startswith("(") and head.endswith(tail) else ""
+            if not (cond.startswith("(!(") and _one_group(cond) and _one_group(cond[2:-1])):
+                continue
+            try:
+                guard = [_squash(c) for c in _flatten_and(m.text[row][len("assert "):-len(" ==> " + amounts)])]
+                off = [_squash(c) for c in _flatten_and(cond[2:-1])]
+            except ValueError:
+                continue
+            if guard[-len(off):] != off:
+                continue
+        accepted.setdefault(sm.group("atom"), {})[sm.group("k")] = (n, cond, loc.rsplit(".", 1)[0])
+    for pair in accepted.values():
+        if set(pair) != {"v", "d"} or pair["v"][1:] != pair["d"][1:]:
+            continue  # the value's amount and the flag's are capped together, or the line stays computed and is refused
+        for n, _cond, _recv in pair.values():
+            loc = FZ_SHARE_SNAPSHOT_RE.match(m.text[n]).group("l")
+            rewritten[n] = m.raw[n - 1][:m.raw[n - 1].index(":=")] + f":= perm({loc})"
+
+
+def _label_behind(m: FzMethod, goto: int, main: list[int]) -> bool:
+    """Whether the `goto` of line `goto` leads to a label below the freeze `main` and in its block."""
+    label = m.text[goto][len("goto "):]
+    chain = m.chains[main[-1]]
+    return any(n > main[-1] and m.text[n] == "label " + label and m.chains[n][:len(chain)] == chain for n in m.lines)
+
+
+def _jumps_past(m: FzMethod, x: str, main: list[int], runs: list[list[int]]) -> set[int]:
+    """The `goto`s above the freeze `main` whose label stands below it in its block and that run no exit of `x` before them: each reaches the exit behind the label without passing the freeze (record 0078 item 2,
+    "A `switch` body").  Only `goto l_brk__<n>` is such a jump in an emitted method; a `goto` past a freeze to another label is refused at its line by the same rule (no freeze stands before it)."""
+    at, chain = m.alloc[x][0], m.chains[main[-1]]
+    ends = {run[-1] for run in runs}
+    out: set[int] = set()
+    for n in m.lines:
+        gm = FZ_GOTO_RE.match(m.text[n])
+        if gm is None or not at < n < main[0] or m.chains[n][:len(chain)] != chain or gm.group("l").startswith(("l_end", "l_ret__")) or not _label_behind(m, n, main):
+            continue
+        for k in range(n - 1, m.d.body_line, -1):
+            t = m.text[k]
+            if not t:
+                continue
+            if k in ends:
+                break
+            if not (t.startswith(("assert ", "exhale ", FZ_METHOD_PREFIX)) or FZ_TEMP_RE.match(t)):
+                out.add(n)
+                break
+        else:
+            out.add(n)
+    return out
+
+
+def _goto_behind(m: FzMethod, group: list[int], freeze_lines: set[int], by_line: dict[int, list[MapEntry]]) -> int | None:
+    """The line of the `goto l_brk__<n>` that the freeze `group` stands directly before (only the freezes of other locals and their rows between), or None."""
+    for n in range(group[-1] + 1, m.d.end_line + 1):
+        t = m.text[n]
+        if not t or FZ_TEMP_RE.match(t) or n in freeze_lines:
+            continue
+        if t.startswith("assert ") and len(rows := by_line.get(n, [])) == 1 and rows[0].category == "internal":
+            continue
+        return n if re.fullmatch(r"goto l_brk__[0-9]+", t) else None
+    return None
+
+
+def _stores_below(m: FzMethod, x: str, line: int) -> bool:
+    return any(n > line and (sm := FZ_STORE_RE.match(m.text[n])) is not None and m.root(_squash(sm.group("r")), n) == x for n in m.lines)
+
+
 # Decision 0064 item 7: the length facts a range atom over structures states are tied to the leaves its permission rows name.  In a method's `requires` or
 # `ensures`, the rows over one range of one pointer (the same clause kind, block and bounds): a row over a leaf receiver `loc(member(...), 0)` needs the
 # length-facts row of that range to state the member block of the leaf and of every nested structure member above it, and a leaf with no length-facts row at
@@ -25784,6 +26679,10 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     kept = lint_kept_walks(src, decls, kept_by_line, kept_entries, add)
     src = kept.view(src)
     decls = [d for d in decls if d.name not in kept.wrappers]
+    freezes = lint_freezes(src, decls, map_text, add)  # record 0078 items 2 and 13: the freeze of a `const` local; an accepted row is read below without its amount, the freeze's own rows not at all
+    src = freezes.view(src)
+    freeze_decls = [d for d in decls if d.name in freezes.methods]
+    decls = [d for d in decls if d.name not in freezes.methods]
     args = lint_entry_args(src, decls, add)  # record 0075 items 17 and 18 (Part M): the entry's arguments; its thirteen rows of `program_start` are read here and blanked for the rules that read that method's clauses
     global _ENTRY_AMOUNTS, _ENTRY_AMT_LINES
     _ENTRY_AMOUNTS, _ENTRY_AMT_LINES = (frozenset({args.entry}) if args.amt_line else frozenset()), (frozenset({args.amt_line}) if args.amt_line else frozenset())
@@ -25795,7 +26694,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     holder_rows = lits.marked_returns | lits.plain_returns | ro.marked_rows | ro.plain_rows | ro.lend_rows
     map_text = lint_fnptr(full, decls, map_text, map_name or name + MAP_SUFFIX, lits.masked | ro.masked, holder_rows, add, problems)
     lint_static_atoms(full, decls, lits.masked | ro.masked, add)
-    lint_fn_cells(unviewed, decls, add, ro.masked)  # record 0076 items 2 and 9: the unit as written, before any rule rewrote a line it accepted
+    lint_fn_cells(unviewed, [*decls, *freeze_decls], add, ro.masked)  # record 0076 items 2 and 9: the unit as written, before any rule rewrote a line it accepted
     bound_lines = lint_str_fz_applications(src, decls, blocks, add)
     string_rows = lint_string_atoms(lits.view(src), decls, add, lits.table)
     for lineno in sorted(seq_lines):
@@ -25877,11 +26776,13 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
             add(lineno, "`new(...)`: its result is not `WF` (decision 0028 item 2); objects come from the "
                         "trusted `alloc_T` methods")
 
-    methods = {d.name for d in decls if d.kind == "method"}
+    methods = {d.name for d in decls if d.kind == "method"} | freezes.methods
     call_re = CallStatement()
     check_lines: dict[int, str] = {}
-    declaration_lines = {d.line for d in decls}
+    declaration_lines = {d.line for d in [*decls, *freeze_decls]}
     measures = decreases_measures(src)
+    for d in freeze_decls:
+        measures.update(dict.fromkeys(range(d.line, d.end_line + 1), ""))  # its `decreases` is empty by the pinned text, and blank in the view
     exempt_ensures = bit_range_ensures_lines(src, decls)
     call_word_re = re.compile(r"(?<![\w$'])(" + "|".join(map(re.escape, sorted(methods))) + r")\s*\(") \
         if methods else None
@@ -25988,12 +26889,12 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     lint_marked_kept_rows(src, decls, add)
 
     if map_text is None:
-        lint_quantified_rows(src, decls, None, add, user=quantified, view_lines=view_lines, literal_rows=lits.marked_returns | ro.marked_rows)
+        lint_quantified_rows(src, decls, None, add, user=quantified, view_lines=view_lines, literal_rows=lits.marked_returns | ro.marked_rows | freezes.rows)
         problems.append(f"{name}: no position map ({map_name or name + MAP_SUFFIX})")
         return problems
     entries, map_problems = parse_map(map_text, map_name or name + MAP_SUFFIX)
     problems += map_problems
-    lint_quantified_rows(src, decls, entries, add, map_name or name + MAP_SUFFIX, user=quantified, view_lines=view_lines, literal_rows=lits.marked_returns | ro.marked_rows)
+    lint_quantified_rows(src, decls, entries, add, map_name or name + MAP_SUFFIX, user=quantified, view_lines=view_lines, literal_rows=lits.marked_returns | ro.marked_rows | freezes.rows)
     lint_not_invalidating_rows(src, decls, entries, add)
     by_line: dict[int, list[MapEntry]] = {}
     for e in entries:
@@ -27743,7 +28644,8 @@ def lint_fn_cells(src: Source, decls: list[Decl], add: Callable[[int, str], None
     predicates = user_predicates + [(first, last, "") for first, last in node_predicates]
     # the methods whose quantified rows may state null of an element: they are the trusted zero fills
     zero_methods = [(d.line, d.end_line) for d in decls if d.kind == "method" and not d.has_body and (d.name == PROGRAM_START or d.name.startswith(ARR_ZERO_PREFIX))]
-    copy_rows = fn_copy_rows(src, decls)
+    # the rows of a pinned `fz_arr_<t>` (record 0078 item 2) state that a slot keeps its value, which Silicon proves from the method's body: read by `lint_freeze_methods` as their whole text
+    copy_rows = fn_copy_rows(src, decls) | {n for d in decls if is_pinned_freeze(src, d) for n in range(d.line, d.end_line + 1)}
     for n, code in fn_logical_lines(src):
         if "_fn_" not in code or FNPTR_FIELD_RE.match(code):
             continue

@@ -221,12 +221,16 @@ M4.7 session 8's, by its plan's §8: item 24 filed; Commits 17 to 19 (with step 
 - **(b) A refusal before M4 ends as well:** a contract in a header may use nothing that the `.c` file defines. It catches macros, types and constants, not an include that differs per file, and it refuses the common way of configuring a header by a `#define` above the include. About half a session.
 - Until you answer, (a) stands.
 
+b
+
 **1210. A correct program that verified before S13 is refused now. Leave it to M8, or repair it earlier?** Fails closed; no wrong program is involved. It blocks nothing.
 - **The facts.** A new node's link is written only under a flag (`if (have) { n->next = m; }`) and read later as `v = have && n->next->value > 0;`. Then the program writes `CERASTES_UNFOLD` or `CERASTES_FOLD` for **another** list `o` by hand. cerastes now opens `n->next` before the whole statement, without knowing `have`; an unwritten link may hold any address, that of `o` too, so `o` may be open when the written step needs it closed: `permission`, naming `o`. Without a hand-written step nothing
   is reported. No test, example or page has the form; two ways out are tested and on the page (write `n->next = NULL` when the node is made; put the read into an `if` of its own).
 - **(a) Leave it to M8 (recommended;** the advisor settled it so, for your review). The page names it.
 - **(b) Repair it before M4.8:** the condition in front of the inserted step where it reads plain locals only. New rule text, a new shape for the checker and the lint, an audit round: about half a session.
 - Until you answer, (a) stands.
+
+b
 
 **1421. A function that takes the head of a list by its block (`h != NULL && cerastes_owns_block(h)`), and walks the list or hands it to a function that gives it back, is told at its end that it does not own the node. Leave it so, or repair it?** Fails closed: a correct program is refused, no wrong one verifies. It blocks nothing. Older than S14; no test had it before.
 - **The facts.** That spelling asks for the first node *open* (its members one by one and the list behind it); after a walk, or after a call, the function holds the whole list *folded*, and cerastes does not open it again before the `return`: `permission`, "returns without owning the whole allocation `h` points to". Ways out: write `CERASTES_UNFOLD(cerastes_owns_block(h));` behind the loop, or state the contract as `h != NULL && (h == NULL || cerastes_owns_block(h))` (both tested for the walk; for the call the first was tried by hand, and no test pins that form), or read a member of `h` before the `return`. A function that must not get an empty list is an ordinary thing to write, so a user will meet it.
@@ -235,5 +239,7 @@ M4.7 session 8's, by its plan's §8: item 24 filed; Commits 17 to 19 (with step 
 - **(c) The same, only in functions that hold a walk which keeps its list:** no older program changes, about one hour; the form with a call stays as it is, so the page has to explain a difference that looks arbitrary.
 - **(b) and (c) need your word for one `expect:` line:** `tests/memory/negative/own_walk_limit_block_site_contract.c` (`permission`) becomes a program that verifies; a yes to either is that word. Both also need a new sentence in a record.
 - Until you answer, (a) stands.
+
+b
 
 Your answers of 2026-12-24 (828 to 831, 839 to 841; 1213 to S13, 1303 to S17; 1208, as 1415, to S14's planning; 1416 to S14's session 1) are in `internal/questions.md`, "M4.7 session 7" and "session 8", "S13 session 1", "S17 session 1", "The planning of S14" and "S14 session 1".
