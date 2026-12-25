@@ -1,0 +1,5 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 4.28s:
+  [0] Assert might fail. Assertion !(perm(v_k__0.v_int) != write / 2 || perm(v_k__0.d_int) != write / 2 || perm(lvloc(block_of(v_k__0)).lv) != write) might not hold. (cl_fail_exit.vpr@209.10--209.136)
+
+exit 1

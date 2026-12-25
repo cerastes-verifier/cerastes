@@ -1,0 +1,6 @@
+"/tmp/claude-1000/s/457590680528/scratchpad/spikes/tail_direct.c", line 19: error #cerastes-string: cerastes cannot tell which buffer holds this string: the pointer "p" has no declared root (it is not initialized from a named buffer) (the argument is not the caller's own string parameter, a named array, a range parameter of the caller's contract or a pointer local tied to one of them: M8, record 0075 item 6) (record 0075)
+      return strlen(p);
+                    ^
+
+1 error detected in the compilation of "/tmp/claude-1000/s/457590680528/scratchpad/spikes/tail_direct.c".
+exit 2
