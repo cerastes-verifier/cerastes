@@ -12030,7 +12030,8 @@ def _landing_scope_exits(src: Source, d: Decl, x: str, at: int, landings: Landin
 # each `goto l_brk__<n>` above it in the text.)  (1) The freeze: once for each local the method allocates (a parameter's copy is allocated like any local), in the block of the
 # allocation, the whole of the allocation's cells, one `exhale acc(R.v_T, write / 2) && acc(R.d_T, write / 2)` per scalar cell and one call `fz_arr_T(r, N)` per array leaf (read as the two ranges `[0, N)` of
 # `v_T` and `d_T` over the block of `r`), never the liveness cell, behind the rows that state the cells are held at `write` (category `internal`).  Every statement and row of these shapes is read whole: a
-# conjunct is one `acc(..)`, a disjunct one comparison of one field's amount.  Between the allocation and the declaration's freeze each cell is stored once at most and no address of the local leaves it
+# conjunct is one `acc(..)`, a disjunct one comparison of one field's amount.  Between the allocation and the declaration's freeze each cell is stored once at most, the elements of an array are written as an
+# initializer writes them (its one zero fill first, then element 0, 1, 2 and so on) and no address of the local leaves it: a temporary bound to one is bound once
 # (`_initialization_problem`): a freeze that stood behind a later store would leave that store unchecked.  (2) The exits of a frozen local behind its freeze (by the place of the jump, not of a landing):
 # the whole allocation at `write / 2`, the liveness cell whole, and the rows before the exit state the same amounts.  Exits and loop rows over a frozen local's whole array before the freeze are today's, at
 # `write`.  A quantified `exhale` at `write / 2` is a run of a frozen array's scope exit and no freeze.  An accepted line is rewritten to its form without the amount (the freeze lines are blanked), so every other rule reads the text of a program without a freeze; the lines that fail are reported and
@@ -12627,12 +12628,17 @@ def fz_without_reads(text: str) -> str:
 def _initialization_problem(m: FzMethod, x: str, main: list[int], freeze_lines: set[int], calls: set[int]) -> str | None:
     """Why the statements between the allocation of `x` and the freeze of its declaration are not an initialization alone, or None.  A store into `x` is checked against `write` only, so the freeze may stand
     behind no store but the initializer's: each cell (an element by its constant index) is stored once at most, a trusted copy of an array into `x` is the one store of its elements, and no address of `x` is
-    bound to anything but a temporary of the lowering or handed to a call other than `zero_arr_*`."""
+    bound to anything but a temporary of the lowering or handed to a call other than `zero_arr_*`.  Such a temporary is bound once in the method and is a slot of `x`: of one bound in two branches the text
+    does not show which it holds, so a second binding of a temporary that is ever bound to `x` is refused, and so is a store whose receiver holds an address of `x` and is none of its cells.  And an array is
+    written as an initializer writes one: by at most one `zero_arr_*` fill, in front of every other store into it, and element by element in the order 0, 1, 2 and so on (array designators are refused, so an
+    initializer writes a prefix).  A store into an element that was left to the fill is then refused, but for the store into the next one, which reads as the initializer's own."""
     leaves = m.leaves[x] or frozenset()
     # whether an address of `x` (the local, or a temporary bound to a slot of it) stands in `text` other than as the receiver of a field access
     mentions = lambda text, n: any(w == x or (FZ_TEMP_WORD_RE.fullmatch(w) is not None and m.root(w, n) == x) for w in re.findall(r"(?<![\w$'.])[A-Za-z_][\w$']*", fz_without_reads(text)))
     stored: set[tuple] = set()
     whole: set[tuple] = set()  # the ranges a copy has written
+    filled: set[str] = set()  # the arrays (their blocks) a zero fill has written
+    following: dict[tuple, int] = {}  # (block, field) -> the element the next store writes
     for n in m.lines:
         if not m.alloc[x][0] < n < main[0] or n in freeze_lines or n in calls:
             continue
@@ -12642,6 +12648,8 @@ def _initialization_problem(m: FzMethod, x: str, main: list[int], freeze_lines: 
                 return f"stands behind line {n}, where an address of the local is stored"
             recv = _squash(sm.group("r"))
             if m.root(recv, n) != x:
+                if mentions(recv, n):
+                    return f"stands behind the store of line {n}, whose receiver holds an address of the local and is none of its cells"
                 continue
             key = _stored_cell(m, x, recv, f"{sm.group('f')}_{sm.group('t')}", n)
             if key is None:
@@ -12649,12 +12657,26 @@ def _initialization_problem(m: FzMethod, x: str, main: list[int], freeze_lines: 
             if key in stored or key[:2] in whole:
                 return f"stands behind line {n}, a second store into one cell of the local: the initialization has ended before it"
             stored.add(key)
+            if key[2] != "":
+                if key[2] != following.get(key[:2], 0):
+                    return f"stands behind line {n}, a store into an array of the local out of an initializer's order: the elements are written 0, 1, 2 and so on, and what is left out is zero-filled"
+                following[key[:2]] = key[2] + 1
             continue
         cm = FZ_ANY_CALL_RE.match(text)
         if cm is not None and cm.group("m") in m.methods:
             args = _split_top(cm.group("args"), ",") if cm.group("args") else []
             name = cm.group("m")
             if name.startswith(ARR_ZERO_PREFIX):
+                if not (args and mentions(args[0], n)):
+                    continue
+                got = m.block(f"block_of({_squash(args[0])})", n)
+                if got is None or got[0] != x:
+                    return f"stands behind the zero fill of line {n}, which is of none of the local's arrays"
+                if got[1] in filled:
+                    return f"stands behind line {n}, a second zero fill of one array of the local: the initialization has ended before it"
+                if any(k[0] == got[1] and k[2] != "" for k in stored) or any(k[0] == got[1] for k in whole):
+                    return f"stands behind line {n}, a zero fill of an array of the local behind a store into it: the fill is the first thing an initialization writes there"
+                filled.add(got[1])
                 continue
             if name.startswith(ARR_COPY_PREFIX) and args and mentions(args[0], n):
                 if any(mentions(a, n) for a in args[1:]):
@@ -12664,15 +12686,20 @@ def _initialization_problem(m: FzMethod, x: str, main: list[int], freeze_lines: 
                     return f"stands behind the copy of line {n}, whose destination is not one of the local's arrays"
                 for f in ("v", "d"):
                     rng = (got[1], f"{f}_{name[len(ARR_COPY_PREFIX):]}")
-                    if rng in whole or any(k[:2] == rng for k in stored):
+                    if rng in whole or got[1] in filled or any(k[:2] == rng for k in stored):
                         return f"stands behind line {n}, a second store into the elements of one array of the local: the initialization has ended before it"
                     whole.add(rng)
                 continue
             if mentions(cm.group("args"), n):
                 return f"stands behind line {n}, where the local is an argument of a call"
         if (am := FZ_ASSIGN_RE.match(text)) is not None and mentions(am.group("e"), n):
-            if FZ_TEMP_WORD_RE.fullmatch(am.group("lhs")) is not None and am.group("e").startswith("loc("):
-                continue  # a temporary of the lowering bound to a slot of the local
+            if FZ_TEMP_WORD_RE.fullmatch(t := am.group("lhs")) is not None and am.group("e").startswith("loc("):
+                # a temporary of the lowering bound to a slot of the local
+                if len(m.temps[t]) != 1:
+                    return f"stands behind line {n}, which binds an address of the local to a temporary that is bound a second time: what a store through it writes is not in the text"
+                if m.root(t, n + 1) != x:
+                    return f"stands behind line {n}, which binds an address of the local to a temporary that is none of its slots"
+                continue
             return f"stands behind line {n}, where an address of the local is kept"
     return None
 
@@ -27122,9 +27149,10 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     src = kept.view(src)
     decls = [d for d in decls if d.name not in kept.wrappers]
     freezes = lint_freezes(src, decls, map_text, add)  # record 0078 items 2 and 13: the freeze of a `const` local; an accepted row is read below without its amount, the freeze's own rows not at all
+    # the pinned methods themselves, taken before the view blanks them: another declaration of the same name is no freeze and stays where the older rules read it
+    freeze_decls = [d for d in decls if is_pinned_freeze(src, d)]
     src = freezes.view(src)
-    freeze_decls = [d for d in decls if d.name in freezes.methods]
-    decls = [d for d in decls if d.name not in freezes.methods]
+    decls = [d for d in decls if d not in freeze_decls]
     args = lint_entry_args(src, decls, add)  # record 0075 items 17 and 18 (Part M): the entry's arguments; its thirteen rows of `program_start` are read here and blanked for the rules that read that method's clauses
     global _ENTRY_AMOUNTS, _ENTRY_AMT_LINES
     _ENTRY_AMOUNTS, _ENTRY_AMT_LINES = (frozenset({args.entry}) if args.amt_line else frozenset()), (frozenset({args.amt_line}) if args.amt_line else frozenset())

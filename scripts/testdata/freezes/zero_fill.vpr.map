@@ -1,0 +1,82 @@
+30	not.wellformed	internal	zero_fill.c	4	9	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+31	not.wellformed	internal	zero_fill.c	4	9	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+31	postcondition.violated	internal	zero_fill.c	4	9	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+32	not.wellformed	internal	zero_fill.c	4	9	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+32	postcondition.violated	internal	zero_fill.c	4	9	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+33	not.wellformed	internal	zero_fill.c	4	9	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+33	postcondition.violated	internal	zero_fill.c	4	9	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+34	not.wellformed	internal	zero_fill.c	4	9	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+34	postcondition.violated	internal	zero_fill.c	4	9	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+35	not.wellformed	internal	zero_fill.c	4	9	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+35	postcondition.violated	internal	zero_fill.c	4	9	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+39	not.wellformed	internal	zero_fill.c	5	15	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+40	not.wellformed	internal	zero_fill.c	5	15	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+41	not.wellformed	internal	zero_fill.c	5	15	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+41	postcondition.violated	internal	zero_fill.c	5	15	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int`
+42	not.wellformed	internal	zero_fill.c	5	15	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+42	postcondition.violated	internal	zero_fill.c	5	15	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int`
+43	not.wellformed	internal	zero_fill.c	5	15	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+43	postcondition.violated	internal	zero_fill.c	5	15	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int`
+44	not.wellformed	internal	zero_fill.c	5	15	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+44	postcondition.violated	internal	zero_fill.c	5	15	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int`
+51	not.wellformed	internal	zero_fill.c	1	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+51	postcondition.violated	internal	zero_fill.c	1	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+52	not.wellformed	internal	zero_fill.c	1	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+52	postcondition.violated	internal	zero_fill.c	1	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+53	not.wellformed	internal	zero_fill.c	1	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+53	postcondition.violated	internal	zero_fill.c	1	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+54	not.wellformed	internal	zero_fill.c	1	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+54	postcondition.violated	internal	zero_fill.c	1	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+55	not.wellformed	internal	zero_fill.c	1	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+55	postcondition.violated	internal	zero_fill.c	1	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+56	not.wellformed	internal	zero_fill.c	1	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+56	postcondition.violated	internal	zero_fill.c	1	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+57	not.wellformed	internal	zero_fill.c	1	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+57	postcondition.violated	internal	zero_fill.c	1	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+62	not.wellformed	internal	zero_fill.c	4	9	internal check: well-formedness of the trusted contract of the initialization of an array of `int`
+63	not.wellformed	internal	zero_fill.c	4	9	internal check: well-formedness of the trusted contract of the initialization of an array of `int`
+64	not.wellformed	internal	zero_fill.c	4	9	internal check: well-formedness of the trusted contract of the initialization of an array of `int`
+65	not.wellformed	internal	zero_fill.c	4	9	internal check: well-formedness of the trusted contract of the initialization of an array of `int`
+65	postcondition.violated	internal	zero_fill.c	4	9	internal check: Silicon's own check of the trusted contract of the initialization of an array of `int`
+66	not.wellformed	internal	zero_fill.c	4	9	internal check: well-formedness of the trusted contract of the initialization of an array of `int`
+66	postcondition.violated	internal	zero_fill.c	4	9	internal check: Silicon's own check of the trusted contract of the initialization of an array of `int`
+67	not.wellformed	internal	zero_fill.c	4	9	internal check: well-formedness of the trusted contract of the initialization of an array of `int`
+67	postcondition.violated	internal	zero_fill.c	4	9	internal check: Silicon's own check of the trusted contract of the initialization of an array of `int`
+68	not.wellformed	internal	zero_fill.c	4	9	internal check: well-formedness of the trusted contract of the initialization of an array of `int`
+68	postcondition.violated	internal	zero_fill.c	4	9	internal check: Silicon's own check of the trusted contract of the initialization of an array of `int`
+73	not.wellformed	internal	zero_fill.c	2	6	internal check: well-formedness of the contract of `f`
+92	call.precondition	internal	zero_fill.c	4	9	internal check: Silicon's own check of the allocation of `b`
+93	call.precondition	internal	zero_fill.c	5	15	internal check: Silicon's own check of the allocation of `a`
+94	call.precondition	internal	zero_fill.c	6	20	internal check: Silicon's own check of the allocation of `s`
+95	call.precondition	internal	zero_fill.c	4	9	internal check: Silicon's own check of the initialization of `b`
+96	assert.failed	out-of-bounds	zero_fill.c	4	17	writes `b[0]`, whose index may be outside `b`
+98	assert.failed	permission	zero_fill.c	4	17	writes `b[0]` without owning it: a callee may have kept its object
+101	call.precondition	internal	zero_fill.c	5	15	internal check: Silicon's own check of the initialization of `a`
+102	assert.failed	out-of-bounds	zero_fill.c	5	23	writes `a[0]`, whose index may be outside `a`
+104	assert.failed	permission	zero_fill.c	5	23	writes `a[0]` without owning it: a callee may have kept its object
+107	assert.failed[insufficient.permission]	internal	zero_fill.c	5	15	internal check: the values of the elements of the `const` object `a` are held whole where its initialization ends
+108	assert.failed[insufficient.permission]	internal	zero_fill.c	5	15	internal check: the flags of the elements of the `const` object `a` are held whole where its initialization ends
+109	call.precondition	internal	zero_fill.c	5	15	internal check: Silicon's own check of where the initialization of the `const` object `a` ends
+111	call.precondition	internal	zero_fill.c	6	22	internal check: Silicon's own check of the initialization of an array member
+113	assert.failed	out-of-bounds	zero_fill.c	6	26	writes `s.a[0]`, whose index may be outside `s.a`
+115	assert.failed	permission	zero_fill.c	6	26	writes `s.a[0]` without owning it: a callee may have kept its object
+119	assert.failed	permission	zero_fill.c	6	30	writes `s.x` without owning it: the object it points to may have ended
+123	assert.failed	internal	zero_fill.c	6	20	internal check: `s.x` of the `const` object `s` is held whole where its initialization ends
+124	assert.failed[insufficient.permission]	internal	zero_fill.c	6	20	internal check: the values of the elements of `s.a` of the `const` object `s` are held whole where its initialization ends
+125	assert.failed[insufficient.permission]	internal	zero_fill.c	6	20	internal check: the flags of the elements of `s.a` of the `const` object `s` are held whole where its initialization ends
+127	call.precondition	internal	zero_fill.c	6	20	internal check: Silicon's own check of where the initialization of `s.a` of the `const` object `s` ends
+128	assert.failed	out-of-bounds	zero_fill.c	7	20	forms `&a[0]` beyond one past the end of `a`
+131	assert.failed	out-of-bounds	zero_fill.c	9	10	writes `b[2]`, whose index may be outside `b`
+133	assert.failed	permission	zero_fill.c	9	10	writes `b[2]` without owning it: a callee may have kept its object
+136	assert.failed	lifetime	zero_fill.c	10	1	the address of `s.x` may still be in use when its lifetime ends
+138	assert.failed[insufficient.permission]	lifetime	zero_fill.c	10	1	the address of an element of `s.a` may still be in use when its lifetime ends
+139	assert.failed[insufficient.permission]	lifetime	zero_fill.c	10	1	the address of an element of `s.a` may still be in use when its lifetime ends
+140	assert.failed	internal	zero_fill.c	10	1	internal check: the elements of `s.a` are held at the const share where its lifetime ends
+141	assert.failed	lifetime	zero_fill.c	10	1	the address of `s` may still be in use when its lifetime ends
+146	assert.failed[insufficient.permission]	lifetime	zero_fill.c	10	1	the address of an element of `a` may still be in use when its lifetime ends
+147	assert.failed[insufficient.permission]	lifetime	zero_fill.c	10	1	the address of an element of `a` may still be in use when its lifetime ends
+148	assert.failed	internal	zero_fill.c	10	1	internal check: the elements of `a` are held at the const share where its lifetime ends
+149	assert.failed	lifetime	zero_fill.c	10	1	the address of `a` may still be in use when its lifetime ends
+153	assert.failed[insufficient.permission]	lifetime	zero_fill.c	10	1	the address of an element of `b` may still be in use when its lifetime ends
+154	assert.failed[insufficient.permission]	lifetime	zero_fill.c	10	1	the address of an element of `b` may still be in use when its lifetime ends
+155	assert.failed	lifetime	zero_fill.c	10	1	the address of `b` may still be in use when its lifetime ends

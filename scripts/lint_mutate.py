@@ -46,7 +46,9 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   another guard, the form in a method whose freezes are dropped or whose frozen cells are of another field, on an `owns` atom's amount, on a `kv`/`kd` snapshot of a place, and on one line of the pair alone
   ; and (Audit LL) the freeze of a declaration moved down behind the next store into the local or use of its address, a freeze or an exit made conditional, a term of a row weakened, every exit of a frozen
   local dropped, the map category of a `fz_arr_` call, and the local assigned behind its freeze
-  (`freeze-dropped` ... `freeze-reassigned`)
+  ; and (Audit LL2) a freeze that stands too late for an initialization: behind a store through an address that a conditional binds in two branches (one branch of an existing store's pointer turned to the frozen
+  local), behind a store into an element that `zero_arr_*` had filled, behind a second fill of one array, and the fill itself moved behind a store of its array
+  (`freeze-dropped` ... `freeze-fill-late`)
 
   The classes of record 0073 item 17 (the nested blocks of a fold on demand; contracts scope, over the bodies):
   deep-head-conjunct-dropped one conjunct of a nested block's head dropped
@@ -431,6 +433,7 @@ CLASSES = ("ensures-false", "row-dropped", "row-doubled", "count-restated", "cla
            "freeze-count-less", "freeze-count-more", "freeze-array-swapped", "freeze-type-swapped", "freeze-call-dropped", "freeze-call-doubled", "freeze-call-moved", "freeze-call-quantified",
            "freeze-share-fraction", "freeze-share-turned", "freeze-share-receiver", "freeze-share-field", "freeze-share-guard", "freeze-share-unfrozen", "freeze-share-owns", "freeze-share-place",
            "freeze-share-cap-dropped", "freeze-moved-down", "freeze-conditional", "freeze-row-weakened", "freeze-exit-dropped", "freeze-call-category", "freeze-reassigned",
+           "freeze-conditional-address", "freeze-filled-store", "freeze-second-fill", "freeze-fill-late",
            "ch-zero-dropped", "ch-zero-widened", "ch-zero-narrowed", "ch-zero-value", "ch-zero-flag-dropped", "ch-zero-doubled", "ch-zero-outside", "ch-zero-in-malloc", "ch-tag-zero-claimed", "ch-tag-type-swapped",
            "ch-free-name-char",
            "av-ante-regrouped", "av-conseq-regrouped", "av-wf-regrouped", "av-tag-type", "av-tag-size", "av-tag-record", "av-tag-tail",
@@ -1923,6 +1926,60 @@ def fz_uses(line: str, names: set[str]) -> bool:
     return re.search(rf"(?<![\w$'.])(?:{one})(?![\w$'.])", held) is not None
 
 
+FZ_FILL = re.compile(r"^(?P<i>\s*)zero_arr_(?P<t>[\w$']+)\((?P<first>[\w$']+), (?P<n>[0-9]+)\)$")
+
+
+def fz_late_mutants(lines: list[str], classes: frozenset[str], x: str, start: int, end: int, run: list[int]) -> list[Mutant]:
+    """A freeze of `x` that stands too late for an initialization (`run`: its statements, in the method of the lines `start` to `end`): behind a store through an address that a conditional binds, behind a
+    store into an element that a fill had written, behind a second fill, and with the fill behind a store of the array."""
+    out: list[Mutant] = []
+    # the freeze's own rows are the `assert`s right above it, past the bindings of its own temporaries: the rows of the initializer's last store stand above that store
+    top = run[0]
+    while lines[top - 2].lstrip().startswith(("assert ", "fz__")):
+        top -= 1
+    block = [k for k in range(top, run[0]) if lines[k - 1].lstrip().startswith("assert ")] + run
+    method = range(start, end + 1)
+    one = re.escape(x)
+
+    def stored(t: str, after: int) -> int | None:
+        """The line of the flag's store through the temporary `t`, below `after`."""
+        return next((j for j in range(after + 1, end) if re.match(rf"\s*{t}\.d_[\w$']+ := ", lines[j - 1])), None)
+
+    if "freeze-conditional-address" in classes:
+        allocs = {m.group("x"): m.group("f") for k in method if (m := re.match(r"\s*(?P<x>v_[\w$']+) := (?P<f>alloc_[\w$']+\(.*\))$", lines[k - 1]))}
+        for k in range(block[-1] + 1, end):
+            bm = re.match(r"\s*(?P<t>t__[0-9]+) := loc\((?:block_of|member)\((?P<y>v_[\w$']+)[,)]", lines[k - 1])
+            if bm is None or bm.group("y") == x or allocs.get(bm.group("y")) != allocs.get(x) or x not in allocs:
+                continue
+            if sum(1 for j in method if re.match(rf"\s*{bm.group('t')} := ", lines[j - 1])) < 2 or (at := stored(bm.group("t"), k)) is None:
+                continue
+            turned = re.sub(rf"(?<![\w$']){re.escape(bm.group('y'))}(?![\w$'])", x, lines[k - 1])
+            out.append(Mutant("freeze-conditional-address", block[0], f"the branch at {k} turned to `{x}` and its freeze moved behind the store at {at}", {k: turned},
+                              drops=set(block), inserts=[(at, lines[j - 1], j) for j in block], carry=True))
+    for f in [k for k in range(start, block[0]) if FZ_FILL.match(lines[k - 1])]:
+        fm = FZ_FILL.match(lines[f - 1])
+        first, ind, count = fm.group("first"), fm.group("i"), int(fm.group("n"))
+        if first == x:
+            element = rf"loc\(block_of\({one}\), offset_of\({one}\) \+ (?P<k>[0-9]+)\)"
+            address = lambda k: f"loc(block_of({x}), offset_of({x}) + {k})"
+        else:
+            member = next((m.group("m") for j in range(start, f) if (m := re.match(rf"\s*{first} := loc\(member\({one}, (?P<m>[0-9]+)\), 0\)$", lines[j - 1]))), None)
+            if member is None:
+                continue
+            element = rf"loc\(member\({one}, {member}\), (?P<k>[0-9]+)\)"
+            address = lambda k, member=member: f"loc(member({x}, {member}), {k})"
+        writes = [(int(m.group("k")), at) for j in range(f + 1, block[0]) if (m := re.match(rf"\s*(?P<t>t__[0-9]+) := {element}$", lines[j - 1])) and (at := stored(m.group("t"), j)) is not None]
+        if "freeze-filled-store" in classes and len(writes) + 1 < count:
+            over = len(writes) + 1
+            new = [f"{ind}t__990 := {address(over)}", f"{ind}t__990.v_{fm.group('t')} := 0", f"{ind}t__990.d_{fm.group('t')} := true"]
+            out.append(Mutant("freeze-filled-store", f, f"a store into the filled element {over} of the array of the fill at {f}, in front of the freeze", inserts=[(block[0] - 1, t, 0) for t in new]))
+        if "freeze-second-fill" in classes:
+            out.append(Mutant("freeze-second-fill", f, f"the fill at {f} once more in front of the freeze", inserts=[(block[0] - 1, lines[f - 1], f)]))
+        if "freeze-fill-late" in classes and writes:
+            out.append(Mutant("freeze-fill-late", f, f"the fill at {f} moved behind the store at {writes[0][1]}", drops={f}, inserts=[(writes[0][1], lines[f - 1], f)], carry=True))
+    return out
+
+
 def fz_audit_mutants(lines: list[str], classes: frozenset[str], freezes: list[list[int]], exits: list[list[int]], map_text: str | None) -> list[Mutant]:
     """The freeze moved down, a statement or a row made to hold only sometimes, the exits of a local dropped, the call's category, and the local assigned again."""
     out: list[Mutant] = []
@@ -1986,6 +2043,7 @@ def fz_audit_mutants(lines: list[str], classes: frozenset[str], freezes: list[li
                 out.append(Mutant("freeze-moved-down", run[0], f"the freeze of the declaration at {run[0]} moved behind line {used}", drops=set(block), inserts=[(used, lines[k - 1], k) for k in block], carry=True))
         if "freeze-reassigned" in classes:
             out.append(Mutant("freeze-reassigned", run[0], f"`{x}` assigned behind its freeze at {run[0]}", inserts=[(run[-1], f"  {x} := null", 0)]))
+        out += fz_late_mutants(lines, classes, x, start, end, run)
     for run in freezes:
         for n in run:
             text = lines[n - 1]

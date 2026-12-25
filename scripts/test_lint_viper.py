@@ -44277,7 +44277,8 @@ class LemmaEntrySnapshotTests(unittest.TestCase):
 class TestFrozenLocals(unittest.TestCase):
     """Record 0078 items 2 and 13, `lint_freezes`: a `const` local's half is given up once where its initialization ends and its exits and loop rows state the half from there.  Over `testdata/freezes/`:
     `scalar_array` (a `const int` whose address is taken and a `const int[3]`, a loop) and `struct_param` (a `const` parameter copy and a `const` structure with an array member, two loops and two `return`s
-    in loops, one before the declaration: its landing is printed behind the freeze and states `write`), `switch_array` (a `const` array declared directly in a `switch` body without `default`: the freeze at its
+    in loops, one before the declaration: its landing is printed behind the freeze and states `write`), `zero_fill` (a partly written `const` array and a `const` structure's array member, beside an array
+    that is written afterwards), `cond_address` (stores through `c ? &a[1] : &o`, behind the freezes of a `const` array and a `const` structure), `switch_array` (a `const` array declared directly in a `switch` body without `default`: the freeze at its
     statement and before each `goto l_brk__1` above it), and three programs whose older rules read every method: `global_array` (a global: the global facts), `beside_list` (a predicate: the leak rows behind
     `label l_end`), `fnptr_table` (a `const` table of function pointers: what a quantified row may state of one).  `fz_arr_<t>` is kept from those rules by its whole text alone.  Each test changes one thing."""
 
@@ -44312,7 +44313,7 @@ class TestFrozenLocals(unittest.TestCase):
     ELSEWHERE = "an `exhale` with an amount below `write` is the freeze of one `const` local"
     ROWS = "is not behind the rows (category `internal`)"
 
-    NAMES = ("scalar_array", "struct_param", "switch_array")
+    NAMES = ("scalar_array", "struct_param", "switch_array", "zero_fill", "cond_address")
     OLDER = ("global_array", "beside_list", "fnptr_table", "copy_struct")
     METHOD = "is not the freeze of an array of record 0078 item 2"
     CALL = "a call of a `fz_arr_` method is the freeze of one `const` array"
@@ -44777,7 +44778,9 @@ class TestFrozenLocals(unittest.TestCase):
         twice = "a second store into the elements of one array of the local"
         self.refused(twice, "copy_struct", inserts=[(copy, lines[copy - 1], copy)])
         self.refused("a second store into one cell of the local", "copy_struct", inserts=[(copy, "  t__99 := loc(member(v_v__1, 1), 2)", 0), (copy, "  t__99.v_int := 4", 0)])
-        self.refused(twice, "copy_struct", inserts=[(copy - 1, "  t__99 := loc(member(v_v__1, 1), 2)", 0), (copy - 1, "  t__99.v_int := 4", 0)])
+        self.refused(twice, "copy_struct", inserts=[(copy - 1, "  t__99 := loc(member(v_v__1, 1), 0)", 0), (copy - 1, "  t__99.v_int := 4", 0)])
+        # (an element out of turn is refused at its own store, before the copy is read)
+        self.refused("out of an initializer's order", "copy_struct", inserts=[(copy - 1, "  t__99 := loc(member(v_v__1, 1), 2)", 0), (copy - 1, "  t__99.v_int := 4", 0)])
         self.refused("which copies from the local", "copy_struct", inserts=[(copy, "  copy_arr_int(t__5, t__5, 3, t__7)", copy)])
 
     def test_a_local_assigned_behind_its_allocation(self):
@@ -44848,6 +44851,97 @@ class TestFrozenLocals(unittest.TestCase):
                 n, text = self.share("emitted_moved_from_cell", field)
                 self.refused(self.PERM, "emitted_moved_from_cell", edits={n: text.split(":=")[0] + f":= perm(v_c__4.{field}_int)"})
 
+    # Audit LL2: a freeze that stands behind a store into the local that is none of the initializer's
+    AT_A = "assert forall k: Int :: { loc(block_of(v_a__2), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(v_a__2), k).v_int)"
+    TWICE = "binds an address of the local to a temporary that is bound a second time"
+    ORDER = "a store into an array of the local out of an initializer's order"
+
+    def array_freeze(self, name, x):
+        """The lines of the freeze of the array `x` in `name`: its two rows and the call."""
+        call = self.at(name, f"fz_arr_int({x}, 3)")
+        return [call - 2, call - 1, call]
+
+    def moved_rows(self, name, block, behind):
+        lines, _ = self.load(name)
+        return {"drops": set(block), "inserts": [(behind, lines[k - 1], k) for k in block], "carry": True}
+
+    def element(self, x, k, at):
+        """A store into element `k` of the array `x` in front of line `at`, as the lowering writes one."""
+        return {"inserts": [(at - 1, line, 0) for line in (f"  t__990 := loc(block_of({x}), offset_of({x}) + {k})", "  t__990.v_int := 9", "  t__990.d_int := true")]}
+
+    def test_a_late_freeze_behind_a_store_through_a_conditional_address(self):
+        name = "cond_address"
+        binding = self.at(name, "t__14 := loc(block_of(v_b__1), offset_of(v_b__1) + 1)")
+        turned = {binding: self.line(name, binding).replace("v_b__1", "v_a__4")}
+        store = self.at(name, "t__14.d_int := true")
+        # the pointer at the `const` array and the freeze in its place: Silicon refuses the store, and the text is the initialization's alone
+        self.assertEqual(self.problems(name, edits=turned), [])
+        self.refused(self.TWICE, name, edits=turned, **self.moved_rows(name, self.array_freeze(name, "v_a__4"), store))
+        # the local in the second branch
+        other = self.at(name, "t__14 := v_o__2")
+        self.refused(self.TWICE, name, edits={other: "    t__14 := loc(block_of(v_a__4), offset_of(v_a__4) + 1)"}, **self.moved_rows(name, self.array_freeze(name, "v_a__4"), store))
+        # a structure's array member
+        binding = self.at(name, "t__15 := loc(member(v_u__3, 0), 1)")
+        store = self.at(name, "t__15.d_int := true")
+        first = self.at(name, "assert !((perm(loc(member(v_s__5, 1), 0).v_int) != write) || (perm(loc(member(v_s__5, 1), 0).d_int) != write))")
+        last = self.at(name, "fz_arr_int(fz__0, 3)")
+        self.refused(self.TWICE, name, edits={binding: "    t__15 := loc(member(v_s__5, 0), 1)"}, **self.moved_rows(name, range(first, last + 1), store))
+
+    def test_a_temporary_of_the_initialization_is_a_slot_of_the_local(self):
+        name = "cond_address"
+        binding = self.at(name, "t__0 := loc(block_of(v_b__1), offset_of(v_b__1) + 0)")
+        self.refused("that is none of its slots", name, edits={binding: "  t__0 := loc(block_of(v_b__1), offset_of(v_b__1) + offset_of(v_a__4))"})
+
+    def test_a_store_whose_receiver_holds_an_address_of_the_local_is_one_of_its_cells(self):
+        name = "cond_address"
+        top = self.array_freeze(name, "v_a__4")[0]
+        self.refused("whose receiver holds an address of the local and is none of its cells", name,
+                     inserts=[(top - 1, "  (v_c__0 != 0 ? loc(block_of(v_a__4), 1) : v_o__2).v_int := 9", 0)])
+
+    def test_an_element_left_to_the_fill_is_not_stored(self):
+        name = "zero_fill"
+        top = self.at(name, self.AT_A)
+        self.refused(self.ORDER, name, **self.element("v_a__2", 2, top))
+        # the one store that reads as the initializer's own: the next element (internal/notes/s9.md)
+        self.assertEqual(self.problems(name, **self.element("v_a__2", 1, top)), [])
+        # without a fill the order stands as well: `{1, 2, 3}` with the store of element 1 gone leaves element 2 out of turn
+        name = "cond_address"
+        gone = {self.at(name, "t__8.v_int := 2"), self.at(name, "t__8.d_int := true")}
+        self.refused(self.ORDER, name, drops=gone)
+
+    def test_one_fill_per_array_in_front_of_its_stores(self):
+        name = "zero_fill"
+        top = self.at(name, self.AT_A)
+        fill = self.at(name, "zero_arr_int(v_a__2, 3)")
+        flag = self.at(name, "t__1.d_int := true")
+        again = [(top - 1, self.line(name, fill), fill)]
+        self.refused("a second zero fill of one array of the local", name, inserts=again)
+        self.refused("a zero fill of an array of the local behind a store into it", name, drops={fill}, inserts=[(flag, self.line(name, fill), fill)], carry=True)
+        self.refused("which is of none of the local's arrays", name, edits={fill: "  zero_arr_int(loc(block_of(v_a__2), offset_of(v_a__2) + 1), 2)"})
+        # a structure's array member
+        member = self.at(name, "zero_arr_int(t__2, 3)")
+        first = self.at(name, "fz__0 := loc(member(v_s__3, 0), 0)")
+        self.refused("a second zero fill of one array of the local", name, inserts=[(first - 1, self.line(name, member), member)])
+
+    def test_a_copy_and_a_fill_do_not_write_one_array(self):
+        name = "copy_struct"
+        lines, _ = self.load(name)
+        copy = next(n for n, line in enumerate(lines, start=1) if line.strip().startswith("copy_arr_int("))
+        dest = lines[copy - 1].strip()[len("copy_arr_int("):].split(",")[0]
+        declared = next(n for n, line in enumerate(lines, start=1) if line.startswith("method copy_arr_int("))
+        zero = (declared - 1, "method zero_arr_int(r: Ref, n: Int)", 0)
+        fill = f"  zero_arr_int({dest}, 3)"
+        self.refused("a second store into the elements of one array", name, inserts=[zero, (copy - 1, fill, 0)])
+        self.refused("a zero fill of an array of the local behind a store into it", name, inserts=[zero, (copy, fill, 0)])
+
+    def test_only_the_pinned_method_is_kept_from_the_older_rules(self):
+        name = "scalar_array"
+        lines, _ = self.load(name)
+        # another declaration under the method's name is no freeze: the older rules read it as they read any
+        for other, why in (("function fz_arr_int(n: Int): Int", "bodyless `function fz_arr_int`"), ("predicate fz_arr_int(n: Int)", "`predicate fz_arr_int`: the head is"),
+                           ("domain fz_arr_int {\n}", "`domain fz_arr_int`: the prelude has no domains")):
+            with self.subTest(other):
+                self.refused(why, name, inserts=[(len(lines) - 1, line, 0) for line in other.split("\n")])
 
 class ReturnUnfoldTests(unittest.TestCase):
     """Record 0071 item 6, last bullet, and item 14 (question 1421): the guarded `unfold` of a node that the `ensures` hands back by its block, before the block rows of a `return` (in its landing) and of a body's

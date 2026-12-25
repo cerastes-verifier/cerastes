@@ -1,0 +1,102 @@
+30	not.wellformed	internal	cond_address.c	4	9	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+31	not.wellformed	internal	cond_address.c	4	9	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+31	postcondition.violated	internal	cond_address.c	4	9	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+32	not.wellformed	internal	cond_address.c	4	9	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+32	postcondition.violated	internal	cond_address.c	4	9	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+33	not.wellformed	internal	cond_address.c	4	9	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+33	postcondition.violated	internal	cond_address.c	4	9	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+34	not.wellformed	internal	cond_address.c	4	9	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+34	postcondition.violated	internal	cond_address.c	4	9	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+35	not.wellformed	internal	cond_address.c	4	9	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+35	postcondition.violated	internal	cond_address.c	4	9	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+39	not.wellformed	internal	cond_address.c	7	15	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+40	not.wellformed	internal	cond_address.c	7	15	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+41	not.wellformed	internal	cond_address.c	7	15	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+41	postcondition.violated	internal	cond_address.c	7	15	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int`
+42	not.wellformed	internal	cond_address.c	7	15	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+42	postcondition.violated	internal	cond_address.c	7	15	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int`
+43	not.wellformed	internal	cond_address.c	7	15	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+43	postcondition.violated	internal	cond_address.c	7	15	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int`
+44	not.wellformed	internal	cond_address.c	7	15	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+44	postcondition.violated	internal	cond_address.c	7	15	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int`
+51	not.wellformed	internal	cond_address.c	5	9	internal check: well-formedness of the trusted contract of the allocation of a variable of type `int` whose address is taken
+51	postcondition.violated	internal	cond_address.c	5	9	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `int` whose address is taken
+52	not.wellformed	internal	cond_address.c	5	9	internal check: well-formedness of the trusted contract of the allocation of a variable of type `int` whose address is taken
+52	postcondition.violated	internal	cond_address.c	5	9	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `int` whose address is taken
+57	not.wellformed	internal	cond_address.c	1	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+57	postcondition.violated	internal	cond_address.c	1	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+58	not.wellformed	internal	cond_address.c	1	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+58	postcondition.violated	internal	cond_address.c	1	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+59	not.wellformed	internal	cond_address.c	1	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+59	postcondition.violated	internal	cond_address.c	1	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+60	not.wellformed	internal	cond_address.c	1	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+60	postcondition.violated	internal	cond_address.c	1	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+61	not.wellformed	internal	cond_address.c	1	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+61	postcondition.violated	internal	cond_address.c	1	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+62	not.wellformed	internal	cond_address.c	1	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+62	postcondition.violated	internal	cond_address.c	1	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+63	not.wellformed	internal	cond_address.c	1	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+63	postcondition.violated	internal	cond_address.c	1	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+68	not.wellformed	internal	cond_address.c	2	6	internal check: well-formedness of the contract of `f`
+97	call.precondition	internal	cond_address.c	4	9	internal check: Silicon's own check of the allocation of `b`
+98	call.precondition	internal	cond_address.c	5	9	internal check: Silicon's own check of the allocation of `o`
+99	call.precondition	internal	cond_address.c	6	14	internal check: Silicon's own check of the allocation of `u`
+100	call.precondition	internal	cond_address.c	7	15	internal check: Silicon's own check of the allocation of `a`
+101	call.precondition	internal	cond_address.c	8	20	internal check: Silicon's own check of the allocation of `s`
+102	assert.failed	out-of-bounds	cond_address.c	4	17	writes `b[0]`, whose index may be outside `b`
+104	assert.failed	permission	cond_address.c	4	17	writes `b[0]` without owning it: a callee may have kept its object
+107	assert.failed	out-of-bounds	cond_address.c	4	20	writes `b[1]`, whose index may be outside `b`
+109	assert.failed	permission	cond_address.c	4	20	writes `b[1]` without owning it: a callee may have kept its object
+112	assert.failed	out-of-bounds	cond_address.c	4	23	writes `b[2]`, whose index may be outside `b`
+114	assert.failed	permission	cond_address.c	4	23	writes `b[2]` without owning it: a callee may have kept its object
+117	assert.failed	permission	cond_address.c	5	11	writes `o` without owning it: a callee may have kept its object
+120	assert.failed	out-of-bounds	cond_address.c	6	20	writes `u.a[0]`, whose index may be outside `u.a`
+122	assert.failed	permission	cond_address.c	6	20	writes `u.a[0]` without owning it: a callee may have kept its object
+125	assert.failed	out-of-bounds	cond_address.c	6	23	writes `u.a[1]`, whose index may be outside `u.a`
+127	assert.failed	permission	cond_address.c	6	23	writes `u.a[1]` without owning it: a callee may have kept its object
+130	assert.failed	out-of-bounds	cond_address.c	6	26	writes `u.a[2]`, whose index may be outside `u.a`
+132	assert.failed	permission	cond_address.c	6	26	writes `u.a[2]` without owning it: a callee may have kept its object
+136	assert.failed	permission	cond_address.c	6	30	writes `u.x` without owning it: the object it points to may have ended
+139	assert.failed	out-of-bounds	cond_address.c	7	23	writes `a[0]`, whose index may be outside `a`
+141	assert.failed	permission	cond_address.c	7	23	writes `a[0]` without owning it: a callee may have kept its object
+144	assert.failed	out-of-bounds	cond_address.c	7	26	writes `a[1]`, whose index may be outside `a`
+146	assert.failed	permission	cond_address.c	7	26	writes `a[1]` without owning it: a callee may have kept its object
+149	assert.failed	out-of-bounds	cond_address.c	7	29	writes `a[2]`, whose index may be outside `a`
+151	assert.failed	permission	cond_address.c	7	29	writes `a[2]` without owning it: a callee may have kept its object
+154	assert.failed[insufficient.permission]	internal	cond_address.c	7	15	internal check: the values of the elements of the `const` object `a` are held whole where its initialization ends
+155	assert.failed[insufficient.permission]	internal	cond_address.c	7	15	internal check: the flags of the elements of the `const` object `a` are held whole where its initialization ends
+156	call.precondition	internal	cond_address.c	7	15	internal check: Silicon's own check of where the initialization of the `const` object `a` ends
+157	assert.failed	out-of-bounds	cond_address.c	8	26	writes `s.a[0]`, whose index may be outside `s.a`
+159	assert.failed	permission	cond_address.c	8	26	writes `s.a[0]` without owning it: a callee may have kept its object
+162	assert.failed	out-of-bounds	cond_address.c	8	29	writes `s.a[1]`, whose index may be outside `s.a`
+164	assert.failed	permission	cond_address.c	8	29	writes `s.a[1]` without owning it: a callee may have kept its object
+167	assert.failed	out-of-bounds	cond_address.c	8	32	writes `s.a[2]`, whose index may be outside `s.a`
+169	assert.failed	permission	cond_address.c	8	32	writes `s.a[2]` without owning it: a callee may have kept its object
+173	assert.failed	permission	cond_address.c	8	36	writes `s.x` without owning it: the object it points to may have ended
+177	assert.failed	internal	cond_address.c	8	20	internal check: `s.x` of the `const` object `s` is held whole where its initialization ends
+178	assert.failed[insufficient.permission]	internal	cond_address.c	8	20	internal check: the values of the elements of `s.a` of the `const` object `s` are held whole where its initialization ends
+179	assert.failed[insufficient.permission]	internal	cond_address.c	8	20	internal check: the flags of the elements of `s.a` of the `const` object `s` are held whole where its initialization ends
+181	call.precondition	internal	cond_address.c	8	20	internal check: Silicon's own check of where the initialization of `s.a` of the `const` object `s` ends
+183	assert.failed	out-of-bounds	cond_address.c	9	13	forms `&b[1]` beyond one past the end of `b`
+188	assert.failed	null-dereference	cond_address.c	9	23	dereferences the pointer, which may be null
+189	assert.failed	permission	cond_address.c	9	23	writes the object the pointer points to without owning it: the object it points to may have ended, or the pointer may be one past the end of its object
+193	assert.failed	out-of-bounds	cond_address.c	10	15	forms `&u.a[1]` beyond one past the end of `u.a`
+198	assert.failed	null-dereference	cond_address.c	10	25	dereferences the pointer, which may be null
+199	assert.failed	permission	cond_address.c	10	25	writes the object the pointer points to without owning it: the object it points to may have ended, or the pointer may be one past the end of its object
+202	assert.failed	lifetime	cond_address.c	11	1	the address of `s.x` may still be in use when its lifetime ends
+204	assert.failed[insufficient.permission]	lifetime	cond_address.c	11	1	the address of an element of `s.a` may still be in use when its lifetime ends
+205	assert.failed[insufficient.permission]	lifetime	cond_address.c	11	1	the address of an element of `s.a` may still be in use when its lifetime ends
+206	assert.failed	internal	cond_address.c	11	1	internal check: the elements of `s.a` are held at the const share where its lifetime ends
+207	assert.failed	lifetime	cond_address.c	11	1	the address of `s` may still be in use when its lifetime ends
+212	assert.failed[insufficient.permission]	lifetime	cond_address.c	11	1	the address of an element of `a` may still be in use when its lifetime ends
+213	assert.failed[insufficient.permission]	lifetime	cond_address.c	11	1	the address of an element of `a` may still be in use when its lifetime ends
+214	assert.failed	internal	cond_address.c	11	1	internal check: the elements of `a` are held at the const share where its lifetime ends
+215	assert.failed	lifetime	cond_address.c	11	1	the address of `a` may still be in use when its lifetime ends
+219	assert.failed	lifetime	cond_address.c	11	1	the address of `u.x` may still be in use when its lifetime ends
+221	assert.failed[insufficient.permission]	lifetime	cond_address.c	11	1	the address of an element of `u.a` may still be in use when its lifetime ends
+222	assert.failed[insufficient.permission]	lifetime	cond_address.c	11	1	the address of an element of `u.a` may still be in use when its lifetime ends
+223	assert.failed	lifetime	cond_address.c	11	1	the address of `u` may still be in use when its lifetime ends
+228	assert.failed	lifetime	cond_address.c	11	1	the address of `o` may still be in use when its lifetime ends
+230	assert.failed[insufficient.permission]	lifetime	cond_address.c	11	1	the address of an element of `b` may still be in use when its lifetime ends
+231	assert.failed[insufficient.permission]	lifetime	cond_address.c	11	1	the address of an element of `b` may still be in use when its lifetime ends
+232	assert.failed	lifetime	cond_address.c	11	1	the address of `b` may still be in use when its lifetime ends
