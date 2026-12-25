@@ -2105,6 +2105,230 @@ void test_evaluated_otherwise(Checks& c)
     yes(pp_parenthesized("(a) b)"), false, "an early close");
     yes(pp_parenthesized("__UINT64_C(1)"), false, "a call as written");
     yes(pp_parenthesized("(\")\")"), false, "a literal");
+    // (f) a system constant that is one use of a known constant macro: the list `M(n)`, and `M`'s definition
+    const auto call = [](const std::string& list)
+    {
+        std::string name;
+        std::string number;
+        return pp_number_call(list, name, number) ? name + " " + number : std::string("no");
+    };
+    c.eq(call("UINTMAX_C(18446744073709551615)"), "UINTMAX_C 18446744073709551615", "one use with one number");
+    c.eq(call("M ( 0x1F )"), "M 0x1F", "blanks between the tokens, a hexadecimal number");
+    c.eq(call("M(010)"), "M 010", "an octal number");
+    c.eq(call("M(0b11)"), "M 0b11", "a binary number");
+    c.eq(call("M(0)"), "M 0", "zero");
+    for (const char* list : {"",       "M",      "M 1",      "M()",         "M(x)",   "M(-1)",  "M(5u)",  "M(1L)",
+                             "M(1e5)", "M(1.0)", "M(0x1p3)", "M(09)",       "M(0x)",  "M(1'0)", "M(1_0)", "M(1, 2)",
+                             "M((1))", "M(1) x", "M(1)(2)",  "M(1) + M(2)", "(M(1))", "-M(1)",  "2M(1)",  "M$(1)"})
+    {
+        c.eq(call(list), "no", std::string("not one use with one number: ") + list);
+    }
+    const auto suffix = [](const std::string& definition, const std::string& list)
+    {
+        std::string s;
+        return pp_suffix_paste(definition, list, s) ? s : std::string("no");
+    };
+    c.eq(suffix("M(v) v ## L", "v ## L"), "L", "a paste of a suffix onto the parameter");
+    c.eq(suffix("M(v) (v ## ULL)", "(v ## ULL)"), "ULL", "in parentheses");
+    c.eq(suffix("INT64_C(c) c ## LL", "c ## LL"), "LL", "two letters l");
+    c.eq(suffix("M(a,b) a ## L", "a ## L"), "no", "two parameters");
+    c.eq(suffix("M(v...) v ## L", "v ## L"), "no", "a named variadic parameter");
+    c.eq(suffix("M(...) __VA_ARGS__ ## L", "__VA_ARGS__ ## L"), "no", "a variadic macro");
+    c.eq(suffix("M() v ## L", "v ## L"), "no", "no parameter");
+    c.eq(suffix("M v ## L", "v ## L"), "no", "an object-like macro");
+    c.eq(suffix("M(L) L ## L", "L ## L"), "no", "the parameter pasted onto itself");
+    for (const char* list :
+         {"v",        "v ## L + TAKES", "v ## L TAKES", "(v ## L) + 1", "(v ## L", "v ## L)", "((v ## L))",
+          "(v) ## L", "L ## v",         "w ## L",       "v ## L ## L",  "v ## lL", "v ## uu", "v ## lll",
+          "v ## x",   "v ## wb",        "v ## z",       "v ## 1",       "v ##",    "## L",    "v # L"})
+    {
+        c.eq(suffix("M(v) " + std::string(list), list), "no", std::string("not a constant macro's list: ") + list);
+    }
+    yes(pp_constant_passes("18446744073709551615", "UL"), true, "the largest unsigned long");
+    yes(pp_constant_passes("9223372036854775807", "L"), true, "the largest long");
+    yes(pp_constant_passes("18446744073709551615", "L"), false, "a decimal from 2^63 without a u");
+    yes(pp_constant_passes("9223372036854775808", "LL"), false, "2^63 without a u");
+    yes(pp_constant_passes("18446744073709551616", "UL"), false, "above 2^64 - 1");
+    yes(pp_constant_passes("1e5", "UL"), false, "a floating number");
+    yes(pp_constant_passes("5u", "L"), false, "a number with a suffix");
+    yes(pp_constant_passes("09", "L"), false, "no octal number");
+    yes(pp_constant_passes("5", "lL"), false, "no suffix");
+    // (d) the uses `M(n)` of a replacement list that the scan records, each at its number
+    const auto number_calls = [](const std::string& list)
+    {
+        std::vector<PpIdentifier> ids;
+        PpHazards hazards;
+        std::string why;
+        const std::set<std::string> params {"p", "UL_P", "__VA_ARGS__"};
+        pp_identifiers("( " + list, false, ids, why, nullptr, nullptr, std::string(), &hazards, &params);
+        std::string out;
+        for (const PpNumberUse& x : hazards.number_calls)
+        {
+            const bool at_constant {std::any_of(hazards.constants.begin(), hazards.constants.end(),
+                                                [&](const PpIdentifier& k)
+                                                {
+                                                    return k.line == x.line && k.col == x.col;
+                                                })};
+            out += x.name + "=" + x.number + (at_constant ? "* " : " ");
+        }
+        return out;
+    };
+    c.eq(number_calls("(__UINT64_C(18446744073709551615))"), "__UINT64_C=18446744073709551615* ",
+         "a number that (d) flags, as glibc writes it");
+    c.eq(number_calls("M ( 9223372036854775808 ) + N(0x1F)"), "M=9223372036854775808* N=0x1F ",
+         "blanks, and a second use");
+    c.eq(number_calls("UINTMAX_C(18446744073709551615)"), "UINTMAX_C=18446744073709551615* ",
+         "bare, as Apple writes it");
+    c.eq(number_calls("((UL_C(9223372036854775808)))"), "UL_C=9223372036854775808* ", "in two parentheses that group");
+    c.eq(number_calls("-UL_C(9223372036854775808)"), "UL_C=9223372036854775808* ",
+         "after a sign: the use is read as the use");
+    c.eq(number_calls("(-1 < (UL_C(9223372036854775808)) + (1))"), "UL_C=9223372036854775808* ",
+         "after operators and closed parentheses");
+    c.eq(number_calls("F(1)(UL_C(9223372036854775808))"), "F=1 ", "after a `)`, a parenthesis can be a call's");
+    for (const char* list :
+         {"M(1 + 9223372036854775808)", "M(a, 9223372036854775808)", "M(9223372036854775808, a)",
+          "(9223372036854775808)", "9223372036854775808", "M((9223372036854775808))", "x ## M(9223372036854775808)",
+          "p(9223372036854775808)", "__VA_ARGS__(9223372036854775808)",
+          // the list's own parameter, an operand of a paste, and inside a parenthesis that can be a call's
+          "UL_P(9223372036854775808)", "Q_ ## UL_C(9223372036854775808)", "UL_C(9223372036854775808) ## x",
+          "(-1 < LEFT(UL_C(9223372036854775808)))", "W(UL_C(9223372036854775808))", "W((UL_C(9223372036854775808)))",
+          "1 (UL_C(9223372036854775808))"})
+    {
+        c.eq(number_calls(list), "", std::string("no use `M(n)`: ") + list);
+    }
+    // the byte test that decides whether a system file is read for (c) and (d)
+    const std::set<std::string, std::less<>> big {"BIG"};
+    for (const char* text :
+         {"#if -1 < 9223372036854775808\n", "#if -1 < 0x8000000000000000\n", "#if 01000000000000000000000\n",
+          "#if 9'223'372'036'854'775'808\n", "#if 92233720368\\\n54775808\n", "#if u'a' > 0\n", "#if (U'a')\n",
+          "#if u8'a'\n", "#if BIG\n", "#if B\\\nIG\n", "#define X BIG\n", "#if \\u0042IG\n",
+          "\xC3\x97"
+          "BIG\n",
+          "#define \\N{LATIN SMALL LETTER E WITH ACUTE} 1\n"})
+    {
+        yes(pp_may_hold_constant(text, big), true, std::string("may hold a constant: ") + text);
+    }
+    for (const char* text :
+         {"#if __GNUC__ > 4 && defined(SMALL)\n", "#if 92233720368547758 > 0\n", "#if 0x7fffffffffffff > 0\n",
+          "// you'll see u and 'a' and U, L'a'\n", "#if BIGGER\n", "#define abcdefabcdefabcdefabcdef 1\n"})
+    {
+        yes(pp_may_hold_constant(text, big), false, std::string("holds no constant: ") + text);
+    }
+    // the raw reading of a system file (Audit F2's B1): every `if` and `elif` as `line(constants)[names]`, every macro that (i)
+    // refuses as `def:name@line`
+    const auto raw = [](const std::string& source)
+    {
+        const PpRawLines lines {pp_raw_lines(source)};
+        std::string out;
+        for (const PpCondition& x : lines.conditions)
+        {
+            out += std::to_string(x.line) + "(";
+            for (const std::string& k : x.constants)
+            {
+                out += k + ";";
+            }
+            out += ")[";
+            for (const std::string& n : x.names)
+            {
+                out += n + ";";
+            }
+            out += "] ";
+        }
+        for (const PpIdentifier& v : lines.non_ascii_names)
+        {
+            out += "def:" + v.name + "@" + std::to_string(v.line) + " ";
+        }
+        for (const unsigned long line : lines.raw_strings)
+        {
+            out += "raw:" + std::to_string(line) + " ";
+        }
+        return out;
+    };
+    const std::string nul(1U, '\0');
+    const std::string big_value {"9223372036854775808"};
+    const std::string at_big {"(" + big_value + ";)[] "};
+    c.eq(raw(nul + "#if -1 < " + big_value + "\n"), "1" + at_big, "N1: a null character before the `#`");
+    c.eq(raw("#" + nul + "if -1 < " + big_value + "\n"), "1" + at_big, "a null character after the `#`");
+    c.eq(raw(nul + "#define SFD_\xC3\xA9(v) v ## 8\n"), "def:SFD_\xC3\xA9@1 ",
+         "N2: a `#define` behind a null character");
+    c.eq(raw("#if __has_include/**/(<sys//types.h>) && -1 < BIG\n"), "1()[__has_include;sys;types;h;BIG;] ",
+         "H1: a header name that holds `//`");
+    c.eq(raw("#if __has_include(/**/<sys/*types.h>)\n#endif\n#if -1 < " + big_value + "\n"),
+         "1()[__has_include;sys;types;h;] 3" + at_big, "H2: a header name that opens a comment for the reader");
+    c.eq(raw("#if !__has_include(<x\">) && -1 < " + big_value + " //\"\n"), "1(" + big_value + ";)[__has_include;x;] ",
+         "a quote in a header name");
+    c.eq(raw("#define HI __has_include\n#if !HI(<x'>) && -1 < " + big_value + " //'\n"),
+         "2(" + big_value + ";)[HI;x;] ", "a `__has_include` behind a macro's name");
+    c.eq(raw("%:elif -1 < " + big_value + "\n"), "1" + at_big, "the digraph, and `elif`");
+    c.eq(raw("#/* a\n b */\fif -1 < " + big_value + "\n"), "2" + at_big, "a comment over lines before the word");
+    c.eq(raw("#if A /* b\n c */ && /* d\n */ " + big_value + "\n"), "1(" + big_value + ";)[A;b;c;d;] ",
+         "the line goes on through each comment that opens on it");
+    // the line goes on through the `*/` of every `/*` on it (Audit F3)
+    const std::string over_two {"1(" + big_value + ";)[__has_include;sys;types;h;c;] "};
+    c.eq(raw("#if __has_include/**/(<sys/*types.h>) */* c\n */ 1 || -1 < " + big_value + "\n"), over_two,
+         "a comment that opens at the end of a false one, `*/*`");
+    c.eq(raw("#if __has_include/**/(<sys/*types.h>) /*/ c\n */ 1 || -1 < " + big_value + "\n"), over_two, "a `/*/`");
+    c.eq(raw("#if '/*' */* c\n */ 1 || -1 < " + big_value + "\n"), "1(" + big_value + ";)[c;] ",
+         "a false comment in a character constant");
+    c.eq(raw("#if D(R\"(\n)\") || E\n#elif D(u8R\"x\") || D(LR\"y\")\n"), "1()[D;R;] 3()[D;u8R;x;D;LR;y;] raw:1 raw:3 ",
+         "a raw string's prefix before a quote");
+    c.eq(raw("#if D(MFR\"x\") || R || \"x\" || R \"y\"\n"), "1()[D;MFR;x;R;x;R;y;] ", "no raw string's prefix");
+    yes(pp_may_hold_constant("#if D(uR\"(\n)\")\n", big), true, "a raw string's prefix: the file is read");
+    c.eq(raw("int a; // #if u8'a' || U'b' || u'c'\n"), "1(u8'a';U'b';u'c';)[u8;a;U;b;u;c;] ",
+         "anywhere in the file, comments included");
+    c.eq(raw("const char* s = \"#if 0x8000000000000000wb\";\n"), "1(0x8000000000000000wb;)[] ", "in a string literal");
+    c.eq(raw("#if \xC3\x97u'a' + 1'" + big_value + " + \xC3\x97" + big_value + "\n"),
+         "1(u'a';1'" + big_value + ";" + big_value + ";" + big_value + ";)[\xC3\x97u;u;a;\xC3\x97" + big_value + ";] ",
+         "a byte from 0x80 and a `'` end a prefix or start a number");
+    c.eq(raw("#if -1 < 92233720\\" + nul + "\n36854775808\n"), "1" + at_big, "a splice over a null character");
+    c.eq(raw("#if \\u0042IG\n"), "1()[BIG;] ", "a universal character name in a name");
+    c.eq(raw("#/**/define /**/ \\N{LATIN SMALL LETTER E WITH ACUTE} 1\n"),
+         "def:\\N{LATIN SMALL LETTER E WITH ACUTE}@1 ", "(i) through comments");
+    c.eq(raw("#define F(a /*)*/, b\\u00e9) 1\n"), "def:F@1 ", "(i) a parameter, after a `)` in a comment");
+    c.eq(raw("#define F(a) \"\xC3\xA9\" // \xC3\xA9\n#define G (\xC3\xA9)\n"), "", "(i) reads no replacement list");
+    c.eq(raw("#ifdef X 9223372036854775808\n#ifndef u'a'\n# pragma 9223372036854775808\n"), "",
+         "no `if`, `elif` or `define`");
+    // in a plain file it finds, line for line, what the reader finds, or more
+    for (
+        const char* source :
+        {"#define A 1\n  # if defined(B) && C(5) > 0x8000000000000000 || u'a' // D\n#elif E \\\n  + 18446744073709551616\n"
+         "#endif\n",
+         "#ifdef F\n#if G(H) && 1'000 && u8'x' && \\u0042IG\n#endif\n#endif\n"})
+    {
+        std::vector<PpIdentifier> ids;
+        PpHazards hazards;
+        std::string why;
+        pp_identifiers(source, false, ids, why, nullptr, nullptr, std::string(), &hazards);
+        const PpRawLines lines {pp_raw_lines(source)};
+        const auto holds = [](const std::vector<std::string>& all, const std::vector<std::string>& some)
+        {
+            return std::all_of(some.begin(), some.end(),
+                               [&](const std::string& x)
+                               {
+                                   return std::find(all.begin(), all.end(), x) != all.end();
+                               });
+        };
+        bool covered {!hazards.conditions.empty() && lines.conditions.size() == hazards.conditions.size()};
+        for (size_t k {0U}; covered && k < lines.conditions.size(); ++k)
+        {
+            const PpCondition& exact {hazards.conditions[k]};
+            const PpCondition& wide {lines.conditions[k]};
+            covered =
+                exact.line == wide.line && holds(wide.names, exact.names) && holds(wide.constants, exact.constants) &&
+                holds(wide.bare, exact.bare) &&
+                std::all_of(exact.numbered.begin(), exact.numbered.end(),
+                            [&](const PpNumbered& use)
+                            {
+                                return std::any_of(wide.numbered.begin(), wide.numbered.end(),
+                                                   [&](const PpNumbered& other)
+                                                   {
+                                                       return other.name == use.name && other.number == use.number;
+                                                   });
+                            });
+        }
+        yes(covered, true, std::string("the raw reading covers the reader's: ") + source);
+    }
+    yes(pp_may_hold_constant("#if 1 <" + nul + "2\n", big), true, "a null character: the file is read");
     yes(pp_valid_utf8("a \xC3\xA9 \xE2\x82\xAC \xF0\x9F\x98\x80"), true, "UTF-8 characters of each length");
     yes(pp_valid_utf8("\x80"), false, "a continuation byte alone");
     yes(pp_valid_utf8("a\xC3"), false, "a cut character");
@@ -2126,21 +2350,23 @@ void test_evaluated_otherwise(Checks& c)
                 out += ":" + n;
             }
             out += " numbered";
-            for (const std::string& n : x.numbered)
+            for (const PpNumbered& n : x.numbered)
             {
-                out += ":" + n;
+                out += ":" + n.name + "=" + n.number;
             }
             out += " ";
         }
         return out;
     };
-    c.eq(uses("#if U(5) == V( /* c */ 0x1F ) && W\n#endif\n"), "bare:W numbered:U:V ", "one number as the argument");
+    c.eq(uses("#if U(5) == V( /* c */ 0x1F ) && W\n#endif\n"), "bare:W numbered:U=5:V=0x1F ",
+         "one number as the argument");
+    c.eq(uses("#if U(7) > U(6) && U(7)\n#endif\n"), "bare numbered:U=6:U=7 ", "a name with two numbers");
     c.eq(uses("#if A(B) || C(1, 2) || D(1'000) || E(5 + 1) || F((5)) || G(5.0) || H (x) || I L 5)\n#endif\n"),
          "bare:A:B:C:D:E:F:G:H:I:L:x numbered ", "other arguments, and a `(` that is not written");
     c.eq(uses("#if defined(A) && !defined B && defined /* c */ (C)\n#endif\n"), "bare numbered ", "`defined` operands");
     c.eq(uses("#if M && defined(A)\n#elif F(defined B)\n#endif\n"), "bare:A:M numbered bare:B:F numbered ",
          "a `defined` after another name is read");
-    c.eq(uses("#if defined(A) + B(1)\n#endif\n"), "bare numbered:B ", "a name after `defined` operands");
+    c.eq(uses("#if defined(A) + B(1)\n#endif\n"), "bare numbered:B=1 ", "a name after `defined` operands");
     // (h) the `defined`s of a list: refused in what can be a call's parentheses, or without a name for an operand
     const auto defined = [](const std::string& text, bool cplusplus)
     {
@@ -2228,6 +2454,12 @@ void test_evaluated_otherwise(Checks& c)
     both("#define HAS\xC3\xA9 5\n", "name@1 ", "a name of a macro");
     both("#if 0\n#define F(a, b\xC3\xA9) a\n#endif\n", "if@1 name@2 ", "a parameter's name, in a skipped group");
     both("#define HA\\u00e9S 1\n", "name@1 ", "a universal character name");
+    both("#define T_\\N{LATIN SMALL LETTER E WITH ACUTE} 1\n", "name@1 ", "a named character at the end of a name");
+    both("#define \\u{e9}x 1\n", "name@1 ", "a braced escape that starts a name");
+    // in a parameter list the reader meets the name, then its backslash: two entries, one cause
+    both("#define F(a, b\\N{LATIN SMALL LETTER E WITH ACUTE}) a\n", "name@1 name@1 ",
+         "a named character in a parameter");
+    both("#define T \\N{LATIN SMALL LETTER E WITH ACUTE}\n#define U(a) a \\u{e9}\n", "", "a braced escape in a list");
     both("#define N gr\xC3\xB6\xC3\x9F"
          "e\n#define F(x) x + gr\xC3\xB6\xC3\x9F"
          "e\nint gr\xC3\xB6\xC3\x9F"

@@ -20026,8 +20026,11 @@ SYSTEM_FIXTURE_DIR = REAL_ROOT / "scripts" / "testdata" / "system_fixture" / "in
 class SystemFixtureTests(unittest.TestCase):
     """Record 0075 item 10 (l): `--cerastes_verify_selftest=system_fixture` makes scripts/testdata/system_fixture/include, and
     only it, a system directory (last on the front end's system include path and among the back end's system directories),
-    so that tests/memory holds system headers of the shapes the rule refuses or keeps.  Each case has a twin that differs in
-    one thing: the same program without the option, or a program whose file query the program does or does not steer."""
+    so that tests/memory and tests/scalar hold system headers of the shapes the rule refuses or keeps.  The directory holds
+    exactly the listed headers, and each is included by a test of its area: tests/scalar for `sysfix_own_condition*.h`,
+    `sysfix_stdint_*.h`, `sysfix_nonascii_*.h` and `sysfix_raw_*.h` (record 0011 item 4, rules (c), (d), (f) and (i), are
+    scalar rules), tests/memory for the others.  Each case has a twin
+    that differs in one thing: the same program without the option, or a program whose file query the program does or does not steer."""
 
     HOOK = SYSTEM_FIXTURE_HOOK
     REGEN = "--cerastes_verify_selftest=silicon_timeout"
@@ -20053,10 +20056,22 @@ class SystemFixtureTests(unittest.TestCase):
     def test_the_fixture_headers_exist_and_each_is_used_by_a_test(self):
         names = sorted(p.name for p in SYSTEM_FIXTURE_DIR.glob("*.h"))
         self.assertEqual(names, ["sysfix_has_alias.h", "sysfix_has_args.h", "sysfix_has_cfg.h", "sysfix_has_operand.h",
-                                 "sysfix_has_own.h", "sysfix_has_param.h", "sysfix_has_tail.h", "sysfix_has_wrapper.h"])
+                                 "sysfix_has_own.h", "sysfix_has_param.h", "sysfix_has_tail.h", "sysfix_has_wrapper.h",
+                                 "sysfix_nonascii_function.h", "sysfix_nonascii_object.h", "sysfix_nonascii_parameter.h",
+                                 "sysfix_nonascii_ucn.h", "sysfix_nonascii_unused.h", "sysfix_own_condition.h",
+                                 "sysfix_own_condition_character.h", "sysfix_own_condition_elif.h",
+                                 "sysfix_own_condition_if.h", "sysfix_own_condition_reached.h",
+                                 "sysfix_own_condition_steered.h", "sysfix_own_condition_use.h", "sysfix_raw_brackets.h",
+                                 "sysfix_raw_comment_in_false.h", "sysfix_raw_has_include_slashes.h",
+                                 "sysfix_raw_has_include_star.h", "sysfix_raw_hidden_define.h",
+                                 "sysfix_raw_null_condition.h", "sysfix_raw_null_define.h", "sysfix_raw_raw_string.h",
+                                 "sysfix_stdint_shapes.h"])
         self.assertEqual(sorted(p.name for p in SYSTEM_FIXTURE_DIR.iterdir()), names)
-        tests = "".join(p.read_text() for p in (REAL_ROOT / "tests" / "memory").rglob("*.c"))
+        # record 0011 item 4 (c), (d), (f) and (i) are scalar rules: their fixture headers are used in tests/scalar
         for name in names:
+            scalar = name.startswith(("sysfix_own_condition", "sysfix_stdint_", "sysfix_nonascii_", "sysfix_raw_"))
+            area = "scalar" if scalar else "memory"
+            tests = "".join(p.read_text() for pattern in ("*.c", "*.cpp") for p in (REAL_ROOT / "tests" / area).rglob(pattern))
             with self.subTest(name):
                 self.assertIn(f"<{name}>", tests, f"{name} is used by no test")
 
@@ -21618,7 +21633,7 @@ def lone_carriage_returns(data):
 class SourceBytesOfTestFilesTests(unittest.TestCase):
     """The tests of record 0074 item 18's part (3) pin bytes that an editor or a checkout can change without a visible
     difference (`.gitattributes` says `eol=lf`): a test that lost its bytes would still pass or fail for another reason,
-    so the bytes are checked here."""
+    so the bytes are checked here.  So are the null characters of two system fixture headers (record 0011 item 4)."""
 
     SCALAR = REAL_ROOT / "tests" / "scalar"
 
@@ -21640,6 +21655,16 @@ class SourceBytesOfTestFilesTests(unittest.TestCase):
                              ("source_null_in_comment.c", b"// a null character: \x00 in a comment\n")):
             with self.subTest(name):
                 data = (self.SCALAR / "negative" / name).read_bytes()
+                self.assertEqual(data.count(b"\x00"), 1)
+                self.assertIn(before, data)
+
+    def test_the_null_characters_of_the_fixture_headers_are_there(self):
+        # each stands at the start of a line, before the `#` of the directive it hides; without it the verifier still
+        # refuses the header's use for another reason, so the test that includes it would pass and test nothing
+        for name, before in (("sysfix_raw_null_condition.h", b"\n\x00#if -1 < 9223372036854775808\n"),
+                             ("sysfix_raw_null_define.h", b"\n\x00#define SYSFIX_RAW_\xc3\xa9(v) v ## 8\n")):
+            with self.subTest(name):
+                data = (SYSTEM_FIXTURE_DIR / name).read_bytes()
                 self.assertEqual(data.count(b"\x00"), 1)
                 self.assertIn(before, data)
 
