@@ -1,10 +1,10 @@
 // expect: verified
 // expect: native-ok
 // mode: c23, c++20
-// timeout: 1620
+// timeout: 1740
 // Pins: 0077 item 5 (the nested blocks over the links of the passed node): a walk down the right spine that stores a written record into each left child
 // Pre-registered from record 0077 (S14), before any run on a build with kept walks; verifies in both modes
-// Long tier (S14, question 1420 not taken): 797 s in c++20 on clang4, 4 runs at a time (2026-12-26); 265 s in c23 on the workstation; the small form is tests/memory/own_walk_items_fill_first.c
+// Long tier (S14, question 1420 not taken): 844 s in c23 on clang4, 4 runs at a time (2026-12-26); 265 s in c23 on the workstation; the small form is tests/memory/own_walk_items_fill_first.c
 #include <cerastes.h>
 #include <stdlib.h>
 
