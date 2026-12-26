@@ -7,8 +7,7 @@ plan (`.claude/plans/`), `internal/handoff.md` and the record items its plan nam
 row's notes (`internal/notes/<session>.md`).
 
 This file holds what is live, at most about 45 KB; `CLAUDE.md` names it without importing it (owner, 2026-12-04), so
-planning sessions and the orchestrator read it and agents do not. The last change is the close of S15's session 1 (2026-12-26), after the close of S14 (2026-12-25), the planning of M5b's pin move, the merge of S14's session 1 into `main` (2026-12-25) and the close of M4.7
-(2026-12-24/25); before it that of its session 7, S13 and S17 on the branch `joined` (2026-12-24), M4.7's planned parts (2026-12-23), S16's and M4.6's closes and the plannings of S12, M5b and S16 (2026-12-22/23); the changes before it are in `git log -- plan.md`, and the long rows and lists that left this
+planning sessions and the orchestrator read it and agents do not. The last change is the planning of MA, the assembly lane (2026-12-26), after the close of S15's session 1 (2026-12-26) and of S14 (2026-12-25); the changes before it are in `git log -- plan.md`, and the long rows and lists that left this
 file are in `internal/notes/`. Earlier states: `git show ba090a85:plan.md` (before the planning of M4.6), `git show
 2bd31a32:plan.md` (before the re-plan of 2026-12-04), `git show 840576e6:plan.md` (before the re-plan of 2026-12-01),
 `git show 1fcc43b:plan.md` (the finished milestones' plans and appendices). The milestones were renumbered on 2026-10-20
@@ -141,30 +140,30 @@ The finished milestones in short; the full table with each result is `internal/n
 | M4.5d1 vlibc in cerastes | 2026-11-03 | 0046 |
 | M4.5d2a The heap | 2026-11-03/04 | 0047 |
 | S6 Tutorial and developer guide | 2026-11-04 | 0049 |
-| M4.5d2v vlibc's allocator | 2026-11-04/05 | 0050 (0047 amended) |
+| M4.5d2v vlibc's allocator | 2026-11-04/05 | 0050 |
 | S7 Code style | 2026-11-05 | 0051 |
 | M4.5d2b1 Partnerless results, owning locals, marked locals | 2026-11-05 | 0052 |
-| S8 CI toolchain profiles | 2026-11-06 | 0053 (0001, 0016, 0031 amended) |
+| S8 CI toolchain profiles | 2026-11-06 | 0053 |
 | M4.5d2b2a Owners in memory | 2026-11-09 | 0054 |
 | M4.5d2b2b Owning fields | 2026-11-09/10 | 0055 |
 | M4.5d2b2c Loop limits, long-running tests | 2026-11-10 | 0056, 0057 |
-| M4.5d2b2d `not_invalidating`, `--strict-owner`, marked fields | 2026-11-10 | 0058 (0029, 0042, 0052, 0054, 0055 amended) |
-| M4.5e1a Arrays inside one function | 2026-11-11 | 0059 (0011, 0012, 0024, 0028, 0032, 0038, 0039, 0042, 0043, 0054 amended) |
-| M4.5e1b Ranges in contracts | 2026-11-11/12 | 0060 (0011, 0028, 0029, 0037, 0038, 0039, 0040, 0042, 0059 amended) |
-| M4.5e1c Quantifiers | 2026-11-23/24 | 0061 (0006, 0011, 0028, 0029, 0037, 0038, 0041, 0059, 0060 amended) |
-| M4.5e1d Pure functions and the exact sum | 2026-11-24/25 | 0062 (0006, 0010, 0011, 0012, 0013, 0024, 0025, 0037, 0041, 0042, 0044, 0061 amended) |
-| M4.5e1e1 Arrays of scalars in structures and static storage | 2026-11-25 | 0063 (0012, 0024, 0028, 0041, 0043, 0044, 0059, 0060, 0061, 0062 amended) |
-| M4.5e1e2 Arrays of structures and arrays of arrays | 2026-11-25/12-02 | 0064 (0012, 0024, 0028, 0037, 0040, 0043, 0044, 0045, 0047, 0052, 0054, 0055, 0058, 0059, 0060, 0061, 0062, 0063 amended) |
-| M4.5e2 Pointer arithmetic and heap arrays (five sessions) | 2026-12-02/05 | 0065, 0067 (0028, 0039, 0047, 0059, 0060 amended) |
-| M4.5f1 Predicates (two sessions) | 2026-12-05/06 | 0069, 0067 item 17 (0006, 0011, 0028, 0047, 0062, 0067 amended) |
+| M4.5d2b2d `not_invalidating`, `--strict-owner`, marked fields | 2026-11-10 | 0058 |
+| M4.5e1a Arrays inside one function | 2026-11-11 | 0059 |
+| M4.5e1b Ranges in contracts | 2026-11-11/12 | 0060 |
+| M4.5e1c Quantifiers | 2026-11-23/24 | 0061 |
+| M4.5e1d Pure functions and the exact sum | 2026-11-24/25 | 0062 |
+| M4.5e1e1 Arrays of scalars in structures and static storage | 2026-11-25 | 0063 |
+| M4.5e1e2 Arrays of structures and arrays of arrays | 2026-11-25/12-02 | 0064 |
+| M4.5e2 Pointer arithmetic and heap arrays (five sessions) | 2026-12-02/05 | 0065, 0067 |
+| M4.5f1 Predicates (two sessions) | 2026-12-05/06 | 0069, 0067 item 17 |
 | M4.5f2 Recursive predicates (two sessions) | 2026-12-06/07 | 0070 |
 | M4.5f4 Recursive owning fields (three sessions) | 2026-12-07/08 | 0071 |
 | M4.5f5 Owning trees and mutual cycles (four sessions) | 2026-12-08/10 | 0073 |
 | M4.5f3 Lemmas and ghost sequences (six sessions) | 2026-12-10/15 | 0074 |
-| M4.6 Chars and strings (eleven sessions) | 2026-12-15/22 | 0075 (0011, 0016, 0028, 0037, 0038, 0041, 0046, 0047, 0048, 0059, 0060, 0061, 0063, 0064, 0065, 0067, 0074 amended) |
-| S11 The loop place of a pointer into a heap structure's member, the loop place's guard residuals (one session) | 2026-12-21/22 | 0065 item 19 amended (0047 item 10 pointed) |
+| M4.6 Chars and strings (eleven sessions) | 2026-12-15/22 | 0075 |
+| S11 The loop place of a pointer into a heap structure's member, the loop place's guard residuals (one session) | 2026-12-21/22 | 0065 item 19 amended |
 | S16 Three older holes: a leak beside an `owning` parameter, a loop beside a null structure pointer, the category of a lend (two sessions) | 2026-12-22/23 | 0054 item 7, 0055 item 3, 0065 item 19, 0075 item 9 amended |
-| S12 A `return` inside a loop (one session) | 2026-12-23 | 0038 items 3, 7 and 9 amended (0012, 0014, 0015, 0032, 0040, 0047, 0056, 0064, 0071, 0073 pointed) |
+| S12 A `return` inside a loop (one session) | 2026-12-23 | 0038 items 3, 7 and 9 amended |
 | S17 Contracts that also run: an opt-in turns the contract macros into C++26 contracts that g++ checks while the program runs (one session) | 2026-12-24 | 0008 amended (0006, 0016 pointed) |
 
 ## M4 — The rest of C
@@ -192,12 +191,12 @@ rows and scope sentences as they stood: `internal/notes/done.md`).
 
 | # | Session | Needs | Estimate (likely) |
 |---|---|---|---|
-| 1 | **M4.6 Chars and strings** | done sessions only | **done** (2026-12-20; the full check of `1e4a48da` green): 8 sessions of the planned 8 (likely 9; ten accepted, question 627), against the 1 (2) of its row; record 0075 accepted; Commits R and 1 to 10 (`.claude/plans/m4-6-chars-and-strings.md`; each session's result in `internal/status.md`); session 9 (2026-12-20/21): question 663's rule P (`d73ea998`, decision 0037 item 12) and question 668's lend (`3ed5d389`); session 10 (2026-12-21/22): question 667, no configuration macro read in a verified file (`0d353fb0`, decision 0011 item 4; the source scan's reader, question 676); **session 11, the final** (2026-12-22): questions 679 and 683, text that the front end, gcc and clang read or evaluate differently is refused (`3a69b4aa`, `2e0ad030`; decisions 0074 item 18, 0011 item 4); the row is closed |
-| 2 | **M4.7 Function pointers** | done sessions only | **done** (2026-12-24; its full check: red on one Silicon time limit under load, that test passes alone, every other result green): 8 sessions: 5 for the planned parts (of the planned 9, likely 11) and the 3 that the owner added (`.claude/plans/m4-7-sessions-6-to-8.md`); record 0076; beside the parts, the older holes found on the way closed (738 and its kind, 824, 828, 832 to 836, 838, 839, 841); left: `internal/notes/m8.md` and `m4.8.md`, "From M4.7 session 6" to "8" |
+| 1 | **M4.6 Chars and strings** | done sessions only | **done** (2026-12-22): 11 sessions against the 1 (2) of its row; record 0075 (as it stood: `internal/notes/done.md`, "Moved by the planning of MA") |
+| 2 | **M4.7 Function pointers** | done sessions only | **done** (2026-12-24): 8 sessions: 5 of the planned 9 (likely 11) and the 3 that the owner added; record 0076 (as it stood: `done.md`); left: `internal/notes/m8.md` and `m4.8.md`, "From M4.7 session 6" to "8" |
 | 3 | **S10 Security evaluation** | row 9: **the last row of M4** (deferred, the owner, 2026-12-24) | 1, and one for its fixes |
 | 4 | **S11 The loop place of a pointer into a heap structure's member** | done sessions only | **done** (2026-12-22): 1 session; record 0065 item 19 (`.claude/plans/s11-loop-places.md`) |
-| 5 | **S12 A `return` inside a loop** | done sessions only | **done** (2026-12-23; its full check, joined with M4.7's: the full check green but for one Silicon time limit under load, which passes alone): 1 session of the planned 1 |
-| 6 | **S13 Deeper automatic folds** | done sessions only | **done** (2026-12-24; its full check, the joint one with M4.7 and S17: `8680fa92`, green): 1 session of the planned 1; one Fable read of its diff is owed before row 9 (`m4.8.md`) |
+| 5 | **S12 A `return` inside a loop** | done sessions only | **done** (2026-12-23): 1 session of the planned 1 |
+| 6 | **S13 Deeper automatic folds** | done sessions only | **done** (2026-12-24): 1 session of the planned 1; one Fable read of its diff is owed before row 9 (`m4.8.md`) |
 | 7 | **S14 Walks that keep their structure (magic wands)** | done sessions only (any time before row 9) | **built** (2026-12-25): 2 sessions of the planned 2 (likely 3); record 0077 and question 1421 (`.claude/plans/s14-kept-walks.md`); its full check, the joint one with row 8's session 1 and the CI side session (`994d35924b`): **not green**, 12 runs of its seven long tests at their own time limits, every other result green; the seven pass with limits set by record 0057 item 5 (question 1524). Accepted by the owner on 2026-12-26 (question 1525): done |
 | 8 | **S15 `const` objects** | M4.6 (before row 9) | **session 1 of 5 (likely 6) is built** (2026-12-25; `.claude/plans/s15-const-objects.md`, record 0078): `const` locals (Commit 1) and the pointer conversions (Commit 2, `db1fa72518`: in `main` before row 11); left: static storage, `const` members, arrays of every element kind, the page and the tutorial, on either side of row 11 |
 | 9 | **M4.8 C parity close-out** | rows 1, 2, 4 to 8, 10 and 11, M4.5e1f | 1 (2) |
@@ -239,9 +238,8 @@ reinvent. *Assessed the same day: MPL-2.0, so designs, not code; what to read fo
 
 **Reference: BRiCk** https://github.com/SkylabsAI/BRiCk. This can be used more directly since it has a compatible liscense.
 It contains formalizations of parts of C++ in ROCq which we can then translate into cerastes for our useage.
-*Assessed 2026-12-04 (`internal/notes/references.md`): its license is NOT compatible (the "BedRock Open-Source
-License", LGPL-2.1 with an AGPL-style network clause; two files AGPL-3.0-or-later), and its C++ semantics is mostly
-axioms; ideas only, for M7's records, like VerCors. The owner, 2026-12-04: ideas only.*
+*Assessed 2026-12-04 (`internal/notes/references.md`, sections 1 to 5 and 13): its licence is NOT compatible; ideas
+only, for M7's records, like VerCors (the owner, 2026-12-04).*
 
 **Reference: Safe C** (owner, 2026-12-24): https://github.com/safe-c-project/safe-c, https://safe-c-project.github.io/.
 *Assessed the same day: our licence; attack programs for S10 (`internal/notes/references.md` section 10).*
@@ -255,16 +253,15 @@ cerastes's C memory model; it bears on question 529 (M4.8), unions and effective
 Lean"); T. Ramananandro, "Mechanized Formal Semantics and Verified Compilation for C++ Objects" (thesis, 2012),
 http://gallium.inria.fr/~tramanan/cpp. "Pursuing the Rocq add in may be worthwhile since we already have existing Rocq
 references."
-*Assessed 2026-12-17 (`internal/notes/references.md` section 9): Ramananandro's Coq semantics of construction and
-destruction is a reference for M7 beside BRiCk (ideas only: Coq 8.2pl1, no stated licence). Crane (LGPL-2.1) is an
-unverified extractor that names static analysis for memory safety as its check, so its C++ is a candidate client and
-corpus from M7 on, with M9's evaluation as the first slot. The OxCaml pull request is Lean's counterpart and has no
-direct use. Of the three readings of a Rocq add-in, the owner (question 632): Rocq semantics as the reference for records now;
-Rocq in place of Lean for the facts Z3 cannot prove, worth pursuing when floating point is planned (M8).*
+*Assessed 2026-12-17 (`internal/notes/references.md` sections 9 and 13): Ramananandro's semantics is a reference for
+M7 beside BRiCk (ideas only); Crane's C++ is a candidate corpus from M7 on. The owner (question 632): Rocq semantics
+as the reference for records now; Rocq in place of Lean for the facts Z3 cannot prove could be worth pursuing when
+floating point is planned (M8).*
 
 **Deferred beyond M4** (entries of M8's inventory, each with its reason): unions (effective types), floating point
 (with vlibm's `<math.h>`: `vlibm_<name>` implementations, record 0048), `volatile`/`_Atomic`/`_BitInt`/vector types,
-variadic functions and `printf`, several translation units (the contract manifest, M6), concurrency; the forms
+variadic functions and `printf`, several translation units (the contract manifest, M6), concurrency; assembly and
+intrinsics (MA, below); the forms
 deferred to M4.5e2 that are not pointer arithmetic (the re-plan of 2026-12-01); M4.5e3 and M4.5e4 and every form the
 consumer rule leaves without a consumer (the re-plan of 2026-12-04). The lists: `internal/notes/m8.md`.
 
@@ -272,9 +269,8 @@ consumer rule leaves without a consumer (the re-plan of 2026-12-04). The lists: 
 We should look into multi-modal verification when it comes to floating point becuase Z3 cannot perform real analysis.
 https://github.com/lean-dojo/FloatLib exists and if we can use its lean proofs directly instead of Verifast style lemmas for implementation of floating point arithmetic and math functions
 we may be able to have a far more efficient and reliable product.
-*Assessed 2026-12-04 (`internal/notes/references.md`): FloatLib (MIT) fits M8 and vlibm as "Viper first, Lean for
-the facts Z3 cannot prove", each such fact a tagged trusted axiom with a Lean twin; Vermilion (Apache-2.0) is a
-design template; nothing in M4 changes to keep a Lean back end possible.*
+*Assessed 2026-12-04 (`internal/notes/references.md`, sections 1 to 5 and 13): FloatLib fits M8 and vlibm as "Viper
+first, Lean for the facts Z3 cannot prove"; Vermilion is a design template; nothing in M4 changes.*
 
 **Docs:** each session extends "Verifying a program", "Annotations" and "Error messages" (one section per new error
 category) and the "Memory and ownership" page. The tutorial gains a chapter in the session that completes its concept
@@ -296,6 +292,33 @@ means record 0067's gate. M4.8 checks all but the security evaluation: that is S
 
 ---
 
+## MA — x86-64 assembly and intrinsics: a lane beside M5 to M7 (owner, 2026-12-26)
+
+**Goal:** C that uses intrinsics or assembly is accepted, not refused: its assembly is verified (A3, A4, A7) or
+trusted through a contract (A1, A2, A5). The owner's example is OpenSSL (what it holds: `internal/notes/ma.md`,
+section 1). GNU extended asm, AT&T syntax, System V; every other form stays refused (invariant 3).
+
+**A lane of its own** (questions 1800 to 1803). No row needs M5 or M6, and they need none of it. Planning from the
+pin move on; execution from M4.8's close, one session at a time. A lane session closes on its branch, having shown
+every existing test's Viper and every rejection unchanged; its commits reach `main` with the next green full check
+of a joined tree (1803, beside invariant 8). Rules, scopes, spikes, what is trusted: `internal/notes/ma.md`.
+
+| Row | Scope | What is trusted | Estimate (likely) |
+|---|---|---|---|
+| **A1 Scalar intrinsics and builtins** | contracts for compiler builtins (`__builtin_bswap*`, `clz`, `popcount`, `*_overflow`) and one-instruction intrinsics (`_addcarry_u64`, `_mulx_u64`) | each contract against the instruction, run against the CPU | 2 (3) |
+| **A2 Opaque inline asm** | an `asm` statement with a contract the user writes; refused: no contract, `asm goto`, a `memory` clobber without a stated footprint, file-scope asm | the whole block; the verdict counts them | 2 (3) |
+| **A3 Verified inline asm** | the template is read: registers, flags, memory operands as the C places they are, labels and loops with invariants. Acceptance: `x86_64-gcc.c` | the instruction table, the reading of the template, the compiler's operand rules | 8 (12) |
+| **A4 Standalone assembly, bignum first** | an assembly routine verified against the contract of its C declaration through the System V ABI; its planning starts with a spike. Acceptance: `bn_mul_mont` | the table, the decoder, the ABI statement, the link | 15 (25) |
+| **A5 SIMD intrinsics** | vector types, `_mm_*` contracts per consumer | as A1 | 6 (10) |
+| **A6 Constant-time** | secrecy annotations; branches, addresses and variable-time instructions independent of secrets, in C and in assembly | the leakage model; for C, that the compiler keeps it | 6 (10) |
+| **A7 SIMD assembly** | AES-NI, GHASH, SHA; sized at A4's close | as A4 | open |
+| **A8 Security evaluation of the lane** | as S10, then its fixes | | 1, and 1 |
+
+Order: A1 to A4; A5 to A7 in the order set at A4's close; A8 last. Each row: a planning first, a record, its page;
+a tutorial chapter at A3. **To M8** (question 1801): AArch64; Intel syntax, NASM, MASM and Win64. References:
+`internal/notes/references.md` section 12.
+
+---
 
 ## Before M5: M5.0 Type traits (owner, 2026-10-26)
 

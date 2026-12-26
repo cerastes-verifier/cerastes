@@ -4304,6 +4304,70 @@ S15 numbers its questions from 1500 (1520 to 1599 are its sessions'). The plan: 
 - **1423. A false `leak` for a walk inside a walk of the same list, over a predicate of the user's own, when both clauses `CERASTES_KEEPS` have the same shape** (fails closed; found by the test-mutator; settled by the orchestrator). At the end of an outer iteration the row that asks whether the inner walk's kept part was given back can meet the outer walk's own kept part, when one node is left and the ghosts are equal: a correct program is refused, no wrong one verifies. Listed limit, pinned (`tests/memory/negative/pred_walk_limit_same_shape.c`), M8. The other choice, a weaker row at that place, needs rule text of its own and no program of the plan needs the form (the plan's "Not built" names a walk inside a walk of one structure).
 - **1424. A clause that divides, shifts or indexes a getter's value by a plain local (`/`, `%`, `<<`, `>>`, a sequence's index, `take`, `drop`), or the reverse, is refused** (fails closed; found by il-analyst-L; settled by the orchestrator). `nodes_count(n) / m` puts `m != 0` into the wand over the ghost of `m` alone, and Silicon refuses such a term in the leak rows' `forperm`: the program ended in exit 3. Refused at the clause instead (`unsupported_annotation`, M8). A constant divisor, two getters, and a division without a getter (it is a ghost with its own rows) verify; the re-read RF found one more way into exit 3, a constant operand behind a guard (`i == 0 || nodes_count(n) / 2 >= 0`): repaired before Commit 3. Not taken: binding each such term in the `forperm` in place of the ghost, which changes the shape of item 6's rows and the lint's rule for no program that needs it.
 
+## The planning of MA (2026-12-26): questions 1800 to 1802, answered by the owner in the planning's dialog, and 1803, approved with the plan
+
+The owner asked on 2026-12-26 whether x86-64 assembly can follow the C support, with OpenSSL as the example, and
+then for a plan that runs it beside M5 and M6 (`.claude/plans/ma-assembly-lane.md`; `internal/notes/ma.md`). The
+three questions as asked, each with the options, the planner's recommendation and his answer. The sizes in them are
+the planner's guesses in execution sessions.
+
+**1800. How wide is the first acceptance of layer 4 (standalone assembly: OpenSSL's generated `.s` files, verified
+against the contract of the C declaration)?** No soundness content: until a routine is verified, its C declaration
+stays trusted, exactly as a bodiless function is today.
+- (a) Bignum first: OpenSSL's integer Montgomery multiplication `bn_mul_mont` (`x86_64-mont.pl`): general
+  registers, flags, stack, memory, the System V ABI; about 15 to 25 sessions; SIMD crypto (AES-NI, GHASH, SHA) is the
+  next row of the same lane, sized afterwards. **Recommended.**
+- (b) Bignum and one SIMD family (AES-NI or SHA-256) in the first acceptance: adds vector registers, bit-vector
+  reasoning and a functional specification; about 25 to 45 sessions before the layer closes.
+- (c) Decide after the spike: the milestone fixes layers 1 to 3 and a one-session spike; nothing of layer 4 is
+  planned until then.
+
+**The owner: (a), "Bignum first".** Rows A4 and A7.
+
+**1801. Which of these become rows of the milestone after the four layers?** What is not chosen is an M8 entry and
+stays refused with a diagnostic (fail closed).
+- SIMD intrinsics (vector types, `_mm_*` contracts per consumer; about 6 to 10 sessions). **Recommended.**
+- Constant-time (branches, addresses and variable-time instructions independent of secrets, in C and in assembly;
+  about 6 to 10 sessions). **Recommended.**
+- AArch64 assembly (about 10 to 15 sessions after layer 4).
+- Intel syntax and Win64 (about 3 to 5 sessions).
+
+**The owner: "SIMD intrinsics" and "Constant-time".** Rows A5 and A6; AArch64, and Intel syntax with Win64, are in
+`internal/notes/m8.md`, "From the planning of MA".
+
+**1802. When may the lane start?** It must start on the tree that has M5b's pin move; beyond that nothing in it
+needs the rest of M4, M5 or M6.
+- (a) Plan now, build after M4.8: planning sessions of its first rows any time after the pin move (they change no
+  code); execution from M4.8's close, beside S10 and then M5. S10 evaluates M4's tree without the lane's code; the
+  lane gets a security evaluation of its own at its end. **Recommended.**
+- (b) Build right after the pin move, beside S15, S18 and M4.8 too.
+- (c) Strictly after M4 closes, planning included.
+
+**The owner: (a), "Plan now, build after M4.8".** Row A8 is the lane's own evaluation.
+
+**1803. May a session of the lane close with its full check owed to the critical path's next one?** Soundness:
+none while the comparisons below hold, because the lane's commits then change no existing program; what is risked
+is a red stage found a session late. `CLAUDE.md` and `plan.md`'s invariant 8 say that `check.sh` is green before a
+session ends, without exception. The owner joined the checks of sessions that closed together on 2026-12-24 (1303,
+840) and for the CI side session (1705: "one joint full check where the timing allows"), each time for that case.
+For the lane the plan made it a standing rule, and the message that asked for the plan's approval said so: "One rule
+your approval covers: a lane session closes with its full check owed to the critical path's next one on the joined
+tree, provided it shows that the Viper of every existing test is unchanged byte for byte."
+
+**The owner approved the plan.**
+
+**Narrowed by the planner after the cold read, fail closed, for the owner's review** (`internal/notes/ma.md`,
+section 2, rules 2 and 3; `counsel`'s findings 3 to 5, `build/ma/planning/counsel-report-1.md` at the planning):
+- the comparison is of two things, not one: the Viper of every existing test byte for byte, and the rejection
+  corpus (`scripts/rejections.py`) unchanged but for the flips the session's plan lists. The lane lifts refusals,
+  and a refused program has no Viper to compare;
+- the session itself runs `check.sh` in the pull-request tier against its base, green;
+- it closes on its branch; its commits reach `main` only inside a joined tree whose full check is green or accepted
+  by the owner;
+- at most one closed session of the lane waits; before a second closes, the lane runs the full check itself on
+  its tree joined with `main`.
+A wider rule (lane commits in `main` before the joined check) was not asked and is not built.
+
 ## The CI side session (2026-12-25): questions 1700 to 1716; 1700 to 1705 the owner's with the plan, 1707, 1708, 1712, 1714 and 1716 the owner's in the session, the rest settled narrower for his review
 
 - **1700. The seven tests that reach the driver's 300 s on GitHub's runners** (fails closed; no soundness content). (a) a time scale for hosted runners; (b) move them to `tests/long/` by record 0057 item 5; (c) both. **The owner, with the plan: (a).** Built as record 0016 item 18 (`time_scale = 4` in every macOS and Linux profile, `CERASTES_TIME_SCALE`). Alone on the loaded workstation the seven take 31 to 121 s, `tests/run_contracts/atoms.cpp` 236 s (`internal/pending/ci/s1/slow-tests-alone.txt`).
