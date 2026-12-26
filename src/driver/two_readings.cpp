@@ -4,6 +4,8 @@
 // See two_readings.h.
 #include "two_readings.h"
 
+#include "pp_reasons.h"
+
 #include <fcntl.h>
 #include <signal.h>
 #include <spawn.h>
@@ -690,6 +692,56 @@ std::optional<std::vector<std::string>> reading_tokens(const std::string& text, 
     return out;
 }
 
+std::optional<ReadingDifference> split_pragma_operator(const std::string& annotated, bool cplusplus,
+                                                       const std::function<bool(const std::string&)>& system_file)
+{
+    Stream s;
+    unsigned long line {0U};
+    size_t file {0U};
+    if (!tokenize(annotated, cplusplus, s, line, file))
+    {
+        ReadingDifference d;
+        d.file = s.files[file].name;
+        d.line = line;
+        return d;
+    }
+    const std::vector<Token>& t {s.tokens};
+    std::vector<std::optional<bool>> asked(s.files.size());
+    auto in_system_file = [&](size_t f)
+    {
+        if (!asked[f])
+        {
+            asked[f] = !s.files[f].name.empty() && system_file(s.files[f].name);
+        }
+        return *asked[f];
+    };
+    for (size_t i {0U}; i < t.size(); ++i)
+    {
+        if (!is_token(t, i, "_Pragma"))
+        {
+            continue;
+        }
+        const bool whole {is_token(t, i + 1U, "(") && i + 2U < t.size() && is_string_literal(t[i + 2U]) &&
+                          is_token(t, i + 3U, ")") && t[i + 1U].file == t[i].file && t[i + 2U].file == t[i].file &&
+                          t[i + 3U].file == t[i].file};
+        if (whole && in_system_file(t[i].file))
+        {
+            continue;
+        }
+        size_t at {i};
+        for (size_t k {i}; k < t.size() && k < i + 4U; ++k)
+        {
+            if (!in_system_file(t[k].file))
+            {
+                at = k;
+                break;
+            }
+        }
+        return at_token(s, t[at], "");
+    }
+    return std::nullopt;
+}
+
 std::optional<ReadingDifference> compare_readings(const std::string& annotated, const std::string& erased,
                                                   bool cplusplus, const std::string& header)
 {
@@ -774,7 +826,7 @@ namespace {
 
 // What two_readings_signal_cleanup() needs; plain data, set before a child exists and cleared after it is reaped.
 volatile sig_atomic_t g_pids[2] {0, 0};
-char g_files[4][1024] {"", "", "", ""};
+char g_files[6][1024] {"", "", "", "", "", ""};
 char g_dir[1024] {""};
 
 std::string own_executable()
@@ -884,6 +936,27 @@ constexpr const char* message_of_tag(std::string_view tag)
 constexpr std::string_view kMessage {message_of_tag("annotation_changes_program")};
 static_assert(!kMessage.empty(), "diagnostics.def lacks the tag");
 
+constexpr std::string_view kPragmaMessage {message_of_tag("preprocessor_state_change")};
+static_assert(!kPragmaMessage.empty(), "diagnostics.def lacks the tag");
+
+// `message` with its `%s` replaced by `args` in order.
+std::string filled(std::string_view message, std::initializer_list<std::string_view> args)
+{
+    std::string out {message};
+    size_t at {0U};
+    for (const std::string_view arg : args)
+    {
+        at = out.find("%s", at);
+        if (at == std::string::npos)
+        {
+            break;
+        }
+        out.replace(at, 2U, arg);
+        at += arg.size();
+    }
+    return out;
+}
+
 // Where `token` stands as a token of `line`, when it does so once; else npos.
 size_t only_place(const std::string& line, const std::string& token, bool cplusplus)
 {
@@ -909,19 +982,15 @@ size_t only_place(const std::string& line, const std::string& token, bool cplusp
 }
 
 // The refusal, printed as the back end prints its diagnostics (src/backend/diagnostics.cpp).
-std::string render(const ReadingDifference& d, const std::string& primary, bool cplusplus)
+std::string render(const ReadingDifference& d, std::string_view tag, const std::string& message,
+                   const std::string& primary, bool cplusplus)
 {
-    std::string message {kMessage};
-    if (const size_t at {message.find("%s")}; at != std::string::npos)
-    {
-        message.replace(at, 2U, d.what);
-    }
     std::string out;
     if (!d.file.empty() && d.line != 0U)
     {
         out = "\"" + d.file + "\", line " + std::to_string(d.line) + ": ";
     }
-    out += "error #cerastes-annotation_changes_program: " + message + "\n";
+    out += "error #cerastes-" + std::string(tag) + ": " + message + "\n";
     if (!d.file.empty() && d.line != 0U)
     {
         const std::string text {source_line(d.file, d.line)};
@@ -980,6 +1049,37 @@ void TwoReadings::stop()
     }
 }
 
+bool TwoReadings::start_listing(const std::vector<std::string>& edg, const std::string& primary, bool cplusplus,
+                                const std::string& header, bool fail_one, std::string& why)
+{
+    m_listing = true;
+    m_fail_listing = fail_one;
+    return start(edg, primary, cplusplus, header, why);
+}
+
+bool TwoReadings::finish_listing(std::string (&listings)[2], std::string& why)
+{
+    if (!wait(why))
+    {
+        return false;
+    }
+    for (int k {0}; k < 2; ++k)
+    {
+        const Child& c {m_children[k]};
+        if (!WIFEXITED(c.status) || WEXITSTATUS(c.status) != 0)
+        {
+            why = "the preprocessor failed to list the lines it reads";
+            return false;
+        }
+        if (!read_file(c.listing, listings[k]))
+        {
+            why = "cannot read the preprocessor's listing";
+            return false;
+        }
+    }
+    return true;
+}
+
 bool TwoReadings::start(const std::vector<std::string>& edg, const std::string& primary, bool cplusplus,
                         const std::string& header, std::string& why)
 {
@@ -1035,6 +1135,14 @@ bool TwoReadings::spawn(std::string& why)
         std::snprintf(g_files[2 * k + 1], sizeof g_files[0], "%s", c.err.c_str());
         std::vector<std::string> args {self, kPreprocessCommand, reading};
         args.insert(args.end(), m_edg.begin(), m_edg.end());
+        if (m_listing)
+        {
+            // the self-test hook `listing_failure`: the second run cannot open its listing
+            c.listing = m_dir + (m_fail_listing && k == 1 ? "/missing/" : "/") + reading + ".lst";
+            std::snprintf(g_files[4 + k], sizeof g_files[0], "%s", c.listing.c_str());
+            // before the source file, which stays last
+            args.insert(args.end() - 1, {"--list", c.listing});
+        }
         std::vector<char*> argv;
         for (std::string& s : args)
         {
@@ -1165,8 +1273,28 @@ ReadingsResult TwoReadings::finish()
             }
             continue;
         }
-        return ReadingsResult {2, render(*d, m_primary, m_cplusplus)};
+        return ReadingsResult {
+            2, render(*d, "annotation_changes_program", filled(kMessage, {d->what}), m_primary, m_cplusplus)};
     }
+}
+
+ReadingsResult TwoReadings::check_pragma_operators(const std::function<bool(const std::string&)>& system_file) const
+{
+    const std::optional<std::string> annotated {output(false)};
+    if (!annotated)
+    {
+        return ReadingsResult {
+            3, "cerastes: error: cannot read the preprocessor's output (the program was not checked)\n"};
+    }
+    const std::optional<ReadingDifference> d {split_pragma_operator(*annotated, m_cplusplus, system_file)};
+    if (!d)
+    {
+        return ReadingsResult {};
+    }
+    const std::string message {
+        filled(kPragmaMessage,
+               {"\"_Pragma\" that does not stand with its whole operand in one system header", kStateChangeOperand})};
+    return ReadingsResult {2, render(*d, "preprocessor_state_change", message, m_primary, m_cplusplus)};
 }
 
 void two_readings_signal_cleanup()

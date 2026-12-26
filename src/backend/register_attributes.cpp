@@ -22,6 +22,7 @@
 #include "attribute.h"
 #include "il_query.h"
 #include "error.h"
+#include "macro.h"
 #include "pragma.h"
 #include "layout.h"
 #include "decls.h"
@@ -45,6 +46,34 @@ extern a_function_pointer function_pointers[]; // EDG's table of handler functio
 #if !EDG_TYPEDEF_FUNCTION_TYPE_ATTRIBUTES
 // clang-format off
 #error "cerastes M4.7 needs the EDG fork's attributes on a typedef of a function type (RAF_TYPEDEF_FUNCTION_TYPE): pin the fork series (decision 0076 item 12)"
+// clang-format on
+#endif
+
+// Without the events the reader of record 0074's amendment to item 18 (pp_events.cpp) has nothing to read.
+#if !EDG_PREPROCESSING_EVENTS
+// clang-format off
+#error "cerastes M5b needs the EDG fork's preprocessing events (EDG_PREPROCESSING_EVENTS): pin the fork series (decision 0074 item 18)"
+// clang-format on
+#endif
+
+// `RAF_FIRST_DECLARATION` (a `predicate` or `pure` mark stands on the first declaration) is set on top of this.
+#if !EDG_FIRST_DECLARATION_ATTRIBUTES
+// clang-format off
+#error "cerastes M5b needs the EDG fork's first-declaration attributes (EDG_FIRST_DECLARATION_ATTRIBUTES): pin the fork series (decision 0007)"
+// clang-format on
+#endif
+
+// cerastes leans on the front end for question 744: a repeated typedef keeps every contract inside its type.
+#if !EDG_TYPEDEF_REDECLARATION_ATTRIBUTES
+// clang-format off
+#error "cerastes M5b needs the EDG fork's check of attributes on a repeated typedef (EDG_TYPEDEF_REDECLARATION_ATTRIBUTES): pin the fork series (decision 0076 item 12)"
+// clang-format on
+#endif
+
+// `RAF_INCOMPLETE_PLACE_OPERANDS` (a contract naming a place of a structure completed later) is set on top of this.
+#if !EDG_INCOMPLETE_PLACE_OPERAND_ATTRIBUTES
+// clang-format off
+#error "cerastes M5b needs the EDG fork's incomplete place operands (EDG_INCOMPLETE_PLACE_OPERAND_ATTRIBUTES): pin the fork series (decision 0076 item 12)"
 // clang-format on
 #endif
 

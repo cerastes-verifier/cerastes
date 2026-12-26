@@ -637,7 +637,9 @@ Decision 0002 fixed the integration: EDG's front end compiled into our binary, w
     precondition or postcondition) fires; weaken an automatic range invariant so that it fails (exit 3); treat a
     constant as having `orig_type` and no `expr` (rejected); run Silicon with a timeout of zero (exit 3); drop an
     encoded contract clause so that the reader's end-of-run backstop against a silently dropped clause fires (exit 3;
-    M4.5f2, record 0070 item 2). Each hook
+    M4.5f2, record 0070 item 2); since M5b's pin move also `list_events` (prints the front end's events with their classes, exit 3: for a program's
+    own text the scan reports first, so few test programs reach their reader), `unknown_event` (an event of a kind the reader does not know, exit 3), `drop_pp_scan` (the scan's reports are dropped, so that the events' gate is the one that reports), `refuse_pp_events` (every event of `__COUNTER__` and of a pragma operator is refused, a system file's too, and one without a position; the attribute events are judged as ever) and
+    `listing_failure` (one of the listing runs of record 0017's amendment cannot write its file, exit 3). Each hook
     has a harness self-test. Every hook forces a non-zero exit (the driver exits 3 if a hooked run would
     otherwise verify), so a hook can never produce `verified`.
     The path rules of item 4 (canonical paths, `..`, symbolic links, `/usr/local/include`, the exact

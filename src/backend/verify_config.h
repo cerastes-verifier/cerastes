@@ -8,8 +8,24 @@
 
 #include <string>
 #include <vector>
+#include <memory>
 
 namespace cerastes {
+
+// A `#pragma` line that is not on record 0017's list: its file as the front end read it (full name), the lines of the
+// directive, its error as text, and the text of the file that the scan found it in.  The driver judges the line against
+// that text and does not read the file again.  That closes only the time between the scan and the listing runs: the scan
+// itself reads the file after the front end did (about nine seconds after, in re-read R1's program), and a file rewritten in
+// between is judged by its new text (record 0017, the amendment "a closed list of accepted pragmas", "Not closed"; M8).
+struct UnlistedPragma
+{
+    std::string file;
+    unsigned long line {0U};
+    unsigned long last_line {0U};
+    unsigned long col {0U};
+    std::string error;
+    std::shared_ptr<const std::string> scanned; // null: nothing is taken for skipped
+};
 
 // What the encoder produced (set by verify_encode(), read by the driver after edg_main returns).
 struct VerifyOutput
@@ -23,6 +39,9 @@ struct VerifyOutput
     // the two compilers' readings keeps its error.
     std::string refused_pragmas;
     int refused_pragma_count {0}; // the errors that `refused_pragmas` holds
+    // The `#pragma` lines of verified files that record 0017's closed list does not have (its amendment), live or not: the
+    // scan of the files' text finds them.  The driver refuses the ones that the front end did not skip, last of all.
+    std::vector<UnlistedPragma> unlisted_pragmas;
     // Decision 0022 item 12: lowering's internal errors, the emitter's problems or the encoder's "encoded twice" guard fired.  The
     // diagnostics are shown as usual, but the run is a tool failure (exit status 3), never a rejection (2).
     bool internal_inconsistency {false};

@@ -1,8 +1,8 @@
-// expect: frontend-error cerastes-annotation_substitution_error @ L9
+// expect: frontend-error bad_attribute_template_substitution @ L9
 // expect: native-ok
 // twin: tests/annotations/spec_functions/forall_function_template.cpp
-// Mutation of the twin: the lambda's array parameter is declared decltype(data) and the body does not use it (the substituted parameter has an error type and EDG reports nothing; only the lambda's own signature shows it).
-// Pins: the lambda routine's parameter types are checked, not only the nodes of its body; one error, at the contract's line.
+// Mutation of the twin: the lambda's array parameter is declared decltype(data) and the body does not use it; the substitution of its type fails.
+// Pins: record 0007 (J): the front end's one error at the contract's line (before the merged fork it reported nothing and cerastes's check of the lambda's parameter types, now a second net, refused it)
 #include <cerastes.h>
 
 template <class T>

@@ -419,8 +419,8 @@ The compiler's own warnings for these (overflow in a constant, a bad shift
 count, a division by zero, a sign change, a truncation, a missing `return`) are
 not shown by `cerastes verify`: the verifier reports each problem itself, once,
 with its category. A `#pragma` that changes a warning cannot hide a problem
-from it: the front end's diagnostic pragmas are refused in the files it
-verifies.
+from it: the front end's own diagnostic pragmas are refused wherever they stand, and
+`#pragma GCC diagnostic` changes only the compilers' warnings.
 
 A named constant, a `const` global, is checked the same way: its initializer as
 you wrote it, whether or not anything uses it, so `const short limit = 70000;`

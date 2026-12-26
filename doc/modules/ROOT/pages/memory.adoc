@@ -534,8 +534,9 @@ destination must be owned whole. It may also be passed and returned by value, an
 `out-of-bounds` check, as long as the structure holds at most 7 array elements in
 all: a larger one is rejected as a parameter, a result or an argument passed by
 value, and in C as a compound literal used as a value (a copy has no such limit).
-In pass:[C++], a temporary of such a structure (`+S{{1, 2}, 3}+`) inside the
-initializer of a variable that is not the whole initializer is not supported yet.
+In pass:[C++], a temporary of such a structure may be the whole initializer of a variable
+(`+S s = S{{1, 2}, 3};+`), and an element of it is a value like `f().data[i]` (`+S{{1, 2}, 3}.data[i]+`); as the argument
+of a call inside a larger initializer (`+int v = first(S{{1, 2}, 3});+`) it is not supported yet.
 A copy and a call by value:
 
 [source,c]
@@ -1927,8 +1928,8 @@ include::example$memory/function_pointer_table.c[tag=result]
 * A contract type that owns the structure it is a member of cannot be written: `cerastes_owns(*self)` needs the complete structure, and the
   structure needs the type. Put what the callback works on in a structure of its own (`struct state`), let the type own that, and keep both
   in the outer one (`w->on_click(&w->state)`).
-* Where a file declares one typedef of a function _pointer_ twice (`typedef int (*handler)(int);`, then `typedef step_fn *handler;`), the
-  compilers and cerastes read the first: a contract that only the second names is not checked. Declare it once.
+* A file that declares one typedef of a function _pointer_ twice, once with a contract type and once with the plain one (`typedef int (*handler)(int);`, then `typedef step_fn *handler;`),
+  is rejected at the second (`attr_redeclaration_mismatch`): the contract that only one of them names would be asked of nobody.
 * A function other than `main` does not know what its `static` local holds when it is called, also where the declaration starts it with a function (`static struct
   ops table = { add_one };`): it tests the callback before the call. A function that other files can call tests a second `static` callback again after it called
   the first (<<static-locals-callbacks,Calls that may come back>>).

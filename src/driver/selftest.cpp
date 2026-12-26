@@ -23,6 +23,7 @@
 #include "macro_channel.h"
 #include "pipeline.h"
 #include "pp_scan.h"
+#include "pragma_gate.h"
 #include "report.h"
 #include "silicon.h"
 #include "silicon_output.h"
@@ -2516,6 +2517,198 @@ void test_evaluated_otherwise(Checks& c)
 
 // ---- 0011 item 4: the two readings of a program are the same tokens (question 1020) --------------------
 
+// ---- record 0017: the closed list of pragmas ----------------------------------------------------------------
+
+// The `#pragma` lines that the scan finds in `text`.
+std::vector<PpPragma> pragmas_of(const std::string& text, bool cplusplus)
+{
+    std::vector<PpIdentifier> ids;
+    std::string why;
+    PpHazards hazards;
+    pp_identifiers(text, cplusplus, ids, why, nullptr, nullptr, std::string(), &hazards);
+    return hazards.pragmas;
+}
+
+void test_pragma_list(Checks& c)
+{
+    // every accepted form, in the spellings of a directive
+    const char* const accepted[] {
+        "#pragma once\n",
+        "#pragma push_macro(\"NAME\")\n",
+        "#pragma pop_macro(\"NAME\")\n",
+        "#pragma GCC diagnostic push\n",
+        "#pragma GCC diagnostic pop\n",
+        "#pragma GCC diagnostic ignored \"-Wconversion\"\n",
+        "#pragma GCC diagnostic warning \"-Wconversion\"\n",
+        "#pragma GCC diagnostic error \"-Wconversion\"\n",
+        "#pragma GCC diagnostic ignored \"\"\n",
+        "%:pragma once\n",
+        "# pragma once\n",
+        "#pr\\\nagma on\\\nce\n",
+        "#/* a */pragma/* b\n c */once // d\n",
+        "\t#\tpragma\tonce\t\n",
+        "#pragma push_macro ( \"A_1\" )\n",
+        // not on the list: it has refusals of its own, so the list does not judge it
+        "#pragma GCC system_header\n",
+    };
+    for (const char* text : accepted)
+    {
+        const std::vector<PpPragma> found {pragmas_of(text, false)};
+        c.expect(found.size() == 1U && pp_accepted_pragma(found[0].words), std::string("pragma accepted: ") + text);
+    }
+    // one word more, one less, one changed
+    const char* const refused[] {
+        "#pragma\n",
+        "#pragma once x\n",
+        "#pragma onc\n",
+        "#pragma Once\n",
+        "#pragma mark hi\n",
+        "#pragma push_macro(\"NAME\") x\n",
+        "#pragma push_macro(\"NAME\"\n",
+        "#pragma push_macro(NAME)\n",
+        "#pragma push_macro(\"\")\n",
+        "#pragma push_macro(\"A B\")\n",
+        "#pragma push_macro(\"A\" \"B\")\n",
+        "#pragma push_macro(L\"A\")\n",
+        "#pragma push_macro(\"A\";\n",
+        "#pragma pushmacro(\"A\")\n",
+        "#pragma GCC diagnostic\n",
+        "#pragma GCC diagnostic push x\n",
+        "#pragma GCC diagnostic poop\n",
+        "#pragma GCC diagnostic ignored\n",
+        "#pragma GCC diagnostic ignored \"-Wa\" \"-Wb\"\n",
+        "#pragma GCC diagnostic ignored \"-Wa\" x\n",
+        "#pragma GCC diagnostic ignored L\"-Wa\"\n",
+        "#pragma GCC diagnostic ignored u8\"-Wa\"\n",
+        "#pragma GCC diagnostic ignored (\"-Wa\")\n",
+        "#pragma GCC diagnostic ignored \"-Wa\\\"\n",
+        "#pragma GCC diagnostic fatal \"-Wa\"\n",
+        "#pragma GCC diagnostics push\n",
+        "#pragma gcc diagnostic push\n",
+        "#pragma clang diagnostic push\n",
+        "#pragma GCC system_header x\n",
+        "#pragma clang system_header\n",
+        "#pragma GCC ivdep\n",
+        "#pragma GCC unroll 4\n",
+        "#pragma GCC novector\n",
+        "#pragma GCC target(\"sse2\")\n",
+        "#pragma GCC optimize(\"O3\")\n",
+        "#pragma GCC visibility push(hidden)\n",
+        "#pragma STDC FP_CONTRACT ON\n",
+        "#pragma omp parallel\n",
+    };
+    for (const char* text : refused)
+    {
+        const std::vector<PpPragma> found {pragmas_of(text, false)};
+        c.expect(found.size() == 1U && !pp_accepted_pragma(found[0].words), std::string("pragma refused: ") + text);
+    }
+    c.expect(pragmas_of("#pragma GCC diagnostic ignored R\"(-W)\"\n", true).size() == 1U &&
+                 !pp_accepted_pragma(pragmas_of("#pragma GCC diagnostic ignored R\"(-W)\"\n", true)[0].words),
+             "a raw string literal is no ordinary one");
+
+    // the lines and the words of a directive that goes over lines, and a directive that no compiler has
+    {
+        const std::vector<PpPragma> found {pragmas_of("int x;\n#pragma /*\n*/ GCC \\\n ivdep\nint y;\n", false)};
+        c.expect(found.size() == 1U && found[0].line == 2U && found[0].last_line == 4U && found[0].col == 1U &&
+                     found[0].text == "GCC ivdep",
+                 "a pragma over a comment and a splice: its lines and words");
+    }
+    {
+        const std::vector<PpPragma> found {pragmas_of(
+            "#define ID(x) x\nint y = ID(\n#if 0\n#pragma GCC ivdep\n#endif\n#pragma a  b(1,2)\n0);\n", false)};
+        c.expect(found.size() == 2U && found[0].line == 4U && found[0].text == "GCC ivdep" && found[1].line == 6U &&
+                     found[1].text == "a b(1,2)",
+                 "a pragma inside a macro's arguments and in a skipped group is found");
+    }
+    c.expect(pragmas_of("// #pragma a\n/* #pragma b\n#pragma c */\nconst char* s = \"#pragma d\";\n", false).empty(),
+             "no pragma in a comment or a string");
+    c.expect(pragmas_of("#define P _Pragma(\"e\")\nint z; # pragma f\n", false).empty(),
+             "no pragma after a token on its line");
+    c.expect(pragmas_of("#pragma once\n#pragma once\n", false).size() == 2U, "every line of the same words");
+}
+
+void test_pragma_listing(Checks& c)
+{
+    std::error_code ec;
+    std::string templ {(fs::temp_directory_path(ec) / "cerastes-selftest-XXXXXX").string()};
+    std::vector<char> buf(templ.begin(), templ.end());
+    buf.push_back('\0');
+    if (::mkdtemp(buf.data()) == nullptr)
+    {
+        c.expect(false, "cannot create a temporary directory");
+        return;
+    }
+    const fs::path tmp {buf.data()};
+    const fs::path file {tmp / "a.h"};
+    const std::string text {"#ifdef X\r\n#pragma p\r\n#endif  \r\n"};
+    std::ofstream(file, std::ios::binary) << text;
+    const std::vector<std::string> lines {written_lines(text)};
+    c.expect(lines == std::vector<std::string> {"#ifdef X", "#pragma p", "#endif"}, "the written lines");
+    c.expect(written_lines("\xEF\xBB\xBF"
+                           "a\nb")
+                     .size() == 2U,
+             "the byte order mark is no line");
+    const std::string name {file.string()};
+    const std::string entry {"L 1 \"" + name + "\"\n"};
+    const std::string skipped_body {"N#ifdef X\nS#pragma p\nN#endif\n"};
+    const std::string live_body {"N#ifdef X\nN#pragma p\nN#endif\n"};
+    const auto skipped = [&](const std::string& listing, unsigned long first, unsigned long last)
+    {
+        return skipped_everywhere(parse_listing(listing), name, lines, first, last);
+    };
+    c.expect(skipped(entry + skipped_body, 2U, 2U), "a skipped line");
+    c.expect(!skipped(entry + live_body, 2U, 2U), "a live line");
+    c.expect(!skipped(entry + skipped_body, 1U, 2U), "a directive with a live line is not skipped");
+    c.expect(!skipped(entry + "N#ifdef X\nS#pragma p\n", 2U, 2U), "a line missing from the listing");
+    c.expect(!skipped(entry + skipped_body + "N\n", 2U, 2U), "a line more in the listing");
+    c.expect(!skipped(entry + "N#ifdef Y\nS#pragma p\nN#endif\n", 2U, 2U), "a line that differs");
+    c.expect(skipped(entry + "N#ifdef X\nS#pragma p\nX#pragma p\nW \"w\" 1 1 message\nN#endif\n", 2U, 2U),
+             "expansion and diagnostic lines do not count");
+    c.expect(
+        !skipped(entry + skipped_body + "L 1 \"" + name + "\" 1\n" + live_body + "L 3 \"" + name + "\" 2\n", 2U, 2U),
+        "live at the second reading of the file");
+    {
+        const fs::path link {tmp / "b.h"};
+        fs::create_symlink(file, link, ec);
+        c.expect(!skipped(entry + skipped_body + "L 1 \"" + link.string() + "\" 1\n" + live_body + "L 3 \"" + name +
+                              "\" 2\n",
+                          2U, 2U),
+                 "live under a second name of the file");
+    }
+    c.expect(skipped(entry + "N#ifdef X\nL 9 \"renamed.h\"\nS#pragma p\nN#endif\n", 2U, 2U),
+             "a `#line` renames what is read, and changes no file");
+    c.expect(!skipped(skipped_body, 2U, 2U), "a listing without its first line");
+    c.expect(!skipped("L 1 \"" + name + "x\"\n" + skipped_body, 2U, 2U), "a listing that never read the file");
+    c.expect(!parse_listing(entry + skipped_body + "L 1 \"a\"b\" 1\n").usable, "a name with a quote");
+    c.expect(
+        !skipped(entry + skipped_body + "L 1 \"" + name + ".missing\" 1\n" + "N\nL 2 \"" + name + "\" 2\n", 2U, 2U),
+        "a name that does not resolve");
+    c.expect(!parse_listing(entry + skipped_body + "garbage\n").usable, "a line of no known kind");
+    c.expect(!parse_listing("").usable, "an empty listing");
+    c.expect(!parse_listing(entry + "L 2 \"" + name + "\" 2\n").usable, "a return with no file to return from");
+    {
+        const Listing both[2] {parse_listing(entry + skipped_body), parse_listing(entry + live_body)};
+        const auto scanned {std::make_shared<const std::string>(text)};
+        const std::vector<UnlistedPragma> pragmas {{name, 2U, 2U, 1U, "e1", scanned},
+                                                   {name, 2U, 2U, 1U, "e2", scanned}};
+        c.expect(live_unlisted_pragmas(pragmas, both) == std::vector<std::string> {"e1"},
+                 "live in one of the two readings, one report for a line");
+        const Listing none[2] {parse_listing(entry + skipped_body), parse_listing(entry + skipped_body)};
+        c.expect(live_unlisted_pragmas(pragmas, none).empty(), "skipped in both readings");
+        // judged against what the scan read, not against the file: here the file (and so the listing) has changed since
+        const auto before {std::make_shared<const std::string>("#ifndef X\n#pragma p\n#endif\n")};
+        c.expect(live_unlisted_pragmas({{name, 2U, 2U, 1U, "e1", before}}, none) == std::vector<std::string> {"e1"},
+                 "a file that changed after it was scanned");
+        c.expect(live_unlisted_pragmas({{name, 2U, 2U, 1U, "e1", nullptr}}, none) == std::vector<std::string> {"e1"},
+                 "no scanned text");
+        // two names of the file: the line is reported when one of them is not skipped, and once
+        c.expect(live_unlisted_pragmas({{name, 2U, 2U, 1U, "e1", scanned}, {name, 2U, 2U, 1U, "e2", before}}, none) ==
+                     std::vector<std::string> {"e2"},
+                 "one entry of a line not skipped");
+    }
+    fs::remove_all(tmp, ec);
+}
+
 void test_two_readings(Checks& c)
 {
     // the line markers of one primary file
@@ -2657,6 +2850,58 @@ void test_two_readings(Checks& c)
     }
 }
 
+// Record 0074, item 18: a `_Pragma` and the three tokens of its operand stand in one system file (split_pragma_operator).
+// `s.h` and `t.h` are the system files here; `p.c` is the program.
+void test_pragma_operators(Checks& c)
+{
+    auto system_file = [](const std::string& name)
+    {
+        return name == "s.h" || name == "t.h";
+    };
+    const std::string head {"# 1 \"p.c\"\n"};
+    const std::string in_s {"# 1 \"s.h\"\n"};
+    const std::string in_p {"# 3 \"p.c\"\n"};
+    auto whole = [&](const std::string& text, const std::string& what, bool cplusplus = true)
+    {
+        const std::optional<ReadingDifference> d {split_pragma_operator(head + text, cplusplus, system_file)};
+        c.expect(!d, "pragma operator, accepted: " + what);
+    };
+    auto split = [&](const std::string& text, const std::string& file, unsigned long line, const std::string& token,
+                     const std::string& what)
+    {
+        const std::optional<ReadingDifference> d {split_pragma_operator(text, true, system_file)};
+        c.expect(d && d->file == file && d->line == line && d->token == token,
+                 "pragma operator, refused: " + what +
+                     (d ? " (\"" + d->file + "\", " + std::to_string(d->line) + ", " + d->token + ")"
+                        : std::string(" (accepted)")));
+    };
+
+    whole(in_s + "_Pragma(\"pack(1)\")\n" + in_p + "int a;\n", "in a system header");
+    whole(in_s + "_Pragma ( \"GCC ivdep\" ) _Pragma(L\"once\")\n", "two, with blanks and a prefix", false);
+    whole(in_s + "_Pragma\n\n(\n\"once\"\n)\n", "on four lines of one file");
+    whole(in_s + "char const* s = \"_Pragma\"; int _Pragmatic;\n" + in_p + "int a;\n", "a string and a longer name");
+    whole("int a;\n", "no operator");
+
+    split(head + "_Pragma(\"once\")\n", "p.c", 1U, "_Pragma", "the whole operator in the program");
+    split(head + in_s + "_Pragma\n" + in_p + "(\"GCC ivdep\")\n", "p.c", 3U, "(", "the operand from the program");
+    split(head + in_s + "_Pragma(\n" + in_p + "\"GCC ivdep\")\n", "p.c", 3U, "\"GCC ivdep\"",
+          "the string from the program");
+    split(head + in_s + "_Pragma(\"once\"\n" + in_p + ")\n", "p.c", 3U, ")", "the `)` from the program");
+    split(head + in_s + "_Pragma\n# 1 \"t.h\"\n(\"once\")\n", "s.h", 1U, "_Pragma",
+          "the operand from another system header");
+    split(head + in_s + "_Pragma once\n", "s.h", 1U, "_Pragma", "no `(`");
+    split(head + in_s + "_Pragma(once)\n", "s.h", 1U, "_Pragma", "no string literal");
+    split(head + in_s + "_Pragma(\"a\" \"b\")\n", "s.h", 1U, "_Pragma", "two string literals");
+    split(head + in_s + "int a;\n_Pragma", "s.h", 2U, "_Pragma", "the text ends behind the operator");
+    split(head + in_s + "_Pragma(\"once\"", "s.h", 1U, "_Pragma", "the text ends in the operand");
+    split(head + in_s + "_Pragma\n#pragma pack()\n(\"once\")\n", "s.h", 1U, "_Pragma", "a `#` line in between");
+    split(head + in_s + "_Pragma(\"once\")\n_Pragma\n" + in_p + "x\n", "p.c", 3U, "x", "the second of two operators");
+    split("_Pragma(\"once\")\n", "", 1U, "_Pragma", "a file without a name");
+    split(head + "# 1 \"other.h\"\n_Pragma(\"once\")\n", "other.h", 1U, "_Pragma", "a header that is not a system one");
+    c.expect(split_pragma_operator(head + "int a = '1;\n", true, system_file).has_value(),
+             "pragma operator, refused: a text that cannot be split");
+}
+
 // The front end's output shows every token boundary that a macro expansion makes (--separate_pp_tokens), and tokenize takes it
 // there: each pair of spellings, both from expansions (`ID(T1)ID(T2)`) and one followed by source text (`ID(T1)y`), comes out
 // of the front end as the two tokens.
@@ -2761,7 +3006,10 @@ int run_selftest(const SiliconTools& tools)
     test_config_macros(c);
     test_ambiguous_source_text(c);
     test_evaluated_otherwise(c);
+    test_pragma_list(c);
+    test_pragma_listing(c);
     test_two_readings(c);
+    test_pragma_operators(c);
     test_reading_tokens(c, /*cplusplus=*/false);
     test_reading_tokens(c, /*cplusplus=*/true);
     test_silicon_output(c);

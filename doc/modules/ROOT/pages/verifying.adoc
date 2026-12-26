@@ -1365,9 +1365,51 @@ rule is a scan of the source text, not the preprocessor's own report: that only 
 can be split again by a paste is probed, not proved (header names and a paste whose left operand is
 `+__VA_OPT__(...)+` are not probed, and a file changed on disk between the front end's read and the scan's
 is not detected). Text that the front end and the compilers are known to read in different ways, where something could
-hide from the scan, is rejected on its own (<<ambiguous-text>>). The precise rule, reported by the front end
-itself, is planned with the front-end work of a later version. Code under `+#ifdef __CERASTES__+` is what cerastes reads,
+hide from the scan, is rejected on its own (<<ambiguous-text>>). Behind the scan stands a second check: the front end
+itself reports every `+__COUNTER__+` that it expanded and every `_Pragma` that it ran, and cerastes rejects one in which your
+program had any part, whatever way it was formed. (What the macros of a system header run among themselves, as those of pass:[libc++] do, is accepted; a system header that writes `_Pragma` outside every macro, or that ends in the middle of one so that your next line would complete it, is rejected.) Code under `+#ifdef __CERASTES__+` is what cerastes reads,
 by design: a program can make the two builds differ on purpose that way, as the header itself does.
+
+[#pragmas]
+== Pragmas
+
+A `#pragma` can change what the compiled program does without a trace in the text that cerastes verifies. `#pragma GCC ivdep`
+promises GCC that a loop's iterations do not depend on each other: where they do, the binary can compute something else. So
+cerastes accepts only the pragmas that are known to leave the program's meaning alone, and rejects every other one in your own
+files, at its line:
+
+* `#pragma once`;
+* `#pragma push_macro("NAME")` and `#pragma pop_macro("NAME")`, with one plain string;
+* `#pragma GCC diagnostic push`, `pop`, and `ignored`, `warning` or `error` with one plain string. It changes the warnings of GCC and Clang and
+  none of cerastes's errors.
+
+[source,c]
+----
+include::example$verifying/pragmas_accepted.c[tag=source]
+----
+
+[source,c]
+----
+include::example$verifying/pragma_ivdep_rejected.c[tag=source]
+----
+
+A pragma that is harmless but not on the list, such as `#pragma GCC unroll 4` or `#pragma mark`, is rejected too. Take it out, or put it where cerastes
+does not read it: a pragma in a part of the file that the preprocessor skips is not looked at, so `#ifdef _MSC_VER` around a
+`#pragma warning(...)` needs no change (but for one case: in a file that has blanks after the backslash at a line's end, or that ends in a backslash, cerastes cannot tell which lines were skipped, and rejects the pragma). `+#ifndef __CERASTES__+` around a pragma hides it from cerastes in the same way, but not from your compiler:
+do that only with a pragma that you know to change nothing. The pragmas of system headers are the platform's own and are accepted.
+
+[#attribute-dropped]
+== Attributes that a compiler may drop
+
+Compilers do not agree on where an attribute counts. One may ignore an attribute on a type under `sizeof`, in a cast or on a line of its own, where another
+applies it; and what cerastes's front end ignores it could not show you. So every attribute that you write is looked at,
+wherever it stands: one that is not on the list of accepted attributes (<<not-supported>>) is rejected, with `cerastes-unsupported_attribute`, or with
+`cerastes-unrecognized_attribute` where the front end does not know its name.
+
+[source,c]
+----
+include::example$verifying/attribute_dropped_rejected.c[tag=source]
+----
 
 [#ambiguous-text]
 == Text that compilers read differently
@@ -1969,14 +2011,14 @@ include::example$verifying/enum_arithmetic_rejected.c[tag=source]
   constructs that compilers read or evaluate differently (<<ambiguous-text>>, <<evaluated-differently>>).
 * *Attributes:* any attribute other than the cerastes ones and `maybe_unused`,
   `nodiscard`, `deprecated`, `likely`, `unlikely`, `fallthrough` and `noreturn`
-  (some attributes, such as `assume`, would let you state an unchecked fact). Not yet checked: an
-  attribute-declaration at file scope (`+[[gnu::constructor]];+`, `+[[omp::directive(...)]];+`), of which the
-  front end keeps nothing, is accepted whatever its attribute.
-* *Pragmas:* a `#pragma` the front end does not recognize (among them
-  `#pragma clang attribute`, which applies attributes the verifier would not
-  see, and `#pragma clang diagnostic` or `#pragma GCC diagnostic`), and the
-  front end's own `#pragma diag_suppress` and its relatives, which could turn the
-  errors cerastes relies on into warnings. Every `#pragma weak` and `#pragma redefine_extname` in your own files: they give a function another
+  (some attributes, such as `assume`, would let you state an unchecked fact). That holds wherever the attribute stands,
+  also where a compiler may ignore it: on a line of its own (`+[[gnu::constructor]];+`, `+[[omp::directive(...)]];+`), on a type in a cast or under
+  `sizeof`, on a `using` declaration or a namespace. Compilers do not agree there:
+  `+sizeof(int __attribute__((mode(__QI__))))+` is 1 for GCC and 4 for Clang (<<attribute-dropped>>).
+* *Pragmas:* in your own files, every `#pragma` but four: `#pragma once`; `#pragma push_macro("NAME")` and `#pragma pop_macro("NAME")`;
+  and `#pragma GCC diagnostic` with `push`, `pop`, or `ignored`, `warning` or `error` and one string (<<pragmas>>).
+  The front end's own `#pragma diag_suppress` and its relatives, which could turn the
+  errors cerastes relies on into warnings, are rejected in system headers too. Every `#pragma weak` and `#pragma redefine_extname` in your own files: they give a function another
   name, or another file's definition, when the program is linked (`+#pragma weak pub = f+` lets another file call a `static` function `f`). And every `#pragma pack` there: compilers
   read some of its forms differently, so a structure could have another layout than the one verified. And `#ident`: gcc copies its string into the
   assembler's text.

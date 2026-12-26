@@ -1,0 +1,18 @@
+M5b pin move session 1 tools (copied from internal/pending/s15/s1/tools, sidecut.sh/land.sh/cmpvpr.py from s14/s1, re-pointed at the worktree m5b, $S = build/m5b/p1, refs refs/tmp/m5b-p1-*, the slice cerastes-m5b.slice).
+W/build is stale (its EDG stamp is from 2026-12-23): bootstrap W before baseline.sh/mkwt.sh, which use W's build and CMake cache.
+
+memrun <cmd...>          every verifier run goes through it: slice cerastes-m5b.slice (34 GB session, no swap), 10 GB a run (MEM_ONE); a whole runner MEM_ONE=16G
+unit.sh <name> <dir> <log> <cmd...>   a batch as a systemd --user unit in the slice (MEM_ONE, default 20G); unit-wait.sh <log> [s] waits for its UNIT-EXIT line
+watchdog.sh [seconds]    orphaned z3/Silicon of the worktrees m5b and m5b-lane only; running as unit cerastes-m5b-watchdog (50400 s); log watchdog.log, memory.log
+runner.lock              one run_tests.py runner over the whole session: flock $S/tools/runner.lock
+baseline.sh <name> <rev> <jobs>   frozen worktree+build of <rev> (mkwt.sh), self-test files, regeneration, rejections and raw texts -> $S/<name>
+proof.sh <name> <checkout> <frozen name> <jobs>    the same over a checkout's tests with a frozen binary
+mkwt.sh, snap.sh <name> (snapshot ref of W's tree), sidecut.sh (a commit object beside W), land.sh (the orchestrator's)
+cmpreg.py a b  cmpvpr.py a b  cmprej.sh <base> <new>  cmptexts.py a b  rejtexts.py <out> <bin-dir> [-j N]  static-stages.sh
+
+Commit 1's proof (edg-backend-e2; not run yet)
+  snap.sh c1 ; mkwt.sh c1-wt <commit> c1              the frozen build of the final cut and its checkout ($S/c1-wt)
+  proof-c1-probe.sh c1 <commit>                       the probe build for the readings sweep ($S/frozen/c1-probe; a second worktree)
+  JOBS=12 proof-c1.sh $S/frozen/c1 $S/c1-wt $S/frozen/c1-probe      (the third argument may be `none`: the verdict then says NOT RUN)
+proof-c1.expected lists the differences from Step 0's tip lists that may appear; proof_c1.py does the runs (no Silicon) and the comparison.
+Run it as a unit (unit.sh) or from the foreground; each step goes through memrun (MEM_ONE 16G).

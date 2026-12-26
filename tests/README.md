@@ -561,12 +561,15 @@ with their reasons in `UNTESTED_BY_FRONTEND_ERROR` in `scripts/test_run_tests.py
 as stale):
 - `contract_not_propagated`, `parameter_after_pack` and `result_name_on_void` are
   defense-in-depth checks that EDG's own checks make unreachable from source.
-  `annotation_substitution_error` was one of them until the pin at P (2026-10-20): EDG now
-  leaves an error node, without a diagnostic, in the substituted contract of a function
-  template whose `forall` lambda takes `decltype(p)` of a function parameter, and the check
-  rejects it (`tests/annotations/negative/forall_function_template_decltype.cpp`). A self-test runs `scripts/cerastes-fe.sh --c++20 --cerastes_checks_selftest
-  --brief_diagnostics --display_error_number` on a contracted function template
-  and a contracted variadic template, requires all four tags (`annotation_substitution_error` twice) plus two
+  `annotation_substitution_error` is one of them again since M5b's pin move: the only source shape
+  that reached it, a `forall` lambda that takes `decltype(p)` of a function parameter in a function
+  template's contract, is now the front end's own `bad_attribute_template_substitution`
+  (`tests/annotations/negative/forall_function_template_decltype.cpp`), so the back end's check is a
+  second net. A self-test runs `scripts/cerastes-fe.sh --c++20 --cerastes_checks_selftest
+  --brief_diagnostics --display_error_number` on a contracted function template,
+  a contracted variadic template and a function whose contract holds a `forall` lambda, requires every tag that only
+  the hook reaches, `analysis_limit_reached` among
+  them (`annotation_substitution_error` three times), plus two
   `unsupported_annotation_expression` errors (and no other error) with the
   option, and a clean run without it. The same option injects an error node into a substituted annotation tree (the
   `annotation_substitution_error` check) and makes the first tree of
@@ -574,7 +577,9 @@ as stale):
   twice (`(repeated node)`); `PrinterPathTests` checks both lines and both
   errors, and that they are absent without the option. The hook injects an error
   expression into the first node and an error type into the second, so both branches of
-  `annotation_substitution_error` fire (two errors, `(error expression)` and `(error type)`);
+  `annotation_substitution_error` fire (`(error expression)` and `(error type)`), and reads the first parameter type of a
+  lambda's own signature as an error type, so that check fires too (three errors, at the first template's line twice and
+  at the function with the lambda);
 - `source_scan_incomplete` is reached when the primary source is read from standard input
   (`cerastes-fe.sh -`), which a test file cannot be; `SourceFromStdinTests` runs it, and
   the same text from a file, which is clean (`STDIN_ONLY_TAGS`);

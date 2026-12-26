@@ -30,6 +30,7 @@
 #include <tuple>
 #include <vector>
 
+#include "accepted_attributes.h"
 #include "annotation_checks.h"
 #include "annotation_il.h"
 #include "attribute.h"
@@ -43,12 +44,36 @@
 #include "il_query.h"
 #include "lower.h"
 #include "macro_channel.h"
+#include "pp_events.h"
 #include "render.h"
 #include "seq_class.h"
 #include "verify_config.h"
 #include "vir.h"
 
 namespace cerastes {
+namespace {
+
+// The entries that check_attributes accepted (accepted_attributes.h).
+std::vector<AcceptedAttribute> g_accepted_attributes;
+
+} // namespace
+
+const std::vector<AcceptedAttribute>& accepted_attributes()
+{
+    return g_accepted_attributes;
+}
+
+// The attributes a verified file may carry besides cerastes's own (decision 0011 item 7), by name.
+bool allowed_attribute_name(std::string n)
+{
+    if (n.size() > 4U && n.compare(0U, 2U, "__") == 0 && n.compare(n.size() - 2U, 2U, "__") == 0)
+    {
+        n = n.substr(2U, n.size() - 4U);
+    }
+    return n == "maybe_unused" || n == "nodiscard" || n == "deprecated" || n == "likely" || n == "unlikely" ||
+           n == "unused" || n == "warn_unused_result" || n == "fallthrough"; // 0014 item 11: no run-time meaning (P18)
+}
+
 namespace {
 
 using vir::Expr;
@@ -153,17 +178,6 @@ std::string vlibc_header_of(const char* name)
         }
     }
     return "";
-}
-
-// The attributes a verified file may carry besides cerastes's own (decision 0011 item 7), by name.
-bool allowed_attribute_name(std::string n)
-{
-    if (n.size() > 4U && n.compare(0U, 2U, "__") == 0 && n.compare(n.size() - 2U, 2U, "__") == 0)
-    {
-        n = n.substr(2U, n.size() - 4U);
-    }
-    return n == "maybe_unused" || n == "nodiscard" || n == "deprecated" || n == "likely" || n == "unlikely" ||
-           n == "unused" || n == "warn_unused_result" || n == "fallthrough"; // 0014 item 11: no run-time meaning (P18)
 }
 
 // How a rejection describes an operation.
@@ -6558,6 +6572,7 @@ private:
                 }
                 if (n == "noreturn" || n == "_Noreturn")
                 {
+                    record_accepted_attribute(a);
                     continue;
                 }
             }
@@ -6565,11 +6580,23 @@ private:
             const bool ns_ok {ns == nullptr || *ns == '\0' || std::strcmp(ns, "gnu") == 0};
             if (ns_ok && a->name != nullptr && allowed_attribute_name(a->name))
             {
+                record_accepted_attribute(a);
                 continue;
             }
             const std::string text {"\"" + render_attribute(a) + "\""};
             reject(a->kind == ak_unrecognized ? Diag::unrecognized_attribute : Diag::unsupported_attribute, a->position,
                    text);
+        }
+    }
+
+    // An entry that check_attributes accepted, for the reader of the attribute events (accepted_attributes.h).  One without a
+    // place is not recorded: it answers for no event.
+    static void record_accepted_attribute(an_attribute_ptr a)
+    {
+        if (a->position.seq != 0U && a->name != nullptr)
+        {
+            g_accepted_attributes.push_back(
+                {a->family, a->namespace_name != nullptr ? a->namespace_name : "", a->name, a->position});
         }
     }
 
@@ -52988,22 +53015,33 @@ void verify_encode()
     // assembler's text.  Each of the first three is read otherwise by some compiler than by the front end (a macro, a mangled
     // name, a `pop` of an unknown name), so no form is read.
     collect_refused_pragmas(cfg.out);
-    // EDG's own diagnostic pragmas could turn off the front-end errors that the verifier relies on (decision 0017 item 2).
+    // EDG's own diagnostic pragmas could turn off the front-end errors that the verifier relies on (decision 0017 item 2), and
+    // one in a system header outlives the header (question 1043): each one the front end ran is refused.  One in a system file
+    // is reported at the `#include` of a verified file that reaches it.
     {
         std::set<unsigned long> seen;
+        const std::string in_file {"a diagnostic pragma in a verified file"};
         for (const a_source_position& p : diag_pragma_sites())
         {
             if (p.seq == 0U)
             { // a pragma that cannot be placed is rejected too (fail closed, decision 0011 item 4)
                 DiagPos unknown;
-                report_at(Diag::diagnostic_pragma_in_verify, unknown);
+                report_at(Diag::diagnostic_pragma_in_verify, unknown, {in_file});
                 continue;
             }
-            if (!in_verified_file(p) || !seen.insert(static_cast<unsigned long>(p.seq)).second)
+            if (!seen.insert(static_cast<unsigned long>(p.seq)).second)
             {
                 continue;
             }
-            report_at(Diag::diagnostic_pragma_in_verify, diag_position(p));
+            if (in_verified_file(p))
+            {
+                report_at(Diag::diagnostic_pragma_in_verify, diag_position(p), {in_file});
+                continue;
+            }
+            const DiagPos include {include_reaching_system_file(p.seq)};
+            report_at(Diag::diagnostic_pragma_in_verify, include,
+                      {include.known ? "a header that this `#include` reaches holds a diagnostic pragma"
+                                     : "a system header holds a diagnostic pragma"});
         }
     }
 
@@ -53034,6 +53072,16 @@ void verify_encode()
     }
     // Decision 0011 item 4 (question 683): a text that the compilers evaluate otherwise
     if (report_evaluated_otherwise())
+    {
+        return;
+    }
+    // Decision 0074 item 18, the front end's events (`__COUNTER__` and pragma operators), then decision 0011's account of the
+    // attributes it dropped or kept: each reports only in a run that has no other report.
+    if (report_preprocessing_events())
+    {
+        return;
+    }
+    if (report_unaccounted_attributes())
     {
         return;
     }

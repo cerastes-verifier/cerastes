@@ -52,6 +52,10 @@ struct ConfigRead
 // The text routes (direct, reached, formed, command line); nothing is reported.  Verify mode, at the last gate (macro_channel.cpp).
 std::vector<ConfigRead> config_macro_text_reads();
 
+// The `#include` of a verified file through which the system file that sequence number `seq` lies in first comes in; no
+// position where there is none, or `seq` lies in no system file that the include tree holds.  Verify mode.
+DiagPos include_reaching_system_file(a_seq_number seq);
+
 // Decision 0074 item 18 (question 679): reports `ambiguous_source_text`, with no position, for each macro of the command line that the
 // front end, GCC and Clang may not all read alike.  Verify mode, at the last gate, after the configuration macros.
 bool report_command_line_ambiguities();

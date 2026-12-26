@@ -44,7 +44,8 @@ if(CERASTES_JAVA AND CERASTES_SILICON_JAR AND CERASTES_Z3_EXE AND CERASTES_CLANG
   # It splits two preprocessor outputs of megabytes into tokens on every run: optimized in the unoptimized build too.
   set_source_files_properties(two_readings.cpp PROPERTIES COMPILE_OPTIONS "-O2")
   add_executable(cerastes
-    verify_main.cpp edg_args.cpp silicon.cpp silicon_output.cpp report.cpp pipeline.cpp selftest.cpp two_readings.cpp)
+    verify_main.cpp edg_args.cpp silicon.cpp silicon_output.cpp report.cpp pipeline.cpp selftest.cpp two_readings.cpp
+    pragma_gate.cpp)
   target_include_directories(cerastes PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
   target_link_libraries(cerastes PRIVATE ${CERASTES_VERIFY_LIBS})
   target_compile_features(cerastes PRIVATE cxx_std_20)
