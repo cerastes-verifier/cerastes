@@ -309,7 +309,7 @@ function does not allow it" (#3615-D). A defaulted function cannot carry the mar
   function). The unevaluated contexts (`decltype`, `sizeof`, the `noexcept` operator, a local array bound that EDG
   treats as a variable-length array, a constexpr or consteval function body that is not called at compile time)
   are not refused by EDG; the cerastes-side R4a pass still reports them (`cerastes-spec_call_in_code`).
-  **Known gap (first-declaration marker, M5b):** the interpreter reads the attributes the routine has when it is
+  **Known gap (first-declaration marker, M5b; **closed 2026-12-26:** the last section of this record):** the interpreter reads the attributes the routine has when it is
   called. If the marker is only on a later redeclaration (or on the definition), a use in a constant context that
   comes before it is evaluated by EDG as before and is not refused; the cerastes-side pass sees such a use only if it
   leaves a trace in the IL. Closing it needs the first-declaration marker rule (M5b, M3 handoff section 9 Q2).

@@ -3422,8 +3422,8 @@ void check_routine_level(a_routine_ptr r, const std::map<a_routine_ptr, a_templa
     // The marker of a specification function is a promise about the whole function: it goes on a function of
     // the user's own (not one declared in a system file, such as a library function, or built in), and never on a
     // special member function.  (Instances take the template's marks; they are not checked again.)  That the marker
-    // must be on the first declaration of the function is not decidable from the IL: the front end keeps no list
-    // of the declarations, and `on_primary_declaration` is the definition's (see the 0006 note on item 10).
+    // is on the first declaration of the function is the front end's check (RAF_FIRST_DECLARATION,
+    // register_attributes.cpp): the IL keeps no list of the declarations.
     if (!is_instance(r))
     {
         const SrcPos decl {resolve(r->source_corresp.decl_position)};

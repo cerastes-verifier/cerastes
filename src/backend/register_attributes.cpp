@@ -11,7 +11,9 @@
 //   (D)   spec-only code: a declaration of variables, an expression or a function definition (decision 0074 item 14)
 //   r     a routine (a function; for RAF_ENTITY_ATTACHED, after the parameter list)
 // Flags used below: RAF_ENTITY_ATTACHED (the attribute is attached to the routine), RAF_MUST_MATCH (redeclarations
-// must repeat it), RAF_NO_CONSTANT_EVALUATION (no compile-time evaluation of the routine)
+// must repeat it), RAF_NO_CONSTANT_EVALUATION (no compile-time evaluation of the routine), RAF_FIRST_DECLARATION (the mark
+// stands on the function's first declaration), RAF_INCOMPLETE_PLACE_OPERANDS (in C, `*p` of a structure completed later may
+// be passed to a function declared with `...`)
 //   s:+i! a statement that is an iteration statement
 //   s:+n! a statement that is a null statement
 #include "register_attributes.h"
@@ -56,7 +58,7 @@ extern a_function_pointer function_pointers[]; // EDG's table of handler functio
 // clang-format on
 #endif
 
-// `RAF_FIRST_DECLARATION` (a `predicate` or `pure` mark stands on the first declaration) is set on top of this.
+// `RAF_FIRST_DECLARATION` (a `predicate` or `pure` mark stands on the first declaration) is set below.
 #if !EDG_FIRST_DECLARATION_ATTRIBUTES
 // clang-format off
 #error "cerastes M5b needs the EDG fork's first-declaration attributes (EDG_FIRST_DECLARATION_ATTRIBUTES): pin the fork series (decision 0007)"
@@ -70,7 +72,7 @@ extern a_function_pointer function_pointers[]; // EDG's table of handler functio
 // clang-format on
 #endif
 
-// `RAF_INCOMPLETE_PLACE_OPERANDS` (a contract naming a place of a structure completed later) is set on top of this.
+// `RAF_INCOMPLETE_PLACE_OPERANDS` (a contract naming a place of a structure completed later) is set below.
 #if !EDG_INCOMPLETE_PLACE_OPERAND_ATTRIBUTES
 // clang-format off
 #error "cerastes M5b needs the EDG fork's incomplete place operands (EDG_INCOMPLETE_PLACE_OPERAND_ATTRIBUTES): pin the fork series (decision 0076 item 12)"
@@ -80,9 +82,19 @@ extern a_function_pointer function_pointers[]; // EDG's table of handler functio
 namespace cerastes {
 namespace {
 
-constexpr an_attr_registration_flag_set kContract {RAF_ENTITY_ATTACHED | RAF_MUST_MATCH};
+// The contracts, `requires`, `ensures` and `decreases`.  RAF_INCOMPLETE_PLACE_OPERANDS (decision 0076, behind item 12): in C,
+// `cerastes_owns(*p)` and its kind may name a structure that is completed later; the front end checks at the end of the unit,
+// before the back end runs, that it was completed.
+constexpr an_attr_registration_flag_set kContract {RAF_ENTITY_ATTACHED | RAF_MUST_MATCH |
+                                                   RAF_INCOMPLETE_PLACE_OPERANDS};
 // Record 0076 item 12: `requires` and `ensures` may also stand after the parameter list of a typedef of a function type (a contract type); the other contract, `decreases`, may not.
 constexpr an_attr_registration_flag_set kTypeContract {kContract | RAF_TYPEDEF_FUNCTION_TYPE};
+// `predicate` and `pure`.  RAF_NO_CONSTANT_EVALUATION (fork commit P): the front end does not evaluate a call of such a routine
+// at compile time (a constexpr/consteval use is refused with EDG's own diagnostic, a defaulted function cannot carry the
+// marker).  It reads the attributes the routine has when it is called, so RAF_FIRST_DECLARATION (decision 0007): a mark that
+// first appears on a later declaration is the front end's error.
+constexpr an_attr_registration_flag_set kSpecificationMark {RAF_ENTITY_ATTACHED | RAF_NO_CONSTANT_EVALUATION |
+                                                            RAF_FIRST_DECLARATION};
 
 // The table lives for the life of the program (register_attribute_namespace
 // keeps the pointer).
@@ -102,12 +114,6 @@ const an_attr_registration kAttributes[] {
     {"check", "(Xb)", "s:+n!", RAF_NO_FLAGS},
     {"fold", "(X)", "s:+n!", RAF_NO_FLAGS},
     {"unfold", "(X)", "s:+n!", RAF_NO_FLAGS},
-    // predicate/pure accumulate (no must-match): the mark on the first
-    // declaration covers the definition (0006 item 6).
-    // RAF_NO_CONSTANT_EVALUATION (fork commit P): the front end does not evaluate a call of such a routine at
-    // compile time (a constexpr/consteval use is refused with EDG's own diagnostic, a defaulted function cannot
-    // carry the marker).  It reads the attributes the routine has when it is called, so a marker that is only on a
-    // later redeclaration does not stop an earlier use (first-declaration gap, M5b; decision 0007).
     // owning (decisions 0029 item 1, 0040 item 3 and 0052 item 3): on a parameter, with no argument list or `owning(n)`
     // (an unevaluated expression over the earlier parameters, decision 0060 item 13: the encoder reads it on a parameter).  The attribute lands on the parameter's
     // `param_type.attributes` (P52); registration accepts a non-pointer parameter and a duplicate, and does not honour
@@ -140,8 +146,10 @@ const an_attr_registration kAttributes[] {
     // not_invalidating (decision 0058 item 2; P4418R0, P77): a marker on a pointer parameter, target `p` as `must_init` is (it is no initialization
     // marker and has no argument list); EDG refuses it on a function and after the `*` (#1835).  The encoder reads it like the other parameter markers.
     {"not_invalidating", "", "p", RAF_NO_FLAGS},
-    {"predicate", "", "r", RAF_ENTITY_ATTACHED | RAF_NO_CONSTANT_EVALUATION},
-    {"pure", "", "r", RAF_ENTITY_ATTACHED | RAF_NO_CONSTANT_EVALUATION},
+    // predicate/pure have no must-match: the mark on the first declaration covers the later ones and the definition (0006
+    // item 6), which may repeat it or leave it out.
+    {"predicate", "", "r", kSpecificationMark},
+    {"pure", "", "r", kSpecificationMark},
     // ghost (decision 0074 items 13 and 14; M4.5f3 Part E): the argument is spec-only code, a declaration of variables, an expression or a function
     // definition (the fork series, attribute-registration.md 5.15; EDG_SPEC_ONLY_ATTRIBUTES, a feature macro of EDG's own attribute.h, is defined
     // at the pin).  It stands where a declaration does at file or namespace scope (`r`, a lemma) and as a null statement in a block (`s`, a ghost
