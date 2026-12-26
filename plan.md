@@ -214,8 +214,8 @@ nothing that the `.c` file defines; the read's condition in front of the inserte
 Any time, blocking nothing: **M4.5e1f** (M4.6's planning found no port that meets question 238), the vlibc
 `<stdlib.h>` shim session, the vlibc `<string.h>` side session of M4.6 (`.claude/plans/m4-6-vlibc-string.md`: done, on
 vlibc's `main` `c0b172f`, 2026-12-16), the EDG box session and the claims audit (`internal/notes/side-sessions.md`).
-**Moved to M8** by decision 2 of the re-plan of 2026-12-04 (fail closed: their forms are rejected today): **M4.5e3**
-(quantifiers over structure members) and **M4.5e4** (array shapes), with the question whether new shapes are built on
+**Moved to M8** by decision 2 of the re-plan of 2026-12-04 (fail closed: its forms are rejected today): **M4.5e4**
+(array shapes; M4.5e3 came back on the owner's word, 2026-12-26: the table), with the question whether new shapes are built on
 `vir::LeafPath` (question 421; H1 as narrowed adds no array shape). **S9** is re-scoped by record 0067 (its list:
 `internal/notes/s9.md`); its first step, the token-level check on Silicon's parser, was built by M4.5f1 (record 0067
 item 17); the row freeze stays parked (`internal/notes/s9.md`).
@@ -228,6 +228,7 @@ item 17); the row freeze stays parked (`internal/notes/s9.md`).
 | **S15 `const` objects** | question 78's model, everything the row names (the owner, 1501, 1504): every `const` object held below `write` (locals, static storage, members, arrays of every element kind); then record 0040 item 2's rules go (`(int *)cp`, contracts and `owns`/`owning` across `const`); a string atom on a result (`strchr`); not: compound literals, a string table (its plan; `internal/notes/s15.md`) |
 | **S10 Security evaluation** | a Claude Mythos 5.2 agent evaluates the whole application, the analysis of pointers and memory management first; after M4.8; its findings are fixed in a session of their own, which closes M4. Candidate outside reference: Krebbers' C semantics (CH2O), whose example programs could be ported as tests (`internal/notes/references.md`) |
 | **M4.8 C parity close-out** | the VeriFast C differential set, the M4 mutation run (record 0067's check over the whole corpus), the Memory and ownership page complete, M4's acceptance, the deferred list for M8; the internal errors and false alarms of `internal/notes/m4.8.md`, to which its planning applies the consumer rule (the owner, question 499: "we are deferring too much to M4.8"); question 529 against CH2O's semantics of `<` |
+| **M4.5e3 Quantifiers over structure members** (record 0082) | **planned** (2026-12-26; `.claude/plans/m4-5e3-quantifiers-over-structure-members.md`, on the branch `m4.5e3`; 5 sessions, likely 6; session 1 once S15's session 2 and the pin move are in `main`, then beside S15, M4.5e1f and S18): under a `cerastes_forall` binder members of the indexed element (`p[i].x`, two members in one body too), in contracts, loop invariants and checks; a member array of scalars and, in a contract, a global array as the argument of a quantifier and of a `pure` application; a count read from memory (question 248) and `cerastes_old` of a member in a loop invariant (the owner, 1951); a member array of structures as the argument, `pure` bodies over structures and matrices under a binder stay M8 (1952) |
 
 **Reference: VerCors** (owner, 2026-10-20). VerCors (University of Twente) verifies C through Viper, and its pointer
 encoding is the reference for M4.5. Ideas only: VerCors is MPL-2.0 and its pointer prelude rests on axioms; cerastes

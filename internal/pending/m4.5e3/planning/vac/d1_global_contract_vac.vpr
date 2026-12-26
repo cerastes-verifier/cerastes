@@ -1,0 +1,127 @@
+// expect: errors 4
+// S50 (d): a global array as the argument in a contract under reads(g): the trigger loc(GB_g(), q0), framing against the global's block, a caller that holds the global, f__wf with a ghost rooted at the global; and a global array of structures with two leaves of one element
+// (hand-built spike fixture of M4.5e3's planning; not emitted by the tool, not linted; no inhale or assume)
+field v_int: Int
+field d_int: Bool
+field lv: Bool
+
+// cerastes:domain-ok 0028
+domain Block {
+  function loc(b: Block, i: Int): Ref
+  function len(b: Block): Int
+  function block_of(r: Ref): Block
+  function offset_of(r: Ref): Int
+  function member(r: Ref, k: Int): Block
+  function parent_of(b: Block): Ref
+  function index_of(b: Block): Int
+  function lvloc(b: Block): Ref
+  unique function GB_g__0(): Block
+  unique function GB_gp__1(): Block
+  // cerastes:axiom-ok 0033
+  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
+  // cerastes:axiom-ok 0034
+  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
+  // cerastes:axiom-ok 0035
+  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
+  // cerastes:axiom-ok 0036
+  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
+}
+
+method alloc_arr_P(n: Int) returns (r: Ref)
+  requires 1 <= n
+  ensures ((r != null) && (r == loc(block_of(r), 0))) && (len(block_of(r)) == n)
+  ensures forall k: Int :: { loc(block_of(r), k) } (((0 <= k) && (k < n))) ==> ((len(member(loc(block_of(r), k), 0)) == 1) && (len(member(loc(block_of(r), k), 1)) == 1))
+  ensures forall k: Int :: { loc(member(loc(block_of(r), k), 0), 0) } (((0 <= k) && (k < n))) ==> acc(loc(member(loc(block_of(r), k), 0), 0).v_int)
+  ensures forall k: Int :: { loc(member(loc(block_of(r), k), 0), 0) } (((0 <= k) && (k < n))) ==> acc(loc(member(loc(block_of(r), k), 0), 0).d_int)
+  ensures forall k: Int :: { loc(member(loc(block_of(r), k), 0), 0) } (((0 <= k) && (k < n))) ==> (!loc(member(loc(block_of(r), k), 0), 0).d_int)
+  ensures forall k: Int :: { loc(member(loc(block_of(r), k), 1), 0) } (((0 <= k) && (k < n))) ==> acc(loc(member(loc(block_of(r), k), 1), 0).v_int)
+  ensures forall k: Int :: { loc(member(loc(block_of(r), k), 1), 0) } (((0 <= k) && (k < n))) ==> acc(loc(member(loc(block_of(r), k), 1), 0).d_int)
+  ensures forall k: Int :: { loc(member(loc(block_of(r), k), 1), 0) } (((0 <= k) && (k < n))) ==> (!loc(member(loc(block_of(r), k), 1), 0).d_int)
+  ensures (lvloc(block_of(r)) == loc(block_of(r), (-2))) && acc(lvloc(block_of(r)).lv)
+  decreases _
+
+method alloc_struct_0_SA() returns (r: Ref)
+  ensures ((r != null) && (r == loc(block_of(r), 0))) && (len(block_of(r)) == 1)
+  ensures (((len(member(r, 0)) == 1) && acc(loc(member(r, 0), 0).v_int)) && acc(loc(member(r, 0), 0).d_int)) && (!loc(member(r, 0), 0).d_int)
+  ensures len(member(r, 1)) == 4
+  ensures forall j: Int :: { loc(member(r, 1), j) } ((0 <= j) && (j < 4)) ==> acc(loc(member(r, 1), j).v_int)
+  ensures forall j: Int :: { loc(member(r, 1), j) } ((0 <= j) && (j < 4)) ==> acc(loc(member(r, 1), j).d_int)
+  ensures forall j: Int :: { loc(member(r, 1), j) } ((0 <= j) && (j < 4)) ==> (!loc(member(r, 1), j).d_int)
+  ensures (lvloc(block_of(r)) == loc(block_of(r), (-2))) && acc(lvloc(block_of(r)).lv)
+  decreases _
+
+// int g[4]; int third(void) requires(reads(g) && forall(nonneg, g, 4)) ensures(reads(g) && r >= 0)
+method f_third(amt_g: Perm) returns (res: Int)
+  requires none < amt_g && amt_g < write
+  requires len(GB_g__0()) == 4
+  requires forall k: Int :: { loc(GB_g__0(), k) } ((0 <= k) && (k < 4)) ==> acc(loc(GB_g__0(), k).v_int, amt_g)
+  requires forall k: Int :: { loc(GB_g__0(), k) } ((0 <= k) && (k < 4)) ==> acc(loc(GB_g__0(), k).d_int, amt_g)
+  requires forall k: Int :: { loc(GB_g__0(), k) } ((0 <= k) && (k < 4)) ==> loc(GB_g__0(), k).d_int
+  requires forall q0: Int :: { loc(GB_g__0(), q0) } (((-2147483648) <= q0) && (q0 <= 2147483647)) ==> (!((0 <= q0) && (q0 < 4)) || ((((block_of(loc(GB_g__0(), q0)) == GB_g__0()) && (0 <= offset_of(loc(GB_g__0(), q0))) && (offset_of(loc(GB_g__0(), q0)) < 4)) ? loc(GB_g__0(), q0).v_int : 0) >= 0))
+  ensures len(GB_g__0()) == 4
+  ensures forall k: Int :: { loc(GB_g__0(), k) } ((0 <= k) && (k < 4)) ==> acc(loc(GB_g__0(), k).v_int, amt_g)
+  ensures forall k: Int :: { loc(GB_g__0(), k) } ((0 <= k) && (k < 4)) ==> acc(loc(GB_g__0(), k).d_int, amt_g)
+  ensures forall k: Int :: { loc(GB_g__0(), k) } ((0 <= k) && (k < 4)) ==> loc(GB_g__0(), k).d_int
+  ensures 0 <= res
+{
+  var tw: Ref
+  tw := loc(GB_g__0(), 2)
+  res := tw.v_int
+  assert false //VAC
+}
+
+method f_main()
+  requires len(GB_g__0()) == 4
+  requires forall k: Int :: { loc(GB_g__0(), k) } ((0 <= k) && (k < 4)) ==> acc(loc(GB_g__0(), k).v_int)
+  requires forall k: Int :: { loc(GB_g__0(), k) } ((0 <= k) && (k < 4)) ==> acc(loc(GB_g__0(), k).d_int)
+  requires forall k: Int :: { loc(GB_g__0(), k) } ((0 <= k) && (k < 4)) ==> loc(GB_g__0(), k).d_int
+{
+  var r: Int
+  loc(GB_g__0(), 0).v_int := 0
+  loc(GB_g__0(), 1).v_int := 1
+  loc(GB_g__0(), 2).v_int := 2
+  loc(GB_g__0(), 3).v_int := 3
+  assert forall q0: Int :: { loc(GB_g__0(), q0) } (((-2147483648) <= q0) && (q0 <= 2147483647)) ==> (!((0 <= q0) && (q0 < 4)) || ((((block_of(loc(GB_g__0(), q0)) == GB_g__0()) && (0 <= offset_of(loc(GB_g__0(), q0))) && (offset_of(loc(GB_g__0(), q0)) < 4)) ? loc(GB_g__0(), q0).v_int : 0) >= 0)) //PRE
+  r := f_third(1/2)
+  assert 0 <= r
+  loc(GB_g__0(), 1).v_int := 9 // the whole permission is back
+  assert false //VAC
+}
+
+// cerastes:domain-ok 0061
+domain Hvq_f_third {
+  function hvq_f_third__g_g__0_pre(s: Int): Int
+}
+method f_third__wf(amt_g: Perm)
+  requires none < amt_g && amt_g < write
+  requires forall s: Int :: { hvq_f_third__g_g__0_pre(s) } ((-2147483648) <= hvq_f_third__g_g__0_pre(s)) && (hvq_f_third__g_g__0_pre(s) <= 2147483647)
+{
+  assert forall q0: Int :: { hvq_f_third__g_g__0_pre(q0) } ((((-2147483648) <= q0) && (q0 <= 2147483647)) && ((0 <= q0) && (q0 < 4))) ==> ((0 <= q0) && (q0 < 4)) //W g
+  assert false //VAC
+}
+
+// struct P gp[3]; int gap(void) requires(reads(gp) && forall(ordered, gp, 3)) ensures(reads(gp) && r >= 0): reads gp[1].y - gp[1].x through the y term and the x term
+method f_gap(amt_g: Perm) returns (res: Int)
+  requires none < amt_g && amt_g < write
+  requires len(GB_gp__1()) == 3
+  requires forall k: Int :: { loc(GB_gp__1(), k) } ((0 <= k) && (k < 3)) ==> ((len(member(loc(GB_gp__1(), k), 0)) == 1) && (len(member(loc(GB_gp__1(), k), 1)) == 1))
+  requires forall k: Int :: { loc(member(loc(GB_gp__1(), k), 0), 0) } ((0 <= k) && (k < 3)) ==> acc(loc(member(loc(GB_gp__1(), k), 0), 0).v_int, amt_g)
+  requires forall k: Int :: { loc(member(loc(GB_gp__1(), k), 0), 0) } ((0 <= k) && (k < 3)) ==> acc(loc(member(loc(GB_gp__1(), k), 0), 0).d_int, amt_g)
+  requires forall k: Int :: { loc(member(loc(GB_gp__1(), k), 0), 0) } ((0 <= k) && (k < 3)) ==> loc(member(loc(GB_gp__1(), k), 0), 0).d_int
+  requires forall k: Int :: { loc(member(loc(GB_gp__1(), k), 1), 0) } ((0 <= k) && (k < 3)) ==> acc(loc(member(loc(GB_gp__1(), k), 1), 0).v_int, amt_g)
+  requires forall k: Int :: { loc(member(loc(GB_gp__1(), k), 1), 0) } ((0 <= k) && (k < 3)) ==> acc(loc(member(loc(GB_gp__1(), k), 1), 0).d_int, amt_g)
+  requires forall k: Int :: { loc(member(loc(GB_gp__1(), k), 1), 0) } ((0 <= k) && (k < 3)) ==> loc(member(loc(GB_gp__1(), k), 1), 0).d_int
+  requires forall q0: Int :: { loc(member(loc(GB_gp__1(), q0), 0), 0) } { loc(member(loc(GB_gp__1(), q0), 1), 0) } (((-2147483648) <= q0) && (q0 <= 2147483647)) ==> (!((0 <= q0) && (q0 < 3)) || ((((block_of(loc(GB_gp__1(), q0)) == GB_gp__1()) && (0 <= offset_of(loc(GB_gp__1(), q0))) && (offset_of(loc(GB_gp__1(), q0)) < 3)) ? loc(member(loc(GB_gp__1(), q0), 0), 0).v_int : 0) <= (((block_of(loc(GB_gp__1(), q0)) == GB_gp__1()) && (0 <= offset_of(loc(GB_gp__1(), q0))) && (offset_of(loc(GB_gp__1(), q0)) < 3)) ? loc(member(loc(GB_gp__1(), q0), 1), 0).v_int : 0)))
+  ensures len(GB_gp__1()) == 3
+  ensures forall k: Int :: { loc(GB_gp__1(), k) } ((0 <= k) && (k < 3)) ==> ((len(member(loc(GB_gp__1(), k), 0)) == 1) && (len(member(loc(GB_gp__1(), k), 1)) == 1))
+  ensures forall k: Int :: { loc(member(loc(GB_gp__1(), k), 0), 0) } ((0 <= k) && (k < 3)) ==> acc(loc(member(loc(GB_gp__1(), k), 0), 0).v_int, amt_g)
+  ensures forall k: Int :: { loc(member(loc(GB_gp__1(), k), 0), 0) } ((0 <= k) && (k < 3)) ==> acc(loc(member(loc(GB_gp__1(), k), 0), 0).d_int, amt_g)
+  ensures forall k: Int :: { loc(member(loc(GB_gp__1(), k), 0), 0) } ((0 <= k) && (k < 3)) ==> loc(member(loc(GB_gp__1(), k), 0), 0).d_int
+  ensures forall k: Int :: { loc(member(loc(GB_gp__1(), k), 1), 0) } ((0 <= k) && (k < 3)) ==> acc(loc(member(loc(GB_gp__1(), k), 1), 0).v_int, amt_g)
+  ensures forall k: Int :: { loc(member(loc(GB_gp__1(), k), 1), 0) } ((0 <= k) && (k < 3)) ==> acc(loc(member(loc(GB_gp__1(), k), 1), 0).d_int, amt_g)
+  ensures forall k: Int :: { loc(member(loc(GB_gp__1(), k), 1), 0) } ((0 <= k) && (k < 3)) ==> loc(member(loc(GB_gp__1(), k), 1), 0).d_int
+  ensures 0 <= res
+{
+  res := loc(member(loc(GB_gp__1(), 1), 1), 0).v_int - loc(member(loc(GB_gp__1(), 1), 0), 0).v_int
+  assert false //VAC
+}

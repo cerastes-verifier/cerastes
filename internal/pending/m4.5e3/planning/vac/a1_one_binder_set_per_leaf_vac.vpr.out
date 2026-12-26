@@ -1,0 +1,14 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 6 errors in 5.25s:
+  [0] Assert might fail. Assertion false might not hold. (a1_one_binder_set_per_leaf_vac.vpr@91.10--91.15)
+
+  [1] Assert might fail. Assertion false might not hold. (a1_one_binder_set_per_leaf_vac.vpr@132.10--132.15)
+
+  [2] Assert might fail. Assertion false might not hold. (a1_one_binder_set_per_leaf_vac.vpr@177.12--177.17)
+
+  [3] Assert might fail. Assertion false might not hold. (a1_one_binder_set_per_leaf_vac.vpr@179.10--179.15)
+
+  [4] Assert might fail. Assertion false might not hold. (a1_one_binder_set_per_leaf_vac.vpr@222.10--222.15)
+
+  [5] Assert might fail. Assertion false might not hold. (a1_one_binder_set_per_leaf_vac.vpr@252.10--252.15)
+

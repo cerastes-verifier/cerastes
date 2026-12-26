@@ -1,0 +1,6 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 2 errors in 3.45s:
+  [0] Assert might fail. Assertion false might not hold. (c1_member_array_code_bound_local_vac.vpr@101.12--101.17)
+
+  [1] Assert might fail. Assertion false might not hold. (c1_member_array_code_bound_local_vac.vpr@105.10--105.15)
+
