@@ -14,12 +14,16 @@ we have been moving somewhat slow along the critical path". His answers are ques
 (`internal/questions.md`, "The planning of MA").
 
 The estimates in `plan.md` are the planner's guesses, set against M4.6 and M4.7 (eleven and eight sessions); nothing
-was measured. Each row's planning replaces its row's figure after its spikes.
+was measured. Each row's planning replaces its row's figure after its spikes. **A1 is planned** (2026-12-26,
+`.claude/plans/ma-a1-builtins-and-intrinsics.md`; 5 sessions, likely 6, by the owner's scope answers 1806 and 1807): its
+facts are folded into section 1, its places into rule 1, and what the later rows inherit into section 3.
 
 ## 1. Facts (read on 2026-12-26 at `6be6ba957d`, pin `c8a18a5c47`; read each again before a plan rests on it)
 
 Line numbers are of that tree. On the pin move's Commit 1 (`9e83b3fe0d`) `an_asm_entry` is at `il_def.h` line 13473
-and the encoder's lines are about 27 further down; the function names hold.
+and the encoder's lines are about 27 further down; the function names hold. The bullets marked *(A1)* were read or
+measured at A1's planning on `9e83b3fe0d`; their evidence is `internal/pending/ma/a1/planning/` (`spikes.md`, seven
+`survey-*.md`).
 
 - **`asm` is refused in four places of `src/backend/encode.cpp`:** `statement_by_kind`, the cases `stmk_asm` and
   `stmk_asm_func_body` (line 48511); the file-scope walk ("a file-scope asm declaration", line 52210, over the
@@ -36,18 +40,54 @@ and the encoder's lines are about 27 further down; the function names hold.
   prints "BAD ENTRY KIND" for the constraint node; the operand's own line shows the constraint. EDG's statement
   walk visits the operands (`il_walk.c`), so the encoder's mention walk sees them. So the operand interface needs
   no fork commit; the template's text is ours to read.
-- **A call of a compiler builtin** is an ordinary call of a routine whose `builtin_function_kind` is set
-  (`internal/il-inventory.md`, lines 1618 to 1622). It goes `call` (`encode.cpp:31562`) → `callee_for_call` (39576)
-  → `bodiless_callee_usable` (39555), which refuses it with `call_without_contract`;
-  `tests/scalar/negative/reject_builtin_expect.c` and `reject_builtin_unreachable.c` pin that. `enk_builtin_operation` is for
-  `__builtin_offsetof` and the type traits. Not determined: a call with constant arguments, which the front end
-  may fold (record 0024).
-- **System headers.** A function declared in a system file is used only through a contract and its body is never
-  read (`doc/modules/ROOT/pages/verifying.adoc`, "A system file is not verified"). The front end emulates clang, so
-  `<immintrin.h>` is clang's: its intrinsics are `static __inline__` functions with bodies, some of them macros over
-  another name (in clang 21 `_bswap64`, `_popcnt64` and `_rdtsc` are macros over `__bswapq`, `__popcntq` and
-  `__rdtsc`: `ia32intrin.h`). vlibc's pattern is the model: a contract header with the standard header's name that
-  includes the system's and declares the functions again.
+- **A call of a compiler builtin** *(A1)* is an ordinary call of a routine whose `builtin_function_kind` is set, with
+  `compiler_generated` and no declaration (`internal/il-inventory.md`, lines 1618 to 1622). The field shares a union
+  with `special_kind`, which is tested first; its one reader today is `sdk_assert_condition`. The call goes `call`
+  (`encode.cpp:31589` at `9e83b3fe0d`) → `callee_for_call` → `bodiless_callee_usable`, which refuses it with
+  `call_without_contract`; `tests/scalar/negative/reject_builtin_expect.c`, `reject_builtin_trap.c` and
+  `reject_builtin_unreachable.c` pin that. `__builtin_{add,sub,mul}_overflow` have the type `bool (...)`: their arguments
+  keep their own types, with no promotion. **Folding:** `__builtin_ctz(8u)` is a constant whose original expression is
+  the call, and `call` refuses it before anything else (`unsupported_expression`, "evaluated at compile time");
+  `__builtin_expect` of constants is not folded. `call` also refuses every call in a contract, a `check`, an invariant
+  or a `pure` body before it reaches a callee, so a table of builtins placed beside `heap_shape_of` is never reached
+  from an annotation. `enk_builtin_operation` is for `__builtin_offsetof` and the type traits.
+- **System headers** *(A1)*. A function declared in a system file is used only through a contract and its body is
+  never read (`doc/modules/ROOT/pages/verifying.adoc`, "A system file is not verified"). The front end emulates clang
+  21, so `<immintrin.h>` is clang's (`/usr/lib/llvm-21/lib/clang/21/include`; `ia32intrin.h` comes only through
+  `<x86intrin.h>`): its intrinsics are `static __inline__` functions with bodies (`__inline` in `extern "C"` and
+  `constexpr` in C++), some of them macros over another name (`_tzcnt_u64` over `__tzcnt_u64`, `_bswap64`, `_popcnt64`
+  and `_rdtsc` over `__bswapq`, `__popcntq` and `__rdtsc`; `__rdtsc` itself is a builtin in clang). gcc 16's headers
+  differ in form (functions where clang has macros, `#pragma GCC target` blocks) and are what a native run compiles.
+  **The front end does not enforce target features:** every intrinsic parses without an `-m` flag. In C an intrinsic is
+  one `static` routine defined in the header. **In C++ a header function with a `target` attribute is two routines:** a
+  multiversion representative (`is_ifunc`, not defined) that a call names, and a target-specific version with the body;
+  cerastes refuses a call of an `is_ifunc` routine that has a contract (`redirection`).
+- **A program's own contract on a redeclaration of a system header's function** *(A1)* is accepted today and trusted
+  ("trusted, never verified: declared in a system file", `function_of`): `_addcarry_u64` verified that way in C, and
+  in C++ with the header's own spelling. Not for a name that begins with `__` (`reject_reserved_name`), a
+  `static constexpr` spelling in C++ (`unsupported_declaration`), or a multiversion function. vlibc's pattern (a contract
+  header that includes the system's and declares again) does **not** carry over: `lib_trust` refuses a library
+  contract beside a body or on a function of internal linkage, `vlibc_contracts.py` refuses the casts and
+  conditionals such a header needs, and g++ runs no contract that only a redeclaration carries.
+- **The driver and the two readings** *(A1)*. No real compiler runs in `cerastes verify`: the readings are cerastes's
+  own executable run twice on a copy of the run's command line, so a `-D` pushed in `build_edg_command` (as
+  `__CERASTES__` is) reaches both and the pragma gate. Every `-m` option and every `-D` of a reserved name is refused
+  today. The predefined macros come from a file of the EDG tree read at run time, with no instruction-set mode; the
+  instruction-set macros are off the list of configuration macros (question 672 (ii)), so `#ifdef __BMI2__` reads as
+  false in silence (read in the code, not run). A `target` attribute on a user's function is
+  `unsupported_attribute`; attributes written in system headers are exempt from the allow-list.
+- **The vocabulary a contract has** *(A1)*. `& | ^ ~ << >>` lower to integer arithmetic over prelude functions with
+  bodies (no bit-vectors, no axioms); a constant mask is a remainder; `Rem` on a negative operand truncates, a mask is
+  Euclidean. Measured: a caller verifies in 7 to 16 s from a contract that characterizes `ctz`, `clz`, `ffs`, `bswap`,
+  a carry or a 128-bit product, and does not finish in 150 s from a 32-step chain definition; a 64-term bit sum in a
+  contract costs every caller over 20 s. A recursive `pure` function is opaque but for one unfolding per mention; a
+  `pure` function may not be applied in code (`check_program` and the lint both refuse it), and `cerastes_forall`
+  needs an element read.
+- **Contracts that run** *(A1)*. `scripts/run_contracts.py` (record 0008, "Amended by S17") builds C++ only (g++ 16,
+  `-std=c++26 -fcontracts`; in C the opt-in does nothing), checks a contract in the function's *definition*, needs
+  `const` by-value parameters for a postcondition, reads no `platform:` line and takes compile flags only with a
+  `refused` verdict; `cerastes_old` and `cerastes_forall` do not run. A wrapper function that returns a builtin's call
+  under a contract does run, at `-O0` and `-O2` (measured).
 - **A bodiless declaration with a contract is trusted** (the single-unit assumption). So the C callers of an
   assembly routine can be verified today, by declaring the routine with a contract; A4 replaces that trust with the
   narrower trust its row lists.
@@ -72,6 +112,20 @@ and the encoder's lines are about 27 further down; the function names hold.
   `include/internal/constant_time.h` is `__asm__("" : "=r"(r) : "0"(a))`. `include/internal/safe_math.h` uses the
   `__builtin_*_overflow` builtins. OpenSSL 3 is under Apache-2.0; a test taken from it keeps its notice (a licence
   note at A3's planning).
+- **What OpenSSL's C uses on x86-64 with gcc or clang** *(A1; a scan of all 2,260 C files of master,
+  `survey-openssl.md`)*. Builtins: `__builtin_{add,sub,mul}_overflow` (`safe_math.h`, included by 17 files; same-type
+  operands), `__builtin_expect` (`ossl_likely`, `ossl_unlikely` in `include/internal/common.h`: 128 uses in 23 files),
+  `__builtin_ffs` (`include/internal/packet_inline.h`), `__builtin_ctz` (`crypto/ec/curve448/curve448.c`,
+  `providers/implementations/kdfs/srtpkdf.c`), `__builtin_ctzll` (`crypto/evp/dec_b64_avx2.c`, in a function marked
+  `OPENSSL_TARGET_AVX2`), `__builtin_alloca` (`crypto/bn/bn_exp.c`). **No general-register header intrinsic at all**
+  (`_umul128`, the rotates and byte swaps are its MSVC paths; `clz` and `bswap` builtins only on Elbrus). **Inline asm
+  instead** (A3's consumers beside `x86_64-gcc.c`): `BSWAP8`/`BSWAP4` (`bswapq`, `bswapl`) in `include/crypto/modes.h`;
+  `ROTR` (`rorq`) and `PULL64` (`bswapq`) in `crypto/sha/sha512.c`; the `value_barrier` family. `ROTATE` of
+  `include/crypto/md32_common.inc` is plain C on x86-64. `BN_UMULT_HIGH`/`LOHI` are `uint128_t` products wherever
+  `__int128` exists, so `bn_local.h`'s `mulq` branch is not reached there; whether `x86_64-gcc.c` is built depends on
+  `build.info` (not read). The unsigned helpers of `safe_math.h` return a wrapped `a + b` after an overflow: cerastes
+  reports `overflow` there (record 0022), whatever A1 builds. With the default assembly on, SHA, ChaCha, Poly1305 and
+  X25519 are perlasm (A4, A7), not C.
 
 ## 2. Beside the critical path: the lane's rules
 
@@ -89,10 +143,13 @@ close, which its plan names by commit; the lane's code reaches `main` later by r
 
    | File | The lane's place |
    |---|---|
-   | `src/backend/encode.cpp` | `statement_by_kind`, the `stmk_asm` case; `mention_statement`; `lemma_kind_text`; the file-scope walk's asm rejection; `bodiless_callee_usable` and `callee_for_call`, for a compiler builtin and a header intrinsic |
+   | `src/backend/encode.cpp` | A2 to A4: `statement_by_kind`, the `stmk_asm` case; `mention_statement`; `lemma_kind_text`; the file-scope walk's asm rejection. **A1:** `Encoder::call`, one branch after the `is_spec_routine` refusal and before `heap_shape_of`, and one `#include "encode_builtins.inc"` in the class body beside `heap_call` (`bodiless_callee_usable` and `callee_for_call` are not edited after all) |
    | `src/backend/il_query.cpp` | the collection of file-scope asm entries, only if that refusal ever changes |
-   | `src/driver/verify_main.cpp` | `parse_args`, from A4 on (an assembly input); M5e changes the driver too: the later of the two plans names the functions |
-   | `src/vir/vir.h`, `src/vir/lower.cpp`, `src/vir/check.cpp` | additions only, never a changed meaning of an existing node; none before A3's spike says one is needed |
+   | `src/backend/annotation_checks.cpp`, `diagnostics.def`, `verify_config.*` | **A1:** `check_macros_in_il`'s test for a protected macro name; one tag, `target_feature`; one field, the features on |
+   | `src/driver/verify_main.cpp` | **A1:** `parse_args`, `kUsage`, `Args`, `build_edg_command`, the success note (the `-m` flags); from A4 on an assembly input; M5e changes the driver too: the later of the two plans names the functions |
+   | `src/vir/vir.h`, `src/vir/lower.cpp`, `src/vir/check.cpp` | additions only, never a changed meaning of an existing node; A1 needs none (only the comment of `Function::vlibc_routine`); none before A3's spike says one is needed |
+   | `src/viper/selftest.cpp`, the CMake lists of `src/backend`, `src/vir`, `src/viper` | **A1:** one include and registration (`selftest_builtins.inc`); a source line each and one target |
+   | `scripts/run_tests.py`, `rejections.py`, `run_contracts.py`, `run_selftests.py`, their self-tests, `tests/README.md`, `scripts/check.sh` | **A1:** the area lists for `tests/intrinsics/` (A2's `tests/asm/` needs the same five lists and `REJECTED_DIRS`), `VERIFY_OPTIONS_ALLOWED`, `native_command`; additive flags, an x86-64 filter and a CPU-feature skip in the run-time lane; `SUITES`; the two VIR floors of `check.sh` |
    | `scripts/mutate.py` | its handling of asm by name, for A3's mutation class |
    | `doc/modules/ROOT/pages/verifying.adoc` | the two lists of refused forms ("Statements": `asm`; the types: vector types), one-line edits; the lane's text is in its own pages |
    | `plan.md`, `internal/handoff.md`, `status.md`, `questions.md` | the lane's own section, passages and entries; on a merge, each side's own text |
@@ -116,7 +173,11 @@ close, which its plan names by commit; the lane's code reaches `main` later by r
    - the status entry names the commits the joined check must hold.
 4. **Tests** in `tests/intrinsics/` and `tests/asm/`, each with `negative/`; x86-64 forms carry `platform: linux`,
    as `tests/memory/negative/register_asm_label.c` does (the macOS runners are Apple silicon). Invariant 2 holds per
-   instruction and per intrinsic: at least one must-verify and one must-fail test each.
+   instruction and per intrinsic: at least one must-verify and one must-fail test each. `platform:` is by operating
+   system and a test off its platform is skipped; nothing skips by architecture, and `run_contracts.py` reads no
+   `platform:` line (A1 adds its x86-64 filter). Compiler builtins are not x86: their tests carry no `platform:`. A new
+   area is not picked up by itself: five lists of `run_tests.py`, `REJECTED_DIRS` of `rejections.py` (rule 2's second
+   half reads only the directories listed there) and their pins.
 5. **Machines.** The lane's targeted runs go to the old computer (`mborland@192.168.1.167`), by the handoff's §4:
    look at its load first, at most 12 concurrent verifier runs or 5 heavy over all workers together, never the
    long tier beside the normal tests. The critical path keeps this workstation and the test server. Prover runs go
@@ -125,8 +186,9 @@ close, which its plan names by commit; the lane's code reaches `main` later by r
 6. **The EDG pin.** The lane never moves it and writes no fork commit. A need that a spike finds is written to
    `internal/notes/m5b.md` for a pin move planned for it. A4 does not read assembly through EDG at all.
 7. **Numbers.** Each row's planning reserves its record number and its question range in the handoff's §2 before
-   any text uses them. The lane has 1800 to 1899: this planning used 1800 to 1803; A1's planning and sessions have
-   1804 to 1849, A2's 1850 to 1899; later rows take a new range at their planning.
+   any text uses them. The lane has 1800 to 1899: its planning used 1800 to 1803; A1's planning used 1804 to 1820 and
+   its sessions have 1821 to 1849; A2's planning and sessions have 1850 to 1899; later rows take a new range at their
+   planning. **Record 0079 is A1's**; A2's planning takes the next free number.
 8. **Fable.** The rule of question 1401 holds per session, so two lanes can use four calls a day. A lane plan names
    its two calls like any other; if the limit is reached, the critical path's calls come first and the lane's are
    made by Opus and owed.
@@ -146,40 +208,25 @@ Each row is planned first (the Session protocol), files one record, and names a 
 The owner's example, OpenSSL, is the first consumer; the lists below are candidates, and a row's planning names
 each form's use in OpenSSL (or the owner's word for it) or drops the form.
 
-### A1 Scalar intrinsics and builtins
+### A1 Compiler builtins and x86 intrinsics on general registers (planned)
 
-- **Scope (candidates).** Compiler builtins, which have no declaration: `__builtin_add_overflow`, `sub`, `mul`
-  (used by OpenSSL's `safe_math.h`); `__builtin_bswap16/32/64`, `clz`, `ctz`, `popcount`, `parity` and their
-  `l`/`ll` forms, the rotates, clang's `__builtin_addcll` and `subcll`. C23's `<stdckdint.h>` and `<stdbit.h>`.
-  Header intrinsics of one instruction on general registers: `_addcarry_u64`, `_subborrow_u64`, `_mulx_u64`,
-  `_lzcnt_u64`, `_tzcnt_u64`, `_pdep_u64`, `_pext_u64`, the byte swaps, counts and rotates of `<x86intrin.h>`;
-  `__rdtsc` and `_rdrand64_step` as functions whose result is unknown. The names are from memory of clang's
-  headers but for the three macros of section 1: the planning reads them in the installed headers.
-- **What is trusted.** Each contract, against the instruction. The net: the contracts run (S17's
-  `scripts/run_contracts.py`), each intrinsic against the CPU on random and edge inputs, in `check.sh` on x86-64. A
-  contract that the CPU contradicts fails the build. Whether the verdict line names the trusted intrinsic contracts
-  a program used, as it will count A2's blocks, is for A1's record.
-- **Fail closed.** `clz` and `ctz` of 0 are undefined for the builtins and defined for `_lzcnt_u64`: a
-  `requires`. An intrinsic that needs a CPU feature (`adx`, `bmi2`) is called only where the feature is known; the
-  record says how (a precondition, or the build's `-m` flags read from the front end's macros).
-- **Records it amends:** 0046 item 10 ("the `__builtin_` functions stay as they are") and, if `<stdbit.h>` is
-  built, 0048 item 2. **An open question to the owner touches the same header:** whether `<stdbit.h>` and
-  `<ctype.h>` contracts may live in vlibc (`vlibc-more:internal/notes/vlibc-more.md`, section 2; no number taken).
-  A1's planning reads its answer first, and says which of the two rows owns `<stdbit.h>`.
-- **Spikes at its planning, each with its outcome and what is built:**
-  1. How EDG shows a call of `__builtin_bswap64`, with a variable and with a constant argument, and a call of
-     clang's `_addcarry_u64` (an inline body that calls `__builtin_ia32_addcarryx_u64`). The spike names the fields
-     the table keys on, and says what a folded call leaves in the IL.
-  2. The compiler builtins have no declaration, and some are generic over types, so their contracts are a table in
-     `src/backend/builtins.cpp` in either case, keyed by name and checked against the call's types. The spike is
-     about the header intrinsics only: whether a contract header in vlibc's pattern can declare a `static
-     __inline__` function of a system header again with a contract. Yes: a header library (in vlibc, or a sibling
-     repository: a question to the owner at the planning). No: they join the table, and the run against the CPU
-     needs generated C.
-  3. A second net for a contract, where the header's body is plain C: clang's `_mulx_u64` computes in
-     `unsigned __int128` and ends in a cast that drops the high half, which is a `conversion` error here, so the
-     body as written does not verify. A copy with the reduction written out, verified against the contract, is the
-     net; the spike says whether it is worth its seconds.
+**The plan:** `.claude/plans/ma-a1-builtins-and-intrinsics.md` (2026-12-26; questions 1804 to 1820 in
+`internal/questions.md`, "The planning of MA A1"; the evidence in `internal/pending/ma/a1/planning/`). Record 0079; five
+sessions, likely six; it executes after M4.8's close. Nothing of it is built. In one paragraph, for the rows after it:
+
+- **Built:** `__builtin_expect` (its first argument); the three overflow builtins with their typed forms and C23's
+  `ckd_*`; `ctz`, `ffs`, `clz`, `popcount`, `parity`, `bswap` in every width; the intrinsics `_addcarry_*`,
+  `_subborrow_*`, `_mulx_u64`, `_lzcnt_*`, `_tzcnt_*`, `_pdep_*`, `_pext_*`, `__rdtsc`, `_rdrand*_step`; the driver's
+  flags `-mbmi`, `-mbmi2`, `-mlzcnt`, `-mrdrnd`.
+- **How:** a table function is called through a *view*, a function without a body whose contract the encoder builds
+  (one clause tree per clause, rendered as VIR and as C). Three nets in `check.sh`: every view proved satisfiable by a
+  witness body in the VIR self-test; the C rendering run against the CPU under g++ 16 in generated wrappers, with a
+  golden list `tests/intrinsics/trusted_contracts.txt`; hand-written twins and converses. No change to `lower.cpp`,
+  `check.cpp` or the lint.
+- **Left for a later row or M8** (the plan's §9): exact `popcount`, `parity`, `_pdep`, `_pext` and any builtin in a
+  contract (a specification function a user can name); the rotates and `__builtin_addc*`; the `<x86intrin.h>` names
+  of built builtins; `_mulx_u32`; a `target` attribute; `<stdbit.h>`, which is the vlibc session's of question 1030
+  (verified bodies under `vlibc_` names), not the lane's.
 
 ### A2 Opaque inline asm
 
@@ -201,6 +248,9 @@ each form's use in OpenSSL (or the owner's word for it) or drops the form.
 - **Record it amends:** 0012 item 12, which refuses `asm`.
 - **Spike:** where the contract attaches: the statement's `attributes` (the IL has the field), or a macro pair
   around the statement, read like the other statement annotations. The outcome picks the syntax of the record.
+- **[From A1's planning]** A1's views are not counted in the verdict line (question 1811: a builtin is part of the
+  reading of C); A2's blocks are, because their contract is the user's. A user's contract on a redeclared intrinsic is
+  the nearest thing to an A2 contract that exists today (section 1). `tests/asm/` needs the harness lists of rule 4.
 
 ### A3 Verified inline asm
 
@@ -231,6 +281,13 @@ each form's use in OpenSSL (or the owner's word for it) or drops the form.
   3. The time Silicon takes for `bn_mul_comba8` (64 products): whether it needs lemmas.
 - **Tests.** A mutation class for templates (an instruction replaced by its neighbour, two operands swapped, a
   dropped `adc`), by `scripts/mutate.py`.
+- **[From A1's planning]** More consumers than `x86_64-gcc.c`, each one or two instructions in a statement expression:
+  `BSWAP8`/`BSWAP4` (`include/crypto/modes.h`), `ROTR` and `PULL64` (`crypto/sha/sha512.c`). With `__int128` present
+  OpenSSL's bignum C takes `uint128_t` products and not `bn_local.h`'s `mulq` macros; read `build.info` before the
+  acceptance is fixed. A1's contracts for `_addcarry_u64`, `_subborrow_u64` and `_mulx_u64` (record 0079 item 5) state
+  `adc`, `sbb` and `mul` in today's VIR and verified in 8 s in a two-limb chain: the table's entries for those
+  instructions can be the same clause trees, and A1's CPU net (a C rendering run under g++) is the model for "each
+  entry run against the CPU". Nothing wraps: a lifted `add` is a 128-bit sum reduced by a constant mask.
 
 ### A4 Standalone assembly, bignum first
 
@@ -259,6 +316,15 @@ Trusted as in A1: each contract against the instruction. The models to read: HAC
 (tested against hardware; wrong AVX2 specifications were found there, so A1's run against the CPU is a requirement
 here), Minotaur's intrinsics in Alive2. A functional specification of AES or of carry-less multiplication is a
 pure function of the user's, not the tool's.
+
+**[From A1's planning]** A1 leaves A5 its mechanism, not its scope: the identification of a header function by name,
+definition in a platform directory and exact type (record 0079 item 1 (b)), with the C++ multiversion form; the `-m`
+flags (a closed list, each defining its one macro, an intrinsic refused with `target_feature` when its flag is off: A5
+extends the list with `-msse4.1`, `-mavx2`, `-maes`, `-mpclmul` as its consumers need); the x86-64 filter and CPU-feature
+skip of the run-time lane; the view with its three nets. Open for A5: a `target` attribute on a user's function
+(`unsupported_attribute` today; OpenSSL's `OPENSSL_TARGET_AVX2` in `crypto/evp/dec_b64_avx2.c` is the consumer, with
+`__builtin_ctzll` inside it), run-time dispatch (`__builtin_cpu_supports`, `OPENSSL_ia32cap_P`), and the scalar names A1
+did not build (the `<x86intrin.h>` aliases, the rotates, `_bextr`, `_bzhi`, `_blsr`, `_rdseed*`, `_mm_crc32_*`).
 
 ### A6 Constant-time
 
