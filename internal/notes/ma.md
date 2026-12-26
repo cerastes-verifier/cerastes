@@ -16,14 +16,17 @@ we have been moving somewhat slow along the critical path". His answers are ques
 The estimates in `plan.md` are the planner's guesses, set against M4.6 and M4.7 (eleven and eight sessions); nothing
 was measured. Each row's planning replaces its row's figure after its spikes. **A1 is planned** (2026-12-26,
 `.claude/plans/ma-a1-builtins-and-intrinsics.md`; 5 sessions, likely 6, by the owner's scope answers 1806 and 1807): its
-facts are folded into section 1, its places into rule 1, and what the later rows inherit into section 3.
+facts are folded into section 1, its places into rule 1, and what the later rows inherit into section 3. **A2 is
+planned** (2026-12-26, `.claude/plans/ma-a2-opaque-inline-asm.md`; 4 sessions, likely 5, by the owner's answer 1851 and
+two cold reads), folded in the same way.
 
 ## 1. Facts (read on 2026-12-26 at `6be6ba957d`, pin `c8a18a5c47`; read each again before a plan rests on it)
 
 Line numbers are of that tree. On the pin move's Commit 1 (`9e83b3fe0d`) `an_asm_entry` is at `il_def.h` line 13473
 and the encoder's lines are about 27 further down; the function names hold. The bullets marked *(A1)* were read or
 measured at A1's planning on `9e83b3fe0d`; their evidence is `internal/pending/ma/a1/planning/` (`spikes.md`, seven
-`survey-*.md`).
+`survey-*.md`). The bullets marked *(A2)* are of A2's planning, on the same commit and on S15's tree `9604346b7e`
+(`internal/pending/ma/a2/planning/`: `spikes.md`, two cold reads).
 
 - **`asm` is refused in four places of `src/backend/encode.cpp`:** `statement_by_kind`, the cases `stmk_asm` and
   `stmk_asm_func_body` (line 48511); the file-scope walk ("a file-scope asm declaration", line 52210, over the
@@ -40,6 +43,43 @@ measured at A1's planning on `9e83b3fe0d`; their evidence is `internal/pending/m
   prints "BAD ENTRY KIND" for the constraint node; the operand's own line shows the constraint. EDG's statement
   walk visits the operands (`il_walk.c`), so the encoder's mention walk sees them. So the operand interface needs
   no fork commit; the template's text is ours to read.
+- **What the front end gives of an asm statement, and what it does not** *(A2)*. An operand (`an_asm_operand`,
+  `il_def.h` 6196) has `modifiers` (`aom_input`, `aom_output`, both for `+`), a list of parsed constraint kinds
+  (`aoc_`, 5903 to 5976: letters, matching digits, `&`, `%`, `,` for alternatives, `aoc_cc` for `"=@ccc"`), a `name` and
+  its `expression`; outputs come first. An output stays an lvalue; an input is converted to an rvalue (an `"m"` input
+  too: the node keeps `orig_lvalue_type`; an array decays). Clobbers are an enumeration without positions: `memory` is
+  there, **`"cc"` is dropped with warning #1205 and never reaches the IL**. The front end refuses a clobber of `rsp` or
+  `rbp` (#1131) and an unknown register name (#1118: `redzone`, `ymm0`), and only warns on a `const` output (#137).
+  **It checks no operand against its constraint** (`validate_expr_for_constraints` returns TRUE), not `%5` against the
+  operand count, not a tied operand's type, and skips early clobber in clang mode. Basic asm in a function has no
+  `gnu_asm_form` and no operands; `asm goto`, `volatile` and `inline` are parsed; extended asm at file scope is a syntax
+  error; `stmk_asm_func_body` is `asm void f(void) { ... }`. The statement's position is the `asm` keyword. C++ gives
+  the same `stmk_asm`. **The layout depends on the host:** `RECORD_RAW_ASM_OPERAND_DESCRIPTIONS` is 0 on Linux (parsed
+  lists) and by default 1 on macOS (a raw string, other fields); `GNU_X86_ASM_EXTENSIONS_ALLOWED` follows the host.
+- **An attribute written before `asm`** *(A2)* lands on the asm entry (`source_corresp.attributes`), not on the
+  statement, in C and C++, at block and at file scope. The fork's registration has the target code `a` for it: with the
+  targets of `requires` and `ensures` changed from `"r"` to `"r|a"` in `src/backend/register_attributes.cpp` (built once
+  in a scratch tree) the argument is parsed as an expression in the function's scope, `ensures(name, e)` is the front
+  end's error, and nothing else changes; without it `CERASTES_ENSURES` before `asm` is "does not apply here" (#1835).
+  The cerastes readers of statement annotations read `a_statement::attributes` only (`collect`, `body_on_statement` and
+  the second loop of `check_annotations` in `annotation_checks.cpp`): an attribute on an asm entry is checked by nobody
+  until a route is added. Under the run-time opt-in `CERASTES_REQUIRES` is C++26's `pre`, which cannot stand before a
+  statement.
+- **What a contract on a statement meets in the encoder** *(A2)*. VIR has no havoc, assume or inhale; "these places hold
+  unknown values that satisfy P" is a call of a function without a body (the precedents: `heap_view`, the function
+  pointer's methods). A function has one result. In contract mode a local's `enk_variable` is refused and a parameter is
+  an `enk_param_ref` resolved by position against `cx_.fn`; the way round is a clone of the IL with names as parameter
+  references, encoded under a fresh `Ctx` (`clone_pure_expr`, `clone_renumbered`). `encode_contract` reads only a
+  routine's or a type's contracts. `cerastes_old` means function entry everywhere. A plain local is a value and has no
+  alias; a local whose address the code takes, an array and a structure are cells (decided at the declaration from the
+  front end's `address_taken`, which an asm output does not set). **Limits that a block's contract meets** (measured):
+  an equality of two pointer arguments in the `ensures` of a function without a body is refused (record 0037 item 12);
+  a parameter holds one range or element atom of each kind (record 0060 item 3); `owns_range`, or a pointer cell, beside
+  the address of a local in one call ends in an internal check (`internal/notes/m4.8.md`, "From the planning of MA A2");
+  passing a pointer is a use with a `lifetime` row.
+- **The success line** *(A2)* is built in `src/driver/pipeline.cpp` (lines 100 to 103) with a slot for a note inside its
+  parentheses; the harness matches `one translation unit: .+\)$`, so text added there keeps `expect: verified`; a line
+  after it, or a `note:` without an error, fails the test. No count of anything trusted reaches the driver today.
 - **A call of a compiler builtin** *(A1)* is an ordinary call of a routine whose `builtin_function_kind` is set, with
   `compiler_generated` and no declaration (`internal/il-inventory.md`, lines 1618 to 1622). The field shares a union
   with `special_kind`, which is tested first; its one reader today is `sdk_assert_condition`. The call goes `call`
@@ -143,15 +183,17 @@ close, which its plan names by commit; the lane's code reaches `main` later by r
 
    | File | The lane's place |
    |---|---|
-   | `src/backend/encode.cpp` | A2 to A4: `statement_by_kind`, the `stmk_asm` case; `mention_statement`; `lemma_kind_text`; the file-scope walk's asm rejection. **A1:** `Encoder::call`, one branch after the `is_spec_routine` refusal and before `heap_shape_of`, and one `#include "encode_builtins.inc"` in the class body beside `heap_call` (`bodiless_callee_usable` and `callee_for_call` are not edited after all) |
+   | `src/backend/encode.cpp` | A3, A4: `statement_by_kind`, the `stmk_asm` case; `mention_statement`; `lemma_kind_text`; the file-scope walk's asm rejection. **A2:** one call in the `stmk_asm` case, one `#include "encode_asm.inc"` in the class body, the count where `VerifyOutput::functions` is set, and at most `encode_contract`'s step for one clause as a member that both call (its T-B). **A1:** `Encoder::call`, one branch after the `is_spec_routine` refusal and before `heap_shape_of`, and one `#include "encode_builtins.inc"` in the class body beside `heap_call` (`bodiless_callee_usable` and `callee_for_call` are not edited after all) |
    | `src/backend/il_query.cpp` | the collection of file-scope asm entries, only if that refusal ever changes |
-   | `src/backend/annotation_checks.cpp`, `diagnostics.def`, `verify_config.*` | **A1:** `check_macros_in_il`'s test for a protected macro name; one tag, `target_feature`; one field, the features on |
-   | `src/driver/verify_main.cpp` | **A1:** `parse_args`, `kUsage`, `Args`, `build_edg_command`, the success note (the `-m` flags); from A4 on an assembly input; M5e changes the driver too: the later of the two plans names the functions |
+   | `src/backend/annotation_checks.cpp`, `diagnostics.def`, `verify_config.*` | **A1:** `check_macros_in_il`'s test for a protected macro name; one tag, `target_feature`; one field, the features on. **A2:** `collect`, `body_on_statement` and the second loop of `check_annotations` (the attributes of an asm entry); two tags, `asm_operand` and `asm_memory`; one field, the asm statements read |
+| `src/backend/register_attributes.cpp` | **A2:** the targets of `requires` and `ensures` in `kAttributes[]` |
+| `include/cerastes.h`, `include/cerastes_run.h` | **A2:** `CERASTES_ASM_REQUIRES`, `CERASTES_ASM_ENSURES` |
+   | `src/driver/verify_main.cpp` | **A1:** `parse_args`, `kUsage`, `Args`, `build_edg_command`, the success note (the `-m` flags); **A2:** one line beside `po.functions = ...`, one field of `PipelineOptions` (`pipeline.h`), the success line's suffix (`pipeline.cpp`), one self-test case; from A4 on an assembly input; M5e changes the driver too: the later of the two plans names the functions |
    | `src/vir/vir.h`, `src/vir/lower.cpp`, `src/vir/check.cpp` | additions only, never a changed meaning of an existing node; A1 needs none (only the comment of `Function::vlibc_routine`); none before A3's spike says one is needed |
    | `src/viper/selftest.cpp`, the CMake lists of `src/backend`, `src/vir`, `src/viper` | **A1:** one include and registration (`selftest_builtins.inc`); a source line each and one target |
    | `scripts/run_tests.py`, `rejections.py`, `run_contracts.py`, `run_selftests.py`, their self-tests, `tests/README.md`, `scripts/check.sh` | **A1:** the area lists for `tests/intrinsics/` (A2's `tests/asm/` needs the same five lists and `REJECTED_DIRS`), `VERIFY_OPTIONS_ALLOWED`, `native_command`; additive flags, an x86-64 filter and a CPU-feature skip in the run-time lane; `SUITES`; the two VIR floors of `check.sh` |
-   | `scripts/mutate.py` | its handling of asm by name, for A3's mutation class |
-   | `doc/modules/ROOT/pages/verifying.adoc` | the two lists of refused forms ("Statements": `asm`; the types: vector types), one-line edits; the lane's text is in its own pages |
+   | `scripts/mutate.py` | **A2:** `macro_argument_ranges`: the arguments of the two asm macros are not mutated (an `ensures` there is assumed); its handling of asm by name, for A3's mutation class |
+   | `doc/modules/ROOT/pages/verifying.adoc` | the two lists of refused forms ("Statements": `asm`; the types: vector types), one-line edits; the lane's text is in its own pages. **A2** also: the success line's paragraph; `annotations.adoc` (the macro table and its count), `ordinary-compilers.adoc`, `error-messages.adoc`, `dev/soundness.adoc` |
    | `plan.md`, `internal/handoff.md`, `status.md`, `questions.md` | the lane's own section, passages and entries; on a merge, each side's own text |
 2. **Every commit of the lane leaves existing programs as they are, shown two ways** (the differential the sessions
    use for regressions against the base): the Viper of every existing test regenerates byte for byte, and the
@@ -187,8 +229,8 @@ close, which its plan names by commit; the lane's code reaches `main` later by r
    `internal/notes/m5b.md` for a pin move planned for it. A4 does not read assembly through EDG at all.
 7. **Numbers.** Each row's planning reserves its record number and its question range in the handoff's §2 before
    any text uses them. The lane has 1800 to 1899: its planning used 1800 to 1803; A1's planning used 1804 to 1820 and
-   its sessions have 1821 to 1849; A2's planning and sessions have 1850 to 1899; later rows take a new range at their
-   planning. **Record 0079 is A1's**; A2's planning takes the next free number.
+   its sessions have 1821 to 1849; A2's planning used 1850 to 1863 and its sessions have 1864 to 1899; later rows take a
+   new range at their planning. **Record 0079 is A1's and 0080 is A2's**; A3's planning takes the next free number.
 8. **Fable.** The rule of question 1401 holds per session, so two lanes can use four calls a day. A lane plan names
    its two calls like any other; if the limit is reached, the critical path's calls come first and the lane's are
    made by Opus and owed.
@@ -228,29 +270,26 @@ sessions, likely six; it executes after M4.8's close. Nothing of it is built. In
   of built builtins; `_mulx_u32`; a `target` attribute; `<stdbit.h>`, which is the vlibc session's of question 1030
   (verified bodies under `vlibc_` names), not the lane's.
 
-### A2 Opaque inline asm
+### A2 Opaque inline asm (planned)
 
-- **Scope.** An `asm` statement that carries a contract the user writes is accepted and not read. The outputs come
-  from EDG's operand list; the contract says what they hold afterwards and which memory the block reads and writes.
-  Consumers: `value_barrier`, `rdtsc`, `cpuid`, and any instruction A3's table does not hold.
-- **What is trusted.** The whole block: that the template does what the contract says; that it writes nothing
-  outside its outputs and its stated memory; that its operand and clobber lists are right, so also that it writes
-  no register it does not name. Nothing of this is checked. The verdict line counts the trusted blocks, as it
-  names the single-unit assumption today. Operand lists in real code are often wrong (RUSTInA, `references.md`
-  section 12), so A2 is the escape and A3 the rule.
-- **Refused** (each a must-fail test): an asm statement without a contract (as today); `asm goto`; a `memory`
-  clobber, or a pointer among the inputs, without a stated footprint; the stack pointer among the clobbers;
-  file-scope asm; `stmk_asm_func_body`; an asm statement in a pure function, a predicate, a lemma or ghost code. A
-  callee-saved register named as a clobber is correct code (the compiler saves it; `cpuid` with `rbx`) and is
-  accepted.
-- **Not Frama-C's rule.** Its `-asm-contracts` takes `assigns` from the operands and only warns on a `memory`
-  clobber; that accepts wrong programs.
-- **Record it amends:** 0012 item 12, which refuses `asm`.
-- **Spike:** where the contract attaches: the statement's `attributes` (the IL has the field), or a macro pair
-  around the statement, read like the other statement annotations. The outcome picks the syntax of the record.
-- **[From A1's planning]** A1's views are not counted in the verdict line (question 1811: a builtin is part of the
-  reading of C); A2's blocks are, because their contract is the user's. A user's contract on a redeclared intrinsic is
-  the nearest thing to an A2 contract that exists today (section 1). `tests/asm/` needs the harness lists of rule 4.
+**The plan:** `.claude/plans/ma-a2-opaque-inline-asm.md` (2026-12-26; questions 1850 to 1863 in `internal/questions.md`,
+"The planning of MA A2"; the evidence in `internal/pending/ma/a2/planning/`). Record 0080; four sessions, likely five; it
+executes after A1's close. Nothing of it is built. In one paragraph, for the rows after it:
+
+- **Built:** an `asm` statement that carries `cerastes::requires` or `cerastes::ensures` (the macros
+  `CERASTES_ASM_REQUIRES`, `CERASTES_ASM_ENSURES`) is accepted in C and C++ on Linux x86-64, and its template is not
+  read: integer operands, pointer inputs, variables and memory places as outputs, tied operands, blocks without operands,
+  a footprint in atoms that needs the `memory` clobber (and the clobber an atom); the success line counts the statements
+  ("trusts the contracts of N asm statements"); under the run-time opt-in `requires` is checked before the statement and
+  `ensures` after it. An asm statement without a contract stays refused (`reject_asm.c` keeps its line).
+- **How:** the statement is a call of a function without a body (a *view* named `asm`) whose contract is the one
+  written. The values a clause reads before the block are read as code and saved; an output that is a plain variable is
+  first assigned any value of its type; every saved value and new value is an argument by value; a cell or a memory
+  place that is an output is owned by the view through an atom the encoder adds. No new VIR node, no `inhale`, no
+  change of the lowering or the lint.
+- **Trusted:** the whole block (the plan's §2 item 9); nothing checks the contract but a run under the opt-in.
+- **Left for a later row or M8** (the plan's §9): the forms below in A3's section; two element outputs through one
+  pointer, `static` locals, predicates and quantifiers in a clause (M8); every host but Linux on x86-64.
 
 ### A3 Verified inline asm
 
@@ -288,6 +327,24 @@ sessions, likely six; it executes after M4.8's close. Nothing of it is built. In
   `adc`, `sbb` and `mul` in today's VIR and verified in 8 s in a two-limb chain: the table's entries for those
   instructions can be the same clause trees, and A1's CPU net (a C rendering run under g++) is the model for "each
   entry run against the CPU". Nothing wraps: a lifted `add` is a 128-bit sum reduced by a constant mask.
+- **[From A2's planning]** *A2's reading is the frame:* a block that A3 verifies replaces the trusted view by the lifted
+  body, under the same contract syntax, the same operand rules (the plan's §2 items 2 to 5) and the same run-time forms.
+  The success line then needs "verified" beside "trusted", and an option that refuses trusted blocks becomes useful.
+  *Forms A2 refuses that A3's planning sizes* (the owner's 1852 for the first): GNU statement expressions in code
+  (`BSWAP8`, `BSWAP4`, `ROTR` and `PULL64` are an asm statement inside `({ ... })`, which cerastes refuses today:
+  `enk_statement` has no case in the encoder); pointer-typed outputs (`rep movsb`'s `+D`, `+S`: record 0037 item 12
+  refuses `d == cerastes_old(d) + n` between two arguments, and a pointer cell beside a range meets the internal check
+  of `m4.8.md`); a fence or a compiler barrier with a `memory` clobber and no operand (A3's table can hold `mfence` and
+  the empty template as instructions that write nothing); flag outputs (`"=@ccc"`) and `bool` outputs; `asm goto`.
+  *What the front end leaves to A3:* section 1's bullet: no operand is checked against its constraint, `"cc"` never
+  reaches the IL (on x86 the flags are clobbered by every asm statement anyway), an `"m"` input is only an rvalue in the
+  IL. *Measured:* OpenSSL's `mul_add` as three trusted calls, the `add`/`adc` statement stated with a constant mask and
+  the whole two-limb equation as the function's `ensures`, verified in 31 s (`m2a.c`; a weaker text took 148 s, so the
+  variance is large): spike 1 has a first point. *As OpenSSL writes them,* `bn_add_words` and `bn_sub_words` give
+  `"+a"(ret)` a variable without a value (the template clears it first): A2 pins `uninitialized`, and A3's reading can
+  show that the block does not depend on it. `mul_add`'s operands are macro arguments such as `ap[0]`: A2 lets a clause
+  name an operand's own expression under `cerastes_old` (its T-I). `constant_time_select_64` over `value_barrier` does
+  not finish in 150 s (masks that are not constants, `m8.md`): A6 will meet it.
 
 ### A4 Standalone assembly, bignum first
 

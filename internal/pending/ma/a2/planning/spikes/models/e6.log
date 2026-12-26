@@ -1,0 +1,7 @@
+"/tmp/claude-1000/s/747497266211/scratchpad/a2/models/m9b.c", line 7: error #cerastes-unsupported_expression: a comparison of two pointers in the `ensures` of a function without a body must say which object a result or a stored pointer designates (`r == p`, `*pp == old(*pp)`), only weaken the claim (`!=`), or compare pointers that the contract shows are not one past the end of their objects or that lie in one array; this one would read the model's identity as C's equality (decision 0037 item 12) (it asserts that two arguments are equal) is not supported by "cerastes verify" (decision 0012)
+      CERASTES_ENSURES(cerastes_reads_range(s0, n0) && s_new == s0 + n0);
+                                                             ^
+1 error detected in the compilation of "/tmp/claude-1000/s/747497266211/scratchpad/a2/models/m9b.c".
+exit 2  0.1 s  /tmp/claude-1000/s/747497266211/scratchpad/a2/models/m9b.c
+---
+DONE

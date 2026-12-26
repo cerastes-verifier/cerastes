@@ -23,7 +23,7 @@ to the handoff.
 | `m4.8-triage.md` | the triage of `m4.8.md` (2026-12-24, by reading only): each entry done, M4.8, M8, S9 or the owner's to say; what to run again; read it first when M4.8 is planned |
 | `m5.md`, `m6-m7.md` | M5.0, M5 (the session designs of 2026-10-20), M6, M7 |
 | `m5b.md` | M5b The EDG fork and the pin move (written at its planning, 2026-12-22: the facts behind its plan; its sessions add what upstream changed for cerastes and what the pin move changes) |
-| `ma.md` | MA, the assembly lane (planned 2026-12-26): its rules beside the critical path, the hooks in shared files, and for each row A1 to A8 the scope, what is trusted, the spikes of its planning (A1 is planned: its section points at its plan, and section 1 holds what its planning read); its references are `references.md` section 12 |
+| `ma.md` | MA, the assembly lane (planned 2026-12-26): its rules beside the critical path, the hooks in shared files, and for each row A1 to A8 the scope, what is trusted, the spikes of its planning (A1 and A2 are planned: each section points at its plan, and section 1 holds what the plannings read); its references are `references.md` section 12 |
 | `m8.md` | M8: the known entries, the forms deferred from M4.5e2, M4.5e3 and M4.5e4 (moved by decision 2), known gaps |
 | `s13.md` | S13 Deeper automatic folds: done (2026-12-24) but for the joint full check; a pointer to its plan and record |
 | `s14.md` | S14 Walks that keep their structure (built, 2026-12-25): where its rule, reports and leftovers are, and what a session that touches the code should know |

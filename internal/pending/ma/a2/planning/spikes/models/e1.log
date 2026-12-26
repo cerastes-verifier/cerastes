@@ -1,0 +1,22 @@
+/tmp/claude-1000/s/747497266211/scratchpad/a2/models/m2.c:12: error: overflow: unsigned `__uint128_t` addition may overflow (cerastes does not wrap)
+exit 1  17.2 s  /tmp/claude-1000/s/747497266211/scratchpad/a2/models/m2.c
+---
+/tmp/claude-1000/s/747497266211/scratchpad/a2/models/m3.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+exit 0  6.2 s  /tmp/claude-1000/s/747497266211/scratchpad/a2/models/m3.c
+---
+"/tmp/claude-1000/s/747497266211/scratchpad/a2/models/m4.c", line 20: warning #177-D: variable "n0" was declared but never referenced
+      int n0 = n;
+          ^
+cerastes: error: /tmp/claude-1000/s/747497266211/scratchpad/a2/models/m4.c:24: internal check: Silicon's own check of the precondition of `blk_addw` (cerastes bug: The precondition of method f_blk_addw__0 might not hold. There might be insufficient permission to access lvloc(block_of(t__0)).lv (program.vpr@400.3--400.234))
+exit 3  38.1 s  /tmp/claude-1000/s/747497266211/scratchpad/a2/models/m4.c
+---
+"/tmp/claude-1000/s/747497266211/scratchpad/a2/models/m5.c", line 12: warning #550-D: variable "low" was set but never used
+      BN_ULONG low;
+               ^
+/tmp/claude-1000/s/747497266211/scratchpad/a2/models/m5.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+exit 0  6.2 s  /tmp/claude-1000/s/747497266211/scratchpad/a2/models/m5.c
+---
+/tmp/claude-1000/s/747497266211/scratchpad/a2/models/m6.c:11: error: permission: passes `*q` to `blk` twice, but one of the two places is to be owned and they may be the same object
+exit 1  4.5 s  /tmp/claude-1000/s/747497266211/scratchpad/a2/models/m6.c
+---
+DONE

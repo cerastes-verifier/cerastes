@@ -7,7 +7,7 @@ plan (`.claude/plans/`), `internal/handoff.md` and the record items its plan nam
 row's notes (`internal/notes/<session>.md`).
 
 This file holds what is live, at most about 45 KB; `CLAUDE.md` names it without importing it (owner, 2026-12-04), so
-planning sessions and the orchestrator read it and agents do not. The last change is the planning of MA, the assembly lane, and of its row A1 (2026-12-26), after the close of S15's session 1 (2026-12-26) and of S14 (2026-12-25); the changes before it are in `git log -- plan.md`, and the long rows and lists that left this
+planning sessions and the orchestrator read it and agents do not. The last change is the planning of MA, the assembly lane, and of its rows A1 and A2 (2026-12-26), after the close of S15's session 1 (2026-12-26) and of S14 (2026-12-25); the changes before it are in `git log -- plan.md`, and the long rows and lists that left this
 file are in `internal/notes/`. Earlier states: `git show ba090a85:plan.md` (before the planning of M4.6), `git show
 2bd31a32:plan.md` (before the re-plan of 2026-12-04), `git show 840576e6:plan.md` (before the re-plan of 2026-12-01),
 `git show 1fcc43b:plan.md` (the finished milestones' plans and appendices). The milestones were renumbered on 2026-10-20
@@ -306,7 +306,7 @@ of a joined tree (1803, beside invariant 8). Rules, scopes, spikes, what is trus
 | Row | Scope | What is trusted | Estimate (likely) |
 |---|---|---|---|
 | **A1 Scalar intrinsics and builtins** (planned) | `__builtin_expect`, `*_overflow`, `ctz`, `ffs`, `clz`, `popcount`, `parity`, `bswap` and 9 intrinsics (`_addcarry_u64` ...) with `-m` flags | each contract, run against the CPU | 5 (6) |
-| **A2 Opaque inline asm** | an `asm` statement with a contract the user writes; refused: no contract, `asm goto`, a `memory` clobber without a stated footprint, file-scope asm | the whole block; the verdict counts them | 2 (3) |
+| **A2 Opaque inline asm** (planned) | an `asm` statement under the user's contract, read as a trusted call, also checked at run time; refused: no contract, `asm goto`, memory without atoms | the whole block (counted) | 4 (5) |
 | **A3 Verified inline asm** | the template is read: registers, flags, memory operands as the C places they are, labels and loops with invariants. Acceptance: `x86_64-gcc.c` | the instruction table, the reading of the template, the compiler's operand rules | 8 (12) |
 | **A4 Standalone assembly, bignum first** | an assembly routine verified against the contract of its C declaration through the System V ABI; its planning starts with a spike. Acceptance: `bn_mul_mont` | the table, the decoder, the ABI statement, the link | 15 (25) |
 | **A5 SIMD intrinsics** | vector types, `_mm_*` contracts per consumer | as A1 | 6 (10) |

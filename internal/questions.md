@@ -4473,6 +4473,92 @@ content. In full in the plan's Context and in its §2 (the text of record 0079).
 - **1820. The planning's commit is on `main`** (documents only; A1's base at its execution is `main` after M4.8's
   close). Record number **0079** and the questions 1804 to 1849 are A1's (1821 to 1849 its sessions').
 
+## The planning of MA A2 (2026-12-26): questions 1850 to 1852, answered by the owner in the planning's dialog; 1853 to 1863 settled by the planner, for his review
+
+The plan: `.claude/plans/ma-a2-opaque-inline-asm.md` (approved by the owner on 2026-12-26). The evidence:
+`internal/pending/ma/a2/planning/` (`spikes.md`, two cold reads). Sizes are execution sessions, the planner's estimates.
+
+**1850. May the planning run its spikes in plan mode?** No soundness content. Two sessions were live on the workstation
+(load about 50). The row's own spike is where the contract attaches to an asm statement; the front end's source said
+that an attribute written before `asm` lands on the asm entry and that cerastes's attribute table can name that target
+with one changed line, which only a build shows. (a) Front-end displays and verifier runs on stand-in files with S15's
+frozen build, one run at a time, files only in the scratchpad, and one build of the front end from a copy of the sources
+in the scratchpad (recommended); (b) probes and stand-ins only: the syntax stays a decision table for Step 0; (c) no
+spikes. **The owner: (a).**
+
+**1851. Should the contract on an asm statement also be checked while the program runs, under
+`-DCERASTES_RUN_CONTRACTS`?** Fail closed either way: a net, it changes nothing that verifies. An A2 block is trusted
+whole, so nothing checks its contract; A3 later verifies templates. (a) Not in A2: the two macros expand to nothing under
+the opt-in and the page says so; a run-time check planned with A3 (recommended; A2 stays 2 sessions, likely 3); (b) yes,
+in A2: `requires` before the statement and `ensures` after it, C++ only as S17, a clause with `cerastes_old` not checked;
+A2's tests of real instructions run against the CPU in `check.sh`; about one session more (3, likely 4). **The owner:
+(b), "Yes, in A2".** The two cold reads then sized the first parts again (the clone of a clause and its route past
+`encode_contract`, every refusal, the harness and the audit of the reading do not fit one session with the record): the
+approved plan is **4 sessions, likely 5**, where `plan.md` had said 2 (3).
+
+**1852. Where do GNU statement expressions in code go?** Fail closed: cerastes refuses every `({ ... })` in code today.
+OpenSSL writes its byte swaps and rotates as an asm statement inside one (`BSWAP8`, `BSWAP4` in
+`include/crypto/modes.h`; `ROTR`, `PULL64` in `crypto/sha/sha512.c`), so those macros stay refused whatever A2 and A3
+build; `value_barrier` and all of `crypto/bn/asm/x86_64-gcc.c` use none. (a) A3's planning sizes it and asks: A2 builds
+none (recommended); (b) in A2: a C feature in the shared expression encoder, about 1 to 2 sessions more, not measured;
+(c) M8. **The owner: (a).** The note is in `internal/notes/ma.md`, A3's section.
+
+**Settled by the planner, for the owner's review.** Each fails closed, or has no soundness content. In full in the
+plan's Context and in its §2 (the text of record 0080).
+
+- **1853. The syntax.** `[[cerastes::requires(e)]]` and `[[cerastes::ensures(e)]]` before the statement: their
+  registration gains the asm target (`"r"` to `"r|a"` in `src/backend/register_attributes.cpp`; no fork commit; shown by
+  the scratch build in C23 and C++20). The macros are new, `CERASTES_ASM_REQUIRES` and `CERASTES_ASM_ENSURES`: under the
+  run-time opt-in `CERASTES_REQUIRES` is C++26's `pre`, which cannot stand before a statement. Under cerastes
+  `CERASTES_REQUIRES` before `asm` reads the same; only the new macros build under the opt-in, and the pages show only
+  them.
+- **1854. The reading is a call, not a new statement.** VIR has no havoc and no assume, and the emitted Viper has no
+  `inhale` (invariant 4). An asm statement under a contract is a call of a function without a body whose contract is the
+  one written. The values a clause reads before the block are read as code and saved; an output that is a plain variable
+  is first assigned any value of its type, and the call then states the contract over the new values, by value: measured
+  at 6 s, and it keeps clear of an older internal check that the other route (every output by address) meets with
+  `owns_range` (`internal/notes/m4.8.md`, "From the planning of MA A2"). Memory goes by address under atoms, and the
+  encoder owns each output's place itself.
+- **1855. No `expect:` line changes.** `tests/scalar/negative/reject_asm.c` keeps its tag and line; its message gains the
+  two macro names.
+- **1856. The memory rule holds both ways.** The row's half, read per pointer: a `memory` clobber needs an atom written
+  in the contract, and each pointer-typed input names one pointer variable and needs an atom on memory reached through
+  it. Added by the planner, fail closed: an atom written in the contract needs the `memory` clobber (GCC: the clobber says
+  that the block reads or writes memory beyond its operands; its absence where a pointer is dereferenced is the commonest
+  fault RUSTInA found). Correct programs that lack the clobber are refused with `asm_memory`; so is a pointer input that
+  is only compared, a loaded pointer and a null constant. **To change it:** say so before A2's session 3; the other
+  choice trusts the contract's footprint alone.
+- **1857. Operands, and what the planning found it cannot build.** Built: integer types of at most 64 bits, pointers as
+  inputs, the constraints of general registers, memory and immediates, matching operands, `&`, `%`, alternatives; without
+  a use in OpenSSL's C, at a test each: `rdtsc` and `cpuid` (the row names them) and `pause` (a block without operands;
+  basic asm under a contract). **Not built, each refused with a diagnostic and a home** (the plan's §9): pointer-typed
+  outputs (`rep movsb`'s `+D` and `+S`: record 0037 item 12 refuses the clause `d == cerastes_old(d) + n` between two
+  arguments of a function without a body, and the other route, a pointer cell, ends in the internal check of `m4.8.md`;
+  A3's planning); two element outputs through one pointer (`cpuid` into `regs[0]` to `regs[3]`: record 0060 item 3 gives
+  a parameter one element atom of each kind; variables work; M8); a fence or a compiler barrier, which has a `memory`
+  clobber and no operand to state a footprint with (the row's own rule; A3's planning). Also refused: `bool`,
+  enumeration and flag outputs (`"=@ccc"`), x87, MMX, SSE and mask constraints, 128-bit and aggregate operands, a `const`
+  output (the front end only warns), a side effect or a call in an operand, `asm goto`; in a clause: predicates, string
+  atoms, `pure` functions, quantifiers, `static` locals. **To change one:** each needs an older limit lifted in code that
+  is not the lane's; say which you want sized.
+- **1858. The success line** gains "; trusts the contracts of N asm statements" inside its parentheses when N is 1 or
+  more; a program without asm prints the line of today (the harness's pattern and the driver's self-test hold).
+- **1859. Linux on x86-64 only.** The front end's operand layout (`RECORD_RAW_ASM_OPERAND_DESCRIPTIONS`) and its x86
+  constraints (`GNU_X86_ASM_EXTENSIONS_ALLOWED`) depend on the host; on macOS every asm statement stays refused as today.
+  An opaque block on AArch64 would need only the constraint reading: `internal/notes/m8.md`.
+- **1860. `"cc"`.** The front end drops the clobber with its warning #1205 ("cc" clobber ignored) and nothing of it
+  reaches the IL. cerastes leaves the warning: on x86 every asm statement clobbers the flags. A program such as
+  `x86_64-gcc.c` prints one warning a statement. **To change it:** one line in the driver's command silences it.
+- **1861. Run time (the forms of 1851).** Prefix forms that keep the asm statement as their substatement, so an `if`
+  without braces means the same with and without the opt-in (measured under g++ 16 at both levels and both optimization
+  levels); `requires` at levels 1 and 2, `ensures` at level 2, each a `contract_assert` at the macro's line; a clause that
+  uses `cerastes_old` is not checked, as for a function's `ensures`; in C nothing runs.
+- **1862. Fable and the full checks.** Fable by 1401, one call a session: the advisor's read of record 0080 in session 1,
+  Audit V (the reading) in session 2, Audit M (memory) in session 3, Audit Z (the row's whole diff against the record) in
+  session 4; everything else Opus. By lane rule 3 sessions 2 and 4 end with a full check, proposed first as a joint one.
+- **1863. The planning's commit is on `main`** (documents only). Record number **0080** and the questions 1850 to 1899
+  are A2's (1864 to 1899 its sessions').
+
 ## The CI side session (2026-12-25): questions 1700 to 1716; 1700 to 1705 the owner's with the plan, 1707, 1708, 1712, 1714 and 1716 the owner's in the session, the rest settled narrower for his review
 
 - **1700. The seven tests that reach the driver's 300 s on GitHub's runners** (fails closed; no soundness content). (a) a time scale for hosted runners; (b) move them to `tests/long/` by record 0057 item 5; (c) both. **The owner, with the plan: (a).** Built as record 0016 item 18 (`time_scale = 4` in every macOS and Linux profile, `CERASTES_TIME_SCALE`). Alone on the loaded workstation the seven take 31 to 121 s, `tests/run_contracts/atoms.cpp` 236 s (`internal/pending/ci/s1/slow-tests-alone.txt`).

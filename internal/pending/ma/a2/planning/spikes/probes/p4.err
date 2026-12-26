@@ -1,0 +1,17 @@
+"/tmp/claude-1000/s/747497266211/scratchpad/a2/probes/p4.c", line 4: warning:
+          expression must be a modifiable lvalue
+  u64 f2(const u64 a) { const u64 r = 0; __asm__("" : "=r"(r) : "0"(a)); return r; }
+                                                           ^
+
+"/tmp/claude-1000/s/747497266211/scratchpad/a2/probes/p4.c", line 5: error:
+          register "sp" has a fixed purpose and may not be clobbered in an asm
+          statement
+  void f3(void) { __asm__("nop" : : : "rsp"); }
+                  ^
+
+"/tmp/claude-1000/s/747497266211/scratchpad/a2/probes/p4.c", line 6: error:
+          unknown register name "redzone"
+  void f4(void) { __asm__("nop" : : : "rbx", "redzone"); }
+                                             ^
+
+2 errors detected in the compilation of "/tmp/claude-1000/s/747497266211/scratchpad/a2/probes/p4.c".
