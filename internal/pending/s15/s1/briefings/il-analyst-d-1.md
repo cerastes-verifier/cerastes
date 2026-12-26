@@ -1,0 +1,12 @@
+# il-analyst (src/vir), briefing: the freeze of an array by `fz_arr_T` (role name `il-analyst-d`; you replace il-analyst-c as the holder of `src/vir`)
+
+Read `$S/briefings/common.md`; record 0078 items 1, 2, 13; **the text to build: `$S/rec/item2-array-freeze.txt`** (being read by counsel; I tell you when it stands and what changed); `$S/part-l-rows.md`; `$S/il-analyst-l-b-report-1.md`, `$S/il-analyst-c-report-1.md` and `-2.md` with their state files; `$S/il-analyst-p/c3/dyn.c23.D.vpr` (the hand-edited target) and `il-analyst-p/cand.py`.
+**Your files (nobody else edits them now):** `src/vir/`, `src/viper/selftest_cases105.inc`, `$S/part-l-rows.md`. **Share:** 2 verifier runs here.
+1. In `lower.cpp`'s `freeze`: an array leaf's two quantified `exhale`s become the call `fz_arr_T(r, N)`; `r` is what the `exhale` used (the variable, or the bound `fz__<n>` of a structure's array member: keep it only if a call cannot take the address term itself without losing a proof; the simpler text wins); the `internal` rows in front stay, scalar leaves keep their `exhale`. The method stands in the program once per element cell type that some freeze uses, with a body (empty), an exact text, a place among the prelude's array methods (`zero_arr_T`, `alloc_arr_T`) and `decreases` so that a measured caller may call it. No `// cerastes:trusted-contract`: Silicon proves it. If Silicon reports an error in it, it must end as `internal`, never unmapped: say how the map has it.
+   A failing `requires` of the call: also `internal` (the rows in front catch it first).
+   A program without a frozen array carries no such method and keeps its text byte for byte.
+2. The edge freezes of a `switch` body use the same call.
+3. `selftest_cases105.inc`: the existing cases' texts follow; add a raw case with a wrong body or `ensures` if the framework can hold one (Silicon must refuse the method itself).
+4. `$S/part-l-rows.md` brought up to date (sections 1, 5, 8; the lint-owner and the auditors read it).
+**Proof:** build; the self-test 0 problems; `$S/base/st` byte-identical; Silicon over all `cof_*` cases as expected; `cl.c` verifies; `dyn_arrays_const.c` (`$S/test-mutator/probe-find/`) in both modes with its time against `$S/frozen/base` and `$S/frozen/l2` on this machine, one after the other.
+Report 1: `$S/il-analyst-d-report-1.md`. Prepare now (reading, the edit planned); edit `src/` when I say that the text stands.

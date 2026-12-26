@@ -1,0 +1,6 @@
+# edg-backend, briefing 6: the proof of l4 = Commit 1, the merge of `s14`, then Part C's landing (role name `edg-backend-e`; you replace edg-backend-d)
+
+Read `$S/briefings/common.md`; record 0078 items 1 to 3, 9, 13; `$S/edg-backend-d-report-1.md`, `-2.md`, `$S/edg-backend-d-state.md`; `$S/proof-l3.md`; `$S/tools/README` and `unfreeze.py`'s header; `$S/il-analyst-d-report-2.md`.
+**Your files:** `src/backend/`, `internal/encoding.md`, `$S/tools/`, builds, lanes. S14's session has ENDED: the workstation is ours (20 verifier runs over all; your share 4; regenerations at 20 jobs). `common.md`'s words on S14's functions lapse once `s14` is merged.
+1. **The proof of snapshot l4** (checkout `$S/l4-wt`, frozen `$S/frozen/l4`, ready when its README is there): `unfreeze.py` learns the capped amount of a loop's written `reads` (`$S/il-analyst-d-report-2.md`; only in a method with a freeze before the loop; tests with wrong variants) and drops B1's guard, which is gone; then `proof.sh l4 $S/l4-wt l4 20` and every comparison against `$S/base` as for l3. `$S/proof-l4.md`. STOP rules as before. Report 1 at once: Commit 1 waits for it.
+2. **After Commit 1** (I tell you): the merge of `s14` (`813b96edfc`); briefing 7 follows. Then Part C's patch (`$S/edg-backend-d/part-c.patch`).

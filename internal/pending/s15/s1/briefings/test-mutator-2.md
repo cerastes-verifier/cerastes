@@ -1,0 +1,14 @@
+# test-mutator, briefing 2: Part L's tests land (role name `test-mutator-b`; you replace test-mutator)
+
+Read `$S/briefings/common.md`; record 0078 (`$W/internal/decisions/0078-const-objects.md`, filed) items 1, 2, 9, 13; `$S/test-mutator-report-1.md` and `$S/test-mutator-state.md` (your predecessor's drafts under `$S/test-mutator/{L,C}/`); `$S/t-f-l.md`; `$W/tests/README.md`.
+**Your files:** `tests/`, `doc/modules/ROOT/examples/`, `scripts/viper_mutate.py` with its test. **Share:** 3 verifier runs here.
+
+1. **Now, without a build:** put Part L's drafts into `$W/tests/memory/` (and `negative/`) and `const_objects.c` with its twin into the doc examples; `git add` nothing (the orchestrator does). `tests/README.md`: the row of `memory/` gains the `const_obj_*` family.
+2. **The flips of Part L, exactly these** (the plan's four, and question 1521, the owner's (a) on 2026-12-25): `reject_struct_const_object.c`, `reject_struct_value_const_param.c`, `reject_case_const_address_taken.cpp`, `fnptr_const_address_taken.c`: `verified`; `fnptr_cell_reject_const_struct_local.c`: its L23 line goes, L29 stays; `fnptr_cell_reject_const_param_address.c`: `verified`; `fnptr_cell_reject_pointer_to_const_cell.c`: `param` gets the contract it lacks (the pointer may be null or alive: nothing more than line 18's test needs), then `verified`.
+   Each keeps its program (but `param`'s contract). How a flipped pin that verifies is filed (a new name in `tests/memory/`, its twin line, its comment): as earlier sessions did it (`git log --diff-filter=R -- tests/memory/negative`, `internal/notes/process.md`); an `expect:` line of any other existing test: never.
+3. **When the build with the freeze stands** (`$S/edg-backend-b-ready.md` names the binary; the lowering's half is il-analyst-l-b's, `$S/part-l-rows.md`): run every Part L test once in each of its modes, timed; list each correction of a pre-registered `expect:` line with its reason; a test that fails for a reason that is not the test's is a finding: report it at once. A test over 120 s is made smaller.
+   Watch: `const_obj_reject_goto_array{,_uninit}.c`, `const_obj_reject_switch_between_uninit.c`, `const_obj_reject_switch_first_array.c` (they verify on the base: Part L must close them); correct programs that the base verifies and the new build does not.
+4. The 16 programs of `$S/table-t-l.md`: run each once with the new build; each keeps its verdict.
+5. `python3 scripts/run_contracts.py` at levels 1 and 2 over the new verified programs with a `main`.
+6. Prepare Part C's flips (no edit yet) and read `$W/tests/memory/negative/lit_reject_cast_char.c` (`(const char *)"abc"` pinned as refused, on no list of the plan: it goes to the owner with Part C's survey).
+Report 1: `$S/test-mutator-b-report-1.md`; hand back early after 1 and 2 only if no build stands by then, saying so.

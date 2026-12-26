@@ -1,0 +1,133 @@
+30	not.wellformed	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	13	13	internal check: well-formedness of the trusted contract of the allocation of a variable of type `int` whose address is taken
+30	postcondition.violated	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	13	13	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `int` whose address is taken
+31	not.wellformed	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	13	13	internal check: well-formedness of the trusted contract of the allocation of a variable of type `int` whose address is taken
+31	postcondition.violated	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	13	13	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `int` whose address is taken
+36	not.wellformed	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	3	12	internal check: well-formedness of the contract of `get`
+37	not.wellformed	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	3	12	internal check: well-formedness of the contract of `get`
+38	not.wellformed	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	4	5	internal check: well-formedness of the contract of `get`
+39	not.wellformed	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	3	12	internal check: well-formedness of the contract of `get`
+39	postcondition.violated	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	3	12	internal check: Silicon's own check of the postcondition of `get`
+40	not.wellformed	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	5	5	internal check: well-formedness of the contract of `get`
+40	postcondition.violated	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	5	5	internal check: Silicon's own check of the postcondition of `get`
+45	assert.failed	null-dereference	build/s15/s1/tools/unfreeze-real/src/alias6.c	7	10	dereferences `p`, which may be null
+46	assert.failed	permission	build/s15/s1/tools/unfreeze-real/src/alias6.c	7	10	reads `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+47	assert.failed	uninitialized	build/s15/s1/tools/unfreeze-real/src/alias6.c	7	10	`*p` may be read here before it is given a value
+49	assert.failed	permission	build/s15/s1/tools/unfreeze-real/src/alias6.c	7	3	returns without the permission to read `*p`, which it borrowed	build/s15/s1/tools/unfreeze-real/src/alias6.c:5:this is the postcondition
+50	assert.failed	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	7	3	internal check: WF of a pointer parameter
+51	assert.failed	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	7	3	internal check: a pointer parameter points into its block
+52	assert.failed	permission	build/s15/s1/tools/unfreeze-real/src/alias6.c	7	3	returns without the permission to read `*p`, which it borrowed	build/s15/s1/tools/unfreeze-real/src/alias6.c:5:this is the postcondition
+53	assert.failed	permission	build/s15/s1/tools/unfreeze-real/src/alias6.c	7	3	returns without the permission to read `*p`, which it borrowed	build/s15/s1/tools/unfreeze-real/src/alias6.c:5:this is the postcondition
+54	assert.failed	permission	build/s15/s1/tools/unfreeze-real/src/alias6.c	7	3	returns without the permission to read `*p`, which it borrowed	build/s15/s1/tools/unfreeze-real/src/alias6.c:5:this is the postcondition
+55	assert.failed	permission	build/s15/s1/tools/unfreeze-real/src/alias6.c	7	3	returns without the permission to read `*p`, which it borrowed	build/s15/s1/tools/unfreeze-real/src/alias6.c:5:this is the postcondition
+56	assert.failed	permission	build/s15/s1/tools/unfreeze-real/src/alias6.c	7	3	returns without the permission to read `*p`, which it borrowed	build/s15/s1/tools/unfreeze-real/src/alias6.c:5:this is the postcondition
+57	assert.failed	postcondition	build/s15/s1/tools/unfreeze-real/src/alias6.c	7	3	the postcondition of `get` may not hold	build/s15/s1/tools/unfreeze-real/src/alias6.c:5:this is the postcondition
+59	assert.failed	missing-return	build/s15/s1/tools/unfreeze-real/src/alias6.c	8	1	control may reach the end of `get` without returning a value
+65	not.wellformed	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	9	5	internal check: well-formedness of the contract of `e6`
+66	not.wellformed	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	9	5	internal check: well-formedness of the contract of `e6`
+67	not.wellformed	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	10	3	internal check: well-formedness of the contract of `e6`
+68	not.wellformed	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	9	5	internal check: well-formedness of the contract of `e6`
+68	postcondition.violated	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	9	5	internal check: Silicon's own check of the postcondition of `e6`
+69	not.wellformed	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	11	3	internal check: well-formedness of the contract of `e6`
+69	postcondition.violated	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	11	3	internal check: Silicon's own check of the postcondition of `e6`
+92	call.precondition	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	13	13	internal check: Silicon's own check of the allocation of `k`
+95	assert.failed	permission	build/s15/s1/tools/unfreeze-real/src/alias6.c	13	15	writes `k` without owning it: a callee may have kept its object
+98	assert.failed	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	13	13	internal check: the `const` object `k` is held whole where its initialization ends
+100	assert.failed	lifetime	build/s15/s1/tools/unfreeze-real/src/alias6.c	14	18	uses `p` after the object it points to may have ended
+136	assert.failed	permission	build/s15/s1/tools/unfreeze-real/src/alias6.c	16	56	enters this loop without the permission to read `*c`, which its invariant needs
+137	assert.failed	permission	build/s15/s1/tools/unfreeze-real/src/alias6.c	16	56	enters this loop without the permission to read `*c`, which its invariant needs
+138	assert.failed	permission	build/s15/s1/tools/unfreeze-real/src/alias6.c	16	56	enters this loop without the permission to read `*c`, which its invariant needs
+139	assert.failed	permission	build/s15/s1/tools/unfreeze-real/src/alias6.c	16	56	enters this loop without the permission to read `*c`, which its invariant needs
+140	assert.failed	permission	build/s15/s1/tools/unfreeze-real/src/alias6.c	16	56	enters this loop without the permission to read `*c`, which its invariant needs
+141	assert.failed	permission	build/s15/s1/tools/unfreeze-real/src/alias6.c	16	56	enters this loop without the permission to read `*c`, which its invariant needs
+142	assert.failed	permission	build/s15/s1/tools/unfreeze-real/src/alias6.c	16	56	enters this loop without the permission to read `*c`, which its invariant needs
+143	assert.failed	permission	build/s15/s1/tools/unfreeze-real/src/alias6.c	16	56	enters this loop without the permission to read `*c`, which its invariant needs
+144	assert.failed	permission	build/s15/s1/tools/unfreeze-real/src/alias6.c	16	56	enters this loop without the permission to read `*c`, which its invariant needs
+145	assert.failed	permission	build/s15/s1/tools/unfreeze-real/src/alias6.c	16	56	enters this loop without the permission to read `*c`, which its invariant needs
+147	invariant.not.established	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: automatic range invariant of `i`
+147	invariant.not.preserved	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: automatic range invariant of `i`
+148	invariant.not.established	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: the loop keeps `i` given a value
+148	invariant.not.preserved	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: the loop keeps `i` given a value
+149	invariant.not.established	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+149	invariant.not.preserved	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+150	invariant.not.established	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+150	invariant.not.preserved	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+151	invariant.not.established	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+151	invariant.not.preserved	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+152	invariant.not.established	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+152	invariant.not.preserved	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+153	invariant.not.established	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+153	invariant.not.preserved	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+154	invariant.not.established	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+154	invariant.not.preserved	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+155	invariant.not.established	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+155	invariant.not.preserved	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+156	invariant.not.established	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+156	invariant.not.preserved	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+157	invariant.not.established	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+157	invariant.not.preserved	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+158	invariant.not.established	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+158	invariant.not.preserved	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+159	invariant.not.established	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+159	invariant.not.preserved	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+160	invariant.not.established	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+160	invariant.not.preserved	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+161	invariant.not.established	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+161	invariant.not.preserved	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+162	invariant.not.established	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+162	invariant.not.preserved	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+163	invariant.not.established	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+163	invariant.not.preserved	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+164	invariant.not.established	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+164	invariant.not.preserved	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+165	invariant.not.established	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+165	invariant.not.preserved	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+166	invariant.not.established	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+166	invariant.not.preserved	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+167	invariant.not.established	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+167	invariant.not.preserved	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+168	invariant.not.established	uninitialized	build/s15/s1/tools/unfreeze-real/src/alias6.c	16	27	`i` may be read here before it is given a value
+168	invariant.not.preserved	uninitialized	build/s15/s1/tools/unfreeze-real/src/alias6.c	16	27	`i` may be read here before it is given a value
+169	invariant.not.established	uninitialized	build/s15/s1/tools/unfreeze-real/src/alias6.c	16	32	`i` may be read here before it is given a value
+169	invariant.not.preserved	uninitialized	build/s15/s1/tools/unfreeze-real/src/alias6.c	16	32	`i` may be read here before it is given a value
+170	invariant.not.established	invariant-entry	build/s15/s1/tools/unfreeze-real/src/alias6.c	16	3	this loop invariant may not hold on entry
+170	invariant.not.preserved	invariant-preserved	build/s15/s1/tools/unfreeze-real/src/alias6.c	16	3	this loop invariant may not be preserved by an iteration
+171	invariant.not.established	uninitialized	build/s15/s1/tools/unfreeze-real/src/alias6.c	17	26	`i` may be read here before it is given a value
+171	invariant.not.preserved	uninitialized	build/s15/s1/tools/unfreeze-real/src/alias6.c	17	26	`i` may be read here before it is given a value
+172	invariant.not.established	overflow	build/s15/s1/tools/unfreeze-real/src/alias6.c	17	24	signed `int` subtraction may overflow
+172	invariant.not.preserved	overflow	build/s15/s1/tools/unfreeze-real/src/alias6.c	17	24	signed `int` subtraction may overflow
+173	invariant.not.established	uninitialized	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	15	`i` may be read here before it is given a value
+173	invariant.not.preserved	uninitialized	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	15	`i` may be read here before it is given a value
+174	termination.failed	termination	build/s15/s1/tools/unfreeze-real/src/alias6.c	17	3	the measure of this loop may not decrease, or may not be bounded below by zero
+183	assert.failed	uninitialized	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	23	`i` may be read here before it is given a value
+184	assert.failed	overflow	build/s15/s1/tools/unfreeze-real/src/alias6.c	18	23	signed `int` addition may overflow
+187	assert.failed	permission	build/s15/s1/tools/unfreeze-real/src/alias6.c	20	3	an iteration of this loop ends without the permission to `*p` that it began with
+188	assert.failed	permission	build/s15/s1/tools/unfreeze-real/src/alias6.c	20	3	an iteration of this loop ends without the permission to `*p` that it began with
+189	assert.failed	permission	build/s15/s1/tools/unfreeze-real/src/alias6.c	20	3	an iteration of this loop ends without the permission to `k` that it began with
+190	assert.failed	permission	build/s15/s1/tools/unfreeze-real/src/alias6.c	20	3	an iteration of this loop ends without the permission to read `*c`, which its invariant needs
+191	assert.failed	permission	build/s15/s1/tools/unfreeze-real/src/alias6.c	20	3	an iteration of this loop ends without the permission to read `*c`, which its invariant needs
+192	assert.failed	permission	build/s15/s1/tools/unfreeze-real/src/alias6.c	20	3	an iteration of this loop ends without the permission to read `*c`, which its invariant needs
+193	assert.failed	permission	build/s15/s1/tools/unfreeze-real/src/alias6.c	20	3	an iteration of this loop ends without the permission to read `*c`, which its invariant needs
+194	assert.failed	permission	build/s15/s1/tools/unfreeze-real/src/alias6.c	20	3	an iteration of this loop ends without the permission to read `*c`, which its invariant needs
+195	assert.failed	permission	build/s15/s1/tools/unfreeze-real/src/alias6.c	20	3	an iteration of this loop ends without the permission to read `*c`, which its invariant needs
+196	assert.failed	permission	build/s15/s1/tools/unfreeze-real/src/alias6.c	20	3	an iteration of this loop ends without the permission to read `*c`, which its invariant needs
+197	assert.failed	permission	build/s15/s1/tools/unfreeze-real/src/alias6.c	20	3	an iteration of this loop ends without the permission to read `*c`, which its invariant needs
+198	assert.failed	permission	build/s15/s1/tools/unfreeze-real/src/alias6.c	20	3	an iteration of this loop ends without the permission to read `*c`, which its invariant needs
+199	assert.failed	permission	build/s15/s1/tools/unfreeze-real/src/alias6.c	20	3	an iteration of this loop ends without the permission to read `*c`, which its invariant needs
+212	assert.failed	lifetime	build/s15/s1/tools/unfreeze-real/src/alias6.c	21	3	the address of `k` may still be in use when its lifetime ends
+214	assert.failed	permission	build/s15/s1/tools/unfreeze-real/src/alias6.c	21	3	returns without the permission to read `*p`, which it borrowed	build/s15/s1/tools/unfreeze-real/src/alias6.c:11:this is the postcondition
+215	assert.failed	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	21	3	internal check: WF of a pointer parameter
+216	assert.failed	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	21	3	internal check: a pointer parameter points into its block
+217	assert.failed	permission	build/s15/s1/tools/unfreeze-real/src/alias6.c	21	3	returns without the permission to read `*p`, which it borrowed	build/s15/s1/tools/unfreeze-real/src/alias6.c:11:this is the postcondition
+218	assert.failed	permission	build/s15/s1/tools/unfreeze-real/src/alias6.c	21	3	returns without the permission to read `*p`, which it borrowed	build/s15/s1/tools/unfreeze-real/src/alias6.c:11:this is the postcondition
+219	assert.failed	permission	build/s15/s1/tools/unfreeze-real/src/alias6.c	21	3	returns without the permission to read `*p`, which it borrowed	build/s15/s1/tools/unfreeze-real/src/alias6.c:11:this is the postcondition
+220	assert.failed	permission	build/s15/s1/tools/unfreeze-real/src/alias6.c	21	3	returns without the permission to read `*p`, which it borrowed	build/s15/s1/tools/unfreeze-real/src/alias6.c:11:this is the postcondition
+221	assert.failed	permission	build/s15/s1/tools/unfreeze-real/src/alias6.c	21	3	returns without the permission to read `*p`, which it borrowed	build/s15/s1/tools/unfreeze-real/src/alias6.c:11:this is the postcondition
+223	assert.failed	lifetime	build/s15/s1/tools/unfreeze-real/src/alias6.c	22	1	the address of `k` may still be in use when its lifetime ends
+225	assert.failed	missing-return	build/s15/s1/tools/unfreeze-real/src/alias6.c	22	1	control may reach the end of `e6` without returning a value
+231	not.wellformed	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	3	12	internal check: well-formedness of the contract of `get (well-formedness)`
+232	not.wellformed	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	3	12	internal check: well-formedness of the contract of `get (well-formedness)`
+233	not.wellformed	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	3	12	internal check: well-formedness of the contract of `get (well-formedness)`
+234	not.wellformed	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	3	12	internal check: well-formedness of the contract of `get (well-formedness)`
+242	not.wellformed	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	9	5	internal check: well-formedness of the contract of `e6 (well-formedness)`
+243	not.wellformed	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	9	5	internal check: well-formedness of the contract of `e6 (well-formedness)`
+244	not.wellformed	internal	build/s15/s1/tools/unfreeze-real/src/alias6.c	9	5	internal check: well-formedness of the contract of `e6 (well-formedness)`

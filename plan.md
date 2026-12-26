@@ -7,7 +7,7 @@ plan (`.claude/plans/`), `internal/handoff.md` and the record items its plan nam
 row's notes (`internal/notes/<session>.md`).
 
 This file holds what is live, at most about 45 KB; `CLAUDE.md` names it without importing it (owner, 2026-12-04), so
-planning sessions and the orchestrator read it and agents do not. The last change is the close of S14 (2026-12-25), after the planning of M5b's pin move, the merge of S14's session 1 into `main` (2026-12-25) and the close of M4.7
+planning sessions and the orchestrator read it and agents do not. The last change is the close of S15's session 1 (2026-12-26), after the close of S14 (2026-12-25), the planning of M5b's pin move, the merge of S14's session 1 into `main` (2026-12-25) and the close of M4.7
 (2026-12-24/25); before it that of its session 7, S13 and S17 on the branch `joined` (2026-12-24), M4.7's planned parts (2026-12-23), S16's and M4.6's closes and the plannings of S12, M5b and S16 (2026-12-22/23); the changes before it are in `git log -- plan.md`, and the long rows and lists that left this
 file are in `internal/notes/`. Earlier states: `git show ba090a85:plan.md` (before the planning of M4.6), `git show
 2bd31a32:plan.md` (before the re-plan of 2026-12-04), `git show 840576e6:plan.md` (before the re-plan of 2026-12-01),
@@ -198,8 +198,8 @@ rows and scope sentences as they stood: `internal/notes/done.md`).
 | 4 | **S11 The loop place of a pointer into a heap structure's member** | done sessions only | **done** (2026-12-22): 1 session; record 0065 item 19 (`.claude/plans/s11-loop-places.md`) |
 | 5 | **S12 A `return` inside a loop** | done sessions only | **done** (2026-12-23; its full check, joined with M4.7's: the full check green but for one Silicon time limit under load, which passes alone): 1 session of the planned 1 |
 | 6 | **S13 Deeper automatic folds** | done sessions only | **done** (2026-12-24; its full check, the joint one with M4.7 and S17: `8680fa92`, green): 1 session of the planned 1; one Fable read of its diff is owed before row 9 (`m4.8.md`) |
-| 7 | **S14 Walks that keep their structure (magic wands)** | done sessions only (any time before row 9) | **built** (2026-12-25): 2 sessions of the planned 2 (likely 3); record 0077 and question 1421 (`.claude/plans/s14-kept-walks.md`); its full check is the joint one with row 8's session 1, on the joined tree |
-| 8 | **S15 `const` objects** | M4.6 (before row 9) | **planned** (2026-12-25; `.claude/plans/s15-const-objects.md`, record 0078): 5 (6); session 1 beside row 7's session 2; its Commit 2 (the conversions) in `main` before row 11, the rest on either side of it |
+| 7 | **S14 Walks that keep their structure (magic wands)** | done sessions only (any time before row 9) | **built** (2026-12-25): 2 sessions of the planned 2 (likely 3); record 0077 and question 1421 (`.claude/plans/s14-kept-walks.md`); its full check, the joint one with row 8's session 1 and the CI side session (`994d35924b`): **not green**, 12 runs of its seven long tests at their own time limits, every other result green; the seven pass with limits set by record 0057 item 5 (question 1524). Done on the owner's word (the handoff, §8) |
+| 8 | **S15 `const` objects** | M4.6 (before row 9) | **session 1 of 5 (likely 6) is built** (2026-12-25; `.claude/plans/s15-const-objects.md`, record 0078): `const` locals (Commit 1) and the pointer conversions (Commit 2, `db1fa72518`: in `main` before row 11); left: static storage, `const` members, arrays of every element kind, the page and the tutorial, on either side of row 11 |
 | 9 | **M4.8 C parity close-out** | rows 1, 2, 4 to 8, 10 and 11, M4.5e1f | 1 (2) |
 | 10 | **S16 Three older holes** (questions 727, 763 and 671) | done sessions only | **done** (2026-12-23): 2 sessions (`.claude/plans/s16-leak-receiver-lend.md`); left: `internal/notes/m8.md` and `m4.8.md`, "From S16" |
 
