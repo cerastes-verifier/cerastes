@@ -95,7 +95,7 @@ plan's decision table it took.
    | a trailing argument that reads memory (the read is written inside `f`; question 248) | M4.5e2 |
    | `cerastes::old` (the C++ spelling) inside a `pure` body: the front end's `old_outside_ensures` stays (question 251) | M7 |
    | `cerastes_old` in a loop invariant (item 12, cut 1, question 260) and in a `check` | M4.5e2 |
-   | `reads_range`'s minimum amount (238), `owns_range`'s row order D (242) | M4.5e1f |
+   | `reads_range`'s minimum amount (238), `owns_range`'s row order D (242) | M4.5e1f (settled 2026-12-26: record 0081 items 1 to 4) |
 
    The one message in `src/` that names M4.5e1c (`"cerastes::forall" (a quantifier: M4.5e1c)`) is lifted for the
    function form and re-pointed for the lambda form (M7).

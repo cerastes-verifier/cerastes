@@ -292,6 +292,8 @@ construct rejected before this record; where an existing function is touched (`i
    the messages in source terms ("calls `f`, which needs every element of `s.a`"). The decay of a global array or of
    an array member passed to a callee's `owns_range(q, n)` or `reads_range(q, n)` is bound to a local first (S44
    F-b1) and takes 0060 item 8's rows as any pointer does.
+   **Amended (2026-12-26, record 0081 item 3):** in a function with a keeping call, the amount of a `reads` atom with
+   array parts takes the least share over each part's cells, not its first slot's.
 
 9. **`program_start`, initial values, `static` locals** (amends 0041 items 3–5 and 12, 0044 item 8).
    - **An array global's rows**, positioned at its declaration, in this order: the two quantified permissions over
@@ -387,6 +389,8 @@ construct rejected before this record; where an existing function is touched (`i
     sequencing rules see inside a literal (M8). The value form keeps 0044 item 5's `unsequenced_modification`.
 
 13. **Structure values with an array member** (question 291; amends 0043 item 7 and 0044 items 2–5).
+    **Amended (2026-12-26, record 0081 item 5; code: M4.5e1f, Commit 3):** in a function with a keeping call, `rd` below takes the least share
+    over the source member's elements where it takes the first slot's.
     - **The copy** (`t = s`, `*p = *q`, `p->t = s.t`, an initializer from an object). The cell leaves as 0043 item 7
       has them. Per array leaf: the source's permission (a marked row, `permission`) and **every source flag**
       (`uninitialized`: "copies `s`, whose member `s.a` may hold an element without a value"; question 92's rule, for
