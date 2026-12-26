@@ -4357,7 +4357,7 @@ tree, provided it shows that the Viper of every existing test is unchanged byte 
 **The owner approved the plan.**
 
 **Narrowed by the planner after the cold read, fail closed, for the owner's review** (`internal/notes/ma.md`,
-section 2, rules 2 and 3; `counsel`'s findings 3 to 5, `build/ma/planning/counsel-report-1.md` at the planning):
+section 2, rules 2 and 3; `counsel`'s findings 3 to 5, `internal/pending/ma/planning/counsel-report-1.md`):
 - the comparison is of two things, not one: the Viper of every existing test byte for byte, and the rejection
   corpus (`scripts/rejections.py`) unchanged but for the flips the session's plan lists. The lane lifts refusals,
   and a refused program has no Viper to compare;
