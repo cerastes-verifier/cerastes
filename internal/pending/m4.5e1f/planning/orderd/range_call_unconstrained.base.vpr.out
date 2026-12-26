@@ -1,0 +1,10 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 4 errors in 4.36s:
+  [0] Assert might fail. Assertion t__2 != null might not hold. (range_call_unconstrained.base.vpr@104.10--104.240)
+
+  [1] Assert might fail. Assertion offset_of(t__2) + t__3 <= len(block_of(t__2)) might not hold. (range_call_unconstrained.base.vpr@104.10--104.240)
+
+  [2] Assert might fail. Assertion perm(lvloc(block_of(t__2)).lv) > none might not hold. (range_call_unconstrained.base.vpr@105.10--105.47)
+
+  [3] Assert might fail. There might be insufficient permission to access loc(block_of(t__2), k).v_int (range_call_unconstrained.base.vpr@109.10--109.150)
+

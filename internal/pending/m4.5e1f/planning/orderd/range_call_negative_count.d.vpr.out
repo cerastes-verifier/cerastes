@@ -1,0 +1,4 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 11.63s:
+  [0] Assert might fail. Assertion 0 <= t__5 might not hold. (range_call_negative_count.d.vpr@660.10--660.240)
+

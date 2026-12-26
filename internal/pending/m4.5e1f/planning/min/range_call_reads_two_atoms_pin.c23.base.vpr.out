@@ -1,0 +1,4 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 6.98s:
+  [0] Assert might fail. There might be insufficient permission to access loc(block_of(t__1), k).v_int (range_call_reads_two_atoms_pin.c23.base.vpr@190.10--190.273)
+
