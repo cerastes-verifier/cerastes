@@ -1,0 +1,46 @@
+time scale 4 (CERASTES_TIME_SCALE): every time limit of this run is multiplied by 4
+build/byhand/vpr: run 20261226T053605Z-17e2d41d, 14 files expected
+PASS  canary native-ok [clang, c]
+PASS  canary native-ok [clang, c++]
+PASS  canary native-ok [GCC, c]
+PASS  canary native-ok [GCC, c++]
+PASS  tests/long/memory/negative/own_walk_child_payload_unset.c [c23]
+PASS  tests/long/memory/negative/own_walk_child_payload_unset.c [c++20]
+PASS  tests/long/memory/negative/own_walk_in_walk_two_below.c [c23]
+PASS  tests/long/memory/negative/own_walk_in_walk_two_below.c [c++20]
+PASS  tests/long/memory/negative/own_walk_inner_walk_return_two.c [c23]
+PASS  tests/long/memory/negative/own_walk_inner_walk_return_two.c [c++20]
+PASS  tests/long/memory/negative/own_walk_tree_two_down.c [c23]
+PASS  tests/long/memory/negative/own_walk_tree_two_down.c [c++20]
+PASS  tests/long/memory/own_walk_child_payload_set.c [c23]
+PASS  tests/long/memory/own_walk_child_payload_set.c [c++20]
+PASS  tests/long/memory/own_walk_child_payload_set.c [c23] native-ok: clang
+PASS  tests/long/memory/own_walk_child_payload_set.c [c23] native-ok: GCC
+PASS  tests/long/memory/own_walk_child_payload_set.c [c++20] native-ok: clang
+PASS  tests/long/memory/own_walk_child_payload_set.c [c++20] native-ok: GCC
+PASS  tests/long/memory/own_walk_in_walk_other_subtree.c [c23]
+PASS  tests/long/memory/own_walk_in_walk_other_subtree.c [c++20]
+PASS  tests/long/memory/own_walk_in_walk_other_subtree.c [c23] native-ok: clang
+PASS  tests/long/memory/own_walk_in_walk_other_subtree.c [c23] native-ok: GCC
+PASS  tests/long/memory/own_walk_in_walk_other_subtree.c [c++20] native-ok: clang
+PASS  tests/long/memory/own_walk_in_walk_other_subtree.c [c++20] native-ok: GCC
+PASS  tests/long/memory/own_walk_return_in_inner_walk.c [c23]
+PASS  tests/long/memory/own_walk_return_in_inner_walk.c [c++20]
+PASS  tests/long/memory/own_walk_return_in_inner_walk.c [c23] native-ok: clang
+PASS  tests/long/memory/own_walk_return_in_inner_walk.c [c23] native-ok: GCC
+PASS  tests/long/memory/own_walk_return_in_inner_walk.c [c++20] native-ok: clang
+PASS  tests/long/memory/own_walk_return_in_inner_walk.c [c++20] native-ok: GCC
+
+slowest cerastes verify runs (wall seconds, at most 10):
+        1727.4  tests/long/memory/negative/own_walk_in_walk_two_below.c [c23]
+        1546.2  tests/long/memory/negative/own_walk_in_walk_two_below.c [c++20]
+        1239.2  tests/long/memory/negative/own_walk_tree_two_down.c [c23]
+        1120.7  tests/long/memory/negative/own_walk_child_payload_unset.c [c23]
+        1088.5  tests/long/memory/negative/own_walk_tree_two_down.c [c++20]
+        1027.5  tests/long/memory/negative/own_walk_inner_walk_return_two.c [c23]
+         966.7  tests/long/memory/negative/own_walk_inner_walk_return_two.c [c++20]
+         958.1  tests/long/memory/negative/own_walk_child_payload_unset.c [c++20]
+         796.6  tests/long/memory/own_walk_child_payload_set.c [c++20]
+         624.8  tests/long/memory/own_walk_child_payload_set.c [c23]
+
+30 passed, 0 failed, 0 skipped, native-ok runs: clang 6, GCC 6, time scale 4

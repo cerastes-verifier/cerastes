@@ -1,0 +1,199 @@
+# Combined full check of the CI side session and S15, run 3 (the run that reached its end)
+
+Command (in the container, detached): CERASTES_CI_PROFILE=ubuntu-26.04 CERASTES_JOBS=24 CERASTES_LONG=1 CERASTES_CHECK_KEEP_GOING=1 scripts/check.sh
+  (CERASTES_TIME_SCALE, CERASTES_CHECK_PART, CERASTES_CHECK_BASE unset)
+Commit: 994d35924bf54655c45267594774710ff5db8b06 (branch join-ci-s15); EDG c8a18a5c47, silicon 6b540aa45e, vlibc 3e4d20f8fe
+Machine: clang4.cpp.al (172 cores, 251 GB); boot id a1d25e47-b727-4e08-a4fd-f8f139dd22b0 (same at start and end)
+Container: ci-check, image cerastes-e1d:26.04, --init, memory 160g (never raised)
+Start: 2026-12-26T00:04:48Z   End: 2026-12-26T05:35:19Z   Exit status: 1
+Verdict line: check.sh: NOT green: the check: 12 test run(s) reached the Silicon time limit in the tests stage, 1 passed alone and 11 did not; every later stage was green; the run alone ended with status 1
+Memory: oom_kill 11 before and 11 after (difference 0; the cgroup counters carry runs 1 and 2); largest memory.current sampled every 10 s: 93281607680 bytes (86.9 GiB) at 00:20:32Z
+Load (1-minute) seen at the polls: 1.4 to 220 (other users' jobs)
+Two earlier starts were stopped for out-of-memory kills (22:55:39Z at 120g and 48 jobs; 23:50:12Z at 160g and 48 jobs); no result of theirs is used here.
+
+## Stage lines (UTC)
+==== edg tree  [00:04:48]
+==== vlibc tree  [00:04:49]
+==== build  [00:04:49]
+==== lint  [00:04:53]
+==== edg configuration  [00:05:56]
+==== harness self-test  [00:06:04]
+==== tests  [00:16:13]
+==== viper lint  [02:24:41]
+==== vir self-test  [02:29:55]
+==== token table  [03:05:30]
+==== walker oracle  [03:06:48]
+==== run-time contracts  [03:07:03]
+==== docs  [03:07:06]
+==== the tests lost to the time limit, alone  [03:07:20]
+
+## Summary lines
+test_run_tests: 1557 of 1557 tests run, 0 failures, 0 errors, 1 skipped, 0 expected failures, 0 unexpected successes, 184 units, 1350 s
+test_walker_oracle: 84 of 84 tests run, 0 failures, 0 errors, 0 skipped, 1 expected failures, 0 unexpected successes, 14 units, 43 s
+test_lint_viper: 3154 of 3154 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 254 units, 2733 s
+test_viper_tokens: 126 of 126 tests run, 0 failures, 0 errors, 1 skipped, 0 expected failures, 0 unexpected successes, 11 units, 100 s
+test_lint_mutate: 180 of 180 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 51 units, 3149 s
+test_lintcmp: 13 of 13 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 1 units, 0 s
+test_viper_mutate: 123 of 123 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 18 units, 53 s
+test_mutate: 392 of 392 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 26 units, 29 s
+test_vlibc_contracts: 190 of 190 tests run, 0 failures, 0 errors, 5 skipped, 0 expected failures, 0 unexpected successes, 13 units, 2 s
+test_object_identity: 45 of 45 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 12 units, 8 s
+test_check_paths: 33 of 33 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 11 units, 6 s
+test_check_parts: 67 of 67 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 8 units, 403 s
+test_run_contracts: 71 of 71 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 14 units, 22 s
+test_ci_rerun: 42 of 42 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 2 units, 12 s
+test_run_selftests: 46 of 46 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 8 units, 21 s
+run_selftests: OK: 15 suites, 6123 tests in 627 units, 610 s at 24 jobs
+33:format.sh: 168 files conform
+34:check_paths.py: 151939 paths checked (115636 in submodules), none that Windows or a case-insensitive file system refuses
+36:14297 of 14297 headers ok, 0 orphan golden files, 1 skipped
+37:check_doc_examples: OK: 31 pages, 652 source blocks, 653 example includes, 583 examples, 0 problems
+38:mutate: 418 tests, 13262 mutants generated, 838 reviewed equivalents, 1495 in the safe-direction bucket if they survive (8 more files named by the list were generated too)
+39:check_parts.py: 14297 test files, 48 long: a partition for N in [1, 2, 3, 4, 5, 6, 7, 8, 9, 12]
+44:check_vlibc_headers.sh: 11 compilations as non-system files, no diagnostics: vlibc's headers (C23 and C++20); vlibc source files compiled: src/alloc_core.c src/alloc_glue_posix.c src/string.c
+41828:41096 passed, 12 failed, 13 skipped, native-ok runs: clang 7896, GCC 7896
+41829:check.sh: 12 test run(s) lost to the Silicon time limit in the tests stage; the later stages run all the same, and the check will end red
+41832:lint_viper: 17226 files clean (run 20261226T001639Z-4f445811)
+41835:cerastes-vir-selftest: 5497 lowering cases written to build/vir-selftest, 1717 rejection cases checked, 0 problems
+47334:5497 passed, 0 failed, 0 skipped
+47335:lint_viper: 5497 files clean
+47345:walker_oracle: 136 goldens, 1924 facts checked, 0 failed; unverifiable by il_display: attribute-entry-not-dumped=6, constant-entry-not-dumped (kind of tconst)=8, constant-entry-not-dumped (kind, value, operand)=1, dependent-
+47451:102 passed, 0 failed
+47455:check_doc_examples --html: OK: 32 html files, 652 code blocks in a cerastes language, 0 problems
+47504:18 passed, 12 failed, 0 skipped, native-ok runs: clang 6, GCC 6
+47506:check.sh: NOT green: the check: 12 test run(s) reached the Silicon time limit in the tests stage, 1 passed alone and 11 did not; every later stage was green; the run alone ended with status 1
+47507:check.sh: long tier: ran (CERASTES_LONG=1)
+
+## Tests stage counts (lines of the log)
+all: 41096 passed, 12 failed, 13 skipped, native-ok runs: clang 7896, GCC 7896
+under tests/long: PASS 140 (58 of them native-ok), FAIL 12, SKIP 0; elsewhere: PASS 40956, FAIL 0, SKIP 13 (tests/differential/verifast and 12 macOS-only files)
+
+## FAIL blocks of the tests stage (12)
+FAIL  tests/long/memory/negative/own_walk_child_payload_unset.c [c23]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 840 seconds (--timeout)
+FAIL  tests/long/memory/negative/own_walk_in_walk_two_below.c [c23]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 960 seconds (--timeout)
+FAIL  tests/long/memory/negative/own_walk_in_walk_two_below.c [c++20]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 960 seconds (--timeout)
+FAIL  tests/long/memory/negative/own_walk_inner_walk_return_two.c [c23]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 660 seconds (--timeout)
+FAIL  tests/long/memory/negative/own_walk_inner_walk_return_two.c [c++20]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 660 seconds (--timeout)
+FAIL  tests/long/memory/negative/own_walk_tree_two_down.c [c23]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 780 seconds (--timeout)
+FAIL  tests/long/memory/negative/own_walk_tree_two_down.c [c++20]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 780 seconds (--timeout)
+FAIL  tests/long/memory/own_walk_child_payload_set.c [c23]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 540 seconds (--timeout)
+FAIL  tests/long/memory/own_walk_child_payload_set.c [c++20]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 540 seconds (--timeout)
+FAIL  tests/long/memory/own_walk_in_walk_other_subtree.c [c23]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 360 seconds (--timeout)
+FAIL  tests/long/memory/own_walk_return_in_inner_walk.c [c23]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 360 seconds (--timeout)
+FAIL  tests/long/memory/own_walk_return_in_inner_walk.c [c++20]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 360 seconds (--timeout)
+
+## The tests lost to the time limit, run alone (-j 1): 7 files, 14 runs
+| test (tests/long/memory/) | mode | // timeout | lone run seconds | lone result | tests stage (24 jobs) |
+|---|---|---|---|---|---|
+| negative/own_walk_child_payload_unset.c | c23 | 840 | 839 | FAIL (limit) | FAIL (limit) |
+| negative/own_walk_child_payload_unset.c | c++20 | 840 | 836 | FAIL (limit) | PASS |
+| negative/own_walk_in_walk_two_below.c | c23 | 960 | 956 | FAIL (limit) | FAIL (limit) |
+| negative/own_walk_in_walk_two_below.c | c++20 | 960 | 956 | FAIL (limit) | FAIL (limit) |
+| negative/own_walk_inner_walk_return_two.c | c23 | 660 | 665 | FAIL (limit) | FAIL (limit) |
+| negative/own_walk_inner_walk_return_two.c | c++20 | 660 | 658 | FAIL (limit) | FAIL (limit) |
+| negative/own_walk_tree_two_down.c | c23 | 780 | 779 | FAIL (limit) | FAIL (limit) |
+| negative/own_walk_tree_two_down.c | c++20 | 780 | 780 | FAIL (limit) | FAIL (limit) |
+| own_walk_child_payload_set.c | c23 | 540 | 539 | FAIL (limit) | FAIL (limit) |
+| own_walk_child_payload_set.c | c++20 | 540 | 539 | FAIL (limit) | FAIL (limit) |
+| own_walk_in_walk_other_subtree.c | c23 | 360 | 248 | PASS | FAIL (limit) |
+| own_walk_in_walk_other_subtree.c | c++20 | 360 | 317 | PASS | PASS |
+| own_walk_return_in_inner_walk.c | c23 | 360 | 360 | FAIL (limit) | FAIL (limit) |
+| own_walk_return_in_inner_walk.c | c++20 | 360 | 357 | FAIL (limit) | FAIL (limit) |
+
+Seconds: from a 5 s sampler on the server of the running `cerastes verify` process's elapsed time (last value seen, so up to about 5 s short; the FAIL rows equal their limit).
+
+### Output of that stage
+==== the tests lost to the time limit, alone  [03:07:20]
+build/check-alone/vpr: run 20261226T030723Z-17e2d41d, 14 files expected
+PASS  canary native-ok [clang, c]
+PASS  canary native-ok [clang, c++]
+PASS  canary native-ok [GCC, c]
+PASS  canary native-ok [GCC, c++]
+FAIL  tests/long/memory/negative/own_walk_child_payload_unset.c [c23]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 840 seconds (--timeout)
+FAIL  tests/long/memory/negative/own_walk_child_payload_unset.c [c++20]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 840 seconds (--timeout)
+FAIL  tests/long/memory/negative/own_walk_in_walk_two_below.c [c23]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 960 seconds (--timeout)
+FAIL  tests/long/memory/negative/own_walk_in_walk_two_below.c [c++20]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 960 seconds (--timeout)
+FAIL  tests/long/memory/negative/own_walk_inner_walk_return_two.c [c23]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 660 seconds (--timeout)
+FAIL  tests/long/memory/negative/own_walk_inner_walk_return_two.c [c++20]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 660 seconds (--timeout)
+FAIL  tests/long/memory/negative/own_walk_tree_two_down.c [c23]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 780 seconds (--timeout)
+FAIL  tests/long/memory/negative/own_walk_tree_two_down.c [c++20]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 780 seconds (--timeout)
+FAIL  tests/long/memory/own_walk_child_payload_set.c [c23]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 540 seconds (--timeout)
+FAIL  tests/long/memory/own_walk_child_payload_set.c [c++20]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 540 seconds (--timeout)
+PASS  tests/long/memory/own_walk_child_payload_set.c [c23] native-ok: clang
+PASS  tests/long/memory/own_walk_child_payload_set.c [c23] native-ok: GCC
+PASS  tests/long/memory/own_walk_child_payload_set.c [c++20] native-ok: clang
+PASS  tests/long/memory/own_walk_child_payload_set.c [c++20] native-ok: GCC
+PASS  tests/long/memory/own_walk_in_walk_other_subtree.c [c23]
+PASS  tests/long/memory/own_walk_in_walk_other_subtree.c [c++20]
+PASS  tests/long/memory/own_walk_in_walk_other_subtree.c [c23] native-ok: clang
+PASS  tests/long/memory/own_walk_in_walk_other_subtree.c [c23] native-ok: GCC
+PASS  tests/long/memory/own_walk_in_walk_other_subtree.c [c++20] native-ok: clang
+PASS  tests/long/memory/own_walk_in_walk_other_subtree.c [c++20] native-ok: GCC
+FAIL  tests/long/memory/own_walk_return_in_inner_walk.c [c23]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 360 seconds (--timeout)
+FAIL  tests/long/memory/own_walk_return_in_inner_walk.c [c++20]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 360 seconds (--timeout)
+PASS  tests/long/memory/own_walk_return_in_inner_walk.c [c23] native-ok: clang
+PASS  tests/long/memory/own_walk_return_in_inner_walk.c [c23] native-ok: GCC
+PASS  tests/long/memory/own_walk_return_in_inner_walk.c [c++20] native-ok: clang
+PASS  tests/long/memory/own_walk_return_in_inner_walk.c [c++20] native-ok: GCC
+
+18 passed, 12 failed, 0 skipped, native-ok runs: clang 6, GCC 6
+
+check.sh: NOT green: the check: 12 test run(s) reached the Silicon time limit in the tests stage, 1 passed alone and 11 did not; every later stage was green; the run alone ended with status 1
+check.sh: long tier: ran (CERASTES_LONG=1)
+END [05:35:19]
+
+## Last 30 lines of the log
+FAIL  tests/long/memory/negative/own_walk_tree_two_down.c [c++20]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 780 seconds (--timeout)
+FAIL  tests/long/memory/own_walk_child_payload_set.c [c23]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 540 seconds (--timeout)
+FAIL  tests/long/memory/own_walk_child_payload_set.c [c++20]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 540 seconds (--timeout)
+PASS  tests/long/memory/own_walk_child_payload_set.c [c23] native-ok: clang
+PASS  tests/long/memory/own_walk_child_payload_set.c [c23] native-ok: GCC
+PASS  tests/long/memory/own_walk_child_payload_set.c [c++20] native-ok: clang
+PASS  tests/long/memory/own_walk_child_payload_set.c [c++20] native-ok: GCC
+PASS  tests/long/memory/own_walk_in_walk_other_subtree.c [c23]
+PASS  tests/long/memory/own_walk_in_walk_other_subtree.c [c++20]
+PASS  tests/long/memory/own_walk_in_walk_other_subtree.c [c23] native-ok: clang
+PASS  tests/long/memory/own_walk_in_walk_other_subtree.c [c23] native-ok: GCC
+PASS  tests/long/memory/own_walk_in_walk_other_subtree.c [c++20] native-ok: clang
+PASS  tests/long/memory/own_walk_in_walk_other_subtree.c [c++20] native-ok: GCC
+FAIL  tests/long/memory/own_walk_return_in_inner_walk.c [c23]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 360 seconds (--timeout)
+FAIL  tests/long/memory/own_walk_return_in_inner_walk.c [c++20]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 360 seconds (--timeout)
+PASS  tests/long/memory/own_walk_return_in_inner_walk.c [c23] native-ok: clang
+PASS  tests/long/memory/own_walk_return_in_inner_walk.c [c23] native-ok: GCC
+PASS  tests/long/memory/own_walk_return_in_inner_walk.c [c++20] native-ok: clang
+PASS  tests/long/memory/own_walk_return_in_inner_walk.c [c++20] native-ok: GCC
+
+18 passed, 12 failed, 0 skipped, native-ok runs: clang 6, GCC 6
+
+check.sh: NOT green: the check: 12 test run(s) reached the Silicon time limit in the tests stage, 1 passed alone and 11 did not; every later stage was green; the run alone ended with status 1
+check.sh: long tier: ran (CERASTES_LONG=1)
+END [05:35:19]
