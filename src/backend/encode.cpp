@@ -592,6 +592,36 @@ private:
         auto it {gmap_.find(v)};
         return it == gmap_.end() ? nullptr : it->second;
     }
+    // Record 0078 item 4: the named constants whose address the unit takes (EDG's `address_taken`), by variable.  Their block is made at the first `&K` a
+    // registered site reads (`const_cell`), so a unit that only names `&K` where no block is read (an unapplied specification function) keeps its program.
+    struct ConstCellSpec
+    {
+        VType type;
+        std::string value;              // the named constant's, as `add_named_const` / `add_local_const` got it
+        const Expr* init {nullptr};     // its initializer as written (null: zero)
+        vir::Function* owner {nullptr}; // the function of a `static const` local
+    };
+    std::map<a_variable_ptr, ConstCellSpec> const_cells_;
+    // The blocks made: not in `gmap_`, so every reader that folds a named constant stays as it is, and only the readers of the address `&K` look here.
+    std::map<a_variable_ptr, vir::Global*> const_blocks_;
+    // The read-only block of one cell that exists for `v`: a named constant's, or a `const` function pointer's of static storage.
+    vir::Global* const_block_of(a_variable_ptr v) const
+    {
+        if (auto it {const_blocks_.find(v)}; it != const_blocks_.end())
+        {
+            return it->second;
+        }
+        vir::Global* g {global_of(v)};
+        return g != nullptr && g->read_only && !g->type.is_array() && !g->type.is_struct() ? g : nullptr;
+    }
+    // Whether `&v` may be the address of a block of one cell (it exists, or the named constant's is made at a use).
+    bool has_const_cell(a_variable_ptr v) const
+    {
+        return const_block_of(v) != nullptr || const_cells_.count(v) != 0U;
+    }
+    // The text of the refusal of the address of a `const` object at a place record 0078 item 4 does not list (today's words).
+    static constexpr const char* kConstAddressText {
+        "the address of a `const` object (const objects as cells: S15, decision 0041 item 2)"};
 
     // Enumerations (decision 0018): one VIR type per enumeration type entry, and what was decided about it.
     struct EnumInfo
@@ -857,12 +887,13 @@ private:
     }
     // The type of a file-scope variable or a `static` local (decisions 0041 item 2, 0044 items 8-9): a verified struct is a struct global; a `const` one is a
     // `const` object (S15).  A rejected struct is reported at the variable, as before.
-    VType global_vtype(a_variable_ptr v, bool mutable_obj)
+    VType global_vtype(a_variable_ptr v, bool mutable_obj, bool const_fn = false)
     {
         if (il_fn_depth(v->type) >= 0)
         {
             VType r {variable_fn_type(v)};
-            if (r.ok && !mutable_obj)
+            // record 0078 item 4: `const_fn`, a `const` function pointer of static storage in the form const_fn_object_listed reads, is a read-only block
+            if (r.ok && !mutable_obj && !const_fn)
             {
                 r.ok = false;
                 r.name +=
@@ -5633,10 +5664,39 @@ private:
         vir::Global* g {av != nullptr && rejected_globals_.count(av) == 0U ? global_of(av) : nullptr};
         return g != nullptr && g->read_only ? g : nullptr;
     }
+    // Record 0078 item 4: the variable whose address `key` is, `&v` as written, or null.
+    a_variable_ptr address_of_variable(an_expr_node_ptr key) const
+    {
+        if (key == nullptr || key->kind != enk_operation || key->variant.operation.kind != eok_address_of ||
+            key->variant.operation.operands == nullptr || key->variant.operation.operands->next != nullptr)
+        {
+            return nullptr;
+        }
+        an_expr_node_ptr in {key->variant.operation.operands};
+        return in->kind == enk_variable && in->variant.variable.ptr != nullptr &&
+                       rejected_globals_.count(in->variant.variable.ptr) == 0U
+                   ? in->variant.variable.ptr
+                   : nullptr;
+    }
+    // Whether `key` is `&K` of a `const` object that is a block of one cell (the sites of record 0075 item 11 (c), a read through it and a null test).
+    bool is_const_cell_address(an_expr_node_ptr key) const
+    {
+        const a_variable_ptr v {address_of_variable(key)};
+        return v != nullptr && has_const_cell(v);
+    }
     void register_ro_address(an_expr_node_ptr n)
     {
         an_expr_node_ptr key {ro_site_key(n)};
-        if (ro_block_of_address(key) != nullptr && literal_context_ok())
+        if ((ro_block_of_address(key) != nullptr || is_const_cell_address(key)) && literal_context_ok())
+        {
+            ro_sites_.insert(key);
+        }
+    }
+    // A site that takes the address of a block of one cell only (record 0078 item 4: a read through it, a null test): an array's address is not registered here.
+    void register_const_cell_address(an_expr_node_ptr n)
+    {
+        an_expr_node_ptr key {ro_site_key(n)};
+        if (is_const_cell_address(key) && literal_context_ok())
         {
             ro_sites_.insert(key);
         }
@@ -5645,8 +5705,19 @@ private:
     // memory, where no holder knows what it points to (record 0075 item 11 (c)).  False after the report.
     bool ro_local_value_ok(a_variable_ptr v, an_expr_node_ptr value, const a_source_position& pos)
     {
-        vir::Global* g {ro_block_of_address(ro_site_key(value))};
-        if (g == nullptr || v == nullptr || !v->address_taken)
+        an_expr_node_ptr key {ro_site_key(value)};
+        vir::Global* g {ro_block_of_address(key)};
+        if (v == nullptr || !v->address_taken)
+        {
+            return true;
+        }
+        if (g == nullptr && is_const_cell_address(key))
+        {
+            // record 0078 item 4: the pointer would be read back from memory, as an array's (record 0075 item 11 (c))
+            reject(Diag::unsupported_expression, pos, kConstAddressText);
+            return false;
+        }
+        if (g == nullptr)
         {
             return true;
         }
@@ -10967,8 +11038,14 @@ private:
         {
             return true;
         }
+        const bool arrays {std::all_of(ids.begin(), ids.end(),
+                                       [&](int id)
+                                       {
+                                           return prog_.globals()[static_cast<size_t>(id)].type.is_array();
+                                       })};
         reject(f->lemma && !measure ? Diag::unsupported_expression : Diag::unsupported_annotation, at,
-               std::string("a read of a `const` array in ") + why + " (M8, record 0075 items 9 and 11)");
+               std::string("a read of a `const` ") + (arrays ? "array" : "object") + " in " + why +
+                   " (M8, record 0075 items 9 and 11)");
         return false;
     }
 
@@ -11239,7 +11316,8 @@ private:
         {
             return;
         }
-        // a named constant stands for its value (its address is refused), and so does an element of a `const` array of integers or characters: the same in every
+        // a named constant stands for its value (its address is refused in a contract, record 0078 item 4: no contract encodes a `GlobalAddr` of a scalar's block, `address_of`
+        // registers none there), and so does an element of a `const` array of integers or characters: the same in every
         // file that includes the contract, unless this file writes the declaration and the name is not its text
         const vir::Global* g {global_of(v)};
         if (named_.count(v) != 0U || (element_read && g != nullptr && g->read_only && array_of_integers(v->type)))
@@ -19336,6 +19414,31 @@ private:
     // A read of a mutable global or `static` local (decision 0041 item 6): `*&g`, with its permission, flag and range checks at lowering.
     const Expr* global_read(vir::Global* g, an_expr_node_ptr e)
     {
+        // record 0078 item 4: the front end folds a use of a `const` function pointer of static storage (C: `none == NULL`), as it folds a named constant's; the
+        // value of the block, which no program writes, is what that use means.  As a folded element of a `const` table (record 0076 item 10): in code only, never in a
+        // specification (a contract may be read before the initializer, when the block still holds its default), and only once the initializer is read
+        if (cx_.const_depth > 0 && g->read_only && is_fn_type(g->type) && !cx_.contract && !cx_.pure_body &&
+            cx_.pure_fn == nullptr && cx_.forall == nullptr)
+        {
+            if (read_only_ready_.count(g) == 0U)
+            {
+                reject(
+                    Diag::unsupported_expression, e->position,
+                    "the `const` function pointer `" + g->c_name +
+                        "` folded by the front end before its initializer is read (write the function's name: M8, record 0078 item 4)");
+                return nullptr;
+            }
+            if (g->init != nullptr)
+            {
+                return g->init;
+            }
+            if (g->init_kind != vir::Global::Init::Value || g->value != "0")
+            {
+                internal_error("a `const` function pointer without its initial value (record 0078 item 4)");
+                return nullptr;
+            }
+            return b_.fn_null(fn_type_entry(g->type.int_type->fn), loc_of(e->position));
+        }
         if (cx_.const_depth > 0)
         {
             reject(Diag::unsupported_expression, e->position,
@@ -19668,7 +19771,8 @@ private:
         // The type first, so that the message names the real reason (an array of const is not "not const").
         // decision 0041: a mutable global is a block of the program, a pointer one included
         const bool mutable_obj {!is_const_object(v) && !is_const_array_object(v)};
-        VType vt {global_vtype(v, mutable_obj)};
+        const bool const_fn {!mutable_obj && const_fn_object_listed(v, c_mode, false)};
+        VType vt {global_vtype(v, mutable_obj, const_fn)};
         if (!vt.ok && !mutable_obj && is_pointer_type(v->type) && il_fn_depth(v->type) < 0 && !vt.silent)
         {
             vt.name = render_type(skip_typerefs(v->type)) + " (a pointer global variable)";
@@ -19692,6 +19796,16 @@ private:
         {
             // record 0075 item 11 (Part C2): a `const` array of integers or characters, the gate said ok: a read-only block
             encode_read_only_global(v, c_mode, vt);
+            return;
+        }
+        if (const_fn)
+        {
+            // record 0078 item 4: a `const` function pointer of static storage is a read-only block, read with the other function-pointer globals
+            if (vir::Global* g {make_global(v, vt, nullptr)}; g != nullptr)
+            {
+                g->read_only = true;
+                pend_global_init(v, g, p);
+            }
             return;
         }
         if (v->source_corresp.is_class_member)
@@ -19777,7 +19891,90 @@ private:
         }
         named_[v] = NamedInfo {vt.t, value};
         // No initializer: nothing is checked, so perturb_folded leaves the value 0 (check_program rejects a perturbed one).
-        prog_.add_named_const(name, vt.t, loc_of(p), init, init != nullptr ? maybe_perturb(vt.t, value) : value);
+        const std::string shown {init != nullptr ? maybe_perturb(vt.t, value) : value};
+        prog_.add_named_const(name, vt.t, loc_of(p), init, shown);
+        // record 0078 item 4: a constant whose address the unit takes may be a block of one cell too (its folded uses are unchanged)
+        if (v->address_taken && (vt.t.is_int() || vt.t.is_bool()))
+        {
+            const_cells_[v] = ConstCellSpec {vt, shown, init, nullptr};
+        }
+    }
+
+    // Record 0078 item 4: the read-only block of the named constant `v`, made at the first use of its address by `make_global` (its refusals of a weak, a
+    // `thread_local` and a system-declared object are part of the soundness).  `read_only` is set once, here; the value and the initializer are the constant's.
+    // The block of a `const` function pointer is the one its declaration made.  Null after a refusal.
+    vir::Global* const_cell(a_variable_ptr v)
+    {
+        if (vir::Global* g {const_block_of(v)}; g != nullptr)
+        {
+            return g;
+        }
+        auto it {const_cells_.find(v)};
+        if (it == const_cells_.end())
+        {
+            return nullptr;
+        }
+        const ConstCellSpec& spec {it->second};
+        vir::Global* g {make_global(v, spec.type, spec.owner)};
+        if (g == nullptr)
+        {
+            return nullptr;
+        }
+        g->read_only = true;
+        g->init_kind = vir::Global::Init::Value;
+        g->value = spec.value;
+        g->init = spec.init;
+        gmap_.erase(v);
+        const_blocks_[v] = g;
+        return g;
+    }
+
+    // The initializer of a `const` object of static storage that this version reads as a constant (record 0078 item 4): a constant (a `static` local's through its
+    // `local_static_variable_inits` entry), or none in C (zero: at internal linkage at file scope).  `*c` is null for zero.
+    bool const_static_initializer(a_variable_ptr v, bool c_mode, bool local, a_constant_ptr* c) const
+    {
+        *c = nullptr;
+        switch (v->init_kind)
+        {
+            case initk_static:
+                *c = v->initializer.constant;
+                return *c != nullptr;
+            case initk_none:
+            case initk_zero:
+                return c_mode && (local || v->storage_class == sc_static);
+            case initk_function_local:
+            {
+                if (!local || ents_ == nullptr)
+                {
+                    return false;
+                }
+                auto it {ents_->static_local_inits.find(v)};
+                if (it == ents_->static_local_inits.end() || it->second == nullptr ||
+                    it->second->init_kind != initk_static)
+                {
+                    return false;
+                }
+                *c = it->second->initializer.constant;
+                return *c != nullptr;
+            }
+            default:
+                return false;
+        }
+    }
+    // A `const` object of static storage that no rule of another unit or of the runtime can change: const-qualified or `constexpr`, not weak, not
+    // `thread_local`, no member of a class and no template.
+    static bool plain_const_object(a_variable_ptr v)
+    {
+        return is_const_object(v) && !v->is_thread_local && !v->is_weak && !v->is_weakref &&
+               !v->source_corresp.is_class_member && !v->is_template_variable && v->template_info == nullptr &&
+               !v->is_prototype_instantiation;
+    }
+    // Record 0078 item 4: the `const` function pointer of static storage that is built, by positive identification: a function pointer itself (not a pointer to
+    // one), a plain `const` object with a constant initializer.  Any other keeps the refusal of record 0076 item 9.
+    bool const_fn_object_listed(a_variable_ptr v, bool c_mode, bool local) const
+    {
+        a_constant_ptr c {nullptr};
+        return il_fn_depth(v->type) == 0 && plain_const_object(v) && const_static_initializer(v, c_mode, local, &c);
     }
 
     // ---- mutable globals and `static` locals (decision 0041) --------------------------------------------------------------------
@@ -20018,6 +20215,12 @@ private:
                     Diag::unsupported_expression, pos,
                     "the address of a variable that is not a global or a `static` local of this unit (decision 0041 item 5)");
             }
+            return nullptr;
+        }
+        if (g->read_only && !g->type.is_array())
+        {
+            // record 0078 item 4: a static pointer's initial value is Part P's
+            reject(Diag::unsupported_expression, pos, kConstAddressText);
             return nullptr;
         }
         if (g->read_only)
@@ -20297,8 +20500,13 @@ private:
                 g->value = maybe_perturb(t, constant_text(c, t));
             }
         }
-        // The value is known where the unit can know it (item 3): internal linkage and a `static` local, and C's external linkage with an initializer.
-        if (!local && v->source_corresp.name_linkage != nlk_internal && (!c_mode || c == nullptr))
+        if (g->read_only && is_fn_type(g->type))
+        {
+            read_only_ready_.insert(g); // its initial value is read: a use the front end folded takes it (global_read)
+        }
+        // The value is known where the unit can know it (item 3): internal linkage and a `static` local, and C's external linkage with an initializer.  A
+        // read-only block's is always known (record 0078 item 4): no unit may write a `const` object.
+        if (!g->read_only && !local && v->source_corresp.name_linkage != nlk_internal && (!c_mode || c == nullptr))
         {
             make_unknown(g);
         }
@@ -21901,7 +22109,18 @@ private:
     {
         const bool const_obj {is_const_object(v) || is_const_array_object(v)};
         const bool array_obj {skip_typerefs(v->type)->kind == tk_array};
-        if (const_obj && !array_obj)
+        // record 0078 item 4: a `static const` scalar local and a `static const` function pointer, of an ordinary function only (a specification function keeps the
+        // refusal)
+        const bool c_mode {il_header.source_language == sl_C};
+        const bool ordinary {cx_.fn != nullptr && !cx_.pure_body && cx_.pure_fn == nullptr && !cx_.fn->pure &&
+                             !cx_.fn->lemma && !cx_.fn->predicate &&
+                             (cx_.routine == nullptr || !routine_is_spec_only(cx_.routine))};
+        if (const_obj && !array_obj && ordinary && static_const_scalar_local(v, c_mode, at))
+        {
+            return;
+        }
+        const bool const_fn {const_obj && !array_obj && ordinary && const_fn_object_listed(v, c_mode, true)};
+        if (const_obj && !array_obj && !const_fn)
         {
             reject(
                 Diag::unsupported_declaration, at,
@@ -21910,7 +22129,7 @@ private:
             return;
         }
         // record 0075 item 11 (Part C2): a `static` local `const` array of integers or characters is a read-only block (const_array_gate, in global_array_vtype); every other `const` array is S15
-        VType vt {global_vtype(v, !const_obj)};
+        VType vt {global_vtype(v, !const_obj, const_fn)};
         if (!vt.ok || vt.t.is_void())
         {
             if (vt.ok)
@@ -22001,12 +22220,80 @@ private:
         cx_.fn = saved.fn;
         cx_.routine = saved.routine;
         cx_.stmt_pos = at;
-        const bool ok {read_global_init(v, g, c, dynamic, il_header.source_language == sl_C)};
+        const bool ok {read_global_init(v, g, c, dynamic, c_mode)};
         cx_ = std::move(saved);
         if (!ok)
         {
             cx_.rejected_vars.insert(v);
         }
+    }
+
+    // A `static const` or `static constexpr` scalar local (record 0078 item 4): a named constant of its function, checked in the prologue as 0017 item 4 checks a
+    // local constant, and, when its address is taken, a read-only block of the function's.  False: not the form read here (the caller refuses it).
+    bool static_const_scalar_local(a_variable_ptr v, bool c_mode, const a_source_position& at)
+    {
+        a_type_ptr t {skip_typerefs(v->type)};
+        a_constant_ptr c {nullptr};
+        if (t == nullptr || t->kind != tk_integer || !plain_const_object(v) ||
+            (f_get_type_qualifiers(v->type, TRUE) & (TQ_VOLATILE | TQ_C11_ATOMIC)) != 0U ||
+            !const_static_initializer(v, c_mode, true, &c))
+        {
+            return false;
+        }
+        if (c != nullptr)
+        {
+            if (c->kind != ck_integer || is_pointer_type(c->type))
+            {
+                return false;
+            }
+            an_expr_node probe {};
+            probe.kind = enk_constant;
+            probe.variant.constant.ptr = c;
+            // a C++ initializer that names a local stays refused; C's is no constant expression with a name of an object in it
+            if (names_local(&probe) || (c_mode && names_object(&probe)))
+            {
+                return false;
+            }
+        }
+        const VType vt {global_vtype(v, false)};
+        if (!vt.ok || !(vt.t.is_int() || vt.t.is_bool()))
+        {
+            return false;
+        }
+        std::string value {"0"};
+        const Expr* init {nullptr};
+        if (c != nullptr)
+        {
+            Ctx saved {std::move(cx_)};
+            cx_ = Ctx();
+            cx_.fn = saved.fn;
+            cx_.routine = saved.routine;
+            cx_.stmt_pos = at;
+            ++cx_.const_depth; // the initializer is a constant expression: no calls (`call` rejects them)
+            init = constant_initializer(c, at);
+            cx_ = std::move(saved);
+            if (init == nullptr)
+            {
+                cx_.rejected_vars.insert(v);
+                return true;
+            }
+            if (init->type != vt.t)
+            {
+                reject(Diag::unsupported_declaration, at, "an initializer whose type is not the constant's type");
+                cx_.rejected_vars.insert(v);
+                return true;
+            }
+            value = constant_text(c, vt.t);
+        }
+        named_[v] = NamedInfo {vt.t, value};
+        const std::string shown {init != nullptr ? maybe_perturb(vt.t, value) : value};
+        const char* nm {v->source_corresp.name};
+        cx_.fn->add_local_const(nm ? nm : "", vt.t, loc_of(at), init, shown);
+        if (v->address_taken)
+        {
+            const_cells_[v] = ConstCellSpec {vt, shown, init, cx_.fn};
+        }
+        return true;
     }
 
     // The implicit `owns(s)` of every `static` local (decision 0041 item 12, question 80): in the contract of its function and of every function that
@@ -22267,11 +22554,14 @@ private:
                 continue;
             }
             a_variable_ptr v {nullptr};
-            for (const auto& [var, gv] : gmap_)
+            for (const std::map<a_variable_ptr, vir::Global*>* blocks : {&gmap_, &const_blocks_})
             {
-                if (gv == g)
+                for (const auto& [var, gv] : *blocks)
                 {
-                    v = var;
+                    if (gv == g)
+                    {
+                        v = var;
+                    }
                 }
             }
             a_routine_ptr owner {nullptr};
@@ -22444,6 +22734,17 @@ private:
             }
         }
     }
+    // The refusal of a specification function that names the block `g`.
+    static const char* spec_global_text(const vir::Global& g)
+    {
+        if (!g.read_only)
+        {
+            return "a pure or predicate function that reads or writes a global variable (decision 0041 item 12)";
+        }
+        return g.type.is_array()
+                   ? "a pure, predicate or lemma function that names a read-only block (a `const` array: M8, record 0075 item 9)"
+                   : "a pure, predicate or lemma function that names a read-only block (a `const` object: M8, record 0078 item 4)";
+    }
     static void spec_scan_expr(an_expr_node_ptr e, an_expr_or_stmt_traversal_block_ptr)
     {
         if (e->kind != enk_variable || e->variant.variable.ptr == nullptr)
@@ -22452,11 +22753,7 @@ private:
         }
         if (const vir::Global* g {spec_scan_self()->global_of(e->variant.variable.ptr)}; g != nullptr)
         {
-            spec_scan_self()->reject(
-                Diag::unsupported_expression, e->position,
-                g->read_only
-                    ? "a pure, predicate or lemma function that names a read-only block (a `const` array: M8, record 0075 item 9)"
-                    : "a pure or predicate function that reads or writes a global variable (decision 0041 item 12)");
+            spec_scan_self()->reject(Diag::unsupported_expression, e->position, spec_global_text(*g));
         }
     }
     // ---- what a specification function's body mentions (record 0076 item 8, question 834; decision 0041 item 12) ---------------------------------------------
@@ -22534,11 +22831,7 @@ private:
         }
         if (const vir::Global* g {global_of(v)}; g != nullptr)
         {
-            reject(
-                Diag::unsupported_expression, at,
-                g->read_only
-                    ? "a pure, predicate or lemma function that names a read-only block (a `const` array: M8, record 0075 item 9)"
-                    : "a pure or predicate function that reads or writes a global variable (decision 0041 item 12)");
+            reject(Diag::unsupported_expression, at, spec_global_text(*g));
             return;
         }
         // Everything else, in the reader's words (`variable` above): another file may call this function, and what it hands out of such a variable is not seen.
@@ -22650,6 +22943,11 @@ private:
                         mention_function(c->variant.address.variant.routine, at);
                         break;
                     case abk_variable:
+                        if (auto k {const_blocks_.find(c->variant.address.variant.variable)}; k != const_blocks_.end())
+                        {
+                            reject(Diag::unsupported_expression, at, spec_global_text(*k->second));
+                            break;
+                        }
                         mention_use(c->variant.address.variant.variable, at);
                         break;
                     case abk_constant:
@@ -22811,6 +23109,16 @@ private:
                 break;
             case enk_lambda:
                 me.mention_lambda(at);
+                break;
+            case enk_operation:
+                // record 0078 item 4: a specification function names no `&K` (a use of a named constant's value stays a mention of the constant)
+                if (const a_variable_ptr v {me.address_of_variable(e)}; v != nullptr)
+                {
+                    if (vir::Global* k {me.const_block_of(v)}; k != nullptr)
+                    {
+                        me.reject(Diag::unsupported_expression, at, spec_global_text(*k));
+                    }
+                }
                 break;
             default:
                 break;
@@ -23583,6 +23891,17 @@ private:
         {
             detect_array_address_test(decays(ops[0U]) ? ops[0U] : ops[1U], "this comparison");
             return nullptr;
+        }
+        if (op == vir::BinaryOp::Eq || op == vir::BinaryOp::Ne)
+        {
+            // record 0078 item 4: `&K == NULL` is a place of the address
+            for (size_t i {0U}; i < 2U; ++i)
+            {
+                if (is_zero_constant(peel_generated_conversions(ops[1U - i])) || is_null_pointer_node(ops[1U - i]))
+                {
+                    register_const_cell_address(ops[i]);
+                }
+            }
         }
         if (op == vir::BinaryOp::Eq || op == vir::BinaryOp::Ne)
         { // decision 0018 item 6 (i)
@@ -24956,7 +25275,8 @@ private:
                 {
                     reject(
                         Diag::unsupported_annotation, e->position,
-                        "\"" + name + "\" of the `const` array `" + g->c_name +
+                        "\"" + name + "\" of the `const` " + (g->type.is_array() ? "array" : "object") + " `" +
+                            g->c_name +
                             "` (a read-only block is held through its implicit read group wherever it is named, record 0075 item 9; an explicit atom on a read-only block: M8, record 0075 item 11)");
                     return nullptr;
                 }
@@ -34190,10 +34510,21 @@ private:
             {
                 return nullptr; // diagnosed at its declaration
             }
+            if (has_const_cell(gv))
+            {
+                // record 0078 item 4: `&K` of a block of one cell stands only where a site registered it (a call argument, a pointer local's value, a read
+                // through it, a null test); any other place keeps the words it had
+                if (ro_sites_.count(e) == 0U)
+                {
+                    reject(Diag::unsupported_expression, e->position, kConstAddressText);
+                    return nullptr;
+                }
+                vir::Global* k {const_cell(gv)};
+                return k == nullptr ? nullptr : finish(e, b_.global_addr(k, loc_of(e->position)));
+            }
             if (named_.count(gv) != 0U)
             {
-                reject(Diag::unsupported_expression, e->position,
-                       "the address of a `const` object (const objects as cells: S15, decision 0041 item 2)");
+                reject(Diag::unsupported_expression, e->position, kConstAddressText);
                 return nullptr;
             }
             if (vir::Global* g = global_of(gv))
@@ -34376,6 +34707,7 @@ private:
                 return nullptr;
             }
         }
+        register_const_cell_address(ops[0U]); // record 0078 item 4: `*&K`, a read through the address
         // `*"abc"` and `*("abc" + n)` (record 0075 item 10): the operand is a string literal site; the front end may have folded the whole dereference to an integer, whose written tree is read here
         const bool literal_deref {literal_context_ok() && literal_address_value(ops[0U]) != nullptr};
         if (literal_deref && !register_literal(ops[0U]))

@@ -1242,7 +1242,7 @@ Here the `requires` keeps `sum` small, the `assert` states a bound that the `req
 A `const` variable at file scope (in pass:[C++] also `constexpr`, and at
 namespace scope) whose initializer is a constant can be used anywhere: in code,
 in `CERASTES_REQUIRES`, `CERASTES_ENSURES`, `CERASTES_CHECK`, invariants and
-measures. In pass:[C++] it can also be named in the initializer of another
+measures. So can a `static const` variable of a function, in its body. In pass:[C++] it can also be named in the initializer of another
 constant and be a `case` value, and so can a local `const` or `constexpr`
 variable initialized with a constant (`case LIMIT:`, `case LIMIT + 1:`,
 `case k:`).
@@ -1272,7 +1272,9 @@ are checked the same way, at its start, so a bad `case` value is reported even
 where the `switch` is never reached.
 
 A global variable that is not `const` is an object in memory, read and written
-through contracts (xref:memory.adoc#globals[Memory and ownership]).
+through contracts (xref:memory.adoc#globals[Memory and ownership]). A constant whose address the program takes (`&LIMIT`)
+is an object too, one that nothing may write (xref:memory.adoc#const-objects[`const` objects]); its name still
+stands for its value.
 
 Rejected: a `const` declared `extern`
 and not defined in the file; in C, `const int z;` without an initializer (another
@@ -1890,7 +1892,7 @@ The constructs that are rejected in this version are:
   `switch` with an init-statement or with a declaration in its condition, and the
   forms of `switch` listed in <<control-flow>>.
 * *Declarations:* a `const` local with no initializer, a local initialized
-  from itself (`int x = x;`), `static const` and `static constexpr` scalar locals,
+  from itself (`int x = x;`),
   `thread_local` and `extern` locals and globals, `volatile` globals, globals
   defined in another file (`extern` with no definition here), arrays other than
   those xref:memory.adoc#arrays[Arrays] describes (arrays of scalars as locals,
@@ -1914,8 +1916,8 @@ The constructs that are rejected in this version are:
   `main` declared not to return, `CERASTES_ENSURES` on a function declared
   not to return, and some `static` locals whose address the file hands out
   (xref:memory.adoc#static-locals-callbacks[Calls that may come back]).
-* *Function pointers* in some places (xref:memory.adoc#function-pointers[Function pointers]): a `const` object other than a table, a
-  parameter or a local; an
+* *Function pointers* in some places (xref:memory.adoc#function-pointers[Function pointers]): a member of a
+  `const` structure that is a global or a `static` local; a pointer to a `const` one (`+step_fn *const *+`) anywhere but as a parameter or a local; an
   allocated block of several; a conversion of a pointer to one (`+step_fn **+`) to another type, and a copy of its bytes;
   a function type with a function pointer
   among its parameters or as its result, with a parameter written as an array (`int a[]`: write `int *a`) or with `owning` on a parameter, or a variadic one; a function declared through a typedef that has a

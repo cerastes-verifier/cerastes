@@ -3157,3 +3157,31 @@ statement; the permission rows are the lowering's (record 0078 item 2: an `exhal
   passes.
 - **Not built** (M8 or a later part of S15): a `const` structure result, `const` compound literals, `const` rows and matrices, every `const` object of
   static storage that would need a cell (the gates of record 0075 item 11 and 0041 item 2 stand).
+
+### `const` scalars and function pointers of static storage (record 0078 item 4, S15 session 2 Part G1: the encoder's side, as built; `encode.cpp`)
+
+- **A named constant keeps its folded uses.** Only where EDG sets `address_taken` (table T-A: an address in code or in a static initializer; not in
+  `requires`, `ensures`, `check`, a loop invariant, `sizeof`, `_Generic`, `decltype`; an unapplied `pure` body's `&K` does set it) may the constant also be a
+  read-only block of one cell.  The block is made **at the first `&K` a registered site reads** (`const_cell`, through `make_global`: its refusals of a
+  weak, a `thread_local`, a member and a system-declared object stand), not from the flag: a unit that names `&K` only where no block is read (an unapplied
+  specification function, `tests/memory/static_local_ext_pure_constant_local.cpp`) keeps its program.  `const_cells_` holds what a block would get (the
+  named constant's value and initializer, the owning function), `Global::init_kind` is `Value`; the block is in `const_blocks_`, never in `gmap_`, so
+  every reader that folds the constant is unchanged.  It is never made unknown.
+- **A `static const` scalar local** (`static_const_scalar_local`) is a named constant of its function (`add_local_const`: the initializer is checked as 0017
+  item 4 checks a local constant) and, with `address_taken`, a block owned by the function.  Read only for `tk_integer` (with `bool`, enumerations,
+  characters), a constant initializer (C: none is zero), no `volatile`/`_Atomic`, no name of a local, in an ordinary function; every other form keeps the
+  refusal of record 0041 item 2.
+- **A `const` function pointer of static storage** (`const_fn_object_listed`: a function pointer itself, const-qualified or `constexpr`, constant
+  initializer, not weak, `thread_local`, member or template) is a read-only block in `gmap_`, read with the other function-pointer globals.  The front end
+  folds some of its uses in C (`none == NULL`): a folded read yields the block's initial value (`global_read` under `const_depth`), no holder.
+- **The places of `&K`** (`register_ro_address` / `register_const_cell_address`, keyed as record 0075 item 11 (c)'s): a call argument of pointer type, the
+  initial or assigned value of a pointer local (not of a parameter's copy, an `owning` one, or one whose address is taken), a read through it (`*&K`) and a
+  null test (`&K == NULL`).  Every other place (`address_of`, `address_target`, a specification function's mention) refuses with the old words; `owns` of
+  the address in a callee's contract is `check_program`'s refusal of a lend to an owner.
+- **A specification function** that names `&K` of a constant that is a block is refused (`reject_mentions_in_spec_bodies`, after every body); where no
+  code reads the address there is no block, and it is accepted as before.
+- **Question 841** is unchanged for a named constant, address taken or not: a use by value is a literal of the header's own text and names no object,
+  so the exemption stands.  A use of the object in a contract (`&K`, `*&K`) never reaches that test: `address_of` registers no contract site and refuses
+  it first.
+- **Not built:** `K *const *` of static storage and a pointer to a `const` function pointer whose address is taken (`fn_type_of`, as before), `const` pointers
+  to objects (Part P), atoms on a block of one cell (M8).

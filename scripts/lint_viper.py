@@ -3028,7 +3028,9 @@ def _lint_globals_rows(src: Source, decls: list[Decl], add: Callable[[int, str],
         addrs += [(g, eln, v[1], target) for g, arrs in sarrs.items() for v in arrs.values() for eln, target in v[3] if target is not None]
         for g, ln, suffix, target in addrs:
             pointee = suffix[len("ptr_"):]
-            if target in rows:
+            if read_only is not None and target in read_only and read_only[target].cell:
+                add(ln, f"the row of `{g}` holds the address of the `const` object `{target}`: a global whose value is the address of a read-only scalar is not built (record 0078 items 9 and 11)")
+            elif target in rows:
                 if rows[target][1] != pointee:
                     add(ln, f"the row of `{g}` points at `{target}`, which is not a declared global of the pointee's field "
                             f"`v_{pointee}` (decision 0041 item 4)")
@@ -23880,6 +23882,7 @@ def lint_literals(src: Source, decls: list[Decl], add: Callable[[int, str], None
 #   RO3 a holder (a method with a body that is not `program_start`, a `__wf` method or the entry): the group of exactly the tagged blocks its text names or its callees hold (the least fixed point over the file's call
 #       statements), byte for byte `program_start`'s rows, once, together, in tag order, in its `requires` and in its `ensures`; a loop's invariants hold the whole groups of the blocks the method holds (the entry's: of all),
 #       or none; a bodyless method, a `__wf` method and the entry's contract hold none;
+#   (an expression with two calls of holders writes the rows of both before the first call: each call takes its own from the front, in order)
 #   RO3a every `return` of a holder asserts its groups' permission rows first (`assert` of the value-permission row, the flag-permission row, `assert perm(lvloc(GB_K()).lv) >= (write / 2)` per block, in tag order), and so does
 #       every call of a function that holds a block, in the caller (the callee's blocks, in tag order); a run of such rows stands only at one of the two, the entry has none at a return;
 #   RO4 no other assumption: no `acc` or `perm` row that names a tagged block outside RO2 and RO3's rows, no `exhale`, `inhale` or `assume` of one; no `inhale` or `assume` anywhere on a line that names a local
@@ -23889,13 +23892,26 @@ def lint_literals(src: Source, decls: list[Decl], add: Callable[[int, str], None
 #       `L.v_T := <one expression>` / `L.d_T := true`, each line read whole, directly behind that store's own row `assert !((perm(L.v_T) != write) || (perm(L.d_T) != write))` in the file as written (no line of any
 #       other rule between), the row's one map entry `assert.failed` of the category `permission` (`ro_store_behind_its_row`): the row cannot hold while the block is held at `write / 2` (which RO4 keeps, and outside
 #       the dead branches of record 0075 item 11 (e));
-#   RO6 the lend/hold row (`assert false` of a call that lends a block its callee holds): one `assert.failed` entry, the category `permission`, and its text (`cannot lend and hold one read-only array`) on no other line.
+#   RO6 the lend/hold row (`assert false` of a call that lends a block its callee holds): one `assert.failed` entry, the category `permission`, and its text (`cannot lend and hold one read-only array`, or
+#       `.. one `const` object`) on no other line;
+#   RO7 (record 0078 item 6) in each clause list each block's liveness cell stands exactly once where the list holds its group, else never, and no permission row of a block stands twice (`ro_once_problems`): a rule
+#       apart from the groups' texts, so that it holds for any block shape.
+# A SCALAR block (record 0078 items 4 and 6: a `const` scalar or function pointer of static storage whose address is taken, a `static const` scalar local's) is one cell at the block's own address, `L = loc(GB_K(), 0)`.
+# Its group is the five rows `acc(L.v_T, write / 2)`, `acc(L.d_T, write / 2)`, `L.d_T`, `L.v_T == <literal>`, `acc(lvloc(GB_K()).lv, write / 2)`, each its own clause, T the cell field of a `bool`, an integer, an
+# enumeration or a pointer to a function (RO2 and RO3, byte for byte as for an array's).  Other than in the group and its return and call rows a line may name it only as follows, and only in a holder or the entry (a
+# bodyless method and a `__wf` method name none):
+#   RO4s a clause: the reads `L.v_T` and `L.d_T`; a loop's invariant also the null test `L != null` / `L == null`; no `acc`, `perm`, `old` or `forperm` whose argument names it;
+#   RO5s a statement: those reads, `perm(L.v_T)`, `perm(L.d_T)`, `perm(lvloc(block_of(L)).lv)`, the bounds terms `block_of(L)`, `offset_of(L)`, `len(block_of(L))` of the pointer-range row, the null test, and the address
+#       `L` itself as a whole argument of a call of a method of the file or as the whole right side of an assignment to a local that is not `res` (a pointer local's value); never an `acc` or `forperm` over it, never
+#       stored into a field, never returned, never in arithmetic; in an `assert` or a call also the alias tests of a call that lends two pointers (`ro_cell_alias_tests`).  A case split with an empty body, `if (C) { }`, may name it whatever `C` is (it assumes and runs nothing).  The one store RO5 lets pass is the same as an array's (through a local tied to the address, behind its own failing row).
 RO_TAG_WORD = "cerastes:read-only-global"
 RO_TAG_RE = re.compile(r"^//[ \t]*cerastes:read-only-global[ \t]+(?P<name>GB_[A-Za-z0-9_$']+)[ \t]*$")
 RO_GROUP_HEAD_RE = re.compile(r"^forallk:Int::\{loc\((GB_[\w$']+)\(\),k\)\}\(\(0<=k\)&&\(k<([0-9]+)\)\)==>acc\(loc\(\1\(\),k\)\.v_([\w$']+),write/2\)$")
+RO_CELL_HEAD_RE = re.compile(r"^acc\(loc\((GB_[\w$']+)\(\),0\)\.v_([\w$']+),write/2\)$")
 RO_GB_WORD_RE = re.compile(r"(?<![\w$'])GB_[\w$']*")
 RO_DIVISION_RE = re.compile(r"write\s*/")
 RO_LEND_TEXT = "cerastes cannot lend and hold one read-only array"
+RO_CELL_LEND_TEXT = "cerastes cannot lend and hold one `const` object"
 RO_GOTO_TARGET_RE = re.compile(r"l_end|l_ret__[1-9][0-9]*|l_brk__[0-9]+|l_cont__[0-9]+|l_case__[0-9]+_[0-9]+|l_default__[0-9]+|l_user_[\w$']+__[0-9]+")
 RO_LVLOC_DISJUNCT_RE = re.compile(r"\(lvloc\(block_of\([A-Za-z_$][\w$']*\)\) == lvloc\(GB_[\w$']+\(\)\)\)")
 # Audit S1, F2: the same disjunct in the use row of a COMPUTED pointer value (`s + i`, `&s[i]`, `&"lit"[1]`, a stepped local's sum), which the lowering writes as the cell term itself (`elem_addr` in lower.cpp):
@@ -23967,11 +23983,13 @@ def ro_mask_disjuncts(code: str, repl: str) -> str:
 
 @dataclasses.dataclass
 class ROBlock:
-    """One tagged block as `program_start` states it: `n` cells, the field suffix, the listed values (the rest of the `n` are zero)."""
+    """One tagged block as `program_start` states it: `n` cells, the field suffix, the listed values (the rest of the `n` are zero).  `cell`: a scalar block (record 0078 item 4), one cell at `loc(name(), 0)` whose
+    group has no quantifier; its one value (a `bool`'s as 1 or 0) is the only one of `values`."""
     name: str
     n: int
     suffix: str
     values: tuple[int, ...]
+    cell: bool = False
 
 
 @dataclasses.dataclass
@@ -23991,6 +24009,10 @@ def ro_group_texts(b: ROBlock) -> list[str]:
     """The rows of one tagged block's group, whitespace out, every parenthesis kept (part-c2-vir.md 2.2): the value and flag permission rows at `write / 2`, the flag row, one value row per listed cell, the zero rest
     (only when a cell is not listed), the liveness row at `write / 2`."""
     nm, f = b.name, b.suffix
+    if b.cell:
+        at, v = f"loc({nm}(),0)", b.values[0]
+        literal = ("true" if v else "false") if f == "bool" else f"({v})" if v < 0 else str(v)
+        return [f"acc({at}.v_{f},write/2)", f"acc({at}.d_{f},write/2)", f"{at}.d_{f}", f"{at}.v_{f}=={literal}", f"acc(lvloc({nm}()).lv,write/2)"]
     head = f"forallk:Int::{{loc({nm}(),k)}}((0<=k)&&(k<{b.n}))==>"
     rows = [head + f"acc(loc({nm}(),k).v_{f},write/2)", head + f"acc(loc({nm}(),k).d_{f},write/2)", head + f"loc({nm}(),k).d_{f}"]
     rows += [f"loc({nm}(),{j}).v_{f}==" + (f"({c})" if c < 0 else str(c)) for j, c in enumerate(b.values)]
@@ -24005,10 +24027,169 @@ def ro_name_re(name: str) -> "re.Pattern[str]":
     return re.compile(r"(?<![\w$'])(?:GB|ga)_" + re.escape(name[len("GB_"):]) + r"(?![\w$'])")
 
 
-def ro_is_facts_row(text: str) -> bool:
-    """The global facts row (`len(GB_x()) == N && lvloc(GB_x()) == loc(GB_x(), -2)` for each global): no tagged block is used by it."""
-    t = re.sub(r"[()\s]", "", text)
-    return re.fullmatch(r"(?:lenGB_[\w$']+==[0-9]+&&lvlocGB_[\w$']+==locGB_[\w$']+,-2)(?:&&lenGB_[\w$']+==[0-9]+&&lvlocGB_[\w$']+==locGB_[\w$']+,-2)*", t) is not None
+def ro_head_name(t: str) -> str | None:
+    """The block whose group the whitespace-free row `t` starts (an array's quantified value permission or a scalar's value permission at `write / 2`), else None."""
+    m = RO_GROUP_HEAD_RE.match(t) or RO_CELL_HEAD_RE.match(t)
+    return m.group(1) if m is not None else None
+
+
+RO_CELL_ENUM_SUFFIX_RE = re.compile(r"enum_[1-9][0-9]*_[A-Za-z0-9_]+", re.A)
+RO_CELL_WIDE_SUFFIX_RE = re.compile(r"(?P<sign>[iu])(?P<bits>[1-9][0-9]{0,2})", re.A)
+
+
+def ro_cell_range(f: str) -> tuple[int, int | None] | None:
+    """The values a scalar block of the cell field `v_<f>` may hold (record 0078 item 4: a `bool`, an integer, a character, an enumeration, a pointer to a function), or None for a field that no scalar block has
+    (a data pointer, a structure, a sequence).  A function pointer's value is null or a function's number (record 0076 item 2); an enumeration's range is not stated by the Viper."""
+    if f in VIEW_INT_RANGES:
+        return VIEW_INT_RANGES[f]
+    if f == "bool":
+        return (0, 1)
+    if is_fn_suffix(f):
+        return (0, None)
+    if RO_CELL_ENUM_SUFFIX_RE.fullmatch(f) is not None:
+        return (-(2**127), 2**128 - 1)
+    if (m := RO_CELL_WIDE_SUFFIX_RE.fullmatch(f)) is not None:
+        n = int(m.group("bits"))
+        return (-(2**(n - 1)), 2**(n - 1) - 1) if m.group("sign") == "i" else (0, 2**n - 1)
+    return None
+
+
+RO_FACT_SLOT_RE = re.compile(r"loc\((?P<opens>(?:member\(loc\()*)(?P<g>GB_[\w$']+)\(\),0\)(?P<closes>(?:,[0-9]+\),0\))*)")
+
+
+def ro_fact_slot(text: str) -> str | None:
+    """The global whose slot `text` is (`loc(GB_g(),0)` or `loc(member(<slot>,k),0)` over one, without grouping parentheses), else None."""
+    m = RO_FACT_SLOT_RE.fullmatch(text)
+    if m is None or m.group("opens").count("member(") != len(re.findall(r",[0-9]+\),0\)", m.group("closes"))):
+        return None
+    return m.group("g")
+
+
+def ro_fact_atom(atom: str) -> tuple[str, str] | None:
+    """(global, kind) of one atom of the global facts row (`norm_viper` text): `len` a global's length, `lv` its liveness term, `slot` a structure global's member length or the distinctness of two of its slots
+    (decision 0044 item 8); None for anything else."""
+    if (m := re.fullmatch(r"len\((?P<g>GB_[\w$']+)\(\)\)==[0-9]+", atom)) is not None:
+        return m.group("g"), "len"
+    if (m := re.fullmatch(r"lvloc\((?P<g>GB_[\w$']+)\(\)\)==loc\((?P=g)\(\),-2\)", atom)) is not None:
+        return m.group("g"), "lv"
+    if (m := re.fullmatch(r"len\(member\((?P<slot>.+),[0-9]+\)\)==[0-9]+", atom)) is not None:
+        g = ro_fact_slot(m.group("slot"))
+        return (g, "slot") if g is not None else None
+    if atom.count("!=") == 1:
+        a, b = atom.split("!=")
+        g = ro_fact_slot(a)
+        return (g, "slot") if g is not None and g == ro_fact_slot(b) else None
+    return None
+
+
+def ro_facts_atoms(text: str) -> frozenset[str] | None:
+    """The atoms of the row `text` when it is a conjunction of global facts and nothing else, else None: each global with its length and its liveness term both, a structure's slot facts only beside them."""
+    atoms = norm_viper(text).split("&&")
+    read = [ro_fact_atom(a) for a in atoms]
+    if any(r is None for r in read):
+        return None
+    lens, lvs, slots = ({g for g, k in read if k == kind} for kind in ("len", "lv", "slot"))
+    return frozenset(atoms) if lens and lens == lvs and slots <= lens else None
+
+
+def ro_is_facts_row(text: str, known: frozenset[str] | None = None) -> bool:
+    """The global facts row (`len(GB_x()) == N && lvloc(GB_x()) == loc(GB_x(), -2)` for each global; for a structure global also its member lengths and slot facts): no tagged block is used by it.  With `known` (the
+    atoms of `program_start`'s own facts row) the atoms are exactly those: a row that states less, more or another length is a row about a block, not the facts row."""
+    atoms = ro_facts_atoms(text)
+    return atoms is not None and (known is None or atoms == known)
+
+
+def ro_at(name: str) -> str:
+    """The address of a scalar block as the lowering writes it in a statement or a clause."""
+    return f"loc({name}(), 0)"
+
+
+def ro_word_sub(rest: str, form: str, repl: str) -> str:
+    """`rest` with every occurrence of the text `form` that is not the tail of a longer name replaced by `repl`."""
+    return re.sub(r"(?<![\w$'.])" + re.escape(form), repl, rest)
+
+
+def ro_heap_subject_names(text: str, words: str, rx: "re.Pattern[str]") -> bool:
+    """Whether `text` holds a `forperm`, or one of `words` (`acc`, `perm`, `old`; an `old[label]` too) applied to an argument that names the block (`rx`), or one whose parentheses do not close."""
+    if re.search(r"(?<![\w$'.])forperm(?![\w$'])", text):
+        return True
+    for m in re.finditer(rf"(?<![\w$'.])(?:{words})\s*(?:\[[^\]]*\])?\s*\(", text):
+        end = _group_end(text, m.end() - 1)
+        if end < 0 or rx.search(text[m.end():end]):
+            return True
+    return False
+
+
+def ro_cell_value_strip(text: str, b: "ROBlock") -> str:
+    """`text` with every form of the scalar block `b` that yields a value or an amount, never its address, replaced by `@r`: the cell's reads and permissions, its liveness cell's permission and the bounds terms."""
+    at = ro_at(b.name)
+    for form in (f"perm(lvloc(block_of({at})).lv)", f"perm({at}.v_{b.suffix})", f"perm({at}.d_{b.suffix})", f"len(block_of({at}))", f"offset_of({at})"):
+        text = ro_word_sub(text, form, "@r")
+    return re.sub(r"(?<![\w$'.])" + re.escape(at) + rf"\.[vd]_{re.escape(b.suffix)}(?![\w$'])", "@r", text)
+
+
+def ro_cell_null_tests(text: str, b: "ROBlock") -> str:
+    """`text` with the null tests of the scalar block's address, either order, replaced by `@nt`."""
+    at = re.escape(ro_at(b.name))
+    text = re.sub(r"(?<![\w$'.])" + at + r" [!=]= null(?![\w$'])", "@nt", text)
+    return re.sub(r"(?<![\w$'.])null [!=]= " + at + r"(?![\w$'.(\[])", "@nt", text)
+
+
+def ro_cell_clause_strip(rest: str, b: "ROBlock", rx: "re.Pattern[str]", loop: bool) -> tuple[str, str | None]:
+    """RO4s: `rest` (a clause row) with the accepted forms of the scalar block `b` taken out, or why it holds one that no clause holds."""
+    if ro_heap_subject_names(rest, "acc|perm|old", rx):
+        return rest, f"states a permission or an `old` value of the `const` object `{b.name}` outside its group"
+    at = ro_at(b.name)
+    rest = re.sub(r"(?<![\w$'.])" + re.escape(at) + rf"\.[vd]_{re.escape(b.suffix)}(?![\w$'])", "@read", rest)
+    if loop:
+        rest = ro_cell_null_tests(rest, b)
+    return rest, None
+
+
+# what a lend of the address beside another lent pointer compares it with: a reference variable, or a global's own slot (the block's too: one block lent twice)
+RO_CELL_OTHER = r"(?:[A-Za-z_$][\w$']*|loc\(GB_[\w$']+\(\), 0\))"
+
+
+def ro_cell_alias_tests(text: str, b: "ROBlock") -> str:
+    """`text` (an `assert` or a call) with the alias tests of the scalar block's address replaced: the conditions of the amounts of a call that lends two pointers, `L == p` / `p == L` and
+    `lvloc(block_of(L)) == lvloc(block_of(p))` either order, `p` as `RO_CELL_OTHER`.  They test the address and give nothing."""
+    at = re.escape(ro_at(b.name))
+    for one, two in ((rf"lvloc\(block_of\({at}\)\)", rf"lvloc\(block_of\({RO_CELL_OTHER}\)\)"), (at, RO_CELL_OTHER)):
+        text = re.sub(rf"(?<![\w$'.]){one} [!=]= {two}(?![\w$'.(\[])", "@al", text)
+        text = re.sub(rf"(?<![\w$'.]){two} [!=]= {one}(?![\w$'.\[])", "@al", text)
+    return text
+
+
+def ro_call_args(s: str, method_names: set[str]) -> tuple[str, str] | None:
+    """(the text up to and including the `(`, the argument list) of the line `s` when it is one call of a method of the file, else None."""
+    m = CallStatement().match(s)
+    if m is None or m.group("name") not in method_names:
+        return None
+    body = s.rstrip().rstrip(";").rstrip()
+    if not body.endswith(")"):
+        return None
+    return body[:m.end()], body[m.end():-1]
+
+
+def ro_cell_body_strip(rest: str, b: "ROBlock", rx: "re.Pattern[str]", method_names: set[str]) -> tuple[str, str | None]:
+    """RO5s: `rest` (a statement) with the accepted forms of the scalar block `b` taken out, or why it holds one that no statement holds."""
+    if ro_heap_subject_names(rest, "acc", rx):
+        return rest, f"holds an `acc` or `forperm` over the `const` object `{b.name}` outside the rows of its group"
+    at = ro_at(b.name)
+    rest = ro_word_sub(rest, f"perm(lvloc(block_of({at})).lv)", "@lvperm")
+    rest = ro_word_sub(rest, f"loc(block_of({at}), offset_of({at}))", "@self")
+    rest = ro_word_sub(rest, f"len(block_of({at}))", "@len")
+    rest = ro_word_sub(rest, f"offset_of({at})", "@off")
+    rest = ro_cell_value_strip(rest, b)
+    rest = ro_cell_null_tests(rest, b)
+    rest = re.sub(r"(?<![\w$'.])" + re.escape(at) + r" [!=]= @self", "@same", rest)
+    if rest.startswith("assert ") or ro_call_args(rest, method_names) is not None:
+        rest = ro_cell_alias_tests(rest, b)
+    if (call := ro_call_args(rest, method_names)) is not None:
+        rest = call[0] + ", ".join("@addr" if a == at else a for a in _split_top(call[1], ", ")) + ")"
+    if (m := re.fullmatch(r"(?P<head>\s*(?P<l>[A-Za-z_$][\w$']*) := )(?P<r>.*?)\s*", rest)) is not None and m.group("r") == at and m.group("l") != "res":
+        rest = m.group("head") + "@addr"
+    return rest, None
 
 
 def ro_row_kind(code: str, table: dict[str, ROBlock]) -> tuple[str, str] | None:
@@ -24031,6 +24212,41 @@ def ro_row_kind(code: str, table: dict[str, ROBlock]) -> tuple[str, str] | None:
     return None
 
 
+def ro_parse_cell_group(rows: list[tuple[int, str]], i: int, name: str, f: str, add: Callable[[int, str], None], skip: Callable[[int], int]) -> tuple[ROBlock | None, int]:
+    """The group of a scalar block (record 0078 item 4) that starts at `rows[i]`: the value and flag permissions at `write / 2`, the flag, the value, the liveness cell at `write / 2`."""
+    ln = rows[i][0]
+    rng = ro_cell_range(f)
+    if rng is None:
+        add(ln, f"the read-only block `{name}` has the cell field `v_{f}`: a scalar read-only block is a `bool`, an integer, a character, an enumeration or a pointer to a function (record 0078 item 4)")
+        return None, skip(i + 1)
+    value_row = rows[i + 3] if i + 3 < len(rows) else None
+    literal = r"(?P<b>true|false)" if f == "bool" else r"(?:(?P<n>[0-9]+)|\((?P<neg>-[0-9]+)\))"
+    vm = re.fullmatch(rf"loc\({re.escape(name)}\(\),0\)\.v_{re.escape(f)}==" + literal, value_row[1]) if value_row is not None else None
+    if vm is None:
+        add(value_row[0] if value_row is not None else ln, f"the fourth row of the group of the scalar block `{name}` is its value, `loc({name}(), 0).v_{f} == <literal>` (record 0078 item 4)")
+        return None, skip(i + 1)
+    if f == "bool":
+        value = 1 if vm.group("b") == "true" else 0
+    else:
+        value = int(vm.group("neg")) if vm.group("neg") is not None else int(vm.group("n"))
+        if str(value if value >= 0 else -value) != (vm.group("n") or vm.group("neg")[1:]) or (vm.group("neg") is not None and value >= 0):
+            add(value_row[0], f"the value of `{name}` is a decimal literal as the lowering writes it (record 0078 item 4)")
+            return None, skip(i + 1)
+    lo, hi = rng
+    if value < lo or hi is not None and value > hi:
+        add(value_row[0], f"the scalar block `{name}` holds {value}, outside the range {lo} to {'the last function' if hi is None else hi} of `v_{f}` (record 0078 item 4)")
+        return None, skip(i + 1)
+    block = ROBlock(name, 1, f, (value,), cell=True)
+    want = ro_group_texts(block)
+    got = [t for _l, t in rows[i:i + len(want)]]
+    if got != want:
+        at = next((x for x in range(len(want)) if x >= len(got) or got[x] != want[x]), 0)
+        add(rows[i + at][0] if i + at < len(rows) else ln, f"the group of the scalar block `{name}` is not the text of a group at `write / 2` (row {at}: the value and flag permissions, the flag, the value, the liveness row; "
+                                                           "nothing else; record 0078 item 4)")
+        return None, skip(i + max(at, 1))
+    return block, i + len(want)
+
+
 def ro_parse_group(rows: list[tuple[int, str]], i: int, add: Callable[[int, str], None]) -> tuple[ROBlock | None, int]:
     """Read the group of `program_start` that starts at `rows[i]` (line and whitespace-free text): (the block, the index after its last row) or (None, the index after the rows that name the same block) with the problem added."""
     ln, t = rows[i]
@@ -24042,6 +24258,8 @@ def ro_parse_group(rows: list[tuple[int, str]], i: int, add: Callable[[int, str]
             j += 1
         return max(j, i + 1)
 
+    if (cm := RO_CELL_HEAD_RE.match(t)) is not None:
+        return ro_parse_cell_group(rows, i, cm.group(1), cm.group(2), add, skip)
     if m is None:
         add(ln, f"the first row of the group of the read-only block `{name}` is `forall k: Int :: {{ loc({name}(), k) }} ((0 <= k) && (k < N)) ==> acc(loc({name}(), k).v_F, write / 2)` (the share is the literal `write / 2`, "
                 "record 0075 item 11)")
@@ -24084,11 +24302,42 @@ def ro_parse_group(rows: list[tuple[int, str]], i: int, add: Callable[[int, str]
     return block, i + len(want)
 
 
+def ro_liveness_count(rows: list[str], name: str) -> int:
+    """How many `acc`s of the whitespace-free rows `rows` are over the liveness cell of the block `name` (`acc(lvloc(..name()..).lv ..`), whatever their share, guard or place in a conjunction."""
+    word = re.compile(rf"(?<![\w$']){re.escape(name)}\(\)")
+    count = 0
+    for t in rows:
+        for m in re.finditer(r"(?<![\w$'])acc\(lvloc\(", t):
+            end = _group_end(t, m.end() - 1)
+            if end < 0 or word.search(t[m.end():end]) is not None:
+                count += 1
+    return count
+
+
+def ro_once_problems(rows: list[tuple[int, str]], expect: dict[str, int], add: Callable[[int, str], None], where: str, line: int) -> None:
+    """Record 0078 item 6: in one clause list (`program_start`'s `ensures`, a method's `requires` or `ensures`, one loop's invariants) each read-only block has its liveness cell exactly `expect[block]` times (1 where
+    the list holds the block's group, else 0), and no permission row of a block stands twice.  It reads no group's shape, so it holds for a block of one cell, of an array and of several leaves alike.  A liveness
+    row per leaf, or a second group of a block, gives the cell more than once: two shares of `write / 2` make it whole, and from three the state is one no execution has, where every assertion holds."""
+    for name, want in expect.items():
+        have = ro_liveness_count([t for _l, t in rows], name)
+        if have != want:
+            at = next((ln for ln, t in rows if ro_liveness_count([t], name)), line)
+            add(at, f"{where}: the liveness cell of the read-only block `{name}` stands {have} times among these rows, not {want} (one liveness row per block and clause list, whatever the block's cells; record 0078 item 6)")
+    seen: set[str] = set()
+    for ln, t in rows:
+        if t in seen and any(ro_heap_subject_names(t, "acc", re.compile(rf"(?<![\w$']){re.escape(name)}\(\)")) for name in expect):
+            add(ln, f"{where}: a permission row of a read-only block stands twice among these rows (record 0078 item 6)")
+        seen.add(t)
+
+
 def ro_scan_rows(rows: list[tuple[int, str]], table: dict[str, ROBlock], add: Callable[[int, str], None], where: str, orig: dict[int, str] | None = None,
-                 names_in: dict[str, "re.Pattern[str]"] | None = None, guard_ok: bool = False) -> tuple[list[tuple[str, int, int]], set[int]]:
+                 names_in: dict[str, "re.Pattern[str]"] | None = None, guard_ok: bool = False, known: frozenset[str] | None = None, cells_ok: bool = True,
+                 loop: bool = False) -> tuple[list[tuple[str, int, int]], set[int]]:
     """The groups of a method's clause rows (a `requires`, an `ensures` or one loop's invariants; line and whitespace-free text): [(block, first line, index of its first row)] and the lines consumed.  A group is exactly
     `ro_group_texts` of `program_start`'s block; a row of a group that does not start one, a group of another share or of an untagged block, and a permission row over a tagged block that is none are problems.
-    With `orig` (the rows' own text by line) and `names_in`, a row that names a tagged block and is none of the group, the global facts row and a clause with the framed read of an element is a problem too (Audit CL3 S3)."""
+    With `orig` (the rows' own text by line) and `names_in`, a row that names a tagged block and is none of the group, the global facts row and a clause with the framed read of an element is a problem too (Audit CL3 S3).
+    `known` are the atoms of `program_start`'s facts row; `cells_ok` False: the method holds no group (bodyless, `__wf`, the entry's contract), so no row of it names a scalar block; `loop`: the rows are a loop's
+    invariants."""
     found: list[tuple[str, int, int]] = []
     consumed: set[int] = set()
     i = 0
@@ -24097,7 +24346,7 @@ def ro_scan_rows(rows: list[tuple[int, str]], table: dict[str, ROBlock], add: Ca
         names = [m.group() for m in RO_GB_WORD_RE.finditer(t)]
         tagged_names = [x for x in names if x in table]
         if not tagged_names:
-            if RO_GROUP_HEAD_RE.match(t) is not None:
+            if ro_head_name(t) is not None:
                 add(ln, f"{where}: a group at `write / 2` of a block that no `// cerastes:read-only-global` tag names (record 0075 item 11)")
             i += 1
             continue
@@ -24114,12 +24363,15 @@ def ro_scan_rows(rows: list[tuple[int, str]], table: dict[str, ROBlock], add: Ca
             consumed.update(l for l, _t in rows[i:i + len(want)])
             i += len(want)
             continue
-        if ro_is_facts_row(t):
+        if ro_is_facts_row(t, known):
             i += 1
             continue
-        if re.search(r"acc\(|perm\(|forperm|old\(|old\[", t) is not None:
+        only_cells = all(table[x].cell for x in tagged_names)
+        if not cells_ok and names_in is not None and any(table[x].cell for x in tagged_names):
+            add(ln, f"{where}: this row names a `const` object's scalar block in a method that holds no group of it (a method without a body, a definition check and the entry's contract name none; record 0078 item 4)")
+        elif not only_cells and re.search(r"acc\(|perm\(|forperm|old\(|old\[", t) is not None:
             add(ln, f"{where}: a permission row that names the read-only block `{name}` and is not its group (record 0075 item 11: a function holds a read-only block only as the group, `write / 2` of its cells, once; part-c2-vir.md section 4, RO4)")
-        elif orig is not None and names_in is not None and (why := ro_clause_row_problem(orig.get(ln, t), list(dict.fromkeys(tagged_names)), table, names_in, guard_ok)) is not None:
+        elif orig is not None and names_in is not None and (why := ro_clause_row_problem(orig.get(ln, t), list(dict.fromkeys(tagged_names)), table, names_in, guard_ok, loop)) is not None:
             add(ln, f"{where}: this row {why} (record 0075 item 11, Audit CL3 S3: the rows of a clause that name a block are its group, the facts row and the framed read; nothing is assumed of a block but program_start's rows)")
         i += 1
     return found, consumed
@@ -24141,6 +24393,12 @@ def ro_empty_split(code: str, refs: set[str]) -> bool:
     runs nothing, so it may stand between a holder's rows and its call."""
     m = RO_EMPTY_SPLIT_RE.fullmatch(code.strip())
     return m is not None and m.group("a") in refs and m.group("b") in refs
+
+
+def ro_empty_if(code: str) -> bool:
+    """`if (C) { }`, the whole line, the body empty: a case split of the lowering.  It assumes and runs nothing whatever `C` is (Silicon only evaluates it)."""
+    s = code.strip()
+    return s.startswith("if (") and s.endswith(") { }") and _group_end(s, 3) == len(s) - len(" { }") - 1
 
 
 def ro_boundary(code: str) -> bool:
@@ -24286,15 +24544,17 @@ def lint_read_only(src: Source, decls: list[Decl], add: Callable[[int, str], Non
         return out
     out.tagged = tagged
     # --- RO2: `program_start`'s groups
+    known: frozenset[str] = frozenset()  # the atoms of `program_start`'s facts row: every other facts row states only these
     for d in ps:
         ens = [(ln, LIT_BLANKS_RE.sub("", t)) for k, ln, t in clause_texts(src, d) if k == "ensures"]
         i = 0
         order: list[str] = []
         facts = ens[0][1] if ens and ro_is_facts_row(ens[0][1]) else ""
+        known = ro_facts_atoms(facts) if facts else frozenset()
         while i < len(ens):
             ln, t = ens[i]
             names = [m.group() for m in RO_GB_WORD_RE.finditer(t)]
-            if RO_GROUP_HEAD_RE.match(t) is not None and RO_GB_WORD_RE.search(t).group() in tagged:
+            if ro_head_name(t) in tagged:
                 block, j = ro_parse_group(ens, i, add)
                 out.masked.update(l for l, _t in ens[i:j])
                 if block is not None:
@@ -24305,10 +24565,11 @@ def lint_read_only(src: Source, decls: list[Decl], add: Callable[[int, str], Non
                         order.append(block.name)
                 i = j
                 continue
-            if any(x in tagged for x in names) and not ro_is_facts_row(t) and not any(x not in tagged for x in names):
+            if any(x in tagged for x in names) and not ro_is_facts_row(t, known) and not any(x not in tagged for x in names):
                 add(ln, "`program_start`: a row that names a read-only block and is not its group (the group is the rows of record 0075 item 11, in one run, once; the facts row is the global facts row)")
                 out.masked.add(ln)
             i += 1
+        ro_once_problems(ens, {t: 1 for t in tagged}, add, "`program_start`", d.line)
         if order != tagged:
             add(d.line, f"`program_start` holds exactly one group for each read-only block, in the order of the tags {tagged} (found {order}; record 0075 item 11)")
         # Audit CL3 S2: where the encoder writes the groups.  It writes the rows of each global in the declaration order of the blocks, one global's rows together (a mutable array's group, a read-only block's): the
@@ -24316,7 +24577,7 @@ def lint_read_only(src: Source, decls: list[Decl], add: Callable[[int, str], Non
         seen_owner: list[str] = []
         for ln, t in ens:
             m_owner = RO_GB_WORD_RE.search(t)
-            if ro_is_facts_row(t) or m_owner is None or m_owner.group() not in gbs:
+            if ro_is_facts_row(t, known) or m_owner is None or m_owner.group() not in gbs:
                 continue
             g_owner = m_owner.group()
             if seen_owner and seen_owner[-1] == g_owner:
@@ -24370,7 +24631,7 @@ def lint_read_only(src: Source, decls: list[Decl], add: Callable[[int, str], Non
                     cs.add(c.group("name"))
                 if ro_row_kind(code, table) is not None:
                     continue
-            if CLAUSE_START_RE.match(code) and ro_is_facts_row(CLAUSE_START_RE.sub("", code, count=1)):
+            if CLAUSE_START_RE.match(code) and ro_is_facts_row(CLAUSE_START_RE.sub("", code, count=1), known):
                 continue
             s = ro_mask_disjuncts(code, "")
             if re.fullmatch(r"\s*ga_[\w$']+ := loc\(GB_[\w$']+\(\), 0\)\s*", s) or re.fullmatch(r"\s*var ga_[\w$']+: Ref\s*", s):
@@ -24401,14 +24662,15 @@ def lint_read_only(src: Source, decls: list[Decl], add: Callable[[int, str], Non
         for kw in ("requires", "ensures"):
             rows = [(ln, LIT_BLANKS_RE.sub("", t)) for k, ln, t in clause_texts(src, d) if k == kw]
             found, consumed = ro_scan_rows(rows, table, add, f"`method {d.name}` {kw}", {ln: t for k, ln, t in clause_texts(src, d) if k == kw}, names_in,
-                                          kw == "requires" and d.name.endswith("__wf"))
+                                          kw == "requires" and d.name.endswith("__wf"), known, holder_ok)
             out.masked |= consumed
+            ro_once_problems(rows, {t: 1 if t in want else 0 for t in tagged}, add, f"`method {d.name}` {kw}", d.line)
             if kw == "ensures" and not d.has_body:
                 for ln, rt in rows:
-                    if ln not in consumed and any(rx.search(rt) for rx in names_in.values()) and not ro_is_facts_row(rt):
+                    if ln not in consumed and any(rx.search(rt) for rx in names_in.values()) and not ro_is_facts_row(rt, known):
                         add(ln, f"`method {d.name}`: a bodyless method's `ensures` is assumed, and this one states a fact about a read-only block (record 0075 item 11: nothing is assumed of a block but program_start's rows)")
             got = [f[0] for f in found]
-            if kw == "requires" and found and any(ro_is_facts_row(t) and i > found[0][2] for i, (_ln, t) in enumerate(rows)):
+            if kw == "requires" and found and any(ro_is_facts_row(t, known) and i > found[0][2] for i, (_ln, t) in enumerate(rows)):
                 add(found[0][1], f"`method {d.name}`: the global facts row of the `requires` comes before the groups of the read-only blocks (record 0075 item 11, Audit CL3 S2)")
             if got != want:
                 why = ("the entry method holds the read-only blocks from `program_start` and names none in its contract" if is_entry
@@ -24422,8 +24684,10 @@ def lint_read_only(src: Source, decls: list[Decl], add: Callable[[int, str], Non
         all_ids = tagged if is_entry else want
         for lp in _lit_loops(src, d):
             rows = [(ln, LIT_BLANKS_RE.sub("", t)) for ln, t in lp]
-            found, consumed = ro_scan_rows(rows, table, add, f"`method {d.name}` loop", dict(lp), names_in)
+            found, consumed = ro_scan_rows(rows, table, add, f"`method {d.name}` loop", dict(lp), names_in, known=known, loop=True)
             out.masked |= consumed
+            carries = any(ro_heap_subject_names(rt, "acc", rx) for _l, rt in rows for rx in names_in.values())
+            ro_once_problems(rows, {t: 1 if carries and t in all_ids else 0 for t in tagged}, add, f"`method {d.name}` loop", lp[0][0] if lp else d.line)
             got = [f[0] for f in found]
             if got and got != all_ids:
                 add(found[0][1], f"`method {d.name}`: the invariants of a loop hold the groups of every read-only block the method holds, once, in tag order, or none (here {all_ids}; found {got}; record 0075 item 11)")
@@ -24473,10 +24737,12 @@ def ro_body(src: Source, d: Decl, end: int, table: dict[str, ROBlock], tagged: l
             add(n, f"`method {d.name}`: a `goto {gm.group(1)}` whose label stands {labels_in.count(gm.group(1))} times in the body, not once (record 0075 item 11, lint-owner-c4 decision 1)")
     exits: set[int] = set()
     landings = return_landings(src, d)[0]
-    pending: list[tuple[int, list[str]]] = []  # the runs of rows that stand before a call and wait for it, in order (an expression of two calls asserts the rows of both first)
+    # the blocks whose rows stand before a call and wait for it, in the order of the rows, each with the first line of its run (an expression of two calls asserts the rows of both first: each call takes its own,
+    # in order, from the front)
+    pending: list[tuple[int, str]] = []
 
     def drop_pending() -> None:
-        for start, names in pending:
+        for start in dict.fromkeys(start for start, _b in pending):
             add(start, f"`method {d.name}`: rows of a read-only block's group stand at a `return` or before a call of a function that holds the block, with no brace, label, jump, loop or branch between, and nowhere else (record 0075 item 11)")
         pending.clear()
 
@@ -24495,7 +24761,7 @@ def ro_body(src: Source, d: Decl, end: int, table: dict[str, ROBlock], tagged: l
                 (out.plain_rows if kind == "L" else out.marked_rows).add(ln)
             names = [b for _l, b, k in run if k == "V"]
             shape = [(b, k) for b in names for k in "VDL"]
-            if [(b, k) for _l, b, k in run] != shape or names != sorted(set(names), key=tagged.index):
+            if [(b, k) for _l, b, k in run] != shape:
                 add(start, f"`method {d.name}`: the rows a holder asserts of the read-only blocks are, per block in tag order, the value-permission row, the flag-permission row and the liveness row of its group, each once (record 0075 item 11)")
                 continue
             m = n
@@ -24507,7 +24773,7 @@ def ro_body(src: Source, d: Decl, end: int, table: dict[str, ROBlock], tagged: l
                     add(start, f"`method {d.name}`: the rows at a return are those of the read-only blocks the method holds, in tag order (here {want}, found {names}; record 0075 item 11)" if not is_entry
                         else f"`method {d.name}`: the entry method has no return rows (it holds the read-only blocks from `program_start`; record 0075 item 11)")
                 continue
-            pending.append((start, names))
+            pending.extend((start, b) for b in names)
             continue
         c = CallStatement().match(code)
         if c is not None and c.group("name") in method_names and c.group("name") != PROGRAM_START:
@@ -24516,7 +24782,8 @@ def ro_body(src: Source, d: Decl, end: int, table: dict[str, ROBlock], tagged: l
                 if not pending:
                     add(n, f"`method {d.name}`: the call of `{c.group('name')}`, which holds the read-only blocks {need}, asserts the rows of their groups first (record 0075 item 11: every call of a holder carries its rows)")
                 else:
-                    start, names = pending.pop(0)
+                    start, names = pending[0][0], [b for _s, b in pending[:len(need)]]
+                    del pending[:len(need)]
                     if names != need:
                         add(start, f"`method {d.name}`: the rows before the call of `{c.group('name')}` are those of the read-only blocks it holds, in tag order (here {need}, found {names}; record 0075 item 11)")
         elif ro_boundary(code) and not (pending and ro_empty_split(code, refs)):
@@ -24540,15 +24807,26 @@ def ro_body(src: Source, d: Decl, end: int, table: dict[str, ROBlock], tagged: l
     # RO4 and RO5: the lines that name a tagged block
     tainted: set[str] = set()
     assigned: list[tuple[set[str], str]] = []
+    cell_blocks = [b for b in table.values() if b.cell]
+
+    def addresses_of(code: str) -> str:
+        # a scalar block's read, permission, bounds term or null test holds no address of it (its value is a number, a `bool` or a function): none of them ties a local to the block
+        for b in cell_blocks:
+            code = ro_cell_null_tests(ro_cell_value_strip(code, b), b)
+        return code
+
     for x in lines:
-        am = re.match(r"^\s*(?P<l>[A-Za-z_$][\w$']*(?:\s*,\s*[A-Za-z_$][\w$']*)*)\s*:=\s*(?P<r>.*)$", src.code[x - 1])
+        am = re.match(r"^\s*(?P<l>[A-Za-z_$][\w$']*(?:\s*,\s*[A-Za-z_$][\w$']*)*)\s*:=\s*(?P<r>.*)$", addresses_of(src.code[x - 1]))
         if am is not None:
             assigned.append(({v.strip() for v in am.group("l").split(",")}, am.group("r")))
     # Audit CL4 SF2: a local compared equal or unequal with a block's address (or with a local tied to one) in a condition could be that address under the branch: it is tied to the block too
     for x in lines:
-        code = ro_mask_disjuncts(src.code[x - 1], "@gl")
+        code = addresses_of(ro_mask_disjuncts(src.code[x - 1], "@gl"))
         if x in out.masked or ("==" not in code and "!=" not in code):
             continue
+        if (split := [t for t, rx in names_in.items() if rx.search(code)]) and all(t in table and table[t].cell for t in split) and (
+                ro_empty_if(code) or code.strip().startswith("assert ") or ro_call_args(code.strip(), method_names) is not None):
+            continue  # a case split, a check or a call branches on nothing: the alias test there ties no local to a scalar block
         if any(rx.search(code) for rx in names_in.values()) or any(re.search(rf"(?<![\w$']){re.escape(v)}(?![\w$'])", code) for v in tainted):
             for cm in re.finditer(r"(?<![\w$'.])([A-Za-z_$][\w$']*)\s*[!=]=|[!=]=\s*([A-Za-z_$][\w$']*)(?![\w$'(])", code):
                 if (cm.group(1) or cm.group(2)) != "null":
@@ -24581,6 +24859,11 @@ def ro_body(src: Source, d: Decl, end: int, table: dict[str, ROBlock], tagged: l
             lhs = sm.group("lhs")
             recv = re.fullmatch(r"(?P<r>[A-Za-z_$][\w$']*)\.(?:v_[\w$']+|d_[\w$']+|lv|tok)", lhs)
             named = any(rx.search(lhs) for rx in names_in.values())  # the block's own address: never a receiver
+            value = stripped[sm.end():]
+            stored = [t for t in hits if t in table and table[t].cell and names_in[t].search(ro_cell_null_tests(ro_cell_value_strip(value, table[t]), table[t]))]
+            if stored and not named:
+                add(x, f"`method {d.name}`: stores the address of the `const` object `{stored[0]}` into a field; no pointer to a read-only block is stored into memory (record 0078 items 4 and 9)")
+                continue
             if named or any(w in tainted for w in re.findall(r"[A-Za-z_$][\w$']*", lhs)):
                 if not named and recv is not None and ro_store_behind_its_row(written, d, x, by_line):
                     continue
@@ -24588,7 +24871,11 @@ def ro_body(src: Source, d: Decl, end: int, table: dict[str, ROBlock], tagged: l
             elif recv is None:
                 add(x, f"`method {d.name}`: a field store whose receiver is `{lhs}`, not a local: the lowering writes `<local>.<field> := ...` and no other store, and a receiver that is an expression can reach a read-only block (record 0075 item 11, RO5, Audit CL3 S1)")
             continue
+        if wf and (cells := [t for t in hits if t in table and table[t].cell]):
+            add(x, f"`method {d.name}`: a definition check (`__wf`) holds no group, and this line names the `const` object `{cells[0]}` (record 0078 item 4)")
         if not hits or wf:
+            continue
+        if ro_empty_if(s) and all(t in table and table[t].cell for t in hits):
             continue
         why = ro_body_line_problem(s, hits, table, names_in, method_names)
         if why is not None:
@@ -24654,7 +24941,7 @@ def ro_guard_row(text: str, t: str, table: dict[str, ROBlock], names_in: dict[st
     return "starts like the bounds guard of a framed read and is not `(guard) ==> (v_post == v_pre)`"
 
 
-def ro_clause_row_problem(text: str, names: list[str], table: dict[str, ROBlock], names_in: dict[str, "re.Pattern[str]"], guard_ok: bool = False) -> str | None:
+def ro_clause_row_problem(text: str, names: list[str], table: dict[str, ROBlock], names_in: dict[str, "re.Pattern[str]"], guard_ok: bool = False, loop: bool = False) -> str | None:
     """Why a row of a holder's `requires`, `ensures` or a loop's invariants that names a tagged block is none of the lowering's, else None (Audit CL3 S3): the rows the encoder writes there that name a block are its group (read
     by `ro_scan_rows`), the global facts row, and a user's clause that reads an element, in which the block's name stands only in the contract's framed read of an element (`ro_strip_reads`)."""
     rest = text.strip()
@@ -24663,11 +24950,14 @@ def ro_clause_row_problem(text: str, names: list[str], table: dict[str, ROBlock]
             return None if g == "" else g
     for t in names:
         if t in table:
-            rest, why = ro_strip_reads(rest, t, table, names_in)
+            if table[t].cell:
+                rest, why = ro_cell_clause_strip(rest, table[t], names_in[t], loop)
+            else:
+                rest, why = ro_strip_reads(rest, t, table, names_in)
             if why is not None:
                 return why
     if any(rx.search(rest) for rx in names_in.values()):
-        return "names a read-only block in a place that is neither its group nor the contract's framed read of an element"
+        return "names a read-only block in a place that is neither its group nor the contract's framed read of an element" + (" (of a `const` scalar: its read `L.v_T`)" if any(t in table and table[t].cell for t in names) else "")
     return None
 
 
@@ -24688,6 +24978,11 @@ def ro_body_line_problem(code: str, hits: list[str], table: dict[str, ROBlock], 
     rest = s
     for t in hits:
         a = "ga_" + t[len("GB_"):]
+        if t in table and table[t].cell:
+            rest, why = ro_cell_body_strip(rest, table[t], names_in[t], method_names)
+            if why is not None:
+                return why
+            continue
         if t in table:
             rest, why = ro_strip_reads(rest, t, table, names_in)
             if why is not None:
@@ -24709,6 +25004,9 @@ def ro_body_line_problem(code: str, hits: list[str], table: dict[str, ROBlock], 
             rest = rest[:at] + "@loc" + rest[j:]
         rest = re.sub(rf"offset_of\({re.escape(a)}\)", "@off", rest)
         rest = re.sub(rf"len\(block_of\({re.escape(a)}\)\)", "@len", rest)
+    if any(t in table and table[t].cell and names_in[t].search(rest) for t in hits):
+        return ("uses a `const` object's block in a place the lowering does not write it: its address `L = loc(GB_K(), 0)` only in the reads `L.v_T` and `L.d_T`, their permissions, the bounds terms of the pointer-range "
+                "row, a null test, as a whole argument of a call of a method of the file, or as the whole value of a local that is not `res` (record 0078 item 4)")
     if any(rx.search(rest) for rx in names_in.values()):
         return ("uses a read-only block's address in a place the lowering does not write it: only in `loc(block_of(ga_K), offset_of(ga_K) + <index>)`, `offset_of(ga_K)` and `len(block_of(ga_K))` "
                 "(a read), or as `ga_K := loc(GB_K(), 0)`")
@@ -25160,6 +25458,18 @@ def lint_entry_args(src: Source, decls: list[Decl], add: Callable[[int, str], No
 HELD_LIVE_ROW_RE = re.compile(r"^acc\(lvloc\((?P<g>GB_[\w$']+\(\)|block_of\(LIT_[0-9]+\(\)\))\)\.lv, (?P<s>write / [0-9]+)\)$")
 HELD_CELL_ROW_RE = re.compile(r"^forall k: Int :: \{ loc\((?P<b>GB_[\w$']+\(\)|block_of\(LIT_[0-9]+\(\)\)), k\) \} \(\((?P<lo>.+?) <= k\) && \(k < (?P<hi>.+?)\)\) ==> "
                               r"acc\(loc\((?P=b), k\)\.v_(?P<f>[\w$']+), (?P<s>write / [0-9]+)\)$")
+HELD_SCALAR_ROW_RE = re.compile(r"^acc\(loc\((?P<b>GB_[\w$']+\(\)), 0\)\.v_(?P<f>[\w$']+), (?P<s>write / [0-9]+)\)$")
+
+
+def held_cell_row(t: str) -> tuple[str, str, str, str, str] | None:
+    """(B, LO, HI, S, F) of the value row `t` of a held group: a literal's or a read-only array's quantified row, or a scalar block's (record 0078 item 4: the one cell `loc(B, 0)`, so LO and HI are 0 and 1)."""
+    if (m := HELD_CELL_ROW_RE.match(t)) is not None:
+        return m.group("b"), m.group("lo"), m.group("hi"), m.group("s"), m.group("f")
+    if (m := HELD_SCALAR_ROW_RE.match(t)) is not None:
+        return m.group("b"), "0", "1", m.group("s"), m.group("f")
+    return None
+
+
 SNAPSHOT_ASSIGN_RE = re.compile(rf"^(?P<head>\s*(?P<name>k[lvd]_[\w$']*)\s*:=\s*)(?P<rhs>.*?)\s*$")
 SNAPSHOT_BASE_RE = re.compile(rf"^\(*(?:perm\(lvloc\(block_of\((?P<xl>{IDENT})\)\)\.lv\)|perm\((?P<xc>{IDENT})\.(?P<kind>[vd])_(?P<f>[\w$']+)\))")
 
@@ -25235,7 +25545,7 @@ def lint_held_snapshots(src: Source, decls: list[Decl], add: Callable[[int, str]
                 terms = held_snapshot_terms_live(x, carried)
             else:
                 field = bm.group("f")
-                carried_c = [(m.group("b"), m.group("lo"), m.group("hi"), m.group("s")) for t in rows if (m := HELD_CELL_ROW_RE.match(t)) and m.group("f") == field]
+                carried_c = [c[:4] for t in rows if (c := held_cell_row(t)) is not None and c[4] == field]
                 ids = [b for b, _lo, _hi, _s in carried_c]
                 base = f"perm({x}.{'v' if kind == 'v' else 'd'}_{field})"
                 terms = held_snapshot_terms_cell(x, carried_c)
@@ -25482,8 +25792,8 @@ def _held_lend_rows(src: Source, d: Decl) -> tuple[list[tuple[str, str]], list[t
         t = " ".join(text.split())
         if (m := HELD_LIVE_ROW_RE.match(t)) is not None:
             live.append((m.group("g"), m.group("s")))
-        elif (m := HELD_CELL_ROW_RE.match(t)) is not None:
-            cells.append((m.group("b"), m.group("lo"), m.group("hi"), m.group("s"), m.group("f")))
+        elif (c := held_cell_row(t)) is not None:
+            cells.append(c)
     return live, cells
 
 
@@ -27510,7 +27820,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     for lineno, group in sorted(by_line.items()):
         # RO6: the lend/hold row is an `assert false` with one `assert.failed` entry of the category `permission`, and its text stands on no other line
         for e in group:
-            if RO_LEND_TEXT in e.message and not (lineno in ro.lend_rows and len(group) == 1 and e.error_id == "assert.failed" and e.category == "permission" and e.expected_reason == ""):
+            if (RO_LEND_TEXT in e.message or RO_CELL_LEND_TEXT in e.message) and not (lineno in ro.lend_rows and len(group) == 1 and e.error_id == "assert.failed" and e.category == "permission" and e.expected_reason == ""):
                 problems.append(f"{map_name or name + MAP_SUFFIX}:{e.map_line}: the entry for {name} line {lineno} says a read-only array is lent and held at once, which is the one `assert false` row of a call (one `assert.failed` entry, the category `permission`; record 0075 item 11)")
     for lineno, group in sorted(by_line.items()):
         if lineno not in bound_lines:

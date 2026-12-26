@@ -45255,5 +45255,331 @@ class ReturnUnfoldTests(unittest.TestCase):
         self.assertTrue(any(p.startswith(f"t.vpr:{line}: ") for p in problems), (line, [p[:200] for p in problems]))
 
 
+SCALAR_DATA = Path(__file__).resolve().parent / "testdata" / "part_g1"
+
+
+class ReadOnlyScalarBlockTests(unittest.TestCase):
+    """Record 0078 items 4, 6 and 13 (S15, Part G1): a `const` scalar or function pointer of static storage whose address is taken is one cell of a tagged `GB_` block, held at `write / 2` (the lint's rules RO2, RO3, RO4s,
+    RO5s).  The base programs are the encoder's and lowering's own Viper (`testdata/part_g1/emitted_*`): `ro_cell_chain` (holders by edge, two calls of one holder in one expression), `ro_cell_loop`, `ro_cell_fn` (a
+    `const` function pointer), `ro_cell_types` (bool, char, enumeration, long, unsigned), `ro_cell_mixed` (a cell beside a `const` array, a formal's place beside the held groups), `ro_cell_store` (the one store RO5
+    lets pass), `ro_cell_lend_conflict`, and `struct_beside_const` (a mutable structure global beside a `const` array, refused before this part)."""
+
+    FILES = ("ro_cell_chain", "ro_cell_loop", "ro_cell_fn", "ro_cell_types", "ro_cell_mixed", "ro_cell_store", "ro_cell_lend_conflict")
+    TEXT = {n: (SCALAR_DATA / f"emitted_{n}.vpr").read_text(encoding="utf-8") for n in FILES + ("struct_beside_const",)}
+    MAP = {n: (SCALAR_DATA / f"emitted_{n}.vpr.map").read_text(encoding="utf-8") for n in FILES + ("struct_beside_const",)}
+    K = "loc(GB_K__0(), 0)"
+
+    @staticmethod
+    def derived_map(text):
+        """`string_map`, with the two permission rows of a scalar block at a return or before a call mapped as the marked rows the encoder writes them as."""
+        lines = text.split("\n")
+        rows = []
+        for row in string_map(text).rstrip("\n").split("\n"):
+            f = row.split("\t")
+            if re.match(r"^\s*assert acc\(loc\(GB_[\w$']+\(\), 0\)\.[vd]_[\w$']+, write / 2\)$", lines[int(f[0]) - 1]):
+                f[1], f[2] = "assert.failed[insufficient.permission]", "permission"
+            rows.append("\t".join(f))
+        return "\n".join(rows) + "\n"
+
+    def problems(self, text, mp=None):
+        return lv.lint_vpr(text, self.derived_map(text) if mp is None else mp, "t.vpr", "t.vpr.map")
+
+    def clean(self, text, label=""):
+        probs = self.problems(text)
+        self.assertEqual(probs, [], (label, [p[:300] for p in probs]))
+
+    def refused(self, text, fragment, label="", line=None):
+        probs = self.problems(text)
+        hits = [p for p in probs if fragment in p and (line is None or int(p.split(":")[1]) == line)]
+        self.assertTrue(hits, (label, fragment, line, [p[:300] for p in probs]))
+
+    @staticmethod
+    def edit(text, n, new):
+        lines = text.split("\n")
+        lines[n - 1:n] = [] if new is None else (new if isinstance(new, list) else [new])
+        return "\n".join(lines)
+
+    @staticmethod
+    def span(text, method):
+        lines = text.split("\n")
+        first = next(i for i, l in enumerate(lines, start=1) if l.startswith(f"method {method}("))
+        last = next((i for i in range(first + 1, len(lines) + 1) if lines[i - 1].startswith(("method ", "// C/C++", "// well-formedness", "// cerastes:trusted"))), len(lines) + 1)
+        return first, last - 1
+
+    def line(self, text, method, stripped, nth=0):
+        lo, hi = self.span(text, method)
+        lines = text.split("\n")
+        return [n for n in range(lo, hi + 1) if lines[n - 1].strip() == stripped][nth]
+
+    def at_head_of_body(self, text, method, stripped):
+        """The line of `stripped` in `method` and the same with a line added behind it."""
+        n = self.line(text, method, stripped)
+        return n, lambda new: self.edit(text, n, [text.split("\n")[n - 1], "  " + new])
+
+    # --- the base programs
+    def test_the_emitted_programs_are_clean(self):
+        for n in self.FILES + ("struct_beside_const",):
+            with self.subTest(program=n):
+                self.assertEqual(lv.lint_vpr(self.TEXT[n], self.MAP[n], "t.vpr", "t.vpr.map"), [], n)
+
+    def test_the_tables_and_the_holders(self):
+        src, decls, _p, _b = lv.masked_source(self.TEXT["ro_cell_types"])
+        ro = lv.lint_read_only(src, decls, lambda _l, _w: None)
+        self.assertEqual({(b.suffix, b.values, b.cell, b.n) for b in ro.table.values()} >= {("bool", (1,), True, 1), ("schar", (120,), True, 1), ("long", (100000,), True, 1), ("uint", (4000000000,), True, 1)}, True)
+        src, decls, _p, _b = lv.masked_source(self.TEXT["ro_cell_chain"])
+        ro = lv.lint_read_only(src, decls, lambda _l, _w: None)
+        self.assertEqual(ro.held["f_outer__3"], ["GB_K__0"])
+        src, decls, _p, _b = lv.masked_source(self.TEXT["ro_cell_mixed"])
+        ro = lv.lint_read_only(src, decls, lambda _l, _w: None)
+        self.assertEqual([b.cell for b in ro.table.values()], [True, False])
+
+    def test_the_value_range_of_a_cell(self):
+        self.assertEqual(lv.ro_cell_range("bool"), (0, 1))
+        self.assertEqual(lv.ro_cell_range("int"), (-2**31, 2**31 - 1))
+        self.assertEqual(lv.ro_cell_range("i128"), (-2**127, 2**127 - 1))
+        self.assertEqual(lv.ro_cell_range("u7"), (0, 127))
+        self.assertEqual(lv.ro_cell_range("fn_1_int_x20_x28int_x29"), (0, None))
+        self.assertIsNotNone(lv.ro_cell_range("enum_1_color"))
+        for bad in ("ptr_int", "struct_0_pair", "seq", "ref", "enum_", "i0"):
+            self.assertIsNone(lv.ro_cell_range(bad), bad)
+
+    # --- RO2: the group
+    def test_the_group_of_program_start_is_its_exact_text(self):
+        t = self.TEXT["ro_cell_loop"]
+        rows = ["ensures acc(loc(GB_K__0(), 0).v_int, write / 2)", "ensures acc(loc(GB_K__0(), 0).d_int, write / 2)", "ensures loc(GB_K__0(), 0).d_int",
+                "ensures loc(GB_K__0(), 0).v_int == 2", "ensures acc(lvloc(GB_K__0()).lv, write / 2)"]
+        for k, row in enumerate(rows):
+            n = self.line(t, "program_start", row)
+            with self.subTest(row=k, how="dropped"):
+                self.refused(self.edit(t, n, None), "")
+            with self.subTest(row=k, how="doubled"):
+                self.refused(self.edit(t, n, ["  " + row, "  " + row]), "")
+        for label, row, new in (("the whole value permission", rows[0], "ensures acc(loc(GB_K__0(), 0).v_int)"),
+                                ("a third of the flag", rows[1], "ensures acc(loc(GB_K__0(), 0).d_int, write / 3)"),
+                                ("the liveness cell whole", rows[4], "ensures acc(lvloc(GB_K__0()).lv)"),
+                                ("the value out of range", rows[3], "ensures loc(GB_K__0(), 0).v_int == 2147483648"),
+                                ("the value of another cell", rows[3], "ensures loc(GB_K__0(), 1).v_int == 2")):
+            with self.subTest(label=label):
+                self.refused(self.edit(t, self.line(t, "program_start", row), "  " + new), "")
+        with self.subTest(label="a mutable program_start row beside it"):
+            n = self.line(t, "program_start", rows[4])
+            self.refused(self.edit(t, n, ["  " + rows[4], "  ensures acc(loc(GB_K__0(), 0).v_int)"]), "")
+
+    def test_an_untagged_block_is_not_held_at_a_share(self):
+        t = self.TEXT["ro_cell_loop"]
+        n = next(i for i, l in enumerate(t.split("\n"), start=1) if l.strip() == "// cerastes:read-only-global GB_K__0")
+        self.refused(self.edit(t, n, None), "no `// cerastes:read-only-global` tag names")
+
+    def test_a_bool_is_a_boolean_literal(self):
+        t = self.TEXT["ro_cell_types"]
+        n = self.line(t, "program_start", "ensures loc(GB_B__0(), 0).v_bool == true")
+        self.refused(self.edit(t, n, "  ensures loc(GB_B__0(), 0).v_bool == 1"), "")
+
+    # --- RO3 and RO3a: holders
+    def test_a_holder_states_the_group_byte_for_byte(self):
+        t = self.TEXT["ro_cell_chain"]
+        for kw in ("requires", "ensures"):
+            for row in ("acc(loc(GB_K__0(), 0).v_int, write / 2)", "acc(loc(GB_K__0(), 0).d_int, write / 2)", "loc(GB_K__0(), 0).d_int", "loc(GB_K__0(), 0).v_int == 4", "acc(lvloc(GB_K__0()).lv, write / 2)"):
+                n = self.line(t, "f_middle__2", f"{kw} {row}")
+                with self.subTest(kw=kw, row=row):
+                    self.refused(self.edit(t, n, None), "")
+                    self.refused(self.edit(t, n, f"  {kw} " + row.replace("== 4", "== 5").replace("write / 2", "write / 3").replace("d_int", "v_int")), "")
+
+    def test_two_calls_in_one_expression_each_take_their_rows(self):
+        t = self.TEXT["ro_cell_chain"]
+        lo, hi = self.span(t, "f_outer__3")
+        lines = t.split("\n")
+        first = self.line(t, "f_outer__3", "t__0 := f_middle__2()")
+        run = [n for n in range(lo, first) if lines[n - 1].startswith("  assert ")]
+        self.assertEqual(len(run), 6)  # two calls, three rows each, all before the first
+        for n in run:
+            with self.subTest(dropped=n):
+                self.refused(self.edit(t, n, None), "")
+        with self.subTest("the rows of one call only"):
+            out = lines[:run[3] - 1] + lines[run[5]:]
+            self.refused("\n".join(out), "asserts the rows of their groups first")
+        with self.subTest("rows for three calls"):
+            out = lines[:run[0] - 1] + lines[run[0] - 1:run[2]] + lines[run[0] - 1:]
+            self.refused("\n".join(out), "")
+
+    def test_the_rows_at_a_return_are_needed(self):
+        t = self.TEXT["ro_cell_chain"]
+        n = self.line(t, "f_outer__3", "res := t__0 + t__1")
+        self.refused(self.edit(t, n + 1, None), "")
+
+    # --- RO4s and RO5s: a statement
+    def test_the_address_and_the_reads(self):
+        t = self.TEXT["ro_cell_loop"]
+        _n, add = self.at_head_of_body(t, "f_main__0", "program_start()")
+        k = self.K
+        for label, new in (("a read", f"assert {k}.v_int == 2"), ("the address to a local", f"v_q := {k}"), ("a null test", f"assert {k} != null"), ("a null test, turned", f"assert null == {k}"),
+                           ("a perm read", f"assert perm({k}.v_int) > none"), ("the bounds terms", f"assert offset_of({k}) < len(block_of({k}))"),
+                           ("the alias test of a lend", f"assert (v_q == {k}) || true"), ("the alias test of the liveness cells", f"assert (lvloc(block_of({k})) == lvloc(block_of(v_q))) || true"),
+                           ("a case split", f"if ({k} == v_q) {{ }}")):
+            with self.subTest(accepted=label):
+                self.clean(add(new), label)
+        for label, new, frag in (
+                ("a store", f"{k}.v_int := 3", "a store through a read-only block's address"),
+                ("the flag stored", f"{k}.d_int := true", "a store through a read-only block's address"),
+                ("the address stored", f"v_q.v_ptr_int := {k}", "stores the address"),
+                ("the address returned", f"res := {k}", "record 0078 item 4"),
+                ("arithmetic", f"v_q := loc(block_of({k}), offset_of({k}) + 1)", "record 0078 item 4"),
+                ("a cell of the block", f"v_q := loc(block_of({k}), 0)", "record 0078 item 4"),
+                ("an acc outside the rows", f"assert acc({k}.v_int, write / 4)", "`acc` or `forperm`"),
+                ("an inhale", f"inhale acc({k}.v_int, write / 2) // cerastes:inhale-ok 0032 t", "inhale"),
+                ("an exhale", f"exhale acc({k}.v_int, write / 2)", "exhale"),
+                ("a wrong field", f"assert {k}.v_uint == 2", "record 0078 item 4"),
+                ("a longer field name", f"assert {k}.v_int2 == 2", "record 0078 item 4"),
+                ("a comparison with the address in a branch", f"if (v_q == {k}) {{ assert true }}", "record 0078 item 4"),
+                ("a second cell", "assert loc(GB_K__0(), 1).v_int == 2", "record 0078 item 4")):
+            with self.subTest(refused=label):
+                self.refused(add(new), frag, label)
+
+    def test_an_alias_test_in_a_branch_still_ties_the_local(self):
+        t = self.TEXT["ro_cell_loop"]
+        n = self.line(t, "f_main__0", "program_start()")
+        lines = t.split("\n")
+        lines[n:n] = ["  if (v_q == loc(GB_K__0(), 0)) {", "    v_q.v_int := 3", "  }"]
+        self.refused("\n".join(lines), "store through")
+
+    def test_a_value_read_ties_no_local(self):
+        t = self.TEXT["ro_cell_loop"]
+        n = self.line(t, "f_main__0", "program_start()")
+        lines = t.split("\n")
+        lines[n:n] = ["  v_q := loc(GB_K__0(), 0).v_int", "  v_w.v_int := v_q"]
+        self.clean("\n".join(lines))
+
+    def test_the_one_store_behind_its_row(self):
+        t = self.TEXT["ro_cell_store"]
+        store = next(i for i, l in enumerate(t.split("\n"), start=1) if l.strip().startswith("v_w__0.v_fn_1"))
+        self.assertEqual(self.problems(t, self.MAP["ro_cell_store"]), [])
+        self.assertTrue(self.problems(self.edit(t, store - 1, None), self.MAP["ro_cell_store"]))
+
+    # --- the methods that hold no group
+    def test_a_method_that_holds_no_group_names_no_cell(self):
+        t = self.TEXT["ro_cell_chain"]
+        lines = t.split("\n")
+        heads = [(i, l) for i, l in enumerate(lines, start=1) if l.startswith("method ") and "__wf(" in l]
+        self.assertTrue(heads)
+        i = heads[0][0]
+        first = next(n for n in range(i, len(lines) + 1) if lines[n - 1].startswith("  requires "))
+        self.refused(self.edit(t, first, [lines[first - 1], f"  requires {self.K}.v_int == 4"]), "holds no group")
+        body = next(n for n in range(first, len(lines) + 1) if lines[n - 1] == "{")
+        self.refused(self.edit(t, body, ["{", f"  assert {self.K}.v_int == 4"]), "holds no group")
+
+    # --- a holder's clauses
+    def test_a_holders_clause_reads_but_states_nothing_more(self):
+        t = self.TEXT["ro_cell_chain"]
+        n = self.line(t, "f_middle__2", "ensures acc(lvloc(GB_K__0()).lv, write / 2)")
+        row = "  ensures acc(lvloc(GB_K__0()).lv, write / 2)"
+        self.clean(self.edit(t, n, [row, f"  ensures {self.K}.v_int == 4"]))
+        for label, new in (("a second share", f"acc({self.K}.v_int, write / 4)"), ("a perm read", f"perm({self.K}.v_int) == write"), ("an old value", f"old({self.K}.v_int) == 4"),
+                           ("a null test in a contract", f"{self.K} != null"), ("the bare address", f"res == {self.K}")):
+            with self.subTest(label=label):
+                self.refused(self.edit(t, n, [row, f"  ensures {new}"]), "", label)
+
+    def test_a_loops_invariant_may_test_for_null(self):
+        t = self.TEXT["ro_cell_loop"]
+        n = self.line(t, "f_main__0", "invariant acc(lvloc(GB_K__0()).lv, write / 2)")
+        row = t.split("\n")[n - 1]
+        self.clean(self.edit(t, n, [row, f"    invariant {self.K} != null"]))
+        self.refused(self.edit(t, n, [row, f"    invariant {self.K} == v_q"]), "")
+
+    # --- the facts row
+    def test_the_facts_row_of_a_structure(self):
+        base = "len(GB_g__0()) == 1 && lvloc(GB_g__0()) == loc(GB_g__0(), (-2))"
+        for extra in ("len(member(loc(GB_g__0(), 0), 1)) == 3", "len(member(loc(member(loc(GB_g__0(), 0), 1), 0), 2)) == 1 && loc(GB_g__0(), 0) != loc(member(loc(GB_g__0(), 0), 1), 0)"):
+            self.assertTrue(lv.ro_is_facts_row(f"{base} && {extra}"), extra)
+        for extra in ("len(member(p, 0)) == 1", "loc(GB_g__0(), 0) != loc(member(loc(GB_h__1(), 0), 1), 0)", "len(GB_g__0()) == n", "loc(GB_g__0(), 0).v_int == 3",
+                      "len(member(loc(member(GB_g__0(), 0), 0), 1)) == 1", "len(member(loc(GB_h__1(), 0), 0)) == 1", "lvloc(GB_g__0()) == loc(GB_h__1(), -2)"):
+            self.assertFalse(lv.ro_is_facts_row(f"{base} && {extra}"), extra)
+        for text in ("len(GB_g__0()) == 1", "lvloc(GB_g__0()) == loc(GB_g__0(), -2)", "len(member(loc(GB_g__0(), 0), 0)) == 1", base + " && len(GB_h__1()) == 1"):
+            self.assertFalse(lv.ro_is_facts_row(text), text)
+        known = lv.ro_facts_atoms(f"{base} && len(member(loc(GB_g__0(), 0), 0)) == 1")
+        self.assertTrue(lv.ro_is_facts_row(f"{base} && len(member(loc(GB_g__0(), 0), 0)) == 1", known))
+        self.assertFalse(lv.ro_is_facts_row(f"{base} && len(member(loc(GB_g__0(), 0), 0)) == 5", known))
+        self.assertFalse(lv.ro_is_facts_row(base, known))
+
+    def test_a_structure_global_beside_a_const_array(self):
+        t = self.TEXT["struct_beside_const"]
+        self.clean(t)
+        n = next(i for i, l in enumerate(t.split("\n"), start=1) if l.startswith("  ensures ((") and "len(member(" in l)
+        self.refused(self.edit(t, n, t.split("\n")[n - 1].replace("len(GB_table__1()) == 2", "len(GB_table__1()) == 3")), "global facts")
+
+    # --- the lend/hold row and a global's value
+    def test_the_lend_and_hold_text_of_a_scalar_is_read(self):
+        mp = self.MAP["ro_cell_lend_conflict"]
+        rows = [r for r in mp.split("\n") if lv.RO_CELL_LEND_TEXT in r]
+        self.assertEqual(len(rows), 1)
+        fields = rows[0].split("\t")
+        fields[2] = "internal"
+        self.assertTrue(lv.lint_vpr(self.TEXT["ro_cell_lend_conflict"], mp.replace(rows[0], "\t".join(fields)), "t.vpr", "t.vpr.map"))
+
+    def test_a_global_holds_no_address_of_a_scalar_block(self):
+        t = (SCALAR_DATA / "emitted_pointer_global.vpr").read_text(encoding="utf-8")
+        self.assertEqual(lv.lint_vpr(t, (SCALAR_DATA / "emitted_pointer_global.vpr.map").read_text(encoding="utf-8"), "t.vpr", "t.vpr.map"), [])
+        new = t.replace("(loc(GB_gp__2(), 0).v_ptr_int == loc(GB_x__1(), 0))", "(loc(GB_gp__2(), 0).v_ptr_int == loc(GB_K__0(), 0))")
+        self.assertNotEqual(new, t)
+        self.refused(new, "holds the address of the `const` object")
+
+    # --- RO7: one liveness row per block and clause list, whatever the block's shape
+    ONCE = "the liveness cell of the read-only block"
+
+    def test_the_liveness_cell_stands_once_in_each_clause_list(self):
+        # an array's blocks are held by the same rule: `part_c2/emitted_ro_two_blocks` beside the scalar fixtures
+        array = (READ_ONLY_DATA / "emitted_ro_two_blocks.vpr").read_text(encoding="utf-8")
+        for label, text, method, block in (("a scalar", self.TEXT["ro_cell_loop"], "program_start", "GB_K__0"), ("a holder", self.TEXT["ro_cell_chain"], "f_middle__2", "GB_K__0"),
+                                           ("a loop", self.TEXT["ro_cell_loop"], "f_main__0", "GB_K__0"), ("an array", array, "program_start", "GB_A__0")):
+            lo, hi = self.span(text, method)
+            rows = [n for n in range(lo, hi + 1) if re.match(rf"^\s*(requires|ensures|invariant) acc\(lvloc\({block}\(\)\)\.lv, write / 2\)$", text.split("\n")[n - 1])]
+            self.assertTrue(rows, label)
+            for n in rows:
+                row = text.split("\n")[n - 1]
+                with self.subTest(label=label, line=n, how="dropped"):
+                    self.refused(self.edit(text, n, None), self.ONCE, label)
+                with self.subTest(label=label, line=n, how="doubled"):
+                    self.refused(self.edit(text, n, [row, row]), self.ONCE, label)
+                with self.subTest(label=label, line=n, how="three times"):
+                    self.refused(self.edit(text, n, [row, row, row]), "stands 3 times", label)
+
+    def test_a_method_that_holds_no_group_has_no_liveness_row(self):
+        t = self.TEXT["ro_cell_chain"]
+        lines = t.split("\n")
+        i = next(n for n, l in enumerate(lines, start=1) if l.startswith("method ") and "__wf(" in l)
+        first = next(n for n in range(i, len(lines) + 1) if lines[n - 1].startswith("  requires "))
+        self.refused(self.edit(t, first, [lines[first - 1], "  requires acc(lvloc(GB_K__0()).lv, write / 2)"]), "not 0")
+
+    def test_the_count_reads_no_shape_of_the_group(self):
+        # a block of several leaves (record 0078 item 5): a row per leaf cell and one liveness row
+        block = "GB_g__0"
+        leaves = [f"acc(loc(member(loc({block}(),0),{k}),0).{f}_int,write/2)" for k in range(3) for f in "vd"]
+        lv_row = f"acc(lvloc({block}()).lv,write/2)"
+
+        def problems(rows, want=1):
+            out = []
+            lv.ro_once_problems(list(enumerate(rows, start=1)), {block: want}, lambda _l, why: out.append(why), "`x`", 1)
+            return out
+
+        self.assertEqual(problems(leaves + [lv_row]), [])
+        self.assertEqual(problems([], 0), [])
+        self.assertTrue(problems(leaves), "no liveness row")
+        for n in (2, 3):
+            self.assertTrue(problems([r for k in range(3) for r in (leaves[2 * k], leaves[2 * k + 1], lv_row)][:3 * n]), f"a liveness row per leaf, {n} leaves")
+        self.assertTrue(problems(leaves + [lv_row] + leaves + [lv_row]), "two groups")
+        self.assertTrue(problems(leaves + leaves[:1] + [lv_row]), "a leaf row twice")
+        self.assertTrue(problems([f"(x>0)==>{lv_row}", lv_row]), "a guarded one counts")
+        self.assertTrue(problems([f"{lv_row}&&{lv_row}"]), "two in one row")
+        # a member block's liveness cell is the block's own (`member_lv`), so a row over it counts
+        self.assertTrue(problems(leaves + [lv_row, f"acc(lvloc(member(loc({block}(),0),0)).lv,write/2)"]), "a member's liveness row beside the block's")
+        self.assertEqual(lv.ro_liveness_count([f"acc(lvloc(block_of(loc({block}(),0))).lv,write/4)"], block), 1)
+        self.assertEqual(lv.ro_liveness_count([f"perm(lvloc({block}()).lv)>=(write/2)", "acc(lvloc(GB_gg__0()).lv,write/2)"], block), 0)
+
+    # --- the rows of a held group that the snapshot and lend rules read
+    def test_the_cell_row_of_a_scalar_block_is_one_cell(self):
+        self.assertEqual(lv.held_cell_row("acc(loc(GB_K__0(), 0).v_int, write / 2)"), ("GB_K__0()", "0", "1", "write / 2", "int"))
+        for row in ("acc(loc(GB_K__0(), 0).d_int, write / 2)", "acc(loc(GB_K__0(), 0).v_int)", "acc(loc(GB_K__0(), 1).v_int, write / 2)", "acc(loc(p, 0).v_int, write / 2)"):
+            self.assertIsNone(lv.held_cell_row(row), row)
+
+
 if __name__ == "__main__":
     unittest.main()

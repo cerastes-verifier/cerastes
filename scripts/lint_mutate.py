@@ -291,6 +291,23 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   ro-return-whole        the liveness row of such a run at the whole permission (`>= write`)
   ro-tag-dropped         the tag `// cerastes:read-only-global GB_K` of one block removed
   ro-tag-doubled         the tag stated twice
+
+Record 0078's scalar blocks (S15, Part G1; the lint's rules RO4s and RO5s; one change in one method; the cells are the tagged blocks whose group has no quantifier, `L` being `loc(GB_K(), 0)`):
+  ro-cell-share-*            the share of one permission or liveness row of a group: `-whole` the whole permission, `-smaller` `write / 3`, `-larger` `write / 1`
+  ro-cell-row-dropped        one of the five rows of a group dropped; `-row-doubled`: stated twice; `ro-cell-group-dropped`: a block's whole group out of one clause kind
+  ro-cell-value-changed      the value row's literal another (in `program_start` only when another method states the block); `-value-moved`: the cell `1`; `-field-swapped`: a permission row over the other field
+  ro-cell-return-row-dropped one of the three rows at a return or before a call dropped; `-return-run-dropped`: the run; `-return-share`: a row at `write / 3`
+  ro-cell-store              `L.v_T := <value>` added to a holder's body
+  ro-cell-address-stored     the address `L` written into a field; `-address-returned`: assigned to `res`; `-address-arithmetic`: a pointer computed from it
+  ro-cell-acc-added          an `assert acc(L.v_T, write / 4)` outside the rows; `ro-cell-given`: an `inhale` or an `exhale` of the block
+  ro-cell-nonholder-read     a definition check or a method without a body naming the block in a `requires`
+  ro-cell-clause-permission  a holder's `ensures` stating a share of the block beside its group
+  ro-cell-facts-atom         a method's facts row with another member length, or with a fact about the cell conjoined
+The count rule of record 0078 item 6 (the lint's RO7: one liveness row per block and clause list, whatever the block's cells), over every tagged block:
+  ro-lv-row-dropped          the liveness row of a block out of one clause list (`program_start`'s, a `requires`, an `ensures`, a loop's invariants)
+  ro-lv-row-doubled          it stated twice: beside itself, and at the end of the list
+  ro-lv-group-doubled        a block's whole group stated twice in one clause list
+(A clause that reads `L.v_T` is a user's `*&K` as much as the lowering's: a value row added beside a group stays clean, so `ro-clause-value-added` leaves the scalar blocks alone.)
   ro-store-added         a field store `loc(block_of(ga_K), offset_of(ga_K) + 0).v_F := 0` added after the address local's assignment (a method that holds the block)
   ro-store-expression    a store whose receiver is an expression over a local tied to the block (`t := loc(block_of(ga_K), ...)`, `loc(block_of(t), ...).v_F := 0`) added after the address local's assignment (Audit CL3 S1)
   ro-cast-row-dropped .. ro-cast-receiver   the store through a local tied to the block that stands behind its own full-permission row (record 0078 item 3; RO5): the row dropped, weakened, over another
@@ -432,6 +449,10 @@ CLASSES = ("ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign",
            "ro-share-whole", "ro-share-smaller", "ro-share-larger", "ro-group-row-dropped", "ro-group-row-doubled", "ro-group-dropped", "ro-count-more", "ro-count-less", "ro-value-changed", "ro-value-moved",
            "ro-rest-bound", "ro-field-swapped", "ro-block-swapped", "ro-return-row-dropped", "ro-return-run-dropped", "ro-return-share", "ro-return-whole", "ro-tag-dropped", "ro-tag-doubled", "ro-store-added",
            "ro-store-expression", "ro-label-renamed", "ro-label-removed", "ro-facts-moved", "ro-group-moved", "ro-clause-value-added",
+           "ro-cell-share-whole", "ro-cell-share-smaller", "ro-cell-share-larger", "ro-cell-row-dropped", "ro-cell-row-doubled", "ro-cell-group-dropped", "ro-cell-value-changed", "ro-cell-value-moved", "ro-cell-field-swapped",
+           "ro-cell-return-row-dropped", "ro-cell-return-run-dropped", "ro-cell-return-share", "ro-cell-store", "ro-cell-address-stored", "ro-cell-address-returned", "ro-cell-address-arithmetic", "ro-cell-acc-added",
+           "ro-cell-given", "ro-cell-nonholder-read", "ro-cell-clause-permission", "ro-cell-facts-atom",
+           "ro-lv-row-dropped", "ro-lv-row-doubled", "ro-lv-group-doubled",
            "freeze-dropped", "freeze-doubled", "freeze-quarter", "freeze-whole", "freeze-none", "freeze-field-dropped", "freeze-exit-whole",
            "freeze-exit-liveness-half", "freeze-exit-half-early", "freeze-loop-row-amount",
            "freeze-edge-dropped", "freeze-edge-late", "freeze-exact-row-dropped",
@@ -531,7 +552,9 @@ K_CLASSES = frozenset(CLASSES[CLASSES.index("k-binding-subterm"):CLASSES.index("
 SCALAR_TIE_CLASSES = frozenset(CLASSES[CLASSES.index("scalar-tie-root-swapped"):CLASSES.index("string-bound-dropped")])
 STRING_CLASSES = frozenset(CLASSES[CLASSES.index("string-bound-dropped"):CLASSES.index("lit-facts-dropped")])
 LIT_CLASSES = frozenset(CLASSES[CLASSES.index("lit-facts-dropped"):CLASSES.index("ro-share-whole")])
-RO_CLASSES = frozenset(CLASSES[CLASSES.index("ro-share-whole"):CLASSES.index("freeze-dropped")])
+RO_CLASSES = frozenset(CLASSES[CLASSES.index("ro-share-whole"):CLASSES.index("ro-cell-share-whole")])
+RO_CELL_CLASSES = frozenset(CLASSES[CLASSES.index("ro-cell-share-whole"):CLASSES.index("ro-lv-row-dropped")])
+RO_LV_CLASSES = frozenset(CLASSES[CLASSES.index("ro-lv-row-dropped"):CLASSES.index("freeze-dropped")])
 FREEZE_CLASSES = frozenset(CLASSES[CLASSES.index("freeze-dropped"):CLASSES.index("ch-zero-dropped")])
 CH_CLASSES = frozenset(CLASSES[CLASSES.index("ch-zero-dropped"):CLASSES.index("av-ante-regrouped")])
 AV_CLASSES = frozenset(CLASSES[CLASSES.index("av-ante-regrouped"):CLASSES.index("tg-alloc-struct")])
@@ -1665,7 +1688,8 @@ def ro_mutants(lines: list[str], meths: list[Method], classes: frozenset[str], s
         if kind == "value":
             c = int(row.group("c").strip("()"))
             others = holders.get(g, set()) - {"program_start"}
-            if want("ro-value-changed") and (not is_start or others):
+            # a scalar block's `program_start` value is `ro-cell-value-changed`'s: it tells a holder by the group's rows, where a facts row alone names the block too
+            if want("ro-value-changed") and (not is_start or others and g not in ro_cell_blocks(lines)):
                 new = c + 1 if c < 127 else c - 1
                 out.append(Mutant("ro-value-changed", n, f"{tag}: the value row {row.group('j')} of {g} as {new}", {n: text[:text.rindex("== ") + 3] + (f"({new})" if new < 0 else str(new))}))
             if want("ro-value-moved"):
@@ -1723,8 +1747,8 @@ def ro_mutants(lines: list[str], meths: list[Method], classes: frozenset[str], s
             if mname == "program_start" or kw == "invariant":
                 continue
             val = next((RO_VALUE_ROW.match(lines[n - 1]) for n in rows if RO_VALUE_ROW.match(lines[n - 1])), None)
-            if val is None:
-                continue
+            if val is None or g in ro_cell_blocks(lines):
+                continue  # a scalar block's `L.v_T == c` behind its group is a clause that reads the cell, which the lint accepts (record 0078 item 6)
             c = int(val.group("c").strip("()"))
             new = c + 1 if c < 127 else c - 1
             out.append(Mutant("ro-clause-value-added", rows[-1], f"{mname}: a `{kw}` row stating another value for cell 0 of {g} added behind its group",
@@ -1769,6 +1793,174 @@ def ro_mutants(lines: list[str], meths: list[Method], classes: frozenset[str], s
                 if fm is not None:
                     out.append(Mutant("ro-store-added", n, f"{owner[n].name}: a store into {am.group('g')} after its address local's assignment",
                                       inserts=[(n, f"{am.group('ind')}loc(block_of({am.group('a')}), offset_of({am.group('a')}) + 0).{fm.group('f').replace('d_', 'v_')} := 0", 0)]))
+    return out
+
+
+# The scalar read-only blocks of record 0078 items 4 and 6 (the lint's RO2, RO3 and RO4s, RO5s): one row of a group, of a return or call run, or one line that names the block changed or added at a time.
+RO_CELL_PERM = re.compile(rf"^(?P<ind>\s*)(?P<kw>requires|ensures|invariant) acc\(loc\({_G}, 0\)\.(?P<f>[vd])_(?P<t>[\w$']+), write / (?P<d>[0-9]+)\)$")
+
+
+RO_LV_ROW = re.compile(r"^\s*(?P<kw>requires|ensures|invariant) acc\(lvloc\((?P<g>GB_[\w$']+)\(\)\)\.lv, write / [0-9]+\)$")
+
+
+def ro_lv_mutants(lines: list[str], meths: list[Method], classes: frozenset[str], scope: str) -> list[Mutant]:
+    """The classes of `RO_LV_CLASSES`: the liveness row of a tagged block, of whatever shape, out of or twice in one clause list, and the block's group twice (the lint's RO7)."""
+    tags = {m.group("g") for text in lines if (m := RO_TAG.match(text))}
+    if not tags:
+        return []
+    heads = sorted((m.line, m) for m in meths)
+    owner: dict[int, Method] = {}
+    for idx, (ln, m) in enumerate(heads):
+        for n in range(ln, (heads[idx + 1][0] if idx + 1 < len(heads) else len(lines) + 1)):
+            owner[n] = m
+    out: list[Mutant] = []
+    for n, text in enumerate(lines, start=1):
+        m = RO_LV_ROW.match(text)
+        if m is None or m.group("g") not in tags or n not in owner or (scope != "contracts" and owner[n].has_body):
+            continue
+        name, kw, g = owner[n].name, m.group("kw"), m.group("g")
+        if "ro-lv-row-dropped" in classes:
+            out.append(Mutant("ro-lv-row-dropped", n, f"{name}: the liveness row of {g} out of the `{kw}` rows", drops={n}))
+        last = n
+        while last < len(lines) and lines[last].lstrip().startswith(kw + " "):
+            last += 1
+        if "ro-lv-row-doubled" in classes:
+            out.append(Mutant("ro-lv-row-doubled", n, f"{name}: the liveness row of {g} twice in the `{kw}` rows", double_after=n))
+            if last != n:
+                out.append(Mutant("ro-lv-row-doubled", n, f"{name}: the liveness row of {g} again at the end of the `{kw}` rows", inserts=[(last, text, n)]))
+        if "ro-lv-group-doubled" in classes:
+            # the rows of this clause list that name the block: its group, which ends with the liveness row
+            first = n
+            while first > 1 and lines[first - 2].lstrip().startswith(kw + " ") and f"{g}()" in lines[first - 2] and "len(" + g not in lines[first - 2] and not RO_LV_ROW.match(lines[first - 2]):
+                first -= 1
+            if first < n:
+                out.append(Mutant("ro-lv-group-doubled", first, f"{name}: the group of {g} twice in the `{kw}` rows", inserts=[(n, lines[x - 1], x) for x in range(first, n + 1)]))
+    return out
+
+
+def ro_cell_blocks(lines: list[str]) -> dict[str, str]:
+    """The tagged scalar blocks of a file and their cell fields' suffixes: a tagged block with a permission row at `loc(GB_K(), 0)` that no quantifier states."""
+    tags = {m.group("g") for text in lines if (m := RO_TAG.match(text))}
+    return {m.group("g"): m.group("t") for text in lines if (m := RO_CELL_PERM.match(text)) and m.group("g") in tags}
+
+
+def ro_cell_mutants(lines: list[str], meths: list[Method], classes: frozenset[str], scope: str) -> list[Mutant]:
+    """The classes of `RO_CELL_CLASSES` (the docstring's "Record 0078's scalar blocks"), in the methods the scope names (`program_start` only under `trusted`)."""
+    cells = ro_cell_blocks(lines)
+    if not cells:
+        return []
+    heads = sorted((m.line, m) for m in meths)
+    owner: dict[int, Method] = {}
+    for idx, (ln, m) in enumerate(heads):
+        for n in range(ln, (heads[idx + 1][0] if idx + 1 < len(heads) else len(lines) + 1)):
+            owner[n] = m
+    out: list[Mutant] = []
+
+    def add(cls: str, n: int, desc: str, **change) -> None:
+        if cls in classes:
+            out.append(Mutant(cls, n, desc, **change))
+
+    def in_scope(n: int) -> bool:
+        return n in owner and (scope == "contracts" or not owner[n].has_body)
+
+    for g, t in cells.items():
+        at = f"loc({g}(), 0)"
+        cell_row = {
+            "perm": re.compile(rf"^\s*(?:requires|ensures|invariant) acc\({re.escape(at)}\.[vd]_[\w$']+, write / [0-9]+\)$"),
+            "flag": re.compile(rf"^\s*(?:requires|ensures|invariant) {re.escape(at)}\.d_{re.escape(t)}$"),
+            "value": re.compile(rf"^\s*(?:requires|ensures|invariant) {re.escape(at)}\.v_{re.escape(t)} == (?P<c>true|false|[0-9]+|\(-[0-9]+\))$"),
+            "live": re.compile(rf"^\s*(?:requires|ensures|invariant) acc\(lvloc\({re.escape(g)}\(\)\)\.lv, write / [0-9]+\)$"),
+        }
+        groups: dict[tuple[str, str], list[int]] = {}
+        holders = {owner[n].name for n, text in enumerate(lines, start=1) if n in owner and cell_row["perm"].match(text)}
+        for n, text in enumerate(lines, start=1):
+            kind = next((k for k, rx in cell_row.items() if rx.match(text)), None)
+            if kind is None or not in_scope(n):
+                continue
+            name = owner[n].name
+            kw = text.split()[0]
+            groups.setdefault((name, kw), []).append(n)
+            add("ro-cell-row-dropped", n, f"{name}: a {kind} row of the scalar block {g} dropped", drops={n})
+            add("ro-cell-row-doubled", n, f"{name}: a {kind} row of {g} stated twice", double_after=n)
+            if kind in ("perm", "live"):
+                d = int(re.search(r"write / ([0-9]+)", text).group(1))
+                add("ro-cell-share-whole", n, f"{name}: a {kind} row of {g} at the whole permission", edits={n: text.replace(f", write / {d})", ")", 1)})
+                add("ro-cell-share-smaller", n, f"{name}: a {kind} row of {g} at `write / 3`", edits={n: text.replace(f"write / {d})", "write / 3)", 1)})
+                add("ro-cell-share-larger", n, f"{name}: a {kind} row of {g} at `write / 1`", edits={n: text.replace(f"write / {d})", "write / 1)", 1)})
+            if kind == "perm":
+                f = cell_row["perm"].match(text) and RO_CELL_PERM.match(text).group("f")
+                add("ro-cell-field-swapped", n, f"{name}: a permission row of {g} over the other field", edits={n: text.replace(f"{at}.{f}_", f"{at}.{'d' if f == 'v' else 'v'}_", 1)})
+            if kind == "value":
+                c = cell_row["value"].match(text).group("c")
+                new = "false" if c == "true" else "true" if c == "false" else str(int(c.strip("()")) + 1) if int(c.strip("()")) >= 0 else "0"
+                if name != "program_start" or holders - {"program_start"}:
+                    add("ro-cell-value-changed", n, f"{name}: the value row of {g} as {new}", edits={n: text[:text.rindex("== ") + 3] + new})
+                add("ro-cell-value-moved", n, f"{name}: the value row of {g} at the cell 1", edits={n: text.replace(f"{g}(), 0)", f"{g}(), 1)", 1)})
+        for (name, kw), rows in groups.items():
+            if kw != "invariant":
+                add("ro-cell-group-dropped", rows[0], f"{name}: the group of {g} dropped from the `{kw}` rows", drops=set(rows))
+            if kw == "ensures" and name != "program_start":
+                ind = lines[rows[-1] - 1][:len(lines[rows[-1] - 1]) - len(lines[rows[-1] - 1].lstrip())]
+                add("ro-cell-clause-permission", rows[-1], f"{name}: a share of {g} stated beside its group", inserts=[(rows[-1], f"{ind}ensures acc({at}.v_{t}, write / 4)", rows[-1])])
+        if scope != "contracts":
+            continue
+        # the runs of the rows at a return or before a call
+        run_row = re.compile(rf"^\s*assert (?:acc\({re.escape(at)}\.[vd]_{re.escape(t)}, write / 2\)|perm\(lvloc\({re.escape(g)}\(\)\)\.lv\) >= \(write / 2\))$")
+        run: list[int] = []
+        for n in range(1, len(lines) + 2):
+            if n <= len(lines) and run_row.match(lines[n - 1]) and n in owner:
+                run.append(n)
+                continue
+            if run:
+                name = owner[run[0]].name
+                add("ro-cell-return-run-dropped", run[0], f"{name}: a run of {len(run)} rows of {g} dropped", drops=set(run))
+                for x in run:
+                    add("ro-cell-return-row-dropped", x, f"{name}: a row of the run of {g} dropped", drops={x})
+                    add("ro-cell-return-share", x, f"{name}: a row of the run of {g} at `write / 3`", edits={x: lines[x - 1].replace("write / 2)", "write / 3)", 1)})
+                run = []
+        # one added line in each method: behind the first statement that names the block
+        seen: set[str] = set()
+        literal = "false" if t == "bool" else "0"
+        for n, text in enumerate(lines, start=1):
+            if n not in owner or not owner[n].has_body or owner[n].name in seen or owner[n].name.endswith("__wf") or at not in text:
+                continue
+            body = re.match(r"^(?P<ind>\s+)(?:assert|[A-Za-z_$][\w$']* :=) ", text)
+            if body is None or run_row.match(text):
+                continue
+            name = owner[n].name
+            seen.add(name)
+            ind = body.group("ind")
+
+            def inserted(cls: str, what: str, line: str) -> None:
+                add(cls, n, f"{name}: {what}", inserts=[(n, ind + line, 0)])
+
+            inserted("ro-cell-store", f"a store into {g}", f"{at}.v_{t} := {literal}")
+            inserted("ro-cell-address-stored", f"the address of {g} stored into a field", f"t__rc.v_ptr_rc := {at}")
+            inserted("ro-cell-address-returned", f"the address of {g} assigned to `res`", f"res := {at}")
+            inserted("ro-cell-address-arithmetic", f"a pointer computed from the address of {g}", f"t__rc := loc(block_of({at}), offset_of({at}) + 1)")
+            inserted("ro-cell-acc-added", f"an `assert acc` of {g} outside the rows", f"assert acc({at}.v_{t}, write / 4)")
+            inserted("ro-cell-given", f"an `inhale` of {g}", f"inhale acc({at}.v_{t}, write / 2) // cerastes:inhale-ok 0032 mutant")
+            inserted("ro-cell-given", f"an `exhale` of {g}", f"exhale acc({at}.v_{t}, write / 2)")
+        for meth in meths:
+            if meth.name == "program_start" or (meth.has_body and not meth.name.endswith("__wf")):
+                continue
+            last = next((n for n in reversed(meth.rows) if lines[n - 1].lstrip().startswith("requires ")), None)
+            if last is not None:
+                add("ro-cell-nonholder-read", last, f"{meth.name}: a `requires` that reads {g} in a method that holds no group", inserts=[(last, f"  requires {at}.v_{t} == {literal}", last)])
+    # the facts rows of the methods: a member's length another, or a fact about the cell conjoined to them
+    if scope == "contracts":
+        g, t = next(iter(cells.items()))
+        for meth in meths:
+            if meth.name == "program_start":
+                continue
+            facts = next((n for n in meth.rows if re.match(r"^\s*requires \(*len\(GB_", lines[n - 1])), None)
+            if facts is None:
+                continue
+            text = lines[facts - 1]
+            add("ro-cell-facts-atom", facts, f"{meth.name}: the facts row with a fact about the cell of {g}", edits={facts: f"{text} && (loc({g}(), 0).v_{t} == {'false' if t == 'bool' else '7'})"})
+            other = re.sub(r"(len\(member\(.*?\)\) == )1\)", r"\g<1>2)", text, count=1)
+            if other != text:
+                add("ro-cell-facts-atom", facts, f"{meth.name}: the facts row with another member length", edits={facts: other})
     return out
 
 
@@ -5071,6 +5263,10 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
         out += lit_mutants(lines, meths, classes, scope)
     if classes & RO_CLASSES:
         out += ro_mutants(lines, meths, classes, scope)
+    if classes & RO_CELL_CLASSES:
+        out += ro_cell_mutants(lines, meths, classes, scope)
+    if classes & RO_LV_CLASSES:
+        out += ro_lv_mutants(lines, meths, classes, scope)
     if classes & FREEZE_CLASSES and scope == "contracts":
         out += freeze_mutants(lines, classes, map_text)
     if classes & RO_CAST_CLASSES and scope == "contracts":

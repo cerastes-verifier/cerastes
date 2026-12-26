@@ -12955,16 +12955,18 @@ private:
         }
     }
 
-    // ---- Record 0075 item 11 (b) (M4.6 Part C2): the read-only blocks, K1 to K13 (design part-c2-vir.md section 1.2) ----
-    // K1 is a rule over each read-only global; K2 to K9 and K12 are one positive walk of every expression of the program (`ro_walk`): the address of a read-only block stands only where K2 lists it
-    // (a read `K[e]`, a call argument or a string argument's root, a pointer local's value), every other node over it is refused with the rule's text.
+    // ---- Record 0075 item 11 (b) (M4.6 Part C2) and record 0078 item 4: the read-only blocks, K1 to K13 (design part-c2-vir.md section 1.2) ----
+    // K1 is a rule over each read-only global; K2 to K9 and K12 are one positive walk of every expression of the program (`ro_walk`): the address of a read-only block stands only where K2 lists it,
+    // every other node over it is refused with the rule's text.  A block is an ARRAY (a read `K[e]`, a call argument or a string argument's root, a pointer local's value) or a SCALAR, one cell
+    // named by the bare `GlobalAddr` (a read through it, a call argument, a pointer local's value, a null test in code).
 
     enum class RoAllow
     {
-        No,   // no position
-        Read, // the operand of a Deref: `ElemAddr(K, e)` (Subscript or Add form) only
-        Arg,  // a call argument, a pointer local's initial or assigned value: `ElemAddr(K, e)` only
-        Root  // the root of a string argument: the bare `GlobalAddr(K)` only
+        No, // no position
+        Read, // the operand of a Deref: `ElemAddr(K, e)` of an array (Subscript or Add form), or a scalar's bare `GlobalAddr(K)`
+        Arg,    // a call argument, a pointer local's initial or assigned value: the same two
+        Root,   // the root of a string argument: an array's bare `GlobalAddr(K)` only
+        NullCmp // an operand of `==` or `!=` whose other is the null constant, outside a `requires` and an `ensures`: a scalar's bare `GlobalAddr(K)` only
     };
 
     struct RoCx
@@ -12990,6 +12992,34 @@ private:
     {
         x = ro_peel(x);
         return x != nullptr && x->kind == Expr::Kind::GlobalAddr && x->global != nullptr && x->global->read_only;
+    }
+
+    // a read-only block that is an array (record 0075 item 11), and one that is a single cell, a bool, an integer or a pointer to a function (record 0078 item 4); `x`: the block's address
+    static bool ro_array(const Expr* x)
+    {
+        return ro_global(x) && ro_peel(x)->global->type.is_array();
+    }
+    static bool ro_scalar(const Expr* x)
+    {
+        return ro_global(x) && (ro_peel(x)->global->type.is_bool() || ro_peel(x)->global->type.is_int());
+    }
+
+    // whether the bare `GlobalAddr(K)` may stand in the position `allow`
+    static bool ro_bare_ok(const Expr* x, RoAllow allow)
+    {
+        if (ro_array(x))
+        {
+            return allow == RoAllow::Root;
+        }
+        return ro_scalar(x) && (allow == RoAllow::Read || allow == RoAllow::Arg || allow == RoAllow::NullCmp);
+    }
+
+    // K2's text: an array's positions, and (every other block) the positions of a scalar
+    static std::string ro_position_text(const Expr* x)
+    {
+        return ro_array(x)
+                   ? "the address of a read-only block outside a read, a call argument or a pointer local's value (record 0075 item 11: M8)"
+                   : "the address of a read-only block outside a read, a call argument, a pointer local's value or a null test (record 0078 item 4: M8)";
     }
 
     // the node a place or an address is rooted at, peeling `ReportAt`, `ElemAddr` and `MemberAddr`, when it is a read-only block's address; null otherwise
@@ -13019,13 +13049,23 @@ private:
             return;
         }
         const std::string name {"the read-only block '" + g.c_name + "'"};
+        if (g.type.is_struct())
+        {
+            err(g.loc, name + " is a structure: a read-only structure is not accepted yet (record 0078 item 5)");
+            return;
+        }
+        if (!g.type.is_array())
+        {
+            ro_k1_scalar(g, name);
+            return;
+        }
         auto bad = [&](const std::string& why)
         {
             err(g.loc,
                 name + " is " + why +
                     ": a read-only block that is not a one-dimensional array of integers or characters with known values (record 0075 item 11)");
         };
-        if (!g.type.is_array() || g.type.element == nullptr || g.type.count < 1U)
+        if (g.type.element == nullptr || g.type.count < 1U)
         {
             bad("not an array with at least one element");
             return;
@@ -13064,6 +13104,38 @@ private:
                     "', outside the element type");
                 return;
             }
+        }
+    }
+
+    // K1 of a scalar (record 0078 item 4): one cell, a bool, an integer (an enumeration included) or a pointer to a function, with a KNOWN value.  `init` and its value are `global_value`'s and
+    // `FnRules::fn_initial`'s to check (a null `init` only beside the value 0).  A data pointer is no such block (record 0078 item 11).
+    void ro_k1_scalar(const Global& g, const std::string& name)
+    {
+        auto bad = [&](const std::string& why)
+        {
+            err(g.loc,
+                name + " is " + why +
+                    ": a read-only block that is not a bool, an integer or a pointer to a function with a known value (record 0078 item 4)");
+        };
+        if (!(g.type.is_bool() || (g.type.is_int() && g.type.int_type != nullptr)))
+        {
+            bad("of the type " + g.type.str());
+            return;
+        }
+        if (g.init_kind != GlobalInit::Value)
+        {
+            bad("a scalar without a known value");
+            return;
+        }
+        if (g.target != nullptr || !g.leaves.empty() || !g.elems.empty() || g.rest != ArrayRest::Zero || g.owning ||
+            g.ref_to_uninit)
+        {
+            bad("a scalar that carries a target, a member's or an element's initial value or an ownership marker");
+            return;
+        }
+        if (!dec::valid(g.value) || (!fn_int(g.type) && !front_end_value_fits(g.value, g.type)))
+        {
+            bad("a scalar with the value '" + g.value + "', outside its type");
         }
     }
 
@@ -13109,7 +13181,12 @@ private:
         if (x->kind == Expr::Kind::Atom &&
             (x->atom == AtomKind::Owns || x->atom == AtomKind::OwnsRange || x->atom == AtomKind::OwnsBlock))
         {
+            // the atom's subject, through member and element addresses down to the formal (`owns(*p)`, `owns(p->x)`); a load stops it (`owns(*p->next)` is another object)
             const Expr* a {ro_peel(x->a)};
+            while (a != nullptr && (a->kind == Expr::Kind::MemberAddr || a->kind == Expr::Kind::ElemAddr))
+            {
+                a = ro_peel(a->a);
+            }
             if (a != nullptr && a->kind == Expr::Kind::Formal && a->index == j)
             {
                 return true;
@@ -13144,20 +13221,19 @@ private:
                 ro_walk(e->a, allow, cx);
                 return;
             case Expr::Kind::GlobalAddr:
-                if (ro_global(e) && ro_use_ok(*e, cx) && allow != RoAllow::Root)
+                if (ro_global(e) && ro_use_ok(*e, cx) && !ro_bare_ok(e, allow))
                 {
-                    err(e->loc,
-                        "the address of a read-only block outside a read, a call argument or a pointer local's value (record 0075 item 11: M8)");
+                    err(e->loc, ro_position_text(e));
                 }
                 return;
             case Expr::Kind::ElemAddr:
                 if (ro_global(e->a))
                 {
-                    if (ro_use_ok(*e, cx) && !((allow == RoAllow::Read || allow == RoAllow::Arg) &&
+                    // an element of an array only: no arithmetic on a scalar's address by name
+                    if (ro_use_ok(*e, cx) && !(ro_array(e->a) && (allow == RoAllow::Read || allow == RoAllow::Arg) &&
                                                (e->elem_form == ElemForm::Subscript || e->elem_form == ElemForm::Add)))
                     {
-                        err(e->loc,
-                            "the address of a read-only block outside a read, a call argument or a pointer local's value (record 0075 item 11: M8)");
+                        err(e->loc, ro_position_text(e->a));
                     }
                 }
                 else
@@ -13169,6 +13245,17 @@ private:
             case Expr::Kind::Deref:
                 ro_walk(e->a, RoAllow::Read, cx);
                 return;
+            case Expr::Kind::Binary:
+            {
+                // the null test (record 0078 item 4): `==` or `!=` with the null constant, in code; every other binary operand is no position
+                const Expr* l {ro_peel(e->a)};
+                const Expr* r {ro_peel(e->b)};
+                const bool test {!cx.contract && (e->bop == BinaryOp::Eq || e->bop == BinaryOp::Ne) && l != nullptr &&
+                                 r != nullptr};
+                ro_walk(e->a, test && r->kind == Expr::Kind::Null ? RoAllow::NullCmp : RoAllow::No, cx);
+                ro_walk(e->b, test && l->kind == Expr::Kind::Null ? RoAllow::NullCmp : RoAllow::No, cx);
+                return;
+            }
             case Expr::Kind::Old:
                 cx.old = true;
                 ro_walk(e->a, RoAllow::No, cx);

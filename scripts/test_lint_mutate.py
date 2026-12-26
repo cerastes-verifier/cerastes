@@ -2893,5 +2893,79 @@ class TestFreezeClasses(unittest.TestCase):
         self.assertEqual(lm.generate(lines, lm.FREEZE_CLASSES, "trusted", map_text), [])
 
 
+class RoCellClassTests(unittest.TestCase):
+    """Record 0078 items 4 and 6 (S15, Part G1): the classes of the scalar read-only blocks (`ro-cell-*`; the lint's RO2, RO3, RO4s, RO5s) and of the count rule (`ro-lv-*`; RO7), over `testdata/part_g1/`, the
+    encoder's and lowering's own Viper: each class generates mutants, and the real lint refuses every one (a lint that accepted any line would not)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_g1"
+    FILES = ("emitted_ro_cell_chain", "emitted_ro_cell_loop", "emitted_ro_cell_fn", "emitted_ro_cell_store", "emitted_ro_cell_lend_conflict", "emitted_pointer_global")
+
+    def load(self, name):
+        return (self.DATA / f"{name}.vpr").read_text(encoding="utf-8"), (self.DATA / f"{name}.vpr.map").read_text(encoding="utf-8")
+
+    def test_the_classes_are_apart_from_the_others(self):
+        self.assertEqual((len(lm.RO_CELL_CLASSES), len(lm.RO_LV_CLASSES)), (21, 3))
+        self.assertTrue(lm.RO_CELL_CLASSES | lm.RO_LV_CLASSES <= set(lm.CLASSES))
+        others = lm.RO_CLASSES | lm.LIT_CLASSES | lm.STRING_CLASSES | lm.FREEZE_CLASSES | lm.LEND_CLASSES | lm.HELD_CLASSES | lm.RO_CAST_CLASSES
+        self.assertFalse((lm.RO_CELL_CLASSES | lm.RO_LV_CLASSES) & others)
+        self.assertFalse(lm.RO_CELL_CLASSES & lm.RO_LV_CLASSES)
+
+    def test_the_scalar_blocks_of_a_file(self):
+        self.assertEqual(lm.ro_cell_blocks(self.load("emitted_ro_cell_loop")[0].split("\n")), {"GB_K__0": "int"})
+        # an array's block has none, and a file without a tag neither
+        array = (self.DATA.parent / "part_c2" / "emitted_ro_two_blocks.vpr").read_text(encoding="utf-8").split("\n")
+        self.assertEqual(lm.ro_cell_blocks(array), {})
+        self.assertEqual(lm.generate(array, lm.RO_CELL_CLASSES, "contracts"), [])
+
+    def test_every_mutant_is_refused_and_every_class_has_some(self):
+        import lint_viper as lv
+
+        seen = set()
+        for name in self.FILES:
+            text, mp = self.load(name)
+            self.assertEqual(lv.lint_vpr(text, mp, "t.vpr", "t.vpr.map"), [], name)
+            for m in lm.generate(text.split("\n"), lm.RO_CELL_CLASSES | lm.RO_LV_CLASSES, "contracts", mp):
+                mt, mm = lm.apply(text.split("\n"), mp, m)
+                self.assertNotEqual(mt, text, m.desc)
+                self.assertTrue(lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map"), (name, m.cls, m.line, m.desc))
+                seen.add(m.cls)
+        self.assertEqual(sorted(seen), sorted(lm.RO_CELL_CLASSES | lm.RO_LV_CLASSES))
+
+    def test_the_trusted_scope_reaches_program_start_only(self):
+        lines = self.load("emitted_ro_cell_chain")[0].split("\n")
+        first = next(i for i, l in enumerate(lines, start=1) if l.startswith("method program_start("))
+        last = next(i for i in range(first, len(lines)) if lines[i].startswith("// C/C++"))
+        muts = lm.generate(lines, lm.RO_CELL_CLASSES | lm.RO_LV_CLASSES, "trusted")
+        self.assertTrue(muts)
+        self.assertTrue(all(first <= m.line <= last for m in muts), [m.desc for m in muts if not first <= m.line <= last])
+
+    def test_a_mutant_changes_only_what_its_class_says(self):
+        lines = self.load("emitted_ro_cell_loop")[0].split("\n")
+
+        def change(cls):
+            m = next(m for m in lm.generate(lines, frozenset({cls}), "contracts") if m.edits)
+            (n, new), = m.edits.items()
+            return lines[n - 1], new
+
+        old, new = change("ro-cell-share-whole")
+        self.assertIn(new, (old.replace(", write / 2)", ")", 1),))
+        old, new = change("ro-cell-value-moved")
+        self.assertEqual(new, old.replace("(), 0)", "(), 1)", 1))
+        for m in lm.generate(lines, frozenset({"ro-lv-row-dropped"}), "contracts"):
+            (n,) = m.drops
+            self.assertRegex(lines[n - 1], r"^\s*(requires|ensures|invariant) acc\(lvloc\(GB_K__0\(\)\)\.lv, write / 2\)$")
+
+    def test_the_liveness_row_of_an_array_block_is_the_same_classes(self):
+        import lint_viper as lv
+
+        text = (self.DATA.parent / "part_c2" / "emitted_ro_two_blocks.vpr").read_text(encoding="utf-8")
+        mp = (self.DATA.parent / "part_c2" / "emitted_ro_two_blocks.vpr.map").read_text(encoding="utf-8")
+        muts = lm.generate(text.split("\n"), lm.RO_LV_CLASSES, "contracts", mp)
+        self.assertEqual(sorted({m.cls for m in muts}), sorted(lm.RO_LV_CLASSES))
+        for m in muts:
+            mt, mm = lm.apply(text.split("\n"), mp, m)
+            self.assertTrue(lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map"), (m.cls, m.line, m.desc))
+
+
 if __name__ == "__main__":
     unittest.main()
