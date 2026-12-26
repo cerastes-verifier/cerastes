@@ -1,0 +1,25 @@
+"/tmp/claude-1000/s/747497266211/scratchpad/a2/probes/p1.c", line 8: warning:
+          "cc" clobber ignored
+    __asm__("mulq %3" : "=a"(low), "=d"(high) : "a"(w), "m"(ap[0]) : "cc");
+                                                                     ^
+
+"/tmp/claude-1000/s/747497266211/scratchpad/a2/probes/p1.c", line 9: warning:
+          "cc" clobber ignored
+    __asm__("addq %2,%0; adcq %3,%1" : "+r"(carry), "+d"(high) : "a"(low), "g"(0) : "cc");
+                                                                                    ^
+
+"/tmp/claude-1000/s/747497266211/scratchpad/a2/probes/p1.c", line 10: warning:
+          "cc" clobber ignored
+    __asm__("addq %2,%0; adcq %3,%1" : "+m"(rp[0]), "+d"(high) : "r"(carry), "g"(0) : "cc");
+                                                                                      ^
+
+"/tmp/claude-1000/s/747497266211/scratchpad/a2/probes/p1.c", line 15: warning:
+          variable "ret" is used before its value is set
+      : "+c"(n), "+a"(ret), "+r"(i) : "r"(rp), "r"(ap), "r"(bp) : "cc", "memory");
+                      ^
+
+"/tmp/claude-1000/s/747497266211/scratchpad/a2/probes/p1.c", line 15: warning:
+          "cc" clobber ignored
+      : "+c"(n), "+a"(ret), "+r"(i) : "r"(rp), "r"(ap), "r"(bp) : "cc", "memory");
+                                                                  ^
+
