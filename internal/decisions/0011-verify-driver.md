@@ -371,6 +371,7 @@ Decision 0002 fixed the integration: EDG's front end compiled into our binary, w
      function with internal linkage without a word (`#pragma weak pub = count`; wrong `check`s verified: record 0076 item 8). Read by cerastes's recorder on the front end's pragma handler, which runs in every position, inside bodies too;
      (e3) every `#pragma pack` (question 833, M4.7 session 7), by the same recorder. The three readings differ: gcc does not expand a macro in it and the front end and clang do (`#define Z 0`, `#pragma pack(Z)`), and clang keeps the packing at a `#pragma pack(pop, name)` whose name it does not know, where gcc and the front end pop; a wrong `check` of a `sizeof` verified. A structure that the front end itself packs was refused already. The literal forms that all
      three read alike could be accepted by a scan of the source text (M8);
+     (e4) every other live `#pragma` that is not on the closed list of record 0017 (2026-12-26, M5b's pin move: the last section of this record);
      (f) a paste (`##`) reached from an `#if` or `#elif` line, but for three forms: a function-like macro of a system file whose argument on
      the line is one plain number (ASCII letters and digits after a digit: `UINT64_C(5)`), when nothing it reaches pastes written text
      onto the LEFT of a parameter (`u ## c`); an object-like system macro whose replacement list stands in parentheses (`SIZE_MAX`,
@@ -551,7 +552,7 @@ Decision 0002 fixed the integration: EDG's front end compiled into our binary, w
      include typedefs: `typedef int __attribute__((x)) t;` puts the attribute on the type). In a few positions
      EDG records an attribute nowhere and gives it no effect (`int [[gnu::x]] v`, an attribute-declaration
      `[[gnu::x]];`, a namespace's attributes, a cast's type, an alias declaration's attributes, M3 audit); there
-     cerastes cannot see it, and since EDG ignores it, it changes nothing that is verified;
+     cerastes cannot see it, and since EDG ignores it, it changes nothing that is verified (**wrong, and closed on 2026-12-26, M5b's pin move:** the last section of this record);
    - a function declared `[[noreturn]]`/`_Noreturn` is rejected (returning from it is undefined behaviour);
    - `requires` on `main` is rejected (`contract_on_main`): nothing calls `main`, so its precondition would be
      assumed and never checked;
@@ -692,3 +693,24 @@ Decision 0002 fixed the integration: EDG's front end compiled into our binary, w
 *2026-12-21, amended in M4.6 session 10 (questions 667 and 672): item 4 — no configuration macro read in a verified file (`config_macro_read`); closes 0075 item 14's residual S2 for the listed names.*
 *2026-12-22, amended in M4.6 session 11 (question 679): item 4 — the shapes in which a hidden read passed the configuration-macro rule are refused by 0074 item 18's `ambiguous_source_text`.*
 *2026-12-22, amended in M4.6 session 11 (question 683): item 4 — five texts that the front end's preprocessor evaluates otherwise than gcc and clang are refused (`, ## __VA_ARGS__`, `__LINE__`, two kinds of `#if` constants, `push_macro` with another argument than a string).*
+
+## Amendment (2026-12-26, M5b's pin move): every written attribute is accounted for, and every pragma is on a list (items 4 and 7)
+
+Decided before the code; in force from the pin move's Commit 1.
+
+**Item 7 was wrong where it said that an attribute which EDG records nowhere "changes nothing that is verified".** Another compiler applies some of them: `sizeof(int __attribute__((mode(__QI__))))` is 1 for EDG and gcc and 4 for clang, `using T = int * alignas(16);` is dropped by EDG and applied by gcc,
+and `[[omp::directive(parallel)]];` is a statement of the program for a compiler with OpenMP. About thirty positions drop an attribute (`internal/pending/m5b/s2/tables/table-TA.md`): an attribute-declaration at file, namespace and class scope; before `static_assert`, `using enum` and `extern "C"`; around a class or an enumeration
+without a declarator; on a type-id (`sizeof`, a cast, a compound literal); on `(void)`; and, kept in the IL but read by nothing, on `using` declarations, `using` directives and namespaces. No list of such positions is sound, so the rule does not have one.
+
+**Rule.** The front end reports every attribute that no embedding program registered, where it is scanned, kept or dropped (the fork's `ppek_unregistered_attribute`: its syntax, namespace and name as written, its position). **An event is judged unless its position is known to lie in a system file** (asked that way round: a null position, or one that cannot be classed, is judged). It is accepted only when
+(a) its name is on item 7's list (`allowed_attribute_name`, with record 0014 item 11's `fallthrough`; `__x__` read as `x`) without a namespace or in `gnu`, wherever it stands: these are a diagnostic or a branch hint at most, in every position; or
+(b) the encoder's `check_attributes` visited **and accepted** a *placed* entry of the IL (`seq` not 0) with the same family, namespace and name at the same whole position (`seq`, `column`, `orig_seq` and `orig_column`, all four), and that event is the only one of that name at that position.
+Every other event, one without a name among them, is refused at its position, `unsupported_attribute`, or `unrecognized_attribute` where the front end does not know the attribute: "an attribute that the front end drops here, or that cerastes does not read".
+- *All four, and the name:* in a macro's argument `seq` and `column` are the invocation's; on those two a dropped `alignas(16)` hides behind the `cerastes::requires` beside it.
+- *One event:* a macro that invokes another one twice gives two attributes one whole position (`#define W NR void f(void); using T = NR ...`), and the entry of the first would answer for the second.
+- *Accepted, not only seen:* an entry that `check_attributes` never visits (a `using` declaration's, a `using` directive's, a namespace's) accepts nothing. Today (b) accepts one thing that (a) does not: `noreturn` on a function whose type carries the flag (record 0015 item 1).
+- *Placed:* an entry made from the front end's own text (the types of its builtin functions) raises no event and must answer for none.
+- The front end's own attributes raise no event (the texts of its builtin functions' types; fork commit `1fb8e95a7b`), so an event of a verified file is an attribute that the program wrote. Equal positions are so by construction (`attribute.c`), and were compared over 28,028 runs (2,605,645 entries, no exception).
+- **A last gate:** it reports only in a run that has no other report, so an attribute that the encoder refuses keeps its report and has one.
+
+**Item 4** gains (e4): every live `#pragma` line of a verified file that is not on record 0017's closed list (its amendment of the same day), a last gate too; (e), (e2) and (e3) stay and report first. "What it leans on" of the wrapping-arithmetic rule ((k), Audit I item 1) holds for system headers too now: an EDG diagnostic pragma is refused wherever the front end runs one.

@@ -415,3 +415,44 @@ later declaration of the typedef must repeat an equivalent list. Everything else
 `EDG_TYPEDEF_FUNCTION_TYPE_ATTRIBUTES`; `src/backend/register_attributes.cpp` stops the build with an `#error` when it is
 missing. **What cerastes registers is unchanged by the pin:** the flag goes on `requires` and `ensures`, and not on `decreases`, in the
 commit that lands their reader (M4.7 Part B).
+
+## Amendment (2026-12-26, M5b's pin move): a mark stands on the first declaration; an error in a lambda of a contract is never silent
+
+**`RAF_FIRST_DECLARATION`** (flag 0x10, needs `RAF_ENTITY_ATTACHED`; feature macro `EDG_FIRST_DECLARATION_ATTRIBUTES`). An attribute registered with it, written on a declaration of a function whose first declaration has no attribute
+of that name, is EDG's error `attribute "..." did not appear on original declaration` at the attribute, and is not attached. A later declaration may repeat it or leave it out. **cerastes sets it on `predicate` and `pure`** (in the pin move's Commit 2). Why: both carry
+`RAF_NO_CONSTANT_EVALUATION` (record 0006), which reads the attributes a function has when it is called; a mark that first
+appears on a later declaration did not stop an earlier constant evaluation. "First" is decided where the declaration
+makes the function's entry (a bit of the declaration's parse state); where no path sets the bit the answer is the
+error. A predeclared function (`operator new`, a builtin) is never first. `extern "C"` declarations of one function
+in several namespaces count as one function, and so does a second entry that the front end makes after only
+warning about a clash (a `__builtin_*` declared with another type in C). EDG's stock
+build scans a template's body at its instantiation in clang mode, so a mark between the definition and the
+instantiation is accepted there, and nothing can have been evaluated before it; cerastes's configuration scans the body
+at the definition and refuses such a mark.
+
+**An error in a lambda of a contract is never silent** (item "J" and the `decltype` limit; the fork's commit R).
+
+The argument of a registered attribute is substituted for each instance of a template, and a lambda in it is scanned
+again. The substitution fails, with the one error `bad attribute argument substitution` at the attribute (or the error
+the scan itself issued), when the scan finds an error anywhere in the lambda: an issued error, a suppressed one in the
+scan's own state, a failed `decltype` in any part of it (parameter, return type, exception specification, body), or an
+error type left in what the lambda declares. Before, a lambda that was passed and not called, with a parameter
+`decltype(p)` of a function parameter, left an error type in the instance and no diagnostic; cerastes's
+`annotation_substitution_error` was the only net (it stays, as a second net).
+**What the scan gets wrong is refused** (a contract would silently say something else than its text):
+- a requires-expression in such a lambda, satisfied or not: the scan has no template arguments to substitute into it
+  and took every one as satisfied (a concept-id is evaluated right and stays accepted);
+- a lambda inside a requires-expression in the argument of a contract of a templated declaration, where the declaration
+  is written (the lambda was copied outside every check of the substitution, with error types and a wrong constant);
+- the definition of a class or union, an enumeration (also without a definition) or a default argument in such a lambda (the instance lost a default member
+  initializer, and default arguments were not converted).
+This is a list, not a closure: the likely cause (the copy of the lambda is scanned in a template declaration scope) is
+upstream's. **Precondition for the session that first verifies a template's contract (M5):** it accepts a lambda there
+only after that scope is fixed, or after each accepted form is compared with the tree of the same contract on a function
+that is no template; until then cerastes refuses it. Today cerastes verifies no template, and it accepts one body form in
+a contract's lambda, `{ return e; }` (a body with a declaration in it, a class, an enumeration, a `static_assert`, an
+alias, is `<2 statements>` in the IL and refused: run on 2026-12-23).
+Function parameters and the result name inside a lambda that is
+scanned again stay unsupported (commit J's limit; M8).
+The tests `tests/annotations/negative/forall_function_template_decltype{,_plain_param,_unused}.cpp` and the page example `forall_decltype_parameter.cpp` give EDG's error `bad_attribute_template_substitution` where cerastes gave
+`annotation_substitution_error`, at the same line (the owner, 1039).

@@ -308,7 +308,7 @@ nothing is written about a value.
    - a function type that takes or returns by value a structure that holds a pointer to a function: M8 (a pointer to such a structure is accepted, the structure the type is a member of included).
    - a list or tree node, and a node's `owning` payload, that holds one (cerastes writes a predicate over them): until the predicate's commit (below). An `owning` pointer to a structure that is no node is accepted.
    A function that returns a `K **` is accepted, with a body or not: that is an object pointer. A single heap cell is accepted (`malloc(sizeof *p)`), and so are `owning` and the initialization markers on a `K **`, as on a pointer to an enumeration.
-   Known limit (question 744): where a C typedef of a function *pointer* is declared twice, once over a contract type and once over the plain type of its signature or over another contract type, the front end keeps the first
+   Known limit (question 744; **closed 2026-12-26, M5b's pin move, Commit 1:** the fork's rules behind item 12): where a C typedef of a function *pointer* is declared twice, once over a contract type and once over the plain type of its signature or over another contract type, the front end keeps the first
    declaration only, and nothing in the IL shows the second. Every use in the file reads one type, so nothing false is proved about it, but the contract the user wrote in the other declaration is asked of nobody, and a file that meets the two in the other order reads the other contract. (A function typedef declared twice with different contracts is an error: item 12. With equal contracts, or none, and parameters that differ only in the function type of a table's elements, the first spelling is kept silently in the same way, with the same limit: Audit T.) **A user predicate over a structure with such a member** is accepted
    (question 722, the owner's (b), 2026-12-21; a commit of its own after Part C): the block atom states no range for it, as for a `bool`, and **a value clause may be `p->cb != NULL`**, without
    which a callback the predicate holds could not be called after an `unfold`. One per member at most, several members allowed; it stands after the block atom and after every nested instance, beside the clauses over a getter of the nested instance in either order (a nested instance after it is
@@ -367,6 +367,23 @@ nothing is written about a value.
     that the front end has it. cerastes sets the flag on `requires` and `ensures` only, **in the commit that lands the
     reader** (the pin moves first and changes nothing). **A function declared through a contract type is refused by
     cerastes**, read from each declaration's own type: the routine's type after a definition no longer shows it.
+
+**The fork's rules for typedefs and for structures completed later** (amendment of 2026-12-26, M5b's pin move; items 9 and 12; questions 744 and 745, the owner's (b) for both)
+
+- **A redeclared typedef keeps every contract inside its type.** A typedef declared again (an alias-declaration and an alias template too) whose type differs from the first one's in a contract of a function type **anywhere
+  inside it**, behind pointers, references, arrays, member pointers, parameters and results, is EDG's error #3607 (`attr_redeclaration_mismatch`), at the later
+  declarator with a note at the first declaration. Before, EDG kept the first declaration's type and the second one's contract was gone: `typedef int (*FP)(int);
+  typedef first_fn *FP;`. Two spellings of one type, and equivalent contracts written on two typedefs, are accepted. Where the two types cannot be compared place by
+  place (a type that depends on a template parameter), the error is given when either side has a contract. Feature macro `EDG_TYPEDEF_REDECLARATION_ATTRIBUTES`; no IL change. The known limit of item 9 is gone with it.
+  **What stays silent in EDG and is refused by cerastes:** a C23 redefinition of a tag whose member differs in a contract
+  (`unsupported_declaration`; it needs this check or its own when M8 opens it); a structure defined in a block; every template.
+- **In C, a contract can name a structure that is completed later** (from the pin move's Commit 2, which sets the flag). An attribute with the flag `RAF_INCOMPLETE_PLACE_OPERANDS` (0x20; feature macro `EDG_INCOMPLETE_PLACE_OPERAND_ATTRIBUTES`; cerastes: `requires`, `ensures`, `decreases`) can pass, in C, a place `*p` of a structure or union type
+  that is incomplete there to a function declared with `...` (`cerastes_owns`, `cerastes_reads`, ...): `struct w; typedef void cb_fn(struct w *self) CERASTES_REQUIRES(cerastes_owns(*self));
+  struct w { cb_fn *cb; int n; };`. The argument is read where it is written, and every name in it means what it means there; only the completeness of the type is
+  checked later, at the end of the unit: a type that is never completed is the same error as before, at the operand. The IL is the one of the same contract written after the structure.
+  **Not opened, on purpose:** (1) **a member** (`self->n > 0`) before the structure is completed. Reading the contract late would open it, but the contract would then see the declarations that
+  follow it, and some change its meaning without a diagnostic (question 1019). (2) **C++**, where the completion can change which function the contract calls (a base
+  class, a conversion function, a friend found by its argument) or what `*(D *)p` is; `cerastes::owns(*p)` accepts an incomplete type already.
 
 **An instance over a place (Parts N1 and N2; amends records 0069 and 0070)**
 

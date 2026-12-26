@@ -411,6 +411,7 @@ summarized here):
       - **Compile-time uses of `constexpr`/`consteval` spec functions**
         (owner: `constexpr` stays allowed on `predicate`/`pure`). The gap is
         closed for what the front end evaluates (2026-10-20): cerastes
+        (since 2026-12-26, M5b's pin move, Commit 2, also `RAF_FIRST_DECLARATION`: record 0007's last section)
         registers `predicate` and `pure` with `RAF_NO_CONSTANT_EVALUATION`
         (`register_attributes.cpp`; fork commit P, pinned at `b9519388ea`), so
         EDG refuses to evaluate a call of such a function at compile time
