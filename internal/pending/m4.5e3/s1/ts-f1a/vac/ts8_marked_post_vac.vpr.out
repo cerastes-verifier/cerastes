@@ -1,0 +1,6 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 2 errors in 2.54s:
+  [0] Assert might fail. Assertion false might not hold. (ts8_marked_post_vac.vpr@85.10--85.15)
+
+  [1] Assert might fail. Assertion false might not hold. (ts8_marked_post_vac.vpr@98.10--98.15)
+

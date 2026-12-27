@@ -489,3 +489,15 @@ Finished sessions: `plan.md`'s Done table has a row each, `.claude/plans/` their
 - **Parts can be built ahead in side worktrees from a named snapshot** (`tools/mkdev.sh`: a worktree with its own build): Parts D and C were written while the part before was audited, and each commit was cut from W after a comparison with its proved snapshot.
 - **An inverse tool per rule makes the merge cheap:** `unleast` and `unorderd`, composed, prove the merged tree against `main`'s own regeneration.
 - **Ask the auditor for the time as well as for soundness** when a session adds a quantified fact.
+
+## From M4.5e3 session 1 (2026-12-27)
+
+- **A list of limits is a claim, and it is wrong until someone plants each fault.** The record's list of what the lint cannot see was completed five times (the advisor, the battery, counsel, the audit, its re-read). What helped: the rule "a limit without a test that turns red blocks the commit", and running each plant: a test that counsel named for a dropped `old` by reading does not see it.
+- **"Sound because `P` is asserted" needs "in which state".** A rule that lets one line stand because another line covers it asks what may stand between the two (an assignment, a jump).
+- **Ask the auditor about the point you doubt, by name.** The orchestrator's own reading of the diff gave the audit its first blocking finding.
+- **A baseline whose text-only stage is slow runs detached and is waited for by its READY file;** the surveys, the record and the drafts went on beside it.
+- **One full regeneration at a time (18 minutes at 4 jobs), and only on a snapshot:** the implementers prove each step by the self-test's files (30 seconds); the snapshot's proof covers all of them at once.
+- **Build the join with the other branch in a scratch tree while the last audit runs:** the real merge was then the proved tree plus one test, and the joint check started about a minute after it.
+- **`git diff <snapshot>` shows an untracked file as deleted, and `format.sh --check` does not see one:** `git add -N` for every new file as soon as it exists.
+- **Two sessions, one check:** the second one runs it, in the container that the first one has bootstrapped; a deadline in the agreement keeps the first one's fallback alive until the check has started.
+- **"Lost to load" is a guess until the lost test has run alone on a quiet server,** several times, the number fixed before the first run and every result reported. The check's own rerun is not quiet (others' jobs: load 107 when it began). Here the third of three runs reached the limit with the server at a load of 17 on 172 cores: the test is unstable, and accepting "load" twice had hidden it.

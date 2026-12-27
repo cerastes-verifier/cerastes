@@ -1,0 +1,4 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 4.09s:
+  [0] Postcondition of f_wrong might not hold. Assertion 0 <= res might not hold. (ts1_two_classes_1x1_fail.vpr@78.11--78.19)
+
