@@ -6000,21 +6000,19 @@ void define_e2c4b_cases()
     rc("e2c4b_rej_forall_struct_pointee", "members and globals under a binder",
        [=](Kit& k)
        {
-           StructType* P {k.strukt("P", {{"x", k.i32}, {"y", k.i32}})};
+           StructType* P {k.strukt("P", {{"x", k.i32}, {"a", k.prog.array_of(k.i32, 2U)}})};
            Function* f {k.fn("f", k.vd, {{"p", k.ptr(k.st(P))}, {"n", k.i32}})};
            k.req(f, k.land(k.b.range_atom(AtomKind::ReadsRange, fx(k, f, 0), fx(k, f, 1), 0, k.at()),
                            k.gt(fx(k, f, 1), N(k, "1"))));
+           // a second index behind a member, `p[i].a[0]` (record 0082 item 1: not built)
            const Expr* q {mkq(k, 0, "xnn",
                               {k.b.text(k.b.elem_addr(fx(k, f, 0), N(k, "1"), k.at(), ElemForm::Add), "p + 1"),
                                sub1(k, fx(k, f, 1), "1")},
                               [&](const Expr* i, const std::vector<const Expr*>& x)
                               {
-                                  return k.lor(
-                                      k.lnot(in_rng(k, i, x[1])),
-                                      k.ge_c(k.b.member_addr(k.b.elem_addr(x[0], i, k.at()), 0, k.at())
-                                                 ? k.deref(k.b.member_addr(k.b.elem_addr(x[0], i, k.at()), 0, k.at()))
-                                                 : x[1],
-                                             k.i32, "0"));
+                                  const Expr* a {k.b.member_addr(k.b.elem_addr(x[0], i, k.at()), 1, k.at())};
+                                  return k.lor(k.lnot(in_rng(k, i, x[1])),
+                                               k.ge_c(k.deref(k.b.elem_addr(a, N(k, "0"), k.at())), k.i32, "0"));
                               })};
            k.req(f, q);
            f->body = k.blk({});

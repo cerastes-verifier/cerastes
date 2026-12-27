@@ -1,0 +1,89 @@
+34	not.wellformed	internal	leaf_offset.c	16	6	internal check: well-formedness of the contract of `keep_tail`
+35	not.wellformed	internal	leaf_offset.c	16	6	internal check: well-formedness of the contract of `keep_tail`
+36	not.wellformed	internal	leaf_offset.c	16	6	internal check: well-formedness of the contract of `keep_tail`
+37	not.wellformed	internal	leaf_offset.c	17	5	internal check: well-formedness of the contract of `keep_tail`
+38	not.wellformed	internal	leaf_offset.c	17	5	internal check: well-formedness of the contract of `keep_tail`
+39	not.wellformed	internal	leaf_offset.c	17	5	internal check: well-formedness of the contract of `keep_tail`
+40	not.wellformed	internal	leaf_offset.c	17	5	internal check: well-formedness of the contract of `keep_tail`
+41	not.wellformed	internal	leaf_offset.c	17	5	internal check: well-formedness of the contract of `keep_tail`
+42	not.wellformed	internal	leaf_offset.c	17	5	internal check: well-formedness of the contract of `keep_tail`
+43	not.wellformed	internal	leaf_offset.c	17	5	internal check: well-formedness of the contract of `keep_tail`
+44	not.wellformed	internal	leaf_offset.c	17	5	internal check: well-formedness of the contract of `keep_tail`
+45	not.wellformed	internal	leaf_offset.c	17	5	internal check: well-formedness of the contract of `keep_tail`
+46	not.wellformed	internal	leaf_offset.c	17	5	internal check: well-formedness of the contract of `keep_tail`
+47	not.wellformed	internal	leaf_offset.c	17	5	internal check: well-formedness of the contract of `keep_tail`
+48	not.wellformed	internal	leaf_offset.c	17	5	internal check: well-formedness of the contract of `keep_tail`
+49	not.wellformed	internal	leaf_offset.c	17	5	internal check: well-formedness of the contract of `keep_tail`
+50	not.wellformed	internal	leaf_offset.c	17	5	internal check: well-formedness of the contract of `keep_tail`
+51	not.wellformed	internal	leaf_offset.c	17	5	internal check: well-formedness of the contract of `keep_tail`
+52	not.wellformed	internal	leaf_offset.c	17	5	internal check: well-formedness of the contract of `keep_tail`
+53	not.wellformed	internal	leaf_offset.c	17	5	internal check: well-formedness of the contract of `keep_tail`
+54	not.wellformed	internal	leaf_offset.c	17	5	internal check: well-formedness of the contract of `keep_tail`
+55	not.wellformed	internal	leaf_offset.c	17	5	internal check: well-formedness of the contract of `keep_tail`
+56	not.wellformed	internal	leaf_offset.c	18	5	internal check: well-formedness of the contract of `keep_tail`
+56	postcondition.violated	internal	leaf_offset.c	18	5	internal check: Silicon's own check of the postcondition of `keep_tail`
+57	not.wellformed	internal	leaf_offset.c	18	5	internal check: well-formedness of the contract of `keep_tail`
+57	postcondition.violated	internal	leaf_offset.c	18	5	internal check: Silicon's own check of the postcondition of `keep_tail`
+58	not.wellformed	internal	leaf_offset.c	18	5	internal check: well-formedness of the contract of `keep_tail`
+58	postcondition.violated	internal	leaf_offset.c	18	5	internal check: Silicon's own check of the postcondition of `keep_tail`
+59	not.wellformed	internal	leaf_offset.c	18	5	internal check: well-formedness of the contract of `keep_tail`
+59	postcondition.violated	internal	leaf_offset.c	18	5	internal check: Silicon's own check of the postcondition of `keep_tail`
+60	not.wellformed	internal	leaf_offset.c	18	5	internal check: well-formedness of the contract of `keep_tail`
+60	postcondition.violated	internal	leaf_offset.c	18	5	internal check: Silicon's own check of the postcondition of `keep_tail`
+61	not.wellformed	internal	leaf_offset.c	18	5	internal check: well-formedness of the contract of `keep_tail`
+61	postcondition.violated	internal	leaf_offset.c	18	5	internal check: Silicon's own check of the postcondition of `keep_tail`
+62	not.wellformed	internal	leaf_offset.c	18	5	internal check: well-formedness of the contract of `keep_tail`
+62	postcondition.violated	internal	leaf_offset.c	18	5	internal check: Silicon's own check of the postcondition of `keep_tail`
+63	not.wellformed	internal	leaf_offset.c	18	5	internal check: well-formedness of the contract of `keep_tail`
+63	postcondition.violated	internal	leaf_offset.c	18	5	internal check: Silicon's own check of the postcondition of `keep_tail`
+64	not.wellformed	internal	leaf_offset.c	18	5	internal check: well-formedness of the contract of `keep_tail`
+64	postcondition.violated	internal	leaf_offset.c	18	5	internal check: Silicon's own check of the postcondition of `keep_tail`
+65	not.wellformed	internal	leaf_offset.c	18	5	internal check: well-formedness of the contract of `keep_tail`
+65	postcondition.violated	internal	leaf_offset.c	18	5	internal check: Silicon's own check of the postcondition of `keep_tail`
+66	not.wellformed	internal	leaf_offset.c	18	5	internal check: well-formedness of the contract of `keep_tail`
+66	postcondition.violated	internal	leaf_offset.c	18	5	internal check: Silicon's own check of the postcondition of `keep_tail`
+67	not.wellformed	internal	leaf_offset.c	18	5	internal check: well-formedness of the contract of `keep_tail`
+67	postcondition.violated	internal	leaf_offset.c	18	5	internal check: Silicon's own check of the postcondition of `keep_tail`
+68	not.wellformed	internal	leaf_offset.c	18	5	internal check: well-formedness of the contract of `keep_tail`
+68	postcondition.violated	internal	leaf_offset.c	18	5	internal check: Silicon's own check of the postcondition of `keep_tail`
+69	not.wellformed	internal	leaf_offset.c	18	5	internal check: well-formedness of the contract of `keep_tail`
+69	postcondition.violated	internal	leaf_offset.c	18	5	internal check: Silicon's own check of the postcondition of `keep_tail`
+70	not.wellformed	internal	leaf_offset.c	18	5	internal check: well-formedness of the contract of `keep_tail`
+70	postcondition.violated	internal	leaf_offset.c	18	5	internal check: Silicon's own check of the postcondition of `keep_tail`
+71	not.wellformed	internal	leaf_offset.c	18	5	internal check: well-formedness of the contract of `keep_tail`
+71	postcondition.violated	internal	leaf_offset.c	18	5	internal check: Silicon's own check of the postcondition of `keep_tail`
+72	not.wellformed	internal	leaf_offset.c	18	5	internal check: well-formedness of the contract of `keep_tail`
+72	postcondition.violated	internal	leaf_offset.c	18	5	internal check: Silicon's own check of the postcondition of `keep_tail`
+73	not.wellformed	internal	leaf_offset.c	18	5	internal check: well-formedness of the contract of `keep_tail`
+73	postcondition.violated	internal	leaf_offset.c	18	5	internal check: Silicon's own check of the postcondition of `keep_tail`
+80	assert.failed	lifetime	leaf_offset.c	20	9	uses `p` after the object it points to may have ended
+81	assert.failed[insufficient.permission]	permission	leaf_offset.c	22	1	returns without the permission to read `p[1..1 + n - 1)` it borrowed	leaf_offset.c:18:this is the postcondition
+82	assert.failed[insufficient.permission]	permission	leaf_offset.c	22	1	returns without the permission to read `p[1..1 + n - 1)` it borrowed	leaf_offset.c:18:this is the postcondition
+83	assert.failed[insufficient.permission]	permission	leaf_offset.c	22	1	returns without the permission to read `p[1..1 + n - 1)` it borrowed	leaf_offset.c:18:this is the postcondition
+84	assert.failed[insufficient.permission]	permission	leaf_offset.c	22	1	returns without the permission to read `p[1..1 + n - 1)` it borrowed	leaf_offset.c:18:this is the postcondition
+85	assert.failed	permission	leaf_offset.c	22	1	returns without the permission to read `p[1..1 + n - 1)` it borrowed	leaf_offset.c:18:this is the postcondition
+86	assert.failed	permission	leaf_offset.c	22	1	returns without the permission to read `p[1..1 + n - 1)` it borrowed	leaf_offset.c:18:this is the postcondition
+87	assert.failed	permission	leaf_offset.c	22	1	returns without the permission to read `p[1..1 + n - 1)` it borrowed	leaf_offset.c:18:this is the postcondition
+88	assert.failed	permission	leaf_offset.c	22	1	returns without the permission to read `p[1..1 + n - 1)` it borrowed	leaf_offset.c:18:this is the postcondition
+89	assert.failed	permission	leaf_offset.c	22	1	returns without the permission to read `p[1..1 + n - 1)` it borrowed	leaf_offset.c:18:this is the postcondition
+90	assert.failed	permission	leaf_offset.c	22	1	returns without the permission to read `p[1..1 + n - 1)` it borrowed	leaf_offset.c:18:this is the postcondition
+91	assert.failed	permission	leaf_offset.c	22	1	returns without the permission to read `p[1..1 + n - 1)` it borrowed	leaf_offset.c:18:this is the postcondition
+92	assert.failed	postcondition	leaf_offset.c	22	1	the postcondition of `keep_tail` may not hold	leaf_offset.c:18:this is the postcondition
+104	not.wellformed	internal	leaf_offset.c	16	6	internal check: well-formedness of the contract of `keep_tail (well-formedness)`
+105	not.wellformed	internal	leaf_offset.c	16	6	internal check: well-formedness of the contract of `keep_tail (well-formedness)`
+106	not.wellformed	internal	leaf_offset.c	16	6	internal check: well-formedness of the contract of `keep_tail (well-formedness)`
+107	not.wellformed	internal	leaf_offset.c	16	6	internal check: well-formedness of the contract of `keep_tail (well-formedness)`
+108	not.wellformed	internal	leaf_offset.c	16	6	internal check: well-formedness of the contract of `keep_tail (well-formedness)`
+109	not.wellformed	internal	leaf_offset.c	16	6	internal check: well-formedness of the contract of `keep_tail (well-formedness)`
+112	assert.failed	overflow	leaf_offset.c	17	53	signed `int` subtraction may overflow
+113	assert.failed	null-dereference	leaf_offset.c	17	96	adds to `p`, which may be null
+114	assert.failed	out-of-bounds	leaf_offset.c	17	96	forms `p + 1` before the start or beyond one past the end of the object `p` points into
+115	assert.failed	overflow	leaf_offset.c	17	103	signed `int` subtraction may overflow
+116	assert.failed	permission	leaf_offset.c	17	86	in `x_pos`: the contract of `keep_tail` reads `p[i].x` without owning it	leaf_offset.c:11:this is the operation in `x_pos`
+117	assert.failed	overflow	leaf_offset.c	18	52	signed `int` subtraction may overflow
+118	assert.failed	null-dereference	leaf_offset.c	18	85	adds to `p`, which may be null
+119	assert.failed	out-of-bounds	leaf_offset.c	18	85	forms `p + 1` before the start or beyond one past the end of the object `p` points into
+120	assert.failed	overflow	leaf_offset.c	18	92	signed `int` subtraction may overflow
+121	assert.failed	permission	leaf_offset.c	18	75	in `x_div`: the contract of `keep_tail` reads `p[i].x` without owning it	leaf_offset.c:14:this is the operation in `x_div`
+122	assert.failed	division-by-zero	leaf_offset.c	18	75	in `x_div`: the divisor may be zero	leaf_offset.c:14:this is the operation in `x_div`
+123	assert.failed	overflow	leaf_offset.c	18	75	in `x_div`: dividing the smallest value of `int` by -1 overflows	leaf_offset.c:14:this is the operation in `x_div`

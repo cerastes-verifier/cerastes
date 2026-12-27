@@ -430,7 +430,8 @@ class FqClassTests(unittest.TestCase):
     mutants and the real lint refuses every one (weaken a rule of the lint and the second test fails)."""
 
     DATA = Path(__file__).resolve().parent / "testdata"
-    FILES = ("part_c/fq_two_bases.vpr", "part_c/fq_neighbours.vpr", "part_q/neg_same_helper.vpr", "fq/forall_max_index.vpr", "fq/forall_invariant_unframed_read.vpr")
+    FILES = ("part_c/fq_two_bases.vpr", "part_c/fq_neighbours.vpr", "part_q/neg_same_helper.vpr", "fq/forall_max_index.vpr", "fq/forall_invariant_unframed_read.vpr",
+             "fq/leaf_cell.vpr", "fq/leaf_cross.vpr", "fq/leaf_call.vpr", "fq/leaf_alias.vpr", "fq/leaf_tie.vpr", "fq/leaf_pointer.vpr", "fq/leaf_keep.vpr", "fq/leaf_sites.vpr", "fq/leaf_offset.vpr")
 
     def read(self, name):
         path = self.DATA / name
@@ -452,11 +453,14 @@ class FqClassTests(unittest.TestCase):
             out.append((mut, problems(new, new_map) - base))
         return out
 
-    def test_the_classes_are_the_seventeen_of_record_0082(self):
+    def test_the_classes_are_the_thirty_four_of_record_0082(self):
         self.assertEqual(sorted(lm.FQ_CLASSES), sorted(["fq-read-root", "fq-read-slot", "fq-read-member-index", "fq-read-leaf", "fq-read-crossed", "fq-read-field", "fq-free-receiver",
                                                         "fq-wf-slot-root", "fq-ghost-suffix", "fq-ghost-root", "fq-trigger-root", "fq-false-guard", "fq-false-prior", "fq-true-consequent",
-                                                        "fq-false-consequent", "fq-false-condition", "fq-cover-moved"]))
-        self.assertEqual(len(lm.FQ_CLASSES), 17)
+                                                        "fq-false-consequent", "fq-false-condition", "fq-cover-moved", "fq-leaf-read", "fq-leaf-trigger", "fq-leaf-binder-member",
+                                                        "fq-leaf-field", "fq-leaf-set-dropped", "fq-leaf-set-merged", "fq-leaf-set-crossed", "fq-leaf-table", "fq-leaf-table-dropped",
+                                                        "fq-leaf-ghost", "fq-leaf-tie", "fq-leaf-fact-c", "fq-leaf-fact-d",
+                                                        "fq-leaf-frame-test", "fq-leaf-frame-site", "fq-leaf-frame-order", "fq-leaf-wf-witness"]))
+        self.assertEqual(len(lm.FQ_CLASSES), 34)
         self.assertTrue(lm.FQ_CLASSES <= set(lm.CLASSES))
 
     def test_every_class_has_a_mutant_and_the_lint_refuses_every_one(self):
@@ -467,6 +471,14 @@ class FqClassTests(unittest.TestCase):
                 with self.subTest(file=name, cls=mut.cls, line=mut.line):
                     self.assertTrue(fresh, mut.desc)
         self.assertEqual(seen, set(lm.FQ_CLASSES))
+
+    def test_the_false_of_an_unframed_read_without_a_prior_turned_into_true_is_refused(self):
+        """fq/leaf_bare's framing rows have no `P ==>` before their quantifier (Audit TL2): a mutation of each is a mutant of the class and the lint refuses it."""
+        got = self.fresh("fq/leaf_bare.vpr", {"fq-leaf-frame-test"})
+        self.assertEqual(len(got), 4)  # two rows, two spellings of true
+        for mut, fresh in got:
+            with self.subTest(line=mut.line, desc=mut.desc):
+                self.assertTrue(fresh, mut.desc)
 
     def test_the_covered_false_guard_of_an_unframed_loop_is_no_mutant_and_a_missing_run_is_refused(self):
         name = "fq/forall_invariant_unframed_read.vpr"
