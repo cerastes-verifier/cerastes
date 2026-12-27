@@ -54817,6 +54817,8 @@ void verify_encode()
     cfg.out.vpr = emitted.vpr;
     cfg.out.map = emitted.map;
     cfg.out.functions = enc.verified_functions();
+    // record 0076 items 25 and 26: what the driver's check of the includes reads (every report above has returned)
+    collect_include_facts(cfg.out.includes);
     cfg.out.encoded = true;
 }
 

@@ -3089,6 +3089,277 @@ void test_reading_tokens(Checks& c, bool cplusplus)
     std::filesystem::remove_all(dir, ec);
 }
 
+// The directive lines that the front end's reading of a text has, as `line-last_line name(words)`, joined by `; ` (record 0076
+// item 25)
+std::string directives_of(const std::string& text, bool cplusplus)
+{
+    std::vector<std::vector<PpDirective>> readings;
+    std::string why;
+    if (!pp_directives(text, cplusplus, readings, why))
+    {
+        return "unreadable: " + why;
+    }
+    std::string out;
+    for (const PpDirective& d : readings.front())
+    {
+        out +=
+            (out.empty() ? "" : "; ") + std::to_string(d.line) + "-" + std::to_string(d.last_line) + " " + d.name + "(";
+        for (std::size_t k {0U}; k < d.words.size(); ++k)
+        {
+            out += (k == 0U ? "" : " ") + d.words[k];
+        }
+        out += ")";
+    }
+    return out;
+}
+
+void test_pp_directives(Checks& c)
+{
+    auto reads = [&](const std::string& text, const std::string& want, const std::string& what, bool cplusplus = false)
+    {
+        const std::string got {directives_of(text, cplusplus)};
+        c.expect(got == want, "directive lines, " + what + ": " + got);
+    };
+    // the spellings of `#define` that the preprocessor reads alike
+    reads("#define LIM\\\nIT 3\n", "1-2 define(LIMIT 3)", "a splice inside the name");
+    reads("%:define LIMIT 3\n", "1-1 define(LIMIT 3)", "a digraph");
+    reads("/* c */ # /* c */ define /* c */ LIMIT 3\n", "1-1 define(LIMIT 3)", "comments around the words");
+    reads("#def\\\nine LIMIT 3\n", "1-2 define(LIMIT 3)", "a splice inside `define`");
+    reads("/* c\n*/ #define LIMIT 3\n", "2-2 define(LIMIT 3)", "after a comment that began a line earlier");
+    reads("#define \\u0041B 3\n", "1-1 define(AB 3)", "a universal character name in the name");
+    reads("#define A(x) x /* c\n */ + 1\nint a;\n", "1-1 define(A ( x ) x + 1)", "a comment over two lines");
+    reads("#define A 1 // c \\\n d\nint a;\n", "1-2 define(A 1)", "a line comment that goes on");
+    // lines that are no directive
+    reads("/*\n#define N 3\n*/\nint a;\n", "", "in a comment");
+    reads("const char* s = R\"(\n#define N 3\n)\";\n", "", "in a raw string", true);
+    reads("int a = 1 # 2;\n## x\n", "", "a `#` inside a line, a paste at its start");
+    // every other directive line, wherever it stands
+    reads("#if 0\n#define N 3\n#endif\n", "1-1 if(0); 2-2 define(N 3); 3-3 endif()", "in a skipped group");
+    reads("F(1,\n#define N 3\n2)\n", "2-2 define(N 3)", "in a macro's arguments");
+    reads("# 1 \"x\"\n#\n  %: \n", "1-1 1(\"x\"); 2-2 (); 3-3 ()", "a line marker and the null directive");
+    reads("#include <a/*b>\nint x;\n#include <stdio.h> /* c */\n", "1-1 include(<a/*b>); 3-3 include(<stdio.h>)",
+          "a header name opens no comment");
+    reads("#include HDR\n#include_next \"a.h\"\n#import <b>\n",
+          "1-1 include(HDR); 2-2 include_next(\"a.h\"); 3-3 import(<b>)", "the other includes");
+    reads("#if __has_include(<a/*b>)\n#endif\nint x;\n", "1-1 if(__has_include ( <a/*b> )); 2-2 endif()",
+          "a header name of `__has_include`");
+    reads("#pragma once\n#pragma GCC diagnostic ignored \"-Wx\"\n",
+          "1-1 pragma(once); 2-2 pragma(GCC diagnostic ignored \"-Wx\")", "the accepted pragmas");
+
+    // S18's Audit H, B1: the lines of a directive are the narrowest reading, whatever a literal looks like.  A `/*` that a
+    // misread literal shows never widens them, and the directives after it are listed
+    const std::string rest {"DROP(\n#include \"hc.h\"\n) // */\n"};
+    reads("#define U 0'$ /* '\n" + rest, "1-1 define(U 0 '$ /* '); 3-3 include(\"hc.h\")", "`0'$ /*` on a `#define`");
+    reads("#if 0\n#elif 1 0'$ /* '\n#endif\n" + rest,
+          "1-1 if(0); 2-2 elif(1 0 '$ /* '); 3-3 endif(); 5-5 include(\"hc.h\")", "`0'$ /*` on a skipped `#elif`");
+    reads("#if 1 0'$ /* '\n#endif\n" + rest, "1-1 if(1 0 '$ /* '); 2-2 endif(); 4-4 include(\"hc.h\")",
+          "`0'$ /*` on an `#if`");
+    reads("#define U R\"(\" /* )\"\n" + rest, "1-1 define(U R\"(\" /* )\"); 3-3 include(\"hc.h\")",
+          "a raw string on a `#define`", true);
+    reads("#if 0\n#elif 1 R\"(\" /* )\"\n#endif\n" + rest,
+          "1-1 if(0); 2-2 elif(1 R\"(\" /* )\"); 3-3 endif(); 5-5 include(\"hc.h\")",
+          "a raw string on a skipped `#elif`", true);
+    reads("#if 1 R\"(\" /* )\"\n#endif\n" + rest, "1-1 if(1 R\"(\" /* )\"); 2-2 endif(); 4-4 include(\"hc.h\")",
+          "a raw string on an `#if`", true);
+    reads("#if A && \\\n B\n", "1-2 if(A & & B)", "a splice");
+    reads("#if A && \\\r\n B\r\n", "1-2 if(A & & B)", "a splice before a CR LF");
+    reads("#if A && \\ \n B\n", "1-1 if(A & & B)", "a backslash that a blank follows");
+    reads("#if A /* c\n */ && B\n", "1-1 if(A & & B)", "a comment over lines in an `#if`");
+
+    // the lines that only the look-up of the `#include` line and of a macro's name use
+    auto first = [&](const std::string& text)
+    {
+        std::vector<std::vector<PpDirective>> readings;
+        std::string why;
+        pp_directives(text, false, readings, why);
+        return readings.empty() || readings.front().empty() ? PpDirective {} : readings.front().front();
+    };
+    c.eq(first("#include \"a.h\" // c \\\n d\n").include_end_line, 2UL, "include lines: a line comment that goes on");
+    c.eq(first("# /* c\n */ include \"a.h\"\nint x;\n").include_end_line, 2UL,
+         "include lines: a comment before `include`");
+    c.eq(first("#include \\ \n\"a.h\"\n").include_end_line, 2UL, "include lines: a backslash that a blank follows");
+    c.eq(first("#include <a/*b>\nint x;\n").include_end_line, 1UL, "include lines: a header name opens no comment");
+    c.eq(first("# /* c\n */ include HDR\n").include_end_line, 1UL, "include lines: a computed include is narrow");
+    c.eq(first("#include \"a.h\" x /* c\n */\n").include_end_line, 1UL, "include lines: something behind the name");
+    c.eq(first("#define /* c\n */ N 3\n").name_line, 2UL, "the line of a macro's name");
+    c.expect(first("#pragma once /* c\n */\n").line_words == first("#pragma once /* c\n */\n").words,
+             "a pragma's words on its lines: a comment behind them");
+    c.expect(first("#pragma /* c\n */ once\n").line_words != first("#pragma /* c\n */ once\n").words,
+             "a pragma's words on its lines: a comment before them");
+}
+
+// Record 0076 item 25 in the driver's check, end to end: what stands above the last include, and N2 (i), a macro call there, which
+// is exempt only on the lines of an `#if`, `#elif` or `#include` by the narrowest reading
+void test_includes_first(Checks& c)
+{
+    char dir[] {"/tmp/cerastes-selftest-XXXXXX"};
+    if (::mkdtemp(dir) == nullptr)
+    {
+        c.expect(false, "includes first: no temporary directory");
+        return;
+    }
+    const std::string primary {std::string(dir) + "/p.cpp"};
+    const std::string header {std::string(dir) + "/hc.h"};
+    std::ofstream(header) << "int x;\n";
+    const std::string output {"# 1 \"" + primary + "\"\n# 1 \"" + header + "\"\nint x;\n"};
+    // `text` with its header brought in by the include that ends on line `include`, and its one macro call (none where `call` is 0);
+    // the result is the exit code and the lines that are reported
+    auto judged = [&](const std::string& text, unsigned long include, unsigned long call, unsigned long end,
+                      bool cplusplus, const std::vector<IncludeMacroLine>& macros = {})
+    {
+        std::ofstream(primary, std::ios::binary) << text;
+        IncludeFacts facts;
+        facts.collected = true;
+        facts.primary = primary;
+        facts.files.push_back({header, true, include, std::string()});
+        facts.primary_macros = macros;
+        if (call != 0U)
+        {
+            facts.primary_uses.push_back({call, end, true});
+        }
+        const ReadingsResult r {check_includes_first(
+            facts, output + "# " + std::to_string(include + 1UL) + " \"" + primary + "\"\n", primary, {}, cplusplus)};
+        std::string out {std::to_string(r.exit_code)};
+        for (std::size_t at {r.err.find("\", line ")}; at != std::string::npos; at = r.err.find("\", line ", at + 1U))
+        {
+            out += " L" + std::to_string(std::stoul(r.err.substr(at + 8U)));
+        }
+        return out;
+    };
+    auto is = [&](const std::string& got, const std::string& want, const std::string& what)
+    {
+        c.expect(got == want, "includes first, " + what + ": " + got);
+    };
+    const std::string tail {"DROP(\n#include \"hc.h\"\n) // */\n#include \"hc.h\"\n"};
+    is(judged("#define DROP(x)\n#define U R\"(\" /* )\"\n" + tail, 6UL, 3UL, 5UL, true), "2 L3",
+       "a macro call behind a raw string that looks like a comment (C++)");
+    is(judged("#define DROP(x)\n#define U 0'$ /* '\n" + tail, 6UL, 3UL, 5UL, false), "2 L4",
+       "a macro call behind `0'$ /*`, whose readings differ");
+
+    // Re-read H-R: a reading that no compiler has makes a false include entry that holds the include's line
+    const std::string bogus {"#define U 0'$' /* '\n# /*/\n"};
+    const std::string last {"# /* x */ include \"hc.h\"\n"};
+    for (const bool cplusplus : {false, true})
+    {
+        is(judged(bogus + "#define N 4\n" + last, 4UL, 0UL, 0UL, cplusplus), "2 L2",
+           "a `#define` behind a false include entry");
+        is(judged(bogus + "#undef N\n" + last, 4UL, 0UL, 0UL, cplusplus), "2 L2",
+           "an `#undef` behind a false include entry");
+        is(judged("#define DROP(x)\n" + bogus + "DROP(\n" + last + ")\n", 5UL, 4UL, 6UL, cplusplus), "2 L3",
+           "`DROP(` behind a false include entry");
+    }
+    is(judged("#include \"hc.h\"\n#define U 0'$ /* '\n#define V 1\n// */\n", 1UL, 0UL, 0UL, false), "0",
+       "readings that differ below the include only");
+
+    // literals that every reading has alike
+    const std::string literals {"#define BIG 1'000'000\n#if 0\n#error don't\n#endif\n// it's\n/* can't \" */\n"
+                                "#define Q '\\''\n#define R '\"'\n#include \"hc.h\"\n"};
+    is(judged(literals, 9UL, 0UL, 0UL, true), "0", "digit separators, apostrophes and quotes (C++)");
+    is(judged(literals, 9UL, 0UL, 0UL, false), "0", "digit separators, apostrophes and quotes (C)");
+
+    is(judged("#define A(x) x\n#if A(1)\n#endif\n#include \"hc.h\"\n", 4UL, 2UL, 2UL, true), "0",
+       "a macro call that an `#if` evaluates");
+    is(judged("#define A(x) x\n#if 0\n#elif A(1)\n#endif\n#include \"hc.h\"\n", 5UL, 3UL, 3UL, true), "0",
+       "a macro call that an `#elif` evaluates");
+    is(judged("#define A(x) x\n#if 1 && \\\n A(1)\n#endif\n#include \"hc.h\"\n", 5UL, 3UL, 3UL, true), "0",
+       "a macro call on a spliced line of an `#if`");
+    is(judged("#define A(x) x\n#if 1 /* c\n */ && A(1)\n#endif\n#include \"hc.h\"\n", 5UL, 3UL, 3UL, true), "2 L3",
+       "a macro call behind a comment over the lines of an `#if`");
+    is(judged("#define A(x) x\nA(1)\n#include \"hc.h\"\n", 3UL, 2UL, 2UL, true), "2 L2", "a macro call in the text");
+    is(judged("#define A(x) x\n#define B A(1)\n#include \"hc.h\"\n", 3UL, 2UL, 2UL, true), "2 L2",
+       "a macro call on a `#define` line");
+    is(judged("#pragma pack(1)\n# /* c\n */ include \"hc.h\"\n", 3UL, 0UL, 0UL, true), "2 L1",
+       "a directive above an include that goes over lines");
+    is(judged("#include \"hc.h\" \\\n \\\n\n", 2UL, 0UL, 0UL, false), "2 L1",
+       "an include whose lines the scan and the front end count differently");
+    // the cross-check: every `#define` and `#undef` of the front end by line, kind and name
+    const std::string defines {"#define ZQ 1\n#include \"hc.h\"\n"};
+    is(judged(defines, 2UL, 0UL, 0UL, false, {{1UL, "ZQ", false}}), "0", "the scan reads the `#define` of the records");
+    is(judged(defines, 2UL, 0UL, 0UL, false, {{1UL, "ZR", false}}), "3", "another name than the records'");
+    is(judged(defines, 2UL, 0UL, 0UL, false, {{1UL, "ZQ", true}}), "3", "another kind than the records'");
+    std::error_code ec;
+    std::filesystem::remove_all(dir, ec);
+}
+
+// What the annotated reading shows of the includes (record 0076 items 25 and 26): `p.c` is the primary file, `*.h` a user header and
+// `s` a protected file
+void test_include_stream(Checks& c)
+{
+    auto kind = [](const std::string& name) -> std::optional<IncludeKind>
+    {
+        if (name == "p.c")
+        {
+            return IncludeKind::primary;
+        }
+        if (name == "s")
+        {
+            return IncludeKind::protected_file;
+        }
+        if (name.size() > 2U && name.compare(name.size() - 2U, 2U, ".h") == 0)
+        {
+            return IncludeKind::user_header;
+        }
+        return std::nullopt;
+    };
+    const std::string p {"# 1 \"p.c\"\n"};
+    // `header` entered from line 1 of p.c, `rest` behind it
+    auto at_two = [&](const std::string& header, const std::string& rest)
+    {
+        return p + "# 1 \"a.h\"\n" + header + "# 2 \"p.c\"\n" + rest;
+    };
+    auto read = [&](const std::string& text)
+    {
+        const std::optional<IncludeStream> s {include_stream(text, false, kind)};
+        if (!s)
+        {
+            return std::string("none");
+        }
+        std::string out {"return " + std::to_string(s->return_line) + " own " + std::to_string(s->own_line)};
+        out += s->unfinished ? " unfinished" : "";
+        out += s->continued ? " continued" : "";
+        for (const std::string& f : s->hash_files)
+        {
+            out += " #" + f;
+        }
+        return out;
+    };
+    auto is = [&](const std::string& text, const std::string& want, const std::string& what)
+    {
+        const std::string got {read(text)};
+        c.expect(got == want, "include stream, " + what + ": " + got);
+    };
+    is(p + "int x;\n", "return 0 own 0", "no include");
+    is(p + "# 1 \"s\"\nint y;\n# 2 \"p.c\"\nint x;\n", "return 0 own 0", "a protected file only");
+    is(at_two("int y;\n", "int x;\n"), "return 2 own 0", "a header, then own text");
+    is(p + "int x;\n# 1 \"a.h\"\nint y;\n# 3 \"p.c\"\n", "return 3 own 1", "own text above");
+    is(p + "# 1 \"s\"\n# 1 \"a.h\"\nint y;\n# 2 \"s\"\nint z;\n# 2 \"p.c\"\n", "return 2 own 0",
+       "a user header through a protected one");
+    is(at_two("", ""), "return 2 own 0", "an empty header");
+    is(at_two("#pragma x\nint y;\n#pragma y\n", ""), "return 2 own 0", "pragma lines end nothing");
+    // item 26, N3: a header ends what it begins
+    is(at_two("int y =\n", "3;\n"), "return 2 own 0 unfinished", "no `;` at the header's end");
+    is(at_two("int y[\n", "3];\n"), "return 2 own 0 unfinished", "an open bracket");
+    is(at_two("void f(int x);\n)\n;\n", ""), "return 2 own 0 unfinished", "a bracket too many");
+    is(at_two("struct s <% int a;\n", "%>;\n"), "return 2 own 0 unfinished", "an open digraph");
+    is(at_two("struct s <% int a[ } ;\n", ""), "return 2 own 0 unfinished", "brackets crossed");
+    is(at_two("namespace n <% int a; %>\n", ""), "return 2 own 0", "a `%>` at the end of the unit");
+    is(at_two("void f() { }\n", "int x;\n"), "return 2 own 0", "`}` then a name");
+    is(at_two("void f() { }\n", "[[gnu::unused]] int x;\n"), "return 2 own 0", "`}` then `[[`");
+    is(at_two("void f() { }\n", ""), "return 2 own 0", "`}` then nothing");
+    for (const char* rest :
+         {";\n", "* x;\n", "+ 2;\n", ".a;\n", "::x = 1;\n", "[1];\n", "and 1;\n", "(1);\n", "\"s\";\n"})
+    {
+        is(at_two("int n = sizeof (char){ 0 }\n", rest), "return 2 own 0 continued", std::string("`}` then ") + rest);
+    }
+    // N2: a `#` inside a line is where a marker went that a call over the end of a file put there
+    is(p + "# 1 \"a.h\"\nint cap ( void ) # 2 \"p.c\"\nint x;\n", "return 0 own 0 #a.h", "a marker inside a line");
+    is(p + "# 1 \"a.h\"\nint y;\n# 2 \"p.c\"\nint x # y;\n", "return 0 own 0 #p.c", "a `#` in the primary file");
+    // markers that cannot be followed
+    is(p + "# 1 \"a.h\"\nint y;\n", "none", "a file never left");
+    is(p + "# 5 \"a.h\"\nint y;\n", "none", "a return to a file not entered");
+    is(p + "# 1 \"b.x\"\n# 2 \"p.c\"\n", "none", "a file that `kind` knows not");
+}
+
 int run_selftest(const SiliconTools& tools)
 {
     Checks c;
@@ -3102,6 +3373,9 @@ int run_selftest(const SiliconTools& tools)
     test_two_readings(c);
     test_pragma_operators(c);
     test_evaluation_modes(c);
+    test_pp_directives(c);
+    test_include_stream(c);
+    test_includes_first(c);
     test_reading_tokens(c, /*cplusplus=*/false);
     test_reading_tokens(c, /*cplusplus=*/true);
     test_silicon_output(c);

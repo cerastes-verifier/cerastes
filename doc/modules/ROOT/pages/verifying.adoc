@@ -1787,9 +1787,49 @@ integers in the contract of a function with a body. A constant or a pure functio
 
 A contract may name a `static` of the `.c` file that it is written in. *This is a known gap: a wrong program can be reported as verified.* If another `.c` file has a `static` of
 the same name and the same contract, each file proves the contract for its own object, and nothing compares the two. So do not copy such a contract into another file, and do
-not build one file twice with different `-D` options. The same gap opens where a header means something else in
-each file because of what stands above the `#include` (a macro, a type, a constant or a `using` that the header's contracts depend on), of the language or the options the file is compiled with, or of how the header is reached. A header should include or define
-everything that its contracts use.
+not build one file twice with different `-D` options.
+
+[#includes-first]
+=== Includes first: a header means the same in every file
+
+The callers in one file trust a header's contract, and another file proves it. That works only when the header says the same in both. Take a header whose contract reads
+`+int cap(void) CERASTES_ENSURES(r, r == N);+`: a file with `+#define N 3+` above its `#include` would prove `r == 3`, and a file with `+#define N 4+` there would rely on `r == 4`, each of them verified.
+So above its last `#include` of a header of yours, a file may hold only what cannot reach a header:
+
+* `#include` lines, conditionals (`#if`, `#ifdef` and their kin), `#error`, `#warning`, `+#pragma once+`, `+#pragma GCC diagnostic+` and comments;
+* a `#define` of a name that no other file of the run holds or builds with `pass:[##]`: system headers count, their comments and the text that the preprocessor skips too, and so does the text of a `-D` option;
+* text that the preprocessor skips (`+#if 0+`).
+
+Everything else there is rejected, a directive at its line and your own text at its first line (`cerastes-unsupported_annotation`, unless an older rule rejects it first), whether the header has a contract or not:
+
+[source,c]
+----
+include::example$verifying/includes_first_rejected.c[tag=source]
+----
+
+Write the includes first and your own text below them. Where a header needs a value from outside, a small header (here `own_text_config_wrapper.h`) sets it with a `#define` and includes the other one, and every file includes the small one:
+
+[source,c]
+----
+include::example$verifying/includes_first_fixed.c[tag=source]
+----
+
+The same way out serves most cases that seem to need the other order:
+
+* *A header that a macro configures* (`+#define LOG_MODULE "net"+` above `+#include "log.h"+`, `+#define FOO_IMPLEMENTATION+` above a single-header library, `+#define X(...)+` above a list of `X(...)` lines): the small header holds the `#define`. For a macro that belongs into one file only, or has another value in each, that file gets a small header of its own; then no contract may depend on
+  the macro, since cerastes does not compare the files (the known gap below).
+* *A feature-test macro* (`+#define _GNU_SOURCE+`) in a file that includes headers of yours: put it into a header of its own that every file includes first. `+-D_GNU_SOURCE+` is no way out, since `cerastes verify` accepts no reserved name with `-D`.
+  A file that includes only system headers may keep the `#define` at its top.
+* *A type, a constant or a `using namespace` that a header needs*: the header includes or defines it itself.
+* *A macro with a common name*: `+#define N 16+` above your includes is rejected when a system header holds the name (`N` is the parameter of a macro in glibc's `<string.h>`). Write it below the includes.
+* *`extern "C" {` or a namespace around an `#include`*: write it into the header, `extern "C" {` under `+#ifdef __cplusplus+`.
+* *A data file in the middle of a file* (`+#include "table.inc"+` inside an initializer): put the whole declaration, with the `#include` inside it, into a header.
+
+An `#include` is rejected too, at its line, when the text below your last one could finish what a header began (a declaration, a contract or a macro call), when the header, or anything it includes, includes the file you verify, or when it uses
+`+__BASE_FILE__+` or `+__INCLUDE_LEVEL__+`. End a header with a `;` or with the `}` of a function.
+
+*What stays a known gap: a wrong program can be reported as verified* where two files read a header in another way than through their own text above it: with other options (`-D`, `-I`), after other headers or in another order, or one as C and the other as pass:[C++].
+So give every file of a program the same options, and let each header include everything that its contracts use. A structure that a header only declares and that each file defines for itself is a gap as well (<<one-unit>>).
 
 [#one-static-two-files]
 *A `static` local handed out to another file is a known gap: a wrong program can be reported as verified.*

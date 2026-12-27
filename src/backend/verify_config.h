@@ -6,9 +6,11 @@
 // the driver's unit tests (`cerastes --selftest`) use the path classifier without a front end.
 #pragma once
 
-#include <string>
-#include <vector>
+#include <map>
 #include <memory>
+#include <string>
+#include <utility>
+#include <vector>
 
 namespace cerastes {
 
@@ -25,6 +27,50 @@ struct UnlistedPragma
     unsigned long col {0U};
     std::string error;
     std::shared_ptr<const std::string> scanned; // null: nothing is taken for skipped
+};
+
+// Record 0076 items 25 and 26 (S18): what the driver's check of the includes reads of the front end's records.  The back end fills it
+// last, in a run with no report of its own.
+struct IncludeFile
+{
+    std::string name;  // the full name as the front end read it
+    bool user {false}; // a user header: not a protected file (0011 item 4)
+    // the line of the primary file whose `#include` brings the file in, directly or through other files (0: not known)
+    unsigned long include_line {0U};
+    std::string includer; // the file whose `#include` opens it ("": the primary file, or none)
+};
+
+// A macro invocation in program text of the primary file, or at a place that is not known (item 26, N2 (i))
+struct IncludeRootUse
+{
+    unsigned long line {0U};     // where it starts (0: not known)
+    unsigned long end_line {0U}; // where it ends
+    bool end_in_primary {false};
+};
+
+// A `#define` or `#undef` that the front end records with its place in the primary file
+struct IncludeMacroLine
+{
+    unsigned long line {0U};
+    std::string name;
+    bool undef {false};
+};
+
+struct IncludeFacts
+{
+    bool collected {false};
+    std::string primary;            // the primary file's full name as the front end read it
+    std::vector<IncludeFile> files; // every file the front end opened but the primary one itself
+    // The rest only where a user header was opened.
+    std::vector<IncludeRootUse> primary_uses;
+    // item 26, N2 (ii): the file of each invocation that starts in a user header and ends outside it (as an index into `files`)
+    std::vector<size_t> unfinished;
+    // the file of each `__BASE_FILE__` invocation that starts in a user header
+    std::vector<size_t> base_file_uses;
+    // item 25 (ii): a macro expanded outside the primary file, or at a place that is not known -> one such place ("" and 0: not known)
+    std::map<std::string, std::pair<std::string, unsigned long>> expanded_elsewhere;
+    // the macro definitions and removals that the front end places in the primary file
+    std::vector<IncludeMacroLine> primary_macros;
 };
 
 // What the encoder produced (set by verify_encode(), read by the driver after edg_main returns).
@@ -46,6 +92,8 @@ struct VerifyOutput
     // The `#pragma` lines of verified files that record 0017's closed list does not have (its amendment), live or not: the
     // scan of the files' text finds them.  The driver refuses the ones that the front end did not skip, last of all.
     std::vector<UnlistedPragma> unlisted_pragmas;
+    // Record 0076 items 25 and 26: filled last, when nothing else was reported
+    IncludeFacts includes;
     // Decision 0022 item 12: lowering's internal errors, the emitter's problems or the encoder's "encoded twice" guard fired.  The
     // diagnostics are shown as usual, but the run is a tool failure (exit status 3), never a rejection (2).
     bool internal_inconsistency {false};

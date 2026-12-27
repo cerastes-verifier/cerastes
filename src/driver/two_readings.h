@@ -13,10 +13,13 @@
 #include <chrono>
 #include <functional>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
 namespace cerastes {
+
+struct IncludeFacts;
 
 // The hidden command: `cerastes --cerastes_preprocess annotated|erased <EDG arguments>`; it adds --separate_pp_tokens.
 constexpr const char kPreprocessCommand[] {"--cerastes_preprocess"};
@@ -57,6 +60,36 @@ std::optional<ReadingDifference> split_pragma_operator(const std::string& annota
 // `what` is the whole clause of the diagnostic.  A text that cannot be split is reported too.
 std::vector<ReadingDifference> evaluation_mode_findings(const std::string& annotated, bool cplusplus,
                                                         const std::function<bool(const std::string&)>& system_file);
+
+// What a file of an output is to record 0076 items 25 and 26 (S18): the primary file, a user header, or a protected file (0011 item 4)
+enum class IncludeKind
+{
+    primary,
+    user_header,
+    protected_file
+};
+
+// What the annotated reading shows of the includes of a run.  "The last include" is where the output last returns to the primary
+// file from a file that opened a user header, directly or through other files.
+struct IncludeStream
+{
+    unsigned long return_line {
+        0U}; // the primary file's line that the output names there, the include's line plus one (0: none)
+    unsigned long own_line {0U}; // the line of the first token of the primary file before that return (0: none)
+    bool unfinished {
+        false}; // at that return, brackets are open or closed by another kind, or the last token ends nothing
+    bool continued {false}; // at that return, the last token is a `}` that the token after it can continue
+    // where `unfinished` or `continued` is true, for the report: what ends open, and the file and line of the output that shows it
+    std::string end_what;
+    std::string end_file;
+    unsigned long end_line {0U};
+    std::set<std::string> hash_files; // the files, as the output names them, that hold a `#` inside a line
+    std::set<std::string> files;      // every file that the output names
+};
+
+// Nothing when the text cannot be split, its line markers cannot be followed, or `kind` knows a file of it not.
+std::optional<IncludeStream> include_stream(const std::string& annotated, bool cplusplus,
+                                            const std::function<std::optional<IncludeKind>(const std::string&)>& kind);
 
 // The preprocessing tokens of such an output as compare_readings splits it, a `#` line that is no line marker as one; nothing
 // when it cannot be split.  For the self-test.
@@ -127,6 +160,14 @@ private:
     bool m_fail_listing {false};
     Child m_children[2];
 };
+
+// Record 0076 items 25 and 26: above its last include of a user header the primary file holds only what cannot reach a header, and
+// a header ends what it begins.  `facts` is what the back end read of the front end's records, `annotated` the annotated reading,
+// `primary` the source file as the user named it, `macro_options` the `-D` options.  Behind every other gate of a run; a run that
+// opens no user header passes untouched.
+ReadingsResult check_includes_first(const IncludeFacts& facts, const std::optional<std::string>& annotated,
+                                    const std::string& primary, const std::vector<std::string>& macro_options,
+                                    bool cplusplus);
 
 // Kills the readings that run and removes their files (async-signal-safe; for the driver's signal and crash handlers).
 void two_readings_signal_cleanup();

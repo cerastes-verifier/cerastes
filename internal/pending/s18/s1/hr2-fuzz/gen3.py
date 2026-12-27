@@ -1,0 +1,12 @@
+P='/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s18/build/s18/s1/auditor-hr2/e/'
+def w(n,b): open(P+n,'wb').write(b if isinstance(b,bytes) else b.encode())
+T='#include <cerastes.h>\n#include "hd.h"\n'; G='int cap(void) { return 3; }\n'; I='#include "hi.h"\n'
+O={'i_c_before':T+'# /* a\n b */ include "hi.h"\n'+G,'i_c_hash':T+'/* a\n */ #include "hi.h"\n'+G,'i_s_before':T+'#include \\\n "hi.h"\n'+G,'i_s_after':T+'#include "hi.h" \\\n\n'+G,'i_s_blank':T+'#include "hi.h" \\ \n\n'+G,'i_s_slc':T+'#include "hi.h" // a \\\n b\n'+G,'i_s_name':T+'#inc\\\nlude "hi.h"\n'+G,'i_s_in':T+'#include "h\\\ni.h"\n'+G,'i_comp_s':T+'#define HH "hi.h"\n#include \\\n HH \\\n\n'+G,'i_comp_c':T+'#define HH "hi.h"\n#include /* a\n */ HH\n'+G,'i_comp_ang':T+'#define HH(x) <x>\n#include HH(hi.h)\n'+G,
+'i_two_s':T+'#include "hi.h" \\\n \\\n\n'+G,'i_eof':G and T+'#include "hz.h"\n'+'int dap(void);\n'+'#include "hi.h" ','i_hdr_first':'#include "hd.h"\n#include <cerastes.h>\n'+I+G,'i_only_user':'#include "hz.h"\nint zed(void) { return 1; }\n',
+'d_L':T+'#define L\'x\'\n'+I+G,'d_L2':T+'#define L"x"\n'+I+G,'d_u8':T+'#define u8"x"\n'+I+G,'d_R':T+'#define R"(x)"\n'+I+G,'d_nosp':T+'#define A1+1\n'+I+G,'d_nosp2':T+'#define A1"x"\n'+I+G,'d_L3':T+'#define L 1\n'+I+G,'d_LF':T+'#define L(x) x\n'+I+G,'d_c':T+'#define F1/**/(x) 1\n'+I+G,'d_spl':T+'#define A\\\nB 1\n'+I+G,'d_spl2':T+'#def\\\nine AB 1\n'+I+G,'d_empty':T+'#define AB\n'+I+G,'d_ml':T+'#define AB /* a\n\n*/ 1 \\\n 2\n'+I+G,'d_raw':T+'#define AB "a\'b" \'"\' 1\'0\n'+I+G,'d_tilde':T+'#define AB `@\n'+I+G,'d_dig':T+'%:define AB 1\n%:ifdef AB\n%:endif\n'+I+G,'d_dollar1':T+'#define $ 1\n'+I+G,'d_dollar2':T+'#define $a 1\n#define a$ 1\n'+I+G,'d_und':T+'#define _ 1\n#define __ 2\n'+I+G,
+'d_ifundef':T+'#ifdef ZK\n#undef ZK\n#endif\n'+I+G,'u_undefd':T+'#undef ZK\n'+I+G,'d_long':T+'#define '+'A'*3000+' 1\n'+I+G,'d_kw':T+'#define inline_ inline\n'+I+G,'d_curr':T+'#define PRICE "5\u20ac"\n#define SMART "\u2019/*"\n'+I+G,
+'n_num':T+"#define A1 1'000$\n"+I+G,'n_num2':T+"#define A1 0x1'$\n"+I+G,'n_num3':T+"#define A1 'a'1'$'\n"+I+G,'n_eur':T+"#define A1 5'\u20ac'\n"+I+G,'n_eur_c':T+"// 5'\u20ac' it's\n"+I+G,'n_eur_s':T+'#define A1 "5\'\u20ac\'"\n'+I+G,'n_eur_if0':T+"#if 0\n5'\u20ac'\n#endif\n"+I+G,
+'t_two':T+"#define U1 0'$' /* '\n# /*/\n#define N2 4\n# /*/\n"+I+G,'t_own':T+"int q; int cap2(void) { return 0'$' /* '; }\n# /*/\n;}\n"+I+G,
+}
+for k,b in O.items():
+    for e in('c','cpp'): w('O_'+k+'.'+e,b)

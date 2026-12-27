@@ -510,13 +510,50 @@ bool one_name_ends_line(const std::string& s, size_t k)
     return k >= s.size() || s[k] == '\n' || s.compare(k, 2U, "//") == 0;
 }
 
+// The index after the raw string literal whose quote is at s[q] (`R"delim( ... )delim"`), or npos when the quote starts none or
+// the literal is not closed
+size_t raw_literal_end(const std::string& s, size_t q)
+{
+    size_t j {q + 1U};
+    while (j < s.size() && j - q - 1U <= 16U && s[j] != '(' && !is_blank(s[j]) && s[j] != ')' && s[j] != '\\' &&
+           s[j] != '\n' && s[j] != '"')
+    {
+        ++j;
+    }
+    if (j >= s.size() || s[j] != '(')
+    {
+        return std::string::npos;
+    }
+    const std::string closing {")" + s.substr(q + 1U, j - q - 1U) + "\""};
+    const size_t found {s.find(closing, j + 1U)};
+    return found == std::string::npos ? std::string::npos : found + closing.size();
+}
+
 // The words of a `#pragma` line from s[k], the character after `pragma`: preprocessing tokens, comments and blanks apart.  A
 // block comment goes on over newlines, so the directive ends at the first newline outside one; `end` is that place (or the
 // text's end).
-void pragma_words(const std::string& s, size_t k, bool cplusplus, PpPragma& out, size_t& end)
+void pragma_words(const std::string& s, size_t k, bool cplusplus, PpPragma& out, size_t& end, bool header_names = false)
 {
     const size_t n {s.size()};
     bool spaced {false};
+    // `header_names` (a directive's words, the name first): after the name of an `#include` line, or the `(` of an `__has_include`,
+    // a `<` starts a header name, in which `/*` opens no comment
+    const auto header_name_here = [&]()
+    {
+        if (!header_names || out.words.empty())
+        {
+            return false;
+        }
+        const std::string& last {out.words.back()};
+        if (out.words.size() == 1U)
+        {
+            return include_like(spelled_name(last, 0U));
+        }
+        return out.words.size() >= 2U && last == "(" &&
+               (out.words[out.words.size() - 2U] == "__has_include" ||
+                out.words[out.words.size() - 2U] == "__has_include_next" ||
+                out.words[out.words.size() - 2U] == "__has_embed");
+    };
     const auto add = [&](size_t from, size_t to)
     {
         const std::string word {s.substr(from, to - from)};
@@ -561,6 +598,13 @@ void pragma_words(const std::string& s, size_t k, bool cplusplus, PpPragma& out,
                 ++k;
             }
         }
+        else if (c == '<' && header_name_here() && s.find_first_of(">\n", k) != std::string::npos &&
+                 s[s.find_first_of(">\n", k)] == '>')
+        {
+            const size_t j {s.find('>', k) + 1U};
+            add(k, j);
+            k = j;
+        }
         else if (std::isdigit(static_cast<unsigned char>(c)) != 0 ||
                  (c == '.' && k + 1U < n && std::isdigit(static_cast<unsigned char>(s[k + 1U])) != 0))
         {
@@ -568,7 +612,7 @@ void pragma_words(const std::string& s, size_t k, bool cplusplus, PpPragma& out,
             while (j < n && (is_id_char(s[j]) || s[j] == '.' ||
                              ((s[j] == '+' || s[j] == '-') &&
                               (s[j - 1U] == 'e' || s[j - 1U] == 'E' || s[j - 1U] == 'p' || s[j - 1U] == 'P')) ||
-                             (s[j] == '\'' && j + 1U < n && is_id_char(s[j + 1U]))))
+                             (s[j] == '\'' && j + 1U < n && is_plain_id_char(s[j + 1U]))))
             {
                 ++j;
             }
@@ -597,7 +641,10 @@ void pragma_words(const std::string& s, size_t k, bool cplusplus, PpPragma& out,
             const bool encoding {name == "L" || name == "u" || name == "U" || name == "u8"};
             if (j < n && (s[j] == '"' || s[j] == '\'') && (encoding || (cplusplus && raw_string_prefix(name))))
             {
-                j = literal_end(j); // one word with its prefix
+                // one word with its prefix; a raw string ends at its delimiter, not at a quote inside it
+                const size_t raw {s[j] == '"' && cplusplus && raw_string_prefix(name) ? raw_literal_end(s, j)
+                                                                                      : std::string::npos};
+                j = raw != std::string::npos ? raw : literal_end(j);
             }
             add(k, j);
             k = j;
@@ -615,6 +662,64 @@ void pragma_words(const std::string& s, size_t k, bool cplusplus, PpPragma& out,
         }
     }
     end = k;
+}
+
+// Whether the newline at text[at] is one that a backslash joins to the next line: the backslash stands right before it (a CR of a
+// CR LF apart).  Blanks between them are not taken for a join: the narrowest reading
+bool joined_newline(const std::string& text, size_t at)
+{
+    return (at >= 1U && text[at - 1U] == '\\') || (at >= 2U && text[at - 1U] == '\r' && text[at - 2U] == '\\');
+}
+
+// The narrowest reading of a directive whose `#` is at text[hash] (record 0076 item 25, after S18's Audit H): the offset of the
+// newline that ends its last line (or the text's end), with the lines that a backslash joins to the `#` line; `joined` receives how
+// many.  No literal and no comment is read
+size_t narrow_directive_end(const std::string& text, size_t hash, unsigned long& joined)
+{
+    joined = 0U;
+    size_t at {text.find('\n', hash)};
+    while (at != std::string::npos && joined_newline(text, at))
+    {
+        ++joined;
+        at = text.find('\n', at + 1U);
+    }
+    return at == std::string::npos ? text.size() : at;
+}
+
+// Of an include line whose `#` (or `%:`) ends before s[k], with a `<...>` or `"..."` header name: the line on which the blanks and
+// comments behind the name end (0: not such a line, or something else follows the name).  A header name has no escapes and no
+// literal stands before it, so the comments are read in one way only
+unsigned long include_end_line(const Spliced& sp, size_t k)
+{
+    const std::string& s {sp.s};
+    const size_t n {s.size()};
+    k = skip_blanks_and_comments(s, k);
+    const size_t after_name {plain_name_end(s, k)};
+    const std::string name {s.substr(k, after_name - k)};
+    if (name != "include" && name != "include_next" && name != "import")
+    {
+        return 0U;
+    }
+    k = skip_blanks_and_comments(s, after_name);
+    if (k >= n || (s[k] != '<' && s[k] != '"'))
+    {
+        return 0U;
+    }
+    const size_t close {s.find_first_of(s[k] == '<' ? ">\n" : "\"\n", k + 1U)};
+    if (close == std::string::npos || s[close] == '\n')
+    {
+        return 0U;
+    }
+    k = skip_blanks_and_comments(s, close + 1U);
+    if (k + 1U < n && s[k] == '/' && s[k + 1U] == '/')
+    {
+        k = std::min(s.find('\n', k), n);
+    }
+    if (k < n && s[k] != '\n')
+    {
+        return 0U;
+    }
+    return sp.line[k < n ? k : n - 1U];
 }
 
 } // namespace
@@ -854,6 +959,61 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
         after_pragma = false;
         last_parameter.clear();
     };
+    // Record 0076 item 25: the directive that the `#` at `hash` starts, its tokens from `from`
+    auto note_directive = [&](size_t hash, size_t from)
+    {
+        // the words of `source` from `k` (the name among them), which `words_of` splits into the name and the rest
+        const auto words_of = [&](const std::string& source, size_t k, PpDirective& d, std::vector<std::string>& rest)
+        {
+            PpPragma tokens;
+            size_t end {k};
+            pragma_words(source, k, cplusplus, tokens, end, true);
+            if (tokens.words.empty())
+            {
+                return;
+            }
+            d.name = spelled_name(tokens.words.front(), 0U);
+            if (d.name.empty())
+            {
+                d.name = tokens.words.front();
+            }
+            rest.assign(tokens.words.begin() + 1, tokens.words.end());
+            // a macro's name, as the preprocessor spells it (a name that cannot be read stays as written)
+            if ((d.name == "define" || d.name == "undef") && !rest.empty())
+            {
+                size_t after {0U};
+                const std::string spelled {spelled_name(rest.front(), 0U, &after)};
+                if (!spelled.empty() && after == rest.front().size())
+                {
+                    rest.front() = spelled;
+                }
+            }
+        };
+        PpDirective d;
+        d.line = sp.line[hash];
+        d.col = sp.col[hash];
+        words_of(s, from, d, d.words);
+        // the narrowest reading: the raw text of the `#` line and the lines a backslash joins to it, read alone
+        unsigned long joined {0U};
+        const size_t narrow {narrow_directive_end(text, sp.raw[hash], joined)};
+        d.last_line = d.line + joined;
+        const size_t raw_from {from < n ? sp.raw[from] : text.size()};
+        if (raw_from <= narrow)
+        {
+            PpDirective alone;
+            words_of(splice_lines(text.substr(raw_from, narrow - raw_from)).s, 0U, alone, d.line_words);
+        }
+        const unsigned long end_of_include {include_end_line(sp, from)};
+        d.include_end_line = std::max(d.last_line, end_of_include);
+        // the line of a macro's name: only blanks and comments can stand before it
+        if (d.name == "define" || d.name == "undef")
+        {
+            const size_t word {skip_blanks_and_comments(s, from)};
+            const size_t name_at {skip_blanks_and_comments(s, plain_name_end(s, word))};
+            d.name_line = name_at < n ? sp.line[name_at] : d.line;
+        }
+        hazards->directives.push_back(std::move(d));
+    };
     // (c) and (d) of decision 0011 item 4: a constant that the front end evaluates otherwise
     auto note_constant = [&](const std::string& token, size_t at)
     {
@@ -1042,6 +1202,10 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
             stringize_next = define_stage == 4;
             after_hash = was_line_start;
             hash_at = was_line_start ? i : hash_at;
+            if (was_line_start && hazards != nullptr && !macro_text)
+            {
+                note_directive(i, i + len);
+            }
             i += len;
             continue;
         }
@@ -1557,15 +1721,28 @@ void sort_unique(std::vector<T>& a)
             a.end());
 }
 
+// The readings of a text: an unterminated literal runs to the end of the line (the front end's reading) or its quote stands alone
+// (gcc's and clang's), and a `'` before `$`, a byte from 0x80 or a universal character name continues a pp-number (the reader's old
+// reading) or does not (the front end's, gcc's and clang's).  Reading 0 is the front end's
+constexpr size_t kReadings {4U};
+
+bool to_line_end_in(size_t reading)
+{
+    return (reading & 1U) == 0U;
+}
+
+bool wide_separator_in(size_t reading)
+{
+    return (reading & 2U) != 0U;
+}
+
 } // namespace
 
 bool pp_identifiers(const std::string& text, bool cplusplus, std::vector<PpIdentifier>& out, std::string& why,
                     std::vector<PpIdentifier>* numbers, std::vector<PpIdentifier>* unchecked_pastes,
                     const std::string& variadic_param, PpHazards* hazards, const std::set<std::string>* macro_params)
 {
-    // The readings of the text (a union of what each finds: never a miss): an unterminated literal runs to the end of the line (the front end's
-    // reading) or its quote stands alone (gcc's and clang's), and a `'` before `$`, a byte from 0x80 or a universal character name continues a
-    // pp-number (the reader's old reading) or does not (the front end's, gcc's and clang's); 2 x 2 readings
+    // A union of what each reading finds (`kReadings`): never a miss
     struct Reading
     {
         std::vector<PpIdentifier> ids;
@@ -1573,12 +1750,12 @@ bool pp_identifiers(const std::string& text, bool cplusplus, std::vector<PpIdent
         std::vector<PpIdentifier> unchecked;
         PpHazards hz;
     };
-    std::vector<Reading> readings(4U);
+    std::vector<Reading> readings(kReadings);
     bool ok {true};
     for (size_t k {0U}; k < readings.size(); ++k)
     {
         Reading& r {readings[k]};
-        ok = read_identifiers(text, cplusplus, (k & 1U) == 0U, (k & 2U) != 0U, r.ids,
+        ok = read_identifiers(text, cplusplus, to_line_end_in(k), wide_separator_in(k), r.ids,
                               numbers != nullptr ? &r.nums : nullptr,
                               unchecked_pastes != nullptr ? &r.unchecked : nullptr, variadic_param,
                               hazards != nullptr ? &r.hz : nullptr, macro_params, why) &&
@@ -1720,6 +1897,23 @@ bool pp_identifiers(const std::string& text, bool cplusplus, std::vector<PpIdent
         };
         intersect_hz(&PpHazards::macro_operands, hazards->macro_operands);
         intersect_hz(&PpHazards::number_calls, hazards->number_calls);
+    }
+    return ok;
+}
+
+bool pp_directives(const std::string& text, bool cplusplus, std::vector<std::vector<PpDirective>>& readings,
+                   std::string& why)
+{
+    readings.assign(kReadings, {});
+    bool ok {true};
+    for (size_t k {0U}; k < kReadings; ++k)
+    {
+        std::vector<PpIdentifier> ids;
+        PpHazards hazards;
+        ok = read_identifiers(text, cplusplus, to_line_end_in(k), wide_separator_in(k), ids, nullptr, nullptr,
+                              std::string(), &hazards, nullptr, why) &&
+             ok;
+        readings[k] = std::move(hazards.directives);
     }
     return ok;
 }

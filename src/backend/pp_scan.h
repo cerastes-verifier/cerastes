@@ -97,6 +97,28 @@ struct PpPragma
 // system_header` with nothing after, which is not on the list: it has refusals of its own (pp_scan.cpp).
 bool pp_accepted_pragma(const std::vector<std::string>& words);
 
+// A directive line of a text (record 0076 item 25, S18): every logical line whose first token is `#` or `%:`, a skipped group and a
+// macro's argument included.  The readings of a text can differ in what a directive line is: `pp_directives` keeps them apart.
+struct PpDirective
+{
+    unsigned long line {0U}; // of the `#` (or `%:`)
+    // The narrowest reading (after S18's Audit H): `line` and the lines that a backslash right before the newline joins to it,
+    // decided on the raw text, no literal and no comment read.  A block comment that goes over lines ends it
+    unsigned long last_line {0U};
+    // Of an include line with a `<...>` or `"..."` header name and nothing but comments behind it: the line on which they end (a
+    // header name has no escapes and no literal stands before it); else `last_line`.  Not an exemption: only to find the line
+    unsigned long include_end_line {0U};
+    unsigned long name_line {0U}; // of the macro's name of a `#define` or `#undef` (only comments can stand before it)
+    unsigned long col {0U};       // of the `#`
+    std::string
+        name; // the token after the `#`, a universal character name read as the preprocessor spells it; "" for the null directive
+    // The preprocessing tokens after the name, splices and comments gone; a header name `<...>` of an `#include` line is one, and the
+    // macro name of a `#define` or `#undef` is read as `name` is
+    std::vector<std::string> words;
+    // The same words, read from the lines of the narrowest reading alone
+    std::vector<std::string> line_words;
+};
+
 struct PpHazards
 {
     std::vector<PpPragma> pragmas; // every `#pragma` line, sorted by line
@@ -143,6 +165,8 @@ struct PpHazards
     // every string literal, at its quote or prefix (name: `R"` for a raw string's prefix before a quote, else `"`; decision 0011
     // item 4 (j)).
     std::vector<PpIdentifier> strings;
+    // every directive line of one reading, in the order of the text (record 0076 item 25, S18); `pp_identifiers` leaves it empty
+    std::vector<PpDirective> directives;
 };
 
 // Appends every identifier of `text` to `out`, in order.  `cplusplus`: raw string literals are read (C has none).  False when the
@@ -172,6 +196,11 @@ bool pp_identifiers(const std::string& text, bool cplusplus, std::vector<PpIdent
                     std::vector<PpIdentifier>* numbers = nullptr, std::vector<PpIdentifier>* unchecked_pastes = nullptr,
                     const std::string& variadic_param = std::string(), PpHazards* hazards = nullptr,
                     const std::set<std::string>* macro_params = nullptr);
+
+// The directive lines of `text` (`PpHazards::directives`) as each reading of the reader above has them, the front end's first.
+// False when the text could not be read exactly (`why` says what).
+bool pp_directives(const std::string& text, bool cplusplus, std::vector<std::vector<PpDirective>>& readings,
+                   std::string& why);
 
 // The raw bytes of a text, line splices joined, read by no tokenizer (decision 0011 item 4 (b), Audit A2's B1): `paste` when the two characters
 // `##` or the four `%:%:` occur anywhere (comments, string and character literals and skipped groups included), and every maximal run of
