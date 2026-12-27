@@ -1,0 +1,220 @@
+34	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+34	postcondition.violated	internal	t.c	7	3	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+35	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the trusted contract of program_start for `W`
+35	postcondition.violated	internal	t.c	7	3	internal check: Silicon's own check of the trusted contract of program_start for `W`
+36	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the trusted contract of program_start for `W`
+36	postcondition.violated	internal	t.c	7	3	internal check: Silicon's own check of the trusted contract of program_start for `W`
+37	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the trusted contract of program_start for `W`
+37	postcondition.violated	internal	t.c	7	3	internal check: Silicon's own check of the trusted contract of program_start for `W`
+38	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the trusted contract of program_start for `W`
+38	postcondition.violated	internal	t.c	7	3	internal check: Silicon's own check of the trusted contract of program_start for `W`
+39	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the trusted contract of program_start for `W`
+39	postcondition.violated	internal	t.c	7	3	internal check: Silicon's own check of the trusted contract of program_start for `W`
+40	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the trusted contract of program_start for `W`
+40	postcondition.violated	internal	t.c	7	3	internal check: Silicon's own check of the trusted contract of program_start for `W`
+41	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the trusted contract of program_start for `W`
+41	postcondition.violated	internal	t.c	7	3	internal check: Silicon's own check of the trusted contract of program_start for `W`
+42	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the trusted contract of program_start for `W`
+42	postcondition.violated	internal	t.c	7	3	internal check: Silicon's own check of the trusted contract of program_start for `W`
+43	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the trusted contract of program_start for `W`
+43	postcondition.violated	internal	t.c	7	3	internal check: Silicon's own check of the trusted contract of program_start for `W`
+48	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `getb`
+49	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `getb`
+50	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `getb`
+51	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `getb`
+52	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `getb`
+52	postcondition.violated	internal	t.c	10	3	internal check: Silicon's own check of the postcondition of `getb`
+53	not.wellformed	internal	t.c	19	3	internal check: well-formedness of the contract of `getb`
+53	postcondition.violated	internal	t.c	19	3	internal check: Silicon's own check of the postcondition of `getb`
+54	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `getb`
+54	postcondition.violated	internal	t.c	25	3	internal check: Silicon's own check of the postcondition of `getb`
+59	assert.failed	null-dereference	t.c	28	3	dereferences the pointer, which may be null
+60	assert.failed	permission	t.c	28	3	reads the object the pointer points to without owning it: the object it points to may have ended, or the pointer may be one past the end of its object
+61	assert.failed	uninitialized	t.c	28	3	the object the pointer points to may be read here before it is given a value
+63	assert.failed	permission	t.c	29	3	returns without the permission to read the object the pointer points to, which it borrowed	t.c:19:this is the postcondition
+64	assert.failed	internal	t.c	29	3	internal check: WF of a pointer parameter
+65	assert.failed	internal	t.c	29	3	internal check: a pointer parameter points into its block
+66	assert.failed	permission	t.c	29	3	returns without the permission to read the object the pointer points to, which it borrowed	t.c:19:this is the postcondition
+67	assert.failed	permission	t.c	29	3	returns without the permission to read the object the pointer points to, which it borrowed	t.c:19:this is the postcondition
+68	assert.failed	permission	t.c	29	3	returns without the permission to read the object the pointer points to, which it borrowed	t.c:19:this is the postcondition
+69	assert.failed	permission	t.c	29	3	returns without the permission to read the object the pointer points to, which it borrowed	t.c:19:this is the postcondition
+70	assert.failed	permission	t.c	29	3	returns without the permission to read the object the pointer points to, which it borrowed	t.c:19:this is the postcondition
+71	assert.failed	postcondition	t.c	29	3	the postcondition of `getb` may not hold	t.c:25:this is the postcondition
+73	assert.failed	missing-return	t.c	32	3	control may reach the end of `getb` without returning a value
+79	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `f`
+80	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `f`
+81	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `f`
+82	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `f`
+83	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `f`
+84	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `f`
+85	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `f`
+86	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `f`
+87	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `f`
+88	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `f`
+89	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `f`
+90	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `f`
+91	not.wellformed	internal	t.c	38	3	internal check: well-formedness of the contract of `f`
+92	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `f`
+92	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `f`
+93	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `f`
+93	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `f`
+94	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `f`
+94	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `f`
+95	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `f`
+95	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `f`
+96	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `f`
+96	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `f`
+97	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `f`
+97	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `f`
+98	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `f`
+98	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `f`
+99	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `f`
+99	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `f`
+100	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `f`
+100	postcondition.violated	internal	t.c	33	3	internal check: Silicon's own check of the postcondition of `f`
+101	not.wellformed	internal	t.c	42	3	internal check: well-formedness of the contract of `f`
+101	postcondition.violated	internal	t.c	42	3	internal check: Silicon's own check of the postcondition of `f`
+120	assert.failed	permission	t.c	46	3	reads `W.a` without owning it: `f` needs `reads(W.a)` or `owns(W.a)` in its contract
+121	assert.failed	uninitialized	t.c	46	3	`W.a` may be read here before it is given a value
+143	assert.failed	permission	t.c	53	3	enters this loop without the permission to read `*`, which its invariant needs
+144	assert.failed	permission	t.c	53	3	enters this loop without the permission to read `*`, which its invariant needs
+145	assert.failed	permission	t.c	53	3	enters this loop without the permission to read `*`, which its invariant needs
+146	assert.failed	permission	t.c	53	3	enters this loop without the permission to read `*`, which its invariant needs
+147	assert.failed	permission	t.c	53	3	enters this loop without the permission to read `*`, which its invariant needs
+148	assert.failed	permission	t.c	53	3	enters this loop without the permission to read `*`, which its invariant needs
+149	assert.failed	permission	t.c	53	3	enters this loop without the permission to read `*`, which its invariant needs
+150	assert.failed	permission	t.c	53	3	enters this loop without the permission to read `*`, which its invariant needs
+151	assert.failed	permission	t.c	53	3	enters this loop without the permission to read `*`, which its invariant needs
+152	assert.failed	permission	t.c	53	3	enters this loop without the permission to read `*`, which its invariant needs
+154	invariant.not.established	internal	t.c	88	3	internal check: automatic range invariant of `w`
+154	invariant.not.preserved	internal	t.c	88	3	internal check: automatic range invariant of `w`
+155	invariant.not.established	internal	t.c	88	3	internal check: automatic range invariant of `i`
+155	invariant.not.preserved	internal	t.c	88	3	internal check: automatic range invariant of `i`
+156	invariant.not.established	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+156	invariant.not.preserved	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+157	invariant.not.established	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+157	invariant.not.preserved	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+158	invariant.not.established	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+158	invariant.not.preserved	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+159	invariant.not.established	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+159	invariant.not.preserved	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+160	invariant.not.established	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+160	invariant.not.preserved	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+161	invariant.not.established	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+161	invariant.not.preserved	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+162	invariant.not.established	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+162	invariant.not.preserved	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+163	invariant.not.established	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+163	invariant.not.preserved	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+164	invariant.not.established	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+164	invariant.not.preserved	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+165	invariant.not.established	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+165	invariant.not.preserved	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+166	invariant.not.established	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+166	invariant.not.preserved	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+167	invariant.not.established	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+167	invariant.not.preserved	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+168	invariant.not.established	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+168	invariant.not.preserved	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+169	invariant.not.established	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+169	invariant.not.preserved	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+170	invariant.not.established	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+170	invariant.not.preserved	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+171	invariant.not.established	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+171	invariant.not.preserved	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+172	invariant.not.established	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+172	invariant.not.preserved	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+173	invariant.not.established	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+173	invariant.not.preserved	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+174	invariant.not.established	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+174	invariant.not.preserved	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+175	invariant.not.established	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+175	invariant.not.preserved	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+176	invariant.not.established	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+176	invariant.not.preserved	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+177	invariant.not.established	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+177	invariant.not.preserved	internal	t.c	88	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+178	invariant.not.established	invariant-entry	t.c	63	3	this loop invariant may not hold on entry
+178	invariant.not.preserved	invariant-preserved	t.c	63	3	this loop invariant may not be preserved by an iteration
+179	invariant.not.established	invariant-entry	t.c	54	3	this loop invariant may not hold on entry
+179	invariant.not.preserved	invariant-preserved	t.c	54	3	this loop invariant may not be preserved by an iteration
+180	invariant.not.established	overflow	t.c	84	3	signed `int` subtraction may overflow
+180	invariant.not.preserved	overflow	t.c	84	3	signed `int` subtraction may overflow
+181	termination.failed	termination	t.c	85	3	the measure of this loop may not decrease, or may not be bounded below by zero
+185	assert.failed	permission	t.c	65	3	passes a pointer, which may point outside the structures this function holds
+186	assert.failed	permission	t.c	65	3	calls `getb`, which needs to read the object the pointer points to, without the permission to read it
+187	assert.failed	permission	t.c	65	3	calls `getb`, which needs to read the object the pointer points to, without the permission to read it
+188	assert.failed	permission	t.c	65	3	calls `getb`, which needs to read the object the pointer points to, without the permission to read it
+189	assert.failed	permission	t.c	65	3	calls `getb`, which needs to read the object the pointer points to, without the permission to read it
+190	assert.failed	permission	t.c	65	3	calls `getb`, which needs to read the object the pointer points to, without the permission to read it
+191	assert.failed	uninitialized	t.c	65	3	passes a pointer to `getb`, whose parameter `p` needs the object it points to to have a value; it may not have one here
+192	assert.failed	permission	t.c	65	3	calls `getb`, which needs to read the object the pointer points to, without the permission to read it
+193	assert.failed	permission	t.c	65	3	calls `getb`, which needs to read the object the pointer points to, without the permission to read it
+195	assert.failed	permission	t.c	65	3	calls `getb`, which needs to read the object the pointer points to, without the permission to read it
+196	assert.failed	permission	t.c	65	3	calls `getb`, which needs to read the object the pointer points to, without the permission to read it
+197	assert.failed	permission	t.c	65	3	calls `getb`, which needs to read the object the pointer points to, without the permission to read it
+198	assert.failed	permission	t.c	65	3	calls `getb`, which needs to read the object the pointer points to, without the permission to read it
+199	assert.failed	permission	t.c	65	3	calls `getb`, which needs to read the object the pointer points to, without the permission to read it
+200	assert.failed	lifetime	t.c	64	3	uses the pointer after the object it points to may have ended
+201	call.precondition	internal	t.c	65	3	internal check: Silicon's own check of the precondition of `getb`
+203	assert.failed	permission	t.c	69	3	reads `W.b` without owning it: `f` needs `reads(W.b)` or `owns(W.b)` in its contract
+204	assert.failed	uninitialized	t.c	69	3	`W.b` may be read here before it is given a value
+205	assert.failed	check	t.c	72	3	this `check` may not hold
+206	assert.failed	overflow	t.c	75	3	signed `int` addition may overflow
+208	assert.failed	permission	t.c	87	3	an iteration of this loop ends without the permission to an object that it began with
+209	assert.failed	permission	t.c	87	3	an iteration of this loop ends without the permission to an object that it began with
+210	assert.failed	permission	t.c	87	3	an iteration of this loop ends without the permission to read `*`, which its invariant needs
+211	assert.failed	permission	t.c	87	3	an iteration of this loop ends without the permission to read `*`, which its invariant needs
+212	assert.failed	permission	t.c	87	3	an iteration of this loop ends without the permission to read `*`, which its invariant needs
+213	assert.failed	permission	t.c	87	3	an iteration of this loop ends without the permission to read `*`, which its invariant needs
+214	assert.failed	permission	t.c	87	3	an iteration of this loop ends without the permission to read `*`, which its invariant needs
+215	assert.failed	permission	t.c	87	3	an iteration of this loop ends without the permission to read `*`, which its invariant needs
+216	assert.failed	permission	t.c	87	3	an iteration of this loop ends without the permission to read `*`, which its invariant needs
+217	assert.failed	permission	t.c	87	3	an iteration of this loop ends without the permission to read `*`, which its invariant needs
+218	assert.failed	permission	t.c	87	3	an iteration of this loop ends without the permission to read `*`, which its invariant needs
+219	assert.failed	permission	t.c	87	3	an iteration of this loop ends without the permission to read `*`, which its invariant needs
+225	assert.failed	permission	t.c	90	3	passes a pointer, which may point outside the structures this function holds
+226	assert.failed	permission	t.c	90	3	calls `getb`, which needs to read the object the pointer points to, without the permission to read it
+227	assert.failed	permission	t.c	90	3	calls `getb`, which needs to read the object the pointer points to, without the permission to read it
+228	assert.failed	permission	t.c	90	3	calls `getb`, which needs to read the object the pointer points to, without the permission to read it
+229	assert.failed	permission	t.c	90	3	calls `getb`, which needs to read the object the pointer points to, without the permission to read it
+230	assert.failed	permission	t.c	90	3	calls `getb`, which needs to read the object the pointer points to, without the permission to read it
+231	assert.failed	uninitialized	t.c	90	3	passes a pointer to `getb`, whose parameter `p` needs the object it points to to have a value; it may not have one here
+232	assert.failed	permission	t.c	90	3	calls `getb`, which needs to read the object the pointer points to, without the permission to read it
+233	assert.failed	permission	t.c	90	3	calls `getb`, which needs to read the object the pointer points to, without the permission to read it
+235	assert.failed	permission	t.c	90	3	calls `getb`, which needs to read the object the pointer points to, without the permission to read it
+236	assert.failed	permission	t.c	90	3	calls `getb`, which needs to read the object the pointer points to, without the permission to read it
+237	assert.failed	permission	t.c	90	3	calls `getb`, which needs to read the object the pointer points to, without the permission to read it
+238	assert.failed	permission	t.c	90	3	calls `getb`, which needs to read the object the pointer points to, without the permission to read it
+239	assert.failed	permission	t.c	90	3	calls `getb`, which needs to read the object the pointer points to, without the permission to read it
+240	assert.failed	lifetime	t.c	89	3	uses the pointer after the object it points to may have ended
+241	call.precondition	internal	t.c	90	3	internal check: Silicon's own check of the precondition of `getb`
+243	assert.failed	null-dereference	t.c	95	3	dereferences the pointer, which may be null
+244	assert.failed	permission	t.c	95	3	reads the object the pointer points to without owning it: the object it points to may have ended, or the pointer may be one past the end of its object
+245	assert.failed	uninitialized	t.c	95	3	the object the pointer points to may be read here before it is given a value
+246	assert.failed	check	t.c	97	3	this `check` may not hold
+247	assert.failed[insufficient.permission]	permission	t.c	100	3	`f` does not give back the share of the `const` object `W` it holds (record 0075 item 9)
+248	assert.failed[insufficient.permission]	permission	t.c	100	3	`f` does not give back the share of the `const` object `W` it holds (record 0075 item 9)
+249	assert.failed[insufficient.permission]	permission	t.c	100	3	`f` does not give back the share of the `const` object `W` it holds (record 0075 item 9)
+250	assert.failed[insufficient.permission]	permission	t.c	100	3	`f` does not give back the share of the `const` object `W` it holds (record 0075 item 9)
+251	assert.failed	permission	t.c	100	3	`f` does not give back the share of the `const` object `W` it holds (record 0075 item 9)
+252	assert.failed	permission	t.c	100	3	returns without the permission to read the object the pointer points to, which it borrowed	t.c:42:this is the postcondition
+253	assert.failed	internal	t.c	100	3	internal check: WF of a pointer parameter
+254	assert.failed	internal	t.c	100	3	internal check: a pointer parameter points into its block
+255	assert.failed	permission	t.c	100	3	returns without the permission to read the object the pointer points to, which it borrowed	t.c:42:this is the postcondition
+256	assert.failed	permission	t.c	100	3	returns without the permission to read the object the pointer points to, which it borrowed	t.c:42:this is the postcondition
+257	assert.failed	permission	t.c	100	3	returns without the permission to read the object the pointer points to, which it borrowed	t.c:42:this is the postcondition
+258	assert.failed	permission	t.c	100	3	returns without the permission to read the object the pointer points to, which it borrowed	t.c:42:this is the postcondition
+259	assert.failed	permission	t.c	100	3	returns without the permission to read the object the pointer points to, which it borrowed	t.c:42:this is the postcondition
+265	not.wellformed	internal	t.c	101	3	internal check: well-formedness of the contract of `main`
+265	postcondition.violated	internal	t.c	101	3	internal check: Silicon's own check of the postcondition of `main`
+268	call.precondition	internal	t.c	101	3	internal check: Silicon's own check of the call of program_start
+271	assert.failed	missing-return	t.c	105	3	control may reach the end of `main` without returning a value
+277	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `getb (well-formedness)`
+278	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `getb (well-formedness)`
+279	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `getb (well-formedness)`
+280	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `getb (well-formedness)`
+281	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `getb (well-formedness)`
+289	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `f (well-formedness)`
+290	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `f (well-formedness)`
+291	not.wellformed	internal	t.c	33	3	internal check: well-formedness of the contract of `f (well-formedness)`

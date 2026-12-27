@@ -79,8 +79,27 @@ struct PpCondition
     bool string_literal {false};
 };
 
+// A `#pragma` line of a text, a skipped group and a macro's argument included (decision 0017, the amendment "a closed list of
+// accepted pragmas").  A directive that goes over lines (a comment, a splice) is one entry.
+struct PpPragma
+{
+    unsigned long line {0U};      // of the `#` (or `%:`)
+    unsigned long last_line {0U}; // of the directive's last character
+    unsigned long col {0U};       // of the `#`
+    // The preprocessing tokens after `pragma`, splices and comments gone: a literal with its prefix is one, `GCC` is as
+    // written (no word of an accepted form is expanded)
+    std::vector<std::string> words;
+    std::string text; // the words, a blank where the text had blanks or comments between
+};
+
+// Whether the line is on the closed list: `once`; `push_macro("NAME")` or `pop_macro("NAME")`; `GCC diagnostic` with `push`,
+// `pop`, or `ignored`, `warning` or `error` and one ordinary string literal; and nothing after.  Also true for `GCC
+// system_header` with nothing after, which is not on the list: it has refusals of its own (pp_scan.cpp).
+bool pp_accepted_pragma(const std::vector<std::string>& words);
+
 struct PpHazards
 {
+    std::vector<PpPragma> pragmas; // every `#pragma` line, sorted by line
     std::vector<PpIdentifier> empty_middle;
     std::vector<PpIdentifier> unterminated;
     // Every `#embed` directive (name "#embed", at the directive's name) and every `__has_embed`, `__has_include` and `__has_include_next`

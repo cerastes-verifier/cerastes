@@ -42,6 +42,7 @@
 #include "il_query.h"
 #include "macro_channel.h"
 #include "options.h"
+#include "pp_reasons.h"
 #include "pp_scan.h"
 #include "render.h"
 #include "seq_class.h"
@@ -770,6 +771,7 @@ struct Scan
 Scan* g_scan {nullptr};
 bool g_error_injected {false}; // --cerastes_checks_selftest
 bool g_type_injected {false};
+bool g_signature_injected {false};
 // Lambdas written in annotation arguments: their bodies are annotation code,
 // not ordinary code (spec_call_in_code).
 std::set<a_routine_ptr> g_annotation_lambda_routines;
@@ -862,11 +864,12 @@ void scan_lambda_body(a_lambda_ptr l, an_expr_or_stmt_traversal_block_ptr tb, co
             traverse_statement(sp->assoc_block, tb);
         }
     }
-    // The lambda's own signature: the rescan of a lambda in a template's contract (fork series L/M) can leave an
-    // error type in a parameter written `decltype(<function parameter>)` without any diagnostic, and a body that
-    // does not use the parameter has no node of that type.  So the return type and every parameter type are checked
-    // too, not only the nodes of the body.  The body is scanned first: when it already reported a substitution error
-    // for this attribute (an erroneous node or type), that error is the one reported (once per attribute).
+    // The lambda's own signature, a second net: the rescan of a lambda in a template's contract (fork series L/M)
+    // could leave an error type in a parameter written `decltype(<function parameter>)` without any diagnostic (the
+    // front end now reports that shape itself), and a body that does not use the parameter has no node of that type.
+    // So the return type and every parameter type are checked too, not only the nodes of the body.  The body is scanned
+    // first: when it already reported a substitution error for this attribute (an erroneous node or type), that error is
+    // the one reported (once per attribute).
     bool reported_substitution_error {false};
     for (const auto& rep : g_scan->reported)
     {
@@ -888,7 +891,14 @@ void scan_lambda_body(a_lambda_ptr l, an_expr_or_stmt_traversal_block_ptr tb, co
     a_routine_type_supplement_ptr x {rt->variant.routine.extra_info};
     for (a_param_type_ptr p {x ? x->param_type_list : nullptr}; p; p = p->next)
     {
-        if (p->type != nullptr && is_error_type(p->type))
+        a_type_ptr pt {p->type};
+        if (options().checks_selftest && !g_signature_injected)
+        {
+            // self-test: the first parameter type that this check reads is an error type (no source reaches it)
+            g_signature_injected = true;
+            pt = error_type();
+        }
+        if (pt != nullptr && is_error_type(pt))
         {
             bad = true;
         }
@@ -2027,6 +2037,70 @@ std::string unterminated_literal_what(const std::string& opening)
            "__COUNTER__)";
 }
 
+// Decision 0011 item 7 (questions 1042 and 1603): the front end's type-transforming builtins (symbol_tbl.c,
+// `type_transform_names`), each with the trait of <type_traits> to write instead.  The front end accepts them as type
+// specifiers, in C++ only.  The IL's type reference of one is lost in an array bound, a `static_assert` or a `case` label and
+// stands behind the library's trait too, so the text of the verified files is read.
+struct TypeTransformBuiltin
+{
+    std::string_view name;
+    const char* trait; // null: the library has none
+};
+
+constexpr TypeTransformBuiltin kTypeTransformBuiltins[] {
+    {"__add_lvalue_reference", "std::add_lvalue_reference_t"},
+    {"__add_pointer", "std::add_pointer_t"},
+    {"__add_rvalue_reference", "std::add_rvalue_reference_t"},
+    {"__decay", "std::decay_t"},
+    {"__make_signed", "std::make_signed_t"},
+    {"__make_unsigned", "std::make_unsigned_t"},
+    {"__remove_all_extents", "std::remove_all_extents_t"},
+    {"__remove_const", "std::remove_const_t"},
+    {"__remove_cv", "std::remove_cv_t"},
+    {"__remove_cvref", "std::remove_cvref_t"},
+    {"__remove_extent", "std::remove_extent_t"},
+    {"__remove_pointer", "std::remove_pointer_t"},
+    {"__remove_reference", "std::remove_reference_t"},
+    {"__remove_reference_t", "std::remove_reference_t"},
+    {"__remove_restrict", nullptr},
+    {"__remove_volatile", "std::remove_volatile_t"},
+};
+
+// The first place of each of the names in each verified file, for report_type_transform_builtins.
+struct TypeTransformUse
+{
+    DiagPos at;
+    const TypeTransformBuiltin* builtin;
+};
+
+std::vector<TypeTransformUse> g_type_transform_uses;
+
+void note_type_transform_builtins(a_source_file_ptr f, const std::vector<PpIdentifier>& ids)
+{
+    for (const TypeTransformBuiltin& b : kTypeTransformBuiltins)
+    {
+        const PpIdentifier* first {nullptr};
+        for (const PpIdentifier& id : ids)
+        {
+            if (id.name == b.name &&
+                (first == nullptr || std::tie(id.line, id.col) < std::tie(first->line, first->col)))
+            {
+                first = &id;
+            }
+        }
+        if (first != nullptr)
+        {
+            DiagPos p;
+            p.known = true;
+            p.file = f->file_name ? f->file_name : f->full_name;
+            p.full_name = f->full_name;
+            p.line = first->line;
+            p.col = first->col;
+            g_type_transform_uses.push_back({p, &b});
+        }
+    }
+}
+
 bool own_source_file(a_source_file_ptr f)
 {
     if (f->full_name == nullptr)
@@ -2665,6 +2739,34 @@ bool pp_spell(const std::string& name, const PpPool& pool, size_t min_pieces, bo
     return true;
 }
 
+// Record 0017, the amendment "a closed list of accepted pragmas": adds to the output one entry for each `#pragma` line of the
+// verified file `f` that is not on the list, rendered as its error.  `text`: what `pragmas` were scanned in.
+void note_unlisted_pragmas(a_source_file_ptr f, const std::string& text, const std::vector<PpPragma>& pragmas)
+{
+    std::shared_ptr<const std::string> scanned; // one copy for the file's entries
+    for (const PpPragma& x : pragmas)
+    {
+        if (pp_accepted_pragma(x.words))
+        {
+            continue;
+        }
+        DiagPos at;
+        at.known = true;
+        at.file = f->file_name ? f->file_name : f->full_name;
+        at.full_name = f->full_name;
+        at.line = x.line;
+        at.col = x.col;
+        // `#pragma` alone, or a blank and the words
+        const std::string words {x.text.empty() ? std::string() : " " + x.text};
+        if (scanned == nullptr)
+        {
+            scanned = std::make_shared<const std::string>(text);
+        }
+        verify_config().out.unlisted_pragmas.push_back(
+            {f->full_name, x.line, x.last_line, x.col, rendered_error(Diag::unsupported_pragma, at, {words}), scanned});
+    }
+}
+
 void check_preprocessor_operators()
 {
     a_source_file_ptr primary {il_header.primary_source_file};
@@ -2733,6 +2835,16 @@ void check_preprocessor_operators()
         if (!read)
         {
             report_pp_scan_incomplete("\"" + std::string(f->full_name) + "\": " + why, f);
+        }
+        // Record 0017's closed list: the pragma lines that are not on it, refused by the driver at the last gate
+        if (verify_config().on)
+        {
+            note_unlisted_pragmas(f, text, hazards.pragmas);
+        }
+        // Decision 0011 item 7: the type-transforming builtins, refused at the last gate (in C the front end refuses them)
+        if (verify_config().on && cplusplus)
+        {
+            note_type_transform_builtins(f, ids);
         }
         // Decision 0074 item 18, "The rule for them" (question 679): a text that the front end, GCC and Clang do not all read alike
         for (const PpAmbiguity& a : pp_ambiguities(text, cplusplus))
@@ -2807,7 +2919,7 @@ void check_preprocessor_operators()
             p.full_name = f->full_name;
             p.line = v.line;
             p.col = v.col;
-            report_at(Diag::preprocessor_state_change, p, {empty_middle_what(v.name)});
+            report_at(Diag::preprocessor_state_change, p, {empty_middle_what(v.name), kStateChangeExpansion});
         }
         for (const PpIdentifier& v : hazards.unterminated)
         {
@@ -2817,7 +2929,7 @@ void check_preprocessor_operators()
             p.full_name = f->full_name;
             p.line = v.line;
             p.col = v.col;
-            report_at(Diag::preprocessor_state_change, p, {unterminated_literal_what(v.name)});
+            report_at(Diag::preprocessor_state_change, p, {unterminated_literal_what(v.name), kStateChangeExpansion});
         }
         // Record 0075 item 10 (h), Audit C1 B2: `#embed`, `__has_embed`, `__has_include` and `__has_include_next` (question 642) in a verified file.  The bytes are a file's of the translation
         // environment, which a proof must not state (Audit A's B1), and a braced initializer around the directive reached Viper.  Refused at the
@@ -2857,7 +2969,7 @@ void check_preprocessor_operators()
             p.full_name = f->full_name;
             p.line = v.line;
             p.col = v.col;
-            report_at(Diag::preprocessor_state_change, p, {unchecked_paste_what(v.name)});
+            report_at(Diag::preprocessor_state_change, p, {unchecked_paste_what(v.name), kStateChangeExpansion});
         }
         std::vector<std::pair<const PpIdentifier*, bool>> tokens; // in the order of the file; true: a number
         for (const PpIdentifier& id : ids)
@@ -2891,7 +3003,8 @@ void check_preprocessor_operators()
                     {
                         direct = true;
                         refused_here.insert(id.name);
-                        report_at(Diag::preprocessor_state_change, p, {std::string("\"") + t + "\""});
+                        report_at(Diag::preprocessor_state_change, p,
+                                  {std::string("\"") + t + "\"", kStateChangeExpansion});
                     }
                 }
                 if (!direct && tainted.count(id.name) != 0U && refused_at_definition.count(id.name) == 0U)
@@ -2899,7 +3012,8 @@ void check_preprocessor_operators()
                     direct = true;
                     refused_here.insert(id.name);
                     report_at(Diag::preprocessor_state_change, p,
-                              {"the macro \"" + id.name + "\" (its expansion uses _Pragma or __COUNTER__)"});
+                              {"the macro \"" + id.name + "\" (its expansion uses _Pragma or __COUNTER__)",
+                               kStateChangeExpansion});
                 }
             }
             if (direct)
@@ -2990,15 +3104,18 @@ void check_preprocessor_operators()
         const std::string reached {" in the macro \"" + name + "\", which the program can reach"};
         if (!operand.empty())
         {
-            report_at(Diag::preprocessor_state_change, at, {unchecked_paste_what(operand) + reached});
+            report_at(Diag::preprocessor_state_change, at,
+                      {unchecked_paste_what(operand) + reached, kStateChangeExpansion});
         }
         if (!middle.empty())
         {
-            report_at(Diag::preprocessor_state_change, at, {empty_middle_what(middle) + reached});
+            report_at(Diag::preprocessor_state_change, at,
+                      {empty_middle_what(middle) + reached, kStateChangeExpansion});
         }
         if (!opening.empty())
         {
-            report_at(Diag::preprocessor_state_change, at, {unterminated_literal_what(opening) + reached});
+            report_at(Diag::preprocessor_state_change, at,
+                      {unterminated_literal_what(opening) + reached, kStateChangeExpansion});
         }
     }
     for (const std::string& t : triggers)
@@ -3031,8 +3148,9 @@ void check_preprocessor_operators()
         const bool target {std::find(std::begin(kPpTargets), std::end(kPpTargets), t) != std::end(kPpTargets)};
         report_at(Diag::preprocessor_state_change, at,
                   {(target ? "\"" + t + "\"" : "the macro \"" + t + "\" (its expansion uses _Pragma or __COUNTER__)") +
-                   " (which token pasting can form from the identifiers " + spelled +
-                   " of the program and of the macros it can reach)"});
+                       " (which token pasting can form from the identifiers " + spelled +
+                       " of the program and of the macros it can reach)",
+                   kStateChangeExpansion});
     }
     // Record 0075 item 10 (l), question 647: an evaluation of one of the three operators that the scan above cannot see (formed by
     // pasting, in a macro of the command line or of a system header, steered by a macro of the program), read from the front end's
@@ -3373,8 +3491,8 @@ void check_routine_level(a_routine_ptr r, const std::map<a_routine_ptr, a_templa
     // The marker of a specification function is a promise about the whole function: it goes on a function of
     // the user's own (not one declared in a system file, such as a library function, or built in), and never on a
     // special member function.  (Instances take the template's marks; they are not checked again.)  That the marker
-    // must be on the first declaration of the function is not decidable from the IL: the front end keeps no list
-    // of the declarations, and `on_primary_declaration` is the definition's (see the 0006 note on item 10).
+    // is on the first declaration of the function is the front end's check (RAF_FIRST_DECLARATION,
+    // register_attributes.cpp): the IL keeps no list of the declarations.
     if (!is_instance(r))
     {
         const SrcPos decl {resolve(r->source_corresp.decl_position)};
@@ -5933,6 +6051,23 @@ std::vector<SystemFile> system_files()
 
 } // namespace
 
+DiagPos include_reaching_system_file(a_seq_number seq)
+{
+    const a_source_file_ptr f {physical_file(seq)};
+    if (f == nullptr || f->full_name == nullptr)
+    {
+        return DiagPos();
+    }
+    for (const SystemFile& header : system_files())
+    {
+        if (std::strcmp(header.file->full_name, f->full_name) == 0)
+        {
+            return header.at;
+        }
+    }
+    return DiagPos();
+}
+
 bool report_evaluated_otherwise()
 {
     const size_t before {reported_count()};
@@ -6265,9 +6400,46 @@ void sweep_unread_ghost_code(const std::set<a_variable_ptr>& read_variables,
     }
 }
 
+bool is_annotation_lambda(a_type_ptr closure)
+{
+    a_scope_ptr sp {closure->variant.class_struct_union.extra_info->assoc_scope};
+    for (a_routine_ptr r {sp != nullptr ? sp->routines : nullptr}; r != nullptr; r = r->next)
+    {
+        if (g_annotation_lambda_routines.count(r) != 0U)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool is_annotation_routine(a_routine_ptr r)
+{
+    return g_annotation_lambda_routines.count(r) != 0U;
+}
+
+bool report_type_transform_builtins()
+{
+    if (reported_count() != 0U)
+    {
+        return false;
+    }
+    for (const TypeTransformUse& u : g_type_transform_uses)
+    {
+        const std::string instead {u.builtin->trait != nullptr
+                                       ? std::string("write ") + u.builtin->trait + " from <type_traits> instead"
+                                       : std::string("<type_traits> has no trait for it")};
+        report_at(Diag::unsupported_expression, u.at,
+                  {"the type-transforming builtin \"" + std::string(u.builtin->name) + "\" (" + instead +
+                   "; support for the builtins is planned for M5.0)"});
+    }
+    return reported_count() != 0U;
+}
+
 void check_annotations()
 {
     g_c = Collected();
+    g_type_transform_uses.clear();
     g_proto_owner.clear();
     g_annotation_lambda_routines.clear();
     g_lambdas_checked.clear();

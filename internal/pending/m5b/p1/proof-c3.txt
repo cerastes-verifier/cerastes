@@ -1,0 +1,15 @@
+Commit 3's proof (the final source, 2026-12-27 00:09Z to 00:28Z; edg-backend-L's sweep 3 with tools/proof-c1.sh against Step 0's lists of the fork's tip, expected differences: proof-c2.expected; no readings sweep)
+== selftest rc=0 seconds=37
+== regen rc=0 seconds=575
+== record rc=0 seconds=117
+== texts rc=0 seconds=89
+== extra rc=0 seconds=60
+== listing rc=0 seconds=87
+== compare (details: /home/matt/Documents/cerastes/cerastes/.claude/worktrees/m5b/build/m5b/p1/edg-backend-l/sweep3/compare-<step>.txt)
+vpr: same 34440, expected differences 0, new tests' entries 168, UNEXPECTED 0
+record: same 6399, expected differences 7, new tests' entries 186, UNEXPECTED 0
+text: same 6399, expected differences 7, new tests' entries 186, UNEXPECTED 0
+extra: same 189, expected differences 0, new tests' entries 6, UNEXPECTED 0
+listing: same 12977, expected differences 5, new tests' entries 204, UNEXPECTED 0 (same but for a wrapped path: 9)
+note: expected line `extra tests/annotations/negative/fn_type_contract_owns_incomplete.c` matched no difference (the same)
+PROOF PASSED (the readings sweep was NOT RUN: no probe build); outputs /home/matt/Documents/cerastes/cerastes/.claude/worktrees/m5b/build/m5b/p1/edg-backend-l/sweep3

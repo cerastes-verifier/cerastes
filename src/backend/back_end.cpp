@@ -12,6 +12,7 @@
 #include "encode.h"
 #include "edg_il.h"
 #include "options.h"
+#include "pp_events.h"
 #include "run_state.h"
 #include "system_read.h"
 #include "verify_config.h"
@@ -38,6 +39,13 @@ void back_end(void)
     {
         cerastes::flush_diagnostics();
         return;
+    }
+    // Decision 0074 item 18 and decision 0011 (M5b's pin move): what the front end recorded about the preprocessor and about the written attributes,
+    // read on every verify run before anything is judged (an event of a kind cerastes does not know is an internal error).  The encoder's last gates
+    // judge it (verify_encode).  The walker reads none of it: its output does not change.
+    if (cerastes::verify_config().on)
+    {
+        cerastes::read_front_end_events();
     }
     // The back end's own checks run on every invocation, after EDG's (this
     // function is only reached when EDG reported no errors).  Their diagnostics are

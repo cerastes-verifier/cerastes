@@ -32,6 +32,7 @@
 
 #include "edg_args.h"
 #include "options.h"
+#include "pp_events.h"
 #include "register_attributes.h"
 #include "run_state.h"
 
@@ -83,6 +84,7 @@ int main(int argc, char** argv)
     }
     args.push_back(nullptr);
     cerastes::register_cerastes_annotations();
+    cerastes::request_front_end_events();
     std::atexit(cerastes::guard_back_end_ran);
     return edg_main(static_cast<int>(args.size()) - 1, args.data());
 }

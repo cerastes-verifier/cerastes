@@ -1,5 +1,5 @@
-// expect: frontend-error cerastes-annotation_substitution_error @ L9
-// expect: frontend-error cerastes-unsupported_annotation_expression @ L9
+// expect: frontend-error bad_attribute_template_substitution @ L9
+// (The front end's error ends the run, so cerastes's own checks report nothing.)
 // A lambda that depends on T only through decltype of a function parameter is not accepted.
 // tag::bad[]
 #include <cerastes.h>

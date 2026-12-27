@@ -1,0 +1,100 @@
+35	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+35	postcondition.violated	internal	part_g2/emitted_ro_struct_false_requires.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+36	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+36	postcondition.violated	internal	part_g2/emitted_ro_struct_false_requires.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+37	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+37	postcondition.violated	internal	part_g2/emitted_ro_struct_false_requires.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+38	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+38	postcondition.violated	internal	part_g2/emitted_ro_struct_false_requires.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+39	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+39	postcondition.violated	internal	part_g2/emitted_ro_struct_false_requires.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+40	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+40	postcondition.violated	internal	part_g2/emitted_ro_struct_false_requires.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+41	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+41	postcondition.violated	internal	part_g2/emitted_ro_struct_false_requires.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+47	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	5	23	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+47	postcondition.violated	internal	part_g2/emitted_ro_struct_false_requires.c	5	23	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+48	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	5	23	internal check: well-formedness of the trusted contract of program_start for `K`
+48	postcondition.violated	internal	part_g2/emitted_ro_struct_false_requires.c	5	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+49	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	5	23	internal check: well-formedness of the trusted contract of program_start for `K`
+49	postcondition.violated	internal	part_g2/emitted_ro_struct_false_requires.c	5	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+50	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	5	23	internal check: well-formedness of the trusted contract of program_start for `K`
+50	postcondition.violated	internal	part_g2/emitted_ro_struct_false_requires.c	5	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+51	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	5	23	internal check: well-formedness of the trusted contract of program_start for `K`
+51	postcondition.violated	internal	part_g2/emitted_ro_struct_false_requires.c	5	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+52	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	5	23	internal check: well-formedness of the trusted contract of program_start for `K`
+52	postcondition.violated	internal	part_g2/emitted_ro_struct_false_requires.c	5	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+53	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	5	23	internal check: well-formedness of the trusted contract of program_start for `K`
+53	postcondition.violated	internal	part_g2/emitted_ro_struct_false_requires.c	5	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+54	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	5	23	internal check: well-formedness of the trusted contract of program_start for `K`
+54	postcondition.violated	internal	part_g2/emitted_ro_struct_false_requires.c	5	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+55	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	5	23	internal check: well-formedness of the trusted contract of program_start for `K`
+55	postcondition.violated	internal	part_g2/emitted_ro_struct_false_requires.c	5	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+56	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	5	23	internal check: well-formedness of the trusted contract of program_start for `K`
+56	postcondition.violated	internal	part_g2/emitted_ro_struct_false_requires.c	5	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+57	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	5	23	internal check: well-formedness of the trusted contract of program_start for `K`
+57	postcondition.violated	internal	part_g2/emitted_ro_struct_false_requires.c	5	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+58	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	5	23	internal check: well-formedness of the trusted contract of program_start for `K`
+58	postcondition.violated	internal	part_g2/emitted_ro_struct_false_requires.c	5	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+63	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: well-formedness of the contract of `f`
+64	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: well-formedness of the contract of `f`
+65	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: well-formedness of the contract of `f`
+66	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: well-formedness of the contract of `f`
+67	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: well-formedness of the contract of `f`
+68	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: well-formedness of the contract of `f`
+69	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: well-formedness of the contract of `f`
+70	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: well-formedness of the contract of `f`
+71	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: well-formedness of the contract of `f`
+72	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: well-formedness of the contract of `f`
+73	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: well-formedness of the contract of `f`
+74	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: well-formedness of the contract of `f`
+75	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	8	5	internal check: well-formedness of the contract of `f`
+76	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: well-formedness of the contract of `f`
+76	postcondition.violated	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: Silicon's own check of the postcondition of `f`
+77	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: well-formedness of the contract of `f`
+77	postcondition.violated	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: Silicon's own check of the postcondition of `f`
+78	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: well-formedness of the contract of `f`
+78	postcondition.violated	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: Silicon's own check of the postcondition of `f`
+79	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: well-formedness of the contract of `f`
+79	postcondition.violated	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: Silicon's own check of the postcondition of `f`
+80	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: well-formedness of the contract of `f`
+80	postcondition.violated	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: Silicon's own check of the postcondition of `f`
+81	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: well-formedness of the contract of `f`
+81	postcondition.violated	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: Silicon's own check of the postcondition of `f`
+82	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: well-formedness of the contract of `f`
+82	postcondition.violated	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: Silicon's own check of the postcondition of `f`
+83	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: well-formedness of the contract of `f`
+83	postcondition.violated	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: Silicon's own check of the postcondition of `f`
+84	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: well-formedness of the contract of `f`
+84	postcondition.violated	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: Silicon's own check of the postcondition of `f`
+85	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: well-formedness of the contract of `f`
+85	postcondition.violated	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: Silicon's own check of the postcondition of `f`
+86	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: well-formedness of the contract of `f`
+86	postcondition.violated	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: Silicon's own check of the postcondition of `f`
+87	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	9	5	internal check: well-formedness of the contract of `f`
+87	postcondition.violated	internal	part_g2/emitted_ro_struct_false_requires.c	9	5	internal check: Silicon's own check of the postcondition of `f`
+90	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_false_requires.c	11	1	`f` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+91	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_false_requires.c	11	1	`f` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+92	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_false_requires.c	11	1	`f` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+93	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_false_requires.c	11	1	`f` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+94	assert.failed	permission	part_g2/emitted_ro_struct_false_requires.c	11	1	`f` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+95	assert.failed	postcondition	part_g2/emitted_ro_struct_false_requires.c	11	1	the postcondition of `f` may not hold	emitted_ro_struct_false_requires.c:9:this is the postcondition
+101	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	13	5	internal check: well-formedness of the contract of `main`
+101	postcondition.violated	internal	part_g2/emitted_ro_struct_false_requires.c	13	5	internal check: Silicon's own check of the postcondition of `main`
+104	call.precondition	internal	part_g2/emitted_ro_struct_false_requires.c	13	5	internal check: Silicon's own check of the call of program_start
+105	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_false_requires.c	15	6	the call of `f` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+106	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_false_requires.c	15	6	the call of `f` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+107	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_false_requires.c	15	6	the call of `f` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+108	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_false_requires.c	15	6	the call of `f` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+109	assert.failed	permission	part_g2/emitted_ro_struct_false_requires.c	15	6	the call of `f` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+110	assert.failed	precondition	part_g2/emitted_ro_struct_false_requires.c	15	6	the precondition of `f` may not hold	emitted_ro_struct_false_requires.c:8:this is the requirement of `f`
+111	call.precondition	internal	part_g2/emitted_ro_struct_false_requires.c	15	6	internal check: Silicon's own check of the precondition of `f`
+114	assert.failed	missing-return	part_g2/emitted_ro_struct_false_requires.c	17	1	control may reach the end of `main` without returning a value
+120	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: well-formedness of the contract of `f (well-formedness)`
+121	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: well-formedness of the contract of `f (well-formedness)`
+122	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: well-formedness of the contract of `f (well-formedness)`
+123	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: well-formedness of the contract of `f (well-formedness)`
+124	not.wellformed	internal	part_g2/emitted_ro_struct_false_requires.c	7	6	internal check: well-formedness of the contract of `f (well-formedness)`
+127	assert.failed	overflow	part_g2/emitted_ro_struct_false_requires.c	9	31	signed `int` subtraction may overflow
+128	assert.failed	division-by-zero	part_g2/emitted_ro_struct_false_requires.c	9	24	the divisor may be zero
+129	assert.failed	overflow	part_g2/emitted_ro_struct_false_requires.c	9	24	dividing the smallest value of `int` by -1 overflows

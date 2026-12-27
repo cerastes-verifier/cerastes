@@ -1,0 +1,16 @@
+# Differences from Step 0's tip lists that Commit 1's proof may have: `<step> <test-path glob>   # reason`.
+# Steps: vpr record text extra listing readings (a glob; `*` = all).  A test that did not exist at 6be6ba957d is "new" and is
+# listed apart, not judged here.  The other flips of 1039 and 1604 changed only header lines (same line count), and the tip
+# lists already hold the tip's output for them, so they are expected to be identical and are not listed.
+*      tests/scalar/negative/reject_pragma_gcc_diagnostic.c            # 1039: verified at the tip, moved out of negative/
+*      tests/memory/fnptr_typedef_repeated.c                           # 1039: moved to negative/ (#3607)
+record tests/memory/negative/fnptr_typedef_repeated_plain_first.c      # 1039: an `error` test at Step 0, rejected now
+record tests/memory/negative/fnptr_typedef_repeated_requires.c         # 1039: the same
+text   tests/memory/negative/fnptr_typedef_repeated_plain_first.c      # 1039: the same
+text   tests/memory/negative/fnptr_typedef_repeated_requires.c         # 1039: the same
+listing tests/memory/negative/fnptr_typedef_repeated_plain_first.c     # 1039: the listing quotes the marked line's new comment
+listing tests/memory/negative/fnptr_typedef_repeated_requires.c        # the same
+record tests/annotations/negative/fn_type_contract_owns_incomplete.c  # 745: the c23 run is gone (Commit 2)
+text   tests/annotations/negative/fn_type_contract_owns_incomplete.c  # the same
+extra  tests/annotations/negative/fn_type_contract_owns_incomplete.c  # the same
+listing tests/annotations/negative/fn_type_contract_owns_incomplete.c  # 745: its header changed; the listing quotes nothing of it

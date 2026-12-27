@@ -1,0 +1,9 @@
+# Second re-read of the lint (Opus, 20 minutes): the last fixes before Commit 4
+
+You are the soundness-auditor, a fresh instance. Read `$S/briefings/common.md` (you spawn no agent); the re-read before you, `$S/auditor-report-6.md` (GL3: B1, S1, S2, S3), and the fixer's report `$S/lint-owner-d-report-1.md` (its "For the orchestrator" 1 to 3).
+**What is read, and nothing else:** `git -C $W diff fb360787da <c5> -- scripts` (hash: my message). **You write** only under `$S/audit-gl4/`. Lints with `CERASTES_JOBS=4`; one Silicon run at a time through `$S/tools/memrun`.
+**The one question: does the lint accept now a file in which a wrong claim verifies and that the previous snapshot's lint (`$S/gl3-wt/scripts/lint_viper.py`) or Commit 3's (`git -C $W show 9604346b7e:scripts/lint_viper.py`) refused?**
+1. **What was widened:** `ro_empty_split` with a pointer loaded from a cell (`ro_loaded_pointer`): only in an EMPTY split, never in a row that is assumed. **`S16EmptySplitTests`, the form "an expression"** (`lvloc(block_of(v_p)) == lvloc(block_of(p_p))`): an older test pinned its refusal and now expects its acceptance, because the lowering prints it in real programs (27 surveyed): is it harmless wherever it is accepted now, also in a file without a read-only object (what did Commit 3's lint say there)?
+2. **S1, S2:** closed? `ro_respelled_address`; `lint_facts_row_member_paths` in every file: could it hide a report of question 380 (a line "not reported twice")?
+3. The untagged file's measure: "ignores only the (question 380) reports on `program_start`'s first `ensures`": is what Commit 3's lint refused in an untagged file still refused (`witness-*` mutants, `$S/audit-gl2/edits/oob*`)?
+**Report:** `$S/audit-gl4/report.md`, the verdict first; at most 15 lines in the hand-back. A point that is not blocking gets a home, not another round.

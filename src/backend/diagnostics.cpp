@@ -252,8 +252,21 @@ DiagPos diag_position(const a_source_position& p)
     return r;
 }
 
+namespace {
+bool g_drop_scan_reports {false}; // drop_scan_reports()
+} // namespace
+
+void drop_scan_reports(bool on)
+{
+    g_drop_scan_reports = on;
+}
+
 void report_at(Diag d, const DiagPos& at, const std::vector<std::string>& args, const std::string& context)
 {
+    if (g_drop_scan_reports && (d == Diag::preprocessor_state_change || d == Diag::preprocessor_scan_incomplete))
+    {
+        return;
+    }
     Entry e {d, at, substitute(template_of(d), args), context};
     if (!seen().insert({static_cast<int>(d), e.pos.file, e.pos.line, e.pos.col, e.message}).second)
     {

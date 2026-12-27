@@ -1,0 +1,43 @@
+Commit 1's final proof (snapshot 9065603676c49a7cdd7ad846d52c1692ae7014df, 2026-12-26; the tool: tools/proof-c1.sh)
+== selftest rc=0 seconds=29
+== regen rc=0 seconds=401
+== record rc=0 seconds=94
+== texts rc=0 seconds=80
+== extra rc=0 seconds=74
+== listing rc=0 seconds=79
+== readings rc=0 seconds=85
+== compare (details: /home/matt/Documents/cerastes/cerastes/.claude/worktrees/m5b/build/m5b/p1/proof-c1/c1h-20261226T173329Z/compare-<step>.txt)
+vpr: same 34440, expected differences 0, new tests' entries 76, UNEXPECTED 0
+record: same 6400, expected differences 6, new tests' entries 79, UNEXPECTED 0
+text: same 6400, expected differences 6, new tests' entries 79, UNEXPECTED 0
+extra: same 189, expected differences 0, new tests' entries 4, UNEXPECTED 0
+listing: same 12978, expected differences 4, new tests' entries 69, UNEXPECTED 0 (same but for a wrapped path: 9)
+readings: same 24012, expected differences 4, new tests' entries 121, UNEXPECTED 0
+readings: runs of new tests that are not `0` (the same): 4; read them against their headers
+PROOF PASSED; outputs /home/matt/Documents/cerastes/cerastes/.claude/worktrees/m5b/build/m5b/p1/proof-c1/c1h-20261226T173329Z
+--- compare-extra.txt
+--- compare-listing.txt
+expected gone tests/memory/fnptr_typedef_repeated.c tests__memory__fnptr_typedef_repeated.c  (1039: moved to negative/ (#3607))
+expected differ tests/memory/negative/fnptr_typedef_repeated_plain_first.c tests__memory__negative__fnptr_typedef_repeated_plain_first.c  (1039: the listing quotes the marked line's new comment)
+expected differ tests/memory/negative/fnptr_typedef_repeated_requires.c tests__memory__negative__fnptr_typedef_repeated_requires.c  (the same)
+expected gone tests/scalar/negative/reject_pragma_gcc_diagnostic.c tests__scalar__negative__reject_pragma_gcc_diagnostic.c  (1039: verified at the tip, moved out of negative/)
+--- compare-readings.txt
+expected gone tests/memory/fnptr_typedef_repeated.c ('tests/memory/fnptr_typedef_repeated.c', 'c++20')  (1039: moved to negative/ (#3607))
+expected gone tests/memory/fnptr_typedef_repeated.c ('tests/memory/fnptr_typedef_repeated.c', 'c23')  (1039: moved to negative/ (#3607))
+expected gone tests/scalar/negative/reject_pragma_gcc_diagnostic.c ('tests/scalar/negative/reject_pragma_gcc_diagnostic.c', 'c++20')  (1039: verified at the tip, moved out of negative/)
+expected gone tests/scalar/negative/reject_pragma_gcc_diagnostic.c ('tests/scalar/negative/reject_pragma_gcc_diagnostic.c', 'c23')  (1039: verified at the tip, moved out of negative/)
+--- compare-record.txt
+expected new tests/memory/negative/fnptr_typedef_repeated_plain_first.c ('tests/memory/negative/fnptr_typedef_repeated_plain_first.c', 'c++20')  (1039: an `error` test at Step 0, rejected now)
+expected new tests/memory/negative/fnptr_typedef_repeated_plain_first.c ('tests/memory/negative/fnptr_typedef_repeated_plain_first.c', 'c23')  (1039: an `error` test at Step 0, rejected now)
+expected new tests/memory/negative/fnptr_typedef_repeated_requires.c ('tests/memory/negative/fnptr_typedef_repeated_requires.c', 'c++20')  (1039: the same)
+expected new tests/memory/negative/fnptr_typedef_repeated_requires.c ('tests/memory/negative/fnptr_typedef_repeated_requires.c', 'c23')  (1039: the same)
+expected gone tests/scalar/negative/reject_pragma_gcc_diagnostic.c ('tests/scalar/negative/reject_pragma_gcc_diagnostic.c', 'c++20')  (1039: verified at the tip, moved out of negative/)
+expected gone tests/scalar/negative/reject_pragma_gcc_diagnostic.c ('tests/scalar/negative/reject_pragma_gcc_diagnostic.c', 'c23')  (1039: verified at the tip, moved out of negative/)
+--- compare-text.txt
+expected new tests/memory/negative/fnptr_typedef_repeated_plain_first.c tests__memory__negative__fnptr_typedef_repeated_plain_first.c.c++20.txt  (1039: the same)
+expected new tests/memory/negative/fnptr_typedef_repeated_plain_first.c tests__memory__negative__fnptr_typedef_repeated_plain_first.c.c23.txt  (1039: the same)
+expected new tests/memory/negative/fnptr_typedef_repeated_requires.c tests__memory__negative__fnptr_typedef_repeated_requires.c.c++20.txt  (1039: the same)
+expected new tests/memory/negative/fnptr_typedef_repeated_requires.c tests__memory__negative__fnptr_typedef_repeated_requires.c.c23.txt  (1039: the same)
+expected gone tests/scalar/negative/reject_pragma_gcc_diagnostic.c tests__scalar__negative__reject_pragma_gcc_diagnostic.c.c++20.txt  (1039: verified at the tip, moved out of negative/)
+expected gone tests/scalar/negative/reject_pragma_gcc_diagnostic.c tests__scalar__negative__reject_pragma_gcc_diagnostic.c.c23.txt  (1039: verified at the tip, moved out of negative/)
+--- compare-vpr.txt

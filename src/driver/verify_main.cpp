@@ -33,6 +33,8 @@
 
 #include "edg_args.h"
 #include "pipeline.h"
+#include "pp_events.h"
+#include "pragma_gate.h"
 #include "register_attributes.h"
 #include "report.h"
 #include "run_state.h"
@@ -118,6 +120,13 @@ int refuse(const std::string& message)
 // directory (decision 0046 item 10), put first on the front end's system include path so that `#include <name.h>` finds its
 // headers; no other directory can be given library trust.  Refused when the directory does not exist.  The one hook that injects no
 // fault: a run with it verifies and reports as usual.
+// list_events: the back end prints the front end's events and their class as it reads them; unknown_event: it adds an event
+// of a kind that it does not know (an internal error, exit status 3).  Both change nothing that is judged.
+// drop_pp_scan: the reports of `preprocessor_state_change` and `preprocessor_scan_incomplete` made before the events gate are
+// not recorded, so that the gate (pp_events.h) is what refuses; refuse_pp_events: the same, and the gate takes no operator
+// event for the platform's and adds one without a position, so that each place where it can report is reached (exit status 2).
+// listing_failure: one of the two listing runs of the gate of the unlisted pragmas (pragma_gate.h) cannot open its listing
+// (exit status 3).  No run with one of these three ends in `verified`.
 // vlibc_source_fixture (decision 0075 item 15; handled before is_hook, see parse_args): cerastes's tests/vlibc/negative (compiled in) becomes a
 // second vlibc source directory, so that a must-fail twin of one of vlibc's sources defining a `vlibc_` function is verified as one; a file in any
 // other directory is refused.  Additive (it does not replace the hook, so it combines with `silicon_timeout`); the success line names it.  It adds no
@@ -132,7 +141,9 @@ bool is_hook(const std::string& h)
     if (h == "library_fixture" || h == "drop_assert" || h == "weaken_invariant" || h == "constant_without_expr" ||
         h == "perturb_folded" || h == "perturb_fixed_order" || h == "force_base_sets" ||
         h == "drop_block_static_assertion" || h == "drop_contract_clause" || h == "drop_invariant_clause" ||
-        h == "drop_check_clause" || h == "silicon_timeout" || h == "abort" || h == "internal_error")
+        h == "drop_check_clause" || h == "silicon_timeout" || h == "abort" || h == "internal_error" ||
+        h == "list_events" || h == "unknown_event" || h == "listing_failure" || h == "drop_pp_scan" ||
+        h == "refuse_pp_events")
     {
         return true;
     }
@@ -797,6 +808,7 @@ int verify_command(int argc, char** argv)
     cerastes::register_cerastes_annotations();
     cerastes::install_diag_pragma_recorder();
     cerastes::install_refused_pragma_recorders();
+    cerastes::request_front_end_events();
     const int edg_status {edg_main(static_cast<int>(edg_argv.size()) - 1, edg_argv.data())};
     std::fflush(stderr);
     const std::string diagnostics {slurp(diag_file)};
@@ -857,6 +869,40 @@ int verify_command(int argc, char** argv)
         std::fflush(stderr);
         return r.exit_code;
     }
+    // Record 0074 item 18: an operator and its operand stand in one system file, as the annotated reading shows them.
+    if (const cerastes::ReadingsResult r {readings.check_pragma_operators(
+            [](const std::string& name)
+            {
+                return cerastes::is_system_file(name);
+            })};
+        r.exit_code != 0)
+    {
+        std::fputs(r.err.c_str(), stderr);
+        std::fflush(stderr);
+        return r.exit_code;
+    }
+    // Record 0020, the amendment of 2026-12-26, item 4: a query of the evaluation mode, and in C++ a statement expression,
+    // in the text of a verified file.
+    if (const cerastes::ReadingsResult r {readings.check_evaluation_modes(
+            [](const std::string& name)
+            {
+                return cerastes::is_system_file(name);
+            })};
+        r.exit_code != 0)
+    {
+        std::fputs(r.err.c_str(), stderr);
+        std::fflush(stderr);
+        return r.exit_code;
+    }
+    // Record 0020, question 1610: a constant of a verified file that the front end computed and kept nothing of.
+    if (!cfg.out.constants_not_kept.empty())
+    {
+        std::fputs(cfg.out.constants_not_kept.c_str(), stderr);
+        std::fprintf(stderr, "%d error%s detected in the compilation of \"%s\".\n", cfg.out.constants_not_kept_count,
+                     cfg.out.constants_not_kept_count == 1 ? "" : "s", a.file.c_str());
+        std::fflush(stderr);
+        return 2;
+    }
     // Record 0076 item 8: a pragma that no verified file may hold.  Last, so that a program refused for another reason keeps
     // that error alone.
     if (!cfg.out.refused_pragmas.empty())
@@ -867,6 +913,22 @@ int verify_command(int argc, char** argv)
                      cfg.out.refused_pragma_count == 1 ? "" : "s", a.file.c_str());
         std::fflush(stderr);
         return 2;
+    }
+    // Record 0017's closed list of pragmas, after everything else (a last gate): a pragma line that is not on it, unless the
+    // front end skipped it in both readings.
+    if (!cfg.out.unlisted_pragmas.empty())
+    {
+        // the readings' files are removed before the next runs: the signal cleanup knows one set
+        readings.stop();
+        const cerastes::ReadingsResult r {cerastes::check_unlisted_pragmas(
+            cfg.out.unlisted_pragmas, reading_edg, a.file, a.std_mode != "c23",
+            std::string(CERASTES_TOOL_INCLUDE_DIR) + "/cerastes.h", a.hook == "listing_failure")};
+        if (r.exit_code != 0)
+        {
+            std::fputs(r.err.c_str(), stderr);
+            std::fflush(stderr);
+            return r.exit_code;
+        }
     }
 
     cerastes::PipelineOptions po;

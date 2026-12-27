@@ -1110,9 +1110,12 @@ struct Global
     bool ref_to_uninit {false};
     // Record 0075 item 11 (b) (M4.6 Part C2): a `const` array of integers or characters with an initializer, global or `static` local, is a READ-ONLY BLOCK: a `GB_` block like any array global's (unique,
     // its facts the global facts), whose cells, flags and liveness `program_start` hands the program at `write / 2` (never more), and which every function that names it, in its body or its annotations, or
-    // calls one that does, holds as an implicit read GROUP (the rows of program_start, no ghost amount, no atom).  The encoder sets it exactly once, after the gate; plain data.  check_program (K1 to
-    // K13) refuses anything that is not a one-dimensional array of integer or character cells, or of pointers to functions (record 0076 item 10), with known values, and every use that could write it
-    // or let its address leave the positions of K2 (a table of pointers to functions is only read).
+    // calls one that does, holds as an implicit read GROUP (the rows of program_start, no ghost amount, no atom).  The encoder sets it exactly once, after the gate; plain data.  Record 0078 item 4: a
+    // `const` SCALAR of static storage whose address is taken (a bool, an integer, an enumeration or a pointer to a function) is such a block of one cell, with the scalar fields above (`init_kind`
+    // Value, `value`, `init`).  Record 0078 item 5: a `const` STRUCTURE of static storage is such a block, with `leaves` (one per struct_object_leaves leaf, every value known; a pointer leaf null or the
+    // address of a global that is not read-only; an array member of integers or characters).  check_program (K1 to K13) refuses anything that is none of these, nor a one-dimensional array of integer or
+    // character cells, or of pointers to functions (record 0076 item 10), with known values, and every use that could write it or let its address leave the positions of K2 (a table of pointers to
+    // functions is only read).
     bool read_only {false};
 
     bool is_static_local() const

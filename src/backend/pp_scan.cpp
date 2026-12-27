@@ -510,7 +510,151 @@ bool one_name_ends_line(const std::string& s, size_t k)
     return k >= s.size() || s[k] == '\n' || s.compare(k, 2U, "//") == 0;
 }
 
+// The words of a `#pragma` line from s[k], the character after `pragma`: preprocessing tokens, comments and blanks apart.  A
+// block comment goes on over newlines, so the directive ends at the first newline outside one; `end` is that place (or the
+// text's end).
+void pragma_words(const std::string& s, size_t k, bool cplusplus, PpPragma& out, size_t& end)
+{
+    const size_t n {s.size()};
+    bool spaced {false};
+    const auto add = [&](size_t from, size_t to)
+    {
+        const std::string word {s.substr(from, to - from)};
+        if (spaced && !out.words.empty())
+        {
+            out.text += ' ';
+        }
+        out.text += word;
+        out.words.push_back(word);
+        spaced = false;
+    };
+    // the end of the literal that starts at s[q], or the end of its line
+    const auto literal_end = [&](size_t q)
+    {
+        const size_t close {quoted_end(s, q)};
+        if (close != std::string::npos)
+        {
+            return close;
+        }
+        const size_t newline {s.find('\n', q)};
+        return newline == std::string::npos ? n : newline;
+    };
+    while (k < n && s[k] != '\n')
+    {
+        const char c {s[k]};
+        std::uint32_t value {0U};
+        if (is_blank(c))
+        {
+            spaced = true;
+            ++k;
+        }
+        else if (c == '/' && k + 1U < n && s[k + 1U] == '*')
+        {
+            const size_t close {s.find("*/", k + 2U)};
+            k = close == std::string::npos ? n : close + 2U;
+            spaced = true;
+        }
+        else if (c == '/' && k + 1U < n && s[k + 1U] == '/')
+        {
+            while (k < n && s[k] != '\n')
+            {
+                ++k;
+            }
+        }
+        else if (std::isdigit(static_cast<unsigned char>(c)) != 0 ||
+                 (c == '.' && k + 1U < n && std::isdigit(static_cast<unsigned char>(s[k + 1U])) != 0))
+        {
+            size_t j {k + 1U};
+            while (j < n && (is_id_char(s[j]) || s[j] == '.' ||
+                             ((s[j] == '+' || s[j] == '-') &&
+                              (s[j - 1U] == 'e' || s[j - 1U] == 'E' || s[j - 1U] == 'p' || s[j - 1U] == 'P')) ||
+                             (s[j] == '\'' && j + 1U < n && is_id_char(s[j + 1U]))))
+            {
+                ++j;
+            }
+            add(k, j);
+            k = j;
+        }
+        else if (is_id_start(c) || ucn_at(s, k, value) != 0U)
+        {
+            size_t j {k};
+            while (j < n)
+            {
+                if (is_id_char(s[j]))
+                {
+                    ++j;
+                }
+                else if (const size_t length {ucn_at(s, j, value)}; length != 0U)
+                {
+                    j += length;
+                }
+                else
+                {
+                    break;
+                }
+            }
+            const std::string name {s.substr(k, j - k)};
+            const bool encoding {name == "L" || name == "u" || name == "U" || name == "u8"};
+            if (j < n && (s[j] == '"' || s[j] == '\'') && (encoding || (cplusplus && raw_string_prefix(name))))
+            {
+                j = literal_end(j); // one word with its prefix
+            }
+            add(k, j);
+            k = j;
+        }
+        else if (c == '"' || c == '\'')
+        {
+            const size_t j {literal_end(k)};
+            add(k, j);
+            k = j;
+        }
+        else
+        {
+            add(k, k + 1U);
+            ++k;
+        }
+    }
+    end = k;
+}
+
 } // namespace
+
+bool pp_accepted_pragma(const std::vector<std::string>& words)
+{
+    // an ordinary string literal: it starts with its quote (no prefix) and the quote that ends it is its last character
+    const auto plain_string = [](const std::string& w)
+    {
+        return w.size() >= 2U && w[0U] == '"' && quoted_end(w, 0U) == w.size();
+    };
+    if (words == std::vector<std::string> {"once"})
+    {
+        return true;
+    }
+    // Not part of the list: `GCC system_header` has refusals of its own, so the list does not judge it (record 0017, the
+    // amendment).  In a program's own header `system_header_pragma_in_verify` or `program_file_read_as_system` report first and
+    // end the run; in the primary file it does nothing (the front end warns), and in a library directory's header, which is a
+    // system include directory already, it does nothing either (record 0046 item 3).
+    if (words == std::vector<std::string> {"GCC", "system_header"})
+    {
+        return true;
+    }
+    if (words.size() == 4U && (words[0U] == "push_macro" || words[0U] == "pop_macro") && words[1U] == "(" &&
+        words[3U] == ")" && plain_string(words[2U]))
+    {
+        const std::string& operand {words[2U]};
+        return operand.size() > 2U && std::all_of(operand.begin() + 1, operand.end() - 1, is_id_char);
+    }
+    if (words.size() < 3U || words[0U] != "GCC" || words[1U] != "diagnostic")
+    {
+        return false;
+    }
+    if (words.size() == 3U)
+    {
+        return words[2U] == "push" || words[2U] == "pop";
+    }
+    return words.size() == 4U && (words[2U] == "ignored" || words[2U] == "warning" || words[2U] == "error") &&
+           plain_string(words[3U]);
+}
 
 namespace {
 
@@ -526,6 +670,7 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
     const size_t n {s.size()};
     bool line_start {true};  // only blanks and comments since the newline: a `#` here starts a directive
     bool after_hash {false}; // the next token names the directive
+    size_t hash_at {0U};     // where the `#` (or `%:`) of that directive stands
     bool after_define {
         false}; // the previous token is the directive name `define` (the next identifier is its macro name)
     bool after_undef {false};       // the previous token is the directive name `undef`
@@ -896,6 +1041,7 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
             note(Op::other, "#", i);
             stringize_next = define_stage == 4;
             after_hash = was_line_start;
+            hash_at = was_line_start ? i : hash_at;
             i += len;
             continue;
         }
@@ -1153,6 +1299,17 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
                 }
                 after_undef = name == "undef";
                 after_pragma = name == "pragma";
+                if (name == "pragma" && hazards != nullptr)
+                {
+                    PpPragma pragma;
+                    pragma.line = sp.line[hash_at];
+                    pragma.col = sp.col[hash_at];
+                    size_t end {i};
+                    pragma_words(s, i, cplusplus, pragma, end);
+                    // the line of the directive's last character (`end` is at its newline, or past the text's end)
+                    pragma.last_line = end > 0U && end <= n ? sp.line[end - 1U] : pragma.line;
+                    hazards->pragmas.push_back(std::move(pragma));
+                }
                 if ((name == "if" || name == "elif") && hazards != nullptr)
                 {
                     in_condition = true;
@@ -1458,6 +1615,28 @@ bool pp_identifiers(const std::string& text, bool cplusplus, std::vector<PpIdent
     }
     if (hazards != nullptr)
     {
+        // the union over the readings (never the intersection): a `#pragma` line that any reading sees is judged
+        std::vector<PpPragma> pragmas;
+        for (const Reading& r : readings)
+        {
+            pragmas.insert(pragmas.end(), r.hz.pragmas.begin(), r.hz.pragmas.end());
+        }
+        const auto key = [](const PpPragma& x)
+        {
+            return std::tie(x.line, x.col, x.last_line, x.words);
+        };
+        std::sort(pragmas.begin(), pragmas.end(),
+                  [&](const PpPragma& x, const PpPragma& y)
+                  {
+                      return key(x) < key(y);
+                  });
+        pragmas.erase(std::unique(pragmas.begin(), pragmas.end(),
+                                  [&](const PpPragma& x, const PpPragma& y)
+                                  {
+                                      return key(x) == key(y);
+                                  }),
+                      pragmas.end());
+        hazards->pragmas.insert(hazards->pragmas.end(), pragmas.begin(), pragmas.end());
         merge_hz(&PpHazards::empty_middle, hazards->empty_middle);
         merge_hz(&PpHazards::unterminated, hazards->unterminated);
         merge_hz(&PpHazards::embeds, hazards->embeds);

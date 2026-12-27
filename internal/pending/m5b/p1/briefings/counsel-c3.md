@@ -1,0 +1,12 @@
+# Counsel: the checkpoint before Commit 3 (and Commit 4's order), 10 minutes
+
+Session "M5b's pin move, session 1"; plan `.claude/plans/m5b-pin-move.md` (§2, §4, §6); `W=/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m5b`, `S=$W/build/m5b/p1`; state log `$S/orchestrator-state.md` (its last 60 lines). Read only; no `cd`; report `$S/counsel-report-c3.md` is saved by me from your hand-back.
+**What is to be committed:** the index of `$W` (`git -C $W diff --cached`), message `$S/orch/c3-message.txt`. Rules: record 0020's last section, record 0011's last paragraph.
+**Evidence:** audits `$S/auditor-report-10.md` to `16.md` (B, I, K, [13 is Commit 4's], N, R6, R7); sweeps `$S/edg-backend-k/sweep5` and `$S/edg-backend-l/sweep2.log`; tests `$S/test-mutator-6-report-1.md` (addendum 3) and `$S/test-mutator-6/commit3-all.txt`; static stages `$S/orch/static-c3.log`; the self-tests ran on the old computer (`$S/orch/self-c3.log`).
+**In flight while you read:** sweep 2 had one unexpected difference (an existing test whose older reason must stay first: `reject_sizeof_std_array.cpp`); edg-backend-L puts the older check first again and refuses past depth 32 (`$S/edg-backend-l/increment-order.diff` when READY-4 stands in its state file); then sweep 3 is the proof. `scripts/run_selftests.py` runs on the source before that order change, on the old computer.
+**Questions** (each with what I would do):
+1. Is anything in the diff's source not covered by one of the audits or re-reads? (I say no: J by I/K, K by N, L by R7.)
+2. Questions 1616 and 1617 are committed as stated gaps (unsound in principle, older than the row, contrived; on the user page as a known gap, in the record, the owner told; the EDG fork session and the C++ library session close them). Does any text in the diff claim more than that? Look at the page, the record's item 5 and the message.
+3. Does the message or the record state a number or a check that the evidence does not show?
+4. Is the order change small enough that sweep 3 and the two tests prove it, without another audit? (I say: I read the diff myself and R7's agent confirms it in five minutes.) 5. Commit 4 (vlibc) goes on top at once: anything in Commit 3 that its tests or its trusted lines would meet differently than in `$S/c4-wt`, where they ran on Commit 2's source? (They run again on W after the assembly, before the commit.)
+Answer: go, or what stops it; at most 20 lines.

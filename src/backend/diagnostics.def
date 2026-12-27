@@ -81,7 +81,7 @@ CERASTES_DIAG(annotation_reserved_library, error,
 CERASTES_DIAG(annotation_macro_changed, error,
               "the macro \"%s\" cannot be %s here: the annotations and <cerastes.h> depend on it (decision 0008)")
 CERASTES_DIAG(preprocessor_state_change, error,
-              "%s changes the state of the preprocessor when it is expanded, and cerastes expands the arguments of the annotation macros where another compiler does not, so cerastes would read another program than the one that is built: it is not allowed in a program cerastes verifies (decision 0074 item 18)")
+              "%s %s (decision 0074 item 18)")
 CERASTES_DIAG(preprocessor_scan_incomplete, error,
               "the source files could not all be checked for __COUNTER__ and _Pragma: %s")
 // Decision 0074 item 18 (question 679): text that the front end, GCC and Clang do not all read alike (pp_scan.h, `pp_ambiguities`);
@@ -200,9 +200,14 @@ CERASTES_DIAG(predicate, error,
 CERASTES_DIAG(system_header_pragma_in_verify, error,
               "a \"#pragma ... system_header\" is not allowed in a file that \"cerastes verify\" checks: it would "
               "make the rest of the file a system header, which is never verified (decision 0011 item 4)")
+// Record 0017, the amendment "a closed list of accepted pragmas": a live `#pragma` line of a verified file that is not on it (the last gate;
+// the words of the line).
+CERASTES_DIAG(unsupported_pragma, error,
+              "a `#pragma%s`: cerastes accepts only the pragmas that are known to leave the program's meaning alone "
+              "(`once`, `push_macro`, `pop_macro`, `GCC diagnostic`)")
+// The first argument says where the pragma stands: in a verified file, or in a header that an `#include` reaches.
 CERASTES_DIAG(diagnostic_pragma_in_verify, error,
-              "a diagnostic pragma in a verified file: cerastes relies on the front end's errors, which it could "
-              "turn off (decision 0017 item 2)")
+              "%s: cerastes relies on the front end's errors, which it could turn off (decision 0017 item 2)")
 CERASTES_DIAG(missing_decreases, error,
               "%s (decision 0013)")
 // Record 0076 item 7: a cycle of calls through a function pointer, at the first conversion site on it in source order.
