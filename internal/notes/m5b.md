@@ -375,5 +375,9 @@ no suite shows.
   `internal/pending/m5b-keep-written/a1/tables/tc-compiler-list.md`, `tc-expr-writes.md`, `tc.md`.
 - **What the lists do not see:** writes of `integer_value`, `float_value`, `type` in place (`set_constant_kind` clears the
   field, which covers most: record 0084, E22), code that neither build compiles, a union copied whole.
+- **The lists in `tables/` are of the pin `9a224d16f2`;** what this row's own field and expression fixes added to them (made at `789b19d6a7`, before the last
+  amend) is `tables/tc-diff.txt` and `tc-writes-diff.txt`.
+- **The fork's other ten configurations** (`edg_x86_32`, `edg_macos_like`, `edg_windows_like`, `edg_variants`, `edg_legacy`, each with `_cp`) were not
+  run by any session of M5b, so nobody knows what the series' tests print there: before the series is offered upstream they are run and recorded (question 2015).
 - **Then** T-V's second pass (`tools/il-analyst/`) over the tests and examples: no constant without a clause, and none with a
   field whose text is not what the field says.

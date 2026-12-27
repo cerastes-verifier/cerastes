@@ -57,8 +57,10 @@ Commit 3 of the pin move closed five such ways with rules that test what is *mis
   selection that yields a constant (`s.A`, `p->A`), a builtin that returns an argument (`__builtin_expect`, `abs`, `fabs`,
   `ceil` and their kin), a statement expression, `__extension__`, `__builtin_addressof`, an element, member or `*p` read of
   a constant, the value of a named constant, an enumerator made by increment or truncated in place. A site that
-  hands on an IL constant itself copies before it clears. **Where M4 or M5 clears a container, it clears its
-  members too** (the second line behind the container's own field).
+  hands on an IL constant itself copies before it clears. **Where M4, M5 or M9 clears a container, the containers and
+  members inside it keep what they hold** (`__builtin_choose_expr` or `_Generic` over two compound literals: the container holds its expression and no value,
+  the members of the list that was picked hold "a literal"); only the value of a named constant is copied with its members
+  cleared. A member's field says that the member was written, not that its list was the one the program uses: C1 (e).
   Parentheses keep the field. **Two conversions carry value 1,** each only from an integer or character literal to an
   integer type (no enumeration in the first, no pointer) and only when the value is the same integer before and after, the
   sign included: the one in `cast_operand_full` that records `orig_type` alone, and the
@@ -118,8 +120,12 @@ Commit 3 of the pin move closed five such ways with rules that test what is *mis
   (e) it is a container: **an aggregate with members whose own field says "a literal"** and whose members each meet C1; a repeat, by the constant that it repeats; a
   run-time element (`ck_dynamic_init`), by what it holds (nothing, an expression, a constant, a constructor's arguments;
   any other kind is refused); a field designator, which holds no value (an array designator is refused). An aggregate that
-  meets (a) as a whole covers its members *only for a reader that reads the list behind the expression*: a member's value
-  taken from the front end's folded list meets C1 by itself;
+  meets (a) as a whole covers its members *only for a reader that reads the list behind the expression*. **A member's value
+  taken from the front end's folded list is accepted only when the member meets C1 by itself and every container around it,
+  out to the constant that the reader started from, was judged too:** each by its own field, or by its expression, read as an
+  expression. The member alone is never enough, nor the member with the list next to it (re-read M2, N-c; counsel's third
+  call): in `__builtin_choose_expr(sizeof(long) == 8, (struct R){{8, 9}, 1}, (struct R){{10, 11}, 1})` only the outer list holds 0,
+  and `{8, 9}`, 8 and 9 hold "a literal";
   (f) the field says "an enumerator as named", it has no expression and no reference, it is not itself a definition, its
   type is an enumeration, or the `int` that the IL affiliates with one in C, in whose list exactly one enumerator has its name, that enumerator meets C1, and the two values
   are equal;
@@ -180,7 +186,7 @@ Commit 3 of the pin move closed five such ways with rules that test what is *mis
   places, lost wherever a new value is made, an expression is lost or a range grows, and a place that forgets to set it
   refuses. M9 stands behind values 1 and 3 for every form that works on operands (Table C names the others); behind value 3
   stand also the name, the type and the equal value, so that only a form that *chooses* between two enumerators could pass
-  with a wrong one. (c) rests on M2 and M5 alone. (d) computes the value itself; (e) asks the container's own field and each member; (g) lets
+  with a wrong one. (c) rests on M2 and M5 alone. (d) computes the value itself; (e) asks each container's own field, from the outermost in, and each member; (g) lets
   nothing be read. (a) leans on K and on who made the expression. Trusted beyond
   that: the lexer's value for a token, as before.
   A container that is made anew, or cleared at its top, is refused whatever its members hold.
@@ -213,7 +219,7 @@ runs over every such test and example; every constant fell into a row). "Field" 
 | a member's own default initializer | the interpreter; an expression is kept | 0 | (a) | yes |
 | the `return` added to `main` | `check_void_return_okay`, `statements.c` 8294 | 2 there | (c) | yes |
 | a braced list; a temporary `S{1, 2}` | `decl_inits.c` | 1 on the aggregate, its members by their own | (e), or (a) as a whole | yes |
-| the elements of a list that the front end folded | the interpreter | 0 | by the (a) of the container, read through its list; read alone: refused | yes |
+| the elements of a list that the front end folded | the interpreter | 0; the elements of a list that a selection picked (`__builtin_choose_expr`, `_Generic`) keep 1 | by the (a) of the container, read through its list; read alone: refused, whatever they hold (C1 (e)) | yes |
 | a run-time element `{x, k}`; `.b = 2`; the rest of an array of a class | `ck_dynamic_init`, `ck_designator`, `ck_init_repeat` | 0 | (e) | yes |
 | `&x`, a decay, `&a[2]`, `a + 2` | an expression is kept | 0 | (a) | yes |
 | an address constant without an expression | none was found in a test | 0 | refused (M8) | no |
@@ -285,7 +291,7 @@ initializes from a compound literal (`expr.c` 57925).
 
 Each form of Table C is a fork test with a literal, an enumerator, `int{}` and a braced list as its operand, in a context
 that records no expression (a template argument outside a template). Beside them, must-fail:
-`arr[COND].s`, `__builtin_choose_expr` and `_Generic` over two braced lists; a member whose own initializer folds to 0, left out
+`arr[COND].s`, `__builtin_choose_expr` and `_Generic` over two braced lists, a nested one too, read at the inner member; a member whose own initializer folds to 0, left out
 of a list; `enum { A, B = <dropped, equal to 1> }` against (d); `__func__` straight after a string literal; a static compound
 literal with a computed initializer against (g); question 2011's spellings (`decltype`, a typedef of the `__typeof__`, `auto&`,
 a `const __typeof__(...) s` with an initializer of equal length, `char a[sizeof(__FILE__)]`); a header outside the verified
@@ -304,8 +310,59 @@ files that defines the constant which a verified function reads; `'\xff'` and `4
   M6/M7), the size of a library class (the cxx-library session, record 0083): as record 0020's amendment has them.
 - User-defined literals, a class-valued default argument, other conversions in a static list of over 1,000 elements: M8.
 
+
+## As built (half A, 2026-12-27)
+
+The fork's branch `cerastes-keep-written` (from the pin `9a224d16f2`, tip `27b2162025`: `59dcfb6e98`, which the
+suites and audits read, and one commit of text; not pushed; half B's pin commit moves
+`cerastes` to it): 0035 `fe443d74f1` (K), the field `a8fafbf1ee`, the event `8f77e97627`, 0036 `9e8bb66e3a` (V), the crash fixes 0037 to
+0039, 0044 `d864b360cc` (D) and 0045 `5cc08e6f5c` (`pop_macro` gives back the definition that was pushed, question 2014, and its
+position, which C5's chain reads).
+- **Names.** `a_constant::origin`, `enum a_constant_origin`: `cno_unknown` (0), `cno_literal` (1), `cno_empty_initializer`
+  (2), `cno_enumerator` (3); the macro `EDG_CONSTANT_ORIGIN`; the operand's `written_range`. The pragma operator's event
+  has four positions (`(`, the operand's first and last token, `)`), and `EDG_PREPROCESSING_EVENTS` is 2. **Half B's guard asks
+  for both macros.** `--il_display` prints `origin:` when it is not 0, always (T-D: 19 tests at most), and asserts that no
+  constant that it prints holds an expression and an origin (M4).
+- **K** stops at a file-scope constant whose whole subtree lies in file scope and names no variable of a block, through a
+  lambda's captures too, and only from a node in a function's region (a node in file scope can stand for a constant that is no
+  entry of the IL: upstream's `gh-725`).
+- **M1.** The field stands on a list whose braces were left out, not on a list in parentheses (`S s(1, 2)`): that one is refused.
+  A braced list as a *template argument* holds 0 on the aggregate (M9), one that names its class (`C<B{1, 2}>`) on its members
+  too (the interpreter makes them anew). An operand of class type remembers no range, so M9 clears a compound literal that
+  initializes an object or a member at file scope in C++ (`P s = (P){11, 12};`) and a nested one at file scope in C: refused,
+  where `P{..}` and block scope are not (re-read M2, N-b; the tests hold such literals only in tests of refusal).
+- **M6, strings.** Identical strings stay one object (the front end's own `static_assert`s need it), and one that stands for
+  strings of different origins has none. The messages of `static_assert` and the strings of attributes are not strings of the
+  program and are shared with none of them; without that nearly every C++ file with a library header lost its marks on `""`.
+- **M2, strings.** The string argument of a literal operator's call holds value 1, for a string literal operator template too
+  (the object of class type that is made from it holds nothing); the number that a numeric literal operator gets holds none.
+- **M5, `__generic`** (the front end's older C keyword) leaves no node; a constant that it picks holds no value, but a string or
+  a variable is handed on as it stands: C6 refuses the keyword.
+- **D** (0044): every construct that gives a constant a backing expression clears the flag "this is the enumerator's
+  definition". Left as they are: `[__real__ B]` in a C bound is recorded as `B`. No node stands for parentheses in cerastes's
+  configuration (`PARENS_IN_IL` is off), so `(B)` is `B` to every reader.
+- **M9** compares the coordinates that the configuration records: all four in cerastes's; in the fork's own suites only two
+  (`FULLY_RESOLVED_MACRO_POSITIONS` is off), so inside one macro invocation M5 alone holds there. The parenthesis of `sizeof`,
+  `alignof` and `__typeof__` widens the remembered range as a written one does. **Shown to bite** on a build without M5's
+  operand-level clears (`tables/m9-bites.md`): `?:`, `__real` and a `?:` inside one macro are cleared by M9 alone; the limit is on
+  record with `(L ? L : L)`, `L` one macro (`(ONE == DIFF ? TWO : ONE)` is cleared by its computed condition). The clears on IL
+  nodes (E9, E11, E12, E17, E18, E23) are held by no test but the assertion above; Audit M read them.
+- **Measured** (T-V's last pass, 17,344 runs over every verified and `error` test and the examples; the 62 wrong programs were a pass of their own):
+  every constant in a verified function, in a bound or in a type's argument meets a clause of C1 or C3 (three files with the
+  string `"\xe9z"` fail only the script's own comparison of texts); 1,925,618 constants hold
+  "a literal", 2,213 "a zero of the front end's own", 469 "an enumerator as named", and no computed value holds any; none holds an
+  expression and a field; no node names an enumerator's definition for a longer text; no test names a type with a constant template
+  argument. T-I (24,322 runs, the pin's IL against the fork's): 4,050 differ, 14 of them negative tests whose dropped expression is
+  back, the others only in which constants are shared; no constant of a test's own file lost its position or its expression.These
+  two were run on `5c4f87e028`; at `59dcfb6e98` the IL of every one of the 24,322 runs is the same but for ten negative tests, whose
+  `compare` is 1 there and was 2 (0036), and none of them has a computed value with a mark. **The 62 wrong programs are refused at that
+  tip by today's encoder** (58 with exit status 2; rows 27, 29, 47 and 48 with 3), also the 33 that verify at the pin: the expression
+  that was dropped is back, and today's rules refuse what it holds.
+
 ## Consequences
 
+- **Read by the Fable advisor:** the text of `365e4e492e`. What came after it (C3 on template arguments, C6's keyword, D, M6 on strings, C1 (e) on
+  containers) was read by Opus only: half B's Audit E (Fable) reads it.
 - A constant that the front end does not explain is refused where it is read; a new site in a later upstream that computes a constant refuses too, unless it copies a marked operand: **at every merge of upstream into the fork, Table C's compiler-made list is made again and its difference is read** (`internal/notes/m5b.md`).
 - The unsound direction is one: value 1, 2 or 3 on a constant that is not what the value says. M3 to M5 and M9 guard it, a fork test for each form of Table C, Audit M, and C1's own conditions.
 - The feature macro ties the two halves: cerastes does not compile against a front end without the field.

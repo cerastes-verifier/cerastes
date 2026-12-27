@@ -71,3 +71,25 @@ Fable calls allowed: the advisor's read of §2 + tables before Commit R; Audit M
 - 05:34 il-analyst-3 done (T-I partial: 6 libc++ files differ by M6 only, the 9 dropped-constant tests as expected). il-analyst-4 briefed for kw-snap-4.
 - 05:39 kw-snap-4 = 5c4f87e028: field e22b6a13d3, event 010f341882, 0044 c614f4d7a4. il-analyst-4 and re-read M2 (Opus) spawned. Check: (B) keeps eok_parens.
 - 05:52 re-read M2 (Opus): APPROVE amend e22b6a13d3 and 0044 c614f4d7a4; S1 -> 0084 C6 (keyword __generic refused by half B), S2 tests -> A4 (one more amend, tests only).
+- 05:52 documents committed: ad34371d50 (0084 as amended, questions 2012/2013, notes, evidence). Bug files, upstream draft, as-built wait for the final hashes.
+- 06:0x context compacted (stop rule: close at the first split point after it; half B is not started).
+- 07:15 il-analyst-4 done (S/il-analyst-4-report-1.md): T-V gate empty on kw-snap-4, T-I once (24,322 runs), T-W second pass; no unsound finding. (B): no eok_parens in cerastes's configuration, no verified test loses anything. Limit: kw-snap-4 lacks 0036-0039, 0045.
+- 07:16 A4's final tip F = 59dcfb6e98 (field a8fafbf1ee, event 8f77e97627, merges 0036..0039, 0044 d864b360cc, 0045 5cc08e6f5c); six suites on it running in the lane since ~07:02 (runs/six-fin). Code changed after re-read M2 (literal operator template's string marked; 0045 never audited) -> re-read M3 (Opus, 45 min). T-V/T-I again at the final tip (plan §6) -> il-analyst-5. Unread recordings -> test-mutator-A4.
+- 07:17 spawned: soundness-auditor M3 (Opus), il-analyst-5, test-mutator-A4. Alive: those three and edg-backend-A4 (six-fin).
+- 07:19 drafts: S/status-entry.md, P1/handoff-passages.md, S/tools/fill_docs.py (needs S/tv-final.txt and final hashes)
+- 07:21 counsel-3 briefing written; goes out when A4, il-analyst-5, test-mutator-A4 and M3 are back
+- 07:21 test-mutator-A4 done: no wrong recording at 59dcfb6e98 (S/test-mutator-A4-report-1.md). Its item 1: 0084 M5's sentence on a cleared container's members vs the code (one site).
+- 07:21 record 0084 M5/C1 (e) corrected (uncommitted): members of a cleared container keep their field; a member read from a folded list needs the container judged too (N-c of re-read M2). For counsel 3 to read.
+- 07:23 re-read M3 (Opus) done: APPROVE all five items (S/auditor-report-m3.md). S1: bug 0045 also gives a wrong VALUE.
+- 07:24 S1 confirmed with the pin's verifier (three small Silicon runs, deviation): S/orch/m3/pop.c and .cpp VERIFIED r == 2 (exit 0); pop1.c (r == 1) refused; gcc-16's and clang-21's binaries return 1. UNSOUND, older, in main. Question 2014 pushed 07:25, timer 15 min; recommended (a) half B closes it with the pin.
+- 07:29 edg-backend-A4 done (S/edg-backend-A4-report-1.md). FINAL TIP 59dcfb6e98; six suites in both configurations: only the base's differences (checked in the lane's run.log); no trailer; seven bug branches each one commit on 6c9d69db9f; nothing pushed (org: cerastes 9a224d16f2, main 6c9d69db9f; upstream main still 6c9d69db9f at 07:30). All audits passed (M/M2/M3, X, P).
+- 07:34 counsel call 3 answered (S/counsel-report-3.md): proceed after changes. B1 (C1 (e): every container out to the root), B2 (2013's hole is any _Generic that selects an enumerator), B3 (T-V on the final tip); S1-S8. All taken. Question 2015 settled by counsel as (a): two old recordings taken; the ten other configurations stated as not run.
+- 07:35 edg-backend-A5 spawned (S5: 0035's suites at fe443d74f1; S2: a text-only commit on F). il-analyst-5 asked for S8 (attr_dropped_using_enum_linkage.cpp).
+- 07:4x documents changed for B1, B2, S1, S3, S4, S6, S7, counsel's part 4 (0084, questions 2013/2015, notes m5b/m8, passages, status draft, bug 0044); runs of 2014 kept in P1/tables/m3/runs.txt (two more small Silicon runs).
+- 07:4x A5: text-only commit 27b2162025 on F (new tip); 0035's suites at fe443d74f1 equal upstream's but for its own recorded ABORT (bug 0041's error).
+- 07:40 question 2014: no answer in 15 minutes: (a) taken and logged; (b) left open to the owner.
+- 07:4x A5 done (S/edg-backend-A5-report-1.md): tip 27b2162025 builds (m-fin2). fe443d74f1's message says its statement-expression test 'is not run with' the C++ back end; it is run and recorded as ABORT: noted in bug file 0035.
+- 07:4x old computer cleaned: lane keep-written (62 GB) and the EDG image removed; containers 0, zombies 0 before and after.
+- 07:43 waiting for il-analyst-5 (T-I part 5 of 9). Then: tv-final's @SWEEP@, @FLIPS@, status @FINALSWEEP@/@CLEANUP@, local cleanup, status.md, close-out commit.
+- 08:05 il-analyst-5 done (S/il-analyst-5-report-1.md): final tip: T-I 10 runs differ (all 0036, negative tests), T-V gate unchanged, no computed value holds a field; all 62 wrong programs refused at the tip by today's encoder (no prover); 8 tests are expect: candidates for half B. B3 of counsel 3 met.
+- 08:1x status entry in internal/status.md; local scratch removed after this line; close-out commit follows. Processes of the session here: none. Zombies here: 1 (the desktop's speech service, older than the session).

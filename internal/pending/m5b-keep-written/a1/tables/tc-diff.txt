@@ -1,0 +1,25 @@
+0b6fa981d9 WIP field
+== stock
+total 995 -> 1002
++ 1 ASSIGN_a_constant il.c [22888] | *constant = *other_con;
+- 1 ASSIGN_a_constant il.c [22767] | if (other_con != NULL) *constant = *other_con;
+- 1 CALL_alloc_shareable_constant exprutil.c [6918] | alloc_shareable_constant(&operand->variant.constant);
++ 1 CALL_alloc_shareable_constant exprutil.c [7025] | shared_constant = alloc_shareable_constant(source_constant);
++ 1 CALL_alloc_unshared_constant exprutil.c [23280, 23302] | con_expr_value = alloc_unshared_constant(con_expr_value);
++ 1 CALL_alloc_unshared_constant exprutil.c [18200] | new_con = alloc_unshared_constant(con_val);
++ 1 CALL_copy_constant decl_spec.c [5679] | copy_constant(constant, written);
++ 2 CALL_copy_constant exprutil.c [6212, 6222, 6230] | copy_constant(con, local_con);
++ 1 CALL_copy_constant exprutil.c [7020] | copy_constant(source_constant, checked_constant);
++ 1 CALL_copy_constant il.c [23100] | copy_constant(con_copy, constant);
+== cerastes-fe
+total 897 -> 904
++ 1 ASSIGN_a_constant il.c [22888] | *constant = *other_con;
+- 1 ASSIGN_a_constant il.c [22767] | if (other_con != NULL) *constant = *other_con;
+- 1 CALL_alloc_shareable_constant exprutil.c [6918] | alloc_shareable_constant(&operand->variant.constant);
++ 1 CALL_alloc_shareable_constant exprutil.c [7025] | shared_constant = alloc_shareable_constant(source_constant);
++ 1 CALL_alloc_unshared_constant exprutil.c [23280, 23302] | con_expr_value = alloc_unshared_constant(con_expr_value);
++ 1 CALL_alloc_unshared_constant exprutil.c [18200] | new_con = alloc_unshared_constant(con_val);
++ 1 CALL_copy_constant decl_spec.c [5679] | copy_constant(constant, written);
++ 2 CALL_copy_constant exprutil.c [6212, 6222, 6230] | copy_constant(con, local_con);
++ 1 CALL_copy_constant exprutil.c [7020] | copy_constant(source_constant, checked_constant);
++ 1 CALL_copy_constant il.c [23100] | copy_constant(con_copy, constant);
