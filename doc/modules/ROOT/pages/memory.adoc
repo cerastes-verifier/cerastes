@@ -1053,11 +1053,17 @@ n`) and xref:error-messages.adoc#_permission[`permission`] (it may go on, and th
 function does not hold the rest).
 
 A function that only reads a range lends each callee the same share of every
-element, computed from the range's first element, since a share of a whole range
-cannot be measured at once. A caller whose shares of a range's elements differ (a
-function it called kept part of one element's share and gave the rest of the object
-back) can therefore be told at a later call that it does not hold the range, though
-it holds part of every element: a known limit.
+element, computed from what it holds of the range's first element. In a function that
+calls one which keeps a share (its `requires` reads something that its `ensures` does
+not give back), the shares of a range's elements may differ. There the smallest share
+of any element is lent, so a later call that reads the whole range verifies although a
+callee kept part of one element's share. The first element's share is still taken for
+a loop over the range after such a call, for a copy of a structure whose array member
+lost the share, for a `const` array lent to a call, for a pointer variable lent in a
+function that uses a `const` array or a string literal, and in a function whose
+`requires` reads two or more ranges, or two or more single objects, of the element type.
+There the function can be told that it does not hold the range, though it holds part of
+every element: known limits.
 
 In a loop, the ranges of a function's parameters are carried as its arrays are
 (<<loops>>): the loop holds every element of each range the `requires` gives a
@@ -2210,6 +2216,12 @@ again as a new one (`owns(*p)` taken, a new `+owns(p->x)+` promised, or `live(p)
 beside a new `owns(*p)`): write one atom on the whole place. A reach through the
 result (`+owns(**r)+`) needs an atom on `*r` before it, as every contract read of
 an object does.
+
+A call that keeps the ownership of one argument and gives an owned result
+(`+int *pick(int *a)+`, which takes `+owns(*a)+` and promises only `+owns(*r)+`) can make
+its caller fail to give back another object that it never lent:
+xref:error-messages.adoc#_permission[`permission`] where the caller returns. A known
+limit; a callee that takes nothing and gives an owned result does not have it.
 
 *Contracts without a body.* A function declared without a body is trusted, and a
 contract nothing verifies must not promise a right its caller may already hold,

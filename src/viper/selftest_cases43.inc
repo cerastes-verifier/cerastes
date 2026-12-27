@@ -4854,7 +4854,7 @@ void define_e2c3b4_cases()
         return c2;
     };
     lc("e2c3b5_kept_two_reads_meet_ok",
-       "f(p, n) requires reads_range(p + 1, n) && 2 < n; keep_slot(&p[2]) leaves slot 2 a fraction; pk(p, p, 2) takes reads_range(p + 2, 2) and reads_range(p + 1, 2), which meet at slot 2: the ONE attempt at the kept-fraction program at an offset. It VERIFIES (the zero-offset pin rngc_reads_meet_kept, whose two ranges are identical, errors): the amounts are as the call chose them, so the program does not reach question 238's false alarm",
+       "f(p, n) requires reads_range(p + 1, n) && 2 < n; keep_slot(&p[2]) leaves slot 2 a fraction; pk(p, p, 2) takes reads_range(p + 2, 2) and reads_range(p + 1, 2), which meet at slot 2: the ONE attempt at the kept-fraction program at an offset. It VERIFIES, as the zero-offset case rngc_reads_meet_kept, whose two ranges are identical, does since record 0081 (each amount takes the least share over its range)",
        [=](Kit& k)
        {
            kept(k, 2, 2);

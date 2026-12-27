@@ -2,7 +2,7 @@
 
 - **Status:** **filed** (2026-12-26, M4.5e1f session 1, before any code: invariant 6), written from §3 of the plan `.claude/plans/m4-5e1f-range-call-rows.md`, approved by the owner on 2026-12-26, and read by the advisor (Fable) before it was filed (its report: "file with these changes", all taken; no change of a rule's meaning: the grounds of item 1's proof, the printer's two refusals, the kept tests, the element atom's array leaf, which text prints under order D). From its filing on, this record wins over the plan. Item 6 is session 2's and is revised by that session's table T-P before its code.
   Measured before it was written: `internal/pending/m4.5e1f/planning/spikes.md`. The owner's decisions (`internal/questions.md`, "The planning of M4.5e1f"): **1900** the least share reaches calls, structure copies and loops; **1901** order D is built; **1902** question 394 is pinned, its fix is M8's; **1904** the `expect:` changes F1 to F7 and ten self-test flips. Settled by the planner for his review: **1905** to **1915**.
-- **Parts:** items 1 to 3 and 7 (1) to (3): Part A (Commit 1). Items 4 and 7 (4): Part D (Commit 2). Items 5 and 7 (5): Part C (Commit 3). Item 6: Parts P and Q (session 2).
+- **Parts:** items 1 to 3 and 7 (1) to (3): Part A (Commit 1). Items 4 and 7 (4): Part D (Commit 2). Item 4 is narrowed with Commit 2 (question 1918). Items 5 and 7 (5): Part C (Commit 3). Item 6: Parts P and Q (session 2).
 - **Amends** 0060 items 6 (the amount of a `reads_range` and its "Listed limit"), 8 (the order of an `owns_range`'s rows), 11 (loops, with item 6) and 16; 0061's rows on questions 238 and 242; 0063 items 8 and 13; 0064 item 7 "Amounts"; 0065 item 8; 0067 item 15's reading of invariant 4. No new category, no new message, no axiom, no predicate, no trusted row. **The encoder's first `inhale`** (invariant 4: tagged, and item 1's proof is its reason).
 
 ## Context
@@ -29,8 +29,10 @@ inhale (C > 0) ==> ((forall k: Int[, j: Int[, l: Int]] :: { T } RANGE ==> (lm__<
 `T` and `RANGE` are the trigger and the bounds of the leaf's marked row. `C` is a local or a literal. An inner binder
 exists only for a leaf count of at least 1 (`RLeaf::count`, `count2`: 0 means no binder; an array's bound is at least
 1, 0059 item 2, `check.cpp` 3286), and its bound is that literal. **The printer refuses to write (an internal error) a
-statement with an inner bound below 1, or a number `<n>` it has already written in the method:** the lint runs in the
-check, not on a user's program, so the single writer alone holds these two. `<n>`
+statement whose locals are not `lm__<n>`, `lw__<n>`, `lwj__<n>`, `lwl__<n>` over one number, a number already written in
+the method, a literal count or an inner bound below 1, a range whose count is not the guard's or whose lower bound is not
+one term, an operand named as a binder or as a least local, or a receiver that is not a marked row's over the statement's
+binders:** the lint runs in the check, not on a user's program, so the single writer alone holds these. `<n>`
 counts the method's least statements; the names are in no other declaration. **`emit.cpp` composes bound and
 witness from one set of parts** (names, `C`, binders, `T`, `RANGE`, `R`, `f`), kept in the statement's `expr` and
 `args` so that `poison_in` (1063) and `lstmts_mention` (38956) read them; the lowering cannot write one without the
@@ -56,12 +58,15 @@ that follows (item 3); `none < amount`, `amount < write`, the marked rows and Si
 check that amount, so a wrong `lm` could refuse a program and never accept one. *What would be unsound:* a formula
 with no model in some state (a dropped guard, `<` for `<=`, two ranges or fields in one statement, a local
 constrained twice, an inner bound below 1, a witness whose bounds or receiver differ from the bound's): it cuts the
-path. Guarded on a user's program by the single writer and its two refusals; in the check by item 7 and the kept tests
+path. Guarded on a user's program by the single writer and its refusals; in the check by item 7 and the kept tests
 (below).
 
 **Three nets, none a proof** ((a) to (d) are the proof). **The smoke probe** of a statement is `assert !(C > 0)`
 directly after it (`assert !(g && C > 0)` for a guarded atom); it must be **reported**: `assert false` would be
-reported through the path `C <= 0` even where the formula had no model. **The witness check** of a shape (T-S): on
+reported through the path `C <= 0` even where the formula had no model. A guarded atom's statement stands outside the
+atom's `if`, so the path where the guard is false meets it too: a second probe, `assert !(!g && C > 0)`, covers that
+path (added with Commit 1, from its sweep). A probe that is not reported is examined: the count can be 0 at that call, an
+earlier expected error can end the path, or the function's own contract can exclude it. **The witness check** of a shape (T-S): on
 a program whose range has three elements, in place of the `inhale`, `lm` and `lw` are assigned the smallest of the
 three written-out `perm` terms and its slot; then `assert RANGE[k := k0] ==> (lm <= perm(R(k0).f))` over a fresh
 `k0`, and `assert RANGE[k := lw] && (lm == perm(R(lw).f))`: both must **verify** (the formula holds for a witness
@@ -88,7 +93,11 @@ binding** (the amount's; in a function that holds a literal the dividend's, whic
 first), and that binding takes `lm` wherever it took `perm(F.f)`. Nothing else changes: the first-slot rows, the
 liveness term, the caller's own amounts, `less_kept_statics`, `literal_lend_cap`, the division, the marked rows and
 their sum form. The first slot stays in a kept-walk step and for a base tied to a read-only block
-(session 2). Per leaf of an element atom `reads(p[i])`: a leaf with no inner binder keeps `perm(F.f)` (one cell is its
+(session 2). **It stays too, by the time rule, in a function whose `requires` holds of the lent range's fields two
+or more read ranges** (`reads_range`, an element atom `reads(p[i])`, a string atom, a `reads` atom with an array part, counted once) **or two or more
+`reads` atoms with a cell**, whatever range is lent (question 1917, from Audit A and its re-read, before Commit 1): they may be one block, and Silicon's merge of their
+chunks then takes so long on a wrong program that its error comes late or not at all (table T-S, "Several read atoms").
+Fail closed: today's false alarm, pinned. Per leaf of an element atom `reads(p[i])`: a leaf with no inner binder keeps `perm(F.f)` (one cell is its
 own least); a leaf with `count` or `count2` (3478 to 3501) takes the statement, with the atom's count (T-S's row `element_array`).
 
 **4. Order D** (amends 0060 item 8; question 242). For an `owns_range` atom that has a shape row, the element
@@ -130,11 +139,14 @@ follows in the same call (or copy, or loop entry), whatever that row's amount an
 witness locals, its guard `(C > 0)` over that row's count, its reason the fixed text; each `lm__<n>`, `lw…__<n>`
 stands in its `var` line and its `inhale` only, `lm__<n>` also in exactly one binding, the next one (a sibling
 leaf's or field's statements between; the amount, or a literal holder's dividend that `_cap_local_ok` admits);
-never in an invariant, a contract, a label's `old` or another method. (3) The amount grammar admits `lm__<n>` exactly where it requires the first slot's
+never in an invariant, a contract, a label's `old` or another method. The call that ends the reading takes the binding's amount as one whole argument (for a literal holder's dividend, the amount bound from it), and neither is assigned again before the call. (3) The amount grammar admits `lm__<n>` exactly where it requires the first slot's
 `perm`, only for a base and field whose statement (2) accepted; the rule then hands the later rules a **view**
 (the statement blanked, the first-slot text put back, as `lint_held_lends` does), so every other rule reads the
 base text. (4) Order D: `lint_offset_calls` and `call_mutants` read an owned atom's group from its first marked
-row; for an offset call the old order is refused. (5) `array_copy_call_problem` admits item 5's form the same way.
+row; for an offset call the old order is refused. (5) `array_copy_call_problem` admits item 5's form the same way. (6) Older text
+admitted with Commit 1, because T-S's row `element_array` needs tests: a row with exactly two binders of an element atom
+at an offset over a structure with an array member (`element_row_at_offset`), its count one slot; in a body, rule L1 ties
+its offset to the `requires` atom's.
 
 **8. Categories and messages:** none new; no text changed; item 4 says which text prints.
 
@@ -143,10 +155,11 @@ row; for an offset call the old order is refused. (5) `array_copy_call_problem` 
 - **T-A: its first row.** `call_atoms` runs only from `call`; a statement and the binding after it are one obligation item, whose statements are copied whole, so nothing can come between them. The base of every range site is a temporary, the count a temporary or a positive literal, the offset a temporary or absent; every leaf receiver is `loc(block_of(B), k)` under `loc(member(R, m), 0|j|l)` steps. No lowering meets a call's rows twice (no replay, no copied landing, no re-lowering). `vir::calls_in_stmt`, the recursion check's walk, is the pass that item 2 needs. **Contexts that keep the first slot:** a kept-walk loop's body (the lowering has no flag for it: one is added), a dispatcher, a base tied to a read-only block.
   - *A base tied to a read-only block* (item 3), as the lowering decides it: the argument, behind its conversions and its element or member steps, is a `const` array of static storage or a string literal; or it is a pointer local (not a parameter) in a function that holds such a block. Wider than the tie itself, and fail closed (today's text). Nothing of the statement's soundness rests on it.
   - *Which row fails, where a slot of the range is held with nothing at all* (an element given away whole before the lend): the least is `none`, so the row `none < amount` fails before the marked row; same category and C line as the marked row today; the text is the atom's plain message, where a structure's or a row's marked row names the member.
-  - *Self-test:* 34 cases call a keeping callee; four flip (the plan's §2), seven more change their text only. Order D moves the rows of 354 cases; in 87 an expected error stands among the rows that order D reorders, and by reading only its index, the count of errors, the header's line or the reason changes, never the category or the C line; Part D's self-test run is the check.
+  - *Self-test:* 34 cases call a keeping callee; four flip (the plan's §2), five more change their text only (question 1917 gave two back their old text). Order D moves the rows of 354 cases; in 87 an expected error stands among the rows that order D reorders, and by reading only its index, the count of errors, the header's line or the reason changes, never the category or the C line; Part D's self-test run is the check.
 - **T-K.** A contract keeps a share when a `requires` atom of `reads` or `reads_range` has no partner among the `ensures` atoms with both unguarded, or a `requires` atom of `owns` or `owns_range` has none and some `ensures` read atom has no partner. A guarded pair counts as keeping (wider). Predicate instances do not count: a function that folds a read predicate itself keeps the first slot. **Count:** 233 contracts of the 17,226 emitted programs keep a share; 132 programs (69 tests) have a method that calls one, and 28 programs (16 tests) of these lend a range in such a method: the superset of what Part A may change. Guarded pairs add one test, `owns` given back as `reads` none. **For T-P:** `main_args_callee_consumes.c` (`main`'s argv range, a loop after a keeping call) would verify under item 6 and is in no flip list: a question to the owner (1916) before session 2's loop code; until his word `main`'s synthetic range keeps `amt_k` there.
 - **T-S: its first row, for all nine shapes of the plan and the three rows that the advisor's read asked for** (scalars, at an offset, a string buffer, structures per leaf, an array-member leaf, rows, matrices, the array parts of a `reads` structure, a guarded atom; an element atom `reads(p[i])` whose leaf is an array; a string atom, whose count is a local bound to the ghost length plus one; scalars in a program with a predicate, under the driver's `--exhaleMode=2`): the base reports `permission` at the call in both modes, the edited text verifies in both, every smoke probe is reported with no other error, the witness check verifies; every time is inside the plan's rule. Two control runs with a wrong witness fail at the bound's assert, so the check can fail. All are built.
   - One keeping call before one read lend does not fail even without the least (the slot keeps half, a callee with one read atom takes half of the first slot's share): the false alarm needs two keeps, or two read atoms. A copy and a loop fail after one.
+  - **Several read atoms** (Audit A's S1; row 4 of the plan's table: the shape keeps the first slot). A wrong program that holds two read ranges of one field: `check` in 6 s on the base, no verdict in 180 s with the least (Silicon alone); another 30 s against 86 s. Correct ones verify inside the rule, also one that needs the least (12 s; on the base a false `permission` after 58 s). No other trigger of the bound removes it (the field access, none written, both); the time goes into Silicon's merge checks of quantified chunks that may be one block, not into the statement's quantifier. A read range beside two separate read cells: a wrong program 167 s on the base, no verdict in 300 s with the least; an owned range beside two: 83 s, none in 300 s. One read range beside one read cell (6.3 s against 8.7 s), beside one structure with two cells of the field (9 s against 10 s) or beside an owned range (6.9 s against 5.1 s) is not concerned and takes the least.
   - A keep through a function pointer takes the liveness share with the slot (0052 item 2a: a function type's `ensures` cannot give liveness back alone), so the least shows there only where the caller holds a second liveness share.
 - **T-C: its first row, one form.** An array member whose elements are cells (`int`, `char`, `_Bool`, pointers), through a pointer, a nested structure's member and a global source: the base reports `permission` at the copy, the edited text verifies, every smoke probe is reported, the witness check verifies. Arrays of structures and matrix members are copied leaf by leaf and have no `rd`: nothing to build there.
 - **T-U.** Two inverse tools, `unleast.py` (the least statement) and `unorderd.py` (order D), each of which refuses any text it does not account for. Tried before the lowering exists on statements and orders written by script into the frozen base's 17,226 emitted programs: 4,816 statements in 1,051 files and 1,525 atoms in 710 files, every file given back byte for byte, none refused; a damaged base file is reported. Their result on the lowering's own output is each commit's proof.
@@ -157,6 +170,7 @@ row; for an offset call the old order is refused. (5) `array_copy_call_problem` 
 - **Question 394** (after a callee kept the `owns` of one argument and returned an owned result, the caller cannot give back another `owns` that it never lent): pinned, `call_keeps_owned_result_pin.c`; `internal/notes/m8.md`.
 - **A keeping call inside a loop body** (1911): the back edge cannot hold one share; pinned in session 2; `m8.md`.
 - **Dispatchers and kept-walk steps** (1909): the first slot stays there, and the lint refuses the statement there; `m8.md`.
+- **A function that holds several read atoms of one field, by item 3's rule** (1917): the first slot stays; pinned, `range_least_two_ranges_pin.c`; `m8.md`.
 - **Literal lends** (1914): unchanged (liveness only, `literal_lend_cap`).
 - **Until session 2:** a loop's read places after a keeping call (`range_loop_after_keep_pin.c`) and read-only blocks (`const` arrays, literals) at calls, copies and loops.
 

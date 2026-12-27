@@ -214,10 +214,12 @@ class InhaleTests(unittest.TestCase):
                 self.assertIn(f"`{word}` without `// cerastes:inhale-ok <reason>`", probs[0])
                 self.assertIn("t.vpr:", probs[0])
 
-    def test_a_tag_with_a_reason_passes(self):
+    def test_a_tag_with_a_reason_is_no_licence(self):
+        # record 0081 item 7: a tagged `inhale` or `assume` passes only as a least statement (`LeastStatementTests`)
         for word in ("inhale", "assume"):
-            self.assertEqual(self.problems(f"  {word} x > 0  // cerastes:inhale-ok the callee's "
-                                           "postcondition"), [])
+            probs = self.problems(f"  {word} x > 0  // cerastes:inhale-ok the callee's postcondition")
+            self.assertEqual(len(probs), 1, probs)
+            self.assertIn(f"`{word}` that is no least statement", probs[0])
 
     def test_a_tag_needs_a_reason(self):
         probs = self.problems("  inhale x > 0  // cerastes:inhale-ok")
@@ -245,6 +247,594 @@ class InhaleTests(unittest.TestCase):
 
     def test_inhale_inside_an_expression_line_is_found_too(self):
         self.assertTrue(self.problems("  var z: Int := 0; inhale z == 0"))
+
+
+class ElementRowAtOffsetTests(unittest.TestCase):
+    """M4.5e1f: the rows of an element atom at an offset over a structure with an array member (`reads(p[i])`), a text the lowering wrote before and no test had: `element_row_at_offset` admits
+    `(offset_of(X) + K) <= k && k < ((offset_of(X) + K) + N)` under an inner bound variable, N one slot.  `testdata/least/element_array.base.vpr` (no least statement in it)."""
+
+    DIR = Path(__file__).resolve().parent / "testdata" / "least"
+
+    def setUp(self):
+        self.lines = (self.DIR / "element_array.base.vpr").read_text().split("\n")
+        self.map = (self.DIR / "element_array.base.vpr.map").read_text()
+
+    def problems(self, lines):
+        return lv.lint_vpr("\n".join(lines), self.map, "t.vpr", "t.vpr.map")
+
+    def row(self, start, field, nth=0):
+        """The `nth` row of the leaf `a` for `field` that starts with `start`."""
+        return [k for k, l in enumerate(self.lines) if l.lstrip().startswith(start + " forall k: Int, j: Int :: ") and f", j).{field}" in l and "==> acc(" in l][nth]
+
+    def test_the_file_lints_clean(self):
+        self.assertEqual(self.problems(self.lines), [])
+
+    def test_a_row_that_differs_is_refused(self):
+        contract = "((offset_of(p_p__0) + p_i__1) <= k) && (k < ((offset_of(p_p__0) + p_i__1) + 1))"
+        call = "((offset_of(t__2) + t__4) <= k) && (k < ((offset_of(t__2) + t__4) + t__3))"
+        twins = [(contract, old, new) for old, new in (
+            ("(offset_of(p_p__0) + p_i__1) <= k", "(offset_of(t__9) + p_i__1) <= k"), ("+ p_i__1) <= k", "+ p_n__1) <= k"), ("+ p_i__1) + 1))", "+ p_i__1) + 2))"),
+            ("+ p_i__1) + 1))", "+ p_i__1) + p_i__1))"), ("k < ((offset_of(p_p__0) + p_i__1) + 1)", "k < ((offset_of(p_p__0) + p_n__1) + 1)"),
+            ("k < ((offset_of(p_p__0) + p_i__1) + 1)", "k < (offset_of(p_p__0) + 1)"), ("(j < 3)", "(j < 4)"), ("(offset_of(p_p__0) + p_i__1) <= k", "(offset_of(p_p__0) + 0) <= k"))]
+        twins += [(call, old, new) for old, new in (("+ t__4) + t__3))", "+ t__4) + t__9))"), ("+ t__4) + t__3))", "+ t__4) + 2))"), ("+ t__4) <= k", "+ t__9) <= k"))]
+        for start, field, bounds in (("requires", "v_int", contract), ("requires", "d_int", contract), ("ensures", "v_int", contract), ("assert", "v_int", contract), ("assert", "v_int", call)):
+            for kind, old, new in twins:
+                if kind != bounds:
+                    continue
+                nth = 0
+                k = self.row(start, field, nth) if bounds == contract else next(n for n, l in enumerate(self.lines) if l.lstrip().startswith("assert forall k: Int, j: Int :: ") and bounds in l and f", j).{field}," in l)
+                self.assertIn(old, self.lines[k], (start, field))
+                with self.subTest(start=start, field=field, old=old, new=new):
+                    changed = self.lines[:k] + [self.lines[k].replace(old, new, 1)] + self.lines[k + 1:]
+                    self.assertTrue(any(p.startswith(f"t.vpr:{k + 1}: ") for p in self.problems(changed)), changed[k][:300])
+
+    def test_the_offset_is_one_of_the_offset_grammar_over_the_rows_own_pointer(self):
+        # every row of the callee alike, so that no tie between the rows is what refuses them
+        for term in ("(offset_of(p_p__0) + 0)", "(offset_of(p_p__0) + -1)", "(offset_of(p_p__0) + len(block_of(p_p__0)))", "(offset_of(p_q__9) + p_i__1)"):
+            changed = [l.replace("(offset_of(p_p__0) + p_i__1)", term) for l in self.lines]
+            k = self.row("requires", "v_int")
+            with self.subTest(term):
+                self.assertNotEqual(changed[k], self.lines[k])
+                self.assertTrue(any(p.startswith(f"t.vpr:{k + 1}: ") and "the first range is neither" in p for p in self.problems(changed)), changed[k][:300])
+
+    def test_the_count_local_of_a_call_is_one_slot(self):
+        k = next(n for n, l in enumerate(self.lines) if l.strip() == "t__3 := 1")
+        for new in ("t__3 := 2", "t__3 := p_n__1"):
+            with self.subTest(new):
+                self.assertTrue(self.problems(self.lines[:k] + [self.lines[k].replace("t__3 := 1", new)] + self.lines[k + 1:]))
+
+    def test_in_the_body_the_offset_is_the_requires_atoms(self):
+        # Audit L, S1: rule L1 reads the rows with an inner binder too, so a wrong K that the offset grammar admits is refused in the callee's body
+        atom = "(offset_of(p_p__0) + p_i__1)"
+        rows = [k for k, l in enumerate(self.lines) if l.lstrip().startswith("assert forall k: Int, j: Int :: ") and f"{atom} <= k" in l]
+        self.assertEqual([k + 1 for k in rows], [93, 94, 99, 101])
+        for term in ("7", "amt_0", "(p_i__1 + 1)", "v_i__1"):
+            for which in [[k] for k in rows] + [rows]:
+                changed = [l.replace(atom, f"(offset_of(p_p__0) + {term})") if k in which else l for k, l in enumerate(self.lines)]
+                problems = self.problems(changed)
+                for k in which:
+                    with self.subTest(term=term, line=k + 1, together=len(which) > 1):
+                        self.assertNotEqual(changed[k], self.lines[k])
+                        self.assertTrue(any(p.startswith(f"t.vpr:{k + 1}: ") and "does not run over" in p for p in problems), problems)
+
+    def test_a_row_of_more_than_one_slot_is_not_admitted(self):
+        # the rows at a call: the caller has no atom at an offset, so rule L1 does not read them and this function alone judges their count
+        body = next(l for l in self.lines if l.lstrip().startswith("assert forall k: Int, j: Int :: ") and "(offset_of(t__2) + t__4) <= k" in l).strip().removeprefix("assert ")
+        self.assertIn("+ t__4) + t__3)", body)
+        for count, assigned, admitted in (("1", "t__3 := 1", True), ("t__3", "t__3 := 1", True), ("2", "t__3 := 1", False), ("t__9", "t__3 := 1", False),
+                                          ("t__3", "t__3 := 2", False), ("t__3", "t__3 := p_n__1", False), ("t__3", "t__3 := 1\n  t__3 := 2", False)):
+            with self.subTest(count=count, assigned=assigned):
+                text = "\n".join(self.lines)
+                self.assertEqual(text.count("  t__3 := 1\n"), 1)
+                src, decls, _problems, _blocks = lv.masked_source(text.replace("  t__3 := 1\n", f"  {assigned}\n"))
+                d = next(d for d in decls if d.name == "f_f__2")
+                row = body.replace("+ t__4) + t__3)", f"+ t__4) + {count})")
+                self.assertEqual(lv.element_row_at_offset(src, d, "assert", row, lv.parse_index_row(row)), admitted)
+
+    def test_two_bound_variables_exactly(self):
+        src, decls, _problems, _blocks = lv.masked_source("\n".join(self.lines))
+        d = next(d for d in decls if d.name == "f_peek_elem__0")
+        two = self.lines[self.row("assert", "v_int")].strip().removeprefix("assert ")
+        three = (two.replace("k: Int, j: Int ::", "k: Int, j: Int, l: Int ::").replace("{ loc(member(loc(block_of(p_p__0), k), 0), j) }", "{ loc(member(loc(member(loc(block_of(p_p__0), k), 0), j), 0), l) }")
+                 .replace("((0 <= j) && (j < 3))", "(((0 <= j) && (j < 3)) && ((0 <= l) && (l < 2)))"))
+        for body, binders, admitted in ((two, 2, True), (three, 3, False)):
+            with self.subTest(binders):
+                ir = lv.parse_index_row(body)
+                self.assertEqual(len(ir.binders), binders)
+                self.assertEqual(lv.element_row_at_offset(src, d, "assert", body, ir), admitted)
+
+
+class LeastStatementTests(unittest.TestCase):
+    """Record 0081 item 7 (2) and (3): `lint_least`, the one reader of an `inhale`, and the default deny.  The fixtures are testdata/least (their README).  Every twin below changes one thing of an
+    accepted file and must be refused: an accepted statement is one that no rule after this one reads."""
+
+    DIR = Path(__file__).resolve().parent / "testdata" / "least"
+    SHAPES = ("scalars", "offset", "struct", "matrix", "guarded", "reads_parts", "string_atom", "element_array")
+    TAG = " // cerastes:inhale-ok the least share over a range (record 0081 item 1)"
+    # the reasons of `lint_least`, each a piece of its text
+    ALONE = "stands alone, with no comment"
+    VARS = "is followed at once by `var lw__"
+    COMMENT = "with exactly the comment"
+    SHAPE = "the `inhale` is not `(C > 0)"
+    RECEIVER = "is no receiver of a range's leaf"
+    INDICES = "holds the inner binders that the `var` lines name"
+    START = "does not start at an offset of the receiver's base"
+    BOUND = "has no literal bound of at least 1"
+    DIFFERS = "differs from the one line that its parts give"
+    METHOD = "stands in the body of the method of a C function"
+    NUMBER = "is that of one statement of its method"
+    BINDING = "the line right after the statements is the binding"
+    NAMES = "holds the `lm__<n>` of each statement right above it"
+    FIRST = "beside the least that stands for it"
+    NO_ROW = "there is no marked row"
+    NO_CALL = "no call follows the binding"
+    BLOCK_END = "the block of the statement ends before a call"
+    AMOUNT = "takes the binding's amount among its arguments"
+    AGAIN = "is assigned again before the call"
+    SWEPT = "a name of a least statement stands in its `var` line"
+    DENY = "that is no least statement"
+
+    def load(self, name):
+        return (self.DIR / f"{name}.vpr").read_text(), (self.DIR / f"{name}.vpr.map").read_text()
+
+    def judged(self, text):
+        src, decls, _problems, _blocks = lv.masked_source(text)
+        problems = []
+        view = lv.lint_least(text, src, decls, lambda n, why: problems.append(f"{n}: {why}"))
+        return view, problems
+
+    @staticmethod
+    def index(lines, start, nth=0, after=""):
+        """The line (0-based) that is the `nth` one whose text, after its indent, starts with `start`, behind the first one that starts with `after`."""
+        low = next(k for k, l in enumerate(lines) if l.lstrip().startswith(after)) if after else 0
+        return [k for k, l in enumerate(lines) if k >= low and l.lstrip().startswith(start)][nth]
+
+    def swap(self, lines, k, old, new, nth=0):
+        """`lines` with the `nth` occurrence of `old` in line `k` replaced."""
+        at = -1
+        for _ in range(nth + 1):
+            at = lines[k].find(old, at + 1)
+            self.assertGreaterEqual(at, 0, (old, nth, lines[k]))
+        return lines[:k] + [lines[k][:at] + new + lines[k][at + len(old):]] + lines[k + 1:]
+
+    def edit(self, name, change):
+        text, map_text = self.load(name)
+        lines = text.split("\n")
+        new = change(lines)
+        self.assertNotEqual(new, lines)
+        return "\n".join(new), map_text
+
+    def refused(self, text, map_text, *reasons):
+        """Nothing of the file's one group is accepted, `lint_least` gives the reasons, and the whole lint refuses the file."""
+        view, problems = self.judged(text)
+        self.assertEqual(view.inhales, frozenset(), problems)
+        self.assertEqual(view.view(lv.masked_source(text)[0]).code, lv.masked_source(text)[0].code)
+        for reason in reasons:
+            self.assertTrue(any(reason in p for p in problems), (reason, [p[-300:] for p in problems]))
+        whole = lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map")
+        self.assertTrue(whole)
+        # every `inhale` and `assume` left has a refusal on its own line (the default deny)
+        code = lv.split_source(text).code
+        for n, c in enumerate(code, start=1):
+            if lv.INHALE_WORD_RE.search(c):
+                self.assertTrue(any(p.startswith(f"t.vpr:{n}: ") for p in whole), (n, c[:200], [p[:200] for p in whole]))
+        return whole
+
+    def inhale_twin(self, old, new, reason, nth=0, shape="scalars", statement=0):
+        def change(lines):
+            return self.swap(lines, self.index(lines, "inhale ", statement), old, new, nth)
+        with self.subTest(shape=shape, old=old, new=new, nth=nth):
+            self.refused(*self.edit(shape, change), reason)
+
+    def test_the_fixtures_are_accepted_and_read_as_the_base_text(self):
+        for name in self.SHAPES:
+            with self.subTest(name):
+                text, _map = self.load(name)
+                view, problems = self.judged(text)
+                self.assertEqual(problems, [])
+                inhales = {n for n, c in enumerate(lv.split_source(text).code, start=1) if c.lstrip().startswith("inhale ")}
+                self.assertTrue(inhales)
+                self.assertEqual(view.inhales, inhales)
+                seen = view.view(lv.masked_source(text)[0]).code
+                base = lv.masked_source((self.DIR / f"{name}.base.vpr").read_text())[0].code
+                self.assertEqual([c.rstrip() for c in seen if c.strip()], [c.rstrip() for c in base if c.strip()])
+
+    def test_the_fixtures_lint_clean(self):
+        for name in self.SHAPES:
+            with self.subTest(name):
+                self.assertEqual(lv.lint_vpr(*self.load(name), "t.vpr", "t.vpr.map"), [])
+
+    def test_without_its_statements_the_first_slot_text_is_the_lint_of_old(self):
+        # the statement gone and the binding still naming `lm__<n>`: nothing declares the name
+        def change(lines):
+            return [("" if re.match(r"\s*(var (lm|lw)__|inhale )", l) else l) for l in lines]
+        self.refused(*self.edit("scalars", change), self.SWEPT)
+
+    def test_the_guard_and_the_bound(self):
+        self.inhale_twin("(t__3 > 0) ==> ", "", self.SHAPE)
+        self.inhale_twin("(t__3 > 0) ==> ", "(t__3 >= 0) ==> ", self.SHAPE)
+        self.inhale_twin("(t__3 > 0) ==> ", "(t__4 > 0) ==> ", self.DIFFERS)
+        self.inhale_twin("(t__3 > 0) ==> ", "((t__3 > 0) && (t__3 > 1)) ==> ", self.SHAPE)
+        self.inhale_twin("(lm__0 <= perm", "(lm__0 < perm", self.SHAPE)
+        self.inhale_twin("(lm__0 <= perm", "(lm__0 >= perm", self.SHAPE)
+        self.inhale_twin("(lm__0 <= perm", "(lm__1 <= perm", self.DIFFERS)
+        self.inhale_twin("(k < (offset_of(t__2) + t__3))", "(k < (offset_of(t__2) + t__4))", self.DIFFERS)
+        self.inhale_twin("(k < (offset_of(t__2) + t__3))", "(k < ((offset_of(t__2) + t__3) - 1))", self.DIFFERS)
+        self.inhale_twin("(offset_of(t__2) <= k)", "(offset_of(t__9) <= k)", self.START)
+        self.inhale_twin("k).v_int))", "k).d_int))", self.DIFFERS)
+        self.inhale_twin("{ loc(block_of(t__2), k) }", "{ offset_of(loc(block_of(t__2), k)) }", self.DIFFERS)
+        self.inhale_twin("{ loc(block_of(t__2), k) } ", "", self.SHAPE)
+
+    def test_the_witness(self):
+        self.inhale_twin("(lm__0 == perm", "(lm__0 <= perm", self.DIFFERS)
+        self.inhale_twin("(lm__0 == perm", "(lm__0 >= perm", self.DIFFERS)
+        self.inhale_twin("(lm__0 == perm", "(lm__1 == perm", self.DIFFERS)
+        self.inhale_twin("(offset_of(t__2) <= lw__0)", "((offset_of(t__2) + 1) <= lw__0)", self.DIFFERS)
+        self.inhale_twin("(lw__0 < (offset_of(t__2) + t__3))", "(lw__0 < ((offset_of(t__2) + t__3) - 1))", self.DIFFERS)
+        self.inhale_twin("(lw__0 < (offset_of(t__2) + t__3))", "(lw__0 < (offset_of(t__2) + t__4))", self.DIFFERS)
+        self.inhale_twin("(lw__0 < (offset_of(t__2) + t__3))", "(lw__0 <= (offset_of(t__2) + t__3))", self.DIFFERS)
+        self.inhale_twin("((offset_of(t__2) <= lw__0) && (lw__0 < (offset_of(t__2) + t__3)))", "(lw__0 < (offset_of(t__2) + t__3))", self.DIFFERS)
+        self.inhale_twin("((offset_of(t__2) <= lw__0) && (lw__0 < (offset_of(t__2) + t__3))) && ", "", self.DIFFERS)
+        self.inhale_twin("loc(block_of(t__2), lw__0)", "loc(block_of(t__9), lw__0)", self.DIFFERS)
+        self.inhale_twin("lw__0).v_int", "lw__0).d_int", self.DIFFERS)
+        self.inhale_twin("loc(block_of(t__2), lw__0)", "loc(block_of(t__2), 0)", self.DIFFERS)
+
+    def test_the_formula_as_a_whole(self):
+        self.inhale_twin("==> ((forall", "==> (true || ((forall", self.SHAPE)
+        self.inhale_twin("v_int))))", "v_int))) && false)", self.DIFFERS)
+        self.inhale_twin("v_int))))", "v_int)))) && false", self.DIFFERS)
+        self.inhale_twin("v_int))))", "v_int)))) || true", self.DIFFERS)
+        # the bound and the witness in two statements
+        def split(lines):
+            k = self.index(lines, "inhale ")
+            head, witness = lines[k].split(" && (((", 1)
+            indent = head[:len(head) - len(head.lstrip())]
+            return lines[:k] + [head + ")" + self.TAG, f"{indent}inhale (t__3 > 0) ==> ((( " + witness] + lines[k + 1:]
+        self.refused(*self.edit("scalars", split), self.SHAPE)
+
+    def test_the_inner_binders(self):
+        for shape, b, top in (("matrix", "j", 2), ("matrix", "l", 3)):
+            self.inhale_twin(f"({b} < {top})", f"({b} < 0)", self.BOUND, shape=shape)
+            self.inhale_twin(f"({b} < {top})", f"({b} < t__3)", self.BOUND, shape=shape)
+            self.inhale_twin(f"(lw{b}__0 < {top})", f"(lw{b}__0 < {top + 1})", self.DIFFERS, shape=shape)
+            self.inhale_twin(f"((0 <= lw{b}__0) && (lw{b}__0 < {top}))", f"(lw{b}__0 < {top})", self.DIFFERS, shape=shape)
+        self.inhale_twin("k: Int, j: Int, l: Int ::", "k: Int, j: Int ::", self.DIFFERS, shape="matrix")
+        self.inhale_twin("), l) }", "), 0) }", self.DIFFERS, shape="matrix")
+        self.inhale_twin("l).v_int))) && ", "j).v_int))) && ", self.INDICES, shape="matrix")
+        self.inhale_twin("l).v_int))) && ", "0).v_int))) && ", self.INDICES, shape="matrix")
+        self.inhale_twin("k), 0), j), 0), l).v_int))) && ", "k), 0), x__1), 0), l).v_int))) && ", self.RECEIVER, shape="matrix")
+
+    def test_the_var_lines(self):
+        def var(shape, start, change, *reasons):
+            def make(lines):
+                k = self.index(lines, start)
+                return lines[:k] + change(lines[k]) + lines[k + 1:]
+            with self.subTest(shape=shape, start=start, reasons=reasons):
+                self.refused(*self.edit(shape, make), *reasons)
+        var("scalars", "var lm__0", lambda l: [l + " // why"], self.ALONE)
+        var("scalars", "var lm__0", lambda l: [l, l], self.VARS)
+        var("scalars", "var lm__0", lambda l: [], self.SWEPT)
+        var("scalars", "var lm__0", lambda l: [l.replace(": Perm", ": Int")], self.SWEPT)
+        var("scalars", "var lw__0", lambda l: [], self.VARS)
+        var("scalars", "var lw__0", lambda l: [l, l], "after the `var` lines comes the `inhale`")
+        var("scalars", "var lw__0", lambda l: [l.replace(": Int", ": Perm")], self.VARS)
+        var("scalars", "var lw__0", lambda l: [l.replace("lw__0", "lw__7")], self.VARS)
+        var("scalars", "var lw__0", lambda l: [l + " // why"], self.VARS)
+        var("matrix", "var lwj__0", lambda l: [], "after the `var` lines comes the `inhale`")
+        var("matrix", "var lwl__0", lambda l: [], self.INDICES)
+        # the declarations moved to the top of the method's braces: the same program to Silicon, and no statement here
+        def moved(lines):
+            a, b = self.index(lines, "var lm__0"), self.index(lines, "var lw__0")
+            top = self.index(lines, "var t__2")
+            out = [l for k, l in enumerate(lines) if k not in (a, b)]
+            return out[:top] + [lines[a].strip().join(("  ", "")), lines[b].strip().join(("  ", ""))] + out[top:]
+        self.refused(*self.edit("scalars", moved), self.SWEPT)
+
+    def test_the_comment_of_the_inhale(self):
+        def make(new):
+            def change(lines):
+                k = self.index(lines, "inhale ")
+                return lines[:k] + [lines[k].replace(self.TAG, new)] + lines[k + 1:]
+            return change
+        for new in ("", " // cerastes:inhale-ok another reason", self.TAG.replace("item 1", "item 2"), self.TAG + " and more", " " + self.TAG, self.TAG + " "):
+            with self.subTest(new):
+                self.refused(*self.edit("scalars", make(new)), self.COMMENT)
+
+    def test_the_indent_of_the_inhale(self):
+        def change(lines):
+            k = self.index(lines, "inhale ")
+            return lines[:k] + ["  " + lines[k]] + lines[k + 1:]
+        self.refused(*self.edit("scalars", change), self.COMMENT)
+
+    def test_nothing_stands_between_a_group_and_its_binding(self):
+        for line in ("  assert true", "  t__3 := 0", "  exhale true", "  label l_x", "  // a comment", "", "  && false", "  || true", "  t__5 := f_keep_slot__1(t__2, t__4)"):
+            for where in ("inhale ", "var lm__1", "var lw__1"):
+                def change(lines, line=line, where=where):
+                    k = self.index(lines, where)
+                    k += where == "inhale "
+                    k = self.index(lines, "t__4 :=") if where == "inhale " else k
+                    return lines[:k] + [line] + lines[k:]
+                with self.subTest(line=line, where=where):
+                    self.refused(*self.edit("scalars", change))
+
+    def test_the_binding(self):
+        def binding(change, *reasons):
+            def make(lines):
+                k = self.index(lines, "t__4 :=")
+                return lines[:k] + change(lines[k]) + lines[k + 1:]
+            with self.subTest(reasons=reasons):
+                self.refused(*self.edit("scalars", make), *reasons)
+        first = "perm(loc(block_of(t__2), offset_of(t__2)).v_int)"
+        binding(lambda l: [l.replace("lm__0", first)], self.NAMES)
+        binding(lambda l: [l.replace("lm__0 : lm__1", f"lm__0 : {first}", 1)], self.FIRST)
+        binding(lambda l: [l.replace("lm__0 < lm__1", "lm__0 < lm__2", 1)], self.NAMES)
+        binding(lambda l: [l.replace("lm__0 < lm__1", "lw__0 < lm__1", 1)], self.NAMES)
+        binding(lambda l: [l.replace("t__4 :=", "t__3 :=")], self.BINDING)
+        binding(lambda l: [l.replace("t__4 :=", "lm__0 :=")], self.BINDING)
+        binding(lambda l: ["  " + l], self.BINDING)
+        binding(lambda l: [], self.BINDING)
+
+    def test_the_names_stand_nowhere_else(self):
+        for where, line in (("assert none < t__4", "  t__4 := lm__0"), ("assert none < t__4", "  if (lm__0 < write) { }"), ("assert none < t__4", "  assert lw__0 == 0"),
+                            ("assert none < t__4", "  exhale acc(lvloc(block_of(t__2)).lv, lm__1)"), ("t__5 := f_peek__0", "  t__5 := f_peek__0(t__2, t__3, lm__0)"),
+                            ("label l_end", "  assert old[l_end](lm__0) == write")):
+            def change(lines, where=where, line=line):
+                k = self.index(lines, where)
+                return lines[:k] + [line] + lines[k:]
+            with self.subTest(line):
+                text, map_text = self.edit("scalars", change)
+                view, problems = self.judged(text)
+                self.assertTrue(any(self.SWEPT in p and line.strip()[:2] != "" for p in problems), problems)
+                self.assertTrue(lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map"))
+        for after, where, old, new in (("method f_f__2(", "requires (none", "(none < amt_0)", "(lm__0 < amt_0)"), ("t__4 :=", "assert forall k: Int :: { loc", "t__4)", "lm__0)")):
+            def change(lines, after=after, where=where, old=old, new=new):
+                return self.swap(lines, self.index(lines, where, after=after), old, new)
+            with self.subTest(new):
+                _view, problems = self.judged(self.edit("scalars", change)[0])
+                self.assertTrue(any(self.SWEPT in p for p in problems), problems)
+
+    def test_a_number_is_one_statement_of_its_method(self):
+        def doubled(lines):
+            a, b = self.index(lines, "var lm__0"), self.index(lines, "t__4 :=")
+            return lines[:b + 1] + lines[a:b + 1] + lines[b + 1:]
+        self.refused(*self.edit("scalars", doubled), self.NUMBER)
+
+        def renamed(lines):
+            return [l.replace("__1: ", "__0: ").replace("lm__1", "lm__0").replace("lw__1", "lw__0") if re.match(r"\s*(var (lm|lw)__|inhale .*d_int)", l) else l for l in lines]
+        self.refused(*self.edit("scalars", renamed), self.NUMBER)
+
+    def test_the_statement_stands_in_a_method_of_a_c_function(self):
+        for name in ("f_f__2__wf", "fnptr_call_0", "fnptr_ext_0", "program_start", "f_f", "alloc_arr_int", "g__2"):
+            def change(lines, name=name):
+                return self.swap(lines, self.index(lines, "method f_f__2("), "f_f__2(", name + "(")
+            with self.subTest(name):
+                self.refused(*self.edit("scalars", change), self.METHOD)
+
+    def test_the_marked_row(self):
+        def rows(change, reason):
+            def make(lines):
+                k = self.index(lines, "assert forall k: Int :: { loc", after="t__4 :=")
+                self.assertIn("==> acc(", lines[k])
+                return lines[:k] + change(lines[k]) + lines[k + 1:]
+            text, map_text = self.edit("scalars", make)
+            row = make(self.load("scalars")[0].split("\n"))[self.index(self.load("scalars")[0].split("\n"), "assert forall k: Int :: { loc", after="t__4 :=")]
+            with self.subTest(row[:240]):
+                self.refused(text, map_text, reason)
+        rows(lambda l: [], self.NO_ROW)
+        rows(lambda l: [l.replace("(k < (offset_of(t__2) + t__3))", "(k < (offset_of(t__2) + t__9))")], self.NO_ROW)
+        rows(lambda l: [l.replace(".v_int, t__4)", ".v_uint, t__4)")], self.NO_ROW)
+        rows(lambda l: [l.replace("acc(loc(block_of(t__2), k)", "acc(loc(block_of(t__9), k)")], self.NO_ROW)
+        rows(lambda l: [l.replace("{ loc(block_of(t__2), k) }", "{ offset_of(loc(block_of(t__2), k)) }")], self.NO_ROW)
+        rows(lambda l: [l + " && false"], self.NO_ROW)
+        rows(lambda l: [l.replace(", t__4)", ", t__4) && acc(lvloc(block_of(t__2)).lv, t__4)")], self.NO_ROW)
+        rows(lambda l: [l.replace("==> acc(", "==> (true || acc(") + ")"], self.NO_ROW)
+        rows(lambda l: [l.replace("assert forall", "assert (t__3 > 9) ==> forall")], self.NO_ROW)
+
+    def test_a_marked_row_behind_the_call_is_none(self):
+        def change(lines):
+            row = self.index(lines, "assert forall k: Int :: { loc", after="t__4 :=")
+            call = self.index(lines, "t__5 := f_peek__0")
+            return lines[:row] + lines[row + 1:call + 1] + [lines[row]] + lines[call + 1:]
+        self.refused(*self.edit("scalars", change), self.NO_ROW)
+
+    def test_the_names_of_the_row_are_not_assigned_in_between(self):
+        for shape, name in (("scalars", "t__3"), ("scalars", "t__2"), ("offset", "t__3")):
+            def change(lines, name=name):
+                k = self.index(lines, "assert none < t__")
+                return lines[:k] + [f"  {name} := {name}"] + lines[k:]
+            with self.subTest(shape=shape, name=name):
+                self.refused(*self.edit(shape, change), self.NO_ROW)
+
+    def test_the_offset_of_the_range_is_not_assigned_in_between(self):
+        def change(lines):
+            k = self.index(lines, "assert none < t__5")
+            return lines[:k] + ["  t__4 := 0"] + lines[k:]
+        self.refused(*self.edit("element_array", change), self.NO_ROW)
+
+    def test_the_lines_up_to_the_call(self):
+        for line in ("  exhale true", "  label l_x", "  goto l_end", "  while (false)", "  fold acc(P(t__2), write)", "  unfold acc(P(t__2), write)", "  apply true --* true", "  package true --* true {",
+                     "  inhale true", "  if (true) { t__3 := 0 }", "  if (true) { t__3 := 0 } if (true) {", "  } else {", "  {"):
+            def change(lines, line=line):
+                k = self.index(lines, "assert none < t__4")
+                return lines[:k] + [line] + lines[k:]
+            with self.subTest(line):
+                self.refused(*self.edit("scalars", change), self.NO_CALL)
+
+    def test_the_call_stands_in_the_statements_block(self):
+        def closed(lines):
+            a, b = self.index(lines, "var lm__0"), self.index(lines, "t__4 :=")
+            return lines[:a] + ["  if (true) {"] + lines[a:b + 1] + ["  }"] + lines[b + 1:]
+        self.refused(*self.edit("scalars", closed), self.BLOCK_END)
+
+        def no_call(lines):
+            k = self.index(lines, "t__5 := f_peek__0")
+            return lines[:k] + lines[k + 1:]
+        self.refused(*self.edit("scalars", no_call), self.NO_CALL)
+
+    def test_the_call_takes_the_bindings_amount(self):
+        # Audit L, S2: the call the reading ends at is the lend's, the one with the binding's amount among its arguments
+        lend = "  t__5 := f_peek__0(t__2, t__3, t__4)"
+        self.assertIn(lend, self.load("scalars")[0].split("\n"))
+        for new in ("  t__5 := f_peek__0(t__2, t__3, t__9)", "  t__5 := f_peek__0(t__2, t__3, amt_0)", "  t__5 := f_peek__0(t__2, t__3, write)", "  t__5 := f_peek__0(t__2, t__3, (t__4))",
+                    "  t__5 := f_peek__0(t__2, t__3, t__4 / 2)", "  t__5 := f_peek__0(t__2, t__3, (t__3 > 0) ? t__4 : write)", "  f_peek__0(t__2, t__3)",
+                    # the lend's call dropped, a later call of another method taken for it
+                    "  f_keep_slot__1__wf(t__2, amt_0)"):
+            def change(lines, new=new):
+                k = self.index(lines, lend.strip())
+                return lines[:k] + [new] + lines[k + 1:]
+            with self.subTest(new):
+                self.refused(*self.edit("scalars", change), self.AMOUNT)
+
+        def before(lines):
+            k = self.index(lines, lend.strip())
+            return lines[:k] + ["  t__9 := f_keep_slot__1(t__2, amt_0)"] + lines[k:]
+        self.refused(*self.edit("scalars", before), self.AMOUNT)
+
+    def test_the_amount_is_not_assigned_again_before_the_call(self):
+        for line in ("  t__4 := write", "  t__4 := t__4 / 2", "  t__4 := amt_0"):
+            for where in ("assert none < t__4", "t__5 := f_peek__0"):
+                def change(lines, line=line, where=where):
+                    k = self.index(lines, where)
+                    return lines[:k] + [line] + lines[k:]
+                with self.subTest(line=line, where=where):
+                    self.refused(*self.edit("scalars", change), self.AGAIN)
+
+    CAPPED = "((t__4 < (write / 2)) ? t__4 : (write / 2)) / 2"
+
+    def holder(self, amount=CAPPED, argument="t__9", before_amount=(), after_amount=()):
+        """`scalars` as a literal holder writes it (`literal_lend_cap`): the binding is the dividend, the amount `t__9` is bound from it and the rows and the call take that one."""
+        def change(lines):
+            k, call = self.index(lines, "t__4 :="), self.index(lines, "t__5 := f_peek__0")
+            self.assertTrue(lines[k].endswith(" / 2"))
+            rest = [l.replace("t__4", "t__9") for l in lines[k + 1:call]]
+            return (lines[:k] + [lines[k].removesuffix(" / 2")] + list(before_amount) + [f"  t__9 := {amount}"] + list(after_amount) + rest
+                    + [lines[call].replace("t__4", argument)] + lines[call + 1:])
+        return self.edit("scalars", change)
+
+    def test_a_literal_holders_amount_is_bound_from_the_dividend(self):
+        for amount in (self.CAPPED, "((v_n__1 > 0) ? ((t__4 < (write / 2)) ? t__4 : (write / 2)) : write) / 2"):
+            with self.subTest(amount):
+                view, problems = self.judged(self.holder(amount)[0])
+                self.assertEqual(problems, [])
+                self.assertEqual(len(view.inhales), 2)
+
+    def test_the_call_of_a_literal_holder_takes_that_amount(self):
+        for argument in ("t__4", "t__8", "amt_0", "(write / 2)"):
+            with self.subTest(argument=argument):
+                self.refused(*self.holder(argument=argument), self.AMOUNT)
+        for amount in ("((t__4 < (write / 2)) ? t__4 : (write / 3)) / 2", "((t__4 < (write / 2)) ? (write / 2) : (write / 2)) / 2", "((t__8 < (write / 2)) ? t__8 : (write / 2)) / 2",
+                       "((t__4 <= (write / 2)) ? t__4 : (write / 2)) / 2", "((t__4 < (write / 2)) ? t__4 : (write / 2)) / 1", "((t__4 < (write / 2)) ? t__4 : (write / 2))", "(write / 2) / 2",
+                       "amt_0 / 2", "((v_n__1 > 0) ? ((t__4 < (write / 2)) ? t__4 : (write / 2)) : amt_0) / 2", "((v_n__1 > 0) ? t__4 : write) / 2",
+                       "((t__4 < (write / 2)) ? t__4 : write / 2 + amt_0) / 2", "(t__4 < (write / 2)) ? t__4 : (write / 2) / 2"):
+            with self.subTest(amount):
+                self.refused(*self.holder(amount), self.AMOUNT)
+        for where, line, name in (("before_amount", "  t__4 := write", "t__4"), ("after_amount", "  t__4 := write", "t__4"), ("after_amount", "  t__9 := write", "t__9")):
+            with self.subTest(where=where, line=line):
+                self.refused(*self.holder(**{where: (line,)}), self.AGAIN, f"`{name}`, the binding's amount")
+
+    def test_the_count_is_a_name_or_a_positive_literal(self):
+        # record 0081 item 1: a count of 0 would make the guard false and the statement say nothing
+        def counted(count):
+            def change(lines):
+                return [l.replace("t__3", count) if l.lstrip().startswith(("inhale ", "assert forall k: Int :: { loc(block_of(t__2), k) }")) else l for l in lines]
+            return self.edit("scalars", change)
+        for count in ("4", "12"):
+            with self.subTest(count):
+                view, problems = self.judged(counted(count)[0])
+                self.assertEqual(problems, [])
+                self.assertEqual(len(view.inhales), 2)
+        for count in ("0", "00", "04"):
+            with self.subTest(count):
+                self.refused(*counted(count), self.SHAPE)
+
+    def test_a_statement_inside_a_split_or_loop_is_accepted(self):
+        for opener in ("  if (true) {", "  while (true) {"):
+            def wrapped(lines, opener=opener):
+                a, call = self.index(lines, "var lm__0"), self.index(lines, "t__5 := f_peek__0")
+                return lines[:a] + [opener] + lines[a:call + 1] + ["  }"] + lines[call + 1:]
+            with self.subTest(opener):
+                view, problems = self.judged(self.edit("scalars", wrapped)[0])
+                self.assertEqual(problems, [])
+                self.assertEqual(len(view.inhales), 2)
+
+    def test_no_other_inhale_or_assume_passes_with_the_tag(self):
+        for statement in ("inhale false", "inhale acc(lvloc(block_of(t__2)).lv, write)", "assume false", "inhale true inhale false", "assume (t__3 > 0) ==> (lm__0 <= write)", "  inhale false"):
+            def change(lines, statement=statement):
+                k = self.index(lines, "t__5 := f_peek__0")
+                return lines[:k] + ["  " + statement + self.TAG] + lines[k:]
+            with self.subTest(statement):
+                text, map_text = self.edit("scalars", change)
+                n = 1 + next(k for k, l in enumerate(text.split("\n")) if l == "  " + statement + self.TAG)
+                problems = [p for p in lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map") if p.startswith(f"t.vpr:{n}: ")]
+                self.assertTrue(problems, statement)
+                if "lm__" not in statement:
+                    self.assertEqual(len(problems), 1, problems)
+                    self.assertIn(self.DENY, problems[0])
+
+    def test_assume_with_the_least_formula_is_refused(self):
+        def change(lines):
+            k = self.index(lines, "inhale ")
+            return lines[:k] + [lines[k].replace("inhale ", "assume ", 1)] + lines[k + 1:]
+        self.refused(*self.edit("scalars", change), "after the `var` lines comes the `inhale`")
+
+    def test_a_statement_in_a_block_comment_is_none(self):
+        def change(lines):
+            a, b = self.index(lines, "var lm__0"), self.index(lines, "t__4 :=")
+            return lines[:a] + ["  /*"] + lines[a:b] + ["  */"] + lines[b:]
+        text, map_text = self.edit("scalars", change)
+        view, problems = self.judged(text)
+        self.assertEqual(view.inhales, frozenset(), problems)
+        self.assertTrue(lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map"))
+
+    def test_the_default_deny_reads_the_file_as_written(self):
+        # the word on a line that no other rule refuses: the tagged `inhale` alone
+        text, map_text = edited(insert_before("  goto end", "  inhale x > 0" + self.TAG))
+        problems = lint_vpr_other(text, map_text, "t.vpr", "t.vpr.map")
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn(self.DENY, problems[0])
+
+    def test_no_step_of_a_kept_walk_holds_one(self):
+        text, map_text = self.load("scalars")
+        view, _problems = self.judged(text)
+        for hidden in next(iter(view.walked.values())):
+            def walks(src, decls, by_line, entries, add, hidden=hidden):
+                return lv.KeptView(frozenset({hidden}), frozenset(), frozenset())
+            with self.subTest(hidden), mock.patch.object(lv, "lint_kept_walks", walks):
+                problems = lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map")
+                self.assertTrue(any("no step of a walk holds one" in p for p in problems), problems)
+
+    def test_the_rules_beside_the_units_own_run_read_the_base_text(self):
+        # the type witness's measure and the grouping of the table variants read the view too (item 7 (3))
+        text, map_text = self.load("struct")
+        seen = []
+        real = lv.lint_witness_needs
+
+        def watch(text_, map_, name, map_name, src, decls, problems, add):
+            seen.extend(src.code)
+            return real(text_, map_, name, map_name, src, decls, problems, add)
+        with mock.patch.object(lv, "lint_witness_needs", watch):
+            lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map")
+        self.assertTrue(seen)
+        self.assertFalse([c for c in seen if "lm__" in c])
+        binding = 1 + self.index(text.split("\n"), "t__4 :=")
+        grouped = []
+        receiver = lv._receiver_of_line
+        with mock.patch.object(lv, "_allocation_variants", lambda src, decls: [frozenset(), frozenset()]), \
+                mock.patch.object(lv, "_lint_vpr_once", lambda *args, **kwargs: [f"t.vpr:{binding}: a problem"]), \
+                mock.patch.object(lv, "_receiver_of_line", lambda line: (grouped.append(line), receiver(line))[1]):
+            lv._lint_vpr_variants(text, map_text, "t.vpr", "t.vpr.map")
+        self.assertTrue(grouped)
+        self.assertFalse([c for c in grouped if "lm__" in c])
+
+    def test_a_map_entry_on_a_statement_line_is_refused(self):
+        text, map_text = self.load("scalars")
+        for start in ("var lm__0", "var lw__0", "inhale "):
+            line = 1 + self.index(text.split("\n"), start)
+            rows = map_text.rstrip("\n").split("\n")
+            moved = rows[-1].split("\t")
+            moved[0] = str(line)
+            with self.subTest(start):
+                self.assertTrue(lv.lint_vpr(text, "\n".join([*rows, "\t".join(moved)]) + "\n", "t.vpr", "t.vpr.map"))
 
 
 class BodylessTests(unittest.TestCase):

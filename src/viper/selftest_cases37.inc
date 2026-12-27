@@ -10216,13 +10216,14 @@ void define_part_e_reads_reads_call_cases()
            });
     }
     // two reads of ONE object where a callee has just lowered the caller's permission at a matrix cell (the sum form of audit round 3, B1, as rngc_reads_meet_kept for ranges): void keep_cell(int *x)
-    // requires(reads(*x)) ensures(live(x)) {}; keep_cell(&u.m[1][1]); g(&u, &u): each atom's own amount would pass at the cell, the sum of the two does not: a permission error at the second call
+    // requires(reads(*x)) ensures(live(x)) {}; keep_cell(&u.m[1][1]); g(&u, &u).  Each atom takes a part of the least share over the matrix (record 0081), so the call passes; the program is wrong
+    // all the same, the fraction of the cell that keep_cell kept cannot be given back: a lifetime error where `u`'s scope ends
     for (int shape : {0, 1})
     {
         const std::string n {std::string("e1e2e_rrcall_") + names[shape]};
         lc(n + "_meet_kept_fail",
            std::string(docs[shape]) +
-               ": keep_cell(&u.m[1][1]) leaves the cell with a fraction, then g(&u, &u) takes two amounts of it: the sum of the two does not fit: permission at the call",
+               ": keep_cell(&u.m[1][1]) leaves the cell with a fraction, then g(&u, &u) takes two amounts of the least share over the matrix and passes; the kept fraction is a lifetime error at u's scope exit",
            [=](Kit& k)
            {
                StructType* S {mkS(k, shape)};
@@ -10241,11 +10242,8 @@ void define_part_e_reads_reads_call_cases()
                body.push_back(k.es(c2));
                f->body = k.blkc(body);
                k.done(f);
-               // the marked rows of the call's matrix part (a value row and a flag row for each of the two atoms) are four; the first, the sum-form row over every cell of every row, fails alone
-               // with insufficient permission (a failed marked row ends its path)
-               Expect e {"permission",          c2->loc.line, 4U, "assert.failed[insufficient.permission]",
-                         "needs to read `u.m`", -1,           0};
-               k.expects.push_back(e);
+               // the rows of u's scope exit: `u.n`, the value and flag rows of `u.m`, `u`; the value row of `u.m` fails (the kept cell) and ends the path
+               k.fail_only("lifetime", f->body->end_loc, 4U, 1U);
            });
     }
     // two GLOBAL structures read by two atoms: struct U gu, gv (n = 7, m = {{1, 2}, {3, 4}});  int f(void) requires(reads(gu) && reads(gv)) ensures(reads(gu) && reads(gv) && r == gu.n) { return gu.n; }

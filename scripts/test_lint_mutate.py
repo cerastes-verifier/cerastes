@@ -2801,6 +2801,40 @@ class ChainClassTests(unittest.TestCase):
             self.assertEqual(lm.generate(f.read_text().split("\n"), lm.CHAIN_CLASSES, "trusted", None), [], f.name)
 
 
+class LeastClassTests(unittest.TestCase):
+    """Record 0081 item 7's classes over `testdata/least` (the least statement): every class generates its mutants and the lint refuses each one by item 7's own rule."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "least"
+    FILES = ("scalars", "matrix")
+
+    def test_every_class_generates_and_item_7_refuses_every_mutant(self):
+        import lint_viper as lv
+        counts: collections.Counter = collections.Counter()
+        for name in self.FILES:
+            lines = (self.DATA / f"{name}.vpr").read_text(encoding="utf-8").split("\n")
+            map_text = (self.DATA / f"{name}.vpr.map").read_text(encoding="utf-8")
+            self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "F"), [], name)
+            self.assertEqual(lm.generate(lines, lm.LEAST_CLASSES, "trusted", map_text), [])
+            for m in lm.generate(lines, lm.LEAST_CLASSES, "contracts", map_text):
+                counts[m.cls] += 1
+                text, mapped = lm.apply(lines, map_text, m)
+                self.assertNotEqual(text, "\n".join(lines), (name, m.cls, m.desc))
+                problems = lv.lint_vpr(text, mapped, "F")
+                self.assertTrue(any("record 0081" in p for p in problems), (name, m.cls, m.desc, [p[:200] for p in problems[:4]]))
+        self.assertEqual(set(counts), lm.LEAST_CLASSES, counts)
+        # two statements in each file; an inner bound only in `matrix`
+        self.assertEqual(counts["least-guard-dropped"], 4, counts)
+        self.assertEqual(counts["least-marked-row"], 4, counts)
+        self.assertEqual(counts["least-binding-first-slot"], 4, counts)
+        self.assertEqual(counts["least-inner-bound"], 4, counts)
+
+    def test_the_classes_are_twenty_and_stand_apart(self):
+        self.assertEqual(len(lm.LEAST_CLASSES), 20)
+        self.assertTrue(lm.LEAST_CLASSES <= set(lm.CLASSES))
+        for other in (lm.LEND_CLASSES, lm.HELD_CLASSES, lm.WINDOW_CLASSES, lm.S16_CLASSES, lm.KEPT_CLASSES, lm.RETURN_UNFOLD_CLASSES, lm.RO_CAST_CLASSES, lm.CALL_CLASSES):
+            self.assertFalse(lm.LEAST_CLASSES & other)
+
+
 class RoCastClassTests(unittest.TestCase):
     """The classes of RO5's one admitted store (record 0078 item 3), over `testdata/ro_cast/`: each class generates its mutants and the lint refuses every one by RO5."""
 

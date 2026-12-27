@@ -2769,6 +2769,11 @@ private:
         int nbind_leaf {0};
         // record 0078 item 2: the locals `fz__<n>` the freeze of a structure binds its array members' first slots to (a counter of their own, for the same reason); each assigned once
         int nfreeze {0};
+        // record 0081: the least statements written so far (their locals `lm__<n>`, `lw__<n>` take a counter of their own); whether the function may hold a range unevenly (item 2: its body
+        // calls a function whose contract keeps a share); whether the statement being lowered is inside a kept walk's loop, where the first slot stays (item 3)
+        int nleast {0};
+        bool uneven {false};
+        bool in_walk {false};
         // record 0078 item 2: the slots that `alloc_arr_<t>` was asked for, by local array: a freeze's call names exactly as many
         std::map<const Var*, unsigned long long> alloc_slots;
         // Decision 0019: the locals declared without an initializer (by Var::id) each get a ghost flag `d_<name>`, true exactly
@@ -13061,6 +13066,100 @@ private:
     {
         return site_is_range(site) && !site_array(site) && range_atom_is_element(*site.atom);
     }
+    // ---- record 0081 items 2 and 3: where the least share over a range is written ----
+
+    // Item 2: whether the contract of `c` keeps a share: an atom over cells in its `requires` has no unguarded partner in the `ensures` (the partner relation of `gives_back_reads`:
+    // `atom->amount == j`).  An `owns` atom with no partner keeps one only where a read atom of the `ensures` has no partner of its own (it gives the block back under `reads`).  A guarded pair
+    // counts as keeping: wider, which item 2 allows
+    bool keeps_share(const Function& c)
+    {
+        if (c.pure)
+        {
+            return false;
+        }
+        const FnAtoms& fa {atoms_of(c)};
+        const size_t nreq {static_cast<size_t>(fa.nreq)};
+        auto reads = [&](size_t i)
+        {
+            const AtomKind k {fa.sites[i].atom->atom};
+            return k == AtomKind::Reads || k == AtomKind::ReadsRange;
+        };
+        bool given_as_read {false};
+        for (size_t z {nreq}; z < fa.sites.size(); ++z)
+        {
+            given_as_read = given_as_read || (reads(z) && fa.sites[z].atom->amount >= fa.nreq);
+        }
+        for (size_t j {0U}; j < nreq; ++j)
+        {
+            const AtomKind k {fa.sites[j].atom->atom};
+            const bool owns {k == AtomKind::Owns || k == AtomKind::OwnsRange};
+            if (!reads(j) && !owns)
+            {
+                continue;
+            }
+            bool returned {false};
+            for (size_t z {nreq}; z < fa.sites.size(); ++z)
+            {
+                returned = returned || (fa.sites[z].atom->amount == static_cast<int>(j) && fa.sites[z].guards.empty() &&
+                                        fa.sites[j].guards.empty());
+            }
+            if (!returned && (!owns || given_as_read))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    // Item 2: whether the body of `f` holds a call of a function whose contract keeps a share (a call through a function pointer is a call of its type's dispatcher, whose contract is the
+    // type's).  A dispatcher never holds a range unevenly
+    bool fn_keeps(const Function& f)
+    {
+        if (f.body == nullptr || f.fn_dispatch != nullptr)
+        {
+            return false;
+        }
+        std::vector<const Function*> callees;
+        vir::calls_in_stmt(f.body, callees, false, true);
+        return std::any_of(callees.begin(), callees.end(),
+                           [&](const Function* c)
+                           {
+                               return keeps_share(*c);
+                           });
+    }
+    // Item 3 (the record's table T-A): whether the base of a lent range may be tied to a read-only block, where the first slot stays.  The argument, behind its conversions and its element or
+    // member steps, is a `const` array of static storage or a string literal, or a pointer local that is no parameter in a function that holds such a block.  Wider than the tie itself, and fail
+    // closed: nothing of the least statement's soundness rests on it
+    bool may_be_read_only(const AtomSite& site, const Expr& call) const
+    {
+        const Expr* a {nullptr};
+        if (site_is_global(site))
+        {
+            a = site.atom->a;
+        }
+        else if (const int k {site_key(site)}; k >= 0 && static_cast<size_t>(k) < call.args.size())
+        {
+            a = call.args[static_cast<size_t>(k)];
+        }
+        while (a != nullptr && (a->kind == Expr::Kind::ReportAt || a->kind == Expr::Kind::Convert ||
+                                a->kind == Expr::Kind::ElemAddr || a->kind == Expr::Kind::MemberAddr))
+        {
+            a = a->a;
+        }
+        if (a == nullptr)
+        {
+            return false;
+        }
+        if (a->kind == Expr::Kind::LiteralAddr)
+        {
+            return true;
+        }
+        if (a->kind == Expr::Kind::GlobalAddr)
+        {
+            return a->global != nullptr && a->global->read_only;
+        }
+        return a->kind == Expr::Kind::Local && a->var != nullptr && !a->var->is_param_copy && a->var->type.is_ptr() &&
+               (!held_globals(*fn_.f).empty() || !held_literals(*fn_.f).empty());
+    }
     // The text of a written operand: its spelling, else the value of a constant (`1` in `p + 1` may carry no spelling), else nothing
     static std::string spelled_const(const Expr& e)
     {
@@ -19518,12 +19617,19 @@ private:
         };
         std::vector<S> ss;
         std::deque<Type> part_types;
+        // record 0081 item 3: the least statements whose locals the next binding names; `bind` puts them directly before it, in its item
+        std::vector<low::LStmt> lead;
         // Record 0060 item 8 (S44 F-b1, audit round 1 S4): a local, assigned in the place of an item of the call's rows (before the rows that name it).
         auto bind = [&](const E& v, low::LType t) -> E
         {
             const std::string name {new_temp(t)};
             obl(full, nullptr, adep, low::bool_lit(true), {},
                 meta("internal", e.loc, "internal check: an operand of a call's range rows bound to a local"), &pre.ex);
+            for (low::LStmt& s : lead)
+            {
+                full.obls.back().stmts.push_back(std::move(s));
+            }
+            lead.clear();
             assign(full.obls.back().stmts, name, v);
             return low::var(name);
         };
@@ -19991,6 +20097,89 @@ private:
         auto first_leaf = [&](const S& x, const std::vector<int>& path)
         {
             return chain_ref(low::dom("loc", {block_of(x.root), lo_raw(x.root, x.off)}), path);
+        };
+        // record 0081 items 2 and 3: whether a read lend of the range of `x` takes the least share over the range, not the first slot's
+        auto least_here = [&](const S& x)
+        {
+            if (!fn_.uneven || fn_.in_walk || may_be_read_only(*x.site, e))
+            {
+                return false;
+            }
+            // not where the caller's own reads of the field are two read ranges or two read cell atoms, whatever is lent: Silicon's merge of their chunks can take so long that a wrong call's error does not come (question 1917)
+            const std::set<std::string> lent {range_fields(x)};
+            const auto of_lent = [&](const Type& t)
+            {
+                return lent.count(cell_suffix(t)) != 0U;
+            };
+            const FnAtoms& caller {atoms_of(*fn_.f)};
+            // counted by SITE: the read ranges (an array part of a `reads` site is one), and the `reads` sites with a cell
+            int ranges {0};
+            int cells {0};
+            for (int j {0}; j < caller.nreq; ++j)
+            {
+                const AtomSite& cs {caller.sites[static_cast<size_t>(j)]};
+                bool range {false};
+                bool cell {false};
+                if (cs.atom->atom == AtomKind::ReadsRange)
+                {
+                    for (const std::string& f : site_fields(cs))
+                    {
+                        range = range || lent.count(f) != 0U;
+                    }
+                }
+                else if (cs.atom->atom == AtomKind::Reads)
+                {
+                    // the places' receivers are not used
+                    for (const ArrLeaf& al : site_arrays(cs, low::null_()))
+                    {
+                        for (const RLeaf& l : range_rleaves(al.element))
+                        {
+                            range = range || of_lent(l.type);
+                        }
+                    }
+                    for (const Cell& c : site_cells(cs, low::null_()))
+                    {
+                        cell = cell || of_lent(c.type);
+                    }
+                }
+                ranges += range ? 1 : 0;
+                cells += cell ? 1 : 0;
+            }
+            return ranges < 2 && cells < 2;
+        };
+        // record 0081 item 1: the least share of the field `field` of the leaf `l` over the range of `x`: a least statement put into `lead`, whose local is the value.  The receiver, which is also
+        // the trigger, and the bounds are the leaf's marked row's, taken from that row's own builder
+        auto least_share = [&](const S& x, const RLeaf& l, const std::string& field) -> E
+        {
+            const E lo {lo_raw(x.root, x.off)};
+            const E row {
+                range_perm(x.root, lo, low::bin(BinOp::Add, lo, x.count), l.path, field, nullptr, l.count, l.count2)};
+            const std::string n {std::to_string(fn_.nleast++)};
+            low::LStmt s;
+            s.kind = low::LStmt::Kind::Least;
+            s.name = "lm__" + n;
+            s.field = field;
+            s.targets.push_back("lw__" + n);
+            if (l.count != 0U)
+            {
+                s.targets.push_back("lwj__" + n);
+            }
+            if (l.count2 != 0U)
+            {
+                s.targets.push_back("lwl__" + n);
+            }
+            s.args = {x.count, row->args[0U], row->a->a};
+            lead.push_back(std::move(s));
+            return low::var("lm__" + n);
+        };
+        // record 0081 item 3: a least statement that no binding took would come to stand before another atom's amount
+        auto no_lead = [&]()
+        {
+            if (!lead.empty())
+            {
+                internal_error(e.loc, "a least share of a lent range is named by no binding (record 0081 item 3)");
+                lead.clear();
+            }
         };
         auto text_of = [&](const S& x)
         {
@@ -20495,6 +20684,7 @@ private:
         };
         for (size_t xi {0U}; xi < n; ++xi)
         {
+            no_lead();
             const S& x {ss[xi]};
             const int own_formal {own_param(x)};
             if (x.range)
@@ -20529,11 +20719,16 @@ private:
                     // decision 0064 item 7, "Amounts": the least over the first slot of EVERY leaf path (its value and flag permission), the liveness cell and the caller's own read
                     // amounts of every field the range holds
                     E least;
+                    const bool whole {least_here(x)};
                     for (const RLeaf& l : leaves_of(x))
                     {
                         const E first {first_leaf(x, l.first)};
-                        least = least ? min_perm(min_perm(least, value_perm(first, l.type)), flag_perm(first, l.type))
-                                      : min_perm(min_perm(value_perm(first, l.type), flag_perm(first, l.type)), m);
+                        // record 0081 item 3: a leaf of an element atom that is one cell is its own least
+                        const bool over {whole && !(is_element_site(*x.site) && l.count == 0U)};
+                        // one after the other: the statements are numbered and written in this order
+                        const E v {over ? least_share(x, l, "v_" + use_cell_type(l.type)) : value_perm(first, l.type)};
+                        const E d {over ? least_share(x, l, "d_" + use_cell_type(l.type)) : flag_perm(first, l.type)};
+                        least = least ? min_perm(min_perm(least, v), d) : min_perm(min_perm(v, d), m);
                     }
                     const std::set<std::string> held {range_fields(x)};
                     const FnAtoms& caller {atoms_of(*fn_.f)};
@@ -20614,11 +20809,15 @@ private:
                         continue;
                     }
                     // decision 0064 item 7 (Part C2): a member array of structures counts the first slot of EVERY leaf path of its element (the slot itself for an array of scalars)
+                    const bool whole {least_here(ss[zi])};
                     for (const RLeaf& pl : leaves_of(ss[zi]))
                     {
                         const E first {first_leaf(ss[zi], pl.first)};
-                        least = least ? min_perm(min_perm(least, value_perm(first, pl.type)), flag_perm(first, pl.type))
-                                      : min_perm(value_perm(first, pl.type), flag_perm(first, pl.type));
+                        const E v {whole ? least_share(ss[zi], pl, "v_" + use_cell_type(pl.type))
+                                         : value_perm(first, pl.type)};
+                        const E d {whole ? least_share(ss[zi], pl, "d_" + use_cell_type(pl.type))
+                                         : flag_perm(first, pl.type)};
+                        least = least ? min_perm(min_perm(least, v), d) : min_perm(v, d);
                         const FnAtoms& caller {atoms_of(*fn_.f)};
                         for (int j {0}; j < caller.nreq; ++j)
                         {
@@ -20643,6 +20842,7 @@ private:
             const E am {low::perm_div(x.g ? low::ite(x.g, m, write) : m, static_cast<int>(n) + 1)};
             amounts.push_back(site_has_arrays(*x.site) || ss.size() > n ? bind(am, low::LType::Perm) : am);
         }
+        no_lead();
         for (size_t i {0U}; i < n; ++i)
         {
             const std::string m {text_of(ss[i])};
@@ -24498,8 +24698,14 @@ private:
                 break;
             }
             case Stmt::Kind::While:
+            {
+                // record 0081 item 3: a kept walk's loop keeps the first slot
+                const bool in_walk {fn_.in_walk};
+                fn_.in_walk = in_walk || walk_of(&s) != nullptr;
                 loop(s, out);
+                fn_.in_walk = in_walk;
                 break;
+            }
             case Stmt::Kind::Store:
                 store(s, out);
                 break;
@@ -36699,7 +36905,8 @@ private:
         }
         if (f.body != nullptr)
         {
-            kept_setup(f); // record 0077
+            kept_setup(f);            // record 0077
+            fn_.uneven = fn_keeps(f); // record 0081 item 2
             find_flagged(*f.body, fn_.flagged);
             // decision 0054 item 5: every owning global and `static` local has its ghosts in every method with a body
             for (const Global& g : prog_.globals())

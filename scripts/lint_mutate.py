@@ -386,6 +386,10 @@ CLASSES = ("ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign",
            "witness-entry-renamed", "witness-type-bogus", "witness-ref-bogus", "witness-entry-dropped", "witness-entry-doubled",
            "witness-comment-dropped", "loaded-restated", "witness-added-head", "witness-added-formal",
            "loop-test-dropped",
+           # record 0081 (M4.5e1f): the least statement; no slice below names these, `LEAST_CLASSES` takes them by their prefix
+           "least-guard-dropped", "least-guard-weak", "least-bound-op", "least-witness-op", "least-witness-range", "least-witness-field", "least-inner-bound", "least-split",
+           "least-var-moved", "least-var-doubled", "least-var-dropped", "least-lm-assigned", "least-lm-other", "least-between", "least-doubled", "least-binding-first-slot",
+           "least-reason", "least-bare-inhale", "least-marked-row", "least-in-wf",
            "kept-step-guard-dropped", "kept-script-line-dropped", "kept-sides-swapped", "kept-wand-row-dropped", "kept-wand-row-weakened", "kept-giveback-line-dropped", "kept-giveback-fold-dropped",
            "kept-package-outside",
            "kept-link-row-dropped", "kept-link-row-weakened", "kept-link-row-reaimed",
@@ -540,6 +544,7 @@ ARG_CLASSES = frozenset(CLASSES[CLASSES.index("arg-decl-dropped"):CLASSES.index(
 HELD_CLASSES = frozenset(CLASSES[CLASSES.index("held-term-dropped"):CLASSES.index("lend-term-dropped")])
 LEND_CLASSES = frozenset(CLASSES[CLASSES.index("lend-term-dropped"):])
 RO_CAST_CLASSES = frozenset(c for c in CLASSES if c.startswith("ro-cast-"))
+LEAST_CLASSES = frozenset(c for c in CLASSES if c.startswith("least-"))
 KEPT_CLASSES = frozenset(CLASSES[CLASSES.index("kept-step-guard-dropped"):CLASSES.index("deep-head-conjunct-dropped")])
 DEEP_CLASSES = frozenset(CLASSES[CLASSES.index("deep-head-conjunct-dropped"):CLASSES.index("chain-head-conjunct")])
 CHAIN_CLASSES = frozenset(CLASSES[CLASSES.index("chain-head-conjunct"):CLASSES.index("landing-jump-swapped")])
@@ -887,6 +892,95 @@ def offset_mutants(lines: list[str], meth: Method, classes: frozenset[str]) -> l
 _CALL_SHAPE = re.compile(r"^\s*assert \(\(\(\((?P<a>[\w$']+) != null\) && .* && \(0 <= (?P<t>[\w$']+)\)\) && \(0 <= (?P<n>[\w$']+)\)\) && "
                          r"\(\(\(offset_of\((?P=a)\) \+ (?P=t)\) \+ (?P=n)\) <= len\(block_of\((?P=a)\)\)\)$")
 _CALL_STMT = re.compile(r"^\s*(?:[\w$']+(?:, [\w$']+)* := )?(?P<f>(?:f_|fnptr_call_)[\w$']+)\((?P<args>.*)\)$")
+
+
+# Record 0081 item 7: the least statement (`lint_least`), read here by patterns of its own, never by the lint's.  Every class is to be refused.
+_LEAST_VAR = re.compile(r"^(?P<ind>\s*)var lm__(?P<n>\d+): Perm$")
+
+
+def least_statements(lines: list[str]) -> list[tuple[int, int, str, str]]:
+    """(the `var lm__` line, the `inhale` line, the indent, the number) of every least statement, 1-based."""
+    out: list[tuple[int, int, str, str]] = []
+    for i, text in enumerate(lines):
+        if (m := _LEAST_VAR.match(text)) is None:
+            continue
+        for j in range(i + 1, min(len(lines), i + 5)):
+            if lines[j].startswith(m.group("ind") + "inhale ") and "// cerastes:inhale-ok " in lines[j]:
+                out.append((i + 1, j + 1, m.group("ind"), m.group("n")))
+                break
+    return out
+
+
+def least_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -> list[Mutant]:
+    """The least classes (record 0081 item 7): per statement, its formula, its declarations, the uses of its names, its binding, its marked row and its method."""
+    out: list[Mutant] = []
+    heads = sorted((m.line, m.name) for m in meths)
+    for lo, hi, ind, n in least_statements(lines):
+        head, name = max((h for h in heads if h[0] < lo), default=(0, ""))
+        stop = next((h[0] for h in heads if h[0] > head), len(lines) + 1)
+        inh = lines[hi - 1]
+        code, _, comment = inh.partition(" // ")
+        lm = f"lm__{n}"
+        # the binding: the first line behind the statement that is no statement's line
+        after = next((k for k in range(hi + 1, stop) if not lines[k - 1].startswith((f"{ind}var lm__", f"{ind}var lw", f"{ind}inhale "))), 0)
+
+        def add(cls: str, desc: str, **kw) -> None:
+            if cls in classes:
+                out.append(Mutant(cls, hi, f"{name}: {desc}", **kw))
+
+        def rewrite(cls: str, desc: str, old: str, new: str) -> None:
+            at = inh.find(old)
+            if at >= 0:
+                add(cls, desc, edits={hi: inh[:at] + new + inh[at + len(old):]})
+
+        guard = re.search(r"inhale \(([\w$']+) > 0\) ==> ", inh)
+        if guard is None:
+            continue
+        c = guard.group(1)
+        rewrite("least-guard-dropped", "the guard dropped", f"({c} > 0) ==> ", "")
+        rewrite("least-guard-weak", "the guard `>= 0`", f"({c} > 0) ==> ", f"({c} >= 0) ==> ")
+        rewrite("least-bound-op", "the bound `<`", f"({lm} <= perm", f"({lm} < perm")
+        rewrite("least-witness-op", "the witness `<=`", f"({lm} == perm", f"({lm} <= perm")
+        rewrite("least-witness-range", "the witness's range narrowed", f"&& (lw__{n} < (", f"&& ((lw__{n} + 1) < (")
+        if m := re.search(rf"\({lm} == perm\(.*\)\.(?P<f>[vd])_", inh):
+            at = m.start("f")
+            add("least-witness-field", "the witness's other field", edits={hi: inh[:at] + ("d" if inh[at] == "v" else "v") + inh[at + 1:]})
+        if m := re.search(r"\(j < (\d+)\)", inh):
+            rewrite("least-inner-bound", "an empty inner range", f"(j < {m.group(1)})", "(j < 0)")
+            rewrite("least-inner-bound", "the witness's inner range wider", f"(lwj__{n} < {m.group(1)})", f"(lwj__{n} < {int(m.group(1)) + 1})")
+        if code.count(" && (((") == 1:
+            first, rest = code.split(" && (((")
+            add("least-split", "the bound and the witness in two statements", edits={hi: f"{first}) // {comment}"}, inserts=[(hi, f"{ind}inhale ({c} > 0) ==> (((" + rest, 0)])
+        body = next((k for k in range(head, lo) if lines[k - 1].strip() == "{"), 0)
+        if body:
+            add("least-var-moved", "the declaration at the top of the method", drops={lo}, inserts=[(body, f"  var {lm}: Perm", 0)])
+        add("least-var-doubled", "the declaration stated twice", double_after=lo)
+        add("least-var-dropped", "a witness local not declared", drops={lo + 1})
+        add("least-between", "a comment line behind the statement", inserts=[(hi, f"{ind}// between", 0)])
+        add("least-between", "a statement behind the statement", inserts=[(hi, f"{ind}t__0 := 0", 0)])
+        add("least-doubled", "the statement stated twice", inserts=[(hi, lines[k - 1], 0) for k in range(lo, hi + 1)])
+        add("least-reason", "another reason", edits={hi: f"{code} // cerastes:inhale-ok the callee's postcondition"})
+        if head and f"{name}(" in lines[head - 1]:
+            add("least-in-wf", "the method named as a definedness check", edits={head: lines[head - 1].replace(f"{name}(", f"{name}__wf(", 1)})
+        if not after:
+            continue
+        add("least-lm-assigned", "the least assigned", inserts=[(after, f"{ind}{lm} := write", 0)])
+        add("least-lm-other", "the least in another line", inserts=[(after, f"{ind}if ({lm} < write) {{ }}", 0)])
+        add("least-bare-inhale", "a tagged `inhale false`", inserts=[(after, f"{ind}inhale false // {comment}", 0)])
+        receiver = re.search(rf"\({lm} <= perm\((?P<r>[^=]*?)\.(?P<f>[vd]_[\w$']+)\)\)\) && ", inh)
+        if receiver is None:
+            continue
+        start = re.search(r"\(\((?P<x>offset_of\([\w$']+\)|\(offset_of\([\w$']+\) \+ [\w$']+\)) <= k\)", inh)
+        if start and lm in lines[after - 1]:
+            x = start.group("x")
+            x = x[1:-1] if x.startswith("(") else x
+            zero = re.sub(r"(?<![\w$'])[jl](?![\w$'])", "0", re.sub(r"(?<![\w$'])k(?![\w$'])", x, receiver.group("r")))
+            add("least-binding-first-slot", "the binding with the first slot put back",
+                edits={after: re.sub(rf"(?<![\w$']){lm}(?![\w$'])", f"perm({zero}.{receiver.group('f')})", lines[after - 1])})
+        row = next((k for k in range(after + 1, stop) if lines[k - 1].strip().startswith("assert forall ") and f"acc({receiver.group('r')}.{receiver.group('f')}, " in lines[k - 1]), 0)
+        if row:
+            add("least-marked-row", "the marked row dropped", drops={row})
+    return out
 
 
 def call_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
@@ -5116,6 +5210,8 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
         out += k_mutants(lines, classes)
     if classes & SCALAR_TIE_CLASSES and scope == "contracts":
         out += scalar_tie_mutants(lines, classes)
+    if classes & LEAST_CLASSES and scope == "contracts":
+        out += least_mutants(lines, meths, classes)
     for meth in in_scope:
         for n in meth.rows:
             text = lines[n - 1]

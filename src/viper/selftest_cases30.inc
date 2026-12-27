@@ -3279,7 +3279,7 @@ void define_range_calls()
     };
     // void f(int *p, int n) requires(reads_range(p, n) && n > 1) { keep_slot(&p[1]); bothr(p, n, p, n); }
     lc("rngc_reads_meet_kept",
-       "keep_slot(&p[1]) leaves slot 1 with a fraction and the liveness whole; bothr(p, n, p, n) then takes two amounts of the slot: each atom's own amount would pass, their sum does not: one permission error, the first sum-form marked row, and no internal failure of Silicon's own check (the limit of question 238, two-atom form)",
+       "keep_slot(&p[1]) leaves slot 1 with a fraction and the liveness whole; bothr(p, n, p, n) then takes two amounts of the slot, each a part of the least share over the whole range (record 0081), so their sum fits and the call passes (it was the two-atom form of question 238's false alarm)",
        [=](Kit& k)
        {
            Function* kf {mk_keep_slot(k)};
@@ -3290,23 +3290,24 @@ void define_range_calls()
            const Expr* c2 {k.call(bf, {k.pn(f->param_var(0)), k.pv(f, 1), k.pn(f->param_var(0)), k.pv(f, 1)})};
            f->body = k.blk({k.es(c1), k.es(c2)});
            k.done(f);
-           k.fail_only("permission", c2->loc, 18U, 10U);
        });
-    // the same on a local array (the auditor's x3: it exited 3; it is also wrong, the kept fraction would be a lifetime error at the scope's exit, which the error at the call ends the path before)
+    // the same on a local array (the auditor's x3: it exited 3).  The program is wrong: the kept fraction of `a[1]` cannot be given back, so it is a lifetime error at the scope's exit; record 0081's
+    // least share makes the second call pass (the path goes on to the exit, which the call's error ended before)
     lc("rngc_reads_meet_kept_local",
-       "keep_slot(&a[1]) on a local array, then bothr(&a[0], 4, &a[0], 4): the same one permission error, the first sum-form marked row at the second call (the program is also wrong at the array's scope exit: the kept fraction; the failed row ends the path first)",
+       "keep_slot(&a[1]) on a local array, then bothr(&a[0], 4, &a[0], 4): the call passes (the least share over each range), and the fraction of a[1] that keep_slot kept is a lifetime error at the array's scope exit",
        [=](Kit& k)
        {
            Function* kf {mk_keep_slot(k)};
            Function* bf {mk_pair(k, true)};
-           const Expr* c2 {nullptr};
-           caller(k, 4,
-                  [&](Kit& kk, Function*, Var* a)
-                  {
-                      c2 = kk.call(bf, {aat(kk, a, N(kk, "0")), N(kk, "4"), aat(kk, a, N(kk, "0")), N(kk, "4")});
-                      return std::vector<const Stmt*> {kk.es(kk.call(kf, {aat(kk, a, N(kk, "1"))})), kk.es(c2)};
-                  });
-           k.fail_only("permission", c2->loc, 18U, 10U);
+           const Function* f {
+               caller(k, 4,
+                      [&](Kit& kk, Function*, Var* a)
+                      {
+                          const Expr* c2 {
+                              kk.call(bf, {aat(kk, a, N(kk, "0")), N(kk, "4"), aat(kk, a, N(kk, "0")), N(kk, "4")})};
+                          return std::vector<const Stmt*> {kk.es(kk.call(kf, {aat(kk, a, N(kk, "1"))})), kk.es(c2)};
+                      })};
+           k.fail_only("lifetime", f->body->end_loc, 3U, 0U);
        });
 
     // the body of an entry function: the statements, an optional `check(false)` (the vacuity twin), `return 0;`

@@ -1,0 +1,181 @@
+30	not.wellformed	internal	least/reads_parts.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+30	postcondition.violated	internal	least/reads_parts.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+31	not.wellformed	internal	least/reads_parts.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+31	postcondition.violated	internal	least/reads_parts.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+32	not.wellformed	internal	least/reads_parts.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+32	postcondition.violated	internal	least/reads_parts.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+33	not.wellformed	internal	least/reads_parts.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+33	postcondition.violated	internal	least/reads_parts.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+34	not.wellformed	internal	least/reads_parts.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+34	postcondition.violated	internal	least/reads_parts.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+35	not.wellformed	internal	least/reads_parts.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+35	postcondition.violated	internal	least/reads_parts.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+36	not.wellformed	internal	least/reads_parts.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+36	postcondition.violated	internal	least/reads_parts.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+41	not.wellformed	internal	least/reads_parts.c	9	5	internal check: well-formedness of the contract of `total`
+42	not.wellformed	internal	least/reads_parts.c	9	5	internal check: well-formedness of the contract of `total`
+43	not.wellformed	internal	least/reads_parts.c	10	5	internal check: well-formedness of the contract of `total`
+44	not.wellformed	internal	least/reads_parts.c	10	5	internal check: well-formedness of the contract of `total`
+45	not.wellformed	internal	least/reads_parts.c	10	5	internal check: well-formedness of the contract of `total`
+46	not.wellformed	internal	least/reads_parts.c	10	5	internal check: well-formedness of the contract of `total`
+47	not.wellformed	internal	least/reads_parts.c	10	5	internal check: well-formedness of the contract of `total`
+48	not.wellformed	internal	least/reads_parts.c	10	5	internal check: well-formedness of the contract of `total`
+49	not.wellformed	internal	least/reads_parts.c	10	5	internal check: well-formedness of the contract of `total`
+50	not.wellformed	internal	least/reads_parts.c	10	5	internal check: well-formedness of the contract of `total`
+51	not.wellformed	internal	least/reads_parts.c	10	5	internal check: well-formedness of the contract of `total`
+52	not.wellformed	internal	least/reads_parts.c	10	5	internal check: well-formedness of the contract of `total`
+53	not.wellformed	internal	least/reads_parts.c	10	5	internal check: well-formedness of the contract of `total`
+54	not.wellformed	internal	least/reads_parts.c	10	5	internal check: well-formedness of the contract of `total`
+55	not.wellformed	internal	least/reads_parts.c	10	5	internal check: well-formedness of the contract of `total`
+56	not.wellformed	internal	least/reads_parts.c	10	5	internal check: well-formedness of the contract of `total`
+57	not.wellformed	internal	least/reads_parts.c	10	5	internal check: well-formedness of the contract of `total`
+58	not.wellformed	internal	least/reads_parts.c	10	5	internal check: well-formedness of the contract of `total`
+59	not.wellformed	internal	least/reads_parts.c	10	5	internal check: well-formedness of the contract of `total`
+60	not.wellformed	internal	least/reads_parts.c	9	5	internal check: well-formedness of the contract of `total`
+60	postcondition.violated	internal	least/reads_parts.c	9	5	internal check: Silicon's own check of the postcondition of `total`
+61	not.wellformed	internal	least/reads_parts.c	11	5	internal check: well-formedness of the contract of `total`
+61	postcondition.violated	internal	least/reads_parts.c	11	5	internal check: Silicon's own check of the postcondition of `total`
+62	not.wellformed	internal	least/reads_parts.c	11	5	internal check: well-formedness of the contract of `total`
+62	postcondition.violated	internal	least/reads_parts.c	11	5	internal check: Silicon's own check of the postcondition of `total`
+63	not.wellformed	internal	least/reads_parts.c	11	5	internal check: well-formedness of the contract of `total`
+63	postcondition.violated	internal	least/reads_parts.c	11	5	internal check: Silicon's own check of the postcondition of `total`
+64	not.wellformed	internal	least/reads_parts.c	11	5	internal check: well-formedness of the contract of `total`
+64	postcondition.violated	internal	least/reads_parts.c	11	5	internal check: Silicon's own check of the postcondition of `total`
+65	not.wellformed	internal	least/reads_parts.c	11	5	internal check: well-formedness of the contract of `total`
+65	postcondition.violated	internal	least/reads_parts.c	11	5	internal check: Silicon's own check of the postcondition of `total`
+66	not.wellformed	internal	least/reads_parts.c	11	5	internal check: well-formedness of the contract of `total`
+66	postcondition.violated	internal	least/reads_parts.c	11	5	internal check: Silicon's own check of the postcondition of `total`
+67	not.wellformed	internal	least/reads_parts.c	11	5	internal check: well-formedness of the contract of `total`
+67	postcondition.violated	internal	least/reads_parts.c	11	5	internal check: Silicon's own check of the postcondition of `total`
+68	not.wellformed	internal	least/reads_parts.c	11	5	internal check: well-formedness of the contract of `total`
+68	postcondition.violated	internal	least/reads_parts.c	11	5	internal check: Silicon's own check of the postcondition of `total`
+69	not.wellformed	internal	least/reads_parts.c	11	5	internal check: well-formedness of the contract of `total`
+69	postcondition.violated	internal	least/reads_parts.c	11	5	internal check: Silicon's own check of the postcondition of `total`
+70	not.wellformed	internal	least/reads_parts.c	11	5	internal check: well-formedness of the contract of `total`
+70	postcondition.violated	internal	least/reads_parts.c	11	5	internal check: Silicon's own check of the postcondition of `total`
+71	not.wellformed	internal	least/reads_parts.c	11	5	internal check: well-formedness of the contract of `total`
+71	postcondition.violated	internal	least/reads_parts.c	11	5	internal check: Silicon's own check of the postcondition of `total`
+72	not.wellformed	internal	least/reads_parts.c	11	5	internal check: well-formedness of the contract of `total`
+72	postcondition.violated	internal	least/reads_parts.c	11	5	internal check: Silicon's own check of the postcondition of `total`
+73	not.wellformed	internal	least/reads_parts.c	11	5	internal check: well-formedness of the contract of `total`
+73	postcondition.violated	internal	least/reads_parts.c	11	5	internal check: Silicon's own check of the postcondition of `total`
+74	not.wellformed	internal	least/reads_parts.c	11	5	internal check: well-formedness of the contract of `total`
+74	postcondition.violated	internal	least/reads_parts.c	11	5	internal check: Silicon's own check of the postcondition of `total`
+75	not.wellformed	internal	least/reads_parts.c	11	5	internal check: well-formedness of the contract of `total`
+75	postcondition.violated	internal	least/reads_parts.c	11	5	internal check: Silicon's own check of the postcondition of `total`
+76	not.wellformed	internal	least/reads_parts.c	11	5	internal check: well-formedness of the contract of `total`
+76	postcondition.violated	internal	least/reads_parts.c	11	5	internal check: Silicon's own check of the postcondition of `total`
+77	not.wellformed	internal	least/reads_parts.c	11	5	internal check: well-formedness of the contract of `total`
+77	postcondition.violated	internal	least/reads_parts.c	11	5	internal check: Silicon's own check of the postcondition of `total`
+78	not.wellformed	internal	least/reads_parts.c	11	5	internal check: well-formedness of the contract of `total`
+78	postcondition.violated	internal	least/reads_parts.c	11	5	internal check: Silicon's own check of the postcondition of `total`
+84	assert.failed	null-dereference	least/reads_parts.c	13	11	dereferences `s`, which may be null
+85	assert.failed	permission	least/reads_parts.c	13	11	reads `s->n` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+86	assert.failed	uninitialized	least/reads_parts.c	13	11	`s->n` may be read here before it is given a value
+88	assert.failed	permission	least/reads_parts.c	13	3	returns without the permission to read `*s`, which it borrowed	least/reads_parts.c:11:this is the postcondition
+89	assert.failed	internal	least/reads_parts.c	13	3	internal check: WF of a pointer parameter
+90	assert.failed	internal	least/reads_parts.c	13	3	internal check: a pointer parameter points into its block
+91	assert.failed	permission	least/reads_parts.c	13	3	returns without the permission to read `*s`, which it borrowed	least/reads_parts.c:11:this is the postcondition
+92	assert.failed	permission	least/reads_parts.c	13	3	returns without the permission to read `*s`, which it borrowed	least/reads_parts.c:11:this is the postcondition
+93	assert.failed	permission	least/reads_parts.c	13	3	returns without the permission to read `*s`, which it borrowed	least/reads_parts.c:11:this is the postcondition
+94	assert.failed	permission	least/reads_parts.c	13	3	returns without the permission to read `*s`, which it borrowed	least/reads_parts.c:11:this is the postcondition
+95	assert.failed	permission	least/reads_parts.c	13	3	returns without the permission to read `*s`, which it borrowed	least/reads_parts.c:11:this is the postcondition
+97	assert.failed[insufficient.permission]	permission	least/reads_parts.c	13	3	returns without the permission to read `s->a` it borrowed	least/reads_parts.c:11:this is the postcondition
+98	assert.failed[insufficient.permission]	permission	least/reads_parts.c	13	3	returns without the permission to read `s->a` it borrowed	least/reads_parts.c:11:this is the postcondition
+99	assert.failed	permission	least/reads_parts.c	13	3	returns without the permission to read `s->a` it borrowed	least/reads_parts.c:11:this is the postcondition
+100	assert.failed	permission	least/reads_parts.c	13	3	returns without the permission to read `s->a` it borrowed	least/reads_parts.c:11:this is the postcondition
+101	assert.failed	postcondition	least/reads_parts.c	13	3	the postcondition of `total` may not hold	least/reads_parts.c:11:this is the postcondition
+103	assert.failed	missing-return	least/reads_parts.c	14	1	control may reach the end of `total` without returning a value
+109	not.wellformed	internal	least/reads_parts.c	16	6	internal check: well-formedness of the contract of `keep_slot`
+110	not.wellformed	internal	least/reads_parts.c	16	6	internal check: well-formedness of the contract of `keep_slot`
+111	not.wellformed	internal	least/reads_parts.c	17	5	internal check: well-formedness of the contract of `keep_slot`
+112	not.wellformed	internal	least/reads_parts.c	16	6	internal check: well-formedness of the contract of `keep_slot`
+112	postcondition.violated	internal	least/reads_parts.c	16	6	internal check: Silicon's own check of the postcondition of `keep_slot`
+113	not.wellformed	internal	least/reads_parts.c	18	5	internal check: well-formedness of the contract of `keep_slot`
+113	postcondition.violated	internal	least/reads_parts.c	18	5	internal check: Silicon's own check of the postcondition of `keep_slot`
+118	assert.failed	lifetime	least/reads_parts.c	20	9	uses `x` after the object it points to may have ended
+121	assert.failed	permission	least/reads_parts.c	21	1	returns `x` pointing to an object without holding its liveness	least/reads_parts.c:18:this is the postcondition
+123	assert.failed	internal	least/reads_parts.c	21	1	internal check: WF of a pointer parameter
+124	assert.failed	permission	least/reads_parts.c	21	1	returns without `x` pointing to a live object, which its contract promises	least/reads_parts.c:18:this is the postcondition
+130	not.wellformed	internal	least/reads_parts.c	23	6	internal check: well-formedness of the contract of `f`
+131	not.wellformed	internal	least/reads_parts.c	23	6	internal check: well-formedness of the contract of `f`
+132	not.wellformed	internal	least/reads_parts.c	24	5	internal check: well-formedness of the contract of `f`
+133	not.wellformed	internal	least/reads_parts.c	24	5	internal check: well-formedness of the contract of `f`
+134	not.wellformed	internal	least/reads_parts.c	24	5	internal check: well-formedness of the contract of `f`
+135	not.wellformed	internal	least/reads_parts.c	24	5	internal check: well-formedness of the contract of `f`
+136	not.wellformed	internal	least/reads_parts.c	24	5	internal check: well-formedness of the contract of `f`
+137	not.wellformed	internal	least/reads_parts.c	24	5	internal check: well-formedness of the contract of `f`
+138	not.wellformed	internal	least/reads_parts.c	24	5	internal check: well-formedness of the contract of `f`
+139	not.wellformed	internal	least/reads_parts.c	24	5	internal check: well-formedness of the contract of `f`
+140	not.wellformed	internal	least/reads_parts.c	24	5	internal check: well-formedness of the contract of `f`
+141	not.wellformed	internal	least/reads_parts.c	24	5	internal check: well-formedness of the contract of `f`
+142	not.wellformed	internal	least/reads_parts.c	24	5	internal check: well-formedness of the contract of `f`
+143	not.wellformed	internal	least/reads_parts.c	24	5	internal check: well-formedness of the contract of `f`
+144	not.wellformed	internal	least/reads_parts.c	24	5	internal check: well-formedness of the contract of `f`
+145	not.wellformed	internal	least/reads_parts.c	24	5	internal check: well-formedness of the contract of `f`
+146	not.wellformed	internal	least/reads_parts.c	24	5	internal check: well-formedness of the contract of `f`
+147	not.wellformed	internal	least/reads_parts.c	24	5	internal check: well-formedness of the contract of `f`
+148	not.wellformed	internal	least/reads_parts.c	24	5	internal check: well-formedness of the contract of `f`
+158	assert.failed	null-dereference	least/reads_parts.c	26	15	forms `&s->a`, but `s` may be null or point past the end of its object
+159	assert.failed	lifetime	least/reads_parts.c	26	15	uses `s` after the object it points to may have ended
+160	assert.failed	out-of-bounds	least/reads_parts.c	26	18	forms `&s->a[1]` beyond one past the end of `s->a`
+161	assert.failed	permission	least/reads_parts.c	26	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+162	assert.failed	permission	least/reads_parts.c	26	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+163	assert.failed	permission	least/reads_parts.c	26	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+164	assert.failed	permission	least/reads_parts.c	26	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+165	assert.failed	permission	least/reads_parts.c	26	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+166	assert.failed	uninitialized	least/reads_parts.c	26	12	passes `&s->a[1]` to `keep_slot`, whose parameter `x` needs `*x` to have a value; it may not have one here
+167	assert.failed	permission	least/reads_parts.c	26	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+168	assert.failed	permission	least/reads_parts.c	26	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+170	assert.failed	permission	least/reads_parts.c	26	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+171	assert.failed	permission	least/reads_parts.c	26	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+172	assert.failed	permission	least/reads_parts.c	26	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+173	assert.failed	permission	least/reads_parts.c	26	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+174	assert.failed	permission	least/reads_parts.c	26	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+175	call.precondition	internal	least/reads_parts.c	26	12	internal check: Silicon's own check of the precondition of `keep_slot`
+178	assert.failed	null-dereference	least/reads_parts.c	27	15	forms `&s->a`, but `s` may be null or point past the end of its object
+179	assert.failed	lifetime	least/reads_parts.c	27	15	uses `s` after the object it points to may have ended
+180	assert.failed	out-of-bounds	least/reads_parts.c	27	18	forms `&s->a[1]` beyond one past the end of `s->a`
+181	assert.failed	permission	least/reads_parts.c	27	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+182	assert.failed	permission	least/reads_parts.c	27	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+183	assert.failed	permission	least/reads_parts.c	27	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+184	assert.failed	permission	least/reads_parts.c	27	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+185	assert.failed	permission	least/reads_parts.c	27	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+186	assert.failed	uninitialized	least/reads_parts.c	27	12	passes `&s->a[1]` to `keep_slot`, whose parameter `x` needs `*x` to have a value; it may not have one here
+187	assert.failed	permission	least/reads_parts.c	27	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+188	assert.failed	permission	least/reads_parts.c	27	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+190	assert.failed	permission	least/reads_parts.c	27	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+191	assert.failed	permission	least/reads_parts.c	27	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+192	assert.failed	permission	least/reads_parts.c	27	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+193	assert.failed	permission	least/reads_parts.c	27	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+194	assert.failed	permission	least/reads_parts.c	27	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+195	call.precondition	internal	least/reads_parts.c	27	12	internal check: Silicon's own check of the precondition of `keep_slot`
+198	assert.failed	permission	least/reads_parts.c	28	8	passes `s`, which may point outside the structures this function holds
+200	assert.failed	permission	least/reads_parts.c	28	8	calls `total`, which needs to read `*s`, without the permission to read it
+201	assert.failed	permission	least/reads_parts.c	28	8	calls `total`, which needs to read `*s`, without the permission to read it
+202	assert.failed	permission	least/reads_parts.c	28	8	calls `total`, which needs to read `*s`, without the permission to read it
+203	assert.failed	permission	least/reads_parts.c	28	8	calls `total`, which needs to read `*s`, without the permission to read it
+204	assert.failed	permission	least/reads_parts.c	28	8	calls `total`, which needs to read `*s`, without the permission to read it
+205	assert.failed	uninitialized	least/reads_parts.c	28	8	passes `s` to `total`, whose parameter `s` needs `s->n` to have a value; it may not have one here
+206	assert.failed	permission	least/reads_parts.c	28	8	calls `total`, which needs to read `*s`, without the permission to read it
+207	assert.failed	permission	least/reads_parts.c	28	8	calls `total`, which needs to read `*s`, without the permission to read it
+208	assert.failed	permission	least/reads_parts.c	28	8	calls `total`, which needs to read `s->a`, without the permission to read it
+217	assert.failed	permission	least/reads_parts.c	28	8	calls `total`, which needs to read `*s`, without the permission to read it
+218	assert.failed	permission	least/reads_parts.c	28	8	calls `total`, which needs to read `*s`, without the permission to read it
+219	assert.failed[insufficient.permission]	permission	least/reads_parts.c	28	8	calls `total`, which needs to read `s->a`, without the permission to read it
+220	assert.failed[insufficient.permission]	permission	least/reads_parts.c	28	8	calls `total`, which needs to read `s->a`, without the permission to read it
+221	assert.failed	uninitialized	least/reads_parts.c	28	8	calls `total`, which needs every element of `s->a` to have a value; it may not have one here
+222	assert.failed	permission	least/reads_parts.c	28	8	calls `total`, which needs to read `s->a`, without the permission to read it
+223	assert.failed	permission	least/reads_parts.c	28	8	calls `total`, which needs to read `*s`, without the permission to read it
+224	assert.failed	permission	least/reads_parts.c	28	8	calls `total`, which needs to read `*s`, without the permission to read it
+225	assert.failed	permission	least/reads_parts.c	28	8	calls `total`, which needs to read `*s`, without the permission to read it
+226	assert.failed	lifetime	least/reads_parts.c	28	9	uses `s` after the object it points to may have ended
+227	call.precondition	internal	least/reads_parts.c	28	8	internal check: Silicon's own check of the precondition of `total`
+233	not.wellformed	internal	least/reads_parts.c	9	5	internal check: well-formedness of the contract of `total (well-formedness)`
+234	not.wellformed	internal	least/reads_parts.c	9	5	internal check: well-formedness of the contract of `total (well-formedness)`
+235	not.wellformed	internal	least/reads_parts.c	9	5	internal check: well-formedness of the contract of `total (well-formedness)`
+236	not.wellformed	internal	least/reads_parts.c	9	5	internal check: well-formedness of the contract of `total (well-formedness)`
+244	not.wellformed	internal	least/reads_parts.c	16	6	internal check: well-formedness of the contract of `keep_slot (well-formedness)`
+245	not.wellformed	internal	least/reads_parts.c	16	6	internal check: well-formedness of the contract of `keep_slot (well-formedness)`
+253	not.wellformed	internal	least/reads_parts.c	23	6	internal check: well-formedness of the contract of `f (well-formedness)`
+254	not.wellformed	internal	least/reads_parts.c	23	6	internal check: well-formedness of the contract of `f (well-formedness)`
