@@ -474,7 +474,7 @@ Decision 0002 fixed the integration: EDG's front end compiled into our binary, w
      and still guess in C++, so this one is the front end's own: the diagnostic `pp_value_wraps` of one fork commit (record 0001, the pin `cerastes-1021`; record 0022
      item 3), which `cerastes verify` raises to an error. It is EDG's error at the condition's line, given while the front end reads, so it is not among the ones "reported last" below, and a condition
      of a system file that wraps is reported too. The rest of (c) stays: `u`, `U` and `u8` constants differ without any wrap. *What it leans on* (Audit I item 1): no `#pragma diag_suppress` or its
-     kind may be in force. A verified file cannot hold one; one in a system header would outlive that header, and no header of the toolchains does (owed: `internal/notes/m5b.md`, "Owed by the pin move" 17).
+     kind may be in force. A verified file cannot hold one; one in a system header would outlive that header, and no header of the toolchains does; refused in every file since the pin move's Commit 1 (`tests/memory/negative/pragma_system_diag_pragma.c`).
      **Reported last**, at the last gate, after the configuration macros and the command line's ambiguous texts, one cause a line, and only
      when nothing else was, so that no program refused for another reason changes its errors (`cerastes-fe` never reports them).
      A GNU mode (`-std=gnu23`) deletes the comma as the front end does: the rule is about the two modes cerastes verifies. Stated,

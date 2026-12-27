@@ -1,0 +1,18 @@
+# edg-backend, briefing 1: Step 0, then Part G1 in the encoder (role name `edg-backend`)
+
+Read `$S/briefings/common.md` first. **Your files:** `src/backend/encode.cpp` (outside the pin move's functions), `internal/encoding.md`, `$S/tools/`, the builds, the lanes. **Share:** 2 verifier runs here.
+
+**Step A, Step 0.** The orchestrator has merged `m5b`'s Commit 1 (`9e83b3fe0d`) into `s15`: the EDG pin moved to `9a224d16f2`, so EDG is built again.
+1. Submodules at the merged pins (`git -C $W submodule update --init`, offline from the main checkout's modules where it can be); `scripts/bootstrap.sh --build-only` from a script file with `$W` as its directory, under `flock $W/build/s15/build.lock`, `nice -n 5`, at most 14 jobs.
+2. `$S/tools/` from `$W/internal/pending/s15/s1/tools/` (README there), re-pointed at `$S`, refs `refs/tmp/s15-*`, slice `cerastes-s15.slice` with **24 GB for the session, 10 GB a run**. Grep the copies for `s15/s1`: nothing may be left. `memrun` first: others wait for it. The watchdog, 50400 s, `nohup setsid`; its pid in your report.
+3. The baseline of the merge commit (`baseline.sh base <hash> <jobs>`): a frozen worktree and build, the VIR self-test's files, the regeneration, the rejections with raw texts. Give the counts. README of the frozen build last. The pin move's proofs say what differs from `6be6ba957d`; you compare with nothing older.
+Report 1 when it stands; then go on.
+
+**Step B, Part G1** (record 0078 item 4), after il-analyst-V's `$S/interface-notes.md`. In `encode_named_variable`, `encode_read_only_global`, `static_local_decl`, `global_vtype`, `address_target`, `address_of` and the other reader of `&K` near 19990, `mention_use`, the private-name exemption (near 11173 to 11321), the `const` function-pointer gates (855, 30021, and in `encode_body` that gate only):
+- **A named constant keeps its folded uses**, byte for byte. Only where EDG sets `address_taken` (table T-A, `internal/pending/s15/s1/table-t-a.md`) it is also a read-only block of one cell, made by `make_global` (**no other way: its refusals of a weak, a `thread_local` and a system-declared object are part of the soundness**), `read_only` set once, its value the named constant's. A site that names `&K` without the flag (`requires`, `ensures`, `check`) stays refused with today's text; look also at the sites T-A did not probe: a loop invariant, a C++ reference binding, `extern const`, a header's `static const`.
+- A `static const` or `static constexpr` scalar local: a named constant of its function (checked in the prologue as 0017 item 4; a C++ initializer that names a local stays refused; C's `static const int k;` is 0), and a block of the function's (`owner`) when its address is taken.
+- A `const` function pointer of static storage (global, `static` local, `K *const *` to one): such a block (value a function or null).
+- The places of `&K`: a read through it, an argument for a parameter with a `reads` atom or none, a pointer local's initializer, a null test. Everything else is refused: stored to memory, returned, compared with another pointer, an atom on it, an initializer of a static pointer (Part P), `old`, a quantifier, a `pure` function, a predicate, a lemma, a contract without a body or `main`'s.
+- Question 841: a header's `static const` whose address is taken gives each file its own object: a contract in the header that names it is refused, as for a mutable `static`; the folded uses stay accepted.
+**Step C** is Part G2 (record item 5), in a briefing of its own after Commit 3. A form refused today that item 4 does not list keeps today's text.
+Report 2 after Step B with the function list you touched. Commit nothing.

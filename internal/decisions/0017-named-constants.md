@@ -211,7 +211,7 @@ Decided before the code; in force from the pin move's Commit 1, the commit that 
 
 **Why.** Item 2 leaned on EDG's own errors for the pragmas it does not know (#161, #1675). Two upstream merges in a row taught EDG a pragma, and each time a
 refusal of cerastes went away without a word: `#pragma GCC diagnostic` (harmless) and **`#pragma GCC ivdep`, which g++ honours**: with it before
-`for (i...) a[i] = b[i] + 1;` and `a == b + 1`, g++ 15.2 at `-O2` prints 4 where the program means 63 (`internal/notes/m5b.md`, T-U, F-A). A list of what is refused fails open at every merge; so the rule
+`for (i...) a[i] = b[i] + 1;` and `a == b + 1`, g++ 15.2 at `-O2` prints 4 where the program means 63 (`git show 9ee8ac2ba2:internal/notes/m5b.md`, T-U, F-A). A list of what is refused fails open at every merge; so the rule
 lists what is accepted.
 
 1. **Accepted, by name.** A live `#pragma` line of a verified file (0011 item 4) is accepted only when it is
@@ -236,3 +236,5 @@ lists what is accepted.
 4. **`_Pragma`** in a verified file stays refused whole, outside annotations too (0074 item 18; question 1038), so the list judges none. A system file's pragmas are the platform's, but for item 5. **Unsound in principle, stated** (re-read R4, 2026-12-26): a system header whose *last* text is a whole `#pragma GCC ivdep` (or the operator) binds it to the loop that the program writes behind the `#include`, and the program verifies (gcc's binary differs). No installed header ends that way (8,219 searched; 301 end in a pragma, `pop` and its kind). It is older than the pin move: both forms verified at `c8a18a5c47` too (run on 2026-12-26). A rule for it: `internal/notes/m8.md`.
 5. **EDG's own diagnostic pragmas** (`diag_suppress`, `diag_remark`, `diag_warning`, `diag_error`, `diag_once`, `diag_default`, `diagnostic`) are refused **wherever the front end runs one,** a system file included (question 1043; it amends item 2's last sentences): the pragma outlives its header and would silence every
    diagnostic that the driver raises to an error (#161, #1675, #1665, #1901, `pp_value_wraps`). One in a system file is reported at the `#include` of a verified file that reaches it (invariant 7). No header of the toolchains holds one.
+
+*2026-12-26, amended by 0078 item 4 (S15, Part G1): items 1 to 4 — a `static const` (C++: or `static constexpr`) scalar local of an ordinary function is a named constant of that function, checked in its prologue as item 4 checks a local constant (C's `static const int k;` is 0; a C++ initializer that names a local stays refused). A named constant whose address code takes is an object too, a read-only block of one cell with the same value; its uses by name stay EDG's value (item 3), and nothing of a program that takes no such address changes.*

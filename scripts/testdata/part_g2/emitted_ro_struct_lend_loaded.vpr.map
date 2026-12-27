@@ -1,0 +1,221 @@
+33	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	35	24	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct triple*` whose address is taken
+33	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	35	24	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct triple*` whose address is taken
+34	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	35	24	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct triple*` whose address is taken
+34	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	35	24	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct triple*` whose address is taken
+39	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	34	23	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct triple`
+39	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	34	23	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct triple`
+40	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	34	23	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct triple`
+40	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	34	23	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct triple`
+41	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	34	23	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct triple`
+41	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	34	23	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct triple`
+42	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	34	23	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct triple`
+42	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	34	23	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct triple`
+43	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	34	23	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct triple`
+43	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	34	23	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct triple`
+49	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	11	28	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+49	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	11	28	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+50	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	11	28	internal check: well-formedness of the trusted contract of program_start for `A`
+50	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	11	28	internal check: Silicon's own check of the trusted contract of program_start for `A`
+51	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	11	28	internal check: well-formedness of the trusted contract of program_start for `A`
+51	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	11	28	internal check: Silicon's own check of the trusted contract of program_start for `A`
+52	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	11	28	internal check: well-formedness of the trusted contract of program_start for `A`
+52	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	11	28	internal check: Silicon's own check of the trusted contract of program_start for `A`
+53	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	11	28	internal check: well-formedness of the trusted contract of program_start for `A`
+53	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	11	28	internal check: Silicon's own check of the trusted contract of program_start for `A`
+54	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	11	28	internal check: well-formedness of the trusted contract of program_start for `A`
+54	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	11	28	internal check: Silicon's own check of the trusted contract of program_start for `A`
+55	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	11	28	internal check: well-formedness of the trusted contract of program_start for `A`
+55	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	11	28	internal check: Silicon's own check of the trusted contract of program_start for `A`
+56	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	11	28	internal check: well-formedness of the trusted contract of program_start for `A`
+56	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	11	28	internal check: Silicon's own check of the trusted contract of program_start for `A`
+57	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	11	28	internal check: well-formedness of the trusted contract of program_start for `A`
+57	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	11	28	internal check: Silicon's own check of the trusted contract of program_start for `A`
+58	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	11	28	internal check: well-formedness of the trusted contract of program_start for `A`
+58	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	11	28	internal check: Silicon's own check of the trusted contract of program_start for `A`
+59	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	11	28	internal check: well-formedness of the trusted contract of program_start for `A`
+59	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	11	28	internal check: Silicon's own check of the trusted contract of program_start for `A`
+60	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	11	28	internal check: well-formedness of the trusted contract of program_start for `A`
+60	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	11	28	internal check: Silicon's own check of the trusted contract of program_start for `A`
+61	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	11	28	internal check: well-formedness of the trusted contract of program_start for `A`
+61	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	11	28	internal check: Silicon's own check of the trusted contract of program_start for `A`
+62	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	11	28	internal check: well-formedness of the trusted contract of program_start for `A`
+62	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	11	28	internal check: Silicon's own check of the trusted contract of program_start for `A`
+67	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	13	12	internal check: well-formedness of the contract of `touch`
+68	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	13	12	internal check: well-formedness of the contract of `touch`
+69	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	13	12	internal check: well-formedness of the contract of `touch`
+70	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	14	5	internal check: well-formedness of the contract of `touch`
+71	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	13	12	internal check: well-formedness of the contract of `touch`
+71	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	13	12	internal check: Silicon's own check of the postcondition of `touch`
+72	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	15	5	internal check: well-formedness of the contract of `touch`
+72	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	15	5	internal check: Silicon's own check of the postcondition of `touch`
+77	assert.failed	lifetime	part_g2/emitted_ro_struct_lend_loaded.c	17	10	uses `p` after the object it points to may have ended
+79	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	17	3	returns without `p` pointing to a live object, which its contract promises	emitted_ro_struct_lend_loaded.c:15:this is the postcondition
+80	assert.failed	internal	part_g2/emitted_ro_struct_lend_loaded.c	17	3	internal check: WF of a pointer parameter
+81	assert.failed	internal	part_g2/emitted_ro_struct_lend_loaded.c	17	3	internal check: a pointer parameter points into its block
+82	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	17	3	returns without `p` pointing to a live object, which its contract promises	emitted_ro_struct_lend_loaded.c:15:this is the postcondition
+83	assert.failed	postcondition	part_g2/emitted_ro_struct_lend_loaded.c	17	3	the postcondition of `touch` may not hold	emitted_ro_struct_lend_loaded.c:15:this is the postcondition
+85	assert.failed	missing-return	part_g2/emitted_ro_struct_lend_loaded.c	18	1	control may reach the end of `touch` without returning a value
+91	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: well-formedness of the contract of `holder`
+92	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: well-formedness of the contract of `holder`
+93	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: well-formedness of the contract of `holder`
+94	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: well-formedness of the contract of `holder`
+95	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: well-formedness of the contract of `holder`
+96	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: well-formedness of the contract of `holder`
+97	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: well-formedness of the contract of `holder`
+98	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: well-formedness of the contract of `holder`
+99	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: well-formedness of the contract of `holder`
+100	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: well-formedness of the contract of `holder`
+101	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: well-formedness of the contract of `holder`
+102	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: well-formedness of the contract of `holder`
+103	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: well-formedness of the contract of `holder`
+104	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: well-formedness of the contract of `holder`
+105	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: well-formedness of the contract of `holder`
+106	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: well-formedness of the contract of `holder`
+107	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: well-formedness of the contract of `holder`
+108	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	21	5	internal check: well-formedness of the contract of `holder`
+109	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: well-formedness of the contract of `holder`
+109	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: Silicon's own check of the postcondition of `holder`
+110	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: well-formedness of the contract of `holder`
+110	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: Silicon's own check of the postcondition of `holder`
+111	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: well-formedness of the contract of `holder`
+111	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: Silicon's own check of the postcondition of `holder`
+112	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: well-formedness of the contract of `holder`
+112	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: Silicon's own check of the postcondition of `holder`
+113	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: well-formedness of the contract of `holder`
+113	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: Silicon's own check of the postcondition of `holder`
+114	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: well-formedness of the contract of `holder`
+114	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: Silicon's own check of the postcondition of `holder`
+115	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: well-formedness of the contract of `holder`
+115	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: Silicon's own check of the postcondition of `holder`
+116	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: well-formedness of the contract of `holder`
+116	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: Silicon's own check of the postcondition of `holder`
+117	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: well-formedness of the contract of `holder`
+117	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: Silicon's own check of the postcondition of `holder`
+118	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: well-formedness of the contract of `holder`
+118	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: Silicon's own check of the postcondition of `holder`
+119	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: well-formedness of the contract of `holder`
+119	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: Silicon's own check of the postcondition of `holder`
+120	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: well-formedness of the contract of `holder`
+120	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: Silicon's own check of the postcondition of `holder`
+121	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: well-formedness of the contract of `holder`
+121	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: Silicon's own check of the postcondition of `holder`
+122	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	22	5	internal check: well-formedness of the contract of `holder`
+122	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	22	5	internal check: Silicon's own check of the postcondition of `holder`
+134	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	24	12	reads `A.m0` without owning it: `holder` needs `reads(A.m0)` or `owns(A.m0)` in its contract
+135	assert.failed	uninitialized	part_g2/emitted_ro_struct_lend_loaded.c	24	12	`A.m0` may be read here before it is given a value
+137	assert.failed	null-dereference	part_g2/emitted_ro_struct_lend_loaded.c	25	17	dereferences `pp`, which may be null
+138	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	25	17	reads `*pp` without owning it: the object it points to may have ended, or `pp` may be one past the end of its object
+139	assert.failed	uninitialized	part_g2/emitted_ro_struct_lend_loaded.c	25	17	`*pp` may be read here before it is given a value
+142	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	25	16	passes `*pp`, which may point outside the structures this function holds
+143	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	25	16	calls `touch`, which needs `*pp` to point to a live object
+144	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	25	16	calls `touch`, which needs `*pp` to point to a live object
+145	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	25	16	calls `touch`, which needs `*pp` to point to a live object
+146	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	25	16	calls `touch`, which needs `*pp` to point to a live object
+148	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	25	16	calls `touch`, which needs `*pp` to point to a live object
+149	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	25	16	calls `touch`, which needs `*pp` to point to a live object
+150	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	25	16	calls `touch`, which needs `*pp` to point to a live object
+151	assert.failed	lifetime	part_g2/emitted_ro_struct_lend_loaded.c	25	17	uses `*pp` after the object it points to may have ended
+152	call.precondition	internal	part_g2/emitted_ro_struct_lend_loaded.c	25	16	internal check: Silicon's own check of the precondition of `touch`
+154	assert.failed	check	part_g2/emitted_ro_struct_lend_loaded.c	26	25	this `check` may not hold
+156	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_lend_loaded.c	28	5	`holder` does not give back the share of the `const` object `A` it holds (record 0075 item 9)
+157	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_lend_loaded.c	28	5	`holder` does not give back the share of the `const` object `A` it holds (record 0075 item 9)
+158	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_lend_loaded.c	28	5	`holder` does not give back the share of the `const` object `A` it holds (record 0075 item 9)
+159	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_lend_loaded.c	28	5	`holder` does not give back the share of the `const` object `A` it holds (record 0075 item 9)
+160	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_lend_loaded.c	28	5	`holder` does not give back the share of the `const` object `A` it holds (record 0075 item 9)
+161	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_lend_loaded.c	28	5	`holder` does not give back the share of the `const` object `A` it holds (record 0075 item 9)
+162	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	28	5	`holder` does not give back the share of the `const` object `A` it holds (record 0075 item 9)
+163	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	28	5	returns without the permission to read `*pp`, which it borrowed	emitted_ro_struct_lend_loaded.c:22:this is the postcondition
+164	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	28	5	returns without the permission to read `*pp`, which it borrowed	emitted_ro_struct_lend_loaded.c:22:this is the postcondition
+165	assert.failed	internal	part_g2/emitted_ro_struct_lend_loaded.c	28	5	internal check: WF of a pointer parameter
+166	assert.failed	internal	part_g2/emitted_ro_struct_lend_loaded.c	28	5	internal check: a pointer parameter points into its block
+167	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	28	5	returns without the permission to read `*pp`, which it borrowed	emitted_ro_struct_lend_loaded.c:22:this is the postcondition
+168	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	28	5	returns without the permission to read `*pp`, which it borrowed	emitted_ro_struct_lend_loaded.c:22:this is the postcondition
+169	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	28	5	returns without the permission to read `*pp`, which it borrowed	emitted_ro_struct_lend_loaded.c:22:this is the postcondition
+170	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	28	5	returns without the permission to read `*pp`, which it borrowed	emitted_ro_struct_lend_loaded.c:22:this is the postcondition
+171	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	28	5	returns without the permission to read `*pp`, which it borrowed	emitted_ro_struct_lend_loaded.c:22:this is the postcondition
+172	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	28	5	returns without `*pp` pointing to a live object, which its contract promises	emitted_ro_struct_lend_loaded.c:22:this is the postcondition
+173	assert.failed	internal	part_g2/emitted_ro_struct_lend_loaded.c	28	5	internal check: WF of a pointer parameter
+174	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	28	5	returns without `*pp` pointing to a live object, which its contract promises	emitted_ro_struct_lend_loaded.c:22:this is the postcondition
+175	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	28	5	returns without `*pp` pointing to a live object, which its contract promises	emitted_ro_struct_lend_loaded.c:22:this is the postcondition
+178	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_lend_loaded.c	30	1	`holder` does not give back the share of the `const` object `A` it holds (record 0075 item 9)
+179	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_lend_loaded.c	30	1	`holder` does not give back the share of the `const` object `A` it holds (record 0075 item 9)
+180	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_lend_loaded.c	30	1	`holder` does not give back the share of the `const` object `A` it holds (record 0075 item 9)
+181	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_lend_loaded.c	30	1	`holder` does not give back the share of the `const` object `A` it holds (record 0075 item 9)
+182	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_lend_loaded.c	30	1	`holder` does not give back the share of the `const` object `A` it holds (record 0075 item 9)
+183	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_lend_loaded.c	30	1	`holder` does not give back the share of the `const` object `A` it holds (record 0075 item 9)
+184	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	30	1	`holder` does not give back the share of the `const` object `A` it holds (record 0075 item 9)
+185	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	30	1	returns without the permission to read `*pp`, which it borrowed	emitted_ro_struct_lend_loaded.c:22:this is the postcondition
+186	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	30	1	returns without the permission to read `*pp`, which it borrowed	emitted_ro_struct_lend_loaded.c:22:this is the postcondition
+187	assert.failed	internal	part_g2/emitted_ro_struct_lend_loaded.c	30	1	internal check: WF of a pointer parameter
+188	assert.failed	internal	part_g2/emitted_ro_struct_lend_loaded.c	30	1	internal check: a pointer parameter points into its block
+189	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	30	1	returns without the permission to read `*pp`, which it borrowed	emitted_ro_struct_lend_loaded.c:22:this is the postcondition
+190	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	30	1	returns without the permission to read `*pp`, which it borrowed	emitted_ro_struct_lend_loaded.c:22:this is the postcondition
+191	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	30	1	returns without the permission to read `*pp`, which it borrowed	emitted_ro_struct_lend_loaded.c:22:this is the postcondition
+192	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	30	1	returns without the permission to read `*pp`, which it borrowed	emitted_ro_struct_lend_loaded.c:22:this is the postcondition
+193	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	30	1	returns without the permission to read `*pp`, which it borrowed	emitted_ro_struct_lend_loaded.c:22:this is the postcondition
+194	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	30	1	returns without `*pp` pointing to a live object, which its contract promises	emitted_ro_struct_lend_loaded.c:22:this is the postcondition
+195	assert.failed	internal	part_g2/emitted_ro_struct_lend_loaded.c	30	1	internal check: WF of a pointer parameter
+196	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	30	1	returns without `*pp` pointing to a live object, which its contract promises	emitted_ro_struct_lend_loaded.c:22:this is the postcondition
+197	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	30	1	returns without `*pp` pointing to a live object, which its contract promises	emitted_ro_struct_lend_loaded.c:22:this is the postcondition
+203	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	32	5	internal check: well-formedness of the contract of `main`
+203	postcondition.violated	internal	part_g2/emitted_ro_struct_lend_loaded.c	32	5	internal check: Silicon's own check of the postcondition of `main`
+211	call.precondition	internal	part_g2/emitted_ro_struct_lend_loaded.c	32	5	internal check: Silicon's own check of the call of program_start
+212	call.precondition	internal	part_g2/emitted_ro_struct_lend_loaded.c	34	23	internal check: Silicon's own check of the allocation of `a`
+213	call.precondition	internal	part_g2/emitted_ro_struct_lend_loaded.c	35	24	internal check: Silicon's own check of the allocation of `q`
+215	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	34	28	writes `a.m0` without owning it: the object it points to may have ended
+219	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	34	31	writes `a.m1` without owning it: the object it points to may have ended
+223	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	34	34	writes `a.m2` without owning it: the object it points to may have ended
+226	assert.failed	internal	part_g2/emitted_ro_struct_lend_loaded.c	34	23	internal check: `a.m0` of the `const` object `a` is held whole where its initialization ends
+227	assert.failed	internal	part_g2/emitted_ro_struct_lend_loaded.c	34	23	internal check: `a.m1` of the `const` object `a` is held whole where its initialization ends
+228	assert.failed	internal	part_g2/emitted_ro_struct_lend_loaded.c	34	23	internal check: `a.m2` of the `const` object `a` is held whole where its initialization ends
+232	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	35	26	writes `q` without owning it: a callee may have kept its object
+235	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_lend_loaded.c	36	9	the call of `holder` needs the share of the `const` object `A` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+236	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_lend_loaded.c	36	9	the call of `holder` needs the share of the `const` object `A` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+237	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_lend_loaded.c	36	9	the call of `holder` needs the share of the `const` object `A` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+238	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_lend_loaded.c	36	9	the call of `holder` needs the share of the `const` object `A` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+239	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_lend_loaded.c	36	9	the call of `holder` needs the share of the `const` object `A` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+240	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_lend_loaded.c	36	9	the call of `holder` needs the share of the `const` object `A` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+241	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	36	9	the call of `holder` needs the share of the `const` object `A` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+242	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	36	9	calls `holder`, which needs to read `q`, without the permission to read it
+243	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	36	9	calls `holder`, which needs to read `q`, without the permission to read it
+244	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	36	9	calls `holder`, which needs to read `q`, without the permission to read it
+245	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	36	9	calls `holder`, which needs to read `q`, without the permission to read it
+246	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	36	9	calls `holder`, which needs to read `q`, without the permission to read it
+247	assert.failed	uninitialized	part_g2/emitted_ro_struct_lend_loaded.c	36	9	passes `&q` to `holder`, whose parameter `pp` needs `*pp` to have a value; it may not have one here
+248	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	36	9	calls `holder`, which needs to read `q`, without the permission to read it
+249	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	36	9	calls `holder`, which needs to read `q`, without the permission to read it
+250	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	36	9	calls `holder`, which needs `*pp` to point to a live object
+251	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	36	9	calls `holder`, which needs `*pp` to point to a live object
+252	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	36	9	calls `holder`, which needs `*pp` to point to a live object
+253	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	36	9	calls `holder`, which needs `*pp` to point to a live object
+256	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	36	9	calls `holder`, which needs to read `q`, without the permission to read it
+257	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	36	9	calls `holder`, which needs to read `q`, without the permission to read it
+258	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	36	9	calls `holder`, which needs `*pp` to point to a live object
+259	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	36	9	calls `holder`, which needs `*pp` to point to a live object
+260	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	36	9	calls `holder`, which needs to read `q`, without the permission to read it
+261	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	36	9	calls `holder`, which needs to read `q`, without the permission to read it
+262	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	36	9	calls `holder`, which needs to read `q`, without the permission to read it
+263	assert.failed	permission	part_g2/emitted_ro_struct_lend_loaded.c	36	9	calls `holder`, which needs `*pp` to point to a live object
+264	call.precondition	internal	part_g2/emitted_ro_struct_lend_loaded.c	36	9	internal check: Silicon's own check of the precondition of `holder`
+266	assert.failed	lifetime	part_g2/emitted_ro_struct_lend_loaded.c	37	3	the address of `q` may still be in use when its lifetime ends
+268	assert.failed	lifetime	part_g2/emitted_ro_struct_lend_loaded.c	37	3	the address of `a.m0` may still be in use when its lifetime ends
+269	assert.failed	lifetime	part_g2/emitted_ro_struct_lend_loaded.c	37	3	the address of `a.m1` may still be in use when its lifetime ends
+270	assert.failed	lifetime	part_g2/emitted_ro_struct_lend_loaded.c	37	3	the address of `a.m2` may still be in use when its lifetime ends
+271	assert.failed	lifetime	part_g2/emitted_ro_struct_lend_loaded.c	37	3	the address of `a` may still be in use when its lifetime ends
+274	assert.failed	lifetime	part_g2/emitted_ro_struct_lend_loaded.c	38	1	the address of `q` may still be in use when its lifetime ends
+276	assert.failed	lifetime	part_g2/emitted_ro_struct_lend_loaded.c	38	1	the address of `a.m0` may still be in use when its lifetime ends
+277	assert.failed	lifetime	part_g2/emitted_ro_struct_lend_loaded.c	38	1	the address of `a.m1` may still be in use when its lifetime ends
+278	assert.failed	lifetime	part_g2/emitted_ro_struct_lend_loaded.c	38	1	the address of `a.m2` may still be in use when its lifetime ends
+279	assert.failed	lifetime	part_g2/emitted_ro_struct_lend_loaded.c	38	1	the address of `a` may still be in use when its lifetime ends
+281	assert.failed	missing-return	part_g2/emitted_ro_struct_lend_loaded.c	38	1	control may reach the end of `main` without returning a value
+287	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	13	12	internal check: well-formedness of the contract of `touch (well-formedness)`
+288	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	13	12	internal check: well-formedness of the contract of `touch (well-formedness)`
+289	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	13	12	internal check: well-formedness of the contract of `touch (well-formedness)`
+290	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	13	12	internal check: well-formedness of the contract of `touch (well-formedness)`
+298	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: well-formedness of the contract of `holder (well-formedness)`
+299	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: well-formedness of the contract of `holder (well-formedness)`
+300	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: well-formedness of the contract of `holder (well-formedness)`
+301	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: well-formedness of the contract of `holder (well-formedness)`
+302	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: well-formedness of the contract of `holder (well-formedness)`
+303	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: well-formedness of the contract of `holder (well-formedness)`
+304	not.wellformed	internal	part_g2/emitted_ro_struct_lend_loaded.c	20	6	internal check: well-formedness of the contract of `holder (well-formedness)`

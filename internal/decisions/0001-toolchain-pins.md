@@ -280,7 +280,7 @@ binary in a container and checks its outcomes against the recorded ones
   `23c58997bf`: `c8a18a5c47`, the branch `cerastes-1021-fntype`, **the pin since M4.7 and these are in one tree.** Both are ancestors of the fork's `cerastes`.
 
 - **M5b's pin move (2026-12-26; questions 579 and 1001; plan `.claude/plans/m5b-pin-move.md`).** `c8a18a5c47` → `9a224d16f21c42126b4be066e73e7b2db9c1780e`, the tip of the fork's `cerastes`, fetched from `origin`
-  (`git ls-remote` gives it for `refs/heads/cerastes`). `c8a18a5c47` is its ancestor. **Comes in:** upstream `main` of 2026-12-23, `6c9d69db9f` (the fork's merges `81af5f444b` and `c0ad499c44`; what it changes for cerastes: `internal/notes/m5b.md`), and
+  (`git ls-remote` gives it for `refs/heads/cerastes`). `c8a18a5c47` is its ancestor. **Comes in:** upstream `main` of 2026-12-23, `6c9d69db9f` (the fork's merges `81af5f444b` and `c0ad499c44`; what it changes for cerastes: `git show 9ee8ac2ba2:internal/notes/m5b.md`), and
   the fork's rules of M5b, filed in their records on 2026-12-26 (`internal/pending/m5b/record-drafts.md` says where each draft went):
   every declarator gets the registered attributes written before the declaration (0007; in the pin before as the cherry-pick `76cfd06573`);
   `RAF_FIRST_DECLARATION`, a registered attribute that must be on a function's first declaration (0007, pointer in 0006);
@@ -301,7 +301,7 @@ binary in a container and checks its outcomes against the recorded ones
   The other IL facts that changed: `internal/il-inventory.md`, "M5b's pin move".
   **The tip is unsound for cerastes without two things, which land in the same commit:** the closed list of accepted pragmas (0017, the amendment of 2026-12-26: the merged front end accepts `#pragma GCC ivdep` in silence and g++ honours it) and the reader of the front end's
   events (0074 item 18; 0011 items 4 and 7: each dropped attribute is matched against the IL).
-  **Proof, Step 0** (cerastes `6be6ba957d` at the old pin against the same sources on the tip; the table: `internal/notes/m5b.md`, "What the pin move changes"): 17,226 Viper and map files, 17,220 identical and 6 gone (`fnptr_typedef_repeated*`, question 744);
+  **Proof, Step 0** (cerastes `6be6ba957d` at the old pin against the same sources on the tip; the table: `git show 9ee8ac2ba2:internal/notes/m5b.md`, "What the pin move changes"): 17,226 Viper and map files, 17,220 identical and 6 gone (`fnptr_typedef_repeated*`, question 744);
   6,402 rejection runs with their raw texts, 71 differ, 54 of them in diagnostic numbers only; 189 other rejected and front-end runs; the walker listing of 12,982 files, 20 differ; the walker oracle, none; the two readings of 24,016 runs, identical;
   626 golden and front-end files through `run_tests.py` at the tip (1,472 passed, 8 failed, each in the table; 3 macOS only); 2,384 probes. No must-fail test verifies at the tip and no rejection vanishes without a named commit (Audit C, Opus). Every `expect:` line that changes is the owner's answer (1039, 1604).
   **The final cut's proof:** the final cut against Step 0's lists of the tip: 34,440 Viper and map files byte for byte, 6,400 rejection runs and their texts the same but for the approved flips, 12,978 walker listings and the two readings of 24,012 runs the same but for those; everything else is a new test's (`internal/pending/m5b/p1/proof-c1h.txt`)

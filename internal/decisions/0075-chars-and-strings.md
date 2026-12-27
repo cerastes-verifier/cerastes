@@ -1122,3 +1122,7 @@ vacuous contract would make them verify); `nohint_fail` is moot after question 6
 *2026-12-25, amended by 0078 item 2 (S15, Part L): item 11 (a) and (f) — a local `const` array is no ordinary local array any more: its cells are held at `write / 2` from the end of its initialization to its scope exit. Reads, folded reads and lends are unchanged.*
 
 *2026-12-25, amended by 0078 item 3 (S15, Part C): items 3 and 11 (c) — `cerastes_owns_string(s)` over a pointer to `const` is accepted and asks `write`; the address of a `const` array or of a literal behind a written cast that only drops `const` is its address, at the same places.*
+
+*2026-12-26, amended by 0078 items 4 and 6 (S15, Part G1): items 9 and 11 (b) and (c) — a read-only block may be one cell: a `const` integer, `bool`, enumeration or function pointer of static storage whose address code takes. Its group is the two permissions at `write / 2`, the flag, the value and the liveness at `write / 2`, once per block; its places are those of item 11 (c), a read through `&K` and a null test. `&K` of an array stays refused.*
+
+*2026-12-26, amended by 0078 items 5 and 6 (S15, Part G2): items 9 and 11 (b) to (d) — a read-only block may be a structure: a group per leaf and one liveness row for the block. A contract of a function that holds it may read a member or an element of a member array, with (b)'s exceptions; the contract's own well-formedness knows a scalar member's value (not an element's).*

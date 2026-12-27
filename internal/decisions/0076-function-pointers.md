@@ -734,3 +734,7 @@ Filed before each part's code (invariant 6), from the plan's §2 (`.claude/plans
 | an instance that is not returned, a null one too; a second null unit | `leak`; the two predicates' leak rows need no change |
 
 *2026-12-25, amended by 0078 item 3 (S15, Part C; question 1504): item 10's last point — `K *const *` converts to `K **` and back, and an `owns` atom over it is accepted and asks `write`; where such a pointer may stand is unchanged.*
+
+*2026-12-26, amended by 0078 item 4 (S15, Part G1): item 9's `const` cells — a `const` function pointer with static storage (a global, a `static` local) is accepted as a read-only block of one cell whose function every holder knows; a pointer to one (`K *const *`) of static storage, and a `K *const *` whose own address is taken, stay refused.*
+
+*2026-12-26, amended by 0078 item 5 (S15, Part G2): item 9's `const` cells — a member of a `const` structure of static storage is accepted, and every holder knows its function.*

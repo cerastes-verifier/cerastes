@@ -1,0 +1,18 @@
+# Audit GL (Opus, 45 minutes): the lint of the read-only scalar
+
+You are the soundness-auditor, a fresh instance. Read `$S/briefings/common.md` (you spawn no agent); record 0078 (`$W/internal/decisions/0078-const-objects.md`) items 4, 6, 13; record 0067 (default deny); record 0075 item 18; `$S/row-shapes.md`; `$S/lint-owner-report-1.md`.
+**What is read:** the snapshot's diff of `scripts/lint_viper.py`, `scripts/lint_mutate.py` and their test files to the base (commit and checkout: my message). The oracle is the BASE lint.
+**You write** only under `$S/audit-gl/`. Lints with `CERASTES_JOBS=2`; no Silicon run is needed but to show that a text you built verifies (1 run through `$S/tools/memrun`).
+
+**The one question: does the new lint accept a Viper file that the base lint refused, or that no lowering writes, in which a wrong claim verifies?** The rules may only have been widened for exactly the new shapes.
+1. By hand edits of real Viper (a program with one, two, three read-only scalars; beside a `const` array, a literal, a mutable global): a row at full `acc`, at `write / 1`, at `wildcard`, at a parenthesized or commuted amount; a missing, doubled or swapped permission, flag, value or liveness row; a row over another block, another offset, another field (`v_schar` for `v_int`); a value row that disagrees between `program_start` and a holder, between a `requires` and an `ensures`, between two holders; a group in a method that is no holder, a holder without one; the group's rows under a guard; a second tag; an extra conjunct.
+2. A read of the block's cell where the method holds nothing; its address in a place record 0078 item 4 does not list; a store to it, directly and through a tied local, with and without its failing row in front.
+3. The loop: a missing row, a snapshot term dropped or doubled, a cell place for the block beside its group.
+4. `ro_is_facts_row` and every regular expression the diff touches: what else does it match now? Anchors, optional groups, `re.match` against `fullmatch`, a name that contains another.
+5. `lint_mutate.py`'s new classes: does each mutate what its name says; which mutants survive and are the reasons true?
+6. The base lint over the new Viper and the new lint over the base's Viper: the counts, and every report that differs.
+**Report:** `$S/audit-gl/report.md`: the verdict first; blocking (with the edited file and both lints' output), should-fix, notes; attacked and held; not reached. Hand back at most 30 lines.
+
+**The one liveness row.** il-analyst-P showed that a liveness row per leaf makes a method vacuous from three leaves on and that Silicon does not show it at two. The lint's rule "exactly one per block, everywhere" is the only net: attack it first (two groups of one block in one clause list; the row hidden in a conjunction; in a loop; under another spelling of the block).
+
+**Where the lint-owner's report asks for eyes** (`$S/lint-owner-report-1.md`, "Changes of older behaviour"): (1) two holder calls in one expression (`f() + f()`): the rows before calls are now a queue, for ARRAYS too: can a call now take another call's rows, or a call without rows pass because an earlier one had them twice? (2) the facts row outside `program_start` must be exactly `program_start`'s atoms, and a structure's `len(member(..))` and slot facts are read beside a `const` array: which false fact would pass? (3) "any line `if (C) { }` with an empty body" is accepted for a pointer that names a scalar block: may C hold something that is no pure test? (4) RO7 (`ro_once_problems`) counts the liveness cell and the permission rows: attack it as the briefing's last paragraph says.

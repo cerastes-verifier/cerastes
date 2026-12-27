@@ -1,0 +1,5 @@
+# test-mutator-d, report 2: the null tests of a `const` structure's address (2026-12-26)
+
+Three files in `$S/g2-wt/tests/memory`: `const_stat_struct_null_test_address.c` (verified, native-ok), `negative/const_stat_struct_null_test_address_wrong.c` (`check @ L30`), `negative/const_stat_struct_null_test_member.c` (`rejected cerastes-unsupported_expression` at L19 `&g.n != NULL` and L20 `g.a == NULL`; C and C++ give the same tag and lines). c23 and c++20 on g2b: 14 passed, 0 failed (`run_null.log`); `--check-headers` green. `lend_loaded` untouched.
+The positive writes `&g != NULL` / `&g == NULL` through two macros: in place, GCC and clang refuse it under `-Werror` (`-Waddress`), so it could not be native-ok; cerastes accepts both spellings (probe `probe/p1.c`, `p2.c`).
+Found (fail closed): `!&g` and `&g ? 1 : 0` are refused with a text that lists "a null test" as allowed; `g.a == NULL` is refused as "the value of a member in a constant expression (a mutable object is never one)", of a `const` object; `CERASTES_CHECK(&g != NULL)` is refused too (an address in a contract).

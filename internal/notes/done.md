@@ -97,3 +97,42 @@ sentences, verbatim (`git show ba090a85:plan.md` has them in place).
 | **S12 A `return` inside a loop** (record 0038, "Amended by S12"; plan `.claude/plans/s12-return-in-loop.md`) | **done (2026-12-23, the one session planned)**: the owner's row (Q-4 of M4.5f4 session 3; answers 1101 to 1103). A `return` inside a loop keeps its value in place and jumps to a landing after every loop, where its scope exits and end rows stand unchanged, in the state Silicon has joined the frame back into; no loop carries more than before. 113 of 13,122 programs changed their Viper, each by a move a script undoes; three pinned false alarms verify (a list or a `requires` block in the frame of an ordinary and of a predicate loop; the place of a parameter the function assigns). The lint has a rule for landings and refuses the old shape; it reads the scope exits of plain locals there for the first time |
 | **S13 Deeper automatic folds** (record 0073, "Amended by S13"; plan `.claude/plans/s13-deeper-folds.md`) | **built (2026-12-24, the one session planned)**: the owner's row of 2026-12-08 (answers 1200 to 1203). Where a list or tree owned through fields is handed over, cerastes closes every node the function opened, the deepest first, as deep as the function can have nodes open; a statement that reads, writes or frees through links opens each node on the way, and a `switch`'s condition opens nodes as an `if`'s does. Folds of a user's predicates stay written (M8). Ten approved flips; its full check is the joint one with M4.7 and S17, owed (question 1213) |
 | **S14 Walks that keep their structure** (record 0077; plan `.claude/plans/s14-kept-walks.md`) | **built (2026-12-25, the two sessions planned, likely three)**: the owner's direction of 2026-12-08 (question 571: magic wands by an encoder rule). A loop may walk a list or tree and leave it in place, and the function owns it afterwards: over `owning` members with nothing new to write (Commits 1 and 2: `break`, `return`, writes, tree descents, nested walks, the walking pointer in the condition or the step), over a user's predicate with the clause `CERASTES_KEEPS(when, then)` and `cerastes_whole` (Commits 2b and 3). VeriFast's `push_all.c`, the last port that M4 owed (Commit 4). Beside it question 1208 (Commit Q) and question 1421 (Commit E: a node handed over by its block is opened again before a `return`). One unsound place in the approved rule found before any code (question 1416). Its full check: the joint one with S15's session 1 (`internal/status.md`). To M8: `m8.md`, "From S14 session 1" and "session 2" |
+| **M5b's pin move** (records 0006, 0007, 0011, 0017, 0020, 0024, 0074, 0075, 0076 amended; plan `.claude/plans/m5b-pin-move.md`) | **done (2026-12-26, one session of the planned one, likely two; the joint full check with S15's session 2 on `ce3b20c69d`: one run at its time limit, which passed alone, everything else green)**: EDG to the merged fork `9a224d16f2` with a closed list of pragmas and the front end's own events; the mark on the first declaration, question 745's contracts in C; constants checked for what was written, library class sizes and GNU C++'s run-time bounds refused (1607 to 1615; gaps 1616, 1617); vlibc `3d992b4` |
+
+## Moved by the planning of MA (2026-12-26)
+
+`plan.md` was at its size limit when the assembly lane's section went in, so these went out, verbatim
+(`git show 6be6ba957d:plan.md` has them in place).
+
+Rows 1 and 2 of "The order of what is left" (M4), as they stood:
+
+| # | Session | Needs | Estimate (likely) |
+|---|---|---|---|
+| 1 | **M4.6 Chars and strings** | done sessions only | **done** (2026-12-20; the full check of `1e4a48da` green): 8 sessions of the planned 8 (likely 9; ten accepted, question 627), against the 1 (2) of its row; record 0075 accepted; Commits R and 1 to 10 (`.claude/plans/m4-6-chars-and-strings.md`; each session's result in `internal/status.md`); session 9 (2026-12-20/21): question 663's rule P (`d73ea998`, decision 0037 item 12) and question 668's lend (`3ed5d389`); session 10 (2026-12-21/22): question 667, no configuration macro read in a verified file (`0d353fb0`, decision 0011 item 4; the source scan's reader, question 676); **session 11, the final** (2026-12-22): questions 679 and 683, text that the front end, gcc and clang read or evaluate differently is refused (`3a69b4aa`, `2e0ad030`; decisions 0074 item 18, 0011 item 4); the row is closed |
+| 2 | **M4.7 Function pointers** | done sessions only | **done** (2026-12-24; its full check: red on one Silicon time limit under load, that test passes alone, every other result green): 8 sessions: 5 for the planned parts (of the planned 9, likely 11) and the 3 that the owner added (`.claude/plans/m4-7-sessions-6-to-8.md`); record 0076; beside the parts, the older holes found on the way closed (738 and its kind, 824, 828, 832 to 836, 838, 839, 841); left: `internal/notes/m8.md` and `m4.8.md`, "From M4.7 session 6" to "8" |
+
+Rows of the Done table whose lists of amended records were cut (the record numbers stay in `plan.md`):
+
+| Milestone | Dates | Records |
+|---|---|---|
+| M4.5e1a Arrays inside one function | 2026-11-11 | 0059 (0011, 0012, 0024, 0028, 0032, 0038, 0039, 0042, 0043, 0054 amended) |
+| M4.5e1b Ranges in contracts | 2026-11-11/12 | 0060 (0011, 0028, 0029, 0037, 0038, 0039, 0040, 0042, 0059 amended) |
+| M4.5e1c Quantifiers | 2026-11-23/24 | 0061 (0006, 0011, 0028, 0029, 0037, 0038, 0041, 0059, 0060 amended) |
+| M4.5e1d Pure functions and the exact sum | 2026-11-24/25 | 0062 (0006, 0010, 0011, 0012, 0013, 0024, 0025, 0037, 0041, 0042, 0044, 0061 amended) |
+| M4.5e1e1 Arrays of scalars in structures and static storage | 2026-11-25 | 0063 (0012, 0024, 0028, 0041, 0043, 0044, 0059, 0060, 0061, 0062 amended) |
+| M4.5e1e2 Arrays of structures and arrays of arrays | 2026-11-25/12-02 | 0064 (0012, 0024, 0028, 0037, 0040, 0043, 0044, 0045, 0047, 0052, 0054, 0055, 0058, 0059, 0060, 0061, 0062, 0063 amended) |
+| M4.6 Chars and strings (eleven sessions) | 2026-12-15/22 | 0075 (0011, 0016, 0028, 0037, 0038, 0041, 0046, 0047, 0048, 0059, 0060, 0061, 0063, 0064, 0065, 0067, 0074 amended) |
+| M4.5d2v vlibc's allocator | 2026-11-04/05 | 0050 (0047 amended) |
+| S8 CI toolchain profiles | 2026-11-06 | 0053 (0001, 0016, 0031 amended) |
+| M4.5d2b2d `not_invalidating`, `--strict-owner`, marked fields | 2026-11-10 | 0058 (0029, 0042, 0052, 0054, 0055 amended) |
+| M4.5e2 Pointer arithmetic and heap arrays (five sessions) | 2026-12-02/05 | 0065, 0067 (0028, 0039, 0047, 0059, 0060 amended) |
+| M4.5f1 Predicates (two sessions) | 2026-12-05/06 | 0069, 0067 item 17 (0006, 0011, 0028, 0047, 0062, 0067 amended) |
+| S11 The loop place of a pointer into a heap structure's member, the loop place's guard residuals (one session) | 2026-12-21/22 | 0065 item 19 amended (0047 item 10 pointed) |
+| S12 A `return` inside a loop (one session) | 2026-12-23 | 0038 items 3, 7 and 9 amended (0012, 0014, 0015, 0032, 0040, 0047, 0056, 0064, 0071, 0073 pointed) |
+
+Rows 5 and 6 of "The order of what is left" (M4), as they stood:
+
+| # | Session | Needs | Estimate (likely) |
+|---|---|---|---|
+| 5 | **S12 A `return` inside a loop** | done sessions only | **done** (2026-12-23; its full check, joined with M4.7's: the full check green but for one Silicon time limit under load, which passes alone): 1 session of the planned 1 |
+| 6 | **S13 Deeper automatic folds** | done sessions only | **done** (2026-12-24; its full check, the joint one with M4.7 and S17: `8680fa92`, green): 1 session of the planned 1; one Fable read of its diff is owed before row 9 (`m4.8.md`) |

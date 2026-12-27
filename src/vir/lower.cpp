@@ -2098,6 +2098,16 @@ private:
         {
             const E recv {global_ref(g.id)};
             const Type& t {g.type};
+            // Record 0075 item 11 (b), record 0078 item 6: the group of a read-only block of any shape, at `write / 2`, the one builder every holder uses.  Tested FIRST: the structure and
+            // scalar branches below hand out `write`.  A shape the builder does not know is an internal error
+            if (g.read_only)
+            {
+                for (E& row : read_only_group_rows(g))
+                {
+                    m.ensures_.push_back(clause(std::move(row), g.loc, "`" + g.c_name + "`"));
+                }
+                continue;
+            }
             // decision 0044 item 8: one row, a conjunct per leaf (each with its own initial value), then the one
             // liveness cell
             if (t.is_struct())
@@ -2154,15 +2164,6 @@ private:
                                           ArrLeaf {chain_ref(recv, ls[li].path), ls[li].element, ls[li].count,
                                                    ls[li].path, g.c_name + "." + ls[li].text, ls[li].text},
                                           gl, m, clause);
-                }
-                continue;
-            }
-            if (t.is_array() && g.read_only)
-            {
-                // record 0075 item 11 (b): the group of a read-only block, at `write / 2`, the one builder every holder uses
-                for (E& row : read_only_group_rows(g))
-                {
-                    m.ensures_.push_back(clause(std::move(row), g.loc, "`" + g.c_name + "`"));
                 }
                 continue;
             }
@@ -7036,6 +7037,23 @@ private:
                     mblock != nullptr
                         ? low::dom("loc", {mblock, i.e})
                         : low::dom("loc", {block_of(b.e), low::bin(BinOp::Add, low::dom("offset_of", {b.e}), i.e)})};
+                // Record 0078 item 5: an element of an array member of a read-only structure, by name, is carried by the loop's group, as an element of a read-only array is: the named read
+                if (std::vector<int> mpath; read_only_member(ea.a, mpath) != nullptr)
+                {
+                    const Global& k {*read_only_member(ea.a, mpath)};
+                    const std::vector<int>& held {held_globals(*fn_.f)};
+                    if (std::find(held.begin(), held.end(), k.id) == held.end())
+                    {
+                        internal_error(e.loc,
+                                       "a loop annotation reads a read-only block its function does not hold (record "
+                                       "0075 item 11)");
+                    }
+                    obl(full, guard, gdep, low::ite(in, cell_flag(mslot, e.type), low::bool_lit(false)), i.dep,
+                        meta("uninitialized", e.loc,
+                             "this loop " + inv_what_ + " reads " + quoted(place, "an element of the array") +
+                                 " before it is given a value"));
+                    return {low::ite(in, cell_value(mslot, e.type), inv_dummy(e.type)), join(b.dep, i.dep)};
+                }
                 return inv_read_at(e, LV {mslot, join(b.dep, i.dep)}, place,
                                    guard != nullptr ? low::and_(guard, in) : in, gdep, full);
             }
@@ -7311,6 +7329,35 @@ private:
 
     LV inv_deref(const Expr& e, const Env& env, const E& guard, const Deps& gdep, Full& full)
     {
+        // Record 0078 item 4: a read of a scalar read-only block at its own address is carried by the loop's group (held_group_rows, which stand before the user's invariants), never by a place: the
+        // named read, with nothing to frame
+        if (const Expr* b {past_reports(e.a)}; b != nullptr && b->kind == Expr::Kind::GlobalAddr &&
+                                               b->global != nullptr && b->global->read_only &&
+                                               !b->global->type.is_array() && !b->global->type.is_struct())
+        {
+            const std::vector<int>& held {held_globals(*fn_.f)};
+            if (std::find(held.begin(), held.end(), b->global->id) == held.end())
+            {
+                internal_error(e.loc, "a loop annotation reads a read-only block its function does not hold (record "
+                                      "0075 item 11)");
+                return {inv_dummy(e.type), {}};
+            }
+            return {cell_value(global_ref(b->global->id), e.type), {}};
+        }
+        // Record 0078 item 5: a member of a read-only structure by name (`K.x`, `K.in.y`), likewise
+        if (std::vector<int> mpath; read_only_member(e.a, mpath) != nullptr)
+        {
+            const Global& k {*read_only_member(e.a, mpath)};
+            const std::vector<int>& held {held_globals(*fn_.f)};
+            RoLeaf r;
+            if (std::find(held.begin(), held.end(), k.id) == held.end() || !read_only_leaf(k, mpath, false, r))
+            {
+                internal_error(e.loc, "a loop annotation reads a read-only block its function does not hold (record "
+                                      "0075 item 11)");
+                return {inv_dummy(e.type), {}};
+            }
+            return {cell_value(r.cell, e.type), {}};
+        }
         if (e.a != nullptr && e.a->kind == Expr::Kind::ElemAddr)
         {
             if (e.type.is_struct())
@@ -14439,6 +14486,22 @@ private:
     {
         return low::dom("loc", {global_block(id), low::int_lit("0")});
     }
+    // Whether `r` is, as written, an address in a global's own block: `loc(GB_g(), i)`, through `member` steps.  The block functions are `unique`, so Silicon knows which cell it is
+    bool in_global_block(E r) const
+    {
+        while (r->kind == low::LExpr::Kind::Dom && (r->text == "loc" || r->text == "member") && !r->args.empty())
+        {
+            r = r->args.front();
+        }
+        for (const Global& g : prog_.globals())
+        {
+            if (same_expr(r, global_block(g.id)))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
     // ---- string literals (record 0075 items 8 to 10; M4.6 Part C1) ----
     static std::string literal_name(int id)
     {
@@ -14608,10 +14671,40 @@ private:
     {
         return low::perm_div(low::write_perm(), 2);
     }
-    // The rows of a read-only global's group, the same text everywhere (program_start's ensures, a holder's requires and ensures, a loop's invariants): the rows of `array_start_rows` over the
-    // known array, the two permission rows and the liveness cell at `write / 2`, each its own clause.  One builder, so a holder's rows are program_start's byte for byte.
+    // A read-only block's group and its parts (record 0078 item 6): `rows`, the whole group in order, the block's ONE liveness row last; `perms`, the value and flag permission rows among them,
+    // leaf by leaf (an array and a scalar block are one leaf), which a `return` and a call of a holder assert
+    struct ReadOnlyGroup
+    {
+        std::vector<E> rows;
+        std::vector<E> perms;
+    };
+    // The one builder of a read-only global's group, so that a holder's rows are program_start's byte for byte (program_start's ensures, a holder's requires and ensures, a loop's invariants)
+    ReadOnlyGroup read_only_group(const Global& g)
+    {
+        if (g.read_only && g.type.is_struct())
+        {
+            return read_only_struct_group(g);
+        }
+        ReadOnlyGroup group;
+        group.rows = read_only_block_rows(g);
+        if (group.rows.size() >= 3U)
+        {
+            group.perms = {group.rows[0U], group.rows[1U]};
+        }
+        return group;
+    }
     std::vector<E> read_only_group_rows(const Global& g)
     {
+        return read_only_group(g).rows;
+    }
+    // The rows of an array block's or a scalar block's group: the rows of `array_start_rows` over the known array, the two permission rows and the liveness cell at `write / 2`, each its own
+    // clause; for a scalar block (record 0078 item 4) those of its one cell (`read_only_cell_rows`).  The first two rows are the value and flag permissions and the last the liveness cell's.
+    std::vector<E> read_only_block_rows(const Global& g)
+    {
+        if (g.read_only && !g.type.is_array() && !g.type.is_struct())
+        {
+            return read_only_cell_rows(g);
+        }
         if (!g.read_only || !g.type.is_array() || g.type.element == nullptr || g.rest != ArrayRest::Zero ||
             !is_known_scalar_elems(g))
         {
@@ -14619,6 +14712,13 @@ private:
                            "a read-only global without known values reached program_start (record 0075 item 11)");
             return {};
         }
+        return read_only_array_rows(global_block(g.id), *g.type.element, g.type.count, g.elems, g.rest, g.loc, true);
+    }
+    // `array_start_rows` at the read-only share, as expressions (a whole array block, or an array member of a read-only structure, which has no liveness row of its own)
+    std::vector<E> read_only_array_rows(const E& blk, const Type& element, unsigned long long count,
+                                        const std::vector<GlobalLeaf>& elems, ArrayRest rest, const SrcLoc& gloc,
+                                        bool with_liveness)
+    {
         low::LMethod scratch;
         auto keep = [&](E expr, const SrcLoc&, const std::string&)
         {
@@ -14626,14 +14726,203 @@ private:
             c.expr = std::move(expr);
             return c;
         };
-        array_start_rows(global_block(g.id), *g.type.element, g.type.count, g.elems, g.rest, g.loc, "", true, scratch,
-                         keep, read_only_share());
+        array_start_rows(blk, element, count, elems, rest, gloc, "", with_liveness, scratch, keep, read_only_share());
         std::vector<E> rows;
         for (low::LClause& c : scratch.ensures_)
         {
             rows.push_back(std::move(c.expr));
         }
         return rows;
+    }
+    // One leaf of a read-only STRUCTURE (record 0078 item 5): the leaf of the object view (struct_object_leaves' order: nested structures flattened, an array member one leaf), its value, and
+    // its cell (of an array member: element 0)
+    struct RoLeaf
+    {
+        StructLeaf leaf;
+        const GlobalLeaf* value {nullptr};
+        E cell;
+    };
+    // A cell leaf of a read-only structure: a `bool`, an integer, an enumeration or a pointer to a function with its value; a data pointer that is null, or holds the address of a global that is
+    // not itself read-only (record 0078 item 11 relaxes that)
+    static bool is_known_leaf(const Type& t, const GlobalLeaf& l)
+    {
+        if (!l.elems.empty() || !l.leaves.empty())
+        {
+            return false;
+        }
+        if (t.is_ptr())
+        {
+            return (l.kind == GlobalInit::Null && l.target == nullptr) ||
+                   (l.kind == GlobalInit::Addr && l.target != nullptr && !l.target->read_only);
+        }
+        return (t.is_bool() || (t.is_int() && t.int_type != nullptr)) && l.kind == GlobalInit::Value &&
+               l.target == nullptr;
+    }
+    // An array leaf of a read-only structure: integers or characters, the listed elements known, the rest zero
+    static bool is_known_array_leaf(const StructLeaf& s, const GlobalLeaf& l)
+    {
+        if (!s.element.is_int() || s.element.int_type == nullptr || s.element.int_type->is_enum || s.count == 0U ||
+            l.kind != GlobalInit::Value || l.target != nullptr || l.rest != ArrayRest::Zero || !l.leaves.empty() ||
+            l.elems.size() > static_cast<size_t>(s.count))
+        {
+            return false;
+        }
+        for (const GlobalLeaf& e : l.elems)
+        {
+            if (e.kind != GlobalInit::Value || e.target != nullptr || !e.elems.empty() || !e.leaves.empty())
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+    // The leaves of a read-only structure, positively identified: one known value per leaf, no owner, no marker, no array of arrays or of structures.  False for anything else
+    bool read_only_leaves(const Global& g, std::vector<RoLeaf>& out)
+    {
+        const Type& t {g.type};
+        if (!g.read_only || !t.is_struct() || t.struct_type == nullptr || g.owning || g.ref_to_uninit ||
+            g.target != nullptr || !g.elems.empty() || g.rest != ArrayRest::Zero)
+        {
+            return false;
+        }
+        const std::vector<StructLeaf> ls {object_leaves(*t.struct_type)};
+        if (ls.empty() || ls.size() != g.leaves.size())
+        {
+            return false;
+        }
+        for (size_t i {0U}; i < ls.size(); ++i)
+        {
+            const StructLeaf& l {ls[i]};
+            const GlobalLeaf& gl {g.leaves[i]};
+            if (l.path.empty() || l.aggregate_element || l.owning || l.ref_to_uninit ||
+                !(l.array ? is_known_array_leaf(l, gl) : is_known_leaf(l.type, gl)))
+            {
+                return false;
+            }
+            out.push_back(RoLeaf {l, &gl, chain_ref(global_ref(g.id), l.path)});
+        }
+        return true;
+    }
+    // The known value of a cell leaf of a read-only structure (`is_known_leaf`): a literal of its type, null, or a global's address
+    E read_only_value(const Type& t, const GlobalLeaf& l)
+    {
+        if (l.kind == GlobalInit::Value)
+        {
+            return literal_of(t, l.value);
+        }
+        return l.kind == GlobalInit::Addr ? global_ref(l.target->id) : low::null_();
+    }
+    // The rows of a read-only structure (record 0078 items 5 and 6): leaf by leaf, a cell's two permissions at `write / 2`, its flag and its value, an array member's rows at the same share
+    // (`array_start_rows`), each its own clause; then ONE liveness row for the block, last.  One per leaf would hand out more than `write` of the one cell
+    ReadOnlyGroup read_only_struct_group(const Global& g)
+    {
+        ReadOnlyGroup group;
+        std::vector<RoLeaf> ls;
+        if (!read_only_leaves(g, ls))
+        {
+            internal_error(g.loc, "a read-only structure of an unknown shape reached program_start (record 0078 "
+                                  "item 5)");
+            return group;
+        }
+        const E share {read_only_share()};
+        for (const RoLeaf& r : ls)
+        {
+            const size_t first {group.rows.size()};
+            if (r.leaf.array)
+            {
+                const E blk {first_slot_block(r.cell)};
+                if (blk == nullptr)
+                {
+                    internal_error(g.loc, "an array member of a read-only structure whose first element is not in a "
+                                          "member block reached program_start");
+                    return ReadOnlyGroup {};
+                }
+                for (E& row : read_only_array_rows(blk, r.leaf.element, r.leaf.count, r.value->elems, r.value->rest,
+                                                   g.loc, false))
+                {
+                    group.rows.push_back(std::move(row));
+                }
+            }
+            else
+            {
+                const Type& t {r.leaf.type};
+                const std::string sfx {use_cell_type(t)};
+                group.rows.push_back(low::acc(r.cell, "v_" + sfx, share));
+                group.rows.push_back(low::acc(r.cell, "d_" + sfx, share));
+                group.rows.push_back(cell_flag(r.cell, t));
+                group.rows.push_back(low::bin(low::BinOp::Eq, cell_value(r.cell, t), read_only_value(t, *r.value)));
+            }
+            group.perms.push_back(group.rows[first]);
+            group.perms.push_back(group.rows[first + 1U]);
+        }
+        group.rows.push_back(low::acc(low::dom("lvloc", {global_block(g.id)}), "lv", share));
+        return group;
+    }
+    // The read-only structure that a chain of member addresses over its name stands in (`K.x`, `K.in.y`, `K.a`), with the member path; null for any other expression
+    static const Global* read_only_member(const Expr* a, std::vector<int>& path)
+    {
+        std::vector<int> rev;
+        a = past_reports(a);
+        while (a != nullptr && a->kind == Expr::Kind::MemberAddr)
+        {
+            rev.push_back(a->index);
+            a = past_reports(a->a);
+        }
+        if (rev.empty() || a == nullptr || a->kind != Expr::Kind::GlobalAddr || a->global == nullptr ||
+            !a->global->read_only || !a->global->type.is_struct())
+        {
+            return nullptr;
+        }
+        path.assign(rev.rbegin(), rev.rend());
+        return a->global;
+    }
+    // The leaf of the read-only structure `g` at the member path `path` (a cell leaf, or with `array` an array member); false for none
+    bool read_only_leaf(const Global& g, const std::vector<int>& path, bool array, RoLeaf& out)
+    {
+        std::vector<RoLeaf> ls;
+        if (!read_only_leaves(g, ls))
+        {
+            return false;
+        }
+        for (RoLeaf& r : ls)
+        {
+            if (r.leaf.path == path && r.leaf.array == array)
+            {
+                out = std::move(r);
+                return true;
+            }
+        }
+        return false;
+    }
+    // A scalar read-only block (record 0078 item 4): a `bool`, an integer, an enumeration or a pointer to a function, with a known value and nothing else.  Any other shape (a data pointer, a
+    // structure) is not one: record 0078 items 5 and 11
+    static bool is_known_cell(const Global& g)
+    {
+        const Type& t {g.type};
+        return (t.is_bool() || (t.is_int() && t.int_type != nullptr)) && g.init_kind == Global::Init::Value &&
+               g.target == nullptr && g.leaves.empty() && g.elems.empty() && !g.owning && !g.ref_to_uninit;
+    }
+    // The rows of a scalar read-only block, each its own clause: the value and flag permissions at `write / 2`, the flag, the value, the liveness cell at `write / 2`
+    std::vector<E> read_only_cell_rows(const Global& g)
+    {
+        if (!is_known_cell(g))
+        {
+            internal_error(g.loc, "a read-only global that is no array and no scalar of a known value reached "
+                                  "program_start (record 0078 item 4)");
+            return {};
+        }
+        const Type& t {g.type};
+        const E recv {global_ref(g.id)};
+        const std::string sfx {use_cell_type(t)};
+        const E share {read_only_share()};
+        return {low::acc(recv, "v_" + sfx, share), low::acc(recv, "d_" + sfx, share), cell_flag(recv, t),
+                low::bin(low::BinOp::Eq, cell_value(recv, t), literal_of(t, g.value)),
+                low::acc(low::dom("lvloc", {global_block(g.id)}), "lv", share)};
+    }
+    // What a message calls a read-only global: "the read-only array `K`", or "the `const` object `K`" for a block that is no array
+    static std::string read_only_noun(const Global& g)
+    {
+        return (g.type.is_array() ? "the read-only array `" : "the `const` object `") + g.c_name + "`";
     }
     static bool is_known_scalar_elems(const Global& g)
     {
@@ -14694,7 +14983,8 @@ private:
         return carry;
     }
     // One held group as the loop's snapshots see it (record 0075 item 9, "Amended in session 7"): its liveness cell `lv` at the fixed `share`, and its value and flag cells `loc(block, k).v_<sfx>` for
-    // `first <= k < first + count`.  In the order of `held_group_rows` (the read-only globals by id, then the literals by id)
+    // `first <= k < first + count`.  In the order of `held_group_rows` (the read-only globals by id, then the literals by id).  A read-only structure has one entry per leaf (each leaf is in a
+    // member block of its own), and its ONE liveness cell stands in its first entry only: `lv` is null in the others, so that no reader subtracts the share twice (record 0078 item 6)
     struct HeldGroup
     {
         E lv;
@@ -14703,20 +14993,54 @@ private:
         E first;
         size_t count {0U};
         std::string sfx;
+        // of a read-only block that is no array: a `const` scalar's or a `const` structure's (record 0078 items 4 and 5), each of its leaves
+        bool const_object {false};
     };
+    // Whether one of `held` is a group of a `const` scalar's or structure's block
+    static bool holds_const_object(const std::vector<HeldGroup>& held)
+    {
+        for (const HeldGroup& h : held)
+        {
+            if (h.const_object)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
     std::vector<HeldGroup> held_groups(const Function& f)
     {
         std::vector<HeldGroup> out;
         for (const int id : held_globals(f))
         {
             const Global& g {prog_.globals()[static_cast<size_t>(id)]};
+            if (g.type.is_struct())
+            {
+                held_struct_groups(g, out);
+                continue;
+            }
             HeldGroup h;
             h.block = global_block(id);
             h.lv = low::dom("lvloc", {h.block});
             h.share = read_only_share();
             h.first = low::int_lit("0");
-            h.count = static_cast<size_t>(g.type.count);
-            h.sfx = cell_suffix(*g.type.element);
+            if (g.type.is_array() && g.type.element != nullptr)
+            {
+                h.count = static_cast<size_t>(g.type.count);
+                h.sfx = cell_suffix(*g.type.element);
+            }
+            else if (is_known_cell(g))
+            {
+                h.count = 1U; // record 0078 item 4: a scalar block is one cell, at its own address
+                h.sfx = cell_suffix(g.type);
+                h.const_object = true;
+            }
+            else
+            {
+                internal_error(g.loc,
+                               "a read-only global of an unknown shape reached a held group (record 0078 item 6)");
+                continue;
+            }
             out.push_back(std::move(h));
         }
         for (const int id : held_literals(f))
@@ -14733,6 +15057,37 @@ private:
         }
         return out;
     }
+    void held_struct_groups(const Global& g, std::vector<HeldGroup>& out)
+    {
+        std::vector<RoLeaf> ls;
+        if (!read_only_leaves(g, ls))
+        {
+            internal_error(g.loc, "a read-only global of an unknown shape reached a held group (record 0078 item 6)");
+            return;
+        }
+        for (size_t i {0U}; i < ls.size(); ++i)
+        {
+            const RoLeaf& r {ls[i]};
+            HeldGroup h;
+            h.block = first_slot_block(r.cell);
+            if (h.block == nullptr)
+            {
+                internal_error(g.loc, "a leaf of a read-only structure that is not in a member block reached a held "
+                                      "group (record 0078 item 6)");
+                return;
+            }
+            if (i == 0U)
+            {
+                h.lv = low::dom("lvloc", {global_block(g.id)});
+            }
+            h.share = read_only_share();
+            h.first = low::int_lit("0");
+            h.count = r.leaf.array ? static_cast<size_t>(r.leaf.count) : 1U;
+            h.sfx = cell_suffix(r.leaf.array ? r.leaf.element : r.leaf.type);
+            h.const_object = true;
+            out.push_back(std::move(h));
+        }
+    }
     // Record 0075 item 9, "Amended in session 7" (question 657): the place's own amount of a liveness cell, `perm(..)` less the share of every carried group whose cell the place's may be (a parameter's
     // block is a term nothing separates from a literal's or a read-only global's: in the model where they are one block `perm` already counts the group's share, which the group's own invariant asks
     // for again).  `held` empty: the snapshot as it was.  `ptr` is the place's pointer (a loop's snapshot, or, from the amended item 9 of session 9, the pointer a call lends)
@@ -14741,6 +15096,10 @@ private:
         E amount {live_perm(ptr)};
         for (const HeldGroup& h : held)
         {
+            if (h.lv == nullptr)
+            {
+                continue; // a further leaf of a read-only structure: its block's liveness is subtracted once
+            }
             amount = low::bin(low::BinOp::Sub, amount,
                               low::ite(low::bin(low::BinOp::Eq, live_cell(ptr), h.lv), h.share, low::no_perm()));
         }
@@ -16754,7 +17113,7 @@ private:
         }
         // Record 0075 item 11 (b): a read `K[e]` of a read-only block the function holds is framed by the index being inside the block alone (the group the method holds supplies the permission; no
         // atom exists to frame it).  `ro_read` is the block when that disjunct is the read's only one: its `__wf` row is then an `out-of-bounds` row.  A read through anything else is unchanged.
-        const Global* ro_read {nullptr};
+        std::string ro_read;
         if (elem && ea != nullptr)
         {
             const Expr* base {ea->a};
@@ -16774,8 +17133,51 @@ private:
                         e.loc, "a contract reads a read-only block its function does not hold (record 0075 item 11)");
                 }
                 ds.push_back(leaf_meets(p, global_ref(g.id), low::int_lit(std::to_string(g.type.count)), E(), {}));
-                ro_read = ds.size() == 1U ? &g : nullptr;
+                ro_read = ds.size() == 1U ? g.c_name : std::string();
             }
+            // record 0078 item 5: the same for an element of an array member of a read-only structure (`K.a[e]`): inside the member
+            std::vector<int> mpath;
+            if (const Global* k {read_only_member(base, mpath)}; k != nullptr)
+            {
+                const std::vector<int>& held {held_globals(*cf_)};
+                RoLeaf r;
+                if (std::find(held.begin(), held.end(), k->id) == held.end() || !read_only_leaf(*k, mpath, true, r))
+                {
+                    internal_error(
+                        e.loc, "a contract reads a read-only block its function does not hold (record 0075 item 11)");
+                }
+                else if (use_cell_type(r.leaf.element) == sfx)
+                {
+                    ds.push_back(leaf_meets(p, r.cell, low::int_lit(std::to_string(r.leaf.count)), E(), {}));
+                    ro_read = ds.size() == 1U ? k->c_name + "." + r.leaf.text : std::string();
+                }
+            }
+        }
+        // Record 0078 item 5: the read of a member of a read-only structure the function holds, by name (`K.x`, `K.in.y`), is framed by the group
+        std::vector<int> ro_path;
+        if (const Global* k {elem || root == nullptr ? nullptr : read_only_member(ea, ro_path)}; k != nullptr)
+        {
+            const std::vector<int>& held {held_globals(*cf_)};
+            RoLeaf r;
+            if (std::find(held.begin(), held.end(), k->id) == held.end() || !read_only_leaf(*k, ro_path, false, r))
+            {
+                internal_error(e.loc,
+                               "a contract reads a read-only block its function does not hold (record 0075 item 11)");
+            }
+            ds.push_back(E()); // the null disjunct is `true`
+        }
+        // Record 0078 item 4: the read of a scalar read-only block the function holds, at the block's own address, is framed by the group (no atom exists, and no index to bound)
+        if (!elem && root != nullptr && root->kind == Expr::Kind::GlobalAddr && root->global != nullptr &&
+            root->global->read_only && !root->global->type.is_array() && !root->global->type.is_struct() &&
+            path.empty())
+        {
+            const std::vector<int>& held {held_globals(*cf_)};
+            if (std::find(held.begin(), held.end(), root->global->id) == held.end())
+            {
+                internal_error(e.loc,
+                               "a contract reads a read-only block its function does not hold (record 0075 item 11)");
+            }
+            ds.push_back(E()); // the null disjunct is `true`
         }
         bool trivial {false};
         for (const E& d : ds)
@@ -16849,13 +17251,13 @@ private:
                                           ea->b->c_text + ")";
                 }
                 const char* what_read {elem || struct_elem ? "an element of a pointer" : "a pointer's object"};
-                if (ro_read != nullptr)
+                if (!ro_read.empty())
                 {
                     obl(full, guard, gdep, any, {},
                         meta("out-of-bounds", e.loc,
                              "the contract of `" + cf_->c_name + "` reads " +
                                  quoted(read_text, "an element of a read-only block") +
-                                 ", whose index may be outside `" + ro_read->c_name + "`"));
+                                 ", whose index may be outside `" + ro_read + "`"));
                 }
                 else
                 {
@@ -19449,20 +19851,22 @@ private:
                 continue;
             }
             const Global& g {prog_.globals()[static_cast<size_t>(id)]};
-            const std::vector<E> rows {read_only_group_rows(g)};
-            if (rows.size() < 3U)
+            const ReadOnlyGroup group {read_only_group(g)};
+            if (group.perms.empty())
             {
                 internal_error(g.loc, "a read-only global's group has fewer than three rows (record 0075 item 11)");
                 return;
             }
-            const std::string text {"the call of `" + callee.c_name + "` needs the share of the read-only array `" +
-                                    g.c_name + "` that `" + me.c_name +
+            const std::string text {"the call of `" + callee.c_name + "` needs the share of " + read_only_noun(g) +
+                                    " that `" + me.c_name +
                                     "` holds, but a callee may have kept part of it (record 0075 item 9)"};
             obl(full, nullptr, adep, low::bool_lit(true), {},
                 meta("internal", e.loc, "internal check: the rows of the group a call needs"), &pre.ex);
             std::vector<low::LStmt> stmts;
-            emit_marked_row(stmts, rows[0U], meta("permission", e.loc, text));
-            emit_marked_row(stmts, rows[1U], meta("permission", e.loc, text));
+            for (const E& row : group.perms)
+            {
+                emit_marked_row(stmts, row, meta("permission", e.loc, text));
+            }
             emit_assert(
                 stmts,
                 low::bin(low::BinOp::Ge, low::perm_of(low::dom("lvloc", {global_block(id)}), "lv"), read_only_share()),
@@ -19826,6 +20230,7 @@ private:
                 }
                 std::string what;
                 std::string why;
+                bool address {false}; // the argument is the address of a scalar read-only block
                 if (root->kind == Expr::Kind::GlobalAddr && root->global != nullptr && root->global->read_only)
                 {
                     const std::vector<int>& held {held_globals(callee)};
@@ -19834,7 +20239,9 @@ private:
                         continue;
                     }
                     what = "`" + root->global->c_name + "`";
-                    why = "cerastes cannot lend and hold one read-only array in a call (record 0075 item 11: M8)";
+                    address = !root->global->type.is_array();
+                    why = std::string {"cerastes cannot lend and hold one "} +
+                          (address ? "`const` object" : "read-only array") + " in a call (record 0075 item 11: M8)";
                 }
                 else if (root->kind == Expr::Kind::LiteralAddr && root->literal != nullptr)
                 {
@@ -19852,8 +20259,9 @@ private:
                 }
                 obl(full, nullptr, adep, low::bool_lit(false), {},
                     meta("permission", e.loc,
-                         "passes " + what + " to `" + callee.c_name + "` as a range or a string, but `" +
-                             callee.c_name + "` (or a function it calls) " +
+                         "passes " + (address ? "the address of " + what : what) + " to `" + callee.c_name +
+                             (address ? "`, but `" : "` as a range or a string, but `") + callee.c_name +
+                             "` (or a function it calls) " +
                              (root->kind == Expr::Kind::LiteralAddr ? "names it" : "reads " + what) +
                              " itself: " + why),
                     &pre.ex);
@@ -20424,7 +20832,9 @@ private:
         // parameter that a call lends takes the place's OWN amount, `perm(..)` less one term per held group (`own_live_perm`, `own_cell_perm`: the terms of the loop's snapshots), because `perm` of a
         // cell sums every chunk that may be the same cell and in the model where the parameter's block is the group's it already counts the group's share, which the exhale of the callee's precondition
         // cannot draw.  `own_param` is the positive identification (the argument is, as written, an unassigned parameter's place, or a pointer local whose one initializer is such a place:
-        // formal_param_of_place); a plain `requires` site of the callee only (no derived place, no member path, no array part, no string argument).  Where it does not hold the text is as it was.
+        // formal_param_of_place); a plain `requires` site of the callee only (no derived place, no array part, no string argument, and no member path except beside a `const` scalar's or structure's
+        // block, record 0078 item 5: a member's cell may be one of that block's in Silicon's model, and no split alone frees a callee that holds the block too).  Where it does not hold the text is
+        // as it was.
         const std::vector<HeldGroup> held_now {held_groups(*fn_.f)};
         // Record 0075 item 9, "Amended in S16" (question 671): two lends of a `reads` cell keep the text from before question 668, and both only where the argument is a bare parameter or its pointer local
         // (`bare_param_var`), of a pointee that is no structure, whose place the function's own `ensures` gives back (there a callee that keeps the cell is wrong on every path that returns), where
@@ -20472,8 +20882,8 @@ private:
         };
         auto own_param = [&](const S& x) -> int
         {
-            if (held_now.empty() || x.synth || !x.site->via.empty() || !x.site->path.empty() ||
-                site_has_arrays(*x.site))
+            if (held_now.empty() || x.synth || !x.site->via.empty() ||
+                (!x.site->path.empty() && !holds_const_object(held_now)) || site_has_arrays(*x.site))
             {
                 return -1;
             }
@@ -20493,6 +20903,65 @@ private:
             const int k {formal_param_of_place(arg)};
             return k >= 0 && older_text(x, arg, k) ? -1 : k;
         };
+        // 3c. record 0078 items 4 and 5: an amount this call takes from plain `perm(..)` (no own amount) may, in Silicon's model, count the share of a `const` scalar's or a `const` structure's block
+        // the caller holds, where the lent cell may be one of it (or in its block), and Silicon takes a fraction from two chunks only when it knows which.  So a `reads` atom's cells are split
+        // against the held cells of their field (`held_cells` as at a result: a pointer from a call); a `live` atom, which never takes an own amount (record 0075 item 9's listed limit S3), and an
+        // `owns` atom without one (a `reads` atom's amount is bounded by its value cell) split the lent pointer's liveness cell against each held block's.  Branches only, no fact; a function that
+        // holds no such block gets no line, and neither does a lent address of a global's own block (`&K.x`: Silicon knows which it is)
+        {
+            std::vector<E> block_lvs;
+            for (const HeldGroup& h : held_now)
+            {
+                if (h.const_object && h.lv != nullptr)
+                {
+                    block_lvs.push_back(h.lv);
+                }
+            }
+            std::vector<std::pair<E, E>> done;
+            auto split_once = [&](const E& a, const E& b)
+            {
+                for (const auto& d : done)
+                {
+                    if (same_expr(d.first, a) && same_expr(d.second, b))
+                    {
+                        return;
+                    }
+                }
+                done.emplace_back(a, b);
+                split(low::bin(BinOp::Eq, a, b));
+            };
+            for (size_t xi {0U}; xi < n; ++xi)
+            {
+                const S& x {ss[xi]};
+                if (x.synth || x.range)
+                {
+                    continue;
+                }
+                const AtomKind kind {x.site->atom->atom};
+                if (kind == AtomKind::Reads && own_param(x) < 0)
+                {
+                    for (const Cell& c : x.cells)
+                    {
+                        if (in_global_block(c.recv))
+                        {
+                            continue;
+                        }
+                        for (const E& h : held_cells(c.type))
+                        {
+                            split_once(c.recv, h);
+                        }
+                    }
+                }
+                else if ((kind == AtomKind::Live || (kind == AtomKind::Owns && own_param(x) < 0)) &&
+                         !in_global_block(x.root))
+                {
+                    for (const E& lv : block_lvs)
+                    {
+                        split_once(live_cell(x.root), lv);
+                    }
+                }
+            }
+        }
         for (size_t xi {0U}; xi < n; ++xi)
         {
             const S& x {ss[xi]};
@@ -20577,7 +21046,9 @@ private:
                             own_value_cells = own_value_cells || h.sfx == cell_suffix(c.type);
                         }
                     }
-                    own_live_cell = own_value_cells;
+                    // (a member site, `p->m`, is here only beside a `const` scalar's or structure's block, record 0078 item 5: its liveness cell takes its own amount too, which the caller's atom
+                    // below, a bare place, does not say of a caller that owns `p->m`)
+                    own_live_cell = own_value_cells || !x.site->path.empty();
                     if (!own_live_cell)
                     {
                         const FnAtoms& caller {atoms_of(*fn_.f)};
@@ -25312,6 +25783,42 @@ private:
         }
     }
 
+    // The cells of the read-only blocks the function holds that a pointer to `target` may be (record 0078 items 4 and 5): a scalar block's one cell, a structure's cell leaves of the pointee's
+    // field, or its (nested) slots where the pointee is a structure; an array needs none (its chunks are quantified).  A held block is carried by its group and by no place, so Silicon finds its
+    // permission through a `Ref` only after a case split, as it does for a local's cell.  For the no-op splits only: no fact
+    std::vector<E> held_cells(const Type& target)
+    {
+        std::vector<E> out;
+        for (const int id : held_globals(*fn_.f))
+        {
+            const Global& g {prog_.globals()[static_cast<size_t>(id)]};
+            if (g.type.is_array())
+            {
+                continue;
+            }
+            if (!g.type.is_struct() || target.is_struct())
+            {
+                split_candidates(global_ref(g.id), g.type, target, out);
+                continue;
+            }
+            std::vector<RoLeaf> ls;
+            if (!read_only_leaves(g, ls))
+            {
+                internal_error(g.loc, "a read-only global of an unknown shape reached a case split (record 0078 "
+                                      "item 6)");
+                continue;
+            }
+            for (const RoLeaf& r : ls)
+            {
+                if (!r.leaf.array && cell_suffix(r.leaf.type) == cell_suffix(target))
+                {
+                    out.push_back(r.cell);
+                }
+            }
+        }
+        return out;
+    }
+
     // Decision 0052 item 2 (audit 2 B3, audit 3 B2): a callee that gives an atom (an `ensures` atom with no `requires`
     // partner: an output amount) gives chunks on the cells of
     // its place, which may be the same cells as a chunk the caller holds under another Ref (`q = same(p); peek(q);`):
@@ -25478,6 +25985,14 @@ private:
             std::vector<E> cands;
             split_candidates(l.ref, site_pointee(*l.site), target, cands);
             for (const E& c : cands)
+            {
+                split(c);
+            }
+        }
+        // Record 0078 items 4 and 5: a result may be a cell of a read-only block the function holds (`r == a || r == b` over `&k` and `&l`)
+        if (fn_.f != prog_.entry())
+        {
+            for (const E& c : held_cells(target))
             {
                 split(c);
             }
@@ -27481,16 +27996,18 @@ private:
         for (const int id : held_globals(f))
         {
             const Global& g {prog_.globals()[static_cast<size_t>(id)]};
-            const std::vector<E> rows {read_only_group_rows(g)};
-            if (rows.size() < 3U)
+            const ReadOnlyGroup group {read_only_group(g)};
+            if (group.perms.empty())
             {
                 internal_error(g.loc, "a read-only global's group has fewer than three rows (record 0075 item 11)");
                 return;
             }
-            const std::string text {"`" + f.c_name + "` does not give back the share of the read-only array `" +
-                                    g.c_name + "` it holds (record 0075 item 9)"};
-            emit_marked_row(out, rows[0U], meta("permission", at, text));
-            emit_marked_row(out, rows[1U], meta("permission", at, text));
+            const std::string text {"`" + f.c_name + "` does not give back the share of " + read_only_noun(g) +
+                                    " it holds (record 0075 item 9)"};
+            for (const E& row : group.perms)
+            {
+                emit_marked_row(out, row, meta("permission", at, text));
+            }
             emit_assert(
                 out,
                 low::bin(low::BinOp::Ge, low::perm_of(low::dom("lvloc", {global_block(id)}), "lv"), read_only_share()),
@@ -28937,9 +29454,11 @@ private:
         {
             for (const Global& g : prog_.globals())
             {
-                if (g.type.is_array())
+                if (g.type.is_array() || g.read_only)
                 {
-                    continue; // an array place of the loop (decision 0063 item 10), not a cell
+                    // an array place of the loop (decision 0063 item 10), not a cell; a read-only block is carried by its group (held_group_rows): a cell place beside it would ask its share
+                    // twice (record 0078 item 6)
+                    continue;
                 }
                 atom_keys.insert(kGlobalKeyBase + g.id);
                 value_keys.insert(kGlobalKeyBase + g.id);
@@ -32032,11 +32551,13 @@ private:
                 fn_.snapshots.push_back(low::LVar {pl.kd, low::LType::Perm});
                 fn_.snapshots.push_back(low::LVar {pl.vs, ltype(pl.type)});
                 fn_.snapshots.push_back(low::LVar {pl.ds, low::LType::Bool});
+                // Record 0075 item 9, "Amended in session 7", and record 0078 items 4 and 5: a member place (`p->m`) is a parameter's cell place too, but beside arrays and literals alone it keeps
+                // `perm(..)`: it takes its own amount, one term per carried group, where a carried group is a `const` scalar's or structure's block, whose cell it may be in Silicon's model
+                const bool member_own {pl.mpath.empty() || holds_const_object(beside)};
                 assign(entry, pl.kv,
-                       pl.mpath.empty() ? place_cell_snapshot(pl, beside, false) : value_perm(pl.recv, pl.type));
+                       member_own ? place_cell_snapshot(pl, beside, false) : value_perm(pl.recv, pl.type));
                 catch_all(pl, pl.kv);
-                assign(entry, pl.kd,
-                       pl.mpath.empty() ? place_cell_snapshot(pl, beside, true) : flag_perm(pl.recv, pl.type));
+                assign(entry, pl.kd, member_own ? place_cell_snapshot(pl, beside, true) : flag_perm(pl.recv, pl.type));
                 catch_all(pl, pl.kd);
                 assign(entry, pl.ds, low::bool_lit(false));
                 low::LStmt fl;
@@ -32751,6 +33272,24 @@ private:
                                         low::bin(low::BinOp::Eq, block_of(low::var(var_name(v))), block_of(pl.lroot)));
                     }
                 }
+            }
+        }
+
+        // Record 0078 items 4 and 5: the same splits against the read-only cells the function holds, which are no places of the loop
+        for (int id : assigned)
+        {
+            if (declared.count(id) != 0U)
+            {
+                continue;
+            }
+            const Var& v {*fn_.f->locals()[static_cast<size_t>(id)]};
+            if (!v.type.is_ptr() || v.type.pointee == nullptr || v.type.pointee->is_void())
+            {
+                continue;
+            }
+            for (const E& c : held_cells(*v.type.pointee))
+            {
+                case_split(splits, low::bin(low::BinOp::Eq, low::var(var_name(v)), c));
             }
         }
 
@@ -39741,6 +40280,21 @@ private:
                         continue;
                     }
                     const E addr {wf_place(env, kr, path, false)};
+                    // Record 0078 item 5: nor is an element of an array member of a read-only structure
+                    if (std::vector<int> mpath; path.empty())
+                    {
+                        if (const Global* k {read_only_member(elem_of(kr).addr->a, mpath)}; k != nullptr)
+                        {
+                            if (RoLeaf r; read_only_leaf(*k, mpath, true, r))
+                            {
+                                facts_.push_back(low::implies(
+                                    leaf_meets(addr, r.cell, low::int_lit(std::to_string(r.leaf.count)), E(), {}),
+                                    low::bin(low::BinOp::Eq, low::var(ghost_name(key)),
+                                             low::var(ghost_name(kr, path, false)))));
+                                continue;
+                            }
+                        }
+                    }
                     const int base {elem_base_key(*elem_of(kr).addr->a)};
                     if (base == kNoPlaceKey)
                     {
@@ -39869,9 +40423,35 @@ private:
                     }
                     continue;
                 }
+                // Record 0078 item 5: a cell leaf of a read-only structure the function holds has its one known value in each state the contract reads it in (so the two states agree).  It is the block's
+                // own value row, which the function's `requires` and `ensures` state; `__wf` states no group, so without it `x * K.n` in a clause is an `overflow`
+                if (key_is_global(kr) && !path.empty())
+                {
+                    const Global& g {prog_.globals()[static_cast<size_t>(kr - kGlobalKeyBase)]};
+                    const std::vector<int>& held {held_globals(f)};
+                    if (RoLeaf r; g.read_only && g.type.is_struct() &&
+                                  std::find(held.begin(), held.end(), g.id) != held.end() &&
+                                  read_only_leaf(g, path, false, r))
+                    {
+                        facts_.push_back(low::bin(low::BinOp::Eq, low::var(ghost_name(key)),
+                                                  read_only_value(r.leaf.type, *r.value)));
+                        continue;
+                    }
+                }
                 if (!std::get<2>(key) || ghosts_now.count(GKey {kr, path, false}) == 0U)
                 {
                     continue;
+                }
+                // Record 0078 item 4: a scalar read-only block is never written, so its two states agree
+                if (key_is_global(kr))
+                {
+                    const Global& g {prog_.globals()[static_cast<size_t>(kr - kGlobalKeyBase)]};
+                    if (g.read_only && !g.type.is_array())
+                    {
+                        facts_.push_back(low::bin(low::BinOp::Eq, low::var(ghost_name(kr, path, true)),
+                                                  low::var(ghost_name(kr, path, false))));
+                        continue;
+                    }
                 }
                 E gr;
                 E ge;

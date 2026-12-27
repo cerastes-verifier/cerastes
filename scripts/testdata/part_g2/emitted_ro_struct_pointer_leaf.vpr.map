@@ -1,0 +1,158 @@
+41	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T`
+41	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T`
+42	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T`
+42	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T`
+43	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T`
+43	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T`
+44	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T`
+44	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T`
+45	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T`
+45	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T`
+46	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T`
+46	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T`
+47	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T`
+47	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T`
+53	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	4	17	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+53	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+54	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	4	17	internal check: well-formedness of the trusted contract of program_start for `M`
+54	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for `M`
+55	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	4	17	internal check: well-formedness of the trusted contract of program_start for `M.b`
+55	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for `M.b`
+56	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	4	17	internal check: well-formedness of the trusted contract of program_start for `M.b`
+56	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for `M.b`
+57	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	4	17	internal check: well-formedness of the trusted contract of program_start for `M.b`
+57	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for `M.b`
+58	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	4	26	internal check: well-formedness of the trusted contract of program_start for `M.b`
+58	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	4	26	internal check: Silicon's own check of the trusted contract of program_start for `M.b`
+59	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	4	29	internal check: well-formedness of the trusted contract of program_start for `M.b`
+59	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	4	29	internal check: Silicon's own check of the trusted contract of program_start for `M.b`
+60	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	4	32	internal check: well-formedness of the trusted contract of program_start for `M.b`
+60	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	4	32	internal check: Silicon's own check of the trusted contract of program_start for `M.b`
+61	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	4	35	internal check: well-formedness of the trusted contract of program_start for `M.b`
+61	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	4	35	internal check: Silicon's own check of the trusted contract of program_start for `M.b`
+62	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	5	12	internal check: well-formedness of the trusted contract of program_start for `H`
+62	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	5	12	internal check: Silicon's own check of the trusted contract of program_start for `H`
+63	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	6	23	internal check: well-formedness of the trusted contract of program_start for `K`
+63	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	6	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+64	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	6	23	internal check: well-formedness of the trusted contract of program_start for `K`
+64	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	6	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+65	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	6	23	internal check: well-formedness of the trusted contract of program_start for `K`
+65	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	6	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+66	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	6	23	internal check: well-formedness of the trusted contract of program_start for `K`
+66	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	6	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+67	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	6	23	internal check: well-formedness of the trusted contract of program_start for `K`
+67	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	6	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+68	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	6	23	internal check: well-formedness of the trusted contract of program_start for `K`
+68	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	6	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+69	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	6	23	internal check: well-formedness of the trusted contract of program_start for `K`
+69	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	6	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+70	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	6	23	internal check: well-formedness of the trusted contract of program_start for `K`
+70	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	6	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+71	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	6	23	internal check: well-formedness of the trusted contract of program_start for `K`
+71	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	6	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+72	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	6	23	internal check: well-formedness of the trusted contract of program_start for `K`
+72	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	6	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+73	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	6	23	internal check: well-formedness of the trusted contract of program_start for `K`
+73	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	6	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+74	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	6	23	internal check: well-formedness of the trusted contract of program_start for `K`
+74	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	6	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+75	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	6	23	internal check: well-formedness of the trusted contract of program_start for `K`
+75	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	6	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+80	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: well-formedness of the contract of `f`
+81	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: well-formedness of the contract of `f`
+82	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: well-formedness of the contract of `f`
+83	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: well-formedness of the contract of `f`
+84	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: well-formedness of the contract of `f`
+85	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: well-formedness of the contract of `f`
+86	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: well-formedness of the contract of `f`
+87	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: well-formedness of the contract of `f`
+88	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: well-formedness of the contract of `f`
+89	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: well-formedness of the contract of `f`
+90	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: well-formedness of the contract of `f`
+91	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: well-formedness of the contract of `f`
+92	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: well-formedness of the contract of `f`
+93	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: well-formedness of the contract of `f`
+94	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	8	5	internal check: well-formedness of the contract of `f`
+95	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: well-formedness of the contract of `f`
+95	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+96	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: well-formedness of the contract of `f`
+96	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+97	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: well-formedness of the contract of `f`
+97	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+98	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: well-formedness of the contract of `f`
+98	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+99	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: well-formedness of the contract of `f`
+99	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+100	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: well-formedness of the contract of `f`
+100	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+101	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: well-formedness of the contract of `f`
+101	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+102	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: well-formedness of the contract of `f`
+102	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+103	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: well-formedness of the contract of `f`
+103	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+104	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: well-formedness of the contract of `f`
+104	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+105	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: well-formedness of the contract of `f`
+105	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+106	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: well-formedness of the contract of `f`
+106	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+107	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: well-formedness of the contract of `f`
+107	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+108	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: well-formedness of the contract of `f`
+108	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+109	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	9	5	internal check: well-formedness of the contract of `f`
+109	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	9	5	internal check: Silicon's own check of the postcondition of `f`
+113	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_pointer_leaf.c	11	3	`f` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+114	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_pointer_leaf.c	11	3	`f` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+115	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_pointer_leaf.c	11	3	`f` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+116	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_pointer_leaf.c	11	3	`f` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+117	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_pointer_leaf.c	11	3	`f` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+118	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_pointer_leaf.c	11	3	`f` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+119	assert.failed	permission	part_g2/emitted_ro_struct_pointer_leaf.c	11	3	`f` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+120	assert.failed	postcondition	part_g2/emitted_ro_struct_pointer_leaf.c	11	3	the postcondition of `f` may not hold	emitted_ro_struct_pointer_leaf.c:9:this is the postcondition
+122	assert.failed	missing-return	part_g2/emitted_ro_struct_pointer_leaf.c	12	1	control may reach the end of `f` without returning a value
+128	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	13	5	internal check: well-formedness of the contract of `main`
+128	postcondition.violated	internal	part_g2/emitted_ro_struct_pointer_leaf.c	13	5	internal check: Silicon's own check of the postcondition of `main`
+140	call.precondition	internal	part_g2/emitted_ro_struct_pointer_leaf.c	13	5	internal check: Silicon's own check of the call of program_start
+141	call.precondition	internal	part_g2/emitted_ro_struct_pointer_leaf.c	15	12	internal check: Silicon's own check of the allocation of `l`
+143	assert.failed	permission	part_g2/emitted_ro_struct_pointer_leaf.c	15	17	writes `l.x` without owning it: the object it points to may have ended
+146	assert.failed	out-of-bounds	part_g2/emitted_ro_struct_pointer_leaf.c	15	21	writes `l.b[0]`, whose index may be outside `l.b`
+148	assert.failed	permission	part_g2/emitted_ro_struct_pointer_leaf.c	15	21	writes `l.b[0]` without owning it: a callee may have kept its object
+151	assert.failed	out-of-bounds	part_g2/emitted_ro_struct_pointer_leaf.c	15	24	writes `l.b[1]`, whose index may be outside `l.b`
+153	assert.failed	permission	part_g2/emitted_ro_struct_pointer_leaf.c	15	24	writes `l.b[1]` without owning it: a callee may have kept its object
+156	assert.failed	out-of-bounds	part_g2/emitted_ro_struct_pointer_leaf.c	15	27	writes `l.b[2]`, whose index may be outside `l.b`
+158	assert.failed	permission	part_g2/emitted_ro_struct_pointer_leaf.c	15	27	writes `l.b[2]` without owning it: a callee may have kept its object
+161	assert.failed	out-of-bounds	part_g2/emitted_ro_struct_pointer_leaf.c	15	30	writes `l.b[3]`, whose index may be outside `l.b`
+163	assert.failed	permission	part_g2/emitted_ro_struct_pointer_leaf.c	15	30	writes `l.b[3]` without owning it: a callee may have kept its object
+166	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_pointer_leaf.c	16	11	the call of `f` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+167	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_pointer_leaf.c	16	11	the call of `f` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+168	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_pointer_leaf.c	16	11	the call of `f` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+169	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_pointer_leaf.c	16	11	the call of `f` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+170	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_pointer_leaf.c	16	11	the call of `f` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+171	assert.failed[insufficient.permission]	permission	part_g2/emitted_ro_struct_pointer_leaf.c	16	11	the call of `f` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+172	assert.failed	permission	part_g2/emitted_ro_struct_pointer_leaf.c	16	11	the call of `f` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+173	assert.failed	precondition	part_g2/emitted_ro_struct_pointer_leaf.c	16	11	the precondition of `f` may not hold	emitted_ro_struct_pointer_leaf.c:8:this is the requirement of `f`
+174	assert.failed	permission	part_g2/emitted_ro_struct_pointer_leaf.c	16	21	reads `l.x` without owning it: the object it points to may have ended
+175	assert.failed	uninitialized	part_g2/emitted_ro_struct_pointer_leaf.c	16	21	`l.x` may be read here before it is given a value
+176	call.precondition	internal	part_g2/emitted_ro_struct_pointer_leaf.c	16	11	internal check: Silicon's own check of the precondition of `f`
+177	assert.failed	overflow	part_g2/emitted_ro_struct_pointer_leaf.c	16	14	signed `int` subtraction may overflow
+178	assert.failed	overflow	part_g2/emitted_ro_struct_pointer_leaf.c	16	18	signed `int` addition may overflow
+180	assert.failed	lifetime	part_g2/emitted_ro_struct_pointer_leaf.c	16	3	the address of `l.x` may still be in use when its lifetime ends
+182	assert.failed[insufficient.permission]	lifetime	part_g2/emitted_ro_struct_pointer_leaf.c	16	3	the address of an element of `l.b` may still be in use when its lifetime ends
+183	assert.failed[insufficient.permission]	lifetime	part_g2/emitted_ro_struct_pointer_leaf.c	16	3	the address of an element of `l.b` may still be in use when its lifetime ends
+184	assert.failed	lifetime	part_g2/emitted_ro_struct_pointer_leaf.c	16	3	the address of `l` may still be in use when its lifetime ends
+190	assert.failed	lifetime	part_g2/emitted_ro_struct_pointer_leaf.c	17	1	the address of `l.x` may still be in use when its lifetime ends
+192	assert.failed[insufficient.permission]	lifetime	part_g2/emitted_ro_struct_pointer_leaf.c	17	1	the address of an element of `l.b` may still be in use when its lifetime ends
+193	assert.failed[insufficient.permission]	lifetime	part_g2/emitted_ro_struct_pointer_leaf.c	17	1	the address of an element of `l.b` may still be in use when its lifetime ends
+194	assert.failed	lifetime	part_g2/emitted_ro_struct_pointer_leaf.c	17	1	the address of `l` may still be in use when its lifetime ends
+199	assert.failed	missing-return	part_g2/emitted_ro_struct_pointer_leaf.c	17	1	control may reach the end of `main` without returning a value
+205	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: well-formedness of the contract of `f (well-formedness)`
+206	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: well-formedness of the contract of `f (well-formedness)`
+207	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: well-formedness of the contract of `f (well-formedness)`
+208	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: well-formedness of the contract of `f (well-formedness)`
+209	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: well-formedness of the contract of `f (well-formedness)`
+210	not.wellformed	internal	part_g2/emitted_ro_struct_pointer_leaf.c	7	5	internal check: well-formedness of the contract of `f (well-formedness)`
+213	assert.failed	overflow	part_g2/emitted_ro_struct_pointer_leaf.c	9	58	signed `int` subtraction may overflow
+214	assert.failed	division-by-zero	part_g2/emitted_ro_struct_pointer_leaf.c	9	51	the divisor may be zero
+215	assert.failed	overflow	part_g2/emitted_ro_struct_pointer_leaf.c	9	51	dividing the smallest value of `int` by -1 overflows

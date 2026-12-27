@@ -1,0 +1,156 @@
+32	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	9	18	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+32	postcondition.violated	internal	tests/memory/const_stat_scalar_chain.c	9	18	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+33	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	9	18	internal check: well-formedness of the trusted contract of program_start for `K`
+33	postcondition.violated	internal	tests/memory/const_stat_scalar_chain.c	9	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+34	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	9	18	internal check: well-formedness of the trusted contract of program_start for `K`
+34	postcondition.violated	internal	tests/memory/const_stat_scalar_chain.c	9	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+35	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	9	18	internal check: well-formedness of the trusted contract of program_start for `K`
+35	postcondition.violated	internal	tests/memory/const_stat_scalar_chain.c	9	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+36	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	9	18	internal check: well-formedness of the trusted contract of program_start for `K`
+36	postcondition.violated	internal	tests/memory/const_stat_scalar_chain.c	9	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+37	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	9	18	internal check: well-formedness of the trusted contract of program_start for `K`
+37	postcondition.violated	internal	tests/memory/const_stat_scalar_chain.c	9	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+42	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	11	12	internal check: well-formedness of the contract of `get`
+43	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	11	12	internal check: well-formedness of the contract of `get`
+44	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	11	12	internal check: well-formedness of the contract of `get`
+45	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	12	5	internal check: well-formedness of the contract of `get`
+46	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	11	12	internal check: well-formedness of the contract of `get`
+46	postcondition.violated	internal	tests/memory/const_stat_scalar_chain.c	11	12	internal check: Silicon's own check of the postcondition of `get`
+47	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	13	5	internal check: well-formedness of the contract of `get`
+47	postcondition.violated	internal	tests/memory/const_stat_scalar_chain.c	13	5	internal check: Silicon's own check of the postcondition of `get`
+52	assert.failed	null-dereference	tests/memory/const_stat_scalar_chain.c	15	10	dereferences `p`, which may be null
+53	assert.failed	permission	tests/memory/const_stat_scalar_chain.c	15	10	reads `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+54	assert.failed	uninitialized	tests/memory/const_stat_scalar_chain.c	15	10	`*p` may be read here before it is given a value
+56	assert.failed	permission	tests/memory/const_stat_scalar_chain.c	15	3	returns without the permission to read `*p`, which it borrowed	tests/memory/const_stat_scalar_chain.c:13:this is the postcondition
+57	assert.failed	internal	tests/memory/const_stat_scalar_chain.c	15	3	internal check: WF of a pointer parameter
+58	assert.failed	internal	tests/memory/const_stat_scalar_chain.c	15	3	internal check: a pointer parameter points into its block
+59	assert.failed	permission	tests/memory/const_stat_scalar_chain.c	15	3	returns without the permission to read `*p`, which it borrowed	tests/memory/const_stat_scalar_chain.c:13:this is the postcondition
+60	assert.failed	permission	tests/memory/const_stat_scalar_chain.c	15	3	returns without the permission to read `*p`, which it borrowed	tests/memory/const_stat_scalar_chain.c:13:this is the postcondition
+61	assert.failed	permission	tests/memory/const_stat_scalar_chain.c	15	3	returns without the permission to read `*p`, which it borrowed	tests/memory/const_stat_scalar_chain.c:13:this is the postcondition
+62	assert.failed	permission	tests/memory/const_stat_scalar_chain.c	15	3	returns without the permission to read `*p`, which it borrowed	tests/memory/const_stat_scalar_chain.c:13:this is the postcondition
+63	assert.failed	permission	tests/memory/const_stat_scalar_chain.c	15	3	returns without the permission to read `*p`, which it borrowed	tests/memory/const_stat_scalar_chain.c:13:this is the postcondition
+64	assert.failed	postcondition	tests/memory/const_stat_scalar_chain.c	15	3	the postcondition of `get` may not hold	tests/memory/const_stat_scalar_chain.c:13:this is the postcondition
+66	assert.failed	missing-return	tests/memory/const_stat_scalar_chain.c	16	1	control may reach the end of `get` without returning a value
+72	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	18	5	internal check: well-formedness of the contract of `inner`
+73	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	18	5	internal check: well-formedness of the contract of `inner`
+74	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	18	5	internal check: well-formedness of the contract of `inner`
+75	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	18	5	internal check: well-formedness of the contract of `inner`
+76	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	18	5	internal check: well-formedness of the contract of `inner`
+77	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	18	5	internal check: well-formedness of the contract of `inner`
+78	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	18	5	internal check: well-formedness of the contract of `inner`
+78	postcondition.violated	internal	tests/memory/const_stat_scalar_chain.c	18	5	internal check: Silicon's own check of the postcondition of `inner`
+79	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	18	5	internal check: well-formedness of the contract of `inner`
+79	postcondition.violated	internal	tests/memory/const_stat_scalar_chain.c	18	5	internal check: Silicon's own check of the postcondition of `inner`
+80	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	18	5	internal check: well-formedness of the contract of `inner`
+80	postcondition.violated	internal	tests/memory/const_stat_scalar_chain.c	18	5	internal check: Silicon's own check of the postcondition of `inner`
+81	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	18	5	internal check: well-formedness of the contract of `inner`
+81	postcondition.violated	internal	tests/memory/const_stat_scalar_chain.c	18	5	internal check: Silicon's own check of the postcondition of `inner`
+82	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	18	5	internal check: well-formedness of the contract of `inner`
+82	postcondition.violated	internal	tests/memory/const_stat_scalar_chain.c	18	5	internal check: Silicon's own check of the postcondition of `inner`
+83	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	18	5	internal check: well-formedness of the contract of `inner`
+83	postcondition.violated	internal	tests/memory/const_stat_scalar_chain.c	18	5	internal check: Silicon's own check of the postcondition of `inner`
+84	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	19	5	internal check: well-formedness of the contract of `inner`
+84	postcondition.violated	internal	tests/memory/const_stat_scalar_chain.c	19	5	internal check: Silicon's own check of the postcondition of `inner`
+88	assert.failed	permission	tests/memory/const_stat_scalar_chain.c	21	13	calls `get`, which needs to read `K`, without the permission to read it
+89	assert.failed	permission	tests/memory/const_stat_scalar_chain.c	21	13	calls `get`, which needs to read `K`, without the permission to read it
+90	assert.failed	permission	tests/memory/const_stat_scalar_chain.c	21	13	calls `get`, which needs to read `K`, without the permission to read it
+91	assert.failed	permission	tests/memory/const_stat_scalar_chain.c	21	13	calls `get`, which needs to read `K`, without the permission to read it
+92	assert.failed	permission	tests/memory/const_stat_scalar_chain.c	21	13	calls `get`, which needs to read `K`, without the permission to read it
+93	assert.failed	uninitialized	tests/memory/const_stat_scalar_chain.c	21	13	passes `&K` to `get`, whose parameter `p` needs `*p` to have a value; it may not have one here
+94	assert.failed	permission	tests/memory/const_stat_scalar_chain.c	21	13	calls `get`, which needs to read `K`, without the permission to read it
+95	assert.failed	permission	tests/memory/const_stat_scalar_chain.c	21	13	calls `get`, which needs to read `K`, without the permission to read it
+96	assert.failed	permission	tests/memory/const_stat_scalar_chain.c	21	13	calls `get`, which needs to read `K`, without the permission to read it
+97	assert.failed	permission	tests/memory/const_stat_scalar_chain.c	21	13	calls `get`, which needs to read `K`, without the permission to read it
+98	assert.failed	permission	tests/memory/const_stat_scalar_chain.c	21	13	calls `get`, which needs to read `K`, without the permission to read it
+99	assert.failed	permission	tests/memory/const_stat_scalar_chain.c	21	13	calls `get`, which needs to read `K`, without the permission to read it
+100	assert.failed	permission	tests/memory/const_stat_scalar_chain.c	21	13	calls `get`, which needs to read `K`, without the permission to read it
+101	call.precondition	internal	tests/memory/const_stat_scalar_chain.c	21	13	internal check: Silicon's own check of the precondition of `get`
+103	assert.failed[insufficient.permission]	permission	tests/memory/const_stat_scalar_chain.c	21	3	`inner` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+104	assert.failed[insufficient.permission]	permission	tests/memory/const_stat_scalar_chain.c	21	3	`inner` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+105	assert.failed	permission	tests/memory/const_stat_scalar_chain.c	21	3	`inner` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+106	assert.failed	postcondition	tests/memory/const_stat_scalar_chain.c	21	3	the postcondition of `inner` may not hold	tests/memory/const_stat_scalar_chain.c:19:this is the postcondition
+108	assert.failed	missing-return	tests/memory/const_stat_scalar_chain.c	22	1	control may reach the end of `inner` without returning a value
+114	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	24	5	internal check: well-formedness of the contract of `middle`
+115	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	24	5	internal check: well-formedness of the contract of `middle`
+116	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	24	5	internal check: well-formedness of the contract of `middle`
+117	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	24	5	internal check: well-formedness of the contract of `middle`
+118	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	24	5	internal check: well-formedness of the contract of `middle`
+119	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	24	5	internal check: well-formedness of the contract of `middle`
+120	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	24	5	internal check: well-formedness of the contract of `middle`
+120	postcondition.violated	internal	tests/memory/const_stat_scalar_chain.c	24	5	internal check: Silicon's own check of the postcondition of `middle`
+121	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	24	5	internal check: well-formedness of the contract of `middle`
+121	postcondition.violated	internal	tests/memory/const_stat_scalar_chain.c	24	5	internal check: Silicon's own check of the postcondition of `middle`
+122	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	24	5	internal check: well-formedness of the contract of `middle`
+122	postcondition.violated	internal	tests/memory/const_stat_scalar_chain.c	24	5	internal check: Silicon's own check of the postcondition of `middle`
+123	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	24	5	internal check: well-formedness of the contract of `middle`
+123	postcondition.violated	internal	tests/memory/const_stat_scalar_chain.c	24	5	internal check: Silicon's own check of the postcondition of `middle`
+124	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	24	5	internal check: well-formedness of the contract of `middle`
+124	postcondition.violated	internal	tests/memory/const_stat_scalar_chain.c	24	5	internal check: Silicon's own check of the postcondition of `middle`
+125	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	24	5	internal check: well-formedness of the contract of `middle`
+125	postcondition.violated	internal	tests/memory/const_stat_scalar_chain.c	24	5	internal check: Silicon's own check of the postcondition of `middle`
+126	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	25	5	internal check: well-formedness of the contract of `middle`
+126	postcondition.violated	internal	tests/memory/const_stat_scalar_chain.c	25	5	internal check: Silicon's own check of the postcondition of `middle`
+130	assert.failed[insufficient.permission]	permission	tests/memory/const_stat_scalar_chain.c	27	15	the call of `inner` needs the share of the `const` object `K` that `middle` holds, but a callee may have kept part of it (record 0075 item 9)
+131	assert.failed[insufficient.permission]	permission	tests/memory/const_stat_scalar_chain.c	27	15	the call of `inner` needs the share of the `const` object `K` that `middle` holds, but a callee may have kept part of it (record 0075 item 9)
+132	assert.failed	permission	tests/memory/const_stat_scalar_chain.c	27	15	the call of `inner` needs the share of the `const` object `K` that `middle` holds, but a callee may have kept part of it (record 0075 item 9)
+133	call.precondition	internal	tests/memory/const_stat_scalar_chain.c	27	15	internal check: Silicon's own check of the precondition of `inner`
+134	assert.failed	overflow	tests/memory/const_stat_scalar_chain.c	27	18	signed `int` addition may overflow
+136	assert.failed[insufficient.permission]	permission	tests/memory/const_stat_scalar_chain.c	27	3	`middle` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+137	assert.failed[insufficient.permission]	permission	tests/memory/const_stat_scalar_chain.c	27	3	`middle` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+138	assert.failed	permission	tests/memory/const_stat_scalar_chain.c	27	3	`middle` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+139	assert.failed	postcondition	tests/memory/const_stat_scalar_chain.c	27	3	the postcondition of `middle` may not hold	tests/memory/const_stat_scalar_chain.c:25:this is the postcondition
+141	assert.failed	missing-return	tests/memory/const_stat_scalar_chain.c	28	1	control may reach the end of `middle` without returning a value
+147	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	30	5	internal check: well-formedness of the contract of `outer`
+148	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	30	5	internal check: well-formedness of the contract of `outer`
+149	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	30	5	internal check: well-formedness of the contract of `outer`
+150	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	30	5	internal check: well-formedness of the contract of `outer`
+151	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	30	5	internal check: well-formedness of the contract of `outer`
+152	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	30	5	internal check: well-formedness of the contract of `outer`
+153	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	30	5	internal check: well-formedness of the contract of `outer`
+153	postcondition.violated	internal	tests/memory/const_stat_scalar_chain.c	30	5	internal check: Silicon's own check of the postcondition of `outer`
+154	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	30	5	internal check: well-formedness of the contract of `outer`
+154	postcondition.violated	internal	tests/memory/const_stat_scalar_chain.c	30	5	internal check: Silicon's own check of the postcondition of `outer`
+155	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	30	5	internal check: well-formedness of the contract of `outer`
+155	postcondition.violated	internal	tests/memory/const_stat_scalar_chain.c	30	5	internal check: Silicon's own check of the postcondition of `outer`
+156	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	30	5	internal check: well-formedness of the contract of `outer`
+156	postcondition.violated	internal	tests/memory/const_stat_scalar_chain.c	30	5	internal check: Silicon's own check of the postcondition of `outer`
+157	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	30	5	internal check: well-formedness of the contract of `outer`
+157	postcondition.violated	internal	tests/memory/const_stat_scalar_chain.c	30	5	internal check: Silicon's own check of the postcondition of `outer`
+158	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	30	5	internal check: well-formedness of the contract of `outer`
+158	postcondition.violated	internal	tests/memory/const_stat_scalar_chain.c	30	5	internal check: Silicon's own check of the postcondition of `outer`
+159	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	31	5	internal check: well-formedness of the contract of `outer`
+159	postcondition.violated	internal	tests/memory/const_stat_scalar_chain.c	31	5	internal check: Silicon's own check of the postcondition of `outer`
+164	assert.failed[insufficient.permission]	permission	tests/memory/const_stat_scalar_chain.c	33	16	the call of `middle` needs the share of the `const` object `K` that `outer` holds, but a callee may have kept part of it (record 0075 item 9)
+165	assert.failed[insufficient.permission]	permission	tests/memory/const_stat_scalar_chain.c	33	16	the call of `middle` needs the share of the `const` object `K` that `outer` holds, but a callee may have kept part of it (record 0075 item 9)
+166	assert.failed	permission	tests/memory/const_stat_scalar_chain.c	33	16	the call of `middle` needs the share of the `const` object `K` that `outer` holds, but a callee may have kept part of it (record 0075 item 9)
+167	assert.failed[insufficient.permission]	permission	tests/memory/const_stat_scalar_chain.c	33	27	the call of `middle` needs the share of the `const` object `K` that `outer` holds, but a callee may have kept part of it (record 0075 item 9)
+168	assert.failed[insufficient.permission]	permission	tests/memory/const_stat_scalar_chain.c	33	27	the call of `middle` needs the share of the `const` object `K` that `outer` holds, but a callee may have kept part of it (record 0075 item 9)
+169	assert.failed	permission	tests/memory/const_stat_scalar_chain.c	33	27	the call of `middle` needs the share of the `const` object `K` that `outer` holds, but a callee may have kept part of it (record 0075 item 9)
+170	call.precondition	internal	tests/memory/const_stat_scalar_chain.c	33	16	internal check: Silicon's own check of the precondition of `middle`
+171	call.precondition	internal	tests/memory/const_stat_scalar_chain.c	33	27	internal check: Silicon's own check of the precondition of `middle`
+172	assert.failed	overflow	tests/memory/const_stat_scalar_chain.c	33	19	signed `int` addition may overflow
+174	assert.failed[insufficient.permission]	permission	tests/memory/const_stat_scalar_chain.c	33	3	`outer` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+175	assert.failed[insufficient.permission]	permission	tests/memory/const_stat_scalar_chain.c	33	3	`outer` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+176	assert.failed	permission	tests/memory/const_stat_scalar_chain.c	33	3	`outer` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+177	assert.failed	postcondition	tests/memory/const_stat_scalar_chain.c	33	3	the postcondition of `outer` may not hold	tests/memory/const_stat_scalar_chain.c:31:this is the postcondition
+179	assert.failed	missing-return	tests/memory/const_stat_scalar_chain.c	34	1	control may reach the end of `outer` without returning a value
+185	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	36	5	internal check: well-formedness of the contract of `main`
+185	postcondition.violated	internal	tests/memory/const_stat_scalar_chain.c	36	5	internal check: Silicon's own check of the postcondition of `main`
+190	call.precondition	internal	tests/memory/const_stat_scalar_chain.c	36	5	internal check: Silicon's own check of the call of program_start
+191	assert.failed[insufficient.permission]	permission	tests/memory/const_stat_scalar_chain.c	38	16	the call of `outer` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+192	assert.failed[insufficient.permission]	permission	tests/memory/const_stat_scalar_chain.c	38	16	the call of `outer` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+193	assert.failed	permission	tests/memory/const_stat_scalar_chain.c	38	16	the call of `outer` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+194	call.precondition	internal	tests/memory/const_stat_scalar_chain.c	38	16	internal check: Silicon's own check of the precondition of `outer`
+196	assert.failed	check	tests/memory/const_stat_scalar_chain.c	39	26	this `check` may not hold
+199	assert.failed	missing-return	tests/memory/const_stat_scalar_chain.c	42	1	control may reach the end of `main` without returning a value
+205	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	11	12	internal check: well-formedness of the contract of `get (well-formedness)`
+206	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	11	12	internal check: well-formedness of the contract of `get (well-formedness)`
+207	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	11	12	internal check: well-formedness of the contract of `get (well-formedness)`
+208	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	11	12	internal check: well-formedness of the contract of `get (well-formedness)`
+209	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	11	12	internal check: well-formedness of the contract of `get (well-formedness)`
+217	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	18	5	internal check: well-formedness of the contract of `inner (well-formedness)`
+218	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	18	5	internal check: well-formedness of the contract of `inner (well-formedness)`
+226	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	24	5	internal check: well-formedness of the contract of `middle (well-formedness)`
+227	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	24	5	internal check: well-formedness of the contract of `middle (well-formedness)`
+235	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	30	5	internal check: well-formedness of the contract of `outer (well-formedness)`
+236	not.wellformed	internal	tests/memory/const_stat_scalar_chain.c	30	5	internal check: well-formedness of the contract of `outer (well-formedness)`

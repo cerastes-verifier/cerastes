@@ -1,0 +1,46 @@
+32	not.wellformed	internal	tests/memory/const_stat_scalar_loop_one.c	9	18	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+32	postcondition.violated	internal	tests/memory/const_stat_scalar_loop_one.c	9	18	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+33	not.wellformed	internal	tests/memory/const_stat_scalar_loop_one.c	9	18	internal check: well-formedness of the trusted contract of program_start for `K`
+33	postcondition.violated	internal	tests/memory/const_stat_scalar_loop_one.c	9	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+34	not.wellformed	internal	tests/memory/const_stat_scalar_loop_one.c	9	18	internal check: well-formedness of the trusted contract of program_start for `K`
+34	postcondition.violated	internal	tests/memory/const_stat_scalar_loop_one.c	9	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+35	not.wellformed	internal	tests/memory/const_stat_scalar_loop_one.c	9	18	internal check: well-formedness of the trusted contract of program_start for `K`
+35	postcondition.violated	internal	tests/memory/const_stat_scalar_loop_one.c	9	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+36	not.wellformed	internal	tests/memory/const_stat_scalar_loop_one.c	9	18	internal check: well-formedness of the trusted contract of program_start for `K`
+36	postcondition.violated	internal	tests/memory/const_stat_scalar_loop_one.c	9	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+37	not.wellformed	internal	tests/memory/const_stat_scalar_loop_one.c	9	18	internal check: well-formedness of the trusted contract of program_start for `K`
+37	postcondition.violated	internal	tests/memory/const_stat_scalar_loop_one.c	9	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+42	not.wellformed	internal	tests/memory/const_stat_scalar_loop_one.c	11	5	internal check: well-formedness of the contract of `main`
+42	postcondition.violated	internal	tests/memory/const_stat_scalar_loop_one.c	11	5	internal check: Silicon's own check of the postcondition of `main`
+48	call.precondition	internal	tests/memory/const_stat_scalar_loop_one.c	11	5	internal check: Silicon's own check of the call of program_start
+53	invariant.not.established	internal	tests/memory/const_stat_scalar_loop_one.c	18	3	internal check: automatic range invariant of `s`
+53	invariant.not.preserved	internal	tests/memory/const_stat_scalar_loop_one.c	18	3	internal check: automatic range invariant of `s`
+54	invariant.not.established	internal	tests/memory/const_stat_scalar_loop_one.c	18	3	internal check: automatic range invariant of `i`
+54	invariant.not.preserved	internal	tests/memory/const_stat_scalar_loop_one.c	18	3	internal check: automatic range invariant of `i`
+55	invariant.not.established	internal	tests/memory/const_stat_scalar_loop_one.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+55	invariant.not.preserved	internal	tests/memory/const_stat_scalar_loop_one.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+56	invariant.not.established	internal	tests/memory/const_stat_scalar_loop_one.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+56	invariant.not.preserved	internal	tests/memory/const_stat_scalar_loop_one.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+57	invariant.not.established	internal	tests/memory/const_stat_scalar_loop_one.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+57	invariant.not.preserved	internal	tests/memory/const_stat_scalar_loop_one.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+58	invariant.not.established	internal	tests/memory/const_stat_scalar_loop_one.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+58	invariant.not.preserved	internal	tests/memory/const_stat_scalar_loop_one.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+59	invariant.not.established	internal	tests/memory/const_stat_scalar_loop_one.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+59	invariant.not.preserved	internal	tests/memory/const_stat_scalar_loop_one.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+60	invariant.not.established	overflow	tests/memory/const_stat_scalar_loop_one.c	16	49	signed `int` multiplication may overflow
+60	invariant.not.preserved	overflow	tests/memory/const_stat_scalar_loop_one.c	16	49	signed `int` multiplication may overflow
+61	invariant.not.established	invariant-entry	tests/memory/const_stat_scalar_loop_one.c	16	3	this loop invariant may not hold on entry
+61	invariant.not.preserved	invariant-preserved	tests/memory/const_stat_scalar_loop_one.c	16	3	this loop invariant may not be preserved by an iteration
+62	invariant.not.established	overflow	tests/memory/const_stat_scalar_loop_one.c	17	24	signed `int` subtraction may overflow
+62	invariant.not.preserved	overflow	tests/memory/const_stat_scalar_loop_one.c	17	24	signed `int` subtraction may overflow
+63	termination.failed	termination	tests/memory/const_stat_scalar_loop_one.c	17	3	the measure of this loop may not decrease, or may not be bounded below by zero
+65	assert.failed	null-dereference	tests/memory/const_stat_scalar_loop_one.c	19	10	dereferences `p`, which may be null
+66	assert.failed	permission	tests/memory/const_stat_scalar_loop_one.c	19	10	reads `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+67	assert.failed	uninitialized	tests/memory/const_stat_scalar_loop_one.c	19	10	`*p` may be read here before it is given a value
+68	assert.failed	overflow	tests/memory/const_stat_scalar_loop_one.c	19	7	signed `int` addition may overflow
+70	assert.failed	overflow	tests/memory/const_stat_scalar_loop_one.c	20	6	signed `int` addition may overflow
+73	assert.failed	null-dereference	tests/memory/const_stat_scalar_loop_one.c	22	29	dereferences `p`, which may be null
+74	assert.failed	permission	tests/memory/const_stat_scalar_loop_one.c	22	29	reads `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+75	assert.failed	uninitialized	tests/memory/const_stat_scalar_loop_one.c	22	29	`*p` may be read here before it is given a value
+76	assert.failed	check	tests/memory/const_stat_scalar_loop_one.c	22	37	this `check` may not hold
+79	assert.failed	missing-return	tests/memory/const_stat_scalar_loop_one.c	25	1	control may reach the end of `main` without returning a value

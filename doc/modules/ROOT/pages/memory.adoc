@@ -393,7 +393,9 @@ include::example$memory/struct_local.c[tag=source]
 ----
 
 `cerastes_owns(*p)` of a pointer to a structure owns every member, and
-`+cerastes_old(p->x)+` is the value a member had on entry. A function that swaps
+`+cerastes_old(p->x)+` is the value a member had on entry. (`cerastes_reads(*p)` lends every member, and a call that lends
+a whole structure gets slow with their number: seconds with four members, half a minute with five, and with six or more the run usually ends without a verdict (exit status 3). Name the members that the function reads,
+`+cerastes_reads(p->x)+`.) A function that swaps
 two members passes their addresses on, which is VeriFast's `point_mirror`:
 
 [source,c]
@@ -649,7 +651,7 @@ in pass:[C++] every class feature beyond a C structure (member functions,
 constructors, base classes, access control, `static` members, default member
 initializers). Initializers that elide the braces of an inner structure
 (`struct line l = {1, 2, 3, 4};`) and, in C, designators out of declaration
-order are rejected too, and so are `const` structure globals and results, a
+order are rejected too, and so are a `const` structure as a function's result, a
 structure `?:`, comma or assignment used as
 a value (`t = c ? a : b;`), the address of a `const` compound literal, a compound
 literal in a loop's condition or step, and a compound literal used as an object
@@ -1731,8 +1733,8 @@ member or element. A function may return the address of its
 `static` local; its caller can use the pointer when the contract says what it
 points to (<<results,Results that give a place>>), and otherwise a use of it is
 reported as xref:error-messages.adoc#_lifetime[`lifetime`]. A `static const`
-array of integers or characters is read-only storage (<<const-arrays>>); a `static const` scalar is
-not supported yet.
+array of integers or characters is read-only storage (<<const-arrays>>); a `static const` scalar is a named constant
+(xref:verifying.adoc#constants[Named constants]).
 
 [#static-locals-callbacks]
 *Calls that may come back.* A function defined in another file, and any function called through a
@@ -1933,15 +1935,16 @@ include::example$memory/function_pointer_table.c[tag=result]
   is rejected at the second (`attr_redeclaration_mismatch`): the contract that only one of them names would be asked of nobody.
 * A function other than `main` does not know what its `static` local holds when it is called, also where the declaration starts it with a function (`static struct
   ops table = { add_one };`): it tests the callback before the call. A function that other files can call tests a second `static` callback again after it called
-  the first (<<static-locals-callbacks,Calls that may come back>>).
+  the first (<<static-locals-callbacks,Calls that may come back>>). A `const` callback, a global (`+static step_fn *const hook = add_one;+`), a
+  `static const` local or a member of a `const` structure (`+static const struct ops table = { add_one };+`), never changes: every function that names it
+  knows which function it holds.
 * Where one expression calls functions that each hold a whole table (`cerastes_reads(table)`) more than once, the caller no longer knows the table's elements
   after it, and a correct `CERASTES_CHECK` of one may fail. Write the calls as two statements.
 * A call that could come back to its caller through a function pointer is refused where this file shows it
   (`cerastes-function_pointer_recursion`); that no other call comes back is trusted (xref:verifying.adoc#callbacks-that-come-back[What a result means]). What a function of another file, or the function a pointer leads to, can call goes by its
   contract: a callback in an object that its `requires` lets it read. An operation of a table may call another one through
   the object (`o->status(d)`) when that one's contract does not hand it the table.
-* Not supported yet: a `const` function-pointer object with static storage (a global, a `static` local), except a table (an array of one dimension),
-  so also a `const` array of structures that hold a callback; a pointer to a `const` element (`+step_fn *const *+`) anywhere but as a parameter or a local; a predicate, a list or a tree over a structure with a table in it; an initializer that names its elements (`[2] = f`); copying the
+* Not supported yet: a `const` array of structures that hold a callback; a pointer to a `const` element (`+step_fn *const *+`) anywhere but as a parameter or a local; a predicate, a list or a tree over a structure with a table in it; an initializer that names its elements (`[2] = f`); copying the
   bytes of a function pointer or of a structure that holds one (`memcpy`, `memset`: assign the structure instead); an allocated block of several;
   a function type that takes or returns such a structure by
   value; a callback in ghost code or in a measure.
@@ -2022,7 +2025,8 @@ cerastes bug", exit status 3) instead of a verdict, beside a literal or a `const
 place reached through a loaded or global pointer, a structure with an array member as a whole, or a
 pointer local that copies the parameter but is assigned, has its address taken or is copied again;
 lending an owned range to a callee that only reads it while the function also reads another cell of
-the same type; lending to a callee that only needs `cerastes_live`; a wrong program whose callee keeps
+the same type; lending to a callee that only needs `cerastes_live`; lending a pointer that a call returned to a function that itself reads
+the same `const` variable or structure; a wrong program whose callee keeps
 a read cell; and a loop over a place reached through a loaded or global pointer. The wrong program
 whose callee keeps a read cell gets its verdict (`permission`: the function "does not give back the
 share of" the literal or the array) where the function's own `ensures` gives the cell back
@@ -2063,7 +2067,62 @@ include::example$memory/const_objects_error.c[tag=source]
 const_objects_error.c:20: error: check: this `check` may not hold
 ----
 
-Removing `const`: C lets a cast remove the `const` from what a pointer points to, and a write through the result is defined where the object
+*With static storage.* A `const` integer, `bool` or enumeration at file scope and a `static const` one in a function are named constants
+(xref:verifying.adoc#constants[Named constants]): to use one by its name reads no memory. Where the program takes its address, it is also an
+object that exists for the whole run and that nothing may write. Every function that takes the address, every function that calls one of these, and
+`main` know its value through a pointer as well:
+
+[source,c]
+----
+include::example$memory/const_static.c[tag=source]
+----
+
+A wrong claim about the value read through the pointer is reported like any other:
+
+[source,c]
+----
+include::example$memory/const_static_error.c[tag=source]
+----
+
+[source,console]
+----
+const_static_error.c:23: error: check: this `check` may not hold
+----
+
+The address (`&limit`) may be passed to a function whose contract does not ask to own it, kept in a pointer variable of a function, read through, and compared with `NULL`. Not supported
+yet, each rejected where `&limit` is written: to return it, to store it in memory (a member, a global, the initial value of a static pointer), to compare it with another pointer or
+do arithmetic on it, to take it in a contract, an invariant or a `check`, in a `pure` function, a predicate or a lemma, and `cerastes_owns` or `cerastes_reads` of it.
+
+A `const` structure with static storage, at file scope or `static const` in a function, with a braced list of constants is such an object too, whether or
+not its address is taken. Its members are integers, `bool`, enumerations, pointers, callbacks, arrays of integers or characters, and structures of
+these. In pass:[C++] a `constexpr` structure is one as well, and a `static_assert` may read its members. Every function that reads a member by name knows its value, and
+its contract may use it:
+
+[source,c]
+----
+include::example$memory/const_struct.c[tag=source]
+----
+
+A write through a pointer to it is reported, also behind a cast:
+
+[source,c]
+----
+include::example$memory/const_struct_error.c[tag=source]
+----
+
+[source,console]
+----
+const_struct_error.c:20: error: permission: writes `m->scale` without owning it: the object it points to may have ended, or `m` may be one past the end of its object
+----
+
+What is said above of `&limit` holds for `&cfg` and for the address of a member, `&cfg.scale` and `cfg.step`, but for one thing: only `&cfg` can be compared with `NULL`
+where it is written; put a member's address in a pointer variable first. A function whose contract reads through a pointer that is given `&cfg` cannot also read `cfg` by
+its name, or call a function that does (`permission`). A member that is a pointer never changes; the object it points to is an ordinary one, which a function needs its own permission for. A contract
+may not read a member under `cerastes_old`, in a quantifier, in a measure or as the argument of a `pure` function, and the contract of `main` or of a function without a
+body may not read one at all; and where the structure holds a callback too, a contract may not read a member that the compiler replaces by its value (in pass:[C++], one of a `constexpr` structure). A contract that computes with an element of a member array (`r == x * cfg.step[1]`) is reported as `overflow`: say the
+bound of the element in `CERASTES_REQUIRES`. To copy the structure into a variable of your own, or to pass it by value, is a read.
+
+*Removing `const`.* C lets a cast remove the `const` from what a pointer points to, and a write through the result is defined where the object
 itself is not `const`. cerastes accepts the cast, in code and in contracts, and checks the write. So a function can search in a string it promises not
 to change and return a pointer into it that the caller may write through if the string is the caller's to write, as `strchr` does:
 
@@ -2116,9 +2175,9 @@ Not supported yet, each rejected: a `const` array of `bool`, enumerations, `vola
 elements; `K[i]` under `old`, in a quantifier, as the argument of a `pure` function or in a measure; a
 `pure` function, a predicate, a lemma, a contract of a function without a body, or the contract of `main`
 that names the array; `return K` and `K == p`; a call that passes a pointer into the array to a function
-that also reads it itself (`permission`); and the rest of `const`: `const` structures with static storage (globals and `static` locals),
-`const` members, a function whose result is a `const` structure, `const` arrays of structures, of pointers to objects or of rows, `static const` scalars, the address of a whole
-`const` global (`&K`), and `cerastes_owns` or `cerastes_reads` of a `const` array by its name.
+that also reads it itself (`permission`); and the rest of `const`:
+`const` members, a function whose result is a `const` structure, `const` arrays of structures, of pointers to objects or of rows, the address of a whole
+`const` array (`&K`), and `cerastes_owns` or `cerastes_reads` of a `const` array by its name.
 
 [[program-arguments]]
 == The program's arguments
@@ -3752,9 +3811,8 @@ These are rejected with a diagnostic, never approximated
   `cerastes_old` in a loop invariant other than the entry value of one element
   `a[k]` in the function of a quantifier (copy the value into a local before the
   loop);
-* globals defined in another file, `volatile`, `_Atomic`, `const` structure and
-  thread-local globals, `const` arrays of structures, pointers to objects or rows, and `static const`
-  scalars (<<const-arrays>>);
+* globals defined in another file, `volatile`, `_Atomic` and
+  thread-local globals, and `const` arrays of structures, pointers to objects or rows (<<const-arrays>>);
 * an array of four or more dimensions, an array of three dimensions as a global, a
   `static` local or a member of a structure (<<three-dimensions>>), an array of arrays whose
   cells are structures (`struct point m[2][2]`), and an element structure with an

@@ -1,0 +1,109 @@
+31	not.wellformed	internal	part_g2/emitted_mutable_nested_lengths.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct In`
+31	postcondition.violated	internal	part_g2/emitted_mutable_nested_lengths.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct In`
+32	not.wellformed	internal	part_g2/emitted_mutable_nested_lengths.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct In`
+32	postcondition.violated	internal	part_g2/emitted_mutable_nested_lengths.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct In`
+33	not.wellformed	internal	part_g2/emitted_mutable_nested_lengths.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct In`
+33	postcondition.violated	internal	part_g2/emitted_mutable_nested_lengths.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct In`
+34	not.wellformed	internal	part_g2/emitted_mutable_nested_lengths.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct In`
+34	postcondition.violated	internal	part_g2/emitted_mutable_nested_lengths.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct In`
+35	not.wellformed	internal	part_g2/emitted_mutable_nested_lengths.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct In`
+35	postcondition.violated	internal	part_g2/emitted_mutable_nested_lengths.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct In`
+36	not.wellformed	internal	part_g2/emitted_mutable_nested_lengths.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct In`
+36	postcondition.violated	internal	part_g2/emitted_mutable_nested_lengths.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct In`
+41	not.wellformed	internal	part_g2/emitted_mutable_nested_lengths.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+41	postcondition.violated	internal	part_g2/emitted_mutable_nested_lengths.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+42	not.wellformed	internal	part_g2/emitted_mutable_nested_lengths.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+42	postcondition.violated	internal	part_g2/emitted_mutable_nested_lengths.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+43	not.wellformed	internal	part_g2/emitted_mutable_nested_lengths.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+43	postcondition.violated	internal	part_g2/emitted_mutable_nested_lengths.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+44	not.wellformed	internal	part_g2/emitted_mutable_nested_lengths.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+44	postcondition.violated	internal	part_g2/emitted_mutable_nested_lengths.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+45	not.wellformed	internal	part_g2/emitted_mutable_nested_lengths.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+45	postcondition.violated	internal	part_g2/emitted_mutable_nested_lengths.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+46	not.wellformed	internal	part_g2/emitted_mutable_nested_lengths.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+46	postcondition.violated	internal	part_g2/emitted_mutable_nested_lengths.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+47	not.wellformed	internal	part_g2/emitted_mutable_nested_lengths.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+47	postcondition.violated	internal	part_g2/emitted_mutable_nested_lengths.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+48	not.wellformed	internal	part_g2/emitted_mutable_nested_lengths.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+48	postcondition.violated	internal	part_g2/emitted_mutable_nested_lengths.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+49	not.wellformed	internal	part_g2/emitted_mutable_nested_lengths.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+49	postcondition.violated	internal	part_g2/emitted_mutable_nested_lengths.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+50	not.wellformed	internal	part_g2/emitted_mutable_nested_lengths.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+50	postcondition.violated	internal	part_g2/emitted_mutable_nested_lengths.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+51	not.wellformed	internal	part_g2/emitted_mutable_nested_lengths.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+51	postcondition.violated	internal	part_g2/emitted_mutable_nested_lengths.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+52	not.wellformed	internal	part_g2/emitted_mutable_nested_lengths.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+52	postcondition.violated	internal	part_g2/emitted_mutable_nested_lengths.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+57	not.wellformed	internal	part_g2/emitted_mutable_nested_lengths.c	4	17	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+57	postcondition.violated	internal	part_g2/emitted_mutable_nested_lengths.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+58	not.wellformed	internal	part_g2/emitted_mutable_nested_lengths.c	4	17	internal check: well-formedness of the trusted contract of program_start for `M`
+58	postcondition.violated	internal	part_g2/emitted_mutable_nested_lengths.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for `M`
+59	not.wellformed	internal	part_g2/emitted_mutable_nested_lengths.c	4	17	internal check: well-formedness of the trusted contract of program_start for `M.a`
+59	postcondition.violated	internal	part_g2/emitted_mutable_nested_lengths.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for `M.a`
+60	not.wellformed	internal	part_g2/emitted_mutable_nested_lengths.c	4	17	internal check: well-formedness of the trusted contract of program_start for `M.a`
+60	postcondition.violated	internal	part_g2/emitted_mutable_nested_lengths.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for `M.a`
+61	not.wellformed	internal	part_g2/emitted_mutable_nested_lengths.c	4	17	internal check: well-formedness of the trusted contract of program_start for `M.a`
+61	postcondition.violated	internal	part_g2/emitted_mutable_nested_lengths.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for `M.a`
+62	not.wellformed	internal	part_g2/emitted_mutable_nested_lengths.c	4	23	internal check: well-formedness of the trusted contract of program_start for `M.a`
+62	postcondition.violated	internal	part_g2/emitted_mutable_nested_lengths.c	4	23	internal check: Silicon's own check of the trusted contract of program_start for `M.a`
+63	not.wellformed	internal	part_g2/emitted_mutable_nested_lengths.c	4	26	internal check: well-formedness of the trusted contract of program_start for `M.a`
+63	postcondition.violated	internal	part_g2/emitted_mutable_nested_lengths.c	4	26	internal check: Silicon's own check of the trusted contract of program_start for `M.a`
+64	not.wellformed	internal	part_g2/emitted_mutable_nested_lengths.c	4	29	internal check: well-formedness of the trusted contract of program_start for `M.a`
+64	postcondition.violated	internal	part_g2/emitted_mutable_nested_lengths.c	4	29	internal check: Silicon's own check of the trusted contract of program_start for `M.a`
+65	not.wellformed	internal	part_g2/emitted_mutable_nested_lengths.c	4	17	internal check: well-formedness of the trusted contract of program_start for `M.in.b`
+65	postcondition.violated	internal	part_g2/emitted_mutable_nested_lengths.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for `M.in.b`
+66	not.wellformed	internal	part_g2/emitted_mutable_nested_lengths.c	4	17	internal check: well-formedness of the trusted contract of program_start for `M.in.b`
+66	postcondition.violated	internal	part_g2/emitted_mutable_nested_lengths.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for `M.in.b`
+67	not.wellformed	internal	part_g2/emitted_mutable_nested_lengths.c	4	17	internal check: well-formedness of the trusted contract of program_start for `M.in.b`
+67	postcondition.violated	internal	part_g2/emitted_mutable_nested_lengths.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for `M.in.b`
+68	not.wellformed	internal	part_g2/emitted_mutable_nested_lengths.c	4	35	internal check: well-formedness of the trusted contract of program_start for `M.in.b`
+68	postcondition.violated	internal	part_g2/emitted_mutable_nested_lengths.c	4	35	internal check: Silicon's own check of the trusted contract of program_start for `M.in.b`
+69	not.wellformed	internal	part_g2/emitted_mutable_nested_lengths.c	4	38	internal check: well-formedness of the trusted contract of program_start for `M.in.b`
+69	postcondition.violated	internal	part_g2/emitted_mutable_nested_lengths.c	4	38	internal check: Silicon's own check of the trusted contract of program_start for `M.in.b`
+70	not.wellformed	internal	part_g2/emitted_mutable_nested_lengths.c	4	41	internal check: well-formedness of the trusted contract of program_start for `M.in.b`
+70	postcondition.violated	internal	part_g2/emitted_mutable_nested_lengths.c	4	41	internal check: Silicon's own check of the trusted contract of program_start for `M.in.b`
+71	not.wellformed	internal	part_g2/emitted_mutable_nested_lengths.c	4	44	internal check: well-formedness of the trusted contract of program_start for `M.in.b`
+71	postcondition.violated	internal	part_g2/emitted_mutable_nested_lengths.c	4	44	internal check: Silicon's own check of the trusted contract of program_start for `M.in.b`
+72	not.wellformed	internal	part_g2/emitted_mutable_nested_lengths.c	4	47	internal check: well-formedness of the trusted contract of program_start for `M.in.b`
+72	postcondition.violated	internal	part_g2/emitted_mutable_nested_lengths.c	4	47	internal check: Silicon's own check of the trusted contract of program_start for `M.in.b`
+77	not.wellformed	internal	part_g2/emitted_mutable_nested_lengths.c	5	5	internal check: well-formedness of the contract of `main`
+77	postcondition.violated	internal	part_g2/emitted_mutable_nested_lengths.c	5	5	internal check: Silicon's own check of the postcondition of `main`
+95	call.precondition	internal	part_g2/emitted_mutable_nested_lengths.c	5	5	internal check: Silicon's own check of the call of program_start
+96	call.precondition	internal	part_g2/emitted_mutable_nested_lengths.c	7	12	internal check: Silicon's own check of the allocation of `q`
+97	assert.failed	out-of-bounds	part_g2/emitted_mutable_nested_lengths.c	7	18	writes `q.a[0]`, whose index may be outside `q.a`
+99	assert.failed	permission	part_g2/emitted_mutable_nested_lengths.c	7	18	writes `q.a[0]` without owning it: a callee may have kept its object
+102	assert.failed	out-of-bounds	part_g2/emitted_mutable_nested_lengths.c	7	21	writes `q.a[1]`, whose index may be outside `q.a`
+104	assert.failed	permission	part_g2/emitted_mutable_nested_lengths.c	7	21	writes `q.a[1]` without owning it: a callee may have kept its object
+107	assert.failed	out-of-bounds	part_g2/emitted_mutable_nested_lengths.c	7	24	writes `q.a[2]`, whose index may be outside `q.a`
+109	assert.failed	permission	part_g2/emitted_mutable_nested_lengths.c	7	24	writes `q.a[2]` without owning it: a callee may have kept its object
+112	assert.failed	out-of-bounds	part_g2/emitted_mutable_nested_lengths.c	7	30	writes `q.in.b[0]`, whose index may be outside `q.in.b`
+114	assert.failed	permission	part_g2/emitted_mutable_nested_lengths.c	7	30	writes `q.in.b[0]` without owning it: a callee may have kept its object
+117	assert.failed	out-of-bounds	part_g2/emitted_mutable_nested_lengths.c	7	33	writes `q.in.b[1]`, whose index may be outside `q.in.b`
+119	assert.failed	permission	part_g2/emitted_mutable_nested_lengths.c	7	33	writes `q.in.b[1]` without owning it: a callee may have kept its object
+122	assert.failed	out-of-bounds	part_g2/emitted_mutable_nested_lengths.c	7	36	writes `q.in.b[2]`, whose index may be outside `q.in.b`
+124	assert.failed	permission	part_g2/emitted_mutable_nested_lengths.c	7	36	writes `q.in.b[2]` without owning it: a callee may have kept its object
+127	assert.failed	out-of-bounds	part_g2/emitted_mutable_nested_lengths.c	7	39	writes `q.in.b[3]`, whose index may be outside `q.in.b`
+129	assert.failed	permission	part_g2/emitted_mutable_nested_lengths.c	7	39	writes `q.in.b[3]` without owning it: a callee may have kept its object
+132	assert.failed	out-of-bounds	part_g2/emitted_mutable_nested_lengths.c	7	42	writes `q.in.b[4]`, whose index may be outside `q.in.b`
+134	assert.failed	permission	part_g2/emitted_mutable_nested_lengths.c	7	42	writes `q.in.b[4]` without owning it: a callee may have kept its object
+138	assert.failed	out-of-bounds	part_g2/emitted_mutable_nested_lengths.c	9	12	forms `&M.a[0]` beyond one past the end of `M.a`
+139	assert.failed	null-dereference	part_g2/emitted_mutable_nested_lengths.c	9	14	dereferences `&M.a[0]`, which may be null
+140	assert.failed	out-of-bounds	part_g2/emitted_mutable_nested_lengths.c	9	14	reads `(&M.a[0])[i]` outside the object `&M.a[0]` points into
+141	assert.failed	permission	part_g2/emitted_mutable_nested_lengths.c	9	14	reads `(&M.a[0])[i]` without owning it: the object it points to may have ended
+142	assert.failed	uninitialized	part_g2/emitted_mutable_nested_lengths.c	9	14	`(&M.a[0])[i]` may be read here before it is given a value
+144	assert.failed	check	part_g2/emitted_mutable_nested_lengths.c	10	25	this `check` may not hold
+145	assert.failed	out-of-bounds	part_g2/emitted_mutable_nested_lengths.c	11	13	reads `q.a[0]`, whose index may be outside `q.a`
+146	assert.failed	permission	part_g2/emitted_mutable_nested_lengths.c	11	13	reads `q.a[0]` without owning it: a callee may have kept its object
+147	assert.failed	uninitialized	part_g2/emitted_mutable_nested_lengths.c	11	13	`q.a[0]` may be read here before it is given a value
+148	assert.failed	overflow	part_g2/emitted_mutable_nested_lengths.c	11	17	signed `int` addition may overflow
+151	assert.failed[insufficient.permission]	lifetime	part_g2/emitted_mutable_nested_lengths.c	11	3	the address of an element of `q.a` may still be in use when its lifetime ends
+152	assert.failed[insufficient.permission]	lifetime	part_g2/emitted_mutable_nested_lengths.c	11	3	the address of an element of `q.a` may still be in use when its lifetime ends
+154	assert.failed[insufficient.permission]	lifetime	part_g2/emitted_mutable_nested_lengths.c	11	3	the address of an element of `q.in.b` may still be in use when its lifetime ends
+155	assert.failed[insufficient.permission]	lifetime	part_g2/emitted_mutable_nested_lengths.c	11	3	the address of an element of `q.in.b` may still be in use when its lifetime ends
+156	assert.failed	lifetime	part_g2/emitted_mutable_nested_lengths.c	11	3	the address of `q` may still be in use when its lifetime ends
+164	assert.failed[insufficient.permission]	lifetime	part_g2/emitted_mutable_nested_lengths.c	12	1	the address of an element of `q.a` may still be in use when its lifetime ends
+165	assert.failed[insufficient.permission]	lifetime	part_g2/emitted_mutable_nested_lengths.c	12	1	the address of an element of `q.a` may still be in use when its lifetime ends
+167	assert.failed[insufficient.permission]	lifetime	part_g2/emitted_mutable_nested_lengths.c	12	1	the address of an element of `q.in.b` may still be in use when its lifetime ends
+168	assert.failed[insufficient.permission]	lifetime	part_g2/emitted_mutable_nested_lengths.c	12	1	the address of an element of `q.in.b` may still be in use when its lifetime ends
+169	assert.failed	lifetime	part_g2/emitted_mutable_nested_lengths.c	12	1	the address of `q` may still be in use when its lifetime ends
+175	assert.failed	missing-return	part_g2/emitted_mutable_nested_lengths.c	12	1	control may reach the end of `main` without returning a value
