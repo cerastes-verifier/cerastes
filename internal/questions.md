@@ -4304,6 +4304,261 @@ S15 numbers its questions from 1500 (1520 to 1599 are its sessions'). The plan: 
 - **1423. A false `leak` for a walk inside a walk of the same list, over a predicate of the user's own, when both clauses `CERASTES_KEEPS` have the same shape** (fails closed; found by the test-mutator; settled by the orchestrator). At the end of an outer iteration the row that asks whether the inner walk's kept part was given back can meet the outer walk's own kept part, when one node is left and the ghosts are equal: a correct program is refused, no wrong one verifies. Listed limit, pinned (`tests/memory/negative/pred_walk_limit_same_shape.c`), M8. The other choice, a weaker row at that place, needs rule text of its own and no program of the plan needs the form (the plan's "Not built" names a walk inside a walk of one structure).
 - **1424. A clause that divides, shifts or indexes a getter's value by a plain local (`/`, `%`, `<<`, `>>`, a sequence's index, `take`, `drop`), or the reverse, is refused** (fails closed; found by il-analyst-L; settled by the orchestrator). `nodes_count(n) / m` puts `m != 0` into the wand over the ghost of `m` alone, and Silicon refuses such a term in the leak rows' `forperm`: the program ended in exit 3. Refused at the clause instead (`unsupported_annotation`, M8). A constant divisor, two getters, and a division without a getter (it is a ghost with its own rows) verify; the re-read RF found one more way into exit 3, a constant operand behind a guard (`i == 0 || nodes_count(n) / 2 >= 0`): repaired before Commit 3. Not taken: binding each such term in the `forperm` in place of the ghost, which changes the shape of item 6's rows and the lint's rule for no program that needs it.
 
+## The planning of MA (2026-12-26): questions 1800 to 1802, answered by the owner in the planning's dialog, and 1803, approved with the plan
+
+The owner asked on 2026-12-26 whether x86-64 assembly can follow the C support, with OpenSSL as the example, and
+then for a plan that runs it beside M5 and M6 (`.claude/plans/ma-assembly-lane.md`; `internal/notes/ma.md`). The
+three questions as asked, each with the options, the planner's recommendation and his answer. The sizes in them are
+the planner's guesses in execution sessions.
+
+**1800. How wide is the first acceptance of layer 4 (standalone assembly: OpenSSL's generated `.s` files, verified
+against the contract of the C declaration)?** No soundness content: until a routine is verified, its C declaration
+stays trusted, exactly as a bodiless function is today.
+- (a) Bignum first: OpenSSL's integer Montgomery multiplication `bn_mul_mont` (`x86_64-mont.pl`): general
+  registers, flags, stack, memory, the System V ABI; about 15 to 25 sessions; SIMD crypto (AES-NI, GHASH, SHA) is the
+  next row of the same lane, sized afterwards. **Recommended.**
+- (b) Bignum and one SIMD family (AES-NI or SHA-256) in the first acceptance: adds vector registers, bit-vector
+  reasoning and a functional specification; about 25 to 45 sessions before the layer closes.
+- (c) Decide after the spike: the milestone fixes layers 1 to 3 and a one-session spike; nothing of layer 4 is
+  planned until then.
+
+**The owner: (a), "Bignum first".** Rows A4 and A7.
+
+**1801. Which of these become rows of the milestone after the four layers?** What is not chosen is an M8 entry and
+stays refused with a diagnostic (fail closed).
+- SIMD intrinsics (vector types, `_mm_*` contracts per consumer; about 6 to 10 sessions). **Recommended.**
+- Constant-time (branches, addresses and variable-time instructions independent of secrets, in C and in assembly;
+  about 6 to 10 sessions). **Recommended.**
+- AArch64 assembly (about 10 to 15 sessions after layer 4).
+- Intel syntax and Win64 (about 3 to 5 sessions).
+
+**The owner: "SIMD intrinsics" and "Constant-time".** Rows A5 and A6; AArch64, and Intel syntax with Win64, are in
+`internal/notes/m8.md`, "From the planning of MA".
+
+**1802. When may the lane start?** It must start on the tree that has M5b's pin move; beyond that nothing in it
+needs the rest of M4, M5 or M6.
+- (a) Plan now, build after M4.8: planning sessions of its first rows any time after the pin move (they change no
+  code); execution from M4.8's close, beside S10 and then M5. S10 evaluates M4's tree without the lane's code; the
+  lane gets a security evaluation of its own at its end. **Recommended.**
+- (b) Build right after the pin move, beside S15, S18 and M4.8 too.
+- (c) Strictly after M4 closes, planning included.
+
+**The owner: (a), "Plan now, build after M4.8".** Row A8 is the lane's own evaluation.
+
+**1803. May a session of the lane close with its full check owed to the critical path's next one?** Soundness:
+none while the comparisons below hold, because the lane's commits then change no existing program; what is risked
+is a red stage found a session late. `CLAUDE.md` and `plan.md`'s invariant 8 say that `check.sh` is green before a
+session ends, without exception. The owner joined the checks of sessions that closed together on 2026-12-24 (1303,
+840) and for the CI side session (1705: "one joint full check where the timing allows"), each time for that case.
+For the lane the plan made it a standing rule, and the message that asked for the plan's approval said so: "One rule
+your approval covers: a lane session closes with its full check owed to the critical path's next one on the joined
+tree, provided it shows that the Viper of every existing test is unchanged byte for byte."
+
+**The owner approved the plan.**
+
+**Narrowed by the planner after the cold read, fail closed, for the owner's review** (`internal/notes/ma.md`,
+section 2, rules 2 and 3; `counsel`'s findings 3 to 5, `internal/pending/ma/planning/counsel-report-1.md`):
+- the comparison is of two things, not one: the Viper of every existing test byte for byte, and the rejection
+  corpus (`scripts/rejections.py`) unchanged but for the flips the session's plan lists. The lane lifts refusals,
+  and a refused program has no Viper to compare;
+- the session itself runs `check.sh` in the pull-request tier against its base, green;
+- it closes on its branch; its commits reach `main` only inside a joined tree whose full check is green or accepted
+  by the owner;
+- at most one closed session of the lane waits; before a second closes, the lane runs the full check itself on
+  its tree joined with `main`.
+A wider rule (lane commits in `main` before the joined check) was not asked and is not built.
+
+## The planning of MA A1 (2026-12-26): questions 1804 to 1808, answered by the owner in the planning's two dialogs; 1809 to 1820 settled by the planner, for his review
+
+The plan: `.claude/plans/ma-a1-builtins-and-intrinsics.md` (approved by the owner on 2026-12-26). The evidence:
+`internal/pending/ma/a1/planning/` (`spikes.md`, seven surveys, two cold reads). Sizes are execution sessions, the
+planner's estimates after the spikes.
+
+**1804. May the planning run its spikes in plan mode, with scratch files only in the session's scratchpad?** No
+soundness content. Two sessions were live on the workstation (load about 27). (a) Run now, one verifier run at a time,
+with S15 session 2's frozen base binary, read-only (recommended); (b) run now, up to four at a time; (c) no spikes: each
+becomes Step 0 of the execution with a decision table, and the design for header intrinsics and the session count stay
+open until then. **The owner: (a).**
+
+**1805. When does A1 execute?** No soundness content either way: a lane session shows the Viper of every existing test
+and the rejection corpus unchanged, and its commits wait on its branch for a joined full check (1803). His answer 1802
+(a) of the same morning said "Plan now, build after M4.8"; his message for this planning said that he would clear
+context and execute once the plan was written. (a) After M4.8's close, as 1802 says: the plan's Step 0 reads the tree of
+that day; (b) now, beside the pin move and S15's session 2, as a third session, from the pin move's Commit 1; (c) when
+the pin move has closed. **The owner: (a), "After M4.8's close (1802 stands)".**
+
+**1806. Which compiler builtins does A1 build?** Whatever is not built stays refused as today
+(`call_without_contract`): fail closed. Found: on x86-64 with gcc or clang OpenSSL's C uses only
+`__builtin_{add,sub,mul}_overflow`, `__builtin_expect`, `__builtin_ffs`, `__builtin_ctz` and `__builtin_ctzll`; `clz` and
+`bswap` only on its Elbrus path; `popcount`, `parity` and the rotates nowhere. The row he had approved that morning
+names `bswap`, `clz` and `popcount` too, so leaving them out was a narrowing to ask about. (a) OpenSSL's set and `clz`,
+`popcount`, `parity`, `bswap`: 3 sessions (recommended: the bit builtins ordinary C most often uses); (b) OpenSSL's set
+only, with its type forms: 2 sessions (the consumer rule); (c) the wider set and the rotates and `__builtin_addc*`: 4 to
+5 sessions, and the rotates are clang-only, so their contracts could not run against the CPU under g++. **The owner: (a).**
+
+**1807. What does A1 do about header intrinsics on general registers** (`_addcarry_u64`, `_subborrow_u64`, `_mulx_u64`,
+`_lzcnt_u64`, `_tzcnt_u64`, `_pdep_u64`, `_pext_u64`, `__rdtsc`, `_rdrand64_step`)? Fail closed either way: a call
+without a contract is refused. Found: OpenSSL's C uses none of them with gcc or clang; a user can already give one a
+contract by declaring it again in the program's own file (verified for `_addcarry_u64` in C and C++; that contract is
+the user's, trusted like any declared-only function); contracts of cerastes's own need recognition by name in the
+headers, x86-only tests and an x86-only CPU run, and for most a `-m` flag in `cerastes verify`, because compilers reject
+the call without it. (a) Not in A1: the family moves to A5, whose scope sentence is widened, and A1's page shows the
+user-written contract as an example (recommended); (b) the four carry intrinsics now, which need no flag: about 1
+session more; (c) all of them now: 2 to 3 sessions more, including a design for target-feature flags in the driver (a
+user-visible option that changes which program is verified) and a CPU-feature check before each run. **The owner: (c),
+"All of them now".** A1 is therefore 5 sessions, likely 6, where `plan.md` had said 2 (3) before any scope was set.
+
+**1808. May two existing `expect:` lines flip?** (Invariant 1.) Accepting `__builtin_expect` turns two rejection tests
+into programs that verify: `tests/scalar/negative/reject_builtin_expect.c` (`if (__builtin_expect(x, 0))`, today
+`rejected cerastes-call_without_contract @ L11`) and `tests/scalar/negative/reject_assert_shape_callee.c`
+(`(__builtin_expect(!(x >= 0), 0) ? abort() : (void)0);`, today `rejected cerastes-call_without_contract @ L14`; `abort`
+has vlibc's contract, so nothing else refuses it). The three macOS-only shape tests keep their line (`__assert_rtn`
+still has no contract); `reject_builtin_trap.c` and `reject_builtin_unreachable.c` are not touched. (a) Yes: both become
+`verified` and move out of `negative/`, each only with exactly that outcome, and any other change the execution's first
+step finds is one question before code (recommended); (b) decide after that survey. **The owner: (a).**
+
+**Settled by the planner, for the owner's review.** Each fails closed, or is sound and weaker, or has no soundness
+content. In full in the plan's Context and in its §2 (the text of record 0079).
+
+- **1809. A contract, not a definition.** A table function is a *view*: a function without a body whose contract the
+  encoder builds, as the heap's typed view is. Measured: from a contract that characterizes the result a caller verifies
+  in 7 to 16 s; from a chain definition of `ctz` the same caller does not finish in 150 s. `__builtin_expect(e, c)` alone
+  is `e`. *What is trusted* is therefore each contract; 1810 is the net.
+- **1810. Three nets, in `check.sh`.** The views A1 can build are a finite grid; each is proved satisfiable for all
+  arguments by a witness body in the VIR self-test (a contract that could not be met would let every caller assume
+  `false`); each clause is one tree rendered as the view and as C text, and the C text runs against the CPU under g++ 16
+  in generated wrappers, with a golden list that the audits read; hand-written twins and converses show that the view
+  says no more than its C text. Two cold reads shaped this: the first text tested only a hand-written C statement, never
+  the view's own clauses.
+- **1811. The verdict line does not count views** (a builtin is part of the tool's reading of C, as `<<` is; A2's
+  blocks are counted because their contract is the user's). It names the `-m` flags when one is given.
+- **1812. Stay refused as today:** a builtin call that the front end folded (`__builtin_ctz(8u)`); a builtin in a
+  contract, a `pure` function, a predicate, a lemma or ghost code; `__builtin_trap` and `__builtin_unreachable`. Under
+  `--strict-init` the result pointer of a view follows that profile's rule for `must_init`, so
+  `__builtin_add_overflow(sum, x, &sum)` needs the default profile.
+- **1813. `popcount`, `parity`, `_pdep`, `_pext` are stated inexactly** (sound, weaker): the range, zero, all ones and
+  `r <= x` for the first two; `r <= m` (for `_pext` also `r <= x`) for the others. Measured: the exact 64-term bit sum
+  costs every caller over 20 s and does not decide `popcount(1 << k) == 1` in 150 s; an exact clause per constant mask
+  would be a view that the suite cannot prove satisfiable in advance. An exact statement needs a specification function
+  a user can name: `internal/notes/m8.md`, "From the planning of MA A1". **To change it:** say so before session 2; the
+  cost is that vocabulary, about one session more.
+- **1814. Type siblings are built, aliases are not.** Built at a table line each: `ctzl`, `ctzll`, `clzl`, `clzll`,
+  `ffsl`, `ffsll`, `popcountl`, `popcountll`, `parityl`, `parityll`, `bswap16`, `bswap32`, the eighteen typed
+  `__builtin_{s,u}{add,sub,mul}{,l,ll}_overflow`, `_addcarry_u32`, `_subborrow_u32`, `_lzcnt_u32`, `_tzcnt_u32`,
+  `_pdep_u32`, `_pext_u32`, `_rdrand16_step`, `_rdrand32_step`. Not built (refused as today, on request): `_mulx_u32`
+  (gcc on x86-64 has none, so nothing could run it); the `<x86intrin.h>` names of built builtins (`__bswapq`,
+  `_popcnt64`, `__bsfq` ...); the rotates. `ma.md`'s first list for A1 had named "the byte swaps, counts and rotates of
+  `<x86intrin.h>`"; the dialog of 1807 listed nine names, and the plan builds those.
+- **1815. The feature flags** are a closed list, `-mbmi`, `-mbmi2`, `-mlzcnt`, `-mrdrnd`, each meaning "verify the
+  program as built with it" (it defines the one macro that clang 21 and gcc 16 define for it). An intrinsic is accepted
+  only with the flags that clang **or** gcc demands (the stricter reading: `_lzcnt_u64` needs `-mlzcnt` because gcc
+  asks for it, though clang's header does not); otherwise `rejected cerastes-target_feature`. A `target` attribute on a
+  user's function stays `unsupported_attribute` (A5). Stated, not closed: a program built with a flag it was not
+  verified with reads `#ifdef __BMI2__` otherwise (question 672's residual, narrowed).
+- **1816. OpenSSL's unsigned `safe_math.h` helpers** end in `return a + b;` after the overflow was found. That wraps,
+  and cerastes reports `overflow` (record 0022) whatever A1 builds. A1 verifies them with `return r;` (the wrapped value
+  the builtin stored) and pins the form as written; the signed helpers verify as written. The home of the form as
+  written is the opt-in for modular arithmetic (M8).
+- **1817. `<stdbit.h>` is not A1's:** question 1030 (a) gave it to a vlibc session (verified bodies under `vlibc_`
+  names; `ma.md` had said that no number was taken). `<stdckdint.h>` needs nothing: clang's `ckd_add` is a macro over
+  the builtin.
+- **1818. A program's own contract on a redeclared intrinsic means what it means today.** Where it is accepted (in C,
+  for a name that does not begin with `__`; in C++ not for the four multiversion ones) the table steps back and the
+  contract is the program's, trusted as before: no accepted program changes, and a user can state more than the table
+  does. Any other redeclaration of a table function by the program refuses the call. (The dialog of 1807 said that a
+  user "can already" do this; the first draft would have refused it for table names, and the cold read caught that.)
+- **1819. Fable and the full checks.** Fable by 1401: the advisor's read of record 0079 and Audit V in session 1, Audits
+  T, I and J in sessions 2, 3 and 4, one a session; everything else Opus. By lane rule 3 sessions 2, 4 and the last end
+  with a full check, proposed first as a joint one.
+- **1820. The planning's commit is on `main`** (documents only; A1's base at its execution is `main` after M4.8's
+  close). Record number **0079** and the questions 1804 to 1849 are A1's (1821 to 1849 its sessions').
+
+## The planning of MA A2 (2026-12-26): questions 1850 to 1852, answered by the owner in the planning's dialog; 1853 to 1863 settled by the planner, for his review
+
+The plan: `.claude/plans/ma-a2-opaque-inline-asm.md` (approved by the owner on 2026-12-26). The evidence:
+`internal/pending/ma/a2/planning/` (`spikes.md`, two cold reads). Sizes are execution sessions, the planner's estimates.
+
+**1850. May the planning run its spikes in plan mode?** No soundness content. Two sessions were live on the workstation
+(load about 50). The row's own spike is where the contract attaches to an asm statement; the front end's source said
+that an attribute written before `asm` lands on the asm entry and that cerastes's attribute table can name that target
+with one changed line, which only a build shows. (a) Front-end displays and verifier runs on stand-in files with S15's
+frozen build, one run at a time, files only in the scratchpad, and one build of the front end from a copy of the sources
+in the scratchpad (recommended); (b) probes and stand-ins only: the syntax stays a decision table for Step 0; (c) no
+spikes. **The owner: (a).**
+
+**1851. Should the contract on an asm statement also be checked while the program runs, under
+`-DCERASTES_RUN_CONTRACTS`?** Fail closed either way: a net, it changes nothing that verifies. An A2 block is trusted
+whole, so nothing checks its contract; A3 later verifies templates. (a) Not in A2: the two macros expand to nothing under
+the opt-in and the page says so; a run-time check planned with A3 (recommended; A2 stays 2 sessions, likely 3); (b) yes,
+in A2: `requires` before the statement and `ensures` after it, C++ only as S17, a clause with `cerastes_old` not checked;
+A2's tests of real instructions run against the CPU in `check.sh`; about one session more (3, likely 4). **The owner:
+(b), "Yes, in A2".** The two cold reads then sized the first parts again (the clone of a clause and its route past
+`encode_contract`, every refusal, the harness and the audit of the reading do not fit one session with the record): the
+approved plan is **4 sessions, likely 5**, where `plan.md` had said 2 (3).
+
+**1852. Where do GNU statement expressions in code go?** Fail closed: cerastes refuses every `({ ... })` in code today.
+OpenSSL writes its byte swaps and rotates as an asm statement inside one (`BSWAP8`, `BSWAP4` in
+`include/crypto/modes.h`; `ROTR`, `PULL64` in `crypto/sha/sha512.c`), so those macros stay refused whatever A2 and A3
+build; `value_barrier` and all of `crypto/bn/asm/x86_64-gcc.c` use none. (a) A3's planning sizes it and asks: A2 builds
+none (recommended); (b) in A2: a C feature in the shared expression encoder, about 1 to 2 sessions more, not measured;
+(c) M8. **The owner: (a).** The note is in `internal/notes/ma.md`, A3's section.
+
+**Settled by the planner, for the owner's review.** Each fails closed, or has no soundness content. In full in the
+plan's Context and in its §2 (the text of record 0080).
+
+- **1853. The syntax.** `[[cerastes::requires(e)]]` and `[[cerastes::ensures(e)]]` before the statement: their
+  registration gains the asm target (`"r"` to `"r|a"` in `src/backend/register_attributes.cpp`; no fork commit; shown by
+  the scratch build in C23 and C++20). The macros are new, `CERASTES_ASM_REQUIRES` and `CERASTES_ASM_ENSURES`: under the
+  run-time opt-in `CERASTES_REQUIRES` is C++26's `pre`, which cannot stand before a statement. Under cerastes
+  `CERASTES_REQUIRES` before `asm` reads the same; only the new macros build under the opt-in, and the pages show only
+  them.
+- **1854. The reading is a call, not a new statement.** VIR has no havoc and no assume, and the emitted Viper has no
+  `inhale` (invariant 4). An asm statement under a contract is a call of a function without a body whose contract is the
+  one written. The values a clause reads before the block are read as code and saved; an output that is a plain variable
+  is first assigned any value of its type, and the call then states the contract over the new values, by value: measured
+  at 6 s, and it keeps clear of an older internal check that the other route (every output by address) meets with
+  `owns_range` (`internal/notes/m4.8.md`, "From the planning of MA A2"). Memory goes by address under atoms, and the
+  encoder owns each output's place itself.
+- **1855. No `expect:` line changes.** `tests/scalar/negative/reject_asm.c` keeps its tag and line; its message gains the
+  two macro names.
+- **1856. The memory rule holds both ways.** The row's half, read per pointer: a `memory` clobber needs an atom written
+  in the contract, and each pointer-typed input names one pointer variable and needs an atom on memory reached through
+  it. Added by the planner, fail closed: an atom written in the contract needs the `memory` clobber (GCC: the clobber says
+  that the block reads or writes memory beyond its operands; its absence where a pointer is dereferenced is the commonest
+  fault RUSTInA found). Correct programs that lack the clobber are refused with `asm_memory`; so is a pointer input that
+  is only compared, a loaded pointer and a null constant. **To change it:** say so before A2's session 3; the other
+  choice trusts the contract's footprint alone.
+- **1857. Operands, and what the planning found it cannot build.** Built: integer types of at most 64 bits, pointers as
+  inputs, the constraints of general registers, memory and immediates, matching operands, `&`, `%`, alternatives; without
+  a use in OpenSSL's C, at a test each: `rdtsc` and `cpuid` (the row names them) and `pause` (a block without operands;
+  basic asm under a contract). **Not built, each refused with a diagnostic and a home** (the plan's §9): pointer-typed
+  outputs (`rep movsb`'s `+D` and `+S`: record 0037 item 12 refuses the clause `d == cerastes_old(d) + n` between two
+  arguments of a function without a body, and the other route, a pointer cell, ends in the internal check of `m4.8.md`;
+  A3's planning); two element outputs through one pointer (`cpuid` into `regs[0]` to `regs[3]`: record 0060 item 3 gives
+  a parameter one element atom of each kind; variables work; M8); a fence or a compiler barrier, which has a `memory`
+  clobber and no operand to state a footprint with (the row's own rule; A3's planning). Also refused: `bool`,
+  enumeration and flag outputs (`"=@ccc"`), x87, MMX, SSE and mask constraints, 128-bit and aggregate operands, a `const`
+  output (the front end only warns), a side effect or a call in an operand, `asm goto`; in a clause: predicates, string
+  atoms, `pure` functions, quantifiers, `static` locals. **To change one:** each needs an older limit lifted in code that
+  is not the lane's; say which you want sized.
+- **1858. The success line** gains "; trusts the contracts of N asm statements" inside its parentheses when N is 1 or
+  more; a program without asm prints the line of today (the harness's pattern and the driver's self-test hold).
+- **1859. Linux on x86-64 only.** The front end's operand layout (`RECORD_RAW_ASM_OPERAND_DESCRIPTIONS`) and its x86
+  constraints (`GNU_X86_ASM_EXTENSIONS_ALLOWED`) depend on the host; on macOS every asm statement stays refused as today.
+  An opaque block on AArch64 would need only the constraint reading: `internal/notes/m8.md`.
+- **1860. `"cc"`.** The front end drops the clobber with its warning #1205 ("cc" clobber ignored) and nothing of it
+  reaches the IL. cerastes leaves the warning: on x86 every asm statement clobbers the flags. A program such as
+  `x86_64-gcc.c` prints one warning a statement. **To change it:** one line in the driver's command silences it.
+- **1861. Run time (the forms of 1851).** Prefix forms that keep the asm statement as their substatement, so an `if`
+  without braces means the same with and without the opt-in (measured under g++ 16 at both levels and both optimization
+  levels); `requires` at levels 1 and 2, `ensures` at level 2, each a `contract_assert` at the macro's line; a clause that
+  uses `cerastes_old` is not checked, as for a function's `ensures`; in C nothing runs.
+- **1862. Fable and the full checks.** Fable by 1401, one call a session: the advisor's read of record 0080 in session 1,
+  Audit V (the reading) in session 2, Audit M (memory) in session 3, Audit Z (the row's whole diff against the record) in
+  session 4; everything else Opus. By lane rule 3 sessions 2 and 4 end with a full check, proposed first as a joint one.
+- **1863. The planning's commit is on `main`** (documents only). Record number **0080** and the questions 1850 to 1899
+  are A2's (1864 to 1899 its sessions').
+
 ## The CI side session (2026-12-25): questions 1700 to 1716; 1700 to 1705 the owner's with the plan, 1707, 1708, 1712, 1714 and 1716 the owner's in the session, the rest settled narrower for his review
 
 - **1700. The seven tests that reach the driver's 300 s on GitHub's runners** (fails closed; no soundness content). (a) a time scale for hosted runners; (b) move them to `tests/long/` by record 0057 item 5; (c) both. **The owner, with the plan: (a).** Built as record 0016 item 18 (`time_scale = 4` in every macOS and Linux profile, `CERASTES_TIME_SCALE`). Alone on the loaded workstation the seven take 31 to 121 s, `tests/run_contracts/atoms.cpp` 236 s (`internal/pending/ci/s1/slow-tests-alone.txt`).

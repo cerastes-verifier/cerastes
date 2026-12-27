@@ -1,4 +1,4 @@
-# External references for cerastes: Vermilion, FloatLib, BRiCk, Krebbers' thesis (CH2O), (section 7) DiVincenzo's thesis, and (section 8) fold and unfold synthesis and magic wands, and (section 9) Rocq and C++: Crane, OxCaml's Lean back end, Ramananandro's thesis, and (section 10) Safe C, and (section 11) Viper's front ends for C++ features: Prusti, Gobra, Nagini
+# External references for cerastes: Vermilion, FloatLib, BRiCk, Krebbers' thesis (CH2O), (section 7) DiVincenzo's thesis, and (section 8) fold and unfold synthesis and magic wands, and (section 9) Rocq and C++: Crane, OxCaml's Lean back end, Ramananandro's thesis, and (section 10) Safe C, and (section 11) Viper's front ends for C++ features: Prusti, Gobra, Nagini, and (section 12) x86-64 assembly and intrinsics (the lane MA), and (section 13) three assessments as they stood in `plan.md`
 
 Researched 2026-12-04. Sources:
 - the blog post, via WebFetch;
@@ -455,3 +455,128 @@ file would stay MPL inside cerastes [inferred, not legal advice]; and the code i
 
 **When.** At the planning of M5, M6 and M7, one reader per feature, with the table's files; nothing now. M4's plan does not change;
 S14 may read P `impure/wand.rs` beside section 8.
+
+## 12. x86-64 assembly and intrinsics: the references of the lane MA (2026-12-26)
+
+For `plan.md`'s MA and `internal/notes/ma.md`. **How this was made:** the planner's list, checked and extended by
+a search agent (Sonnet; web search and page fetches on 2026-12-26; nothing was cloned, built or run). The status
+column is the agent's: CONFIRMED means it found the source, CORRECTED that the planner's description was wrong, and
+what it could not confirm is said in the row. The planner read none of the papers for this section; a row's
+planning reads what it rests on. Licences are for ideas and for reuse as the row's planning decides; none was read
+in full. Rows: A1 and A5 intrinsics, A2 opaque asm, A3 verified inline asm, A4 and A7 standalone assembly, A6
+constant-time.
+
+### Verifying assembly, and assembly beside C (A3, A4, A7)
+
+| Reference | Where | Artifact, licence | What it gives | Status |
+|---|---|---|---|---|
+| Bond, Hawblitzel, Kapritsos, Leino, Lorch, Parno, Rane, Setty, Thompson, "Vale: Verifying High-Performance Cryptographic Assembly Code", USENIX Security 2017 | https://www.usenix.org/conference/usenixsecurity17/technical-sessions/presentation/bond | `project-everest/vale`, Apache-2.0 | an assembly language with Hoare proofs through Dafny (later F*), and a verified leakage analyser; A3, A4, A6 | CONFIRMED |
+| Fromherz, Giannarakis, Hawblitzel, Parno, Rastogi, Swamy, "A Verified, Efficient Embedding of a Verifiable Assembly Language", POPL 2019 | https://doi.org/10.1145/3290376 | in `hacl-star/hacl-star` (`vale/`), Apache-2.0 | an x64 subset in F* with a verified condition generator and the interop of Low* and assembly; AES-GCM; A3, A4, the C to assembly bridge | CONFIRMED |
+| Protzenko, Parno, Fromherz, Hawblitzel, Polubelova, Bhargavan and others, "EverCrypt: A Fast, Verified, Cross-Platform Cryptographic Provider", IEEE S&P 2020 | https://www.microsoft.com/en-us/research/uploads/prod/2019/10/evercrypt.pdf | `hacl-star/hacl-star`, Apache-2.0 | one interface over verified C and Vale assembly; CPUID guards; a specified call from C into assembly; A4 | CONFIRMED |
+| Zinzindohoué, Bhargavan, Protzenko, Beurdouche, "HACL*: A Verified Modern Cryptographic Library", CCS 2017 | https://eprint.iacr.org/2017/536 | the same repository | verified C from F*, no assembly of its own; background | CONFIRMED (the address from memory) |
+| s2n-bignum (AWS; John Harrison and others) | https://github.com/awslabs/s2n-bignum | Apache-2.0 OR ISC OR MIT-0, some parts differ | HOL Light proofs over the bytes of the object code, x86-64 and AArch64, callable from C; A4. Its README: constant time by design, not machine-checked for the whole library | CONFIRMED (the artifact); no paper on its method was found |
+| Polyakov, Tsai, Wang, Yang, "Verifying Arithmetic Assembly Programs in Cryptographic Primitives", CONCUR 2018 | https://doi.org/10.4230/LIPIcs.CONCUR.2018.4 | `fmlab-iis/cryptoline`, MIT | OpenSSL's x86-64 arithmetic assembly verified from execution traces, so for the traced sizes only: `ecp_nistz256_*` and `bn_mul_mont` for 2 and 4 limbs; A4 | CONFIRMED |
+| Fu, Liu, Shi, Tsai, Wang, Yang, "Signed Cryptographic Program Verification with Typed CryptoLine", CCS 2019 | https://doi.org/10.1145/3319535.3354199 | `cryptoline`, `gcc2cryptoline`, MIT | signed, typed CryptoLine; verifies C through GCC's GIMPLE; the method for A3 and A4 | CORRECTED: C, not assembly |
+| Chen, Hsu, Lin, Schwabe, Tsai, Wang, Yang, Yang, "Verifying Curve25519 Software", CCS 2014 | https://www.cryptojedi.org/papers/verify25519-20140824.pdf | not checked | an annotated qhasm ladder step for AMD64, SMT and Coq; A4 | CORRECTED: qhasm code, not OpenSSL |
+| Liu, Shi, Tsai, Wang, Yang, "Verifying Arithmetic in Cryptographic C Programs", ASE 2019 | https://doi.org/10.1109/ASE.2019.00058 | `cryptoline`, MIT | OpenSSL's P-224, P-256, P-521 and X25519 C code through LLVM IR; found a bug | CORRECTED: C, not assembly |
+| Boston, Breese, Dodds, Dodds, Huffman, Petcher, Stefanescu, "Verified Cryptographic Code for Everybody", CAV 2021 | https://doi.org/10.1007/978-3-030-81685-8_31 | `awslabs/aws-lc-verification`, Apache-2.0; SAW and macaw, BSD-3-Clause | LLVM proofs composed with x86 proofs (`llvm_verify_x86`) over one memory model: AES-256-GCM, SHA-384; A4, A7, the bridge. Stated limits: bounded input lengths, assumed inductive hypotheses | CONFIRMED |
+| Lim, Nagarakatte, "Automatic Equivalence Checking for Assembly Implementations of Cryptography Libraries" (CASM-Verify), CGO 2019 | https://people.cs.rutgers.edu/~sn349/papers/casm-verify-cgo-2019.pdf | a Zenodo artifact, licence not checked | SMT equivalence of OpenSSL assembly with a reference: SHA-256 and ChaCha20 (x86-64, SSE), AES-128; fixed-size blocks; A7 | CONFIRMED |
+| Lai, Liu, Shi, Tsai, Wang, Yang, "Automatic Verification of Cryptographic Block Function Implementations with Logical Equivalence Checking" (CryptoLEC), ESORICS 2024 | https://doi.org/10.1007/978-3-031-70903-6_19 | not found | more than two dozen OpenSSL and XKCP assembly versions of ChaCha20, SHA-256, SHA-3 (AVX2 and AVX-512VL among them); says that bit-level routines defeat plain SMT; A7 | CONFIRMED |
+| Bosamiya, Gibson, Li, Parno, Hawblitzel, "Verified Transformations and Hoare Logic: Beautiful Proofs for Ugly Assembly Language", VSTTE 2020 | https://doi.org/10.1007/978-3-030-63618-0_7 | in the Vale and HACL* code | verify clean code, then prove OpenSSL's reordered AES-GCM equivalent to it; A7's proof effort | CONFIRMED |
+| mlkem-native and mldsa-native (PQ Code Package) | https://github.com/pq-code-package/mlkem-native | per file Apache-2.0 OR ISC OR MIT | production C under CBMC contracts, and all of its x86-64 and AArch64 assembly proved in HOL Light (correctness, memory safety, constant time): the closest model of A4's split between a C contract and an assembly proof | CONFIRMED |
+| Maus, Moskal, Schulte, "Vx86: x86 Assembler Simulated in C Powered by Automated Theorem Proving", AMAST 2008 | https://microsoft.com/en-us/research/wp-content/uploads/2008/01/Vx86Amast2008.pdf | none found | annotated assembly translated to C that simulates the processor, verified by VCC (Hyper-V): the shape of A3's lifting | CONFIRMED |
+| Schmaltz, Shadrin, "Integrated Semantics of Intermediate-Language C and Macro-Assembler for Pervasive Formal Verification of Operating Systems and Hypervisors from VerisoftXT", VSTTE 2012 | https://doi.org/10.1007/978-3-642-27705-4_3 | none | why C proofs and assembly proofs may be mixed through a calling convention; A4's record | CONFIRMED |
+| Yang, Hawblitzel, "Safe to the Last Instruction: Automated Verification of a Type-Safe Operating System", PLDI 2010 | https://doi.org/10.1145/1806596.1806610 | licence not checked | x86 assembly verified with Boogie and Z3 (type and memory safety); A4 | CONFIRMED |
+| Hawblitzel, Howell, Lorch, Narayan, Parno, Zhang, Zill, "Ironclad Apps: End-to-End Security via Automated Full-System Verification", OSDI 2014 | https://www.usenix.org/conference/osdi14/technical-sessions/presentation/hawblitzel | licence not checked | Dafny to verified BoogieX86 assembly; A4 | CONFIRMED |
+| Zhou, Gibson, Cai, Winchell, Parno, "Galápagos: Developing Verified Low-Level Cryptography on Heterogeneous Hardware", CCS 2023 | https://doi.org/10.1145/3576915.3616603 | `secure-foundations/veri-titan`, MIT (the repository is the agent's inference) | a verified lifting from byte-level memory to a structured heap and stack, in Dafny; the memory model of A3 and A4 | CONFIRMED |
+| Sammler, Spies, Song, D'Osualdo, Krebbers, Garg, Dreyer, "DimSum: A Decentralized Approach to Multi-language Semantics and Verification", POPL 2023 | https://pub.ista.ac.at/~msammler/paper/dimsum.pdf | a Coq development, licence not checked | links a C-like language with block memory to assembly with concrete addresses, without a shared memory model; A4's bridge | CONFIRMED |
+| Song, Cho, Kim, Kim, Kang, Hur, "CompCertM: CompCert with C-Assembly Linking and Lightweight Modular Verification", POPL 2020 | https://sf.snu.ac.kr/publications/compcertm.pdf | a Coq development, licence not checked | C-level specifications for assembly that keeps the C calling convention; A4 | CONFIRMED (authors from memory) |
+| Sewell, Myreen, Klein, "Translation Validation for a Verified OS Kernel", PLDI 2013 | https://doi.org/10.1145/2491956.2462183 | `seL4/l4v`, licences per file | a binary checked against C semantics with SMT; another route to A4 | CONFIRMED |
+| Myreen, Slind, Gordon, "Machine-Code Verification for Multiple Architectures: An Application of Decompilation into Logic", FMCAD 2008 | https://doi.org/10.1109/FMCAD.2008.ECP.24 | in HOL4 | decompilation into logic for ARM, PowerPC and x86; A4 | CORRECTED: the author order |
+| Verbeek, Bockenek, Fu, Ravindran, "Formally Verified Lifting of C-Compiled x86-64 Binaries", PLDI 2022 | https://doi.org/10.1145/3519939.3523702 | `ssrg-vt/FoxDec`, Apache-2.0 | a checked lifting; return-address integrity and calling-convention adherence; A4's ABI checks | CONFIRMED |
+| Sammler, Hammond, Lepigre, Campbell, Pichon-Pharabod, Dreyer, Garg, Sewell, "Islaris: Verification of Machine Code Against Authoritative ISA Semantics", PLDI 2022 | https://doi.org/10.1145/3519939.3523434 | `rems-project/islaris`, BSD-2-Clause | separation logic over Sail models, C with inline asm among its examples; a design for A3 and A4 | CONFIRMED; Armv8-A and RISC-V, not x86 |
+| Almeida, Barbosa, Barthe, Blot, Grégoire, Laporte, Oliveira, Pacheco, Schmidt, Strub, "Jasmin: High-Assurance and High-Speed Cryptography", CCS 2017; Almeida and others, "The Last Mile: High-Assurance and High-Speed Cryptographic Implementations", IEEE S&P 2020 | https://doi.org/10.1145/3133956.3134078, https://arxiv.org/abs/1904.04606 | `jasmin-lang/jasmin`, MIT | a low-level language with a Coq-verified compiler to assembly: write anew instead of verifying what exists; A4, A6 | CONFIRMED |
+| Almeida and others, "Formally Verifying Kyber, Episode V", CRYPTO 2024 | https://eprint.iacr.org/2024/843 | `formosa-crypto/formosa-libjade`, licence not detected | AVX2 ML-KEM in Jasmin and EasyCrypt; A7 | CONFIRMED (the author list differs between sources) |
+| Erbsen, Philipoom, Gross, Sloan, Chlipala, "Simple High-Level Code for Cryptographic Arithmetic: With Proofs, Without Compromises", IEEE S&P 2019 | https://dspace.mit.edu/bitstream/handle/1721.1/131080/fiat-crypto.pdf | `mit-plv/fiat-crypto`, MIT OR Apache-2.0 OR BSD-1-Clause | verified field arithmetic, synthesized; a source of specifications | CONFIRMED |
+| Kuepper, Erbsen, Gross, Conoly, Sun, Tian, Wu, Chlipala, Chuengsatiansup, Genkin, Wagner, Yarom, "CryptOpt: Verified Compilation with Randomized Program Search for Cryptographic Primitives", PLDI 2023 | https://0xade1a1de.github.io/CryptOpt | `0xADE1A1DE/CryptOpt`, Apache-2.0 | x86-64 assembly checked against Fiat's IR by a verified equivalence checker; A4 | CONFIRMED (authors from memory) |
+
+### Inline asm inside C (A2, A3)
+
+| Reference | Where | Artifact, licence | What it gives | Status |
+|---|---|---|---|---|
+| Frama-C, the option `-asm-contracts` | https://www.frama-c.com/download/frama-c-user-manual.pdf | Frama-C, LGPL-2.1 | `assigns` clauses generated for extended asm: the written set is the outputs and the memory reachable through pointer or array operands; a `memory` clobber only gives a warning ("Assuming no side effects beyond those mentioned in operands"); basic asm is ignored. **Not sound: A2 does not copy it** | CORRECTED: not from the register clobbers. The kernel source read was a snapshot of 2019; how WP treats the statement is not confirmed |
+| Recoules, Bardin, Bonichon, Mounier, Potet, "Get Rid of Inline Assembly through Verification-Oriented Lifting" (TInA), ASE 2019 | https://arxiv.org/abs/1903.06407 | not found | GNU inline asm lifted to C for existing verifiers, with a validation of the lifting; GMP and ffmpeg; A3 | CONFIRMED |
+| Recoules, Bardin, Bonichon, Lemerre, Mounier, Potet, "Interface Compliance of Inline Assembly: Automatically Check, Patch and Refine" (RUSTInA), ICSE 2021 | https://arxiv.org/abs/2102.07485 | not found | checks that the operand and clobber lists say what the template does; 2,640 chunks from Debian; why A2 is trusted and A3 checks every allowed allocation | CONFIRMED (the full author list not) |
+| Rigger, Marr, Kell, Leopoldseder, Mössenböck, "An Analysis of x86-64 Inline Assembly in C Programs", VEE 2018 | https://kar.kent.ac.uk/66147/ | a data set, not checked | which instructions real inline asm uses: the order of A1's and A3's tables | CONFIRMED |
+
+### Instruction semantics and decoders (the trusted table of A3 and A4)
+
+| Reference | Where | Artifact, licence | What it gives | Status |
+|---|---|---|---|---|
+| Dasgupta, Park, Kasampalis, Adve, Roşu, "A Complete Formal Semantics of x86-64 User-Level Instruction Set Architecture", PLDI 2019 | https://doi.org/10.1145/3314221.3314601 | `kframework/X86-64-semantics`, UIUC/NCSA; last commit 2020 | 3,155 instruction variants of Haswell, tested; an oracle to compare the table with | CONFIRMED |
+| Goel, Hunt, Kaufmann, "Engineering a Formal, Executable x86 ISA Simulator for Software Verification" (x86isa), 2017 | https://doi.org/10.1007/978-3-319-48628-4_8 | `acl2/acl2`, `books/projects/x86isa`; BSD-3-Clause expected, not checked | an executable ACL2 model, co-simulated with hardware | CONFIRMED |
+| The Sail x86 model translated from x86isa | https://github.com/rems-project/sail-x86-from-acl2 | BSD-2-Clause; the generated model BSD-3-Clause with the ACL2 model's licence | a machine-readable model | CONFIRMED |
+| Ueyama, Shinagawa, "sail-x86: Formalizing x86-64 for Full-System Execution and Machine-Code Verification", a preprint of late 2026 | https://arxiv.org/abs/2611.40606 | `shina-lab/sail-x86`, MIT | a newer Sail model with AES-NI, AVX2 and AVX-512, tested on hardware; reported to have checked rewrites of OpenSSL's perlasm output | found by the agent; a preprint, not peer reviewed; its counts are from a search summary: **read it before A4's plan cites it** |
+| Heule, Schkufza, Sharma, Aiken, "Stratified Synthesis: Automatically Learning the x86-64 Instruction Set", PLDI 2016 | https://doi.org/10.1145/2908080.2908121 | `StanfordPL/strata`, Apache-2.0 | learned semantics of about 1,620 variants; an oracle | CONFIRMED |
+| Intel XED; Capstone | https://github.com/intelxed/xed, https://github.com/capstone-engine/capstone | Apache-2.0; BSD-3-Clause (some parts under LLVM's licence) | a decoder for A4's object-code input | CONFIRMED |
+
+### Constant-time (A6)
+
+| Reference | Where | Artifact, licence | What it gives | Status |
+|---|---|---|---|---|
+| Almeida, Barbosa, Barthe, Dupressoir, Emmi, "Verifying Constant-Time Implementations" (ct-verif), USENIX Security 2016 | https://www.usenix.org/conference/usenixsecurity16/technical-sessions/presentation/almeida | `imdea-software/verifying-constant-time`, no licence detected | the reduction to a product program, through SMACK and Boogie on LLVM: fits an intermediate verification language | CONFIRMED |
+| Daniel, Bardin, Rezk, "Binsec/Rel: Efficient Relational Symbolic Execution for Constant-Time at Binary-Level", IEEE S&P 2020 | https://arxiv.org/abs/1912.08788 | `binsec/Rel`, LGPL-2.1 | constant-time checking of binaries; shows that compilers introduce violations (the planner's reading: a proof on C does not carry to compiled code) | CONFIRMED |
+| Mazzucato, Mohamed, Lee, Barrett, Grundy, Harrison, Pasareanu, "Relational Hoare Logic for Realistically Modelled Machine Code", CAV 2025 | https://arxiv.org/abs/2505.14348 | on s2n-bignum | constant-time, and the equivalence of optimized and simple code, on machine code | CONFIRMED |
+
+### Models of SIMD intrinsics (A5)
+
+| Reference | Where | Artifact, licence | What it gives | Status |
+|---|---|---|---|---|
+| Polubelova, Bhargavan, Protzenko, Beurdouche, Fromherz, Kulatova, Zanella-Béguelin, "HACL×N: Verified Generic SIMD Crypto", CCS 2020 | https://eprint.iacr.org/2020/572 | `hacl-star`, Apache-2.0 | F* models of vector intrinsics for AVX, AVX2, AVX-512 and NEON | CONFIRMED |
+| Cryspen's libcrux and hax, `core-models` | https://github.com/celabshq/libcrux | Apache-2.0 | executable models of intrinsics tested against hardware, beside trusted F* axioms; reports of wrong AVX2 specifications: testing the contracts is a requirement | CONFIRMED that the models exist; the test coverage is known from a pull request's description only |
+| Liu, Mada, Regehr, "Minotaur: A SIMD-Oriented Synthesizing Superoptimizer" | https://arxiv.org/abs/2306.00229 | `AliveToolkit/alive2`, MIT | SMT semantics of 165 x86 integer vector intrinsics; no crypto instructions | CONFIRMED (authors and venue partly from memory) |
+
+### How other deductive verifiers treat inline assembly (A2's policy)
+
+- **VeriFast:** no support found (`asm` only in the C++ keyword list of `src/frontend/parser.ml`); the tool was
+  not run, so its diagnostic is not confirmed.
+- **CompCert:** needs `-finline-asm`; treated as volatile and as clobbering memory and flags; its meaning is an
+  uninterpreted parameter with axioms (https://compcert.org/man/manual006.html). **VST:** no rule found.
+- **VCC:** assembly through Vx86, on Schmaltz and Shadrin's semantics; inline blocks not confirmed.
+- **Kani:** "Kani does not support assembly code for now". **Verus:** hardware intrinsics "Not supported"; the usual
+  way out is a trusted `external_body` function, which is A2's shape. **Prusti, Creusot:** not confirmed. **Dafny:**
+  no assembly construct (from memory); Vale and Galápagos model assembly as data inside it.
+- **No verifier built on Viper for assembly, machine code or inline asm was found** (the search was not exhaustive).
+
+### OpenSSL code that Vale took over (the agent's quotations)
+
+"We have also ported the 64-bit non-SIMD code for Poly1305 from OpenSSL to Vale" and "we ported all of OpenSSL's
+Perl and assembly code for SHA-256 on ARMv7 to Vale" (the Vale paper); for AES-GCM, "rather than invent our own
+optimizations, we port OpenSSL's implementation (written in over 1100 lines of Perl and C preprocessor scripts) to
+Vale" (the EverCrypt paper).
+
+## 13. Three assessments as they stood in `plan.md` (moved by the planning of MA, 2026-12-26)
+
+`plan.md` was at its size limit; its three longest assessment notes were shortened there and stand here verbatim
+(`git show 6be6ba957d:plan.md` has them in place). The full assessments are sections 1 to 5 and 9.
+
+Under **Reference: BRiCk**:
+
+*Assessed 2026-12-04 (`internal/notes/references.md`): its license is NOT compatible (the "BedRock Open-Source
+License", LGPL-2.1 with an AGPL-style network clause; two files AGPL-3.0-or-later), and its C++ semantics is mostly
+axioms; ideas only, for M7's records, like VerCors. The owner, 2026-12-04: ideas only.*
+
+Under **References: Rocq and C++**:
+
+*Assessed 2026-12-17 (`internal/notes/references.md` section 9): Ramananandro's Coq semantics of construction and
+destruction is a reference for M7 beside BRiCk (ideas only: Coq 8.2pl1, no stated licence). Crane (LGPL-2.1) is an
+unverified extractor that names static analysis for memory safety as its check, so its C++ is a candidate client and
+corpus from M7 on, with M9's evaluation as the first slot. The OxCaml pull request is Lean's counterpart and has no
+direct use. Of the three readings of a Rocq add-in, the owner (question 632): Rocq semantics as the reference for records now;
+Rocq in place of Lean for the facts Z3 cannot prove, worth pursuing when floating point is planned (M8).*
+
+Under **Reference for Floating Point: Vermillion**:
+
+*Assessed 2026-12-04 (`internal/notes/references.md`): FloatLib (MIT) fits M8 and vlibm as "Viper first, Lean for
+the facts Z3 cannot prove", each such fact a tagged trusted axiom with a Lean twin; Vermilion (Apache-2.0) is a
+design template; nothing in M4 changes to keep a Lean back end possible.*

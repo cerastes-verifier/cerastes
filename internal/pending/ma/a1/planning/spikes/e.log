@@ -1,0 +1,13 @@
+e1.c: verified (2 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+exit 0  18.6 s  e1.c
+---
+e2.c: verified (2 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+exit 0  16.0 s  e2.c
+---
+cerastes: error: Silicon did not finish within 150 seconds (--timeout)
+exit 3  150.3 s  e3.c
+---
+e4.c: verified (2 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+exit 0  8.9 s  e4.c
+---
+DONE

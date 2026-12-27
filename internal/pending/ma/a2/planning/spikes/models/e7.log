@@ -1,0 +1,13 @@
+"/tmp/claude-1000/s/747497266211/scratchpad/a2/models/m1.c", line 16: warning #177-D: function "constant_time_select_64" was declared but never referenced
+  static inline uint64_t constant_time_select_64(uint64_t mask, uint64_t a, uint64_t b)
+                         ^
+cerastes: error: Silicon did not finish within 150 seconds (--timeout)
+exit 3  150.4 s  /tmp/claude-1000/s/747497266211/scratchpad/a2/models/m1.c
+---
+"/tmp/claude-1000/s/747497266211/scratchpad/a2/models/m1b.c", line 4: warning #177-D: function "constant_time_select_64" was declared but never referenced
+  static inline uint64_t constant_time_select_64(uint64_t mask, uint64_t a, uint64_t b)
+                         ^
+cerastes: error: Silicon did not finish within 150 seconds (--timeout)
+exit 3  150.3 s  /tmp/claude-1000/s/747497266211/scratchpad/a2/models/m1b.c
+---
+DONE

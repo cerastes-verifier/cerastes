@@ -1,0 +1,13 @@
+m_store.c: verified (3 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+exit 0  8.4 s  m_store.c
+---
+p_range.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+exit 0  23.0 s  p_range.c
+---
+p_zero.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+exit 0  25.3 s  p_zero.c
+---
+cerastes: error: Silicon did not finish within 150 seconds (--timeout)
+exit 3  150.4 s  p_bit.c
+---
+DONE

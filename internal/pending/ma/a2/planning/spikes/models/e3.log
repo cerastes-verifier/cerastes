@@ -1,0 +1,13 @@
+/tmp/claude-1000/s/747497266211/scratchpad/a2/models/m4d.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+exit 0  28.3 s  /tmp/claude-1000/s/747497266211/scratchpad/a2/models/m4d.c
+---
+cerastes: error: /tmp/claude-1000/s/747497266211/scratchpad/a2/models/m4e.c:15: internal check: Silicon's own check of the precondition of `blk1` (cerastes bug: The precondition of method f_blk1__0 might not hold. There might be insufficient permission to access lvloc(block_of(t__0)).lv (program.vpr@227.3--227.172))
+exit 3  8.1 s  /tmp/claude-1000/s/747497266211/scratchpad/a2/models/m4e.c
+---
+cerastes: error: /tmp/claude-1000/s/747497266211/scratchpad/a2/models/m4f.c:13: internal check: Silicon's own check of the precondition of `blk2` (cerastes bug: The precondition of method f_blk2__0 might not hold. There might be insufficient permission to access lvloc(block_of(t__0)).lv (program.vpr@205.3--205.92))
+exit 3  8.6 s  /tmp/claude-1000/s/747497266211/scratchpad/a2/models/m4f.c
+---
+/tmp/claude-1000/s/747497266211/scratchpad/a2/models/m4g.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+exit 0  6.3 s  /tmp/claude-1000/s/747497266211/scratchpad/a2/models/m4g.c
+---
+DONE
