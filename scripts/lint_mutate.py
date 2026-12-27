@@ -336,6 +336,7 @@ Record 0078's `const` structures (S15, Part G2; `L` a leaf's cell or element, `M
   ro-st-facts-atom           a method's facts row with another member length, or with a fact about a cell conjoined
   ro-st-wf-value             a definition check assuming another value of a leaf's ghost, a second value of it, or a value of no leaf's ghost
   ro-st-facts-length-swap    a global's member length exchanged, in every row that states it, for one that the file states of a member with the same index elsewhere (question 380 by path, Audit GL3 S2)
+  ro-st-facts-entry-lost     the type witness entry of a global with a member length other than 1 dropped, or given a type that no allocation declares, in a file with a tag or without one (question 380, Audit GL4 F1)
   ro-st-wf-equate            a definition check equating two ghosts of a `const` structure's leaves (under a condition on another block, on one address spelled twice, a bounds guard, a guard
                              under `|| true`, under one address respelled with an index that reads a name, Audit GL3 S1), and an existing `(A == B) ==> (h == h')` row with a structure ghost exchanged for another leaf's or its `==` turned `!=` (Audit GL2 S1)
   ro-st-wf-pointer-count     a pointer ghost's well-formedness row with a member length another, 1 where it is more, or with a length of a member the type does not have (Audit GL2 S2)
@@ -499,7 +500,7 @@ CLASSES = ("ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign",
            "ro-st-liveness-per-leaf", "ro-st-value-changed", "ro-st-field-swapped", "ro-st-return-row-dropped", "ro-st-return-run-dropped", "ro-st-return-share", "ro-st-store",
            "ro-st-address-stored", "ro-st-address-returned", "ro-st-address-arithmetic", "ro-st-acc-added", "ro-st-given", "ro-st-split-body", "ro-st-nonholder-read",
            "ro-st-clause-permission", "ro-st-clause-flag", "ro-st-clause-null", "ro-st-facts-atom", "ro-st-wf-value", "ro-st-wf-equate", "ro-st-wf-pointer-count",
-           "ro-st-facts-length-swap",
+           "ro-st-facts-length-swap", "ro-st-facts-entry-lost",
            "freeze-dropped", "freeze-doubled", "freeze-quarter", "freeze-whole", "freeze-none", "freeze-field-dropped", "freeze-exit-whole",
            "freeze-exit-liveness-half", "freeze-exit-half-early", "freeze-loop-row-amount",
            "freeze-edge-dropped", "freeze-edge-late", "freeze-exact-row-dropped",
@@ -2173,17 +2174,37 @@ def ro_st_blocks(lines: list[str]) -> dict[str, int]:
     return {g: int(g.rsplit("__", 1)[1]) for g in sorted(tags & heads) if re.search(r"__[0-9]+$", g)}
 
 
+def ro_st_entry_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -> list[Mutant]:
+    """`ro-st-facts-entry-lost`: of a file with structure allocations, tagged or not: a global of `program_start`'s facts row with a member length other than 1 loses its witness entry, or has it name no type of the
+    file (Audit GL4 F1)."""
+    out: list[Mutant] = []
+    if "ro-st-facts-entry-lost" not in classes or not any(line.startswith("method alloc_struct_") for line in lines):
+        return out
+    start = next((m for m in meths if m.name == "program_start"), None)
+    if start is None or (w := witness_of(lines[start.line - 1])) is None:
+        return out
+    before, entries, after = w
+    longer = {g for n in start.rows for m in RO_ST_LENGTH.finditer(lines[n - 1]) if m.group("n") != "1" for g in re.findall(r"GB_[\w$']+(?=\(\))", m.group("term"))[:1]}
+    for k, entry in enumerate(entries):
+        ref = entry.partition("=")[0]
+        if ref not in longer:
+            continue
+        for what, new in (("dropped", entries[:k] + entries[k + 1:]), ("given a type that no allocation declares", entries[:k] + [f"{ref}=struct_999_Nowhere"] + entries[k + 1:])):
+            out.append(Mutant("ro-st-facts-entry-lost", start.line, f"program_start: the entry for `{ref}`, which has a member of more than one element, {what}", {start.line: rebuild(before, new, after)}))
+    return out
+
+
 def ro_st_mutants(lines: list[str], meths: list[Method], classes: frozenset[str], scope: str) -> list[Mutant]:
     """The classes of `RO_ST_CLASSES` (the docstring's "Record 0078's `const` structures"), in the methods the scope names (`program_start` only under `trusted`)."""
     blocks = ro_st_blocks(lines)
     if not blocks:
-        return []
+        return ro_st_entry_mutants(lines, meths, classes)
     heads = sorted((m.line, m) for m in meths)
     owner: dict[int, Method] = {}
     for idx, (ln, m) in enumerate(heads):
         for n in range(ln, (heads[idx + 1][0] if idx + 1 < len(heads) else len(lines) + 1)):
             owner[n] = m
-    out: list[Mutant] = []
+    out: list[Mutant] = ro_st_entry_mutants(lines, meths, classes)
 
     def add(cls: str, n: int, desc: str, **change) -> None:
         if cls in classes:

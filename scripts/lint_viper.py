@@ -21526,8 +21526,8 @@ def lint_contract_length_counts(src: Source, decls: list[Decl], add: Callable[[i
 def lint_facts_row_member_paths(src: Source, decls: list[Decl], add: Callable[[int, str], None], reported: set[int]) -> None:
     """Question 380 by member PATH, at the global facts row (Audit GL3 S2): (k, N) alone does not tell `a` of `{ int a[3]; struct { int b[5]; } in; }` from `in.b`, both member 0 of their structure, so `a` with 5
     elements passed.  For each global whose member lengths stand in `program_start`'s first `ensures` and whose witness entry names a type with an `alloc_<type>`, the set of (path, N) of the row EQUALS the
-    allocation's.  A term whose slot is no path (`ro_len_path`) is none of them.  A global with no entry, or of a type without an allocation, is `lint_facts_row_witness`'s.  A line that question 380 `reported` by (k, N) is not
-    reported a second time."""
+    allocation's.  A term whose slot is no path (`ro_len_path`) is none of them.  A global with no entry, or of a type without an allocation, is `lint_facts_row_witness`'s in a file with a read-only tag and
+    `lint_facts_row_untagged_lengths`'s in one without.  A line that question 380 `reported` by (k, N) is not reported a second time."""
     gb_types = witness_global_types(src, decls)
     lengths = ro_alloc_lengths(src, [d for d in decls if d.kind == "method"])
     for d in decls:
@@ -21953,6 +21953,18 @@ def lint_facts_row_witness(src: Source, decls: list[Decl], add: Callable[[int, s
                     "type with an array member has its allocation (decision 0063 item 15; record 0064 item 17)")
 
 
+def lint_facts_row_untagged_lengths(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
+    """In a file with no read-only tag (Audit GL4 F1): where a member of a global has a length other than 1 in the global facts row, the global's witness entry names a type that an `alloc_<type>` of the file
+    declares.  Without it `lint_facts_row_member_paths` compares the length with nothing, so a wrong length passed when the entry was missing too, or named a type without an allocation.  A file with no structure
+    allocation is not read here: it has no allocation to compare with."""
+    known, types_of = struct_alloc_types(decls), witness_global_types(src, decls)
+    if not known:
+        return
+    for g, counts in facts_row_member_counts(src, decls).items():
+        if types_of.get(g) not in known and any(n != 1 for _k, n, _l in counts):
+            add(counts[0][2], f"a member length of `{g}` other than 1 stands in the global facts row, and no type witness entry names its allocated type (question 380)")
+
+
 def lint_witness_needs(text: str, map_text: str | None, name: str, map_name: str | None, src: Source, decls: list[Decl],
                        problems: list[str], add: Callable[[int, str], None]) -> None:
     """A row group rooted at a formal, a result or a global whose verdict READS a structure type's table has an entry for its root, in a file with one structure type too (record 0064
@@ -21961,6 +21973,8 @@ def lint_witness_needs(text: str, map_text: str | None, name: str, map_name: str
     tagged = any(RO_TAG_WORD in c for c in src.comments)
     if tagged:
         lint_facts_row_witness(src, decls, add)
+    else:
+        lint_facts_row_untagged_lengths(src, decls, add)
     if not struct_alloc_types(decls):
         return
     groups = witness_groups(src, decls)

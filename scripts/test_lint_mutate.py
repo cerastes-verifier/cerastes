@@ -3165,7 +3165,7 @@ class RoStClassTests(unittest.TestCase):
         return (self.DATA / f"{name}.vpr").read_text(encoding="utf-8"), (self.DATA / f"{name}.vpr.map").read_text(encoding="utf-8")
 
     def test_the_classes_are_apart_from_the_others(self):
-        self.assertEqual(len(lm.RO_ST_CLASSES), 30)
+        self.assertEqual(len(lm.RO_ST_CLASSES), 31)
         self.assertTrue(lm.RO_ST_CLASSES <= set(lm.CLASSES))
         self.assertFalse(lm.RO_ST_CLASSES & (lm.RO_CLASSES | lm.RO_CELL_CLASSES | lm.RO_LV_CLASSES | lm.LIT_CLASSES | lm.FREEZE_CLASSES | lm.LEND_CLASSES | lm.HELD_CLASSES | lm.RO_CAST_CLASSES))
 
@@ -3206,6 +3206,20 @@ class RoStClassTests(unittest.TestCase):
                 mt, mm = lm.apply(text.split("\n"), mp, m)
                 self.assertNotEqual(mt, text, m.desc)
                 self.assertTrue(lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map"), (name, cls, m.line, m.desc))
+
+    def test_a_lost_entry_of_a_global_with_a_longer_member_is_refused_without_a_tag_too(self):
+        """Audit GL4 F1: a mutable global and no tag (`emitted_mutable_nested_lengths`), where the entry is the only tie of the lengths to a type."""
+        import lint_viper as lv
+
+        text, mp = self.load("emitted_mutable_nested_lengths")
+        self.assertNotIn("read-only-global", text)
+        muts = lm.generate(text.split("\n"), frozenset({"ro-st-facts-entry-lost"}), "contracts", mp)
+        self.assertEqual(len(muts), 2, [m.desc for m in muts])
+        for m in muts:
+            with self.subTest(mutant=m.desc):
+                mt, mm = lm.apply(text.split("\n"), mp, m)
+                self.assertNotEqual(mt, text, m.desc)
+                self.assertTrue(any("no type witness entry names its allocated type" in p for p in lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map")), m.desc)
 
     def test_the_ghost_values_are_refused_as_ghost_values(self):
         import lint_viper as lv

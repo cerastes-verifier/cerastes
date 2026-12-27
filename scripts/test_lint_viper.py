@@ -47600,5 +47600,65 @@ class PureFramingReaderTests(unittest.TestCase):
                 self.assertTrue(any("cannot be read, so no framing row can be asked for" in w for w in found()), found())
 
 
+class AuditGL4Tests(unittest.TestCase):
+    """Audit GL4 F1 (S15, record 0078): in a file with no read-only tag, a member length other than 1 in the global facts row needs the global's witness entry, naming a type that an allocation of the file declares.
+    Without it the path rule of GL3 S2 compares the length with nothing (`mutable_nested_lengths`: `M.a` has 3 elements, `M.in.b` 5)."""
+
+    NAME = "emitted_mutable_nested_lengths"
+    ENTRY = " // cerastes:struct-types GB_M__0=struct_1_Q"
+    B = "loc(member(loc(member(loc(GB_M__0(), 0), 1), 0), 0), "
+    SAID = "a member length of `GB_M__0` other than 1 stands in the global facts row, and no type witness entry names its allocated type"
+
+    def load(self):
+        text = (STRUCT_DATA / f"{self.NAME}.vpr").read_text(encoding="utf-8")
+        self.assertEqual(text.count(self.ENTRY), 1)
+        self.assertNotIn(lv.RO_TAG_WORD, text)
+        return text, (STRUCT_DATA / f"{self.NAME}.vpr.map").read_text(encoding="utf-8")
+
+    def shortened(self, text, mp):
+        """Two faults' first: `M.in.b` given 3 elements in every row of `program_start`, a (member 0, 3) that the allocations state, of another path."""
+        lines = text.split("\n")
+        edits, drops = {}, []
+        for n, line in enumerate(lines, start=1):
+            if line.startswith("  ensures ((len(GB_M__0())"):
+                edits[n] = line.replace("len(member(loc(member(loc(GB_M__0(), 0), 1), 0), 0)) == 5", "len(member(loc(member(loc(GB_M__0(), 0), 1), 0), 0)) == 3")
+            elif line.startswith("  ensures forall") and self.B + "k)" in line:
+                edits[n] = line.replace("(k < 5)", "(k < 3)")
+            elif line.startswith((f"  ensures {self.B}3).v_int", f"  ensures {self.B}4).v_int")):
+                drops.append(n)
+        self.assertEqual((len(edits), len(drops)), (4, 2))
+        return lm.apply(lines, mp, lm.Mutant("ro-st-facts-length-swap", min(edits), "in.b shortened", edits=edits, drops=drops))
+
+    def lint(self, text, mp):
+        return lv.lint_vpr(text, mp, "t.vpr", "t.vpr.map")
+
+    def test_the_path_rule_sees_the_shortened_member_with_the_entry(self):
+        text, mp = self.load()
+        self.assertEqual(self.lint(text, mp), [])
+        probs = self.lint(*self.shortened(text, mp))
+        self.assertTrue(any("member by member of the path" in p for p in probs), [p[:300] for p in probs[:6]])
+
+    def test_a_lost_entry_is_refused_with_a_wrong_length_or_a_right_one(self):
+        text, mp = self.load()
+        short, smap = self.shortened(text, mp)
+        for label, entry in (("no entry", ""), ("an entry of an undeclared type", self.ENTRY.replace("struct_1_Q", "struct_9_Z")), ("an entry of another undeclared type", self.ENTRY.replace("struct_1_Q", "struct_1_R"))):
+            for lengths, body, bmap in (("wrong", short, smap), ("right", text, mp)):
+                with self.subTest(label=label, lengths=lengths):
+                    # nothing but this rule sees either text
+                    probs = self.lint(body.replace(self.ENTRY, entry), bmap)
+                    self.assertEqual([self.SAID in p for p in probs], [True], [p[:300] for p in probs[:6]])
+
+    def test_lengths_of_one_need_no_entry(self):
+        text, _mp = self.load()
+        ones = re.sub(r"(len\(member\(.*?, [0-9]+\)\) == )[0-9]+", r"\g<1>1", text).replace(self.ENTRY, "")
+        src, decls = lv.masked_source(ones)[:2]
+        found = []
+        lv.lint_facts_row_untagged_lengths(src, decls, lambda n, m: found.append((n, m)))
+        self.assertEqual(found, [])
+        src, decls = lv.masked_source(text.replace(self.ENTRY, ""))[:2]
+        lv.lint_facts_row_untagged_lengths(src, decls, lambda n, m: found.append((n, m)))
+        self.assertEqual(len(found), 1, found)
+
+
 if __name__ == "__main__":
     unittest.main()
