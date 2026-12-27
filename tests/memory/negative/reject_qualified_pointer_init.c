@@ -1,7 +1,7 @@
-// expect: rejected cerastes-unsupported_expression @ L13
-// c-only: C's int ** to const int *const * conversion has no EDG diagnostic (P62 H2); C++ accepts it (qualification conversion, ptrptr_const_both.cpp)
+// expect: rejected bad_initializer_type @ L13
+// c-only: C++ accepts this conversion (qualification conversion, ptrptr_const_both.cpp); in C the front end rejects it here
 // twin: tests/memory/ptrptr_const_middle.c
-// Pins: 0040 item 2 (P62 H2): in C an int ** converted to const int *const * is rejected by the encoder (GCC 16 errors, clang warns)
+// Pins: 0040 item 2 (P62 H2): in C an int ** given to a const int *const * initializer is the front end's own error at the merged fork (#144, raised from a warning; GCC 16 errors, clang warns). The encoder's refusal of the same conversion is pinned by reject_qualified_pointer_return.c
 #include <cerastes.h>
 #include <stddef.h>
 

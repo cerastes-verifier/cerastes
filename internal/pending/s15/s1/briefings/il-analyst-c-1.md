@@ -1,0 +1,10 @@
+# il-analyst (src/vir), briefing 1: a frozen OWNING pointer local; then the holder of `src/vir` for Part L's fixes (role name `il-analyst-c`)
+
+Read `$S/briefings/common.md`; record 0078 items 1, 2 and 13; `$S/interface-notes.md`; `$S/part-l-rows.md`; `$S/il-analyst-l-b-report-1.md`, `$S/il-analyst-v-report-1.md`; record 0052 (`$W/internal/decisions/0052-results-owning-locals-marked-locals.md`) items 3 and 4 with their amendments, on an owning local whose address is taken.
+**Your files (nobody else edits them now):** `src/vir/`, `src/viper/selftest_cases105.inc`. **Share:** 2 verifier runs here.
+**The fix.** `CERASTES_OWNING int *const p = malloc(sizeof *p); int *const *pp = &p; free(p);` verifies at the base (probe `$S/edg-backend-b/rej/owning.c`) and is refused now: `frozen_rules` refuses a frozen `owning` local, and the encoder follows. Record item 2 covers "a pointer whose address is taken", so it must be accepted and frozen like any pointer.
+1. List every row of the lowering that names an owning cell local's own cell (its scope exit, the leak rows, `held_`/`tv_` ghosts, a call that is lent `&p`, a loop place, a `return p`) and say for each whether it asks `write` or only reads; the freeze gives up half of the pointer's cell, never anything of the block it owns. If a row needs `write` for a reason the record does not foresee: stop and report.
+2. Then lift `frozen_rules`' refusal for `owning` (a ghost and a compound literal stay refused) and make the lowering right for it. Self-test cases, accepted: freed; returned; handed to an `owning` parameter; freed in one branch; declared in a loop body; `&p` lent to a reader. Refused by Silicon at their row: not freed (`leak`), freed twice, a store through the pointer's address.
+3. Tell edg-backend-c by `$S/il-analyst-c-ready.md`: he removes the encoder's gate (encode.cpp about 42528) and runs the C programs.
+**Proof:** the build; the self-test 0 problems; the 10,734 old files byte-identical against `$S/base/st`; the other `cof_*` files unchanged.
+Report 1: `$S/il-analyst-c-report-1.md`. After it you hold `src/vir` for what Audit L finds: I resume you.

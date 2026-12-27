@@ -1,0 +1,14 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 6 errors in 8.76s:
+  [0] Assert might fail. Assertion offset_of(t__0) + t__2 + t__1 <= len(block_of(t__0)) might not hold. (ptr_spec_offset_struct_range_short_wrong.base.vpr@227.10--227.398)
+
+  [1] Assert might fail. Assertion (forall k: Int :: { loc(block_of(t__0), k) } offset_of(t__0) + t__2 <= k && k < offset_of(t__0) + t__2 + t__1 ==> len(member(loc(block_of(t__0), k), 0)) == 1 && len(member(loc(block_of(t__0), k), 1)) == 1) might not hold. (ptr_spec_offset_struct_range_short_wrong.base.vpr@232.10--232.231)
+
+  [2] Assert might fail. There might be insufficient permission to access loc(member(loc(block_of(t__0), k), 0), 0).v_int (ptr_spec_offset_struct_range_short_wrong.base.vpr@233.10--233.206)
+
+  [3] Assert might fail. Assertion offset_of(t__0) + t__2 + t__1 <= len(block_of(t__0)) might not hold. (ptr_spec_offset_struct_range_short_wrong.base.vpr@315.10--315.398)
+
+  [4] Assert might fail. Assertion (forall k: Int :: { loc(block_of(t__0), k) } offset_of(t__0) + t__2 <= k && k < offset_of(t__0) + t__2 + t__1 ==> len(member(loc(block_of(t__0), k), 0)) == 1 && len(member(loc(block_of(t__0), k), 1)) == 1) might not hold. (ptr_spec_offset_struct_range_short_wrong.base.vpr@320.10--320.231)
+
+  [5] Assert might fail. There might be insufficient permission to access loc(member(loc(block_of(t__0), k), 0), 0).v_int (ptr_spec_offset_struct_range_short_wrong.base.vpr@321.10--321.206)
+

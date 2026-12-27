@@ -42,6 +42,7 @@
 #include "il_query.h"
 #include "macro_channel.h"
 #include "options.h"
+#include "pp_reasons.h"
 #include "pp_scan.h"
 #include "render.h"
 #include "seq_class.h"
@@ -770,6 +771,7 @@ struct Scan
 Scan* g_scan {nullptr};
 bool g_error_injected {false}; // --cerastes_checks_selftest
 bool g_type_injected {false};
+bool g_signature_injected {false};
 // Lambdas written in annotation arguments: their bodies are annotation code,
 // not ordinary code (spec_call_in_code).
 std::set<a_routine_ptr> g_annotation_lambda_routines;
@@ -862,11 +864,12 @@ void scan_lambda_body(a_lambda_ptr l, an_expr_or_stmt_traversal_block_ptr tb, co
             traverse_statement(sp->assoc_block, tb);
         }
     }
-    // The lambda's own signature: the rescan of a lambda in a template's contract (fork series L/M) can leave an
-    // error type in a parameter written `decltype(<function parameter>)` without any diagnostic, and a body that
-    // does not use the parameter has no node of that type.  So the return type and every parameter type are checked
-    // too, not only the nodes of the body.  The body is scanned first: when it already reported a substitution error
-    // for this attribute (an erroneous node or type), that error is the one reported (once per attribute).
+    // The lambda's own signature, a second net: the rescan of a lambda in a template's contract (fork series L/M)
+    // could leave an error type in a parameter written `decltype(<function parameter>)` without any diagnostic (the
+    // front end now reports that shape itself), and a body that does not use the parameter has no node of that type.
+    // So the return type and every parameter type are checked too, not only the nodes of the body.  The body is scanned
+    // first: when it already reported a substitution error for this attribute (an erroneous node or type), that error is
+    // the one reported (once per attribute).
     bool reported_substitution_error {false};
     for (const auto& rep : g_scan->reported)
     {
@@ -888,7 +891,14 @@ void scan_lambda_body(a_lambda_ptr l, an_expr_or_stmt_traversal_block_ptr tb, co
     a_routine_type_supplement_ptr x {rt->variant.routine.extra_info};
     for (a_param_type_ptr p {x ? x->param_type_list : nullptr}; p; p = p->next)
     {
-        if (p->type != nullptr && is_error_type(p->type))
+        a_type_ptr pt {p->type};
+        if (options().checks_selftest && !g_signature_injected)
+        {
+            // self-test: the first parameter type that this check reads is an error type (no source reaches it)
+            g_signature_injected = true;
+            pt = error_type();
+        }
+        if (pt != nullptr && is_error_type(pt))
         {
             bad = true;
         }
@@ -2027,6 +2037,70 @@ std::string unterminated_literal_what(const std::string& opening)
            "__COUNTER__)";
 }
 
+// Decision 0011 item 7 (questions 1042 and 1603): the front end's type-transforming builtins (symbol_tbl.c,
+// `type_transform_names`), each with the trait of <type_traits> to write instead.  The front end accepts them as type
+// specifiers, in C++ only.  The IL's type reference of one is lost in an array bound, a `static_assert` or a `case` label and
+// stands behind the library's trait too, so the text of the verified files is read.
+struct TypeTransformBuiltin
+{
+    std::string_view name;
+    const char* trait; // null: the library has none
+};
+
+constexpr TypeTransformBuiltin kTypeTransformBuiltins[] {
+    {"__add_lvalue_reference", "std::add_lvalue_reference_t"},
+    {"__add_pointer", "std::add_pointer_t"},
+    {"__add_rvalue_reference", "std::add_rvalue_reference_t"},
+    {"__decay", "std::decay_t"},
+    {"__make_signed", "std::make_signed_t"},
+    {"__make_unsigned", "std::make_unsigned_t"},
+    {"__remove_all_extents", "std::remove_all_extents_t"},
+    {"__remove_const", "std::remove_const_t"},
+    {"__remove_cv", "std::remove_cv_t"},
+    {"__remove_cvref", "std::remove_cvref_t"},
+    {"__remove_extent", "std::remove_extent_t"},
+    {"__remove_pointer", "std::remove_pointer_t"},
+    {"__remove_reference", "std::remove_reference_t"},
+    {"__remove_reference_t", "std::remove_reference_t"},
+    {"__remove_restrict", nullptr},
+    {"__remove_volatile", "std::remove_volatile_t"},
+};
+
+// The first place of each of the names in each verified file, for report_type_transform_builtins.
+struct TypeTransformUse
+{
+    DiagPos at;
+    const TypeTransformBuiltin* builtin;
+};
+
+std::vector<TypeTransformUse> g_type_transform_uses;
+
+void note_type_transform_builtins(a_source_file_ptr f, const std::vector<PpIdentifier>& ids)
+{
+    for (const TypeTransformBuiltin& b : kTypeTransformBuiltins)
+    {
+        const PpIdentifier* first {nullptr};
+        for (const PpIdentifier& id : ids)
+        {
+            if (id.name == b.name &&
+                (first == nullptr || std::tie(id.line, id.col) < std::tie(first->line, first->col)))
+            {
+                first = &id;
+            }
+        }
+        if (first != nullptr)
+        {
+            DiagPos p;
+            p.known = true;
+            p.file = f->file_name ? f->file_name : f->full_name;
+            p.full_name = f->full_name;
+            p.line = first->line;
+            p.col = first->col;
+            g_type_transform_uses.push_back({p, &b});
+        }
+    }
+}
+
 bool own_source_file(a_source_file_ptr f)
 {
     if (f->full_name == nullptr)
@@ -2097,12 +2171,16 @@ struct PpMacro
     std::string comma_paste; // the variadic parameter after a `, ##` of the list (decision 0011 item 4), or empty
     std::string
         constant; // the first constant of the list that the front end evaluates otherwise (`PpHazards::constants`), or empty
-    bool joins_parameters {false};     // the list pastes two of its parameters to each other
-    bool text_paste {false};           // the list has a paste whose left operand is no parameter
-    bool predefined {false};           // one of the front end's own predefinitions
-    std::string list;                  // the replacement-list text, blanks around it removed
-    PpDefined defined;                 // the `defined`s of the list
-    std::vector<PpIdentifier> strings; // the string literals of the list (`PpHazards::strings`)
+    // of a system list, each constant of `PpHazards::constants` that starts with a digit and is not above 2^64 - 1, with the
+    // macro of which it is the one argument (`M(n)`), or empty: not in `constant`, judged where a condition reaches the list
+    std::vector<std::pair<std::string, std::string>> system_numbers;
+    std::vector<PpNumberUse> number_uses; // the uses `M(n)` of the list (`PpHazards::number_calls`)
+    bool joins_parameters {false};        // the list pastes two of its parameters to each other
+    bool text_paste {false};              // the list has a paste whose left operand is no parameter
+    bool predefined {false};              // one of the front end's own predefinitions
+    std::string list;                     // the replacement-list text, blanks around it removed
+    PpDefined defined;                    // the `defined`s of the list
+    std::vector<PpIdentifier> strings;    // the string literals of the list (`PpHazards::strings`)
     bool object_like {false};
     std::string definition; // the IL's text after `define`: the name, the parameter list and the replacement list
     a_macro_ptr il {nullptr};
@@ -2241,21 +2319,32 @@ std::vector<PpMacro> pp_macro_definitions(bool cplusplus)
             d.joins_parameters = !hazards.parameter_pastes.empty();
             d.text_paste = !hazards.text_pastes.empty();
             d.strings = hazards.strings;
+            d.number_uses = hazards.number_calls;
             d.list = text.substr(from);
             d.list.erase(0U, d.list.find_first_not_of(" \t\r\n"));
             d.list.erase(d.list.find_last_not_of(" \t\r\n") + 1U);
             d.defined = pp_defined_uses(d.list, 0U, cplusplus);
-            // A system file's or the front end's own list writes an unsuffixed decimal above 2^63 - 1 as the argument of a paste
-            // that gives it a suffix (`__UINT64_C(18446744073709551615)`), so only what no suffix mends counts there
+            // A system file's or the front end's own list writes an unsuffixed decimal above 2^63 - 1 as the argument of a macro
+            // that pastes a suffix onto it (`__UINT64_C(18446744073709551615)`): such a number is kept with that macro's name
+            // and judged by `reached_causes`, which has every macro's definitions
             const a_source_file_ptr origin {directive_file(m)};
             const bool program {m->is_command_line_definition != 0 || (origin != nullptr && own_source_file(origin))};
             for (const PpIdentifier& k : hazards.constants)
             {
                 if (program || std::isdigit(static_cast<unsigned char>(k.name[0])) == 0 || pp_above_u64(k.name))
                 {
-                    d.constant = k.name;
-                    break;
+                    if (d.constant.empty())
+                    {
+                        d.constant = k.name;
+                    }
+                    continue;
                 }
+                const auto use {std::find_if(hazards.number_calls.begin(), hazards.number_calls.end(),
+                                             [&](const PpNumberUse& c)
+                                             {
+                                                 return c.line == k.line && c.col == k.col;
+                                             })};
+                d.system_numbers.emplace_back(k.name, use == hazards.number_calls.end() ? std::string() : use->name);
             }
             // the raw bytes of the replacement-list text, not the reader's tokens (Audit A2's B1)
             d.paste = pp_raw_scan(text).paste;
@@ -2650,6 +2739,34 @@ bool pp_spell(const std::string& name, const PpPool& pool, size_t min_pieces, bo
     return true;
 }
 
+// Record 0017, the amendment "a closed list of accepted pragmas": adds to the output one entry for each `#pragma` line of the
+// verified file `f` that is not on the list, rendered as its error.  `text`: what `pragmas` were scanned in.
+void note_unlisted_pragmas(a_source_file_ptr f, const std::string& text, const std::vector<PpPragma>& pragmas)
+{
+    std::shared_ptr<const std::string> scanned; // one copy for the file's entries
+    for (const PpPragma& x : pragmas)
+    {
+        if (pp_accepted_pragma(x.words))
+        {
+            continue;
+        }
+        DiagPos at;
+        at.known = true;
+        at.file = f->file_name ? f->file_name : f->full_name;
+        at.full_name = f->full_name;
+        at.line = x.line;
+        at.col = x.col;
+        // `#pragma` alone, or a blank and the words
+        const std::string words {x.text.empty() ? std::string() : " " + x.text};
+        if (scanned == nullptr)
+        {
+            scanned = std::make_shared<const std::string>(text);
+        }
+        verify_config().out.unlisted_pragmas.push_back(
+            {f->full_name, x.line, x.last_line, x.col, rendered_error(Diag::unsupported_pragma, at, {words}), scanned});
+    }
+}
+
 void check_preprocessor_operators()
 {
     a_source_file_ptr primary {il_header.primary_source_file};
@@ -2718,6 +2835,16 @@ void check_preprocessor_operators()
         if (!read)
         {
             report_pp_scan_incomplete("\"" + std::string(f->full_name) + "\": " + why, f);
+        }
+        // Record 0017's closed list: the pragma lines that are not on it, refused by the driver at the last gate
+        if (verify_config().on)
+        {
+            note_unlisted_pragmas(f, text, hazards.pragmas);
+        }
+        // Decision 0011 item 7: the type-transforming builtins, refused at the last gate (in C the front end refuses them)
+        if (verify_config().on && cplusplus)
+        {
+            note_type_transform_builtins(f, ids);
         }
         // Decision 0074 item 18, "The rule for them" (question 679): a text that the front end, GCC and Clang do not all read alike
         for (const PpAmbiguity& a : pp_ambiguities(text, cplusplus))
@@ -2792,7 +2919,7 @@ void check_preprocessor_operators()
             p.full_name = f->full_name;
             p.line = v.line;
             p.col = v.col;
-            report_at(Diag::preprocessor_state_change, p, {empty_middle_what(v.name)});
+            report_at(Diag::preprocessor_state_change, p, {empty_middle_what(v.name), kStateChangeExpansion});
         }
         for (const PpIdentifier& v : hazards.unterminated)
         {
@@ -2802,7 +2929,7 @@ void check_preprocessor_operators()
             p.full_name = f->full_name;
             p.line = v.line;
             p.col = v.col;
-            report_at(Diag::preprocessor_state_change, p, {unterminated_literal_what(v.name)});
+            report_at(Diag::preprocessor_state_change, p, {unterminated_literal_what(v.name), kStateChangeExpansion});
         }
         // Record 0075 item 10 (h), Audit C1 B2: `#embed`, `__has_embed`, `__has_include` and `__has_include_next` (question 642) in a verified file.  The bytes are a file's of the translation
         // environment, which a proof must not state (Audit A's B1), and a braced initializer around the directive reached Viper.  Refused at the
@@ -2842,7 +2969,7 @@ void check_preprocessor_operators()
             p.full_name = f->full_name;
             p.line = v.line;
             p.col = v.col;
-            report_at(Diag::preprocessor_state_change, p, {unchecked_paste_what(v.name)});
+            report_at(Diag::preprocessor_state_change, p, {unchecked_paste_what(v.name), kStateChangeExpansion});
         }
         std::vector<std::pair<const PpIdentifier*, bool>> tokens; // in the order of the file; true: a number
         for (const PpIdentifier& id : ids)
@@ -2876,7 +3003,8 @@ void check_preprocessor_operators()
                     {
                         direct = true;
                         refused_here.insert(id.name);
-                        report_at(Diag::preprocessor_state_change, p, {std::string("\"") + t + "\""});
+                        report_at(Diag::preprocessor_state_change, p,
+                                  {std::string("\"") + t + "\"", kStateChangeExpansion});
                     }
                 }
                 if (!direct && tainted.count(id.name) != 0U && refused_at_definition.count(id.name) == 0U)
@@ -2884,7 +3012,8 @@ void check_preprocessor_operators()
                     direct = true;
                     refused_here.insert(id.name);
                     report_at(Diag::preprocessor_state_change, p,
-                              {"the macro \"" + id.name + "\" (its expansion uses _Pragma or __COUNTER__)"});
+                              {"the macro \"" + id.name + "\" (its expansion uses _Pragma or __COUNTER__)",
+                               kStateChangeExpansion});
                 }
             }
             if (direct)
@@ -2975,15 +3104,18 @@ void check_preprocessor_operators()
         const std::string reached {" in the macro \"" + name + "\", which the program can reach"};
         if (!operand.empty())
         {
-            report_at(Diag::preprocessor_state_change, at, {unchecked_paste_what(operand) + reached});
+            report_at(Diag::preprocessor_state_change, at,
+                      {unchecked_paste_what(operand) + reached, kStateChangeExpansion});
         }
         if (!middle.empty())
         {
-            report_at(Diag::preprocessor_state_change, at, {empty_middle_what(middle) + reached});
+            report_at(Diag::preprocessor_state_change, at,
+                      {empty_middle_what(middle) + reached, kStateChangeExpansion});
         }
         if (!opening.empty())
         {
-            report_at(Diag::preprocessor_state_change, at, {unterminated_literal_what(opening) + reached});
+            report_at(Diag::preprocessor_state_change, at,
+                      {unterminated_literal_what(opening) + reached, kStateChangeExpansion});
         }
     }
     for (const std::string& t : triggers)
@@ -3016,8 +3148,9 @@ void check_preprocessor_operators()
         const bool target {std::find(std::begin(kPpTargets), std::end(kPpTargets), t) != std::end(kPpTargets)};
         report_at(Diag::preprocessor_state_change, at,
                   {(target ? "\"" + t + "\"" : "the macro \"" + t + "\" (its expansion uses _Pragma or __COUNTER__)") +
-                   " (which token pasting can form from the identifiers " + spelled +
-                   " of the program and of the macros it can reach)"});
+                       " (which token pasting can form from the identifiers " + spelled +
+                       " of the program and of the macros it can reach)",
+                   kStateChangeExpansion});
     }
     // Record 0075 item 10 (l), question 647: an evaluation of one of the three operators that the scan above cannot see (formed by
     // pasting, in a macro of the command line or of a system header, steered by a macro of the program), read from the front end's
@@ -3358,8 +3491,8 @@ void check_routine_level(a_routine_ptr r, const std::map<a_routine_ptr, a_templa
     // The marker of a specification function is a promise about the whole function: it goes on a function of
     // the user's own (not one declared in a system file, such as a library function, or built in), and never on a
     // special member function.  (Instances take the template's marks; they are not checked again.)  That the marker
-    // must be on the first declaration of the function is not decidable from the IL: the front end keeps no list
-    // of the declarations, and `on_primary_declaration` is the definition's (see the 0006 note on item 10).
+    // is on the first declaration of the function is the front end's check (RAF_FIRST_DECLARATION,
+    // register_attributes.cpp): the IL keeps no list of the declarations.
     if (!is_instance(r))
     {
         const SrcPos decl {resolve(r->source_corresp.decl_position)};
@@ -5597,36 +5730,103 @@ bool system_reach(const PpMacros& macros, const std::string& name)
     return true;
 }
 
-// (f), the first accepted form: an object-like system macro in parentheses (`SIZE_MAX`, `UINT64_MAX`), whatever it does inside
-bool system_constant(const PpMacros& macros, const std::string& name)
+// (f): whether `name`, used with the one number `number`, is a known constant macro: every definition of it is a system one that
+// only pastes an integer suffix onto its one parameter (`v ## UL`), and the constant that this forms passes (d)'s test
+bool known_constant_macro(const PpMacros& macros, const std::string& name, const std::string& number)
 {
-    return system_reach(macros, name) && std::all_of(macros.at(name).begin(), macros.at(name).end(),
-                                                     [](const PpMacro* d)
-                                                     {
-                                                         return d->object_like && pp_parenthesized(d->list);
-                                                     });
+    const auto it {macros.find(name)};
+    return it != macros.end() && std::all_of(it->second.begin(), it->second.end(),
+                                             [&](const PpMacro* d)
+                                             {
+                                                 std::string suffix;
+                                                 return system_macro(*d) && !d->object_like &&
+                                                        pp_suffix_paste(d->definition, d->list, suffix) &&
+                                                        pp_constant_passes(number, suffix);
+                                             });
 }
 
-// (f), the second: a function-like system macro that pastes only a parameter onto written text (`UINT64_C`, `c ## UL`), so that
-// with one number as its argument every paste forms a number
-bool system_constant_maker(const PpMacros& macros, const std::string& name)
+// (f): whether every paste that `name` reaches is a checked `n ## S`, so that no paste forms a name or a number that (d) has
+// not passed, and what `name` reaches by the names written is all that it reaches: every reached list with a paste is that of a
+// constant macro (`p ## S`), and every place where a reached list writes the name of such a macro is a use `M(n)` of a known
+// constant macro for `n` (a use that another macro passes on, `W(M(n))`, is not one)
+bool checked_pastes_only(const PpMacros& macros, const std::string& name)
 {
-    if (!system_reach(macros, name))
+    const std::set<std::string> reached {pp_reached_macros(macros, {name})};
+    std::set<std::string> pasting;
+    for (const std::string& macro : reached)
+    {
+        for (const PpMacro* d : macros.at(macro))
+        {
+            if (!d->paste)
+            {
+                continue;
+            }
+            std::string suffix;
+            if (d->object_like || !pp_suffix_paste(d->definition, d->list, suffix))
+            {
+                return false;
+            }
+            pasting.insert(macro);
+        }
+    }
+    for (const std::string& macro : reached)
+    {
+        for (const PpMacro* d : macros.at(macro))
+        {
+            for (const std::string& callee : pasting)
+            {
+                const auto written {std::count(d->raw_body.begin(), d->raw_body.end(), callee)};
+                const auto checked {std::count_if(d->number_uses.begin(), d->number_uses.end(),
+                                                  [&](const PpNumberUse& use)
+                                                  {
+                                                      return use.name == callee &&
+                                                             known_constant_macro(macros, callee, use.number);
+                                                  })};
+                if (written != checked)
+                {
+                    return false;
+                }
+            }
+        }
+    }
+    return true;
+}
+
+// (f), the first accepted form: an object-like system macro in parentheses (`SIZE_MAX`, `UINT64_MAX`);
+// one whose whole list is one use of a known constant macro with one number (Apple's `UINTMAX_MAX`,
+// `UINTMAX_C(18446744073709551615)`), which leaves one integer constant on the line: nothing after it can become an argument and
+// no name is formed; or one whose whole list is the name of an object-like macro that this form accepts (Apple's `PTRDIFF_MAX`,
+// `INTMAX_MAX`).  In each of the three, what it reaches pastes only a checked number (`checked_pastes_only`).  `passed` holds the
+// names of the chain that led here: a chain that comes back to one is not accepted.
+bool system_constant(const PpMacros& macros, const std::string& name, std::set<std::string> passed = {})
+{
+    return system_reach(macros, name) && checked_pastes_only(macros, name) && passed.insert(name).second &&
+           std::all_of(
+               macros.at(name).begin(), macros.at(name).end(),
+               [&](const PpMacro* d)
+               {
+                   std::string callee;
+                   std::string number;
+                   return d->object_like &&
+                          (pp_parenthesized(d->list) ||
+                           (pp_number_call(d->list, callee, number) && known_constant_macro(macros, callee, number)) ||
+                           (pp_one_identifier(d->list) && system_constant(macros, d->list, passed)));
+               });
+}
+
+// (f), the second: the form `NAME(number)` of a condition's line, `NAME` a known constant macro for that number (`UINT64_C`,
+// `c ## UL`) that reaches no other macro that pastes, so that the one paste forms a number that (d) has passed
+bool system_constant_maker(const PpMacros& macros, const std::string& name, const std::string& number)
+{
+    if (!system_reach(macros, name) || !known_constant_macro(macros, name, number))
     {
         return false;
-    }
-    for (const PpMacro* d : macros.at(name))
-    {
-        if (d->object_like)
-        {
-            return false;
-        }
     }
     for (const std::string& reached : pp_reached_macros(macros, {name}))
     {
         for (const PpMacro* d : macros.at(reached))
         {
-            if (d->text_paste)
+            if (d->text_paste || (d->paste && reached != name))
             {
                 return false;
             }
@@ -5635,10 +5835,12 @@ bool system_constant_maker(const PpMacros& macros, const std::string& name)
     return true;
 }
 
-// (f): the name of a pasting macro that a line reaches by another route than the two accepted forms, or empty.  `bare` and
-// `numbered` are the names on the line as `PpCondition` has them.
+// (f): the name of a pasting macro that a line reaches by another route than the two accepted forms, or empty.  The forms are
+// `system_constant` (a system constant in parentheses, one use of a known constant macro, or the name of another such
+// constant) and `system_constant_maker` (a constant macro with one number).  `bare` and `numbered` are the names on the line
+// as `PpCondition` has them.
 std::string refused_paste(const PpMacros& macros, const std::vector<std::string>& bare,
-                          const std::vector<std::string>& numbered)
+                          const std::vector<PpNumbered>& numbered)
 {
     std::vector<std::string> roots;
     for (const std::string& name : bare)
@@ -5648,11 +5850,11 @@ std::string refused_paste(const PpMacros& macros, const std::vector<std::string>
             roots.push_back(name);
         }
     }
-    for (const std::string& name : numbered)
+    for (const PpNumbered& use : numbered)
     {
-        if (!system_constant(macros, name) && !system_constant_maker(macros, name))
+        if (!system_constant(macros, use.name) && !system_constant_maker(macros, use.name, use.number))
         {
-            roots.push_back(name);
+            roots.push_back(use.name);
         }
     }
     for (const std::string& name : pp_reached_macros(macros, roots))
@@ -5666,6 +5868,34 @@ std::string refused_paste(const PpMacros& macros, const std::vector<std::string>
         }
     }
     return std::string();
+}
+
+// Audit F2's B2: whether every paste that a system file's own line reaches, by the names written on it and the lists they
+// reach, is a checked `n ## S`: a known constant macro's, each occurrence of its name, on the line too, a use with a number
+// that passes.  The names may be a macro's of the program (`#define P SIZE_MAX`).
+bool line_pastes_checked(const PpMacros& macros, const std::vector<std::string>& bare,
+                         const std::vector<PpNumbered>& numbered)
+{
+    const auto pastes = [&](const std::string& name)
+    {
+        const auto it {macros.find(name)};
+        return it != macros.end() && std::any_of(it->second.begin(), it->second.end(),
+                                                 [](const PpMacro* d)
+                                                 {
+                                                     return d->paste;
+                                                 });
+    };
+    return std::all_of(bare.begin(), bare.end(),
+                       [&](const std::string& name)
+                       {
+                           return !pastes(name) && checked_pastes_only(macros, name);
+                       }) &&
+           std::all_of(numbered.begin(), numbered.end(),
+                       [&](const PpNumbered& use)
+                       {
+                           return (!pastes(use.name) || known_constant_macro(macros, use.name, use.number)) &&
+                                  checked_pastes_only(macros, use.name);
+                       });
 }
 
 std::string paste_cause(const std::string& name)
@@ -5754,7 +5984,89 @@ bool header_string_macro(const PpMacros& macros, const std::string& name, std::s
     return true;
 }
 
+// A system file of the include tree, with the `#include` line of a verified file through which it first comes in (no position
+// where there is none: a preinclude)
+struct SystemFile
+{
+    a_source_file_ptr file {nullptr};
+    DiagPos at;
+};
+
+// The `#include` that reached `top`, the line before its first line, where that line lies in `anchor` (as system_read.cpp places
+// it); no position otherwise
+DiagPos include_position(a_source_file_ptr anchor, a_source_file_ptr top)
+{
+    if (anchor == nullptr || top->first_seq_number <= 1U)
+    {
+        return DiagPos();
+    }
+    a_source_file_ptr f {nullptr};
+    a_line_number line {0U};
+    a_boolean at_end {FALSE};
+    conv_seq_to_physical_file_and_line(top->first_seq_number - 1U, &f, &line, &at_end);
+    return f == anchor ? config_pos(anchor, line, 0U) : DiagPos();
+}
+
+// The files of the list `f` and below that are not verified ones, each once: `anchor` is the nearest verified file above, `at`
+// the `#include` in it that led here.  `collect_own_files` has reported a tree deeper than the cap.
+void collect_system_files(a_source_file_ptr f, int depth, a_source_file_ptr anchor, const DiagPos& at,
+                          std::set<std::string>& seen, std::vector<SystemFile>& out)
+{
+    for (; f != nullptr && depth < kIncludeDepthCap; f = f->next)
+    {
+        const bool own {own_source_file(f)};
+        // a record with no `full_name` (`#line`) is no file of its own: its text is its parent's
+        DiagPos here {at};
+        if (!own && f->full_name != nullptr)
+        {
+            if (!here.known)
+            {
+                here = include_position(anchor, f);
+            }
+            if (seen.insert(f->full_name).second)
+            {
+                out.push_back({f, here});
+            }
+        }
+        collect_system_files(f->first_child_file, depth + 1, own ? f : anchor, own ? DiagPos() : here, seen, out);
+    }
+}
+
+std::vector<SystemFile> system_files()
+{
+    std::vector<SystemFile> out;
+    std::set<std::string> seen;
+    a_source_file_ptr primary {il_header.primary_source_file};
+    if (primary != nullptr)
+    {
+        const bool own {own_source_file(primary)};
+        if (!own && primary->full_name != nullptr && seen.insert(primary->full_name).second)
+        {
+            out.push_back({primary, DiagPos()});
+        }
+        collect_system_files(primary->first_child_file, 0, own ? primary : nullptr, DiagPos(), seen, out);
+    }
+    return out;
+}
+
 } // namespace
+
+DiagPos include_reaching_system_file(a_seq_number seq)
+{
+    const a_source_file_ptr f {physical_file(seq)};
+    if (f == nullptr || f->full_name == nullptr)
+    {
+        return DiagPos();
+    }
+    for (const SystemFile& header : system_files())
+    {
+        if (std::strcmp(header.file->full_name, f->full_name) == 0)
+        {
+            return header.at;
+        }
+    }
+    return DiagPos();
+}
 
 bool report_evaluated_otherwise()
 {
@@ -5795,21 +6107,51 @@ bool report_evaluated_otherwise()
             report_once(at, holds + constant_cause(d.constant));
         }
     }
+    // Whether every list of `reached` closes its parentheses: a list that does not can open a call around a use `M(n)` of another
+    // list
+    const auto balanced_lists = [&](const std::set<std::string>& reached)
+    {
+        return std::all_of(reached.begin(), reached.end(),
+                           [&](const std::string& name)
+                           {
+                               return std::all_of(macros.at(name).begin(), macros.at(name).end(),
+                                                  [](const PpMacro* d)
+                                                  {
+                                                      return d->defined.balanced;
+                                                  });
+                           });
+    };
+    // (c) and (d) of a system list that a condition reaches, reported at `at` after `holds`; `grouped`: `balanced_lists` of what
+    // the condition reaches
+    const auto system_constants = [&](const DiagPos& at, const std::string& holds, const PpMacro& d, const bool grouped)
+    {
+        if (system_macro(d) && !d.constant.empty())
+        {
+            report_once(at, holds + constant_cause(d.constant));
+        }
+        // a number of a system list that is not the argument of a known constant macro for it
+        for (const auto& [number, callee] : d.system_numbers)
+        {
+            if (!grouped || !known_constant_macro(macros, callee, number))
+            {
+                report_once(at, holds + constant_cause(number));
+            }
+        }
+    };
     // What a condition reaches beside the constants of the program's own macros, reported at `at`.  A macro with the GNU comma
     // form is refused there whatever its uses: on an `#if` line of a verified file the per-use rule below reads them too, but not
     // those of a system file's condition.
     const auto reached_causes = [&](const DiagPos& at, const std::vector<std::string>& roots)
     {
-        for (const std::string& name : pp_reached_macros(macros, roots))
+        const auto reached {pp_reached_macros(macros, roots)};
+        const bool grouped {balanced_lists(reached)};
+        for (const std::string& name : reached)
         {
             for (const PpMacro* d : macros.at(name))
             {
                 const std::string holds {"the replacement list of the macro \"" + name +
                                          "\", which a condition reaches, holds "};
-                if (system_macro(*d) && !d->constant.empty())
-                {
-                    report_once(at, holds + constant_cause(d->constant));
-                }
+                system_constants(at, holds, *d, grouped);
                 if (const std::string predicate {predicate_name(d->body)}; !predicate.empty())
                 {
                     report_once(at, holds + predicate_cause(predicate));
@@ -5841,7 +6183,10 @@ bool report_evaluated_otherwise()
     {
         reached_causes(site.at, site.line.names);
         std::vector<std::string> expanded {site.line.bare};
-        expanded.insert(expanded.end(), site.line.numbered.begin(), site.line.numbered.end());
+        for (const PpNumbered& use : site.line.numbered)
+        {
+            expanded.push_back(use.name);
+        }
         reached_strings(site.at, expanded);
         if (refused_defined(macros, site.line.defined, expanded))
         {
@@ -5902,6 +6247,122 @@ bool report_evaluated_otherwise()
         {
             report_once(at, comma_form_cause(macro, parameter));
         });
+    // (i) in the system files, used or not (question 1715): the lookups miss a macro of such a name whatever file defines it.
+    // (c) and (d) on the `#if` and `#elif` lines of the system files, and in what these lines reach (question 1714): a system
+    // header's own condition chooses the `#define`s that the program reads.  Every line is read, a skipped group's included, as in
+    // a verified file.  One cause for each file, at the `#include` of the verified file through which it comes in.  Reading a
+    // file is not free, so a file is read only where its bytes may hold such a constant or name a macro that reaches one.
+    std::set<std::string, std::less<>> constant_names;
+    for (const PpMacro& d : defs)
+    {
+        if (system_macro(d) && (!d.constant.empty() || !d.system_numbers.empty()))
+        {
+            constant_names.insert(d.name);
+        }
+    }
+    for (bool grown {true}; grown;)
+    {
+        grown = false;
+        for (const PpMacro& d : defs)
+        {
+            if (constant_names.count(d.name) == 0U && std::any_of(d.raw_body.begin(), d.raw_body.end(),
+                                                                  [&](const std::string& name)
+                                                                  {
+                                                                      return constant_names.count(name) != 0U;
+                                                                  }))
+            {
+                constant_names.insert(d.name);
+                grown = true;
+            }
+        }
+    }
+    for (const SystemFile& header : system_files())
+    {
+        std::ifstream in(header.file->full_name, std::ios::binary);
+        if (!in)
+        {
+            report_at(Diag::preprocessor_scan_incomplete, header.at,
+                      {std::string("cannot read \"") + header.file->full_name + "\""});
+            continue;
+        }
+        const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+        // a null character anywhere: GCC joins two lines over `\<NUL>` and the front end and Clang do not (Audit F3's S1)
+        if (const size_t nul {text.find('\0')}; nul != std::string::npos)
+        {
+            const auto line {1 + std::count(text.begin(), text.begin() + static_cast<std::ptrdiff_t>(nul), '\n')};
+            report_once(header.at,
+                        std::string("the system header \"") + header.file->full_name +
+                            "\", which holds a null character (first on line " + std::to_string(line) +
+                            "; GCC joins two lines over one after a backslash and the front end and Clang do not)");
+            continue;
+        }
+        if (!pp_may_hold_constant(text, constant_names))
+        {
+            continue;
+        }
+        std::vector<PpIdentifier> ids;
+        PpHazards hazards;
+        std::string why;
+        if (!pp_identifiers(text, il_header.source_language != sl_C, ids, why, nullptr, nullptr, std::string(),
+                            &hazards))
+        {
+            report_at(Diag::preprocessor_scan_incomplete, header.at,
+                      {"\"" + std::string(header.file->full_name) + "\": " + why});
+            continue;
+        }
+        // the raw reading beside the reader (Audit F2's B1): a system file may hold what the reader does not read exactly
+        PpRawLines raw {pp_raw_lines(text)};
+        const std::vector<PpIdentifier>& non_ascii {hazards.non_ascii_names.empty() ? raw.non_ascii_names
+                                                                                    : hazards.non_ascii_names};
+        if (!non_ascii.empty())
+        {
+            const PpIdentifier& v {non_ascii.front()};
+            report_once(header.at, "the definition of the macro `" + v.name + "` on line " + std::to_string(v.line) +
+                                       " of the system header \"" + header.file->full_name + "\" holds " +
+                                       kNonAsciiNameCause);
+            continue;
+        }
+        const size_t found {reported_count()};
+        // the reader's lines first, so that what it finds is reported as before
+        std::vector<PpCondition> conditions {std::move(hazards.conditions)};
+        conditions.insert(conditions.end(), raw.conditions.begin(), raw.conditions.end());
+        for (const PpCondition& c : conditions)
+        {
+            const std::string line {"line " + std::to_string(c.line) + " of the system header \"" +
+                                    header.file->full_name + "\""};
+            if (!c.constants.empty())
+            {
+                report_once(header.at, "the condition on " + line + " holds " + constant_cause(c.constants.front()));
+            }
+            const auto reached {pp_reached_macros(macros, c.names)};
+            // no paste of this line is refused: a number of a list is exempt only where every paste it reaches is a checked
+            // `n ## S`, else a paste could take the use apart (Audit F2's B2)
+            const bool grouped {balanced_lists(reached) && line_pastes_checked(macros, c.bare, c.numbered)};
+            for (const std::string& name : reached)
+            {
+                for (const PpMacro* d : macros.at(name))
+                {
+                    system_constants(header.at,
+                                     "the replacement list of the macro \"" + name + "\", which the condition on " +
+                                         line + " reaches, holds ",
+                                     *d, grouped);
+                }
+            }
+            if (reported_count() != found)
+            {
+                break;
+            }
+        }
+        // where such a condition ends cannot be read with certainty (Audit F3's F3-2)
+        if (il_header.source_language != sl_C && reported_count() == found && !raw.raw_strings.empty())
+        {
+            report_once(header.at,
+                        "the condition on line " + std::to_string(raw.raw_strings.front()) +
+                            " of the system header \"" + header.file->full_name +
+                            "\", which holds a raw string's prefix before a quote: such a condition cannot be read "
+                            "with certainty");
+        }
+    }
     return reported_count() != before;
 }
 
@@ -5939,9 +6400,46 @@ void sweep_unread_ghost_code(const std::set<a_variable_ptr>& read_variables,
     }
 }
 
+bool is_annotation_lambda(a_type_ptr closure)
+{
+    a_scope_ptr sp {closure->variant.class_struct_union.extra_info->assoc_scope};
+    for (a_routine_ptr r {sp != nullptr ? sp->routines : nullptr}; r != nullptr; r = r->next)
+    {
+        if (g_annotation_lambda_routines.count(r) != 0U)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool is_annotation_routine(a_routine_ptr r)
+{
+    return g_annotation_lambda_routines.count(r) != 0U;
+}
+
+bool report_type_transform_builtins()
+{
+    if (reported_count() != 0U)
+    {
+        return false;
+    }
+    for (const TypeTransformUse& u : g_type_transform_uses)
+    {
+        const std::string instead {u.builtin->trait != nullptr
+                                       ? std::string("write ") + u.builtin->trait + " from <type_traits> instead"
+                                       : std::string("<type_traits> has no trait for it")};
+        report_at(Diag::unsupported_expression, u.at,
+                  {"the type-transforming builtin \"" + std::string(u.builtin->name) + "\" (" + instead +
+                   "; support for the builtins is planned for M5.0)"});
+    }
+    return reported_count() != 0U;
+}
+
 void check_annotations()
 {
     g_c = Collected();
+    g_type_transform_uses.clear();
     g_proto_owner.clear();
     g_annotation_lambda_routines.clear();
     g_lambdas_checked.clear();

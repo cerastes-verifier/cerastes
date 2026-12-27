@@ -1,6 +1,7 @@
 // Part of cerastes, under the Apache License v2.0 with LLVM Exceptions.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #include "vir.h"
+#include "dec.h"
 #include <algorithm>
 #include <cctype>
 #include <functional>
@@ -645,6 +646,22 @@ void Function::mark_address_taken(const Var* v)
         return;
     }
     locals_[static_cast<size_t>(v->id)]->address_taken = true;
+}
+
+void Function::mark_frozen(const Var* v)
+{
+    if (v == nullptr || v->id < 0 || static_cast<size_t>(v->id) >= locals_.size() ||
+        locals_[static_cast<size_t>(v->id)].get() != v)
+    {
+        return;
+    }
+    Var& local {*locals_[static_cast<size_t>(v->id)]};
+    local.frozen = true;
+    if (local.is_param_copy && local.param_index >= 0 && static_cast<size_t>(local.param_index) < params.size() &&
+        param_var(local.param_index) == v)
+    {
+        params[static_cast<size_t>(local.param_index)].frozen = true;
+    }
 }
 
 Global* Program::add_global(std::string c_name, Type type, SrcLoc loc, const Function* owner)
@@ -1986,6 +2003,16 @@ const Stmt* Builder::with_step_unfolds(const Stmt* loop, std::vector<const Stmt*
     }
     const_cast<Stmt*>(loop)->step = in_front(*this, loop->step, std::move(unfolds));
     return loop;
+}
+
+const Stmt* Builder::with_freezes(const Stmt* s, const Var* v)
+{
+    if (s == nullptr || v == nullptr || (s->freezes != nullptr && s->freezes != v))
+    {
+        throw std::logic_error("with_freezes: no statement, no variable, or a statement that freezes another variable");
+    }
+    const_cast<Stmt*>(s)->freezes = v;
+    return s;
 }
 
 const Stmt* Builder::with_keeps(const Stmt* loop, KeepsClause keeps)
@@ -4559,6 +4586,106 @@ bool is_nested_application(const Expr& app, const Expr& inst)
     }
     const size_t j {static_cast<size_t>(sites[0U].instance->a->index)};
     return j < app.args.size() && app.args[j] != nullptr && is_nested_link_read(*app.args[j], inst);
+}
+
+namespace {
+
+// Whether `e` holds the bound variable of the quantifier `id` anywhere.
+bool names_bound(const Expr* e, int id)
+{
+    if (e == nullptr)
+    {
+        return false;
+    }
+    if (e->kind == Expr::Kind::Bound && e->bound_id == id)
+    {
+        return true;
+    }
+    for (const Expr* x : {e->a, e->b, e->c})
+    {
+        if (names_bound(x, id))
+        {
+            return true;
+        }
+    }
+    for (const Expr* x : e->args)
+    {
+        if (names_bound(x, id))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+} // namespace
+
+bool bound_index_form(const Expr* index, int bound_id, long long* c)
+{
+    const auto is_bound = [&](const Expr* x)
+    {
+        return x != nullptr && x->kind == Expr::Kind::Bound && x->bound_id == bound_id;
+    };
+    if (is_bound(index))
+    {
+        *c = 0;
+        return true;
+    }
+    if (index != nullptr && index->kind == Expr::Kind::Binary &&
+        (index->bop == BinaryOp::Add || index->bop == BinaryOp::Sub) && is_bound(index->a) && index->b != nullptr &&
+        index->b->kind == Expr::Kind::Const && index->b->type.is_int() && dec::valid(index->b->value) &&
+        index->b->value.size() < 17U)
+    {
+        const long long v {std::stoll(index->b->value)};
+        *c = index->bop == BinaryOp::Add ? v : -v;
+        return true;
+    }
+    return false;
+}
+
+BoundRead bound_read_at(const Expr& address, int bound_id)
+{
+    BoundRead r;
+    const bool indexed {names_bound(&address, bound_id)};
+    std::vector<int> path;
+    const Expr* const base {member_root(&address, &path)};
+    const Expr* const elem {base != nullptr && base->kind == Expr::Kind::ElemAddr ? base : nullptr};
+    const Expr* const arg {elem != nullptr ? elem->a : base};
+    const bool through_arg {arg != nullptr && arg->kind == Expr::Kind::ForallArg && arg->bound_id == bound_id};
+    // positive identification: an element or the pointer of an argument, then member steps.  An address that names the bound variable is a class read only where the
+    // index of that one element does, and behind member steps only where the value is a leaf
+    const Type* const value {address.type.is_ptr() ? address.type.pointee : nullptr};
+    const bool leaf {value != nullptr && (value->is_bool() || value->is_int() || value->is_ptr())};
+    if (!through_arg || (indexed && (elem == nullptr || !names_bound(elem->b, bound_id) || (!path.empty() && !leaf))))
+    {
+        r.kind = indexed ? BoundRead::Kind::Unmatched : BoundRead::Kind::None;
+        return r;
+    }
+    r.arg = arg;
+    r.elem = elem;
+    r.path = std::move(path);
+    if (!indexed)
+    {
+        r.kind = BoundRead::Kind::Unindexed;
+    }
+    else if (elem->elem_form != ElemForm::Sub && bound_index_form(elem->b, bound_id, &r.c))
+    {
+        r.kind = BoundRead::Kind::Class;
+    }
+    else
+    {
+        r.kind = BoundRead::Kind::BadIndex;
+    }
+    return r;
+}
+
+BoundRead bound_read(const Expr& deref, int bound_id)
+{
+    if (deref.kind != Expr::Kind::Deref || deref.a == nullptr)
+    {
+        return {};
+    }
+    return bound_read_at(*deref.a, bound_id);
 }
 
 void collect_quantified_formals(const Expr* e, std::set<int>& out)

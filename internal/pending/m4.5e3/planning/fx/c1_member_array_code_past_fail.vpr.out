@@ -1,0 +1,12 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 5 errors in 6.79s:
+  [0] Assert might fail. Assertion (forall q0: Int :: { loc(member(v_s, 1), q0) } -2147483648 <= q0 && q0 <= 2147483647 && (0 <= q0 && q0 < 5) ==> 0 <= q0 && q0 < 4) might not hold. (c1_member_array_code_past_fail.vpr@77.10--77.158)
+
+  [1] Assert might fail. Assertion (forall q0: Int :: { loc(member(v_s, 1), q0) } -2147483648 <= q0 && q0 <= 2147483647 && (0 <= q0 && q0 < 5) ==> 0 <= q0 && q0 < 4) might not hold. (c1_member_array_code_past_fail.vpr@84.10--84.158)
+
+  [2] Loop invariant (forall q0: Int :: { loc(member(v_s, 1), q0) } -2147483648 <= q0 && q0 <= 2147483647 && (0 <= q0 && q0 < 5) ==> 0 <= q0 && q0 < 4) might not hold on entry. Assertion (forall q0: Int :: { loc(member(v_s, 1), q0) } -2147483648 <= q0 && q0 <= 2147483647 && (0 <= q0 && q0 < 5) ==> 0 <= q0 && q0 < 4) might not hold. (c1_member_array_code_past_fail.vpr@94.15--94.163)
+
+  [3] Loop invariant (forall q0: Int :: { loc(member(v_s, 1), q0) } -2147483648 <= q0 && q0 <= 2147483647 && (0 <= q0 && q0 < 5) ==> 0 <= q0 && q0 < 4) might not be preserved. Assertion (forall q0: Int :: { loc(member(v_s, 1), q0) } -2147483648 <= q0 && q0 <= 2147483647 && (0 <= q0 && q0 < 5) ==> 0 <= q0 && q0 < 4) might not hold. (c1_member_array_code_past_fail.vpr@94.15--94.163)
+
+  [4] Assert might fail. Assertion (forall q0: Int :: { loc(member(v_s, 1), q0) } -2147483648 <= q0 && q0 <= 2147483647 && (0 <= q0 && q0 < 5) ==> 0 <= q0 && q0 < 4) might not hold. (c1_member_array_code_past_fail.vpr@99.12--99.160)
+

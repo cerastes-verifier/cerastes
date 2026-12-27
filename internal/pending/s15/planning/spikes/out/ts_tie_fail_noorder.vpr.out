@@ -1,0 +1,11 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 4 errors in 7.19s:
+  [0] Assert might fail. Assertion t__4 != null ==> perm(lvloc(block_of(t__4)).lv) > none might not hold. (ts_tie_fail_noorder.vpr@252.10--252.68)
+
+  [1] Assert might fail. Assertion !(offset_of(t__6) < offset_of(p_s__0) || offset_of(p_s__0) + sl_s__0 < offset_of(t__6)) might not hold. (ts_tie_fail_noorder.vpr@268.10--268.103)
+
+  [2] Assert might fail. Assertion offset_of(t__6) + t__7 <= len(block_of(t__6)) might not hold. (ts_tie_fail_noorder.vpr@272.10--272.240)
+
+  [3] Assert might fail. Assertion !(t__7 > 0 && (perm(loc(block_of(t__6), offset_of(t__6)).v_schar) == none || perm(loc(block_of(t__6), offset_of(t__6)).d_schar) == none)) might not hold. (ts_tie_fail_noorder.vpr@273.10--273.153)
+
+exit 1

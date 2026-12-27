@@ -594,7 +594,7 @@ length the encoder supplies at each call, **string literals** and `const` arrays
     modes; `inline`, which `CERASTES_PURE` gives an ordinary compiler, is enough for the header because no native
     program calls a helper). The six `vlibc_<name>` repeat the contracts (0048 item 2). **Spelling and
     fortification** (P93 (b)): glibc declares none of the six with an asm label or a redirect; the shim declares
-    `memcpy`, `memset` and `strcpy` with their names in parentheses (`void *(memcpy)(…)`), which macOS's
+    `memcpy`, `memset` and `strcpy` (and `strncpy`, since M5b's pin move) with their names in parentheses (`void *(memcpy)(…)`), which macOS's
     `<secure/_string.h>` needs when it makes them function-like macros, and `vlibc_contracts.py` admits exactly that
     spelling for exactly those names. The driver refuses `-D_FORTIFY_SOURCE` and `-D__OPTIMIZE__` (reserved
     identifiers), and on Linux a unit that defines both itself and includes `<string.h>` is refused at the shim's
@@ -617,12 +617,12 @@ length the encoder supplies at each call, **string literals** and `const` arrays
     exercises; on Linux it passes nothing (glibc fortifies only when a program
     defines `_FORTIFY_SOURCE` itself, the case above). A C23 call of the six then resolves to the shim's declaration
     on both platforms. **What is verified differs from the default native build on macOS (and on Linux whenever the
-    native build defines `_FORTIFY_SOURCE`, as GCC at `-O2` does on Ubuntu: Audit A1's N2), and for the three calls
+    native build defines `_FORTIFY_SOURCE`, as GCC at `-O2` does on Ubuntu: Audit A1's N2), and for the three calls (four, with `strncpy`)
     that is sound:** an ordinary compiler fortifies the same call, and `__builtin___memcpy_chk(d, s, n, os)` behaves
     as `memcpy(d, s, n)` whenever `n <= os` and aborts otherwise (`__builtin___memset_chk` and
     `__builtin___strcpy_chk`, with `strlen(s) + 1` in place of `n`, alike; a checking version that also aborts when
     source and destination overlap aborts only where the contracts, which own the destination and read the source,
-    exclude); `os` is the compiler's bound on the bytes from `d` to the end of
+    exclude; `__builtin___strncpy_chk`, since M5b's pin move (2026-12-26, question 1029): Apple's published `secure/strncpy_chk.c` aborts when the object has fewer than `n` bytes from `d` on, which `owns_range(dest, n)` excludes, or when `dest[0..m)` and `src[0..m)` overlap, `m = min(strlen(src) + 1, n)`, which the string atom beside the owned range excludes); `os` is the compiler's bound on the bytes from `d` to the end of
     an object it points into, or `SIZE_MAX` when unknown: for `memcpy` and `memset` the whole object
     (`__darwin_obsz0`, `__builtin_object_size(d, 0)`), for `strcpy` at the default level 2 the innermost subobject
     (`__darwin_obsz`, `__builtin_object_size(d, 1)`: a member array, a matrix's row) (Apple's Libc,
@@ -649,7 +649,7 @@ length the encoder supplies at each call, **string literals** and `const` arrays
     list does not hold (the feature-test and instruction-set macros, left to M8) stays a residual of that item; (S3) the macro channel rule (record 0011 item 4) treats
     the driver's define as a command-line macro, not exempt as `__CERASTES__` is: if a system header expanded it
     outside an `#if` or `#elif` line the unit would be refused (`program_macro_in_system_file`), fail closed; the
-    uses read are all `#if` lines. Every other name `<secure/_string.h>` and `<secure/_stdio.h>` fortify has no contract
+    uses read are all `#if` lines. Every other name than these four that `<secure/_string.h>` and `<secure/_stdio.h>` fortify has no contract
     on either platform (`call_without_contract`, as before). A macOS program that turns fortification back on (a
     `#define _FORTIFY_SOURCE` of its own, or an `#undef` after which `<_types.h>` defines it as 2 again) reaches the
     builtins and is refused at the call (fail closed, by reading: not run, macOS is seen only in CI).
@@ -1118,3 +1118,11 @@ vacuous contract would make them verify); `nohint_fail` is moot after question 6
 - Process: a VIR self-test case's description is its `.vpr`'s first line and the harness reads header keys there (the
   self-test now refuses such a description); a case's expectation is checked against every error Silicon reports, not
   the first only; the nightly in parts is the first check to run the VIR stage of every Linux profile.
+
+*2026-12-25, amended by 0078 item 2 (S15, Part L): item 11 (a) and (f) — a local `const` array is no ordinary local array any more: its cells are held at `write / 2` from the end of its initialization to its scope exit. Reads, folded reads and lends are unchanged.*
+
+*2026-12-25, amended by 0078 item 3 (S15, Part C): items 3 and 11 (c) — `cerastes_owns_string(s)` over a pointer to `const` is accepted and asks `write`; the address of a `const` array or of a literal behind a written cast that only drops `const` is its address, at the same places.*
+
+*2026-12-26, amended by 0078 items 4 and 6 (S15, Part G1): items 9 and 11 (b) and (c) — a read-only block may be one cell: a `const` integer, `bool`, enumeration or function pointer of static storage whose address code takes. Its group is the two permissions at `write / 2`, the flag, the value and the liveness at `write / 2`, once per block; its places are those of item 11 (c), a read through `&K` and a null test. `&K` of an array stays refused.*
+
+*2026-12-26, amended by 0078 items 5 and 6 (S15, Part G2): items 9 and 11 (b) to (d) — a read-only block may be a structure: a group per leaf and one liveness row for the block. A contract of a function that holds it may read a member or an element of a member array, with (b)'s exceptions; the contract's own well-formedness knows a scalar member's value (not an element's).*

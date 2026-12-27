@@ -1,0 +1,13 @@
+S15 session 1 tools (copied from internal/pending/s14/s1/tools and re-pointed at this worktree, $S, refs refs/tmp/s15-*, the slice cerastes-s15.slice).
+STANDING since 2026-12-25 15:20Z: memrun, the build (build/cerastes, build/cerastes-fe, build/cerastes-vir-selftest, build/env.sh).
+
+memrun <cmd...>          every verifier run goes through it: slice cerastes-s15.slice (16 GB session, no swap), 10 GB a run (MEM_ONE); a whole runner MEM_ONE=16G
+watchdog.sh [seconds]    orphaned z3/Silicon of this worktree only; running (pid 1379958, 64800 s); log watchdog.log, memory.log
+baseline.sh <name> <rev> <jobs>   frozen worktree+build of <rev> (mkwt.sh), self-test files, regeneration, rejections and raw texts -> $S/<name>
+proof.sh <name> <checkout> <frozen name> <jobs>    the same over a checkout's tests with a frozen binary
+mkwt.sh, snap.sh, snapsrc.sh, land.sh (the orchestrator's), lintf.sh (LINTJ, default 1), lintmut.sh (LINTJ, default 2)
+cmpreg.py a b  cmprej.sh <base> <new>  cmptexts.py a b  rejtexts.py  rowdiff.py (record 0076's inverse, kept as copied)  runtests.sh  static-stages.sh
+unwand.py                record 0077's inverse, copied as the model of unfreeze.py; not used by S15
+unfreeze.py <base> <new> record 0078 item 2's inverse (see its header); unfreeze_test.py its test
+unfreeze-real/            real regeneration pairs (const blanked / as written) for unfreeze_test.py parts 3 and 4: sw2 (the freeze shapes), alias6 and wt (a loop's capped written `reads` amount, wt with the pointer condition; alias7 kept); the maps name unfreeze-real/src/
+spike-run.sh, spike-sil.sh   the planning's run.sh/sil.sh, on our build

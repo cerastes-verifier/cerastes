@@ -1,0 +1,4 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 4.62s:
+  [0] Assert might fail. Assertion (forall q0: Int :: { loc(member(loc(block_of(v), q0), 0), 0) } { loc(member(loc(block_of(v), q0), 1), 0) } -2147483648 <= q0 - offset_of(v) && q0 - offset_of(v) <= 2147483647 ==> !(0 <= q0 - offset_of(v) && q0 - offset_of(v) < 3) || loc(member(loc(block_of(v), q0), 0), 0).v_int <= loc(member(loc(block_of(v), q0), 1), 0).v_int) might not hold. (b2_check_local_array_value_fail.vpr@84.10--84.360)
+

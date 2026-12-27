@@ -413,6 +413,8 @@ record 0060 item 3. Meaning: record 0060 item 4 with the bounds `offset_of(p) + 
 n` and the trigger unchanged (`loc(block_of(p), slot)`); the shape line gains `0 <= k`. One range atom per
 parameter stays (item 1): the key is the parameter. Partners need the same `k` and `n`. Call rows, return
 rows, `f__wf` framing, the loop's range place (bounds at their entry values) and markers follow the bounds.
+**Amended (2026-12-26, record 0081 items 3 and 4):** the amount of a read lend at an offset takes the least share in
+a function with a keeping call, and an owned atom's marked rows stand before its shape line.
 **Amended before Part C's code (session 2, 2026-12-03; questions 494 and 495, each fail closed):** `k` is held to
 the count's rule (record 0060 item 3: parameters and constants; no result, no `old`, no call), since partners need
 the same `k`; its type and value follow item 2's operand rule. A base below the pointer (`owns_range(p - k, n)`) is
@@ -1386,3 +1388,7 @@ table goes to the orchestrator and is not built on). The column "Taken" is fille
   change to an existing program's Viper or map is the owner's.
 - What this record leaves rejected has a home in item 1's table; `plan.md`'s M8 entry "From M4.5e2's plan" and
   M4.5f1's row (question 451) list them.
+
+*2026-12-25, amended by 0078 item 3 (S15, Part C): item 7, "Across qualifiers" (question 531) — an ordering and a difference of two pointers whose pointees differ by `const` at the top level are accepted in a contract; the rules on what orders them stand.*
+
+*2026-12-27, amended by 0082 (M4.5e3), each from the commit of its part: item 10 — an argument that is a member array is passed collapsed and is no argument at an offset (0082 item 6).*

@@ -1,0 +1,19 @@
+30	not.wellformed	internal	tests/memory/negative/forall_invariant_unframed_read.c	14	6	internal check: well-formedness of the contract of `unframed`
+31	not.wellformed	internal	tests/memory/negative/forall_invariant_unframed_read.c	14	6	internal check: well-formedness of the contract of `unframed`
+32	not.wellformed	internal	tests/memory/negative/forall_invariant_unframed_read.c	15	5	internal check: well-formedness of the contract of `unframed`
+41	assert.failed	permission	tests/memory/negative/forall_invariant_unframed_read.c	18	57	in `zero_at`: this loop invariant reads `p[k]`, which this loop does not hold	tests/memory/negative/forall_invariant_unframed_read.c:11:this is the operation in `zero_at`
+43	invariant.not.established	internal	tests/memory/negative/forall_invariant_unframed_read.c	18	3	internal check: automatic range invariant of `i`
+43	invariant.not.preserved	internal	tests/memory/negative/forall_invariant_unframed_read.c	18	3	internal check: automatic range invariant of `i`
+44	invariant.not.established	invariant-entry	tests/memory/negative/forall_invariant_unframed_read.c	18	3	this loop invariant may not hold on entry
+44	invariant.not.preserved	invariant-preserved	tests/memory/negative/forall_invariant_unframed_read.c	18	3	this loop invariant may not be preserved by an iteration
+45	invariant.not.established	uninitialized	tests/memory/negative/forall_invariant_unframed_read.c	18	57	in `zero_at`: this loop invariant reads `p[k]` before it is given a value	tests/memory/negative/forall_invariant_unframed_read.c:11:this is the operation in `zero_at`
+45	invariant.not.preserved	uninitialized	tests/memory/negative/forall_invariant_unframed_read.c	18	57	in `zero_at`: this loop invariant reads `p[k]` before it is given a value	tests/memory/negative/forall_invariant_unframed_read.c:11:this is the operation in `zero_at`
+46	invariant.not.established	invariant-entry	tests/memory/negative/forall_invariant_unframed_read.c	18	3	this loop invariant may not hold on entry
+46	invariant.not.preserved	invariant-preserved	tests/memory/negative/forall_invariant_unframed_read.c	18	3	this loop invariant may not be preserved by an iteration
+47	invariant.not.established	overflow	tests/memory/negative/forall_invariant_unframed_read.c	19	24	signed `int` subtraction may overflow
+47	invariant.not.preserved	overflow	tests/memory/negative/forall_invariant_unframed_read.c	19	24	signed `int` subtraction may overflow
+48	termination.failed	termination	tests/memory/negative/forall_invariant_unframed_read.c	19	3	the measure of this loop may not decrease, or may not be bounded below by zero
+50	assert.failed	overflow	tests/memory/negative/forall_invariant_unframed_read.c	21	6	signed `int` addition may overflow
+52	assert.failed	permission	tests/memory/negative/forall_invariant_unframed_read.c	18	57	in `zero_at`: this loop invariant reads `p[k]`, which this loop does not hold	tests/memory/negative/forall_invariant_unframed_read.c:11:this is the operation in `zero_at`
+59	not.wellformed	internal	tests/memory/negative/forall_invariant_unframed_read.c	14	6	internal check: well-formedness of the contract of `unframed (well-formedness)`
+60	not.wellformed	internal	tests/memory/negative/forall_invariant_unframed_read.c	14	6	internal check: well-formedness of the contract of `unframed (well-formedness)`

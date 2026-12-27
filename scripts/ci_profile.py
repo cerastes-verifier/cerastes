@@ -8,16 +8,23 @@ what the workflow, the setup scripts and the test runner need.
   ci_profile.py list                        every profile: name, platform, runner, cadence
   ci_profile.py get NAME FIELD              one field of a profile (scripts/ci.sh, scripts/ci-linux.sh,
                                             scripts/ci-wsl.sh)
-  ci_profile.py matrix --event E [--select S]
+  ci_profile.py matrix --event E [--select S] [--day N] [--attempt N]
                                             the three job matrices, as GitHub step outputs
-                                            (`macos=[...]`, `linux=[...]`, `windows=[...]`)
+                                            (`macos=[...]`, `linux=[...]`, `windows=[...]`) on stdout; which
+                                            `rotating` profile the run takes goes to stderr
   ci_profile.py parts PLATFORM [--event E]  the parts that a job of the platform runs on the event (the schedule by
                                             default; scripts/check_parts.py), one per line
   ci_profile.py exclusions NAME             the profile's exclusions, one JSON object per line
 
-The selection (item 4): a pull request or a push runs the `every` profiles; the schedule runs `every`
-and `nightly`; a dispatch runs `every` and `nightly` when its `profiles` input is empty, every profile
-for `all`, and exactly the named profiles otherwise (names separated by commas or blanks).
+The selection (item 4): a pull request or a push runs the `every` profiles; the schedule, and a dispatch whose
+`profiles` input is empty, run `every`, `nightly` and exactly one `rotating` profile; a dispatch runs every profile
+for `all`, and exactly the named profiles otherwise (names separated by commas or blanks).  The `rotating` profile of a
+run is the one whose index among the `rotating` profiles, in the file's order, is the UTC day of the year (1 to 366)
+modulo their number; `--day N` gives the day instead of the clock (for the self-tests; the workflow passes none).  With
+no `rotating` profile nothing is added.
+`--attempt N` (1 when absent) is the run's attempt, which the workflow passes: a run that takes a turn of the rotation is
+refused above 1, since the turn belongs to the day of the first attempt and another day's matrix would leave the
+toolchain that failed out of a run that can then end green.
 
 The parts (decision 0016 item 15): the full check, which the schedule and a dispatch run, and the PR tier, which a pull
 request and a push run, are each more than one job per profile can finish inside GitHub's six hours, so each macOS and
@@ -30,6 +37,7 @@ part: the job's name and the artifact's.  A Windows entry is never split.
 Exit status: 0, 1 when the file or a request is wrong (with a message on stderr).
 """
 
+import datetime
 import json
 import re
 import sys
@@ -39,7 +47,9 @@ from pathlib import Path
 TOOLCHAINS = Path(__file__).resolve().parent / "ci_toolchains.toml"
 
 SCHEMA = 1
-CADENCES = ("every", "nightly", "dispatch")
+CADENCES = ("every", "nightly", "rotating", "dispatch")
+# the largest day of a year, the bound of `--day`
+MAX_DAY = 366
 BUILDS = ("clang", "gcc")
 # The GitHub labels a profile may name, with what each one is (decision 0053 item 4): the platform,
 # and the OS version every profile on it must declare.  A Windows profile declares none: nothing inside WSL 2
@@ -53,8 +63,12 @@ RUNNERS = {
 }
 PARTS_FIELDS = {"macos": int, "linux": int, "long": bool, "pr_macos": int, "pr_linux": int}
 MAX_SLICES = 64
-COMMON = {"name": str, "platform": str, "runner": str, "cadence": str, "jobs": int, "clang_major": int,
-          "gcc_major": int, "build": str}
+# the largest `time_scale`: scripts/run_tests.py's TIME_SCALE_MAX (this script runs under `python3 -I`, which keeps its
+# directory off sys.path, so the self-test holds the two equal)
+MAX_TIME_SCALE = 8
+# the fields of the macOS and Linux profiles; `time_scale` is the job's CERASTES_TIME_SCALE (a Windows profile has none)
+COMMON = {"name": str, "platform": str, "runner": str, "cadence": str, "jobs": int, "time_scale": int,
+          "clang_major": int, "gcc_major": int, "build": str}
 FIELDS = {
     "macos": dict(COMMON, macos_major=int, clt_major=int, sdk_major=int),
     "linux": dict(COMMON, ubuntu_version=str, glibc=str),
@@ -177,6 +191,8 @@ def problems_of(data, root=None):
         if not 1 <= p["jobs"] <= 64:
             problems.append(f"{where}: `jobs` must be between 1 and 64")
         if platform != "windows":
+            if not 1 <= p["time_scale"] <= MAX_TIME_SCALE:
+                problems.append(f"{where}: `time_scale` must be between 1 and {MAX_TIME_SCALE}")
             if p["build"] not in BUILDS:
                 problems.append(f"{where}: `build` must be one of {list(BUILDS)}")
             elif p["build"] == "gcc" and platform != "linux":
@@ -261,14 +277,38 @@ def profile(name, path=TOOLCHAINS):
     return profiles[name]
 
 
-def select(profiles, event, chosen=""):
-    """The names of the profiles an event runs, in file order."""
+def chosen_names(chosen):
+    """The names in a dispatch's `profiles` input (separated by commas or blanks); [] for an empty one."""
+    return [n for n in re.split(r"[\s,]+", chosen.strip()) if n]
+
+
+def takes_a_turn(event, chosen=""):
+    """Whether the run takes one `rotating` profile: the schedule, and a dispatch that names none."""
+    return event == "schedule" or (event == "workflow_dispatch" and not chosen_names(chosen))
+
+
+def utc_day_of_year(now=None):
+    """The day of the year, 1 to 366, in UTC: of `now` (an aware datetime), of the clock by default."""
+    now = datetime.datetime.now(datetime.timezone.utc) if now is None else now
+    return now.astimezone(datetime.timezone.utc).timetuple().tm_yday
+
+
+def rotating_of(profiles, day):
+    """The `rotating` profile whose turn the day is (None when the file has none): the one whose index among the
+    `rotating` profiles, in the file's order, is the day of the year modulo their number."""
+    names = [n for n, p in profiles.items() if p["cadence"] == "rotating"]
+    return names[day % len(names)] if names else None
+
+
+def select(profiles, event, chosen="", day=None):
+    """The names of the profiles an event runs, in file order.  `day` (1 to 366, the UTC day of the year of the clock
+    by default) decides which `rotating` profile the schedule and a dispatch without names take."""
     if event in ("pull_request", "push"):
         cadences = {"every"}
     elif event == "schedule":
         cadences = {"every", "nightly"}
     elif event == "workflow_dispatch":
-        names = [n for n in re.split(r"[\s,]+", chosen.strip()) if n]
+        names = chosen_names(chosen)
         if names == ["all"]:
             return list(profiles)
         if names:
@@ -282,7 +322,10 @@ def select(profiles, event, chosen=""):
         raise ProfileError(f"no selection for the event `{event}`")
     if chosen.strip() and event != "workflow_dispatch":
         raise ProfileError("only a dispatch names profiles")
-    return [n for n, p in profiles.items() if p["cadence"] in cadences]
+    turn = None
+    if takes_a_turn(event, chosen):
+        turn = rotating_of(profiles, utc_day_of_year() if day is None else day)
+    return [n for n, p in profiles.items() if p["cadence"] in cadences or n == turn]
 
 
 def tier_of(event):
@@ -293,11 +336,14 @@ def tier_of(event):
 
 
 def matrices(profiles, names, parts=None):
-    """The three matrices.  With `parts` (platform -> part names), a macOS or Linux profile has one entry per part."""
+    """The three matrices.  With `parts` (platform -> part names), a macOS or Linux profile has one entry per part.  A
+    macOS or Linux entry carries the profile's `time_scale`, which the workflow hands the job as CERASTES_TIME_SCALE."""
     out = {"macos": [], "linux": [], "windows": []}
     for n in names:
         p = profiles[n]
         base = {"profile": n, "runner": p["runner"], "jobs": p["jobs"]}
+        if p["platform"] != "windows":
+            base["time_scale"] = p["time_scale"]
         if parts and p["platform"] in parts:
             out[p["platform"]] += [dict(base, label=f"{n}-{part}", part=part) for part in parts[p["platform"]]]
         elif p["platform"] == "windows":
@@ -335,18 +381,39 @@ def main(argv):
                 print(json.dumps(e, sort_keys=True))
             return 0
         if argv[:1] == ["matrix"]:
-            event, chosen, rest = None, "", argv[1:]
+            event, chosen, day, attempt, rest = None, "", None, 1, argv[1:]
             while rest:
                 if rest[0] == "--event" and len(rest) > 1:
                     event, rest = rest[1], rest[2:]
                 elif rest[0] == "--select" and len(rest) > 1:
                     chosen, rest = rest[1], rest[2:]
+                elif rest[0] == "--day" and len(rest) > 1:
+                    if not re.fullmatch(r"[1-9][0-9]{0,2}", rest[1]) or int(rest[1]) > MAX_DAY:
+                        raise ProfileError(f"`--day {rest[1]}` is not a day of the year (1 to {MAX_DAY})")
+                    day, rest = int(rest[1]), rest[2:]
+                elif rest[0] == "--attempt" and len(rest) > 1:
+                    if not re.fullmatch(r"[1-9][0-9]*", rest[1]):
+                        raise ProfileError(f"`--attempt {rest[1]}` is not an attempt of a run (a positive integer)")
+                    attempt, rest = int(rest[1]), rest[2:]
                 else:
                     raise ProfileError(f"unexpected argument `{rest[0]}`")
             if event is None:
                 raise ProfileError("matrix needs --event")
             profiles = load()
-            m = matrices(profiles, select(profiles, event, chosen), load_parts(tier=tier_of(event)))
+            # the clock is read once, so that the line below names the profile the matrices hold
+            day = utc_day_of_year() if day is None else day
+            names = select(profiles, event, chosen, day)
+            turn = rotating_of(profiles, day) if takes_a_turn(event, chosen) else None
+            # a later attempt would take the turn of its own day, and could end green without the toolchain that failed
+            if turn is not None and attempt > 1:
+                raise ProfileError(f"attempt {attempt} of a run that takes a turn of the rotation: the turn belongs to the "
+                                   "first attempt's day; dispatch the profiles that failed by name (Re-run failed jobs "
+                                   "works only before a re-run of all jobs)")
+            m = matrices(profiles, names, load_parts(tier=tier_of(event)))
+            if turn is not None:
+                # stderr: the workflow appends stdout to $GITHUB_OUTPUT, and the job's log shows both
+                print(f"ci_profile.py: day {day} of the year (UTC): the rotating profile of this run is {turn}",
+                      file=sys.stderr)
             print(f"macos={json.dumps(m['macos'], separators=(',', ':'))}")
             print(f"linux={json.dumps(m['linux'], separators=(',', ':'))}")
             print(f"windows={json.dumps(m['windows'], separators=(',', ':'))}")

@@ -1,0 +1,189 @@
+30	not.wellformed	internal	t.c	21	15	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+31	not.wellformed	internal	t.c	21	15	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+31	postcondition.violated	internal	t.c	21	15	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+32	not.wellformed	internal	t.c	21	15	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+32	postcondition.violated	internal	t.c	21	15	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+33	not.wellformed	internal	t.c	21	15	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+33	postcondition.violated	internal	t.c	21	15	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+34	not.wellformed	internal	t.c	21	15	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+34	postcondition.violated	internal	t.c	21	15	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+35	not.wellformed	internal	t.c	21	15	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+35	postcondition.violated	internal	t.c	21	15	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+39	not.wellformed	internal	t.c	21	15	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+40	not.wellformed	internal	t.c	21	15	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+41	not.wellformed	internal	t.c	21	15	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+41	postcondition.violated	internal	t.c	21	15	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int`
+42	not.wellformed	internal	t.c	21	15	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+42	postcondition.violated	internal	t.c	21	15	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int`
+43	not.wellformed	internal	t.c	21	15	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+43	postcondition.violated	internal	t.c	21	15	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int`
+44	not.wellformed	internal	t.c	21	15	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+44	postcondition.violated	internal	t.c	21	15	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int`
+51	not.wellformed	internal	t.c	19	15	internal check: well-formedness of the trusted contract of the allocation of a variable of type `int` whose address is taken
+51	postcondition.violated	internal	t.c	19	15	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `int` whose address is taken
+52	not.wellformed	internal	t.c	19	15	internal check: well-formedness of the trusted contract of the allocation of a variable of type `int` whose address is taken
+52	postcondition.violated	internal	t.c	19	15	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `int` whose address is taken
+57	not.wellformed	internal	t.c	5	5	internal check: well-formedness of the contract of `get`
+58	not.wellformed	internal	t.c	5	5	internal check: well-formedness of the contract of `get`
+59	not.wellformed	internal	t.c	6	5	internal check: well-formedness of the contract of `get`
+60	not.wellformed	internal	t.c	5	5	internal check: well-formedness of the contract of `get`
+60	postcondition.violated	internal	t.c	5	5	internal check: Silicon's own check of the postcondition of `get`
+61	not.wellformed	internal	t.c	7	5	internal check: well-formedness of the contract of `get`
+61	postcondition.violated	internal	t.c	7	5	internal check: Silicon's own check of the postcondition of `get`
+66	assert.failed	null-dereference	t.c	9	12	dereferences `p`, which may be null
+67	assert.failed	permission	t.c	9	12	reads `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+68	assert.failed	uninitialized	t.c	9	12	`*p` may be read here before it is given a value
+70	assert.failed	permission	t.c	9	5	returns without the permission to read `*p`, which it borrowed	t.c:7:this is the postcondition
+71	assert.failed	internal	t.c	9	5	internal check: WF of a pointer parameter
+72	assert.failed	internal	t.c	9	5	internal check: a pointer parameter points into its block
+73	assert.failed	permission	t.c	9	5	returns without the permission to read `*p`, which it borrowed	t.c:7:this is the postcondition
+74	assert.failed	permission	t.c	9	5	returns without the permission to read `*p`, which it borrowed	t.c:7:this is the postcondition
+75	assert.failed	permission	t.c	9	5	returns without the permission to read `*p`, which it borrowed	t.c:7:this is the postcondition
+76	assert.failed	permission	t.c	9	5	returns without the permission to read `*p`, which it borrowed	t.c:7:this is the postcondition
+77	assert.failed	permission	t.c	9	5	returns without the permission to read `*p`, which it borrowed	t.c:7:this is the postcondition
+78	assert.failed	postcondition	t.c	9	5	the postcondition of `get` may not hold	t.c:7:this is the postcondition
+80	assert.failed	missing-return	t.c	10	1	control may reach the end of `get` without returning a value
+86	not.wellformed	internal	t.c	16	5	internal check: well-formedness of the contract of `f`
+86	postcondition.violated	internal	t.c	16	5	internal check: Silicon's own check of the postcondition of `f`
+87	not.wellformed	internal	t.c	17	5	internal check: well-formedness of the contract of `f`
+87	postcondition.violated	internal	t.c	17	5	internal check: Silicon's own check of the postcondition of `f`
+109	call.precondition	internal	t.c	19	15	internal check: Silicon's own check of the allocation of `k`
+110	call.precondition	internal	t.c	21	15	internal check: Silicon's own check of the allocation of `a`
+111	assert.failed	permission	t.c	19	17	writes `k` without owning it: a callee may have kept its object
+114	assert.failed	internal	t.c	19	15	internal check: the `const` object `k` is held whole where its initialization ends
+117	assert.failed	out-of-bounds	t.c	21	23	writes `a[0]`, whose index may be outside `a`
+119	assert.failed	permission	t.c	21	23	writes `a[0]` without owning it: a callee may have kept its object
+122	assert.failed	out-of-bounds	t.c	21	26	writes `a[1]`, whose index may be outside `a`
+124	assert.failed	permission	t.c	21	26	writes `a[1]` without owning it: a callee may have kept its object
+127	assert.failed	out-of-bounds	t.c	21	29	writes `a[2]`, whose index may be outside `a`
+129	assert.failed	permission	t.c	21	29	writes `a[2]` without owning it: a callee may have kept its object
+132	assert.failed[insufficient.permission]	internal	t.c	21	15	internal check: the values of the elements of the `const` object `a` are held whole where its initialization ends
+133	assert.failed[insufficient.permission]	internal	t.c	21	15	internal check: the flags of the elements of the `const` object `a` are held whole where its initialization ends
+134	call.precondition	internal	t.c	21	15	internal check: Silicon's own check of where the initialization of the `const` object `a` ends
+147	assert.failed[insufficient.permission]	permission	t.c	26	5	this loop begins without the permission to every element of `a`
+148	assert.failed[insufficient.permission]	permission	t.c	26	5	this loop begins without the permission to every element of `a`
+152	invariant.not.established	internal	t.c	26	5	internal check: automatic range invariant of `s`
+152	invariant.not.preserved	internal	t.c	26	5	internal check: automatic range invariant of `s`
+153	invariant.not.established	internal	t.c	26	5	internal check: automatic range invariant of `i`
+153	invariant.not.preserved	internal	t.c	26	5	internal check: automatic range invariant of `i`
+154	invariant.not.established	internal	t.c	26	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+154	invariant.not.preserved	internal	t.c	26	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+155	invariant.not.established	internal	t.c	26	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+155	invariant.not.preserved	internal	t.c	26	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+156	invariant.not.established	internal	t.c	26	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+156	invariant.not.preserved	internal	t.c	26	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+157	invariant.not.established	internal	t.c	26	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+157	invariant.not.preserved	internal	t.c	26	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+158	invariant.not.established	internal	t.c	26	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+158	invariant.not.preserved	internal	t.c	26	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+159	invariant.not.established	internal	t.c	26	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+159	invariant.not.preserved	internal	t.c	26	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+160	invariant.not.established	internal	t.c	26	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+160	invariant.not.preserved	internal	t.c	26	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+161	invariant.not.established	internal	t.c	26	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+161	invariant.not.preserved	internal	t.c	26	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+162	invariant.not.established	internal	t.c	26	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+162	invariant.not.preserved	internal	t.c	26	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+163	invariant.not.established	internal	t.c	26	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+163	invariant.not.preserved	internal	t.c	26	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+164	invariant.not.established	internal	t.c	26	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+164	invariant.not.preserved	internal	t.c	26	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+165	invariant.not.established	overflow	t.c	24	61	signed `int` multiplication may overflow
+165	invariant.not.preserved	overflow	t.c	24	61	signed `int` multiplication may overflow
+166	invariant.not.established	invariant-entry	t.c	24	5	this loop invariant may not hold on entry
+166	invariant.not.preserved	invariant-preserved	t.c	24	5	this loop invariant may not be preserved by an iteration
+167	invariant.not.established	overflow	t.c	25	26	signed `int` subtraction may overflow
+167	invariant.not.preserved	overflow	t.c	25	26	signed `int` subtraction may overflow
+168	termination.failed	termination	t.c	25	5	the measure of this loop may not decrease, or may not be bounded below by zero
+170	assert.failed	out-of-bounds	t.c	28	15	reads `a[i]`, whose index may be outside `a`
+171	assert.failed	permission	t.c	28	15	reads `a[i]` without owning it: a callee may have kept its object
+172	assert.failed	uninitialized	t.c	28	15	`a[i]` may be read here before it is given a value
+173	assert.failed	overflow	t.c	28	11	signed `int` addition may overflow
+175	assert.failed	overflow	t.c	26	20	signed `int` addition may overflow
+177	assert.failed	permission	t.c	29	5	an iteration of this loop ends without the permission to `k` that it began with
+178	assert.failed[insufficient.permission]	permission	t.c	29	5	an iteration of this loop ends without the permission to `a` that it began with
+179	assert.failed[insufficient.permission]	permission	t.c	29	5	an iteration of this loop ends without the permission to `a` that it began with
+180	assert.failed	permission	t.c	29	5	an iteration of this loop ends without the permission to `a` that it began with
+182	assert.failed	out-of-bounds	t.c	30	15	forms `&a[0]` beyond one past the end of `a`
+185	assert.failed	permission	t.c	30	14	calls `sum`, which needs to read `a[0..3)`, without the permission to read it
+186	assert.failed	permission	t.c	30	14	calls `sum`, which needs to read `a[0..3)`, without the permission to read it
+187	assert.failed	permission	t.c	30	14	calls `sum`, which needs to read `a[0..3)`, without the permission to read it
+189	assert.failed	permission	t.c	30	14	calls `sum`, which needs to read `a[0..3)`, without the permission to read it
+190	assert.failed	permission	t.c	30	14	calls `sum`, which needs to read `a[0..3)`, without the permission to read it
+191	assert.failed[insufficient.permission]	permission	t.c	30	14	calls `sum`, which needs to read `a[0..3)`, without the permission to read it
+192	assert.failed[insufficient.permission]	permission	t.c	30	14	calls `sum`, which needs to read `a[0..3)`, without the permission to read it
+193	assert.failed	uninitialized	t.c	30	14	passes `a` to `sum`, whose parameter `a` needs every element of `a[0..n)` to have a value; it may not have one here
+194	assert.failed	permission	t.c	30	14	calls `sum`, which needs to read `a[0..3)`, without the permission to read it
+195	assert.failed	permission	t.c	30	14	calls `sum`, which needs to read `a[0..3)`, without the permission to read it
+196	assert.failed	precondition	t.c	30	14	the precondition of `sum` may not hold	t.c:13:this is the requirement of `sum`
+197	call.precondition	internal	t.c	30	14	internal check: Silicon's own check of the precondition of `sum`
+198	assert.failed	permission	t.c	31	15	calls `get`, which needs to read `*q`, without the permission to read it
+199	assert.failed	permission	t.c	31	15	calls `get`, which needs to read `*q`, without the permission to read it
+200	assert.failed	permission	t.c	31	15	calls `get`, which needs to read `*q`, without the permission to read it
+201	assert.failed	permission	t.c	31	15	calls `get`, which needs to read `*q`, without the permission to read it
+202	assert.failed	permission	t.c	31	15	calls `get`, which needs to read `*q`, without the permission to read it
+203	assert.failed	uninitialized	t.c	31	15	passes `q` to `get`, whose parameter `p` needs `*p` to have a value; it may not have one here
+204	assert.failed	permission	t.c	31	15	calls `get`, which needs to read `*q`, without the permission to read it
+205	assert.failed	permission	t.c	31	15	calls `get`, which needs to read `*q`, without the permission to read it
+206	assert.failed	permission	t.c	31	15	calls `get`, which needs to read `*q`, without the permission to read it
+207	assert.failed	permission	t.c	31	15	calls `get`, which needs to read `*q`, without the permission to read it
+208	assert.failed	permission	t.c	31	15	calls `get`, which needs to read `*q`, without the permission to read it
+209	assert.failed	permission	t.c	31	15	calls `get`, which needs to read `*q`, without the permission to read it
+210	assert.failed	permission	t.c	31	15	calls `get`, which needs to read `*q`, without the permission to read it
+211	assert.failed	lifetime	t.c	31	16	uses `q` after the object it points to may have ended
+212	call.precondition	internal	t.c	31	15	internal check: Silicon's own check of the precondition of `get`
+213	assert.failed	overflow	t.c	31	19	signed `int` addition may overflow
+215	assert.failed[insufficient.permission]	lifetime	t.c	31	5	the address of an element of `a` may still be in use when its lifetime ends
+216	assert.failed[insufficient.permission]	lifetime	t.c	31	5	the address of an element of `a` may still be in use when its lifetime ends
+217	assert.failed	internal	t.c	31	5	internal check: the elements of `a` are held at the const share where its lifetime ends
+218	assert.failed	lifetime	t.c	31	5	the address of `a` may still be in use when its lifetime ends
+222	assert.failed	lifetime	t.c	31	5	the address of `k` may still be in use when its lifetime ends
+224	assert.failed	postcondition	t.c	31	5	the postcondition of `f` may not hold	t.c:17:this is the postcondition
+226	assert.failed[insufficient.permission]	lifetime	t.c	32	1	the address of an element of `a` may still be in use when its lifetime ends
+227	assert.failed[insufficient.permission]	lifetime	t.c	32	1	the address of an element of `a` may still be in use when its lifetime ends
+228	assert.failed	internal	t.c	32	1	internal check: the elements of `a` are held at the const share where its lifetime ends
+229	assert.failed	lifetime	t.c	32	1	the address of `a` may still be in use when its lifetime ends
+233	assert.failed	lifetime	t.c	32	1	the address of `k` may still be in use when its lifetime ends
+235	assert.failed	missing-return	t.c	32	1	control may reach the end of `f` without returning a value
+242	not.wellformed	internal	t.c	12	5	internal check: well-formedness of the contract of `sum`
+243	not.wellformed	internal	t.c	12	5	internal check: well-formedness of the contract of `sum`
+244	not.wellformed	internal	t.c	12	5	internal check: well-formedness of the contract of `sum`
+245	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `sum`
+246	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `sum`
+247	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `sum`
+248	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `sum`
+249	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `sum`
+250	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `sum`
+251	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `sum`
+252	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `sum`
+253	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `sum`
+254	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `sum`
+255	not.wellformed	internal	t.c	12	5	internal check: well-formedness of the contract of `sum`
+255	postcondition.violated	internal	t.c	12	5	internal check: Silicon's own check of the postcondition of `sum`
+256	not.wellformed	internal	t.c	14	5	internal check: well-formedness of the contract of `sum`
+256	postcondition.violated	internal	t.c	14	5	internal check: Silicon's own check of the postcondition of `sum`
+257	not.wellformed	internal	t.c	14	5	internal check: well-formedness of the contract of `sum`
+257	postcondition.violated	internal	t.c	14	5	internal check: Silicon's own check of the postcondition of `sum`
+258	not.wellformed	internal	t.c	14	5	internal check: well-formedness of the contract of `sum`
+258	postcondition.violated	internal	t.c	14	5	internal check: Silicon's own check of the postcondition of `sum`
+259	not.wellformed	internal	t.c	14	5	internal check: well-formedness of the contract of `sum`
+259	postcondition.violated	internal	t.c	14	5	internal check: Silicon's own check of the postcondition of `sum`
+260	not.wellformed	internal	t.c	14	5	internal check: well-formedness of the contract of `sum`
+260	postcondition.violated	internal	t.c	14	5	internal check: Silicon's own check of the postcondition of `sum`
+261	not.wellformed	internal	t.c	14	5	internal check: well-formedness of the contract of `sum`
+261	postcondition.violated	internal	t.c	14	5	internal check: Silicon's own check of the postcondition of `sum`
+262	not.wellformed	internal	t.c	14	5	internal check: well-formedness of the contract of `sum`
+262	postcondition.violated	internal	t.c	14	5	internal check: Silicon's own check of the postcondition of `sum`
+263	not.wellformed	internal	t.c	14	5	internal check: well-formedness of the contract of `sum`
+263	postcondition.violated	internal	t.c	14	5	internal check: Silicon's own check of the postcondition of `sum`
+264	not.wellformed	internal	t.c	14	5	internal check: well-formedness of the contract of `sum`
+264	postcondition.violated	internal	t.c	14	5	internal check: Silicon's own check of the postcondition of `sum`
+269	not.wellformed	internal	t.c	5	5	internal check: well-formedness of the contract of `get (well-formedness)`
+270	not.wellformed	internal	t.c	5	5	internal check: well-formedness of the contract of `get (well-formedness)`
+271	not.wellformed	internal	t.c	5	5	internal check: well-formedness of the contract of `get (well-formedness)`
+272	not.wellformed	internal	t.c	5	5	internal check: well-formedness of the contract of `get (well-formedness)`
+280	not.wellformed	internal	t.c	16	5	internal check: well-formedness of the contract of `f (well-formedness)`
+288	not.wellformed	internal	t.c	12	5	internal check: well-formedness of the contract of `sum (well-formedness)`
+289	not.wellformed	internal	t.c	12	5	internal check: well-formedness of the contract of `sum (well-formedness)`
+290	not.wellformed	internal	t.c	12	5	internal check: well-formedness of the contract of `sum (well-formedness)`
+291	not.wellformed	internal	t.c	12	5	internal check: well-formedness of the contract of `sum (well-formedness)`

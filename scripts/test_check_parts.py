@@ -19,6 +19,7 @@ What it pins, so that a lost test or a lost stage fails here and not in a nightl
 
 from __future__ import annotations
 
+import concurrent.futures
 import os
 import re
 import shutil
@@ -267,6 +268,8 @@ class SandboxTests(unittest.TestCase):
 import os, sys
 args = sys.argv[1:]
 line = "python3 " + " ".join(args)
+# SANDBOX_FAIL_LINE: the one command that is exactly this fails (written down first, as every command)
+fail_this = os.environ.get("SANDBOX_FAIL_LINE") == line
 corpus = os.environ.get("CERASTES_TOKEN_CORPUS")
 if corpus:
     line += " [CORPUS=" + corpus + "]"
@@ -274,6 +277,38 @@ if os.environ.get("CERASTES_REQUIRE_E2E"):
     line += " [E2E=" + os.environ["CERASTES_REQUIRE_E2E"] + "]"
 with open(os.environ["SANDBOX_LOG"], "a", encoding="utf-8") as f:
     f.write(line + "\\n")
+# SANDBOX_FAIL_CMD: a command whose line holds this text fails with status 1 (a later stage that is red)
+if os.environ.get("SANDBOX_FAIL_CMD") and os.environ["SANDBOX_FAIL_CMD"] in line:
+    sys.exit(1)
+if fail_this:
+    sys.exit(1)
+# SANDBOX_LOSE_REPORT=remove|empty|blank: the report of the tests stage is gone, empty or a blank line by the end (it is
+# done at the tree report, after the later stages)
+how = os.environ.get("SANDBOX_LOSE_REPORT")
+if how and args[:2] == ["scripts/edg_tree.py", "describe"]:
+    if how == "remove":
+        os.remove("build/check-time-limits.txt")
+    else:
+        with open("build/check-time-limits.txt", "w", encoding="utf-8") as f:
+            f.write("" if how == "empty" else "\\n")
+lost = [n for n in os.environ.get("SANDBOX_LOST", "").split("\\n") if n]
+# the tests stage (the unsplit run or a part's): SANDBOX_TESTS_STATUS is its status, and with the report option it writes
+# the names of SANDBOX_LOST (SANDBOX_NO_REPORT=1: it writes nothing)
+if args[:2] == ["scripts/check_parts.py", "run-tests"] or (args[:1] == ["scripts/run_tests.py"] and len(args) > 1
+                                                            and args[1].startswith("--pr-base=")
+                                                            and "--expect-passed" not in args):
+    for a in args:
+        if a.startswith("--time-limit-report=") and not os.environ.get("SANDBOX_NO_REPORT"):
+            with open(a.split("=", 1)[1], "w", encoding="utf-8") as f:
+                f.write("".join(n + "\\n" for n in lost))
+    sys.exit(int(os.environ.get("SANDBOX_TESTS_STATUS", "0")))
+# the lost tests alone: a PASS line for each name of SANDBOX_ALONE_PASS, a FAIL line for every other lost run
+if args[:3] == ["scripts/run_tests.py", "-j", "1"]:
+    passing = os.environ.get("SANDBOX_ALONE_PASS", "").split("\\n")
+    for n in lost:
+        print(("PASS  " if n in passing else "FAIL  ") + n)
+    print("PASS  tests/other.c [c23]")
+    sys.exit(int(os.environ.get("SANDBOX_ALONE_STATUS", "0")))
 if args[:2] == ["scripts/check_parts.py", "runs"] and len(args) == 4:
     # SANDBOX_RUNS_FAIL=MODE:STAGE makes the helper fail when it is asked about STAGE (a crash, a signal, a status, no answer)
     mode, _, stage = os.environ.get("SANDBOX_RUNS_FAIL", "").partition(":")
@@ -666,6 +701,378 @@ sys.exit(0)
         self.assertEqual((status, commands), (self.default[0], self.default[2]), out)
 
 
+class KeepGoingSandboxTests(unittest.TestCase):
+    """check.sh with CERASTES_CHECK_KEEP_GOING (decision 0016, question 813), run on the stubbed tree of SandboxTests: a
+    run that lets the check go on after a failed tests stage ends red, and never says green."""
+
+    LOST = ("tests/a/one.c [c23]", "tests/a/one.c [c++20]", "tests/b/two.cpp [c++20]")
+    REPORT = "--time-limit-report=build/check-time-limits.txt"
+    ALONE = ("python3 scripts/run_tests.py -j 1 --vpr-dir build/check-alone/vpr tests/a/one.c tests/b/two.cpp")
+    PARTS = (None, "tests-1-of-3", "long")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.text = CHECK_SH.read_text(encoding="utf-8")
+
+    def check(self, tests_status=0, lost=(), alone_pass=(), alone_status=0, keep="1", part=None, base=None, extra=None,
+              text=None, long_tier=None):
+        extra = {"SANDBOX_TESTS_STATUS": str(tests_status), "SANDBOX_LOST": "\n".join(lost),
+                 "SANDBOX_ALONE_PASS": "\n".join(alone_pass), "SANDBOX_ALONE_STATUS": str(alone_status), **(extra or {})}
+        if keep is not None:
+            extra["CERASTES_CHECK_KEEP_GOING"] = keep
+        status, out, commands = SandboxTests.run_check(SandboxTests, self.text if text is None else text, part=part,
+                                                       long_tier="1" if part == "long" else long_tier, base=base, extra=extra)
+        return status, out, SandboxTests.commands_of((status, out, commands))
+
+    def assert_not_green(self, out):
+        self.assertNotIn("all green", out)
+        self.assertNotIn("green in the PR tier (not the full check)", out)
+        self.assertNotRegex(out, r"check\.sh: part \S+ green")
+
+    def normal(self, part, base, long_tier=None):
+        """The commands of the run without the variable (green)."""
+        status, out, commands = self.check(keep=None, part=part, base=base, long_tier=long_tier)
+        self.assertEqual(status, 0, out)
+        return commands
+
+    def with_report(self, commands):
+        """The same, the test run given the report option."""
+        out = [c + " " + self.REPORT if c.startswith(("python3 scripts/check_parts.py run-tests ", "python3 scripts/run_tests.py --pr-base="))
+               and "--expect-passed" not in c else c for c in commands]
+        self.assertNotEqual(out, commands)
+        return out
+
+    def scenarios(self):
+        for part in (None, "tests-1-of-3"):
+            for base in (None, "origin/main"):
+                yield part, base
+        yield "long", None
+
+    def test_without_the_variable_a_75_is_an_ordinary_failure(self):
+        for keep in (None, "0"):
+            for part, base in self.scenarios():
+                with self.subTest(keep=keep, part=part, base=base):
+                    status, out, commands = self.check(tests_status=75, lost=self.LOST, keep=keep, part=part, base=base)
+                    self.assertEqual(status, 75, out)  # the tests run's own status, as `set -e` gave it
+                    self.assert_not_green(out)
+                    self.assertNotIn("green", out)
+                    self.assertFalse([c for c in commands if "time-limit" in c or " -j 1 " in c or "lint_viper" in c
+                                      or "describe" in c], commands)
+                    self.assertTrue(commands[-1].startswith(("python3 scripts/check_parts.py run-tests ",
+                                                             "python3 scripts/run_tests.py --pr-base=")), commands[-1])
+
+    def test_keep_going_with_a_green_tests_stage_is_the_default_check_plus_the_option(self):
+        for part, base in self.scenarios():
+            with self.subTest(part=part, base=base):
+                status, out, commands = self.check(tests_status=0, part=part, base=base)
+                self.assertEqual(status, 0, out)
+                self.assertEqual(commands, self.with_report(self.normal(part, base)))
+                last = ("check.sh: all green" if part is None and base is None else
+                        "check.sh: green in the PR tier (not the full check)" if part is None else
+                        f"check.sh: part {part} green")
+                self.assertIn(last, out)
+                self.assertNotIn("NOT green", out)
+
+    def test_keep_going_after_lost_runs_runs_every_later_stage_then_the_lost_tests_and_ends_red(self):
+        for part, base in self.scenarios():
+            # every lost run may pass alone and the alone run still fail (another mode, a native compile): audit H2, D3
+            for passing, passed, alone_status in (((), 0, 1), (self.LOST[:1], 1, 1), (self.LOST, 3, 0), (self.LOST, 3, 1),
+                                                  (self.LOST, 3, 2)):
+                with self.subTest(part=part, base=base, passed=passed):
+                    status, out, commands = self.check(tests_status=75, lost=self.LOST, alone_pass=passing,
+                                                       alone_status=alone_status, part=part, base=base)
+                    self.assertEqual(status, 1, out)  # red even when every lost run passes alone
+                    self.assert_not_green(out)
+                    # every later command of the green run, in order, and the lost tests alone last
+                    self.assertEqual(commands, self.with_report(self.normal(part, base)) + [self.ALONE])
+                    scope = "the check" if part is None else f"part {part}"
+                    if base:
+                        scope += " in the PR tier"
+                    line = (f"check.sh: NOT green: {scope}: 3 test run(s) reached the Silicon time limit in the tests "
+                            f"stage, {passed} passed alone and {3 - passed} did not; every later stage was green; "
+                            f"the run alone ended with status {alone_status}")
+                    self.assertIn("\n" + line + "\n", out)
+                    self.assertIn("check.sh: 3 test run(s) lost to the Silicon time limit in the tests stage; the later "
+                                  "stages run all the same, and the check will end red\n", out)
+                    after = out.split(line + "\n", 1)[1].splitlines()
+                    long_line = ("check.sh: long tier: ran (CERASTES_LONG=1)" if part == "long" else
+                                 "check.sh: long tier: skipped (set CERASTES_LONG=1 to run tests/long)")
+                    self.assertEqual(after, [long_line] if part is None else [])
+
+    def test_the_whole_check_with_the_long_tier(self):
+        # audit H2, D1: the run a session ends with
+        normal = self.normal(None, None, long_tier="1")
+        self.assertIn("--long", "\n".join(normal))
+        ran = "check.sh: long tier: ran (CERASTES_LONG=1)"
+        status, out, commands = self.check(tests_status=0, long_tier="1")
+        self.assertEqual(status, 0, out)
+        self.assertEqual(commands, self.with_report(normal))
+        self.assertIn("check.sh: all green\n" + ran + "\n", out)
+        status, out, commands = self.check(tests_status=75, lost=self.LOST, alone_pass=self.LOST, long_tier="1")
+        self.assertEqual(status, 1, out)
+        self.assert_not_green(out)
+        self.assertEqual(commands, self.with_report(normal) + [self.ALONE])
+        self.assertIn("check.sh: NOT green: the check: 3 test run(s)", out)
+        self.assertEqual(out.splitlines()[-1], ran)
+        status, out, _ = self.check(tests_status=75, lost=self.LOST, keep=None, long_tier="1")
+        self.assertEqual(status, 75, out)
+        self.assertNotIn("green", out)
+        # an end block that is skipped in this run only ends it green (the static guard refuses it too)
+        skipped = self.text.replace("if (( tests_status != 0 )); then\n  step",
+                                    "if (( tests_status != 0 )) && [[ \"$long_tier\" != 1 ]]; then\n  step")
+        self.assertNotEqual(skipped, self.text)
+        status, out, _ = self.check(tests_status=75, lost=self.LOST, long_tier="1", text=skipped)
+        self.assertEqual(status, 0, out)
+        self.assertIn("check.sh: all green\n", out)
+
+    def test_a_report_lost_before_the_end_runs_nothing_alone(self):
+        # audit H2, D-N3: run_tests.py with no path would run the whole tree
+        for part, base in ((None, None), ("tests-1-of-3", None)):
+            for how in ("remove", "empty", "blank"):
+                with self.subTest(part=part, how=how):
+                    status, out, commands = self.check(tests_status=75, lost=self.LOST, part=part, base=base,
+                                                       extra={"SANDBOX_LOSE_REPORT": how})
+                    self.assertEqual(status, 1, out)
+                    self.assert_not_green(out)
+                    self.assertEqual(commands, self.with_report(self.normal(part, base)))
+                    scope = "the check" if part is None else f"part {part}"
+                    self.assertIn(f"\ncheck.sh: NOT green: {scope}: 3 test run(s) reached the Silicon time limit in the "
+                                  "tests stage, 0 passed alone and 3 did not; every later stage was green; nothing was run "
+                                  "alone: build/check-time-limits.txt names no test\n", out)
+        # without the guard the harness is started on no path
+        unguarded = self.text.replace("(( ${#lost_tests[@]} == 0 ))", "(( ${#lost_tests[@]} == 999 ))")
+        self.assertNotEqual(unguarded, self.text)
+        _, _, commands = self.check(tests_status=75, lost=self.LOST, text=unguarded, extra={"SANDBOX_LOSE_REPORT": "empty"})
+        self.assertIn("python3 scripts/run_tests.py -j 1 --vpr-dir build/check-alone/vpr", commands)
+
+    def test_keep_going_with_another_status_stops_at_the_tests_stage(self):
+        for part, base in self.scenarios():
+            for code in (1, 2, 74, 76, 130, 137):
+                with self.subTest(part=part, base=base, code=code):
+                    status, out, commands = self.check(tests_status=code, lost=self.LOST, part=part, base=base)
+                    self.assertEqual(status, code, out)
+                    self.assertNotIn("green", out)
+                    self.assertFalse([c for c in commands if "lint_viper" in c or "describe" in c or " -j 1 " in c], commands)
+
+    def test_a_75_without_a_report_stops(self):
+        for extra in ({"SANDBOX_NO_REPORT": "1"}, None):  # no file at all, and an empty one
+            with self.subTest(extra=extra):
+                status, out, commands = self.check(tests_status=75, lost=(), extra=extra)
+                self.assertEqual(status, 1, out)
+                self.assertNotIn("green", out)
+                self.assertIn("is empty or missing", out)
+                self.assertFalse([c for c in commands if "lint_viper" in c or " -j 1 " in c], commands)
+
+    def test_a_later_stage_that_fails_after_lost_runs_stops_the_check(self):
+        # viper lint, the run of the VIR cases, and (the whole check) the walker oracle and the docs' HTML check
+        for part, commands_that_fail in ((None, ("scripts/lint_viper.py", "--expect-passed", "scripts/walker_oracle.py",
+                                                 "check_doc_examples.py --html", "edg_tree.py describe")),
+                                         ("tests-1-of-3", ("scripts/lint_viper.py", "check_parts.py vir ", "edg_tree.py describe"))):
+            for fail in commands_that_fail:
+                with self.subTest(part=part, fail=fail):
+                    status, out, commands = self.check(tests_status=75, lost=self.LOST, part=part,
+                                                       extra={"SANDBOX_FAIL_CMD": fail})
+                    self.assertEqual(status, 1, out)
+                    self.assert_not_green(out)
+                    self.assertNotIn("NOT green", out, "it did not get to the end")
+                    self.assertTrue(any(fail in c for c in commands), commands)
+                    self.assertFalse([c for c in commands if " -j 1 " in c], commands)
+
+    def test_the_part_static_runs_no_test_so_the_variable_changes_nothing(self):
+        for base in (None, "origin/main"):
+            with self.subTest(base=base):
+                status, out, commands = self.check(tests_status=75, lost=self.LOST, part="static", base=base)
+                self.assertEqual(status, 0, out)
+                self.assertEqual(commands, self.normal("static", base))
+                self.assertIn("check.sh: part static green", out)
+
+    def test_values_of_the_variable(self):
+        for value in ("", "2", "yes", "01", " 1"):
+            with self.subTest(value=value):
+                status, out, commands = self.check(keep=value)
+                self.assertEqual(status, 1, out)
+                self.assertIn("CERASTES_CHECK_KEEP_GOING=" + value + " is not 0 or 1", out)
+                self.assertNotIn("python3 scripts/edg_tree.py check", commands)
+
+    def signature(self, text):
+        """What a keep-going check.sh does in the three cases that matter, plus the default run's 75."""
+        out = []
+        for code, keep in ((0, "1"), (75, "1"), (1, "1"), (75, None)):
+            status, printed, commands = self.check(tests_status=code, lost=self.LOST, keep=keep, text=text)
+            out.append((status, "all green" in printed, "NOT green:" in printed, any(" -j 1 " in c for c in commands),
+                        any("lint_viper" in c for c in commands), any(self.REPORT in c for c in commands)))
+        return out
+
+    def end_pieces(self):
+        """check.sh's end after lost tests, its part's end and its whole check's green lines: three adjacent pieces.  The
+        end begins at the start of a line: `if (( tests_status != 0 )); then` also ends the tests stage's `elif`."""
+        text = self.text
+        start = text.index("\nif (( tests_status != 0 )); then") + 1
+        part = text.index('if [[ -n "$part" ]]; then\n  # a part', start)
+        green = text.index('if [[ -n "$pr_base" ]]; then\n  printf \'\\ncheck.sh: green', part)
+        report = text.index('if [[ "$long_tier" == 1 ]]; then\n  printf', green)
+        return text[start:part], text[part:green], text[green:report]
+
+    def test_moving_or_removing_the_end_block_is_caught_for_its_own_reason(self):
+        # audit H2, D2: only the end block is removed or moved; every stage still runs
+        text = self.text
+        lost, part_end, green = self.end_pieces()
+        self.assertNotIn("lint_viper", lost)
+        whole = lost + part_end + green
+        mutants = {"removed": text.replace(lost, ""), "after": text.replace(whole, part_end + green + lost),
+                   "swapped": text.replace(whole, green + part_end + lost)}
+        self.assertEqual(len(set(mutants.values())), 3)
+        part = "tests-1-of-3"
+        part_line = f"check.sh: part {part} green (not the full check)"
+
+        def seen(mutant, part=None):
+            status, out, commands = self.check(tests_status=75, lost=self.LOST, part=part, text=mutant)
+            self.assertTrue(any("lint_viper" in c for c in commands), "a later stage did not run")
+            found = tuple(w for w in ("check.sh: all green", part_line, "check.sh: NOT green:") if w in out)
+            return status, found, any(" -j 1 " in c for c in commands)
+
+        all_green, not_green = "check.sh: all green", "check.sh: NOT green:"
+        self.assertEqual(seen(text), (1, (not_green,), True))
+        self.assertEqual(seen(text, part), (1, (not_green,), True))
+        # gone: a green end after lost runs, and nothing is run alone
+        self.assertEqual(seen(mutants["removed"]), (0, (all_green,), False))
+        self.assertEqual(seen(mutants["removed"], part), (0, (part_line,), False))
+        # after the green lines: the whole check says green before it says NOT green; a part leaves green before the end
+        self.assertEqual(seen(mutants["after"]), (1, (all_green, not_green), True))
+        self.assertEqual(seen(mutants["after"], part), (0, (part_line,), False))
+        # swapped with the whole check's green lines: they stand before the part's end, so a part says `all green` too
+        self.assertEqual(seen(mutants["swapped"]), (1, (all_green, not_green), True))
+        self.assertEqual(seen(mutants["swapped"], part), (0, (all_green, part_line), False))
+
+    # audit H2, D-N1: every configuration of the check, as (part, CERASTES_LONG, CERASTES_CHECK_BASE)
+    CONFIGS = ((None, None, None), (None, "1", None), (None, None, "origin/main"), ("static", None, None),
+               ("tests-1-of-3", None, None), ("tests-1-of-3", None, "origin/main"), ("long", "1", None))
+
+    def swallowed(self, text, only=None):
+        """Every python3 command of every configuration made to fail in turn (`only`: these commands), in the default mode
+        and in a keep-going run after a 75.  Returns the number of runs and what is wrong: a run that ends 0, that prints a
+        green line, or that goes on to say every later stage was green."""
+        lost_run = {"CERASTES_CHECK_KEEP_GOING": "1", "SANDBOX_TESTS_STATUS": "75", "SANDBOX_LOST": "\n".join(self.LOST),
+                    "SANDBOX_ALONE_PASS": "\n".join(self.LOST)}
+        green = re.compile(r"all green|green in the PR tier \(not|check\.sh: part \S+ green")
+
+        def run(part, long_tier, base, extra):
+            return SandboxTests.run_check(SandboxTests, text, part=part, long_tier=long_tier, base=base, extra=extra)
+
+        jobs = []
+        for mode in ({}, lost_run):
+            for part, long_tier, base in self.CONFIGS:
+                commands = run(part, long_tier, base, mode)[2]
+                lines = dict.fromkeys(re.sub(r"( \[(CORPUS|E2E)=[^\]]*\])+$", "", c) for c in commands
+                                      if c.startswith("python3 "))
+                jobs += [(part, long_tier, base, mode, c) for c in lines if only is None or c in only]
+
+        def one(job):
+            part, long_tier, base, mode, command = job
+            status, out, commands = run(part, long_tier, base, {**mode, "SANDBOX_FAIL_LINE": command})
+            wrong = []
+            if not any(c.startswith(command) for c in commands):
+                wrong.append("the command did not run")
+            if status == 0:
+                wrong.append("ended with status 0")
+            if green.search(out):
+                wrong.append("printed a green line")
+            if mode and "NOT green:" in out and " -j 1 " not in command:
+                wrong.append("went on to the end")
+            return [(part, long_tier, base, "after a 75" if mode else "default", command, w) for w in wrong]
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(8, os.cpu_count() or 1)) as pool:
+            return len(jobs), [f for found in pool.map(one, jobs) for f in found]
+
+    def test_each_python_command_that_fails_ends_the_check_red(self):
+        runs, wrong = self.swallowed(self.text)
+        self.assertEqual(wrong, [])
+        self.assertGreater(runs, 200, "the loop covered every configuration")
+
+    def test_a_swallowed_failure_is_found_by_the_failing_commands(self):
+        text = self.text
+        walker = "python3 scripts/walker_oracle.py"
+        contracts = "python3 scripts/run_contracts.py"
+        at_lint = 'step "viper lint"\n'
+        mutants = {
+            "a red stage swallowed": (contracts, text.replace("  " + contracts + "\n", f"  if {contracts}; then :; fi\n")),
+            "a python3 function": (walker, text.replace(
+                at_lint, 'python3() { if command python3 "$@"; then :; fi; }\n' + at_lint)),
+            "errexit switched off": (walker, text.replace(at_lint, "set +o errexit\n" + at_lint)),
+        }
+        for what, (command, mutant) in mutants.items():
+            with self.subTest(what):
+                self.assertNotEqual(mutant, text, "mutation did not apply")
+                runs, wrong = self.swallowed(mutant, only=(command,))
+                self.assertGreater(runs, 0)
+                for mode in ("default", "after a 75"):
+                    self.assertTrue([w for w in wrong if w[3] == mode], (mode, wrong))
+
+    def test_mutants_of_check_sh_behave_differently(self):
+        text = self.text
+        lost, part_end, green = self.end_pieces()
+        whole = lost + part_end + green
+        mutants = {
+            "the status compared with another number": text.replace("(( tests_status == 75 ))", "(( tests_status == 74 ))"),
+            "the exit at the end removed": text.replace("  fi\n  exit 1\nfi\n", "  fi\nfi\n"),
+            "the NOT green branch swapped with the green one": text.replace(whole, green + part_end + lost),
+            "the end removed": text.replace(lost, ""),
+            "the end after the green lines": text.replace(whole, part_end + green + lost),
+            "the variable's test inverted": text.replace('if [[ "$keep_going" == 1 ]]; then', 'if [[ "$keep_going" != 1 ]]; then'),
+            "the report option dropped": text.replace('${long_flag:+"$long_flag"} ${keep_going_flag:+"$keep_going_flag"}',
+                                                      '${long_flag:+"$long_flag"}'),
+            "the tests' status forgotten": text.replace('step "viper lint"\n', 'tests_status=0\nstep "viper lint"\n'),
+        }
+        real = self.signature(text)
+        self.assertEqual([row[:4] for row in real], [(0, True, False, False), (1, False, True, True), (1, False, False, False),
+                                                     (75, False, False, False)])
+        for what, mutant in mutants.items():
+            with self.subTest(what):
+                self.assertNotEqual(mutant, text, "mutation did not apply")
+                self.assertNotEqual(self.signature(mutant), real, what)
+
+    SCALE_LINE = ("check.sh: time scale 4 (CERASTES_TIME_SCALE): every time limit of the harness was multiplied by it")
+
+    def test_every_final_line_is_followed_by_the_time_scale_when_it_is_set(self):
+        # audit H1, A2: a check whose limits were multiplied never ends without saying so
+        for part, base in self.scenarios():
+            for tests_status, keep in ((0, None), (0, "1"), (75, "1")):
+                for value in (None, "", "4"):
+                    with self.subTest(part=part, base=base, status=tests_status, keep=keep, value=value):
+                        extra = {} if value is None else {"CERASTES_TIME_SCALE": value}
+                        status, out, _ = self.check(tests_status=tests_status, lost=self.LOST, keep=keep, part=part,
+                                                    base=base, extra=extra)
+                        self.assertEqual(status, 1 if tests_status else 0, out)
+                        lines = out.splitlines()
+                        final = [i for i, l in enumerate(lines) if re.match(
+                            r"check\.sh: (all green|green in the PR tier|part \S+ green|NOT green:)", l)]
+                        self.assertEqual(len(final), 1, out)
+                        after = lines[final[0] + 1:]
+                        long_line = [l for l in after if l.startswith("check.sh: long tier: ")]
+                        self.assertEqual(len(long_line), 1 if part is None else 0, out)
+                        if value == "4":
+                            self.assertEqual(after, [self.SCALE_LINE, *long_line], out)
+                        else:
+                            self.assertEqual(after, long_line, out)
+                            self.assertNotIn("time scale", out)
+
+    def test_the_report_option_is_passed_on_to_the_harness(self):
+        calls = []
+        with mock.patch.object(rt, "main", lambda argv: calls.append(argv) or 75), mock.patch.object(rt, "install_stop_handlers"), \
+                mock.patch.object(cp, "universe", lambda root=ROOT: [("tests/a/x.c", False)]), \
+                mock.patch.dict(os.environ, {"CERASTES_CHECK_BASE": ""}):
+            part = next(f"tests-{k}-of-3" for k in range(1, 4) if cp.slice_of("tests/a/x.c", 3) == k)
+            self.assertEqual(cp.main(["run-tests", part, self.REPORT]), 75)
+            self.assertEqual(calls, [[self.REPORT, str(ROOT / "tests/a/x.c")]])
+            calls.clear()
+            for bad in ("--long", "--time-limit-report=", "--time-limit-report", "tests/a/x.c"):
+                with self.subTest(bad=bad), mock.patch("sys.stderr"):
+                    self.assertEqual(cp.main(["run-tests", part, bad]), 2)
+            with mock.patch("sys.stderr"):
+                self.assertEqual(cp.main(["run-tests", part, self.REPORT, "--long"]), 2)
+            self.assertEqual(calls, [])
+
+
 class CiPartsTests(unittest.TestCase):
     def test_the_table_of_the_toolchains_file(self):
         good = {"macos": 8, "linux": 8, "long": False, "pr_macos": 4, "pr_linux": 4}
@@ -688,8 +1095,12 @@ class CiPartsTests(unittest.TestCase):
         # the PR tier has its own counts and never the long tier
         self.assertEqual(ci_profile.load_parts(tier="pr"), {platform: ci_profile.part_names(table[f"pr_{platform}"])
                                                             for platform in ("macos", "linux")})
-        self.assertEqual((table["pr_macos"], table["pr_linux"]), (4, 4))  # question 656: the measured jobs fit four parts
-        self.assertEqual(ci_profile.parts_of(table, "pr")["linux"], ["static", *(f"tests-{k}-of-4" for k in range(1, 5))])
+        # decision 1702: twelve parts of the full check; question 656: four parts of the PR tier, six on Linux (question
+        # 1712: a Linux part of a large merge push reached the six hours)
+        self.assertEqual((table["macos"], table["linux"]), (12, 12))
+        self.assertEqual((table["pr_macos"], table["pr_linux"]), (4, 6))
+        self.assertEqual(ci_profile.parts_of(table, "pr")["macos"], ["static", *(f"tests-{k}-of-4" for k in range(1, 5))])
+        self.assertEqual(ci_profile.parts_of(table, "pr")["linux"], ["static", *(f"tests-{k}-of-6" for k in range(1, 7))])
         with self.assertRaises(ci_profile.ProfileError):
             ci_profile.parts_of(table, "nightly")
 
@@ -709,13 +1120,13 @@ class CiPartsTests(unittest.TestCase):
         profiles = ci_profile.load()
         parts = ci_profile.load_parts()
         self.assertTrue(parts)
-        for event in ("schedule", "workflow_dispatch"):
-            names = ci_profile.select(profiles, event, "all" if event == "workflow_dispatch" else "")
+        for event, day in [("schedule", d) for d in (1, 2, 3, 4)] + [("workflow_dispatch", None)]:
+            names = ci_profile.select(profiles, event, "all" if event == "workflow_dispatch" else "", day)
             got = ci_profile.matrices(profiles, names, parts)
             for platform in ("macos", "linux"):
                 for name in (n for n in names if profiles[n]["platform"] == platform):
                     entries = [e for e in got[platform] if e["profile"] == name]
-                    with self.subTest(event=event, profile=name):
+                    with self.subTest(event=event, day=day, profile=name):
                         self.assertEqual([e["part"] for e in entries], parts[platform])
                         for e in entries:
                             cp.parse(e["part"])
@@ -737,9 +1148,9 @@ class CiPartsTests(unittest.TestCase):
             names = ci_profile.select(profiles, event)
             got = ci_profile.matrices(profiles, names, parts)
             self.assertEqual([n for n in names if profiles[n]["platform"] != "windows"], ["macos-27", "ubuntu-26.04"])
-            for platform, name in (("macos", "macos-27"), ("linux", "ubuntu-26.04")):
+            for platform, name, n in (("macos", "macos-27", 4), ("linux", "ubuntu-26.04", 6)):
                 entries = got[platform]
-                self.assertEqual([e["part"] for e in entries], ["static", *(f"tests-{k}-of-4" for k in range(1, 5))])
+                self.assertEqual([e["part"] for e in entries], ["static", *(f"tests-{k}-of-{n}" for k in range(1, n + 1))])
                 self.assertEqual([e["label"] for e in entries], [f"{name}-{e['part']}" for e in entries])
                 self.assertEqual({(e["profile"], e["runner"], e["jobs"]) for e in entries},
                                  {(name, profiles[name]["runner"], profiles[name]["jobs"])})
@@ -750,7 +1161,7 @@ class CiPartsTests(unittest.TestCase):
             self.assertEqual(len(got["windows"]), 1)
             labels = [e.get("label", e["profile"]) for entries in got.values() for e in entries]
             self.assertEqual(len(labels), len(set(labels)))
-            self.assertEqual(len(labels), 11, "a push or pull request is eleven check jobs")
+            self.assertEqual(len(labels), 13, "a push or pull request is thirteen check jobs")
 
     def test_the_matrix_command_per_event(self):
         # the command the workflow runs (ci_profile.py matrix --event E): the PR tier's entries carry parts, the full check's its own
@@ -759,19 +1170,23 @@ class CiPartsTests(unittest.TestCase):
                                  capture_output=True, text=True, check=True).stdout
             import json
             return {line.split("=", 1)[0]: json.loads(line.split("=", 1)[1]) for line in out.splitlines()}
+        pr_linux = ["static", *(f"tests-{k}-of-6" for k in range(1, 7))]
         for event in ("push", "pull_request"):
             got = entries(event)
             self.assertEqual([e["part"] for e in got["macos"]], ["static", "tests-1-of-4", "tests-2-of-4", "tests-3-of-4", "tests-4-of-4"])
-            self.assertEqual([e["part"] for e in got["linux"]], ["static", "tests-1-of-4", "tests-2-of-4", "tests-3-of-4", "tests-4-of-4"])
+            self.assertEqual([e["part"] for e in got["linux"]], pr_linux)
         for event in ("schedule", "workflow_dispatch"):
             got = entries(event)
-            self.assertEqual({e["part"] for e in got["macos"]}, {"static", *(f"tests-{k}-of-8" for k in range(1, 9))})
+            for platform in ("macos", "linux"):
+                self.assertEqual({e["part"] for e in got[platform]}, {"static", *(f"tests-{k}-of-12" for k in range(1, 13))})
         # and the `parts` command, with the event
         def parts(*args):
             return subprocess.run([sys.executable, "-I", str(HERE / "ci_profile.py"), "parts", *args], capture_output=True,
                                   text=True, check=True).stdout.split()
-        self.assertEqual(parts("linux", "--event", "push"), ["static", "tests-1-of-4", "tests-2-of-4", "tests-3-of-4", "tests-4-of-4"])
-        self.assertEqual(len(parts("linux")), 9)
+        self.assertEqual(parts("linux", "--event", "push"), pr_linux)
+        self.assertEqual(parts("macos", "--event", "push"), ["static", "tests-1-of-4", "tests-2-of-4", "tests-3-of-4", "tests-4-of-4"])
+        self.assertEqual(len(parts("linux")), 13)
+        self.assertEqual(len(parts("macos")), 13)
         self.assertEqual(parts("linux", "--event", "schedule"), parts("linux"))
         self.assertEqual(parts("windows", "--event", "push"), [])
         # an event the matrix refuses is refused, not read as the full check (audit S3)
@@ -876,7 +1291,7 @@ class PrTierPartsTests(unittest.TestCase):
     def test_a_changed_test_runs_in_exactly_one_part_with_silicon(self):
         # a changed test reaches Silicon in the tier (`selects`), and it is in the one part its path hashes to
         changed = self.tier(*self.some)
-        for n in (3, 4, 8):
+        for n in sorted({3, 4, 8} | self.table_counts()):
             for name in self.some:
                 owners = [f"tests-{k}-of-{n}" for k in range(1, n + 1) if name in cp.select_tests(f"tests-{k}-of-{n}", self.tests)]
                 with self.subTest(n=n, test=name):
@@ -969,7 +1384,8 @@ def setUpModule():
     # the PR-tier CI job's own environment (CERASTES_CHECK_BASE, CERASTES_CHECK_PART, CERASTES_LONG) is not the one
     # these tests are about: each sets what it means
     global _saved
-    _saved = {k: os.environ.pop(k) for k in ("CERASTES_CHECK_BASE", "CERASTES_CHECK_PART", "CERASTES_LONG") if k in os.environ}
+    _saved = {k: os.environ.pop(k) for k in ("CERASTES_CHECK_BASE", "CERASTES_CHECK_PART", "CERASTES_LONG", "CERASTES_CHECK_KEEP_GOING")
+              if k in os.environ}
 
 
 def tearDownModule():

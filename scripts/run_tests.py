@@ -127,6 +127,23 @@ passed.  An excluded test none of whose runs fails is a failure ("remove the
 exclusion"), so an exclusion cannot outlive its cause.  Unset, nothing is
 excluded.
 
+CERASTES_TIME_SCALE, an integer from 1 to 8, multiplies every time limit of the harness, for machines slower than
+ours: CI's jobs set it (scripts/ci_toolchains.toml, `time_scale`; decision 0016), and no session sets it for its own
+check.  Unset, every command and every limit is as if it did not exist.  Set, an ordinary verify run's command gets
+`--timeout=<300 * scale>` when the scale is above 1, a long test's `// timeout:` is scaled the same way, the run names
+the scale at its start, lists its slowest `cerastes verify` runs before its summary line and ends that line with
+`, time scale <scale>`; any other value is a usage error (exit status 2).
+
+`--time-limit-report FILE` (check.sh's keep-going mode, decision 0016) writes to FILE, at the end of the run, one line
+per run that failed only because `cerastes verify` ended with the driver's Silicon time limit (exit status 3 and its
+"Silicon did not finish within <n> seconds" line), named as the `FAIL` line names it (test and mode).  When at least
+one run failed and every failed run is of that kind, the exit status is TIME_LIMIT_STATUS (75); every other status and
+all output are as without the option.  FILE must be below build/ (anything else, `..` and links resolved, is a usage
+error before anything is removed); it is removed at the start of the run and written atomically.
+
+`--vpr-dir DIR` makes the run keep its Viper in DIR instead of build/vpr; DIR must be a directory named `vpr` under
+build/, other than build/vpr and what is below it (check.sh runs the lost tests alone this way, so that build/vpr stays what its tests stage left).
+
 The exit status is 1 if any test fails and 2 on usage or environment errors
 (including when no test is selected).
 """
@@ -191,7 +208,41 @@ LONG_TIMEOUT_MIN_S = 301
 LONG_TIMEOUT_MAX_S = 3600
 LONG_RUN_SLACK_S = 120
 NATIVE_TIMEOUT_S = 300
+# `--version` of a native compiler and `xcrun --show-sdk-path`
+NATIVE_VERSION_TIMEOUT_S = 60
+# The driver's own limit for Silicon (`cerastes verify --timeout`, src/driver/verify_main.cpp): the harness passes
+# it, scaled, only when the time scale is above 1.
+DRIVER_TIMEOUT_S = 300
+# The time scale of a slow machine (decision 0016: CI's hosted runners have 3 and 4 cores, where several tests take
+# about the driver's 300 s): every time limit of the harness is multiplied by it.  Unset, nothing changes.
+TIME_SCALE_VARIABLE = "CERASTES_TIME_SCALE"
+TIME_SCALE_MAX = 8
+# With the variable set, a run lists this many of its slowest `cerastes verify` runs.
+SLOWEST_RUNS_SHOWN = 10
 JOBS_VARIABLE = "CERASTES_JOBS"
+# The exit status of a run with `--time-limit-report` whose failed runs are all the driver's Silicon time limit
+# (decision 0016; check.sh reads it).  EX_TEMPFAIL: nothing else in this script returns it.
+TIME_LIMIT_STATUS = 75
+# The line `cerastes verify` ends with when Silicon reaches `--timeout` (src/driver/pipeline.cpp), whole.
+_DRIVER_TIME_LIMIT_RE = re.compile(r"cerastes: error: Silicon did not finish within [0-9]+ seconds \(--timeout\)")
+
+
+def time_scale(environ: "dict[str, str] | os._Environ[str] | None" = None) -> int | None:
+    """CERASTES_TIME_SCALE: None when unset, else an integer from 1 to TIME_SCALE_MAX.
+
+    The variable is read from the shell (`os.environ`), never from build/env.sh.  Anything else, the empty string
+    included, is a UsageError that names the variable and the allowed values: a typo must not leave a CI job with
+    the unscaled limits, or with limits nobody asked for.
+    """
+    if environ is None:
+        environ = os.environ
+    value = environ.get(TIME_SCALE_VARIABLE)
+    if value is None:
+        return None
+    if re.fullmatch(r"[1-9]", value) is None or int(value) > TIME_SCALE_MAX:
+        raise UsageError(f"{TIME_SCALE_VARIABLE}={value!r} is not an integer from 1 to {TIME_SCALE_MAX} "
+                         f"(unset it, or use a value like 4)")
+    return int(value)
 
 
 def default_jobs(environ: "dict[str, str] | os._Environ[str] | None" = None) -> int:
@@ -386,7 +437,12 @@ CERASTES_TAG_PREFIX = "cerastes-"
 # #170 (`pointer_outside_base_object`, "pointer points outside of underlying object") fires on a constant
 # offset past the end of an array (`g + 5` over `int g[4]`, `a + 4 - 2` over `int a[4]`), a form that clang and
 # GCC accept silently at every tier and that cerastes reads as the bound row of record 0065 item 2 (question 480).
-VERIFY_WARNING_TAGS = frozenset({"assign_where_compare_meant", "pointer_outside_base_object"})
+# `bad_return_value_type` (C only; record 0078 item 3, question 1522) is C's warning for a `return` that takes `const`
+# off a pointer's pointee, a conversion cerastes reads since S15; `error` tests of what follows from it list it too.
+VERIFY_WARNING_TAGS = frozenset({"assign_where_compare_meant", "pointer_outside_base_object", "bad_return_value_type"})
+# The warnings of VERIFY_WARNING_TAGS that no ordinary compiler lets through -Werror: a `c-only` positive test that
+# lists one is not `native-ok` (policy_problem).
+NATIVE_REFUSED_WARNING_TAGS = frozenset({"bad_return_value_type"})
 
 # The categories of `// expect: error <category> @ L<n>` in a C or C++ test:
 # the table of decision 0011 item 10, which the driver, this harness, the
@@ -859,6 +915,10 @@ def policy_problem(path: Path, text: str, exp: Expectation) -> str | None:
                         "does not define __CERASTES__, so the annotations are not parsed "
                         "(use golden, frontend-error or frontend-warning)")
     if exp.kind not in POSITIVE_KINDS or exp.native_ok or path.suffix == ".vpr":
+        return None
+    if exp.kind == "verified" and exp.c_only is not None \
+            and any(d.tag in NATIVE_REFUSED_WARNING_TAGS for d in exp.diags):
+        # the ordinary compilers refuse the program under -Werror, so it cannot be native-ok
         return None
     for directory in NATIVE_POLICY_DIRS:
         if under_area(path, directory):
@@ -2044,22 +2104,89 @@ def evaluate_verify(run: ToolRun, exp: Expectation, registry: TagRegistry | None
     return problems
 
 
+def time_limit_failure(run: ToolRun, exp: Expectation, registry: TagRegistry | None, filename: str) -> bool:
+    """Whether a failed `cerastes verify` run failed only because Silicon reached the driver's time limit.
+
+    Exit status 3, nothing on stdout, and on stderr the driver's line as the last one, after only the warnings the
+    test lists (`frontend-warning`; none when it lists none).  A test that expects a rejection is never such a run:
+    Silicon should not have been reached.  Everything else is False, so that a doubt is an ordinary failure.  The
+    harness's own limit (`run.returncode` None), a signal and a crash are False too.
+    """
+    if run.returncode != VERIFY_TOOL_FAILURE or exp.kind not in ("verified", "error") or run.stdout.strip():
+        return False
+    lines = run.stderr.rstrip("\n").split("\n")
+    if _DRIVER_TIME_LIMIT_RE.fullmatch(lines[-1]) is None:
+        return False
+    before = "".join(f"{line}\n" for line in lines[:-1])
+    if not exp.diags:
+        return not before
+    # a listed warning that did not come is a failure of its own
+    return registry is not None and not fe_output_problems(before, exp.diags, registry, filename)
+
+
+def write_time_limit_report(path: Path, names: list[str]) -> None:
+    """`--time-limit-report`: one line per run in `names`, written whole or not at all."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    handle = tempfile.NamedTemporaryFile("w", encoding="utf-8", errors="surrogateescape", dir=path.parent,
+                                         prefix=f"{path.name}.", delete=False)
+    try:
+        with handle:
+            handle.write("".join(f"{name}\n" for name in names))
+        os.replace(handle.name, path)
+    except BaseException:
+        Path(handle.name).unlink(missing_ok=True)
+        raise
+
+
+def path_under_build(value: str) -> tuple[Path, bool]:
+    """`value` (relative to the repository root) with every link and `..` resolved, and whether that is below
+    build/.  Both of the options below destroy what they are given: nothing outside build/ is taken."""
+    path = Path(value)
+    path = (path if path.is_absolute() else ROOT / path).resolve()
+    return path, (ROOT / "build").resolve() in path.parents
+
+
+def time_limit_report_path(value: str) -> Path:
+    """`--time-limit-report`: a file below build/, since a run removes it before anything else (a path outside
+    build/ would be a test or a source that a mistyped command line loses)."""
+    path, inside = path_under_build(value)
+    if not inside:
+        raise UsageError(f"--time-limit-report {value}: not a file under build/")
+    return path
+
+
+def alone_vpr_dir(value: str) -> Path:
+    """`--vpr-dir`: a directory named `vpr` under build/, since a run empties it (reset_vpr_dir); not build/vpr,
+    which the option exists to leave alone, nor anything below it (a run there is a file the lint does not expect)."""
+    path, inside = path_under_build(value)
+    default = (ROOT / "build" / "vpr").resolve()
+    if path.name != "vpr" or not inside or path == default or default in path.parents:
+        raise UsageError(f"--vpr-dir {value}: not a directory named `vpr` under build/ other than build/vpr "
+                         "and what is below it")
+    return path
+
+
 def verify_command(env: dict[str, str], path: Path, mode: str, vpr: Path,
-                   options: list[str] | tuple[str, ...] = (), timeout: int | None = None) -> list[str]:
+                   options: list[str] | tuple[str, ...] = (), timeout: int | None = None,
+                   scale: int = 1) -> list[str]:
     """The `cerastes verify` command for one mode of a test (run from the root):
     VERIFY_COMMAND, else the program of CERASTES_VERIFY, then the test's `// verify-options:`, then
     `--timeout=<n>` for a long-running test (its `// timeout:`, decision 0057; every other test runs under
-    the driver's own 300 s)."""
+    the driver's own 300 s).  A `scale` above 1 (CERASTES_TIME_SCALE) multiplies the limit, and then every
+    test gets the option."""
     base = VERIFY_COMMAND if VERIFY_COMMAND is not None else [env["CERASTES_VERIFY"]]
-    limit = [] if timeout is None else [f"--timeout={timeout}"]
+    if timeout is None:
+        limit = [] if scale == 1 else [f"--timeout={DRIVER_TIMEOUT_S * scale}"]
+    else:
+        limit = [f"--timeout={timeout * scale}"]
     return [*base, "verify", rel(path), VERIFY_STD_OPTIONS[mode], f"--keep-vpr={rel(vpr)}", *options, *limit]
 
 
-def verify_run_limit(exp: Expectation) -> int:
+def verify_run_limit(exp: Expectation, scale: int = 1) -> int:
     """The harness's own limit for one `cerastes verify` run of a test: VERIFY_TIMEOUT_S, and for a
     long-running test its `timeout:` plus LONG_RUN_SLACK_S, so that the driver's `--timeout` is what ends a
-    run that is too slow (exit 3), never the harness's cap."""
-    return VERIFY_TIMEOUT_S if exp.timeout is None else exp.timeout + LONG_RUN_SLACK_S
+    run that is too slow (exit 3), never the harness's cap.  Both are multiplied by `scale` (CERASTES_TIME_SCALE)."""
+    return (VERIFY_TIMEOUT_S if exp.timeout is None else exp.timeout + LONG_RUN_SLACK_S) * scale
 
 
 def vpr_path(path: Path, mode: str) -> Path:
@@ -2161,7 +2288,7 @@ def lock_vpr_dir() -> None:
         handle.seek(0)
         pid = handle.read().strip() or "unknown"
         handle.close()
-        raise UsageError(f"another run_tests.py is using build/vpr (pid {pid}); wait for it or stop it "
+        raise UsageError(f"another run_tests.py is using {rel(VPR_DIR)} (pid {pid}); wait for it or stop it "
                          f"(the lock is {rel(path)})") from None
     handle.seek(0)
     handle.truncate()
@@ -2228,6 +2355,7 @@ class NativeSetup:
     runs: dict[str, int] = dataclasses.field(default_factory=dict)  # family -> count
     lock: threading.Lock = dataclasses.field(default_factory=threading.Lock)
     note: str | None = None
+    time_scale: int = 1  # CERASTES_TIME_SCALE
 
 
 def vlibc_include_dir(env: dict[str, str]) -> str:
@@ -2254,22 +2382,22 @@ def native_command(exe: str, lang: str, mode: str, include_dir: str, vlibc_inclu
 
 
 @functools.lru_cache(maxsize=1)
-def sdk_root() -> str | None:
+def sdk_root(timeout: int = NATIVE_VERSION_TIMEOUT_S) -> str | None:
     """The macOS SDK (`xcrun --show-sdk-path`); Apple clang run by its real
     path, not through the /usr/bin shim, needs SDKROOT to find the C++ library."""
     if sys.platform != "darwin":
         return None
     try:
         proc = subprocess.run(["xcrun", "--show-sdk-path"], capture_output=True, text=True,
-                              timeout=60)
+                              timeout=timeout)
     except (OSError, subprocess.TimeoutExpired):
         return None
     return proc.stdout.strip() or None if proc.returncode == 0 else None
 
 
-def native_env(env: dict[str, str], family: str) -> dict[str, str]:
+def native_env(env: dict[str, str], family: str, scale: int = 1) -> dict[str, str]:
     out = dict(env)
-    if family == "Apple clang" and not out.get("SDKROOT") and (sdk := sdk_root()):
+    if family == "Apple clang" and not out.get("SDKROOT") and (sdk := sdk_root(NATIVE_VERSION_TIMEOUT_S * scale)):
         out["SDKROOT"] = sdk
     return out
 
@@ -2292,15 +2420,15 @@ def banner_problem(family: str, version_output: str) -> str | None:
 
 
 def native_canary(comp: NativeCompiler, lang: str, mode: str, setup_env: dict[str, str],
-                  include_dir: str, vlibc_include: str) -> list[str]:
+                  include_dir: str, vlibc_include: str, scale: int = 1) -> list[str]:
     """Anti-vacuity canary for one compiler and language: its banner is the
     expected family, a snippet that is fine compiles silently, and a snippet
     with an unused variable and one with an unknown scoped attribute are
     rejected by the same flags.  A compiler that
     accepts everything (or nothing) cannot vouch for a test."""
     exe = comp.exe(lang)
-    cenv = native_env(setup_env, comp.family)
-    run = run_tool([exe, "--version"], cenv, 60)
+    cenv = native_env(setup_env, comp.family, scale)
+    run = run_tool([exe, "--version"], cenv, NATIVE_VERSION_TIMEOUT_S * scale)
     if run.returncode is None:
         return [f"{comp.family} ({lang}): `{exe} --version` {run.error}"]
     if run.returncode != 0:
@@ -2316,7 +2444,7 @@ def native_canary(comp: NativeCompiler, lang: str, mode: str, setup_env: dict[st
             f = Path(tmp) / (name + suffix)
             f.write_text(snippet)
             run = run_tool(native_command(exe, lang, mode, include_dir, vlibc_include, str(f)), cenv,
-                           NATIVE_TIMEOUT_S)
+                           NATIVE_TIMEOUT_S * scale)
             if run.returncode is None:
                 return [f"{comp.family} ({lang}): canary {run.error}"]
             if name == "canary_pass" and (run.returncode != 0 or run.stdout or run.stderr):
@@ -2333,8 +2461,8 @@ def native_canary(comp: NativeCompiler, lang: str, mode: str, setup_env: dict[st
     return problems
 
 
-def prepare_native(env: dict[str, str],
-                   tests: list[tuple[Path, Expectation]]) -> tuple[NativeSetup, list[Outcome]]:
+def prepare_native(env: dict[str, str], tests: list[tuple[Path, Expectation]],
+                   scale: int = 1) -> tuple[NativeSetup, list[Outcome]]:
     """The compilers named in `env` for the selected native-ok tests, with a
     canary Outcome per compiler and language that those tests use."""
     for name in ("CERASTES_CLANG_CC", "CERASTES_CLANG_CXX", "CERASTES_INCLUDE_DIR"):
@@ -2346,7 +2474,7 @@ def prepare_native(env: dict[str, str],
     compilers = [NativeCompiler(CLANG_FAMILY, env["CERASTES_CLANG_CC"],
                                 env["CERASTES_CLANG_CXX"])]
     gcc_cc, gcc_cxx = env["CERASTES_GCC_CC"], env["CERASTES_GCC_CXX"]
-    setup = NativeSetup(env["CERASTES_INCLUDE_DIR"], vlibc_include_dir(env), compilers)
+    setup = NativeSetup(env["CERASTES_INCLUDE_DIR"], vlibc_include_dir(env), compilers, time_scale=scale)
     if gcc_cc and gcc_cxx:
         compilers.append(NativeCompiler("GCC", gcc_cc, gcc_cxx))
     elif gcc_cc or gcc_cxx:
@@ -2358,7 +2486,7 @@ def prepare_native(env: dict[str, str],
     outcomes = []
     for comp in compilers:
         for lang, mode in sorted(used):
-            problems = native_canary(comp, lang, mode, env, setup.include_dir, setup.vlibc_include_dir)
+            problems = native_canary(comp, lang, mode, env, setup.include_dir, setup.vlibc_include_dir, scale)
             setup.canary[(comp.family, lang)] = problems
             outcomes.append(Outcome(f"canary native-ok [{comp.family}, {lang}]", problems))
     return setup, outcomes
@@ -2379,7 +2507,7 @@ def run_native(path: Path, exp: Expectation, env: dict[str, str],
                 setup.runs[comp.family] = setup.runs.get(comp.family, 0) + 1
             cmd = native_command(comp.exe(lang), lang, mode, setup.include_dir, setup.vlibc_include_dir, rel(path),
                                  system_fixture=SYSTEM_FIXTURE_OPTION in exp.verify_options)
-            run = run_tool(cmd, native_env(env, comp.family), NATIVE_TIMEOUT_S)
+            run = run_tool(cmd, native_env(env, comp.family, setup.time_scale), NATIVE_TIMEOUT_S * setup.time_scale)
             output = run.stdout + run.stderr
             problems = []
             if run.returncode is None:
@@ -2464,6 +2592,7 @@ class Outcome:
     output: str = ""
     label: str | None = None  # status shown instead of PASS (UPDATED, ...)
     notes: list[str] = dataclasses.field(default_factory=list)  # not failures
+    time_limit: bool = False  # failed only because Silicon reached the driver's time limit (time_limit_failure)
 
 
 @dataclasses.dataclass
@@ -2473,6 +2602,9 @@ class RunOptions:
     native: NativeSetup | None = None  # the compilers of the native-ok checks
     registry: TagRegistry | None = None  # the tags of the frontend-error checks
     unselected: frozenset[Path] = frozenset()  # resolved tests whose Silicon runs the PR tier leaves out
+    time_scale: int = 1  # CERASTES_TIME_SCALE: every time limit is multiplied by it
+    # (wall seconds, test, mode) of each `cerastes verify` run, for the list of the slowest ones
+    verify_times: list[tuple[float, str, str]] = dataclasses.field(default_factory=list)
 
 
 # ---------------------------------------------------------------------------
@@ -2872,12 +3004,13 @@ def silicon_command(path: Path, env: dict[str, str]) -> list[str]:
             "--numberOfParallelVerifiers", str(provers), *silicon_exhale_args(path), str(path)]
 
 
-def run_silicon(path: Path, exp: Expectation, env: dict[str, str]) -> list[Outcome]:
+def run_silicon(path: Path, exp: Expectation, env: dict[str, str], scale: int = 1) -> list[Outcome]:
     cmd = silicon_command(path, env)
+    limit = SILICON_TIMEOUT_S * scale
     try:
-        proc = run_in_group(cmd, env, SILICON_TIMEOUT_S, text=True)
+        proc = run_in_group(cmd, env, limit, text=True)
     except subprocess.TimeoutExpired:
-        return [Outcome(rel(path), [f"Silicon timed out after {SILICON_TIMEOUT_S}s"])]
+        return [Outcome(rel(path), [f"Silicon timed out after {limit}s"])]
     output = proc.stdout + proc.stderr
     result = parse_silicon_output(output, proc.returncode)
     problems = [result.problem] if result.problem else []
@@ -2892,7 +3025,8 @@ def run_silicon(path: Path, exp: Expectation, env: dict[str, str]) -> list[Outco
     return [Outcome(rel(path), problems, output)]
 
 
-def run_frontend(path: Path, exp: Expectation, env: dict[str, str]) -> list[Outcome]:
+def run_frontend(path: Path, exp: Expectation, env: dict[str, str], scale: int = 1) -> list[Outcome]:
+    limit = FRONTEND_TIMEOUT_S * scale
     outcomes = []
     for mode in exp.modes:
         name = f"{rel(path)} [{mode}]"
@@ -2903,9 +3037,9 @@ def run_frontend(path: Path, exp: Expectation, env: dict[str, str]) -> list[Outc
         cmd = [str(ROOT / "scripts" / "cpfe.sh"), MODE_OPTIONS[mode],
                "--no_code_gen", str(path)]
         try:
-            proc = run_in_group(cmd, env, FRONTEND_TIMEOUT_S, text=True)
+            proc = run_in_group(cmd, env, limit, text=True)
         except subprocess.TimeoutExpired:
-            outcomes.append(Outcome(name, [f"cpfe timed out after {FRONTEND_TIMEOUT_S}s"]))
+            outcomes.append(Outcome(name, [f"cpfe timed out after {limit}s"]))
             continue
         output = proc.stdout + proc.stderr
         problems = []
@@ -2930,7 +3064,7 @@ def run_diags(path: Path, exp: Expectation, env: dict[str, str],
         name = f"{rel(path)} [{mode}]"
         if opts.update_golden:
             continue  # not a golden test: nothing to update
-        run = run_tool(diag_command(path, mode), env, FRONTEND_TIMEOUT_S)
+        run = run_tool(diag_command(path, mode), env, FRONTEND_TIMEOUT_S * opts.time_scale)
         outcomes.append(Outcome(name, evaluate_diags(run, exp, opts.registry, rel(path)),
                                 run.stdout + run.stderr))
     return outcomes
@@ -2946,7 +3080,7 @@ def run_refused(path: Path, exp: Expectation, env: dict[str, str],
                 opts: RunOptions) -> list[Outcome]:
     if opts.update_golden:
         return []  # not a golden test: nothing to update
-    run = run_tool(refused_command(path, exp), env, FRONTEND_TIMEOUT_S)
+    run = run_tool(refused_command(path, exp), env, FRONTEND_TIMEOUT_S * opts.time_scale)
     return [Outcome(rel(path), evaluate_refused(run, exp), run.stdout + run.stderr)]
 
 
@@ -2961,7 +3095,7 @@ def run_golden(path: Path, exp: Expectation, env: dict[str, str],
     for mode in exp.modes:
         name = f"{rel(path)} [{mode}]"
         golden = golden_path(path, mode, exp.modes)
-        run = run_tool(walk_command(path, mode), env, FRONTEND_TIMEOUT_S)
+        run = run_tool(walk_command(path, mode), env, FRONTEND_TIMEOUT_S * opts.time_scale)
         actual = golden_text(run.stdout, run.stderr)
         if not opts.update_golden:
             expected = read_exact(golden) if golden.is_file() else None
@@ -3000,13 +3134,16 @@ def run_verify(path: Path, exp: Expectation, env: dict[str, str],
         for f in (vpr, vpr.with_name(vpr.name + ".map")):
             f.unlink(missing_ok=True)
         vpr.parent.mkdir(parents=True, exist_ok=True)
-        run = run_tool(verify_command(env, path, mode, vpr, exp.verify_options, exp.timeout), env,
-                       verify_run_limit(exp))
+        cmd = verify_command(env, path, mode, vpr, exp.verify_options, exp.timeout, opts.time_scale)
+        started = time.monotonic()
+        run = run_tool(cmd, env, verify_run_limit(exp, opts.time_scale))
+        opts.verify_times.append((time.monotonic() - started, rel(path), mode))
         problems = evaluate_verify(run, exp, opts.registry, rel(path))
         if run.returncode in (VERIFY_OK, VERIFY_ERRORS) and vpr_expected(exp):
             problems += vpr_problems(vpr, rel(path),
                                      [rel(h) for h in helper_bodies_included(path)])
-        outcomes.append(Outcome(f"{rel(path)} [{mode}]", problems, run.stdout + run.stderr))
+        outcomes.append(Outcome(f"{rel(path)} [{mode}]", problems, run.stdout + run.stderr,
+                                time_limit=time_limit_failure(run, exp, opts.registry, rel(path))))
     return outcomes
 
 
@@ -3015,7 +3152,7 @@ def run_one(path: Path, exp: Expectation | HeaderError, env: dict[str, str],
     if isinstance(exp, HeaderError):
         return [Outcome(rel(path), [f"bad header: {exp}"])]
     if path.suffix == ".vpr":
-        return [] if path.resolve() in opts.unselected else run_silicon(path, exp, env)
+        return [] if path.resolve() in opts.unselected else run_silicon(path, exp, env, opts.time_scale)
     if exp.kind == "golden":
         outcomes = run_golden(path, exp, env, opts)
     elif exp.kind == "frontend-diag":
@@ -3025,7 +3162,7 @@ def run_one(path: Path, exp: Expectation | HeaderError, env: dict[str, str],
     elif exp.kind in VERIFY_KINDS:
         outcomes = run_verify(path, exp, env, opts)
     else:
-        outcomes = run_frontend(path, exp, env)
+        outcomes = run_frontend(path, exp, env, opts.time_scale)
     if exp.native_ok and opts.native is not None and not opts.update_golden:
         outcomes += run_native(path, exp, env, opts.native)
     return outcomes
@@ -3503,6 +3640,14 @@ def print_outcome(o: Outcome, verbose: bool) -> None:
         print("\n".join("      " + printable(l) for l in o.output.splitlines()))
 
 
+def print_slowest_runs(times: list[tuple[float, str, str]]) -> None:
+    """The SLOWEST_RUNS_SHOWN slowest `cerastes verify` runs (all of them if fewer ran), slowest first: the numbers
+    to tune CERASTES_TIME_SCALE with.  Equal times are in the order of the test and mode."""
+    print(f"\nslowest cerastes verify runs (wall seconds, at most {SLOWEST_RUNS_SHOWN}):")
+    for seconds, name, mode in sorted(times, key=lambda t: (-t[0], t[1], t[2]))[:SLOWEST_RUNS_SHOWN]:
+        print(f"      {seconds:8.1f}  {printable(name)} [{mode}]")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("paths", nargs="*",
@@ -3534,12 +3679,42 @@ def main(argv: list[str] | None = None) -> int:
                              "run skips them and counts them in the summary; a path inside "
                              f"{LONG_DIR}/ named on the command line is run either way (check.sh passes it "
                              "when CERASTES_LONG=1; not with --pr-base, which never selects a long test)")
+    parser.add_argument("--time-limit-report", metavar="FILE",
+                        help="write FILE, a file under build/, with the runs that failed only at the driver's Silicon time limit, and exit "
+                             f"{TIME_LIMIT_STATUS} when every failed run is one (check.sh's "
+                             "CERASTES_CHECK_KEEP_GOING=1, decision 0016)")
+    parser.add_argument("--vpr-dir", metavar="DIR",
+                        help="keep the Viper in DIR, a directory named `vpr` under build/ and not build/vpr or "
+                             "below it, instead of build/vpr")
     parser.add_argument("--pr-base", metavar="REF", default="",
                         help="the PR tier of CI (decision 0016 item 14): Silicon runs only for the "
                              "tests changed since `git merge-base REF HEAD`, the doc examples and a "
                              f"fixed 1-in-{PR_SAMPLE} sample, every other run as usual; an empty REF "
                              "(check.sh's default) runs everything")
     args = parser.parse_args(argv)
+    report = None
+    if args.time_limit_report is not None:
+        try:
+            report = time_limit_report_path(args.time_limit_report)  # refused before anything is removed
+            report.unlink(missing_ok=True)  # first of all: a report of an earlier run is never read as this one's
+        except UsageError as err:
+            print(f"run_tests.py: {err}", file=sys.stderr)
+            return 2
+        except OSError as err:
+            print(f"run_tests.py: --time-limit-report {args.time_limit_report}: {err}", file=sys.stderr)
+            return 2
+    if args.vpr_dir is not None:
+        global VPR_DIR
+        try:
+            VPR_DIR = alone_vpr_dir(args.vpr_dir)
+        except UsageError as err:
+            print(f"run_tests.py: {err}", file=sys.stderr)
+            return 2
+    try:
+        scale = time_scale()  # read once; an invalid value is refused in every mode, also those that run no tool
+    except UsageError as err:
+        print(f"run_tests.py: {err}", file=sys.stderr)
+        return 2
     if args.count_error_twins:
         print(count_error_twins())
         return 0
@@ -3549,6 +3724,8 @@ def main(argv: list[str] | None = None) -> int:
         print("run_tests.py: --long cannot be combined with --pr-base: the PR tier never selects a "
               "long-running test (decision 0057)", file=sys.stderr)
         return 2
+    if scale is not None and not args.check_headers:
+        print(f"time scale {scale} ({TIME_SCALE_VARIABLE}): every time limit of this run is multiplied by {scale}")
 
     try:
         sel = discover(args.paths or default_paths())
@@ -3651,7 +3828,7 @@ def main(argv: list[str] | None = None) -> int:
     if exclusions:
         print(f"profile {profile}: {len(exclusions)} exclusions (decision 0053 item 7)")
 
-    opts = RunOptions(verbose=args.verbose, update_golden=args.update_golden)
+    opts = RunOptions(verbose=args.verbose, update_golden=args.update_golden, time_scale=scale or 1)
     left = 0  # the Silicon runs the PR tier leaves to the full check
     if args.pr_base:
         try:
@@ -3676,7 +3853,8 @@ def main(argv: list[str] | None = None) -> int:
             run_id = make_run_id(manifest)
             lock_vpr_dir()
             reset_vpr_dir(manifest, run_id)
-            print(f"build/vpr: run {run_id}, {len(manifest)} files expected")
+            shown = "build/vpr" if args.vpr_dir is None else rel(VPR_DIR)
+            print(f"{shown}: run {run_id}, {len(manifest)} files expected")
         except UsageError as err:
             print(f"run_tests.py: {err}", file=sys.stderr)
             return 2
@@ -3686,7 +3864,7 @@ def main(argv: list[str] | None = None) -> int:
         if any(isinstance(e, Expectation) and e.diags for e in headers.values()):
             opts.registry = load_registry(env)
         if native_tests and not args.update_golden:
-            opts.native, canaries = prepare_native(env, native_tests)
+            opts.native, canaries = prepare_native(env, native_tests, opts.time_scale)
             if opts.native.note:
                 print(opts.native.note)
             for o in canaries:
@@ -3732,12 +3910,23 @@ def main(argv: list[str] | None = None) -> int:
         summary += f", {updated} goldens updated, {unchanged} unchanged"
     if args.pr_base:
         summary += f", {left} Silicon runs left to the full check (PR tier)"
+    if scale is not None:  # a green run with longer limits says so where it is quoted: its last line
+        summary += f", time scale {scale}"
+    if scale is not None and opts.verify_times:
+        print_slowest_runs(opts.verify_times)
     print(f"\n{summary}")
+    lost = [o.name for o in outcomes if o.problems and o.time_limit]
+    if report is not None:
+        write_time_limit_report(report, lost)
     if args.expect_passed is not None and not failed and passed + left != args.expect_passed:
         print(f"run_tests.py: expected exactly {args.expect_passed} passing tests, "
               f"got {passed}" + (f" and {left} left to the full check" if args.pr_base else ""),
               file=sys.stderr)
         return 1
+    # TIME_LIMIT_STATUS only when every failed run is a time limit; with --expect-passed a failed run already
+    # misses the count, so that such a run is an ordinary failure
+    if failed and report is not None and args.expect_passed is None and len(lost) == failed:
+        return TIME_LIMIT_STATUS
     return 1 if failed else 0
 
 

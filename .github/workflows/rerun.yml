@@ -1,0 +1,157 @@
+# Re-runs the failed jobs of a run of the workflow `CI` (ci.yml) when the run is red for one reason only: GitHub's
+# hosted pool never gave some of its jobs a runner.  Such a job ends `cancelled` with no steps and no runner name, and
+# its check run carries the annotation "The job was not acquired by Runner of type hosted even after multiple attempts".
+#
+# The failed jobs are re-run only when EVERY job of the attempt that is neither `success` nor `skipped` is such a job.
+# Any other job that is not green (a failure, a job cancelled at its time limit, a cancelled job without that
+# annotation) leaves the run red as it is: a re-run would give a real failure that comes and goes another try, and
+# could turn the run green.  The log names each job that is not green.
+#
+# And only a run of a push, of the schedule or of a dispatch is re-run, below its third attempt:
+#   - a run that ended `cancelled` is left alone: a run that a person or a newer push cancelled ends so, and a re-run
+#     would undo the cancel;
+#   - a pull request's run is left alone: a re-run of an older one would cancel the newer one (ci.yml's concurrency
+#     group); such a run is re-run by hand, `gh run rerun <id> --failed`;
+#   - a run that is no longer completed at the event's attempt is left alone: this job can wait for hours for its own
+#     runner, and someone may have re-run it meanwhile.
+# The rule is in internal/decisions/0016-ci.md.
+#
+# This workflow can write to Actions, so it is as small and as closed as it can be: no checkout, no action, one step,
+# and nothing from the event enters the script except through environment variables.  It takes effect only once it is
+# on the default branch.  Guard: scripts/test_ci_rerun.py pins the script of the step character for character and the
+# rest of this file comments aside, and runs the step against a stub `gh`.
+name: Re-run CI
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  actions: write
+  checks: read
+
+jobs:
+  rerun:
+    name: rerun
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Re-run the jobs that found no runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          RUN_EVENT: ${{ github.event.workflow_run.event }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$RUN_ID" =~ ^[1-9][0-9]*$ ]]; then
+            echo "rerun: refused: the run id is not a number" >&2
+            exit 1
+          fi
+          if [[ ! "$RUN_ATTEMPT" =~ ^[1-9][0-9]*$ ]]; then
+            echo "rerun: refused: the run attempt is not a number" >&2
+            exit 1
+          fi
+          if [[ ! "$REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then
+            echo "rerun: refused: the repository is not owner/name" >&2
+            exit 1
+          fi
+          if [[ ! "$RUN_EVENT" =~ ^[a-z_]+$ ]]; then
+            echo "rerun: refused: the event of the run is not a plain name" >&2
+            exit 1
+          fi
+          if [[ "$RUN_CONCLUSION" == success ]]; then
+            echo "rerun: run $RUN_ID ended in success: nothing to do"
+            exit 0
+          fi
+          if [[ "$RUN_CONCLUSION" == cancelled ]]; then
+            echo "rerun: run $RUN_ID was cancelled: it is left as it is"
+            exit 0
+          fi
+          if [[ "$RUN_EVENT" != push && "$RUN_EVENT" != schedule && "$RUN_EVENT" != workflow_dispatch ]]; then
+            echo "rerun: run $RUN_ID is of the event $RUN_EVENT, not push, schedule or workflow_dispatch: it is left as it is (by hand: gh run rerun $RUN_ID --failed)"
+            exit 0
+          fi
+          if [[ "$RUN_ATTEMPT" -ge 3 ]]; then
+            echo "rerun: run $RUN_ID is at attempt $RUN_ATTEMPT: it is left as it is"
+            exit 0
+          fi
+
+          # one page of 100 jobs; a run with more, or a page that does not hold what it counts, is refused
+          jobs="$(gh api "repos/$REPO/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs?per_page=100")"
+          # every job that is not green, as `kind id conclusion name`; the kind `candidate` is cancelled with no steps
+          # and no runner
+          not_green="$(python3 -I -c '
+          import json, sys
+          page = json.load(sys.stdin)
+          if page["total_count"] > 100:
+              sys.exit("rerun: the attempt has more than 100 jobs: one page does not hold them")
+          if len(page["jobs"]) != page["total_count"]:
+              sys.exit("rerun: the page does not hold as many jobs as it counts")
+          def clean(text):
+              return "".join(c if " " <= c <= "~" else "?" for c in text)
+          for job in page["jobs"]:
+              conclusion = job["conclusion"]
+              if conclusion not in ("success", "skipped"):
+                  never = conclusion == "cancelled" and not job.get("steps") and not job.get("runner_name")
+                  print("candidate" if never else "other", int(job["id"]), clean(str(conclusion)).replace(" ", "?"),
+                        clean(job["name"]))
+          ' <<< "$jobs")"
+
+          # a candidate is a job that found no runner only when GitHub says so
+          never=0
+          unconfirmed=0
+          failed=0
+          while read -r kind id conclusion name <&3; do
+            if [[ -z "$kind" ]]; then
+              continue
+            fi
+            if [[ "$kind" == candidate ]]; then
+              notes="$(gh api "repos/$REPO/check-runs/$id/annotations")"
+              counted="$(python3 -I -c '
+          import json, sys
+          notes = json.load(sys.stdin)
+          print("yes" if any("was not acquired by Runner" in note["message"] for note in notes) else "no")
+          ' <<< "$notes")"
+              if [[ "$counted" == yes ]]; then
+                echo "rerun: never picked up by a runner: $name ($conclusion)"
+                never=$((never + 1))
+              else
+                echo "rerun: no steps and no runner, but no annotation says that no runner took it (GitHub's wording may have changed): $name ($conclusion)"
+                unconfirmed=$((unconfirmed + 1))
+              fi
+            else
+              echo "rerun: not green: $name ($conclusion)"
+              failed=$((failed + 1))
+            fi
+          done 3<<< "$not_green"
+
+          if [[ "$failed" -gt 0 ]]; then
+            echo "rerun: run $RUN_ID is left red: it holds real failures; nothing is re-run"
+            exit 0
+          fi
+          if [[ "$unconfirmed" -gt 0 ]]; then
+            echo "rerun: run $RUN_ID is left red: not every cancelled job is known to have found no runner; nothing is re-run"
+            exit 0
+          fi
+          if [[ "$never" -eq 0 ]]; then
+            echo "rerun: no job of attempt $RUN_ATTEMPT was left without a runner: nothing is re-run"
+            exit 0
+          fi
+
+          # the run may have been re-run while this job waited for its runner
+          now="$(gh api "repos/$REPO/actions/runs/$RUN_ID")"
+          state="$(python3 -I -c '
+          import json, sys
+          run = json.load(sys.stdin)
+          print(int(run["run_attempt"]), run["status"])
+          ' <<< "$now")"
+          if [[ "$state" != "$RUN_ATTEMPT completed" ]]; then
+            echo "rerun: run $RUN_ID is no longer completed at attempt $RUN_ATTEMPT (now: $state): someone re-ran it; nothing is re-run"
+            exit 0
+          fi
+          gh api -X POST "repos/$REPO/actions/runs/$RUN_ID/rerun-failed-jobs"
+          echo "rerun: the failed jobs of run $RUN_ID are re-run"

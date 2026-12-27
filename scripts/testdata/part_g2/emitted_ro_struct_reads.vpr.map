@@ -1,0 +1,366 @@
+31	not.wellformed	internal	part_g2/reads.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct in`
+31	postcondition.violated	internal	part_g2/reads.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct in`
+32	not.wellformed	internal	part_g2/reads.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct in`
+32	postcondition.violated	internal	part_g2/reads.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct in`
+33	not.wellformed	internal	part_g2/reads.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct in`
+33	postcondition.violated	internal	part_g2/reads.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct in`
+34	not.wellformed	internal	part_g2/reads.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct in`
+34	postcondition.violated	internal	part_g2/reads.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct in`
+35	not.wellformed	internal	part_g2/reads.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct in`
+35	postcondition.violated	internal	part_g2/reads.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct in`
+36	not.wellformed	internal	part_g2/reads.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct in`
+36	postcondition.violated	internal	part_g2/reads.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct in`
+37	not.wellformed	internal	part_g2/reads.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct in`
+37	postcondition.violated	internal	part_g2/reads.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct in`
+42	not.wellformed	internal	part_g2/reads.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct s`
+42	postcondition.violated	internal	part_g2/reads.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct s`
+43	not.wellformed	internal	part_g2/reads.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct s`
+43	postcondition.violated	internal	part_g2/reads.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct s`
+44	not.wellformed	internal	part_g2/reads.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct s`
+44	postcondition.violated	internal	part_g2/reads.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct s`
+45	not.wellformed	internal	part_g2/reads.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct s`
+45	postcondition.violated	internal	part_g2/reads.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct s`
+46	not.wellformed	internal	part_g2/reads.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct s`
+46	postcondition.violated	internal	part_g2/reads.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct s`
+47	not.wellformed	internal	part_g2/reads.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct s`
+47	postcondition.violated	internal	part_g2/reads.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct s`
+48	not.wellformed	internal	part_g2/reads.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct s`
+48	postcondition.violated	internal	part_g2/reads.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct s`
+49	not.wellformed	internal	part_g2/reads.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct s`
+49	postcondition.violated	internal	part_g2/reads.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct s`
+50	not.wellformed	internal	part_g2/reads.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct s`
+50	postcondition.violated	internal	part_g2/reads.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct s`
+51	not.wellformed	internal	part_g2/reads.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct s`
+51	postcondition.violated	internal	part_g2/reads.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct s`
+52	not.wellformed	internal	part_g2/reads.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct s`
+52	postcondition.violated	internal	part_g2/reads.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct s`
+53	not.wellformed	internal	part_g2/reads.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct s`
+53	postcondition.violated	internal	part_g2/reads.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct s`
+54	not.wellformed	internal	part_g2/reads.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct s`
+54	postcondition.violated	internal	part_g2/reads.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct s`
+55	not.wellformed	internal	part_g2/reads.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct s`
+55	postcondition.violated	internal	part_g2/reads.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct s`
+61	not.wellformed	internal	part_g2/reads.c	4	23	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+61	postcondition.violated	internal	part_g2/reads.c	4	23	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+62	not.wellformed	internal	part_g2/reads.c	4	23	internal check: well-formedness of the trusted contract of program_start for `K`
+62	postcondition.violated	internal	part_g2/reads.c	4	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+63	not.wellformed	internal	part_g2/reads.c	4	23	internal check: well-formedness of the trusted contract of program_start for `K`
+63	postcondition.violated	internal	part_g2/reads.c	4	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+64	not.wellformed	internal	part_g2/reads.c	4	23	internal check: well-formedness of the trusted contract of program_start for `K`
+64	postcondition.violated	internal	part_g2/reads.c	4	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+65	not.wellformed	internal	part_g2/reads.c	4	23	internal check: well-formedness of the trusted contract of program_start for `K`
+65	postcondition.violated	internal	part_g2/reads.c	4	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+66	not.wellformed	internal	part_g2/reads.c	4	23	internal check: well-formedness of the trusted contract of program_start for `K`
+66	postcondition.violated	internal	part_g2/reads.c	4	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+67	not.wellformed	internal	part_g2/reads.c	4	23	internal check: well-formedness of the trusted contract of program_start for `K`
+67	postcondition.violated	internal	part_g2/reads.c	4	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+68	not.wellformed	internal	part_g2/reads.c	4	23	internal check: well-formedness of the trusted contract of program_start for `K`
+68	postcondition.violated	internal	part_g2/reads.c	4	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+69	not.wellformed	internal	part_g2/reads.c	4	23	internal check: well-formedness of the trusted contract of program_start for `K`
+69	postcondition.violated	internal	part_g2/reads.c	4	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+70	not.wellformed	internal	part_g2/reads.c	4	23	internal check: well-formedness of the trusted contract of program_start for `K`
+70	postcondition.violated	internal	part_g2/reads.c	4	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+71	not.wellformed	internal	part_g2/reads.c	4	23	internal check: well-formedness of the trusted contract of program_start for `K`
+71	postcondition.violated	internal	part_g2/reads.c	4	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+72	not.wellformed	internal	part_g2/reads.c	4	23	internal check: well-formedness of the trusted contract of program_start for `K`
+72	postcondition.violated	internal	part_g2/reads.c	4	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+73	not.wellformed	internal	part_g2/reads.c	4	23	internal check: well-formedness of the trusted contract of program_start for `K`
+73	postcondition.violated	internal	part_g2/reads.c	4	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+74	not.wellformed	internal	part_g2/reads.c	4	23	internal check: well-formedness of the trusted contract of program_start for `K`
+74	postcondition.violated	internal	part_g2/reads.c	4	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+75	not.wellformed	internal	part_g2/reads.c	4	23	internal check: well-formedness of the trusted contract of program_start for `K`
+75	postcondition.violated	internal	part_g2/reads.c	4	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+76	not.wellformed	internal	part_g2/reads.c	4	23	internal check: well-formedness of the trusted contract of program_start for `K`
+76	postcondition.violated	internal	part_g2/reads.c	4	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+77	not.wellformed	internal	part_g2/reads.c	4	23	internal check: well-formedness of the trusted contract of program_start for `K`
+77	postcondition.violated	internal	part_g2/reads.c	4	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+78	not.wellformed	internal	part_g2/reads.c	4	23	internal check: well-formedness of the trusted contract of program_start for `K`
+78	postcondition.violated	internal	part_g2/reads.c	4	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+79	not.wellformed	internal	part_g2/reads.c	4	23	internal check: well-formedness of the trusted contract of program_start for `K`
+79	postcondition.violated	internal	part_g2/reads.c	4	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+80	not.wellformed	internal	part_g2/reads.c	4	23	internal check: well-formedness of the trusted contract of program_start for `K`
+80	postcondition.violated	internal	part_g2/reads.c	4	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+81	not.wellformed	internal	part_g2/reads.c	4	23	internal check: well-formedness of the trusted contract of program_start for `K`
+81	postcondition.violated	internal	part_g2/reads.c	4	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+86	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+87	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+88	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+89	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+90	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+91	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+92	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+93	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+94	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+95	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+96	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+97	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+98	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+99	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+100	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+101	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+102	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+103	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+104	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+105	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+106	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+107	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+108	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+109	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+110	not.wellformed	internal	part_g2/reads.c	6	5	internal check: well-formedness of the contract of `rd`
+111	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+111	postcondition.violated	internal	part_g2/reads.c	5	12	internal check: Silicon's own check of the postcondition of `rd`
+112	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+112	postcondition.violated	internal	part_g2/reads.c	5	12	internal check: Silicon's own check of the postcondition of `rd`
+113	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+113	postcondition.violated	internal	part_g2/reads.c	5	12	internal check: Silicon's own check of the postcondition of `rd`
+114	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+114	postcondition.violated	internal	part_g2/reads.c	5	12	internal check: Silicon's own check of the postcondition of `rd`
+115	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+115	postcondition.violated	internal	part_g2/reads.c	5	12	internal check: Silicon's own check of the postcondition of `rd`
+116	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+116	postcondition.violated	internal	part_g2/reads.c	5	12	internal check: Silicon's own check of the postcondition of `rd`
+117	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+117	postcondition.violated	internal	part_g2/reads.c	5	12	internal check: Silicon's own check of the postcondition of `rd`
+118	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+118	postcondition.violated	internal	part_g2/reads.c	5	12	internal check: Silicon's own check of the postcondition of `rd`
+119	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+119	postcondition.violated	internal	part_g2/reads.c	5	12	internal check: Silicon's own check of the postcondition of `rd`
+120	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+120	postcondition.violated	internal	part_g2/reads.c	5	12	internal check: Silicon's own check of the postcondition of `rd`
+121	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+121	postcondition.violated	internal	part_g2/reads.c	5	12	internal check: Silicon's own check of the postcondition of `rd`
+122	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+122	postcondition.violated	internal	part_g2/reads.c	5	12	internal check: Silicon's own check of the postcondition of `rd`
+123	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+123	postcondition.violated	internal	part_g2/reads.c	5	12	internal check: Silicon's own check of the postcondition of `rd`
+124	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+124	postcondition.violated	internal	part_g2/reads.c	5	12	internal check: Silicon's own check of the postcondition of `rd`
+125	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+125	postcondition.violated	internal	part_g2/reads.c	5	12	internal check: Silicon's own check of the postcondition of `rd`
+126	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+126	postcondition.violated	internal	part_g2/reads.c	5	12	internal check: Silicon's own check of the postcondition of `rd`
+127	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+127	postcondition.violated	internal	part_g2/reads.c	5	12	internal check: Silicon's own check of the postcondition of `rd`
+128	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+128	postcondition.violated	internal	part_g2/reads.c	5	12	internal check: Silicon's own check of the postcondition of `rd`
+129	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+129	postcondition.violated	internal	part_g2/reads.c	5	12	internal check: Silicon's own check of the postcondition of `rd`
+130	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+130	postcondition.violated	internal	part_g2/reads.c	5	12	internal check: Silicon's own check of the postcondition of `rd`
+131	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd`
+131	postcondition.violated	internal	part_g2/reads.c	5	12	internal check: Silicon's own check of the postcondition of `rd`
+132	not.wellformed	internal	part_g2/reads.c	7	5	internal check: well-formedness of the contract of `rd`
+132	postcondition.violated	internal	part_g2/reads.c	7	5	internal check: Silicon's own check of the postcondition of `rd`
+139	assert.failed	null-dereference	part_g2/reads.c	9	7	dereferences `p`, which may be null
+140	assert.failed	permission	part_g2/reads.c	9	7	reads `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+141	assert.failed	uninitialized	part_g2/reads.c	9	7	`*p` may be read here before it is given a value
+142	assert.failed	out-of-bounds	part_g2/reads.c	9	21	reads `K.a[i]`, whose index may be outside `K.a`
+143	assert.failed	permission	part_g2/reads.c	9	21	reads `K.a[i]` without owning it: `rd` needs `reads(K.a[i])` or `owns(K.a[i])` in its contract
+144	assert.failed	uninitialized	part_g2/reads.c	9	21	`K.a[i]` may be read here before it is given a value
+147	assert.failed[insufficient.permission]	permission	part_g2/reads.c	11	5	`rd` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+148	assert.failed[insufficient.permission]	permission	part_g2/reads.c	11	5	`rd` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+149	assert.failed[insufficient.permission]	permission	part_g2/reads.c	11	5	`rd` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+150	assert.failed[insufficient.permission]	permission	part_g2/reads.c	11	5	`rd` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+151	assert.failed[insufficient.permission]	permission	part_g2/reads.c	11	5	`rd` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+152	assert.failed[insufficient.permission]	permission	part_g2/reads.c	11	5	`rd` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+153	assert.failed[insufficient.permission]	permission	part_g2/reads.c	11	5	`rd` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+154	assert.failed[insufficient.permission]	permission	part_g2/reads.c	11	5	`rd` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+155	assert.failed	permission	part_g2/reads.c	11	5	`rd` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+156	assert.failed	permission	part_g2/reads.c	11	5	returns without the permission to read `*p`, which it borrowed	part_g2/reads.c:7:this is the postcondition
+157	assert.failed	internal	part_g2/reads.c	11	5	internal check: WF of a pointer parameter
+158	assert.failed	internal	part_g2/reads.c	11	5	internal check: a pointer parameter points into its block
+159	assert.failed	permission	part_g2/reads.c	11	5	returns without the permission to read `*p`, which it borrowed	part_g2/reads.c:7:this is the postcondition
+160	assert.failed	permission	part_g2/reads.c	11	5	returns without the permission to read `*p`, which it borrowed	part_g2/reads.c:7:this is the postcondition
+161	assert.failed	permission	part_g2/reads.c	11	5	returns without the permission to read `*p`, which it borrowed	part_g2/reads.c:7:this is the postcondition
+162	assert.failed	permission	part_g2/reads.c	11	5	returns without the permission to read `*p`, which it borrowed	part_g2/reads.c:7:this is the postcondition
+163	assert.failed	permission	part_g2/reads.c	11	5	returns without the permission to read `*p`, which it borrowed	part_g2/reads.c:7:this is the postcondition
+164	assert.failed	postcondition	part_g2/reads.c	11	5	the postcondition of `rd` may not hold	part_g2/reads.c:7:this is the postcondition
+167	assert.failed	permission	part_g2/reads.c	13	11	reads `K.x` without owning it: `rd` needs `reads(K.x)` or `owns(K.x)` in its contract
+168	assert.failed	uninitialized	part_g2/reads.c	13	11	`K.x` may be read here before it is given a value
+169	assert.failed	out-of-bounds	part_g2/reads.c	13	19	reads `K.a[i]`, whose index may be outside `K.a`
+170	assert.failed	permission	part_g2/reads.c	13	19	reads `K.a[i]` without owning it: `rd` needs `reads(K.a[i])` or `owns(K.a[i])` in its contract
+171	assert.failed	uninitialized	part_g2/reads.c	13	19	`K.a[i]` may be read here before it is given a value
+172	assert.failed	overflow	part_g2/reads.c	13	14	signed `int` addition may overflow
+174	assert.failed[insufficient.permission]	permission	part_g2/reads.c	13	3	`rd` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+175	assert.failed[insufficient.permission]	permission	part_g2/reads.c	13	3	`rd` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+176	assert.failed[insufficient.permission]	permission	part_g2/reads.c	13	3	`rd` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+177	assert.failed[insufficient.permission]	permission	part_g2/reads.c	13	3	`rd` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+178	assert.failed[insufficient.permission]	permission	part_g2/reads.c	13	3	`rd` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+179	assert.failed[insufficient.permission]	permission	part_g2/reads.c	13	3	`rd` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+180	assert.failed[insufficient.permission]	permission	part_g2/reads.c	13	3	`rd` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+181	assert.failed[insufficient.permission]	permission	part_g2/reads.c	13	3	`rd` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+182	assert.failed	permission	part_g2/reads.c	13	3	`rd` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+183	assert.failed	permission	part_g2/reads.c	13	3	returns without the permission to read `*p`, which it borrowed	part_g2/reads.c:7:this is the postcondition
+184	assert.failed	internal	part_g2/reads.c	13	3	internal check: WF of a pointer parameter
+185	assert.failed	internal	part_g2/reads.c	13	3	internal check: a pointer parameter points into its block
+186	assert.failed	permission	part_g2/reads.c	13	3	returns without the permission to read `*p`, which it borrowed	part_g2/reads.c:7:this is the postcondition
+187	assert.failed	permission	part_g2/reads.c	13	3	returns without the permission to read `*p`, which it borrowed	part_g2/reads.c:7:this is the postcondition
+188	assert.failed	permission	part_g2/reads.c	13	3	returns without the permission to read `*p`, which it borrowed	part_g2/reads.c:7:this is the postcondition
+189	assert.failed	permission	part_g2/reads.c	13	3	returns without the permission to read `*p`, which it borrowed	part_g2/reads.c:7:this is the postcondition
+190	assert.failed	permission	part_g2/reads.c	13	3	returns without the permission to read `*p`, which it borrowed	part_g2/reads.c:7:this is the postcondition
+191	assert.failed	postcondition	part_g2/reads.c	13	3	the postcondition of `rd` may not hold	part_g2/reads.c:7:this is the postcondition
+193	assert.failed	missing-return	part_g2/reads.c	14	1	control may reach the end of `rd` without returning a value
+199	not.wellformed	internal	part_g2/reads.c	15	5	internal check: well-formedness of the contract of `main`
+199	postcondition.violated	internal	part_g2/reads.c	15	5	internal check: Silicon's own check of the postcondition of `main`
+211	call.precondition	internal	part_g2/reads.c	15	5	internal check: Silicon's own check of the call of program_start
+215	invariant.not.established	internal	part_g2/reads.c	21	3	internal check: automatic range invariant of `n`
+215	invariant.not.preserved	internal	part_g2/reads.c	21	3	internal check: automatic range invariant of `n`
+216	invariant.not.established	internal	part_g2/reads.c	21	3	internal check: automatic range invariant of `i`
+216	invariant.not.preserved	internal	part_g2/reads.c	21	3	internal check: automatic range invariant of `i`
+217	invariant.not.established	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+217	invariant.not.preserved	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+218	invariant.not.established	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+218	invariant.not.preserved	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+219	invariant.not.established	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+219	invariant.not.preserved	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+220	invariant.not.established	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+220	invariant.not.preserved	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+221	invariant.not.established	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+221	invariant.not.preserved	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+222	invariant.not.established	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+222	invariant.not.preserved	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+223	invariant.not.established	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+223	invariant.not.preserved	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+224	invariant.not.established	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+224	invariant.not.preserved	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+225	invariant.not.established	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+225	invariant.not.preserved	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+226	invariant.not.established	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+226	invariant.not.preserved	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+227	invariant.not.established	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+227	invariant.not.preserved	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+228	invariant.not.established	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+228	invariant.not.preserved	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+229	invariant.not.established	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+229	invariant.not.preserved	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+230	invariant.not.established	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+230	invariant.not.preserved	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+231	invariant.not.established	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+231	invariant.not.preserved	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+232	invariant.not.established	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+232	invariant.not.preserved	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+233	invariant.not.established	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+233	invariant.not.preserved	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+234	invariant.not.established	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+234	invariant.not.preserved	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+235	invariant.not.established	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+235	invariant.not.preserved	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+236	invariant.not.established	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+236	invariant.not.preserved	internal	part_g2/reads.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+237	invariant.not.established	out-of-bounds	part_g2/reads.c	19	94	this loop invariant reads `K.a[2]`, whose index may be outside `K.a`
+237	invariant.not.preserved	out-of-bounds	part_g2/reads.c	19	94	this loop invariant reads `K.a[2]`, whose index may be outside `K.a`
+238	invariant.not.established	uninitialized	part_g2/reads.c	19	94	this loop invariant reads `K.a[2]` before it is given a value
+238	invariant.not.preserved	uninitialized	part_g2/reads.c	19	94	this loop invariant reads `K.a[2]` before it is given a value
+239	invariant.not.established	invariant-entry	part_g2/reads.c	19	3	this loop invariant may not hold on entry
+239	invariant.not.preserved	invariant-preserved	part_g2/reads.c	19	3	this loop invariant may not be preserved by an iteration
+240	invariant.not.established	overflow	part_g2/reads.c	20	24	signed `int` subtraction may overflow
+240	invariant.not.preserved	overflow	part_g2/reads.c	20	24	signed `int` subtraction may overflow
+241	termination.failed	termination	part_g2/reads.c	20	3	the measure of this loop may not decrease, or may not be bounded below by zero
+243	assert.failed[insufficient.permission]	permission	part_g2/reads.c	22	11	the call of `rd` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+244	assert.failed[insufficient.permission]	permission	part_g2/reads.c	22	11	the call of `rd` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+245	assert.failed[insufficient.permission]	permission	part_g2/reads.c	22	11	the call of `rd` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+246	assert.failed[insufficient.permission]	permission	part_g2/reads.c	22	11	the call of `rd` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+247	assert.failed[insufficient.permission]	permission	part_g2/reads.c	22	11	the call of `rd` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+248	assert.failed[insufficient.permission]	permission	part_g2/reads.c	22	11	the call of `rd` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+249	assert.failed[insufficient.permission]	permission	part_g2/reads.c	22	11	the call of `rd` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+250	assert.failed[insufficient.permission]	permission	part_g2/reads.c	22	11	the call of `rd` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+251	assert.failed	permission	part_g2/reads.c	22	11	the call of `rd` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+252	assert.failed	permission	part_g2/reads.c	22	11	passes the address of `K` to `rd`, but `rd` (or a function it calls) reads `K` itself: cerastes cannot lend and hold one `const` object in a call (record 0075 item 11: M8)
+253	assert.failed	permission	part_g2/reads.c	22	11	calls `rd`, which needs to read `K.x`, without the permission to read it
+254	assert.failed	permission	part_g2/reads.c	22	11	calls `rd`, which needs to read `K.x`, without the permission to read it
+255	assert.failed	permission	part_g2/reads.c	22	11	calls `rd`, which needs to read `K.x`, without the permission to read it
+256	assert.failed	permission	part_g2/reads.c	22	11	calls `rd`, which needs to read `K.x`, without the permission to read it
+257	assert.failed	permission	part_g2/reads.c	22	11	calls `rd`, which needs to read `K.x`, without the permission to read it
+258	assert.failed	uninitialized	part_g2/reads.c	22	11	passes `&K.x` to `rd`, whose parameter `p` needs `*p` to have a value; it may not have one here
+259	assert.failed	permission	part_g2/reads.c	22	11	calls `rd`, which needs to read `K.x`, without the permission to read it
+260	assert.failed	permission	part_g2/reads.c	22	11	calls `rd`, which needs to read `K.x`, without the permission to read it
+261	assert.failed	permission	part_g2/reads.c	22	11	calls `rd`, which needs to read `K.x`, without the permission to read it
+262	assert.failed	permission	part_g2/reads.c	22	11	calls `rd`, which needs to read `K.x`, without the permission to read it
+263	assert.failed	permission	part_g2/reads.c	22	11	calls `rd`, which needs to read `K.x`, without the permission to read it
+264	assert.failed	permission	part_g2/reads.c	22	11	calls `rd`, which needs to read `K.x`, without the permission to read it
+265	assert.failed	permission	part_g2/reads.c	22	11	calls `rd`, which needs to read `K.x`, without the permission to read it
+266	assert.failed	precondition	part_g2/reads.c	22	11	the precondition of `rd` may not hold	part_g2/reads.c:6:this is the requirement of `rd`
+267	call.precondition	internal	part_g2/reads.c	22	11	internal check: Silicon's own check of the precondition of `rd`
+269	assert.failed	overflow	part_g2/reads.c	23	5	signed `int` addition may overflow
+272	assert.failed	out-of-bounds	part_g2/reads.c	25	18	forms `&K.a[1]` beyond one past the end of `K.a`
+273	assert.failed[insufficient.permission]	permission	part_g2/reads.c	25	13	the call of `rd` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+274	assert.failed[insufficient.permission]	permission	part_g2/reads.c	25	13	the call of `rd` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+275	assert.failed[insufficient.permission]	permission	part_g2/reads.c	25	13	the call of `rd` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+276	assert.failed[insufficient.permission]	permission	part_g2/reads.c	25	13	the call of `rd` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+277	assert.failed[insufficient.permission]	permission	part_g2/reads.c	25	13	the call of `rd` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+278	assert.failed[insufficient.permission]	permission	part_g2/reads.c	25	13	the call of `rd` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+279	assert.failed[insufficient.permission]	permission	part_g2/reads.c	25	13	the call of `rd` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+280	assert.failed[insufficient.permission]	permission	part_g2/reads.c	25	13	the call of `rd` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+281	assert.failed	permission	part_g2/reads.c	25	13	the call of `rd` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+282	assert.failed	permission	part_g2/reads.c	25	13	passes the address of `K` to `rd`, but `rd` (or a function it calls) reads `K` itself: cerastes cannot lend and hold one `const` object in a call (record 0075 item 11: M8)
+283	assert.failed	permission	part_g2/reads.c	25	13	calls `rd`, which needs to read `K.a[1]`, without the permission to read it
+284	assert.failed	permission	part_g2/reads.c	25	13	calls `rd`, which needs to read `K.a[1]`, without the permission to read it
+285	assert.failed	permission	part_g2/reads.c	25	13	calls `rd`, which needs to read `K.a[1]`, without the permission to read it
+286	assert.failed	permission	part_g2/reads.c	25	13	calls `rd`, which needs to read `K.a[1]`, without the permission to read it
+287	assert.failed	permission	part_g2/reads.c	25	13	calls `rd`, which needs to read `K.a[1]`, without the permission to read it
+288	assert.failed	uninitialized	part_g2/reads.c	25	13	passes `&K.a[1]` to `rd`, whose parameter `p` needs `*p` to have a value; it may not have one here
+289	assert.failed	permission	part_g2/reads.c	25	13	calls `rd`, which needs to read `K.a[1]`, without the permission to read it
+290	assert.failed	permission	part_g2/reads.c	25	13	calls `rd`, which needs to read `K.a[1]`, without the permission to read it
+291	assert.failed	permission	part_g2/reads.c	25	13	calls `rd`, which needs to read `K.a[1]`, without the permission to read it
+292	assert.failed	permission	part_g2/reads.c	25	13	calls `rd`, which needs to read `K.a[1]`, without the permission to read it
+293	assert.failed	permission	part_g2/reads.c	25	13	calls `rd`, which needs to read `K.a[1]`, without the permission to read it
+294	assert.failed	permission	part_g2/reads.c	25	13	calls `rd`, which needs to read `K.a[1]`, without the permission to read it
+295	assert.failed	permission	part_g2/reads.c	25	13	calls `rd`, which needs to read `K.a[1]`, without the permission to read it
+296	assert.failed	precondition	part_g2/reads.c	25	13	the precondition of `rd` may not hold	part_g2/reads.c:6:this is the requirement of `rd`
+297	call.precondition	internal	part_g2/reads.c	25	13	internal check: Silicon's own check of the precondition of `rd`
+299	assert.failed	out-of-bounds	part_g2/reads.c	26	25	forms `&K.in.b[0]` beyond one past the end of `K.in.b`
+301	assert.failed	null-dereference	part_g2/reads.c	27	11	dereferences `q`, which may be null
+302	assert.failed	permission	part_g2/reads.c	27	11	reads `*q` without owning it: the object it points to may have ended, or `q` may be one past the end of its object
+303	assert.failed	uninitialized	part_g2/reads.c	27	11	`*q` may be read here before it is given a value
+305	assert.failed[insufficient.permission]	permission	part_g2/reads.c	27	18	the call of `rd` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+306	assert.failed[insufficient.permission]	permission	part_g2/reads.c	27	18	the call of `rd` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+307	assert.failed[insufficient.permission]	permission	part_g2/reads.c	27	18	the call of `rd` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+308	assert.failed[insufficient.permission]	permission	part_g2/reads.c	27	18	the call of `rd` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+309	assert.failed[insufficient.permission]	permission	part_g2/reads.c	27	18	the call of `rd` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+310	assert.failed[insufficient.permission]	permission	part_g2/reads.c	27	18	the call of `rd` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+311	assert.failed[insufficient.permission]	permission	part_g2/reads.c	27	18	the call of `rd` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+312	assert.failed[insufficient.permission]	permission	part_g2/reads.c	27	18	the call of `rd` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+313	assert.failed	permission	part_g2/reads.c	27	18	the call of `rd` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+314	assert.failed	permission	part_g2/reads.c	27	18	calls `rd`, which needs to read `*q`, without the permission to read it
+315	assert.failed	permission	part_g2/reads.c	27	18	calls `rd`, which needs to read `*q`, without the permission to read it
+316	assert.failed	permission	part_g2/reads.c	27	18	calls `rd`, which needs to read `*q`, without the permission to read it
+317	assert.failed	permission	part_g2/reads.c	27	18	calls `rd`, which needs to read `*q`, without the permission to read it
+318	assert.failed	permission	part_g2/reads.c	27	18	calls `rd`, which needs to read `*q`, without the permission to read it
+319	assert.failed	uninitialized	part_g2/reads.c	27	18	passes `q` to `rd`, whose parameter `p` needs `*p` to have a value; it may not have one here
+320	assert.failed	permission	part_g2/reads.c	27	18	calls `rd`, which needs to read `*q`, without the permission to read it
+321	assert.failed	permission	part_g2/reads.c	27	18	calls `rd`, which needs to read `*q`, without the permission to read it
+324	assert.failed	permission	part_g2/reads.c	27	18	calls `rd`, which needs to read `*q`, without the permission to read it
+325	assert.failed	permission	part_g2/reads.c	27	18	calls `rd`, which needs to read `*q`, without the permission to read it
+326	assert.failed	permission	part_g2/reads.c	27	18	calls `rd`, which needs to read `*q`, without the permission to read it
+327	assert.failed	permission	part_g2/reads.c	27	18	calls `rd`, which needs to read `*q`, without the permission to read it
+328	assert.failed	permission	part_g2/reads.c	27	18	calls `rd`, which needs to read `*q`, without the permission to read it
+329	assert.failed	lifetime	part_g2/reads.c	27	19	uses `q` after the object it points to may have ended
+330	assert.failed	precondition	part_g2/reads.c	27	18	the precondition of `rd` may not hold	part_g2/reads.c:6:this is the requirement of `rd`
+331	call.precondition	internal	part_g2/reads.c	27	18	internal check: Silicon's own check of the precondition of `rd`
+332	assert.failed	overflow	part_g2/reads.c	27	14	signed `int` addition may overflow
+336	assert.failed	missing-return	part_g2/reads.c	29	1	control may reach the end of `main` without returning a value
+342	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd (well-formedness)`
+343	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd (well-formedness)`
+344	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd (well-formedness)`
+345	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd (well-formedness)`
+346	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd (well-formedness)`
+347	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd (well-formedness)`
+348	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd (well-formedness)`
+349	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd (well-formedness)`
+350	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd (well-formedness)`
+351	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd (well-formedness)`
+352	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd (well-formedness)`
+353	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd (well-formedness)`
+354	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd (well-formedness)`
+355	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd (well-formedness)`
+356	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd (well-formedness)`
+357	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd (well-formedness)`
+358	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd (well-formedness)`
+359	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd (well-formedness)`
+360	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd (well-formedness)`
+361	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd (well-formedness)`
+362	not.wellformed	internal	part_g2/reads.c	5	12	internal check: well-formedness of the contract of `rd (well-formedness)`
+365	assert.failed	permission	part_g2/reads.c	6	80	the contract of `rd` reads `K.a[i]` without owning it
+366	assert.failed	permission	part_g2/reads.c	6	98	the contract of `rd` reads `K.in.b[1]` without owning it
+367	assert.failed	permission	part_g2/reads.c	7	61	the contract of `rd` reads `K.a[i]` without owning it
+368	assert.failed	overflow	part_g2/reads.c	7	56	signed `int` addition may overflow

@@ -283,7 +283,7 @@ void define_struct_range_cases()
        {
            const SrcLoc at {forward(k, "7", false, true)};
            // a failed marked row ends its path (S43 G2): Silicon reports the first, the value permission of the member `x`
-           k.fail_only("permission", at, 12U, 5U);
+           k.fail_only("permission", at, 12U, 0U);
        });
     // void f(void) { struct P v[<len>] = {0} or no initializer; int r = g(&v[0], <n>); check(r == 7); }
     const auto local_call = [=](Kit& k, unsigned len, const char* n, bool zero) -> SrcLoc
@@ -312,7 +312,7 @@ void define_struct_range_cases()
            local_call(k, 3U, "3", true);
        });
     lc("e1e2c1_call_local_array_too_long_fail",
-       "struct P v[3] = {0}; g(&v[0], 4): the shape row of the range (permission at the call)",
+       "struct P v[3] = {0}; g(&v[0], 4): the first marked row of the range fails (permission at the call)",
        [=](Kit& k)
        {
            k.fail_only("permission", local_call(k, 3U, "4", true), 12U, 0U);
@@ -1851,7 +1851,7 @@ void define_struct_range_cases()
            k.fail("check", own_caller(k, 2, 3U, "3"));
        });
     lc("e1e2c1_owning_caller_too_long_fail",
-       "struct P v[3] = {0}; g(&v[0], 4): the callee's guard holds, the shape row of the range fails alone (permission at the call)",
+       "struct P v[3] = {0}; g(&v[0], 4): the callee's guard holds, the first marked row of the range fails alone (permission at the call)",
        [=](Kit& k)
        {
            k.fail_only("permission", own_caller(k, 1, 3U, "4"), 12U, 0U);
@@ -1876,14 +1876,12 @@ void define_struct_range_cases()
            own_forward(k, false);
        });
     lc("e1e2c1_owning_forward_one_more_fail",
-       "f holds p[0..n) (n < 100) and calls g(p, n + 1): on the non-null path the shape row, the length-facts row and the marked row of slot n fail, three rows of one cause (permission at the call)",
+       "f holds p[0..n) (n < 100) and calls g(p, n + 1): on the non-null path the marked value row of member x fails first and ends the path (permission at the call)",
        [=](Kit& k)
        {
            const SrcLoc at {own_forward(k, true)};
-           // of the call's 12 rows: the shape row (0), the length facts of slot n (4) and the marked value row of member x (5) fail; the first marked row ends its path
+           // of the call's 12 rows: the marked value row of member x (0: an owned range's marked rows come first, record 0081 item 4) fails and ends its path
            k.fail_only("permission", at, 12U, 0U);
-           k.fail_only("permission", at, 12U, 4U);
-           k.fail_only("permission", at, 12U, 5U);
        });
     // void fillg(struct P *p, int n) requires((p == NULL || owns_range(p, n)) && n < 100) ensures(the same)
     //   { if (p != NULL) { int i = 0; while (i < n) inv 0 <= i <= n decreases n - i { p[i].x = i; i++; } } [check(false);] }

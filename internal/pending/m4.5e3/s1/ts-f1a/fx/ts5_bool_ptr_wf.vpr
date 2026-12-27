@@ -1,0 +1,57 @@
+// expect: verified
+// T-S F1a (5) f__wf: Bool, Int and Ref ghosts: under used, the divisor v + 1 is not 0
+// (hand-built fixture of M4.5e3 session 1; not emitted by the tool, not linted; no inhale or assume)
+field v_int: Int
+field d_int: Bool
+field v_bool: Bool
+field d_bool: Bool
+field v_ptr_int: Ref
+field d_ptr_int: Bool
+field lv: Bool
+
+// cerastes:domain-ok 0028
+domain Block {
+  function loc(b: Block, i: Int): Ref
+  function len(b: Block): Int
+  function block_of(r: Ref): Block
+  function offset_of(r: Ref): Int
+  function member(r: Ref, k: Int): Block
+  function parent_of(b: Block): Ref
+  function index_of(b: Block): Int
+  function lvloc(b: Block): Ref
+  // cerastes:axiom-ok 0033
+  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
+  // cerastes:axiom-ok 0034
+  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
+  // cerastes:axiom-ok 0035
+  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
+  // cerastes:axiom-ok 0036
+  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
+}
+
+// cerastes:domain-ok 0061
+domain Hvq_f_qw__0 {
+  function hvq_f_qw__0__p_m0_pre(s: Int): Bool
+  function hvq_f_qw__0__p_m1_pre(s: Int): Int
+  function hvq_f_qw__0__p_m2_pre(s: Int): Ref
+}
+
+method f_qw__0__wf(p: Ref, n: Int, amt_0: Perm, hv_e0_m0_pre: Bool, hv_e1_m1_pre: Int, hv_e2_m2_pre: Ref)
+  requires ((none < amt_0) && (amt_0 < write))
+  requires (p == null) || (((p == loc(block_of(p), offset_of(p))) && (0 <= offset_of(p))) && (offset_of(p) <= len(block_of(p))))
+  requires ((-2147483648) <= n) && (n <= 2147483647)
+  requires ((-2147483648) <= hv_e1_m1_pre) && (hv_e1_m1_pre <= 2147483647)
+  requires forall s: Int :: { hvq_f_qw__0__p_m1_pre(s) } ((-2147483648) <= hvq_f_qw__0__p_m1_pre(s)) && (hvq_f_qw__0__p_m1_pre(s) <= 2147483647)
+  requires forall s: Int :: { hvq_f_qw__0__p_m2_pre(s) } (hvq_f_qw__0__p_m2_pre(s) == null) || (((hvq_f_qw__0__p_m2_pre(s) == loc(block_of(hvq_f_qw__0__p_m2_pre(s)), offset_of(hvq_f_qw__0__p_m2_pre(s)))) && (0 <= offset_of(hvq_f_qw__0__p_m2_pre(s)))) && (offset_of(hvq_f_qw__0__p_m2_pre(s)) <= len(block_of(hvq_f_qw__0__p_m2_pre(s)))))
+  requires hvq_f_qw__0__p_m0_pre(offset_of(p) + 1) == hv_e0_m0_pre
+  requires hvq_f_qw__0__p_m1_pre(offset_of(p) + 1) == hv_e1_m1_pre
+  requires hvq_f_qw__0__p_m2_pre(offset_of(p) + 1) == hv_e2_m2_pre
+  decreases
+{
+  assert (((((p != null) && ((p == null) || (((p == loc(block_of(p), offset_of(p))) && (0 <= offset_of(p))) && (offset_of(p) <= len(block_of(p)))))) && (0 <= n)) && ((offset_of(p) + n) <= len(block_of(p))))) ==> (forall q0: Int :: { hvq_f_qw__0__p_m0_pre(q0) } ((((-2147483648) <= (q0 - offset_of(p))) && ((q0 - offset_of(p)) <= 2147483647)) && (!(((!((((((0 <= (q0 - offset_of(p))) ? 1 : 0) != 0) && ((((q0 - offset_of(p)) < n) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0))) ==> (((block_of(loc(block_of(p), q0)) == block_of(p)) && (offset_of(p) <= offset_of(loc(block_of(p), q0)))) && (offset_of(loc(block_of(p), q0)) < (offset_of(p) + n)))) //W p[+0].0
+  assert (((((p != null) && ((p == null) || (((p == loc(block_of(p), offset_of(p))) && (0 <= offset_of(p))) && (offset_of(p) <= len(block_of(p)))))) && (0 <= n)) && ((offset_of(p) + n) <= len(block_of(p))))) ==> (forall q0: Int :: { hvq_f_qw__0__p_m1_pre(q0) } ((((-2147483648) <= (q0 - offset_of(p))) && ((q0 - offset_of(p)) <= 2147483647)) && (!(((!((((((0 <= (q0 - offset_of(p))) ? 1 : 0) != 0) && ((((q0 - offset_of(p)) < n) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0))) ==> (((block_of(loc(block_of(p), q0)) == block_of(p)) && (offset_of(p) <= offset_of(loc(block_of(p), q0)))) && (offset_of(loc(block_of(p), q0)) < (offset_of(p) + n)))) //W p[+0].1
+  assert (((((p != null) && ((p == null) || (((p == loc(block_of(p), offset_of(p))) && (0 <= offset_of(p))) && (offset_of(p) <= len(block_of(p)))))) && (0 <= n)) && ((offset_of(p) + n) <= len(block_of(p))))) ==> (forall q0: Int :: { hvq_f_qw__0__p_m2_pre(q0) } ((((-2147483648) <= (q0 - offset_of(p))) && ((q0 - offset_of(p)) <= 2147483647)) && (!(((!((((((0 <= (q0 - offset_of(p))) ? 1 : 0) != 0) && ((((q0 - offset_of(p)) < n) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0))) ==> (((block_of(loc(block_of(p), q0)) == block_of(p)) && (offset_of(p) <= offset_of(loc(block_of(p), q0)))) && (offset_of(loc(block_of(p), q0)) < (offset_of(p) + n)))) //W p[+0].2
+  assert ((((((p != null) && ((p == null) || (((p == loc(block_of(p), offset_of(p))) && (0 <= offset_of(p))) && (offset_of(p) <= len(block_of(p)))))) && (0 <= n)) && ((offset_of(p) + n) <= len(block_of(p)))) && (n >= 2))) ==> ((offset_of(p) + 1 < offset_of(p) + n)) //P1
+  assert (((((((((p != null) && ((p == null) || (((p == loc(block_of(p), offset_of(p))) && (0 <= offset_of(p))) && (offset_of(p) <= len(block_of(p)))))) && (0 <= n)) && ((offset_of(p) + n) <= len(block_of(p)))) && (n >= 2)) && (forall q0: Int :: { hvq_f_qw__0__p_m0_pre(q0) } { hvq_f_qw__0__p_m1_pre(q0) } (((-2147483648) <= (q0 - offset_of(p))) && ((q0 - offset_of(p)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p))) ? 1 : 0) != 0) && ((((q0 - offset_of(p)) < n) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (((((!hvq_f_qw__0__p_m0_pre(q0)) ? 1 : 0) != 0) || (hvq_f_qw__0__p_m1_pre(q0) >= 0)))))) && (forall q0: Int :: { hvq_f_qw__0__p_m2_pre(q0) } (((-2147483648) <= (q0 - offset_of(p))) && ((q0 - offset_of(p)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p))) ? 1 : 0) != 0) && ((((q0 - offset_of(p)) < n) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || ((hvq_f_qw__0__p_m2_pre(q0) == null))))) && hv_e0_m0_pre)) ==> ((hv_e1_m1_pre + 1) != 0) //DIV
+}
+

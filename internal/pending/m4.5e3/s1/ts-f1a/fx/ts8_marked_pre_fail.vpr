@@ -1,0 +1,45 @@
+// expect: errors 1
+// T-S F1a (8) a pre-state read under a binder of a marked root's member: no disjunct frames it, the row fails (the encoder's marked rule refuses first)
+// (hand-built fixture of M4.5e3 session 1; not emitted by the tool, not linted; no inhale or assume)
+field v_int: Int
+field d_int: Bool
+field v_bool: Bool
+field d_bool: Bool
+field v_ptr_int: Ref
+field d_ptr_int: Bool
+field lv: Bool
+
+// cerastes:domain-ok 0028
+domain Block {
+  function loc(b: Block, i: Int): Ref
+  function len(b: Block): Int
+  function block_of(r: Ref): Block
+  function offset_of(r: Ref): Int
+  function member(r: Ref, k: Int): Block
+  function parent_of(b: Block): Ref
+  function index_of(b: Block): Int
+  function lvloc(b: Block): Ref
+  // cerastes:axiom-ok 0033
+  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
+  // cerastes:axiom-ok 0034
+  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
+  // cerastes:axiom-ok 0035
+  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
+  // cerastes:axiom-ok 0036
+  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
+}
+
+// cerastes:domain-ok 0061
+domain Hvq_f_marked__0 {
+  function hvq_f_marked__0__p_m0_pre(s: Int): Int
+}
+
+method f_marked__0__wf(p: Ref, amt_0: Perm)
+  requires (none < amt_0) && (amt_0 < write)
+  requires (p == null) || (((p == loc(block_of(p), offset_of(p))) && (0 <= offset_of(p))) && (offset_of(p) <= len(block_of(p))))
+  requires forall s: Int :: { hvq_f_marked__0__p_m0_pre(s) } ((-2147483648) <= hvq_f_marked__0__p_m0_pre(s)) && (hvq_f_marked__0__p_m0_pre(s) <= 2147483647)
+  decreases
+{
+  assert (((((p != null) && ((p == null) || (((p == loc(block_of(p), offset_of(p))) && (0 <= offset_of(p))) && (offset_of(p) <= len(block_of(p)))))) && (0 <= 2)) && ((offset_of(p) + 2) <= len(block_of(p))))) ==> (forall q0: Int :: { hvq_f_marked__0__p_m0_pre(q0) } ((((-2147483648) <= (q0 - offset_of(p))) && ((q0 - offset_of(p)) <= 2147483647)) && (!(((!((((((0 <= (q0 - offset_of(p))) ? 1 : 0) != 0) && ((((q0 - offset_of(p)) < 2) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0))) ==> false) //MARKED
+}
+

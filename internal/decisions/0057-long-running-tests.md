@@ -92,7 +92,9 @@ test cannot simply join the default run.
    its output; `regen_vpr.py` regenerates long tests like any other (it does not run Silicon).
 
 7. **CI is unchanged** (question 176): neither tier sets `CERASTES_LONG`. The session's box check runs with
-   `CERASTES_LONG=1`. A `dispatch` job for the tier is the owner's to add.
+   `CERASTES_LONG=1`. A `dispatch` job for the tier is the owner's to add. **Since the CI side session (2026-12-25, question
+   1700): a CI job multiplies every time limit by its profile's `time_scale` (0016 item 18), a long test's `timeout:` included;
+   the tier and its rules are unchanged, and item 5's "about 100 s alone on the box" still decides what moves into it.**
 
 8. **The two programs** (question 199), recreated in `build/m4.5d2b2c/slow/`:
    - `two_fields.c`: `tests/memory/owning_field_loop_replace_written.c` with a second owning field replaced under a

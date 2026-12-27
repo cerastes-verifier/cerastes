@@ -13,7 +13,7 @@ in both places.
 
 | Component | Pin | Obtained by |
 |---|---|---|
-| EDG front end | the organization's fork `cerastes-verifier/edg-compiler`, branch `cerastes` (decision 0066, since 2026-12-04; submodule URL https://github.com/cerastes-verifier/edg-compiler.git; from 2026-10-14 to 2026-12-04 the owner's fork `mborland/compiler`, decision 0009), currently at the fork's `c8a18a5c474c2a33eb4f4fb7c89ae38219b87b87` (2026-12-23, M5b session 2, questions 1021 and 1027): the branch `cerastes-1021-fntype`, the three commits of `cerastes-1021` (records 0011 item 4, 0022 item 3) merged into `23c58997bf` (the same day, M4.7 session 5), the merge of `cerastes-1010` (`76cfd06573`, one fix: question 1010, record 0007's amendment of that day) into `0fb5ec0fc83e8b99b1314204eaf75c4fa546ac50` (2026-12-22, M4.7 Part E), the tip of the branch `cerastes-fntype`, the series of decision 0076 item 12 (5 commits: a registered attribute on a typedef of a function type) on the previous pin `f6ef17b29e` (the tip of `cerastes-ghost`, decision 0074 item 14, on the cerastes series merged with upstream `edgcpp/compiler` `main` `ec2f12cffa`); an ancestor of the fork's `cerastes` (`c7c4769bca`), not its tip: the upstream merge in between is M5b's (question 579). The base was upstream `034385ba0a` (`7.0-33`) in M2; see "Pin history" | submodule `third_party/edg`; stock preset `macos-arm-clang-debug`, built out of tree in `build/edg` |
+| EDG front end | the organization's fork `cerastes-verifier/edg-compiler`, branch `cerastes` (decision 0066, since 2026-12-04; submodule URL https://github.com/cerastes-verifier/edg-compiler.git; from 2026-10-14 to 2026-12-04 the owner's fork `mborland/compiler`, decision 0009), currently at the fork's `9a224d16f21c42126b4be066e73e7b2db9c1780e` (2026-12-26, M5b's pin move): the tip of the fork's `cerastes`, which holds upstream `main` of 2026-12-23 (`6c9d69db9f`) and every fork rule of M5b; the pins before it (from `c8a18a5c47` back) and what each brought are in "Pin history". The base was upstream `034385ba0a` (`7.0-33`) in M2; see "Pin history" | submodule `third_party/edg`; stock preset `macos-arm-clang-debug`, built out of tree in `build/edg` |
 | vlibc (C library contracts, decision 0030; from M4.5d1, decision 0046) | `cerastes-verifier/vlibc` `main` at `5962865a20f35c369bfb909a0376b9d26c1ac0e8` (2026-10-29: layout, CMake, tests, CI; `<vlibc/stdlib.h>` with `abort`, `exit` and `_Exit`); submodule URL https://github.com/cerastes-verifier/vlibc.git | submodule `third_party/vlibc` (headers only, nothing to build); guarded by `scripts/vlibc_tree.py`; its trusted contracts listed in `tests/vlibc/trusted_contracts.txt` (decision 0046 item 8) |
 | Silicon | `viperproject/silicon` tag `v.26.08-release` = `6b540aa45e5af214f4727b7be463ce84b328fabd` | submodule `third_party/silicon`; `sbt assembly` → `target/scala-2.13/silicon.jar` |
 | Silver | `viperproject/silver` `f02e7010639f314447d74732146644565aa8d135` (`v.26.08-release`, the commit Silicon's tag records) | nested submodule `third_party/silicon/silver` |
@@ -279,6 +279,33 @@ binary in a container and checks its outcomes against the recorded ones
   spellings through 16 joints reads back as the two tokens; without the option the output is byte for byte the old one. (3) `602e10f496`: the diagnostic does not report a literal that does not fit its type: **record 0011 item 4 (d) is the only guard for `18446744073709551616u` in a condition and must stay.** The same on M4.7's pin
   `23c58997bf`: `c8a18a5c47`, the branch `cerastes-1021-fntype`, **the pin since M4.7 and these are in one tree.** Both are ancestors of the fork's `cerastes`.
 
+- **M5b's pin move (2026-12-26; questions 579 and 1001; plan `.claude/plans/m5b-pin-move.md`).** `c8a18a5c47` → `9a224d16f21c42126b4be066e73e7b2db9c1780e`, the tip of the fork's `cerastes`, fetched from `origin`
+  (`git ls-remote` gives it for `refs/heads/cerastes`). `c8a18a5c47` is its ancestor. **Comes in:** upstream `main` of 2026-12-23, `6c9d69db9f` (the fork's merges `81af5f444b` and `c0ad499c44`; what it changes for cerastes: `git show 9ee8ac2ba2:internal/notes/m5b.md`), and
+  the fork's rules of M5b, filed in their records on 2026-12-26 (`internal/pending/m5b/record-drafts.md` says where each draft went):
+  every declarator gets the registered attributes written before the declaration (0007; in the pin before as the cherry-pick `76cfd06573`);
+  `RAF_FIRST_DECLARATION`, a registered attribute that must be on a function's first declaration (0007, pointer in 0006);
+  an error in a lambda of a contract of a template is never silent (0007);
+  a typedef declared again keeps every contract inside its type, or it is error #3607 (0076 item 12, question 744);
+  in C, a contract can name a place of a structure that is completed later (0076 item 12, question 745);
+  the front end reports every `__COUNTER__` and pragma operator, with the macros it stands in (0074 item 18);
+  it reports every attribute that no embedding program registered, kept or dropped (0011 items 4 and 7), and none for its own texts (0011);
+  a lemma's attribute-declaration and a ghost statement stand alone (0074 item 13);
+  in C, spec-only code cannot declare a name that a declaration out of sight holds (0074 items 14 and 16);
+  spec-only code cannot declare a structured binding (0074 item 14);
+  a set of functions that mixes ghosts and real ones selects a real one or is an error (0074 items 14 and 16);
+  `pp_value_wraps` also reports a signed left shift into the sign bit (0022). The `#error` guards of `src/backend/register_attributes.cpp` and `pp_events.cpp` name the fork's feature macros, so an older pin does not compile.
+  No flag of the two new registration features is set in this commit (Part F of the plan sets them).
+  **`il_def.h`:** new enumerators `stmk_expansion_statement`, `iek_expansion_stmt_info`, `sfk_builtin_current_exception` and `sfk_builtin_uncaught_exceptions`, `gcc_pk_diagnostic`, `pk_gcc_next_statement` (all but the next in the middle of their enum, so the later values move),
+  `trk_collapsed_lvalue_reference`, `trk_collapsed_rvalue_reference` and `trk_reference_cast_type` (at the end); new bits `is_auto_cast` (`a_dynamic_init`, `an_expr_node`), `is_expansion_iterator`, `is_synthesized_expn_var` (`a_variable`),
+  `is_expansion_prototype` (`a_scope`) and `in_expansion_prototype`; the entry `an_expansion_stmt_info` and its statement variant. cerastes builds with `-Werror` and no switch needed a case; the C++26 statement is unreachable from `--std=c23` and `c++20` (M8).
+  The other IL facts that changed: `internal/il-inventory.md`, "M5b's pin move".
+  **The tip is unsound for cerastes without two things, which land in the same commit:** the closed list of accepted pragmas (0017, the amendment of 2026-12-26: the merged front end accepts `#pragma GCC ivdep` in silence and g++ honours it) and the reader of the front end's
+  events (0074 item 18; 0011 items 4 and 7: each dropped attribute is matched against the IL).
+  **Proof, Step 0** (cerastes `6be6ba957d` at the old pin against the same sources on the tip; the table: `git show 9ee8ac2ba2:internal/notes/m5b.md`, "What the pin move changes"): 17,226 Viper and map files, 17,220 identical and 6 gone (`fnptr_typedef_repeated*`, question 744);
+  6,402 rejection runs with their raw texts, 71 differ, 54 of them in diagnostic numbers only; 189 other rejected and front-end runs; the walker listing of 12,982 files, 20 differ; the walker oracle, none; the two readings of 24,016 runs, identical;
+  626 golden and front-end files through `run_tests.py` at the tip (1,472 passed, 8 failed, each in the table; 3 macOS only); 2,384 probes. No must-fail test verifies at the tip and no rejection vanishes without a named commit (Audit C, Opus). Every `expect:` line that changes is the owner's answer (1039, 1604).
+  **The final cut's proof:** the final cut against Step 0's lists of the tip: 34,440 Viper and map files byte for byte, 6,400 rejection runs and their texts the same but for the approved flips, 12,978 walker listings and the two readings of 24,012 runs the same but for those; everything else is a new test's (`internal/pending/m5b/p1/proof-c1h.txt`)
+
 ## Dependabot
 
 `.github/dependabot.yml` (owner, M1.5 handoff question 8) opens weekly
@@ -325,3 +352,6 @@ $ git submodule status --recursive
 *2026-10-20: milestone numbers follow the renumbering of 2026-10-20 (plan.md: old M4 → M5, M5 → M6, M6 → M4.5 for C and M7 for C++, M7 → M8).*
 
 *2026-12-05, M4.5f1 session 1: the JDK pin is a JDK, not a JRE: `scripts/bootstrap.sh` compiles `scripts/viper_tokens/ViperTokens.java` with the pinned JDK's `javac` and `jar` against the pinned `silicon.jar` into `build/tools/viper-tokens.jar` (record 0067 item 17); `scripts/ci.sh` asserts both beside `$CERASTES_JAVA`. No compiler jar and no new download.*
+- **vlibc, the same session's Commit 4 (questions 1028, 1029, 1612):** `3e4d20f` to `3d992b46b0` (vlibc's `main`): contracts on
+  `abs`, `labs`, `llabs`, `strncpy`, `strncmp` and their `vlibc_` twins. Twelve new lines of `tests/vlibc/trusted_contracts.txt`,
+  read by the soundness-auditor (`internal/pending/m5b/p1/auditor-report-13.md`: nothing blocking). The row above names the first pin; the gitlink is the pin.

@@ -19,6 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lint_mutate as lm  # noqa: E402
+import lint_viper  # noqa: E402
 
 TEXT = """// prelude
 method alloc_struct_0_Q() returns (r: Ref)
@@ -422,6 +423,82 @@ class QuestionFourThirtyThreeTests(unittest.TestCase):
             self.assertEqual(lm.run(["--new", str(strict), "--scope", "contracts", "--classes", "witness-added-head,loaded-restated", "--expect-refused", "witness-added-head,loaded-restated", str(corpus)]), 0)
             self.assertEqual(lm.run(["--new", str(accept), "--base", str(strict), "--scope", "contracts", "--classes", "loaded-restated", str(corpus)]), 1)
         self.assertIn("REGRESSION", out.getvalue())
+
+
+class FqClassTests(unittest.TestCase):
+    """Record 0082 item 11's classes (M4.5e3): a user quantifier's reads, triggers, ghosts and literals, mutated in REAL emitted text (scripts/testdata/part_c, part_q and fq).  Each class generates
+    mutants and the real lint refuses every one (weaken a rule of the lint and the second test fails)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata"
+    FILES = ("part_c/fq_two_bases.vpr", "part_c/fq_neighbours.vpr", "part_q/neg_same_helper.vpr", "fq/forall_max_index.vpr", "fq/forall_invariant_unframed_read.vpr")
+
+    def read(self, name):
+        path = self.DATA / name
+        map_path = Path(str(path) + ".map")
+        return path.read_text(), map_path.read_text() if map_path.exists() else None
+
+    def fresh(self, name, classes):
+        """(mutant, the problems the lint gives the mutant and not the file) for each mutant of `classes` of the file."""
+        text, map_text = self.read(name)
+        lines = text.split("\n")
+
+        def problems(t, m):
+            return collections.Counter(lint_viper.lint_vpr(t, m, "t.vpr", None if m is None else "t.vpr.map"))
+
+        base = problems(text, map_text)
+        out = []
+        for mut in lm.generate(lines, frozenset(classes), "contracts", map_text):
+            new, new_map = lm.apply(lines, map_text, mut)
+            out.append((mut, problems(new, new_map) - base))
+        return out
+
+    def test_the_classes_are_the_seventeen_of_record_0082(self):
+        self.assertEqual(sorted(lm.FQ_CLASSES), sorted(["fq-read-root", "fq-read-slot", "fq-read-member-index", "fq-read-leaf", "fq-read-crossed", "fq-read-field", "fq-free-receiver",
+                                                        "fq-wf-slot-root", "fq-ghost-suffix", "fq-ghost-root", "fq-trigger-root", "fq-false-guard", "fq-false-prior", "fq-true-consequent",
+                                                        "fq-false-consequent", "fq-false-condition", "fq-cover-moved"]))
+        self.assertEqual(len(lm.FQ_CLASSES), 17)
+        self.assertTrue(lm.FQ_CLASSES <= set(lm.CLASSES))
+
+    def test_every_class_has_a_mutant_and_the_lint_refuses_every_one(self):
+        seen = set()
+        for name in self.FILES:
+            for mut, fresh in self.fresh(name, lm.FQ_CLASSES):
+                seen.add(mut.cls)
+                with self.subTest(file=name, cls=mut.cls, line=mut.line):
+                    self.assertTrue(fresh, mut.desc)
+        self.assertEqual(seen, set(lm.FQ_CLASSES))
+
+    def test_the_covered_false_guard_of_an_unframed_loop_is_no_mutant_and_a_missing_run_is_refused(self):
+        name = "fq/forall_invariant_unframed_read.vpr"
+        text, map_text = self.read(name)
+        lines = text.split("\n")
+        self.assertEqual(lint_viper.lint_vpr(text, map_text, "t.vpr", "t.vpr.map"), [])
+        # no `invariant` line of a file with an unframed row is a mutant of `fq-false-guard`
+        self.assertEqual([m for m in lm.generate(lines, frozenset({"fq-false-guard"}), "contracts") if lines[m.line - 1].lstrip().startswith("invariant ")], [])
+        runs = [n for n, t in enumerate(lines, start=1) if t.lstrip().startswith("assert ") and t.endswith("==> false)")]
+        self.assertEqual(len(runs), 2)  # the entry run's row and the row at the end of the body
+        for n in runs:
+            with self.subTest(dropped=n):
+                new, new_map = lm.apply(lines, map_text, lm.Mutant("row-dropped", n, "a framing row dropped", drops={n}))
+                self.assertTrue(any("a literal `false`" in p for p in lint_viper.lint_vpr(new, new_map, "t.vpr", "t.vpr.map")))
+
+    def test_the_three_places_an_entry_row_of_an_unframed_read_is_taken_to(self):
+        name = "fq/forall_invariant_unframed_read.vpr"
+        got = [(m.desc, fresh) for m, fresh in self.fresh(name, {"fq-cover-moved"})]
+        self.assertEqual(len(got), 3)
+        for desc, fresh in got:
+            with self.subTest(desc):
+                self.assertTrue(any("a literal `false`" in p for p in fresh), desc)
+
+    def test_listed_admission_two_classes_of_one_root_read_at_each_others_binder(self):
+        """`a[i] <= a[i + 1]`: both trigger terms are over one root, so a read at the other class's binder is a trigger term of the quantifier too.  No rule reads which class a read of the user's is:
+        the mutant class is generated only over two roots, and this pins what passes."""
+        text, map_text = self.read("part_c/fq_neighbours.vpr")
+        lines = text.split("\n")
+        n = next(i for i, t in enumerate(lines) if t.lstrip().startswith("requires forall q0: Int, q1: Int"))
+        crossed = lines[n].replace("loc(block_of(p_a__0), q0).v_int", "loc(block_of(p_a__0), q1).v_int")
+        self.assertNotEqual(crossed, lines[n])
+        self.assertEqual(lint_viper.lint_vpr("\n".join(lines[:n] + [crossed] + lines[n + 1:]), map_text, "t.vpr", "t.vpr.map"), [])
 
 
 class OffsetClassTests(unittest.TestCase):
@@ -2799,6 +2876,407 @@ class ChainClassTests(unittest.TestCase):
         self.assertFalse(lm.CHAIN_CLASSES & (lm.DEEP_CLASSES | lm.LEND_CLASSES | lm.LANDING_CLASSES))
         for f in sorted(self.DATA.glob("chain_*.vpr")):
             self.assertEqual(lm.generate(f.read_text().split("\n"), lm.CHAIN_CLASSES, "trusted", None), [], f.name)
+
+
+class OrderDClassTests(unittest.TestCase):
+    """Record 0081 item 4 (order D) over `testdata/orderd` (its README): a call of a function that owns a range over structures at an offset writes that range's marked rows in front of its shape
+    row.  The class moves each behind it, the callers' classes mutate the rows where they stand, and the real lint refuses every mutant."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "orderd"
+    FILES = ("ranges", "element")
+
+    def lines(self, name, data=None):
+        return ((data or self.DATA) / f"{name}.vpr").read_text().split("\n")
+
+    def muts(self, cls, lines, scope="contracts"):
+        return [m for m in lm.generate(lines, frozenset({cls}), scope) if m.cls == cls]
+
+    def test_the_class_is_outside_the_callers_slice(self):
+        self.assertEqual(lm.ORDERD_CLASSES, frozenset({"orderd-row-behind-shape"}))
+        self.assertTrue(lm.ORDERD_CLASSES <= set(lm.CLASSES))
+        self.assertFalse(lm.ORDERD_CLASSES & lm.CALL_CLASSES)
+
+    def test_each_row_in_front_is_moved_behind_the_shape_row(self):
+        for name in self.FILES:
+            lines = self.lines(name)
+            muts = self.muts("orderd-row-behind-shape", lines)
+            with self.subTest(name):
+                self.assertEqual(len(muts), 4)
+                for m in muts:
+                    (n,), ((after, text, source),) = tuple(m.drops), m.inserts
+                    self.assertEqual((text, source, m.carry), (lines[n - 1], n, True))
+                    self.assertLess(n, after)
+                    self.assertIn("<= len(block_of(t__0)))", lines[after - 1])
+                self.assertEqual(self.muts("orderd-row-behind-shape", lines, "trusted"), [])
+        # a range of cells has no row in front
+        self.assertEqual(self.muts("orderd-row-behind-shape", self.lines("e2c3b2_call_owns_ok", self.DATA.parent / "part_c")), [])
+
+    def test_the_callers_classes_mutate_the_rows_in_front(self):
+        for name in self.FILES:
+            lines = self.lines(name)
+            front = {n for m in self.muts("orderd-row-behind-shape", lines) for n in m.drops}
+            with self.subTest(name):
+                self.assertEqual(front, front & {m.line for m in self.muts("call-row-offset-dropped-lo", lines)})
+
+    def test_the_real_lint_refuses_every_mutant_and_a_blind_one_does_not(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            corpus = Path(tmp) / "corpus"
+            corpus.mkdir()
+            for name in self.FILES:
+                for suffix in ("", ".map"):
+                    (corpus / f"{name}.vpr{suffix}").write_text((self.DATA / f"{name}.vpr{suffix}").read_text())
+            classes = ",".join(sorted(lm.CALL_CLASSES | lm.ORDERD_CLASSES))
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                real = lm.run(["--new", str(Path(__file__).resolve().parent), "--scope", "contracts", "--classes", classes, "--expect-refused", classes, str(corpus)])
+                accept = write_lint(Path(tmp), "accept", ACCEPT)
+                blind = lm.run(["--new", str(accept), "--scope", "contracts", "--classes", classes, "--expect-refused", classes, str(corpus)])
+        self.assertEqual(real, 0, out.getvalue())
+        self.assertEqual(blind, 1, out.getvalue())
+
+
+class LeastClassTests(unittest.TestCase):
+    """Record 0081 item 7's classes over `testdata/least` (the least statement): every class generates its mutants and the lint refuses each one by item 7's own rule."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "least"
+    FILES = ("scalars", "matrix")
+
+    def test_every_class_generates_and_item_7_refuses_every_mutant(self):
+        import lint_viper as lv
+        counts: collections.Counter = collections.Counter()
+        for name in self.FILES:
+            lines = (self.DATA / f"{name}.vpr").read_text(encoding="utf-8").split("\n")
+            map_text = (self.DATA / f"{name}.vpr.map").read_text(encoding="utf-8")
+            self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "F"), [], name)
+            self.assertEqual(lm.generate(lines, lm.LEAST_CLASSES, "trusted", map_text), [])
+            for m in lm.generate(lines, lm.LEAST_CLASSES, "contracts", map_text):
+                counts[m.cls] += 1
+                text, mapped = lm.apply(lines, map_text, m)
+                self.assertNotEqual(text, "\n".join(lines), (name, m.cls, m.desc))
+                problems = lv.lint_vpr(text, mapped, "F")
+                self.assertTrue(any("record 0081" in p for p in problems), (name, m.cls, m.desc, [p[:200] for p in problems[:4]]))
+        self.assertEqual(set(counts), lm.LEAST_CLASSES, counts)
+        # two statements in each file; an inner bound only in `matrix`
+        self.assertEqual(counts["least-guard-dropped"], 4, counts)
+        self.assertEqual(counts["least-marked-row"], 4, counts)
+        self.assertEqual(counts["least-binding-first-slot"], 4, counts)
+        self.assertEqual(counts["least-inner-bound"], 4, counts)
+
+    def test_a_structure_copys_statements(self):
+        # record 0081 item 5: `copy` has six groups of two statements over `[0, N)`, each with its binding, marked rows and `copy_arr_<t>`; its cells have no inner binder
+        import lint_viper as lv
+        lines = (self.DATA / "copy.vpr").read_text(encoding="utf-8").split("\n")
+        map_text = (self.DATA / "copy.vpr.map").read_text(encoding="utf-8")
+        self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "F"), [])
+        counts: collections.Counter = collections.Counter()
+        for m in lm.generate(lines, lm.LEAST_CLASSES, "contracts", map_text):
+            counts[m.cls] += 1
+            text, mapped = lm.apply(lines, map_text, m)
+            self.assertNotEqual(text, "\n".join(lines), (m.cls, m.desc))
+            problems = lv.lint_vpr(text, mapped, "F")
+            self.assertTrue(any("record 0081" in p for p in problems), (m.cls, m.desc, [p[:200] for p in problems[:4]]))
+        self.assertEqual(set(counts), lm.LEAST_CLASSES - {"least-inner-bound"}, counts)
+        for cls in ("least-guard-dropped", "least-witness-range", "least-binding-first-slot", "least-marked-row"):
+            self.assertEqual(counts[cls], 12, (cls, counts))
+
+    def test_the_classes_are_twenty_and_stand_apart(self):
+        self.assertEqual(len(lm.LEAST_CLASSES), 20)
+        self.assertTrue(lm.LEAST_CLASSES <= set(lm.CLASSES))
+        for other in (lm.LEND_CLASSES, lm.HELD_CLASSES, lm.WINDOW_CLASSES, lm.S16_CLASSES, lm.KEPT_CLASSES, lm.RETURN_UNFOLD_CLASSES, lm.RO_CAST_CLASSES, lm.CALL_CLASSES):
+            self.assertFalse(lm.LEAST_CLASSES & other)
+
+
+class RoCastClassTests(unittest.TestCase):
+    """The classes of RO5's one admitted store (record 0078 item 3), over `testdata/ro_cast/`: each class generates its mutants and the lint refuses every one by RO5."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "ro_cast"
+
+    def test_every_class_generates_and_ro5_refuses_every_mutant(self):
+        import lint_viper as lv
+        seen = collections.Counter()
+        for name in ("temporary", "local", "frozen"):
+            lines = (self.DATA / f"{name}.vpr").read_text(encoding="utf-8").split("\n")
+            map_text = (self.DATA / f"{name}.vpr.map").read_text(encoding="utf-8")
+            self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "F"), [], name)
+            self.assertEqual(lm.generate(lines, lm.RO_CAST_CLASSES, "trusted", map_text), [])
+            for m in lm.generate(lines, lm.RO_CAST_CLASSES, "contracts", map_text):
+                seen[m.cls] += 1
+                text, mapped = lm.apply(lines, map_text, m)
+                problems = lv.lint_vpr(text, mapped, "F")
+                why = ("through a local tied to one",) if m.cls == "ro-cast-given" else ("a store through a read-only block's address", "not a local")
+                self.assertTrue(any(w in p for p in problems for w in why), (name, m.cls, m.desc, problems[:3]))
+        self.assertEqual(set(seen), lm.RO_CAST_CLASSES)
+        self.assertEqual(seen["ro-cast-row-weakened"], 15)
+        self.assertEqual(seen["ro-cast-row-dropped"], 3)
+        self.assertEqual(seen["ro-cast-given"], 9)
+        self.assertEqual(seen["ro-cast-two-statements"], 9)
+        self.assertEqual(seen["ro-cast-freeze-between"], 1)
+
+    def test_the_classes_are_ten_and_stand_apart(self):
+        self.assertEqual(len(lm.RO_CAST_CLASSES), 10)
+        self.assertFalse(lm.RO_CAST_CLASSES & (lm.RO_CLASSES | lm.FREEZE_CLASSES | lm.LEND_CLASSES | lm.CH_CLASSES))
+
+
+class TestFreezeClasses(unittest.TestCase):
+    """The classes of record 0078's frozen `const` locals, over `testdata/freezes/` (a scalar and an array; a `const` parameter copy and structure with loops and `return`s; a `const` array declared directly in a `switch` body; and the self-test's emitted `cof_*` text): each class generates mutants,
+    and the lint refuses every one of them."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "freezes"
+
+    def mutants(self, name):
+        lines = (self.DATA / f"{name}.vpr").read_text(encoding="utf-8").split("\n")
+        map_text = (self.DATA / f"{name}.vpr.map").read_text(encoding="utf-8")
+        return lines, map_text, lm.generate(lines, lm.FREEZE_CLASSES, "contracts", map_text)
+
+    def test_every_class_generates_and_the_lint_kills_every_mutant(self):
+        import lint_viper as lv
+        seen = set()
+        emitted = sorted(p.name[:-len(".vpr")] for p in self.DATA.glob("emitted_*.vpr"))
+        self.assertEqual(len(emitted), 16)
+        new = {c for c in lm.FREEZE_CLASSES if c.startswith(("freeze-method-", "freeze-ensures-", "freeze-old-", "freeze-count-", "freeze-array-", "freeze-type-", "freeze-call-"))}
+        new -= {"freeze-call-category"}
+        self.assertEqual(len(new), 12)
+        share = {c for c in lm.FREEZE_CLASSES if c.startswith("freeze-share-")}
+        share -= {"freeze-share-cap-dropped"}
+        self.assertEqual(len(share), 8)
+        # an audit class is refused by the rule that was written for it
+        why = {"freeze-reassigned": "is assigned after", "freeze-exit-dropped": "record 0078", "freeze-call-category": "category `internal`", "freeze-share-cap-dropped": "`Perm` local",
+               "freeze-moved-down": "record 0078", "freeze-conditional": "record 0078", "freeze-row-weakened": "record 0078",
+               # Audit LL2's late freezes, each by the condition written for it
+               "freeze-conditional-address": "bound a second time", "freeze-filled-store": "out of an initializer's order", "freeze-second-fill": "a second zero fill", "freeze-fill-late": "behind a store into it"}
+        for name in ("scalar_array", "struct_param", "switch_array", "global_array", "beside_list", "fnptr_table", "copy_struct", "zero_fill", "cond_address", *emitted):
+            lines, map_text, muts = self.mutants(name)
+            self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "F"), [], name)
+            for m in muts:
+                seen.add(m.cls)
+                text, mapped = lm.apply(lines, map_text, m)
+                problems = lv.lint_vpr(text, mapped, "F")
+                self.assertNotEqual(problems, [], (name, m.cls, m.desc))
+                if m.cls in new:
+                    # refused by the rule of the freeze itself, not only by a rule that happens to read the changed line
+                    self.assertTrue(any("record 0078" in p for p in problems), (name, m.cls, m.desc, problems[:3]))
+                if m.cls in why:
+                    self.assertTrue(any(why[m.cls] in p for p in problems), (name, m.cls, m.desc, problems[:3]))
+                if m.cls in share:
+                    # an amount that is not the pinned one is refused by the rule of the `Perm` locals
+                    self.assertTrue(any("`Perm` local" in p for p in problems), (name, m.cls, m.desc, problems[:3]))
+        self.assertEqual(seen, lm.FREEZE_CLASSES)
+
+    def test_the_late_freezes_of_audit_ll2_are_reached(self):
+        # a freeze behind a store through a conditional address, behind a store into an element the fill had written, behind a second fill, and the fill behind a store: both arrays of each fixture
+        # (a local and a structure's array member)
+        for name, classes in (("cond_address", ("freeze-conditional-address",)), ("zero_fill", ("freeze-filled-store", "freeze-second-fill", "freeze-fill-late"))):
+            _lines, _map, muts = self.mutants(name)
+            for c in classes:
+                self.assertEqual(sum(1 for m in muts if m.cls == c), 2, (name, c))
+
+    def test_the_classes_are_the_forty_four_and_stand_apart(self):
+        self.assertEqual(len(lm.FREEZE_CLASSES), 44)
+        self.assertTrue(lm.FREEZE_CLASSES <= set(lm.CLASSES))
+        self.assertFalse(lm.FREEZE_CLASSES & (lm.RO_CLASSES | lm.LEND_CLASSES | lm.CH_CLASSES))
+        lines, map_text, _muts = self.mutants("scalar_array")
+        self.assertEqual(lm.generate(lines, lm.FREEZE_CLASSES, "trusted", map_text), [])
+
+
+class RoCellClassTests(unittest.TestCase):
+    """Record 0078 items 4 and 6 (S15, Part G1): the classes of the scalar read-only blocks (`ro-cell-*`; the lint's RO2, RO3, RO4s, RO5s) and of the count rule (`ro-lv-*`; RO7), over `testdata/part_g1/`, the
+    encoder's and lowering's own Viper: each class generates mutants, and the real lint refuses every one (a lint that accepted any line would not)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_g1"
+    FILES = ("emitted_ro_cell_chain", "emitted_ro_cell_loop", "emitted_ro_cell_fn", "emitted_ro_cell_store", "emitted_ro_cell_lend_conflict", "emitted_pointer_global")
+
+    def load(self, name):
+        return (self.DATA / f"{name}.vpr").read_text(encoding="utf-8"), (self.DATA / f"{name}.vpr.map").read_text(encoding="utf-8")
+
+    def test_the_classes_are_apart_from_the_others(self):
+        self.assertEqual((len(lm.RO_CELL_CLASSES), len(lm.RO_LV_CLASSES)), (23, 3))
+        self.assertTrue(lm.RO_CELL_CLASSES | lm.RO_LV_CLASSES <= set(lm.CLASSES))
+        others = lm.RO_CLASSES | lm.LIT_CLASSES | lm.STRING_CLASSES | lm.FREEZE_CLASSES | lm.LEND_CLASSES | lm.HELD_CLASSES | lm.RO_CAST_CLASSES
+        self.assertFalse((lm.RO_CELL_CLASSES | lm.RO_LV_CLASSES) & others)
+        self.assertFalse(lm.RO_CELL_CLASSES & lm.RO_LV_CLASSES)
+
+    def test_the_scalar_blocks_of_a_file(self):
+        self.assertEqual(lm.ro_cell_blocks(self.load("emitted_ro_cell_loop")[0].split("\n")), {"GB_K__0": "int"})
+        # an array's block has none, and a file without a tag neither
+        array = (self.DATA.parent / "part_c2" / "emitted_ro_two_blocks.vpr").read_text(encoding="utf-8").split("\n")
+        self.assertEqual(lm.ro_cell_blocks(array), {})
+        self.assertEqual(lm.generate(array, lm.RO_CELL_CLASSES, "contracts"), [])
+
+    def test_every_mutant_is_refused_and_every_class_has_some(self):
+        import lint_viper as lv
+
+        seen = set()
+        for name in self.FILES:
+            text, mp = self.load(name)
+            self.assertEqual(lv.lint_vpr(text, mp, "t.vpr", "t.vpr.map"), [], name)
+            for m in lm.generate(text.split("\n"), lm.RO_CELL_CLASSES | lm.RO_LV_CLASSES, "contracts", mp):
+                mt, mm = lm.apply(text.split("\n"), mp, m)
+                self.assertNotEqual(mt, text, m.desc)
+                self.assertTrue(lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map"), (name, m.cls, m.line, m.desc))
+                seen.add(m.cls)
+        self.assertEqual(sorted(seen), sorted(lm.RO_CELL_CLASSES | lm.RO_LV_CLASSES))
+
+    def test_the_trusted_scope_reaches_program_start_only(self):
+        lines = self.load("emitted_ro_cell_chain")[0].split("\n")
+        first = next(i for i, l in enumerate(lines, start=1) if l.startswith("method program_start("))
+        last = next(i for i in range(first, len(lines)) if lines[i].startswith("// C/C++"))
+        muts = lm.generate(lines, lm.RO_CELL_CLASSES | lm.RO_LV_CLASSES, "trusted")
+        self.assertTrue(muts)
+        self.assertTrue(all(first <= m.line <= last for m in muts), [m.desc for m in muts if not first <= m.line <= last])
+
+    def test_a_mutant_changes_only_what_its_class_says(self):
+        lines = self.load("emitted_ro_cell_loop")[0].split("\n")
+
+        def change(cls):
+            m = next(m for m in lm.generate(lines, frozenset({cls}), "contracts") if m.edits)
+            (n, new), = m.edits.items()
+            return lines[n - 1], new
+
+        old, new = change("ro-cell-share-whole")
+        self.assertIn(new, (old.replace(", write / 2)", ")", 1),))
+        old, new = change("ro-cell-value-moved")
+        self.assertEqual(new, old.replace("(), 0)", "(), 1)", 1))
+        for m in lm.generate(lines, frozenset({"ro-lv-row-dropped"}), "contracts"):
+            (n,) = m.drops
+            self.assertRegex(lines[n - 1], r"^\s*(requires|ensures|invariant) acc\(lvloc\(GB_K__0\(\)\)\.lv, write / 2\)$")
+
+    def test_the_liveness_row_of_an_array_block_is_the_same_classes(self):
+        import lint_viper as lv
+
+        text = (self.DATA.parent / "part_c2" / "emitted_ro_two_blocks.vpr").read_text(encoding="utf-8")
+        mp = (self.DATA.parent / "part_c2" / "emitted_ro_two_blocks.vpr.map").read_text(encoding="utf-8")
+        muts = lm.generate(text.split("\n"), lm.RO_LV_CLASSES, "contracts", mp)
+        self.assertEqual(sorted({m.cls for m in muts}), sorted(lm.RO_LV_CLASSES))
+        for m in muts:
+            mt, mm = lm.apply(text.split("\n"), mp, m)
+            self.assertTrue(lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map"), (m.cls, m.line, m.desc))
+
+
+class RoStClassTests(unittest.TestCase):
+    """Record 0078 items 5 and 6 (S15, Part G2): the classes of the `const` structures (`ro-st-*`) and of the count rule over a block of several leaves (`ro-lv-*`), over `testdata/part_g2/`, the encoder's and lowering's
+    own Viper: each class generates mutants, and the real lint refuses every one tried (a few per class and file: the whole run is `lint_mutate.py`'s)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_g2"
+    FILES = ("emitted_ro_struct_loop", "emitted_ro_struct_contract", "emitted_ro_struct_states", "emitted_ro_struct_leaves", "emitted_ro_struct_split", "emitted_ro_struct_pointer_leaf",
+             "emitted_ro_struct_nested_lengths")
+    PER_CLASS = 3
+
+    def load(self, name):
+        return (self.DATA / f"{name}.vpr").read_text(encoding="utf-8"), (self.DATA / f"{name}.vpr.map").read_text(encoding="utf-8")
+
+    def test_the_classes_are_apart_from_the_others(self):
+        self.assertEqual(len(lm.RO_ST_CLASSES), 30)
+        self.assertTrue(lm.RO_ST_CLASSES <= set(lm.CLASSES))
+        self.assertFalse(lm.RO_ST_CLASSES & (lm.RO_CLASSES | lm.RO_CELL_CLASSES | lm.RO_LV_CLASSES | lm.LIT_CLASSES | lm.FREEZE_CLASSES | lm.LEND_CLASSES | lm.HELD_CLASSES | lm.RO_CAST_CLASSES))
+
+    def test_the_structure_blocks_of_a_file(self):
+        self.assertEqual(lm.ro_st_blocks(self.load("emitted_ro_struct_loop")[0].split("\n")), {"GB_K__1": 1})
+        # a scalar block's file has none
+        scalar = (self.DATA.parent / "part_g1" / "emitted_ro_cell_loop.vpr").read_text(encoding="utf-8").split("\n")
+        self.assertEqual(lm.ro_st_blocks(scalar), {})
+        self.assertEqual(lm.generate(scalar, lm.RO_ST_CLASSES, "contracts"), [])
+
+    def test_every_mutant_tried_is_refused_and_every_class_has_some(self):
+        import lint_viper as lv
+
+        seen = set()
+        for name in self.FILES:
+            text, mp = self.load(name)
+            self.assertEqual(lv.lint_vpr(text, mp, "t.vpr", "t.vpr.map"), [], name)
+            tried: dict[str, int] = {}
+            for m in lm.generate(text.split("\n"), lm.RO_ST_CLASSES | lm.RO_LV_CLASSES, "contracts", mp):
+                if tried.setdefault(m.cls, 0) >= self.PER_CLASS:
+                    continue
+                tried[m.cls] += 1
+                mt, mm = lm.apply(text.split("\n"), mp, m)
+                self.assertNotEqual(mt, text, m.desc)
+                self.assertTrue(lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map"), (name, m.cls, m.line, m.desc))
+                seen.add(m.cls)
+        self.assertEqual(sorted(seen), sorted(lm.RO_ST_CLASSES | lm.RO_LV_CLASSES))
+
+    def test_a_respelled_address_and_an_exchanged_length_are_refused(self):
+        """Audit GL3 S1, S2: every mutant of the two, not a sample: the own address spelled again with an index that reads a name, and a member given the length of another member with the same index."""
+        import lint_viper as lv
+
+        for name, cls, said, least in (("emitted_ro_struct_states", "ro-st-wf-equate", "respelled", 2), ("emitted_ro_struct_nested_lengths", "ro-st-facts-length-swap", "of another member", 2)):
+            text, mp = self.load(name)
+            muts = [m for m in lm.generate(text.split("\n"), frozenset({cls}), "contracts", mp) if said in m.desc]
+            self.assertGreaterEqual(len(muts), least, (name, cls))
+            for m in muts:
+                mt, mm = lm.apply(text.split("\n"), mp, m)
+                self.assertNotEqual(mt, text, m.desc)
+                self.assertTrue(lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map"), (name, cls, m.line, m.desc))
+
+    def test_the_ghost_values_are_refused_as_ghost_values(self):
+        import lint_viper as lv
+
+        text, mp = self.load("emitted_ro_struct_states")
+        muts = lm.generate(text.split("\n"), frozenset({"ro-st-wf-value"}), "contracts", mp)
+        self.assertTrue(muts)
+        for m in muts:
+            mt, mm = lm.apply(text.split("\n"), mp, m)
+            self.assertTrue(any("ghost" in p or "the leaf's value" in p or "a ghost" in p for p in lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map")), (m.line, m.desc))
+
+    def test_the_implication_and_pointer_rows_of_a_definition_check(self):
+        import lint_viper as lv
+
+        for name, cls, fragment in (("emitted_ro_struct_states", "ro-st-wf-equate", "that the lowering does not write"),
+                                    ("emitted_ro_struct_pointer_leaf", "ro-st-wf-pointer-count", "that the lowering does not write")):
+            text, mp = self.load(name)
+            muts = lm.generate(text.split("\n"), frozenset({cls}), "contracts", mp)
+            self.assertTrue(muts, cls)
+            for m in muts:
+                mt, mm = lm.apply(text.split("\n"), mp, m)
+                # a condition that names the block in an address the lint does not know is read as a row that names the block in a method with no group
+                said = "in a method that holds no group of it" if "respelled" in m.desc else fragment
+                self.assertTrue(any(said in p for p in lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map")), (m.line, m.desc))
+
+    def test_the_held_classes_over_a_snapshot_of_a_parameters_member(self):
+        """The place of the snapshot is `loc(member(p, k), 0)`, nested calls: every mutant of `held-cond-changed` changes its line (an upper bound that the pattern missed left the line as it was) and is refused."""
+        import lint_viper as lv
+
+        text, mp = self.load("emitted_ro_other_snapshot")
+        lines = text.split("\n")
+        muts = lm.generate(lines, frozenset({"held-cond-changed"}), "contracts", mp)
+        self.assertTrue(any("loc(member(" in lines[m.line - 1] for m in muts))
+        for m in muts:
+            with self.subTest(mutant=m.desc):
+                self.assertNotEqual(m.edits[m.line], lines[m.line - 1])
+                mt, mm = lm.apply(lines, mp, m)
+                self.assertTrue(lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map"), m.desc)
+
+    def test_the_witness_classes_over_tagged_files(self):
+        """Audit GL2 B1: a file with a read-only tag is read for its witness entries too.  A dropped comment or entry, a doubled or foreign one are refused; a name no allocation declares, or another declared type, is
+        refused where the global's lengths need a table (the others are the admission that `lint_facts_row_witness` says)."""
+        import lint_viper as lv
+
+        classes = frozenset({"witness-comment-dropped", "witness-entry-dropped", "witness-entry-doubled", "witness-ref-bogus", "witness-type-bogus", "witness-entry-renamed"})
+        for name in ("emitted_ro_mutable_struct_beside", "emitted_ro_struct_pointer_leaf", "emitted_ro_struct_arg", "emitted_ro_struct_contract"):
+            text, mp = self.load(name)
+            muts = lm.generate(text.split("\n"), classes, "contracts", mp)
+            self.assertTrue(muts, name)
+            for m in muts:
+                with self.subTest(program=name, mutant=m.desc):
+                    mt, mm = lm.apply(text.split("\n"), mp, m)
+                    probs = lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map")
+                    if m.cls not in ("witness-type-bogus", "witness-entry-renamed"):
+                        self.assertTrue(probs, m.desc)
+                    elif name == "emitted_ro_mutable_struct_beside" and "GB_M__0" in m.desc:
+                        self.assertTrue(probs, m.desc)
+
+    def test_a_mutant_changes_only_what_its_class_says(self):
+        lines = self.load("emitted_ro_struct_loop")[0].split("\n")
+
+        def first(cls):
+            return next(m for m in lm.generate(lines, frozenset({cls}), "contracts"))
+
+        (n, new), = first("ro-st-share-whole").edits.items()
+        self.assertEqual(new, lines[n - 1].replace(", write / 2)", ")", 1))
+        m = first("ro-st-leaves-swapped")
+        self.assertEqual(sorted(lines[x - 1] for x in m.drops), sorted(row for _a, row, _t in m.inserts))
+        m = first("ro-st-liveness-per-leaf")
+        self.assertEqual({row for _a, row, _t in m.inserts}, {lines[m.line - 1]})
+        self.assertEqual(len(m.inserts), 3)
 
 
 if __name__ == "__main__":

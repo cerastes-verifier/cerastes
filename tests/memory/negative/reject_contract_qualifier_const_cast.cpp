@@ -1,7 +1,7 @@
-// expect: rejected cerastes-unsupported_expression @ L9
+// expect: error permission @ L15
 // mode: c++20
 // twin: tests/memory/result_value.c
-// Pins: 0040 item 2 (re-audit of audit round 2's B1): const_cast in an ensures: rejected
+// Pins: 0040 item 2 (re-audit of audit round 2's B1): const_cast in an ensures: rejected.  Since record 0078 item 3 (S15, question 1522): the conversion or comparison across `const` is accepted and the write fails
 #include <cerastes.h>
 #include <stddef.h>
 

@@ -25,9 +25,9 @@ The mutants model an encoder that drops or weakens one row (`CLASSES`):
   measure-dropped    the `decreases` clause of a method (record 0073 item 10: the method's instance measure, `decreases PL(p)`), the whole line, for a
                      method that holds a `termination` row at a C line the test expects an error at (the caller of the non-descending call); with
                      `--rows all`, every method that holds a `termination` row.  A `decreases` clause carries no check line of its own (the error
-                     is reported at the call), so no other class reaches it.  KILLED means the expected `termination` error is lost (the mutant verifies
-                     or no longer reports it): an extra error, or a lost error of another category, is a survivor (`judge_measure`).  A test that expects a
-                     `termination` error at a call and gets no mutant is named on stderr
+                     is reported at the call), so no other class reaches it.  KILLED means an expected `termination` error is lost (the mutant verifies
+                     or reports fewer of them at a line): an extra error, or a lost error of another category, is a survivor (`judge_measure`).  A test
+                     that expects a `termination` error at a call and gets no mutant is named on stderr
 
 The five classes of a kept walk (record 0077 item 13: where a give-back stands is not derivable from the text, so this check is its check).  They
 are read from the walk's own lines by positive identification (`walk_shapes`), not from the map's check rows, so they run for every case whose
@@ -48,16 +48,30 @@ only, and a mutant that still verifies is their survivor):
 
 A walk (numbered N) for which no give-back or no step is identified is named on stderr.  `--summary` lists every surviving walk mutant.
 
+The four classes of a freeze (record 0078 item 2: a `const` local's cell gives half its permission up where its initialization ends; a lowering that
+drops, repeats or misplaces that row, or an exit that states another amount, is not seen by the map's check rows) are read the same way, from the text
+(`freeze_shapes`): a scalar leaf's freeze is `exhale acc(P.v_T, write / 2) && acc(P.d_T, write / 2)`, an array leaf's a call `fz_arr_<t>(x, n)` (no
+`exhale` line, so `exhale-dropped` cannot reach it), an exit row an `assert` of `== (write / 2)` or `!= (write / 2)` on a place frozen in the same
+method.  They run for `verified` cases too (a mutant that still verifies is their survivor):
+
+  freeze-dropped      the freeze (the `exhale`, or the `fz_arr_` call) removed
+  freeze-doubled      the freeze written twice on its line
+  freeze-moved        the last store into the frozen place before the freeze, and the rows after it, moved behind the freeze (no mutant where the
+                      method holds no such store: an array or a structure the front end fills otherwise)
+  freeze-exit-write   one exit row states `write` where it stated `write / 2` (no mutant for a row behind a `goto`, which no run reaches)
+
 By default (`--rows expected`) the rows mutated are the CHECK rows (an `assert`, `requires`, `ensures` or `invariant` line with a map entry whose category is not `internal`) that map to a C line the test
 expects an error at: the rows the twin is about.  `--rows all` mutates every check row (a row no must-fail test is about can only be a survivor).
 
-The verdict of one mutant, against the unmutated Viper's own mapped errors (the base, which must equal the test's expected errors, or the
-test is skipped):
+The verdict of one mutant is against the base: one run of the unmutated Viper per case and mode.  Errors are compared by COUNT, per
+(category, file, C line), the count being that of the reports the driver would print there (`map_errors`): the harness matches one `expect:`
+line with one report, so two `expect:` lines at one line need two.  The base's counts must equal those of the test's `expect:` lines (and the
+unmutated Viper of a `verified` case must verify), or the case is not mutated and is reported as an invalid base with both lists.
 
-  survivor   Silicon reports exactly the errors of the base: the test's `expect:` lines still pass, no twin notices the dropped or weakened
-             row.  This is "a row no twin exercises" (record 0067 item 2, its gloss; the check's purpose).
-  killed     an expected error is lost, or the mutant verifies, or it reports an error the base did not: the test would fail.  (A killed mutant
-             says: some twin exercises this row.)  `kind` says which: `lost`, `verified`, `new`.
+  survivor   as many reports as the base at every (category, file, C line): the test's `expect:` lines still pass, no twin notices the
+             dropped or weakened row.  This is "a row no twin exercises" (record 0067 item 2, its gloss; the check's purpose).
+  killed     fewer reports than the base somewhere, or the mutant verifies, or more somewhere (a new place included): the test would
+             fail.  (A killed mutant says: some twin exercises this row.)  `kind` says which: `lost`, `verified`, `new`.
   invalid    Silicon did not give a clean verdict on the mutant (a parse or type error of the mutation, no verdict, a timeout): not counted.
 
 NOTE for the reader of record 0067 item 2, whose sentence reads "a mutant that still reports the test's expected error is caught; a mutant that
@@ -79,6 +93,7 @@ the user+system time of the java process tree that the harness waited for (`os.w
 from __future__ import annotations
 
 import argparse
+import collections
 import concurrent.futures
 import dataclasses
 import json
@@ -104,8 +119,9 @@ import lint_mutate as lm  # noqa: E402  (the mutant record and `apply`: the gene
 import run_tests as rt  # noqa: E402  (the header reader and Silicon's output parser)
 
 WALK_CLASSES = ("walk-giveback-dropped", "walk-giveback-moved", "walk-step-dropped", "walk-linkrow-dropped", "walk-wc-dropped")
+FREEZE_CLASSES = ("freeze-dropped", "freeze-doubled", "freeze-moved", "freeze-exit-write")
 CLASSES = ("assert-dropped", "exhale-dropped", "clause-dropped", "conjunct-dropped", "bound-widened", "amount-raised", "guard-true", "measure-dropped",
-           *WALK_CLASSES)
+           *WALK_CLASSES, *FREEZE_CLASSES)
 # the raw outcomes that make a mutant a survivor: the one place the record's two readings differ
 SURVIVOR_KINDS = frozenset({"same"})
 # JVM options of the mutation runs: a run is dominated by the JVM's own JIT and collector threads (11 CPU-s against 3 with these, measured on one test
@@ -131,6 +147,7 @@ class MapRow:
     line: int
     reason: str  # the expected reason of a marked row (`assert.failed[insufficient.permission]`), else ""
     message: str = ""
+    note: str = ""  # the eighth field, `<file>:<line>:<text>`, else ""
 
 
 # the brackets a map row may carry, one id and one reason each (`src/driver/report.cpp`'s `marked_id_ok`; decision 0059 item 7, record 0077 item 12:
@@ -161,7 +178,7 @@ def parse_map(text: str) -> list[MapRow]:
             if row is None:
                 raise ValueError(f"the position map line {n} is a `{category}` entry without its message grammar")
             category = f"{category}:{row}"
-        rows.append(MapRow(int(f[0]), viper_id, category, f[3], int(f[4]), reason, f[6]))
+        rows.append(MapRow(int(f[0]), viper_id, category, f[3], int(f[4]), reason, f[6], f[7] if len(f) == 8 else ""))
     return rows
 
 
@@ -176,13 +193,15 @@ def viper_id_of(message: str) -> str:
 
 
 Mapped = tuple[str, str, int]  # (category, file, C line); the file of the test's own errors is its path
+Counts = collections.Counter  # of `Mapped`: the number of reports at each
 
 
-def map_errors(errors: list[rt.ReportedError], rows: list[MapRow]) -> tuple[set[Mapped], list[str]]:
-    """The C-line errors of Silicon's errors and the problems (an error the map does not explain: the driver's refusal).  As the driver reads them: rows of one
-    line and id that say the same thing are one; two marked rows of one line and id whose reasons differ are told apart by Silicon's reason (record 0077
-    item 12: the two rows of a K2 walk's `fold`); any other pair is refused."""
-    out: set[Mapped] = set()
+def map_errors(errors: list[rt.ReportedError], rows: list[MapRow]) -> tuple[Counts, list[str]]:
+    """How many reports the driver prints at each C line for Silicon's errors, and the problems (an error the map does not explain: the driver's refusal).  As the
+    driver reads them: rows of one line and id that say the same thing are one; two marked rows of one line and id whose reasons differ are told apart by
+    Silicon's reason (record 0077 item 12: the two rows of a K2 walk's `fold`); any other pair is refused.  Errors whose rows agree in category, file, C line,
+    message and note are one report, whatever their Viper lines: the driver prints a report once (`std::unique` over `render_error`)."""
+    reports: set[tuple[Mapped, str, str]] = set()
     problems: list[str] = []
     for e in errors:
         vid = viper_id_of(e.message)
@@ -202,8 +221,8 @@ def map_errors(errors: list[rt.ReportedError], rows: list[MapRow]) -> tuple[set[
         elif len(hits) != 1:
             problems.append(f"the position map has several different entries for {vid} at Viper line {e.line}")
             continue
-        out.add((hits[0].category, hits[0].file, hits[0].line))
-    return out, problems
+        reports.add(((hits[0].category, hits[0].file, hits[0].line), hits[0].message, hits[0].note))
+    return Counts(where for where, _message, _note in reports), problems
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -418,7 +437,7 @@ def method_spans(lines: list[str]) -> list[tuple[int, int]]:
     return spans
 
 
-def measure_rows(lines: list[str], rows: list[MapRow], expected: set[Mapped] | None, test_file: str) -> list[int]:
+def measure_rows(lines: list[str], rows: list[MapRow], expected: Counts | None, test_file: str) -> list[int]:
     """The 1-based Viper lines of the method `decreases` clauses to drop (class measure-dropped, record 0073 item 10): the `decreases <measure>`
     lines of the HEAD of every method (before its body's `{`) that holds a map row of category `termination` AT A CALL (a Viper line that calls a
     generated method: a loop's termination row, on its `while` or `decreases` line, and a method's own measure row never select a method) and, when
@@ -445,7 +464,7 @@ def measure_rows(lines: list[str], rows: list[MapRow], expected: set[Mapped] | N
     return chosen
 
 
-def unselected_terminations(lines: list[str], rows: list[MapRow], expected: set[Mapped], test_file: str, measures: list[int] | None) -> list[str]:
+def unselected_terminations(lines: list[str], rows: list[MapRow], expected: Counts, test_file: str, measures: list[int] | None) -> list[str]:
     """The expected `termination` errors AT A CALL of a test that no `measure-dropped` mutant covers (no method head with a `decreases` holds the call):
     a silent gap otherwise.  Empty when the class selected a clause; a termination error expected at a loop is not a call and is not listed."""
     if measures:
@@ -648,6 +667,101 @@ def unmutated_walks(lines: list[str], classes: frozenset[str]) -> list[str]:
     return out
 
 
+# ----------------------------------------------------------------------------------------------------------------------
+# a freeze's text (record 0078 item 2; lower.cpp's `freeze`): positive identification
+# ----------------------------------------------------------------------------------------------------------------------
+
+FREEZE_SCALAR_RE = re.compile(r"^\s*exhale acc\((?P<place>.+)\.v_(?P<type>\w+), write / 2\) && acc\((?P=place)\.d_(?P=type), write / 2\)$")
+FREEZE_ARRAY_RE = re.compile(r"^\s*fz_arr_\w+\((?P<array>\w+), \d+\)$")
+# the exit rows of a frozen local: a scalar leaf's (with or without the liveness conjunct) and an array leaf's
+EXIT_SCALAR_RE = re.compile(r"^\s*assert !\(+perm\((?P<place>.+?)\.v_\w+\) != \(write / 2\)\)")
+EXIT_ARRAY_RE = re.compile(r"^\s*assert perm\(loc\(block_of\((?P<array>[tv]_\w+)\), 0\)\.v_\w+\) == \(write / 2\)$")
+ASSIGNED_RE = re.compile(r"^\s*(?P<name>(?:t|fz)__\d+) := (?P<place>loc\(.*\))$")
+STORE_RE = re.compile(r"^\s*(?P<place>.+?)\.v_\w+ := ")
+
+
+@dataclasses.dataclass
+class Freeze:
+    line: int  # 1-based
+    store: int | None  # the last store into the frozen place before the freeze, in its method
+
+
+@dataclasses.dataclass
+class Freezes:
+    freezes: list[Freeze]
+    exits: list[int]  # 1-based lines of the exit rows at the half
+
+
+def behind_a_jump(code: list[str], i: int) -> bool:
+    """Whether the line at index `i` is dead: a `goto` stands before it with no `label` and no brace between (the block's end behind a `return`, say)."""
+    for k in range(i - 1, -1, -1):
+        text = code[k].strip()
+        if text.startswith("goto "):
+            return True
+        if text.startswith(("label ", "if ", "while ")) or text.startswith(("{", "}")):
+            return False
+    return False
+
+
+def freeze_shapes(lines: list[str]) -> Freezes:
+    """The freezes of a text and the exit rows of the frozen places, method by method.  A temporary (`t__N`, `fz__N`) is read as the place last
+    assigned to it; an array's elements are the places below the array's `block_of`, or below the base of the temporary's own `loc`."""
+    out = Freezes([], [])
+    code = [code_of(x) for x in lines]
+    for a, b in method_spans(code):
+        names: dict[str, str] = {}
+        stores: list[tuple[int, str]] = []  # (line, resolved place)
+        places: set[str] = set()
+        arrays: set[str] = set()
+
+        def resolve(place: str) -> str:
+            return names.get(place, place)
+
+        for n in range(a, b + 1):
+            line = code[n - 1]
+            if m := ASSIGNED_RE.match(line):
+                names[m.group("name")] = m.group("place")
+            if m := STORE_RE.match(line):
+                stores.append((n, resolve(m.group("place"))))
+            if m := FREEZE_SCALAR_RE.match(line):
+                place = m.group("place")
+                places.add(place)
+                out.freezes.append(Freeze(n, next((s for s, at in reversed(stores) if at == place), None)))
+            elif m := FREEZE_ARRAY_RE.match(line):
+                array = m.group("array")
+                arrays.add(array)
+                base = names.get(array)
+                prefix = base.rsplit(", ", 1)[0] + ", " if base else f"loc(block_of({array}), "
+                out.freezes.append(Freeze(n, next((s for s, at in reversed(stores) if at.startswith(prefix)), None)))
+        for n in range(a, b + 1):
+            line = code[n - 1]
+            if behind_a_jump(code, n - 1):
+                continue  # no run reaches it: the mutant would be the same program
+            if (m := EXIT_SCALAR_RE.match(line)) and m.group("place") in places:
+                out.exits.append(n)
+            elif (m := EXIT_ARRAY_RE.match(line)) and arrays and (m.group("array") in arrays or m.group("array").startswith("t__")):
+                out.exits.append(n)
+    return out
+
+
+def freeze_mutants(lines: list[str], classes: frozenset[str]) -> list[lm.Mutant]:
+    shapes = freeze_shapes(lines)
+    out: list[lm.Mutant] = []
+    for f in shapes.freezes:
+        n = f.line
+        if "freeze-dropped" in classes:
+            out.append(lm.Mutant("freeze-dropped", n, f"line {n}: the freeze dropped", drops={n}))
+        if "freeze-doubled" in classes:
+            out.append(lm.Mutant("freeze-doubled", n, f"line {n}: the freeze twice", edits={n: f"{code_of(lines[n - 1])}; {code_of(lines[n - 1]).strip()}"}))
+        if "freeze-moved" in classes and f.store is not None:
+            out.append(MoveMutant("freeze-moved", n, f"line {n}: the freeze in front of the store at line {f.store}", move=(f.store, n - 1, n)))
+    if "freeze-exit-write" in classes:
+        for n in shapes.exits:
+            out.append(lm.Mutant("freeze-exit-write", n, f"line {n}: the exit row states `write`",
+                                 edits={n: lines[n - 1].replace("(write / 2)", "write")}))
+    return out
+
+
 def apply_mutant(lines: list[str], map_text: str, mut: lm.Mutant) -> tuple[str, str]:
     """`lm.apply`, and for a `MoveMutant` the block and the map entries of its lines moved together."""
     if not isinstance(mut, MoveMutant):
@@ -692,7 +806,7 @@ def generate(lines: list[str], targets: list[int], classes: frozenset[str] = fro
         for cls, desc, new in body_variants(body, ind, kw):
             if cls in classes and new != lines[n - 1]:
                 out.append(lm.Mutant(cls, n, f"line {n}: {desc}", edits={n: new}))
-    return out + walk_mutants(lines, classes, positive)
+    return out + walk_mutants(lines, classes, positive) + freeze_mutants(lines, classes)
 
 
 def sample(muts: list[lm.Mutant], per_class: int, rng: random.Random) -> list[lm.Mutant]:
@@ -784,8 +898,14 @@ class Result:
         return "invalid" if self.kind == "invalid" else ("survivor" if self.kind in SURVIVOR_KINDS else "killed")
 
 
-def judge(base: set[Mapped], run: Run, rows: list[MapRow]) -> tuple[str, str]:
-    """(kind, detail) of a mutant's run against the base's mapped errors."""
+def changed(keys: Counts, base: Counts, mapped: Counts) -> str:
+    """`category@Ln` for each of `keys`, with the base's count and the mutant's where one of them is above one."""
+    return ", ".join(f"{k[0]}@L{k[2]}" + (f" ({base[k]} -> {mapped[k]})" if max(base[k], mapped[k]) > 1 else "") for k in sorted(keys))
+
+
+def judge(base: Counts, run: Run, rows: list[MapRow]) -> tuple[str, str]:
+    """(kind, detail) of a mutant's run against the base's counts of mapped errors."""
+    base = Counts(base)  # a set of places: one report at each
     if run.problem and not run.errors:
         return "invalid", run.problem
     if run.verified:
@@ -799,31 +919,33 @@ def judge(base: set[Mapped], run: Run, rows: list[MapRow]) -> tuple[str, str]:
     lost = base - mapped
     extra = mapped - base
     if problems:
-        extra |= {("unmapped", "?", 0)}
+        extra[("unmapped", "?", 0)] += 1
     if not lost and not extra:
         return "same", ""
     if lost:
-        return "lost", "lost " + ", ".join(f"{c}@L{n}" for c, _f, n in sorted(lost))
-    return "new", "new " + ", ".join(f"{c}@L{n}" for c, _f, n in sorted(extra))
+        return "lost", "lost " + changed(lost, base, mapped)
+    return "new", "new " + changed(extra, base, mapped)
 
 
-def judge_measure(base: set[Mapped], run: Run, rows: list[MapRow]) -> tuple[str, str]:
-    """(kind, detail) of a `measure-dropped` mutant: it is KILLED only when the expected `termination` error is LOST (the mutant verifies, or
-    Silicon no longer reports a `termination` error the base reported); an extra error, or the loss of an error of another category, with every
+def judge_measure(base: Counts, run: Run, rows: list[MapRow]) -> tuple[str, str]:
+    """(kind, detail) of a `measure-dropped` mutant: it is KILLED only when an expected `termination` error is LOST (the mutant verifies, or
+    Silicon reports fewer `termination` errors at a line than the base did); an extra error, or the loss of an error of another category, with every
     expected termination error kept, is a survivor (kind `same`: the twin does not exercise the clause)."""
+    base = Counts(base)
     kind, detail = judge(base, run, rows)
     if kind in ("invalid", "verified"):
         return kind, detail
     mapped, _problems = map_errors(run.errors, rows)
-    lost = {e for e in base - mapped if e[0] == "termination"}
+    lost = Counts({k: n for k, n in (base - mapped).items() if k[0] == "termination"})
     if lost:
-        return "lost", "lost " + ", ".join(f"{c}@L{n}" for c, _f, n in sorted(lost))
+        return "lost", "lost " + changed(lost, base, mapped)
     return "same", "every expected termination error is kept" + (f" ({detail})" if detail else "")
 
 
-def expected_mapped(exp: rt.Expectation, test_path: str) -> set[Mapped]:
-    return {(f"{e.category}:{e.reason}" if e.category == rt.FUNCTION_TYPE else e.category, e.file or test_path, e.line)
-            for e in exp.errors}
+def expected_mapped(exp: rt.Expectation, test_path: str) -> Counts:
+    """The reports the test's `expect:` lines ask for: one for each line, two lines of one category at one line are two."""
+    return Counts((f"{e.category}:{e.reason}" if e.category == rt.FUNCTION_TYPE else e.category, e.file or test_path, e.line)
+                  for e in exp.errors)
 
 
 @dataclasses.dataclass
@@ -833,16 +955,16 @@ class Case:
     lines: list[str]
     map_text: str
     rows: list[MapRow]
-    expected: set[Mapped]
+    expected: Counts
 
 
 def load_case(test: Path, vpr_dir: Path, classes: frozenset[str] = frozenset(CLASSES)) -> Case | str:
     """The case of one test (or why there is none: a skipped test is named, never silently dropped).  A `verified` test is a case only for the
-    walk classes and only where a kept Viper of it holds a walk."""
+    walk and freeze classes and only where a kept Viper of it holds a walk or a freeze of an asked class."""
     exp = rt.read_header(test)
     if isinstance(exp, rt.HeaderError):
         return f"header error: {exp}"
-    positive = exp.kind == "verified" and bool(classes & set(WALK_CLASSES))
+    positive = exp.kind == "verified" and bool(classes & set(WALK_CLASSES + FREEZE_CLASSES))
     if exp.kind != "error" and not positive:
         return f"expect: {exp.kind}"
     rel = rt.rel(test)
@@ -851,9 +973,10 @@ def load_case(test: Path, vpr_dir: Path, classes: frozenset[str] = frozenset(CLA
         if base.is_file() and Path(str(base) + ".map").is_file():
             text = base.read_text()
             map_text = Path(str(base) + ".map").read_text()
-            if positive and not walk_shapes(text.split("\n")).walks:
-                return "expect: verified, and its Viper holds no kept walk"
-            return Case(rel, mode, text.split("\n"), map_text, parse_map(map_text), set() if positive else expected_mapped(exp, rel))
+            if positive and not (classes & set(WALK_CLASSES) and walk_shapes(text.split("\n")).walks
+                                 or classes & set(FREEZE_CLASSES) and freeze_shapes(text.split("\n")).freezes):
+                return "expect: verified, and its Viper holds no kept walk and no freeze"
+            return Case(rel, mode, text.split("\n"), map_text, parse_map(map_text), Counts() if positive else expected_mapped(exp, rel))
     return "no kept Viper for any mode"
 
 
@@ -876,16 +999,18 @@ def say_unwalked(case: Case, classes: frozenset[str]) -> None:
 
 def mutate_case(case: Case, env: dict[str, str], work: Path, classes: frozenset[str], rows_mode: str, per_class: int, seed: int,
                 jobs: int, limit: int = 0, jvm_opts: list[str] | None = None) -> tuple[list[Result], Result | None]:
-    """Run the base and the mutants of one case.  The second result is a `base-differs` marker (the base Silicon does not reproduce the
-    expected errors: no mutant is run)."""
+    """Run the base and the mutants of one case.  The second result is a `base-differs` marker (the unmutated Viper does not give as many
+    reports at each place as the test expects, or that of a `verified` case does not verify: no mutant is run)."""
     work.mkdir(parents=True, exist_ok=True)
     base_path = work / "base.vpr"
     base_path.write_text("\n".join(case.lines))
     base_run = run_silicon(base_path, env, jvm_opts=jvm_opts)
     base_mapped, base_problems = map_errors(base_run.errors, case.rows)
-    if base_run.problem or base_problems or base_mapped != case.expected:
+    expected = Counts(case.expected)
+    if base_run.problem or base_problems or base_mapped != expected or not (expected or base_run.verified):
         why = base_run.problem or ("; ".join(base_problems) if base_problems else
-                                   f"base {sorted(base_mapped)} != expected {sorted(case.expected)}")
+                                   f"base {sorted(base_mapped.elements())} != expected {sorted(expected.elements())}"
+                                   if base_mapped != expected else "expect: verified, and the unmutated Viper does not verify")
         return [], Result(case.test, case.mode, "base", 0, "the unmutated Viper", "invalid", base_run.cpu, base_run.wall, why)
     targets, measures = row_targets(case, classes, rows_mode)
     say_unwalked(case, classes)
@@ -942,6 +1067,7 @@ def summarize(results: list[Result]) -> str:
                      f"{sum(r.verdict == 'invalid' for r in cs)} | {sum(r.cpu for r in cs) / len(cs):.2f} |")
     # a walk mutant is judged test by test (a give-back that one test notices may survive in another), so every survivor is named
     lines += [f"walk survivor: {r.test} ({r.mode}) {r.cls}, {r.desc}" for r in rows if r.cls in WALK_CLASSES and r.verdict == "survivor"]
+    lines += [f"freeze survivor: {r.test} ({r.mode}) {r.cls}, {r.desc}" for r in rows if r.cls in FREEZE_CLASSES and r.verdict == "survivor"]
     return "\n".join(lines)
 
 

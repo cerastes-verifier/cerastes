@@ -1,0 +1,9 @@
+# lint-owner, briefing 4: three tightenings of the read-only block rules (role name `lint-owner-d`; time box 35 minutes)
+
+You are a test-mutator instance that owns the Viper lint. Read `$S/briefings/common.md`; **`$S/audit-ro/report.md`** (your work list: S1, S2, S3; texts in `$S/audit-ro/mut/`); `$S/lint-owner-c-report-2.md`; in `$W/scripts/lint_viper.py`: `ro_store_behind_its_row`, `ro_body` with RO4 and RO5.
+**Your files:** `$W/scripts/lint_viper.py`, `lint_mutate.py`, `test_lint_viper.py`, `test_lint_mutate.py`, `scripts/testdata/`: the tree holds lint-owner-c's uncommitted RO5 change (diff sha 8ab87bd4...); you build on it. A full check of three sessions waits for this commit: no other change.
+1. **S1:** an `inhale`, `exhale` or `assume` that names a LOCAL tied to a read-only block is refused as one that names the block (RO4 read only the block's own names; RO5 was its backstop). First look whether a correct emission has such a line (an `exhale` of a lent share over a tied local? a frozen local tied to a block by a comparison, whose scope exit or freeze is an `exhale`?): run over `$S/merged/vpr`, `$S/merged/st` and edg-backend-f's 387 files; refuse exactly what no emission needs, and say what you had to leave.
+2. **S2:** the row and the adjacency are read on the SOURCE text before the earlier views blank accepted lines: nothing at all may stand between the row and its store, a freeze or a kept-walk line neither.
+3. **S3:** the `v_T` line is read whole: exactly one `:=`, a single right-hand side of the shape the lowering writes.
+Tests and mutants for each (his texts); removing each new check makes a test fail.
+**Evidence on the final file:** the 387 files clean; `$S/merged/vpr` and `$S/merged/st` against the committed lint `383163a5db`: no difference; the mutation classes without a survivor; both suites whole (up to 20 processes). Report `$S/lint-owner-d-report-1.md` with the sha256 of `lint_viper.py`.

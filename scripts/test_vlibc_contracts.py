@@ -92,22 +92,25 @@ class Base(unittest.TestCase):
 
 
 class RealHeader(unittest.TestCase):
-    STRING_NAMES = ["memcmp", "memcpy", "memset", "strcmp", "strcpy", "strlen",
-                    "vlibc_memcmp", "vlibc_memcpy", "vlibc_memset", "vlibc_strcmp", "vlibc_strcpy", "vlibc_strlen"]
-    STRING_HELPERS = ["__vlibc_byte_is", "__vlibc_byte_same", "__vlibc_bytes_equal"]
+    STRING_NAMES = ["memcmp", "memcpy", "memset", "strcmp", "strcpy", "strlen", "strncmp", "strncpy",
+                    "vlibc_memcmp", "vlibc_memcpy", "vlibc_memset", "vlibc_strcmp", "vlibc_strcpy", "vlibc_strlen",
+                    "vlibc_strncmp", "vlibc_strncpy"]
+    STRING_HELPERS = ["__vlibc_byte_is", "__vlibc_byte_same", "__vlibc_byte_same_below", "__vlibc_byte_zero_from",
+                      "__vlibc_bytes_equal"]
 
     @staticmethod
     def has_string() -> bool:
         return (VLIBC_DIR / "string.h").is_file()
 
     @unittest.skipUnless(VLIBC_DIR.is_dir(), "vlibc is not checked out next to cerastes")
-    def test_real_vlibc_lists_the_nine_names(self) -> None:
-        # the six standard names and the three `vlibc_` ones of decision 0048 (the clone at V1 or later); the four
-        # contract-less functions (vlibc_realloc, ...) are untagged and not listed.  A clone with `<string.h>` (record 0075
-        # item 14, M4.6 Part V) adds its twelve declarations and its three helpers (listed, kind `helper`)
+    def test_real_vlibc_lists_its_names(self) -> None:
+        # the six standard names and the three `vlibc_` ones of decision 0048, then abs, labs and llabs with their twins; the
+        # four contract-less functions (vlibc_realloc, ...) are untagged and not listed.  A clone with `<string.h>` (record 0075
+        # item 14, M4.6 Part V) adds STRING_NAMES and STRING_HELPERS (listed, kind `helper`)
         code, out, err = run(["list", "--include-dir", str(VLIBC_DIR)])
         self.assertEqual((code, err), (0, ""))
-        stdlib = ["_Exit", "abort", "calloc", "exit", "free", "malloc", "vlibc_calloc", "vlibc_free", "vlibc_malloc"]
+        stdlib = ["_Exit", "abort", "abs", "calloc", "exit", "free", "labs", "llabs", "malloc", "vlibc_abs", "vlibc_calloc",
+                  "vlibc_free", "vlibc_labs", "vlibc_llabs", "vlibc_malloc"]
         names = [ln.split(" | ")[0] for ln in out.splitlines()]
         if not self.has_string():
             self.assertEqual(names, stdlib)
@@ -119,7 +122,8 @@ class RealHeader(unittest.TestCase):
         problems = vc.Problems()
         trusted = vc.read_dir(VLIBC_DIR, problems)
         self.assertFalse(problems, problems.items)
-        want = {"vlibc_calloc": "calloc", "vlibc_free": "free", "vlibc_malloc": "malloc"}
+        want = {"vlibc_abs": "abs", "vlibc_calloc": "calloc", "vlibc_free": "free", "vlibc_labs": "labs",
+                "vlibc_llabs": "llabs", "vlibc_malloc": "malloc"}
         if self.has_string():
             want.update({n: n[len("vlibc_"):] for n in self.STRING_NAMES if n.startswith("vlibc_")})
         self.assertEqual({t.name: t.paired for t in trusted if t.paired}, want)
@@ -132,10 +136,10 @@ class RealHeader(unittest.TestCase):
         self.assertFalse(problems, problems.items)
         by = {t.name: t for t in trusted}
         self.assertEqual(sorted(n for n, t in by.items() if t.kind == "helper"), self.STRING_HELPERS)
-        for n in ("memcpy", "memset", "strcpy"):
+        for n in ("memcpy", "memset", "strcpy", "strncpy"):
             self.assertIn(f"({n})(", by[n].declaration)
             self.assertNotIn(f"({n})", by["vlibc_" + n].declaration)
-        for n in ("memcmp", "strcmp", "strlen"):
+        for n in ("memcmp", "strcmp", "strlen", "strncmp"):
             self.assertNotIn(f"({n})", by[n].declaration)
 
     @unittest.skipUnless(PIN_DIR.is_dir(), "third_party/vlibc is not checked out")
@@ -1373,7 +1377,7 @@ class StringFixture(Base):
         self.assertIn("__vlibc_byte_same", err)
         self.assertIn("a trusted vlibc contract changed", err)
 
-    # --- the parenthesized names (P93 (b)): exactly three, each so ---------------------------------------------------
+    # --- the parenthesized names (P93 (b)): exactly these, each so ---------------------------------------------------
 
     def test_memcpy_without_its_parentheses_is_refused(self) -> None:
         self.assertRefused(self.with_one("memcpy", self.memcpy().replace("(memcpy)", "memcpy")),
@@ -1389,7 +1393,7 @@ class StringFixture(Base):
         for name in ("memcmp", "vlibc_memcpy", "calloc"):
             with self.subTest(name=name):
                 decl = self.memcpy().replace("(memcpy)", f"({name})")
-                self.assertRefused(self.with_one(name, decl), "is in parentheses: only memcpy, memset, strcpy are declared so")
+                self.assertRefused(self.with_one(name, decl), "is in parentheses: only memcpy, memset, strcpy, strncpy are declared so")
 
     def test_a_pair_with_the_twin_parenthesized_too_is_refused(self) -> None:
         twin = self.memcpy().replace("(memcpy)", "(vlibc_memcpy)")

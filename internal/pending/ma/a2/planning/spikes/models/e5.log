@@ -1,0 +1,35 @@
+"/tmp/claude-1000/s/747497266211/scratchpad/a2/models/t1.c", line 5: error #cerastes-unsupported_statement: an asm statement is not supported by "cerastes verify" (decision 0012)
+      __asm__("" : "=r"(r) : "0"(a));
+      ^
+1 error detected in the compilation of "/tmp/claude-1000/s/747497266211/scratchpad/a2/models/t1.c".
+exit 2  0.2 s  /tmp/claude-1000/s/747497266211/scratchpad/a2/models/t1.c
+---
+/tmp/claude-1000/s/747497266211/scratchpad/a2/models/m1a.c: verified (2 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+exit 0  5.0 s  /tmp/claude-1000/s/747497266211/scratchpad/a2/models/m1a.c
+---
+/tmp/claude-1000/s/747497266211/scratchpad/a2/models/m1w.c:13: error: postcondition: the postcondition of `f` may not hold
+/tmp/claude-1000/s/747497266211/scratchpad/a2/models/m1w.c:9: note: this is the postcondition
+exit 1  6.4 s  /tmp/claude-1000/s/747497266211/scratchpad/a2/models/m1w.c
+---
+"/tmp/claude-1000/s/747497266211/scratchpad/a2/models/m8.c", line 4: error #cerastes-unsupported_annotation: `owns(regs[1])` and `owns(regs[0])` in one `requires` (a parameter holds one range of each kind; decision 0060 item 3) is not supported by "cerastes verify" (decision 0037)
+      CERASTES_REQUIRES(cerastes_owns(regs[0]) && cerastes_owns(regs[1]) && cerastes_owns(regs[2]) && cerastes_owns(regs[3]))
+                                                               ^
+1 error detected in the compilation of "/tmp/claude-1000/s/747497266211/scratchpad/a2/models/m8.c".
+exit 2  0.1 s  /tmp/claude-1000/s/747497266211/scratchpad/a2/models/m8.c
+---
+"/tmp/claude-1000/s/747497266211/scratchpad/a2/models/m8b.c", line 4: error #cerastes-unsupported_annotation: `owns(regs[1])` and `owns(regs[0])` in one `requires` (a parameter holds one range of each kind; decision 0060 item 3) is not supported by "cerastes verify" (decision 0037)
+      CERASTES_REQUIRES(cerastes_owns(regs[0]) && cerastes_owns(regs[1]) && cerastes_owns(regs[2]) && cerastes_owns(regs[3]))
+                                                               ^
+1 error detected in the compilation of "/tmp/claude-1000/s/747497266211/scratchpad/a2/models/m8b.c".
+exit 2  0.1 s  /tmp/claude-1000/s/747497266211/scratchpad/a2/models/m8b.c
+---
+cerastes: error: /tmp/claude-1000/s/747497266211/scratchpad/a2/models/m9.c:11: internal check: Silicon's own check of the precondition of `blk_adv` (cerastes bug: The precondition of method f_blk_adv__1 might not hold. There might be insufficient permission to access lvloc(block_of(t__0)).lv (program.vpr@102.3--102.79))
+exit 3  7.2 s  /tmp/claude-1000/s/747497266211/scratchpad/a2/models/m9.c
+---
+"/tmp/claude-1000/s/747497266211/scratchpad/a2/models/m9b.c", line 4: error #cerastes-self_comparison: both sides of this comparison are the same expression, so its result does not depend on it (-Wtautological-compare): check the operands (decision 0025)
+      CERASTES_ENSURES(res, res == res);
+                                ^
+1 error detected in the compilation of "/tmp/claude-1000/s/747497266211/scratchpad/a2/models/m9b.c".
+exit 2  0.1 s  /tmp/claude-1000/s/747497266211/scratchpad/a2/models/m9b.c
+---
+DONE

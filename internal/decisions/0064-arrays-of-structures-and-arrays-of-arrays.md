@@ -734,7 +734,9 @@ doc example holds.
        verify on the base) verifies vacuously; no caller can meet it, and no entry row reports it for
        ranges (0060 item 7 asserts no separation for ranges).
    - **Amounts** (0060 item 6): a `reads_range`'s amount is the minimum over each leaf path's first slot, the
-     liveness cell and the caller's own read amounts of those fields (question 238's listed limit applies).
+     liveness cell and the caller's own read amounts of those fields (question 238's listed limit applies). **Amended
+     (2026-12-26, record 0081 item 3):** in a function with a keeping call it takes the least share over the range per
+     leaf path and field; the limit stays where 0081 items 2 and 3 keep the first slot.
    - **Rejected** (`unsupported_annotation`): item 1's M4.5e2 rows; two atoms on one parameter that overlap
      (`owns_range(p, n) && owns(*p)`). (`restrict` beside any atom is rejected by item 19.)
 8. **Calls and returns** (amends 0060 items 8 and 9, 0063 item 8). A range atom's rows are per leaf path: the
@@ -2036,3 +2038,5 @@ revised. (To be filled from P83 and S48.)
 *2026-12-03, amended by 0065 (M4.5e2, session 2, Part X; record 0065 item 11): item 7 — the listed exit 3 of question 343 is replaced by an explicit `permission` row before a call for each argument whose callee parameter is a pointer to a structure, and before a `return` of one ("passes `&p[n]`, which may point outside the structures this function holds"; "returns …"), written uniformly; it changes the Viper of existing programs by additions only (Flips X). What stays listed: the same pointer as a leaf of a structure passed or returned by value still ends in Silicon's own check (exit 3; the owner's question 499). This item's sentence on a callee with only `live(q)` ("two false `permission` errors", one of them at the closing brace) was not reproduced on the build before Part X, which reports one error, at the call ("calls `watch`, which needs `&p[n]` to point to a live object"); with the row the call line carries both reports.*
 
 *2026-12-23, amended by 0038's S12 amendment (item 9a): the lint's scope-exit rule for arrays of aggregates judges a landing by the arrays in scope at its jump, and reads the one `goto l_end` before the first landing as the end of the fall-through.*
+
+*2026-12-27, amended by 0082 (M4.5e3), each from the commit of its part: items 14 and 17 — item 14 is built as 0082 has it: the class of a read is (argument, offset, constant) with a leaf path, not (argument, member steps); the lint's rules are 0082 item 11's.*

@@ -1,7 +1,7 @@
 // expect: frontend-error incomplete_type_not_allowed @ L12
-// mode: c23, c++20
+// mode: c++20
 // twin: tests/memory/fnptr_cell_contract_state.c
-// Pins: record 0076 item 9, a stated limit: a contract type cannot own the structure it is a member of: `cerastes_owns(*self)` in the typedef needs the complete structure
+// Pins: record 0076, behind item 12 (question 745): C++ only since the pin move; C accepts it, `tests/memory/fnptr_own_struct_contract.c`
 #include <cerastes.h>
 #include <stddef.h>
 

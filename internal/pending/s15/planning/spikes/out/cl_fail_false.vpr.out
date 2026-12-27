@@ -1,0 +1,5 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 4.28s:
+  [0] Assert might fail. Assertion false might not hold. (cl_fail_false.vpr@200.10--200.15)
+
+exit 1

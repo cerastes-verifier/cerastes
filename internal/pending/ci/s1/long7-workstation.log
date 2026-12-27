@@ -1,0 +1,36 @@
+start 04:00:03Z binary 11c04f34 head 3ca6d8bc9e
+build/ci/s1/long7/vpr: run 20261226T040005Z-17e2d41d, 14 files expected
+PASS  canary native-ok [clang, c]
+PASS  canary native-ok [clang, c++]
+PASS  canary native-ok [GCC, c]
+PASS  canary native-ok [GCC, c++]
+PASS  tests/long/memory/negative/own_walk_child_payload_unset.c [c23]
+PASS  tests/long/memory/negative/own_walk_child_payload_unset.c [c++20]
+PASS  tests/long/memory/negative/own_walk_in_walk_two_below.c [c23]
+PASS  tests/long/memory/negative/own_walk_in_walk_two_below.c [c++20]
+PASS  tests/long/memory/negative/own_walk_inner_walk_return_two.c [c23]
+PASS  tests/long/memory/negative/own_walk_inner_walk_return_two.c [c++20]
+PASS  tests/long/memory/negative/own_walk_tree_two_down.c [c23]
+PASS  tests/long/memory/negative/own_walk_tree_two_down.c [c++20]
+PASS  tests/long/memory/own_walk_child_payload_set.c [c23]
+PASS  tests/long/memory/own_walk_child_payload_set.c [c++20]
+PASS  tests/long/memory/own_walk_child_payload_set.c [c23] native-ok: clang
+PASS  tests/long/memory/own_walk_child_payload_set.c [c23] native-ok: GCC
+PASS  tests/long/memory/own_walk_child_payload_set.c [c++20] native-ok: clang
+PASS  tests/long/memory/own_walk_child_payload_set.c [c++20] native-ok: GCC
+PASS  tests/long/memory/own_walk_in_walk_other_subtree.c [c23]
+PASS  tests/long/memory/own_walk_in_walk_other_subtree.c [c++20]
+PASS  tests/long/memory/own_walk_in_walk_other_subtree.c [c23] native-ok: clang
+PASS  tests/long/memory/own_walk_in_walk_other_subtree.c [c23] native-ok: GCC
+PASS  tests/long/memory/own_walk_in_walk_other_subtree.c [c++20] native-ok: clang
+PASS  tests/long/memory/own_walk_in_walk_other_subtree.c [c++20] native-ok: GCC
+PASS  tests/long/memory/own_walk_return_in_inner_walk.c [c23]
+PASS  tests/long/memory/own_walk_return_in_inner_walk.c [c++20]
+PASS  tests/long/memory/own_walk_return_in_inner_walk.c [c23] native-ok: clang
+PASS  tests/long/memory/own_walk_return_in_inner_walk.c [c23] native-ok: GCC
+PASS  tests/long/memory/own_walk_return_in_inner_walk.c [c++20] native-ok: clang
+PASS  tests/long/memory/own_walk_return_in_inner_walk.c [c++20] native-ok: GCC
+
+30 passed, 0 failed, 0 skipped, native-ok runs: clang 6, GCC 6
+exit 0 end 04:12:44Z
+low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 sock_throttled 0 

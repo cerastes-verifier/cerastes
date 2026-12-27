@@ -1,0 +1,15 @@
+Commit 2's proof (snapshot 26d238491c7f3f59d383ad975e73b3813551e91c, 2026-12-26; tools/proof-c1.sh with proof-c2.expected; no readings sweep: the driver is untouched)
+== selftest rc=0 seconds=31
+== regen rc=0 seconds=566
+== record rc=0 seconds=121
+== texts rc=0 seconds=93
+== extra rc=0 seconds=87
+== listing rc=0 seconds=91
+== compare (details: /home/matt/Documents/cerastes/cerastes/.claude/worktrees/m5b/build/m5b/p1/proof-c1/c2b-20261226T180104Z/compare-<step>.txt)
+vpr: same 34440, expected differences 0, new tests' entries 104, UNEXPECTED 0
+record: same 6399, expected differences 7, new tests' entries 103, UNEXPECTED 0
+text: same 6399, expected differences 7, new tests' entries 103, UNEXPECTED 0
+extra: same 189, expected differences 0, new tests' entries 6, UNEXPECTED 0
+listing: same 12977, expected differences 5, new tests' entries 96, UNEXPECTED 0 (same but for a wrapped path: 9)
+note: expected line `extra tests/annotations/negative/fn_type_contract_owns_incomplete.c` matched no difference (the same)
+PROOF PASSED (the readings sweep was NOT RUN: no probe build); outputs /home/matt/Documents/cerastes/cerastes/.claude/worktrees/m5b/build/m5b/p1/proof-c1/c2b-20261226T180104Z

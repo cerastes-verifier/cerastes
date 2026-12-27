@@ -1,0 +1,53 @@
+30	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	13	6	internal check: well-formedness of the contract of `f`
+31	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	13	6	internal check: well-formedness of the contract of `f`
+32	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	13	6	internal check: well-formedness of the contract of `f`
+33	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	13	6	internal check: well-formedness of the contract of `f`
+34	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	14	5	internal check: well-formedness of the contract of `f`
+35	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	15	5	internal check: well-formedness of the contract of `f`
+35	postcondition.violated	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	15	5	internal check: Silicon's own check of the postcondition of `f`
+46	assert.failed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	13	6	internal check: two places the contract of `f` owns are different
+47	assert.failed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	13	6	internal check: two places the contract of `f` owns are different
+48	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	17	16	calls `pick`, which needs to own `*y`, without owning it
+49	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	17	16	calls `pick`, which needs to own `*y`, without owning it
+50	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	17	16	calls `pick`, which needs to own `*y`, without owning it
+51	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	17	16	calls `pick`, which needs to own `*y`, without owning it
+52	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	17	16	calls `pick`, which needs to own `*y`, without owning it
+53	assert.failed	uninitialized	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	17	16	passes `y` to `pick`, whose parameter `a` needs `*a` to have a value; it may not have one here
+54	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	17	16	calls `pick`, which needs to own `*y`, without owning it
+55	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	17	16	calls `pick`, which needs to own `*y`, without owning it
+56	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	17	16	calls `pick`, which needs to own `*y`, without owning it
+57	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	17	16	calls `pick`, which needs to own `*y`, without owning it
+58	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	17	16	calls `pick`, which needs to own `*y`, without owning it
+59	assert.failed	lifetime	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	17	17	uses `y` after the object it points to may have ended
+60	call.precondition	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	17	16	internal check: Silicon's own check of the precondition of `pick`
+70	assert.failed	lifetime	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	17	16	uses the pointer after the object it points to may have ended
+72	assert.failed	null-dereference	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	18	6	dereferences `r`, which may be null
+73	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	18	6	writes `*r` without owning it: the object it points to may have ended, or `r` may be one past the end of its object
+76	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	19	1	returns without owning `*p`, which its contract promises	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c:15:this is the postcondition
+77	assert.failed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	19	1	internal check: WF of a pointer parameter
+78	assert.failed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	19	1	internal check: a pointer parameter points into its block
+79	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	19	1	returns without owning `*p`, which its contract promises	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c:15:this is the postcondition
+80	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	19	1	returns without owning `*p`, which its contract promises	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c:15:this is the postcondition
+81	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	19	1	returns without owning `*p`, which its contract promises	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c:15:this is the postcondition
+82	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	19	1	returns without owning `*p`, which its contract promises	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c:15:this is the postcondition
+83	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	19	1	returns without owning `*p`, which its contract promises	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c:15:this is the postcondition
+84	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	19	1	returns without owning `*p`, which its contract promises	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c:15:this is the postcondition
+85	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	19	1	returns without owning `*p`, which its contract promises	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c:15:this is the postcondition
+86	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	19	1	returns without owning `*p`, which its contract promises	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c:15:this is the postcondition
+87	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	19	1	returns without owning `*p`, which its contract promises	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c:15:this is the postcondition
+94	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	9	6	internal check: well-formedness of the contract of `pick`
+95	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	9	6	internal check: well-formedness of the contract of `pick`
+96	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	10	5	internal check: well-formedness of the contract of `pick`
+97	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	9	6	internal check: well-formedness of the contract of `pick`
+97	postcondition.violated	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	9	6	internal check: Silicon's own check of the postcondition of `pick`
+98	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	9	6	internal check: well-formedness of the contract of `pick`
+98	postcondition.violated	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	9	6	internal check: Silicon's own check of the postcondition of `pick`
+99	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	11	5	internal check: well-formedness of the contract of `pick`
+99	postcondition.violated	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	11	5	internal check: Silicon's own check of the postcondition of `pick`
+104	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	13	6	internal check: well-formedness of the contract of `f (well-formedness)`
+105	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	13	6	internal check: well-formedness of the contract of `f (well-formedness)`
+106	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	13	6	internal check: well-formedness of the contract of `f (well-formedness)`
+107	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	13	6	internal check: well-formedness of the contract of `f (well-formedness)`
+115	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	9	6	internal check: well-formedness of the contract of `pick (well-formedness)`
+116	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	9	6	internal check: well-formedness of the contract of `pick (well-formedness)`
+117	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/q394/q394_pick.c	9	6	internal check: well-formedness of the contract of `pick (well-formedness)`

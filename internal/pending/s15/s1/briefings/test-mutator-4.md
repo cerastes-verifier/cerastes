@@ -1,0 +1,11 @@
+# test-mutator, briefing 4: Part C's tests and flips (role name `test-mutator-d`; you replace test-mutator-c)
+
+Read `$S/briefings/common.md`; record 0078 (`$W/internal/decisions/0078-const-objects.md`) items 1 to 3, 9, 13; `$S/test-mutator-c-state.md`, `$S/test-mutator-c-report-2.md`; `$S/t-f-c.md`; `$W/internal/questions.md`, the last two entries (**1522: the owner's (a): your list of flips, exactly**); `$W/tests/README.md`; `$S/edg-backend-d-report-2.md`.
+**Your files:** `tests/`, `doc/modules/ROOT/examples/`, `scripts/viper_mutate.py` with its test. **Share:** 10 verifier runs here (S14 has ended). The Part C build until it lands: `$S/partc-wt/build/cerastes` with `. $S/partc-wt/build/env.sh`.
+
+1. **Now, in `$S/test-mutator/C/` only (nothing in `$W/tests` before I say that the merge of `s14` has landed):** run your predecessors' drafts on the Part C build, each in its modes, timed; correct what is wrong in a draft's PROGRAM; a pre-registered `expect:` line that the run contradicts is listed with the reason, and a correct program that is refused, or a wrong one that verifies, is a finding at once (**a wrong one that verifies: hand back that minute**).
+2. **The flips of 1522 and the plan's thirteen** as a script that applies them to the tree (`partc_flips.py` rewritten: outcomes from question 1522 and the plan's §2, nothing else; the four program corrections as measured in `$S/rec/q1522/{ret,cast,cell_inner,block}.c`; `member` keeps its program and takes its measured errors). How a pin that verifies is filed: as in Part L (`$S/test-mutator-b-report-1.md`, "Flips"): a new name in `tests/memory/`, its twin, its comment. Dry run; apply on my word.
+3. **Twins:** every refusal that item 3 lifts has a positive and a must-fail twin: a table `$S/test-mutator/C/coverage.md` (bullet of item 3, positive, twin). One write twin per kind of frozen local, array first and last element.
+4. The page's examples `const_find.c` and `const_find_error.c` (tag `source`, at most about 30 lines each) and the exact console text of the second; the plan's acceptance names `tests/memory/const_conv_find_string.c`.
+5. `viper_mutate.py`: the freeze's classes (`test-mutator-3.md` point 4), prepared; run after Commit 2.
+Report 1 after 1 to 4.

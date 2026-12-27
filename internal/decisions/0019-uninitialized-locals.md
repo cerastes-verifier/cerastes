@@ -290,3 +290,5 @@ object would be indeterminate at the target. With this record that object is ord
 *2026-10-28, amended by 0032 (M4.5b1a): item 13 — done for address-taken locals: the flag is the field `d_<t>` of the cell, false from the allocation at block entry until a write; a `goto` past the declaration finds it false (0032 item 4).*
 
 *2026-10-29, amended by 0038 (M4.5b1c1): item 4 — for a cell (an address-taken local or parameter copy) the snapshot device moves to the field: `ds := false; if (kd > none) { ds := x.d_T }` before a loop that touches memory, and the invariant `kd > none && ds ==> x.d_T`; the flag is only known to stay true, so after a loop that first initializes an outer cell a read is `uninitialized` unless the invariant states the value.*
+
+*2026-12-25, amended by 0078 item 2 (S15, Part L): item 6 — a jump past a declaration without an initializer stays accepted but for a `const` local that is a cell (a C array or structure without an initializer, or one whose address is taken): the jump would skip the step that takes the write permission away.*

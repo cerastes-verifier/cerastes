@@ -176,6 +176,9 @@ the advisor; the lint-owner's reports and the table in `internal/pending/m4.5e2/
     glued to an identifier (`0inhale false`: the lint's word patterns see no keyword, Silicon reads `0` then `inhale`) and
     the token `define` (a macro can rename a domain function such as `offset_of`) are refused in code. The encoder writes
     neither.
+    **Amended (2026-12-26, record 0081 item 7):** the encoder writes one tagged `inhale`, the least statement. The token
+    `inhale` is in the allowed list with it, and a tag alone no longer admits anything: `lint_least` refuses every
+    `inhale` and `assume` that is not that statement, tagged or not.
 
 16. **Item 10 in practice (measured in session 4; settled with the advisor):** the newness key, a (class, whole
     folded row) group, is not a usable commit gate. Row shapes are per program (a test's own invariant rows can be

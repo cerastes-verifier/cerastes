@@ -1,0 +1,8 @@
+90c90
+<     {"requires", "(Xb)", "r", kTypeContract},
+---
+>     {"requires", "(Xb)", "r|a", kTypeContract},
+93c93
+<     {"ensures", "(R,Xb)", "r", kTypeContract},
+---
+>     {"ensures", "(R,Xb)", "r|a", kTypeContract},

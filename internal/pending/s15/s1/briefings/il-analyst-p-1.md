@@ -1,0 +1,17 @@
+# il-analyst (measurement), briefing 1: a cheaper text for the freeze of an array (role name `il-analyst-p`)
+
+Read `$S/briefings/common.md`; record 0078 items 1 and 2; `$S/part-l-rows.md`; `$S/test-mutator-b-report-1.md`, finding 2.
+**You edit no source.** Your files: `$S/il-analyst-p/`, and the lane `~/cerastes-lanes/s15` on the old computer (`mborland@192.168.1.167`): **time everything there** (it is idle; this workstation is loaded): copy what direct Silicon needs (the pinned `silicon.jar`, Z3 4.16.0, a JDK 17; look what the machine has; never use or touch the lane `base` or another's), check the load before and a minute into each batch, one run at a time for a time, at most 4 at once otherwise, `timeout 600`, a memory cap of 10 GB a run (`systemd-run --user --scope` or `ulimit`), and no process left.
+**The question.** `$S/test-mutator/probe-find/vpr-bin-base.vpr` (three `const` arrays of 2 or 3 elements, no freeze) against `vpr-bin-l1.vpr` (with the freeze): 83 s against 249 s in C, 102 s against more than 300 s in C++. Which rows cost it, and which text says the same at the base's cost?
+1. **Locate it** (hand edits of the l1 text; each still `verified`): without the freeze's `internal` asserts; without the exact rows at the exits; without the `exhale`s but with exits at the half (does not verify: only its time to the error); one array frozen instead of three; the exits only.
+2. **Candidates for the freeze of an array of a constant length N, the same meaning** (half of every value and flag cell given up, nothing else changed, the array's values still known):
+   (A) per element, `exhale acc(loc(block_of(a), 0).v_T, write / 2) && acc(loc(block_of(a), 0).d_T, write / 2)` for each index when N is small (which N is the turning point against the quantified form? 2, 3, 8, 16, 64);
+   (B) one `exhale` over both fields, `forall k :: ... ==> acc(v, write / 2) && acc(d, write / 2)`;
+   (C) the element's half given up directly behind its own store, the rest by a quantifier;
+   (D) a Viper method with a BODY that Silicon proves in the same file: `method fz_arr_T(r: Ref, n: Int) requires <the two quantified permissions at write> ensures <the two at write / 2> && <each value and flag as in old(..)> { exhale .. }`, called at the freeze: nothing trusted, the caller gets one chunk back;
+   (E) another trigger or guard form of the quantified `exhale`, or its place (before or behind the internal rows; behind a `assert forall` of the values);
+   (F) whatever step 1 suggests.
+   For the exits and the loop rows likewise, if they cost.
+   Rules: no `inhale`, no axiom, no bodiless method, no `assume`, no Silicon option. A candidate that loses a value or a permission fact is out.
+3. For the best two: the times over at least six real programs: the slow one in both modes, `const_array_loop`-like ones with N = 3, 16, 64 and a `const` character array from a string, a table of function pointers, a structure with an array member, and table T-L's 16 programs (`$S/table-t-l.md`; their Viper: `$S/base/vpr` and `$S/l1/vpr` or the frozen build `$S/frozen/l1`): base, l1, candidate. And for each: an altered copy that must fail still fails at its row (a store after the freeze; a share kept by a callee; an exit before the freeze).
+Report 1: `$S/il-analyst-p-report-1.md`, within about 60 minutes: the table of times first, the text you recommend byte by byte, what changes in the record's item 2, in the lowering and in the lint. `counsel` once if two candidates are close.

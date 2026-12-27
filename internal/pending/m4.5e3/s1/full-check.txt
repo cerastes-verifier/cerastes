@@ -1,0 +1,130 @@
+# The joint full check of M4.5e3's session 1 and M4.5e1f's session 1
+
+Command (in the container, detached): CERASTES_CI_PROFILE=ubuntu-26.04 CERASTES_JOBS=24 CERASTES_LONG=1 CERASTES_CHECK_KEEP_GOING=1 scripts/check.sh
+Commit: c8a2f7b72d847ac9c33c33c411185d1d2c195350 (branch m4.5e3; holds m4.5e1f's b9e3a22083 and main's 1d95a36f9e); EDG 9a224d16f2, silicon 6b540aa45e, vlibc 3d992b46
+Machine: clang4.cpp.al (172 cores, 251 GB); boot id a1d25e47-b727-4e08-a4fd-f8f139dd22b0 (same at start and end); container e1f-check (M4.5e1f's), --init, 160 GB
+Start: 2026-12-27T07:53:08Z   End: 2026-12-27T11:19:34Z (02:53 to 06:19 New York)   Exit status: 1
+check.sh: NOT green: the check: 2 test run(s) reached the Silicon time limit in the tests stage, 1 passed alone and 1 did not; every later stage was green; the run alone ended with status 1
+Memory: largest use 114.5 GiB; oom_kill 0
+
+## The lost runs, in the tests stage (every FAIL line of the log)
+4706: FAIL  tests/long/memory/negative/heldgroup_lend_strcpy_into_range_param_wrong.c [c++20]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 900 seconds (--timeout)
+33458: FAIL  tests/run_contracts/atoms.cpp [c++20]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 300 seconds (--timeout)
+49222: FAIL  tests/long/memory/negative/heldgroup_lend_strcpy_into_range_param_wrong.c [c++20]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 900 seconds (--timeout)
+
+## The stage "the tests lost to the time limit, alone" (its whole log)
+(one file at a time, its two modes together; nothing of ours beside it, but the server was not quiet: sar's 1-minute load, others' jobs included, 107 at 11:00Z, 30 at 11:10Z, 26 at 11:20Z, on 172 cores)
+==== the tests lost to the time limit, alone  [11:00:29]
+build/check-alone/vpr: run 20261227T110032Z-c389bf08, 3 files expected
+PASS  canary native-ok [clang, c++]
+PASS  canary native-ok [GCC, c++]
+PASS  tests/long/memory/negative/heldgroup_lend_strcpy_into_range_param_wrong.c [c23]
+FAIL  tests/long/memory/negative/heldgroup_lend_strcpy_into_range_param_wrong.c [c++20]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 900 seconds (--timeout)
+PASS  tests/run_contracts/atoms.cpp [c++20]
+PASS  tests/run_contracts/atoms.cpp [c++20] native-ok: clang
+PASS  tests/run_contracts/atoms.cpp [c++20] native-ok: GCC
+
+6 passed, 1 failed, 0 skipped, native-ok runs: clang 1, GCC 1
+
+check.sh: NOT green: the check: 2 test run(s) reached the Silicon time limit in the tests stage, 1 passed alone and 1 did not; every later stage was green; the run alone ended with status 1
+check.sh: long tier: ran (CERASTES_LONG=1)
+END [11:19:34]
+
+## Stage lines (UTC)
+==== edg tree  [07:53:08]
+==== vlibc tree  [07:53:09]
+==== build  [07:53:09]
+==== lint  [07:54:38]
+==== edg configuration  [07:55:40]
+==== harness self-test  [07:55:46]
+==== tests  [08:06:35]
+==== viper lint  [10:23:56]
+==== vir self-test  [10:27:38]
+==== token table  [10:58:40]
+==== walker oracle  [11:00:08]
+==== run-time contracts  [11:00:20]
+==== docs  [11:00:23]
+==== the tests lost to the time limit, alone  [11:00:29]
+
+## Summary lines
+14885 of 14885 headers ok, 0 orphan golden files, 1 skipped
+check_doc_examples: OK: 31 pages, 661 source blocks, 662 example includes, 592 examples, 0 problems
+test_run_tests: 1577 of 1577 tests run, 0 failures, 0 errors, 2 skipped, 0 expected failures, 0 unexpected successes, 189 units, 1248 s
+test_walker_oracle: 84 of 84 tests run, 0 failures, 0 errors, 0 skipped, 1 expected failures, 0 unexpected successes, 14 units, 40 s
+test_lint_viper: 3302 of 3302 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 264 units, 2979 s
+test_viper_tokens: 126 of 126 tests run, 0 failures, 0 errors, 1 skipped, 0 expected failures, 0 unexpected successes, 11 units, 95 s
+test_lint_mutate: 207 of 207 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 56 units, 3793 s
+test_lintcmp: 13 of 13 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 1 units, 0 s
+test_viper_mutate: 123 of 123 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 18 units, 43 s
+test_mutate: 392 of 392 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 26 units, 25 s
+test_vlibc_contracts: 190 of 190 tests run, 0 failures, 0 errors, 5 skipped, 0 expected failures, 0 unexpected successes, 13 units, 1 s
+test_object_identity: 45 of 45 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 12 units, 6 s
+test_check_paths: 33 of 33 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 11 units, 6 s
+test_check_parts: 67 of 67 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 8 units, 331 s
+test_run_contracts: 71 of 71 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 14 units, 17 s
+test_ci_rerun: 42 of 42 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 2 units, 9 s
+test_run_selftests: 46 of 46 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 8 units, 20 s
+run_selftests: OK: 15 suites, 6318 tests in 647 units, 649 s at 24 jobs
+42660 passed, 2 failed, 13 skipped, native-ok runs: clang 8170, GCC 8170
+lint_viper: 17908 files clean (run 20261227T080702Z-111f76ca)
+cerastes-vir-selftest: 5691 lowering cases written to build/vir-selftest, 1796 rejection cases checked, 0 problems
+5691 passed, 0 failed, 0 skipped
+lint_viper: 5691 files clean
+walker_oracle: 136 goldens, 1924 facts checked, 0 failed; unverifiable by il_display: attribute-entry-not-dumped=6, constant-entry-not-dumped (kind of tconst)=8, constant-entry-not-dumped (kind, value
+102 passed, 0 failed
+check_doc_examples --html: OK: 32 html files, 661 code blocks in a cerastes language, 0 problems
+6 passed, 1 failed, 0 skipped, native-ok runs: clang 1, GCC 1
+
+## The lost test alone, three runs fixed in advance on each machine (after the check; the same build on clang4, the joined tree's build j1 on the workstation)
+### clang4 (container e1f-check, nothing of ours beside it)
+== run 1 11:22:04Z load 16.99 31.03 61.59
+build/flake/vpr: run 20261227T112206Z-4067f34f, 2 files expected
+PASS  tests/long/memory/negative/heldgroup_lend_strcpy_into_range_param_wrong.c [c23]
+PASS  tests/long/memory/negative/heldgroup_lend_strcpy_into_range_param_wrong.c [c++20]
+
+2 passed, 0 failed, 0 skipped
+exit 0 after 32 s
+== run 2 11:22:36Z load 18.33 29.82 60.05
+build/flake/vpr: run 20261227T112238Z-4067f34f, 2 files expected
+PASS  tests/long/memory/negative/heldgroup_lend_strcpy_into_range_param_wrong.c [c23]
+PASS  tests/long/memory/negative/heldgroup_lend_strcpy_into_range_param_wrong.c [c++20]
+
+2 passed, 0 failed, 0 skipped
+exit 0 after 33 s
+== run 3 11:23:09Z load 17.25 28.45 58.63
+build/flake/vpr: run 20261227T112311Z-4067f34f, 2 files expected
+PASS  tests/long/memory/negative/heldgroup_lend_strcpy_into_range_param_wrong.c [c23]
+FAIL  tests/long/memory/negative/heldgroup_lend_strcpy_into_range_param_wrong.c [c++20]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 900 seconds (--timeout)
+
+1 passed, 1 failed, 0 skipped
+exit 1 after 919 s
+
+(1-minute load seen during run 3: 40.65 at 11:24:30Z, 33.33 at 11:38:33Z; sar's ten-minute sample at 11:30Z: 26.39)
+
+### workstation (32 threads, idle)
+== run 1 11:21:59Z load 0.19 0.08 0.02
+build/flake/vpr: run 20261227T112201Z-4067f34f, 2 files expected
+PASS  tests/long/memory/negative/heldgroup_lend_strcpy_into_range_param_wrong.c [c23]
+PASS  tests/long/memory/negative/heldgroup_lend_strcpy_into_range_param_wrong.c [c++20]
+
+2 passed, 0 failed, 0 skipped
+exit 0 after 13 s
+== run 2 11:22:12Z load 0.72 0.21 0.07
+build/flake/vpr: run 20261227T112214Z-4067f34f, 2 files expected
+PASS  tests/long/memory/negative/heldgroup_lend_strcpy_into_range_param_wrong.c [c23]
+PASS  tests/long/memory/negative/heldgroup_lend_strcpy_into_range_param_wrong.c [c++20]
+
+2 passed, 0 failed, 0 skipped
+exit 0 after 13 s
+== run 3 11:22:25Z load 1.23 0.33 0.11
+build/flake/vpr: run 20261227T112227Z-4067f34f, 2 files expected
+PASS  tests/long/memory/negative/heldgroup_lend_strcpy_into_range_param_wrong.c [c23]
+PASS  tests/long/memory/negative/heldgroup_lend_strcpy_into_range_param_wrong.c [c++20]
+
+2 passed, 0 failed, 0 skipped
+exit 0 after 13 s

@@ -1,0 +1,121 @@
+32	not.wellformed	internal	part_g2/const_stat_struct_contract.c	14	27	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+32	postcondition.violated	internal	part_g2/const_stat_struct_contract.c	14	27	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+33	not.wellformed	internal	part_g2/const_stat_struct_contract.c	14	27	internal check: well-formedness of the trusted contract of program_start for `P`
+33	postcondition.violated	internal	part_g2/const_stat_struct_contract.c	14	27	internal check: Silicon's own check of the trusted contract of program_start for `P`
+34	not.wellformed	internal	part_g2/const_stat_struct_contract.c	14	27	internal check: well-formedness of the trusted contract of program_start for `P`
+34	postcondition.violated	internal	part_g2/const_stat_struct_contract.c	14	27	internal check: Silicon's own check of the trusted contract of program_start for `P`
+35	not.wellformed	internal	part_g2/const_stat_struct_contract.c	14	27	internal check: well-formedness of the trusted contract of program_start for `P`
+35	postcondition.violated	internal	part_g2/const_stat_struct_contract.c	14	27	internal check: Silicon's own check of the trusted contract of program_start for `P`
+36	not.wellformed	internal	part_g2/const_stat_struct_contract.c	14	27	internal check: well-formedness of the trusted contract of program_start for `P`
+36	postcondition.violated	internal	part_g2/const_stat_struct_contract.c	14	27	internal check: Silicon's own check of the trusted contract of program_start for `P`
+37	not.wellformed	internal	part_g2/const_stat_struct_contract.c	14	27	internal check: well-formedness of the trusted contract of program_start for `P`
+37	postcondition.violated	internal	part_g2/const_stat_struct_contract.c	14	27	internal check: Silicon's own check of the trusted contract of program_start for `P`
+38	not.wellformed	internal	part_g2/const_stat_struct_contract.c	14	27	internal check: well-formedness of the trusted contract of program_start for `P`
+38	postcondition.violated	internal	part_g2/const_stat_struct_contract.c	14	27	internal check: Silicon's own check of the trusted contract of program_start for `P`
+39	not.wellformed	internal	part_g2/const_stat_struct_contract.c	14	27	internal check: well-formedness of the trusted contract of program_start for `P`
+39	postcondition.violated	internal	part_g2/const_stat_struct_contract.c	14	27	internal check: Silicon's own check of the trusted contract of program_start for `P`
+40	not.wellformed	internal	part_g2/const_stat_struct_contract.c	14	27	internal check: well-formedness of the trusted contract of program_start for `P`
+40	postcondition.violated	internal	part_g2/const_stat_struct_contract.c	14	27	internal check: Silicon's own check of the trusted contract of program_start for `P`
+41	not.wellformed	internal	part_g2/const_stat_struct_contract.c	14	27	internal check: well-formedness of the trusted contract of program_start for `P`
+41	postcondition.violated	internal	part_g2/const_stat_struct_contract.c	14	27	internal check: Silicon's own check of the trusted contract of program_start for `P`
+46	not.wellformed	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: well-formedness of the contract of `bounded`
+47	not.wellformed	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: well-formedness of the contract of `bounded`
+48	not.wellformed	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: well-formedness of the contract of `bounded`
+49	not.wellformed	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: well-formedness of the contract of `bounded`
+50	not.wellformed	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: well-formedness of the contract of `bounded`
+51	not.wellformed	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: well-formedness of the contract of `bounded`
+52	not.wellformed	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: well-formedness of the contract of `bounded`
+53	not.wellformed	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: well-formedness of the contract of `bounded`
+54	not.wellformed	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: well-formedness of the contract of `bounded`
+55	not.wellformed	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: well-formedness of the contract of `bounded`
+56	not.wellformed	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: well-formedness of the contract of `bounded`
+57	not.wellformed	internal	part_g2/const_stat_struct_contract.c	17	5	internal check: well-formedness of the contract of `bounded`
+58	not.wellformed	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: well-formedness of the contract of `bounded`
+58	postcondition.violated	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: Silicon's own check of the postcondition of `bounded`
+59	not.wellformed	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: well-formedness of the contract of `bounded`
+59	postcondition.violated	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: Silicon's own check of the postcondition of `bounded`
+60	not.wellformed	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: well-formedness of the contract of `bounded`
+60	postcondition.violated	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: Silicon's own check of the postcondition of `bounded`
+61	not.wellformed	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: well-formedness of the contract of `bounded`
+61	postcondition.violated	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: Silicon's own check of the postcondition of `bounded`
+62	not.wellformed	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: well-formedness of the contract of `bounded`
+62	postcondition.violated	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: Silicon's own check of the postcondition of `bounded`
+63	not.wellformed	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: well-formedness of the contract of `bounded`
+63	postcondition.violated	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: Silicon's own check of the postcondition of `bounded`
+64	not.wellformed	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: well-formedness of the contract of `bounded`
+64	postcondition.violated	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: Silicon's own check of the postcondition of `bounded`
+65	not.wellformed	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: well-formedness of the contract of `bounded`
+65	postcondition.violated	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: Silicon's own check of the postcondition of `bounded`
+66	not.wellformed	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: well-formedness of the contract of `bounded`
+66	postcondition.violated	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: Silicon's own check of the postcondition of `bounded`
+67	not.wellformed	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: well-formedness of the contract of `bounded`
+67	postcondition.violated	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: Silicon's own check of the postcondition of `bounded`
+68	not.wellformed	internal	part_g2/const_stat_struct_contract.c	18	5	internal check: well-formedness of the contract of `bounded`
+68	postcondition.violated	internal	part_g2/const_stat_struct_contract.c	18	5	internal check: Silicon's own check of the postcondition of `bounded`
+73	assert.failed	permission	part_g2/const_stat_struct_contract.c	20	11	reads `P.x` without owning it: `bounded` needs `reads(P.x)` or `owns(P.x)` in its contract
+74	assert.failed	uninitialized	part_g2/const_stat_struct_contract.c	20	11	`P.x` may be read here before it is given a value
+75	assert.failed	overflow	part_g2/const_stat_struct_contract.c	20	14	signed `int` subtraction may overflow
+77	assert.failed[insufficient.permission]	permission	part_g2/const_stat_struct_contract.c	20	3	`bounded` does not give back the share of the `const` object `P` it holds (record 0075 item 9)
+78	assert.failed[insufficient.permission]	permission	part_g2/const_stat_struct_contract.c	20	3	`bounded` does not give back the share of the `const` object `P` it holds (record 0075 item 9)
+79	assert.failed[insufficient.permission]	permission	part_g2/const_stat_struct_contract.c	20	3	`bounded` does not give back the share of the `const` object `P` it holds (record 0075 item 9)
+80	assert.failed[insufficient.permission]	permission	part_g2/const_stat_struct_contract.c	20	3	`bounded` does not give back the share of the `const` object `P` it holds (record 0075 item 9)
+81	assert.failed	permission	part_g2/const_stat_struct_contract.c	20	3	`bounded` does not give back the share of the `const` object `P` it holds (record 0075 item 9)
+82	assert.failed	postcondition	part_g2/const_stat_struct_contract.c	20	3	the postcondition of `bounded` may not hold	part_g2/const_stat_struct_contract.c:18:this is the postcondition
+84	assert.failed	missing-return	part_g2/const_stat_struct_contract.c	21	1	control may reach the end of `bounded` without returning a value
+90	not.wellformed	internal	part_g2/const_stat_struct_contract.c	23	5	internal check: well-formedness of the contract of `main`
+90	postcondition.violated	internal	part_g2/const_stat_struct_contract.c	23	5	internal check: Silicon's own check of the postcondition of `main`
+97	call.precondition	internal	part_g2/const_stat_struct_contract.c	23	5	internal check: Silicon's own check of the call of program_start
+101	invariant.not.established	internal	part_g2/const_stat_struct_contract.c	29	3	internal check: automatic range invariant of `s`
+101	invariant.not.preserved	internal	part_g2/const_stat_struct_contract.c	29	3	internal check: automatic range invariant of `s`
+102	invariant.not.established	internal	part_g2/const_stat_struct_contract.c	29	3	internal check: automatic range invariant of `i`
+102	invariant.not.preserved	internal	part_g2/const_stat_struct_contract.c	29	3	internal check: automatic range invariant of `i`
+103	invariant.not.established	internal	part_g2/const_stat_struct_contract.c	29	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+103	invariant.not.preserved	internal	part_g2/const_stat_struct_contract.c	29	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+104	invariant.not.established	internal	part_g2/const_stat_struct_contract.c	29	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+104	invariant.not.preserved	internal	part_g2/const_stat_struct_contract.c	29	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+105	invariant.not.established	internal	part_g2/const_stat_struct_contract.c	29	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+105	invariant.not.preserved	internal	part_g2/const_stat_struct_contract.c	29	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+106	invariant.not.established	internal	part_g2/const_stat_struct_contract.c	29	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+106	invariant.not.preserved	internal	part_g2/const_stat_struct_contract.c	29	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+107	invariant.not.established	internal	part_g2/const_stat_struct_contract.c	29	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+107	invariant.not.preserved	internal	part_g2/const_stat_struct_contract.c	29	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+108	invariant.not.established	internal	part_g2/const_stat_struct_contract.c	29	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+108	invariant.not.preserved	internal	part_g2/const_stat_struct_contract.c	29	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+109	invariant.not.established	internal	part_g2/const_stat_struct_contract.c	29	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+109	invariant.not.preserved	internal	part_g2/const_stat_struct_contract.c	29	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+110	invariant.not.established	internal	part_g2/const_stat_struct_contract.c	29	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+110	invariant.not.preserved	internal	part_g2/const_stat_struct_contract.c	29	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+111	invariant.not.established	internal	part_g2/const_stat_struct_contract.c	29	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+111	invariant.not.preserved	internal	part_g2/const_stat_struct_contract.c	29	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+112	invariant.not.established	overflow	part_g2/const_stat_struct_contract.c	27	75	signed `int` multiplication may overflow
+112	invariant.not.preserved	overflow	part_g2/const_stat_struct_contract.c	27	75	signed `int` multiplication may overflow
+113	invariant.not.established	invariant-entry	part_g2/const_stat_struct_contract.c	27	3	this loop invariant may not hold on entry
+113	invariant.not.preserved	invariant-preserved	part_g2/const_stat_struct_contract.c	27	3	this loop invariant may not be preserved by an iteration
+114	invariant.not.established	overflow	part_g2/const_stat_struct_contract.c	28	24	signed `int` subtraction may overflow
+114	invariant.not.preserved	overflow	part_g2/const_stat_struct_contract.c	28	24	signed `int` subtraction may overflow
+115	termination.failed	termination	part_g2/const_stat_struct_contract.c	28	3	the measure of this loop may not decrease, or may not be bounded below by zero
+117	assert.failed	permission	part_g2/const_stat_struct_contract.c	29	15	reads `P.x` without owning it: `main` needs `reads(P.x)` or `owns(P.x)` in its contract
+118	assert.failed	uninitialized	part_g2/const_stat_struct_contract.c	29	15	`P.x` may be read here before it is given a value
+122	assert.failed	permission	part_g2/const_stat_struct_contract.c	30	11	reads `P.y` without owning it: `main` needs `reads(P.y)` or `owns(P.y)` in its contract
+123	assert.failed	uninitialized	part_g2/const_stat_struct_contract.c	30	11	`P.y` may be read here before it is given a value
+124	assert.failed	overflow	part_g2/const_stat_struct_contract.c	30	7	signed `int` addition may overflow
+126	assert.failed	overflow	part_g2/const_stat_struct_contract.c	31	6	signed `int` addition may overflow
+130	assert.failed[insufficient.permission]	permission	part_g2/const_stat_struct_contract.c	33	18	the call of `bounded` needs the share of the `const` object `P` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+131	assert.failed[insufficient.permission]	permission	part_g2/const_stat_struct_contract.c	33	18	the call of `bounded` needs the share of the `const` object `P` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+132	assert.failed[insufficient.permission]	permission	part_g2/const_stat_struct_contract.c	33	18	the call of `bounded` needs the share of the `const` object `P` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+133	assert.failed[insufficient.permission]	permission	part_g2/const_stat_struct_contract.c	33	18	the call of `bounded` needs the share of the `const` object `P` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+134	assert.failed	permission	part_g2/const_stat_struct_contract.c	33	18	the call of `bounded` needs the share of the `const` object `P` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+135	assert.failed	precondition	part_g2/const_stat_struct_contract.c	33	18	the precondition of `bounded` may not hold	part_g2/const_stat_struct_contract.c:17:this is the requirement of `bounded`
+136	call.precondition	internal	part_g2/const_stat_struct_contract.c	33	18	internal check: Silicon's own check of the precondition of `bounded`
+138	assert.failed	check	part_g2/const_stat_struct_contract.c	34	36	this `check` may not hold
+139	assert.failed	overflow	part_g2/const_stat_struct_contract.c	35	12	signed `int` addition may overflow
+140	assert.failed	overflow	part_g2/const_stat_struct_contract.c	35	16	signed `int` subtraction may overflow
+143	assert.failed	missing-return	part_g2/const_stat_struct_contract.c	36	1	control may reach the end of `main` without returning a value
+149	not.wellformed	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: well-formedness of the contract of `bounded (well-formedness)`
+150	not.wellformed	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: well-formedness of the contract of `bounded (well-formedness)`
+151	not.wellformed	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: well-formedness of the contract of `bounded (well-formedness)`
+152	not.wellformed	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: well-formedness of the contract of `bounded (well-formedness)`
+153	not.wellformed	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: well-formedness of the contract of `bounded (well-formedness)`
+154	not.wellformed	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: well-formedness of the contract of `bounded (well-formedness)`
+155	not.wellformed	internal	part_g2/const_stat_struct_contract.c	16	5	internal check: well-formedness of the contract of `bounded (well-formedness)`
+158	assert.failed	overflow	part_g2/const_stat_struct_contract.c	18	34	signed `int` subtraction may overflow

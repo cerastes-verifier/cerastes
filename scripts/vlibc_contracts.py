@@ -734,10 +734,10 @@ def void_pointer_problem(declaration: str) -> str | None:
             "(decision 0047 item 2: the encoder reads those three shapes only)")
 
 
-# Decision 0075 item 14 (P93 (b)): the three names that the macOS SDK makes function-like macros in C (its <string.h> includes
-# <secure/_string.h> whenever _FORTIFY_SOURCE > 0, and <_types.h> defaults that to 2) are declared with their names in
-# parentheses, `void* (memcpy)(...)`, which no function-like macro expands.  Exactly these three, and each of them so.
-PARENTHESIZED_NAMES = frozenset({"memcpy", "memset", "strcpy"})
+# Decision 0075 item 14 (P93 (b)): the names vlibc covers that the macOS SDK makes function-like macros in C (its <string.h>
+# includes <secure/_string.h> whenever _FORTIFY_SOURCE > 0, and <_types.h> defaults that to 2) are declared with their names in
+# parentheses, `void* (memcpy)(...)`, which no function-like macro expands.  Exactly these, and each of them so.
+PARENTHESIZED_NAMES = frozenset({"memcpy", "memset", "strcpy", "strncpy"})
 PAREN_DECLARATOR_RE = re.compile(r"^[^()]*\(\s*(?P<name>[A-Za-z_][A-Za-z0-9_]*)\s*\)\s*\(")
 
 

@@ -1,0 +1,59 @@
+# The joint full check of M5b's pin move and S15's session 2
+
+Command (in the container, detached): CERASTES_CI_PROFILE=ubuntu-26.04 CERASTES_JOBS=40 CERASTES_LONG=1 CERASTES_CHECK_KEEP_GOING=1 scripts/check.sh
+Commit: ce3b20c69d6dcf6ba527dfcb5f17a086469e37e6 (branch s15); EDG 9a224d16f2, silicon 6b540aa45e, vlibc 3d992b46
+Machine: clang4.cpp.al (172 cores, 251 GB); boot id a1d25e47-b727-4e08-a4fd-f8f139dd22b0 (same at start and end); container s15-check, image cerastes-e1d:26.04, --init, 210 GB
+Start: 2026-12-27T01:30:57Z   End: 2026-12-27T03:51:10Z   Exit status: 1
+check.sh: NOT green: the check: 1 test run(s) reached the Silicon time limit in the tests stage, 1 passed alone and 0 did not; every later stage was green; the run alone ended with status 0
+Memory: largest use 172.3 GiB (the first minutes of the tests stage, 40 jobs); oom_kill 0
+Load (1-minute) seen: 10 at the start, 168 to 257 in the tests stage (others' jobs among them)
+An earlier start (01:25:06Z, 48 jobs) was stopped by the session before its tests stage: 48 jobs would have had almost no margin under 210 GB (estimated, not measured).
+
+## The lost run
+FAIL  tests/long/memory/negative/heldgroup_lend_strcpy_into_range_param_wrong.c [c++20]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 900 seconds (--timeout)
+On this workstation the same test takes 16 s in each of nine runs (C++20 six times, C23 three times; the same binary's source), with the right verdict; its header tells of the unstable search.
+
+## Stage lines (UTC)
+==== edg tree  [01:30:57]
+==== vlibc tree  [01:30:58]
+==== build  [01:30:59]
+==== lint  [01:31:02]
+==== edg configuration  [01:31:57]
+==== harness self-test  [01:32:05]
+==== tests  [01:41:02]
+==== viper lint  [03:25:01]
+==== vir self-test  [03:28:04]
+==== token table  [03:48:47]
+==== walker oracle  [03:49:56]
+==== run-time contracts  [03:50:13]
+==== docs  [03:50:15]
+==== the tests lost to the time limit, alone  [03:50:31]
+
+## Summary lines
+14800 of 14800 headers ok, 0 orphan golden files, 1 skipped
+check_doc_examples: OK: 31 pages, 661 source blocks, 662 example includes, 592 examples, 0 problems
+test_run_tests: 1577 of 1577 tests run, 0 failures, 0 errors, 2 skipped, 0 expected failures, 0 unexpected successes, 189 units, 1352 s
+test_walker_oracle: 84 of 84 tests run, 0 failures, 0 errors, 0 skipped, 1 expected failures, 0 unexpected successes, 14 units, 42 s
+test_lint_viper: 3212 of 3212 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 258 units, 2930 s
+test_viper_tokens: 126 of 126 tests run, 0 failures, 0 errors, 1 skipped, 0 expected failures, 0 unexpected successes, 11 units, 99 s
+test_lint_mutate: 195 of 195 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 53 units, 3525 s
+test_lintcmp: 13 of 13 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 1 units, 0 s
+test_viper_mutate: 123 of 123 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 18 units, 47 s
+test_mutate: 392 of 392 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 26 units, 29 s
+test_vlibc_contracts: 190 of 190 tests run, 0 failures, 0 errors, 5 skipped, 0 expected failures, 0 unexpected successes, 13 units, 2 s
+test_object_identity: 45 of 45 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 12 units, 7 s
+test_check_paths: 33 of 33 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 11 units, 6 s
+test_check_parts: 67 of 67 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 8 units, 372 s
+test_run_contracts: 71 of 71 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 14 units, 19 s
+test_ci_rerun: 42 of 42 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 2 units, 11 s
+test_run_selftests: 46 of 46 tests run, 0 failures, 0 errors, 0 skipped, 0 expected failures, 0 unexpected successes, 8 units, 20 s
+42379 passed, 1 failed, 13 skipped, native-ok runs: clang 8114, GCC 8114
+lint_viper: 17738 files clean (run 20261227T014129Z-a833b9d0)
+cerastes-vir-selftest: 5615 lowering cases written to build/vir-selftest, 1792 rejection cases checked, 0 problems
+5615 passed, 0 failed, 0 skipped
+lint_viper: 5615 files clean
+walker_oracle: 136 goldens, 1924 facts checked, 0 failed; unverifiable by il_display: attribute-entry-not-dumped=6, constant-entry-not-dumped (kind of tconst)=8, constant-entry-not-dumped (kind, value, operand)=1, dependent-type-kind (<tptk
+102 passed, 0 failed
+check_doc_examples --html: OK: 32 html files, 661 code blocks in a cerastes language, 0 problems
+2 passed, 0 failed, 0 skipped

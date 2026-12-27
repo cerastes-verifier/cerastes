@@ -1,7 +1,7 @@
 // expect: verified
 // expect: native-ok
 // mode: c++20
-// Pins: 0060 items 2 and 3: the C++ spellings cerastes::owns_range and cerastes::reads_range (the latter declared with owns_range's signature), a literal count, and a reads_range over a const pointee (first_deref is the program of reject_owns_range_pointer.cpp with reads_range: its positive, flip B)
+// Pins: 0060 items 2 and 3: the C++ spellings cerastes::owns_range and cerastes::reads_range (the latter declared with owns_range's signature), a literal count, and a reads_range over a const pointee (first_deref is the program of const_conv_owns_range_pointer.cpp with reads_range: its positive, flip B)
 // Pre-registered from record 0060 items 2 and 3, before the code: verifies
 #include <cerastes.h>
 

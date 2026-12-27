@@ -1,0 +1,11 @@
+# test-mutator, briefing 5: Part C's tests land (role name `test-mutator-e`; you replace test-mutator-d)
+
+Read `$S/briefings/common.md` (S14 has ended and is merged; share: 12 verifier runs here); record 0078 items 1 to 3, 9, 13; `$S/test-mutator-d-report-1.md` ("To apply Part C") and `$S/test-mutator-d-state.md`; `$W/internal/questions.md` 1521 to 1523; `$S/auditor-report-ll2.md`, should-fix 4.
+**Your files:** `tests/`, `doc/modules/ROOT/examples/`, `scripts/run_tests.py` and `test_run_tests.py` (the harness patch only), `scripts/viper_mutate.py` with its test.
+1. In `$W` (HEAD = the merge `1855e26f1b`): `git apply` the harness patch; the dry run of `partc_flips.py`, then `--apply`; copy the drafts and the two `const_find` examples. **Every changed `expect:` line of an existing test is one of the plan's thirteen or of 1522's list: print them all into your report and compare them yourself.** Files that move: plain `mv` (I stage).
+2. **Two must-fail tests more** (Audit LL2): a write through a cast into an element that the initializer left to the zero fill (`const int a[3] = {1}; ((int *)a)[2] = 9;`) and one through a conditional address (`*(c ? (int *)&a[1] : &o) = 9;`), `permission` each.
+3. The page's sentence: a write whose root is known names the object: run `const char word[] = "hello"; ((char *)word)[0] = 'J';` and `*(int *)&k = 1;` and give me the exact console text of both.
+4. When `$S/part-c-ready.md` stands: every new and flipped test, each in its modes, once, timed, through `run_tests.py -j 12`; `python3 scripts/test_run_tests.py` classes that the harness patch touches; `run_tests.py --check-headers`. Then `$S/test-mutator-e-ready.md` (edg-backend-f cuts the audit's snapshot on it: write it as soon as the FILES are in and the header check passes, do not wait for the runs).
+5. `run_contracts.py` at levels 1 and 2 over the new verified programs with a `main`.
+6. After Audit C only: `git apply $S/rec/viper_mutate.patch` (the freeze's classes; S14 changed the file too) and the mutation lane over the new must-fail tests, in the background, with a `--vpr-dir` of its own.
+A wrong program that verifies: hand back that minute. Report 1: `$S/test-mutator-e-report-1.md` after 1 to 5.

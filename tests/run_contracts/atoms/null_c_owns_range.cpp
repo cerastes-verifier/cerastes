@@ -1,5 +1,5 @@
 // expect: error permission @ L16
-// twin: tests/run_contracts/atoms.cpp
+// twin: tests/run_contracts/atoms_ranges.cpp
 // run-contracts: 1 stops pre @ L9
 // run-contracts: 2 stops pre @ L9
 // Mutation: `cerastes_owns_range(p, 1)` over a null pointer.

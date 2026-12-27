@@ -1,0 +1,21 @@
+**Proceed after the changes** (documents only; none needs a run). 3 questions answered, 0 sent back. Nothing unsound found. H = internal/handoff.md, S = internal/status.md.
+
+**Q2: no reason in the log not to move `main`.** All 14 stages ran. 42,379 PASS and 1 FAIL lines counted; 13 skips (12 macOS files, the VeriFast directory); 48 of 48 long files have results; 15 of 15 self-test suites, each "N of N"; lint 17,738 files = expected; self-test 5,615/1,792. Since `ce3b20c69d` only `internal/` and `plan.md` changed. `main` (c29229d6fd) is an ancestor of `s15`; no commit in `main..s15` has a Claude trailer (keep the close so too).
+
+**Fix before the commit**
+1. H: **the owner's acceptance of the check is asked nowhere.** His word covers moving `main`. keep-written's half B stops unless "the owner has accepted the joint full check" (its plan, line 84). Add a §2 step or a §8 question, as 1525 was: accept the one time-limit loss, yes or no; until then half B waits.
+2. H title, §1 "Live sessions", §2 step 5, §3 first line; S "First step": **keep-written's half A is already running** (`365e4e492e`, record 0084; its state log has entries at 03:53Z). Write "half A live; half B starts from this `main` after your acceptance", not "start it". Machines: it also builds the fork on this workstation.
+3. H §1, §2 step 5, §3: **`cxx-library` is planned, not "being planned"** (`84d33617e0`: record 0083, questions 2100 to 2124, four sessions, likely five). It now stands on `f4300ee669`, so "was cut at `5408be799f`" is out of date. It starts after half B is in `main`; its passages: `git show cxx-library:internal/pending/cxx-library/planning/handoff-passages.md`.
+4. H: **M4.5e3 has no cold start here.** Its paragraph and command exist only in the handoff on its branch. Add to §2: worktree `.claude/worktrees/m4.5e3`, first message `M4.5e3, session 1, from Step 0 (.claude/plans/m4-5e3-quantifiers-over-structure-members.md)`, five sessions, likely six. Its session is open and waiting; it checks that this handoff calls both rows closed, so say that in those words.
+5. H §3, MA, last sentence ("Two sessions were live at both plannings, and §1 above is older than both ... their closes rewrite this file"): false now. Delete it. H §2 step 7: `vlibc_abs` and its twins "land with the pin move": they have landed.
+6. H §8, **1529** does not say its soundness first. Open with: "Not fail closed: it accepts more than you approved; no wrong program is known (Audit G's probe `lv01.c`: arguments of seven shapes, `check(false)` behind them fails)", in place of "attacked it in every form". Add a one-line example, and to (b) that tests of this session change their `expect:` lines (`const_stat_scalar_keep_live.c` for one). **1528** is complete but for (a): neither `plan.md` nor `m4.8.md` has a "speed list" (no hit for the word); name the entry in `m4.8.md`, "From S15 session 2".
+7. `process.md` and `full-check.txt`: "48 would have been killed" / "would have passed 210 GB" is not measured. The state log's estimate was 197 of 210 GB; the peak at 40 jobs scales to about 205. Write "would have had almost no margin".
+
+**Should fix**
+8. S "Surprises" (2) and `s15.md`: "three audits" of the lint: four (GL, GL2, GL3, GL4). S "Audits": GL3 found one blocking point and two should-fix, not "two more" blocking.
+9. S "Deviations": "each other implementer once or twice" is false: edg-backend three times (b to d), test-mutator five (b to f). S "Fable's calls": `counsel` three times by the orchestrator, with this call.
+10. H §1 "The proofs": "S15's side changes only where a program includes vlibc's headers" leaves out the four tests whose C++ array bound is now refused (1530) and the three refusal texts that differ (state log, 01:07Z).
+11. `m4.8.md`: "16 s in each of nine runs on the workstation and alone there": no time was taken on clang4; its lone stage took 39 s for both modes. The nine runs' raw output is not on disk, and the state log says only "see output".
+
+**Q3:** S15's session 3 can start from this file; the fork session and M4.5e3 can after 1 to 4.
+**Checked:** git, the whole check log's counts, audits G, GL3 and GL4, the last test reports, slices, refs, worktrees and clang4 (container and lane gone). **From the brief, unverified:** the nine runs, the disk figures, the old computer. **Needs:** nothing.

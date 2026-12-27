@@ -23,6 +23,7 @@
 #include "macro_channel.h"
 #include "pipeline.h"
 #include "pp_scan.h"
+#include "pragma_gate.h"
 #include "report.h"
 #include "silicon.h"
 #include "silicon_output.h"
@@ -2105,6 +2106,230 @@ void test_evaluated_otherwise(Checks& c)
     yes(pp_parenthesized("(a) b)"), false, "an early close");
     yes(pp_parenthesized("__UINT64_C(1)"), false, "a call as written");
     yes(pp_parenthesized("(\")\")"), false, "a literal");
+    // (f) a system constant that is one use of a known constant macro: the list `M(n)`, and `M`'s definition
+    const auto call = [](const std::string& list)
+    {
+        std::string name;
+        std::string number;
+        return pp_number_call(list, name, number) ? name + " " + number : std::string("no");
+    };
+    c.eq(call("UINTMAX_C(18446744073709551615)"), "UINTMAX_C 18446744073709551615", "one use with one number");
+    c.eq(call("M ( 0x1F )"), "M 0x1F", "blanks between the tokens, a hexadecimal number");
+    c.eq(call("M(010)"), "M 010", "an octal number");
+    c.eq(call("M(0b11)"), "M 0b11", "a binary number");
+    c.eq(call("M(0)"), "M 0", "zero");
+    for (const char* list : {"",       "M",      "M 1",      "M()",         "M(x)",   "M(-1)",  "M(5u)",  "M(1L)",
+                             "M(1e5)", "M(1.0)", "M(0x1p3)", "M(09)",       "M(0x)",  "M(1'0)", "M(1_0)", "M(1, 2)",
+                             "M((1))", "M(1) x", "M(1)(2)",  "M(1) + M(2)", "(M(1))", "-M(1)",  "2M(1)",  "M$(1)"})
+    {
+        c.eq(call(list), "no", std::string("not one use with one number: ") + list);
+    }
+    const auto suffix = [](const std::string& definition, const std::string& list)
+    {
+        std::string s;
+        return pp_suffix_paste(definition, list, s) ? s : std::string("no");
+    };
+    c.eq(suffix("M(v) v ## L", "v ## L"), "L", "a paste of a suffix onto the parameter");
+    c.eq(suffix("M(v) (v ## ULL)", "(v ## ULL)"), "ULL", "in parentheses");
+    c.eq(suffix("INT64_C(c) c ## LL", "c ## LL"), "LL", "two letters l");
+    c.eq(suffix("M(a,b) a ## L", "a ## L"), "no", "two parameters");
+    c.eq(suffix("M(v...) v ## L", "v ## L"), "no", "a named variadic parameter");
+    c.eq(suffix("M(...) __VA_ARGS__ ## L", "__VA_ARGS__ ## L"), "no", "a variadic macro");
+    c.eq(suffix("M() v ## L", "v ## L"), "no", "no parameter");
+    c.eq(suffix("M v ## L", "v ## L"), "no", "an object-like macro");
+    c.eq(suffix("M(L) L ## L", "L ## L"), "no", "the parameter pasted onto itself");
+    for (const char* list :
+         {"v",        "v ## L + TAKES", "v ## L TAKES", "(v ## L) + 1", "(v ## L", "v ## L)", "((v ## L))",
+          "(v) ## L", "L ## v",         "w ## L",       "v ## L ## L",  "v ## lL", "v ## uu", "v ## lll",
+          "v ## x",   "v ## wb",        "v ## z",       "v ## 1",       "v ##",    "## L",    "v # L"})
+    {
+        c.eq(suffix("M(v) " + std::string(list), list), "no", std::string("not a constant macro's list: ") + list);
+    }
+    yes(pp_constant_passes("18446744073709551615", "UL"), true, "the largest unsigned long");
+    yes(pp_constant_passes("9223372036854775807", "L"), true, "the largest long");
+    yes(pp_constant_passes("18446744073709551615", "L"), false, "a decimal from 2^63 without a u");
+    yes(pp_constant_passes("9223372036854775808", "LL"), false, "2^63 without a u");
+    yes(pp_constant_passes("18446744073709551616", "UL"), false, "above 2^64 - 1");
+    yes(pp_constant_passes("1e5", "UL"), false, "a floating number");
+    yes(pp_constant_passes("5u", "L"), false, "a number with a suffix");
+    yes(pp_constant_passes("09", "L"), false, "no octal number");
+    yes(pp_constant_passes("5", "lL"), false, "no suffix");
+    // (d) the uses `M(n)` of a replacement list that the scan records, each at its number
+    const auto number_calls = [](const std::string& list)
+    {
+        std::vector<PpIdentifier> ids;
+        PpHazards hazards;
+        std::string why;
+        const std::set<std::string> params {"p", "UL_P", "__VA_ARGS__"};
+        pp_identifiers("( " + list, false, ids, why, nullptr, nullptr, std::string(), &hazards, &params);
+        std::string out;
+        for (const PpNumberUse& x : hazards.number_calls)
+        {
+            const bool at_constant {std::any_of(hazards.constants.begin(), hazards.constants.end(),
+                                                [&](const PpIdentifier& k)
+                                                {
+                                                    return k.line == x.line && k.col == x.col;
+                                                })};
+            out += x.name + "=" + x.number + (at_constant ? "* " : " ");
+        }
+        return out;
+    };
+    c.eq(number_calls("(__UINT64_C(18446744073709551615))"), "__UINT64_C=18446744073709551615* ",
+         "a number that (d) flags, as glibc writes it");
+    c.eq(number_calls("M ( 9223372036854775808 ) + N(0x1F)"), "M=9223372036854775808* N=0x1F ",
+         "blanks, and a second use");
+    c.eq(number_calls("UINTMAX_C(18446744073709551615)"), "UINTMAX_C=18446744073709551615* ",
+         "bare, as Apple writes it");
+    c.eq(number_calls("((UL_C(9223372036854775808)))"), "UL_C=9223372036854775808* ", "in two parentheses that group");
+    c.eq(number_calls("-UL_C(9223372036854775808)"), "UL_C=9223372036854775808* ",
+         "after a sign: the use is read as the use");
+    c.eq(number_calls("(-1 < (UL_C(9223372036854775808)) + (1))"), "UL_C=9223372036854775808* ",
+         "after operators and closed parentheses");
+    c.eq(number_calls("F(1)(UL_C(9223372036854775808))"), "F=1 ", "after a `)`, a parenthesis can be a call's");
+    for (const char* list :
+         {"M(1 + 9223372036854775808)", "M(a, 9223372036854775808)", "M(9223372036854775808, a)",
+          "(9223372036854775808)", "9223372036854775808", "M((9223372036854775808))", "x ## M(9223372036854775808)",
+          "p(9223372036854775808)", "__VA_ARGS__(9223372036854775808)",
+          // the list's own parameter, an operand of a paste, and inside a parenthesis that can be a call's
+          "UL_P(9223372036854775808)", "Q_ ## UL_C(9223372036854775808)", "UL_C(9223372036854775808) ## x",
+          "(-1 < LEFT(UL_C(9223372036854775808)))", "W(UL_C(9223372036854775808))", "W((UL_C(9223372036854775808)))",
+          "1 (UL_C(9223372036854775808))"})
+    {
+        c.eq(number_calls(list), "", std::string("no use `M(n)`: ") + list);
+    }
+    // the byte test that decides whether a system file is read for (c) and (d)
+    const std::set<std::string, std::less<>> big {"BIG"};
+    for (const char* text :
+         {"#if -1 < 9223372036854775808\n", "#if -1 < 0x8000000000000000\n", "#if 01000000000000000000000\n",
+          "#if 9'223'372'036'854'775'808\n", "#if 92233720368\\\n54775808\n", "#if u'a' > 0\n", "#if (U'a')\n",
+          "#if u8'a'\n", "#if BIG\n", "#if B\\\nIG\n", "#define X BIG\n", "#if \\u0042IG\n",
+          "\xC3\x97"
+          "BIG\n",
+          "#define \\N{LATIN SMALL LETTER E WITH ACUTE} 1\n"})
+    {
+        yes(pp_may_hold_constant(text, big), true, std::string("may hold a constant: ") + text);
+    }
+    for (const char* text :
+         {"#if __GNUC__ > 4 && defined(SMALL)\n", "#if 92233720368547758 > 0\n", "#if 0x7fffffffffffff > 0\n",
+          "// you'll see u and 'a' and U, L'a'\n", "#if BIGGER\n", "#define abcdefabcdefabcdefabcdef 1\n"})
+    {
+        yes(pp_may_hold_constant(text, big), false, std::string("holds no constant: ") + text);
+    }
+    // the raw reading of a system file (Audit F2's B1): every `if` and `elif` as `line(constants)[names]`, every macro that (i)
+    // refuses as `def:name@line`
+    const auto raw = [](const std::string& source)
+    {
+        const PpRawLines lines {pp_raw_lines(source)};
+        std::string out;
+        for (const PpCondition& x : lines.conditions)
+        {
+            out += std::to_string(x.line) + "(";
+            for (const std::string& k : x.constants)
+            {
+                out += k + ";";
+            }
+            out += ")[";
+            for (const std::string& n : x.names)
+            {
+                out += n + ";";
+            }
+            out += "] ";
+        }
+        for (const PpIdentifier& v : lines.non_ascii_names)
+        {
+            out += "def:" + v.name + "@" + std::to_string(v.line) + " ";
+        }
+        for (const unsigned long line : lines.raw_strings)
+        {
+            out += "raw:" + std::to_string(line) + " ";
+        }
+        return out;
+    };
+    const std::string nul(1U, '\0');
+    const std::string big_value {"9223372036854775808"};
+    const std::string at_big {"(" + big_value + ";)[] "};
+    c.eq(raw(nul + "#if -1 < " + big_value + "\n"), "1" + at_big, "N1: a null character before the `#`");
+    c.eq(raw("#" + nul + "if -1 < " + big_value + "\n"), "1" + at_big, "a null character after the `#`");
+    c.eq(raw(nul + "#define SFD_\xC3\xA9(v) v ## 8\n"), "def:SFD_\xC3\xA9@1 ",
+         "N2: a `#define` behind a null character");
+    c.eq(raw("#if __has_include/**/(<sys//types.h>) && -1 < BIG\n"), "1()[__has_include;sys;types;h;BIG;] ",
+         "H1: a header name that holds `//`");
+    c.eq(raw("#if __has_include(/**/<sys/*types.h>)\n#endif\n#if -1 < " + big_value + "\n"),
+         "1()[__has_include;sys;types;h;] 3" + at_big, "H2: a header name that opens a comment for the reader");
+    c.eq(raw("#if !__has_include(<x\">) && -1 < " + big_value + " //\"\n"), "1(" + big_value + ";)[__has_include;x;] ",
+         "a quote in a header name");
+    c.eq(raw("#define HI __has_include\n#if !HI(<x'>) && -1 < " + big_value + " //'\n"),
+         "2(" + big_value + ";)[HI;x;] ", "a `__has_include` behind a macro's name");
+    c.eq(raw("%:elif -1 < " + big_value + "\n"), "1" + at_big, "the digraph, and `elif`");
+    c.eq(raw("#/* a\n b */\fif -1 < " + big_value + "\n"), "2" + at_big, "a comment over lines before the word");
+    c.eq(raw("#if A /* b\n c */ && /* d\n */ " + big_value + "\n"), "1(" + big_value + ";)[A;b;c;d;] ",
+         "the line goes on through each comment that opens on it");
+    // the line goes on through the `*/` of every `/*` on it (Audit F3)
+    const std::string over_two {"1(" + big_value + ";)[__has_include;sys;types;h;c;] "};
+    c.eq(raw("#if __has_include/**/(<sys/*types.h>) */* c\n */ 1 || -1 < " + big_value + "\n"), over_two,
+         "a comment that opens at the end of a false one, `*/*`");
+    c.eq(raw("#if __has_include/**/(<sys/*types.h>) /*/ c\n */ 1 || -1 < " + big_value + "\n"), over_two, "a `/*/`");
+    c.eq(raw("#if '/*' */* c\n */ 1 || -1 < " + big_value + "\n"), "1(" + big_value + ";)[c;] ",
+         "a false comment in a character constant");
+    c.eq(raw("#if D(R\"(\n)\") || E\n#elif D(u8R\"x\") || D(LR\"y\")\n"), "1()[D;R;] 3()[D;u8R;x;D;LR;y;] raw:1 raw:3 ",
+         "a raw string's prefix before a quote");
+    c.eq(raw("#if D(MFR\"x\") || R || \"x\" || R \"y\"\n"), "1()[D;MFR;x;R;x;R;y;] ", "no raw string's prefix");
+    yes(pp_may_hold_constant("#if D(uR\"(\n)\")\n", big), true, "a raw string's prefix: the file is read");
+    c.eq(raw("int a; // #if u8'a' || U'b' || u'c'\n"), "1(u8'a';U'b';u'c';)[u8;a;U;b;u;c;] ",
+         "anywhere in the file, comments included");
+    c.eq(raw("const char* s = \"#if 0x8000000000000000wb\";\n"), "1(0x8000000000000000wb;)[] ", "in a string literal");
+    c.eq(raw("#if \xC3\x97u'a' + 1'" + big_value + " + \xC3\x97" + big_value + "\n"),
+         "1(u'a';1'" + big_value + ";" + big_value + ";" + big_value + ";)[\xC3\x97u;u;a;\xC3\x97" + big_value + ";] ",
+         "a byte from 0x80 and a `'` end a prefix or start a number");
+    c.eq(raw("#if -1 < 92233720\\" + nul + "\n36854775808\n"), "1" + at_big, "a splice over a null character");
+    c.eq(raw("#if \\u0042IG\n"), "1()[BIG;] ", "a universal character name in a name");
+    c.eq(raw("#/**/define /**/ \\N{LATIN SMALL LETTER E WITH ACUTE} 1\n"),
+         "def:\\N{LATIN SMALL LETTER E WITH ACUTE}@1 ", "(i) through comments");
+    c.eq(raw("#define F(a /*)*/, b\\u00e9) 1\n"), "def:F@1 ", "(i) a parameter, after a `)` in a comment");
+    c.eq(raw("#define F(a) \"\xC3\xA9\" // \xC3\xA9\n#define G (\xC3\xA9)\n"), "", "(i) reads no replacement list");
+    c.eq(raw("#ifdef X 9223372036854775808\n#ifndef u'a'\n# pragma 9223372036854775808\n"), "",
+         "no `if`, `elif` or `define`");
+    // in a plain file it finds, line for line, what the reader finds, or more
+    for (
+        const char* source :
+        {"#define A 1\n  # if defined(B) && C(5) > 0x8000000000000000 || u'a' // D\n#elif E \\\n  + 18446744073709551616\n"
+         "#endif\n",
+         "#ifdef F\n#if G(H) && 1'000 && u8'x' && \\u0042IG\n#endif\n#endif\n"})
+    {
+        std::vector<PpIdentifier> ids;
+        PpHazards hazards;
+        std::string why;
+        pp_identifiers(source, false, ids, why, nullptr, nullptr, std::string(), &hazards);
+        const PpRawLines lines {pp_raw_lines(source)};
+        const auto holds = [](const std::vector<std::string>& all, const std::vector<std::string>& some)
+        {
+            return std::all_of(some.begin(), some.end(),
+                               [&](const std::string& x)
+                               {
+                                   return std::find(all.begin(), all.end(), x) != all.end();
+                               });
+        };
+        bool covered {!hazards.conditions.empty() && lines.conditions.size() == hazards.conditions.size()};
+        for (size_t k {0U}; covered && k < lines.conditions.size(); ++k)
+        {
+            const PpCondition& exact {hazards.conditions[k]};
+            const PpCondition& wide {lines.conditions[k]};
+            covered =
+                exact.line == wide.line && holds(wide.names, exact.names) && holds(wide.constants, exact.constants) &&
+                holds(wide.bare, exact.bare) &&
+                std::all_of(exact.numbered.begin(), exact.numbered.end(),
+                            [&](const PpNumbered& use)
+                            {
+                                return std::any_of(wide.numbered.begin(), wide.numbered.end(),
+                                                   [&](const PpNumbered& other)
+                                                   {
+                                                       return other.name == use.name && other.number == use.number;
+                                                   });
+                            });
+        }
+        yes(covered, true, std::string("the raw reading covers the reader's: ") + source);
+    }
+    yes(pp_may_hold_constant("#if 1 <" + nul + "2\n", big), true, "a null character: the file is read");
     yes(pp_valid_utf8("a \xC3\xA9 \xE2\x82\xAC \xF0\x9F\x98\x80"), true, "UTF-8 characters of each length");
     yes(pp_valid_utf8("\x80"), false, "a continuation byte alone");
     yes(pp_valid_utf8("a\xC3"), false, "a cut character");
@@ -2126,21 +2351,23 @@ void test_evaluated_otherwise(Checks& c)
                 out += ":" + n;
             }
             out += " numbered";
-            for (const std::string& n : x.numbered)
+            for (const PpNumbered& n : x.numbered)
             {
-                out += ":" + n;
+                out += ":" + n.name + "=" + n.number;
             }
             out += " ";
         }
         return out;
     };
-    c.eq(uses("#if U(5) == V( /* c */ 0x1F ) && W\n#endif\n"), "bare:W numbered:U:V ", "one number as the argument");
+    c.eq(uses("#if U(5) == V( /* c */ 0x1F ) && W\n#endif\n"), "bare:W numbered:U=5:V=0x1F ",
+         "one number as the argument");
+    c.eq(uses("#if U(7) > U(6) && U(7)\n#endif\n"), "bare numbered:U=6:U=7 ", "a name with two numbers");
     c.eq(uses("#if A(B) || C(1, 2) || D(1'000) || E(5 + 1) || F((5)) || G(5.0) || H (x) || I L 5)\n#endif\n"),
          "bare:A:B:C:D:E:F:G:H:I:L:x numbered ", "other arguments, and a `(` that is not written");
     c.eq(uses("#if defined(A) && !defined B && defined /* c */ (C)\n#endif\n"), "bare numbered ", "`defined` operands");
     c.eq(uses("#if M && defined(A)\n#elif F(defined B)\n#endif\n"), "bare:A:M numbered bare:B:F numbered ",
          "a `defined` after another name is read");
-    c.eq(uses("#if defined(A) + B(1)\n#endif\n"), "bare numbered:B ", "a name after `defined` operands");
+    c.eq(uses("#if defined(A) + B(1)\n#endif\n"), "bare numbered:B=1 ", "a name after `defined` operands");
     // (h) the `defined`s of a list: refused in what can be a call's parentheses, or without a name for an operand
     const auto defined = [](const std::string& text, bool cplusplus)
     {
@@ -2228,6 +2455,12 @@ void test_evaluated_otherwise(Checks& c)
     both("#define HAS\xC3\xA9 5\n", "name@1 ", "a name of a macro");
     both("#if 0\n#define F(a, b\xC3\xA9) a\n#endif\n", "if@1 name@2 ", "a parameter's name, in a skipped group");
     both("#define HA\\u00e9S 1\n", "name@1 ", "a universal character name");
+    both("#define T_\\N{LATIN SMALL LETTER E WITH ACUTE} 1\n", "name@1 ", "a named character at the end of a name");
+    both("#define \\u{e9}x 1\n", "name@1 ", "a braced escape that starts a name");
+    // in a parameter list the reader meets the name, then its backslash: two entries, one cause
+    both("#define F(a, b\\N{LATIN SMALL LETTER E WITH ACUTE}) a\n", "name@1 name@1 ",
+         "a named character in a parameter");
+    both("#define T \\N{LATIN SMALL LETTER E WITH ACUTE}\n#define U(a) a \\u{e9}\n", "", "a braced escape in a list");
     both("#define N gr\xC3\xB6\xC3\x9F"
          "e\n#define F(x) x + gr\xC3\xB6\xC3\x9F"
          "e\nint gr\xC3\xB6\xC3\x9F"
@@ -2283,6 +2516,198 @@ void test_evaluated_otherwise(Checks& c)
 }
 
 // ---- 0011 item 4: the two readings of a program are the same tokens (question 1020) --------------------
+
+// ---- record 0017: the closed list of pragmas ----------------------------------------------------------------
+
+// The `#pragma` lines that the scan finds in `text`.
+std::vector<PpPragma> pragmas_of(const std::string& text, bool cplusplus)
+{
+    std::vector<PpIdentifier> ids;
+    std::string why;
+    PpHazards hazards;
+    pp_identifiers(text, cplusplus, ids, why, nullptr, nullptr, std::string(), &hazards);
+    return hazards.pragmas;
+}
+
+void test_pragma_list(Checks& c)
+{
+    // every accepted form, in the spellings of a directive
+    const char* const accepted[] {
+        "#pragma once\n",
+        "#pragma push_macro(\"NAME\")\n",
+        "#pragma pop_macro(\"NAME\")\n",
+        "#pragma GCC diagnostic push\n",
+        "#pragma GCC diagnostic pop\n",
+        "#pragma GCC diagnostic ignored \"-Wconversion\"\n",
+        "#pragma GCC diagnostic warning \"-Wconversion\"\n",
+        "#pragma GCC diagnostic error \"-Wconversion\"\n",
+        "#pragma GCC diagnostic ignored \"\"\n",
+        "%:pragma once\n",
+        "# pragma once\n",
+        "#pr\\\nagma on\\\nce\n",
+        "#/* a */pragma/* b\n c */once // d\n",
+        "\t#\tpragma\tonce\t\n",
+        "#pragma push_macro ( \"A_1\" )\n",
+        // not on the list: it has refusals of its own, so the list does not judge it
+        "#pragma GCC system_header\n",
+    };
+    for (const char* text : accepted)
+    {
+        const std::vector<PpPragma> found {pragmas_of(text, false)};
+        c.expect(found.size() == 1U && pp_accepted_pragma(found[0].words), std::string("pragma accepted: ") + text);
+    }
+    // one word more, one less, one changed
+    const char* const refused[] {
+        "#pragma\n",
+        "#pragma once x\n",
+        "#pragma onc\n",
+        "#pragma Once\n",
+        "#pragma mark hi\n",
+        "#pragma push_macro(\"NAME\") x\n",
+        "#pragma push_macro(\"NAME\"\n",
+        "#pragma push_macro(NAME)\n",
+        "#pragma push_macro(\"\")\n",
+        "#pragma push_macro(\"A B\")\n",
+        "#pragma push_macro(\"A\" \"B\")\n",
+        "#pragma push_macro(L\"A\")\n",
+        "#pragma push_macro(\"A\";\n",
+        "#pragma pushmacro(\"A\")\n",
+        "#pragma GCC diagnostic\n",
+        "#pragma GCC diagnostic push x\n",
+        "#pragma GCC diagnostic poop\n",
+        "#pragma GCC diagnostic ignored\n",
+        "#pragma GCC diagnostic ignored \"-Wa\" \"-Wb\"\n",
+        "#pragma GCC diagnostic ignored \"-Wa\" x\n",
+        "#pragma GCC diagnostic ignored L\"-Wa\"\n",
+        "#pragma GCC diagnostic ignored u8\"-Wa\"\n",
+        "#pragma GCC diagnostic ignored (\"-Wa\")\n",
+        "#pragma GCC diagnostic ignored \"-Wa\\\"\n",
+        "#pragma GCC diagnostic fatal \"-Wa\"\n",
+        "#pragma GCC diagnostics push\n",
+        "#pragma gcc diagnostic push\n",
+        "#pragma clang diagnostic push\n",
+        "#pragma GCC system_header x\n",
+        "#pragma clang system_header\n",
+        "#pragma GCC ivdep\n",
+        "#pragma GCC unroll 4\n",
+        "#pragma GCC novector\n",
+        "#pragma GCC target(\"sse2\")\n",
+        "#pragma GCC optimize(\"O3\")\n",
+        "#pragma GCC visibility push(hidden)\n",
+        "#pragma STDC FP_CONTRACT ON\n",
+        "#pragma omp parallel\n",
+    };
+    for (const char* text : refused)
+    {
+        const std::vector<PpPragma> found {pragmas_of(text, false)};
+        c.expect(found.size() == 1U && !pp_accepted_pragma(found[0].words), std::string("pragma refused: ") + text);
+    }
+    c.expect(pragmas_of("#pragma GCC diagnostic ignored R\"(-W)\"\n", true).size() == 1U &&
+                 !pp_accepted_pragma(pragmas_of("#pragma GCC diagnostic ignored R\"(-W)\"\n", true)[0].words),
+             "a raw string literal is no ordinary one");
+
+    // the lines and the words of a directive that goes over lines, and a directive that no compiler has
+    {
+        const std::vector<PpPragma> found {pragmas_of("int x;\n#pragma /*\n*/ GCC \\\n ivdep\nint y;\n", false)};
+        c.expect(found.size() == 1U && found[0].line == 2U && found[0].last_line == 4U && found[0].col == 1U &&
+                     found[0].text == "GCC ivdep",
+                 "a pragma over a comment and a splice: its lines and words");
+    }
+    {
+        const std::vector<PpPragma> found {pragmas_of(
+            "#define ID(x) x\nint y = ID(\n#if 0\n#pragma GCC ivdep\n#endif\n#pragma a  b(1,2)\n0);\n", false)};
+        c.expect(found.size() == 2U && found[0].line == 4U && found[0].text == "GCC ivdep" && found[1].line == 6U &&
+                     found[1].text == "a b(1,2)",
+                 "a pragma inside a macro's arguments and in a skipped group is found");
+    }
+    c.expect(pragmas_of("// #pragma a\n/* #pragma b\n#pragma c */\nconst char* s = \"#pragma d\";\n", false).empty(),
+             "no pragma in a comment or a string");
+    c.expect(pragmas_of("#define P _Pragma(\"e\")\nint z; # pragma f\n", false).empty(),
+             "no pragma after a token on its line");
+    c.expect(pragmas_of("#pragma once\n#pragma once\n", false).size() == 2U, "every line of the same words");
+}
+
+void test_pragma_listing(Checks& c)
+{
+    std::error_code ec;
+    std::string templ {(fs::temp_directory_path(ec) / "cerastes-selftest-XXXXXX").string()};
+    std::vector<char> buf(templ.begin(), templ.end());
+    buf.push_back('\0');
+    if (::mkdtemp(buf.data()) == nullptr)
+    {
+        c.expect(false, "cannot create a temporary directory");
+        return;
+    }
+    const fs::path tmp {buf.data()};
+    const fs::path file {tmp / "a.h"};
+    const std::string text {"#ifdef X\r\n#pragma p\r\n#endif  \r\n"};
+    std::ofstream(file, std::ios::binary) << text;
+    const std::vector<std::string> lines {written_lines(text)};
+    c.expect(lines == std::vector<std::string> {"#ifdef X", "#pragma p", "#endif"}, "the written lines");
+    c.expect(written_lines("\xEF\xBB\xBF"
+                           "a\nb")
+                     .size() == 2U,
+             "the byte order mark is no line");
+    const std::string name {file.string()};
+    const std::string entry {"L 1 \"" + name + "\"\n"};
+    const std::string skipped_body {"N#ifdef X\nS#pragma p\nN#endif\n"};
+    const std::string live_body {"N#ifdef X\nN#pragma p\nN#endif\n"};
+    const auto skipped = [&](const std::string& listing, unsigned long first, unsigned long last)
+    {
+        return skipped_everywhere(parse_listing(listing), name, lines, first, last);
+    };
+    c.expect(skipped(entry + skipped_body, 2U, 2U), "a skipped line");
+    c.expect(!skipped(entry + live_body, 2U, 2U), "a live line");
+    c.expect(!skipped(entry + skipped_body, 1U, 2U), "a directive with a live line is not skipped");
+    c.expect(!skipped(entry + "N#ifdef X\nS#pragma p\n", 2U, 2U), "a line missing from the listing");
+    c.expect(!skipped(entry + skipped_body + "N\n", 2U, 2U), "a line more in the listing");
+    c.expect(!skipped(entry + "N#ifdef Y\nS#pragma p\nN#endif\n", 2U, 2U), "a line that differs");
+    c.expect(skipped(entry + "N#ifdef X\nS#pragma p\nX#pragma p\nW \"w\" 1 1 message\nN#endif\n", 2U, 2U),
+             "expansion and diagnostic lines do not count");
+    c.expect(
+        !skipped(entry + skipped_body + "L 1 \"" + name + "\" 1\n" + live_body + "L 3 \"" + name + "\" 2\n", 2U, 2U),
+        "live at the second reading of the file");
+    {
+        const fs::path link {tmp / "b.h"};
+        fs::create_symlink(file, link, ec);
+        c.expect(!skipped(entry + skipped_body + "L 1 \"" + link.string() + "\" 1\n" + live_body + "L 3 \"" + name +
+                              "\" 2\n",
+                          2U, 2U),
+                 "live under a second name of the file");
+    }
+    c.expect(skipped(entry + "N#ifdef X\nL 9 \"renamed.h\"\nS#pragma p\nN#endif\n", 2U, 2U),
+             "a `#line` renames what is read, and changes no file");
+    c.expect(!skipped(skipped_body, 2U, 2U), "a listing without its first line");
+    c.expect(!skipped("L 1 \"" + name + "x\"\n" + skipped_body, 2U, 2U), "a listing that never read the file");
+    c.expect(!parse_listing(entry + skipped_body + "L 1 \"a\"b\" 1\n").usable, "a name with a quote");
+    c.expect(
+        !skipped(entry + skipped_body + "L 1 \"" + name + ".missing\" 1\n" + "N\nL 2 \"" + name + "\" 2\n", 2U, 2U),
+        "a name that does not resolve");
+    c.expect(!parse_listing(entry + skipped_body + "garbage\n").usable, "a line of no known kind");
+    c.expect(!parse_listing("").usable, "an empty listing");
+    c.expect(!parse_listing(entry + "L 2 \"" + name + "\" 2\n").usable, "a return with no file to return from");
+    {
+        const Listing both[2] {parse_listing(entry + skipped_body), parse_listing(entry + live_body)};
+        const auto scanned {std::make_shared<const std::string>(text)};
+        const std::vector<UnlistedPragma> pragmas {{name, 2U, 2U, 1U, "e1", scanned},
+                                                   {name, 2U, 2U, 1U, "e2", scanned}};
+        c.expect(live_unlisted_pragmas(pragmas, both) == std::vector<std::string> {"e1"},
+                 "live in one of the two readings, one report for a line");
+        const Listing none[2] {parse_listing(entry + skipped_body), parse_listing(entry + skipped_body)};
+        c.expect(live_unlisted_pragmas(pragmas, none).empty(), "skipped in both readings");
+        // judged against what the scan read, not against the file: here the file (and so the listing) has changed since
+        const auto before {std::make_shared<const std::string>("#ifndef X\n#pragma p\n#endif\n")};
+        c.expect(live_unlisted_pragmas({{name, 2U, 2U, 1U, "e1", before}}, none) == std::vector<std::string> {"e1"},
+                 "a file that changed after it was scanned");
+        c.expect(live_unlisted_pragmas({{name, 2U, 2U, 1U, "e1", nullptr}}, none) == std::vector<std::string> {"e1"},
+                 "no scanned text");
+        // two names of the file: the line is reported when one of them is not skipped, and once
+        c.expect(live_unlisted_pragmas({{name, 2U, 2U, 1U, "e1", scanned}, {name, 2U, 2U, 1U, "e2", before}}, none) ==
+                     std::vector<std::string> {"e2"},
+                 "one entry of a line not skipped");
+    }
+    fs::remove_all(tmp, ec);
+}
 
 void test_two_readings(Checks& c)
 {
@@ -2425,6 +2850,149 @@ void test_two_readings(Checks& c)
     }
 }
 
+// Record 0074, item 18: a `_Pragma` and the three tokens of its operand stand in one system file (split_pragma_operator).
+// `s.h` and `t.h` are the system files here; `p.c` is the program.
+void test_pragma_operators(Checks& c)
+{
+    auto system_file = [](const std::string& name)
+    {
+        return name == "s.h" || name == "t.h";
+    };
+    const std::string head {"# 1 \"p.c\"\n"};
+    const std::string in_s {"# 1 \"s.h\"\n"};
+    const std::string in_p {"# 3 \"p.c\"\n"};
+    auto whole = [&](const std::string& text, const std::string& what, bool cplusplus = true)
+    {
+        const std::optional<ReadingDifference> d {split_pragma_operator(head + text, cplusplus, system_file)};
+        c.expect(!d, "pragma operator, accepted: " + what);
+    };
+    auto split = [&](const std::string& text, const std::string& file, unsigned long line, const std::string& token,
+                     const std::string& what)
+    {
+        const std::optional<ReadingDifference> d {split_pragma_operator(text, true, system_file)};
+        c.expect(d && d->file == file && d->line == line && d->token == token,
+                 "pragma operator, refused: " + what +
+                     (d ? " (\"" + d->file + "\", " + std::to_string(d->line) + ", " + d->token + ")"
+                        : std::string(" (accepted)")));
+    };
+
+    whole(in_s + "_Pragma(\"pack(1)\")\n" + in_p + "int a;\n", "in a system header");
+    whole(in_s + "_Pragma ( \"GCC ivdep\" ) _Pragma(L\"once\")\n", "two, with blanks and a prefix", false);
+    whole(in_s + "_Pragma\n\n(\n\"once\"\n)\n", "on four lines of one file");
+    whole(in_s + "char const* s = \"_Pragma\"; int _Pragmatic;\n" + in_p + "int a;\n", "a string and a longer name");
+    whole("int a;\n", "no operator");
+
+    split(head + "_Pragma(\"once\")\n", "p.c", 1U, "_Pragma", "the whole operator in the program");
+    split(head + in_s + "_Pragma\n" + in_p + "(\"GCC ivdep\")\n", "p.c", 3U, "(", "the operand from the program");
+    split(head + in_s + "_Pragma(\n" + in_p + "\"GCC ivdep\")\n", "p.c", 3U, "\"GCC ivdep\"",
+          "the string from the program");
+    split(head + in_s + "_Pragma(\"once\"\n" + in_p + ")\n", "p.c", 3U, ")", "the `)` from the program");
+    split(head + in_s + "_Pragma\n# 1 \"t.h\"\n(\"once\")\n", "s.h", 1U, "_Pragma",
+          "the operand from another system header");
+    split(head + in_s + "_Pragma once\n", "s.h", 1U, "_Pragma", "no `(`");
+    split(head + in_s + "_Pragma(once)\n", "s.h", 1U, "_Pragma", "no string literal");
+    split(head + in_s + "_Pragma(\"a\" \"b\")\n", "s.h", 1U, "_Pragma", "two string literals");
+    split(head + in_s + "int a;\n_Pragma", "s.h", 2U, "_Pragma", "the text ends behind the operator");
+    split(head + in_s + "_Pragma(\"once\"", "s.h", 1U, "_Pragma", "the text ends in the operand");
+    split(head + in_s + "_Pragma\n#pragma pack()\n(\"once\")\n", "s.h", 1U, "_Pragma", "a `#` line in between");
+    split(head + in_s + "_Pragma(\"once\")\n_Pragma\n" + in_p + "x\n", "p.c", 3U, "x", "the second of two operators");
+    split("_Pragma(\"once\")\n", "", 1U, "_Pragma", "a file without a name");
+    split(head + "# 1 \"other.h\"\n_Pragma(\"once\")\n", "other.h", 1U, "_Pragma", "a header that is not a system one");
+    c.expect(split_pragma_operator(head + "int a = '1;\n", true, system_file).has_value(),
+             "pragma operator, refused: a text that cannot be split");
+}
+
+// Record 0020, the amendment of 2026-12-26, item 4 (evaluation_mode_findings): a query of the evaluation mode, and in C++ a
+// statement expression that holds a statement, at a token of a verified file.  `s.h` is the system file here; `p.c` is the program.
+void test_evaluation_modes(Checks& c)
+{
+    auto system_file = [](const std::string& name)
+    {
+        return name == "s.h";
+    };
+    const std::string head {"# 1 \"p.c\"\n"};
+    const std::string in_s {"# 1 \"s.h\"\n"};
+    const std::string in_p {"# 3 \"p.c\"\n"};
+    const std::string query {"a query of whether the code is evaluated at compile time (`"};
+    const std::string answer {"`): compilers may answer it differently (record 0020)"};
+    const std::string statement {"a statement expression"};
+    auto none = [&](const std::string& text, const std::string& what, bool cplusplus = true)
+    {
+        const std::vector<ReadingDifference> d {evaluation_mode_findings(head + text, cplusplus, system_file)};
+        c.expect(d.empty(), "evaluation mode, accepted: " + what +
+                                (d.empty() ? std::string() : " (" + d.front().what + ", " + d.front().token + ")"));
+    };
+    // every finding as `line token what`, in order
+    auto found = [&](const std::string& text, const std::vector<std::string>& expected, const std::string& what,
+                     bool cplusplus = true)
+    {
+        std::vector<std::string> got;
+        for (const ReadingDifference& d : evaluation_mode_findings(head + text, cplusplus, system_file))
+        {
+            got.push_back(std::to_string(d.line) + " " + d.token + " " + d.what);
+        }
+        std::string shown;
+        for (const std::string& g : got)
+        {
+            shown += " [" + g + "]";
+        }
+        c.expect(got == expected, "evaluation mode, refused: " + what + " (got" + shown + ")");
+    };
+    for (const bool cplusplus : {false, true})
+    {
+        for (const std::string name : {"__builtin_is_constant_evaluated", "__libcpp_is_constant_evaluated",
+                                       "is_constant_evaluated", "__builtin_constant_p", "__builtin_object_size",
+                                       "__builtin_dynamic_object_size", "__is_valid_range", "consteval"})
+        {
+            found("int a = " + name + ";\n", {"1 " + name + " " + query + name + answer},
+                  name + (cplusplus ? " in C++" : " in C"), cplusplus);
+        }
+    }
+    none("char const* s = \"__builtin_constant_p consteval is_constant_evaluated\";\n", "the names in a string");
+    none("auto s = u8\"is_constant_evaluated\"; auto t = R\"(consteval)\";\n", "the names in literals with a prefix");
+    none("constexpr int my__builtin_constant_p = 1, constevaluated = 2, __builtin_constant_pa = 3;\n", "longer names");
+    none(in_s + "int a = __builtin_constant_p(1); consteval int f();\n", "in a system header");
+    none("#pragma consteval\nint a;\n", "a `#` line");
+    found("if consteval { } else { }\n", {"1 consteval " + query + "consteval" + answer}, "if consteval");
+    found(in_s + "int a;\n" + in_p + "consteval int f();\n", {"3 consteval " + query + "consteval" + answer},
+          "behind a system header");
+    found("int a = __builtin_constant_p(1) + __builtin_object_size(p, 0);\nint b = consteval;\n",
+          {"1 __builtin_constant_p " + query + "__builtin_constant_p" + answer,
+           "2 consteval " + query + "consteval" + answer},
+          "one report a line");
+    found("# 1 \"other.h\"\nint a = __is_valid_range;\n", {"1 __is_valid_range " + query + "__is_valid_range" + answer},
+          "a header that is not a system one");
+
+    found("int a = ({ int i = 0; i; });\n", {"1 ( " + statement}, "a statement expression");
+    found("int a = ( {\n f ( ) ;\n } ) ;\n", {"1 ( " + statement}, "on three lines");
+    found("int a = f(({ 1; }), 2);\n", {"1 ( " + statement}, "an argument");
+    found("int a = sizeof ({ int i; i; });\n", {"1 ( " + statement}, "under sizeof");
+    found("int a = (__extension__ ({ 1; }));\n", {"1 ( " + statement}, "behind __extension__");
+    found("int a = ( <% 1; %> );\n", {"1 ( " + statement}, "digraphs");
+    found("int a = ({ { ; } });\n", {"1 ( " + statement}, "the `;` in an inner block");
+    found("int a = (_Pragma(\"once\") { 1; } _Pragma(\"once\"));\n", {"1 ( " + statement}, "pragma operators between");
+    found("int a = (\n#pragma pack()\n{ 1; }\n#pragma pack()\n);\n", {"1 ( " + statement}, "`#` lines between");
+    found("int a = ({ __builtin_constant_p(1); });\n", {"1 ( " + statement}, "one report for a line with both");
+    found(in_s + "( { a; }\n" + in_p + ");\n", {"3 ) " + statement}, "the `)` from the program");
+    for (const std::string body :
+         {"if (int i = 1) { }", "while (f()) { }", "for (;f();) { }", "switch (i) case 1: { }", "do { } while (f())",
+          "try { } catch (...) { }", "goto l", "return", "asm (\"\")", "__asm (\"\")", "__asm__ (\"\")"})
+    {
+        found("int a = (({ " + body + " }), 3);\n", {"1 ( " + statement}, "without a `;`: " + body);
+    }
+    found("int a = (({ if (int i = 1) { while (f(++i)) {} } }), 3);\n", {"1 ( " + statement}, "statements with no `;`");
+    none("f({iff, whiles, doit, returns, asmx}); g({\"if\", 'd'}); h({sizeof(int)});\n", "lists with no statement");
+    none("int a = ({ 1; });\n", "a statement expression in C", false);
+    none("f({1, 2}); g(({}), 3); h({{1}, {2}});\n", "braced initializer lists and an empty group");
+    none("f({1}, ({2}));\n", "lists that hold no `;`");
+    none("void operator()() { a; } if (x) { y; } for (;;) { z; }\n", "parentheses before blocks");
+    none("auto x = (int[]){1, 2}; f([] { return 1; });\n", "a compound literal and a lambda");
+    none(in_s + "int a = ({ int i = 0; i; });\n", "in a system header");
+    none(in_s + "#define X\nint a = ({ 1; });\n" + in_p + "int b = a;\n", "a system header's own");
+    c.expect(evaluation_mode_findings(head + "int a = '1;\n", true, system_file).size() == 1U,
+             "evaluation mode, refused: a text that cannot be split");
+}
+
 // The front end's output shows every token boundary that a macro expansion makes (--separate_pp_tokens), and tokenize takes it
 // there: each pair of spellings, both from expansions (`ID(T1)ID(T2)`) and one followed by source text (`ID(T1)y`), comes out
 // of the front end as the two tokens.
@@ -2529,7 +3097,11 @@ int run_selftest(const SiliconTools& tools)
     test_config_macros(c);
     test_ambiguous_source_text(c);
     test_evaluated_otherwise(c);
+    test_pragma_list(c);
+    test_pragma_listing(c);
     test_two_readings(c);
+    test_pragma_operators(c);
+    test_evaluation_modes(c);
     test_reading_tokens(c, /*cplusplus=*/false);
     test_reading_tokens(c, /*cplusplus=*/true);
     test_silicon_output(c);

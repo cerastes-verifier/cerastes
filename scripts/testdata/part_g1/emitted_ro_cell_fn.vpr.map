@@ -1,0 +1,116 @@
+36	not.wellformed	internal	tests/memory/const_stat_fn_call.c	22	19	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+36	postcondition.violated	internal	tests/memory/const_stat_fn_call.c	22	19	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+37	not.wellformed	internal	tests/memory/const_stat_fn_call.c	22	19	internal check: well-formedness of the trusted contract of program_start for `hook`
+37	postcondition.violated	internal	tests/memory/const_stat_fn_call.c	22	19	internal check: Silicon's own check of the trusted contract of program_start for `hook`
+38	not.wellformed	internal	tests/memory/const_stat_fn_call.c	22	19	internal check: well-formedness of the trusted contract of program_start for `hook`
+38	postcondition.violated	internal	tests/memory/const_stat_fn_call.c	22	19	internal check: Silicon's own check of the trusted contract of program_start for `hook`
+39	not.wellformed	internal	tests/memory/const_stat_fn_call.c	22	19	internal check: well-formedness of the trusted contract of program_start for `hook`
+39	postcondition.violated	internal	tests/memory/const_stat_fn_call.c	22	19	internal check: Silicon's own check of the trusted contract of program_start for `hook`
+40	not.wellformed	internal	tests/memory/const_stat_fn_call.c	22	19	internal check: well-formedness of the trusted contract of program_start for `hook`
+40	postcondition.violated	internal	tests/memory/const_stat_fn_call.c	22	19	internal check: Silicon's own check of the trusted contract of program_start for `hook`
+41	not.wellformed	internal	tests/memory/const_stat_fn_call.c	22	19	internal check: well-formedness of the trusted contract of program_start for `hook`
+41	postcondition.violated	internal	tests/memory/const_stat_fn_call.c	22	19	internal check: Silicon's own check of the trusted contract of program_start for `hook`
+42	not.wellformed	internal	tests/memory/const_stat_fn_call.c	23	19	internal check: well-formedness of the trusted contract of program_start for `none`
+42	postcondition.violated	internal	tests/memory/const_stat_fn_call.c	23	19	internal check: Silicon's own check of the trusted contract of program_start for `none`
+43	not.wellformed	internal	tests/memory/const_stat_fn_call.c	23	19	internal check: well-formedness of the trusted contract of program_start for `none`
+43	postcondition.violated	internal	tests/memory/const_stat_fn_call.c	23	19	internal check: Silicon's own check of the trusted contract of program_start for `none`
+44	not.wellformed	internal	tests/memory/const_stat_fn_call.c	23	19	internal check: well-formedness of the trusted contract of program_start for `none`
+44	postcondition.violated	internal	tests/memory/const_stat_fn_call.c	23	19	internal check: Silicon's own check of the trusted contract of program_start for `none`
+45	not.wellformed	internal	tests/memory/const_stat_fn_call.c	23	19	internal check: well-formedness of the trusted contract of program_start for `none`
+45	postcondition.violated	internal	tests/memory/const_stat_fn_call.c	23	19	internal check: Silicon's own check of the trusted contract of program_start for `none`
+46	not.wellformed	internal	tests/memory/const_stat_fn_call.c	23	19	internal check: well-formedness of the trusted contract of program_start for `none`
+46	postcondition.violated	internal	tests/memory/const_stat_fn_call.c	23	19	internal check: Silicon's own check of the trusted contract of program_start for `none`
+47	not.wellformed	internal	tests/memory/const_stat_fn_call.c	27	21	internal check: well-formedness of the trusted contract of program_start for `h`
+47	postcondition.violated	internal	tests/memory/const_stat_fn_call.c	27	21	internal check: Silicon's own check of the trusted contract of program_start for `h`
+48	not.wellformed	internal	tests/memory/const_stat_fn_call.c	27	21	internal check: well-formedness of the trusted contract of program_start for `h`
+48	postcondition.violated	internal	tests/memory/const_stat_fn_call.c	27	21	internal check: Silicon's own check of the trusted contract of program_start for `h`
+49	not.wellformed	internal	tests/memory/const_stat_fn_call.c	27	21	internal check: well-formedness of the trusted contract of program_start for `h`
+49	postcondition.violated	internal	tests/memory/const_stat_fn_call.c	27	21	internal check: Silicon's own check of the trusted contract of program_start for `h`
+50	not.wellformed	internal	tests/memory/const_stat_fn_call.c	27	21	internal check: well-formedness of the trusted contract of program_start for `h`
+50	postcondition.violated	internal	tests/memory/const_stat_fn_call.c	27	21	internal check: Silicon's own check of the trusted contract of program_start for `h`
+51	not.wellformed	internal	tests/memory/const_stat_fn_call.c	27	21	internal check: well-formedness of the trusted contract of program_start for `h`
+51	postcondition.violated	internal	tests/memory/const_stat_fn_call.c	27	21	internal check: Silicon's own check of the trusted contract of program_start for `h`
+56	not.wellformed	internal	tests/memory/const_stat_fn_call.c	12	12	internal check: well-formedness of the contract of `inc`
+57	not.wellformed	internal	tests/memory/const_stat_fn_call.c	12	12	internal check: well-formedness of the contract of `inc`
+58	not.wellformed	internal	tests/memory/const_stat_fn_call.c	12	12	internal check: well-formedness of the contract of `inc`
+58	postcondition.violated	internal	tests/memory/const_stat_fn_call.c	12	12	internal check: Silicon's own check of the postcondition of `inc`
+63	assert.failed	overflow	tests/memory/const_stat_fn_call.c	14	26	signed `int` addition may overflow
+66	assert.failed	missing-return	tests/memory/const_stat_fn_call.c	15	1	control may reach the end of `inc` without returning a value
+72	not.wellformed	internal	tests/memory/const_stat_fn_call.c	17	12	internal check: well-formedness of the contract of `dec`
+73	not.wellformed	internal	tests/memory/const_stat_fn_call.c	17	12	internal check: well-formedness of the contract of `dec`
+74	not.wellformed	internal	tests/memory/const_stat_fn_call.c	17	12	internal check: well-formedness of the contract of `dec`
+74	postcondition.violated	internal	tests/memory/const_stat_fn_call.c	17	12	internal check: Silicon's own check of the postcondition of `dec`
+79	assert.failed	overflow	tests/memory/const_stat_fn_call.c	19	14	negating the smallest value of `int` overflows
+80	assert.failed	overflow	tests/memory/const_stat_fn_call.c	19	14	signed `int` subtraction may overflow
+81	assert.failed	overflow	tests/memory/const_stat_fn_call.c	19	26	signed `int` subtraction may overflow
+84	assert.failed	missing-return	tests/memory/const_stat_fn_call.c	20	1	control may reach the end of `dec` without returning a value
+90	not.wellformed	internal	tests/memory/const_stat_fn_call.c	25	5	internal check: well-formedness of the contract of `by_local`
+91	not.wellformed	internal	tests/memory/const_stat_fn_call.c	25	5	internal check: well-formedness of the contract of `by_local`
+92	not.wellformed	internal	tests/memory/const_stat_fn_call.c	25	5	internal check: well-formedness of the contract of `by_local`
+93	not.wellformed	internal	tests/memory/const_stat_fn_call.c	25	5	internal check: well-formedness of the contract of `by_local`
+94	not.wellformed	internal	tests/memory/const_stat_fn_call.c	25	5	internal check: well-formedness of the contract of `by_local`
+95	not.wellformed	internal	tests/memory/const_stat_fn_call.c	25	5	internal check: well-formedness of the contract of `by_local`
+96	not.wellformed	internal	tests/memory/const_stat_fn_call.c	25	5	internal check: well-formedness of the contract of `by_local`
+96	postcondition.violated	internal	tests/memory/const_stat_fn_call.c	25	5	internal check: Silicon's own check of the postcondition of `by_local`
+97	not.wellformed	internal	tests/memory/const_stat_fn_call.c	25	5	internal check: well-formedness of the contract of `by_local`
+97	postcondition.violated	internal	tests/memory/const_stat_fn_call.c	25	5	internal check: Silicon's own check of the postcondition of `by_local`
+98	not.wellformed	internal	tests/memory/const_stat_fn_call.c	25	5	internal check: well-formedness of the contract of `by_local`
+98	postcondition.violated	internal	tests/memory/const_stat_fn_call.c	25	5	internal check: Silicon's own check of the postcondition of `by_local`
+99	not.wellformed	internal	tests/memory/const_stat_fn_call.c	25	5	internal check: well-formedness of the contract of `by_local`
+99	postcondition.violated	internal	tests/memory/const_stat_fn_call.c	25	5	internal check: Silicon's own check of the postcondition of `by_local`
+100	not.wellformed	internal	tests/memory/const_stat_fn_call.c	25	5	internal check: well-formedness of the contract of `by_local`
+100	postcondition.violated	internal	tests/memory/const_stat_fn_call.c	25	5	internal check: Silicon's own check of the postcondition of `by_local`
+101	not.wellformed	internal	tests/memory/const_stat_fn_call.c	25	5	internal check: well-formedness of the contract of `by_local`
+101	postcondition.violated	internal	tests/memory/const_stat_fn_call.c	25	5	internal check: Silicon's own check of the postcondition of `by_local`
+105	assert.failed	null-dereference	tests/memory/const_stat_fn_call.c	28	18	dereferences `&h`, which may be null
+106	assert.failed	permission	tests/memory/const_stat_fn_call.c	28	18	reads `h` without owning it: `by_local` needs `reads(h)` or `owns(h)` in its contract
+107	assert.failed	uninitialized	tests/memory/const_stat_fn_call.c	28	18	`h` may be read here before it is given a value
+108	assert.failed	null-dereference	tests/memory/const_stat_fn_call.c	28	30	dereferences `&h`, which may be null
+109	assert.failed	permission	tests/memory/const_stat_fn_call.c	28	30	reads `h` without owning it: `by_local` needs `reads(h)` or `owns(h)` in its contract
+110	assert.failed	uninitialized	tests/memory/const_stat_fn_call.c	28	30	`h` may be read here before it is given a value
+111	assert.failed	check	tests/memory/const_stat_fn_call.c	28	39	this `check` may not hold
+112	assert.failed	null-dereference	tests/memory/const_stat_fn_call.c	29	10	dereferences `&h`, which may be null
+113	assert.failed	permission	tests/memory/const_stat_fn_call.c	29	10	reads `h` without owning it: `by_local` needs `reads(h)` or `owns(h)` in its contract
+114	assert.failed	uninitialized	tests/memory/const_stat_fn_call.c	29	10	`h` may be read here before it is given a value
+115	assert.failed	null-dereference	tests/memory/const_stat_fn_call.c	29	11	calls `h`, which may be null	tests/memory/const_stat_fn_call.c:29:a call through a function pointer needs it to be non-null
+116	call.precondition	internal	tests/memory/const_stat_fn_call.c	29	11	internal check: Silicon's own check of the precondition of `int (int)`
+118	assert.failed[insufficient.permission]	permission	tests/memory/const_stat_fn_call.c	29	3	`by_local` does not give back the share of the `const` object `h` it holds (record 0075 item 9)
+119	assert.failed[insufficient.permission]	permission	tests/memory/const_stat_fn_call.c	29	3	`by_local` does not give back the share of the `const` object `h` it holds (record 0075 item 9)
+120	assert.failed	permission	tests/memory/const_stat_fn_call.c	29	3	`by_local` does not give back the share of the `const` object `h` it holds (record 0075 item 9)
+122	assert.failed	missing-return	tests/memory/const_stat_fn_call.c	30	1	control may reach the end of `by_local` without returning a value
+128	not.wellformed	internal	tests/memory/const_stat_fn_call.c	32	5	internal check: well-formedness of the contract of `main`
+128	postcondition.violated	internal	tests/memory/const_stat_fn_call.c	32	5	internal check: Silicon's own check of the postcondition of `main`
+135	call.precondition	internal	tests/memory/const_stat_fn_call.c	32	5	internal check: Silicon's own check of the call of program_start
+136	assert.failed	null-dereference	tests/memory/const_stat_fn_call.c	34	18	dereferences `&hook`, which may be null
+137	assert.failed	permission	tests/memory/const_stat_fn_call.c	34	18	reads `hook` without owning it: `main` needs `reads(hook)` or `owns(hook)` in its contract
+138	assert.failed	uninitialized	tests/memory/const_stat_fn_call.c	34	18	`hook` may be read here before it is given a value
+139	assert.failed	null-dereference	tests/memory/const_stat_fn_call.c	34	33	dereferences `&hook`, which may be null
+140	assert.failed	permission	tests/memory/const_stat_fn_call.c	34	33	reads `hook` without owning it: `main` needs `reads(hook)` or `owns(hook)` in its contract
+141	assert.failed	uninitialized	tests/memory/const_stat_fn_call.c	34	33	`hook` may be read here before it is given a value
+142	assert.failed	check	tests/memory/const_stat_fn_call.c	34	61	this `check` may not hold
+143	assert.failed	null-dereference	tests/memory/const_stat_fn_call.c	35	11	dereferences `&hook`, which may be null
+144	assert.failed	permission	tests/memory/const_stat_fn_call.c	35	11	reads `hook` without owning it: `main` needs `reads(hook)` or `owns(hook)` in its contract
+145	assert.failed	uninitialized	tests/memory/const_stat_fn_call.c	35	11	`hook` may be read here before it is given a value
+146	assert.failed	null-dereference	tests/memory/const_stat_fn_call.c	35	15	calls `hook`, which may be null	tests/memory/const_stat_fn_call.c:35:a call through a function pointer needs it to be non-null
+147	call.precondition	internal	tests/memory/const_stat_fn_call.c	35	15	internal check: Silicon's own check of the precondition of `int (int)`
+149	assert.failed[insufficient.permission]	permission	tests/memory/const_stat_fn_call.c	36	19	the call of `by_local` needs the share of the `const` object `h` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+150	assert.failed[insufficient.permission]	permission	tests/memory/const_stat_fn_call.c	36	19	the call of `by_local` needs the share of the `const` object `h` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+151	assert.failed	permission	tests/memory/const_stat_fn_call.c	36	19	the call of `by_local` needs the share of the `const` object `h` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+152	call.precondition	internal	tests/memory/const_stat_fn_call.c	36	19	internal check: Silicon's own check of the precondition of `by_local`
+154	assert.failed	null-dereference	tests/memory/const_stat_fn_call.c	37	9	dereferences `&none`, which may be null
+155	assert.failed	permission	tests/memory/const_stat_fn_call.c	37	9	reads `none` without owning it: `main` needs `reads(none)` or `owns(none)` in its contract
+156	assert.failed	uninitialized	tests/memory/const_stat_fn_call.c	37	9	`none` may be read here before it is given a value
+159	assert.failed	missing-return	tests/memory/const_stat_fn_call.c	41	1	control may reach the end of `main` without returning a value
+166	not.wellformed	internal	tests/memory/const_stat_fn_call.c	22	19	internal check: well-formedness of the contract of `int (int)`
+167	not.wellformed	internal	tests/memory/const_stat_fn_call.c	22	19	internal check: well-formedness of the contract of `int (int)`
+168	not.wellformed	internal	tests/memory/const_stat_fn_call.c	22	19	internal check: well-formedness of the contract of `int (int)`
+168	postcondition.violated	internal	tests/memory/const_stat_fn_call.c	22	19	internal check: Silicon's own check of the postcondition of `int (int)`
+173	not.wellformed	internal	tests/memory/const_stat_fn_call.c	22	19	internal check: well-formedness of the contract of `int (int)`
+174	not.wellformed	internal	tests/memory/const_stat_fn_call.c	22	19	internal check: well-formedness of the contract of `int (int)`
+175	not.wellformed	internal	tests/memory/const_stat_fn_call.c	22	19	internal check: well-formedness of the contract of `int (int)`
+176	not.wellformed	internal	tests/memory/const_stat_fn_call.c	22	19	internal check: well-formedness of the contract of `int (int)`
+176	postcondition.violated	internal	tests/memory/const_stat_fn_call.c	22	19	internal check: Silicon's own check of the postcondition of `int (int)`
+187	call.precondition	internal	tests/memory/const_stat_fn_call.c	22	19	internal check: Silicon's own check of the precondition of `inc`
+192	call.precondition	internal	tests/memory/const_stat_fn_call.c	27	21	internal check: Silicon's own check of the precondition of `dec`
+196	call.precondition	internal	tests/memory/const_stat_fn_call.c	22	19	internal check: Silicon's own check of the precondition of `int (int)`
+199	assert.failed	internal	tests/memory/const_stat_fn_call.c	22	19	control may reach the end of `int (int)` without returning a value

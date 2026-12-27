@@ -4,7 +4,7 @@
 // expect: rejected cerastes-unsupported_annotation @ L45
 // expect: rejected cerastes-unsupported_annotation @ L52
 // expect: rejected cerastes-unsupported_annotation @ L60
-// expect: rejected cerastes-unsupported_annotation @ L67
+// record 0078 item 3 (S15, question 1522): L67 (an owning atom over a pointer to `const`) is accepted now
 // expect: rejected cerastes-unsupported_annotation @ L74
 // expect: rejected cerastes-unsupported_annotation @ L81
 // expect: rejected cerastes-unsupported_annotation @ L88
@@ -64,7 +64,7 @@ int f_result_index(int *p, int n)
 }
 
 int f_const(const int *p, int n)
-    CERASTES_REQUIRES(n > 2 && cerastes_owns(p[1]))  // <- here
+    CERASTES_REQUIRES(n > 2 && cerastes_owns(p[1]))
 {
   (void)p;
   return 0;

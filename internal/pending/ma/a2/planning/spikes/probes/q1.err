@@ -1,0 +1,5 @@
+"/tmp/claude-1000/s/747497266211/scratchpad/a2/probes/q1.c", line 6: warning:
+          "cc" clobber ignored
+    __asm__ volatile("addq %1, %0" : "+r"(r) : "r"(a), "r"(p) : "cc", "memory"); return r; }
+                                                                ^
+

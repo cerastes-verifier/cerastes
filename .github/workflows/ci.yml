@@ -12,8 +12,12 @@
 # job per profile, as does `check-windows` (decision 0072: Ubuntu under WSL 2, built with a
 # Linux profile's toolchain, and the examples of the installation page and the tutorial
 # verified there) per `windows` profile.  Pull requests and pushes run the `every` profiles: the two references
-# (macos-27 on xcode-27, ubuntu-26.04) and windows-wsl2.  The nightly run adds the `nightly` profiles, and a
-# dispatch runs those or the profiles its `profiles` input names (`all` for every one).
+# (macos-27 on xcode-27, ubuntu-26.04) and windows-wsl2.  The nightly run adds the `nightly` profiles and ONE of the
+# `rotating` ones, the Linux toolchains that are not the reference, a different one each night (by the UTC day of the
+# year); a dispatch runs the same, or the profiles its `profiles` input names (`all` for every one).
+# The turn belongs to the day of the run's first attempt: "Re-run all jobs" of a run that takes one (the nightly run, a
+# dispatch with no names) fails in `profiles`; dispatch the profiles that failed by name (Re-run failed jobs works only
+# before a re-run of all jobs).
 # Each setup script asserts
 # the majors its profile declares and records the exact builds; every test must give the
 # same outcome on every toolchain, or carry a named exclusion of that profile.
@@ -23,10 +27,14 @@
 # (a share of the tests, of the VIR self-test's cases and the lint of their Viper), the parts and their number from
 # the [parts] table of scripts/ci_toolchains.toml, scripts/check.sh told which by CERASTES_CHECK_PART
 # (scripts/check_parts.py).  The matrix entry's `label` (the profile and its part) names the job and its evidence.
+# The organization's plan gives 20 jobs at once, so the number of parts and the nightly's profiles are chosen for that.
 # CERASTES_LONG is 1 for the part `long` (the long tier, off unless the toolchains file's [parts] says `long = true`) and 0 elsewhere.
 # Pull requests and pushes run the PR tier in parts too (question 656: one job took up to 5 h 57 min of the 6): `static` and
 # `tests-K-of-N` with N = pr_macos or pr_linux of the same table, CERASTES_CHECK_BASE set beside CERASTES_CHECK_PART, so that
 # the parts together make the Silicon runs of the unsplit tier; Windows is never split.
+# GitHub's hosted runners (3 cores on macOS, 4 on Linux) are slower than our machines: `check` and `check-linux` set
+# CERASTES_TIME_SCALE from the profile's `time_scale` (decision 0016), by which scripts/run_tests.py multiplies every time
+# limit; nothing else differs from a run without it.
 # Docs publishing stays in docs.yml.
 #
 # Actions are pinned to full commit SHAs (the comment gives the release);
@@ -82,7 +90,8 @@ jobs:
         env:
           CERASTES_CI_EVENT: ${{ github.event_name }}
           CERASTES_CI_SELECT: ${{ inputs.profiles }}
-        run: python3 -I scripts/ci_profile.py matrix --event "$CERASTES_CI_EVENT" --select "$CERASTES_CI_SELECT" >> "$GITHUB_OUTPUT"
+          CERASTES_CI_ATTEMPT: ${{ github.run_attempt }}
+        run: python3 -I scripts/ci_profile.py matrix --event "$CERASTES_CI_EVENT" --select "$CERASTES_CI_SELECT" --attempt "$CERASTES_CI_ATTEMPT" >> "$GITHUB_OUTPUT"
 
   check:
     name: check (${{ matrix.label }})
@@ -98,6 +107,8 @@ jobs:
       DEVELOPER_DIR: /Library/Developer/CommandLineTools
       CERASTES_CI_PROFILE: ${{ matrix.profile }}
       CERASTES_JOBS: ${{ matrix.jobs }}
+      # the profile's time_scale: scripts/run_tests.py multiplies every time limit by it on these runners
+      CERASTES_TIME_SCALE: ${{ matrix.time_scale }}
       CERASTES_CHECK_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event_name == 'push' && github.event.before || '' }}
       CERASTES_CHECK_PART: ${{ matrix.part }}
       # the part `long` is the long tier (decision 0057): check_parts.py validate requires 1 there and 0 or unset in every other part
@@ -179,6 +190,8 @@ jobs:
     env:
       CERASTES_CI_PROFILE: ${{ matrix.profile }}
       CERASTES_JOBS: ${{ matrix.jobs }}
+      # the profile's time_scale: scripts/run_tests.py multiplies every time limit by it on these runners
+      CERASTES_TIME_SCALE: ${{ matrix.time_scale }}
       CERASTES_CHECK_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event_name == 'push' && github.event.before || '' }}
       CERASTES_CHECK_PART: ${{ matrix.part }}
       # the part `long` is the long tier (decision 0057): check_parts.py validate requires 1 there and 0 or unset in every other part

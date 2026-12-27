@@ -1,7 +1,7 @@
 // expect: error permission @ L36
 // mode: c23, c++20
 // twin: tests/memory/range_struct_owns.c
-// Pins: 0064 item 8: the call says four elements and the caller holds three: the shape row fails at the call (permission), as for the scalar range (range_call_too_many.c), and the path ends
+// Pins: 0064 item 8: the call says four elements and the caller holds three: the first marked row, of the member `x`, fails at the call (permission) (record 0081 item 4, order D: the marked rows of an owned range of structures, rows or matrices stand before its shape row), as for the scalar range (range_call_too_many.c), and the path ends
 // Pre-registered from record 0064 items 7, 8 and 10 (Part C1), before any run: permission at the call
 #include <cerastes.h>
 #include <stddef.h>

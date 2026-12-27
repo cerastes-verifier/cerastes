@@ -308,8 +308,8 @@ include::example$annotations/lambda_once.cpp[tag=once]
 
 The functions of the C library that
 xref:verifying.adoc#vlibc[vlibc] covers (in this version `abort`, `exit`,
-`_Exit`, `malloc`, `calloc` and `free`, and vlibc's own `vlibc_malloc`,
-`vlibc_calloc` and `vlibc_free`) are an exception: their contract comes from vlibc's header only. A
+`+_Exit+`, `malloc`, `calloc`, `free`, `abs`, `labs`, `llabs` and the eight of xref:verifying.adoc#string-h[`<string.h>`], and vlibc's own functions under their `+vlibc_+` names)
+are an exception: their contract comes from vlibc's header only. A
 contract on any other declaration of one of them, a `noreturn` attribute and
 an ownership or initialization marker included, is
 `cerastes-annotation_reserved_library`, even when it repeats vlibc's contract and
@@ -421,9 +421,9 @@ include::example$annotations/function_type_strings.c[tag=type]
 * Each typedef with a contract is a type of its own. A pointer to one is not accepted where a pointer to another is expected, nor
   where the type has the same parameters and result and no contract, although the compilers take it: a function's name can be
   converted to each.
-* A second declaration of the typedef that writes the function type out again repeats the contract. One difference is not noticed: where the two declarations differ only in the
-  function type of a table's elements, cerastes and the compilers read the first. Two files that write them in a different order read two contracts, and a wrong program can
-  be reported as verified. Declare such a typedef once, in one header.
+* A second declaration of the typedef that writes the function type out again repeats the contract. That holds for a contract anywhere inside the type: where the two declarations differ only in the
+  function type of a table's elements, or a typedef of a function _pointer_ is written once over a contract type and once over the plain one, the second is the front end's error `attr_redeclaration_mismatch`. cerastes sees one
+  file at a time: two files that each declare such a typedef in their own way read two contracts, and a wrong program can be reported as verified. Declare it once, in one header.
 * The typedef names the function type itself and stands at file or namespace scope: a typedef of a *pointer* to a function, an
   alias-declaration (`using`), a typedef in a block or a class take no contract. A function cannot be declared through a typedef with a contract
   (`keep_if f;`): write its declaration and its contract out.
@@ -439,8 +439,9 @@ its name (`CERASTES_OWNING` is the macro form), is the contract
 may be given a null pointer, and otherwise owns the object and gives it back
 (xref:memory.adoc#contracts[Memory and ownership]). Every declaration of the
 function must carry the same `owning` attributes; one that differs is
-`annotation_mismatch`. The attribute applies to parameters, and only to
-pointers to objects that are not `const`.
+`annotation_mismatch`. The attribute applies to pointers to objects, also to
+pointers to `const`: the caller then hands over an object that may be written
+(xref:memory.adoc#const-objects[`const` objects]).
 
 With a count, `cerastes::owning(n)` on a parameter (`CERASTES_OWNING_N(n)`) is the
 contract `p == NULL || cerastes_owns_range(p, n)` in both lists: the function owns the
@@ -654,8 +655,7 @@ Each of these is `cerastes-unsupported_annotation`, reported at the attribute:
 * either attribute on a variable that is not a pointer, on a `void *` and on a
   pointer to a function (`void *` is the type of an untyped allocation: convert
   it to `T *` first);
-* `owning` on a pointer to a `const` or `volatile` object (nothing may be written
-  through an owner);
+* `owning` on a pointer to a `volatile` object;
 * `owning(n)`, an owned range, anywhere but on a parameter (on a parameter it is
   accepted: <<_owning_parameters>>);
 * either attribute twice on one variable;
@@ -677,7 +677,7 @@ declaration or after its name, on each declarator that owns. These are
 `cerastes-unsupported_annotation`, reported at the member:
 
 * a member that is not a pointer to an object, a pointer to a function, `void *`,
-  a pointer to a `const` or `volatile` object, a bit-field, a union's member;
+  a pointer to a `volatile` object, a bit-field, a union's member;
 * `owning(n)`, and the attribute twice on one member;
 * a structure that owns itself through its owning members, directly or through
   other structures, unless it is a node: a structure on a cycle of owning pointer
@@ -1713,10 +1713,9 @@ meaning:
 
 * A lambda that depends on `T` only through `decltype` of a function parameter
   (`decltype(data) a`). This is valid pass:[C++], but the front end cannot yet
-  substitute it in the contract. cerastes reports
-  `cerastes-annotation_substitution_error` ("an annotation argument is
-  erroneous after template substitution") and then
-  `cerastes-unsupported_annotation_expression`, both on the contract's line, when the
+  substitute it in the contract. It reports
+  `bad_attribute_template_substitution` ("bad attribute argument
+  substitution") on the contract's line when the
   template is instantiated; the parameter is rejected whether or not the lambda's
   body uses it. Write the parameter's type with the template parameter
   instead (`const T* a`).
@@ -1744,7 +1743,7 @@ one, and a term names its length:
   `s[0]` to `s[n]`, `s[n]` is 0, and no character before it is. In the `ensures` the atom only gives
   the same parameter's string back.
 * `cerastes_owns_string(s)` (`cerastes::owns_string(s)`): the same, and the function may also write
-  the characters, so `s` is not a pointer to `const`. Its `ensures` form says again that `s[n]` is 0
+  the characters: a string in a `const` array or a literal cannot be passed. Its `ensures` form says again that `s[n]` is 0
   and that no character before it is, for the same `n`: the function proves that it left the
   terminator where it was and stored no zero before it. A function that changes the length of a
   string is not supported yet.
@@ -2104,7 +2103,7 @@ _lemma_ is a function whose call proves a fact once, so that the annotations aft
 Ghost code is written inside the attribute `+[[cerastes::ghost(G)]]+`, through two macros of
 `<cerastes.h>`, and the cerastes front end makes any use of a name that ghost code declares an error
 outside ghost code and annotations, in every context (`sizeof`, `_Generic`, `decltype`, a template argument
-or a default argument included): the front end's error #3628 (`spec_only_name_in_code`),
+or a default argument included): the front end's error #3650 (`spec_only_name_in_code`),
 `+variable "g" is spec-only: its name can only be used in spec-only code+`. So no real code can depend on ghost code, and the program another
 compiler builds, which never sees it, does the same as the one `cerastes verify` verified.
 
@@ -2140,9 +2139,9 @@ include::example$annotations/ghost_spelled_out.c[tag=raw]
 block of a function's body, a loop's body included. It is never the body of an `if`, an `else` or a loop
 without braces (another compiler would see an empty body there), and never inside a statement expression,
 an unevaluated operand, a `case` label, an array bound, the initializer of a `static` variable or either
-branch of `if constexpr`: each is `cerastes-ghost`, or the front end's error #3621
-(`spec_only_dependent_statement`) for an unbraced body. Ghost code is not allowed in a template (#3620,
-`spec_only_in_template`) or in a `constexpr` or `consteval` function or a lambda (#3622,
+branch of `if constexpr`: each is `cerastes-ghost`, or the front end's error #3643
+(`spec_only_dependent_statement`) for an unbraced body. Ghost code is not allowed in a template (#3642,
+`spec_only_in_template`) or in a `constexpr` or `consteval` function or a lambda (#3644,
 `spec_only_in_constexpr`: constant evaluation would run it).
 
 [#ghost-locals]
@@ -2179,7 +2178,7 @@ include::example$annotations/ghost_getter_check.c[tag=source]
 A lemma is a function written inside `CERASTES_LEMMA(...)` at file scope. It returns `void`, is defined
 with its body in your own files (the file `cerastes verify` verifies or a header of yours, not a system
 header), in no namespace, and its name is declared nowhere else (no
-prototype, overload, template, member function or operator; a prototype is the front end's error #3618,
+prototype, overload, template, member function or operator; a prototype is the front end's error #3640,
 `spec_only_redeclares`). It takes integers, pointers and sequences.
 Its contract is an ordinary function's: `requires`, `ensures`, and a `decreases` when it calls itself
 (`cerastes-missing_decreases` otherwise). Its body is ghost too, and every expression in it is read as an
@@ -2201,7 +2200,7 @@ is a pointer variable or a null pointer. The call checks the lemma's `requires` 
 (`precondition`, with a note at the clause) and gives the caller the lemma's `ensures`; an instance of a
 predicate in the lemma's contract is handed over and back as at any call. A lemma's call is not an
 expression: in a contract, a loop invariant, a `check` or a ghost initializer it is `cerastes-ghost`, and in
-code the front end's error #3628 (the lemma's name is spec-only).
+code the front end's error #3650 (the lemma's name is spec-only).
 
 [source,c]
 ----
@@ -2445,9 +2444,9 @@ include::example$annotations/errors/spec_call_in_code.cpp[tag=bad]
 
 A `constexpr` predicate or pure function can be evaluated by the compiler, which
 would run its body as ordinary code. So the front end refuses to evaluate a call of a
-predicate or a pure function at compile time once it has seen the marker (a use that
-comes before the first marker, when the marker is only on a later redeclaration, is not
-refused: write the marker on the first declaration). Where the language requires a constant
+predicate or a pure function at compile time. For that it has to see the marker first: the marker
+stands on the function's first declaration, and one that first appears on a later one is the front end's error
+`attribute "cerastes::pure" did not appear on original declaration` (later declarations may repeat it or leave it out). Where the language requires a constant
 expression and the front end evaluates it, the call is an error: an array bound
 outside a function body (global and member), a `static_assert` (at any scope), an
 enumerator, a `constexpr` variable's initializer, a bit-field width, `alignas`, a
@@ -2487,9 +2486,13 @@ assignment operator (which have effects, defaulted or not) it is
 `cerastes-spec_marker_in_system_file` (a header of
 xref:verifying.adoc#vlibc[vlibc] is not a system header: its predicates and pure
 functions are read like yours). Do not mark a library function that you
-redeclare, and write the marker on the first declaration of a function: cerastes
-does not check either yet, and a use that comes before the marker is not refused
-by the front end's constant evaluation (see above).
+redeclare: the library's declaration came first, so the marker is an error there. The same holds for a function of your own
+that a plain prototype declares before the marker:
+
+[source,c]
+----
+include::example$annotations/errors/marker_on_later_declaration.c[tag=bad]
+----
 
 === Side effects and old
 
@@ -2585,8 +2588,7 @@ include::example$annotations/errors/generic_lambda.cpp[tag=bad]
 
 A lambda in the contract of a function template may name a template parameter, but
 not through `decltype` of a function parameter alone. That is rejected when the
-template is instantiated, with `cerastes-annotation_substitution_error` and
-`cerastes-unsupported_annotation_expression` on the contract's line:
+template is instantiated, with the front end's error `bad_attribute_template_substitution` on the contract's line:
 
 [source,cpp]
 ----

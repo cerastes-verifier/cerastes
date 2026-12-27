@@ -1,0 +1,2 @@
+/tmp/claude-1000/s/457590680528/scratchpad/spikes/tail_strlen.c:19: error: overflow: the difference `p - s` may not fit in `long`
+exit 1

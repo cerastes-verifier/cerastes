@@ -101,22 +101,22 @@ class MapTests(unittest.TestCase):
             return rt.ReportedError("fold", reason, 5, "t.vpr", "Folding P(x) might fail. Assertion false might not hold. (t.vpr@5.3)")
 
         both = rows(("fold.failed[assertion.false]", "fold", 3), ("fold.failed[insufficient.permission]", "leak", 9))
-        self.assertEqual(vm.map_errors([fold_error("assertion.false")], both), ({("fold", "t.c", 3)}, []))
-        self.assertEqual(vm.map_errors([fold_error("insufficient.permission")], both), ({("leak", "t.c", 9)}, []))
+        self.assertEqual(vm.map_errors([fold_error("assertion.false")], both), (vm.Counts([("fold", "t.c", 3)]), []))
+        self.assertEqual(vm.map_errors([fold_error("insufficient.permission")], both), (vm.Counts([("leak", "t.c", 9)]), []))
         mapped, problems = vm.map_errors([fold_error("receiver.null")], both)
-        self.assertEqual((mapped, len(problems)), (set(), 1))
+        self.assertEqual((mapped, len(problems)), (vm.Counts(), 1))
         # the same rows twice are one row
-        self.assertEqual(vm.map_errors([fold_error("assertion.false")], both + both), ({("fold", "t.c", 3)}, []))
+        self.assertEqual(vm.map_errors([fold_error("assertion.false")], both + both), (vm.Counts([("fold", "t.c", 3)]), []))
         # a marked and an unmarked row, two unmarked rows, two rows of one reason and three rows are refused
         for bad in (rows(("fold.failed[assertion.false]", "fold", 3), ("fold.failed", "leak", 9)),
                     rows(("fold.failed", "fold", 3), ("fold.failed", "leak", 9)),
                     rows(("fold.failed[assertion.false]", "fold", 3), ("fold.failed[assertion.false]", "fold", 4)),
                     both + rows(("fold.failed[assertion.false]", "fold", 4))):
             mapped, problems = vm.map_errors([fold_error("assertion.false")], bad)
-            self.assertEqual((mapped, len(problems)), (set(), 1), bad)
+            self.assertEqual((mapped, len(problems)), (vm.Counts(), 1), bad)
         # one row alone is mapped whatever the reason, as before (the driver asks its reason; the harness compares categories)
         alone = rows(("fold.failed", "fold", 3))
-        self.assertEqual(vm.map_errors([fold_error("assertion.false")], alone), ({("fold", "t.c", 3)}, []))
+        self.assertEqual(vm.map_errors([fold_error("assertion.false")], alone), (vm.Counts([("fold", "t.c", 3)]), []))
 
     def test_the_viper_id_of_a_message_comes_from_its_fixed_text(self):
         self.assertEqual(vm.viper_id_of("Assert might fail. Assertion x > 1 might not hold. (t.vpr@4.3--4.14)"), "assert.failed")
@@ -127,9 +127,9 @@ class MapTests(unittest.TestCase):
         rows = vm.parse_map(SMALL_MAP)
         err = rt.ReportedError("assert", "assertion.false", 5, "t.vpr", "Assert might fail. Assertion false might not hold. (t.vpr@5.3)")
         wrong_id = rt.ReportedError("call", "assertion.false", 4, "t.vpr", "Method call might fail. Assertion false might not hold. (t.vpr@4.3)")
-        self.assertEqual(vm.map_errors([err], rows)[0], {("assertion", "t.c", 7)})
+        self.assertEqual(vm.map_errors([err], rows)[0], vm.Counts([("assertion", "t.c", 7)]))
         mapped, problems = vm.map_errors([wrong_id], rows)
-        self.assertEqual((mapped, len(problems)), (set(), 1))
+        self.assertEqual((mapped, len(problems)), (vm.Counts(), 1))
 
 
 class FunctionTypeMapTests(unittest.TestCase):
@@ -153,7 +153,7 @@ class FunctionTypeMapTests(unittest.TestCase):
 
     def test_the_expected_errors_hold_their_rows(self):
         exp = rt.parse_header("// expect: error function-type:leak @ L18\n// expect: error check @ L20\n", ".c")
-        self.assertEqual(vm.expected_mapped(exp, "t.c"), {("function-type:leak", "t.c", 18), ("check", "t.c", 20)})
+        self.assertEqual(vm.expected_mapped(exp, "t.c"), vm.Counts([("function-type:leak", "t.c", 18), ("check", "t.c", 20)]))
 
     def test_a_mutant_that_changes_the_row_at_one_conversion_is_killed(self):
         rows = vm.parse_map(self.entry("leak", vpr_line=4) + self.entry("precondition", vpr_line=6))
@@ -655,7 +655,7 @@ class WalkTests(unittest.TestCase):
 
     def test_the_walk_classes_are_classes_of_the_tool_and_generate_runs_them_without_target_rows(self):
         self.assertTrue(set(vm.WALK_CLASSES) <= set(vm.CLASSES))
-        self.assertEqual({m.cls for m in vm.generate(self.lines, [])}, set(vm.WALK_CLASSES))
+        self.assertEqual({m.cls for m in vm.generate(self.lines, [])}, set(vm.WALK_CLASSES))  # WALK holds no freeze
         self.assertNotIn("walk-linkrow-dropped", {m.cls for m in vm.generate(self.lines, [], positive=True)})
 
     def test_a_verified_case_keeps_a_mutant_that_verifies_as_its_survivor(self):
@@ -675,17 +675,123 @@ class WalkTests(unittest.TestCase):
             Path(str(kept) + ".map").write_text("")
             case = vm.load_case(test, vpr)
             self.assertIsInstance(case, vm.Case, case)
-            self.assertEqual(case.expected, set())
+            self.assertEqual(case.expected, vm.Counts())
             self.assertEqual(vm.row_targets(case, frozenset(vm.CLASSES), "all"), ([], None))
             self.assertEqual(vm.load_case(test, vpr, frozenset({"assert-dropped"})), "expect: verified")
             kept.write_text(SMALL)
-            self.assertEqual(vm.load_case(test, vpr), "expect: verified, and its Viper holds no kept walk")
+            self.assertEqual(vm.load_case(test, vpr), "expect: verified, and its Viper holds no kept walk and no freeze")
 
     def test_the_summary_names_every_surviving_walk_mutant(self):
         rs = [vm.Result("a.c", "c23", "walk-giveback-dropped", 7, "line 7: x", "same", 1.0, 1.0),
               vm.Result("b.c", "c23", "walk-giveback-dropped", 9, "line 9: y", "new", 1.0, 1.0)]
         text = vm.summarize(rs)
         self.assertIn("walk survivor: a.c (c23) walk-giveback-dropped, line 7: x", text)
+        self.assertNotIn("b.c", text)
+
+
+# a method with the freezes of record 0078 item 2: a structure's scalar leaf stored through a temporary (line 4), an array member frozen through
+# `fz__0` (line 8), a scalar local (line 12), the three exit rows, and decoys: the method `fz_arr_int` itself, a one-sided `exhale` at the half, a
+# loan's `assert` at the half on a place that no freeze names
+FREEZE = """method fz_arr_int(r: Ref, n: Int)
+{
+  t__2 := loc(member(v_q__2, 0), 0)
+  t__2.v_int := 3
+  t__2.d_int := true
+  fz__0 := loc(member(v_q__2, 1), 0)
+  exhale acc(loc(member(v_q__2, 0), 0).v_int, write / 2) && acc(loc(member(v_q__2, 0), 0).d_int, write / 2)
+  fz_arr_int(fz__0, 2)
+  t__4 := loc(member(v_q__2, 1), 1)
+  t__4.v_int := 6
+  v_k__1.v_int := 5
+  exhale acc(v_k__1.v_int, write / 2) && acc(v_k__1.d_int, write / 2)
+  exhale acc(v_j.v_int, write / 2)
+  assert !(((perm(v_k__1.v_int) != (write / 2)) || (perm(v_k__1.d_int) != (write / 2))) || (perm(lvloc(block_of(v_k__1)).lv) != write))
+  assert perm(loc(block_of(t__13), 0).v_int) == (write / 2)
+  assert !((perm(loc(member(v_q__2, 0), 0).v_int) != (write / 2)) || (perm(loc(member(v_q__2, 0), 0).d_int) != (write / 2)))
+  assert !((perm(v_j.v_int) != (write / 2)) || (perm(v_j.d_int) != (write / 2)))
+}
+"""
+
+
+class FreezeTests(unittest.TestCase):
+    def setUp(self):
+        self.lines = FREEZE.split("\n")
+
+    def test_the_freezes_and_exit_rows_are_identified_and_nothing_else(self):
+        shapes = vm.freeze_shapes(self.lines)
+        # line 7 is the structure leaf (no store of its own resolves to it here: the store at line 4 goes through `t__2`, whose place is the same),
+        # line 8 the array call, line 12 the scalar; the one-sided `exhale` (13) and the unfrozen `v_j` (17) are neither
+        self.assertEqual([(f.line, f.store) for f in shapes.freezes], [(7, 4), (8, None), (12, 11)])
+        self.assertEqual(shapes.exits, [14, 15, 16])
+
+    def test_an_exit_row_behind_a_jump_has_no_mutant_and_one_behind_a_label_or_a_block_does(self):
+        lines = list(self.lines)
+        lines.insert(13, "  goto l_end")
+        self.assertEqual(vm.freeze_shapes(lines).exits, [])  # the three rows stand behind the jump
+        lines.insert(14, "  label l_again")
+        self.assertEqual(vm.freeze_shapes(lines).exits, [16, 17, 18])
+        lines[14] = "  }"
+        self.assertEqual(vm.freeze_shapes(lines).exits, [16, 17, 18])
+
+    def test_an_array_element_store_belongs_to_the_array_of_the_call(self):
+        lines = list(self.lines)
+        lines.insert(7, "  t__6 := loc(member(v_q__2, 1), 0)")
+        lines.insert(8, "  t__6.v_int := 4")
+        self.assertIn((10, 9), [(f.line, f.store) for f in vm.freeze_shapes(lines).freezes])
+        # the same call over a local array: its stores are below the array's own `block_of`
+        small = ["method m()", "{", "  t__0 := loc(block_of(v_a__0), offset_of(v_a__0) + 0)", "  t__0.v_int := 1", "  fz_arr_int(v_a__0, 1)",
+                 "  assert perm(loc(block_of(v_a__0), 0).v_int) == (write / 2)", "}"]
+        shapes = vm.freeze_shapes(small)
+        self.assertEqual([(f.line, f.store) for f in shapes.freezes], [(5, 4)])
+        self.assertEqual(shapes.exits, [6])
+
+    def test_each_class_mutates_each_freeze_or_exit_row(self):
+        muts = vm.generate(self.lines, [], frozenset(vm.FREEZE_CLASSES))
+        by = {c: [m for m in muts if m.cls == c] for c in vm.FREEZE_CLASSES}
+        self.assertEqual([m.line for m in by["freeze-dropped"]], [7, 8, 12])
+        self.assertEqual([m.line for m in by["freeze-doubled"]], [7, 8, 12])
+        self.assertEqual([m.line for m in by["freeze-moved"]], [7, 12])  # line 8's call has no element store in its method
+        self.assertEqual([m.line for m in by["freeze-exit-write"]], [14, 15, 16])
+        text, _ = vm.apply_mutant(self.lines, "", by["freeze-doubled"][2])
+        self.assertEqual(text.split("\n")[11], self.lines[11] + "; " + self.lines[11].strip())
+        text, _ = vm.apply_mutant(self.lines, "", by["freeze-dropped"][1])
+        self.assertNotIn("fz_arr_int(fz__0, 2)", text)
+        text, _ = vm.apply_mutant(self.lines, "", by["freeze-exit-write"][0])
+        self.assertNotIn("write / 2", text.split("\n")[13])
+        self.assertIn("!= write)", text.split("\n")[13])
+
+    def test_the_freeze_moves_in_front_of_the_store_and_the_map_moves_with_it(self):
+        mut = [m for m in vm.generate(self.lines, [], frozenset({"freeze-moved"})) if m.line == 12][0]
+        row = "\t".join(["11", "assignment.failed", "permission", "t.c", "3", "3", "m"])
+        text, map2 = vm.apply_mutant(self.lines, row, mut)
+        new = text.split("\n")
+        self.assertEqual(new[10].strip(), self.lines[11].strip())  # the freeze now stands where the store was
+        self.assertEqual(new[11].strip(), "v_k__1.v_int := 5")
+        self.assertEqual(map2.split("\t")[0], "12")
+        self.assertEqual(len(new), len(self.lines))
+
+    def test_the_classes_are_classes_of_the_tool_and_need_no_target_rows(self):
+        self.assertTrue(set(vm.FREEZE_CLASSES) <= set(vm.CLASSES))
+        self.assertEqual({m.cls for m in vm.generate(self.lines, [], positive=True)}, set(vm.FREEZE_CLASSES))
+        self.assertEqual(vm.generate(self.lines, [], frozenset({"assert-dropped"})), [])
+
+    def test_a_verified_test_with_a_freeze_is_a_case_for_the_freeze_classes(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as tmp:
+            test = Path(tmp) / "t.c"
+            test.write_text("// expect: verified\nint x;\n")
+            vpr = Path(tmp) / "vpr"
+            kept = vpr / f"{rt.rel(test)}.c23.vpr"
+            kept.parent.mkdir(parents=True, exist_ok=True)
+            kept.write_text(FREEZE)
+            Path(str(kept) + ".map").write_text("")
+            self.assertIsInstance(vm.load_case(test, vpr), vm.Case)
+            self.assertEqual(vm.load_case(test, vpr, frozenset(vm.WALK_CLASSES)), "expect: verified, and its Viper holds no kept walk and no freeze")
+
+    def test_the_summary_names_every_surviving_freeze_mutant(self):
+        rs = [vm.Result("a.c", "c23", "freeze-dropped", 7, "line 7: x", "same", 1.0, 1.0),
+              vm.Result("b.c", "c23", "freeze-dropped", 9, "line 9: y", "new", 1.0, 1.0)]
+        text = vm.summarize(rs)
+        self.assertIn("freeze survivor: a.c (c23) freeze-dropped, line 7: x", text)
         self.assertNotIn("b.c", text)
 
 
@@ -946,6 +1052,188 @@ class SummaryTests(unittest.TestCase):
         rs = [vm.Result("t", "m", "assert-dropped", 4, "", "lost", 2.0, 1.0), vm.Result("t", "m", "assert-dropped", 5, "", "same", 4.0, 1.0),
               vm.Result("t", "m", "assert-dropped", 6, "", "invalid", 0.0, 1.0), vm.Result("t", "m", "base", 0, "", "same", 9.0, 1.0)]
         self.assertIn("| assert-dropped | 3 | 1 | 1 | 1 | 2.00 |", vm.summarize(rs))
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# the comparison is by COUNT of the driver's reports per (category, file, C line)
+# ----------------------------------------------------------------------------------------------------------------------
+
+# Viper lines 3, 4 and 5 are rows of C line 9 (two different reports; line 5 says what line 3 says, so the driver prints it once), line 6 is a
+# row of C line 12 and line 7 one more of C line 9 that says a third thing
+COUNT_VPR = ["method m()", "{", "  assert a", "  assert b", "  assert a2", "  assert c", "  assert d", "}", ""]
+COUNT_MAP = "\n".join(["3\tassert.failed\tpermission\tt.c\t9\t1\tthe first place",
+                       "4\tassert.failed\tpermission\tt.c\t9\t1\tthe second place",
+                       "5\tassert.failed\tpermission\tt.c\t9\t1\tthe first place",
+                       "6\tassert.failed\tpermission\tt.c\t12\t1\tanother line",
+                       "7\tassert.failed\tpermission\tt.c\t9\t1\tthe third place", ""])
+K9 = ("permission", "t.c", 9)
+K12 = ("permission", "t.c", 12)
+
+
+def assert_error(line):
+    return rt.ReportedError("assert", "assertion.false", line, "t.vpr", f"Assert might fail. Assertion x might not hold. (t.vpr@{line}.3)")
+
+
+def canned(*lines, verified=False, problem=None):
+    return vm.Run(verified, [assert_error(n) for n in lines], problem, 1.0, 1.0)
+
+
+class CountTests(unittest.TestCase):
+    rows = vm.parse_map(COUNT_MAP)
+
+    def test_reports_are_counted_as_the_driver_prints_them(self):
+        self.assertEqual(vm.map_errors(canned(3, 4).errors, self.rows), (vm.Counts({K9: 2}), []))
+        self.assertEqual(vm.map_errors(canned(3, 4, 7, 6).errors, self.rows)[0], vm.Counts({K9: 3, K12: 1}))
+        # two rows that say the same thing, at two Viper lines, and one row failing twice, are one report
+        self.assertEqual(vm.map_errors(canned(3, 5).errors, self.rows)[0], vm.Counts({K9: 1}))
+        self.assertEqual(vm.map_errors(canned(3, 3).errors, self.rows)[0], vm.Counts({K9: 1}))
+
+    def test_two_rows_that_differ_in_the_note_alone_are_two_reports(self):
+        rows = vm.parse_map("3\tassert.failed\tpermission\tt.c\t9\t1\tm\th.h:1:one\n4\tassert.failed\tpermission\tt.c\t9\t1\tm\th.h:2:two\n"
+                            "5\tassert.failed\tpermission\tt.c\t9\t1\tm\th.h:1:one\n")
+        self.assertEqual([r.note for r in rows], ["h.h:1:one", "h.h:2:two", "h.h:1:one"])
+        self.assertEqual(vm.map_errors(canned(3, 4).errors, rows)[0], vm.Counts({K9: 2}))
+        self.assertEqual(vm.map_errors(canned(3, 5).errors, rows)[0], vm.Counts({K9: 1}))
+
+    def test_one_of_two_errors_at_a_line_gone_is_lost(self):
+        base = vm.Counts({K9: 2})
+        kind, detail = vm.judge(base, canned(3), self.rows)
+        self.assertEqual((kind, detail), ("lost", "lost permission@L9 (2 -> 1)"))
+        self.assertEqual(vm.Result("t", "c23", "assert-dropped", 4, "", kind, 0, 0).verdict, "killed")
+
+    def test_a_third_error_at_a_line_that_expects_two_is_new(self):
+        kind, detail = vm.judge(vm.Counts({K9: 2}), canned(3, 4, 7), self.rows)
+        self.assertEqual((kind, detail), ("new", "new permission@L9 (2 -> 3)"))
+        # and a new key is new, as before
+        kind, detail = vm.judge(vm.Counts({K9: 2}), canned(3, 4, 6), self.rows)
+        self.assertEqual((kind, detail), ("new", "new permission@L12"))
+
+    def test_equal_counts_are_a_survivor_whichever_rows_fail(self):
+        for lines in ((3, 4), (4, 7), (5, 7), (3, 4, 5)):
+            with self.subTest(lines=lines):
+                self.assertEqual(vm.judge(vm.Counts({K9: 2}), canned(*lines), self.rows), ("same", ""))
+
+    def test_one_key_down_and_another_up_is_lost(self):
+        kind, detail = vm.judge(vm.Counts({K9: 2, K12: 1}), canned(3, 6, 6), self.rows)
+        self.assertEqual((kind, detail), ("lost", "lost permission@L9 (2 -> 1)"))
+        rows = vm.parse_map(COUNT_MAP + "8\tassert.failed\tpermission\tt.c\t12\t1\tmore there\n")
+        kind, detail = vm.judge(vm.Counts({K9: 2, K12: 1}), canned(3, 6, 8), rows)  # line 9: 2 -> 1; line 12: 1 -> 2
+        self.assertEqual((kind, detail), ("lost", "lost permission@L9 (2 -> 1)"))
+
+    def test_an_unmapped_error_beside_the_same_counts_is_new(self):
+        kind, detail = vm.judge(vm.Counts({K9: 2}), canned(3, 4, 2), self.rows)
+        self.assertEqual((kind, detail), ("new", "new unmapped@L0"))
+
+    def test_two_expect_lines_at_one_line_are_two(self):
+        exp = rt.parse_header("// expect: error permission @ L9\n// expect: error permission @ L9\n// expect: error check @ L12\n", ".c")
+        self.assertEqual(vm.expected_mapped(exp, "t.c"), vm.Counts({K9: 2, ("check", "t.c", 12): 1}))
+
+
+class MeasureCountTests(unittest.TestCase):
+    KEY = ("termination", "t.c", 9)
+    OTHER = ("permission", "t.c", 10)
+    rows = vm.parse_map("6\ttermination.failed\ttermination\tt.c\t9\t3\tthe first call\n8\ttermination.failed\ttermination\tt.c\t9\t3\tthe second call\n"
+                        "7\tassert.failed\tpermission\tt.c\t10\t3\tthe row\n9\tassert.failed\tpermission\tt.c\t10\t3\tthe other row\n"
+                        "10\ttermination.failed\ttermination\tt.c\t9\t3\tthe third call\n")
+
+    def run_of(self, *lines):
+        errors = [rt.ReportedError("termination", "tuple.false", n, "t.vpr", f"Method might not terminate. Termination measure might not decrease. (t.vpr@{n}.3)")
+                  if n in (6, 8, 10) else assert_error(n) for n in lines]
+        return vm.Run(False, errors, None, 1.0, 1.0)
+
+    def test_one_of_two_termination_errors_at_a_line_lost_is_lost(self):
+        base = vm.Counts({self.KEY: 2, self.OTHER: 1})
+        kind, detail = vm.judge_measure(base, self.run_of(6, 7), self.rows)
+        self.assertEqual((kind, detail), ("lost", "lost termination@L9 (2 -> 1)"))
+
+    def test_both_kept_is_a_survivor_whatever_else_changes(self):
+        base = vm.Counts({self.KEY: 2, self.OTHER: 2})
+        for lines in ((6, 8, 7, 9), (6, 8, 7), (6, 8), (6, 8, 10, 7, 9)):
+            with self.subTest(lines=lines):
+                self.assertEqual(vm.judge_measure(base, self.run_of(*lines), self.rows)[0], "same")
+
+
+class CountedCaseTests(unittest.TestCase):
+    """`mutate_case` with a canned Silicon: the fake reports an error for every `assert` row that is still in the file."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR"))
+        self.addCleanup(self.tmp.cleanup)
+        self.runs = []
+        self.failing = {3, 4}
+        self.base_run = None  # in place of the fake's own for the unmutated file
+        patcher = mock.patch.object(vm, "run_silicon", self.fake)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def fake(self, path, env, timeout=300, jvm_opts=None):
+        self.runs.append(path.name)
+        if path.name == "base.vpr" and self.base_run is not None:
+            return self.base_run
+        lines = path.read_text().split("\n")
+        failing = [n for n in sorted(self.failing) if lines[n - 1].lstrip().startswith("assert ")]
+        return canned(*failing, verified=not failing)
+
+    def case(self, expected):
+        return vm.Case("t.c", "c23", list(COUNT_VPR), COUNT_MAP, vm.parse_map(COUNT_MAP), expected)
+
+    def mutate(self, expected):
+        return vm.mutate_case(self.case(expected), {}, Path(self.tmp.name), frozenset({"assert-dropped"}), "expected", 0, 1, 1)
+
+    def test_dropping_one_of_two_rows_of_one_line_is_killed(self):
+        results, bad = self.mutate(vm.Counts({K9: 2}))
+        self.assertIsNone(bad)
+        self.assertEqual([(r.line, r.kind, r.verdict) for r in results if r.cls != "base" and r.line in (3, 4)],
+                         [(3, "lost", "killed"), (4, "lost", "killed")])
+        # a row the twin is not about: nothing changes
+        self.assertEqual({r.kind for r in results if r.line == 7}, {"same"})
+
+    def test_a_base_with_fewer_or_more_reports_than_the_expect_lines_is_invalid_and_no_mutant_runs(self):
+        for failing, expected, base_shows, wanted in (({3}, {K9: 2}, 1, 2), ({3, 4}, {K9: 1}, 2, 1), ({3, 5}, {K9: 2}, 1, 2)):
+            with self.subTest(failing=failing, expected=expected):
+                self.failing, self.runs = failing, []
+                results, bad = self.mutate(vm.Counts(expected))
+                self.assertEqual((results, bad.cls, bad.kind, self.runs), ([], "base", "invalid", ["base.vpr"]))
+                self.assertEqual(bad.detail, f"base {[K9] * base_shows} != expected {[K9] * wanted}")
+
+    def test_a_verified_case_runs_its_mutants_only_when_the_unmutated_viper_verifies(self):
+        walk = vm.Case("t.c", "c23", WALK.split("\n"), "", [], vm.Counts())
+        for base_run, ran, why in ((canned(verified=True), True, ""),
+                                   (canned(3), False, "unmapped assert.failed at Viper line 3"),
+                                   (canned(), False, "expect: verified, and the unmutated Viper does not verify")):
+            with self.subTest(why=why):
+                self.base_run, self.runs, self.failing = base_run, [], set()
+                results, bad = vm.mutate_case(walk, {}, Path(self.tmp.name), frozenset(vm.CLASSES), "all", 0, 1, 1)
+                self.assertEqual(len(self.runs) > 1, ran)
+                if ran:
+                    self.assertIsNone(bad)
+                    self.assertEqual({r.verdict for r in results if r.cls != "base"}, {"survivor"})
+                else:
+                    self.assertEqual((results, bad.kind, bad.detail), ([], "invalid", why))
+
+    def test_a_test_file_with_two_expect_lines_at_one_line_gives_a_case_that_counts_two(self):
+        test = Path(self.tmp.name) / "t.c"
+        test.write_text("// expect: error permission @ L9\n// expect: error permission @ L9\nint x;\n")
+        vpr = Path(self.tmp.name) / "vpr"
+        kept = vpr / f"{rt.rel(test)}.c23.vpr"
+        kept.parent.mkdir(parents=True, exist_ok=True)
+        kept.write_text("\n".join(COUNT_VPR))
+        Path(str(kept) + ".map").write_text(COUNT_MAP)
+        case = vm.load_case(test, vpr)
+        self.assertIsInstance(case, vm.Case, case)
+        self.assertEqual(case.expected, vm.Counts({("permission", rt.rel(test), 9): 2}))
+
+
+class OldResultTests(unittest.TestCase):
+    def test_a_result_line_of_an_older_run_still_loads_and_groups(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as tmp:
+            path = Path(tmp) / "r.jsonl"
+            path.write_text('{"test": "t.c", "mode": "c23", "cls": "assert-dropped", "line": 3, "desc": "d", "kind": "same", "cpu": 1.0, "wall": 1.0}\n'
+                            '{"test": "t.c", "mode": "c23", "cls": "assert-dropped", "line": 4, "desc": "d", "kind": "lost", "cpu": 1.0, "wall": 1.0, '
+                            '"detail": "lost permission@L9", "row": "assert b", "gone": 1}\n')
+            old, newer = vm.load_results(path)
+            self.assertEqual((old.detail, old.row, old.verdict, newer.verdict, newer.row), ("", "", "survivor", "killed", "assert b"))
+            self.assertEqual(sum(g.survived + g.killed for g in vm.groups_of([old, newer]).values()), 2)
 
 
 class GateTests(unittest.TestCase):

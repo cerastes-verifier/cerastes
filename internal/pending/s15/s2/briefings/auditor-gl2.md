@@ -1,0 +1,16 @@
+# Audit GL2 (Opus, 45 minutes): the lint of the read-only structure, and Audit GL's tightenings
+
+You are the soundness-auditor, a fresh instance. Read `$S/briefings/common.md` (you spawn no agent); record 0078 (`$S/gl2-wt/internal/decisions/0078-const-objects.md`) items 5, 6 (with item 5's clarifications) and 13; record 0067 (default deny); `$S/row-shapes.md` (the structure, SPLIT form); `$S/auditor-report-2.md` (Audit GL: what held for the scalar; do not repeat it); `$S/lint-owner-b-report-1.md` (what the new rules accept; its numbered points).
+**What is read:** the snapshot's diff of `scripts/` to Commit 3 (commit and checkout: my message). The oracle is Commit 3's lint (`$W/scripts/lint_viper.py`).
+**You write** only under `$S/audit-gl2/`. Lints with `CERASTES_JOBS=4`; one Silicon run at a time through `$S/tools/memrun`, only to show that a text you built verifies.
+
+**The one question: does the new lint accept a Viper file that Commit 3's lint refused, or that no lowering writes, in which a wrong claim verifies?**
+1. **The liveness row** of a block with several leaves: a row per leaf, on a member's block (`lvloc(block_of(loc(member(..), 0)))`), hidden in a conjunction, doubled in a loop, in one of two blocks. (By hand: vacuous from three leaves on, invisible to Silicon at two.)
+2. **The leaves:** one missing with its rows, one twice, two swapped, a nested member read as the outer one, an element beyond the array, a leaf of another structure type, a leaf whose value differs between `program_start` and a holder or between two holders, a pointer leaf's target changed, `null` for an address, a leaf at full `acc`.
+3. **The `__wf` value rows** (`hv_g.. == v`): ASSUMED, so the lint is their only check: another value, another leaf's value, a block the function does not hold, a ghost of another object (a mutable structure global, a parameter), a second row, a row under a guard, `==` replaced, a range that does not hold the value, the tie `(A == B) ==> (h == h')` with A and B the same or with two different cells: "in EVERY file, also one with no block": did the rule change what the lint says of an older file?
+4. **The empty splits:** `if (A == B) { }` over anything but two addresses; a non-empty body; an `else`.
+5. **Audit GL's S1 to S4, N1, N2, N4, N5:** are they closed as the report says (its edited files are in `$S/audit-gl/edits/`)? S2 refuses a holder's `requires` that states another literal for the block: the lint-owner notes that a correct lowering prints this for a WRONG user program (a test that expects `precondition` would turn the lint red). Is the rule worth it, or should it be narrowed or go? Your recommendation.
+6. **The facts row's exemption** (its report, "For the orchestrator" 3 (a)): only in files with a read-only tag: which false fact could now pass in such a file?
+7. `lint_mutate.py`'s new classes: does each mutate what its name says; what survives?
+8. Commit 3's lint against the new lint over the base's Viper and over Part G1's: the counts, every report that differs.
+**Report:** `$S/audit-gl2/report.md`: the verdict first; blocking (with the edited file and both lints' output), should-fix, notes; attacked and held; not reached. Hand back at most 30 lines.

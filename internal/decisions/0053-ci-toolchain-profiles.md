@@ -83,11 +83,23 @@ emulates and which warnings exist. That is where a profile should say what it ru
    - on Linux: `ubuntu_version`, `glibc`, `clang_major` (at least 18; it also chooses `libc++-N`), `gcc_major`;
    - `gcc_major` is at least 14 (GCC 13 has no `-std=c23`, so the native-ok canary would fail every C run);
    - `build`: `clang` or `gcc` (item 10), `gcc` on Linux only;
+   - `time_scale` (macOS and Linux, required; an integer from 1 to 8; a Windows profile has none): the factor on every time limit
+     of the harness in that profile's jobs (0016 item 18; the CI side session, 2026-12-25);
    - `exclusions` (item 7).
    `cadence` is `every` (both tiers: pull requests, pushes to `main`, the nightly run, dispatches), `nightly` (the
-   nightly run and dispatches) or `dispatch` (only when a dispatch names it, or names `all`). The two references are
+   nightly run and dispatches), `rotating` (from the CI side session, 2026-12-25, question 1702, the owner's (a): the
+   nightly run, and a dispatch with no names, run exactly one of the `rotating` profiles, the one whose place among them
+   in the file is the UTC day of the year modulo their number; `ci_profile.py matrix --day N` gives the day for tests;
+   a dispatch that names profiles or `all` is unchanged; a second attempt of a run that takes a turn is refused, 0016
+   item 21) or `dispatch` (only when a dispatch names it, or names `all`).
+   The four Linux toolchains beside the reference are `rotating` since then (each is checked every fourth night; up to five nights lie between two turns at the turn of an ordinary year and six
+   after a leap year; a night that GitHub drops on a toolchain's turn adds four more, and nothing notices a toolchain that
+   did not run: the only traces are the line in the log of the job `profiles` and the jobs' names; **a green nightly speaks
+   for the references and that night's toolchain only: a red rotating toolchain is cleared by its own next turn or by a
+   dispatch that names it**, Audit H3), and no profile is
+   `nightly`: the nightly run had asked for 55 jobs of about four hours on an account that runs 20 at once (0016 item 21). The two references are
    `every`: `macos-27` (`xcode-27`; CLT 27, Apple clang 21, SDK 27, Homebrew GCC 16) and `ubuntu-26.04` (clang 21 and
-   libc++ 21, GCC 16, glibc 2.43). A new toolchain starts as `dispatch` and becomes `nightly` once a full check on it
+   libc++ 21, GCC 16, glibc 2.43). A new toolchain starts as `dispatch` and becomes `rotating` once a full check on it
    is green (a rehearsal on the x86-64 box for Linux, a dispatched run for macOS).
 5. **The workflow** (from S8b). A first job, `profiles`, reads the event (and a dispatch's `profiles` input) and
    prints two matrices with `ci_profile.py matrix`. `check-macos` and `check-linux` run one job per selected profile

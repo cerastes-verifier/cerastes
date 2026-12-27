@@ -1,0 +1,5 @@
+"/tmp/claude-1000/s/747497266211/scratchpad/a2/probes/q3.c", line 6: warning:
+          variable "high0" was set but never used
+  u64 f2(u64 a) { register u64 high = a; u64 high0 = high;
+                                             ^
+

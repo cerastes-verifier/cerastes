@@ -1,0 +1,105 @@
+30	not.wellformed	internal	tests/memory/forall_max_index.c	18	5	internal check: well-formedness of the contract of `max_index`
+31	not.wellformed	internal	tests/memory/forall_max_index.c	18	5	internal check: well-formedness of the contract of `max_index`
+32	not.wellformed	internal	tests/memory/forall_max_index.c	18	5	internal check: well-formedness of the contract of `max_index`
+33	not.wellformed	internal	tests/memory/forall_max_index.c	19	5	internal check: well-formedness of the contract of `max_index`
+34	not.wellformed	internal	tests/memory/forall_max_index.c	19	5	internal check: well-formedness of the contract of `max_index`
+35	not.wellformed	internal	tests/memory/forall_max_index.c	19	5	internal check: well-formedness of the contract of `max_index`
+36	not.wellformed	internal	tests/memory/forall_max_index.c	19	5	internal check: well-formedness of the contract of `max_index`
+37	not.wellformed	internal	tests/memory/forall_max_index.c	19	5	internal check: well-formedness of the contract of `max_index`
+38	not.wellformed	internal	tests/memory/forall_max_index.c	19	5	internal check: well-formedness of the contract of `max_index`
+39	not.wellformed	internal	tests/memory/forall_max_index.c	19	5	internal check: well-formedness of the contract of `max_index`
+40	not.wellformed	internal	tests/memory/forall_max_index.c	19	5	internal check: well-formedness of the contract of `max_index`
+41	not.wellformed	internal	tests/memory/forall_max_index.c	19	5	internal check: well-formedness of the contract of `max_index`
+42	not.wellformed	internal	tests/memory/forall_max_index.c	19	5	internal check: well-formedness of the contract of `max_index`
+43	not.wellformed	internal	tests/memory/forall_max_index.c	18	5	internal check: well-formedness of the contract of `max_index`
+43	postcondition.violated	internal	tests/memory/forall_max_index.c	18	5	internal check: Silicon's own check of the postcondition of `max_index`
+44	not.wellformed	internal	tests/memory/forall_max_index.c	20	5	internal check: well-formedness of the contract of `max_index`
+44	postcondition.violated	internal	tests/memory/forall_max_index.c	20	5	internal check: Silicon's own check of the postcondition of `max_index`
+45	not.wellformed	internal	tests/memory/forall_max_index.c	20	5	internal check: well-formedness of the contract of `max_index`
+45	postcondition.violated	internal	tests/memory/forall_max_index.c	20	5	internal check: Silicon's own check of the postcondition of `max_index`
+46	not.wellformed	internal	tests/memory/forall_max_index.c	20	5	internal check: well-formedness of the contract of `max_index`
+46	postcondition.violated	internal	tests/memory/forall_max_index.c	20	5	internal check: Silicon's own check of the postcondition of `max_index`
+47	not.wellformed	internal	tests/memory/forall_max_index.c	20	5	internal check: well-formedness of the contract of `max_index`
+47	postcondition.violated	internal	tests/memory/forall_max_index.c	20	5	internal check: Silicon's own check of the postcondition of `max_index`
+48	not.wellformed	internal	tests/memory/forall_max_index.c	20	5	internal check: well-formedness of the contract of `max_index`
+48	postcondition.violated	internal	tests/memory/forall_max_index.c	20	5	internal check: Silicon's own check of the postcondition of `max_index`
+49	not.wellformed	internal	tests/memory/forall_max_index.c	20	5	internal check: well-formedness of the contract of `max_index`
+49	postcondition.violated	internal	tests/memory/forall_max_index.c	20	5	internal check: Silicon's own check of the postcondition of `max_index`
+50	not.wellformed	internal	tests/memory/forall_max_index.c	20	5	internal check: well-formedness of the contract of `max_index`
+50	postcondition.violated	internal	tests/memory/forall_max_index.c	20	5	internal check: Silicon's own check of the postcondition of `max_index`
+51	not.wellformed	internal	tests/memory/forall_max_index.c	20	5	internal check: well-formedness of the contract of `max_index`
+51	postcondition.violated	internal	tests/memory/forall_max_index.c	20	5	internal check: Silicon's own check of the postcondition of `max_index`
+52	not.wellformed	internal	tests/memory/forall_max_index.c	20	5	internal check: well-formedness of the contract of `max_index`
+52	postcondition.violated	internal	tests/memory/forall_max_index.c	20	5	internal check: Silicon's own check of the postcondition of `max_index`
+53	not.wellformed	internal	tests/memory/forall_max_index.c	20	5	internal check: well-formedness of the contract of `max_index`
+53	postcondition.violated	internal	tests/memory/forall_max_index.c	20	5	internal check: Silicon's own check of the postcondition of `max_index`
+54	not.wellformed	internal	tests/memory/forall_max_index.c	20	5	internal check: well-formedness of the contract of `max_index`
+54	postcondition.violated	internal	tests/memory/forall_max_index.c	20	5	internal check: Silicon's own check of the postcondition of `max_index`
+55	not.wellformed	internal	tests/memory/forall_max_index.c	20	5	internal check: well-formedness of the contract of `max_index`
+55	postcondition.violated	internal	tests/memory/forall_max_index.c	20	5	internal check: Silicon's own check of the postcondition of `max_index`
+68	assert.failed[insufficient.permission]	permission	tests/memory/forall_max_index.c	26	3	this loop begins without the permission to every element of `a[0..n)`
+69	assert.failed[insufficient.permission]	permission	tests/memory/forall_max_index.c	26	3	this loop begins without the permission to every element of `a[0..n)`
+70	assert.failed	permission	tests/memory/forall_max_index.c	24	76	in `le_at`: this loop invariant reads `a[k]`, which this loop does not hold	tests/memory/forall_max_index.c:11:this is the operation in `le_at`
+71	assert.failed	permission	tests/memory/forall_max_index.c	24	76	in `le_at`: this loop invariant reads `a[j]`, which this loop does not hold	tests/memory/forall_max_index.c:11:this is the operation in `le_at`
+74	invariant.not.established	internal	tests/memory/forall_max_index.c	24	3	internal check: automatic range invariant of `j`
+74	invariant.not.preserved	internal	tests/memory/forall_max_index.c	24	3	internal check: automatic range invariant of `j`
+75	invariant.not.established	internal	tests/memory/forall_max_index.c	24	3	internal check: automatic range invariant of `i`
+75	invariant.not.preserved	internal	tests/memory/forall_max_index.c	24	3	internal check: automatic range invariant of `i`
+76	invariant.not.established	internal	tests/memory/forall_max_index.c	24	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+76	invariant.not.preserved	internal	tests/memory/forall_max_index.c	24	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+77	invariant.not.established	internal	tests/memory/forall_max_index.c	24	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+77	invariant.not.preserved	internal	tests/memory/forall_max_index.c	24	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+78	invariant.not.established	internal	tests/memory/forall_max_index.c	24	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+78	invariant.not.preserved	internal	tests/memory/forall_max_index.c	24	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+79	invariant.not.established	internal	tests/memory/forall_max_index.c	24	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+79	invariant.not.preserved	internal	tests/memory/forall_max_index.c	24	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+80	invariant.not.established	internal	tests/memory/forall_max_index.c	24	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+80	invariant.not.preserved	internal	tests/memory/forall_max_index.c	24	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+81	invariant.not.established	internal	tests/memory/forall_max_index.c	24	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+81	invariant.not.preserved	internal	tests/memory/forall_max_index.c	24	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+82	invariant.not.established	invariant-entry	tests/memory/forall_max_index.c	24	3	this loop invariant may not hold on entry
+82	invariant.not.preserved	invariant-preserved	tests/memory/forall_max_index.c	24	3	this loop invariant may not be preserved by an iteration
+83	invariant.not.established	uninitialized	tests/memory/forall_max_index.c	24	76	in `le_at`: this loop invariant reads `a[k]` before it is given a value	tests/memory/forall_max_index.c:11:this is the operation in `le_at`
+83	invariant.not.preserved	uninitialized	tests/memory/forall_max_index.c	24	76	in `le_at`: this loop invariant reads `a[k]` before it is given a value	tests/memory/forall_max_index.c:11:this is the operation in `le_at`
+84	invariant.not.established	uninitialized	tests/memory/forall_max_index.c	24	76	in `le_at`: this loop invariant reads `a[j]` before it is given a value	tests/memory/forall_max_index.c:11:this is the operation in `le_at`
+84	invariant.not.preserved	uninitialized	tests/memory/forall_max_index.c	24	76	in `le_at`: this loop invariant reads `a[j]` before it is given a value	tests/memory/forall_max_index.c:11:this is the operation in `le_at`
+85	invariant.not.established	invariant-entry	tests/memory/forall_max_index.c	24	3	this loop invariant may not hold on entry
+85	invariant.not.preserved	invariant-preserved	tests/memory/forall_max_index.c	24	3	this loop invariant may not be preserved by an iteration
+86	invariant.not.established	overflow	tests/memory/forall_max_index.c	25	24	signed `int` subtraction may overflow
+86	invariant.not.preserved	overflow	tests/memory/forall_max_index.c	25	24	signed `int` subtraction may overflow
+87	termination.failed	termination	tests/memory/forall_max_index.c	25	3	the measure of this loop may not decrease, or may not be bounded below by zero
+89	assert.failed	null-dereference	tests/memory/forall_max_index.c	27	10	dereferences `a`, which may be null
+90	assert.failed	lifetime	tests/memory/forall_max_index.c	27	10	uses `a` after the object it points to may have ended
+91	assert.failed	out-of-bounds	tests/memory/forall_max_index.c	27	10	reads `a[i]` outside the object `a` points into
+92	assert.failed	permission	tests/memory/forall_max_index.c	27	10	reads `a[i]` without owning it: the object it points to may have ended
+93	assert.failed	uninitialized	tests/memory/forall_max_index.c	27	10	`a[i]` may be read here before it is given a value
+94	assert.failed	null-dereference	tests/memory/forall_max_index.c	27	17	dereferences `a`, which may be null
+95	assert.failed	lifetime	tests/memory/forall_max_index.c	27	17	uses `a` after the object it points to may have ended
+96	assert.failed	out-of-bounds	tests/memory/forall_max_index.c	27	17	reads `a[j]` outside the object `a` points into
+97	assert.failed	permission	tests/memory/forall_max_index.c	27	17	reads `a[j]` without owning it: the object it points to may have ended
+98	assert.failed	uninitialized	tests/memory/forall_max_index.c	27	17	`a[j]` may be read here before it is given a value
+102	assert.failed	overflow	tests/memory/forall_max_index.c	30	6	signed `int` addition may overflow
+104	assert.failed	permission	tests/memory/forall_max_index.c	31	3	an iteration of this loop ends without the permission to `a[0..n)` that it began with
+105	assert.failed[insufficient.permission]	permission	tests/memory/forall_max_index.c	31	3	an iteration of this loop ends without the permission to `a[0..n)` that it began with
+106	assert.failed[insufficient.permission]	permission	tests/memory/forall_max_index.c	31	3	an iteration of this loop ends without the permission to `a[0..n)` that it began with
+107	assert.failed	permission	tests/memory/forall_max_index.c	24	76	in `le_at`: this loop invariant reads `a[k]`, which this loop does not hold	tests/memory/forall_max_index.c:11:this is the operation in `le_at`
+108	assert.failed	permission	tests/memory/forall_max_index.c	24	76	in `le_at`: this loop invariant reads `a[j]`, which this loop does not hold	tests/memory/forall_max_index.c:11:this is the operation in `le_at`
+111	assert.failed[insufficient.permission]	permission	tests/memory/forall_max_index.c	32	3	returns without the permission to read `a[0..n)` it borrowed	tests/memory/forall_max_index.c:20:this is the postcondition
+112	assert.failed[insufficient.permission]	permission	tests/memory/forall_max_index.c	32	3	returns without the permission to read `a[0..n)` it borrowed	tests/memory/forall_max_index.c:20:this is the postcondition
+113	assert.failed	permission	tests/memory/forall_max_index.c	32	3	returns without the permission to read `a[0..n)` it borrowed	tests/memory/forall_max_index.c:20:this is the postcondition
+114	assert.failed	permission	tests/memory/forall_max_index.c	32	3	returns without the permission to read `a[0..n)` it borrowed	tests/memory/forall_max_index.c:20:this is the postcondition
+115	assert.failed	permission	tests/memory/forall_max_index.c	32	3	returns without the permission to read `a[0..n)` it borrowed	tests/memory/forall_max_index.c:20:this is the postcondition
+116	assert.failed	permission	tests/memory/forall_max_index.c	32	3	returns without the permission to read `a[0..n)` it borrowed	tests/memory/forall_max_index.c:20:this is the postcondition
+117	assert.failed	postcondition	tests/memory/forall_max_index.c	32	3	the postcondition of `max_index` may not hold	tests/memory/forall_max_index.c:20:this is the postcondition
+118	assert.failed	postcondition	tests/memory/forall_max_index.c	32	3	the postcondition of `max_index` may not hold	tests/memory/forall_max_index.c:20:this is the postcondition
+119	assert.failed	postcondition	tests/memory/forall_max_index.c	32	3	the postcondition of `max_index` may not hold	tests/memory/forall_max_index.c:20:this is the postcondition
+121	assert.failed	missing-return	tests/memory/forall_max_index.c	33	1	control may reach the end of `max_index` without returning a value
+132	not.wellformed	internal	tests/memory/forall_max_index.c	18	5	internal check: well-formedness of the contract of `max_index (well-formedness)`
+133	not.wellformed	internal	tests/memory/forall_max_index.c	18	5	internal check: well-formedness of the contract of `max_index (well-formedness)`
+134	not.wellformed	internal	tests/memory/forall_max_index.c	18	5	internal check: well-formedness of the contract of `max_index (well-formedness)`
+135	not.wellformed	internal	tests/memory/forall_max_index.c	18	5	internal check: well-formedness of the contract of `max_index (well-formedness)`
+136	not.wellformed	internal	tests/memory/forall_max_index.c	18	5	internal check: well-formedness of the contract of `max_index (well-formedness)`
+137	not.wellformed	internal	tests/memory/forall_max_index.c	18	5	internal check: well-formedness of the contract of `max_index (well-formedness)`
+138	not.wellformed	internal	tests/memory/forall_max_index.c	18	5	internal check: well-formedness of the contract of `max_index (well-formedness)`
+141	assert.failed	permission	tests/memory/forall_max_index.c	20	89	in `le_at`: the contract of `max_index` reads `a[k]` without owning it	tests/memory/forall_max_index.c:11:this is the operation in `le_at`
+142	assert.failed	permission	tests/memory/forall_max_index.c	20	89	in `le_at`: the contract of `max_index` reads `a[j]` without owning it	tests/memory/forall_max_index.c:11:this is the operation in `le_at`
