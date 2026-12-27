@@ -17,3 +17,6 @@
 
 ## Also on this workstation
 The frozen pin front end of the orchestrator: S/pin/fe.sh (same commit, 9a224d16f2).
+
+| m-a4 | kw-snap-4 = 5c4f87e028 (commit 2 amended e22b6a13d3 + event 010f341882 + trial merge of 0044) | build/m-a4/bin/cpfe, cpfe-cp; out/m-a4/cerastes-fe (FULLY_RESOLVED as the pin's cerastes configuration) |
+| m44 | 0044 alone on upstream (WIP) | build/m44/bin/cpfe, cpfe-cp |

@@ -24,7 +24,7 @@ Commit 3 of the pin move closed five such ways with rules that test what is *mis
   *1, "a literal":* the value of one literal token (integer, character, floating, `true`, `false`, `nullptr`, `__null`), or
   of the string literal tokens that the language joins (or of its first characters, where the array that it initializes is
   shorter), in its own type or in the one that M5's carries give it, with nothing applied but parentheses or the braces of
-  an initializer; **on an aggregate with members: the braced list that was written.** On a string it says that a token gave
+  an initializer; **on an aggregate with members: the braced list that was written** (or the part of one whose braces were left out). On a string it says that a token gave
   it, not that the program wrote it: `__FILE__`, `__BASE_FILE__`, `__FILE_NAME__`, `__DATE__`, `__TIME__`,
   `__TIMESTAMP__` and `__VERSION__` give such tokens too (record 0075 item 2).
   *2, "a zero of the front end's own":* the value of an initialization that writes no value (`{}`, `int{}`, `E{}`, a member
@@ -35,7 +35,8 @@ Commit 3 of the pin move closed five such ways with rules that test what is *mis
 - **M2. Birth.** Value 1 is set where the primary-expression scanner makes an operand from a literal token (`expr.c`
   45873, 45893, 45964, and the keywords' sites 45918, 45938, there after the zero is made and converted), by the token's
   kind: not for a constant that a module or an injection supplies, not in the lexer (`#if`, pragmas, attributes, the message
-  of a `static_assert`); and on an aggregate with members where `decl_inits.c` makes it from a written list. The bytes of an
+  of a `static_assert`); on the string that a literal operator's call gets as its argument (`"abc"_s`: the token's own text;
+  not on a number's), since it is shared with every literal of that text (libc++ has `""sv`); and on an aggregate with members where `decl_inits.c` makes it from a written list. The bytes of an
   `#embed` are integer literal tokens by the language and hold value 1; cerastes refuses the directive itself (record 0075
   item 10 (h)). Value 2 is set only at Table O's sites, after the zero is made and converted; **on an aggregate by the caller
   that handles the written form, on it and on the empty base aggregates under it, never inside
@@ -52,7 +53,7 @@ Commit 3 of the pin move closed five such ways with rules that test what is *mis
   search and by the compiler's list).
 - **M5. A copy of an operand is not a literal.** 0 is set at every grammar form whose result can be an operand's own
   constant: unary plus, a cast (same type too; a braced functional cast with an empty list converts no operand and keeps
-  value 2), `?:`, the comma, GNU minimum and maximum, `_Generic`, `__builtin_choose_expr`, `__real` and `__imag`, a member
+  value 2), `?:`, the comma, GNU minimum and maximum, `_Generic`, `__builtin_choose_expr`, `__generic`, `__real` and `__imag`, a member
   selection that yields a constant (`s.A`, `p->A`), a builtin that returns an argument (`__builtin_expect`, `abs`, `fabs`,
   `ceil` and their kin), a statement expression, `__extension__`, `__builtin_addressof`, an element, member or `*p` read of
   a constant, the value of a named constant, an enumerator made by increment or truncated in place. A site that
@@ -63,7 +64,12 @@ Commit 3 of the pin move closed five such ways with rules that test what is *mis
   sign included: the one in `cast_operand_full` that records `orig_type` alone, and the
   conversion of an enumerator's literal initializer to a fixed underlying type
   (`check_enum_value_for_fixed_underlying_type`). Table C, part 1, is the closed list by grammar form and by site.
-- **M6. Sharing.** The field is part of the strict comparison of shared constants, for every kind of constant.
+- **M6. Sharing.** The field is part of the strict comparison of shared constants, for every kind of constant but a string.
+  A string is shared by its bytes as before, since the front end compares the addresses of strings by it
+  (`__builtin_FILE_NAME() == "x.c"`); **one that is shared between constants whose fields differ holds 0,** whichever came
+  first (question 2012: the literal loses its mark, a computed string never gains one). A string that is no
+  expression (the message of a `static_assert`, an attribute's argument and their kin) is not shared at all: it has no field,
+  and would take it from every literal of the same text (libc++ has `static_assert(..., "")`).
 - **M7. Shown.** `il_display` prints it when it is not 0. A feature macro (`EDG_CONSTANT_VOUCHERS` or the
   implementer's name) is defined beside the series' others; `ext_intf.rst` states M1 to M9.
 - **M8. What it does not promise.** IL written and read back, and a template instance's copies, may lose it; they never gain it.
@@ -72,7 +78,8 @@ Commit 3 of the pin move closed five such ways with rules that test what is *mis
   qualified name has its range only there); null in every operand made otherwise. The parenthesis scanner compares the
   operand's range with the remembered one before it widens, and remembers the wider one only if they were equal;
   `cast_operand_full`, which builds the operand anew, hands the range on when the conversion is implicit and the field is
-  still 1 or 3 after it. Wherever an operand's constant becomes a constant of the IL (Table C), the comparison is made once for
+  still 1 or 3 after it. Wherever an operand's constant becomes a constant of the IL (Table C: every such place, the bounds of C
+  and of `new` and the arguments kept as operands too), the comparison is made once for
   the operand and holds for every constant that the site makes from it: value 1 or 3 survives, on the copy, only if a range
   is remembered and the operand's equals it in all four coordinates (`seq`, `column`, `orig_seq`,
   `orig_column`: inside a macro the first two are the outermost invocation's). It does not see a form whose first and last
@@ -85,18 +92,26 @@ Commit 3 of the pin move closed five such ways with rules that test what is *mis
   own; a node of a function's region, or one that names a block-scope variable, still makes the tree mixed, however deep it
   stands (the verdict is the walk's over the whole subtree, not the region of its root). The drop of `20f4cc541d` stays for
   trees mixed otherwise.
+- **D. A constant with an expression behind it is not a definition** (question 2013, unsound and older; Audit M, F3; bug 0044).
+  The front end shares the use of an enumerator with its definition, and took the definition also where a construct had put
+  an expression behind the use: `_Generic(n, int: B, default: A)` left B alone in the IL, no `_Generic` and no operand, in an
+  expression, a bound, a bit-field's width, in C and C++. A named constant that holds an expression or a scope reference is no
+  definition and is not shared as one, and a construct that puts an expression behind its operand's constant takes
+  `is_named_constant_definition` off it. A selection that leaves no node (EDG's `__generic`) does the same and clears the field.
 - **V.** `__builtin_memcmp` folds to -1, 0 or 1. **E.** A pragma operator's event carries the macros that its operand's
   tokens came through and the positions of `(`, the string and `)`.
 
 **C. cerastes.**
 - **C1. A constant is accepted only when** one of these holds:
   (a) an expression stands behind it, found as a node (its own, or the one that the scope's reference yields: the flag
-  alone is no sign), which is then what is judged; a constant's node in it is a read, and C1 is asked again;
+  alone is no sign), which is then what is judged; **where a constant has both, the reference's expression is the written one
+  and is judged:** its own can be shortened (the bound of `int a[sizeof "ab"]` in a function holds `sizeof` of the string's
+  *type*, and the reference keeps `sizeof "ab"`). A constant's node in it is a read, and C1 is asked again;
   (b) it is an integer, a floating or a string constant, the field says "a literal", it has no expression and no reference, and `orig_type` is NULL, or it and the type are
   integer types (the carry vouches that the value is unchanged); a string's bytes are read only through record 0075 item
   10 (d);
   (c) the field says "a zero of the front end's own", and its value is zero by its kind (an integer, `false`, `+0.0`, a
-  null pointer) or it is an aggregate without members;
+  null pointer) or it is an aggregate without members, but for the empty aggregates of its base classes;
   (d) it defines an enumerator whose position supplement is present and holds a null `enum_value_range` (nothing was
   written), the enumerator before it in the same enumeration meets C1, and its value is that one's plus one (0 for the
   first), which cerastes computes;
@@ -121,7 +136,11 @@ Commit 3 of the pin move closed five such ways with rules that test what is *mis
   a verified file meet C1. *At a constant that meets (a) the gate walks the expression,* not the folded value nor its
   members. *Not walked, by who holds them:* the message of a `static_assert`, the constant arguments of the allow-listed
   attributes (record 0011), and the target of an address constant that meets (a) (a reader of the target's bytes asks C1 of
-  the target); an address constant that does not meet (a) is refused. **An array type with a count and no `bound_constant`**
+  the target); an address constant that does not meet (a) is refused. **No template argument is accepted by the field:** a type of a verified function whose instance has a constant as an argument,
+  or an array bound inside a type argument, is refused. The front end keeps one constant an instance, that of the naming that
+  came *first*: after `S<5> a;`, in a header too, `S<DIFF + 4> b;` names the same instance, and nothing in the IL says what was
+  written there (Audit M, F1; the literal naming `S<5>` is refused with it until M5's planning keeps something of each naming).
+  **An array type with a count and no `bound_constant`**
   is accepted **only** in these places, and every other occurrence is refused, written or not (a type operand of `sizeof` or
   `alignof`, `__typeof__`, `decltype`, a deduced type, a typedef, a pointer or reference to it, a member, a template
   argument, the hidden variable of a range `for`):
@@ -133,6 +152,9 @@ Commit 3 of the pin move closed five such ways with rules that test what is *mis
   (iii) the type of an expression over one of these: the variable, the string, `&`, a decay, a subscript, under `sizeof` and in
   a bound too;
   (iv) the function-name variable of Table O: its declaration and its decay as the argument of a call.
+  (v) the decay of a string that meets C1, where neither its bytes nor its length is read (the stringized condition and the
+  `__FILE__` that C's `assert` hands to the library): the gate passes over the type there; a reader that takes the bytes or the
+  length asks (ii).
   (Question 2011: `sizeof(__typeof__(__PRETTY_FUNCTION__))` is 18 for the front end and 22 in g++'s binary, and
   `char b[sizeof(__FILE__)]` has the length of the path that the command line spells; both verified.)
   One report a line, none on a line that has one. What stands *behind* an accepted
@@ -141,9 +163,18 @@ Commit 3 of the pin move closed five such ways with rules that test what is *mis
   the same operand is accepted as outside a bound; the refusals of a run-time bound, a lambda, a statement expression
   and a library class's size stand there too.
 - **C5. Pragma operators.** An event is the platform's only when its chain is not empty, every macro in it is a system
-  file's, and the three operand positions lie in system files. The driver's check stays (2010).
+  file's, **the operator's own position and every invocation in the chain stand in system files, as today,** and the three
+  operand positions and the places where those tokens were written lie in system files. Neither half replaces the other: a
+  stringized argument takes the position of its first token, so that a system macro's string around a word of the program
+  looks like the platform's by its position. **C5 does not suffice alone** (Audit P): a system header that ends inside a macro's
+  argument (`SYS_DIAG(`), which the program goes on with, gives an event in which nothing shows the program, because an
+  invocation has only its name's position; the driver's check of the annotated reading refuses it, and stays (2010). A `__pragma`
+  event is refused outright (its operand's middle tokens have no position; cerastes does not run Microsoft mode). The guard
+  asks for `EDG_PREPROCESSING_EVENTS` of at least 2.
 - **C6.** `noexcept(e)` is refused where `e` calls or names a function of the C++ library: its answer is the library's
-  (1615's reason; `f05`). Any other refusal that T-W shows missing is built the same way (2009).
+  (1615's reason; `f05`). **The keyword `__generic`** (EDG's type-generic
+  selection; no other compiler has it) is refused in the text of verified code, C and C++, with the names of question 1610: it
+  leaves no trace, so `n + __generic(1.0,,, x, y, z,,,)` is `n` plus one arm for every reader (re-read M2, S1). Any other refusal that T-W shows missing is built the same way (2009).
 - **Why sound.** A wrong value reaches Viper only through a constant that C1 accepted. (a) is judged as written, by
   rules that T-W checks on every known wrong program. (b), (c), (e) and (f) rest on M2 to M5: the field is set at a handful of
   places, lost wherever a new value is made, an expression is lost or a range grows, and a place that forgets to set it
@@ -154,8 +185,9 @@ Commit 3 of the pin move closed five such ways with rules that test what is *mis
   that: the lexer's value for a token, as before.
   A container that is made anew, or cleared at its top, is refused whatever its members hold.
 - **Half B's duties that the tables found.** `unfold_aggregate` opens an `enk_temp_init` as it opens an `enk_initializer`:
-  five verified files read the elements of a temporary `S{1, 2}` from the folded list today
-  (`memory/struct_literal_member.c`, `struct_literal_value_cpp.cpp`, `struct_value_cpp.cpp`, `struct_value_literal.c`;
+  six verified files read the elements of a temporary `S{1, 2}` from the folded list today
+  (`memory/struct_literal_member.c`, `struct_literal_value_cpp.cpp`, `struct_value_cpp.cpp`, `struct_value_literal.c`,
+  `scalar/constant_front_end_made_values.cpp`;
   `struct_init_self.cpp` already reads the list). A must-fail test for `explicit(sizeof(int) == 4)`, whose refusal was only read.
 
 ## Table O: every kind of constant, its maker, its field, its clause
@@ -189,7 +221,7 @@ runs over every such test and example; every constant fell into a row). "Field" 
 | the same with a fixed type (`enum class G : unsigned char { R = 1 }`) | `check_enum_value_for_fixed_underlying_type`, `decl_spec.c` 5676 | 1 carried (M5) | (b) | no, ordinary code |
 | `B = A`, `G = -1` | an expression is kept | 0 | (a) | yes |
 | an enumerator without `=` | incremented in place, `decl_spec.c` 6102 | 0 (M5) | (d) | yes |
-| the use of an enumerator as an operand | the node refers to the definition's constant | the definition's | as the definition | yes |
+| the use of an enumerator as an operand, with no expression behind it (D) | the node refers to the definition's constant | the definition's | as the definition | yes |
 | the use of an enumerator as a whole initializer, an element, a `case` label, unconverted | `make_sym_constant_operand`, `exprutil.c` 8715 | 3 there | (f) | yes: 84 constants, 42 files, 20 of them verified |
 | the value of `const int N = 3;`; `sizeof`, a cast, a fold | an expression is kept | 0 | (a) | yes |
 | a `static_assert`'s condition | as written | 1 or 0 | (b) or (a); C2's exception | yes |
@@ -200,7 +232,7 @@ runs over every such test and example; every constant fell into a row). "Field" 
 | `&U::n` | `scan_ampersand_operator` | 0 | refused (M7) | no |
 | an element under a conversion in a static list of over 1,000 elements | `cast_operand_full`, `exprutil.c` 10733 | 1 where M5's carry holds, else 0 | (b), else refused (M8) | no |
 | the operand of `12_w`; a class-valued default argument | | 0 | refused (M8) | no |
-| a template argument outside a template | no expression is recorded | 1 for one token | (b), else refused (M5's planning) | no |
+| a template argument outside a template | no expression is recorded; one constant an instance, the first naming's | 1 for one token of the first naming | none: refused (C3; M5's planning) | no |
 
 Kinds without a row (`ck_complex`, `ck_imaginary`, `ck_label_difference`, `ck_void`, `ck_template_param`): refused.
 
@@ -266,8 +298,8 @@ files that defines the constant which a verified function reads; `'\xff'` and `4
   expression, so nothing needs it; one is refused (M8). A third bit brings it back.
 - *An expression at every site that drops one:* 14 kinds of site, some impossible in principle; with the field a miss is
   refused. *A list of written bounds on the scope:* the same reason.
-- *Template arguments outside a template that are more than one token* (`f<-1>`, `S<2 + 1>`): refused; M5's planning decides
-  whether they keep their expression (`internal/notes/m5.md`).
+- *Constant template arguments outside a template* (`S<5>`, `f<-1>`, `S<2 + 1>`): refused; M5's planning decides whether each
+  naming keeps what was written (`internal/notes/m5.md`): the instance's own constant cannot say it (C3).
 - Lambdas (M7), run-time bounds in C++ (M8), calls in a bound and the text gates of 1610 and 1611 (the compile-time model,
   M6/M7), the size of a library class (the cxx-library session, record 0083): as record 0020's amendment has them.
 - User-defined literals, a class-valued default argument, other conversions in a static list of over 1,000 elements: M8.

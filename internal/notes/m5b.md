@@ -360,3 +360,20 @@ An attribute's event carries its syntax, namespace and name as written (in C an 
 8. **The other ways that Part O does not see** (`internal/pending/m5b/record-drafts.md` 13, "What still differs silently"): owed before a lemma may stand in a namespace, share its name, or stand beside templates (record 0074 item 16).
 9. **A `constexpr` function marked `pure` or `predicate` in a template's substitution** (test-mutator, the pin move's session 1, 2026-12-26; older than the pin move): the front end refuses to evaluate the call, the substitution fails, and another overload than clang's and g++'s is chosen without a word (`static_assert(pick(0, 0) == 1)` holds natively and fails here). Fail closed today, since `verify` refuses every template; unsound once M5 verifies one. Program:
    `internal/pending/m5b/p1/test-mutator-3-report-2.md`.
+
+## At every later merge of upstream into the fork (record 0084; M5b keep-written, half A)
+
+**The compiler-made list of constant copies is made again and its difference is read, before the pin moves.** The field
+`a_constant::origin` says that a constant was written as one literal (or is an empty initializer's zero, or a named
+enumerator). New upstream code that builds a result by copying an operand's constant, takes the expression off a constant, or
+writes a value in place would hand the field on to a computed value, and cerastes would accept it: a wrong verification that
+no suite shows.
+- **How:** `internal/pending/m5b-keep-written/a1/tools/`: `tc_query.sh` (clang-query over the compile databases of the stock
+  build and of `cerastes-fe`: every `operator=` of `a_constant` and `an_operand`, every call of the 23 functions that copy
+  or hand on) and `tc_patch.py` (the same by deprecated members: the two lists must agree), `tc_writes.sh` (every write to a
+  constant's `expr` and `local_expr_ref`). The list of today's fork and the verdict on each line:
+  `internal/pending/m5b-keep-written/a1/tables/tc-compiler-list.md`, `tc-expr-writes.md`, `tc.md`.
+- **What the lists do not see:** writes of `integer_value`, `float_value`, `type` in place (`set_constant_kind` clears the
+  field, which covers most: record 0084, E22), code that neither build compiles, a union copied whole.
+- **Then** T-V's second pass (`tools/il-analyst/`) over the tests and examples: no constant without a clause, and none with a
+  field whose text is not what the field says.

@@ -18,10 +18,14 @@ Fable calls allowed: the advisor's read of §2 + tables before Commit R; Audit M
 - 2011 ANSWERED by the owner, 02:29Z: "A" = (a): half B closes it with C3 (a type operand whose array has no written bound is refused); handoff §5 states the hole until then.
 - 2011 (UNSOUND, older, in main; 02:27): sizeof(__typeof__(__PRETTY_FUNCTION__)); asked by push and text; timer 15 min; recommended (a) half B closes it with C3. Blocks nothing in half A.
 ## Deviations
+- second Silicon run (t2.cpp, the __FILE__ half of 2011), asked for by the advisor.
+- 0037-0039 fixed before Commit R (upstream crash fixes, not in the record); a sixth bug file, 0040 (open).
 - rule text against the approved §2 (to counsel, then the advisor): value 3 of the field is 'an enumerator as named' (F6), not 'an address as written' (no consumer: every address constant that a test reads keeps its expression).
 - one Silicon run to confirm O1 (question 2011).
 - il-analyst-2 (T-C) ran beside il-analyst (T-N's end): two instances of one role for a few minutes.
 ## Fable calls
+- 2 of 2: Audit M on kw-snap-3 (04:25Z). None left.
+- 1 of 2: advisor, record 0084 before Commit R (02:4xZ to 03:0xZ). Left: Audit M.
 - 02:26 spawned il-analyst-2 (T-C, briefings/il-analyst-2.md) beside il-analyst (deviation: two instances of one role overlap; disjoint files).
 - 02:31 counsel call 1 spawned (T-O half of the rule text), S/briefings/counsel-1.md -> S/counsel-report-1.md
 - 02:32 edg-backend-A part 1 done (F, lane, builds, base suites = M5b s3's known differences: 6 and 5; T-C lists; T-D: 19 tests, printed always). Resumed for 0037-0039 on their branches, before the record (order deviation: they do not depend on it; merged into F in the plan's order).
@@ -29,3 +33,41 @@ Fable calls allowed: the advisor's read of §2 + tables before Commit R; Audit M
 - 02:43 M9 changed: the operand remembers the literal's range (no IL position moves; strings, nullptr, enumerators covered); counsel call 2 spawned (counsel-2.md -> counsel-report-2.md)
 - 02:49 counsel call 2 answered (S/counsel-report-2.md), taken whole but the #embed flag (exclusion dropped: the bytes are literal tokens by the language and cerastes refuses the directive); E22, E23 added. Advisor (Fable) called: advisor-1.md -> advisor-report-1.md
 - 02:58 edg-backend-A: 0037 c16e22601a, 0038 dcbb4a95ba, 0039 7f1982a3cb committed on their branches with tests; `changes` equal to upstream's. 0039 changes acceptance at namespace/block scope outside clang mode; at its merge into F re-record GH-pp-events-attributes (one warning, line 53). A sixth upstream bug (0040, open, not fixed: deviation, a document only). edg-backend-A at 443k tokens: retired; next instance edg-backend-A2 from S/edg-backend-A-state.md
+- 03:15 advisor (Fable) answered (S/advisor-report-1.md): B1 to B3, S1 to S6 all taken. Two runs beside: t2.cpp VERIFIED (sizeof(__FILE__) in a bound: 115; g++ 115 or 7 by the path's spelling), no-prover hook on t1..t10. **Commit R: 365e4e492e** (record 0084 filed).
+- 03:15 spawned edg-backend-A2 (0035, then the field; then 0036, the event, the merges); test-mutator-A resumed for part 2 (fork tests).
+- 03:30 0035 committed 53a6d891fb, merged into F 11651d4f94 (report S/edg-backend-A2-report-1.md; K = the whole subtree, also enk_temp_init). Bug 0041 (open, document only). Audit X spawned (Opus) for 0035, 0037-0039; resumed for 0036 later.
+- 03:31 test-mutator-A part 2: 8 tests GH-constant-origin-* in F (untracked, for commit 2); names: origin, cno_*; waits for a build (relayed to A2).
+- 03:45 the field built (lane label m84, uncommitted); B0/B9 template-argument lists settled at 0 (fail closed); snapshot kw-snap-1 asked for; il-analyst-3 spawned (T-V second pass first, then T-W, T-I), builds cerastes-fe locally (deviation: a fork build on this workstation).
+- 03:51 Audit X (Opus) done: APPROVE 0035, 0037-0039, no blocking (S/auditor-report-x1.md); F1, F2 (0035), F5 (0039's merge) taken; F3 (forms that still lose the expression, fail closed) to notes; F4 = the six suites at the final tip. Bug 0042 (open). For half B: a constant can hold a direct expression AND a scope reference (C1 (a) takes both).
+- 03:53 T-V finding 1 (fail closed): parenthesized literal operand of sizeof/alignof/typeof loses the mark; relayed to A2 for kw-snap-2.
+- 03:56 0035 amended for F1/F2: 8a9b3c6d0b (was 53a6d891fb); F remade on it. Auditor X re-reads the hunk with 0036.
+- 03:57 kw-snap-2 = 6903acd70c (field on amended 0035, base 076e847a14; trapped-paren fix); lane label m85 follows.
+- 04:00 test-mutator-A2 items 1-4 done: 9 tests pass on m85; m9-bites.md. For record 0084 'As built': the one-macro limit is shown by (L ? L : L), not by a computed condition; without FULLY_RESOLVED_MACRO_POSITIONS M9 is blind inside one macro; a builtin that keeps its range was not kept in any case tried.
+- 04:01 six suites on F's snapshot: 0035 aborts cpfe-cp on regressions/gh-725 (4 cases): in_file_scope() asked of a constant on the stack. A2 re-amends 0035 (K only at a constant node in a function's region). Auditor X to re-read the hunk, with this question: can a function-region node point at a stack constant?
+- 04:19 question 2012 (M6 for strings, fail closed) settled as (a) by the orchestrator, relayed; record 0084 M6 amended (uncommitted), questions.md.
+- 04:22 T-V finding 2 (fail closed, stops commit 2): C23 fixed-type enumerators unmarked (3 verified tests); relayed; kw-snap-3 will hold it, M6-strings and gh-725.
+- 04:24 kw-snap-3 = d95d9a74d6 (base af87a2a638; 0035 = fe443d74f1; binary m86). Auditor X resumed for the amended hunk.
+- 04:25 T-V second pass on kw-snap-2: no computed value holds a field over 1.9M constants; M4 holds; only the C23 fixed-type enumerators met no clause (fixed in snap-3). Record 0084 reworded: C1 (a) where both an expression and a reference stand, (c) empty bases, M1 elided braces, half B's six files. Audit M (Fable) spawned.
+- 04:26 edg-backend-A3 spawned (0036 in its own worktree, the event as a patch; F passes to it after A2's report 2). Deviation: two edg-backend instances overlap, disjoint trees.
+- 04:31 il-analyst-3: C3 (ii) read literally refuses every C assert (26 verified files): C3 (v) added to 0084 (gate passes over a decayed string nobody reads).
+- 04:32 event line format fixed by A3, relayed; test-mutator-A2 resumed for the event's tests.
+- 04:33 Audit X re-read 1: APPROVE fe443d74f1, nothing open. Owed: 0036. For notes (fail closed): an enumerator whose value is a lambda call stays a bare number in a case label and a template argument.
+- 04:38 test-mutator-A2: event tests written, match m-ev (27+27+10 lines); C5 tightened in 0084 (operator and invocation positions stay checked). For half B's Step 0: a chain can hold __COUNTER__ 'defined at no position': cerastes refuses it.
+- 04:41 the three -written event tests stay out of F (no suite configuration has FULLY_RESOLVED_MACRO_POSITIONS): kept in internal/pending/.../fork-tests-by-hand, run by hand at each upstream merge.
+- 04:56 edg-backend-A2 done and retired (864k tokens): commit 2 = 789b19d6a7 on af87a2a638. Six suites on kw-snap-3: no abort, no new failure; differences: 10 new tests, origin: lines in 22 tests, M6: gnats-26294 (IL numbers), gnats-27216 cp (generated ((int)0)): the last is not in the plan's list -> counsel. F passed to A3. test-mutator-A3 spawned for the recordings.
+- 04:57 the event committed on F: b44db95e4d (code; recordings to come by amend). Audit P (Opus) spawned.
+- 04:57 Audit M F1 (UNSOUND in the rule, not in the fork): an instance's argument constant is the first naming's. 0084 C3, Table O, Not built amended: no template argument accepted by the field. T-V's data asked for verified tests that name such a type.
+- 05:03 dry-run finding 3 (fail closed; C++ with libc++ would refuse every ""): static_assert messages and attribute strings share with literals and clear them: fix = not shared (0084 M6 amended); sent to A3 for one amend of commit 2 after Audit M.
+- 05:04 test-mutator-A3: the recordings of 789b19d6a7 read line by line: no stop; gnats-26294 and gnats-27216 change as reported. The event's recordings owed when A3 has made them.
+- 05:07 0036 = 9e8bb66e3a on its branch; auditor X resumed for it. Event amended bf489aff27 (tests only).
+- 05:10 Audit X: 0036 APPROVED (9e8bb66e3a). F6 = bug 0043 (open; wide comparisons' sign), F7 = 0036's text corrected. Audit X closed: 0035 to 0039 all approved.
+- 05:15 AUDIT M (Fable) done: FIX FIRST. F3 (UNSOUND, older, in main; confirmed: S/orch/f3/h1.c VERIFIED r == 2, gcc-16 binary 1, clang 2: third Silicon run), F1 (rule closed in 0084), F2 (__generic), N1-N5. Question 2013 pushed; timer.
+- 05:16 record 0084 gains D (bug 0044) and the M9/M5 corrections; bug file 0044 (reproduced on upstream by the generated C); A3 has the list (I) 0044, (II) the amend; kw-snap-4 asked for.
+- 05:16 T-V second pass on kw-snap-3: EMPTY in the gate (17,344 runs, 9,053 files); 1.93M/2,213/469 fields all true; no test names a type with a constant template argument. T-W first pass: all 62 have a rule. T-I pending; rerun on kw-snap-4.
+- 05:17 edg-backend-A3 handed back (context): event a0ccf7ea1a on 789b19d6a7; 0036 9e8bb66e3a (suites owed). Settled by me (fail-closed problem, truthful mark): the string argument of a literal operator's call holds value 1 (0084 M2). edg-backend-A4 spawned: 0044, amend, merges, final tip.
+- 05:18 T-I on kw-snap-3 stopped (the build is being replaced): runs once on kw-snap-4.
+- 05:19 Audit P (Opus) done: APPROVE the event's code; P1 = upstream bug 0045 (pop_macro's position; reproduced; refused today by program_macro_in_system_file [run]) -> A4 fixes it on a branch; P2 = C5's reason corrected, the driver's check stays; P3 = half B must test the three operand places. 0084 C5 amended.
+- 05:30 question 2013: no answer in 15 minutes: (a) taken and logged; (b) left open to the owner in the handoff.
+- 05:34 il-analyst-3 done (T-I partial: 6 libc++ files differ by M6 only, the 9 dropped-constant tests as expected). il-analyst-4 briefed for kw-snap-4.
+- 05:39 kw-snap-4 = 5c4f87e028: field e22b6a13d3, event 010f341882, 0044 c614f4d7a4. il-analyst-4 and re-read M2 (Opus) spawned. Check: (B) keeps eok_parens.
+- 05:52 re-read M2 (Opus): APPROVE amend e22b6a13d3 and 0044 c614f4d7a4; S1 -> 0084 C6 (keyword __generic refused by half B), S2 tests -> A4 (one more amend, tests only).
