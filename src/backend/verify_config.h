@@ -39,6 +39,10 @@ struct VerifyOutput
     // the two compilers' readings keeps its error.
     std::string refused_pragmas;
     int refused_pragma_count {0}; // the errors that `refused_pragmas` holds
+    // The errors of the constants that the front end computed and kept nothing of (record 0020, question 1610), as text: the
+    // driver refuses the program with them behind its comparisons of the readings, whose gates say more.
+    std::string constants_not_kept;
+    int constants_not_kept_count {0};
     // The `#pragma` lines of verified files that record 0017's closed list does not have (its amendment), live or not: the
     // scan of the files' text finds them.  The driver refuses the ones that the front end did not skip, last of all.
     std::vector<UnlistedPragma> unlisted_pragmas;

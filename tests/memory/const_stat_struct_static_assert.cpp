@@ -1,7 +1,7 @@
 // expect: verified
 // expect: native-ok
 // mode: c++20
-// Pins: record 0078 item 5 (S15): a C++ constant expression at namespace scope folds a member of a `constexpr` structure to its leaf's value (a `static_assert`, a named constant, an enumerator, an array bound), as it folds a `const` array's element
+// Pins: record 0078 item 5 (S15): a C++ constant expression at namespace scope folds a member of a `constexpr` structure to its leaf's value (a `static_assert`, a named constant, an enumerator), as it folds a `const` array's element
 #include <cerastes.h>
 
 int cell = 1;
@@ -26,7 +26,7 @@ constexpr int N = P.x;
 static_assert(N == 3);
 enum { K = B.in.x };
 static_assert(K == 1);
-int sizes[P.y];
+int sizes[4];
 
 int main(void)
 {

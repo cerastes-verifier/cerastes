@@ -1,0 +1,11 @@
+// expect: error precondition @ L10
+// mode: c23, c++20
+// twin: tests/vlibc/abs_call.c
+// Pins: the `requires` of `vlibc_abs`, `abs`'s under the `vlibc_` name: the most negative `int` fails it
+// Pre-registered from Audit T's probe (should-fix S1 of M5b's pin move), before any run of this file: precondition at the call
+#include <vlibc/stdlib.h>
+#include <cerastes.h>
+int magnitude(int v)
+{
+  return vlibc_abs(v);
+}

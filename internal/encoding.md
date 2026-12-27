@@ -3211,7 +3211,7 @@ statement; the permission rows are the lowering's (record 0078 item 2: an `exhal
   before the initializer is read (a structure that holds a function pointer: in a contract).  The front end folds the decay of a `const` member array to
   an address constant: `ro_element_base` reads it as the decay.
 - **At namespace scope (C++)** the structures' initializers are read after every global exists (`resolve_global_inits`), so a constant expression there
-  (`static_assert(P.x == 3)`, `constexpr int n = P.x;`, an enumerator, a bound) reads the initializer of the structure it names first
+  (`static_assert(P.x == 3)`, `constexpr int n = P.x;`, an enumerator; a bound over a member is refused by the closed list of record 0020's amendment) reads the initializer of the structure it names first
   (`read_struct_init_early`; `resolve_global_inits` skips it).  Not where the structure holds a function pointer (its names are functions, which do not
   exist yet), nor where a pointer member names a variable that has no block yet: such a use stays refused "before its initializer is read".
 - **A function pointer member.** The front end folds `T.f` (a dot chain over a `const` structure of static storage; C++: of a `constexpr` one) to the

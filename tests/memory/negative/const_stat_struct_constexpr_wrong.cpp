@@ -30,7 +30,7 @@ int holder(void)
 int main(void)
 {
   const struct point *p = &P;
-  int sizes[P.x] = {0, 0, 0};
+  int sizes[3] = {0, 0, 0};
   int v = holder();
   CERASTES_CHECK(p->x == 3 && B.k == 2 && B.arr[1] == 20);
   return sizes[2] + (v - 7) + (p->y - 4);

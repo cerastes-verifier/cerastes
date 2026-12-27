@@ -2037,6 +2037,70 @@ std::string unterminated_literal_what(const std::string& opening)
            "__COUNTER__)";
 }
 
+// Decision 0011 item 7 (questions 1042 and 1603): the front end's type-transforming builtins (symbol_tbl.c,
+// `type_transform_names`), each with the trait of <type_traits> to write instead.  The front end accepts them as type
+// specifiers, in C++ only.  The IL's type reference of one is lost in an array bound, a `static_assert` or a `case` label and
+// stands behind the library's trait too, so the text of the verified files is read.
+struct TypeTransformBuiltin
+{
+    std::string_view name;
+    const char* trait; // null: the library has none
+};
+
+constexpr TypeTransformBuiltin kTypeTransformBuiltins[] {
+    {"__add_lvalue_reference", "std::add_lvalue_reference_t"},
+    {"__add_pointer", "std::add_pointer_t"},
+    {"__add_rvalue_reference", "std::add_rvalue_reference_t"},
+    {"__decay", "std::decay_t"},
+    {"__make_signed", "std::make_signed_t"},
+    {"__make_unsigned", "std::make_unsigned_t"},
+    {"__remove_all_extents", "std::remove_all_extents_t"},
+    {"__remove_const", "std::remove_const_t"},
+    {"__remove_cv", "std::remove_cv_t"},
+    {"__remove_cvref", "std::remove_cvref_t"},
+    {"__remove_extent", "std::remove_extent_t"},
+    {"__remove_pointer", "std::remove_pointer_t"},
+    {"__remove_reference", "std::remove_reference_t"},
+    {"__remove_reference_t", "std::remove_reference_t"},
+    {"__remove_restrict", nullptr},
+    {"__remove_volatile", "std::remove_volatile_t"},
+};
+
+// The first place of each of the names in each verified file, for report_type_transform_builtins.
+struct TypeTransformUse
+{
+    DiagPos at;
+    const TypeTransformBuiltin* builtin;
+};
+
+std::vector<TypeTransformUse> g_type_transform_uses;
+
+void note_type_transform_builtins(a_source_file_ptr f, const std::vector<PpIdentifier>& ids)
+{
+    for (const TypeTransformBuiltin& b : kTypeTransformBuiltins)
+    {
+        const PpIdentifier* first {nullptr};
+        for (const PpIdentifier& id : ids)
+        {
+            if (id.name == b.name &&
+                (first == nullptr || std::tie(id.line, id.col) < std::tie(first->line, first->col)))
+            {
+                first = &id;
+            }
+        }
+        if (first != nullptr)
+        {
+            DiagPos p;
+            p.known = true;
+            p.file = f->file_name ? f->file_name : f->full_name;
+            p.full_name = f->full_name;
+            p.line = first->line;
+            p.col = first->col;
+            g_type_transform_uses.push_back({p, &b});
+        }
+    }
+}
+
 bool own_source_file(a_source_file_ptr f)
 {
     if (f->full_name == nullptr)
@@ -2777,6 +2841,11 @@ void check_preprocessor_operators()
         {
             note_unlisted_pragmas(f, text, hazards.pragmas);
         }
+        // Decision 0011 item 7: the type-transforming builtins, refused at the last gate (in C the front end refuses them)
+        if (verify_config().on && cplusplus)
+        {
+            note_type_transform_builtins(f, ids);
+        }
         // Decision 0074 item 18, "The rule for them" (question 679): a text that the front end, GCC and Clang do not all read alike
         for (const PpAmbiguity& a : pp_ambiguities(text, cplusplus))
         {
@@ -3422,8 +3491,8 @@ void check_routine_level(a_routine_ptr r, const std::map<a_routine_ptr, a_templa
     // The marker of a specification function is a promise about the whole function: it goes on a function of
     // the user's own (not one declared in a system file, such as a library function, or built in), and never on a
     // special member function.  (Instances take the template's marks; they are not checked again.)  That the marker
-    // must be on the first declaration of the function is not decidable from the IL: the front end keeps no list
-    // of the declarations, and `on_primary_declaration` is the definition's (see the 0006 note on item 10).
+    // is on the first declaration of the function is the front end's check (RAF_FIRST_DECLARATION,
+    // register_attributes.cpp): the IL keeps no list of the declarations.
     if (!is_instance(r))
     {
         const SrcPos decl {resolve(r->source_corresp.decl_position)};
@@ -6331,9 +6400,46 @@ void sweep_unread_ghost_code(const std::set<a_variable_ptr>& read_variables,
     }
 }
 
+bool is_annotation_lambda(a_type_ptr closure)
+{
+    a_scope_ptr sp {closure->variant.class_struct_union.extra_info->assoc_scope};
+    for (a_routine_ptr r {sp != nullptr ? sp->routines : nullptr}; r != nullptr; r = r->next)
+    {
+        if (g_annotation_lambda_routines.count(r) != 0U)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool is_annotation_routine(a_routine_ptr r)
+{
+    return g_annotation_lambda_routines.count(r) != 0U;
+}
+
+bool report_type_transform_builtins()
+{
+    if (reported_count() != 0U)
+    {
+        return false;
+    }
+    for (const TypeTransformUse& u : g_type_transform_uses)
+    {
+        const std::string instead {u.builtin->trait != nullptr
+                                       ? std::string("write ") + u.builtin->trait + " from <type_traits> instead"
+                                       : std::string("<type_traits> has no trait for it")};
+        report_at(Diag::unsupported_expression, u.at,
+                  {"the type-transforming builtin \"" + std::string(u.builtin->name) + "\" (" + instead +
+                   "; support for the builtins is planned for M5.0)"});
+    }
+    return reported_count() != 0U;
+}
+
 void check_annotations()
 {
     g_c = Collected();
+    g_type_transform_uses.clear();
     g_proto_owner.clear();
     g_annotation_lambda_routines.clear();
     g_lambdas_checked.clear();

@@ -1927,9 +1927,10 @@ include::example$memory/function_pointer_table.c[tag=result]
   (<<owning-lists>>) may hold a callback too. cerastes writes that predicate, which says nothing about it, so test a node's callback before the call.
 * A pointer to one function type is never read as a pointer to another, although the compilers take it: a `+step_fn **+` is not
   accepted where an `+int (**)(int)+` is expected.
-* A contract type that owns the structure it is a member of cannot be written: `cerastes_owns(*self)` needs the complete structure, and the
-  structure needs the type. Put what the callback works on in a structure of its own (`struct state`), let the type own that, and keep both
-  in the outer one (`w->on_click(&w->state)`).
+* In C, a contract type may own the structure that it is a member of: `cerastes_owns(*self)` may name a structure that the file completes later
+  (<<callback-owns-its-structure,A callback that works on its own structure>>). Only the place itself, `*self`: a member (`self->n > 0`) is an error before the structure is complete, so such a contract
+  says who owns the structure and nothing about its values. To say more, put what the callback works on in a structure of its own (`struct state`), let the type own that, and keep both
+  in the outer one (`w->on_click(&w->state)`). In pass:[C++], write `cerastes::owns(*self)`.
 * A file that declares one typedef of a function _pointer_ twice, once with a contract type and once with the plain one (`typedef int (*handler)(int);`, then `typedef step_fn *handler;`),
   is rejected at the second (`attr_redeclaration_mismatch`): the contract that only one of them names would be asked of nobody.
 * A function other than `main` does not know what its `static` local holds when it is called, also where the declaration starts it with a function (`static struct
@@ -1951,6 +1952,21 @@ include::example$memory/function_pointer_table.c[tag=result]
   memory: a call that may come back speaks of each of them (<<static-locals-callbacks,Calls that may come back>>). Move them to file scope.
 * A call through a pointer that is lent a local array, in a function that has or reaches a `static` local of another type, can end in a tool failure ("cerastes bug", exit
   status 3) although the program is correct. Move the `static` variable to file scope.
+
+[[callback-owns-its-structure]]
+=== A callback that works on its own structure
+
+The type of a callback is written before the structure that stores it, and the callback often works on that very structure. In C its contract may own
+the structure all the same, although the structure is completed only afterwards:
+
+[source,c]
+----
+include::example$memory/callback_owns_its_structure.c[tag=source]
+----
+
+The structure has to be completed in the file (or in a header that it includes); one that never is remains an error at the contract.
+Put the definition in one header that every file includes: cerastes sees one file at a time, and two files that complete `struct counter` differently are
+each verified against their own version (xref:verifying.adoc#one-unit[The single-unit assumption]).
 
 [[string-literals]]
 == String literals

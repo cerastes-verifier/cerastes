@@ -1,7 +1,7 @@
 // expect: verified
 // expect: native-ok
 // mode: c++20
-// Pins: C++ `constexpr` structures of static storage: folded member reads in a `static_assert` in a function and in an array bound, and the address taken
+// Pins: C++ `constexpr` structures of static storage: folded member reads in a `static_assert` in a function, and the address taken
 // Pre-registered from record 0078 item 5 (Part G2), before any run of the file
 #include <cerastes.h>
 #include <stddef.h>
@@ -30,7 +30,7 @@ int holder(void)
 int main(void)
 {
   const struct point *p = &P;
-  int sizes[P.x] = {0, 0, 0};
+  int sizes[3] = {0, 0, 0};
   int v = holder();
   CERASTES_CHECK(v == 7 && p->x == 3 && B.k == 2 && B.arr[1] == 20);
   return sizes[2] + (v - 7) + (p->y - 4);

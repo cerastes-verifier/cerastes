@@ -20075,7 +20075,7 @@ class SystemFixtureTests(unittest.TestCase):
     def test_the_fixture_headers_exist_and_each_is_used_by_a_test(self):
         names = sorted(p.name for p in SYSTEM_FIXTURE_DIR.glob("*.h"))
         self.assertEqual(names, ["sysfix_diag_pragma.h", "sysfix_has_alias.h", "sysfix_has_args.h", "sysfix_has_cfg.h", "sysfix_has_operand.h",
-                                 "sysfix_has_own.h", "sysfix_has_param.h", "sysfix_has_tail.h", "sysfix_has_wrapper.h",
+                                 "sysfix_has_own.h", "sysfix_has_param.h", "sysfix_has_tail.h", "sysfix_has_wrapper.h", "sysfix_mode_query.h",
                                  "sysfix_nonascii_function.h", "sysfix_nonascii_object.h", "sysfix_nonascii_parameter.h",
                                  "sysfix_nonascii_ucn.h", "sysfix_nonascii_unused.h", "sysfix_own_condition.h",
                                  "sysfix_own_condition_character.h", "sysfix_own_condition_elif.h",
@@ -20091,7 +20091,7 @@ class SystemFixtureTests(unittest.TestCase):
         self.assertEqual(sorted(p.name for p in SYSTEM_FIXTURE_DIR.iterdir()), names)
         # record 0011 item 4 (c), (d), (f) and (i) are scalar rules: their fixture headers are used in tests/scalar
         for name in names:
-            scalar = name.startswith(("sysfix_own_condition", "sysfix_stdint_", "sysfix_nonascii_", "sysfix_raw_"))
+            scalar = name.startswith(("sysfix_own_condition", "sysfix_stdint_", "sysfix_nonascii_", "sysfix_raw_", "sysfix_mode_"))
             area = "scalar" if scalar else "memory"
             tests = "".join(p.read_text() for pattern in ("*.c", "*.cpp") for p in (REAL_ROOT / "tests" / area).rglob(pattern))
             with self.subTest(name):

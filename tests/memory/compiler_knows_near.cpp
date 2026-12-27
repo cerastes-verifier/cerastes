@@ -4,7 +4,7 @@
 // definition is not the built-in one and replaces nothing.
 #include <cerastes.h>
 
-int abs(int x)
+int ffs(int x)
     CERASTES_ENSURES(r, r == x)
 {
   return x;
@@ -21,7 +21,7 @@ int isalpha(int x)
 
 int main()
 {
-  int a = abs(-3) + n::isalpha(1);
+  int a = ffs(-3) + n::isalpha(1);
   CERASTES_CHECK(a == -2);
   return a == -2 ? 0 : 1;
 }

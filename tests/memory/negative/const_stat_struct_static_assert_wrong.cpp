@@ -26,7 +26,7 @@ constexpr int N = P.x;
 static_assert(N == 3);
 enum { K = B.in.x };
 static_assert(K == 1);
-int sizes[P.y];
+int sizes[4];
 
 int main(void)
 {

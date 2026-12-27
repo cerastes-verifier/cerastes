@@ -221,8 +221,8 @@ include::example$verifying/vlibc_explicit.c[tag=source]
 In this version vlibc covers `abort`, `exit` and `_Exit`, whose contract is
 that they do not return (`CERASTES_ENSURES(false)`); `malloc`, `calloc` and
 `free`, whose contracts say what an allocation is and that `free` takes the
-whole of one (xref:memory.adoc#heap[Allocated memory]); and six functions of
-`<string.h>`: `strlen`, `strcmp`, `strcpy`, `memcpy`, `memcmp` and `memset`
+whole of one (xref:memory.adoc#heap[Allocated memory]); `abs`, `labs` and `llabs` (<<abs>>); and eight functions of
+`<string.h>`: `strlen`, `strcmp`, `strncmp`, `strcpy`, `strncpy`, `memcpy`, `memcmp` and `memset`
 (<<string-h>>). Every other function of the C library has no contract yet, and
 a call of one is rejected (`call_without_contract`); `realloc` gets its
 contract in a later milestone.
@@ -253,10 +253,17 @@ only has to hold on the paths that return:
 include::example$verifying/vlibc_exit.c[tag=source]
 ----
 
+[[abs]]
+=== `abs`, `labs` and `llabs`
+
+`abs(j)` returns the absolute value of `j`. Its contract asks that `j` is not the lowest `int`, whose absolute value does not fit: a call that may pass it is a
+`precondition` error. `labs` and `llabs` do the same for `long` and `long long`. vlibc has its own under `vlibc_abs`, `vlibc_labs` and `vlibc_llabs`.
+In pass:[C++] a call of `abs` with a constant (`abs(-3)`) is rejected, since the front end computes it itself: write the number.
+
 [[string-h]]
 === `<string.h>`
 
-The six functions of vlibc's `<string.h>` (and of `<cstring>` in pass:[C++]) take strings
+The eight functions of vlibc's `<string.h>` (and of `<cstring>` in pass:[C++]) take strings
 (xref:annotations.adoc#strings[Strings]) and ranges of characters
 (xref:memory.adoc#ranges[Ranges in contracts]):
 
@@ -271,10 +278,18 @@ The six functions of vlibc's `<string.h>` (and of `<cstring>` in pass:[C++]) tak
 |`s1` and `s2` are strings; the result is 0 exactly when they have the same length and the same
 characters. Nothing is said about the sign of a result that is not 0.
 
+|`strncmp(s1, s2, n)`
+|`s1` and `s2` are strings; the result is 0 exactly when they are equal in their first `n` characters (those after a string's end left out).
+Nothing is said about the sign of a result that is not 0.
+
 |`strcpy(dest, src)`
 |`src` is a string and the function owns the `cerastes_strlen(src) + 1` characters at `dest`, which
 need not hold values yet; afterwards each of them equals the character of `src` at the same index,
 `dest[cerastes_strlen(src)]` is 0, and the result is `dest`.
+
+|`strncpy(dest, src, n)`
+|`src` is a string and the function owns the `n` characters at `dest`, which need not hold values yet; afterwards each holds the character of `src`
+at the same index, those behind the end of `src` are 0, and the result is `dest`. Where `src` has `n` characters or more, `dest` has no terminator and is no string.
 
 |`memcpy(dest, src, n)`
 |The function owns the `n` characters at `dest`, which need not hold values yet, and reads the `n`
@@ -328,18 +343,21 @@ Copy between arrays of `char` instead:
 include::example$error-messages/byte_range_fixed.c[tag=source]
 ----
 
-The C library declares the parameters of `memcpy` and `strcpy` `restrict`; on these
+`strncmp` and `strncpy` ask for more than C does: C lets them read an array without a terminator when it has `n` characters or more, and their contracts ask for
+strings.
+
+The C library declares the parameters of `memcpy`, `strcpy` and `strncpy` `restrict`; on these
 declarations cerastes accepts it, because their contracts already promise everything `restrict` asks of the
 caller (the destination is owned, so nothing else the call reads can overlap it). On a declaration
 of your own `restrict` is still rejected.
 
-vlibc implements the six under its own names, `vlibc_strlen`, `vlibc_strcmp`, `vlibc_strcpy`,
+vlibc implements the eight under its own names, `vlibc_strlen`, `vlibc_strcmp`, `vlibc_strncmp`, `vlibc_strcpy`, `vlibc_strncpy`,
 `vlibc_memcpy`, `vlibc_memcmp` and `vlibc_memset`, in `libvlibc`, with the same contracts, and
 cerastes verifies those implementations against them as part of its own tests (vlibc's
-`src/string.c`). Your program's calls of `strlen` and the others still reach the platform's
+`src/string.c` and `src/string_n.c`). Your program's calls of `strlen` and the others still reach the platform's
 functions, whose contracts stay trusted.
 
-On macOS the system's `<string.h>` makes `memcpy`, `memset`, `strcpy` and some others, in C, macros
+On macOS the system's `<string.h>` makes `memcpy`, `memset`, `strcpy`, `strncpy` and some others, in C, macros
 that call checking versions (`+__builtin___memcpy_chk+` and its kin) unless `+_FORTIFY_SOURCE+` is 0.
 On macOS, when cerastes verifies a file it defines `+_FORTIFY_SOURCE+` as 0, so it reads the plain
 functions; your ordinary build keeps the checking versions (and on Linux an ordinary build at `-O2`
@@ -1733,6 +1751,10 @@ definition is checked when the file that contains it is verified; a library
 function that is never verified is trusted for good. In pass:[C++] an `inline` function is trusted to have the
 same definition in every file, as the language demands: the program may run the one of another file.
 
+A structure is trusted to have the same definition in every file, too, as C and pass:[C++] demand. A contract that says `+cerastes_owns(*p)+` means the whole structure
+as this file defines it: where one file defines `struct w` with a member more than another, a function of the first writes behind the object of the second, and
+each file is verified. Write the definition once, in a header that all the files include.
+
 [#trusted-function-pointers]
 A function pointer that this file did not make (a parameter of a function other files call, a pointer that a function
 defined elsewhere returns or stores, a variable that other files can write) is trusted in the same way: it is null, or it points
@@ -2008,6 +2030,20 @@ include::example$verifying/enum_arithmetic_rejected.c[tag=source]
   right operand of `||` in a pure function's `ensures`), on the left of `||`, in a measure, and an `E` whose index or reads it does not accept yet; and the forms of
   ghost sequences and ghost code that xref:annotations.adoc#sequences[Ghost sequences] and
   xref:annotations.adoc#ghost-code[Ghost code] list as rejected (`cerastes-sequence`, `cerastes-ghost`).
+* *Values computed while the program is compiled* (pass:[C++]). cerastes's front end computes a call such as `std::string_view("c").compare("a")` itself, and your compiler may give
+  another value: the language promises a positive one, the front end takes 2, GCC and Clang take 1. So the value of a library function is not accepted as a constant: in a `case` label, an
+  array's size, an array's elements or an initializer it is rejected.
+  *One kind is a known gap: a wrong program can be reported as verified.* Where a number is computed only from operands that are not evaluated (`sizeof`, `noexcept`), and one of them calls a library function with a default argument, cerastes takes the front end's number for one that you wrote, for example in
+  `(int)sizeof(char[N]) + 0 * (int)sizeof(s.find('a'))`, where `N` comes from such a value and `s` is a `std::string_view`, and in `(int)noexcept(s.find('a')) + 0 * (int)sizeof(int)`.
+* *The size of a class of the pass:[C++] library* (`sizeof(std::string)`, `alignof` too). cerastes reads pass:[libc++], and your build may link pass:[libstdc++], as GCC and Clang do on Linux: `std::string` has 24 bytes in the one and 32 in the other.
+  The same holds for a class of yours that has one as a member or a base. A type that is no class, such as `std::size_t`, is accepted, and so is a structure of the C library, such as `std::tm`.
+  *At least three such types are a known gap: a wrong program can be reported as verified.* `std::filesystem::perm_options`, `std::messages_base::catalog` and `std::regex_traits<char>::char_class_type` have another size in the two libraries, so `sizeof` of one, or a value that fits the type in only one of them, is not what your program has.
+* *Code that only one compiler runs* (pass:[C++]). GCC takes an array whose size is not a constant, and then computes the size when the program runs, also where nothing reads it
+  (in `+sizeof(((int (*)[next()])p)[0][0])+` GCC calls `next` and Clang does not). So the size of an array may only be built of numbers, characters, enumerators, named constants, `sizeof` and arithmetic
+  over these, wherever the array type stands; and a lambda and a GNU statement expression (`+({ ...; })+`) are rejected even where they are only measured.
+* *Questions about the compiler's own work:* whatever asks whether it runs at compile time, `std::is_constant_evaluated`, `if consteval` and, in C too, `+__builtin_constant_p+` and `+__builtin_object_size+`:
+  a program could do one thing while it is compiled and another when it runs. And the compilers' own type builtins, such as `+__remove_pointer(int *)+`: write `std::remove_pointer_t<int *>` from
+  `<type_traits>`.
 * *Preprocessor:* `+__COUNTER__+`, `_Pragma`, and the pastes and literals of <<preprocessor>>; the texts and
   constructs that compilers read or evaluate differently (<<ambiguous-text>>, <<evaluated-differently>>).
 * *Attributes:* any attribute other than the cerastes ones and `maybe_unused`,

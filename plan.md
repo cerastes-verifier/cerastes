@@ -211,7 +211,9 @@ rules. **Planned** (2026-12-25, `.claude/plans/m5b-pin-move.md`): 1 (2); it runs
 **Row 13, S18** (the owner, 2026-12-25, questions 842 (b) and 1210 (b); `internal/notes/s18.md`): a contract in a header uses
 nothing that the `.c` file defines; the read's condition in front of the inserted `unfold`. A planning first; 1; row 9 needs it.
 
-Any time, blocking nothing: **M4.5e1f** (M4.6's planning found no port that meets question 238), the vlibc
+**Next: the EDG fork session "keep what was written"** (owner, 2026-12-26, questions 1610 and 1616: "make it the next session"): the front end keeps every written expression behind a constant, prepared for upstream (the owner files it), then cerastes accepts again what 1607 to 1611 and 1614 refuse. The fork half may run beside live sessions, the cerastes half after the joint check (`internal/notes/side-sessions.md`).
+
+Any time, blocking nothing: **the C++ library that the build links** (owner, 2026-12-26, question 1615: cerastes reads libc++, a Linux build links libstdc++; before M5 verifies a program over a library class; the same file, last section); **M4.5e1f** (M4.6's planning found no port that meets question 238), the vlibc
 `<stdlib.h>` shim session, the vlibc `<string.h>` side session of M4.6 (`.claude/plans/m4-6-vlibc-string.md`: done, on
 vlibc's `main` `c0b172f`, 2026-12-16), the EDG box session and the claims audit (`internal/notes/side-sessions.md`).
 **Moved to M8** by decision 2 of the re-plan of 2026-12-04 (fail closed: their forms are rejected today): **M4.5e3**
@@ -422,6 +424,7 @@ Criteria, in order: readable to C++ programmers; unambiguous matching from requi
 - `new`/`delete` (and `new[]`/`delete[]`).
 - Classes: data members as M4.5c's struct cells, member functions, `this`, constructors and destructors with contracts (owner, 2026-10-20: C++ memory stays after the templates and concepts milestones).
 - Predicates and pure functions written as C++ member functions; `forall` lowered from lambdas.
+- Lambdas in code, and compile-time code (`if consteval`, `consteval`, `constexpr`) by its compiled result (owner, 2026-12-26: `internal/notes/m6-m7.md`, last section).
 - P4222R1's markers for what M4.5 leaves (member initialization; owner, 2026-10-22, old handoff §11 question 21).
 - This can take inspiration from VerCors, which implements these features for Viper.
 

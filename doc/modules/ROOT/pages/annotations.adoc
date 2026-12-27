@@ -308,8 +308,8 @@ include::example$annotations/lambda_once.cpp[tag=once]
 
 The functions of the C library that
 xref:verifying.adoc#vlibc[vlibc] covers (in this version `abort`, `exit`,
-`_Exit`, `malloc`, `calloc` and `free`, and vlibc's own `vlibc_malloc`,
-`vlibc_calloc` and `vlibc_free`) are an exception: their contract comes from vlibc's header only. A
+`+_Exit+`, `malloc`, `calloc`, `free`, `abs`, `labs`, `llabs` and the eight of xref:verifying.adoc#string-h[`<string.h>`], and vlibc's own functions under their `+vlibc_+` names)
+are an exception: their contract comes from vlibc's header only. A
 contract on any other declaration of one of them, a `noreturn` attribute and
 an ownership or initialization marker included, is
 `cerastes-annotation_reserved_library`, even when it repeats vlibc's contract and
@@ -2444,9 +2444,9 @@ include::example$annotations/errors/spec_call_in_code.cpp[tag=bad]
 
 A `constexpr` predicate or pure function can be evaluated by the compiler, which
 would run its body as ordinary code. So the front end refuses to evaluate a call of a
-predicate or a pure function at compile time once it has seen the marker (a use that
-comes before the first marker, when the marker is only on a later redeclaration, is not
-refused: write the marker on the first declaration). Where the language requires a constant
+predicate or a pure function at compile time. For that it has to see the marker first: the marker
+stands on the function's first declaration, and one that first appears on a later one is the front end's error
+`attribute "cerastes::pure" did not appear on original declaration` (later declarations may repeat it or leave it out). Where the language requires a constant
 expression and the front end evaluates it, the call is an error: an array bound
 outside a function body (global and member), a `static_assert` (at any scope), an
 enumerator, a `constexpr` variable's initializer, a bit-field width, `alignas`, a
@@ -2486,9 +2486,13 @@ assignment operator (which have effects, defaulted or not) it is
 `cerastes-spec_marker_in_system_file` (a header of
 xref:verifying.adoc#vlibc[vlibc] is not a system header: its predicates and pure
 functions are read like yours). Do not mark a library function that you
-redeclare, and write the marker on the first declaration of a function: cerastes
-does not check either yet, and a use that comes before the marker is not refused
-by the front end's constant evaluation (see above).
+redeclare: the library's declaration came first, so the marker is an error there. The same holds for a function of your own
+that a plain prototype declares before the marker:
+
+[source,c]
+----
+include::example$annotations/errors/marker_on_later_declaration.c[tag=bad]
+----
 
 === Side effects and old
 
