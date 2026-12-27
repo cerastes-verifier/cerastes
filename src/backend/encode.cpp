@@ -44648,6 +44648,14 @@ private:
         }
         return a != nullptr && a->kind == Expr::Kind::Local && list_access_var(a->var) ? a->var : nullptr;
     }
+    // Record 0073 item 19 (S18): the CONDITION in front of a chain's inserted `unfold`.  A conjunct is a `Bool` that the reader built for the statement, or its negation: what a place
+    // stands under (the left operand of an `&&` or an `||`, the condition of a `?:`, or of an `If` that the reader's lowering of such an expression made).
+    struct Conjunct
+    {
+        const Expr* expr {nullptr};
+        bool negated {false};
+    };
+    using Under = std::vector<Conjunct>; // the conjunction of what one place stands under; empty: nothing
     // ---- record 0073 item 18 (S13): a node reached through links is opened ---------------------------------------------------------------------------------------
     // A CHAIN is `r->m1`, `r->m1->m2`, ...: `r` a node variable (`list_access_var`) and `m1` a link of its node, or `r` a holder variable (`holder_access_var`) and `m1` a
     // link leaf of its structure; every later `m` is a link of the node before it.  A statement of item 6's (and the controlling expression of a `switch`) that reads or
@@ -44658,8 +44666,9 @@ private:
     struct LinkPrefix
     {
         const vir::Var* root {nullptr};
-        std::vector<int> members; // the link member of each step, from the root
-        bool holder {false};      // `root` is a holder variable: see `holder_chain_opens`
+        std::vector<int> members;    // the link member of each step, from the root
+        bool holder {false};         // `root` is a holder variable: see `holder_chain_opens`
+        std::vector<Under> under {}; // item 19: one entry per place of the statement that opens this prefix
     };
     // What the expressions of one statement dereference: the node variables (item 6), in the order of first appearance, and the prefixes of its chains (item 18), each once,
     // a chain's shortest first.
@@ -44700,8 +44709,54 @@ private:
         out.members.push_back(place->index);
         return true;
     }
-    // The prefixes of the value `p`, if it is a chain, appended to `out`, shortest first, each once.
-    void note_chain(const Expr* p, NodeAccess& out) const
+    static const Expr* past_report_at(const Expr* e)
+    {
+        while (e != nullptr && e->kind == Expr::Kind::ReportAt)
+        {
+            e = e->a;
+        }
+        return e;
+    }
+    // `e` (its negation when `negated`) as conjuncts, appended to `out` (item 19): `X && Y` gives X and Y, a negated `X || Y` gives !X and !Y, `!!X` is X; through `ReportAt` and the
+    // `ToBool(BoolToInt(.))` that C puts around a truth value used as an operand.
+    static void split_condition(const Expr* e, bool negated, Under& out)
+    {
+        e = past_report_at(e);
+        if (e == nullptr)
+        {
+            return;
+        }
+        if (e->kind == Expr::Kind::ToBool)
+        {
+            const Expr* wrapped {past_report_at(e->a)};
+            if (wrapped != nullptr && wrapped->kind == Expr::Kind::BoolToInt && wrapped->a != nullptr)
+            {
+                split_condition(wrapped->a, negated, out);
+                return;
+            }
+        }
+        if (e->kind == Expr::Kind::Unary && e->uop == vir::UnaryOp::Not)
+        {
+            split_condition(e->a, !negated, out);
+            return;
+        }
+        if (e->kind == Expr::Kind::Binary && e->bop == (negated ? vir::BinaryOp::LOr : vir::BinaryOp::LAnd))
+        {
+            split_condition(e->a, negated, out);
+            split_condition(e->b, negated, out);
+            return;
+        }
+        out.push_back(Conjunct {e, negated});
+    }
+    // What a place stands under, `under`, and also `e` (false when `negated`)
+    static Under under_also(const Under& under, const Expr* e, bool negated)
+    {
+        Under more {under};
+        split_condition(e, negated, more);
+        return more;
+    }
+    // The prefixes of the value `p`, if it is a chain, appended to `out`, shortest first, each once; `under` is what the place stands under.
+    void note_chain(const Expr* p, NodeAccess& out, const Under& under) const
     {
         LinkPrefix chain;
         if (!link_chain(p, chain))
@@ -44713,18 +44768,23 @@ private:
         {
             prefix.members.push_back(m);
             bool known {false};
-            for (const LinkPrefix& o : out.chains)
+            for (LinkPrefix& o : out.chains)
             {
-                known = known || (o.root == prefix.root && o.members == prefix.members);
+                if (o.root == prefix.root && o.members == prefix.members)
+                {
+                    known = true;
+                    o.under.push_back(under);
+                }
             }
             if (!known)
             {
                 out.chains.push_back(prefix);
+                out.chains.back().under.push_back(under);
             }
         }
     }
     // A place that is read or written: its root when that is a node variable (item 6), and the chain the place is reached through, if it is one (item 18).
-    void note_place(const Expr* a, NodeAccess& out) const
+    void note_place(const Expr* a, NodeAccess& out, const Under& under) const
     {
         if (const vir::Var* v {list_place_root(a)}; v != nullptr)
         {
@@ -44734,10 +44794,11 @@ private:
         {
             a = a->a;
         }
-        note_chain(a, out);
+        note_chain(a, out, under);
     }
-    // What the expression `e` dereferences (items 6 and 18), appended to `out`.
-    void list_derefs(const Expr* e, NodeAccess& out) const
+    // What the expression `e` dereferences (items 6 and 18), appended to `out`.  `under`: what `e` stands under (item 19); the right operand of `&&` and `||` and the arms of `?:`
+    // stand under more, every other operand under the same.
+    void list_derefs(const Expr* e, NodeAccess& out, const Under& under = Under {}) const
     {
         if (e == nullptr)
         {
@@ -44745,7 +44806,7 @@ private:
         }
         if (e->kind == Expr::Kind::Deref || e->kind == Expr::Kind::StoreE)
         {
-            note_place(e->kind == Expr::Kind::Deref ? e->a : e->c, out);
+            note_place(e->kind == Expr::Kind::Deref ? e->a : e->c, out, under);
         }
         else if (e->kind == Expr::Kind::Call && e->callee != nullptr)
         {
@@ -44764,22 +44825,35 @@ private:
                 }
                 else if (!instances)
                 {
-                    note_chain(a, out);
+                    note_chain(a, out, under);
                 }
             }
         }
+        else if (e->kind == Expr::Kind::Binary && (e->bop == vir::BinaryOp::LAnd || e->bop == vir::BinaryOp::LOr))
+        {
+            list_derefs(e->a, out, under);
+            list_derefs(e->b, out, under_also(under, e->a, e->bop == vir::BinaryOp::LOr));
+            return;
+        }
+        else if (e->kind == Expr::Kind::Cond)
+        {
+            list_derefs(e->a, out, under);
+            list_derefs(e->b, out, under_also(under, e->a, false));
+            list_derefs(e->c, out, under_also(under, e->a, true));
+            return;
+        }
         for (const Expr* x : {e->a, e->b, e->c})
         {
-            list_derefs(x, out);
+            list_derefs(x, out, under);
         }
         for (const Expr* x : e->args)
         {
-            list_derefs(x, out);
+            list_derefs(x, out, under);
         }
     }
     // The same for the expressions a statement `s` carries itself.  `descend`: the bodies of an `If` and the statements of a `Block` too (what an expression statement that is a
     // conditional or a comma makes); a loop, a `switch` and the statements of any other kind carry nothing here (they are not a statement of item 6's list).
-    void list_derefs_stmt(const Stmt* s, bool descend, NodeAccess& out) const
+    void list_derefs_stmt(const Stmt* s, bool descend, NodeAccess& out, const Under& under = Under {}) const
     {
         if (s == nullptr)
         {
@@ -44797,26 +44871,27 @@ private:
             case Stmt::Kind::GhostAssign:
             // record 0074 item 16: the arguments of a lemma call are ghost expressions too
             case Stmt::Kind::GhostCall:
-                list_derefs(s->expr, out);
+                list_derefs(s->expr, out, under);
                 return;
             // a write through an address (`v->m = e`: `addr` is the place `MemberAddr(v, m)`), an array fill and an array copy (both addresses are places)
             case Stmt::Kind::Store:
             case Stmt::Kind::ArrayZero:
             case Stmt::Kind::ArrayCopy:
-                note_place(s->addr, out);
-                list_derefs(s->addr, out);
+                note_place(s->addr, out, under);
+                list_derefs(s->addr, out, under);
                 if (s->kind == Stmt::Kind::ArrayCopy)
                 {
-                    note_place(s->expr, out);
+                    note_place(s->expr, out, under);
                 }
-                list_derefs(s->expr, out);
+                list_derefs(s->expr, out, under);
                 return;
             case Stmt::Kind::If:
-                list_derefs(s->expr, out);
+                list_derefs(s->expr, out, under);
                 if (descend)
                 {
-                    list_derefs_stmt(s->then_body, descend, out);
-                    list_derefs_stmt(s->else_body, descend, out);
+                    // item 19: the branches stand under the condition and its negation
+                    list_derefs_stmt(s->then_body, descend, out, under_also(under, s->expr, false));
+                    list_derefs_stmt(s->else_body, descend, out, under_also(under, s->expr, true));
                 }
                 return;
             case Stmt::Kind::Block:
@@ -44825,7 +44900,7 @@ private:
                 {
                     for (const Stmt* c : s->stmts)
                     {
-                        list_derefs_stmt(c, descend, out);
+                        list_derefs_stmt(c, descend, out, under);
                     }
                 }
                 return;
@@ -44840,12 +44915,146 @@ private:
     {
         return cx_.loop_stack.empty() && !(cx_.fn != nullptr && cx_.fn->lemma);
     }
+    // Item 19's range: what stands behind the inserted steps and belongs to the same statement of the user's
+    struct WhenRange
+    {
+        Out stmts;     // the statements whose writes and declarations count
+        int count {0}; // how many statements stand behind the run of inserted steps
+        // the last of them is an `if` or a `switch`: it counts by its controlling expression only
+        bool head_only {false};
+    };
+    // Whether `e` is the root `n` of a chain
+    static bool is_chain_root(const Expr* e, const vir::Var* root)
+    {
+        e = past_report_at(e);
+        return e != nullptr && e->kind == Expr::Kind::Local && e->var == root;
+    }
+    // Whether the conjunct only says that the chain's own root is not null (`n != NULL`, `n`, `!(n == NULL)`): the guard begins with `r != null`, so it is left out, and a
+    // program with no other condition keeps item 18's text
+    static bool says_root_not_null(const Conjunct& k, const vir::Var* root)
+    {
+        const Expr* e {k.expr};
+        if (e->kind == Expr::Kind::ToBool)
+        {
+            return !k.negated && is_chain_root(e->a, root);
+        }
+        if (e->kind != Expr::Kind::Binary || (e->bop != vir::BinaryOp::Ne && e->bop != vir::BinaryOp::Eq) ||
+            (e->bop == vir::BinaryOp::Ne) == k.negated)
+        {
+            return false;
+        }
+        const Expr* a {past_report_at(e->a)};
+        const Expr* b {past_report_at(e->b)};
+        return a != nullptr && b != nullptr &&
+               ((is_chain_root(a, root) && b->kind == Expr::Kind::Null) ||
+                (is_chain_root(b, root) && a->kind == Expr::Kind::Null));
+    }
+    // Whether two conditions that `vir::chain_condition` admits are written the same (`vir::same_pure_expr` compares no null constant)
+    static bool same_condition(const Expr* a, const Expr* b)
+    {
+        a = past_report_at(a);
+        b = past_report_at(b);
+        if (a == nullptr || b == nullptr || a->kind != b->kind || !(a->type == b->type))
+        {
+            return false;
+        }
+        switch (a->kind)
+        {
+            case Expr::Kind::Null:
+                return true;
+            case Expr::Kind::Unary:
+                return a->uop == b->uop && same_condition(a->a, b->a);
+            case Expr::Kind::Binary:
+                return a->bop == b->bop && same_condition(a->a, b->a) && same_condition(a->b, b->b);
+            case Expr::Kind::Convert:
+            case Expr::Kind::ToBool:
+            case Expr::Kind::BoolToInt:
+                return same_condition(a->a, b->a);
+            default:
+                return vir::same_pure_expr(*a, *b);
+        }
+    }
+    // Whether a statement of `range` writes or declares a local that `e` reads
+    static bool written_in(const WhenRange& range, const Expr& e)
+    {
+        std::vector<const vir::Var*> locals;
+        vir::condition_locals(e, locals);
+        for (const vir::Var* v : locals)
+        {
+            for (const Stmt* s : range.stmts)
+            {
+                if (vir::stmt_writes(*s, v, range.head_only))
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+    // Item 19: the condition `C` under which the statement uses the chain prefix `c`, or null for none.  Of each place's conjuncts those stay that `vir::chain_condition` admits
+    // (by name: any other is dropped, which only weakens `C` toward item 18's guard), that read no local written or declared in `range`, and that say more than that the
+    // chain's root is not null.  A place with none left makes `C` absent; else `C` is the disjunction of the places' conjunctions, equal ones once.
+    const Expr* chain_when(const LinkPrefix& c, const WhenRange& range, const SrcLoc& l)
+    {
+        std::vector<Under> places;
+        for (const Under& under : c.under)
+        {
+            Under kept;
+            for (const Conjunct& k : under)
+            {
+                if (vir::chain_condition(*k.expr) && !says_root_not_null(k, c.root) && !written_in(range, *k.expr))
+                {
+                    kept.push_back(k);
+                }
+            }
+            if (kept.empty())
+            {
+                return nullptr;
+            }
+            const bool known {std::any_of(places.begin(), places.end(),
+                                          [&](const Under& o)
+                                          {
+                                              return std::equal(o.begin(), o.end(), kept.begin(), kept.end(),
+                                                                [](const Conjunct& a, const Conjunct& b)
+                                                                {
+                                                                    return a.negated == b.negated &&
+                                                                           same_condition(a.expr, b.expr);
+                                                                });
+                                          })};
+            if (!known)
+            {
+                places.push_back(std::move(kept));
+            }
+        }
+        // (no row is written for `C`, so no message spells these nodes)
+        const Expr* when {nullptr};
+        for (const Under& place : places)
+        {
+            const Expr* all {nullptr};
+            for (const Conjunct& k : place)
+            {
+                const Expr* one {k.negated ? b_.unary(vir::UnaryOp::Not, k.expr, l) : k.expr};
+                all = all == nullptr ? one : b_.binary(vir::BinaryOp::LAnd, all, one, l);
+            }
+            when = when == nullptr ? all : b_.binary(vir::BinaryOp::LOr, when, all, l);
+        }
+        return when;
+    }
     // The `Unfold` statements to stand before a statement at `pos`: one per node variable of `access`, in order (item 6), then one per prefix of its chains (item 18), over
-    // the instance whose argument is the chain.
-    Out inserted_unfolds(const NodeAccess& access, const a_source_position& pos)
+    // the instance whose argument is the chain.  `range` (item 19): what the steps stand in front of; null for a kept walk's head and step, which get no condition.
+    Out inserted_unfolds(const NodeAccess& access, const a_source_position& pos, const WhenRange* range = nullptr)
     {
         Out ins;
         const SrcLoc l {loc_of(pos)};
+        std::vector<const LinkPrefix*> chains;
+        for (const LinkPrefix& c : access.chains)
+        {
+            if (!c.holder || holder_chain_opens())
+            {
+                chains.push_back(&c);
+            }
+        }
+        const size_t steps {access.vars.size() + chains.size()};
         for (const vir::Var* v : access.vars)
         {
             const Expr* local {b_.local(v, l)};
@@ -44853,12 +45062,9 @@ private:
             ins.push_back(b_.unfold_stmt(b_.instance(list_pred_of(list_node_of(v->type)), local, v->name, l), l,
                                          /*inserted=*/true));
         }
-        for (const LinkPrefix& c : access.chains)
+        for (const LinkPrefix* chain : chains)
         {
-            if (c.holder && !holder_chain_opens())
-            {
-                continue;
-            }
+            const LinkPrefix& c {*chain};
             // the chain as the rows of record 0073 item 17 spell it (`s->head->next`); the builder's own text of a member of a `Deref` would be `(s->head)->next`
             std::string text {c.root->name};
             const Expr* p {b_.local(c.root, l)};
@@ -44871,8 +45077,10 @@ private:
                 p = b_.deref(place, l);
                 b_.text(p, text);
             }
-            ins.push_back(b_.unfold_stmt(b_.instance(list_pred_of(list_node_of(p->type)), p, text, l), l,
-                                         /*inserted=*/true));
+            const Expr* instance {b_.instance(list_pred_of(list_node_of(p->type)), p, text, l)};
+            const Expr* when {range != nullptr ? chain_when(c, *range, l) : nullptr};
+            const int extent {when != nullptr ? static_cast<int>(steps - ins.size() - 1U) + range->count : 0};
+            ins.push_back(b_.chain_unfold_stmt(instance, l, when, extent, when != nullptr && range->head_only));
         }
         return ins;
     }
@@ -44915,7 +45123,9 @@ private:
                                                }),
                                 access.chains.end());
         }
-        for (const Stmt* u : inserted_unfolds(access, pos))
+        // item 19: the statement behind the steps is the `switch`, built after its body, and its controlling expression alone counts
+        const WhenRange range {{b_.expr_stmt(scrut, loc_of(pos))}, 1, true};
+        for (const Stmt* u : inserted_unfolds(access, pos, &range))
         {
             out.push_back(u);
         }
@@ -44932,7 +45142,9 @@ private:
         {
             list_derefs_stmt(out[i], descend, access);
         }
-        const Out ins {inserted_unfolds(access, pos)};
+        const WhenRange range {Out(out.begin() + static_cast<std::ptrdiff_t>(mark), out.end()),
+                               static_cast<int>(out.size() - mark), false};
+        const Out ins {inserted_unfolds(access, pos, &range)};
         out.insert(out.begin() + static_cast<std::ptrdiff_t>(mark), ins.begin(), ins.end());
     }
     // A loop's condition `cond` and step `step`, `loop` the built statement: a dereference of a list node pointer there is refused (item 6, home M8), once, at the loop's keyword, but in a kept
@@ -46595,17 +46807,19 @@ private:
         cx_.annotation = false;
         if (c != nullptr)
         {
+            const Stmt* stated {b_.check(c, loc_of(spos))};
             if (!list_preds_.empty())
             {
                 // record 0071 item 6: the `unfold`s of the list nodes the `check` dereferences stand before it
                 NodeAccess access;
                 list_derefs(c, access);
-                for (const Stmt* u : inserted_unfolds(access, spos))
+                const WhenRange range {{stated}, 1, false}; // record 0073 item 19
+                for (const Stmt* u : inserted_unfolds(access, spos, &range))
                 {
                     out.push_back(u);
                 }
             }
-            out.push_back(b_.check(c, loc_of(spos)));
+            out.push_back(stated);
         }
         else
         {
@@ -53337,17 +53551,19 @@ private:
                                    : nullptr};
                 if (c != nullptr)
                 {
+                    const Stmt* branch {b_.if_stmt(c, t, f, loc_of(s->position))};
                     if (!list_preds_.empty())
                     {
                         // record 0071 item 6: the condition's `unfold`s stand before the `if`
                         NodeAccess access;
                         list_derefs(c, access);
-                        for (const Stmt* u : inserted_unfolds(access, s->position))
+                        const WhenRange range {{branch}, 1, true}; // record 0073 item 19: the condition alone counts
+                        for (const Stmt* u : inserted_unfolds(access, s->position, &range))
                         {
                             out.push_back(u);
                         }
                     }
-                    out.push_back(b_.if_stmt(c, t, f, loc_of(s->position)));
+                    out.push_back(branch);
                 }
                 return;
             }
@@ -53775,8 +53991,9 @@ private:
         }
         f->body = b_.block(std::move(out), loc_of(r->source_corresp.decl_position), f->end_loc);
         f->definition_runs = definition_runs(r);
-        settle_predicate_loops_of(f); // record 0070 item 11, R1
-        settle_kept_loops(f);         // record 0077 item 10
+        settle_predicate_loops_of(f);  // record 0070 item 11, R1
+        settle_kept_loops(f);          // record 0077 item 10
+        b_.settle_chain_conditions(f); // record 0073 item 19: `C` stays only beside a written `fold` or `unfold`
         // record 0077 item 1: a loop with a clause of a body that had a report is not judged (the run is refused already)
         if (reported_count() != reported_before)
         {

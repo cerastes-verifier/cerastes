@@ -46332,6 +46332,150 @@ class ChainUnfoldTests(unittest.TestCase):
         self.assertTrue(any("the map entry of a `unfold` line is `unfold.failed`" in p and f"t.vpr:{i + 2}:" in p for p in problems), problems[:4])
 
 
+class ChainConditionTests(unittest.TestCase):
+    """Record 0073 item 19 (S18): the condition of a chain's read in front of its inserted `unfold` (`chain_head_condition`, `chain_condition_problem`), default deny, and on no other block.  The fixture
+    `testdata/predicates/chain_cond.vpr` is the emitter's own output (the `.c` beside it says how); `WHY` is the refusal of a condition outside the grammar."""
+
+    NAME = "chain_cond.vpr"
+    WHY = "the condition in front of `v != null` (record 0073 item 19)"
+    HEAD = "its head is built from the path"
+    VARIABLE = "an `if` that names a list predicate is the guarded inserted `unfold`"
+    KEPT = "stand under no condition (record 0073 item 19"
+    CONDS = ["(v_have__1 != 0)", "(!v_flag__2)", "(v_p__3 != null)", "((v_have__1 != 0) || v_flag__2)", "(v_i__4 > (-1))", "(v_i__4 > (-1))"]
+    # what the emitter writes for a condition of item 19 (a variable, a literal, `!`, `&&`, `||`, a comparison; a truth value compared with another; a pointer against `null`; a negated constant)
+    ACCEPTED = ["v_flag__2", "true", "false", "(!v_flag__2)", "(!(!v_flag__2))", "(v_have__1 != 0)", "(v_have__1 == 0)", "(v_p__3 != null)", "(v_p__3 == null)", "(v_i__4 > (-1))", "(v_i__4 != (-(-5)))",
+                "(v_i__4 >= (-0))", "(v_i__4 < 2147483647)", "(v_i__4 <= v_have__1)", "((v_have__1 != 0) && (!v_flag__2))", "((v_have__1 != 0) || v_flag__2)", "((!v_flag__2) == (v_have__1 != 0))",
+                "(true && (v_have__1 <= 5))", "(1 != 0)"]
+    # every other text: a heap read, a permission, a state, an application, arithmetic, an operator of neither list, a temporary, a flag of the uninitialized, a ghost of a walk, a variable the method has not,
+    # other parentheses or blanks
+    REFUSED = ["(perm(v_n__0.f) > none)", "(perm(loc(member(v_n__0, 0), 0).v_ptr_struct_0_node) > none)", "(loc(member(v_n__0, 0), 0).v_ptr_struct_0_node != null)", "v_n__0.v_int",
+               "(v_n__0.v_int > 0)", "old(v_have__1)", "(offset_of(v_n__0) == 0)", "len(block_of(v_n__0))", "(v_have__1 + 1)", "((v_have__1 + 1) == 0)", "(v_have__1 - v_i__4)",
+               "(v_have__1 * 2)", "(v_have__1 \\ 2)", "(v_have__1 % 2)", "(-v_have__1)", "(-(-(-1)))", "(- 1)", "-1", "(v_have__1 ==> v_flag__2)", "(v_have__1 <==> v_flag__2)",
+               "(v_flag__2 ? v_have__1 : 0)", "(v_have__1 in Seq(1))", "(t__0 != null)", "t__0", "d_v_have__1", "(d_v_have__1 && v_flag__2)", "w_p_0", "(v_zz__9 != 0)", "v_zz__9",
+               "(p_have__1 != 0)", "write", "none", "v_have__1 != 0", "((v_have__1 != 0))", "(v_flag__2)", "(!(v_flag__2)) ", "!v_flag__2", "(! v_flag__2)", "(v_have__1!=0)",
+               "(v_have__1  != 0)", "(v_have__1 != 00)", "(v_have__1 != 0", "v_have__1 != 0)", "v_flag__2x", "nullx", "(v_have__1 != 0) && v_flag__2", "", "()", "(forall x: Int :: x == x)"]
+
+    def base(self):
+        return ChainUnfoldTests.base(self.NAME)
+
+    def chains(self, lines):
+        return [i for i, _root, ks in ChainUnfoldTests.blocks(lines) if ks]
+
+    def problems(self, old, new, map_text):
+        return lv.lint_vpr("\n".join(new), ListPredicateTests.aligned_map(old, new, map_text), "t.vpr", "t.vpr.map")
+
+    def refused(self, change, fragment, what=""):
+        old, map_text = self.base()
+        new = list(old)
+        change(new)
+        self.assertNotEqual(old, new, "the mutant changes nothing")
+        problems = self.problems(old, new, map_text)
+        self.assertTrue(any(fragment in p for p in problems), (what, fragment, [p[:400] for p in problems[:5]]))
+
+    def names(self):
+        return {"v_n__0", "v_have__1", "v_flag__2", "v_p__3", "v_i__4", "v_v__5"}
+
+    def test_the_fixture_is_clean_and_holds_the_conditions(self):
+        lines, map_text = self.base()
+        self.assertEqual(self.problems(lines, lines, map_text), [])
+        shapes = {hm.group(1): lv.pred_shape_of(lines[k + 1].strip()) for k, line in enumerate(lines) if (hm := re.match(r"^predicate (PL_\w+)\(p: Ref\)", line)) is not None}
+        found = []
+        for i in self.chains(lines):
+            um = lv._UNFOLD_LINE_RE.match(lines[i + 1])
+            found.append(lv.chain_head_condition(lines[i].strip(), lv.link_path(um.group("a")), um.group("pred"), shapes))
+        # (the last statement opens `n->next` and `n->next->next`, both under its condition)
+        self.assertEqual(found, self.CONDS)
+
+    def test_the_grammar_is_the_emitters_printed_form(self):
+        for text in self.ACCEPTED:
+            with self.subTest(accepted=text):
+                self.assertIsNone(lv.chain_condition_problem(text, self.names()))
+        for text in self.REFUSED:
+            with self.subTest(refused=text):
+                self.assertIsNotNone(lv.chain_condition_problem(text, self.names()))
+
+    def test_a_condition_outside_the_grammar_is_refused_in_a_head(self):
+        lines, _m = self.base()
+        i = self.chains(lines)[0]
+        self.assertIn(self.CONDS[0], lines[i])
+        for text in self.ACCEPTED:
+            with self.subTest(accepted=text):
+                old, map_text = self.base()
+                new = list(old)
+                new[i] = new[i].replace(self.CONDS[0], text, 1)
+                self.assertEqual(self.problems(old, new, map_text), [])
+        for text in self.REFUSED:
+            if not text or text.count("(") != text.count(")"):
+                continue  # (no conjunct of a head: the head is then no chain's, and the grammar's test above has it)
+            with self.subTest(refused=text):
+                self.refused(lambda ls: ls.__setitem__(i, ls[i].replace(self.CONDS[0], text, 1)), "record 0073 item 18", text)
+
+    def test_the_refusal_of_a_condition_says_why(self):
+        lines, _m = self.base()
+        i = self.chains(lines)[0]
+        for text, why in (("(perm(v_n__0.f) > none)", "is no part of it"), ("(t__0 != null)", "is no part of it"), ("(v_zz__9 != 0)", "is no variable of the method"),
+                          ("((v_have__1 != 0))", "its parentheses are not the emitter's")):
+            with self.subTest(text):
+                self.refused(lambda ls: ls.__setitem__(i, ls[i].replace(self.CONDS[0], text, 1)), why, text)
+                self.refused(lambda ls: ls.__setitem__(i, ls[i].replace(self.CONDS[0], text, 1)), self.WHY, text)
+
+    def test_the_condition_stands_first_and_once(self):
+        lines, _m = self.base()
+        i = self.chains(lines)[0]
+        cond, root = self.CONDS[0], "(v_n__0 != null)"
+        both = f"({cond} && {root})"
+        self.assertIn(both, lines[i])
+        for what, new in (("behind the root's conjunct", lines[i].replace(both, f"({root} && {cond})")), ("in front and behind the root's conjunct", lines[i].replace(both, f"(({cond} && {root}) && {cond})")),
+                          ("behind the last conjunct", lines[i].replace(both, root).replace(") {", f" && {cond}) {{")),
+                          ("twice in front, the second outside the grammar's pair", lines[i].replace(both, f"({cond} && {cond} && {root})")),
+                          ("under `||` with the root's conjunct", lines[i].replace(both, f"({cond} || {root})"))):
+            with self.subTest(what):
+                self.assertNotEqual(new, lines[i])
+                old, map_text = self.base()
+                ls = list(old)
+                ls[i] = new
+                self.assertTrue(self.problems(old, ls, map_text), "not refused")
+
+    def test_a_variables_block_has_no_condition(self):
+        lines, _m = self.base()
+        variables = [i for i, _root, ks in ChainUnfoldTests.blocks(lines) if not ks]
+        self.assertGreaterEqual(len(variables), 5)
+        for i in variables:
+            for cond in (self.CONDS[0], "v_flag__2", "true"):
+                with self.subTest(line=i + 1, cond=cond):
+                    self.refused(lambda ls: ls.__setitem__(i, ls[i].replace("(v_n__0 != null)", f"({cond} && (v_n__0 != null))", 1)), self.VARIABLE, cond)
+
+    def test_a_long_condition_is_read_without_recursion(self):
+        text = "v_flag__2"
+        for _ in range(5000):
+            text = f"({text} && v_flag__2)"
+        self.assertIsNone(lv.chain_condition_problem(text, self.names()))
+        self.assertIsNotNone(lv.chain_condition_problem(text[:-1], self.names()))
+
+    def test_a_kept_walks_head_opens_its_chains_without_a_condition(self):
+        name = "cond_chain.vpr"
+        old, map_text = KeptWalkTests.base(name)
+        test = next(k for k, l in enumerate(old) if l.strip().startswith("goto l_brk"))
+        heads = [i for i, _root, ks in ChainUnfoldTests.blocks(old) if ks and i < test]
+        self.assertTrue(heads)
+        for i in heads:
+            cursor = re.search(r"\((v_[\w$']+) != null\)", old[i]).group(1)
+            new = list(old)
+            new[i] = new[i].replace(f"({cursor} != null)", f"(({cursor} != null) && ({cursor} != null))", 1)
+            with self.subTest(line=i + 1):
+                problems = lv.lint_vpr("\n".join(new), ListPredicateTests.aligned_map(old, new, map_text), "t.vpr", "t.vpr.map")
+                self.assertTrue(any(self.KEPT in p for p in problems), [p[:300] for p in problems[:5]])
+
+    def test_the_block_before_a_hand_over_has_no_condition(self):
+        old, map_text = ReturnUnfoldTests.base("list.vpr")
+        i = ReturnUnfoldTests.heads(old)[0]
+        new = list(old)
+        new[i] = new[i].replace("(p_h__0 != null)", "(true && (p_h__0 != null))", 1)
+        self.assertNotEqual(old[i], new[i])
+        problems = lv.lint_vpr("\n".join(new), ListPredicateTests.aligned_map(old, new, map_text), "t.vpr", "t.vpr.map")
+        self.assertTrue(any(ReturnUnfoldTests.ELSEWHERE in p or ReturnUnfoldTests.MISSING in p for p in problems), [p[:300] for p in problems[:5]])
+
+
 class LemmaEntrySnapshotTests(unittest.TestCase):
     """L3 and the entry snapshot (record 0074 item 18 (ii), decision 0045 item 14; S13): a lemma that reads through a pointer of its contract (`cerastes_reads(*s->head)`) snapshots the loaded leaf at its
     start, `eb_1 := <the leaf>`.  The fixture `testdata/predicates/lemma_entry_snapshot.vpr(+.map)` is the emitter's own output for `tests/memory/own_via_lemma_holder.c`, C23, the S13 build (the .map names

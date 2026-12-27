@@ -285,7 +285,10 @@ the fold of each link's null instance, `if (((((a != null) && (perm(V) > none)) 
 the (C2) separation rows of V against the block sites of the hand-over, the fold on demand of `Q(V)` by this same rule, and `fold acc(Q(V), write)` (every level of every hand-over, with nested blocks or without, the root too, ends in the (C2) rows of its payloads: question 1208); every link has one,
 the pairs stand together, the rows of the links behind all of them (C1), one depth below every link, at most `fold_depth_cap`, none over `null`; the map entry of a `fold` and of an `unfold` over a
 link path of any depth (`link_path`); record 0073 item 18's `unfold` over a CHAIN of links, `if (r != null && perm(V1) > none && V1 != null && ... && perm(<first link cell of Vk>) == none &&
-perm(Q(Vk)) >= write) { unfold acc(Q(Vk), write) }` (`chain_unfold_problem`: the head built from the path, shortest chain first, in a loop only behind the root variable's own `unfold`); the value rule `if (!((x != null) ==> ((offset_of(x) == 0 && tok == write) || perm(PL(x)) >= write))) { assert false }`; the held row `assert perm(PL(F->m)) >=
+perm(Q(Vk)) >= write) { unfold acc(Q(Vk), write) }` (`chain_unfold_problem`: the head built from the path, shortest chain first, in a loop only behind the root variable's own `unfold`), whose head may
+begin with ONE condition of the read in front of `r != null` (record 0073 item 19, `chain_condition_problem`: the method's `v_` variables, integer literals, `null`, `true`, `false`, `!`, `&&`, `||` and
+the comparisons, in the emitter's spelling), on no variable's block, on none before a kept walk's test or a hand-over; that the condition is the RIGHT one the lint cannot see (a wrong one costs a false
+`permission`, never a wrong verification); the value rule `if (!((x != null) ==> ((offset_of(x) == 0 && tok == write) || perm(PL(x)) >= write))) { assert false }`; the held row `assert perm(PL(F->m)) >=
 write`; the leak row
 `forperm x [PL(x)] :: x == null`, or `(x == null) || (x == e0)`, `((x == null) || (x == e0)) || (x == e1)`, ... (the terms fold to the left: `list_exemption_terms`; a user's row never exempts null) and no
 `<= write` row (`exemption_tail`), whose `E` may name a leaf snapshot `exm_L<n>__<m> := (perm(<leaf>) > none) ? <leaf> : null` (`list_snapshots`, `lint_list_snapshots`).  The separation, pair, non-null and
@@ -536,7 +539,9 @@ the block's end stand only leak rows (the text as written: no step and no give-b
 one position.
 The cursor dereferenced in a walk's condition (item 10, S14's Commit 2): the loop's test is the lone `goto l_brk` in an `if (!..)` (`if (!t__N)` for a condition that is a temporary, `if (!loc(..).v_bool)` for a bare
 `bool`), with no assignment of the cursor before it in the loop (behind one, that shape is a user's `break`, which owes the step).  Before it every `unfold` is the guarded inserted block over the cursor or a chain
-from it, and a member of a node whose `unfold` stands there is read only behind it (`_kept_head_unfolds`; a pointer held in a temporary is followed); a node with none is asked for none.  An ordinary loop has no
+from it, and a member of a node whose `unfold` stands there is read only behind it (`_kept_head_unfolds`; a pointer held in a temporary is followed); a node with none is asked for none.  None of
+them stands under a condition (record 0073 item 19, `_kept_head_conditions`); the blocks of a walk's `for` step are not told from the body's, so a condition on one of them the lint does not refuse (it costs
+a false `permission` at most).  An ordinary loop has no
 such rule: `for (;;) { if (..) break; .. }` whose condition reads a list node is written as a `while` with that condition would be, so the older rules (the loop holds or declares the variable) are all there is.
 
 A comment is `//` to the end of the line.  The lexical gate (record 0067 item 15 (h)) refuses on the raw text any `\r`, any `/*` or `*/`, and a `"` or `@` on a
@@ -7031,11 +7036,14 @@ def node_link_table(shapes: dict[str, PredShape]) -> dict[str, str]:
     return {e.t: e.callee for name, sh in shapes.items() if is_list_pred(name) for e in sh.nested}
 
 
-def chain_unfold_head(path: tuple[str, tuple[tuple[str, str], ...]], pred: str, shapes: dict[str, PredShape]) -> str:
+def chain_unfold_head(path: tuple[str, tuple[tuple[str, str], ...]], pred: str, shapes: dict[str, PredShape], cond: str | None = None) -> str:
     """The head of the inserted `unfold` over the chain `path`, whose node has the predicate `pred` (record 0073 item 18): `v != null`, then per step `perm(C) > none` and `C != null` (`C` the cell of the step,
-    which holds its value), then `perm(<the first link cell of pred's node>) == none` and `perm(pred(<the node>)) >= write`, grouped to the left, each conjunct in its own parentheses."""
+    which holds its value), then `perm(<the first link cell of pred's node>) == none` and `perm(pred(<the node>)) >= write`, grouped to the left, each conjunct in its own parentheses.  `cond` (record 0073
+    item 19) is the printed condition of the source statement's read, the first conjunct in front of `v != null`."""
     root, steps = path
     head = f"{root} != null"
+    if cond is not None:
+        head = f"{cond} && ({head})"
     node = root
     for k, f in steps:
         node = f"loc(member({node}, {k}), 0).{f}"
@@ -7047,10 +7055,66 @@ def chain_unfold_head(path: tuple[str, tuple[tuple[str, str], ...]], pred: str, 
     return f"if ({head}) {{"
 
 
+def chain_head_condition(line: str, path: tuple[str, tuple[tuple[str, str], ...]], pred: str, shapes: dict[str, PredShape]) -> str | None:
+    """The condition in front of the head `line` of the inserted `unfold` over `path` (record 0073 item 19): "" for item 18's head (no condition), the text of the first conjunct for a head that has one, None
+    when the line is neither.  The text of the condition is not judged here (`chain_condition_problem`)."""
+    if line == chain_unfold_head(path, pred, shapes):
+        return ""
+    pre, post = chain_unfold_head(path, pred, shapes, "\0").split("\0")
+    if len(line) <= len(pre) + len(post) or not line.startswith(pre) or not line.endswith(post):
+        return None
+    return line[len(pre):-len(post)]
+
+
+# record 0073 item 19: the tokens of the emitter's printed condition (`emit.cpp` `expr`: every unary and binary node in its own parentheses, one blank around a binary operator, none behind `!`, a negative
+# literal as `(-N)`, the negation of a negative constant as `(-(-N))`): a leaf is a C variable of the method, an integer literal, `null`, `true`, `false`
+_CONDITION_TOKEN_RE = re.compile(rf"(?P<var>v_[\w$']*__[0-9]+(?![\w$']))|(?P<lit>(?:null|true|false|0|[1-9][0-9]*)(?![\w$']))|(?P<neg>\(-(?:(?:0|[1-9][0-9]*)|\(-[1-9][0-9]*\))\))|(?P<open>\()|(?P<close>\))|(?P<not>!(?!=))|"
+                                 r"(?P<op> (?:==|!=|<=|>=|<|>|&&|\|\|) )", re.A)
+
+
+def chain_condition_problem(text: str, formals_locals: set[str]) -> str | None:
+    """Why `text` is no condition of a chain's inserted `unfold` (record 0073 item 19), or None.  Positive identification of the emitter's printed form, and of nothing else: `leaf`, `(!E)` and
+    `(E op E)` with `op` one of `==`, `!=`, `<`, `<=`, `>`, `>=`, `&&`, `||`; a leaf is a variable `v_<name>__<n>` of the method (never an encoder temporary `t__N`, an uninitialized flag `d_` or a heap ghost),
+    an integer literal (a negative one in its parentheses), `null`, `true` or `false`.  No field, `perm`, `old`, application, arithmetic, quantifier or `==>`.  The types are Viper's own to check."""
+    tokens: list[tuple[str, str]] = []
+    at = 0
+    for m in _CONDITION_TOKEN_RE.finditer(text):
+        if m.start() != at:
+            break
+        kind = m.lastgroup
+        assert kind is not None
+        if kind == "var" and m.group() not in formals_locals:
+            return f"`{_clip_text(m.group())}` is no variable of the method"
+        tokens.append(("leaf" if kind in ("var", "lit", "neg") else kind, m.group()))
+        at = m.end()
+    if at != len(text):
+        return f"`{_clip_text(text[at:])}` is no part of it (no field, `perm`, application, arithmetic, temporary or ghost)"
+    stack: list[str] = []  # "(", "!", an operator, or "E" for a closed expression
+    for kind, _tok in tokens:
+        if kind == "leaf":
+            stack.append("E")
+        elif kind == "open":
+            stack.append("(")
+        elif kind == "not":
+            stack.append("!")
+        elif kind == "op":
+            stack.append("op")
+        elif stack[-3:] == ["(", "!", "E"]:
+            stack[-3:] = ["E"]
+        elif stack[-4:] == ["(", "E", "op", "E"]:
+            stack[-4:] = ["E"]
+        else:
+            return "its parentheses are not the emitter's: each `!` and each operator has its own pair"
+    if stack != ["E"]:
+        return "it is not one expression in the emitter's spelling"
+    return None
+
+
 def chain_unfold_problem(src: Source, n: int, pred: str, a: str, path: tuple[str, tuple[tuple[str, str], ...]], shapes: dict[str, PredShape], formals_locals: set[str], in_loop: bool) -> str | None:
     """Why the `if` at line `n`, whose last conjunct is `perm(pred(a)) >= write` over a link path `path` of at least one step, is no inserted `unfold` over a chain (record 0073 item 18), or None.
     Positive identification: the root is a C variable of the method; every step is a link of the node before it (by the field types and the predicates' bodies); `pred` is the predicate of the last cell's
-    pointee; the head is the one built from the path (`chain_unfold_head`); the body is the one `unfold` over the same path.  In the run of inserted `unfold` blocks right before it, the chain one step shorter
+    pointee; the head is the one built from the path (`chain_unfold_head`), with at most one condition in front (record 0073 item 19, `chain_condition_problem`; that it is the statement's own condition the
+    text does not show); the body is the one `unfold` over the same path.  In the run of inserted `unfold` blocks right before it, the chain one step shorter
     stands, this chain does not, and the root's own block, where one stands, is over a node whose link the first step is.  A HOLDER's chain has no block of its root's own; a node variable's does, in front.
     The text does not say which a root is (a local's structure is nowhere in it), so inside a loop the root's own block is required in front: a holder's chain is never opened in a loop, and the root's block
     is `lint_list_loops`' (held by the innermost loop, or declared by it).  The first step's member index under a holder is not checkable from the text."""
@@ -7071,9 +7135,13 @@ def chain_unfold_problem(src: Source, n: int, pred: str, a: str, path: tuple[str
     if nodes[-1] != pred:
         return f"{what} opens the node its last link points to, of `{nodes[-1]}`, not `{pred}`"
     want = chain_unfold_head(path, pred, shapes)
-    if src.code[n - 1].strip() != want:
-        return (f"{what}: its head is built from the path, `v != null`, per step `perm(C) > none` and `C != null`, then `perm(<first link cell of the node>) == none` and `perm(PL(<the node>)) >= write`: "
-                f"`{_clip_text(want, 400)}`")
+    cond = chain_head_condition(src.code[n - 1].strip(), path, pred, shapes)
+    if cond is None:
+        return (f"{what}: its head is built from the path, `v != null`, per step `perm(C) > none` and `C != null`, then `perm(<first link cell of the node>) == none` and `perm(PL(<the node>)) >= write`, "
+                f"with at most one condition of the read in front of `v != null` (record 0073 item 19): `{_clip_text(want, 400)}`")
+    if cond and (why := chain_condition_problem(cond, formals_locals)) is not None:
+        return (f"{what}: the condition in front of `v != null` (record 0073 item 19) is built only from the method's `v_<name>__<n>` variables, integer literals, `null`, `true`, `false` and `!`, `&&`, "
+                f"`||`, `==`, `!=`, `<`, `<=`, `>`, `>=`: {why}")
     if n + 2 > len(src.code) or [src.code[n].strip(), src.code[n + 1].strip()] != [f"unfold acc({pred}({a}), write)", "}"]:
         return f"{what}: its body is exactly `unfold acc({pred}({_clip_text(a)}), write)`, over the path of its head, then `}}`"
     before: list[UnfoldBlock] = []
@@ -7117,8 +7185,8 @@ def lint_list_blocks(src: Source, decls: list[Decl], shapes: dict[str, PredShape
         `if (((a != null) && (perm(<a's link>) > none)) && (<a's link> == null)) {`, `fold acc(PL(null), write)`, `}` (the link of `a` is the predicate's own nested link)
       * the guarded inserted `unfold` (item 6): `if (v != null && perm(<the value cell of v's owning member>) == none && perm(PL(v)) >= write) {`, then `unfold acc(PL(v), write)` of the same `v`, then `}`;
         no row; the cell is the predicate's own link `loc(member(v, k), 0).v_<T>` and `v` an identifier of the method.
-      * the guarded inserted `unfold` over a chain of links (record 0073 item 18, `chain_unfold_problem`): the head built from the path, the body the one `unfold` over it, the shorter chain in front, in
-        a loop only behind its root's own block.
+      * the guarded inserted `unfold` over a chain of links (record 0073 item 18, `chain_unfold_problem`): the head built from the path (with one condition of the read in front, item 19), the body the one
+        `unfold` over it, the shorter chain in front, in a loop only behind its root's own block.
       * the value rule of a store to a list leaf: `if (!((x != null) ==> (((offset_of(x) == 0) && (perm(loc(block_of(x), (-1)).tok) == write)) || (perm(PL(x)) >= write)))) {`, `assert false`, `}`.
     Leak laundering (audit BL N1): the folds and unfolds of this function (and of a loop: `lint_list_loops`) move resources between a held instance and its cells; none of them can hide a leak because THREE older
     adjacency rules keep the leak rows last and alone, and a form that stood after a row would run after the check: (1) between a method's one `label l_end` and its closing brace stand only leak rows (record 0067
@@ -30987,6 +31055,19 @@ def _kept_head_unfolds(k: KeptText, w: KeptWalkText, body: list[int], test: int)
                 temps[tm.group("t")] = resolve(lp)
 
 
+def _kept_head_conditions(k: KeptText, w: KeptWalkText, body: list[int], test: int) -> None:
+    """Record 0073 item 19, "Not built": the inserted `unfold`s of a kept walk's condition keep item 18's text, so no chain before the loop's test stands under a condition (its `opened` set in
+    `_kept_head_unfolds` counts a block as opening its node, which a conditional one would not do on every path)."""
+    for n in body:
+        if not w.loop.open < n < test or (block := unfold_block(k.src, n)) is None or not block.path[1]:
+            continue
+        sh = k.shapes.get(block.pred)
+        if sh is None or not sh.nested:
+            continue  # (`chain_unfold_problem` refuses it)
+        if chain_head_condition(k.src.code[n - 1].strip(), block.path, block.pred, k.shapes) not in ("", None):
+            k.add(n, f"the `unfold`s before the test of the loop of the walk {w.n} stand under no condition (record 0073 item 19: the head of a kept walk keeps item 18's text)")
+
+
 def _kept_jumps(k: KeptText, d: Decl, w: KeptWalkText, body: list[int], blocks: KeptBlocks, loops: list["ViperLoop"], steps: list[tuple[int, int]], backs: list[tuple[int, int]], prev_line: Callable[..., int],
                 next_line: Callable[..., int], around: list["ViperLoop"]) -> None:
     """Item 5: every jump that leaves the loop other than by its own test is the loop's own `break` or a `return`, with the step and `w_c_<n> := v` before it: in its own block, or, for a `return` out of a loop
@@ -31000,6 +31081,7 @@ def _kept_jumps(k: KeptText, d: Decl, w: KeptWalkText, body: list[int], blocks: 
     gotos = [n for n in body if lp.open < n < lp.close and re.fullmatch(r"goto [\w$']+", t(n)) and t(n)[len("goto "):] not in inside_labels]
     test = _kept_test(k, w, body, blocks, gotos, brk, prev_line, next_line)
     if test:
+        _kept_head_conditions(k, w, body, test)
         if not w.user:
             _kept_head_unfolds(k, w, body, test)
         gotos = gotos[1:]

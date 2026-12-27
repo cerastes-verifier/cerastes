@@ -1659,6 +1659,7 @@ void define_quantifier_loops();
 #include "selftest_cases107.inc"
 #include "selftest_cases108.inc"
 #include "selftest_cases109.inc"
+#include "selftest_cases111.inc"
 
 namespace {
 
@@ -2227,6 +2228,8 @@ int main(int argc, char** argv)
     define_least_cases();
     define_fqk_cases();
     define_fqm_cases();
+    define_s18u_cases();
+    define_s18u_check_rejections();
     int bad {0};
     for (const Case& c : lowering_cases())
     {

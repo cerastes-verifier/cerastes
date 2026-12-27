@@ -6454,6 +6454,7 @@ private:
                         (p.kind == GotoProblem::Kind::skips_declaration ? " (past '" + p.variable + "')" : "") +
                         " (decision 0015 item 2)");
             }
+            written_fold_ = holds_written_fold(f.body);
             stmt(*f.body);
             give_back_rules(f);
             address_argument_rules();
@@ -9098,6 +9099,80 @@ private:
         }
     }
 
+    // Record 0073 item 19: the condition in front of a chain's inserted `unfold` (`Stmt::when`) of the statement `u` of the block `s`, checked where `u` stands (its locals are the ones in scope there)
+    void chain_condition_rules(const Stmt& s, const Stmt& u)
+    {
+        when_seen_.insert(&u);
+        LinkChain chain;
+        if (u.kind != Stmt::Kind::Unfold || !u.inserted || u.at_head || u.expr == nullptr || u.expr->a == nullptr ||
+            u.expr->a->kind == Expr::Kind::Local || !link_chain(*u.expr->a, chain))
+        {
+            err(u.loc,
+                "a condition on a statement that is no inserted `unfold` over a chain of links (record 0073 item 19)");
+            return;
+        }
+        if (!written_fold_)
+        {
+            err(u.loc,
+                "a condition in front of an inserted `unfold` in a function whose body holds no written `fold` or `unfold` of a node predicate (record 0073 item 19)");
+            return;
+        }
+        if (!u.when->type.is_bool() || !chain_condition(*u.when))
+        {
+            err(u.loc,
+                "the condition of an inserted `unfold` is not one that reads plain locals and constants only, by `!`, `&&`, `||` and comparisons (record 0073 item 19)");
+            return;
+        }
+        const size_t at {static_cast<size_t>(std::find(s.stmts.begin(), s.stmts.end(), &u) - s.stmts.begin())};
+        if (u.when_extent < 1 || static_cast<size_t>(u.when_extent) >= s.stmts.size() - at)
+        {
+            err(u.loc, "the range of an inserted `unfold`'s condition does not lie in its block (record 0073 item 19)");
+            return;
+        }
+        const size_t last {at + static_cast<size_t>(u.when_extent)};
+        for (size_t k {at + 1U}; k <= last; ++k)
+        {
+            if (s.stmts[k] == nullptr)
+            {
+                err(u.loc,
+                    "the range of an inserted `unfold`'s condition holds a null statement (record 0073 item 19)");
+                return;
+            }
+        }
+        const Stmt& end {*s.stmts[last]};
+        if (end.kind == Stmt::Kind::Unfold && end.inserted)
+        {
+            err(u.loc, "the range of an inserted `unfold`'s condition ends before its statement (record 0073 item 19)");
+            return;
+        }
+        if (u.when_head_only && end.kind != Stmt::Kind::If && end.kind != Stmt::Kind::Switch)
+        {
+            err(u.loc,
+                "the range of an inserted `unfold`'s condition counts a controlling expression, and its last statement is no `if` and no `switch` (record 0073 item 19)");
+            return;
+        }
+        std::vector<const Var*> locals;
+        condition_locals(*u.when, locals);
+        for (const Var* v : locals)
+        {
+            if (!owned(*v) || !visible(*v))
+            {
+                err(u.loc, "the condition of an inserted `unfold` reads '" + v->name +
+                               "', which is not declared where it stands (record 0073 item 19)");
+                continue;
+            }
+            for (size_t k {at + 1U}; k <= last; ++k)
+            {
+                if (stmt_writes(*s.stmts[k], v, u.when_head_only && k == last))
+                {
+                    err(u.loc, "the condition of an inserted `unfold` reads '" + v->name +
+                                   "', which the statement behind it writes or declares (record 0073 item 19)");
+                    break;
+                }
+            }
+        }
+    }
+
     void stmt(const Stmt& s)
     {
         if (s.fn_impl != nullptr && (fn_ == nullptr || fn_->fn_dispatch == nullptr))
@@ -9118,6 +9193,14 @@ private:
         {
             err(s.loc,
                 "a statement marked as standing before a loop's test that is no first statement of a kept walk's body (record 0077 item 10)");
+        }
+        if (s.when == nullptr && (s.when_extent != 0 || s.when_head_only))
+        {
+            err(s.loc, "a range of a condition on a statement that has no condition (record 0073 item 19)");
+        }
+        if (s.when != nullptr && when_seen_.count(&s) == 0U)
+        {
+            err(s.loc, "a condition on a statement that is no direct statement of a block (record 0073 item 19)");
         }
         // record 0069 item 4: the statements whose whole value may be a call of an instance-holding function
         if (s.kind == Stmt::Kind::ExprStmt || s.kind == Stmt::Kind::Return ||
@@ -9490,6 +9573,11 @@ private:
                         err(s.body->loc, "a null statement in a block");
                         continue;
                     }
+                    // record 0073 item 19: the body of a switch is a block too: its statements are judged where they stand, as a Block's are
+                    if (c->when != nullptr)
+                    {
+                        chain_condition_rules(*s.body, *c);
+                    }
                     if (c->kind == Stmt::Kind::Case)
                     {
                         seen_case = true;
@@ -9660,6 +9748,10 @@ private:
                     {
                         err(s.loc, "a null statement in a block");
                         continue;
+                    }
+                    if (c->when != nullptr)
+                    {
+                        chain_condition_rules(s, *c);
                     }
                     child(*c);
                 }
@@ -11936,6 +12028,11 @@ private:
         }
         for (const Stmt* u : found)
         {
+            if (u->when != nullptr)
+            {
+                err(u->loc,
+                    "a condition on an `unfold` before a kept walk's test or in its step (record 0073 item 19: the walk's `unfold`s have none)");
+            }
             const Var* root {nullptr};
             if (u->kind == Stmt::Kind::Unfold && u->inserted && u->expr != nullptr && u->expr->a != nullptr)
             {
@@ -15486,6 +15583,10 @@ private:
     std::set<const Expr*> chain_instances_;
     // record 0077 item 10: the statements marked `at_head` that stand where one may (the first statements of a kept walk's body Block)
     std::set<const Stmt*> head_ok_;
+    // record 0073 item 19: the statements with a condition that the walk of their block has judged
+    std::set<const Stmt*> when_seen_;
+    // record 0073 item 19: `holds_written_fold` of the body being walked
+    bool written_fold_ {false};
     // Record 0070 item 8: the instance the `unfolding` being checked opens (an application in its value may stand on the nested instance)
     const Expr* unfolded_inst_ {nullptr};
     // Record 0069 item 1 (audit A1, should-fix 1): the predicates some Instance names; a predicate Function that none names is refused (an unread predicate is as before: the encoder

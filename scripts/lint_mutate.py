@@ -78,6 +78,9 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   The classes of record 0073 item 18 (the inserted `unfold` over a chain of links; contracts scope, over the bodies):
   chain-head-conjunct        one conjunct of the head of a chain's block dropped, or two neighbours exchanged
   chain-unfold-other-path    the block's `unfold` over another path than its head's: the path a step shorter, the root variable, another member, a step longer
+  chain-condition            record 0073 item 19, the condition in front of `r != null`: replaced by a form outside the grammar (a field read, a `perm`, an application, a `t__N`, a `v_` name that the method has not), moved behind the root's
+                             conjunct, stated twice, put on a variable's block, or a condition of the grammar put on a chain's block before a kept walk's test (the condition of a block that has none is
+                             `!(r == null)`)
 
   The classes of record 0076 (M4.7 Part A, the two methods of a function type; both scopes):
   fnptr-ext-ensures-changed  an `ensures` of the trusted method `fnptr_ext_<k>` replaced by `ensures false`, or dropped
@@ -477,7 +480,7 @@ CLASSES = ("ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign",
            "kept-when-dropped", "kept-when-row", "kept-fact-weakened", "kept-old-dropped", "kept-ghost-assignment", "kept-ghost-invariant", "kept-else-untested", "kept-marks-swapped",
            "deep-head-conjunct-dropped", "deep-head-link-other", "deep-head-predicate-other", "deep-after-held", "deep-held-dropped", "deep-foreign-link", "deep-separation-dropped",
            "deep-subtree-dropped", "deep-null-fold-dropped", "list-unit-dropped",
-           "chain-head-conjunct", "chain-unfold-other-path",
+           "chain-head-conjunct", "chain-unfold-other-path", "chain-condition",
            "landing-jump-swapped", "landing-jump-doubled", "landing-label-dropped", "landing-end-dropped", "landing-fall-dropped", "landing-statement-added", "landing-exit-dropped",
            "landing-return-rows-dropped",
            "return-unfold-dropped", "return-unfold-guard", "return-unfold-pointer", "return-unfold-moved", "return-unfold-doubled", "return-unfold-order", "return-unfold-row",
@@ -4362,7 +4365,7 @@ def kept_head_mutants(lines: list[str], meths: list[Method], classes: frozenset[
     one path, to right before the test), and one copied into an ordinary loop of the method that does not hold the cursor.  (A block moved behind the test itself, or dropped, is not one: with no `unfold` of the node
     before the test the lint asks for none, and Silicon's `permission` row reports it.)"""
     out: list[Mutant] = []
-    if "kept-head-unfold" not in classes:
+    if not classes & {"kept-head-unfold", "chain-condition"}:
         return out
     heads = sorted(m.line for m in meths)
     for meth in meths:
@@ -4399,6 +4402,13 @@ def kept_head_mutants(lines: list[str], meths: list[Method], classes: frozenset[
                          and lines[n].strip().startswith("goto l_brk__") and lines[n + 1].strip() == "}"), 0)
             if test:
                 head_blocks = blocks(open_ + 1, test)
+                if "chain-condition" in classes:
+                    for n, a in head_blocks:
+                        head_ind = lines[n - 1][:len(lines[n - 1]) - len(lines[n - 1].lstrip())]
+                        if "loc(member(" in a:
+                            out.append(Mutant("chain-condition", n, f"{meth.name}: a condition on a chain's block before a kept walk's test", edits={n: _with_condition(head_ind, lines[n - 1], f"({v} != null)")}))
+                if "kept-head-unfold" not in classes:
+                    continue
                 for n, a in head_blocks:
                     edits = {k: re.sub(rf"(?<![\w$']){v}(?![\w$'])", ghost, lines[k - 1]) for k in (n, n + 1, n + 2)}
                     out.append(Mutant("kept-head-unfold", n, f"{meth.name}: a head `unfold` over another variable", edits=edits))
@@ -4410,7 +4420,7 @@ def kept_head_mutants(lines: list[str], meths: list[Method], classes: frozenset[
                     out.append(Mutant("kept-head-unfold", moved[0], f"{meth.name}: the head `unfold` of `{a}` behind the rows that read it", drops=set(moved),
                                       inserts=[(test - 1, lines[k - 1], k) for k in moved], carry=True))
             every = blocks(open_ + 1, close)
-            if not every:
+            if not every or "kept-head-unfold" not in classes:
                 continue
             n = every[0][0]
             for other in loops:
@@ -4987,16 +4997,35 @@ def _conjuncts(text: str) -> list[str]:
     return [text]
 
 
-def _chain_head(ind: str, conds: list[str]) -> str:
-    """The head of a chain's block over `conds`, grouped to the left, each in its own parentheses."""
-    text = conds[0]
+def _chain_head(ind: str, conds: list[str], cond: str = "") -> str:
+    """The head of a chain's block over `conds`, grouped to the left, each in its own parentheses; `cond` (record 0073 item 19), printed as it stands in the file, is the first conjunct in front of them."""
+    text = conds[0] if not cond else f"{cond} && ({conds[0]})"
     for c in conds[1:]:
         text = f"({text}) && ({c})"
     return f"{ind}if ({text}) {{"
 
 
+_CHAIN_ROOT = re.compile(r"(?<![\w$'.])v_[\w$']*__[0-9]+(?![\w$'])")
+
+
+def chain_condition_split(head: str, ind: str, v: str) -> tuple[str, str]:
+    """(the condition of record 0073 item 19, "" for none; the text between `if (` and `) {` of item 18's head) of the chain's block over the link cell `v` whose head is `head`."""
+    text = head[len(ind) + 4:-3]
+    found = _CHAIN_ROOT.search(v)
+    if found is None:
+        return "", text
+    root = found.group(0)
+    opening = "(" * (2 * v.count("loc(member(") + 2)
+    anchor = f" && ({root} != null))"
+    at = text.rfind(anchor)
+    if not text.startswith(opening) or at < len(opening) or text.startswith(f"{opening}{root} != null)"):
+        return "", text
+    return text[len(opening):at], f"{opening}{root} != null)" + text[at + len(anchor):]
+
+
 def chain_blocks(lines: list[str], first: int, stop: int) -> list[tuple[int, "re.Match[str]", list[str]]]:
-    """(head line, the `unfold` line's match, the head's conjuncts) of each chain's block among the lines `first` to `stop` - 1."""
+    """(head line, the `unfold` line's match, the head's conjuncts) of each chain's block among the lines `first` to `stop` - 1; the conjuncts are item 18's, the condition of record 0073 item 19
+    is `chain_condition_split`'s."""
     out = []
     for n in range(first, stop - 2):
         m = _CHAIN_UNFOLD.match(lines[n])
@@ -5004,14 +5033,46 @@ def chain_blocks(lines: list[str], first: int, stop: int) -> list[tuple[int, "re
         head = lines[n - 1]
         if m is None or not head.startswith(f"{ind}if (") or not head.endswith(") {") or lines[n + 1] != ind + "}":
             continue
-        conds = _conjuncts(head[len(ind) + 4:-3])
+        conds = _conjuncts(chain_condition_split(head, ind, m.group("v"))[1])
         if conds[-1] == f"perm({m.group('q')}({m.group('v')})) >= write":
             out.append((n, m, conds))
     return out
 
 
+# record 0071 item 6: the inserted `unfold` of a variable's own node, whose head no condition may stand in (record 0073 item 19)
+_VARIABLE_UNFOLD = re.compile(r"^(?P<ind>\s*)unfold acc\((?P<q>PL_[A-Za-z0-9_]+__[0-9]+)\((?P<v>v_[\w$']*__[0-9]+)\), write\)$")
+
+
+def _with_condition(ind: str, head: str, cond: str) -> str:
+    """The head `head` of a guarded `unfold` with `cond` in front of its first conjunct."""
+    text = head[len(ind) + 4:-3]
+    at = len(text) - len(text.lstrip("("))
+    end = text.find(")", at)
+    return f"{ind}if ({text[:at]}{cond} && ({text[at:end]}){text[end:]}) {{"
+
+
+def chain_condition_mutants(lines: list[str], meth: Method, n: int, m: "re.Match[str]", conds: list[str]) -> list[Mutant]:
+    """`chain-condition` for one chain's block (record 0073 item 19)."""
+    ind, v = m.group("ind")[:-2], m.group("v")
+    root = _CHAIN_ROOT.search(v).group(0)
+    cond, _head = chain_condition_split(lines[n - 1], ind, v)
+    # (for a block with none: a condition of the grammar that is not the root's own conjunct, else "moved behind the root's conjunct" would be the text of a condition in front of it)
+    own = cond or f"(!({root} == null))"
+    bare = own[1:-1] if own.startswith("(") else own
+    changes = [("a field read", _chain_head(ind, conds, f"({v} != null)")),
+               ("a `perm`", _chain_head(ind, conds, f"(perm({v}) > none)")),
+               ("an application", _chain_head(ind, conds, f"(offset_of({root}) == 0)")),
+               ("a temporary", _chain_head(ind, conds, "(t__0 != null)")),
+               ("a variable the method has not", _chain_head(ind, conds, "(v_absent__999999 != null)")),
+               ("stated twice", _chain_head(ind, conds[:1] + [bare] + conds[1:], own))]
+    if bare != conds[0]:
+        # (a condition that is the root's own conjunct, `n != NULL && n->next->value`, moved behind it is the same text)
+        changes.append(("moved behind the root's conjunct", _chain_head(ind, conds[:1] + [bare] + conds[1:])))
+    return [Mutant("chain-condition", n, f"{meth.name}: the condition of a chain's block: {what}", edits={n: head}) for what, head in changes]
+
+
 def chain_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -> list[Mutant]:
-    """The classes of record 0073 item 18: one change of one chain's block."""
+    """The classes of record 0073 items 18 and 19: one change of one chain's block."""
     out: list[Mutant] = []
     heads = sorted(m.line for m in meths)
     for meth in meths:
@@ -5024,11 +5085,15 @@ def chain_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]
                     out.append(Mutant(cls, line, f"{meth.name}: {desc}", **kw))
 
             head_ind = ind[:-2]
+            condition = chain_condition_split(lines[n - 1], head_ind, v)[0]
+            if "chain-condition" in classes:
+                out += chain_condition_mutants(lines, meth, n, m, conds)
             for i in range(len(conds)):
-                emit("chain-head-conjunct", n, f"conjunct {i + 1} of the head of a chain's block dropped", edits={n: _chain_head(head_ind, conds[:i] + conds[i + 1:])})
+                emit("chain-head-conjunct", n, f"conjunct {i + 1} of the head of a chain's block dropped", edits={n: _chain_head(head_ind, conds[:i] + conds[i + 1:], condition)})
             for i in range(len(conds) - 1):
                 if conds[i] != conds[i + 1]:
-                    emit("chain-head-conjunct", n, f"conjuncts {i + 1} and {i + 2} of the head of a chain's block exchanged", edits={n: _chain_head(head_ind, conds[:i] + [conds[i + 1], conds[i]] + conds[i + 2:])})
+                    emit("chain-head-conjunct", n, f"conjuncts {i + 1} and {i + 2} of the head of a chain's block exchanged",
+                         edits={n: _chain_head(head_ind, conds[:i] + [conds[i + 1], conds[i]] + conds[i + 2:], condition)})
             lm = _DEEP_LINK.match(v)
             if lm is None:
                 continue
@@ -5040,6 +5105,15 @@ def chain_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]
             for what, w in others.items():
                 if w is not None:
                     emit("chain-unfold-other-path", n + 1, f"the `unfold` of a chain's block over {what}", edits={n + 1: f"{ind}unfold acc({q}({w}), write)"})
+        if "chain-condition" not in classes or not chain_blocks(lines, meth.line, stop):
+            continue
+        for n in range(meth.line, stop - 2):
+            vm = _VARIABLE_UNFOLD.match(lines[n])
+            if vm is None:
+                continue
+            head_ind, x = vm.group("ind")[:-2], vm.group("v")
+            if lines[n - 1].startswith(f"{head_ind}if (") and lines[n - 1].endswith(") {") and f"({x} != null)" in lines[n - 1]:
+                out.append(Mutant("chain-condition", n, f"{meth.name}: a condition on the block of the variable `{x}`", edits={n: _with_condition(head_ind, lines[n - 1], f"({x} != null)")}))
     return out
 
 
@@ -6386,6 +6460,8 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
         out += return_unfold_mutants(lines, meths, classes)
     if classes & KEPT_CLASSES and scope == "contracts":
         out += kept_mutants(lines, meths, classes) + kept_move_mutants(lines, meths, classes) + kept_head_mutants(lines, meths, classes) + kept_jump_mutants(lines, meths, classes)
+    elif "chain-condition" in classes and scope == "contracts":
+        out += kept_head_mutants(lines, meths, classes)
     if classes & DEEP_CLASSES and scope == "contracts":
         out += deep_mutants(lines, meths, classes)
     if classes & FQ_CLASSES and scope == "contracts":

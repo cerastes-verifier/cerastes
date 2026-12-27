@@ -12348,6 +12348,215 @@ private:
         }
     }
 
+    // Record 0073 item 19 (S18): the condition `C` of an inserted `unfold` over a chain (`Stmt::when`, `vir::chain_condition`), read from the Viper variables of its locals, literals, `null` and the operators of item
+    // 19's list, with NO row and no check of any kind, and no read of the heap: the guard only decides whether the exchange happens, so its value assumes nothing.  Each arm writes the term `lower` writes for the same
+    // node, so that the guard and the statement's own rows name one condition; the one exception is a truth value wrapped as an integer (`BoolToInt`, C's operand form), which is read as the truth value itself,
+    // since the guard has no `?:` (the lint).  Positive identification: null for any other shape
+    E unfold_condition(const Expr& e)
+    {
+        // `ReportAt` is transparent, as it is for `lower`
+        const auto bare = [](const Expr& x) -> const Expr&
+        {
+            const Expr* y {&x};
+            while (y->kind == Expr::Kind::ReportAt && y->a != nullptr)
+            {
+                y = y->a;
+            }
+            return *y;
+        };
+        // the truth value under a `BoolToInt`, or null
+        const auto wrapped = [&bare](const Expr& x) -> const Expr*
+        {
+            const Expr& y {bare(x)};
+            return y.kind == Expr::Kind::BoolToInt && y.a != nullptr && y.a->type.is_bool() ? y.a : nullptr;
+        };
+        // the value of an integer constant, or of the negation of one; empty for anything else
+        const auto constant = [&bare](const Expr& x) -> std::string
+        {
+            const Expr& y {bare(x)};
+            if (y.kind == Expr::Kind::Const && y.type.is_int())
+            {
+                return y.value;
+            }
+            if (y.kind == Expr::Kind::Unary && y.uop == UnaryOp::Neg && y.a != nullptr)
+            {
+                const Expr& z {bare(*y.a)};
+                if (z.kind == Expr::Kind::Const && z.type.is_int())
+                {
+                    return dec::neg(z.value);
+                }
+            }
+            return {};
+        };
+        const auto pointer_local = [this, &bare](const Expr& x) -> E
+        {
+            const Expr& y {bare(x)};
+            if (y.kind != Expr::Kind::Local || y.var == nullptr || y.var->address_taken || !y.type.is_ptr())
+            {
+                return nullptr;
+            }
+            return low::var(var_name(*y.var));
+        };
+        switch (e.kind)
+        {
+            case Expr::Kind::ReportAt:
+                return e.a != nullptr ? unfold_condition(*e.a) : nullptr;
+            case Expr::Kind::Const:
+                if (e.type.is_bool())
+                {
+                    return low::bool_lit(e.value == "true");
+                }
+                return e.type.is_int() ? low::int_lit(e.value) : nullptr;
+            case Expr::Kind::Local:
+                if (e.var == nullptr || e.var->address_taken || !(e.type.is_bool() || e.type.is_int()))
+                {
+                    return nullptr;
+                }
+                return low::var(var_name(*e.var));
+            case Expr::Kind::Unary:
+            {
+                if (e.uop == UnaryOp::Not && e.a != nullptr)
+                {
+                    const E a {unfold_condition(*e.a)};
+                    return a != nullptr ? low::not_(a) : nullptr;
+                }
+                // a negated integer constant (`-1`) whose value is one of the node's type
+                const std::string value {constant(e)};
+                if (value.empty() || !e.type.is_int() || e.type.int_type == nullptr ||
+                    !dec::in_range(value, dec::range_of(*e.type.int_type)))
+                {
+                    return nullptr;
+                }
+                return low::neg(low::int_lit(bare(*e.a).value));
+            }
+            case Expr::Kind::Convert:
+            {
+                // between integer types, where no value can change: the source's range lies in the target's, or a constant does
+                if (e.a == nullptr || !e.a->type.is_int() || !e.type.is_int() || e.a->type.int_type == nullptr ||
+                    e.type.int_type == nullptr)
+                {
+                    return nullptr;
+                }
+                const IntType& t {*e.type.int_type};
+                const std::string value {constant(*e.a)};
+                if (!dec::value_preserving(t, *e.a->type.int_type) &&
+                    (value.empty() || !dec::in_range(value, dec::range_of(t))))
+                {
+                    return nullptr;
+                }
+                return unfold_condition(*e.a);
+            }
+            case Expr::Kind::ToBool:
+            {
+                if (e.a == nullptr)
+                {
+                    return nullptr;
+                }
+                if (const Expr* c {wrapped(*e.a)}; c != nullptr)
+                {
+                    return unfold_condition(*c);
+                }
+                if (e.a->type.is_ptr())
+                {
+                    const E p {pointer_local(*e.a)};
+                    return p != nullptr ? low::bin(low::BinOp::Ne, p, low::null_()) : nullptr;
+                }
+                const E a {e.a->type.is_int() ? unfold_condition(*e.a) : nullptr};
+                return a != nullptr ? low::bin(low::BinOp::Ne, a, low::int_lit("0")) : nullptr;
+            }
+            case Expr::Kind::Binary:
+            {
+                if (e.a == nullptr || e.b == nullptr)
+                {
+                    return nullptr;
+                }
+                low::BinOp op {};
+                bool logical {false};
+                bool equality {false};
+                if (e.bop == BinaryOp::LAnd)
+                {
+                    op = low::BinOp::And;
+                    logical = true;
+                }
+                else if (e.bop == BinaryOp::LOr)
+                {
+                    op = low::BinOp::Or;
+                    logical = true;
+                }
+                else if (e.bop == BinaryOp::Lt)
+                {
+                    op = low::BinOp::Lt;
+                }
+                else if (e.bop == BinaryOp::Le)
+                {
+                    op = low::BinOp::Le;
+                }
+                else if (e.bop == BinaryOp::Gt)
+                {
+                    op = low::BinOp::Gt;
+                }
+                else if (e.bop == BinaryOp::Ge)
+                {
+                    op = low::BinOp::Ge;
+                }
+                else if (e.bop == BinaryOp::Eq)
+                {
+                    op = low::BinOp::Eq;
+                    equality = true;
+                }
+                else if (e.bop == BinaryOp::Ne)
+                {
+                    op = low::BinOp::Ne;
+                    equality = true;
+                }
+                else
+                {
+                    return nullptr;
+                }
+                const Expr& left {bare(*e.a)};
+                const Expr& right {bare(*e.b)};
+                E a;
+                E b;
+                if (logical || (equality && left.type.is_bool() && right.type.is_bool()))
+                {
+                    a = unfold_condition(left);
+                    b = unfold_condition(right);
+                }
+                else if (left.type.is_ptr() || right.type.is_ptr())
+                {
+                    // a pointer local against `NULL`, on either side; no ordering and no other pointer
+                    const bool left_null {left.kind == Expr::Kind::Null};
+                    if (!equality || left_null == (right.kind == Expr::Kind::Null))
+                    {
+                        return nullptr;
+                    }
+                    a = left_null ? low::null_() : pointer_local(left);
+                    b = left_null ? pointer_local(right) : low::null_();
+                }
+                else if (equality && (left.kind == Expr::Kind::BoolToInt || right.kind == Expr::Kind::BoolToInt))
+                {
+                    // two wrapped truth values compared (`flag == true`): the truth values themselves
+                    const Expr* l {wrapped(left)};
+                    const Expr* r {wrapped(right)};
+                    if (l == nullptr || r == nullptr)
+                    {
+                        return nullptr;
+                    }
+                    a = unfold_condition(*l);
+                    b = unfold_condition(*r);
+                }
+                else if (left.type.is_int() && right.type.is_int())
+                {
+                    a = unfold_condition(left);
+                    b = unfold_condition(right);
+                }
+                return a != nullptr && b != nullptr ? low::bin(op, a, b) : nullptr;
+            }
+            default:
+                return nullptr;
+        }
+    }
+
     // Record 0071 item 6 (Part B): the INSERTED `unfold` of a list instance over the pointer variable `v`, before a statement that dereferences `v`: `if (v != null && perm(<the value cell of v's owning
     // member>) == none && perm(P(v)) >= write) { unfold acc(P(v), write) }`, with NO row (S58 (d): the cell-tested guard; the owning member's cell is held exactly when the node is open, in either
     // position of the member).  The guard decides only whether the exchange happens; every row of the statement and of the hand-overs stands unchanged, so a missing instance, an open node or
@@ -12358,6 +12567,9 @@ private:
     // has not shown held: `r != null && perm(V1) > none && V1 != null && perm(V2) > none && V2 != null && ... && perm(<first link cell of Vk>) == none && perm(Q(Vk)) >= write` (`perm(Vi)` is the permission
     // of the cell that holds `Vi`).  A null `r`, a holder that is not held and a null link stop at their conjunct; a cell that was never written holds an arbitrary value, which the guard may read: the
     // flag is not asked, the statement's own rows report it.  No row, and no read of the program
+    //
+    // Record 0073 item 19 (S18): where the statement reads the chain only under a condition `C` (`Stmt::when`), `C` stands in front: `C && r != null && ...` (`unfold_condition`), so that nothing is opened where
+    // the source reads nothing
     void inserted_unfold(const Stmt& s, std::vector<low::LStmt>& out)
     {
         const Expr* inst {s.expr};
@@ -12374,11 +12586,30 @@ private:
         }
         const Function& pred {*inst->callee};
         E a {low::var(var_name(variable ? *inst->a->var : *chain.root))};
-        // the guard's conjuncts before the node's own two: none for a variable, `r != null` and one pair per step of a chain
+        E when {};
+        if (s.when != nullptr)
+        {
+            if (variable || s.at_head)
+            {
+                internal_error(
+                    s.loc,
+                    "a condition on an inserted `unfold` of a variable, or before a loop's test, reached lowering (record 0073 item 19)");
+                return;
+            }
+            when = unfold_condition(*s.when);
+            if (when == nullptr)
+            {
+                internal_error(
+                    s.loc,
+                    "a condition of an inserted `unfold` that lowering does not read reached lowering (record 0073 item 19)");
+                return;
+            }
+        }
+        // the guard's conjuncts before the node's own two: none for a variable; `C` where the step has one, `r != null` and one pair per step of a chain
         E held {};
         if (!variable)
         {
-            held = low::bin(low::BinOp::Ne, a, low::null_());
+            held = low::and_(when, low::bin(low::BinOp::Ne, a, low::null_()));
             Type at {chain.root->type};
             for (const int m : chain.members)
             {
@@ -12436,6 +12667,13 @@ private:
         if (s.inserted)
         {
             inserted_unfold(s, out);
+            return;
+        }
+        if (s.when != nullptr)
+        {
+            internal_error(
+                s.loc,
+                "a condition on a written `fold` or `unfold` reached lowering (record 0073 item 19: only an inserted `unfold` of a chain carries one)");
             return;
         }
         const Expr& inst {*s.expr};
