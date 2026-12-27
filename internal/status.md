@@ -21,6 +21,41 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## The lane MF opened (2026-12-27; a research and planning conversation with the owner in the main checkout; documents only): formalizations in Lean 4 in a repository of their own, the oracle first, then a component unit per feature as cerastes needs it
+
+**Not a session of a row; nothing under `src/`, `tests/`, `scripts/`, `include/` or `doc/` changed, so no check was
+run.** The owner asked which formalizations cerastes needs beyond the references it has; five research agents
+(one Opus over cerastes's own records and trusted base, four Sonnet over the literature) and seven decisions of
+his later, there is a lane beside M5 to M7.
+
+- **What exists now.** `internal/notes/formalizations.md` (the lane's note: the decisions with his words, rows F0
+  and F1, the units U1 to U20 with their triggers, what is parked); `internal/pending/formalizations/` (the eight
+  reports and one probe, as written); `internal/cerastes_bugs/README.md` (the tracker he asked for, "much like how
+  we track EDG issues"; no entry yet); `plan.md`'s section MF.
+- **The decisions** (in the note, without question numbers: none is a soundness question, and live branches reserve
+  numbers): Lean 4, after a first choice of Rocq (question 632's open half, logged there); published under BSL-1.0
+  or Apache-2.0 WITH LLVM-exception as the libraries are, so no source is ported, whatever its licence; components
+  as cerastes needs them, the oracle first; CompCert's interpreter may be run (research use); the repository
+  `cerastes-verifier/formalizations`; cerastes bugs tracked in numbered files; the work runs on this workstation.
+- **What the research changed in the notes.** `references.md` section 14 (thirteen corrections and additions), and
+  a dated note in `m5.md`, `m6-m7.md`, `m8.md`, `ma.md`, `m4.8.md` and `s10.md`. The ones a planning will meet
+  first: prototype correspondence is not given by the standard (`[temp.res]` (6.8)); M6's obligation needs a frame
+  and the overload selected at the use; Ramananandro's thesis has no free store, no temporaries and no program
+  logic; BRiCk has an operational model now, and two stated limits.
+- **Not checked, and to do first** (row F0): Silicon has six open unsoundness reports in features cerastes emits
+  (#1045, #1046, #1039, #1016, #656, #573). Nobody has tried them against the pin or the emitted shapes.
+- **What was run:** one probe, outside the tree: the stock `cpfe` lowered a 21-line C++ program to C. Natively,
+  AddressSanitizer reports the read of a destroyed temporary; as lowered C the program runs clean. So EDG's
+  lowering checks the front end against g++ and clang and does not tell what is undefined.
+- **Surprises.** No document states what "verified" means as a whole, and VIR has no written dynamic semantics
+  (report 01). The facts assumed in `f__wf` methods carry no trust tag. `plan.md` is 49.4 KB after this change,
+  over its 45 KB: the next planning session's cleanup owns that.
+- **Records added:** none. **Sessions used:** none of any row.
+- **Machines.** This workstation only. Three agents' and my shallow clones and downloads were in the scratchpad and
+  are removed; nothing was installed; no container, no background process.
+- **First step of the lane's next session:** plan the first milestone (F0, F1; its contents are accepted by the
+  owner: the note's section 3) as `.claude/plans/mf-f1-oracle.md`, in a worktree of its own.
+
 ## M4.5e3, session 1 (2026-12-27, UTC; 1 session used of the planned 5, likely 6): the key under which a quantifier's reads are kept apart, before any gate opens; the Viper lint ties each of them to its trigger; joined with M4.5e1f; one full check for both, not green for the time limits of two tests, one of which passed when run alone
 
 **Outcome.** The plan's session 1 is done: Merge M `104d615009` (`main` `1d95a36f9e`: S15's session 2 and the pin move, your 1953), Step 0 (all four tables), **Commit R `ca6caecaf8`** (record 0082), **Commit 1 `16c8214fcc`** (Part K), the merge of M4.5e1f `c8a2f7b72d`, then documents.
