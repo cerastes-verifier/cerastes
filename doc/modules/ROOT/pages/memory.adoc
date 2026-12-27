@@ -1056,12 +1056,15 @@ A function that only reads a range lends each callee the same share of every
 element, computed from what it holds of the range's first element. In a function that
 calls one which keeps a share (its `requires` reads something that its `ensures` does
 not give back), the shares of a range's elements may differ. There the smallest share
-of any element is lent, so a later call that reads the whole range verifies although a
-callee kept part of one element's share. The first element's share is still taken for
-a loop over the range after such a call, for a copy of a structure whose array member
-lost the share, for a `const` array lent to a call, for a pointer variable lent in a
+of any element is taken, so a later call that reads the whole range verifies although a
+callee kept part of one element's share, and so does the copy of a structure whose array
+member lost it. The first element's share is still taken for a loop over the range after
+such a call, for a `const` array lent to a call, for a pointer variable lent in a
 function that uses a `const` array or a string literal, and in a function whose
-`requires` reads two or more ranges, or two or more single objects, of the element type.
+`requires` reads two or more ranges, or two or more single objects, of the element type;
+for a structure copy already where the `requires` names two objects or ranges of that
+type, read or owned, the source included (the copy's own destination and an owned range
+are not counted): so for `*d = *s` in a function that also reads a third object.
 There the function can be told that it does not hold the range, though it holds part of
 every element: known limits.
 

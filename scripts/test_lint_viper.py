@@ -557,7 +557,7 @@ class LeastStatementTests(unittest.TestCase):
     accepted file and must be refused: an accepted statement is one that no rule after this one reads."""
 
     DIR = Path(__file__).resolve().parent / "testdata" / "least"
-    SHAPES = ("scalars", "offset", "struct", "matrix", "guarded", "reads_parts", "string_atom", "element_array")
+    SHAPES = ("scalars", "offset", "struct", "matrix", "guarded", "reads_parts", "string_atom", "element_array", "copy")
     TAG = " // cerastes:inhale-ok the least share over a range (record 0081 item 1)"
     # the reasons of `lint_least`, each a piece of its text
     ALONE = "stands alone, with no comment"
@@ -581,6 +581,8 @@ class LeastStatementTests(unittest.TestCase):
     AGAIN = "is assigned again before the call"
     SWEPT = "a name of a least statement stands in its `var` line"
     DENY = "that is no least statement"
+    COPY_GROUP = "a structure copy's statements are two"
+    COPY_CALL = "the call after a copy's binding is the trusted"
 
     def load(self, name):
         return (self.DIR / f"{name}.vpr").read_text(), (self.DIR / f"{name}.vpr.map").read_text()
@@ -651,6 +653,169 @@ class LeastStatementTests(unittest.TestCase):
         for name in self.SHAPES:
             with self.subTest(name):
                 self.assertEqual(lv.lint_vpr(*self.load(name), "t.vpr", "t.vpr.map"), [])
+
+    # record 0081 item 5: a structure copy's statements (`testdata/least/copy.vpr`: six groups of two, the first over `t__3`, its rows, its guarded `copy_arr_int`; the fifth and sixth unguarded)
+    def copy_refused(self, change, *reasons, group=2):
+        """The `copy` fixture with `change`: exactly the `group` statements of the first copy are not accepted, `lint_least` gives the reasons, the whole lint refuses."""
+        text, map_text = self.edit("copy", change)
+        view, problems = self.judged(text)
+        self.assertEqual(len(view.inhales), 12 - group, problems[:4])
+        for reason in reasons:
+            self.assertTrue(any(reason in p for p in problems), (reason, [p[-300:] for p in problems[:6]]))
+        self.assertTrue(lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map"))
+
+    def copy_line(self, start, change, *reasons, after="var lm__0", group=2):
+        """The `copy` fixture with the first line that starts with `start` behind `after` replaced by `change` of it (a list of lines)."""
+        def make(lines):
+            k = self.index(lines, start, after=after)
+            return lines[:k] + change(lines[k]) + lines[k + 1:]
+        with self.subTest(start=start, new=make(self.load("copy")[0].split("\n"))[self.index(self.load("copy")[0].split("\n"), start, after=after):][:1]):
+            self.copy_refused(make, *reasons, group=group)
+
+    def copy_statement(self, old, new, reason, statement=0, count=-1):
+        """One `inhale` line of the first copy with every (`count` -1) or the first `count` occurrences of `old` replaced."""
+        def change(lines):
+            k = self.index(lines, "inhale ", statement)
+            self.assertIn(old, lines[k])
+            return lines[:k] + [lines[k].replace(old, new, count)] + lines[k + 1:]
+        with self.subTest(old=old, new=new, statement=statement, count=count):
+            self.copy_refused(change, reason)
+
+    def test_a_copys_formula(self):
+        for statement, n in ((0, 0), (1, 1)):
+            self.copy_statement("(3 > 0) ==> ", "", self.SHAPE, statement)
+            self.copy_statement("(3 > 0) ==> ", "(3 >= 0) ==> ", self.SHAPE, statement)
+            self.copy_statement("(3 > 0) ==> ", "(2 > 0) ==> ", self.START, statement)
+            self.copy_statement("(3 > 0) ==> ", "(t__9 > 0) ==> ", self.START, statement)
+            self.copy_statement(f"(lm__{n} <= perm", f"(lm__{n} < perm", self.SHAPE, statement)
+            self.copy_statement(f"(lm__{n} == perm", f"(lm__{n} <= perm", self.DIFFERS, statement)
+            self.copy_statement("((0 <= k) && (k < 3))", "((1 <= k) && (k < 3))", self.START, statement)
+            self.copy_statement("((0 <= k) && (k < 3))", "((0 <= k) && (k < 2))", self.START, statement)
+            self.copy_statement("((0 <= k) && (k < 3))", "((0 <= k) && (k <= 3))", self.START, statement)
+            self.copy_statement("((0 <= k) && (k < 3))", "((0 <= k) && (k < 3) && (k < 2))", self.START, statement)
+            self.copy_statement("((0 <= k) && (k < 3))", "(k < 3)", self.START, statement)
+            self.copy_statement(f"((0 <= lw__{n}) && (lw__{n} < 3))", f"((0 <= lw__{n}) && (lw__{n} < 2))", self.DIFFERS, statement)
+            self.copy_statement(f"((0 <= lw__{n}) && (lw__{n} < 3))", f"((1 <= lw__{n}) && (lw__{n} < 3))", self.DIFFERS, statement)
+            self.copy_statement(f"((0 <= lw__{n}) && (lw__{n} < 3))", f"(lw__{n} < 3)", self.DIFFERS, statement)
+            self.copy_statement(f"(((0 <= lw__{n}) && (lw__{n} < 3)) && ", "(", self.DIFFERS, statement)
+            self.copy_statement(f"block_of(t__3), lw__{n})", f"block_of(t__2), lw__{n})", self.DIFFERS, statement)
+            self.copy_statement(f"block_of(t__3), lw__{n})", "block_of(t__3), 0)", self.DIFFERS, statement)
+            self.copy_statement("{ loc(block_of(t__3), k) }", "{ offset_of(loc(block_of(t__3), k)) }", self.DIFFERS, statement)
+            self.copy_statement("{ loc(block_of(t__3), k) } ", "", self.SHAPE, statement)
+            self.copy_statement("loc(block_of(t__3), k)", "loc(member(loc(block_of(t__3), k), 0), 0)", self.START, statement)
+        self.copy_statement("lw__0).v_int", "lw__0).d_int", self.DIFFERS)
+        self.copy_statement("==> ((forall", "==> true || ((forall", self.SHAPE)
+        self.copy_statement("v_int))))", "v_int)))) && false", self.DIFFERS)
+
+    def test_a_copys_statement_declares_one_witness(self):
+        # a cell has no inner binder: a second witness local is read as a call's, whose receiver holds no `j`
+        for n in (0, 1):
+            self.copy_line(f"var lw__{n}", lambda l: [l, l.replace("lw__", "lwj__")], self.INDICES)
+
+    def test_a_copys_count_is_a_positive_literal(self):
+        # record 0081 items 1 and 5: N, the guard's count, is a literal of at least 1: over the statement, its rows and its call alike
+        for count, reason in (("0", self.SHAPE), ("t__9", self.START), ("03", self.SHAPE)):
+            def change(lines, count=count):
+                a, b = self.index(lines, "var lm__0"), self.index(lines, "copy_arr_int(")
+                return lines[:a] + [l.replace("(3 > 0)", f"({count} > 0)").replace("< 3)", f"< {count})").replace(", 3, ", f", {count}, ") for l in lines[a:b + 1]] + lines[b + 1:]
+            with self.subTest(count):
+                self.copy_refused(change, reason)
+
+    def test_a_copys_group_is_the_value_and_the_flag(self):
+        def lines_of(lines, n):
+            a = self.index(lines, f"var lm__{n}")
+            return a, a + 3
+
+        def only_value(lines):
+            a, b = lines_of(lines, 1)
+            k = self.index(lines, "t__4 :=")
+            return lines[:a] + lines[b:k] + ["  t__4 := lm__0"] + lines[k + 1:]
+        # eleven statements are left, the one of the value field is refused
+        self.copy_refused(only_value, self.COPY_GROUP)
+
+        def flag_first(lines):
+            (a, b), (c, d) = lines_of(lines, 0), lines_of(lines, 1)
+            return lines[:a] + lines[c:d] + lines[a:b] + lines[d:]
+        self.copy_refused(flag_first, self.COPY_GROUP)
+        for old, new in ((".d_int", ".v_int"), (".d_int", ".d_schar"), ("block_of(t__3)", "block_of(t__2)")):
+            self.copy_statement(old, new, self.COPY_GROUP, statement=1)
+        # two flags: the first statement is the value field's
+        self.copy_statement(".v_int", ".d_int", self.COPY_GROUP)
+
+        def other_count(lines):
+            a, b = lines_of(lines, 1)
+            return lines[:a] + [l.replace("(3 > 0)", "(2 > 0)").replace("< 3)", "< 2)") for l in lines[a:b]] + lines[b:]
+        self.copy_refused(other_count, self.COPY_GROUP)
+
+        def a_calls_form(lines, which=1):
+            a, b = lines_of(lines, which)
+            w = f"lw__{which}"
+            changed = [l.replace("((0 <= k) && (k < 3))", "((offset_of(t__3) <= k) && (k < (offset_of(t__3) + 3)))").replace(
+                f"((0 <= {w}) && ({w} < 3))", f"((offset_of(t__3) <= {w}) && ({w} < (offset_of(t__3) + 3)))") for l in lines[a:b]]
+            return lines[:a] + changed + lines[b:]
+        self.copy_refused(a_calls_form, self.COPY_GROUP)
+        self.copy_refused(lambda lines: a_calls_form(lines, 0), self.COPY_GROUP)
+
+        def both(lines):
+            rows = [l.replace("((0 <= k) && (k < 3))", "((offset_of(t__3) <= k) && (k < (offset_of(t__3) + 3)))") if "{ loc(block_of(t__3), k) }" in l and l.lstrip().startswith("assert") else l
+                    for l in a_calls_form(a_calls_form(lines, 0), 1)]
+            return rows
+        # two statements in a call's form, their rows too: a call's binding is a quotient or a literal holder's dividend, so the copy's call takes no amount of theirs
+        self.copy_refused(both, self.AMOUNT)
+
+    def test_a_copys_binding(self):
+        for new, reason in (("(lm__0 < lm__1) ? lm__1 : lm__0", self.COPY_GROUP), ("(lm__1 < lm__0) ? lm__1 : lm__0", self.COPY_GROUP), ("(lm__0 > lm__1) ? lm__0 : lm__1", self.COPY_GROUP),
+                            ("(lm__0 <= lm__1) ? lm__0 : lm__1", self.COPY_GROUP), ("((lm__0 < lm__1) ? lm__0 : lm__1) / 2", self.COPY_GROUP), ("(lm__0 < lm__1) ? lm__0 : write + lm__1", self.COPY_GROUP),
+                            ("(lm__0 < lm__1) ? lm__0 : lm__0", self.COPY_GROUP), ("lm__0", self.NAMES), ("(lm__0 < lm__1) ? lm__0 : lm__2", self.NAMES)):
+            self.copy_line("t__4 :=", lambda l, new=new: ["  t__4 := " + new], reason)
+
+    def test_a_call_over_a_literal_range_from_zero_is_read_as_a_copys(self):
+        # the copy's shape is the only new one: a lend's statements and rows over `[0, N)` in place of `[offset_of(B), ..)` are a copy's group by their text, and no copy's binding
+        def change(lines):
+            return [l.replace("(t__3 > 0)", "(4 > 0)").replace("((offset_of(t__2) <= k) && (k < (offset_of(t__2) + t__3)))", "((0 <= k) && (k < 4))").replace(
+                "((offset_of(t__2) <= lw__0) && (lw__0 < (offset_of(t__2) + t__3)))", "((0 <= lw__0) && (lw__0 < 4))").replace(
+                "((offset_of(t__2) <= lw__1) && (lw__1 < (offset_of(t__2) + t__3)))", "((0 <= lw__1) && (lw__1 < 4))") for l in lines]
+        self.refused(*self.edit("scalars", change), self.COPY_GROUP)
+
+    def test_a_copys_call(self):
+        call = "copy_arr_int(t__2, t__3, 3, t__4)"
+        self.assertIn("    " + call, self.load("copy")[0].split("\n"))
+        for new in ("copy_arr_int(t__2, t__9, 3, t__4)", "copy_arr_int(t__2, t__2, 3, t__4)", "copy_arr_int(t__2, t__3, 2, t__4)", "copy_arr_int(t__2, t__3, t__9, t__4)",
+                    "copy_arr_int(t__2, t__3, 3, t__9)", "copy_arr_int(t__2, t__3, 3, write)", "copy_arr_int(t__2, t__3, 3, t__4 / 2)", "copy_arr_int(t__2, t__3, 3, (t__4))",
+                    "copy_arr_int(t__2, t__3, 3, t__4, t__4)", "copy_arr_int(t__3, t__4, 3)", "copy_arr_schar(t__2, t__3, 3, t__4)", "copy_arr_bool(t__2, t__3, 3, t__4)",
+                    "t__1 := f_keep_slot__0(t__3, t__4)", "f_keep_slot__0__wf(t__3, t__4)"):
+            self.copy_line(call, lambda l, new=new: ["    " + new], self.COPY_CALL if new != "copy_arr_bool(t__2, t__3, 3, t__4)" else self.NO_CALL)
+        # no call: the reading goes on to the next copy's
+        self.copy_line(call, lambda l: [], self.COPY_CALL)
+        # the source slot or the amount assigned again, between the binding's rows and the call
+        self.copy_line(call, lambda l: ["    t__3 := t__2", l], self.COPY_CALL)
+        self.copy_line(call, lambda l: ["    t__3 := t__3", l], self.COPY_CALL)
+        self.copy_line(call, lambda l: ["    t__4 := write", l], self.AGAIN)
+        # the trusted copy is its pinned contract, not its name: the three `int` copies of the file lose their call
+        self.copy_line("requires (none < rd)", lambda l: [l.replace("<= write", "< write")], self.COPY_CALL, after="method copy_arr_int(", group=6)
+
+    def test_a_copys_marked_rows(self):
+        for field in ("v_int", "d_int"):
+            row = f"assert forall k: Int :: {{ loc(block_of(t__3), k) }} ((0 <= k) && (k < 3)) ==> acc(loc(block_of(t__3), k).{field}, t__4)"
+            self.assertIn("  " + row, self.load("copy")[0].split("\n"))
+            for change in (lambda l: [], lambda l: [l.replace("(k < 3)", "(k < 2)")], lambda l: [l.replace("((0 <= k)", "((1 <= k)")], lambda l: [l.replace("acc(loc(block_of(t__3)", "acc(loc(block_of(t__2)")],
+                           lambda l: [l.replace(".v_int, t__4)", ".v_schar, t__4)").replace(".d_int, t__4)", ".d_schar, t__4)")], lambda l: [l + " && false"]):
+                self.copy_line(row, change, self.NO_ROW)
+
+        def behind(lines):
+            row, call = self.index(lines, "assert forall k: Int :: { loc", after="t__4 :="), self.index(lines, "copy_arr_int(")
+            return lines[:row] + lines[row + 1:call + 1] + [lines[row]] + lines[call + 1:]
+        self.copy_refused(behind, self.NO_ROW)
+
+        def base_assigned(lines):
+            k = self.index(lines, "assert none < t__4")
+            return lines[:k] + ["  t__3 := t__3"] + lines[k:]
+        self.copy_refused(base_assigned, self.NO_ROW)
+
+    def test_a_copys_statement_stands_in_a_method_of_a_c_function(self):
+        def change(lines):
+            return self.swap(lines, self.index(lines, "method f_f__1("), "f_f__1(", "f_f__1__wf(")
+        self.copy_refused(change, self.METHOD, group=8)
 
     def test_without_its_statements_the_first_slot_text_is_the_lint_of_old(self):
         # the statement gone and the binding still naming `lm__<n>`: nothing declares the name

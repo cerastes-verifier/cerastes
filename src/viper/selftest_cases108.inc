@@ -1043,6 +1043,306 @@ void define_least_cases()
            k.fail_only("permission", first, 8U, 0U);
            k.fail_only("permission", second, 8U, 0U);
        });
+
+    // ---- copies (record 0081 item 5): the array member of a structure copy takes the least share over the member's elements, not the first element's ----
+    // struct A { int a[4]; }; void f(const struct A *s) requires(reads(*s)) { keep_slot(&s->a[1]); struct A t = *s; check(t.a[2] == s->a[2] [mode 1: == 0]); }
+    const auto copy_one = [](Kit& k, int mode)
+    {
+        StructType* A {k.strukt("A", {{"a", k.prog.array_of(k.i32, 4U)}})};
+        const Type pa {k.ptr(k.st(A))};
+        Function* keep {least_keep(k, k.ptr(k.i32))};
+        Function* f {k.fn("f", k.vd, {{"s", pa}})};
+        k.req(f, k.b.atom(AtomKind::Reads, least_fx(k, f, 0), 0, k.at()));
+        Var* t {k.scell(f, "t", A)};
+        const auto at = [&](const Expr* base, const char* i)
+        {
+            return k.b.elem_addr(k.mem(base, 0), least_n(k, i), k.at());
+        };
+        const Stmt* kept {k.es(k.call(keep, {at(k.pn(f->param_var(0)), "1")}))};
+        const Stmt* decl {k.decl(t, nullptr)};
+        const Stmt* copy {k.b.array_copy(k.mem(k.addr(t), 0), k.mem(k.pv(f, 0), 0), k.at())};
+        const Stmt* c {
+            k.chk(k.eq(k.deref(at(k.addr(t), "2")), mode == 1 ? least_n(k, "0") : k.deref(at(k.pv(f, 0), "2"))))};
+        std::vector<const Stmt*> st {kept, decl, copy, c};
+        least_smoke_tail(k, st);
+        f->body = k.blkc(std::move(st));
+        k.done(f);
+        if (mode == 1)
+        {
+            k.fail("check", c->loc);
+        }
+    };
+    least_case(
+        "least_copy",
+        "struct A { int a[4]; }: s->a[1] kept under reads(*s), then struct A t = *s: the copy takes the least share over the member (lm__0, lm__1), and reads what s holds",
+        [=](Kit& k)
+        {
+            least_count(k, 2U);
+            copy_one(k, 0);
+        });
+    lc("least_copy_wrong_value", "the same, then check(t.a[2] == 0): the only error is the false check after the copy",
+       [=](Kit& k)
+       {
+           least_count(k, 2U);
+           copy_one(k, 1);
+       });
+    // void f(const int *x, const struct A *s) requires(reads(*x) && reads(*s)) { keep_slot(x); struct A t = *s; }
+    lc("least_copy_other_kept",
+       "the kept share is of an int that may be a later slot of the source, and the caller holds a second atom of the field: no statement is written (question 1919), and the copy takes the first slot's share and fails",
+       [](Kit& k)
+       {
+           least_count(k, 0U);
+           StructType* A {k.strukt("A", {{"a", k.prog.array_of(k.i32, 4U)}})};
+           const Type pa {k.ptr(k.st(A))};
+           const Type ip {k.ptr(k.i32)};
+           Function* keep {least_keep(k, ip)};
+           Function* f {k.fn("f", k.vd, {{"x", ip}, {"s", pa}})};
+           k.req(f, k.land(k.b.atom(AtomKind::Reads, least_fx(k, f, 0), 0, k.at()),
+                           k.b.atom(AtomKind::Reads, least_fx(k, f, 1), 1, k.at())));
+           Var* t {k.scell(f, "t", A)};
+           const Stmt* kept {k.es(k.call(keep, {k.pn(f->param_var(0))}))};
+           const Stmt* copy {k.b.array_copy(k.mem(k.addr(t), 0), k.mem(k.pv(f, 1), 0), k.at())};
+           f->body = k.blkc({kept, k.decl(t, nullptr), copy});
+           k.done(f);
+           // the rows of the copy: `none < rd`, the source's value and flag rows at `rd`, then the destination's two
+           k.fail_only("permission", copy->loc, 5U, 1U);
+       });
+    // void f(const struct A *s, struct A *d[, struct A *e]) requires(reads(*s) && owns(*d)[ && owns(*e)]) ensures(owns(*d)[ && owns(*e)])
+    // { [d = d;] keep_slot(&s->a[1]); *d = *s; [check(d->a[2] == s->a[2]);] }.  mode 0: two atoms, the destination's own is not counted; 1: a third atom; 2: the destination is assigned
+    const auto output = [](Kit& k, int mode)
+    {
+        StructType* A {k.strukt("A", {{"a", k.prog.array_of(k.i32, 4U)}})};
+        const Type pa {k.ptr(k.st(A))};
+        Function* keep {least_keep(k, k.ptr(k.i32))};
+        std::vector<Kit::P> params {{"s", pa}, {"d", pa}};
+        if (mode == 1)
+        {
+            params.push_back({"e", pa});
+        }
+        Function* f {k.fn("f", k.vd, params)};
+        const Expr* pre {k.land(k.b.atom(AtomKind::Reads, least_fx(k, f, 0), 0, k.at()),
+                                k.b.atom(AtomKind::Owns, least_fx(k, f, 1), 1, k.at()))};
+        if (mode == 1)
+        {
+            pre = k.land(pre, k.b.atom(AtomKind::Owns, least_fx(k, f, 2), 2, k.at()));
+        }
+        k.req(f, pre);
+        const Expr* post {k.b.atom(AtomKind::Owns, least_fx(k, f, 1), 1, k.at())};
+        if (mode == 1)
+        {
+            post = k.land(post, k.b.atom(AtomKind::Owns, least_fx(k, f, 2), 2, k.at()));
+        }
+        k.ens(f, post);
+        const auto at = [&](const Expr* base, const char* i)
+        {
+            return k.b.elem_addr(k.mem(base, 0), least_n(k, i), k.at());
+        };
+        std::vector<const Stmt*> st;
+        if (mode == 2)
+        {
+            st.push_back(k.asg(f->param_var(1), k.pn(f->param_var(1))));
+        }
+        st.push_back(k.es(k.call(keep, {at(k.pn(f->param_var(0)), "1")})));
+        const Stmt* copy {k.b.array_copy(k.mem(k.pv(f, 1), 0), k.mem(k.pv(f, 0), 0), k.at())};
+        st.push_back(copy);
+        if (mode == 0)
+        {
+            st.push_back(k.chk(k.eq(k.deref(at(k.pv(f, 1), "2")), k.deref(at(k.pv(f, 0), "2")))));
+            least_smoke_tail(k, st);
+        }
+        f->body = k.blk(std::move(st));
+        k.done(f);
+        if (mode != 0)
+        {
+            k.fail_only("permission", copy->loc, 5U, 1U);
+        }
+    };
+    least_case(
+        "least_copy_owned_output",
+        "`*d = *s` under `reads(*s) && owns(*d)`: the atom on the copy's own destination is not counted, so the copy takes the least and verifies",
+        [=](Kit& k)
+        {
+            least_count(k, 2U);
+            output(k, 0);
+        });
+    lc("least_copy_third_atom_first_slot",
+       "the same with a third atom of the field (`owns(*e)`): no statement is written (question 1919), and the copy fails as before at the kept element",
+       [=](Kit& k)
+       {
+           least_count(k, 0U);
+           output(k, 1);
+       });
+    lc("least_copy_assigned_output_first_slot",
+       "the destination is a parameter that the function assigns: its atom is not identified as the destination's and counts, so no statement is written",
+       [=](Kit& k)
+       {
+           least_count(k, 0U);
+           output(k, 2);
+       });
+    // void f(const int *q, int n, const struct A *s) requires(owns_range(q, n) && n > 1 && reads(*s)) { keep_slot(&s->a[1]); struct A t = *s; check(t.a[2] == s->a[2]); }
+    least_case(
+        "least_copy_beside_owned_range",
+        "an `owns_range` of the field beside the source is not counted: the copy takes the least",
+        [](Kit& k)
+        {
+            least_count(k, 2U);
+            StructType* A {k.strukt("A", {{"a", k.prog.array_of(k.i32, 4U)}})};
+            const Type pa {k.ptr(k.st(A))};
+            const Type ip {k.ptr(k.i32)};
+            Function* keep {least_keep(k, ip)};
+            Function* f {k.fn("f", k.vd, {{"q", ip}, {"n", k.i32}, {"s", pa}})};
+            k.req(f, k.land(k.land(k.b.range_atom(AtomKind::OwnsRange, least_fx(k, f, 0), least_fx(k, f, 1), 0, k.at()),
+                                   k.gt(least_fx(k, f, 1), least_n(k, "1"))),
+                            k.b.atom(AtomKind::Reads, least_fx(k, f, 2), 1, k.at())));
+            Var* t {k.scell(f, "t", A)};
+            const auto at = [&](const Expr* base, const char* i)
+            {
+                return k.b.elem_addr(k.mem(base, 0), least_n(k, i), k.at());
+            };
+            std::vector<const Stmt*> st {k.es(k.call(keep, {at(k.pn(f->param_var(2)), "1")})), k.decl(t, nullptr),
+                                         k.b.array_copy(k.mem(k.addr(t), 0), k.mem(k.pv(f, 2), 0), k.at()),
+                                         k.chk(k.eq(k.deref(at(k.addr(t), "2")), k.deref(at(k.pv(f, 2), "2"))))};
+            least_smoke_tail(k, st);
+            f->body = k.blkc(std::move(st));
+            k.done(f);
+        });
+    // void f(const char *x, const struct A *s) requires(reads(*x) && reads(*s)) { keep_slot(x); int i = 0; while (i < 2) invariant(0 <= i && i <= 2) { struct A t = *s; check(t.a[2] == s->a[2]); i++; } }
+    least_case(
+        "least_copy_loop_body",
+        "the copy inside a loop body after a keeping call before the loop (of a char, which cannot be a slot of the source): the statement is written in the body, with fresh locals in each iteration",
+        [](Kit& k)
+        {
+            least_count(k, 2U);
+            StructType* A {k.strukt("A", {{"a", k.prog.array_of(k.i32, 4U)}})};
+            const Type pa {k.ptr(k.st(A))};
+            const Type cp {k.ptr(k.i8)};
+            Function* keep {least_keep(k, cp)};
+            Function* f {k.fn("f", k.vd, {{"x", cp}, {"s", pa}})};
+            k.req(f, k.land(k.b.atom(AtomKind::Reads, least_fx(k, f, 0), 0, k.at()),
+                            k.b.atom(AtomKind::Reads, least_fx(k, f, 1), 1, k.at())));
+            Var* t {k.scell(f, "t", A)};
+            Var* i {k.local(f, "i", k.i32)};
+            const auto at = [&](const Expr* base)
+            {
+                return k.b.elem_addr(k.mem(base, 0), least_n(k, "2"), k.at());
+            };
+            const Stmt* body {
+                k.blkc({k.decl(t, nullptr), k.b.array_copy(k.mem(k.addr(t), 0), k.mem(k.pv(f, 1), 0), k.at()),
+                        k.chk(k.eq(k.deref(at(k.addr(t))), k.deref(at(k.pv(f, 1))))), k.incS(i)})};
+            std::vector<const Stmt*> st {k.es(k.call(keep, {k.pn(f->param_var(0))})), k.decl(i, least_n(k, "0")),
+                                         k.whl(k.lt(k.v(i), least_n(k, "2")), {k.cl(k.range(k.v(i), k.i32, "0", "3"))},
+                                               {k.cl(k.sub(least_n(k, "2"), k.v(i)))}, body)};
+            least_smoke_tail(k, st);
+            f->body = k.blkc(std::move(st));
+            k.done(f);
+        });
+    // struct C { int a[3]; char c[2]; }; void f(const struct C *s) requires(reads(*s)) { keep_slot(&s->a[1]); keep_char(&s->c[1]); struct C t = *s; check(t.a[2] == s->a[2] && t.c[0] == s->c[0]); }
+    least_case("least_copy_two_members",
+               "two array members of one structure, a slot of each kept: each copy has its own statements (four)",
+               [](Kit& k)
+               {
+                   least_count(k, 4U);
+                   StructType* C {k.strukt("C", {{"a", k.prog.array_of(k.i32, 3U)}, {"c", k.prog.array_of(k.i8, 2U)}})};
+                   const Type pc {k.ptr(k.st(C))};
+                   Function* keep {least_keep(k, k.ptr(k.i32))};
+                   Function* keepc {k.fn("keep_char", k.vd, {{"x", k.ptr(k.i8)}})};
+                   k.req(keepc, k.b.atom(AtomKind::Reads, least_fx(k, keepc, 0), 0, k.at()));
+                   k.ens(keepc, k.b.atom(AtomKind::Live, least_fx(k, keepc, 0), 1, k.at()));
+                   keepc->body = k.blk({});
+                   k.done(keepc);
+                   Function* f {k.fn("f", k.vd, {{"s", pc}})};
+                   k.req(f, k.b.atom(AtomKind::Reads, least_fx(k, f, 0), 0, k.at()));
+                   Var* t {k.scell(f, "t", C)};
+                   const auto at = [&](const Expr* base, int m, const char* i)
+                   {
+                       return k.b.elem_addr(k.mem(base, m), least_n(k, i), k.at());
+                   };
+                   std::vector<const Stmt*> st {
+                       k.es(k.call(keep, {at(k.pn(f->param_var(0)), 0, "1")})),
+                       k.es(k.call(keepc, {at(k.pn(f->param_var(0)), 1, "1")})),
+                       k.decl(t, nullptr),
+                       k.b.array_copy(k.mem(k.addr(t), 0), k.mem(k.pv(f, 0), 0), k.at()),
+                       k.b.array_copy(k.mem(k.addr(t), 1), k.mem(k.pv(f, 0), 1), k.at()),
+                       k.chk(k.land(k.eq(k.deref(at(k.addr(t), 0, "2")), k.deref(at(k.pv(f, 0), 0, "2"))),
+                                    k.eq(k.deref(at(k.addr(t), 1, "0")), k.deref(at(k.pv(f, 0), 1, "0")))))};
+                   least_smoke_tail(k, st);
+                   f->body = k.blkc(std::move(st));
+                   k.done(f);
+               });
+    // the copy where no callee keeps a share: the first element's share stands for the member, as before
+    least_case(
+        "least_copy_no_keeping_call",
+        "the callee gives its read share back, so no contract keeps a share: the copy takes the first element's share, no statement is written",
+        [](Kit& k)
+        {
+            least_count(k, 0U);
+            StructType* A {k.strukt("A", {{"a", k.prog.array_of(k.i32, 4U)}})};
+            const Type pa {k.ptr(k.st(A))};
+            const Type ip {k.ptr(k.i32)};
+            Function* back {k.fn("back_slot", k.vd, {{"x", ip}})};
+            k.req(back, k.b.atom(AtomKind::Reads, least_fx(k, back, 0), 0, k.at()));
+            k.ens(back, k.b.atom(AtomKind::Reads, least_fx(k, back, 0), 0, k.at()));
+            back->body = k.blk({});
+            k.done(back);
+            Function* f {k.fn("f", k.vd, {{"s", pa}})};
+            k.req(f, k.b.atom(AtomKind::Reads, least_fx(k, f, 0), 0, k.at()));
+            Var* t {k.scell(f, "t", A)};
+            const auto at = [&](const Expr* base, const char* i)
+            {
+                return k.b.elem_addr(k.mem(base, 0), least_n(k, i), k.at());
+            };
+            std::vector<const Stmt*> st {k.es(k.call(back, {at(k.pn(f->param_var(0)), "1")})), k.decl(t, nullptr),
+                                         k.b.array_copy(k.mem(k.addr(t), 0), k.mem(k.pv(f, 0), 0), k.at()),
+                                         k.chk(k.eq(k.deref(at(k.addr(t), "2")), k.deref(at(k.pv(f, 0), "2"))))};
+            least_smoke_tail(k, st);
+            f->body = k.blkc(std::move(st));
+            k.done(f);
+        });
+    // void f(const struct A *s, const struct A *q) requires(reads(*s) && reads(*q)) { keep_slot(&s->a[1]); struct A t = *s; }
+    lc("least_copy_two_ranges_first_slot",
+       "the caller holds two read ranges of the field (the source and another structure): no statement is written (question 1917), and the copy fails as before at the kept element",
+       [](Kit& k)
+       {
+           least_count(k, 0U);
+           StructType* A {k.strukt("A", {{"a", k.prog.array_of(k.i32, 4U)}})};
+           const Type pa {k.ptr(k.st(A))};
+           Function* keep {least_keep(k, k.ptr(k.i32))};
+           Function* f {k.fn("f", k.vd, {{"s", pa}, {"q", pa}})};
+           k.req(f, k.land(k.b.atom(AtomKind::Reads, least_fx(k, f, 0), 0, k.at()),
+                           k.b.atom(AtomKind::Reads, least_fx(k, f, 1), 1, k.at())));
+           Var* t {k.scell(f, "t", A)};
+           const Stmt* kept {
+               k.es(k.call(keep, {k.b.elem_addr(k.mem(k.pn(f->param_var(0)), 0), least_n(k, "1"), k.at())}))};
+           const Stmt* copy {k.b.array_copy(k.mem(k.addr(t), 0), k.mem(k.pv(f, 0), 0), k.at())};
+           f->body = k.blkc({kept, k.decl(t, nullptr), copy});
+           k.done(f);
+           // the rows of the copy: `none < rd`, the source's value and flag rows at `rd` (the value row fails at the kept element), then the destination's two
+           k.fail_only("permission", copy->loc, 5U, 1U);
+       });
+    // void f(const struct A *s) requires(reads(*s)) { const char *q = "abc"; const struct A *p = s; keep_slot(&p->a[1]); struct A t = *p; }
+    lc("least_copy_pointer_local_first_slot",
+       "the source is read through a pointer local in a function that holds a string literal: it may be read-only, so no statement is written and the copy fails as before (session 2)",
+       [](Kit& k)
+       {
+           least_count(k, 0U);
+           StructType* A {k.strukt("A", {{"a", k.prog.array_of(k.i32, 4U)}})};
+           const Type pa {k.ptr(k.st(A))};
+           Function* keep {least_keep(k, k.ptr(k.i32))};
+           Function* f {k.fn("f", k.vd, {{"s", pa}})};
+           k.req(f, k.b.atom(AtomKind::Reads, least_fx(k, f, 0), 0, k.at()));
+           const Literal* lit {k.prog.add_literal({'a', 'b', 'c'}, k.i8, k.at())};
+           Var* q {k.local(f, "q", k.ptr(k.i8))};
+           Var* p {k.local(f, "p", pa)};
+           Var* t {k.scell(f, "t", A)};
+           const Stmt* held {k.decl(q, k.b.literal_addr(lit, k.at()))};
+           const Stmt* alias {k.decl(p, k.pn(f->param_var(0)))};
+           const Stmt* kept {k.es(k.call(keep, {k.b.elem_addr(k.mem(k.pn(p), 0), least_n(k, "1"), k.at())}))};
+           const Stmt* copy {k.b.array_copy(k.mem(k.addr(t), 0), k.mem(k.pn(p), 0), k.at())};
+           f->body = k.blkc({held, alias, kept, k.decl(t, nullptr), copy});
+           k.done(f);
+           // the rows of the copy: `none < rd`, the source's value and flag rows at `rd` (the value row fails at the kept element), then the destination's two
+           k.fail_only("permission", copy->loc, 5U, 1U);
+       });
 }
 
 } // namespace

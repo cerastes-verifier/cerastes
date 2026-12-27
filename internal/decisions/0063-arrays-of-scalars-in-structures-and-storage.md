@@ -389,7 +389,7 @@ construct rejected before this record; where an existing function is touched (`i
     sequencing rules see inside a literal (M8). The value form keeps 0044 item 5's `unsequenced_modification`.
 
 13. **Structure values with an array member** (question 291; amends 0043 item 7 and 0044 items 2–5).
-    **Amended (2026-12-26, record 0081 item 5; code: M4.5e1f, Commit 3):** in a function with a keeping call, `rd` below takes the least share
+    **Amended (2026-12-26, record 0081 item 5):** in a function with a keeping call, `rd` below takes the least share
     over the source member's elements where it takes the first slot's.
     - **The copy** (`t = s`, `*p = *q`, `p->t = s.t`, an initializer from an object). The cell leaves as 0043 item 7
       has them. Per array leaf: the source's permission (a marked row, `permission`) and **every source flag**

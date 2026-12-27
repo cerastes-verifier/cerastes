@@ -27241,6 +27241,9 @@ def _kept_jumps(k: KeptText, d: Decl, w: KeptWalkText, body: list[int], blocks: 
 # written again from their parts and compared for equality; a group of statements needs its binding on the next line and, before the next call, the marked row of each statement's leaf and field;
 # the names `lm__<n>` and `lw..__<n>` stand nowhere else in the file; and every later rule reads the file without the statements, with the first slot's `perm(..)` put back where `lm__<n>` stood.
 # Anything that is not exactly this is left as it stands and refused: by the sweep of the names here, and by the default deny (`least_default_deny`), which reads the file as written.
+# A structure copy (items 5 and 7 (5)) has one further form, read as one whole: over `[0, N)` of the bound source slot `B` itself (no `offset_of`, N a positive literal), two statements, the value
+# field then the flag, bound as `rd := (lm_v < lm_d) ? lm_v : lm_d`, with their marked rows before the call `copy_arr_<t>(D, B, N, rd)` of the trusted copy.  Its view puts back `perm(B.f)`, the
+# text `array_copy_call_problem` reads.
 # ---------------------------------------------------------------------------
 
 LEAST_TAG = "// cerastes:inhale-ok the least share over a range (record 0081 item 1)"
@@ -27271,6 +27274,8 @@ class LeastStatement(NamedTuple):
     binders: str
     first: str  # the first slot's receiver
     reads: frozenset[str]  # the names it reads that a line could assign: the base, the offset, the count
+    slot: str = ""  # a structure copy's statement (item 5): the bound source slot `B`, "" for a call's
+    count: str = ""  # a structure copy's statement: the positive literal N
 
 
 class LeastView(NamedTuple):
@@ -27324,9 +27329,17 @@ def _least_statement(raw: list[str], src: Source, lo: int) -> "LeastStatement | 
     if parsed is None:
         return f"`{recv}` is no receiver of a range's leaf"
     base, indices = parsed
+    rng = m.group("range")
+    # item 5, a structure copy's: the range `[0, N)`, N a positive literal, one binder, the receiver the bound source slot's own block.  Anything less than all of this is read as a call's below
+    if count_of_binders == 1 and recv == f"loc(block_of({base}), k)" and re.fullmatch(r"[1-9][0-9]*", count) and rng == f"((0 <= k) && (k < {count}))":
+        w = f"lw__{n}"
+        want = (f"inhale ({count} > 0) ==> ((forall k: Int :: {{ {recv} }} {rng} ==> (lm__{n} <= perm({recv}.{field}))) && "
+                f"(((0 <= {w}) && ({w} < {count})) && (lm__{n} == perm(loc(block_of({base}), {w}).{field}))))")
+        if line != want:
+            return f"the `inhale` differs from the one line that its parts give, `{_clip_text(want)}`"
+        return LeastStatement(lo, at + 1, ind, n, recv, field, rng, "k: Int", base, frozenset({base}), base, count)
     if [i for i in indices if i != "0"] != list(_LEAST_BINDERS[1:count_of_binders]):
         return f"the receiver `{recv}` holds the inner binders that the `var` lines name, once each, `j` inside `l`"
-    rng = m.group("range")
     low = re.search(rf"\(\((?P<start>offset_of\({re.escape(base)}\)|\(offset_of\({re.escape(base)}\) \+ (?P<to>{_LEAST_TERM})\)) <= k\)", rng)
     if low is None:
         return f"the range does not start at an offset of the receiver's base `{base}`"
@@ -27387,11 +27400,23 @@ def _least_capped_amount(rhs: str, dividend: str) -> bool:
     return share is not None and then == dividend and test == f"{dividend}<(write/{share.group(1)})"
 
 
-def _least_rows(src: Source, d: Decl, methods: Container[str], inhales: Container[int], group: list[LeastStatement], binding: int, local: str, rhs: str) -> tuple[list[int], int] | str:
+def _least_copy_group(group: list[LeastStatement], rhs: str) -> bool:
+    """Record 0081 item 5: a group that holds a copy's statement is the value field's and the flag field's of one slot and count, in that order, and the binding is their minimum."""
+    if len(group) != 2:
+        return False
+    v, d = group
+    return (bool(v.slot) and (v.slot, v.count) == (d.slot, d.count) and v.field.startswith("v_") and d.field == "d_" + v.field[2:]
+            and rhs == f"(lm__{v.n} < lm__{d.n}) ? lm__{v.n} : lm__{d.n}")
+
+
+def _least_rows(src: Source, d: Decl, methods: Container[str], inhales: Container[int], copies: Container[str], group: list[LeastStatement], binding: int, local: str,
+                rhs: str) -> tuple[list[int], int] | str:
     """The marked rows and the call of a group (item 7 (2): the bound is the marked row of the same leaf and field that follows in the same call): read forward from the binding `local := rhs` to the
     first call, over the lines that a call's rows are made of and without leaving the statement's block.  Any other line ends the reading.  That call takes the binding's amount as one of its
-    arguments: `local` where `rhs` is a quotient, else (a literal holder's dividend) the local bound from it on the way (`_least_capped_amount`), neither assigned again before the call."""
-    amount = local if _perm_divisor(rhs) is not None else None
+    arguments: `local` where `rhs` is a quotient, else (a literal holder's dividend) the local bound from it on the way (`_least_capped_amount`), neither assigned again before the call.  A
+    copy's call (item 5) is `copy_arr_<t>(D, B, N, local)` of a trusted copy (`copies`), `B` unassigned from the binding on."""
+    slot = group[0].slot
+    amount = local if slot or _perm_divisor(rhs) is not None else None
     rows: dict[int, int] = {}
     assigned: set[str] = set()
     depth = 0
@@ -27404,7 +27429,12 @@ def _least_rows(src: Source, d: Decl, methods: Container[str], inhales: Containe
             for i, s in enumerate(group):
                 if i not in rows:
                     return f"before the next call there is no marked row `assert forall .. ==> acc({s.recv}.{s.field}, ..)` over the statement's range, with its base and count unassigned since"
-            if amount is None or amount not in [a.strip() for a in _split_top(c[call.end():c.rfind(")")], ",")]:
+            args = [a.strip() for a in _split_top(c[call.end():c.rfind(")")], ",")]
+            if slot:
+                copy = ARR_COPY_PREFIX + group[0].field[2:]
+                if call.group("name") != copy or copy not in copies or args[1:] != [slot, group[0].count, local] or slot in assigned:
+                    return f"the call after a copy's binding is the trusted `{copy}(D, {slot}, {group[0].count}, {local})`, with `{slot}` not assigned since"
+            elif amount is None or amount not in args:
                 return f"the call after the binding takes the binding's amount among its arguments: `{local}`, or, where `{local}` is a literal holder's dividend, the amount bound from it"
             return sorted(rows.values()), n
         target = re.match(r"(?P<v>[A-Za-z_$][\w$']*) :=", c)
@@ -27444,6 +27474,7 @@ def lint_least(text: str, src: Source, decls: list[Decl], add: Callable[[int, st
         elif s is not None:
             found[lo] = s
     inhales = {s.hi for s in found.values()}
+    copies = {d.name for d in decls if is_pinned_array_copy(src, d)} if any(s.slot for s in found.values()) else set()
     blank: set[int] = set()
     rewritten: dict[int, str] = {}
     accepted: set[int] = set()
@@ -27480,13 +27511,15 @@ def lint_least(text: str, src: Source, decls: list[Decl], add: Callable[[int, st
                 reason = "the binding holds the `lm__<n>` of each statement right above it and no other name of a least statement"
             elif any(f"perm({s.first}.{s.field})" in m.group("rhs") for s in group):
                 reason = "the binding holds the first slot's `perm(..)` beside the least that stands for it"
+            elif any(s.slot for s in group) and not _least_copy_group(group, m.group("rhs")):
+                reason = "a structure copy's statements are two, the value field's then the flag field's over one slot and count, bound as `(lm_v < lm_d) ? lm_v : lm_d`"
             else:
-                rows = _least_rows(src, d, methods, inhales, group, binding, m.group("name"), m.group("rhs"))
+                rows = _least_rows(src, d, methods, inhales, copies, group, binding, m.group("name"), m.group("rhs"))
                 reason = rows if isinstance(rows, str) else ""
             if reason:
                 for s in group:
                     why.update(dict.fromkeys(range(s.lo, s.hi + 1), reason))
-                why[binding] = reason
+                why.setdefault(binding, reason)  # the binding's line can be a refused statement's own: its reason stays
                 continue
             new = code
             for s in group:

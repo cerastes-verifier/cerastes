@@ -1,7 +1,7 @@
 # 0081 — The least share over a range, and order D (M4.5e1f)
 
 - **Status:** **filed** (2026-12-26, M4.5e1f session 1, before any code: invariant 6), written from §3 of the plan `.claude/plans/m4-5e1f-range-call-rows.md`, approved by the owner on 2026-12-26, and read by the advisor (Fable) before it was filed (its report: "file with these changes", all taken; no change of a rule's meaning: the grounds of item 1's proof, the printer's two refusals, the kept tests, the element atom's array leaf, which text prints under order D). From its filing on, this record wins over the plan. Item 6 is session 2's and is revised by that session's table T-P before its code.
-  Measured before it was written: `internal/pending/m4.5e1f/planning/spikes.md`. The owner's decisions (`internal/questions.md`, "The planning of M4.5e1f"): **1900** the least share reaches calls, structure copies and loops; **1901** order D is built; **1902** question 394 is pinned, its fix is M8's; **1904** the `expect:` changes F1 to F7 and ten self-test flips. Amended with Commit 2: item 4 narrowed to structures, rows and matrices (question 1918); F7 does not flip. Settled by the planner for his review: **1905** to **1915**.
+  Measured before it was written: `internal/pending/m4.5e1f/planning/spikes.md`. The owner's decisions (`internal/questions.md`, "The planning of M4.5e1f"): **1900** the least share reaches calls, structure copies and loops; **1901** order D is built; **1902** question 394 is pinned, its fix is M8's; **1904** the `expect:` changes F1 to F7 and ten self-test flips. Amended with Commit 2: item 4 narrowed to structures, rows and matrices (question 1918); F7 does not flip. Amended with Commit 3: item 5's time rule (question 1919). Settled by the planner for his review: **1905** to **1915**.
 - **Parts:** items 1 to 3 and 7 (1) to (3): Part A (Commit 1). Items 4 and 7 (4): Part D (Commit 2). Items 5 and 7 (5): Part C (Commit 3). Item 6: Parts P and Q (session 2).
 - **Amends** 0060 items 6 (the amount of a `reads_range` and its "Listed limit"), 8 (the order of an `owns_range`'s rows), 11 (loops, with item 6) and 16; 0061's rows on questions 238 and 242; 0063 items 8 and 13; 0064 item 7 "Amounts"; 0065 item 8; 0067 item 15's reading of invariant 4. No new category, no new message, no axiom, no predicate, no trusted row. **The encoder's first `inhale`** (invariant 4: tagged, and item 1's proof is its reason).
 
@@ -124,7 +124,19 @@ prints, and which text:**
 
 **5. Copies** (amends 0063 item 13). In a function of item 2, `array_copy_stmt`'s `rd` takes the least over
 `[0, N)` of the source member's block for `v_T` and `d_T` (the statement directly before `rd`'s binding) where it
-takes slot 0's. Every copy form with a first-slot `rd` by T-C.
+takes slot 0's: the range `(0 <= k) && (k < N)` over the bound source slot, the statement's receiver `loc(block_of(st),
+k)`. One copy form has a first-slot `rd` (T-C). The first slot stays in a kept-walk step, for a source that may be a
+read-only block, and by a time rule of its own (question 1919, from Audit C): **where the function's `requires` holds two
+or more atoms of the copied field**, read or owned, by cell or by array part, each counted once, the source's own
+included. Not counted: an `owns_range`, and the atom of the copy's own destination where the lowering identifies source and
+destination as two different objects (a place as written of a pointer parameter that the function never assigns, `*p`,
+`p[0]`, `p->m`, or of a global; `copy_object`); whatever is not identified counts. Measured over the rule: `t = *s` beside `owns(*e)` (12 s against 36 s) or `reads(*x)` (6 s, none in 200 s);
+`*d = *s` beside a third atom, `owns(*e)` (24 s against 117 s or none) or `reads(*x)` (19 s against 108 s). Inside it:
+`*d = *s` with `reads(*s) && owns(*d)` alone (8.9 s and 8.9 s, 7.1 s and 7.4 s), a local or allocated source beside one
+atom (46 s against 50 s), a copy into an element of an owned range of structures (10 s against 17 s) or beside one (14 s
+against 22 s), a `const` array the function reads beside the source (11 s against 16 s). An element atom
+`owns(p[i])`, an owned string and a global array's `owns(g)` count as atoms. Calls and copies share one builder in the lowering (`least_statement`). A copy's statements stand once on each path:
+`array_copy_stmt` has one caller, and each statement is lowered once (T-A section 8).
 
 **6. Loops and read-only blocks (session 2; amends 0060 item 11, the loop places of 0064 and 0065).** In a
 function of item 2: a parameter's **read** range place takes a snapshot `kr_<place> := (n > 0) ? min(amt_k, (the
@@ -156,7 +168,9 @@ base text. (4) Order D: for a range at an offset in the callee's `requires`, `li
 and `call_mutants` read an owned atom's group by its element: over structures, rows and matrices (leaves under
 `member(..)` or with inner binders) from its first marked row, above the shape row, and a marked row behind the shape row
 is refused; over cells as before, and a marked row before the shape row is refused. The order of a range at offset zero
-is not read by the lint: the self-test's `orderd_*` cases and the tests of F4 and F5 pin it. (5) `array_copy_call_problem` admits item 5's form the same way. (6) Older text
+is not read by the lint: the self-test's `orderd_*` cases and the tests of F4 and F5 pin it. (5) A copy's statements are read as one exact shape: two, value then flag, over
+`[0, N)` of one bound source slot, bound as `(lm_v < lm_d) ? lm_v : lm_d`, before the trusted `copy_arr_<t>(D, B, N,
+rd)`; `array_copy_call_problem` then reads the view. (6) Older text
 admitted with Commit 1, because T-S's row `element_array` needs tests: a row with exactly two binders of an element atom
 at an offset over a structure with an array member (`element_row_at_offset`), its count one slot; in a body, rule L1 ties
 its offset to the `requires` atom's.
@@ -184,6 +198,7 @@ its offset to the `requires` atom's.
 - **A keeping call inside a loop body** (1911): the back edge cannot hold one share; pinned in session 2; `m8.md`.
 - **Dispatchers and kept-walk steps** (1909): the first slot stays there, and the lint refuses the statement there; `m8.md`.
 - **A function that holds several read atoms of one field, by item 3's rule** (1917): the first slot stays; pinned, `range_least_two_ranges_pin.c`; `m8.md`.
+- **A structure copy in a function whose `requires` holds two atoms of the copied field beside the copy's own destination, the source's included** (1919): the first slot stays; pinned, `struct_array_copy_after_keep_pointer_pin.c`; `m8.md`.
 - **Literal lends** (1914): unchanged (liveness only, `literal_lend_cap`).
 - **Until session 2:** a loop's read places after a keeping call (`range_loop_after_keep_pin.c`) and read-only blocks (`const` arrays, literals) at calls, copies and loops.
 

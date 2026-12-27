@@ -2885,6 +2885,23 @@ class LeastClassTests(unittest.TestCase):
         self.assertEqual(counts["least-binding-first-slot"], 4, counts)
         self.assertEqual(counts["least-inner-bound"], 4, counts)
 
+    def test_a_structure_copys_statements(self):
+        # record 0081 item 5: `copy` has six groups of two statements over `[0, N)`, each with its binding, marked rows and `copy_arr_<t>`; its cells have no inner binder
+        import lint_viper as lv
+        lines = (self.DATA / "copy.vpr").read_text(encoding="utf-8").split("\n")
+        map_text = (self.DATA / "copy.vpr.map").read_text(encoding="utf-8")
+        self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "F"), [])
+        counts: collections.Counter = collections.Counter()
+        for m in lm.generate(lines, lm.LEAST_CLASSES, "contracts", map_text):
+            counts[m.cls] += 1
+            text, mapped = lm.apply(lines, map_text, m)
+            self.assertNotEqual(text, "\n".join(lines), (m.cls, m.desc))
+            problems = lv.lint_vpr(text, mapped, "F")
+            self.assertTrue(any("record 0081" in p for p in problems), (m.cls, m.desc, [p[:200] for p in problems[:4]]))
+        self.assertEqual(set(counts), lm.LEAST_CLASSES - {"least-inner-bound"}, counts)
+        for cls in ("least-guard-dropped", "least-witness-range", "least-binding-first-slot", "least-marked-row"):
+            self.assertEqual(counts[cls], 12, (cls, counts))
+
     def test_the_classes_are_twenty_and_stand_apart(self):
         self.assertEqual(len(lm.LEAST_CLASSES), 20)
         self.assertTrue(lm.LEAST_CLASSES <= set(lm.CLASSES))

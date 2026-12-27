@@ -945,6 +945,7 @@ def least_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]
         rewrite("least-bound-op", "the bound `<`", f"({lm} <= perm", f"({lm} < perm")
         rewrite("least-witness-op", "the witness `<=`", f"({lm} == perm", f"({lm} <= perm")
         rewrite("least-witness-range", "the witness's range narrowed", f"&& (lw__{n} < (", f"&& ((lw__{n} + 1) < (")
+        rewrite("least-witness-range", "the witness's range narrowed", f"&& (lw__{n} < {c}))", f"&& ((lw__{n} + 1) < {c}))")
         if m := re.search(rf"\({lm} == perm\(.*\)\.(?P<f>[vd])_", inh):
             at = m.start("f")
             add("least-witness-field", "the witness's other field", edits={hi: inh[:at] + ("d" if inh[at] == "v" else "v") + inh[at + 1:]})
@@ -974,10 +975,12 @@ def least_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]
         if receiver is None:
             continue
         start = re.search(r"\(\((?P<x>offset_of\([\w$']+\)|\(offset_of\([\w$']+\) \+ [\w$']+\)) <= k\)", inh)
-        if start and lm in lines[after - 1]:
-            x = start.group("x")
+        # a structure copy's statement (item 5) is over `[0, N)` of the bound source slot: its first slot is that slot itself
+        copied = re.fullmatch(r"loc\(block_of\((?P<b>[\w$']+)\), k\)", receiver.group("r")) if "((0 <= k) && (k < " in inh else None
+        if (start or copied) and lm in lines[after - 1]:
+            x = start.group("x") if start else copied.group("b")
             x = x[1:-1] if x.startswith("(") else x
-            zero = re.sub(r"(?<![\w$'])[jl](?![\w$'])", "0", re.sub(r"(?<![\w$'])k(?![\w$'])", x, receiver.group("r")))
+            zero = x if copied else re.sub(r"(?<![\w$'])[jl](?![\w$'])", "0", re.sub(r"(?<![\w$'])k(?![\w$'])", x, receiver.group("r")))
             add("least-binding-first-slot", "the binding with the first slot put back",
                 edits={after: re.sub(rf"(?<![\w$']){lm}(?![\w$'])", f"perm({zero}.{receiver.group('f')})", lines[after - 1])})
         row = next((k for k in range(after + 1, stop) if lines[k - 1].strip().startswith("assert forall ") and f"acc({receiver.group('r')}.{receiver.group('f')}, " in lines[k - 1]), 0)

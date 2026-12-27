@@ -8398,7 +8398,29 @@ private:
                                           : (s.expr->a != nullptr ? place_text(*s.expr->a) : std::string())};
         const std::string dst_text {place_text(*s.addr)};
         const std::string rd_name {new_temp(low::LType::Perm)};
-        assign(out, rd_name, min_perm(value_perm(st, *at.element), flag_perm(st, *at.element)));
+        // record 0081 item 5: after a keeping call the share may differ from element to element: the least of each field over the member's elements, not the first slot's.  The statements
+        // stand directly before `rd`'s binding
+        // the destination's own atom is left out of the count only where both places name an object each, and two different ones: the source's own atom counts
+        const int into {copy_object(s.addr)};
+        const int from {copy_object(s.expr)};
+        const int destination {into != kCopyLocal && from != kCopyUnknown && from != into ? into : kCopyUnknown};
+        if (fn_.uneven && !fn_.in_walk && !may_be_read_only_place(s.expr) &&
+            !many_field_atoms({cell_suffix(*at.element)}, destination))
+        {
+            auto least = [&](const std::string& field)
+            {
+                const E row {range_perm(st, low::int_lit("0"), low::int_lit(n_text), field)};
+                return least_statement(out, low::int_lit(n_text), row, field, false, false);
+            };
+            // one after the other: the statements are numbered and written in this order
+            const E v {least("v_" + sfx)};
+            const E d {least("d_" + sfx)};
+            assign(out, rd_name, min_perm(v, d));
+        }
+        else
+        {
+            assign(out, rd_name, min_perm(value_perm(st, *at.element), flag_perm(st, *at.element)));
+        }
         const E rd {low::var(rd_name)};
         const std::string held {"copies " + quoted(src_text, "an array member") +
                                 ", whose elements the function may not hold (a callee may have kept them)"};
@@ -13140,6 +13162,11 @@ private:
         {
             a = call.args[static_cast<size_t>(k)];
         }
+        return may_be_read_only_place(a);
+    }
+    // The same for a place as written: a copy's source (item 5)
+    bool may_be_read_only_place(const Expr* a) const
+    {
         while (a != nullptr && (a->kind == Expr::Kind::ReportAt || a->kind == Expr::Kind::Convert ||
                                 a->kind == Expr::Kind::ElemAddr || a->kind == Expr::Kind::MemberAddr))
         {
@@ -13159,6 +13186,150 @@ private:
         }
         return a->kind == Expr::Kind::Local && a->var != nullptr && !a->var->is_param_copy && a->var->type.is_ptr() &&
                (!held_globals(*fn_.f).empty() || !held_literals(*fn_.f).empty());
+    }
+    // Item 3, question 1917's time rule: whether the caller's `requires` holds, of the cell fields `lent`, two or more read ranges or two or more `reads` atoms with a cell, whatever is lent:
+    // Silicon's merge of their chunks can take so long that the error of a wrong program does not come.  Counted by SITE: the read ranges (an array part of a `reads` site is one), and the
+    // `reads` sites with a cell
+    bool many_read_atoms(const std::set<std::string>& lent)
+    {
+        const auto of_lent = [&](const Type& t)
+        {
+            return lent.count(cell_suffix(t)) != 0U;
+        };
+        const FnAtoms& caller {atoms_of(*fn_.f)};
+        int ranges {0};
+        int cells {0};
+        for (int j {0}; j < caller.nreq; ++j)
+        {
+            const AtomSite& cs {caller.sites[static_cast<size_t>(j)]};
+            bool range {false};
+            bool cell {false};
+            if (cs.atom->atom == AtomKind::ReadsRange)
+            {
+                for (const std::string& f : site_fields(cs))
+                {
+                    range = range || lent.count(f) != 0U;
+                }
+            }
+            else if (cs.atom->atom == AtomKind::Reads)
+            {
+                // the places' receivers are not used
+                for (const ArrLeaf& al : site_arrays(cs, low::null_()))
+                {
+                    for (const RLeaf& l : range_rleaves(al.element))
+                    {
+                        range = range || of_lent(l.type);
+                    }
+                }
+                for (const Cell& c : site_cells(cs, low::null_()))
+                {
+                    cell = cell || of_lent(c.type);
+                }
+            }
+            ranges += range ? 1 : 0;
+            cells += cell ? 1 : 0;
+        }
+        return ranges >= 2 || cells >= 2;
+    }
+    // Item 5 (question 1919): the object an array member of a copy is written on, as `site_key` names an atom's: the index of a pointer parameter that the function never assigns, for `*p`
+    // (`p[0]`, `p->m`, and their members); a global's key, for it or a member of it.  `kCopyLocal` for a local object, which no atom names; `kCopyUnknown` for anything else (a pointer local,
+    // a loaded pointer, an element other than `[0]`, an assigned parameter)
+    static constexpr int kCopyUnknown {-1};
+    static constexpr int kCopyLocal {-2};
+    int copy_object(const Expr* a) const
+    {
+        for (;;)
+        {
+            while (a != nullptr && a->kind == Expr::Kind::ReportAt)
+            {
+                a = a->a;
+            }
+            if (a == nullptr)
+            {
+                return kCopyUnknown;
+            }
+            const bool first_element {a->kind == Expr::Kind::ElemAddr && a->elem_form == ElemForm::Subscript &&
+                                      a->b != nullptr && a->b->kind == Expr::Kind::Const && a->b->value == "0"};
+            if (a->kind != Expr::Kind::MemberAddr && !first_element)
+            {
+                break;
+            }
+            a = a->a;
+        }
+        if (a->kind == Expr::Kind::GlobalAddr)
+        {
+            return a->global != nullptr ? kGlobalKeyBase + a->global->id : kCopyUnknown;
+        }
+        if (a->kind == Expr::Kind::AddrOf)
+        {
+            return a->var != nullptr ? kCopyLocal : kCopyUnknown;
+        }
+        int index {-1};
+        if (a->kind == Expr::Kind::Formal)
+        {
+            index = a->index;
+        }
+        else if (a->kind == Expr::Kind::Local && a->var != nullptr && a->var->is_param_copy && !a->var->address_taken)
+        {
+            index = a->var->param_index;
+        }
+        return index >= 0 && static_cast<size_t>(index) < fn_.f->params.size() && fn_.assigned_params.count(index) == 0U
+                   ? index
+                   : kCopyUnknown;
+    }
+    // Item 5, the time rule of a copy, wider than a call's (question 1919): whether the caller's `requires` holds two or more atoms of the cell fields `lent`, read or owned (`reads`, `owns`,
+    // `reads_range`, a string atom, an element atom), by cell or by array part, each atom counted once, the source's own included.  A wrong program with a second one may get no error in time.
+    // An `owns_range` is not counted, nor the atom on the copy's own destination, where `destination` is its key (`copy_object`; `kCopyUnknown`: every atom counts)
+    bool many_field_atoms(const std::set<std::string>& lent, int destination)
+    {
+        const FnAtoms& caller {atoms_of(*fn_.f)};
+        int atoms {0};
+        for (int j {0}; j < caller.nreq; ++j)
+        {
+            const AtomSite& cs {caller.sites[static_cast<size_t>(j)]};
+            const AtomKind k {cs.atom->atom};
+            if ((k == AtomKind::Reads || k == AtomKind::Owns) && destination != kCopyUnknown && cs.via.empty() &&
+                cs.path.empty() && site_key(cs) == destination)
+            {
+                continue;
+            }
+            if (k == AtomKind::Reads || k == AtomKind::Owns || k == AtomKind::ReadsRange ||
+                (k == AtomKind::OwnsRange && (cs.atom->string_atom || range_atom_is_element(*cs.atom))))
+            {
+                const std::set<std::string> held {site_fields(cs)};
+                atoms += std::any_of(lent.begin(), lent.end(),
+                                     [&](const std::string& f)
+                                     {
+                                         return held.count(f) != 0U;
+                                     })
+                             ? 1
+                             : 0;
+            }
+        }
+        return atoms >= 2;
+    }
+    // Item 1: the least share of the field `field` over a range: a least statement put into `into`, whose local is the value.  `row` is the range's marked row, from that row's own builder:
+    // its receiver, which is also the trigger, and its bounds are the statement's.  `count` is the guard's; `inner` and `deep` say whether the row binds `j` and `l`
+    E least_statement(std::vector<low::LStmt>& into, const E& count, const E& row, const std::string& field, bool inner,
+                      bool deep)
+    {
+        const std::string n {std::to_string(fn_.nleast++)};
+        low::LStmt s;
+        s.kind = low::LStmt::Kind::Least;
+        s.name = "lm__" + n;
+        s.field = field;
+        s.targets.push_back("lw__" + n);
+        if (inner)
+        {
+            s.targets.push_back("lwj__" + n);
+        }
+        if (deep)
+        {
+            s.targets.push_back("lwl__" + n);
+        }
+        s.args = {count, row->args[0U], row->a->a};
+        into.push_back(std::move(s));
+        return low::var("lm__" + n);
     }
     // The text of a written operand: its spelling, else the value of a constant (`1` in `p + 1` may carry no spelling), else nothing
     static std::string spelled_const(const Expr& e)
@@ -20105,72 +20276,15 @@ private:
             {
                 return false;
             }
-            // not where the caller's own reads of the field are two read ranges or two read cell atoms, whatever is lent: Silicon's merge of their chunks can take so long that a wrong call's error does not come (question 1917)
-            const std::set<std::string> lent {range_fields(x)};
-            const auto of_lent = [&](const Type& t)
-            {
-                return lent.count(cell_suffix(t)) != 0U;
-            };
-            const FnAtoms& caller {atoms_of(*fn_.f)};
-            // counted by SITE: the read ranges (an array part of a `reads` site is one), and the `reads` sites with a cell
-            int ranges {0};
-            int cells {0};
-            for (int j {0}; j < caller.nreq; ++j)
-            {
-                const AtomSite& cs {caller.sites[static_cast<size_t>(j)]};
-                bool range {false};
-                bool cell {false};
-                if (cs.atom->atom == AtomKind::ReadsRange)
-                {
-                    for (const std::string& f : site_fields(cs))
-                    {
-                        range = range || lent.count(f) != 0U;
-                    }
-                }
-                else if (cs.atom->atom == AtomKind::Reads)
-                {
-                    // the places' receivers are not used
-                    for (const ArrLeaf& al : site_arrays(cs, low::null_()))
-                    {
-                        for (const RLeaf& l : range_rleaves(al.element))
-                        {
-                            range = range || of_lent(l.type);
-                        }
-                    }
-                    for (const Cell& c : site_cells(cs, low::null_()))
-                    {
-                        cell = cell || of_lent(c.type);
-                    }
-                }
-                ranges += range ? 1 : 0;
-                cells += cell ? 1 : 0;
-            }
-            return ranges < 2 && cells < 2;
+            return !many_read_atoms(range_fields(x));
         };
-        // record 0081 item 1: the least share of the field `field` of the leaf `l` over the range of `x`: a least statement put into `lead`, whose local is the value.  The receiver, which is also
-        // the trigger, and the bounds are the leaf's marked row's, taken from that row's own builder
+        // record 0081 item 1: the least share of the field `field` of the leaf `l` over the range of `x`, its statement put into `lead`
         auto least_share = [&](const S& x, const RLeaf& l, const std::string& field) -> E
         {
             const E lo {lo_raw(x.root, x.off)};
             const E row {
                 range_perm(x.root, lo, low::bin(BinOp::Add, lo, x.count), l.path, field, nullptr, l.count, l.count2)};
-            const std::string n {std::to_string(fn_.nleast++)};
-            low::LStmt s;
-            s.kind = low::LStmt::Kind::Least;
-            s.name = "lm__" + n;
-            s.field = field;
-            s.targets.push_back("lw__" + n);
-            if (l.count != 0U)
-            {
-                s.targets.push_back("lwj__" + n);
-            }
-            if (l.count2 != 0U)
-            {
-                s.targets.push_back("lwl__" + n);
-            }
-            s.args = {x.count, row->args[0U], row->a->a};
-            lead.push_back(std::move(s));
-            return low::var("lm__" + n);
+            return least_statement(lead, x.count, row, field, l.count != 0U, l.count2 != 0U);
         };
         // record 0081 item 3: a least statement that no binding took would come to stand before another atom's amount
         auto no_lead = [&]()
