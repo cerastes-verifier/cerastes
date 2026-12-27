@@ -1,0 +1,37 @@
+// expect: error postcondition @ L27
+// mode: c++20
+// twin: tests/memory/const_stat_struct_constexpr.cpp
+// Pins: `P.x + P.y` is 7, not 8
+// Pre-registered from record 0078 item 5 (Part G2), before any run of the file
+#include <cerastes.h>
+#include <stddef.h>
+
+struct point {
+  int x;
+  int y;
+};
+
+struct box {
+  int k;
+  int arr[2];
+};
+
+constexpr struct point P = {3, 4};
+constexpr struct box B = {2, {10, 20}};
+
+int holder(void)
+    CERASTES_ENSURES(r, r == 8)
+{
+  static_assert(P.x == 3 && B.arr[1] == 20);
+  const int *p = &P.y;
+  return P.x + *p;  // <- here
+}
+
+int main(void)
+{
+  const struct point *p = &P;
+  int sizes[P.x] = {0, 0, 0};
+  int v = holder();
+  CERASTES_CHECK(p->x == 3 && B.k == 2 && B.arr[1] == 20);
+  return sizes[2] + (v - 7) + (p->y - 4);
+}

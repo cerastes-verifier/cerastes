@@ -1906,7 +1906,7 @@ The constructs that are rejected in this version are:
   array initializers (`{[2] = 5}`), an unused array typedef in a function (both
   compilers warn about it), classes
   other than the C structures xref:memory.adoc#structures[Structures] describes
-  (`const` structure globals and results among them), unions,
+  (a `const` structure as a function's result among them), unions,
   an enumeration declared in a function, a class or a template, or with a
   `bool` underlying type or an enumerator outside the range of `int`, an
   enumeration declared without its enumerators and without an underlying type,
@@ -1916,8 +1916,7 @@ The constructs that are rejected in this version are:
   `main` declared not to return, `CERASTES_ENSURES` on a function declared
   not to return, and some `static` locals whose address the file hands out
   (xref:memory.adoc#static-locals-callbacks[Calls that may come back]).
-* *Function pointers* in some places (xref:memory.adoc#function-pointers[Function pointers]): a member of a
-  `const` structure that is a global or a `static` local; a pointer to a `const` one (`+step_fn *const *+`) anywhere but as a parameter or a local; an
+* *Function pointers* in some places (xref:memory.adoc#function-pointers[Function pointers]): a pointer to a `const` one (`+step_fn *const *+`) anywhere but as a parameter or a local; an
   allocated block of several; a conversion of a pointer to one (`+step_fn **+`) to another type, and a copy of its bytes;
   a function type with a function pointer
   among its parameters or as its result, with a parameter written as an array (`int a[]`: write `int *a`) or with `owning` on a parameter, or a variadic one; a function declared through a typedef that has a

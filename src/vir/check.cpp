@@ -12957,16 +12957,19 @@ private:
 
     // ---- Record 0075 item 11 (b) (M4.6 Part C2) and record 0078 item 4: the read-only blocks, K1 to K13 (design part-c2-vir.md section 1.2) ----
     // K1 is a rule over each read-only global; K2 to K9 and K12 are one positive walk of every expression of the program (`ro_walk`): the address of a read-only block stands only where K2 lists it,
-    // every other node over it is refused with the rule's text.  A block is an ARRAY (a read `K[e]`, a call argument or a string argument's root, a pointer local's value) or a SCALAR, one cell
-    // named by the bare `GlobalAddr` (a read through it, a call argument, a pointer local's value, a null test in code).
+    // every other node over it is refused with the rule's text.  A block is an ARRAY (a read `K[e]`, a call argument or a string argument's root, a pointer local's value), a SCALAR, one cell
+    // named by the bare `GlobalAddr` (a read through it, a call argument, a pointer local's value, a null test in code), or (record 0078 item 5) a STRUCTURE, whose members are named by `M(K)`, one or
+    // more `MemberAddr` over `GlobalAddr(K)` and nothing between them (no load, no element step below a member): a read of a member or of an element of an array member `ElemAddr(M(K), e)`, the
+    // address of `K`, of `M(K)` or of such an element as a call argument or a pointer local's value, a null test of `K` or `M(K)`, and an array member as the source of a whole-array copy.
 
     enum class RoAllow
     {
-        No, // no position
-        Read, // the operand of a Deref: `ElemAddr(K, e)` of an array (Subscript or Add form), or a scalar's bare `GlobalAddr(K)`
-        Arg,    // a call argument, a pointer local's initial or assigned value: the same two
-        Root,   // the root of a string argument: an array's bare `GlobalAddr(K)` only
-        NullCmp // an operand of `==` or `!=` whose other is the null constant, outside a `requires` and an `ensures`: a scalar's bare `GlobalAddr(K)` only
+        No,   // no position
+        Read, // the operand of a Deref: `ElemAddr(K, e)` of an array (Subscript or Add form), a scalar's bare `GlobalAddr(K)`, a structure's scalar member `M(K)` or `ElemAddr(M(K), e)`
+        Arg, // a call argument, a pointer local's initial or assigned value: the same, and a structure's bare `GlobalAddr(K)` and `M(K)` of any member
+        Root,    // the root of a string argument: an array's bare `GlobalAddr(K)` only
+        NullCmp, // an operand of `==` or `!=` whose other is the null constant, outside a `requires` and an `ensures`: a scalar's or a structure's bare `GlobalAddr(K)`, or `M(K)`
+        CopySrc  // the source of a whole-array copy (`Stmt::ArrayCopy`): `M(K)` of an array member only
     };
 
     struct RoCx
@@ -13003,6 +13006,49 @@ private:
     {
         return ro_global(x) && (ro_peel(x)->global->type.is_bool() || ro_peel(x)->global->type.is_int());
     }
+    static bool ro_struct(const Expr* x)
+    {
+        return ro_global(x) && ro_peel(x)->global->type.is_struct();
+    }
+
+    // `M(K)` (record 0078 item 5): the block's address under one or more `MemberAddr` and nothing else but `ReportAt`, when `x` is that and `K` is a structure; null otherwise
+    static const Expr* ro_member_of(const Expr* x)
+    {
+        x = ro_peel(x);
+        if (x == nullptr || x->kind != Expr::Kind::MemberAddr)
+        {
+            return nullptr;
+        }
+        do
+        {
+            x = ro_peel(x->a);
+        } while (x != nullptr && x->kind == Expr::Kind::MemberAddr);
+        return ro_struct(x) ? x : nullptr;
+    }
+
+    // the type of the member that `M(K)` names; null when `x` is no such address
+    static const Type* ro_member_type(const Expr* x)
+    {
+        return ro_member_of(x) != nullptr && ro_peel(x)->type.is_ptr() ? ro_peel(x)->type.pointee : nullptr;
+    }
+
+    // whether `M(K)` may stand in the position `allow`: a read of a scalar member, an argument or a pointer local's value, a null test, the source of a copy of an array member
+    static bool ro_member_ok(const Type* m, RoAllow allow)
+    {
+        if (m == nullptr)
+        {
+            return false;
+        }
+        if (allow == RoAllow::Read)
+        {
+            return m->is_bool() || m->is_int() || m->is_ptr();
+        }
+        if (allow == RoAllow::CopySrc)
+        {
+            return m->is_array();
+        }
+        return allow == RoAllow::Arg || allow == RoAllow::NullCmp;
+    }
 
     // whether the bare `GlobalAddr(K)` may stand in the position `allow`
     static bool ro_bare_ok(const Expr* x, RoAllow allow)
@@ -13011,12 +13057,20 @@ private:
         {
             return allow == RoAllow::Root;
         }
+        if (ro_struct(x))
+        {
+            return allow == RoAllow::Arg || allow == RoAllow::NullCmp;
+        }
         return ro_scalar(x) && (allow == RoAllow::Read || allow == RoAllow::Arg || allow == RoAllow::NullCmp);
     }
 
-    // K2's text: an array's positions, and (every other block) the positions of a scalar
+    // K2's text: an array's positions, a structure's, and (every other block) the positions of a scalar
     static std::string ro_position_text(const Expr* x)
     {
+        if (ro_struct(x))
+        {
+            return "the address of a read-only block outside a read of a member or an element, a call argument, a pointer local's value, a null test or a copy of an array member (record 0078 item 5: M8)";
+        }
         return ro_array(x)
                    ? "the address of a read-only block outside a read, a call argument or a pointer local's value (record 0075 item 11: M8)"
                    : "the address of a read-only block outside a read, a call argument, a pointer local's value or a null test (record 0078 item 4: M8)";
@@ -13051,7 +13105,7 @@ private:
         const std::string name {"the read-only block '" + g.c_name + "'"};
         if (g.type.is_struct())
         {
-            err(g.loc, name + " is a structure: a read-only structure is not accepted yet (record 0078 item 5)");
+            ro_k1_struct(g, name);
             return;
         }
         if (!g.type.is_array())
@@ -13137,6 +13191,155 @@ private:
         {
             bad("a scalar with the value '" + g.value + "', outside its type");
         }
+    }
+
+    // K1 of a structure (record 0078 item 5): one GlobalLeaf per leaf of struct_object_leaves (nested structures flattened, an array member one leaf), every value KNOWN.  A leaf is a bool, an
+    // integer (an enumeration included), a pointer to a function, a data pointer (null or a global's address: K12 refuses one of a read-only block), or an array member of integers or characters.
+    // What the values and the initializers as written are is `global`'s, `global_value`'s and `FnRules::fn_initial`'s to check.
+    void ro_k1_struct(const Global& g, const std::string& name)
+    {
+        auto bad = [&](const std::string& why)
+        {
+            err(g.loc,
+                name + " is " + why +
+                    ": a read-only block that is not a structure of accepted members with known values (record 0078 item 5)");
+        };
+        if (g.type.struct_type == nullptr || structs_.count(g.type.struct_type) == 0U)
+        {
+            bad("a structure that is not in the program");
+            return;
+        }
+        if (g.init_kind != GlobalInit::Value || g.value != "0" || g.init != nullptr || g.target != nullptr ||
+            !g.elems.empty() || g.rest != ArrayRest::Zero || g.owning || g.ref_to_uninit)
+        {
+            bad("a structure that carries a scalar's or an element's initial value, a target or an ownership marker");
+            return;
+        }
+        const std::vector<StructLeaf> leaves {struct_object_leaves(*g.type.struct_type)};
+        if (leaves.empty() || g.leaves.size() != leaves.size())
+        {
+            bad("a structure without a member, or without exactly one initial value for each");
+            return;
+        }
+        for (size_t k {0U}; k < leaves.size(); ++k)
+        {
+            const StructLeaf& m {leaves[k]};
+            const GlobalLeaf& l {g.leaves[k]};
+            const std::string member {"a structure whose member '" + m.text + "' "};
+            if (m.owning || m.ref_to_uninit)
+            {
+                bad(member + "carries `owning` or `ref_to_uninit`");
+                return;
+            }
+            if (l.kind == GlobalInit::Unknown || l.rest != ArrayRest::Zero)
+            {
+                bad(member + "has no known value");
+                return;
+            }
+            if (!l.leaves.empty())
+            {
+                bad(member + "carries the initial values of a structure element's members");
+                return;
+            }
+            if (m.array)
+            {
+                const std::string why {ro_array_member_problem(m, l)};
+                if (!why.empty())
+                {
+                    bad(member + why);
+                    return;
+                }
+                continue;
+            }
+            if (!l.elems.empty())
+            {
+                bad(member + "carries array initial values");
+                return;
+            }
+            if (m.type.is_ptr())
+            {
+                const bool null {l.kind == GlobalInit::Null && l.target == nullptr};
+                const bool address {l.kind == GlobalInit::Addr && l.target != nullptr};
+                if (!(null || address) || l.init != nullptr)
+                {
+                    bad(member + "is a pointer that is neither null nor the address of a global");
+                    return;
+                }
+                continue;
+            }
+            if (!(m.type.is_bool() || (m.type.is_int() && m.type.int_type != nullptr)))
+            {
+                bad(member + "has the type " + m.type.str());
+                return;
+            }
+            if (l.kind != GlobalInit::Value || l.target != nullptr)
+            {
+                bad(member + "has no known value");
+                return;
+            }
+            if (!dec::valid(l.value) || (!fn_int(m.type) && !front_end_value_fits(l.value, m.type)))
+            {
+                bad(member + "has the value '" + l.value + "', outside its type");
+                return;
+            }
+        }
+    }
+
+    // what is wrong with the array member `m` of a read-only structure, or empty: one dimension, elements of an integer or character type, the listed prefix known and the rest zero
+    static std::string ro_array_member_problem(const StructLeaf& m, const GlobalLeaf& l)
+    {
+        const Type& el {m.element};
+        if (el.is_array())
+        {
+            return "is a matrix or an array of rows";
+        }
+        if (el.is_struct())
+        {
+            return "is an array of structures";
+        }
+        if (el.is_bool())
+        {
+            return "is an array of `bool`";
+        }
+        if (el.is_ptr())
+        {
+            return "is an array of pointers";
+        }
+        if (!el.is_int() || el.int_type == nullptr || m.aggregate_element)
+        {
+            return "is an array of an element type that is not an integer or character type";
+        }
+        if (el.int_type->is_enum)
+        {
+            return "is an array of enumerations";
+        }
+        if (el.int_type->is_fn)
+        {
+            return "is an array of pointers to functions";
+        }
+        if (l.kind != GlobalInit::Value || l.init != nullptr || l.target != nullptr)
+        {
+            return "carries a scalar's initial value or a target beside its elements'";
+        }
+        if (l.elems.size() > static_cast<size_t>(m.count))
+        {
+            return "lists more values than it has elements";
+        }
+        for (size_t i {0U}; i < l.elems.size(); ++i)
+        {
+            const GlobalLeaf& x {l.elems[i]};
+            if (x.kind != GlobalInit::Value || x.target != nullptr || !x.elems.empty() || !x.leaves.empty() ||
+                x.rest != ArrayRest::Zero)
+            {
+                return "has an element " + std::to_string(i) + " without a known value";
+            }
+            if (!dec::valid(x.value) || !dec::in_range(x.value, dec::range_of(*el.int_type)))
+            {
+                return "has an element " + std::to_string(i) + " with the value '" + x.value +
+                       "', outside the element type";
+            }
+        }
+        return {};
     }
 
     // Report a use of a read-only block's address that its function or its clause cannot hold (K6 to K9, K7): false when reported
@@ -13227,13 +13430,17 @@ private:
                 }
                 return;
             case Expr::Kind::ElemAddr:
-                if (ro_global(e->a))
+            {
+                const Expr* member {ro_member_of(e->a)};
+                if (ro_global(e->a) || member != nullptr)
                 {
-                    // an element of an array only: no arithmetic on a scalar's address by name
-                    if (ro_use_ok(*e, cx) && !(ro_array(e->a) && (allow == RoAllow::Read || allow == RoAllow::Arg) &&
+                    // an element of an array block or of a structure's array member only: no arithmetic on a scalar's or a structure's address by name
+                    const Type* m {ro_member_type(e->a)};
+                    const bool array {ro_array(e->a) || (m != nullptr && m->is_array())};
+                    if (ro_use_ok(*e, cx) && !(array && (allow == RoAllow::Read || allow == RoAllow::Arg) &&
                                                (e->elem_form == ElemForm::Subscript || e->elem_form == ElemForm::Add)))
                     {
-                        err(e->loc, ro_position_text(e->a));
+                        err(e->loc, ro_position_text(member != nullptr ? member : e->a));
                     }
                 }
                 else
@@ -13242,6 +13449,18 @@ private:
                 }
                 ro_walk(e->b, RoAllow::No, cx);
                 return;
+            }
+            case Expr::Kind::MemberAddr:
+                if (const Expr* block {ro_member_of(e)}; block != nullptr)
+                {
+                    if (ro_use_ok(*e, cx) && !ro_member_ok(ro_member_type(e), allow))
+                    {
+                        err(e->loc, ro_position_text(block));
+                    }
+                    return;
+                }
+                // any other member address: the walk below
+                break;
             case Expr::Kind::Deref:
                 ro_walk(e->a, RoAllow::Read, cx);
                 return;
@@ -13397,7 +13616,8 @@ private:
                 {
                     ro_walk(s->addr, RoAllow::No, cx);
                 }
-                ro_walk(s->expr, RoAllow::No, cx);
+                // record 0078 item 5: an array member of a read-only structure as the source of a whole-array copy
+                ro_walk(s->expr, s->kind == Stmt::Kind::ArrayCopy ? RoAllow::CopySrc : RoAllow::No, cx);
                 break;
             default:
                 ro_walk(s->expr, RoAllow::No, cx);
