@@ -1,0 +1,38 @@
+30	not.wellformed	internal	leaf_bare.c	7	6	internal check: well-formedness of the contract of `f`
+31	not.wellformed	internal	leaf_bare.c	7	6	internal check: well-formedness of the contract of `f`
+32	not.wellformed	internal	leaf_bare.c	7	34	internal check: well-formedness of the contract of `f`
+39	assert.failed	lifetime	leaf_bare.c	7	90	uses `p` after the object it points to may have ended
+45	not.wellformed	internal	leaf_bare.c	8	6	internal check: well-formedness of the contract of `g`
+46	not.wellformed	internal	leaf_bare.c	8	6	internal check: well-formedness of the contract of `g`
+47	not.wellformed	internal	leaf_bare.c	8	6	internal check: well-formedness of the contract of `g`
+48	not.wellformed	internal	leaf_bare.c	8	34	internal check: well-formedness of the contract of `g`
+49	not.wellformed	internal	leaf_bare.c	8	34	internal check: well-formedness of the contract of `g`
+50	not.wellformed	internal	leaf_bare.c	8	34	internal check: well-formedness of the contract of `g`
+51	not.wellformed	internal	leaf_bare.c	8	34	internal check: well-formedness of the contract of `g`
+52	not.wellformed	internal	leaf_bare.c	8	34	internal check: well-formedness of the contract of `g`
+53	not.wellformed	internal	leaf_bare.c	8	34	internal check: well-formedness of the contract of `g`
+54	not.wellformed	internal	leaf_bare.c	8	34	internal check: well-formedness of the contract of `g`
+55	not.wellformed	internal	leaf_bare.c	8	34	internal check: well-formedness of the contract of `g`
+56	not.wellformed	internal	leaf_bare.c	8	34	internal check: well-formedness of the contract of `g`
+57	not.wellformed	internal	leaf_bare.c	8	34	internal check: well-formedness of the contract of `g`
+58	not.wellformed	internal	leaf_bare.c	8	34	internal check: well-formedness of the contract of `g`
+59	not.wellformed	internal	leaf_bare.c	8	34	internal check: well-formedness of the contract of `g`
+60	not.wellformed	internal	leaf_bare.c	8	34	internal check: well-formedness of the contract of `g`
+61	not.wellformed	internal	leaf_bare.c	8	34	internal check: well-formedness of the contract of `g`
+62	not.wellformed	internal	leaf_bare.c	8	34	internal check: well-formedness of the contract of `g`
+63	not.wellformed	internal	leaf_bare.c	8	34	internal check: well-formedness of the contract of `g`
+64	not.wellformed	internal	leaf_bare.c	8	34	internal check: well-formedness of the contract of `g`
+65	not.wellformed	internal	leaf_bare.c	8	34	internal check: well-formedness of the contract of `g`
+66	not.wellformed	internal	leaf_bare.c	8	34	internal check: well-formedness of the contract of `g`
+67	not.wellformed	internal	leaf_bare.c	8	34	internal check: well-formedness of the contract of `g`
+68	not.wellformed	internal	leaf_bare.c	8	34	internal check: well-formedness of the contract of `g`
+69	not.wellformed	internal	leaf_bare.c	8	34	internal check: well-formedness of the contract of `g`
+76	assert.failed	lifetime	leaf_bare.c	8	120	uses `p` after the object it points to may have ended
+87	not.wellformed	internal	leaf_bare.c	7	6	internal check: well-formedness of the contract of `f (well-formedness)`
+88	not.wellformed	internal	leaf_bare.c	7	6	internal check: well-formedness of the contract of `f (well-formedness)`
+91	assert.failed	permission	leaf_bare.c	7	67	in `x_pos`: the contract of `f` reads `p[i].x` without owning it	leaf_bare.c:6:this is the operation in `x_pos`
+101	not.wellformed	internal	leaf_bare.c	8	6	internal check: well-formedness of the contract of `g (well-formedness)`
+102	not.wellformed	internal	leaf_bare.c	8	6	internal check: well-formedness of the contract of `g (well-formedness)`
+103	not.wellformed	internal	leaf_bare.c	8	6	internal check: well-formedness of the contract of `g (well-formedness)`
+104	not.wellformed	internal	leaf_bare.c	8	6	internal check: well-formedness of the contract of `g (well-formedness)`
+107	assert.failed	permission	leaf_bare.c	8	67	in `x_pos`: the contract of `g` reads `p[i].x` without owning it	leaf_bare.c:6:this is the operation in `x_pos`

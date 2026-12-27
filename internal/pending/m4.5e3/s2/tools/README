@@ -1,0 +1,39 @@
+M4.5e3 session 2 tools (session 1's, internal/pending/m4.5e3/s1/tools/, re-pointed at $S = build/m4.5e3/s2; refs refs/tmp/e3-*,
+slice cerastes-e3.slice). Call them by absolute path; never cd into a worktree.
+
+memrun <cmd...>          every verifier run goes through it: slice cerastes-e3.slice (16 GB for all runs of the session, no swap), 10 GB a run
+                         (MEM_ONE); a whole runner with its workers: MEM_ONE=16G memrun python3 ... . Exit 137: too much memory; report it.
+watchdog.sh [seconds]    orphaned z3/Silicon of this worktree only; logs watchdog.log, memory.log. THE FIX of this session (read before copying session 1's):
+                         session 1's rule killed any z3 of the worktree whose parent is not java, so also every z3 a script runs directly (parent python3 or
+                         timeout): 88 kills from 12:44Z to 13:18Z on 2026-12-27, and a seeds script that ignored the exit status printed them as finished
+                         runs (watchdog-first.log; fceea164a0's message has the wrong counts, corrected in e7e3b9715d). Now only a z3 or Silicon java whose
+                         parent is systemd/init is killed. A script that times a prover must read its exit status.
+sil.sh <file.vpr>        one Silicon run, output <file>.out and <file>.time (call it through memrun)
+mkwt.sh <dir> <rev> <name>        detached worktree $S/<dir> of <rev>, frozen binaries $S/frozen/<name> (README last)
+mklive.sh <dir> <rev> <name>      the same with a live build (nothing frozen)
+baseline.sh <name> <rev> <regen jobs> [verifier jobs=2]   mkwt, self-test files, regeneration, rejections and raw texts -> $S/<name>
+proof.sh <name> <checkout> <frozen name> <jobs>    the same over a checkout's tests with a frozen binary (REJ=0 leaves rejections out)
+cmpreg.py cmpvpr.py cmprej.sh cmptexts.py rejtexts.py errs.py vac.py bothsides.py lint_battery.py   comparisons and checks, as before
+snap.sh <name>           snapshot commit of the working tree through a temporary index, ref refs/tmp/e3-<name> (edg-backend only)
+static-stages.sh         check.sh's stages that need no Silicon and no self-test
+log.sh <text>            the orchestrator's state log (the orchestrator only)
+flake.sh                 the lost test of question 1978 alone, three runs one after another (run from the root of a built tree)
+boxcheck-alone.sh        look|prep|boot|update|run|status|fetch|clean: our lane ~/cerastes-e3 and container e3-check on clang4 (the old `rest`
+                         step is gone: the full check runs in the keep-going mode)
+note: mkwt.sh/mklive.sh build a separate tree and no longer take build.lock (it guards W/build/cmake only)
+shards.py <scripts dir> <module> <N> <out dir>: a lint test module (test_lint_viper, test_lint_mutate) in N shards at once; checks that the shards' Ran sum is the
+                         loader's total. test_lint_viper in 4 shards: about 22 minutes on a loaded machine.
+Pitfalls of this session:
+- a worktree that reuses another build's frozen binaries: its build/env.sh must name THAT build's include/ (it is compiled in), or every annotation is refused
+  ("the macro ... cannot be defined here"); doc/node_modules must be linked into it for build_docs.sh.
+- static-stages.sh and the other scripts name the worktree W and s2: re-point both.
+- in a worktree with symlinked third_party, `git status` fails ("expected submodule path ... not to be a symbolic link"); the builds and checks do not.
+- lint_viper.py on a self-test directory: pass the .vpr files (the directory has no MANIFEST). One job takes about 16 minutes for its 5743 files.
+- not to be copied into internal/: *.log.
+Added at the close by the orchestrator (named differently here than in their authors' directories):
+z3seeds.py <z3> <log.smt2> <from> <to> <cap s>    replays a prover log over z3's random seeds, with exit status, answers, wall, CPU and load for each seed (the
+                         corrected one; run it through memrun)
+lint_shards.py           the shards.py above
+lint_weaken.py           switches the leaf rules of the lint off one at a time; each must turn a test red (paths of lint-owner2's directory inside: re-point)
+plant.py, verdict.py     plant one fault in a kept .vpr and read which expected rows are lost (the carriers of record 0082 item 11)
+mut_partial.py, classify.py    viper_mutate.py's loop with each mutant's result kept as it completes, and the reading of its survivors by kind of row

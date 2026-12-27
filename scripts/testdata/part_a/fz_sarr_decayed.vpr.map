@@ -1,0 +1,152 @@
+31	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `struct A`
+32	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `struct A`
+33	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `struct A`
+33	postcondition.violated	internal	t.c	6	3	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `struct A`
+34	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `struct A`
+34	postcondition.violated	internal	t.c	6	3	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `struct A`
+35	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `struct A`
+35	postcondition.violated	internal	t.c	6	3	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `struct A`
+36	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `struct A`
+36	postcondition.violated	internal	t.c	6	3	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `struct A`
+43	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct A`
+43	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct A`
+44	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct A`
+44	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct A`
+45	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct A`
+45	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct A`
+46	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct A`
+46	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct A`
+47	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct A`
+47	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct A`
+48	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct A`
+48	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct A`
+53	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct H`
+53	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct H`
+54	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct H`
+54	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct H`
+55	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct H`
+55	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct H`
+56	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct H`
+56	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct H`
+57	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct H`
+57	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct H`
+58	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct H`
+58	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct H`
+59	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct H`
+59	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct H`
+75	call.precondition	internal	t.c	6	3	internal check: Silicon's own check of the allocation of `h`
+76	assert.failed	out-of-bounds	t.c	12	3	forms `&h.v[0]` beyond one past the end of `h.v`
+77	assert.failed	null-dereference	t.c	13	3	forms `&(&h.v[0])[0]`, but `&h.v[0]` may be null
+78	assert.failed	out-of-bounds	t.c	14	3	forms `&(&h.v[0])[0]`, whose index may be outside the object `&h.v[0]` points into
+79	assert.failed	out-of-bounds	t.c	17	3	forms `&(&h.v[0])[0].a[0]` beyond one past the end of `(&h.v[0])[0].a`
+80	assert.failed	null-dereference	t.c	20	3	dereferences `&(&h.v[0])[0].a[0]`, which may be null
+81	assert.failed	out-of-bounds	t.c	20	3	writes `(&(&h.v[0])[0].a[0])[0]` outside the object `&(&h.v[0])[0].a[0]` points into
+83	assert.failed	permission	t.c	20	3	writes `(&(&h.v[0])[0].a[0])[0]` without owning it: the object it points to may have ended
+86	assert.failed	out-of-bounds	t.c	25	3	forms `&h.v[0]` beyond one past the end of `h.v`
+87	assert.failed	null-dereference	t.c	26	3	forms `&(&h.v[0])[0]`, but `&h.v[0]` may be null
+88	assert.failed	out-of-bounds	t.c	27	3	forms `&(&h.v[0])[0]`, whose index may be outside the object `&h.v[0]` points into
+89	assert.failed	out-of-bounds	t.c	30	3	forms `&(&h.v[0])[0].a[0]` beyond one past the end of `(&h.v[0])[0].a`
+90	assert.failed	null-dereference	t.c	33	3	dereferences `&(&h.v[0])[0].a[0]`, which may be null
+91	assert.failed	out-of-bounds	t.c	33	3	writes `(&(&h.v[0])[0].a[0])[1]` outside the object `&(&h.v[0])[0].a[0]` points into
+93	assert.failed	permission	t.c	33	3	writes `(&(&h.v[0])[0].a[0])[1]` without owning it: the object it points to may have ended
+96	assert.failed	out-of-bounds	t.c	38	3	forms `&h.v[0]` beyond one past the end of `h.v`
+97	assert.failed	null-dereference	t.c	39	3	forms `&(&h.v[0])[1]`, but `&h.v[0]` may be null
+98	assert.failed	out-of-bounds	t.c	40	3	forms `&(&h.v[0])[1]`, whose index may be outside the object `&h.v[0]` points into
+99	assert.failed	out-of-bounds	t.c	43	3	forms `&(&h.v[0])[1].a[0]` beyond one past the end of `(&h.v[0])[1].a`
+100	assert.failed	null-dereference	t.c	46	3	dereferences `&(&h.v[0])[1].a[0]`, which may be null
+101	assert.failed	out-of-bounds	t.c	46	3	writes `(&(&h.v[0])[1].a[0])[0]` outside the object `&(&h.v[0])[1].a[0]` points into
+103	assert.failed	permission	t.c	46	3	writes `(&(&h.v[0])[1].a[0])[0]` without owning it: the object it points to may have ended
+106	assert.failed	out-of-bounds	t.c	51	3	forms `&h.v[0]` beyond one past the end of `h.v`
+107	assert.failed	null-dereference	t.c	52	3	forms `&(&h.v[0])[1]`, but `&h.v[0]` may be null
+108	assert.failed	out-of-bounds	t.c	53	3	forms `&(&h.v[0])[1]`, whose index may be outside the object `&h.v[0]` points into
+109	assert.failed	out-of-bounds	t.c	56	3	forms `&(&h.v[0])[1].a[0]` beyond one past the end of `(&h.v[0])[1].a`
+110	assert.failed	null-dereference	t.c	59	3	dereferences `&(&h.v[0])[1].a[0]`, which may be null
+111	assert.failed	out-of-bounds	t.c	59	3	writes `(&(&h.v[0])[1].a[0])[1]` outside the object `&(&h.v[0])[1].a[0]` points into
+113	assert.failed	permission	t.c	59	3	writes `(&(&h.v[0])[1].a[0])[1]` without owning it: the object it points to may have ended
+117	assert.failed[insufficient.permission]	internal	t.c	6	3	internal check: the values of the elements of `h.v` of the `const` object `h` are held whole where its initialization ends
+118	assert.failed[insufficient.permission]	internal	t.c	6	3	internal check: the flags of the elements of `h.v` of the `const` object `h` are held whole where its initialization ends
+119	call.precondition	internal	t.c	6	3	internal check: Silicon's own check of where the initialization of `h.v` of the `const` object `h` ends
+120	assert.failed	out-of-bounds	t.c	64	3	forms `&h.v[0]` beyond one past the end of `h.v`
+121	assert.failed	null-dereference	t.c	65	3	forms `&(&h.v[0])[0]`, but `&h.v[0]` may be null
+122	assert.failed	out-of-bounds	t.c	66	3	forms `&(&h.v[0])[0]`, whose index may be outside the object `&h.v[0]` points into
+123	assert.failed	out-of-bounds	t.c	69	3	forms `&(&h.v[0])[0].a[0]` beyond one past the end of `(&h.v[0])[0].a`
+124	assert.failed	null-dereference	t.c	71	3	dereferences `&(&h.v[0])[0].a[0]`, which may be null
+125	assert.failed	out-of-bounds	t.c	71	3	reads `(&(&h.v[0])[0].a[0])[0]` outside the object `&(&h.v[0])[0].a[0]` points into
+126	assert.failed	permission	t.c	71	3	reads `(&(&h.v[0])[0].a[0])[0]` without owning it: the object it points to may have ended
+127	assert.failed	uninitialized	t.c	71	3	`(&(&h.v[0])[0].a[0])[0]` may be read here before it is given a value
+128	assert.failed	check	t.c	74	3	this `check` may not hold
+129	assert.failed	out-of-bounds	t.c	79	3	forms `&h.v[0]` beyond one past the end of `h.v`
+130	assert.failed	null-dereference	t.c	80	3	forms `&(&h.v[0])[0]`, but `&h.v[0]` may be null
+131	assert.failed	out-of-bounds	t.c	81	3	forms `&(&h.v[0])[0]`, whose index may be outside the object `&h.v[0]` points into
+132	assert.failed	out-of-bounds	t.c	84	3	forms `&(&h.v[0])[0].a[0]` beyond one past the end of `(&h.v[0])[0].a`
+133	assert.failed	null-dereference	t.c	86	3	dereferences `&(&h.v[0])[0].a[0]`, which may be null
+134	assert.failed	out-of-bounds	t.c	86	3	reads `(&(&h.v[0])[0].a[0])[1]` outside the object `&(&h.v[0])[0].a[0]` points into
+135	assert.failed	permission	t.c	86	3	reads `(&(&h.v[0])[0].a[0])[1]` without owning it: the object it points to may have ended
+136	assert.failed	uninitialized	t.c	86	3	`(&(&h.v[0])[0].a[0])[1]` may be read here before it is given a value
+137	assert.failed	check	t.c	89	3	this `check` may not hold
+138	assert.failed	out-of-bounds	t.c	94	3	forms `&h.v[0]` beyond one past the end of `h.v`
+139	assert.failed	null-dereference	t.c	95	3	forms `&(&h.v[0])[1]`, but `&h.v[0]` may be null
+140	assert.failed	out-of-bounds	t.c	96	3	forms `&(&h.v[0])[1]`, whose index may be outside the object `&h.v[0]` points into
+141	assert.failed	out-of-bounds	t.c	99	3	forms `&(&h.v[0])[1].a[0]` beyond one past the end of `(&h.v[0])[1].a`
+142	assert.failed	null-dereference	t.c	101	3	dereferences `&(&h.v[0])[1].a[0]`, which may be null
+143	assert.failed	out-of-bounds	t.c	101	3	reads `(&(&h.v[0])[1].a[0])[0]` outside the object `&(&h.v[0])[1].a[0]` points into
+144	assert.failed	permission	t.c	101	3	reads `(&(&h.v[0])[1].a[0])[0]` without owning it: the object it points to may have ended
+145	assert.failed	uninitialized	t.c	101	3	`(&(&h.v[0])[1].a[0])[0]` may be read here before it is given a value
+146	assert.failed	check	t.c	104	3	this `check` may not hold
+147	assert.failed	out-of-bounds	t.c	109	3	forms `&h.v[0]` beyond one past the end of `h.v`
+148	assert.failed	null-dereference	t.c	110	3	forms `&(&h.v[0])[1]`, but `&h.v[0]` may be null
+149	assert.failed	out-of-bounds	t.c	111	3	forms `&(&h.v[0])[1]`, whose index may be outside the object `&h.v[0]` points into
+150	assert.failed	out-of-bounds	t.c	114	3	forms `&(&h.v[0])[1].a[0]` beyond one past the end of `(&h.v[0])[1].a`
+151	assert.failed	null-dereference	t.c	116	3	dereferences `&(&h.v[0])[1].a[0]`, which may be null
+152	assert.failed	out-of-bounds	t.c	116	3	reads `(&(&h.v[0])[1].a[0])[1]` outside the object `&(&h.v[0])[1].a[0]` points into
+153	assert.failed	permission	t.c	116	3	reads `(&(&h.v[0])[1].a[0])[1]` without owning it: the object it points to may have ended
+154	assert.failed	uninitialized	t.c	116	3	`(&(&h.v[0])[1].a[0])[1]` may be read here before it is given a value
+155	assert.failed	check	t.c	119	3	this `check` may not hold
+159	invariant.not.established	internal	t.c	142	3	internal check: automatic range invariant of `n`
+159	invariant.not.preserved	internal	t.c	142	3	internal check: automatic range invariant of `n`
+160	invariant.not.established	invariant-entry	t.c	132	3	this loop invariant may not hold on entry
+160	invariant.not.preserved	invariant-preserved	t.c	132	3	this loop invariant may not be preserved by an iteration
+161	invariant.not.established	overflow	t.c	135	3	signed `int` subtraction may overflow
+161	invariant.not.preserved	overflow	t.c	135	3	signed `int` subtraction may overflow
+162	termination.failed	termination	t.c	136	3	the measure of this loop may not decrease, or may not be bounded below by zero
+164	assert.failed	overflow	t.c	139	3	signed `int` addition may overflow
+167	assert.failed	out-of-bounds	t.c	147	3	forms `&h.v[0]` beyond one past the end of `h.v`
+168	assert.failed	null-dereference	t.c	148	3	forms `&(&h.v[0])[0]`, but `&h.v[0]` may be null
+169	assert.failed	out-of-bounds	t.c	149	3	forms `&(&h.v[0])[0]`, whose index may be outside the object `&h.v[0]` points into
+170	assert.failed	out-of-bounds	t.c	152	3	forms `&(&h.v[0])[0].a[0]` beyond one past the end of `(&h.v[0])[0].a`
+171	assert.failed	null-dereference	t.c	154	3	dereferences `&(&h.v[0])[0].a[0]`, which may be null
+172	assert.failed	out-of-bounds	t.c	154	3	reads `(&(&h.v[0])[0].a[0])[0]` outside the object `&(&h.v[0])[0].a[0]` points into
+173	assert.failed	permission	t.c	154	3	reads `(&(&h.v[0])[0].a[0])[0]` without owning it: the object it points to may have ended
+174	assert.failed	uninitialized	t.c	154	3	`(&(&h.v[0])[0].a[0])[0]` may be read here before it is given a value
+175	assert.failed	check	t.c	157	3	this `check` may not hold
+176	assert.failed	out-of-bounds	t.c	162	3	forms `&h.v[0]` beyond one past the end of `h.v`
+177	assert.failed	null-dereference	t.c	163	3	forms `&(&h.v[0])[0]`, but `&h.v[0]` may be null
+178	assert.failed	out-of-bounds	t.c	164	3	forms `&(&h.v[0])[0]`, whose index may be outside the object `&h.v[0]` points into
+179	assert.failed	out-of-bounds	t.c	167	3	forms `&(&h.v[0])[0].a[0]` beyond one past the end of `(&h.v[0])[0].a`
+180	assert.failed	null-dereference	t.c	169	3	dereferences `&(&h.v[0])[0].a[0]`, which may be null
+181	assert.failed	out-of-bounds	t.c	169	3	reads `(&(&h.v[0])[0].a[0])[1]` outside the object `&(&h.v[0])[0].a[0]` points into
+182	assert.failed	permission	t.c	169	3	reads `(&(&h.v[0])[0].a[0])[1]` without owning it: the object it points to may have ended
+183	assert.failed	uninitialized	t.c	169	3	`(&(&h.v[0])[0].a[0])[1]` may be read here before it is given a value
+184	assert.failed	check	t.c	172	3	this `check` may not hold
+185	assert.failed	out-of-bounds	t.c	177	3	forms `&h.v[0]` beyond one past the end of `h.v`
+186	assert.failed	null-dereference	t.c	178	3	forms `&(&h.v[0])[1]`, but `&h.v[0]` may be null
+187	assert.failed	out-of-bounds	t.c	179	3	forms `&(&h.v[0])[1]`, whose index may be outside the object `&h.v[0]` points into
+188	assert.failed	out-of-bounds	t.c	182	3	forms `&(&h.v[0])[1].a[0]` beyond one past the end of `(&h.v[0])[1].a`
+189	assert.failed	null-dereference	t.c	184	3	dereferences `&(&h.v[0])[1].a[0]`, which may be null
+190	assert.failed	out-of-bounds	t.c	184	3	reads `(&(&h.v[0])[1].a[0])[0]` outside the object `&(&h.v[0])[1].a[0]` points into
+191	assert.failed	permission	t.c	184	3	reads `(&(&h.v[0])[1].a[0])[0]` without owning it: the object it points to may have ended
+192	assert.failed	uninitialized	t.c	184	3	`(&(&h.v[0])[1].a[0])[0]` may be read here before it is given a value
+193	assert.failed	check	t.c	187	3	this `check` may not hold
+194	assert.failed	out-of-bounds	t.c	192	3	forms `&h.v[0]` beyond one past the end of `h.v`
+195	assert.failed	null-dereference	t.c	193	3	forms `&(&h.v[0])[1]`, but `&h.v[0]` may be null
+196	assert.failed	out-of-bounds	t.c	194	3	forms `&(&h.v[0])[1]`, whose index may be outside the object `&h.v[0]` points into
+197	assert.failed	out-of-bounds	t.c	197	3	forms `&(&h.v[0])[1].a[0]` beyond one past the end of `(&h.v[0])[1].a`
+198	assert.failed	null-dereference	t.c	199	3	dereferences `&(&h.v[0])[1].a[0]`, which may be null
+199	assert.failed	out-of-bounds	t.c	199	3	reads `(&(&h.v[0])[1].a[0])[1]` outside the object `&(&h.v[0])[1].a[0]` points into
+200	assert.failed	permission	t.c	199	3	reads `(&(&h.v[0])[1].a[0])[1]` without owning it: the object it points to may have ended
+201	assert.failed	uninitialized	t.c	199	3	`(&(&h.v[0])[1].a[0])[1]` may be read here before it is given a value
+202	assert.failed	check	t.c	202	3	this `check` may not hold
+204	assert.failed[insufficient.permission]	lifetime	t.c	204	3	the address of an element of `h.v` may still be in use when its lifetime ends
+205	assert.failed[insufficient.permission]	lifetime	t.c	204	3	the address of an element of `h.v` may still be in use when its lifetime ends
+206	assert.failed	internal	t.c	204	3	internal check: the elements of `h.v` are held at the const share where its lifetime ends
+207	assert.failed	lifetime	t.c	204	3	the address of `h` may still be in use when its lifetime ends

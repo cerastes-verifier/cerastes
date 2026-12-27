@@ -2044,7 +2044,7 @@ The constructs that are rejected in this version are:
   its size — a typedef or alias of one declared in your files (`typedef int
   vec3[3];`), `typeof` and `decltype` of an array, and the operand of `sizeof`
   and `_Alignof` (`sizeof(int[3])`, `sizeof(vec3)`, `sizeof(a)` of a named
-  array) — because each bound is checked as written where it is written: the
+  array, `sizeof("abc")` of a xref:memory.adoc#string-literals[literal written out]) — because each bound is checked as written where it is written: the
   compiler computes the size from a constant, which may have wrapped, so
   `sizeof(char[65536u * 65536u + 1])` (which a compiler makes 1) is reported as
   xref:error-messages.adoc#_overflow[`overflow`] at the bound. An array type
@@ -2056,7 +2056,7 @@ The constructs that are rejected in this version are:
   rejected, as their objects are. Also rejected:
   `_BitInt`, vector types and class templates with a constant argument
   (`std::array<char, 4>`), as the operand of `sizeof`, `_Alignof`, `typeof` or
-  `decltype` too, and `sizeof("abc")`.
+  `decltype` too, and `sizeof` of a literal that xref:memory.adoc#string-literals[String literals] lists as not supported.
 * *Expressions:* the bitwise shapes the compilers warn about
   (xref:integer-semantics.adoc#bitwise[Bitwise operators]), a character literal
   with more than one character or one that does not fit its type (`'ab'`,

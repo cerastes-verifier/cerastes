@@ -479,6 +479,16 @@ Finished sessions: `plan.md`'s Done table has a row each, `.claude/plans/` their
 - **Shard the lint suites** (12 shards: 5 minutes instead of 35), but look at the sum of the tests.
 - **A holiday box:** 40 jobs with the long tier in 210 GB peaked at 172 GiB in the tests stage's first minutes (measured 2026-12-27, 01:4xZ; the JVM's starting heap grows with the container's limit, so a higher limit makes every process bigger); by the same arithmetic 48 would have had almost no margin (about 197 to 205 GB; not measured). The pin move's session gave the warning: ask a neighbour to read the start command.
 
+## From S15 session 3 (2026-12-27)
+
+- **When a declaration becomes legal, list the helpers that only its refusal kept narrow.** `bound_constexpr_array` (C++ bounds) and `array_of_integers` (question 841) both accepted more kinds than anybody had decided; nobody saw it while the declarations were refused.
+- **A soundness finding that another session sends is tried on the working tree at once.** Question 2018 (a null pointer the front end computed) had six new places in this session's tree and none in `main`; it was closed before the audit and never committed.
+- **Try a proposed net against the fault it is for, before the rule is written:** a freeze one element, one column, one leaf or a middle element short verified with the exit rows as first proposed; the row over every cell costs nothing and sees all four.
+- **Read an agent's "exact text" off the build** before a second agent builds on it: a state file held two unrelated lines as the text of a new row.
+- **A comparison that finds nothing to compare must fail:** one printed "0 differ" over 0 files. And a frozen build is compared with the headers of its OWN checkout: 230 differences were a wrong include path.
+- **Predict an outcome only after running the file:** 7 of the 21 outcomes put to the owner in question 1532 were wrong, and he had to be asked twice.
+- **Rehearse the merge with a live row while your audit runs** (`git merge-tree`, a build, the programs that use both rows): an hour that nobody waits for.
+
 ## From M4.5e1f session 1 (2026-12-26 and 27)
 
 - **Compare a green log's START with the time of the file's last edit.** A whole lint run of 33 minutes was green and had loaded the lint five minutes before its last change; counsel found it. A script that takes checksums before and after the run settles it (`tools/lintfinal2.sh`).
@@ -514,3 +524,14 @@ Finished sessions: `plan.md`'s Done table has a row each, `.claude/plans/` their
 - **Audit on a frozen snapshot while the next part is built in a tree of its own** (as S15 did): Part H2 was built during Audit H and lost no time.
 - **A script that checks and then lands stops at the first failed check** (`set -e`, or `&&`): the first landing of Commit 1 went ahead over a red docs check.
 - **A run whose output nobody kept is a run to repeat:** counsel asked for one log that the state log only named.
+
+## From M4.5e3 session 2 (2026-12-27)
+
+- **A script that times runs records the exit status and the answer.** A watchdog killed z3 replays of another agent; the script wrote them as finished, and "1 of 448" stood in a commit message that had reached `main` before it was seen. The watchdog's rule was "z3 whose parent is not Silicon"; it kills only processes orphaned to the init system now (`internal/pending/m4.5e3/s2/tools/watchdog.sh`). Tell the agents that a watchdog runs and what it takes for an orphan.
+- **Recount a number from the raw files before it goes into a commit message;** the second series was, and stood.
+- **Run every new test again after the last change of the lowering,** also one that "only reorders": counsel found that ten files and 19 self-test cases had last run before it.
+- **Cut the source's snapshot as soon as the source is final,** though the lint still changes: the byte-identity proof (about 35 minutes beside three other sessions) and the re-read then run beside the lint's fixes.
+- **The lint's writer attacks what the lowering writes; the auditor attacked the rule's own choice** (which trigger set it looks at). Try each rule on rows of two members, in both orders, and with a row that has nothing before its quantifier.
+- **Every limit of the lint gets the search for a test that turns red on the fault:** each search of this session ended in an existing test, a new one, or the finding that the lint refuses the text anyway. Read the emitted text of a must-fail before you believe its header: two pins failed for another reason than the header's (`keep_head`, the 9-sets row).
+- **An environment made for an auditor is tried before the auditor gets it** (one file with annotations through the frozen binary): its `env.sh` named another include path.
+- **A figure in a message to another session is checked like one to the owner:** one was made up in passing and had to be taken back.

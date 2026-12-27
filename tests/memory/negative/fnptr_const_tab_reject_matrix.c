@@ -1,8 +1,8 @@
-// expect: rejected cerastes-unsupported_type @ L22
+// expect: error out-of-bounds @ L26
 // mode: c23, c++20
 // twin: tests/memory/fnptr_tab_matrix_global.c
-// Pins: R7 D1: a `const` matrix of function pointers (S15)
-// Pre-registered from record 0076 items 10 and 11 before Part R's code; an outcome is a prediction
+// Pins: record 0078 item 7 (S15, question 1532): a `const` matrix of function pointers is read-only storage, and an index that no contract bounds is outside it
+// The index of `use` is a parameter with no `requires`.
 #include <cerastes.h>
 #include <limits.h>
 #include <stddef.h>

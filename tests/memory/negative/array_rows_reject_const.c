@@ -1,10 +1,12 @@
-// expect: rejected cerastes-unsupported_type @ L12
-// expect: rejected cerastes-unsupported_type @ L17
-// expect: rejected cerastes-unsupported_type @ L22
+// expect: error lifetime @ L16
+// expect: error null-dereference @ L16
+// expect: error lifetime @ L21
+// expect: error null-dereference @ L21
+// expect: error lifetime @ L26
+// expect: error null-dereference @ L26
 // mode: c23, c++20
 // twin: tests/memory/array_rows_spellings.c
-// Pins: 0064 item 13 (question 352, settled with the advisor on 2026-11-26; `const` objects: S15): a const row parameter stays rejected in each spelling, const int a[][3], const int (*a)[3] and const row *a (a qualified row reaches the encoder as a fresh array of const int with no typeref above it): item 2 tests the const rule first, so it is the const-array rejection at the function's line, stricter than one dimension, where const int *p is accepted
-// Pre-registered from record 0064 items 2 and 13 (Part E), before any run: rejected (tag by array_reject_const_array.c, unsupported_type, at each function's line; to confirm at the first run)
+// Pins: record 0078 items 3 and 7 (S15, question 1535): a `const` row parameter is accepted in each spelling, `const int a[][3]`, `const int (*a)[3]` and `const row *a`; with no contract each read is refused as any pointer parameter's is
 #include <cerastes.h>
 
 typedef int row[3];

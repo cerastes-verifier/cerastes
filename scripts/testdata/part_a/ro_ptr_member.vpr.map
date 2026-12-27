@@ -1,0 +1,107 @@
+37	not.wellformed	internal	t.c	6	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct U`
+37	postcondition.violated	internal	t.c	6	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct U`
+38	not.wellformed	internal	t.c	6	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct U`
+38	postcondition.violated	internal	t.c	6	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct U`
+39	not.wellformed	internal	t.c	6	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct U`
+39	postcondition.violated	internal	t.c	6	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct U`
+40	not.wellformed	internal	t.c	6	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct U`
+40	postcondition.violated	internal	t.c	6	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct U`
+41	not.wellformed	internal	t.c	6	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct U`
+41	postcondition.violated	internal	t.c	6	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct U`
+42	not.wellformed	internal	t.c	6	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct U`
+42	postcondition.violated	internal	t.c	6	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct U`
+43	not.wellformed	internal	t.c	6	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct U`
+43	postcondition.violated	internal	t.c	6	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct U`
+49	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+49	postcondition.violated	internal	t.c	4	12	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+50	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the trusted contract of program_start for `g`
+50	postcondition.violated	internal	t.c	4	12	internal check: Silicon's own check of the trusted contract of program_start for `g`
+51	not.wellformed	internal	t.c	5	13	internal check: well-formedness of the trusted contract of program_start for `gc`
+51	postcondition.violated	internal	t.c	5	13	internal check: Silicon's own check of the trusted contract of program_start for `gc`
+52	not.wellformed	internal	t.c	7	23	internal check: well-formedness of the trusted contract of program_start for `K`
+52	postcondition.violated	internal	t.c	7	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+53	not.wellformed	internal	t.c	7	23	internal check: well-formedness of the trusted contract of program_start for `K`
+53	postcondition.violated	internal	t.c	7	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+54	not.wellformed	internal	t.c	7	23	internal check: well-formedness of the trusted contract of program_start for `K`
+54	postcondition.violated	internal	t.c	7	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+55	not.wellformed	internal	t.c	7	23	internal check: well-formedness of the trusted contract of program_start for `K`
+55	postcondition.violated	internal	t.c	7	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+56	not.wellformed	internal	t.c	7	23	internal check: well-formedness of the trusted contract of program_start for `K`
+56	postcondition.violated	internal	t.c	7	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+57	not.wellformed	internal	t.c	7	23	internal check: well-formedness of the trusted contract of program_start for `K`
+57	postcondition.violated	internal	t.c	7	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+58	not.wellformed	internal	t.c	7	23	internal check: well-formedness of the trusted contract of program_start for `K`
+58	postcondition.violated	internal	t.c	7	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+59	not.wellformed	internal	t.c	7	23	internal check: well-formedness of the trusted contract of program_start for `K`
+59	postcondition.violated	internal	t.c	7	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+60	not.wellformed	internal	t.c	7	23	internal check: well-formedness of the trusted contract of program_start for `K`
+60	postcondition.violated	internal	t.c	7	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+61	not.wellformed	internal	t.c	7	23	internal check: well-formedness of the trusted contract of program_start for `K`
+61	postcondition.violated	internal	t.c	7	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+66	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `f`
+67	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `f`
+68	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `f`
+69	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `f`
+70	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `f`
+71	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `f`
+72	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `f`
+73	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `f`
+74	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `f`
+75	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `f`
+76	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `f`
+77	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `f`
+77	postcondition.violated	internal	t.c	9	5	internal check: Silicon's own check of the postcondition of `f`
+78	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `f`
+78	postcondition.violated	internal	t.c	9	5	internal check: Silicon's own check of the postcondition of `f`
+79	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `f`
+79	postcondition.violated	internal	t.c	9	5	internal check: Silicon's own check of the postcondition of `f`
+80	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `f`
+80	postcondition.violated	internal	t.c	9	5	internal check: Silicon's own check of the postcondition of `f`
+81	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `f`
+81	postcondition.violated	internal	t.c	9	5	internal check: Silicon's own check of the postcondition of `f`
+82	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `f`
+82	postcondition.violated	internal	t.c	9	5	internal check: Silicon's own check of the postcondition of `f`
+83	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `f`
+83	postcondition.violated	internal	t.c	9	5	internal check: Silicon's own check of the postcondition of `f`
+84	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `f`
+84	postcondition.violated	internal	t.c	9	5	internal check: Silicon's own check of the postcondition of `f`
+85	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `f`
+85	postcondition.violated	internal	t.c	9	5	internal check: Silicon's own check of the postcondition of `f`
+86	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `f`
+86	postcondition.violated	internal	t.c	9	5	internal check: Silicon's own check of the postcondition of `f`
+87	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `f`
+87	postcondition.violated	internal	t.c	9	5	internal check: Silicon's own check of the postcondition of `f`
+88	not.wellformed	internal	t.c	10	5	internal check: well-formedness of the contract of `f`
+88	postcondition.violated	internal	t.c	10	5	internal check: Silicon's own check of the postcondition of `f`
+91	assert.failed	conversion	t.c	5	18	the value may not fit in `char` (a conversion to a signed type must be exact)
+92	assert.failed	internal	t.c	5	13	internal check: the value of `gc` as written differs from the front end's
+93	assert.failed	permission	t.c	12	13	reads `K.n` without owning it: `f` needs `reads(K.n)` or `owns(K.n)` in its contract
+94	assert.failed	uninitialized	t.c	12	13	`K.n` may be read here before it is given a value
+96	assert.failed[insufficient.permission]	permission	t.c	12	5	`f` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+97	assert.failed[insufficient.permission]	permission	t.c	12	5	`f` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+98	assert.failed[insufficient.permission]	permission	t.c	12	5	`f` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+99	assert.failed[insufficient.permission]	permission	t.c	12	5	`f` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+100	assert.failed	permission	t.c	12	5	`f` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+101	assert.failed	postcondition	t.c	12	5	the postcondition of `f` may not hold	t.c:10:this is the postcondition
+103	assert.failed	missing-return	t.c	13	1	control may reach the end of `f` without returning a value
+109	not.wellformed	internal	t.c	15	5	internal check: well-formedness of the contract of `main`
+109	postcondition.violated	internal	t.c	15	5	internal check: Silicon's own check of the postcondition of `main`
+113	call.precondition	internal	t.c	15	5	internal check: Silicon's own check of the call of program_start
+114	assert.failed	conversion	t.c	5	18	the value may not fit in `char` (a conversion to a signed type must be exact)
+115	assert.failed	internal	t.c	5	13	internal check: the value of `gc` as written differs from the front end's
+116	assert.failed[insufficient.permission]	permission	t.c	17	13	the call of `f` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+117	assert.failed[insufficient.permission]	permission	t.c	17	13	the call of `f` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+118	assert.failed[insufficient.permission]	permission	t.c	17	13	the call of `f` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+119	assert.failed[insufficient.permission]	permission	t.c	17	13	the call of `f` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+120	assert.failed	permission	t.c	17	13	the call of `f` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+121	assert.failed	null-dereference	t.c	17	18	dereferences `&gc`, which may be null
+122	assert.failed	permission	t.c	17	18	reads `gc` without owning it: `main` needs `reads(gc)` or `owns(gc)` in its contract
+123	assert.failed	uninitialized	t.c	17	18	`gc` may be read here before it is given a value
+124	assert.failed	overflow	t.c	17	21	signed `int` multiplication may overflow
+125	call.precondition	internal	t.c	17	13	internal check: Silicon's own check of the precondition of `f`
+126	assert.failed	overflow	t.c	17	16	signed `int` addition may overflow
+129	assert.failed	missing-return	t.c	18	1	control may reach the end of `main` without returning a value
+135	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `f (well-formedness)`
+136	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `f (well-formedness)`
+139	assert.failed	conversion	t.c	5	18	the value may not fit in `char` (a conversion to a signed type must be exact)
+140	assert.failed	internal	t.c	5	13	internal check: the value of `gc` as written differs from the front end's
