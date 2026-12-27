@@ -22,7 +22,7 @@ to the handoff.
 | `m4.8.md` | M4.8 C parity close-out: its full list of internal errors, false alarms and deferred forms |
 | `m4.8-triage.md` | the triage of `m4.8.md` (2026-12-24, by reading only): each entry done, M4.8, M8, S9 or the owner's to say; what to run again; read it first when M4.8 is planned |
 | `m5.md`, `m6-m7.md` | M5.0, M5 (the session designs of 2026-10-20), M6, M7 |
-| `m5b.md` | M5b The EDG fork and the pin move (written at its planning, 2026-12-22: the facts behind its plan; its sessions add what upstream changed for cerastes and what the pin move changes) |
+| `m5b.md` | M5b The EDG fork and the pin move (both done, 2026-12-26): the open audit findings with their homes, what the fork's events carry, M8's list of EDG differences, what M5 owes |
 | `m8.md` | M8: the known entries, the forms deferred from M4.5e2, M4.5e3 and M4.5e4 (moved by decision 2), known gaps |
 | `s13.md` | S13 Deeper automatic folds: done (2026-12-24) but for the joint full check; a pointer to its plan and record |
 | `s14.md` | S14 Walks that keep their structure (built, 2026-12-25): where its rule, reports and leftovers are, and what a session that touches the code should know |
@@ -31,7 +31,7 @@ to the handoff.
 | `s9.md` | the Viper lint's open list (S9 as planned before record 0067) |
 | `side-sessions.md` | the EDG box session, the vlibc shim session, the claims audit |
 | `standard-contracts.md` | C++26 contracts (`pre`, `post`, `contract_assert`) beside the attributes: what g++ 16 and EDG do, measured; Part A is S17 (done 2026-12-24), Part B, reading them in `cerastes verify`, stands beside M6 |
-| `vlibc-more.md` | the pin move to a vlibc with `abs`, `labs`, `llabs`, `strncpy` and `strncmp`: what it owes, and the owner's question on `<ctype.h>` and `<stdbit.h>` |
+| `vlibc-more.md` | a vlibc session for `<ctype.h>` and `<stdbit.h>` (question 1030, answered (a)), and what the last contracts taught |
 | `m4.5.md` | M4.5's design pointers, the port inventory, sizes against estimates (for planners) |
 | `standing.md` | notes for any session and notes to act on when the code is next touched |
 | `process.md` | operational know-how (the box's lanes, builds and baselines, snapshots, doc pitfalls, tool pitfalls) and the session rules as they stood before 2026-12-04 |

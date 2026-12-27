@@ -211,7 +211,7 @@ Decided before the code; in force from the pin move's Commit 1, the commit that 
 
 **Why.** Item 2 leaned on EDG's own errors for the pragmas it does not know (#161, #1675). Two upstream merges in a row taught EDG a pragma, and each time a
 refusal of cerastes went away without a word: `#pragma GCC diagnostic` (harmless) and **`#pragma GCC ivdep`, which g++ honours**: with it before
-`for (i...) a[i] = b[i] + 1;` and `a == b + 1`, g++ 15.2 at `-O2` prints 4 where the program means 63 (`internal/notes/m5b.md`, T-U, F-A). A list of what is refused fails open at every merge; so the rule
+`for (i...) a[i] = b[i] + 1;` and `a == b + 1`, g++ 15.2 at `-O2` prints 4 where the program means 63 (`git show 9ee8ac2ba2:internal/notes/m5b.md`, T-U, F-A). A list of what is refused fails open at every merge; so the rule
 lists what is accepted.
 
 1. **Accepted, by name.** A live `#pragma` line of a verified file (0011 item 4) is accepted only when it is
