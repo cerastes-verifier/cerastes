@@ -212,7 +212,7 @@ rules. **Planned** (2026-12-25, `.claude/plans/m5b-pin-move.md`): 1 (2); it runs
 **Row 13, S18** (the owner, 2026-12-25, questions 842 (b) and 1210 (b); `internal/notes/s18.md`): a contract in a header uses
 nothing that the `.c` file defines; the read's condition in front of the inserted `unfold`. A planning first; 1; row 9 needs it.
 
-**Next: the EDG fork session "keep what was written"** (owner, 2026-12-26, questions 1610 and 1616: "make it the next session"): the front end keeps every written expression behind a constant, prepared for upstream (the owner files it), then cerastes accepts again what 1607 to 1611 and 1614 refuse. The fork half may run beside live sessions, the cerastes half after the joint check (`internal/notes/side-sessions.md`).
+**Planned: M5b "keep what was written"** (owner, 2026-12-26, questions 1610, 1616 and 2000 to 2010; `.claude/plans/m5b-keep-written.md`, record 0084): 2 (4). Half A, the EDG fork (a mark on every constant written as a literal, the expressions that upstream's `20f4cc541d` drops, five bug branches for the owner to file), may run beside live sessions; half B (the pin, one acceptance rule, 62 must-fail tests) after the joint check.
 
 Any time, blocking nothing: **the C++ library that the build links** (owner, 2026-12-26, question 1615: cerastes reads libc++, a Linux build links libstdc++; before M5 verifies a program over a library class; the same file, last section); **M4.5e1f** (M4.6's planning found no port that meets question 238), the vlibc
 `<stdlib.h>` shim session, the vlibc `<string.h>` side session of M4.6 (`.claude/plans/m4-6-vlibc-string.md`: done, on
