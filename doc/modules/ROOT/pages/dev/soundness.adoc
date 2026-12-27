@@ -124,8 +124,11 @@ program another compiler builds the one verified). That argument rests also on t
 state (`+__COUNTER__+`, `_Pragma`, the pastes that can form them) is refused, because cerastes expands every
 annotation macro's argument and another compiler does not. The rule is a scan that over-approximates what the
 preprocessor can form; its premise, that only the token kinds it lists are split again by a paste, is probed and
-not proved (header names, a left operand `+__VA_OPT__(...)+` and a file changed between the two reads are open;
-the precise rule needs the front end to report the operations itself, which is fork work).
+not proved (header names, a left operand `+__VA_OPT__(...)+` and a file changed between the two reads are open; the last holds for the list of pragmas too: a verdict is about the files as the
+front end read them at the start of the run).
+Behind it the front end reports the operations itself: every expansion of `+__COUNTER__+`, every pragma operator that
+ran and every attribute that the program wrote is an event, and an event in which the program had a part is refused
+(0074, the amendment of 2026-12-26; 0011 for the attributes). Pragmas are held to a closed list (0017).
 
 == Trusted contracts
 

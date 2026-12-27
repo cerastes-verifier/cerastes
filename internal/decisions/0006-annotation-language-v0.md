@@ -411,13 +411,13 @@ summarized here):
       - **Compile-time uses of `constexpr`/`consteval` spec functions**
         (owner: `constexpr` stays allowed on `predicate`/`pure`). The gap is
         closed for what the front end evaluates (2026-10-20): cerastes
+        (since 2026-12-26, M5b's pin move, Commit 2, also `RAF_FIRST_DECLARATION`: record 0007's last section)
         registers `predicate` and `pure` with `RAF_NO_CONSTANT_EVALUATION`
         (`register_attributes.cpp`; fork commit P, pinned at `b9519388ea`), so
         EDG refuses to evaluate a call of such a function at compile time
         **once it has seen the marker**: a use that comes before the marker,
-        when the marker is only on a later redeclaration, stays open (the
-        first-declaration rule, handoff 5 item 2; an EDG feature planned for
-        M5b). Probes at P (`cerastes-fe.sh --c++20`): an array bound outside a
+        when the marker is only on a later redeclaration, was open until
+        2026-12-26 (the first-declaration rule: such a marker is an error). Probes at P (`cerastes-fe.sh --c++20`): an array bound outside a
         function body (global and member), `static_assert` (namespace, class
         and function scope), a class template argument, an explicit function
         template argument, a `case` label, an enumerator, a `constexpr`

@@ -3165,3 +3165,73 @@ statement; the permission rows are the lowering's (record 0078 item 2: an `exhal
   passes.
 - **Not built** (M8 or a later part of S15): a `const` structure result, `const` compound literals, `const` rows and matrices, every `const` object of
   static storage that would need a cell (the gates of record 0075 item 11 and 0041 item 2 stand).
+
+### `const` scalars and function pointers of static storage (record 0078 item 4, S15 session 2 Part G1: the encoder's side, as built; `encode.cpp`)
+
+- **A named constant keeps its folded uses.** Only where EDG sets `address_taken` (table T-A: an address in code or in a static initializer; not in
+  `requires`, `ensures`, `check`, a loop invariant, `sizeof`, `_Generic`, `decltype`; an unapplied `pure` body's `&K` does set it) may the constant also be a
+  read-only block of one cell.  The block is made **at the first `&K` a registered site reads** (`const_cell`, through `make_global`: its refusals of a
+  weak, a `thread_local`, a member and a system-declared object stand), not from the flag: a unit that names `&K` only where no block is read (an unapplied
+  specification function, `tests/memory/static_local_ext_pure_constant_local.cpp`) keeps its program.  `const_cells_` holds what a block would get (the
+  named constant's value and initializer, the owning function), `Global::init_kind` is `Value`; the block is in `const_blocks_`, never in `gmap_`, so
+  every reader that folds the constant is unchanged.  It is never made unknown.
+- **A `static const` scalar local** (`static_const_scalar_local`) is a named constant of its function (`add_local_const`: the initializer is checked as 0017
+  item 4 checks a local constant) and, with `address_taken`, a block owned by the function.  Read only for `tk_integer` (with `bool`, enumerations,
+  characters), a constant initializer (C: none is zero), no `volatile`/`_Atomic`, no name of a local, in an ordinary function; every other form keeps the
+  refusal of record 0041 item 2.
+- **A `const` function pointer of static storage** (`const_fn_object_listed`: a function pointer itself, const-qualified or `constexpr`, constant
+  initializer, not weak, `thread_local`, member or template) is a read-only block in `gmap_`, read with the other function-pointer globals.  The front end
+  folds some of its uses in C (`none == NULL`): a folded read yields the block's initial value (`global_read` under `const_depth`), no holder.
+- **The places of `&K`** (`register_ro_address` / `register_const_cell_address`, keyed as record 0075 item 11 (c)'s): a call argument of pointer type, the
+  initial or assigned value of a pointer local (not of a parameter's copy, an `owning` one, or one whose address is taken), a read through it (`*&K`) and a
+  null test (`&K == NULL`).  Every other place (`address_of`, `address_target`, a specification function's mention) refuses with the old words; `owns` of
+  the address in a callee's contract is `check_program`'s refusal of a lend to an owner.
+- **A specification function** that names `&K` of a constant that is a block is refused (`reject_mentions_in_spec_bodies`, after every body); where no
+  code reads the address there is no block, and it is accepted as before.
+- **Question 841** is unchanged for a named constant, address taken or not: a use by value is a literal of the header's own text and names no object,
+  so the exemption stands.  A use of the object in a contract (`&K`, `*&K`) never reaches that test: `address_of` registers no contract site and refuses
+  it first.
+- **Not built:** `K *const *` of static storage and a pointer to a `const` function pointer whose address is taken (`fn_type_of`, as before), `const` pointers
+  to objects (Part P), atoms on a block of one cell (M8).
+
+### `const` structures of static storage (record 0078 item 5, S15 session 2 Part G2: the encoder's side, as built; `encode.cpp`)
+
+- **The gate** (`const_struct_listed`, by positive identification): a plain `const` object (`plain_const_object`: const or `constexpr`, not weak,
+  `thread_local`, member or template) of a structure type, not `volatile`/`_Atomic`, with a braced constant initializer (no compound literal, no
+  parentheses) or none in C at internal linkage or in a `static` local (zeros), whose VIR structure holds no list and whose leaves are all built
+  (`const_static_struct_reason`: at least one member; `const_struct_reason`'s leaves less an array of function pointers).  Any other is refused at the
+  declaration with `const_struct_refusal`'s text (the member by name and shape, else the object or its initializer; `unsupported_declaration`, "M8,
+  decision 0078 item 5"; a `static` local of a specification function keeps the text of record 0041 item 2).  A `const` or `volatile` member is
+  refused by the structure's reader before.
+  A leaf's initial value that the initializer reader refuses (the address of a `const` object, a literal's) is now refused with that reader's text.
+- **The block** is a struct global (`make_global`, in `gmap_`) with `read_only` set once; `read_struct_global_init` reads the leaves, every value known
+  whatever the linkage.  Where another unit can name the object (C++ external linkage) the targets of its pointer leaves are unknown
+  (`exposed_read_only_`, seeded into `spread_unknown_globals`): a dynamic initializer elsewhere may write through them before `main`.
+- **The places of an address** (`ro_struct_of_address`: `&g`, `&g.x`, `&g.in.y`, `&g.a[i]`, the decay `g.a`): the sites of record 0075 item 11 (c) (call
+  argument, pointer local's value), a read through it (`*&g.x`, `(&g)->x`, `*g.a`) and a null test.  Every address built for another node is refused on
+  its result (`ro_struct_address_ok`: a chain of member and element steps over the block, `address_of` and `member_array_decay`); arithmetic is refused
+  (`pointer_offset`).  A read by name, a copy and a by-value argument or return build no address.
+- **Atoms** on the structure or a part of it, and `old` of any read of it, are refused by the encoder (`no_read_only_struct_atom`,
+  `no_old_read_only_struct`); a `pure` argument, a quantifier, a measure, a bodiless contract, `main`'s and a specification function by the existing
+  readers (`check_program`, `contract_names_no_read_only`, `spec_scan_expr`).
+- **Folded member reads** (the front end folds a read of a `const` structure's member, `g.x` and `g.a[1]`, where it can; C++ `constexpr`, and C inside
+  comparisons): the leaf's value (`folded_const_member`, `folded_const_member_element`, from `Global::leaves`), no memory read and no holder; refused
+  before the initializer is read (a structure that holds a function pointer: in a contract).  The front end folds the decay of a `const` member array to
+  an address constant: `ro_element_base` reads it as the decay.
+- **At namespace scope (C++)** the structures' initializers are read after every global exists (`resolve_global_inits`), so a constant expression there
+  (`static_assert(P.x == 3)`, `constexpr int n = P.x;`, an enumerator; a bound over a member is refused by the closed list of record 0020's amendment) reads the initializer of the structure it names first
+  (`read_struct_init_early`; `resolve_global_inits` skips it).  Not where the structure holds a function pointer (its names are functions, which do not
+  exist yet), nor where a pointer member names a variable that has no block yet: such a use stays refused "before its initializer is read".
+- **A function pointer member.** The front end folds `T.f` (a dot chain over a `const` structure of static storage; C++: of a `constexpr` one) to the
+  function's address or a null constant.  `fn_source` keeps the written read (`FnSource::member`), and code (not a contract, a `pure` function, a
+  quantifier, a `static_assert` or a `case` value) reads it from the block, as a `const` (not `constexpr`) structure's member is read in C++:
+  `expr_node`, `is_fn_untyped` (the read has its type) and, for an automatic object's initializer, `automatic_fn_initial`.  The conversion site is the
+  read's (record 0076 item 4: another function type is refused).  A global's or `static` object's initializer is not one of these and keeps its refusal.
+- **Question 841:** a member of integer type read by value (`read_member_name`: not `bool`, not an enumeration) is a use like an element of a `const`
+  array of integers: the same in every file unless the contract is not the primary file's and the constant is.
+- **Not built** (M8): a matrix member, an array member of structures, `bool`, enumerations, pointers or function pointers; an initializer by a string
+  for a `char` array member (decision 0063 item 6, as a mutable global's); `&g.x` in an expression the front end folded (`g.to == &cell`, as `&m.x !=
+  0` of a mutable global).  Listed limits, each refused: a `static_assert` at namespace scope over a member of a structure that holds a function
+  pointer; a namespace-scope constant expression over a structure whose pointer member names a variable defined below it; `1 ? T.f : inc` over a folded
+  member (C, and C++ `constexpr`); `struct T { int a[P.x]; };` at namespace scope; `if (T.f)` and `!T.f` over a `constexpr` structure (C++: a function pointer converted to `bool`, as a `constexpr`
+  function pointer is).

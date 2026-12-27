@@ -11,6 +11,7 @@
 #include <sys/types.h>
 
 #include <chrono>
+#include <functional>
 #include <optional>
 #include <string>
 #include <vector>
@@ -40,6 +41,23 @@ struct ReadingDifference
 std::optional<ReadingDifference> compare_readings(const std::string& annotated, const std::string& erased,
                                                   bool cplusplus, const std::string& header);
 
+// Record 0074, item 18, "An operator and its operand stand in one system file": the first `_Pragma` of the annotated
+// reading that does not stand, with its operand `(`, one string literal, `)`, in one file that `system_file` takes for a
+// system file (it is asked the name that the output gives; a file without a name is none).  The position is that of the
+// first of the four in a file that is not a system file, else the `_Pragma`'s.  Nothing: every operator does.  A text that
+// cannot be split is reported too.
+std::optional<ReadingDifference> split_pragma_operator(const std::string& annotated, bool cplusplus,
+                                                       const std::function<bool(const std::string&)>& system_file);
+
+// Record 0020, the amendment of 2026-12-26, item 4: what in a verified file another compiler may evaluate differently from the
+// front end in an operand that is only measured or folded.  In the annotated reading, at a token of a file that `system_file`
+// does not take for a system file (as above): a query of the evaluation mode (an identifier that holds `constant_evaluated`, a
+// name of the closed list, the keyword `consteval`) and, in C++, a statement expression that holds a statement (`(` directly
+// followed by `{` whose matching `}` is directly followed by `)`, and a `;` or a keyword that begins a statement inside).  One report a line, the first in the order of the output;
+// `what` is the whole clause of the diagnostic.  A text that cannot be split is reported too.
+std::vector<ReadingDifference> evaluation_mode_findings(const std::string& annotated, bool cplusplus,
+                                                        const std::function<bool(const std::string&)>& system_file);
+
 // The preprocessing tokens of such an output as compare_readings splits it, a `#` line that is no line marker as one; nothing
 // when it cannot be split.  For the self-test.
 std::optional<std::vector<std::string>> reading_tokens(const std::string& text, bool cplusplus);
@@ -67,8 +85,25 @@ public:
     // Waits for both and compares them.
     ReadingsResult finish();
 
+    // After finish() has accepted: split_pragma_operator over the annotated reading, its refusal rendered.
+    ReadingsResult check_pragma_operators(const std::function<bool(const std::string&)>& system_file) const;
+
+    // After finish() has accepted: evaluation_mode_findings over the annotated reading, its refusals rendered.
+    ReadingsResult check_evaluation_modes(const std::function<bool(const std::string&)>& system_file) const;
+
+    // Both readings again, each also writing the front end's raw listing of every line it reads (`--list`), for the lines
+    // that it skips (pragma_gate.h).  `fail_one`: the second run is given a listing it cannot open (a self-test hook).
+    bool start_listing(const std::vector<std::string>& edg, const std::string& primary, bool cplusplus,
+                       const std::string& header, bool fail_one, std::string& why);
+
+    // Waits for both listing runs and reads their listings.  False (with `why`) when a run fails or ends late.
+    bool finish_listing(std::string (&listings)[2], std::string& why);
+
     // What a reading printed, after finish().  For the self-test.
     std::optional<std::string> output(bool erased) const;
+
+    // Kills what still runs and removes the files.
+    void stop();
 
 private:
     struct Child
@@ -76,18 +111,20 @@ private:
         pid_t pid {0};
         std::string out;
         std::string err;
+        std::string listing; // "" but in a listing run
         int status {0};
     };
 
     bool spawn(std::string& why);
     bool wait(std::string& why);
-    void stop();
 
     std::vector<std::string> m_edg;
     std::string m_primary;
     std::string m_header;
     std::string m_dir;
     bool m_cplusplus {false};
+    bool m_listing {false};
+    bool m_fail_listing {false};
     Child m_children[2];
 };
 

@@ -22,6 +22,13 @@ namespace cerastes {
 // every run; the caller prints the diagnostics with flush_diagnostics().
 void check_annotations();
 
+// Whether `closure` is the class of a lambda written in a contract or an invariant, as check_annotations' scan of the annotations met it: those keep their own rules
+// (record 0020, question 1608).
+bool is_annotation_lambda(a_type_ptr closure);
+
+// Whether `r` is the call operator of such a lambda.
+bool is_annotation_routine(a_routine_ptr r);
+
 // Decision 0074 item 18, the second half of the sweep of ghost code (the first half runs in check_annotations): called by the encoder when it has read every function
 // body, with the spec-only variables, marked statements and spec-only routines (lemmas) it read (or refused with a report of its own).  Every spec-only variable, marked
 // statement and lemma that stands where the reader reads it and is not in the sets is refused (`ghost`).  `encoded` false: no encoder ran (the run does not verify): nothing
@@ -51,6 +58,16 @@ struct ConfigRead
 
 // The text routes (direct, reached, formed, command line); nothing is reported.  Verify mode, at the last gate (macro_channel.cpp).
 std::vector<ConfigRead> config_macro_text_reads();
+
+// Decision 0011 item 7 (questions 1042 and 1603), the type-transforming builtins (`__remove_pointer` and the other names of
+// the front end's list): a last gate, behind the attribute events'.  A refusal of each of the names that a verified file of a
+// C++ program holds as an identifier (check_annotations' scan of the text, a skipped group included), at its first place in
+// the file.  Does nothing when something else was already reported.  Returns whether it reported anything.
+bool report_type_transform_builtins();
+
+// The `#include` of a verified file through which the system file that sequence number `seq` lies in first comes in; no
+// position where there is none, or `seq` lies in no system file that the include tree holds.  Verify mode.
+DiagPos include_reaching_system_file(a_seq_number seq);
 
 // Decision 0074 item 18 (question 679): reports `ambiguous_source_text`, with no position, for each macro of the command line that the
 // front end, GCC and Clang may not all read alike.  Verify mode, at the last gate, after the configuration macros.

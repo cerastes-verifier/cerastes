@@ -56,6 +56,12 @@ void report_at(Diag d, const DiagPos& at, const std::vector<std::string>& args =
 // after its own comparisons (record 0076 item 8).
 std::string rendered_error(Diag d, const DiagPos& at, const std::vector<std::string>& args);
 
+// For the self-test hooks `drop_pp_scan` and `refuse_pp_events` (record 0011 item 13) only: while on, report_at() records
+// neither `preprocessor_state_change` nor `preprocessor_scan_incomplete`, so that a program reaches the events gate behind
+// the preprocessor scan (pp_events.h).  Both tags are the scan's; report_evaluated_otherwise reports the second too, and its
+// reports are dropped with the scan's.
+void drop_scan_reports(bool on);
+
 // Number of distinct diagnostics recorded so far.
 size_t reported_count();
 

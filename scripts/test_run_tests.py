@@ -9276,7 +9276,9 @@ class E2EGateTests(unittest.TestCase):
                      "RealFrontEndGoldenTests", "WalkerSelfTestHookTests",
                      "DocBuildWarningsTests", "TreeScriptTwinTests", "EdgTreeToolTests",
                      "RealTagTableTests", "RealDiagnosticTests", "RealNativeTests",
-                     "RealRefusedTests", "RealTagCoverageTests", "ChecksSelftestTests",
+                     "RealRefusedTests", "RealTagCoverageTests", "ChecksSelftestTests", "EventsReaderTests",
+                     "ListingFailureHookTests", "PragmaSecondNameTests", "EventsReportingHookTests",
+                     "PrimaryFileSystemHeaderPragmaTests",
                      "PrinterPathTests", "SystemHeaderMacroTests", "PlatformTagRunTests"):
             self.assertRegex(source, rf"@e2e_gate\([^@]*?\)\nclass {name}\b", name)
 
@@ -20072,13 +20074,16 @@ class SystemFixtureTests(unittest.TestCase):
 
     def test_the_fixture_headers_exist_and_each_is_used_by_a_test(self):
         names = sorted(p.name for p in SYSTEM_FIXTURE_DIR.glob("*.h"))
-        self.assertEqual(names, ["sysfix_has_alias.h", "sysfix_has_args.h", "sysfix_has_cfg.h", "sysfix_has_operand.h",
-                                 "sysfix_has_own.h", "sysfix_has_param.h", "sysfix_has_tail.h", "sysfix_has_wrapper.h",
+        self.assertEqual(names, ["sysfix_diag_pragma.h", "sysfix_has_alias.h", "sysfix_has_args.h", "sysfix_has_cfg.h", "sysfix_has_operand.h",
+                                 "sysfix_has_own.h", "sysfix_has_param.h", "sysfix_has_tail.h", "sysfix_has_wrapper.h", "sysfix_mode_query.h",
                                  "sysfix_nonascii_function.h", "sysfix_nonascii_object.h", "sysfix_nonascii_parameter.h",
                                  "sysfix_nonascii_ucn.h", "sysfix_nonascii_unused.h", "sysfix_own_condition.h",
                                  "sysfix_own_condition_character.h", "sysfix_own_condition_elif.h",
                                  "sysfix_own_condition_if.h", "sysfix_own_condition_reached.h",
-                                 "sysfix_own_condition_steered.h", "sysfix_own_condition_use.h", "sysfix_raw_brackets.h",
+                                 "sysfix_own_condition_steered.h", "sysfix_own_condition_use.h",
+                                 "sysfix_pragma_bare.h", "sysfix_pragma_half_tail.h", "sysfix_pragma_macro_tail.h",
+                                 "sysfix_pragma_macro_whole.h", "sysfix_pragma_open_tail.h", "sysfix_pragma_operand.h",
+                                 "sysfix_pragma_pack.h", "sysfix_pragma_tail.h", "sysfix_raw_brackets.h",
                                  "sysfix_raw_comment_in_false.h", "sysfix_raw_has_include_slashes.h",
                                  "sysfix_raw_has_include_star.h", "sysfix_raw_hidden_define.h",
                                  "sysfix_raw_null_condition.h", "sysfix_raw_null_define.h", "sysfix_raw_raw_string.h",
@@ -20086,7 +20091,7 @@ class SystemFixtureTests(unittest.TestCase):
         self.assertEqual(sorted(p.name for p in SYSTEM_FIXTURE_DIR.iterdir()), names)
         # record 0011 item 4 (c), (d), (f) and (i) are scalar rules: their fixture headers are used in tests/scalar
         for name in names:
-            scalar = name.startswith(("sysfix_own_condition", "sysfix_stdint_", "sysfix_nonascii_", "sysfix_raw_"))
+            scalar = name.startswith(("sysfix_own_condition", "sysfix_stdint_", "sysfix_nonascii_", "sysfix_raw_", "sysfix_mode_"))
             area = "scalar" if scalar else "memory"
             tests = "".join(p.read_text() for pattern in ("*.c", "*.cpp") for p in (REAL_ROOT / "tests" / area).rglob(pattern))
             with self.subTest(name):
@@ -20135,6 +20140,321 @@ class SystemFixtureTests(unittest.TestCase):
         self.assertNotIn("is a system file", copy.stderr)
         self.assertEqual(copy.returncode, 2, copy.stdout + copy.stderr)
         self.assertIn("error #cerastes-unsupported_expression", copy.stderr)
+
+    def test_a_diagnostic_pragma_says_where_it_stands(self):
+        # record 0017, the amendment, item 5 (question 1043): a header's pragma is reported at the `#include` that reaches
+        # it, and the message says that a header holds it; twin: the pragma written in the verified file.  A test's
+        # header pins the tag and the line only, so the words are pinned here
+        body = "\nint f(void)\n    CERASTES_ENSURES(r, r == 1)\n{\n  return 1;\n}\n"
+        relies = (": cerastes relies on the front end's errors, which it could turn off (decision 0017 item 2)")
+        cases = (("#include <sysfix_diag_pragma.h>", "a header that this `#include` reaches holds a diagnostic pragma"),
+                 ("#pragma diag_suppress 161", "a diagnostic pragma in a verified file"))
+        for mode in ("c23", "c++20"):
+            for written, words in cases:
+                with self.subTest(mode=mode, written=written):
+                    run = self.verify("#include <cerastes.h>\n" + written + "\n" + body, self.HOOK, mode=mode)
+                    self.assertEqual((run.returncode, run.stdout), (2, ""), run.stderr)
+                    errors = [line for line in run.stderr.splitlines() if "error #" in line]
+                    self.assertEqual(len(errors), 1, run.stderr)
+                    self.assertTrue(errors[0].endswith(f'p.c", line 2: error #cerastes-diagnostic_pragma_in_verify: '
+                                                       f'{words}{relies}'), errors[0])
+
+
+# One operator event of `--cerastes_verify_selftest=list_events`, and one member of its chain (backend/pp_events.cpp).  An attribute
+# event is another line (`attribute family`) and is not read here.
+_PP_EVENT_RE = re.compile(r"^cerastes-event (\d+): (__COUNTER__|_Pragma|__pragma) at .*, written at .*: "
+                          r"(accepted|refused inside an annotation|refused as the program's own)$")
+_PP_CHAIN_RE = re.compile(r'^cerastes-event (\d+): chain \d+: "([^"]*)" invoked at .*, defined at .* \[a macro of: ([^\]]*)\]$')
+
+
+@e2e_gate(_real_verifier_available(), "CERASTES_VERIFY missing; run scripts/bootstrap.sh")
+class EventsReaderTests(unittest.TestCase):
+    """Record 0074 item 18, the amendment "what the front end itself reports": the reader of the fork's preprocessing events
+    (backend/pp_events.cpp).  Where the program's own text holds the operator, the text scan reports first; a `.c` test
+    reaches the reader's report through a system header's operator that no macro runs
+    (tests/memory/negative/system_pragma_operator_*.c).  The classes are tested alone here, through the hook that lists each
+    event with its class.  Every program is refused (by the scan, by the hook or by another gate), so no run reaches
+    Silicon."""
+
+    LIST = "--cerastes_verify_selftest=list_events"
+    OWN = "refused as the program's own"
+    ANNOTATION = "refused inside an annotation"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.env = rt.load_env()
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.tmp = Path(tmp.name)
+
+    def verify(self, name, text, *options, mode="c23"):
+        (self.tmp / name).write_text(text)
+        return subprocess.run([self.env["CERASTES_VERIFY"], "verify", name, rt.VERIFY_STD_OPTIONS[mode], *options],
+                              cwd=self.tmp, capture_output=True, text=True, env=self.env, timeout=rt.VERIFY_TIMEOUT_S)
+
+    def events(self, run):
+        """[(operator, class, ((macro, class), ...))] for the operator events of a run."""
+        found = {}
+        for line in run.stderr.splitlines():
+            if m := _PP_EVENT_RE.match(line):
+                found[m.group(1)] = [m.group(2), m.group(3), []]
+            elif m := _PP_CHAIN_RE.match(line):
+                if m.group(1) in found:
+                    found[m.group(1)][2].append((m.group(2), m.group(3)))
+        return [(op, verdict, tuple(chain)) for op, verdict, chain in found.values()]
+
+    def refused(self, run):
+        self.assertEqual(run.returncode, 2, run.stdout + run.stderr[-4000:])
+
+    def check(self, name, text, expected, *options):
+        run = self.verify(name, "#include <cerastes.h>\n" + text, *options, self.LIST)
+        self.refused(run)
+        self.assertEqual(self.events(run), expected, run.stderr[-4000:])
+
+    @unittest.skipIf(sys.platform == "darwin", "glibc's __glibc_macro_warning1")
+    def test_a_system_macro_the_program_invokes_is_the_programs_own(self):
+        # a chain of system macros only: the place of the invocation is in the program (the advisor's finding F1)
+        self.check("g.c", "#include <stdio.h>\nint f(int n)\n{\n  __glibc_macro_warning1(GCC ivdep)\n  return n;\n}\n",
+                   [("_Pragma", self.OWN, (("__glibc_macro_warning1", "system file"),))])
+
+    def test_counter_inside_an_annotation_macro(self):
+        self.check("a.c", "int f(void)\n{\n  CERASTES_CHECK(__COUNTER__ == 0);\n  return 1;\n}\n",
+                   [("__COUNTER__", self.ANNOTATION, (("CERASTES_CHECK", "<cerastes.h>"),))])
+
+    def test_the_pragma_operator_inside_an_annotation_macro(self):
+        self.check("b.c", 'int f(void)\n{\n  CERASTES_CHECK(1 _Pragma("push_macro(\\"N\\")"));\n  return 1;\n}\n',
+                   [("_Pragma", self.ANNOTATION, (("CERASTES_CHECK", "<cerastes.h>"),))])
+
+    def test_a_macro_of_the_command_line(self):
+        self.check("c.c", "int f(void)\n{\n  int x = CTR;\n  return x;\n}\n",
+                   [("__COUNTER__", self.OWN, (("CTR", "command line or predefined"),))], "-DCTR=__COUNTER__")
+
+    def test_a_macro_of_the_program(self):
+        self.check("d.c", "#define NEXT __COUNTER__\nint f(void)\n{\n  int x = NEXT;\n  return x;\n}\n",
+                   [("__COUNTER__", self.OWN, (("NEXT", "verified file"),))])
+
+    def test_a_paste(self):
+        self.check("e.c", "#define CAT(a, b) a##b\nint f(void)\n{\n  int x = CAT(__COUN, TER__);\n  return x;\n}\n",
+                   [("__COUNTER__", self.OWN, (("CAT", "verified file"),))])
+
+    def test_a_system_headers_own_events_are_accepted_beside_the_programs(self):
+        run = self.verify("h.cpp", "#include <cerastes.h>\n#include <vector>\nint f()\n{\n  int x = __COUNTER__;\n"
+                                   "  return x;\n}\n", self.LIST, mode="c++20")
+        self.refused(run)
+        events = self.events(run)
+        own = [e for e in events if e[1] != "accepted"]
+        self.assertEqual(own, [("__COUNTER__", self.OWN, ())])
+        # libc++ runs the operator through its own macros; where a standard library runs none, this test says so
+        library = [e for e in events if e[1] == "accepted" and e[0] == "_Pragma"]
+        self.assertTrue(library, "no operator event of the library: nothing shows that the reader accepts one")
+        self.assertTrue(all(c == "system file" for _, _, chain in library for _, c in chain), library[:5])
+
+    def test_a_system_pragma_operators_operand_is_in_no_chain(self):
+        # Record 0074, "What the chain does not cover": the KNOWN LIMIT, pinned as it is.  The program's `ignored` is
+        # expanded in the operand of the header's operator, and the reader still classes the event as accepted, with a chain
+        # of the header's macro only.  What refuses the program is record 0011 item 4's gate
+        # (program_macro_in_system_file): it stands before the events' gate and must stay there.  When the fork collects
+        # the chain after the operand, this expectation changes.  The test of the refusal:
+        # tests/memory/negative/pragma_operator_system_operand_program_macro.c
+        run = self.verify("p.c", "#include <cerastes.h>\n#define ignored once\n#include <sysfix_pragma_operand.h>\n"
+                                 "int f(void)\n{\n  return 1;\n}\n", SYSTEM_FIXTURE_HOOK, self.LIST)
+        self.refused(run)
+        self.assertEqual(self.events(run), [("_Pragma", "accepted", (("SF_IGNORED", "system file"),))],
+                         run.stderr[-4000:])
+        self.assertIn('error #cerastes-program_macro_in_system_file: the macro "ignored" ', run.stderr)
+        self.assertEqual(run.stderr.count("error #"), 1, run.stderr[-4000:])
+
+    def test_a_system_headers_operator_outside_every_macro_has_an_empty_chain_and_is_refused(self):
+        # record 0074 item 18, rule 2: an accepted operator event has a chain that is not empty.  Both of the header's
+        # operators are refused and reported once, at the `#include` (tests/memory/negative/system_pragma_operator_bare.c)
+        run = self.verify("p.c", "#include <cerastes.h>\n#include <sysfix_pragma_bare.h>\nint f(void)\n{\n"
+                                 "  return 1;\n}\n", SYSTEM_FIXTURE_HOOK, self.LIST)
+        self.refused(run)
+        self.assertEqual(self.events(run), [("_Pragma", self.OWN, ()), ("_Pragma", self.OWN, ())], run.stderr[-4000:])
+        errors = [line for line in run.stderr.splitlines() if "error #" in line]
+        self.assertEqual(len(errors), 1, run.stderr[-4000:])
+        self.assertIn('p.c", line 2: error #cerastes-preprocessor_state_change: "_Pragma" outside every macro in a system '
+                      'header can take its operand from the program, ', errors[0])
+
+    def test_an_event_of_a_kind_the_reader_does_not_know_is_an_internal_error(self):
+        run = self.verify("u.c", "int f(void)\n{\n  return 1;\n}\n", "--cerastes_verify_selftest=unknown_event")
+        self.assertEqual(run.returncode, 3, run.stdout + run.stderr[-4000:])
+        self.assertIn("a preprocessing event of a kind that cerastes does not know: 99", run.stderr)
+        self.assertEqual(run.stdout, "")
+
+
+# A report of the preprocessor's state: the line of the program, or none for a report without a position, and its subject.
+_PP_REPORT_RE = re.compile(r'^(?:"p\.c(?:pp)?", line (\d+): )?error #cerastes-preprocessor_state_change: (.*?) changes the state '
+                           r'of the preprocessor when it is expanded, ')
+
+
+@e2e_gate(_real_verifier_available() and _real_silicon_available(),
+          "CERASTES_VERIFY, Java, Silicon or Z3 missing; run scripts/bootstrap.sh")
+class PrimaryFileSystemHeaderPragmaTests(unittest.TestCase):
+    """Record 0017, the amendment, the closed list (question 1606): `#pragma GCC system_header` is accepted.  In the
+    primary file the front end ignores it with warning #2320, which a `verified` test cannot list (VERIFY_WARNING_TAGS), so
+    the case is pinned here.  Twin: the same file whose function breaks its contract fails there, so what follows the
+    pragma is still verified."""
+
+    SOURCE = ("#include <cerastes.h>\n\n#pragma GCC system_header\nint f(void)\n    CERASTES_ENSURES(r, r == %d)\n"
+              "{\n  return 1;\n}\n")
+    MODES = (("c23", "p.c"), ("c++20", "p.cpp"))
+
+    def verify(self, claim, mode, name):
+        env = rt.load_env()
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / name).write_text(self.SOURCE % claim)
+            run = subprocess.run([env["CERASTES_VERIFY"], "verify", name, rt.VERIFY_STD_OPTIONS[mode]],
+                                 cwd=tmp, capture_output=True, text=True, env=env, timeout=rt.VERIFY_TIMEOUT_S)
+        registry = rt.load_registry(env)
+        warnings = [(d.severity, d.tag(registry), d.line) for d in rt.parse_fe_diagnostics(run.stderr).diags]
+        self.assertEqual(warnings, [("warning", "pragma_gcc_system_header_in_primary_file", 3)], run.stderr)
+        return run
+
+    def test_in_the_primary_file_it_is_accepted_with_the_front_ends_warning(self):
+        for mode, name in self.MODES:
+            with self.subTest(mode):
+                run = self.verify(1, mode, name)
+                self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+                self.assertTrue(run.stdout.startswith(f"{name}: verified (1 function; "), run.stdout)
+
+    def test_what_follows_it_is_still_verified(self):
+        for mode, name in self.MODES:
+            with self.subTest(mode):
+                run = self.verify(2, mode, name)
+                self.assertEqual(run.returncode, 1, run.stdout + run.stderr)
+                self.assertIn(f"{name}:7: error: postcondition: ", run.stdout)
+
+
+@e2e_gate(_real_verifier_available() and _real_silicon_available(),
+          "CERASTES_VERIFY, Java, Silicon or Z3 missing; run scripts/bootstrap.sh")
+class EventsReportingHookTests(unittest.TestCase):
+    """Record 0074 item 18, "what the front end itself reports", the REPORTING half of the gate over the events
+    (backend/pp_events.cpp).  Where the program's own text holds the operator, the text scan or an earlier gate reports
+    first (Audit V), so of the three placements a `.c` test reaches only the `#include`'s, through a system header's operator
+    that no macro runs.  Two hooks of record 0011 item 13 take the scan's report away, and neither run ends `verified`:
+    `drop_pp_scan` drops the scan's report; `refuse_pp_events` does that too, judges every operator event as the program's
+    own and adds one event without a position, so that all three placements (a line of the verified file, the `#include`
+    that reaches a system file, none) are reported in one run."""
+
+    DROP = "--cerastes_verify_selftest=drop_pp_scan"
+    REFUSE = "--cerastes_verify_selftest=refuse_pp_events"
+    EVENTS = ('#include <cerastes.h>\n#include <sysfix_pragma_operand.h>\n#define QUIET _Pragma("GCC diagnostic push")\n'
+              'QUIET\n_Pragma("GCC diagnostic pop")\n\nint f(int x)\n    CERASTES_REQUIRES(x >= __COUNTER__)\n'
+              '{\n  return x;\n}\n')
+    CLEAN = ("#include <cerastes.h>\n#include <sysfix_pragma_operand.h>\nint f(void)\n"
+             "    CERASTES_ENSURES(r, r == 1)\n{\n  return 1;\n}\n")
+    SCANNED = [(3, '"_Pragma"'), (5, '"_Pragma"'), (8, '"__COUNTER__"')]
+    DROPPED = [(4, 'the macro "QUIET" (its expansion uses _Pragma)'), (5, '"_Pragma"'),
+               (8, '"__COUNTER__" inside an annotation')]
+    # what `refuse_pp_events` adds in front: no position, and the `#include` that reaches the system header
+    ADDED = [(None, '"__COUNTER__"'), (2, 'the macro "SF_IGNORED" (its expansion uses _Pragma)')]
+    MODES = (("c23", "p.c"), ("c++20", "p.cpp"))
+
+    def verify(self, text, mode, name, *options):
+        env = rt.load_env()
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / name).write_text(text)
+            return subprocess.run([env["CERASTES_VERIFY"], "verify", name, rt.VERIFY_STD_OPTIONS[mode],
+                                   SYSTEM_FIXTURE_HOOK, *options],
+                                  cwd=tmp, capture_output=True, text=True, env=env, timeout=rt.VERIFY_TIMEOUT_S)
+
+    def assert_reports(self, run, expected):
+        self.assertEqual((run.returncode, run.stdout), (2, ""), run.stderr)
+        errors = [line for line in run.stderr.splitlines() if "error #" in line]
+        found = [_PP_REPORT_RE.match(line) for line in errors]
+        self.assertTrue(all(found), errors)
+        self.assertEqual([(int(m.group(1)) if m.group(1) else None, m.group(2)) for m in found], expected, run.stderr)
+        self.assertIn(f"{len(expected)} errors detected in the compilation of ", run.stderr)
+
+    def test_without_a_hook_the_scan_reports(self):
+        for mode, name in self.MODES:
+            with self.subTest(mode):
+                self.assert_reports(self.verify(self.EVENTS, mode, name), self.SCANNED)
+
+    def test_without_the_scans_report_the_events_are_reported_at_the_programs_lines(self):
+        for mode, name in self.MODES:
+            with self.subTest(mode):
+                self.assert_reports(self.verify(self.EVENTS, mode, name, self.DROP), self.DROPPED)
+
+    def test_the_three_placements(self):
+        for mode, name in self.MODES:
+            with self.subTest(mode):
+                self.assert_reports(self.verify(self.EVENTS, mode, name, self.REFUSE), self.ADDED + self.DROPPED)
+
+    def test_neither_hook_ends_verified(self):
+        # the program that verifies without a hook: the one hook has nothing to report and says so, the other refuses
+        for mode, name in self.MODES:
+            with self.subTest(mode):
+                plain = self.verify(self.CLEAN, mode, name)
+                self.assertEqual((plain.returncode, plain.stderr), (0, ""), plain.stdout)
+                self.assertTrue(plain.stdout.startswith(f"{name}: verified (1 function; "), plain.stdout)
+                dropped = self.verify(self.CLEAN, mode, name, self.DROP)
+                self.assertEqual(
+                    (dropped.returncode, dropped.stdout, dropped.stderr.splitlines()),
+                    (3, "", ["cerastes: error: self-test hook drop_pp_scan was active and the program still verified"]),
+                    dropped)
+                self.assert_reports(self.verify(self.CLEAN, mode, name, self.REFUSE), self.ADDED)
+
+
+@e2e_gate(_real_verifier_available(), "CERASTES_VERIFY missing; run scripts/bootstrap.sh")
+class PragmaSecondNameTests(unittest.TestCase):
+    """Record 0017, the amendment, item 3: the lines that the preprocessor lists are matched to a pragma's file by identity,
+    not by name.  A header included by one name, its pragma skipped, and then through `headers/..`, its pragma live, is
+    refused and reported by the FIRST name.  A matching by name would exempt that name's entry and report the second one,
+    which tests/scalar/negative/pragma_header_two_names.c cannot tell apart, because the harness normalises the path.  The
+    run is a refusal and never reaches Silicon."""
+
+    def test_the_report_names_the_first_of_the_two_names(self):
+        env = rt.load_env()
+        with tempfile.TemporaryDirectory() as tmp:
+            for directory in ("headers", "negative"):
+                (Path(tmp) / directory).mkdir()
+            (Path(tmp) / "headers" / "h.h").write_text("#ifdef PRAGMA_LIVE\n#pragma STDC FP_CONTRACT ON\n#endif\n")
+            (Path(tmp) / "negative" / "p.c").write_text(
+                '#include <cerastes.h>\n#include "../headers/h.h"\n#define PRAGMA_LIVE 1\n'
+                '#include "../headers/../headers/h.h"\nint f(void)\n    CERASTES_ENSURES(r, r == 1)\n'
+                '{\n  return 1;\n}\n')
+            for mode in ("c23", "c++20"):
+                with self.subTest(mode):
+                    run = subprocess.run(
+                        [env["CERASTES_VERIFY"], "verify", "negative/p.c", rt.VERIFY_STD_OPTIONS[mode]],
+                        cwd=tmp, capture_output=True, text=True, env=env, timeout=rt.VERIFY_TIMEOUT_S)
+                    self.assertEqual((run.returncode, run.stdout), (2, ""), run.stderr)
+                    errors = [line for line in run.stderr.splitlines() if "error #" in line]
+                    self.assertEqual(len(errors), 1, run.stderr)
+                    self.assertTrue(errors[0].startswith(
+                        '"negative/../headers/h.h", line 2: error #cerastes-unsupported_pragma: '), errors[0])
+
+
+@e2e_gate(_real_verifier_available() and _real_silicon_available(),
+          "CERASTES_VERIFY, Java, Silicon or Z3 missing; run scripts/bootstrap.sh")
+class ListingFailureHookTests(unittest.TestCase):
+    """Record 0011 item 13, the hook `listing_failure`: a skipped pragma off the closed list is judged against the lines
+    that the preprocessor lists, so a listing that cannot be written ends the run as a tool failure and never `verified`.
+    The hook gives the second listing run a path in a directory that does not exist, so the failure path itself runs."""
+
+    HOOK = "--cerastes_verify_selftest=listing_failure"
+    # the skipped `GCC ivdep` is what makes the driver run the listings at all
+    SOURCE = ("#include <cerastes.h>\n#if 0\n#pragma GCC ivdep\n#endif\n\nint f(void)\n"
+              "    CERASTES_ENSURES(r, r == 1)\n{\n  return 1;\n}\n")
+    REFUSAL = "cerastes: error: the preprocessor failed to list the lines it reads (the program was not checked)"
+
+    def verify(self, *options):
+        env = rt.load_env()
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "l.c").write_text(self.SOURCE)
+            return subprocess.run([env["CERASTES_VERIFY"], "verify", "l.c", rt.VERIFY_STD_OPTIONS["c23"], *options],
+                                  cwd=tmp, capture_output=True, text=True, env=env, timeout=rt.VERIFY_TIMEOUT_S)
+
+    def test_a_failed_listing_is_a_tool_failure(self):
+        run = self.verify(self.HOOK)
+        self.assertEqual((run.returncode, run.stdout, run.stderr.splitlines()), (3, "", [self.REFUSAL]), run)
+
+    def test_the_same_program_without_the_hook_verifies(self):
+        run = self.verify()
+        self.assertEqual((run.returncode, run.stderr), (0, ""), run.stdout)
+        self.assertTrue(run.stdout.startswith("l.c: verified (1 function; "), run.stdout)
 
 
 class VlibcSourceFixtureTests(unittest.TestCase):
@@ -21007,6 +21327,10 @@ SELFTEST_ONLY_TAGS = {
     "analysis_limit_reached": "the budget is a million shared expression nodes and no source "
                               "reaches it with a reasonable file (EDG's own parser slows down "
                               "first); `--cerastes_checks_selftest` lowers the budget",
+    "annotation_substitution_error": "the one source shape, a lambda in a template's contract that takes `decltype(p)` of a "
+                                     "function parameter, is the front end's own error since M5b's pin move "
+                                     "(`bad_attribute_template_substitution`, record 0007 J), so the back end's check is a "
+                                     "second net that only `--cerastes_checks_selftest` reaches",
 }
 # Tags with no reproducer of any kind (neither a source test nor the self-test hook).
 # Empty today; an entry needs its reason, and goes when a test names the tag.
@@ -21309,7 +21633,8 @@ class ChecksSelftestTests(unittest.TestCase):
     """The defense-in-depth checks of the back end, which EDG's own checks make
     unreachable from source, through `--cerastes_checks_selftest` (it simulates a
     lost contract, a pack that is not last, a void return) on a contracted
-    function template and a contracted variadic template."""
+    function template, a contracted variadic template and a function whose contract
+    holds a lambda."""
 
     SOURCE = ("#include <cerastes.h>\n\n"
               "template <class T>\n"
@@ -21318,7 +21643,11 @@ class ChecksSelftestTests(unittest.TestCase):
               "template <class... Ts>\n"
               "int count(int n, Ts... xs) CERASTES_REQUIRES(n >= 0)\n"
               "{\n  return n + sizeof...(xs);\n}\n\n"
-              "int use()\n{\n  return twice(1) + count(1, 2, 3);\n}\n")
+              # line 15: not a template, and after the first two, so that the hooks of the first two nodes and of the
+              # first tree stay where they are; no folded constant in the lambda
+              "int above(int n) CERASTES_REQUIRES(cerastes::forall([](int i, int m) "
+              "{ return i < m || i >= m; }, n))\n{\n  return n;\n}\n\n"
+              "int use()\n{\n  return twice(1) + count(1, 2, 3) + above(1);\n}\n")
 
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -21347,18 +21676,19 @@ class ChecksSelftestTests(unittest.TestCase):
         self.assertEqual(run.stdout, "")
         cerastes = {t[len(rt.CERASTES_TAG_PREFIX):] for t in tags
                     if t.startswith(rt.CERASTES_TAG_PREFIX)}
-        # the hook also injects an error expression and an error type
-        # (annotation_substitution_error), and makes the first
+        # the hook also injects an error expression and an error type, and reads a lambda's
+        # parameter type as one (annotation_substitution_error), and makes the first
         # tree read one parameter reference as unmapped
         # and one node as visited twice: two unsupported_annotation_expression errors
-        # (annotation_substitution_error has a source test too since the pin at P, so it is
-        # not in SELFTEST_ONLY_TAGS, but the hook still fires both of its branches)
-        self.assertEqual(cerastes, set(SELFTEST_ONLY_TAGS)
-                         | {"unsupported_annotation_expression", "annotation_substitution_error"}, tags)
+        # (annotation_substitution_error is in SELFTEST_ONLY_TAGS; the hook fires all three of its sites)
+        self.assertEqual(cerastes, set(SELFTEST_ONLY_TAGS) | {"unsupported_annotation_expression"}, tags)
         self.assertEqual(tags.count("cerastes-unsupported_annotation_expression"), 2, tags)
-        # both branches of the check: an error expression in the first node, an error
-        # type in the second
-        self.assertEqual(tags.count("cerastes-annotation_substitution_error"), 2, tags)
+        # both branches of the node check (an error expression in the first node, an error
+        # type in the second), and the check of a lambda's own signature (its first parameter
+        # type read as an error type)
+        self.assertEqual(tags.count("cerastes-annotation_substitution_error"), 3, tags)
+        lines = [d.line for d in parsed.diags if d.tag(self.registry) == "cerastes-annotation_substitution_error"]
+        self.assertEqual(lines, [4, 4, 15], run.stderr)
         self.assertIn("(error expression)", run.stderr)
         self.assertIn("(error type)", run.stderr)
         # and nothing else: no EDG error rides along

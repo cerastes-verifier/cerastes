@@ -1,0 +1,226 @@
+36	not.wellformed	internal	t.c	3	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+36	postcondition.violated	internal	t.c	3	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+37	not.wellformed	internal	t.c	3	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+37	postcondition.violated	internal	t.c	3	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+38	not.wellformed	internal	t.c	3	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+38	postcondition.violated	internal	t.c	3	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+39	not.wellformed	internal	t.c	3	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+39	postcondition.violated	internal	t.c	3	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+40	not.wellformed	internal	t.c	3	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+40	postcondition.violated	internal	t.c	3	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+41	not.wellformed	internal	t.c	3	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+41	postcondition.violated	internal	t.c	3	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+42	not.wellformed	internal	t.c	3	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+42	postcondition.violated	internal	t.c	3	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+43	not.wellformed	internal	t.c	3	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+43	postcondition.violated	internal	t.c	3	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+44	not.wellformed	internal	t.c	3	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct Q`
+44	postcondition.violated	internal	t.c	3	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct Q`
+50	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+50	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+51	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of program_start for `h`
+51	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of program_start for `h`
+52	not.wellformed	internal	t.c	8	3	internal check: well-formedness of the trusted contract of program_start for `K`
+52	postcondition.violated	internal	t.c	8	3	internal check: Silicon's own check of the trusted contract of program_start for `K`
+53	not.wellformed	internal	t.c	8	3	internal check: well-formedness of the trusted contract of program_start for `K`
+53	postcondition.violated	internal	t.c	8	3	internal check: Silicon's own check of the trusted contract of program_start for `K`
+54	not.wellformed	internal	t.c	8	3	internal check: well-formedness of the trusted contract of program_start for `K`
+54	postcondition.violated	internal	t.c	8	3	internal check: Silicon's own check of the trusted contract of program_start for `K`
+55	not.wellformed	internal	t.c	8	3	internal check: well-formedness of the trusted contract of program_start for `K`
+55	postcondition.violated	internal	t.c	8	3	internal check: Silicon's own check of the trusted contract of program_start for `K`
+56	not.wellformed	internal	t.c	8	3	internal check: well-formedness of the trusted contract of program_start for `K`
+56	postcondition.violated	internal	t.c	8	3	internal check: Silicon's own check of the trusted contract of program_start for `K`
+57	not.wellformed	internal	t.c	8	3	internal check: well-formedness of the trusted contract of program_start for `K`
+57	postcondition.violated	internal	t.c	8	3	internal check: Silicon's own check of the trusted contract of program_start for `K`
+58	not.wellformed	internal	t.c	8	3	internal check: well-formedness of the trusted contract of program_start for `K`
+58	postcondition.violated	internal	t.c	8	3	internal check: Silicon's own check of the trusted contract of program_start for `K`
+59	not.wellformed	internal	t.c	8	3	internal check: well-formedness of the trusted contract of program_start for `K`
+59	postcondition.violated	internal	t.c	8	3	internal check: Silicon's own check of the trusted contract of program_start for `K`
+60	not.wellformed	internal	t.c	8	3	internal check: well-formedness of the trusted contract of program_start for `K`
+60	postcondition.violated	internal	t.c	8	3	internal check: Silicon's own check of the trusted contract of program_start for `K`
+61	not.wellformed	internal	t.c	8	3	internal check: well-formedness of the trusted contract of program_start for `K`
+61	postcondition.violated	internal	t.c	8	3	internal check: Silicon's own check of the trusted contract of program_start for `K`
+62	not.wellformed	internal	t.c	8	3	internal check: well-formedness of the trusted contract of program_start for `K`
+62	postcondition.violated	internal	t.c	8	3	internal check: Silicon's own check of the trusted contract of program_start for `K`
+63	not.wellformed	internal	t.c	8	3	internal check: well-formedness of the trusted contract of program_start for `K`
+63	postcondition.violated	internal	t.c	8	3	internal check: Silicon's own check of the trusted contract of program_start for `K`
+64	not.wellformed	internal	t.c	8	3	internal check: well-formedness of the trusted contract of program_start for `K`
+64	postcondition.violated	internal	t.c	8	3	internal check: Silicon's own check of the trusted contract of program_start for `K`
+65	not.wellformed	internal	t.c	8	3	internal check: well-formedness of the trusted contract of program_start for `K`
+65	postcondition.violated	internal	t.c	8	3	internal check: Silicon's own check of the trusted contract of program_start for `K`
+66	not.wellformed	internal	t.c	8	3	internal check: well-formedness of the trusted contract of program_start for `K`
+66	postcondition.violated	internal	t.c	8	3	internal check: Silicon's own check of the trusted contract of program_start for `K`
+67	not.wellformed	internal	t.c	8	3	internal check: well-formedness of the trusted contract of program_start for `K`
+67	postcondition.violated	internal	t.c	8	3	internal check: Silicon's own check of the trusted contract of program_start for `K`
+68	not.wellformed	internal	t.c	8	3	internal check: well-formedness of the trusted contract of program_start for `K`
+68	postcondition.violated	internal	t.c	8	3	internal check: Silicon's own check of the trusted contract of program_start for `K`
+69	not.wellformed	internal	t.c	8	3	internal check: well-formedness of the trusted contract of program_start for `K`
+69	postcondition.violated	internal	t.c	8	3	internal check: Silicon's own check of the trusted contract of program_start for `K`
+70	not.wellformed	internal	t.c	8	3	internal check: well-formedness of the trusted contract of program_start for `K`
+70	postcondition.violated	internal	t.c	8	3	internal check: Silicon's own check of the trusted contract of program_start for `K`
+75	not.wellformed	internal	t.c	13	3	internal check: well-formedness of the contract of `pick`
+76	not.wellformed	internal	t.c	13	3	internal check: well-formedness of the contract of `pick`
+77	not.wellformed	internal	t.c	13	3	internal check: well-formedness of the contract of `pick`
+78	not.wellformed	internal	t.c	13	3	internal check: well-formedness of the contract of `pick`
+79	not.wellformed	internal	t.c	13	3	internal check: well-formedness of the contract of `pick`
+80	not.wellformed	internal	t.c	13	3	internal check: well-formedness of the contract of `pick`
+81	not.wellformed	internal	t.c	19	3	internal check: well-formedness of the contract of `pick`
+82	not.wellformed	internal	t.c	22	3	internal check: well-formedness of the contract of `pick`
+83	not.wellformed	internal	t.c	13	3	internal check: well-formedness of the contract of `pick`
+83	postcondition.violated	internal	t.c	13	3	internal check: Silicon's own check of the postcondition of `pick`
+84	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `pick`
+84	postcondition.violated	internal	t.c	25	3	internal check: Silicon's own check of the postcondition of `pick`
+85	not.wellformed	internal	t.c	28	3	internal check: well-formedness of the contract of `pick`
+85	postcondition.violated	internal	t.c	28	3	internal check: Silicon's own check of the postcondition of `pick`
+86	not.wellformed	internal	t.c	36	3	internal check: well-formedness of the contract of `pick`
+86	postcondition.violated	internal	t.c	36	3	internal check: Silicon's own check of the postcondition of `pick`
+97	assert.failed	lifetime	t.c	40	3	uses the pointer after the object it points to may have ended
+99	assert.failed	permission	t.c	41	3	returns without the permission to read `*a`, which it borrowed	t.c:25:this is the postcondition
+100	assert.failed	internal	t.c	41	3	internal check: WF of a pointer parameter
+101	assert.failed	internal	t.c	41	3	internal check: a pointer parameter points into its block
+102	assert.failed	permission	t.c	41	3	returns without the permission to read `*a`, which it borrowed	t.c:25:this is the postcondition
+103	assert.failed	permission	t.c	41	3	returns without the permission to read `*a`, which it borrowed	t.c:25:this is the postcondition
+104	assert.failed	permission	t.c	41	3	returns without the permission to read `*a`, which it borrowed	t.c:25:this is the postcondition
+105	assert.failed	permission	t.c	41	3	returns without the permission to read `*a`, which it borrowed	t.c:25:this is the postcondition
+106	assert.failed	permission	t.c	41	3	returns without the permission to read `*a`, which it borrowed	t.c:25:this is the postcondition
+107	assert.failed	permission	t.c	41	3	returns without the permission to read `*b`, which it borrowed	t.c:28:this is the postcondition
+108	assert.failed	internal	t.c	41	3	internal check: WF of a pointer parameter
+109	assert.failed	internal	t.c	41	3	internal check: a pointer parameter points into its block
+110	assert.failed	permission	t.c	41	3	returns without the permission to read `*b`, which it borrowed	t.c:28:this is the postcondition
+111	assert.failed	permission	t.c	41	3	returns without the permission to read `*b`, which it borrowed	t.c:28:this is the postcondition
+112	assert.failed	permission	t.c	41	3	returns without the permission to read `*b`, which it borrowed	t.c:28:this is the postcondition
+113	assert.failed	permission	t.c	41	3	returns without the permission to read `*b`, which it borrowed	t.c:28:this is the postcondition
+114	assert.failed	permission	t.c	41	3	returns without the permission to read `*b`, which it borrowed	t.c:28:this is the postcondition
+115	assert.failed	internal	t.c	41	3	internal check: the pointer a function returns is well-formed
+116	assert.failed	postcondition	t.c	41	3	the postcondition of `pick` may not hold	t.c:36:this is the postcondition
+119	assert.failed	lifetime	t.c	44	3	uses the pointer after the object it points to may have ended
+121	assert.failed	permission	t.c	45	3	returns without the permission to read `*a`, which it borrowed	t.c:25:this is the postcondition
+122	assert.failed	internal	t.c	45	3	internal check: WF of a pointer parameter
+123	assert.failed	internal	t.c	45	3	internal check: a pointer parameter points into its block
+124	assert.failed	permission	t.c	45	3	returns without the permission to read `*a`, which it borrowed	t.c:25:this is the postcondition
+125	assert.failed	permission	t.c	45	3	returns without the permission to read `*a`, which it borrowed	t.c:25:this is the postcondition
+126	assert.failed	permission	t.c	45	3	returns without the permission to read `*a`, which it borrowed	t.c:25:this is the postcondition
+127	assert.failed	permission	t.c	45	3	returns without the permission to read `*a`, which it borrowed	t.c:25:this is the postcondition
+128	assert.failed	permission	t.c	45	3	returns without the permission to read `*a`, which it borrowed	t.c:25:this is the postcondition
+129	assert.failed	permission	t.c	45	3	returns without the permission to read `*b`, which it borrowed	t.c:28:this is the postcondition
+130	assert.failed	internal	t.c	45	3	internal check: WF of a pointer parameter
+131	assert.failed	internal	t.c	45	3	internal check: a pointer parameter points into its block
+132	assert.failed	permission	t.c	45	3	returns without the permission to read `*b`, which it borrowed	t.c:28:this is the postcondition
+133	assert.failed	permission	t.c	45	3	returns without the permission to read `*b`, which it borrowed	t.c:28:this is the postcondition
+134	assert.failed	permission	t.c	45	3	returns without the permission to read `*b`, which it borrowed	t.c:28:this is the postcondition
+135	assert.failed	permission	t.c	45	3	returns without the permission to read `*b`, which it borrowed	t.c:28:this is the postcondition
+136	assert.failed	permission	t.c	45	3	returns without the permission to read `*b`, which it borrowed	t.c:28:this is the postcondition
+137	assert.failed	internal	t.c	45	3	internal check: the pointer a function returns is well-formed
+138	assert.failed	postcondition	t.c	45	3	the postcondition of `pick` may not hold	t.c:36:this is the postcondition
+140	assert.failed	missing-return	t.c	47	3	control may reach the end of `pick` without returning a value
+146	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+147	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+148	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+149	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+150	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+151	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+152	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+153	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+154	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+155	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+156	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+157	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+158	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+159	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+160	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+161	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+162	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+163	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+164	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+165	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+166	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+166	postcondition.violated	internal	t.c	48	3	internal check: Silicon's own check of the postcondition of `f`
+167	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+167	postcondition.violated	internal	t.c	48	3	internal check: Silicon's own check of the postcondition of `f`
+168	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+168	postcondition.violated	internal	t.c	48	3	internal check: Silicon's own check of the postcondition of `f`
+169	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+169	postcondition.violated	internal	t.c	48	3	internal check: Silicon's own check of the postcondition of `f`
+170	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+170	postcondition.violated	internal	t.c	48	3	internal check: Silicon's own check of the postcondition of `f`
+171	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+171	postcondition.violated	internal	t.c	48	3	internal check: Silicon's own check of the postcondition of `f`
+172	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+172	postcondition.violated	internal	t.c	48	3	internal check: Silicon's own check of the postcondition of `f`
+173	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+173	postcondition.violated	internal	t.c	48	3	internal check: Silicon's own check of the postcondition of `f`
+174	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+174	postcondition.violated	internal	t.c	48	3	internal check: Silicon's own check of the postcondition of `f`
+175	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+175	postcondition.violated	internal	t.c	48	3	internal check: Silicon's own check of the postcondition of `f`
+176	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+176	postcondition.violated	internal	t.c	48	3	internal check: Silicon's own check of the postcondition of `f`
+177	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+177	postcondition.violated	internal	t.c	48	3	internal check: Silicon's own check of the postcondition of `f`
+178	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+178	postcondition.violated	internal	t.c	48	3	internal check: Silicon's own check of the postcondition of `f`
+179	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+179	postcondition.violated	internal	t.c	48	3	internal check: Silicon's own check of the postcondition of `f`
+180	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+180	postcondition.violated	internal	t.c	48	3	internal check: Silicon's own check of the postcondition of `f`
+181	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+181	postcondition.violated	internal	t.c	48	3	internal check: Silicon's own check of the postcondition of `f`
+182	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+182	postcondition.violated	internal	t.c	48	3	internal check: Silicon's own check of the postcondition of `f`
+183	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+183	postcondition.violated	internal	t.c	48	3	internal check: Silicon's own check of the postcondition of `f`
+184	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `f`
+184	postcondition.violated	internal	t.c	48	3	internal check: Silicon's own check of the postcondition of `f`
+193	assert.failed	permission	t.c	61	3	calls `pick`, which needs to read the object the pointer points to, without the permission to read it
+194	assert.failed	permission	t.c	61	3	calls `pick`, which needs to read the object the pointer points to, without the permission to read it
+195	assert.failed	permission	t.c	61	3	calls `pick`, which needs to read the object the pointer points to, without the permission to read it
+196	assert.failed	permission	t.c	61	3	calls `pick`, which needs to read the object the pointer points to, without the permission to read it
+197	assert.failed	permission	t.c	61	3	calls `pick`, which needs to read the object the pointer points to, without the permission to read it
+198	assert.failed	uninitialized	t.c	61	3	passes a pointer to `pick`, whose parameter `a` needs `*a` to have a value; it may not have one here
+199	assert.failed	permission	t.c	61	3	calls `pick`, which needs to read the object the pointer points to, without the permission to read it
+200	assert.failed	permission	t.c	61	3	calls `pick`, which needs to read the object the pointer points to, without the permission to read it
+201	assert.failed	permission	t.c	61	3	calls `pick`, which needs to read the object the pointer points to, without the permission to read it
+202	assert.failed	permission	t.c	61	3	calls `pick`, which needs to read the object the pointer points to, without the permission to read it
+203	assert.failed	permission	t.c	61	3	calls `pick`, which needs to read the object the pointer points to, without the permission to read it
+204	assert.failed	permission	t.c	61	3	calls `pick`, which needs to read the object the pointer points to, without the permission to read it
+205	assert.failed	permission	t.c	61	3	calls `pick`, which needs to read the object the pointer points to, without the permission to read it
+206	assert.failed	uninitialized	t.c	61	3	passes a pointer to `pick`, whose parameter `b` needs `*b` to have a value; it may not have one here
+207	assert.failed	permission	t.c	61	3	calls `pick`, which needs to read the object the pointer points to, without the permission to read it
+208	assert.failed	permission	t.c	61	3	calls `pick`, which needs to read the object the pointer points to, without the permission to read it
+215	assert.failed	permission	t.c	61	3	calls `pick`, which needs to read the object the pointer points to, without the permission to read it
+216	assert.failed	permission	t.c	61	3	calls `pick`, which needs to read the object the pointer points to, without the permission to read it
+217	assert.failed	permission	t.c	61	3	calls `pick`, which needs to read the object the pointer points to, without the permission to read it
+218	assert.failed	permission	t.c	61	3	calls `pick`, which needs to read the object the pointer points to, without the permission to read it
+219	assert.failed	permission	t.c	61	3	calls `pick`, which needs to read the object the pointer points to, without the permission to read it
+220	assert.failed	permission	t.c	61	3	calls `pick`, which needs to read the object the pointer points to, without the permission to read it
+221	assert.failed	permission	t.c	61	3	calls `pick`, which needs to read the object the pointer points to, without the permission to read it
+222	assert.failed	permission	t.c	61	3	calls `pick`, which needs to read the object the pointer points to, without the permission to read it
+223	assert.failed	permission	t.c	61	3	calls `pick`, which needs to read the object the pointer points to, without the permission to read it
+224	assert.failed	permission	t.c	61	3	calls `pick`, which needs to read the object the pointer points to, without the permission to read it
+225	assert.failed	lifetime	t.c	58	3	uses the pointer after the object it points to may have ended
+226	assert.failed	lifetime	t.c	59	3	uses the pointer after the object it points to may have ended
+227	call.precondition	internal	t.c	61	3	internal check: Silicon's own check of the precondition of `pick`
+230	assert.failed	lifetime	t.c	61	3	uses the pointer after the object it points to may have ended
+232	assert.failed	null-dereference	t.c	64	3	dereferences the pointer, which may be null
+233	assert.failed	permission	t.c	64	3	reads the object the pointer points to without owning it: the object it points to may have ended, or the pointer may be one past the end of its object
+234	assert.failed	uninitialized	t.c	64	3	the object the pointer points to may be read here before it is given a value
+235	assert.failed	null-dereference	t.c	66	3	dereferences the pointer, which may be null
+236	assert.failed	permission	t.c	66	3	reads the object the pointer points to without owning it: the object it points to may have ended, or the pointer may be one past the end of its object
+237	assert.failed	uninitialized	t.c	66	3	the object the pointer points to may be read here before it is given a value
+238	assert.failed	check	t.c	72	3	this `check` may not hold
+239	assert.failed[insufficient.permission]	permission	t.c	75	3	`f` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+240	assert.failed[insufficient.permission]	permission	t.c	75	3	`f` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+241	assert.failed[insufficient.permission]	permission	t.c	75	3	`f` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+242	assert.failed[insufficient.permission]	permission	t.c	75	3	`f` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+243	assert.failed[insufficient.permission]	permission	t.c	75	3	`f` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+244	assert.failed[insufficient.permission]	permission	t.c	75	3	`f` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+245	assert.failed[insufficient.permission]	permission	t.c	75	3	`f` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+246	assert.failed[insufficient.permission]	permission	t.c	75	3	`f` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+247	assert.failed	permission	t.c	75	3	`f` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+253	not.wellformed	internal	t.c	13	3	internal check: well-formedness of the contract of `pick (well-formedness)`
+254	not.wellformed	internal	t.c	13	3	internal check: well-formedness of the contract of `pick (well-formedness)`
+255	not.wellformed	internal	t.c	13	3	internal check: well-formedness of the contract of `pick (well-formedness)`
+256	not.wellformed	internal	t.c	13	3	internal check: well-formedness of the contract of `pick (well-formedness)`
+257	not.wellformed	internal	t.c	13	3	internal check: well-formedness of the contract of `pick (well-formedness)`
+258	not.wellformed	internal	t.c	13	3	internal check: well-formedness of the contract of `pick (well-formedness)`
+259	not.wellformed	internal	t.c	13	3	internal check: well-formedness of the contract of `pick (well-formedness)`

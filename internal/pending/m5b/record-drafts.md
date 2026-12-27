@@ -1,7 +1,7 @@
 # Drafts of the record amendments that M5b's pin move files (question 1005)
 
 The fork's rules as built, one block per rule. The pin move files each in the record named, when cerastes's behaviour
-changes; nothing here is in force before that. "Fork" is the organization's EDG fork; the commits are on its `cerastes`.
+changes. **All are filed (2026-12-26, the pin move's Commit R): the records are the text in force, this file is history.** "Fork" is the organization's EDG fork; the commits are on its `cerastes`.
 
 ## 1. Every declarator gets the registered attributes written before the declaration (record 0007)
 
@@ -22,7 +22,7 @@ refuses it for its position. The pin move adds the two programs as must-fail tes
 
 **Filed on 2026-12-23** (question 1010 (c)): record 0007 has the amendment, and `main`'s pin is the old one with this one fix (`76cfd06573`).
 
-## 2. `RAF_FIRST_DECLARATION` (record 0006, where `predicate` and `pure` forbid constant evaluation; record 0007, "P")
+## 2. `RAF_FIRST_DECLARATION` (record 0006, where `predicate` and `pure` forbid constant evaluation; record 0007, "P"): **filed on 2026-12-26** in 0007 (and a pointer in 0006)
 
 A registered attribute with the flag 0x10 (it requires `RAF_ENTITY_ATTACHED`; feature macro
 `EDG_FIRST_DECLARATION_ATTRIBUTES`), written on a declaration of a function whose first declaration has no attribute
@@ -38,7 +38,7 @@ build scans a template's body at its instantiation in clang mode, so a mark betw
 instantiation is accepted there, and nothing can have been evaluated before it; cerastes's configuration scans the body
 at the definition and refuses such a mark (run in session 1's rehearsal). The pin move sets the flag on `predicate` and `pure`.
 
-## 3. An error in a lambda of a contract is never silent (record 0007, "J" and the `decltype` limit; commit R)
+## 3. An error in a lambda of a contract is never silent (record 0007, "J" and the `decltype` limit; commit R): **filed on 2026-12-26** in 0007
 
 The argument of a registered attribute is substituted for each instance of a template, and a lambda in it is scanned
 again. The substitution fails, with the one error `bad attribute argument substitution` at the attribute (or the error
@@ -65,7 +65,7 @@ scanned again stay unsupported (commit J's limit; M8).
 The pin move: the three tests `tests/annotations/negative/forall_function_template_decltype{,_plain_param,_unused}.cpp`
 and the page example give EDG's error at the same line.
 
-## 4. A redeclared typedef keeps every contract inside its type (record 0076 item 12; question 744, the owner's (b))
+## 4. A redeclared typedef keeps every contract inside its type (record 0076 item 12; question 744, the owner's (b)): **filed on 2026-12-26** in 0076, behind item 12
 
 A typedef declared again (an alias-declaration and an alias template too) whose type differs from the first one's in a contract of a function type **anywhere
 inside it**, behind pointers, references, arrays, member pointers, parameters and results, is EDG's error #3607 (`attr_redeclaration_mismatch`), at the later
@@ -76,7 +76,7 @@ place (a type that depends on a template parameter), the error is given when eit
 (`unsupported_declaration`; it needs this check or its own when M8 opens it); a structure defined in a block; every template. The pin move flips the two tests of the stated limit (`fnptr_*`, "the
 second declaration's contract is not read"), tests the macro where the attributes are registered, and removes the page's rule.
 
-## 5. In C, a contract can name a structure that is completed later (record 0076; question 745, the owner's (b))
+## 5. In C, a contract can name a structure that is completed later (record 0076; question 745, the owner's (b)): **filed on 2026-12-26** in 0076, behind item 12
 
 An attribute with the flag `RAF_INCOMPLETE_PLACE_OPERANDS` (0x20; feature macro `EDG_INCOMPLETE_PLACE_OPERAND_ATTRIBUTES`) can pass, in C, a place `*p` of a structure or union type
 that is incomplete there to a function declared with `...` (`cerastes_owns`, `cerastes_reads`, ...): `struct w; typedef void cb_fn(struct w *self) CERASTES_REQUIRES(cerastes_owns(*self));
@@ -87,7 +87,7 @@ follow it, and some change its meaning without a diagnostic; bounded to C it is 
 class, a conversion function, a friend found by its argument) or what `*(D *)p` is; `cerastes::owns(*p)` accepts an incomplete type already. The pin move sets the flag on `requires`, `ensures` and `decreases` and
 flips `tests/annotations/negative/fn_type_contract_owns_incomplete.c`; it pins `void f(struct w *p) CERASTES_REQUIRES(cerastes_owns(*p)) { struct w { int n; }; }`, whose structure only the body completes.
 
-## 6. The front end reports what changes the preprocessor's state (record 0074 item 18; Part P, session 2)
+## 6. The front end reports what changes the preprocessor's state (record 0074 item 18; Part P, session 2): **filed on 2026-12-26** in 0074, item 18
 
 Feature macro `EDG_PREPROCESSING_EVENTS`. An embedding program that asks (`request_preprocessing_events`, before the front end runs) reads in `back_end()` the list of
 every expansion of `__COUNTER__` and every execution of a pragma operator, in order, each with its position and the macro invocations it stands in, outermost first. The event is raised where
@@ -99,13 +99,13 @@ have ended. Nobody who has not asked can read an empty list (an assertion).
 The pin move asks for the events and refuses an event whose chain holds a macro of `<cerastes.h>`; whether an event outside every annotation is then accepted (today every `__COUNTER__` and `_Pragma` in an own file is refused) is the pin move's plan to say,
 with the comparison as the second net. A kind of event that the reader does not know is refused.
 
-## 7. A lemma's attribute-declaration, and a ghost statement, stand alone (record 0074 item 13; Part A1)
+## 7. A lemma's attribute-declaration, and a ghost statement, stand alone (record 0074 item 13; Part A1): **filed on 2026-12-26** in 0074, item 13
 
 An attribute-declaration, or a null statement, whose attribute has spec-only code carries nothing else: another attribute (in the same or another list, standard, GNU or Microsoft), an alignment specifier, `__extension__` or a linkage
 specification without braces is one error at it, in C23 and C++20. `[[]]`, a trailing comma and a `using` prefix are no attribute; a label or `case` before the statement stays, with a GNU attribute behind its colon (the label's in both readings). Before, the front end took each of them and
 dropped it, and another compiler, for which the macro is nothing, bound it to the next declaration: a wrong program verified (2026-12-14), closed since by the anchor of `CERASTES_LEMMA`. The rule holds without the anchor, which becomes the second net.
 
-## 8. The front end reports every attribute that is not registered (record 0011 item 7; Part A2)
+## 8. The front end reports every attribute that is not registered (record 0011 item 7; Part A2): **filed on 2026-12-26** in 0011, items 4 and 7
 
 A kind of draft 6's events: raised where an attribute is scanned, whatever the front end thinks of it and whether it keeps it, with its syntax, namespace and name as written. The table of the attribute positions (`internal/pending/m5b/s2/tables/table-TA.md`)
 shows why: the IL keeps nothing of an attribute-declaration at file, namespace or class scope, before `static_assert`, `using enum` and `extern "C"`, around a class or enumeration without a declarator, on a type-id (`sizeof`, a cast, a compound literal), of `(void)`, and `cerastes verify` writes a Viper program for each today. It reports all of them, not the dropped
@@ -118,23 +118,23 @@ The front end's diagnostic `pp_value_wraps` (a remark by default, so nothing cha
 negative value or into the sign bit, a count not less than the width, a conversion that changes the value (`-1 > 0u`). An operand that is not evaluated reports nothing, and neither does a literal that does not fit its type (record 0011 item 4 (d) refuses it). Raised with `--diag_error` it is an error in system headers too.
 The driver raises it (`src/driver/verify_main.cpp`). No standard header of the workstation raises it (338 compiles, clang mode).
 
-## 10. In C, spec-only code cannot declare a name that a declaration out of sight holds (record 0074 items 14 (iv) and 16 (b); Part C, session 3)
+## 10. In C, spec-only code cannot declare a name that a declaration out of sight holds (record 0074 items 14 (iv) and 16 (b); Part C, session 3): **filed on 2026-12-26** in 0074, items 14 and 16
 
 Where a call of an undeclared function is only a warning (the C modes that emulate gcc and clang, cerastes's among them), the call declares a real function implicitly. A lemma of that name defined afterwards was a second function, with a warning, and the earlier call named the real one: `int g(void) { return b(1); }`, then the lemma `b`. It is now the
 error "was declared before: spec-only code cannot redeclare it", at the ghost declaration, for functions and variables, wherever the earlier declaration stands (a body, an operand that is not evaluated, a contract, another lemma, the lemma's own parameter list). In C++ no such declaration exists. The uniqueness rule of 0074 item 16 (b) over the whole IL stays as the second net.
 No program reaches either of the two second nets of Audit F3 (notes n1, n2): the reasons stand in the fork's comments; over EDG's own tests the first was asked 358 times and never fired.
 **What stays:** a call of an undeclared function, or a block-scope `extern` declaration, inside a lemma's body declares a real external name. cerastes refuses both (a lemma's body holds neither).
 
-## 11. Spec-only code cannot declare a structured binding (record 0074 item 14 (i); found by session 3's lane C)
+## 11. Spec-only code cannot declare a structured binding (record 0074 item 14 (i); found by session 3's lane C): **filed on 2026-12-26** in 0074, item 14
 
 `[[cerastes::ghost(auto [c, d] = arr)]];` at file or namespace scope was accepted and the names were not marked: real code in the namespace could name the ghost `c` where the erased program names `::c`. cerastes refused every such program by its own rules (no ghost global; the net over references). It is now the error of a wrong form, as in a block. Of all the other forms of a simple declaration tried
 (several declarators, tags, anonymous unions, `extern`, `auto`, a variable template, C++26's `_`), none leaves a name unmarked.
 
-## 12. The front end's own attributes raise no event (draft 8; session 3)
+## 12. The front end's own attributes raise no event (draft 8; session 3): **filed on 2026-12-26** in 0011
 
 The types of fourteen builtin functions are texts of the front end with `__attribute((noreturn))`; scanning one raised an attribute event at the place of the function's first use. It raises none now, so the pin move's reader needs no exception for `noreturn`: an event without an entry in the IL is an attribute that the program wrote.
 
-## 13. A set of functions that mixes ghosts and real ones (record 0074 item 14, "Hiding by lookup", and item 16; Part O, session 3, with its audit's fixes)
+## 13. A set of functions that mixes ghosts and real ones (record 0074 item 14, "Hiding by lookup", and item 16; Part O, session 3, with its audit's fixes): **filed on 2026-12-26** in 0074, items 14 and 16
 
 Outside ghost code and contracts, in C++ (and in C with `overloadable`):
 - **A call** of a set that holds a ghost must select a real function; no viable function, an ambiguity, or a selected ghost (a deleted one too) is the error at the name, a hard one also in a requires-expression and SFINAE.

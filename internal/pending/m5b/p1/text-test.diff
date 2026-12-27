@@ -1,0 +1,2393 @@
+diff --git a/src/backend/annotation_checks.cpp b/src/backend/annotation_checks.cpp
+index 107be1a5dd..5427d82932 100644
+--- a/src/backend/annotation_checks.cpp
++++ b/src/backend/annotation_checks.cpp
+@@ -6413,6 +6413,11 @@ bool is_annotation_lambda(a_type_ptr closure)
+     return false;
+ }
+ 
++bool is_annotation_routine(a_routine_ptr r)
++{
++    return g_annotation_lambda_routines.count(r) != 0U;
++}
++
+ bool report_type_transform_builtins()
+ {
+     if (reported_count() != 0U)
+diff --git a/src/backend/annotation_checks.h b/src/backend/annotation_checks.h
+index 8f16d02a3f..4f9ce80667 100644
+--- a/src/backend/annotation_checks.h
++++ b/src/backend/annotation_checks.h
+@@ -26,6 +26,9 @@ void check_annotations();
+ // (record 0020, question 1608).
+ bool is_annotation_lambda(a_type_ptr closure);
+ 
++// Whether `r` is the call operator of such a lambda.
++bool is_annotation_routine(a_routine_ptr r);
++
+ // Decision 0074 item 18, the second half of the sweep of ghost code (the first half runs in check_annotations): called by the encoder when it has read every function
+ // body, with the spec-only variables, marked statements and spec-only routines (lemmas) it read (or refused with a report of its own).  Every spec-only variable, marked
+ // statement and lemma that stands where the reader reads it and is not in the sets is refused (`ghost`).  `encoded` false: no encoder ran (the run does not verify): nothing
+diff --git a/src/backend/encode.cpp b/src/backend/encode.cpp
+index b328249d5a..e5f87e0fb6 100644
+--- a/src/backend/encode.cpp
++++ b/src/backend/encode.cpp
+@@ -225,6 +225,9 @@ public:
+     Encoder() : b_(prog_) {}
+ 
+     void run(const IlEntities& ents);
++    // The refusals of the constants that kept_constant noted, `unsupported_expression`, one a line, as text into `out`: the
++    // driver reports them behind its own gates (question 1610), so a program refused for another reason keeps that error alone.
++    void collect_constants_not_kept(VerifyOutput& out);
+     const IlEntities* ents_ {nullptr}; // the entities of the run (secondary declarations, decision 0040 item 3)
+ 
+     // After run(): the program, when nothing was rejected.
+@@ -4012,6 +4015,8 @@ private:
+     bool collect_array_elems(unsigned long long count, a_constant_ptr agg, std::vector<ArrElem>& out,
+                              const a_source_position& at)
+     {
++        register_copy(agg);
++        register_list(agg); // for the constants as written (question 1614)
+         unsigned long long cursor {0U};
+         bool ok {true};
+         for (a_constant_ptr c {agg->variant.aggregate.first_constant}; c != nullptr; c = c->next)
+@@ -4935,6 +4940,8 @@ private:
+                               std::vector<unsigned long long>& prefix, std::vector<MatElem>& out,
+                               const a_source_position& at)
+     {
++        register_copy(agg);
++        register_list(agg); // for the constants as written (question 1614)
+         const bool c_mode {il_header.source_language == sl_C};
+         const vir::Type& e {*t.element};
+         if (!e.is_array())
+@@ -5130,7 +5137,7 @@ private:
+ 
+     // Whether the aggregate `c`, a list the front end wrote without braces (an elided subaggregate), is a chain of lone zeros: `{0}` as it stands, or one element that is
+     // itself such a chain (the IL of `{0}` over `struct T {struct P p; int z;}`): C's universal zero (decision 0064 item 16).
+-    bool lone_zero_chain(a_constant_ptr c, int depth = 0) const
++    bool lone_zero_chain(a_constant_ptr c, int depth = 0)
+     {
+         if (c == nullptr || c->kind != ck_aggregate || depth > 32 || c->variant.aggregate.first_constant == nullptr ||
+             c->variant.aggregate.first_constant->next != nullptr)
+@@ -5140,7 +5147,7 @@ private:
+         a_constant_ptr in {c->variant.aggregate.first_constant};
+         if (in->kind == ck_integer)
+         {
+-            return decimal_value(in) == "0";
++            return constant_as_written(in) && integer_text(in) == "0";
+         }
+         return in->kind == ck_aggregate && !in->explicit_braces_on_aggregate && lone_zero_chain(in, depth + 1);
+     }
+@@ -12757,7 +12764,7 @@ private:
+         bool nullable {false};
+         an_expr_node_ptr rest {nullptr};
+     };
+-    static GuardSplit split_guard(an_expr_node_ptr e, a_variable_ptr param)
++    GuardSplit split_guard(an_expr_node_ptr e, a_variable_ptr param)
+     {
+         GuardSplit g;
+         g.rest = e;
+@@ -18264,7 +18271,13 @@ private:
+         {
+             allow_enum_conversion(expr_node_from_constant(c));
+         }
++        const Said outer {said_};
++        if (e != said_.synthesized)
++        {
++            said_ = {e->expr_range, nullptr};
++        }
+         const Expr* x {constant_value(c, e->position)};
++        said_ = outer;
+         // The front end folds the conversion of an enumerator into the node: an `enk_constant` of type `int` naming the enumerator
+         // constant, whose own type is the enumeration (C++, the unnamed enum of `B = A + 1`).  That is decision 0018 item 6 (iv):
+         // the literal of the enumeration converted implicitly to the node's type.
+@@ -18294,6 +18307,7 @@ private:
+     // Also used for the value of a `case` label (0014 item 6).
+     const Expr* constant_value(a_constant_ptr c, const a_source_position& pos)
+     {
++        kept_constant(c, pos);
+         if (c == nullptr)
+         {
+             reject(Diag::unsupported_expression, pos, "a constant that cannot be read");
+@@ -18586,10 +18600,71 @@ private:
+                 return seq_class_of(t).kind != SeqClassKind::none;
+         }
+     }
++    // The class of the C++ library that `t` is, is an array of, or holds as a member or a base: its size and alignment are those of
++    // the library that the front end reads (libc++), while a build may link another (record 0020, question 1614).  Null when none.
++    static a_type_ptr library_class_in(a_type_ptr t, int depth = 0)
++    {
++        t = t != nullptr ? skip_typerefs(t) : nullptr;
++        if (t == nullptr || depth > 32)
++        {
++            return nullptr;
++        }
++        if (t->kind == tk_array)
++        {
++            return library_class_in(t->variant.array.element_type, depth + 1);
++        }
++        if (t->kind != tk_class && t->kind != tk_struct && t->kind != tk_union)
++        {
++            return nullptr;
++        }
++        const a_seq_number seq {t->source_corresp.decl_position.seq};
++        if (seq != 0U && seq_is_in_system_file(seq))
++        {
++            return t;
++        }
++        for (a_field_ptr f {t->variant.class_struct_union.field_list}; f != nullptr; f = f->next)
++        {
++            if (a_type_ptr x {library_class_in(f->type, depth + 1)})
++            {
++                return x;
++            }
++        }
++        const a_class_type_supplement_ptr extra {t->variant.class_struct_union.extra_info};
++        for (a_base_class_ptr b {extra != nullptr ? extra->base_classes : nullptr}; b != nullptr; b = b->next)
++        {
++            if (a_type_ptr x {library_class_in(b->type, depth + 1)})
++            {
++                return x;
++            }
++        }
++        return nullptr;
++    }
++
++    // `sizeof` or `alignof` of a class of the C++ library (in C the system headers are the platform's own).
++    bool reject_library_size(an_expr_node_ptr node, const a_source_position& at)
++    {
++        const auto& si {node->variant.sizeof_info};
++        a_type_ptr t {si.is_type ? si.variant.type : (si.variant.expr != nullptr ? si.variant.expr->type : nullptr)};
++        a_type_ptr x {il_header.source_language == sl_C ? nullptr : library_class_in(t)};
++        if (x == nullptr)
++        {
++            return false;
++        }
++        reject(Diag::unsupported_expression, at,
++               std::string(node->kind == enk_alignof ? "the alignment" : "the size") + " of a class of the library (`" +
++                   render_name(&x->source_corresp, iek_type) +
++                   "`): it depends on the C++ library that your build links");
++        return true;
++    }
++
+     bool reject_computed_sizeof_operand(an_expr_node_ptr node, const a_source_position& at)
+     {
+         const auto& si {node->variant.sizeof_info};
+         a_type_ptr t {si.is_type ? si.variant.type : (si.variant.expr != nullptr ? si.variant.expr->type : nullptr)};
++        if (reject_library_size(node, at))
++        {
++            return true;
++        }
+         if (names_seq_class(t))
+         {
+             reject_seq(
+@@ -18933,6 +19008,7 @@ private:
+         {
+             return SaResult::skipped; // a dependent assertion of a template: the template is rejected
+         }
++        kept_constant(c, sa->position); // ahead of every skip below (question 1610)
+         if (c->kind != ck_integer)
+         {
+             // `static_assert(1.5)`: not an integer or a bool; rejected with its type (decision 0024 item 2).
+@@ -19396,7 +19472,7 @@ private:
+             *failed = true;
+             return nullptr;
+         }
+-        const Expr* x {constant_initializer(init.c, init.at)};
++        const Expr* x {constant_initializer(init.c, init.at, &v->initializer_range)};
+         if (x == nullptr)
+         {
+             *failed = true;
+@@ -19733,7 +19809,7 @@ private:
+             }
+             encoding_named_ = v;
+             ++cx_.const_depth; // the initializer is a constant expression: no calls (`call` rejects them)
+-            init = constant_initializer(v->initializer.constant, p);
++            init = constant_initializer(v->initializer.constant, p, &v->initializer_range);
+             --cx_.const_depth;
+             encoding_named_ = nullptr;
+             if (init == nullptr)
+@@ -20106,6 +20182,7 @@ private:
+     // from the front end's value (audit B2: the C++ front end folds `&g == &h` and `&g + 1 == &h`); one with none (an initializer) is read directly.
+     const Expr* address_constant(a_constant_ptr c, const a_source_position& pos)
+     {
++        kept_constant(c, pos);
+         VType t;
+         const bool row_arg {cx_.row_arg_const != nullptr && cx_.row_arg_const == c};
+         // record 0076 item 9: the address of a function-pointer cell: the value's function type is its variable's, which the destination compares
+@@ -20282,7 +20359,7 @@ private:
+                 }
+                 // a constant expression: no calls (`call` rejects them, also those the front end folded, P63 H7)
+                 ++cx_.const_depth;
+-                const Expr* init {constant_initializer(c, p)};
++                const Expr* init {constant_initializer(c, p, &v->initializer_range)};
+                 --cx_.const_depth;
+                 if (init == nullptr)
+                 {
+@@ -21047,6 +21124,7 @@ private:
+                 return refuse("an initializer element that is not a constant (dynamic initialization)");
+             }
+             a_constant_ptr ec {el.c};
++            kept_constant(ec, el.at);
+             if (is_fn_type(lt))
+             {
+                 const Expr* init {fn_initial_constant(lt, ec, el.at)};
+@@ -21336,6 +21414,7 @@ private:
+             return refuse(
+                 "an initializer element whose original expression the front end did not keep (a braced list of 1,002 elements or more: its elements under a conversion lose it; decision 0063 item 9)");
+         }
++        kept_constant(ec, el.at);
+         if (is_fn_type(et))
+         {
+             // record 0076 item 10: an element that is a function pointer holds a function's number or 0; each name is a conversion site
+@@ -22958,6 +23037,346 @@ private:
+         cx_ = Ctx();
+     }
+ 
++    // ---- Question 1609 (record 0020): the bound of an array type in C++ is an expression of a closed list -------------------------------------------------------
++    // GNU C++ lets a bound that is no constant be a run-time one: where GCC's compile-time evaluation of a bound fails or differs (its loop limit, a loop in a
++    // statement expression, `__builtin_constant_p` at -O2), it evaluates the bound in the program, where the front end folded it and cerastes sees a constant.  So a
++    // bound is accepted only when what the program wrote is on the list; anything else, a node kind not named here too, is refused.
++
++    // A named constant of the list: a `const` or `constexpr` integer object, not volatile and no parameter, whose initialization is accepted: a file-scope one as
++    // decision 0017 holds it (`named_`), a local one when its initializer is on the list itself.
++    static constexpr int bound_form_depth {200};
++
++    bool bound_named_variable(a_variable_ptr v, int depth)
++    {
++        if (depth > bound_form_depth || v->is_parameter || !is_const_object(v) ||
++            (f_get_type_qualifiers(v->type, TRUE) & TQ_VOLATILE) != 0U || !is_integral_or_enum_type(v->type))
++        {
++            return false;
++        }
++        if (v->source_corresp.enclosing_routine == nullptr)
++        {
++            return named_.count(v) != 0U;
++        }
++        if (v->init_kind == initk_static)
++        {
++            return bound_constant(v->initializer.constant, false, depth + 1);
++        }
++        if (v->init_kind == initk_dynamic && v->initializer.dynamic != nullptr)
++        {
++            a_dynamic_init_ptr d {v->initializer.dynamic};
++            if (d->kind == dik_constant)
++            {
++                return bound_constant(d->variant.constant.ptr, false, depth + 1);
++            }
++            if (d->kind == dik_expression)
++            {
++                return bound_form(d->variant.expression, false, depth + 1);
++            }
++        }
++        return false;
++    }
++
++    // An element (or a row) of an array of integers of a verified file that is `constexpr`, or `const` and initialized with constants: reading it has no effect.  `n`
++    // is the subscript's first operand.
++    bool bound_constexpr_array(an_expr_node_ptr n, int depth)
++    {
++        if (n == nullptr || depth > bound_form_depth)
++        {
++            return false;
++        }
++        if (n->kind == enk_operation)
++        {
++            const an_expr_operator_kind k {n->variant.operation.kind};
++            an_expr_node_ptr first {n->variant.operation.operands};
++            if (k == eok_array_to_pointer || k == eok_parens)
++            {
++                return bound_constexpr_array(first, depth + 1);
++            }
++            return k == eok_subscript && bound_constexpr_array(first, depth + 1) &&
++                   bound_form(first->next, false, depth + 1);
++        }
++        if (n->kind != enk_variable)
++        {
++            return false;
++        }
++        a_variable_ptr v {n->variant.variable.ptr};
++        a_type_ptr t {skip_typerefs(v->type)};
++        while (t->kind == tk_array)
++        {
++            t = skip_typerefs(t->variant.array.element_type);
++        }
++        const bool fixed {v->is_constexpr || (is_const_array_object(v) && v->init_kind == initk_static)};
++        return fixed && !v->is_parameter && (f_get_type_qualifiers(v->type, TRUE) & TQ_VOLATILE) == 0U &&
++               is_integral_or_enum_type(t) && in_verified_file(v->source_corresp.decl_position) &&
++               rejected_globals_.count(v) == 0U;
++    }
++
++    bool bound_constant(a_constant_ptr c, bool operand, int depth)
++    {
++        if (c == nullptr || depth > bound_form_depth)
++        {
++            return false;
++        }
++        if (c->is_named_constant_definition)
++        {
++            return c->kind == ck_integer; // an enumerator: its initializer has rules of its own (decision 0018 item 10)
++        }
++        if (c->expr != nullptr || c->local_expr_ref)
++        {
++            return bound_form(expr_node_from_constant(c), operand, depth + 1);
++        }
++        // a literal; under `sizeof` or `alignof` a string or floating literal too
++        return constant_as_written(c) &&
++               (c->kind == ck_integer || (operand && (c->kind == ck_string || c->kind == ck_float)));
++    }
++
++    // Whether `e` is on the list.  `operand`: `e` stands under `sizeof` or `alignof`, where nothing is evaluated, so it may also name an object or a part of one
++    // (`sizeof(a) / sizeof(a[0])`); every array type that such an operand holds is judged on its own.
++    bool bound_form(an_expr_node_ptr e, bool operand, int depth)
++    {
++        // under `sizeof` too, nothing with a run-time bound: the bound of such a type is evaluated
++        if (e == nullptr || depth > bound_form_depth || is_variably_modified_type(e->type))
++        {
++            return false;
++        }
++        switch (e->kind)
++        {
++            case enk_constant:
++                return bound_constant(e->variant.constant.ptr, operand, depth + 1);
++            case enk_variable:
++                return operand || bound_named_variable(e->variant.variable.ptr, depth + 1);
++            case enk_field:
++                return operand;
++            case enk_sizeof:
++            case enk_alignof:
++                if (reject_library_size(e, e->position))
++                {
++                    return true; // reported
++                }
++                return e->variant.sizeof_info.is_type
++                           ? !is_variably_modified_type(e->variant.sizeof_info.variant.type)
++                           : bound_form(e->variant.sizeof_info.variant.expr, true, depth + 1);
++            case enk_operation:
++                break;
++            default:
++                return false;
++        }
++        switch (e->variant.operation.kind)
++        {
++            case eok_parens:
++            case eok_negate:
++            case eok_unary_plus:
++            case eok_complement:
++            case eok_not:
++            case eok_add:
++            case eok_subtract:
++            case eok_multiply:
++            case eok_divide:
++            case eok_remainder:
++            case eok_shiftl:
++            case eok_shiftr:
++            case eok_and:
++            case eok_or:
++            case eok_xor:
++            case eok_eq:
++            case eok_ne:
++            case eok_gt:
++            case eok_lt:
++            case eok_ge:
++            case eok_le:
++            case eok_land:
++            case eok_lor:
++            case eok_question:
++                break;
++            case eok_cast:
++            case eok_bool_cast:
++                if (!operand && !(is_integral_or_enum_type(e->type) &&
++                                  is_integral_or_enum_type(e->variant.operation.operands->type)))
++                {
++                    return false;
++                }
++                break;
++            case eok_subscript:
++                if (!operand)
++                {
++                    return bound_constexpr_array(e, depth + 1);
++                }
++                break;
++            case eok_indirect:
++            case eok_ref_indirect:
++            case eok_address_of:
++            case eok_reference_to:
++            case eok_array_to_pointer:
++            case eok_dot_field:
++            case eok_points_to_field:
++            case eok_padd:
++            case eok_lvalue_cast:
++            case eok_lvalue_adjust:
++                if (!operand)
++                {
++                    return false;
++                }
++                break;
++            default:
++                return false;
++        }
++        for (an_expr_node_ptr o {e->variant.operation.operands}; o != nullptr; o = o->next)
++        {
++            if (!bound_form(o, operand, depth + 1))
++            {
++                return false;
++            }
++        }
++        return true;
++    }
++
++    // Every type that an entry of the IL names, and every type that one of those names: the array type of a cast, of `__typeof__` or of a template argument is on no
++    // list.
++    // The types met so far: each once, in the order met.
++    struct NamedTypes
++    {
++        std::set<a_type_ptr> seen;
++        std::vector<a_type_ptr> types;
++    };
++    static NamedTypes*& named_types_out()
++    {
++        static NamedTypes* out {nullptr};
++        return out;
++    }
++    static char* note_named_type(char* entry, an_il_entry_kind kind)
++    {
++        if (entry != nullptr && kind == iek_type)
++        {
++            a_type_ptr t {reinterpret_cast<a_type_ptr>(entry)};
++            if (named_types_out()->seen.insert(t).second)
++            {
++                named_types_out()->types.push_back(t);
++            }
++        }
++        return entry;
++    }
++    static void skip_entry(char*, an_il_entry_kind) {}
++    static std::vector<a_type_ptr> named_types()
++    {
++        NamedTypes found;
++        named_types_out() = &found;
++        walk_file_scope_il(skip_entry, nullptr, note_named_type, nullptr, nullptr, /*clear_fe_pointers=*/FALSE);
++        for (a_memory_region_number region {FILE_SCOPE_REGION_NUMBER + 1}; region <= highest_used_region_number;
++             ++region)
++        {
++            if (mem_region_table[region] != nullptr)
++            {
++                walk_routine_scope_il(region, skip_entry, nullptr, note_named_type, nullptr, nullptr,
++                                      /*clear_fe_pointers=*/FALSE);
++            }
++        }
++        // by index: the walk of a type appends the types it names
++        for (std::size_t i {0U}; i < found.types.size(); ++i)
++        {
++            walk_il_subtree(skip_entry, nullptr, note_named_type, nullptr, nullptr, /*clear_fe_pointers=*/FALSE,
++                            reinterpret_cast<char*>(found.types[i]), iek_type);
++        }
++        named_types_out() = nullptr;
++        return std::move(found.types);
++    }
++
++    // Question 1609.  Two places hold what the program wrote as a bound.  An array type holds its bound's expression, or the function's scope does
++    // (`lerk_array_bound`).  The front end may drop the array type itself and keep the bound only as a constant expression of the function (`lerk_constant_expr`: an
++    // untaken arm inside a template argument), which nothing ties to a bound, so every integer constant expression that a verified function keeps is held to the
++    // list.  One report a line, not on a line that has one.
++    void reject_bounds(const IlEntities& ents)
++    {
++        if (il_header.source_language == sl_C)
++        {
++            return;
++        }
++        std::vector<std::pair<a_source_position, a_routine_ptr>> found;
++        // a refused bound without a position is reported without a place
++        auto judge = [&found](bool accepted, const a_source_position& at, a_routine_ptr r)
++        {
++            if (!accepted && (at.seq == 0U || in_verified_file(at)))
++            {
++                found.emplace_back(at, r);
++            }
++        };
++        cx_ = Ctx();
++        for (a_type_ptr t : named_types())
++        {
++            if (t->kind != tk_array || t->variant.array.is_variable_size_array ||
++                t->variant.array.is_template_dependent_size_array || t->variant.array.bound_constant == nullptr)
++            {
++                continue;
++            }
++            a_constant_ptr c {t->variant.array.bound_constant};
++            // the bound's value is the type's: a bound is always written, so one whose constant holds neither its expression nor its
++            // position was dropped (a shared constant, which may have lost the mark of a call); refused behind the driver's gates
++            if (!t->variant.array.constant_bound_expr_in_local_expr_node_ref && c->expr == nullptr &&
++                !c->local_expr_ref && !c->is_named_constant_definition &&
++                (c->is_result_of_constexpr_call || c->source_corresp.decl_position.seq == 0U))
++            {
++                note_constant_not_kept(t->source_corresp.decl_position);
++                continue;
++            }
++            an_expr_node_ptr n {nullptr};
++            bool accepted {false};
++            if (t->variant.array.constant_bound_expr_in_local_expr_node_ref)
++            {
++                n = find_local_expr_node(reinterpret_cast<char*>(t), lerk_array_bound);
++                accepted = bound_form(n, false, 0);
++            }
++            else
++            {
++                if (!c->is_named_constant_definition && (c->expr != nullptr || c->local_expr_ref))
++                {
++                    n = expr_node_from_constant(c);
++                }
++                accepted = bound_constant(c, false, 0);
++            }
++            judge(accepted, n != nullptr && n->position.seq != 0U ? n->position : t->source_corresp.decl_position,
++                  nullptr);
++        }
++        for (a_routine_ptr r : ents.routines)
++        {
++            a_scope_ptr sp {body_scope(r)};
++            if (sp == nullptr || is_annotation_routine(r))
++            {
++                continue;
++            }
++            for (a_local_expr_node_ref_ptr ref {sp->expr_node_refs}; ref != nullptr; ref = ref->next)
++            {
++                const bool bound {ref->kind == lerk_array_bound};
++                const bool integer_constant {
++                    ref->kind == lerk_constant_expr && ref->referrer.kind == iek_constant &&
++                    is_integral_or_enum_type(reinterpret_cast<a_constant_ptr>(ref->referrer.ptr)->type)};
++                if (bound || integer_constant)
++                {
++                    judge(bound_form(ref->expr, false, 0),
++                          ref->expr->position.seq != 0U ? ref->expr->position : r->source_corresp.decl_position, r);
++                }
++            }
++        }
++        std::stable_sort(found.begin(), found.end(),
++                         [](const auto& a, const auto& b)
++                         {
++                             return a.first.seq != b.first.seq ? a.first.seq < b.first.seq
++                                                               : a.first.column < b.first.column;
++                         });
++        for (const auto& [at, r] : found)
++        {
++            cx_ = Ctx();
++            cx_.routine = r;
++            cx_.stmt_pos = at;
++            if (!rejection_on_line(at))
++            {
++                reject(
++                    Diag::unsupported_expression, at,
++                    "an array bound that is more than a constant built of literals, enumerators and named constants: "
++                    "compilers may evaluate it in the program");
++            }
++        }
++        cx_ = Ctx();
++    }
++
+     void reject_mentions_in_spec_bodies()
+     {
+         if (reported_count() != 0U)
+@@ -23185,6 +23604,7 @@ private:
+         const char* nm {c->source_corresp.name};
+         cx_ = Ctx();
+         cx_.stmt_pos = p;
++        kept_constant(c, p);
+         if (c->expr == nullptr && !c->local_expr_ref)
+         {
+             // Decision 0024 item 5: a written initializer that is a character literal above its type's range (`E = '\xff'`) has a
+@@ -30512,7 +30932,7 @@ private:
+         return "a null pointer the front end folded from an expression over an array of function pointers that is not one of its elements `t[k]` (M8, record 0076 "
+                "item 10)";
+     }
+-    static FnSource fn_source(an_expr_node_ptr n)
++    FnSource fn_source(an_expr_node_ptr n)
+     {
+         FnSource s;
+         n = peel_fn_casts(n);
+@@ -30558,7 +30978,7 @@ private:
+         const bool folded_value {c->type != nullptr && il_fn_depth(c->type) == 0 &&
+                                  (c->expr != nullptr || c->local_expr_ref)};
+         const bool null_constant {c->kind == ck_integer && c->type != nullptr && is_pointer_type(c->type) &&
+-                                  decimal_value(c) == "0"};
++                                  constant_as_written(c) && integer_text(c) == "0"};
+         if (folded_value && (null_constant || (c->kind == ck_address && c->variant.address.kind == abk_routine)))
+         {
+             an_expr_node_ptr x {peel_fn_casts(expr_node_from_constant(c))};
+@@ -30616,7 +31036,7 @@ private:
+                (d != nullptr && il_fn_depth(d->type) >= 0);
+     }
+     // Whether `n` has no function type of its own: a designator or a null constant, or a `?:` of such.  Its type comes from where it stands.
+-    static bool is_fn_untyped(an_expr_node_ptr n, int depth = 0)
++    bool is_fn_untyped(an_expr_node_ptr n, int depth = 0)
+     {
+         const FnSource::Kind k {fn_source(n).kind};
+         if (k == FnSource::Kind::variable || k == FnSource::Kind::element)
+@@ -30696,7 +31116,7 @@ private:
+         return value_as(vir::Type::integer(k->value_type), n);
+     }
+     // Whether `n` is a null pointer constant of a pointer type that leads to a function pointer (`NULL` beside a `K **`), in every spelling.
+-    static bool is_null_pointer_node(an_expr_node_ptr n)
++    bool is_null_pointer_node(an_expr_node_ptr n)
+     {
+         for (int guard {0}; n != nullptr && guard < 16 && n->kind == enk_operation &&
+                             n->variant.operation.kind == eok_cast && is_pointer_type(n->type) &&
+@@ -36583,6 +37003,17 @@ private:
+ 
+     // The lines of a physical file (`\r` stripped); false when it cannot be read.
+     static bool file_lines(const std::string& path, std::vector<std::string>* out)
++    {
++        const std::vector<std::string>* lines {cached_lines(path)};
++        if (lines != nullptr)
++        {
++            *out = *lines;
++        }
++        return lines != nullptr;
++    }
++
++    // The same, without a copy: null when the file cannot be read.
++    static const std::vector<std::string>* cached_lines(const std::string& path)
+     {
+         static std::map<std::string, std::vector<std::string>> cache;
+         auto it {cache.find(path)};
+@@ -36591,7 +37022,7 @@ private:
+             std::ifstream in(path, std::ios::binary);
+             if (!in)
+             {
+-                return false;
++                return nullptr;
+             }
+             std::vector<std::string> lines;
+             std::string line;
+@@ -36605,8 +37036,7 @@ private:
+             }
+             it = cache.emplace(path, std::move(lines)).first;
+         }
+-        *out = it->second;
+-        return true;
++        return &it->second;
+     }
+ 
+     // The physical file and 1-based line of sequence number `seq` (what `#line` could not change).
+@@ -37033,7 +37463,7 @@ private:
+         return e;
+     }
+ 
+-    static bool heap_is_null(an_expr_node_ptr e)
++    bool heap_is_null(an_expr_node_ptr e)
+     {
+         e = heap_peel(e);
+         if (e == nullptr || e->kind != enk_constant || e->variant.constant.ptr == nullptr)
+@@ -37041,7 +37471,7 @@ private:
+             return false;
+         }
+         a_constant_ptr c {e->variant.constant.ptr};
+-        return c->kind == ck_integer && decimal_value(c) == "0";
++        return c->kind == ck_integer && constant_as_written(c) && integer_text(c) == "0";
+     }
+ 
+     // The operation `kind` of `e` (after peeling) with exactly `n` operands, or an empty list.
+@@ -42987,6 +43417,7 @@ private:
+     // pointer, a function's address held directly (a constant with a source tree is read by that tree, as anywhere else) or, for a pointer, the address of an object.
+     const Expr* fn_initial_constant(const vir::Type& want, a_constant_ptr c, const a_source_position& at)
+     {
++        kept_constant(c, at);
+         an_expr_node probe {};
+         probe.kind = enk_constant;
+         probe.type = c->type;
+@@ -43234,7 +43665,7 @@ private:
+         }
+         else if (init_constant != nullptr)
+         {
+-            x = constant_initializer(init_constant, at);
++            x = constant_initializer(init_constant, at, v != nullptr ? &v->initializer_range : nullptr);
+         }
+         else
+         {
+@@ -43287,7 +43718,9 @@ private:
+         out.push_back(b_.decl(var, x, loc_of(at)));
+     }
+ 
+-    const Expr* constant_initializer(a_constant_ptr c, const a_source_position& at)
++    // `said`: the range of the initializer the program wrote for it, when the caller knows one (the constants as written).
++    const Expr* constant_initializer(a_constant_ptr c, const a_source_position& at,
++                                     const a_source_range* said = nullptr)
+     {
+         // A constant used as an initializer is read like a constant expression node of its own type.
+         an_expr_node node {};
+@@ -43297,7 +43730,10 @@ private:
+         node.position = at;
+         // A whole initializer (decision 0018 item 6 (iii)): the mark is on this stack node only, and goes before it does.
+         allow_enum_conversion(&node);
++        const Said outer {said_};
++        said_ = {said != nullptr ? *said : a_source_range {}, &node};
+         const Expr* x {constant(&node)};
++        said_ = outer;
+         enum_conv_ok_.erase(&node);
+         return x;
+     }
+@@ -43496,6 +43932,8 @@ private:
+     bool collect_struct_array_slots(const vir::StructType& st, unsigned long long count, a_constant_ptr agg,
+                                     const a_source_position& at, std::vector<ArrSlot>& slots, bool whole = true)
+     {
++        register_copy(agg);
++        register_list(agg); // for the constants as written (question 1614)
+         const bool c_mode {il_header.source_language == sl_C};
+         unsigned long long cursor {0U};
+         bool ok {true};
+@@ -43584,6 +44022,8 @@ private:
+     bool collect_deep_slots(const vir::Type& t, a_constant_ptr agg, bool whole, std::vector<unsigned long long>& idx,
+                             std::vector<DeepSlot>& out, const a_source_position& at)
+     {
++        register_copy(agg);
++        register_list(agg); // for the constants as written (question 1614)
+         const bool c_mode {il_header.source_language == sl_C};
+         const vir::Type& et {*t.element};
+         if (!et.is_array() && !et.is_struct())
+@@ -43925,6 +44365,8 @@ private:
+                             std::vector<InitElem>& out, const a_source_position& at, bool elided = false,
+                             bool whole = true, bool designated = false)
+     {
++        register_copy(agg);
++        register_list(agg); // for the constants as written (question 1614)
+         const bool c_mode {il_header.source_language == sl_C};
+         size_t cursor {0U};
+         bool ok {true};
+@@ -47016,6 +47458,16 @@ private:
+         {
+             return; // reported
+         }
++        // the `return 0` that the front end adds at the end of `main` (the constants as written)
++        at_added_return_ = s->compiler_generated;
++        struct AddedReturn
++        {
++            bool& at;
++            ~AddedReturn()
++            {
++                at = false;
++            }
++        } added_return {at_added_return_};
+         allow_enum_conversion(s->expr); // decision 0018 item 6 (iii)
+         const bool strict_marked {verify_config().strict_init && f->result_init == vir::InitMarker::RefToUninit};
+         if (strict_marked)
+@@ -48019,6 +48471,11 @@ private:
+                         ok = false;
+                         continue;
+                     }
++                    if (!kept_constant(en->case_value, c->position))
++                    {
++                        ok = false;
++                        continue;
++                    }
+                     const std::string front_value {decimal_value(en->case_value)};
+                     if (sw_enum_values.count(front_value) == 0U)
+                     {
+@@ -49278,13 +49735,13 @@ private:
+         return n->variant.constant.ptr;
+     }
+     // The value of an integer constant as a 128-bit number; false when it does not fit (the rule then does not apply).
+-    static bool constant_int128(a_constant_ptr c, __int128* out)
++    bool constant_int128(a_constant_ptr c, __int128* out)
+     {
+-        if (c == nullptr)
++        if (c == nullptr || !constant_as_written(c))
+         {
+             return false;
+         }
+-        const std::string s {decimal_value(c)};
++        const std::string s {integer_text(c)};
+         size_t i {0U};
+         bool neg {false};
+         if (i < s.size() && (s[i] == '-' || s[i] == '+'))
+@@ -50015,7 +50472,7 @@ private:
+         {
+             return;
+         }
+-        auto non_boolean_constant = [](an_expr_node_ptr x)
++        auto non_boolean_constant = [this](an_expr_node_ptr x)
+         {
+             x = peel_condition(x);
+             __int128 v {0};
+@@ -50784,12 +51241,1068 @@ private:
+         return enumeration_operand(n, &eo) ? eo.entry : nullptr;
+     }
+ 
+-    // The decimal value of an integer constant.
+-    static std::string decimal_value(a_constant_ptr c)
++    static constexpr const char* kConstantNotKept {
++        "a constant that the front end computed without keeping what was written"};
++
++    // The digits of an integer constant.
++    static std::string integer_text(a_constant_ptr c)
+     {
+         return std::string(decimal_str_for_integer_constant(c).as_temp_characters());
+     }
+ 
++    // The decimal value of an integer constant.  One that is not as written is reported at the statement that reads it (constant_as_written).
++    std::string decimal_value(a_constant_ptr c)
++    {
++        kept_constant(c, cx_.stmt_pos);
++        return integer_text(c);
++    }
++
++    // ---- constants as written (record 0020, the amendment of 2026-12-26, questions 1610 and 1614) ----
++    // The front end computes some values where it cannot keep what was written (interpret.c, evaluate_expr: the expression's tree spans
++    // two memory regions; an element of an aggregate that it evaluated) and then keeps no expression, and another compiler may compute
++    // another value.  A constant is as written when it holds its expression (a_constant::expr, or the function's local reference to it).
++    // One without it is refused when a call was evaluated for it (is_result_of_constexpr_call, interpret.c: `call_seen`, a builtin's
++    // too).  Neither the missing mark nor the missing position shows that no call and no computation is behind it (a constant that the
++    // front end converts or shares loses both), so one without an expression is accepted only when the IL says positively what was
++    // written:
++    //  - the source text of its own range is one literal token of that value (in a macro the token's place in the definition:
++    //    orig_seq, orig_column; for a macro of the command line or a predefined one the text of the macro), the adjacent string literals
++    //    of a ck_string, `{}`, `T{}` or `int()` for a zero, or the name of an enumerator of its type with that value;
++    //  - with no position, only a zero: of an element that a braced list does not write (implicit_aggr_element) or writes as `{}`
++    //    (the list's text says so), of the `return` that ends `main`, or where the text of the reader's holder is an empty initializer
++    //    (an expression node's range, a variable's initializer_range: said_);
++    //  - a copy that the front end made of a temporary's braced list is judged by the constant it was copied from (copy_of_).
++    // A list, a designator or a dynamic initializer only holds constants, each of which is read through this check.
++
++    // The holder of the constant being read: the range of what the program wrote for it.  `list`: an element of a braced list.
++    struct Said
++    {
++        a_source_range range {};
++        const an_expr_node* synthesized {nullptr}; // constant_initializer's own node, which has no range of its own
++    };
++    Said said_ {};
++    std::map<const a_constant*, a_constant_ptr> list_of_;
++    std::map<const a_constant*, a_constant_ptr> copy_of_;
++    bool at_added_return_ {false};
++
++    // Notes for each element of `agg`, a braced list, which list holds it (the nearest that has a position).
++    void register_list(a_constant_ptr agg, a_constant_ptr holder = nullptr, int depth = 0)
++    {
++        if (agg == nullptr || agg->kind != ck_aggregate || depth > 64)
++        {
++            return;
++        }
++        if (agg->source_corresp.decl_position.seq != 0U)
++        {
++            holder = agg;
++        }
++        for (a_constant_ptr c {agg->variant.aggregate.first_constant}; c != nullptr; c = c->next)
++        {
++            if (holder != nullptr)
++            {
++                list_of_.emplace(c, holder);
++            }
++            register_list(c, holder, depth + 1);
++        }
++    }
++
++    // A temporary `S{1, {}}` in an expression is read from a copy of its list whose elements have no position: note for each the
++    // element of the written list (the one of its dynamic initialization) that it copies.
++    void register_copy(a_constant_ptr copy)
++    {
++        if (copy == nullptr || copy->kind != ck_aggregate || (copy->expr == nullptr && !copy->local_expr_ref))
++        {
++            return;
++        }
++        an_expr_node_ptr e {expr_node_from_constant(copy)};
++        if (e == nullptr || (e->kind != enk_temp_init && e->kind != enk_initializer))
++        {
++            return;
++        }
++        a_dynamic_init_ptr d {e->kind == enk_temp_init ? e->variant.init.dynamic_init
++                                                       : e->variant.initializer.dyn_init};
++        if (d != nullptr && d->kind == dik_zero)
++        {
++            value_initialized(copy, 0); // `S s = S();`: the program's value-initialization, the front end's zeros
++        }
++        if (d == nullptr || (d->kind != dik_constant && d->kind != dik_nonconstant_aggregate))
++        {
++            return;
++        }
++        a_constant_ptr original {d->variant.constant.ptr};
++        if (original == nullptr || original == copy || original->kind != ck_aggregate)
++        {
++            return;
++        }
++        register_list(original);
++        pair_lists(copy, original, 0);
++    }
++    std::set<const a_constant*> value_zeros_; // the elements of a value-initialized aggregate
++    void value_initialized(a_constant_ptr agg, int depth)
++    {
++        for (a_constant_ptr c {agg->variant.aggregate.first_constant}; c != nullptr && depth <= 64; c = c->next)
++        {
++            value_zeros_.insert(c);
++            if (c->kind == ck_aggregate)
++            {
++                value_initialized(c, depth + 1);
++            }
++        }
++    }
++    void pair_lists(a_constant_ptr copy, a_constant_ptr original, int depth)
++    {
++        if (depth > 64)
++        {
++            return;
++        }
++        a_constant_ptr c {copy->variant.aggregate.first_constant};
++        a_constant_ptr o {original->variant.aggregate.first_constant};
++        for (; c != nullptr && o != nullptr; c = c->next, o = o->next)
++        {
++            if (c->kind != o->kind)
++            {
++                return;
++            }
++            if (c->kind == ck_aggregate)
++            {
++                pair_lists(c, o, depth + 1);
++            }
++            else if (c != o)
++            {
++                copy_of_.emplace(c, o);
++            }
++        }
++    }
++
++    // One token of a source line, for the text of a constant.
++    struct TextToken
++    {
++        std::string text;
++        bool number {false};
++        bool string {false};
++        bool character {false};
++        bool identifier {false};
++    };
++
++    // The token of `line` at byte `i` (which is not blank); advances `i` past it.  False when it cannot be read.
++    static bool token_at(const std::string& line, size_t& i, TextToken& t)
++    {
++        const size_t n {line.size()};
++        const size_t begin {i};
++        const auto id_char = [](char c)
++        {
++            return std::isalnum(static_cast<unsigned char>(c)) != 0 || c == '_' ||
++                   static_cast<unsigned char>(c) >= 0x80U;
++        };
++        const auto quoted = [&](char q)
++        {
++            for (++i; i < n; ++i)
++            {
++                if (line[i] == '\\')
++                {
++                    ++i;
++                }
++                else if (line[i] == q)
++                {
++                    ++i;
++                    return true;
++                }
++            }
++            return false;
++        };
++        const char c {line[i]};
++        if (std::isdigit(static_cast<unsigned char>(c)) != 0 ||
++            (c == '.' && i + 1U < n && std::isdigit(static_cast<unsigned char>(line[i + 1U])) != 0))
++        {
++            for (++i; i < n; ++i)
++            {
++                const char d {line[i]};
++                const char prev {line[i - 1U]};
++                const bool exponent_sign {(d == '+' || d == '-') &&
++                                          (prev == 'e' || prev == 'E' || prev == 'p' || prev == 'P')};
++                if (!(id_char(d) || d == '.' || d == '\'' || exponent_sign))
++                {
++                    break;
++                }
++            }
++            t.number = true;
++        }
++        else if (c == '"' || c == '\'')
++        {
++            if (!quoted(c))
++            {
++                return false;
++            }
++            t.string = c == '"';
++            t.character = c == '\'';
++        }
++        else if (id_char(c))
++        {
++            while (i < n && id_char(line[i]))
++            {
++                ++i;
++            }
++            const std::string word {line.substr(begin, i - begin)};
++            if (i < n && (line[i] == '"' || line[i] == '\'') &&
++                (word == "u8" || word == "u" || word == "U" || word == "L"))
++            {
++                const char q {line[i]};
++                if (!quoted(q))
++                {
++                    return false;
++                }
++                t.string = q == '"';
++                t.character = q == '\'';
++            }
++            else
++            {
++                t.identifier = true;
++            }
++        }
++        else if (c == ':' && i + 1U < n && line[i + 1U] == ':')
++        {
++            i += 2U;
++        }
++        else
++        {
++            ++i;
++        }
++        t.text = line.substr(begin, i - begin);
++        return true;
++    }
++
++    // The tokens of `line` that start between the bytes `from` and `to` (both inclusive); comments are skipped.  False when a token or a
++    // comment cannot be read.
++    static bool tokens_between(const std::string& line, size_t from, size_t to, std::vector<TextToken>& out)
++    {
++        size_t i {from};
++        while (i < line.size() && i <= to)
++        {
++            if (line[i] == ' ' || line[i] == '\t' || line[i] == '\f' || line[i] == '\v')
++            {
++                ++i;
++            }
++            else if (line.compare(i, 2U, "//") == 0)
++            {
++                break;
++            }
++            else if (line.compare(i, 2U, "/*") == 0)
++            {
++                const size_t end {line.find("*/", i + 2U)};
++                if (end == std::string::npos)
++                {
++                    return false;
++                }
++                i = end + 2U;
++            }
++            else
++            {
++                TextToken t;
++                if (!token_at(line, i, t))
++                {
++                    return false;
++                }
++                out.push_back(std::move(t));
++            }
++        }
++        return true;
++    }
++
++    // The tokens of the replacement list of the macro of the command line or the predefined one that `macro_context` is in.
++    static bool macro_text_tokens(a_macro_invocation_record_index macro_context, std::vector<TextToken>& out)
++    {
++        a_macro_invocation_record_ptr r {nullptr};
++        if (macro_context == NO_PARENT_MACRO_INVOCATION)
++        {
++            return false;
++        }
++        set_macro_inv_record_ptr_to_index(il_header.root_macro_invocation_record_block, macro_context, r);
++        if (r == nullptr || r->assoc_macro == nullptr || r->assoc_macro->text == nullptr ||
++            !r->assoc_macro->object_like)
++        {
++            return false;
++        }
++        const std::string text {r->assoc_macro->text};
++        if (text.compare(0U, 8U, "#define ") != 0)
++        {
++            return false;
++        }
++        const size_t space {text.find(' ', 8U)};
++        return space != std::string::npos && tokens_between(text, space + 1U, text.size(), out) && !out.empty();
++    }
++
++    // Whether each parameter of the function-like macro `m` that its replacement list uses more than once is written `(p)` there.
++    // (A use as `#p` gives a string and does not count.)
++    static bool repeats_only_in_parentheses(a_macro_ptr m)
++    {
++        std::vector<TextToken> t;
++        const std::string text {m->text != nullptr ? m->text : ""};
++        const size_t open {text.find('(', 8U)};
++        if (open == std::string::npos || !tokens_between(text, open, text.size(), t))
++        {
++            return false;
++        }
++        std::set<std::string> parameters {"__VA_ARGS__", "__VA_OPT__"};
++        size_t i {1U};
++        for (; i < t.size() && t[i].text != ")"; ++i)
++        {
++            if (t[i].identifier)
++            {
++                parameters.insert(t[i].text);
++            }
++        }
++        std::map<std::string, unsigned> uses;
++        std::set<std::string> bare;
++        for (++i; i < t.size(); ++i)
++        {
++            if (!t[i].identifier || parameters.count(t[i].text) == 0U ||
++                (t[i - 1U].text == "#" && (i < 2U || t[i - 2U].text != "#")))
++            {
++                continue;
++            }
++            ++uses[t[i].text];
++            if (!(t[i - 1U].text == "(" && i + 1U < t.size() && t[i + 1U].text == ")"))
++            {
++                bare.insert(t[i].text);
++            }
++        }
++        return std::none_of(bare.begin(), bare.end(),
++                            [&uses](const std::string& p)
++                            {
++                                return uses.at(p) > 1U;
++                            });
++    }
++
++    // A macro that uses a parameter twice, at both ends of an expression (`#define T(y) y | Z | y`), gives a computed constant whose
++    // two ends are both the one token of the argument, as a literal's are.  So a token that comes from a macro's argument is taken
++    // only when every macro of its expansion writes each parameter that it repeats as `(p)`: an expression then ends at a parenthesis.
++    static bool argument_written_once(const a_source_position& at)
++    {
++        const auto within = [](a_seq_number seq, a_column_number col, const a_macro_invocation_record& r)
++        {
++            const bool from {seq > r.start.seq || (seq == r.start.seq && col >= r.start.column)};
++            return from && (seq < r.end.seq || (seq == r.end.seq && col <= r.end.column));
++        };
++        a_seq_number seq {at.orig_seq};
++        a_column_number col {at.orig_column};
++        bool argument {false};
++        bool repeated {false};
++        a_macro_invocation_record_index i {at.macro_context};
++        for (int guard {0}; i > NO_PARENT_MACRO_INVOCATION; ++guard)
++        {
++            a_macro_invocation_record_ptr r {nullptr};
++            set_macro_inv_record_ptr_to_index(il_header.root_macro_invocation_record_block, i, r);
++            if (r == nullptr || r->assoc_macro == nullptr || guard > 1000)
++            {
++                return false;
++            }
++            if (!r->assoc_macro->object_like)
++            {
++                argument = argument || within(at.orig_seq, at.orig_column, *r) || within(seq, col, *r);
++                repeated = repeated || !repeats_only_in_parentheses(r->assoc_macro);
++            }
++            seq = r->start.seq;
++            col = r->start.column;
++            i = r->parent_macro_index;
++        }
++        return !(argument && repeated);
++    }
++
++    // The tokens of the source text from `start` through `end` (both as the position originally stood: in a macro, in its definition
++    // or argument).  False when the text cannot be read back.
++    static bool range_tokens(const a_source_position& start, const a_source_position& end, std::vector<TextToken>& out)
++    {
++        if (start.seq == 0U || end.seq == 0U)
++        {
++            return false;
++        }
++        if (start.orig_seq == 0U || end.orig_seq == 0U)
++        {
++            return start.orig_seq == end.orig_seq && start.orig_column == end.orig_column &&
++                   start.macro_context == end.macro_context && macro_text_tokens(start.macro_context, out);
++        }
++        std::string path1;
++        std::string path2;
++        unsigned long line1 {0U};
++        unsigned long line2 {0U};
++        if (!physical_place(start.orig_seq, &path1, &line1) || !physical_place(end.orig_seq, &path2, &line2) ||
++            path1 != path2 || line1 == 0U || line2 != line1 || start.orig_column == 0U || end.orig_column == 0U ||
++            end.orig_column < start.orig_column)
++        {
++            return false;
++        }
++        if (start.macro_context != end.macro_context || !argument_written_once(start))
++        {
++            return false;
++        }
++        const std::vector<std::string>* lines {cached_lines(path1)};
++        if (lines == nullptr || line1 > lines->size())
++        {
++            return false;
++        }
++        const std::string& line {(*lines)[line1 - 1U]};
++        return tokens_between(line, column_offset(line, start.orig_column), column_offset(line, end.orig_column),
++                              out) &&
++               !out.empty();
++    }
++
++    // ---- a macro's text that is literals only (a pasted literal: `INT64_MAX`, `#define WIDE(c) c##L`) ----
++    // The other way a constant in a macro shows what it is: the invocation in the program that holds it, and the replacement list of
++    // every macro expanded for it (the invocation records), consist of literals, operators, parentheses, parameters, those macros'
++    // names and the paste of a parameter onto an integer suffix.  Nothing there can be a call, a size or a trait, so the value is
++    // arithmetic over literals, which every compiler computes alike.
++
++    // The names of the macros of one expansion, each with whether its list pastes.
++    using ExpandedNames = std::map<std::string, std::pair<a_macro_ptr, bool>>;
++
++    static a_macro_invocation_record_ptr macro_record(a_macro_invocation_record_index i)
++    {
++        a_macro_invocation_record_ptr r {nullptr};
++        if (i > NO_PARENT_MACRO_INVOCATION && i < il_header.num_macro_invocation_records)
++        {
++            set_macro_inv_record_ptr_to_index(il_header.root_macro_invocation_record_block, i, r);
++        }
++        return r != nullptr && r->assoc_macro != nullptr ? r : nullptr;
++    }
++
++    // The invocations written inside the invocation `i`, or in its replacement list.
++    static const std::vector<a_macro_invocation_record_index>& macro_children(a_macro_invocation_record_index i)
++    {
++        static std::map<a_macro_invocation_record_index, std::vector<a_macro_invocation_record_index>> children;
++        static bool built {false};
++        if (!built)
++        {
++            built = true;
++            for (a_macro_invocation_record_index k {1}; k < il_header.num_macro_invocation_records; ++k)
++            {
++                if (a_macro_invocation_record_ptr r {macro_record(k)};
++                    r != nullptr && r->parent_macro_index > NO_PARENT_MACRO_INVOCATION)
++                {
++                    children[r->parent_macro_index].push_back(k);
++                }
++            }
++        }
++        return children[i];
++    }
++
++    // The invocation, written in the program, that holds both contexts: the innermost one they share, then out of every replacement
++    // list that it stands in.
++    static a_macro_invocation_record_index written_invocation(a_macro_invocation_record_index first,
++                                                              a_macro_invocation_record_index last)
++    {
++        std::set<a_macro_invocation_record_index> above;
++        for (int guard {0}; guard < 1000; ++guard)
++        {
++            a_macro_invocation_record_ptr r {macro_record(first)};
++            if (r == nullptr)
++            {
++                break;
++            }
++            above.insert(first);
++            first = r->parent_macro_index;
++        }
++        a_macro_invocation_record_index shared {last};
++        for (int guard {0}; above.count(shared) == 0U; ++guard)
++        {
++            a_macro_invocation_record_ptr r {macro_record(shared)};
++            if (r == nullptr || guard > 1000)
++            {
++                return NO_PARENT_MACRO_INVOCATION;
++            }
++            shared = r->parent_macro_index;
++        }
++        a_macro_invocation_record_index out {shared};
++        a_macro_invocation_record_index i {shared};
++        for (int guard {0}; guard < 1000; ++guard)
++        {
++            a_macro_invocation_record_ptr r {macro_record(i)};
++            if (r == nullptr)
++            {
++                return NO_PARENT_MACRO_INVOCATION;
++            }
++            if (r->parent_macro_index == NO_PARENT_MACRO_INVOCATION)
++            {
++                return out;
++            }
++            a_macro_invocation_record_ptr up {macro_record(r->parent_macro_index)};
++            if (up == nullptr)
++            {
++                return NO_PARENT_MACRO_INVOCATION;
++            }
++            const bool argument {
++                !up->assoc_macro->object_like &&
++                (r->start.seq > up->start.seq ||
++                 (r->start.seq == up->start.seq && r->start.column > up->start.column)) &&
++                (r->start.seq < up->end.seq || (r->start.seq == up->end.seq && r->start.column < up->end.column))};
++            i = r->parent_macro_index;
++            if (!argument)
++            {
++                out = i;
++            }
++        }
++        return NO_PARENT_MACRO_INVOCATION;
++    }
++
++    // The tokens of the program's text of an invocation, over its lines.
++    static bool invocation_tokens(const a_macro_invocation_record& r, std::vector<TextToken>& out)
++    {
++        std::string path1;
++        std::string path2;
++        unsigned long line1 {0U};
++        unsigned long line2 {0U};
++        if (!physical_place(r.start.seq, &path1, &line1) || !physical_place(r.end.seq, &path2, &line2) ||
++            path1 != path2 || line1 == 0U || line2 < line1 || line2 - line1 > 100U || r.start.column == 0U ||
++            r.end.column == 0U)
++        {
++            return false;
++        }
++        const std::vector<std::string>* lines {cached_lines(path1)};
++        if (lines == nullptr || line2 > lines->size())
++        {
++            return false;
++        }
++        for (unsigned long l {line1}; l <= line2; ++l)
++        {
++            std::string line {(*lines)[l - 1U]};
++            const size_t from {l == line1 ? column_offset(line, r.start.column) : 0U};
++            const size_t to {l == line2 ? column_offset(line, r.end.column) : line.size()};
++            if (!line.empty() && line.back() == '\\')
++            {
++                line.pop_back(); // a line splice
++            }
++            if (!tokens_between(line, from, to, out))
++            {
++                return false;
++            }
++        }
++        return !out.empty();
++    }
++
++    // Whether the tokens of a replacement list with the parameters `parameters`, or of an invocation, are literals only (above).
++    // `outer`: the macros being expanded here, whose names would not be expanded again.
++    static bool literal_tokens(const std::vector<TextToken>& t, const std::set<std::string>& parameters,
++                               const ExpandedNames& names, const std::set<std::string>& outer)
++    {
++        static const std::set<std::string> suffixes {"u",  "U",  "l",   "L",   "ll",  "LL",  "ul", "uL",
++                                                     "Ul", "UL", "ull", "uLL", "Ull", "ULL", "lu", "lU",
++                                                     "Lu", "LU", "llu", "llU", "LLu", "LLU"};
++        for (size_t i {0U}; i < t.size(); ++i)
++        {
++            unsigned __int128 v {0U};
++            // (a string literal's address and a multicharacter literal's value are not every compiler's)
++            if (t[i].string)
++            {
++                return false;
++            }
++            if (t[i].number || t[i].character)
++            {
++                if (!literal_value(t[i], v))
++                {
++                    return false;
++                }
++            }
++            else if (t[i].text == "#")
++            {
++                // only `p ## L`: a parameter pasted onto an integer suffix
++                if (!(i > 0U && parameters.count(t[i - 1U].text) != 0U && i + 2U < t.size() && t[i + 1U].text == "#" &&
++                      suffixes.count(t[i + 2U].text) != 0U))
++                {
++                    return false;
++                }
++                i += 2U;
++            }
++            else if (t[i].identifier && !literal_value(t[i], v) && parameters.count(t[i].text) == 0U)
++            {
++                const auto it {names.find(t[i].text)};
++                if (it == names.end() || outer.count(t[i].text) != 0U)
++                {
++                    return false;
++                }
++                const bool called {i + 1U < t.size() && t[i + 1U].text == "("};
++                if (!it->second.first->object_like && !called)
++                {
++                    return false;
++                }
++                if (it->second.second)
++                {
++                    // the argument of a macro that pastes is not expanded first: a name there would form another
++                    int open {0};
++                    for (size_t k {i + 1U}; k < t.size(); ++k)
++                    {
++                        open += t[k].text == "(" ? 1 : (t[k].text == ")" ? -1 : 0);
++                        if (t[k].identifier && parameters.count(t[k].text) == 0U)
++                        {
++                            return false;
++                        }
++                        if (open == 0)
++                        {
++                            break;
++                        }
++                    }
++                }
++            }
++        }
++        return !t.empty();
++    }
++
++    // The parameters and the replacement list of a macro; false when it cannot be followed.
++    static bool macro_list(a_macro_ptr m, std::set<std::string>& parameters, std::vector<TextToken>& list, bool& pastes)
++    {
++        const std::string text {m->text != nullptr ? m->text : ""};
++        if (text.compare(0U, 8U, "#define ") != 0 || text.find("...") != std::string::npos)
++        {
++            return false;
++        }
++        size_t from {text.find_first_of(" (", 8U)};
++        if (from == std::string::npos)
++        {
++            return false;
++        }
++        if (!m->object_like)
++        {
++            const size_t close {text.find(')', from)};
++            std::vector<TextToken> t;
++            if (text[from] != '(' || close == std::string::npos || !tokens_between(text, from, close, t))
++            {
++                return false;
++            }
++            for (const TextToken& k : t)
++            {
++                if (k.identifier)
++                {
++                    parameters.insert(k.text);
++                }
++            }
++            from = close + 1U;
++        }
++        list.clear();
++        if (!tokens_between(text, from, text.size(), list))
++        {
++            return false;
++        }
++        for (size_t i {1U}; i < list.size(); ++i)
++        {
++            pastes = pastes || (list[i - 1U].text == "#" && list[i].text == "#");
++        }
++        return !list.empty();
++    }
++
++    static bool literal_expansion(const a_source_position& start, const a_source_position& end)
++    {
++        // an argument that a macro writes twice puts one expansion at both ends of what lies between the two: see below
++        if (start.macro_context == NO_PARENT_MACRO_INVOCATION || end.macro_context == NO_PARENT_MACRO_INVOCATION ||
++            !argument_written_once(start) || !argument_written_once(end))
++        {
++            return false;
++        }
++        const a_macro_invocation_record_index top {written_invocation(start.macro_context, end.macro_context)};
++        a_macro_invocation_record_ptr written {macro_record(top)};
++        if (written == nullptr)
++        {
++            return false;
++        }
++        struct Expanded
++        {
++            std::set<std::string> parameters;
++            std::vector<TextToken> list;
++            std::set<std::string> outer;
++        };
++        std::vector<Expanded> expanded;
++        ExpandedNames names;
++        std::vector<std::pair<a_macro_invocation_record_index, std::set<std::string>>> todo {{top, {}}};
++        while (!todo.empty())
++        {
++            const auto [i, outer] {todo.back()};
++            todo.pop_back();
++            a_macro_invocation_record_ptr r {macro_record(i)};
++            Expanded e;
++            bool pastes {false};
++            const std::string name {r != nullptr ? macro_directive_name(r->assoc_macro) : std::string()};
++            if (r == nullptr || expanded.size() > 64U || name.empty() ||
++                !macro_list(r->assoc_macro, e.parameters, e.list, pastes))
++            {
++                return false;
++            }
++            e.outer = outer;
++            e.outer.insert(name);
++            bool& paste {names[name].second};
++            paste = paste || pastes;
++            names[name].first = r->assoc_macro;
++            for (a_macro_invocation_record_index k : macro_children(i))
++            {
++                todo.emplace_back(k, e.outer);
++            }
++            expanded.push_back(std::move(e));
++        }
++        std::vector<TextToken> text;
++        if (!invocation_tokens(*written, text) || !literal_tokens(text, {}, names, {}))
++        {
++            return false;
++        }
++        return std::all_of(expanded.begin(), expanded.end(),
++                           [&names](const Expanded& e)
++                           {
++                               return literal_tokens(e.list, e.parameters, names, e.outer);
++                           });
++    }
++
++    static bool is_builtin_type_word(const std::string& w)
++    {
++        static const std::set<std::string> words {"int",      "long",   "short",   "char",    "bool",
++                                                  "unsigned", "signed", "wchar_t", "char8_t", "char16_t",
++                                                  "char32_t", "float",  "double",  "_Bool"};
++        return words.count(w) != 0U;
++    }
++
++    // Whether the text is an initializer that gives nothing: `{}`, `= {}`, `T{}`, `= T{}`, `int()`.
++    static bool empty_initializer_text(const std::vector<TextToken>& t)
++    {
++        size_t i {0U};
++        if (i < t.size() && t[i].text == "=")
++        {
++            ++i;
++        }
++        const size_t n {t.size()};
++        if (n < i + 2U)
++        {
++            return false;
++        }
++        const bool braces {t[n - 2U].text == "{" && t[n - 1U].text == "}"};
++        if (!braces && !(t[n - 2U].text == "(" && t[n - 1U].text == ")" && i < n - 2U))
++        {
++            return false;
++        }
++        for (; i < n - 2U; ++i)
++        {
++            const std::string& w {t[i].text};
++            if (braces ? !(t[i].identifier || w == "::" || w == "<" || w == ">" || w == "," || w == "*")
++                       : !(t[i].identifier && is_builtin_type_word(w)))
++            {
++                return false;
++            }
++        }
++        return true;
++    }
++
++    // Whether a braced list's text writes an element as `{}` or `int()`.
++    static bool writes_empty_element(const std::vector<TextToken>& t)
++    {
++        for (size_t i {1U}; i < t.size(); ++i)
++        {
++            if ((t[i - 1U].text == "{" && t[i].text == "}") ||
++                (t[i - 1U].text == "(" && t[i].text == ")" && i >= 2U && is_builtin_type_word(t[i - 2U].text)))
++            {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    // The value of an integer, character, boolean or null pointer literal; false for any other token.
++    static bool literal_value(const TextToken& t, unsigned __int128& v)
++    {
++        const std::string& s {t.text};
++        v = 0U;
++        if (t.identifier)
++        {
++            v = s == "true" ? 1U : 0U;
++            return s == "true" || s == "false" || s == "nullptr" || s == "__null";
++        }
++        const auto digit = [](char c) -> unsigned
++        {
++            if (c >= '0' && c <= '9')
++            {
++                return static_cast<unsigned>(c - '0');
++            }
++            if (c >= 'a' && c <= 'f')
++            {
++                return static_cast<unsigned>(c - 'a') + 10U;
++            }
++            if (c >= 'A' && c <= 'F')
++            {
++                return static_cast<unsigned>(c - 'A') + 10U;
++            }
++            return 99U;
++        };
++        if (t.number)
++        {
++            unsigned base {10U};
++            size_t i {0U};
++            if (s.size() > 2U && s[0U] == '0' && (s[1U] == 'x' || s[1U] == 'X'))
++            {
++                base = 16U;
++                i = 2U;
++            }
++            else if (s.size() > 2U && s[0U] == '0' && (s[1U] == 'b' || s[1U] == 'B'))
++            {
++                base = 2U;
++                i = 2U;
++            }
++            else if (s.size() > 1U && s[0U] == '0')
++            {
++                base = 8U;
++            }
++            size_t digits {0U};
++            for (; i < s.size(); ++i)
++            {
++                if (s[i] == '\'')
++                {
++                    continue;
++                }
++                const unsigned d {digit(s[i])};
++                if (d >= base)
++                {
++                    break;
++                }
++                v = v * base + d;
++                ++digits;
++            }
++            const std::string suffix {s.substr(i)};
++            static const std::set<std::string> suffixes {
++                "",    "u",   "U",   "l",   "L",   "ul",  "uL",  "Ul",  "UL",  "lu",  "lU",  "Lu",  "LU", "ll", "LL",
++                "ull", "uLL", "Ull", "ULL", "llu", "llU", "LLu", "LLU", "z",   "Z",   "uz",  "uZ",  "Uz", "UZ", "zu",
++                "zU",  "Zu",  "ZU",  "wb",  "WB",  "uwb", "uWB", "Uwb", "UWB", "wbu", "wbU", "WBu", "WBU"};
++            return digits != 0U && suffixes.count(suffix) != 0U;
++        }
++        if (!t.character)
++        {
++            return false;
++        }
++        size_t i {s.find('\'') + 1U};
++        const size_t end {s.size() - 1U};
++        if (i >= end)
++        {
++            return false;
++        }
++        if (s[i] != '\\')
++        {
++            unsigned char c {static_cast<unsigned char>(s[i])};
++            size_t more {c < 0x80U ? 0U : (c >= 0xF0U ? 3U : (c >= 0xE0U ? 2U : 1U))};
++            v = more == 0U ? c : static_cast<unsigned>(c & (0x3FU >> more));
++            for (++i; more != 0U && i < end; --more, ++i)
++            {
++                v = (v << 6U) | (static_cast<unsigned char>(s[i]) & 0x3FU);
++            }
++            // one character only: more is a multicharacter literal, whose value each compiler chooses
++            return i == end && !(s[0U] == '\'' && v >= 0x80U);
++        }
++        ++i;
++        const char e {s[i]};
++        unsigned base {0U};
++        if (e == 'x' || e == 'u' || e == 'U')
++        {
++            base = 16U;
++            ++i;
++        }
++        else if (digit(e) < 8U)
++        {
++            base = 8U;
++        }
++        else
++        {
++            static const std::map<char, unsigned> simple {{'n', 10U},  {'t', 9U},   {'r', 13U}, {'a', 7U},
++                                                          {'b', 8U},   {'f', 12U},  {'v', 11U}, {'e', 27U},
++                                                          {'\\', 92U}, {'\'', 39U}, {'"', 34U}, {'?', 63U}};
++            const auto it {simple.find(e)};
++            if (it == simple.end())
++            {
++                return false;
++            }
++            v = it->second;
++            return i + 1U == end;
++        }
++        for (; i < end && digit(s[i]) < base; ++i)
++        {
++            v = v * base + digit(s[i]);
++        }
++        return i == end;
++    }
++
++    // Whether the integer constant `c` has the value that the literal token `t` gives in its type.
++    static bool value_of_literal(a_constant_ptr c, const TextToken& t)
++    {
++        unsigned __int128 v {0U};
++        a_type_ptr ty {c->type != nullptr ? skip_typerefs(c->type) : nullptr};
++        if (ty == nullptr || !literal_value(t, v))
++        {
++            return false;
++        }
++        const std::string d {integer_text(c)};
++        unsigned __int128 m {0U};
++        const bool negative {!d.empty() && d[0U] == '-'};
++        for (size_t i {negative ? 1U : 0U}; i < d.size(); ++i)
++        {
++            m = m * 10U + static_cast<unsigned>(d[i] - '0');
++        }
++        if (negative)
++        {
++            m = 0U - m;
++        }
++        if (ty->kind == tk_integer && is_bool_type(ty))
++        {
++            return m == (v != 0U ? 1U : 0U);
++        }
++        const unsigned long bits {ty->size * static_cast<unsigned long>(targ_char_bit)};
++        if (ty->kind != tk_integer || bits == 0U || bits >= 128U)
++        {
++            return m == v;
++        }
++        const unsigned __int128 mask {(static_cast<unsigned __int128>(1U) << bits) - 1U};
++        return (m & mask) == (v & mask);
++    }
++
++    static bool is_zero_value(a_constant_ptr c)
++    {
++        return c->kind == ck_integer && integer_text(c) == "0";
++    }
++
++    // Whether the text of the range says what `c` is (see above).
++    bool range_says(a_constant_ptr c, const a_source_position& start, const a_source_position& end, int depth)
++    {
++        if (c->kind == ck_integer && literal_expansion(start, end))
++        {
++            return true;
++        }
++        std::vector<TextToken> t;
++        if (!range_tokens(start, end, t))
++        {
++            return false;
++        }
++        if (c->kind == ck_string)
++        {
++            return std::all_of(t.begin(), t.end(),
++                               [](const TextToken& k)
++                               {
++                                   return k.string;
++                               });
++        }
++        // parentheses around one literal compute nothing (`(127)`, as glibc writes INT8_MAX)
++        while (t.size() >= 3U && t.front().text == "(" && t.back().text == ")")
++        {
++            t.erase(t.begin());
++            t.pop_back();
++        }
++        if (t.size() == 1U)
++        {
++            if (c->kind == ck_float)
++            {
++                return t[0U].number || t[0U].character;
++            }
++            if (c->kind == ck_integer && value_of_literal(c, t[0U]))
++            {
++                return true;
++            }
++        }
++        if (is_zero_value(c) && empty_initializer_text(t))
++        {
++            return true;
++        }
++        return enumerator_named(c, t, depth);
++    }
++
++    // `case E::A` and the like, where the front end kept a copy of the enumerator: the text names an enumerator of the constant's
++    // enumeration that has its value and is itself as written.
++    bool enumerator_named(a_constant_ptr c, const std::vector<TextToken>& t, int depth)
++    {
++        a_type_ptr ty {c->type != nullptr ? skip_typerefs(c->type) : nullptr};
++        if (depth > 4 || c->kind != ck_integer || ty == nullptr || ty->kind != tk_integer ||
++            !ty->variant.integer.enum_type || !t.back().identifier)
++        {
++            return false;
++        }
++        for (size_t i {0U}; i + 1U < t.size(); ++i)
++        {
++            if (!(t[i].identifier || t[i].text == "::"))
++            {
++                return false;
++            }
++        }
++        for (a_constant_ptr en : enumerators_of(ty))
++        {
++            if (en != c && en->source_corresp.name != nullptr && t.back().text == en->source_corresp.name &&
++                integer_text(en) == integer_text(c))
++            {
++                return constant_as_written(en, depth + 1);
++            }
++        }
++        return false;
++    }
++
++    bool constant_as_written(a_constant_ptr c, int depth = 0)
++    {
++        if (c->expr != nullptr || c->local_expr_ref)
++        {
++            return true;
++        }
++        if (c->is_result_of_constexpr_call)
++        {
++            return false;
++        }
++        const bool positioned {c->source_corresp.decl_position.seq != 0U};
++        if (const auto it {copy_of_.find(c)}; !positioned && depth < 4 && it != copy_of_.end())
++        {
++            return it->second->kind == c->kind &&
++                   (c->kind != ck_integer || integer_text(c) == integer_text(it->second)) &&
++                   constant_as_written(it->second, depth + 1);
++        }
++        if (c->is_named_constant_definition)
++        {
++            // an enumerator: its written initializer has to say its value; one without takes the one before it
++            a_decl_position_supplement_ptr x {c->source_corresp.decl_pos_info};
++            if (x == nullptr || x->variant.enum_value_range.start.seq == 0U)
++            {
++                return true;
++            }
++            return range_says(c, x->variant.enum_value_range.start, x->variant.enum_value_range.end, depth);
++        }
++        if (c->kind == ck_aggregate || c->kind == ck_dynamic_init || c->kind == ck_designator ||
++            c->kind == ck_init_repeat)
++        {
++            return positioned;
++        }
++        if (positioned)
++        {
++            return range_says(c, c->source_corresp.decl_position, c->end_position, depth);
++        }
++        if (!is_zero_value(c))
++        {
++            return false;
++        }
++        if (c->implicit_aggr_element || at_added_return_ || value_zeros_.count(c) != 0U)
++        {
++            return true;
++        }
++        std::vector<TextToken> t;
++        if (const auto it {list_of_.find(c)}; it != list_of_.end())
++        {
++            return range_tokens(it->second->source_corresp.decl_position, it->second->end_position, t) &&
++                   writes_empty_element(t);
++        }
++        return range_tokens(said_.range.start, said_.range.end, t) && empty_initializer_text(t);
++    }
++
++    // The one check of a constant whose value is used.  It takes the constant and the nearest position known and returns false when
++    // the constant is not as written and that position is in a verified file (or there is none), noting the position for
++    // report_constants_not_kept.  Every note fails the run unless its line is refused already, so a caller may go on, and stops
++    // only if it has nothing safe to go on with.
++    bool kept_constant(a_constant_ptr c, const a_source_position& at)
++    {
++        if (c == nullptr || (at.seq != 0U && !in_verified_file(at)) || constant_as_written(c))
++        {
++            return true;
++        }
++        note_constant_not_kept(at);
++        return false;
++    }
++    void note_constant_not_kept(const a_source_position& at)
++    {
++        if (!cx_.suppress && (at.seq == 0U || in_verified_file(at)))
++        {
++            constants_not_kept_.push_back(position_for(report_position(at)));
++        }
++    }
++    std::vector<DiagPos> constants_not_kept_;
++
+     // ---- enumerations (decision 0018) ----
+     // An enumerator: the constant that defines it (il_def.h:4930, is_named_constant_definition).  Its uses are this constant
+     // (decision 0018 item 9; the rule is confirmed by probe P25).
+@@ -52664,6 +54177,7 @@ void Encoder::run(const IlEntities& ents)
+     reject_mentions_in_spec_bodies();    // near the end: see there
+     reject_private_names_in_contracts(); // last: see there
+     reject_unread_lambdas(ents); // question 1608: after every refusal, so that a line reported already keeps its report
++    reject_bounds(ents);         // question 1609: behind the lambda's refusal, which says more
+ }
+ 
+ // Decision 0025 item 5 (amends 0024 item 2): once nothing has been rejected, every static assertion of a verified file that a function
+@@ -53101,6 +54615,24 @@ void collect_refused_pragmas(VerifyOutput& out)
+     out.refused_pragma_count = static_cast<int>(errors.size());
+ }
+ 
++void Encoder::collect_constants_not_kept(VerifyOutput& out)
++{
++    std::sort(constants_not_kept_.begin(), constants_not_kept_.end(),
++              [](const DiagPos& a, const DiagPos& b)
++              {
++                  return std::tie(a.seq, a.line, a.col) < std::tie(b.seq, b.line, b.col);
++              });
++    std::set<std::pair<std::string, unsigned long>> lines;
++    for (const DiagPos& at : constants_not_kept_)
++    {
++        if (lines.emplace(at.file, at.line).second)
++        {
++            out.constants_not_kept += rendered_error(Diag::unsupported_expression, at, {kConstantNotKept});
++            ++out.constants_not_kept_count;
++        }
++    }
++}
++
+ } // namespace
+ 
+ void verify_encode()
+@@ -53155,6 +54687,7 @@ void verify_encode()
+ 
+     Encoder enc;
+     enc.run(collect_entities());
++    enc.collect_constants_not_kept(cfg.out);
+     if (reported_count() != 0U)
+     {
+         return;
+diff --git a/src/backend/verify_config.h b/src/backend/verify_config.h
+index be690f089f..f7d4041ed8 100644
+--- a/src/backend/verify_config.h
++++ b/src/backend/verify_config.h
+@@ -39,6 +39,10 @@ struct VerifyOutput
+     // the two compilers' readings keeps its error.
+     std::string refused_pragmas;
+     int refused_pragma_count {0}; // the errors that `refused_pragmas` holds
++    // The errors of the constants that the front end computed and kept nothing of (record 0020, question 1610), as text: the
++    // driver refuses the program with them behind its comparisons of the readings, whose gates say more.
++    std::string constants_not_kept;
++    int constants_not_kept_count {0};
+     // The `#pragma` lines of verified files that record 0017's closed list does not have (its amendment), live or not: the
+     // scan of the files' text finds them.  The driver refuses the ones that the front end did not skip, last of all.
+     std::vector<UnlistedPragma> unlisted_pragmas;
+diff --git a/src/driver/selftest.cpp b/src/driver/selftest.cpp
+index d9835b3aea..13aa9a3a43 100644
+--- a/src/driver/selftest.cpp
++++ b/src/driver/selftest.cpp
+@@ -2902,6 +2902,97 @@ void test_pragma_operators(Checks& c)
+              "pragma operator, refused: a text that cannot be split");
+ }
+ 
++// Record 0020, the amendment of 2026-12-26, item 4 (evaluation_mode_findings): a query of the evaluation mode, and in C++ a
++// statement expression that holds a statement, at a token of a verified file.  `s.h` is the system file here; `p.c` is the program.
++void test_evaluation_modes(Checks& c)
++{
++    auto system_file = [](const std::string& name)
++    {
++        return name == "s.h";
++    };
++    const std::string head {"# 1 \"p.c\"\n"};
++    const std::string in_s {"# 1 \"s.h\"\n"};
++    const std::string in_p {"# 3 \"p.c\"\n"};
++    const std::string query {"a query of whether the code is evaluated at compile time (`"};
++    const std::string answer {"`): compilers may answer it differently (record 0020)"};
++    const std::string statement {"a statement expression"};
++    auto none = [&](const std::string& text, const std::string& what, bool cplusplus = true)
++    {
++        const std::vector<ReadingDifference> d {evaluation_mode_findings(head + text, cplusplus, system_file)};
++        c.expect(d.empty(), "evaluation mode, accepted: " + what +
++                                (d.empty() ? std::string() : " (" + d.front().what + ", " + d.front().token + ")"));
++    };
++    // every finding as `line token what`, in order
++    auto found = [&](const std::string& text, const std::vector<std::string>& expected, const std::string& what,
++                     bool cplusplus = true)
++    {
++        std::vector<std::string> got;
++        for (const ReadingDifference& d : evaluation_mode_findings(head + text, cplusplus, system_file))
++        {
++            got.push_back(std::to_string(d.line) + " " + d.token + " " + d.what);
++        }
++        std::string shown;
++        for (const std::string& g : got)
++        {
++            shown += " [" + g + "]";
++        }
++        c.expect(got == expected, "evaluation mode, refused: " + what + " (got" + shown + ")");
++    };
++    for (const bool cplusplus : {false, true})
++    {
++        for (const std::string name : {"__builtin_is_constant_evaluated", "__libcpp_is_constant_evaluated",
++                                       "is_constant_evaluated", "__builtin_constant_p", "__builtin_object_size",
++                                       "__builtin_dynamic_object_size", "__is_valid_range", "consteval"})
++        {
++            found("int a = " + name + ";\n", {"1 " + name + " " + query + name + answer},
++                  name + (cplusplus ? " in C++" : " in C"), cplusplus);
++        }
++    }
++    none("char const* s = \"__builtin_constant_p consteval is_constant_evaluated\";\n", "the names in a string");
++    none("auto s = u8\"is_constant_evaluated\"; auto t = R\"(consteval)\";\n", "the names in literals with a prefix");
++    none("constexpr int my__builtin_constant_p = 1, constevaluated = 2, __builtin_constant_pa = 3;\n", "longer names");
++    none(in_s + "int a = __builtin_constant_p(1); consteval int f();\n", "in a system header");
++    none("#pragma consteval\nint a;\n", "a `#` line");
++    found("if consteval { } else { }\n", {"1 consteval " + query + "consteval" + answer}, "if consteval");
++    found(in_s + "int a;\n" + in_p + "consteval int f();\n", {"3 consteval " + query + "consteval" + answer},
++          "behind a system header");
++    found("int a = __builtin_constant_p(1) + __builtin_object_size(p, 0);\nint b = consteval;\n",
++          {"1 __builtin_constant_p " + query + "__builtin_constant_p" + answer,
++           "2 consteval " + query + "consteval" + answer},
++          "one report a line");
++    found("# 1 \"other.h\"\nint a = __is_valid_range;\n", {"1 __is_valid_range " + query + "__is_valid_range" + answer},
++          "a header that is not a system one");
++
++    found("int a = ({ int i = 0; i; });\n", {"1 ( " + statement}, "a statement expression");
++    found("int a = ( {\n f ( ) ;\n } ) ;\n", {"1 ( " + statement}, "on three lines");
++    found("int a = f(({ 1; }), 2);\n", {"1 ( " + statement}, "an argument");
++    found("int a = sizeof ({ int i; i; });\n", {"1 ( " + statement}, "under sizeof");
++    found("int a = (__extension__ ({ 1; }));\n", {"1 ( " + statement}, "behind __extension__");
++    found("int a = ( <% 1; %> );\n", {"1 ( " + statement}, "digraphs");
++    found("int a = ({ { ; } });\n", {"1 ( " + statement}, "the `;` in an inner block");
++    found("int a = (_Pragma(\"once\") { 1; } _Pragma(\"once\"));\n", {"1 ( " + statement}, "pragma operators between");
++    found("int a = (\n#pragma pack()\n{ 1; }\n#pragma pack()\n);\n", {"1 ( " + statement}, "`#` lines between");
++    found("int a = ({ __builtin_constant_p(1); });\n", {"1 ( " + statement}, "one report for a line with both");
++    found(in_s + "( { a; }\n" + in_p + ");\n", {"3 ) " + statement}, "the `)` from the program");
++    for (const std::string body :
++         {"if (int i = 1) { }", "while (f()) { }", "for (;f();) { }", "switch (i) case 1: { }", "do { } while (f())",
++          "try { } catch (...) { }", "goto l", "return", "asm (\"\")", "__asm (\"\")", "__asm__ (\"\")"})
++    {
++        found("int a = (({ " + body + " }), 3);\n", {"1 ( " + statement}, "without a `;`: " + body);
++    }
++    found("int a = (({ if (int i = 1) { while (f(++i)) {} } }), 3);\n", {"1 ( " + statement}, "statements with no `;`");
++    none("f({iff, whiles, doit, returns, asmx}); g({\"if\", 'd'}); h({sizeof(int)});\n", "lists with no statement");
++    none("int a = ({ 1; });\n", "a statement expression in C", false);
++    none("f({1, 2}); g(({}), 3); h({{1}, {2}});\n", "braced initializer lists and an empty group");
++    none("f({1}, ({2}));\n", "lists that hold no `;`");
++    none("void operator()() { a; } if (x) { y; } for (;;) { z; }\n", "parentheses before blocks");
++    none("auto x = (int[]){1, 2}; f([] { return 1; });\n", "a compound literal and a lambda");
++    none(in_s + "int a = ({ int i = 0; i; });\n", "in a system header");
++    none(in_s + "#define X\nint a = ({ 1; });\n" + in_p + "int b = a;\n", "a system header's own");
++    c.expect(evaluation_mode_findings(head + "int a = '1;\n", true, system_file).size() == 1U,
++             "evaluation mode, refused: a text that cannot be split");
++}
++
+ // The front end's output shows every token boundary that a macro expansion makes (--separate_pp_tokens), and tokenize takes it
+ // there: each pair of spellings, both from expansions (`ID(T1)ID(T2)`) and one followed by source text (`ID(T1)y`), comes out
+ // of the front end as the two tokens.
+@@ -3010,6 +3101,7 @@ int run_selftest(const SiliconTools& tools)
+     test_pragma_listing(c);
+     test_two_readings(c);
+     test_pragma_operators(c);
++    test_evaluation_modes(c);
+     test_reading_tokens(c, /*cplusplus=*/false);
+     test_reading_tokens(c, /*cplusplus=*/true);
+     test_silicon_output(c);
+diff --git a/src/driver/two_readings.cpp b/src/driver/two_readings.cpp
+index 1fe5434099..bf35ba34dc 100644
+--- a/src/driver/two_readings.cpp
++++ b/src/driver/two_readings.cpp
+@@ -17,6 +17,7 @@
+ #endif
+ 
+ #include <algorithm>
++#include <array>
+ #include <cerrno>
+ #include <cstddef>
+ #include <cstdint>
+@@ -31,6 +32,7 @@
+ #include <string_view>
+ #include <thread>
+ #include <tuple>
++#include <utility>
+ 
+ extern char** environ;
+ 
+@@ -673,6 +675,111 @@ ReadingDifference at_token(const Stream& s, const Token& t, std::string what)
+     return d;
+ }
+ 
++// Which files of a stream are system files, asked once each; a file without a name is none.
++struct SystemFiles
++{
++    const Stream& stream;
++    const std::function<bool(const std::string&)>& system_file;
++    std::vector<std::optional<bool>> asked;
++
++    SystemFiles(const Stream& s, const std::function<bool(const std::string&)>& f)
++        : stream {s}, system_file {f}, asked(s.files.size())
++    {}
++
++    bool operator()(size_t file)
++    {
++        if (!asked[file])
++        {
++            asked[file] = !stream.files[file].name.empty() && system_file(stream.files[file].name);
++        }
++        return *asked[file];
++    }
++};
++
++// ---- queries of the evaluation mode (record 0020, item 4 of the amendment of 2026-12-26) ------------
++
++// The identifier `name` asks whether it is evaluated while the program is compiled.
++bool is_mode_query(std::string_view name)
++{
++    // a literal with a prefix begins like an identifier
++    if (name.find_first_of("\"'") != std::string_view::npos)
++    {
++        return false;
++    }
++    return name.find("constant_evaluated") != std::string_view::npos || name == "__builtin_constant_p" ||
++           name == "__builtin_object_size" || name == "__builtin_dynamic_object_size" || name == "__is_valid_range" ||
++           name == "consteval";
++}
++
++// The first token at or behind `i` that is neither a `#` line nor part of a `_Pragma` operator (the preprocessor keeps both).
++size_t next_significant(const std::vector<Token>& t, size_t i)
++{
++    while (i < t.size())
++    {
++        if (t[i].directive)
++        {
++            ++i;
++        }
++        else if (is_token(t, i, "_Pragma") && is_token(t, i + 1U, "("))
++        {
++            const size_t end {group_end(t, i + 1U)};
++            if (end == kNone)
++            {
++                return i;
++            }
++            i = end;
++        }
++        else
++        {
++            break;
++        }
++    }
++    return i;
++}
++
++// A token that only a statement holds: every statement that does something is ended by a `;` or begins with one of these.  A
++// statement expression without any of them has no effect; a braced initializer list that is an argument, `f({1, 2})`, holds
++// none (but in a lambda, which is refused on its own).
++bool begins_or_ends_statement(const Token& t)
++{
++    static constexpr std::string_view words[] {";",   "if",   "while",  "for", "switch", "do",
++                                               "try", "goto", "return", "asm", "__asm",  "__asm__"};
++    return !t.directive && std::find(std::begin(words), std::end(words), t.text) != std::end(words);
++}
++
++// The indices of `(`, `{`, `}` and `)` of the statement expression that holds a statement and opens at `i`; nothing when none
++// does.
++std::optional<std::array<size_t, 4>> statement_expression_at(const std::vector<Token>& t, size_t i)
++{
++    if (!is_token(t, i, "("))
++    {
++        return std::nullopt;
++    }
++    const size_t open {next_significant(t, i + 1U)};
++    if (!is_token(t, open, "{") && !is_token(t, open, "<%"))
++    {
++        return std::nullopt;
++    }
++    const size_t after {group_end(t, open)};
++    if (after == kNone)
++    {
++        return std::nullopt;
++    }
++    const size_t close {next_significant(t, after)};
++    if (!is_token(t, close, ")"))
++    {
++        return std::nullopt;
++    }
++    for (size_t k {open + 1U}; k + 1U < after; ++k)
++    {
++        if (begins_or_ends_statement(t[k]))
++        {
++            return std::array<size_t, 4> {i, open, after - 1U, close};
++        }
++    }
++    return std::nullopt;
++}
++
+ } // namespace
+ 
+ std::optional<std::vector<std::string>> reading_tokens(const std::string& text, bool cplusplus)
+@@ -706,15 +813,7 @@ std::optional<ReadingDifference> split_pragma_operator(const std::string& annota
+         return d;
+     }
+     const std::vector<Token>& t {s.tokens};
+-    std::vector<std::optional<bool>> asked(s.files.size());
+-    auto in_system_file = [&](size_t f)
+-    {
+-        if (!asked[f])
+-        {
+-            asked[f] = !s.files[f].name.empty() && system_file(s.files[f].name);
+-        }
+-        return *asked[f];
+-    };
++    SystemFiles in_system_file {s, system_file};
+     for (size_t i {0U}; i < t.size(); ++i)
+     {
+         if (!is_token(t, i, "_Pragma"))
+@@ -742,6 +841,58 @@ std::optional<ReadingDifference> split_pragma_operator(const std::string& annota
+     return std::nullopt;
+ }
+ 
++std::vector<ReadingDifference> evaluation_mode_findings(const std::string& annotated, bool cplusplus,
++                                                        const std::function<bool(const std::string&)>& system_file)
++{
++    std::vector<ReadingDifference> found;
++    Stream s;
++    unsigned long line {0U};
++    size_t file {0U};
++    if (!tokenize(annotated, cplusplus, s, line, file))
++    {
++        ReadingDifference d;
++        d.file = s.files[file].name;
++        d.line = line;
++        d.what = "text that cannot be split into tokens";
++        found.push_back(std::move(d));
++        return found;
++    }
++    const std::vector<Token>& t {s.tokens};
++    SystemFiles in_system_file {s, system_file};
++    std::set<std::pair<std::string, unsigned long>> lines;
++    auto add = [&](size_t at, std::string what)
++    {
++        if (lines.emplace(s.files[t[at].file].name, t[at].line).second)
++        {
++            found.push_back(at_token(s, t[at], std::move(what)));
++        }
++    };
++    for (size_t i {0U}; i < t.size(); ++i)
++    {
++        if (is_identifier(t, i) && is_mode_query(t[i].text) && !in_system_file(t[i].file))
++        {
++            add(i, "a query of whether the code is evaluated at compile time (`" + std::string(t[i].text) +
++                       "`): compilers may answer it differently (record 0020)");
++        }
++        else if (cplusplus)
++        {
++            if (const auto group {statement_expression_at(t, i)})
++            {
++                // at the first of its four brackets that a verified file holds
++                for (const size_t at : *group)
++                {
++                    if (!in_system_file(t[at].file))
++                    {
++                        add(at, "a statement expression");
++                        break;
++                    }
++                }
++            }
++        }
++    }
++    return found;
++}
++
+ std::optional<ReadingDifference> compare_readings(const std::string& annotated, const std::string& erased,
+                                                   bool cplusplus, const std::string& header)
+ {
+@@ -939,6 +1090,9 @@ static_assert(!kMessage.empty(), "diagnostics.def lacks the tag");
+ constexpr std::string_view kPragmaMessage {message_of_tag("preprocessor_state_change")};
+ static_assert(!kPragmaMessage.empty(), "diagnostics.def lacks the tag");
+ 
++constexpr std::string_view kExpressionMessage {message_of_tag("unsupported_expression")};
++static_assert(!kExpressionMessage.empty(), "diagnostics.def lacks the tag");
++
+ // `message` with its `%s` replaced by `args` in order.
+ std::string filled(std::string_view message, std::initializer_list<std::string_view> args)
+ {
+@@ -981,9 +1135,8 @@ size_t only_place(const std::string& line, const std::string& token, bool cplusp
+     return place;
+ }
+ 
+-// The refusal, printed as the back end prints its diagnostics (src/backend/diagnostics.cpp).
+-std::string render(const ReadingDifference& d, std::string_view tag, const std::string& message,
+-                   const std::string& primary, bool cplusplus)
++// One error, printed as the back end prints its diagnostics (src/backend/diagnostics.cpp).
++std::string render_error(const ReadingDifference& d, std::string_view tag, const std::string& message, bool cplusplus)
+ {
+     std::string out;
+     if (!d.file.empty() && d.line != 0U)
+@@ -1010,10 +1163,24 @@ std::string render(const ReadingDifference& d, std::string_view tag, const std::
+             out += "^\n";
+         }
+     }
+-    out += "\n1 error detected in the compilation of \"" + primary + "\".\n";
++    out += "\n";
+     return out;
+ }
+ 
++// The front end's summary line, which these errors come too late for.
++std::string summary(size_t errors, const std::string& primary)
++{
++    return std::to_string(errors) + (errors == 1U ? " error" : " errors") + " detected in the compilation of \"" +
++           primary + "\".\n";
++}
++
++// A refusal of one error.
++std::string render(const ReadingDifference& d, std::string_view tag, const std::string& message,
++                   const std::string& primary, bool cplusplus)
++{
++    return render_error(d, tag, message, cplusplus) + summary(1U, primary);
++}
++
+ } // namespace
+ 
+ TwoReadings::~TwoReadings()
+@@ -1297,6 +1464,27 @@ ReadingsResult TwoReadings::check_pragma_operators(const std::function<bool(cons
+     return ReadingsResult {2, render(*d, "preprocessor_state_change", message, m_primary, m_cplusplus)};
+ }
+ 
++ReadingsResult TwoReadings::check_evaluation_modes(const std::function<bool(const std::string&)>& system_file) const
++{
++    const std::optional<std::string> annotated {output(false)};
++    if (!annotated)
++    {
++        return ReadingsResult {
++            3, "cerastes: error: cannot read the preprocessor's output (the program was not checked)\n"};
++    }
++    const std::vector<ReadingDifference> found {evaluation_mode_findings(*annotated, m_cplusplus, system_file)};
++    if (found.empty())
++    {
++        return ReadingsResult {};
++    }
++    std::string err;
++    for (const ReadingDifference& d : found)
++    {
++        err += render_error(d, "unsupported_expression", filled(kExpressionMessage, {d.what}), m_cplusplus);
++    }
++    return ReadingsResult {2, err + summary(found.size(), m_primary)};
++}
++
+ void two_readings_signal_cleanup()
+ {
+     for (volatile sig_atomic_t& p : g_pids)
+diff --git a/src/driver/two_readings.h b/src/driver/two_readings.h
+index e611cbddd6..628bbd6f9a 100644
+--- a/src/driver/two_readings.h
++++ b/src/driver/two_readings.h
+@@ -49,6 +49,15 @@ std::optional<ReadingDifference> compare_readings(const std::string& annotated,
+ std::optional<ReadingDifference> split_pragma_operator(const std::string& annotated, bool cplusplus,
+                                                        const std::function<bool(const std::string&)>& system_file);
+ 
++// Record 0020, the amendment of 2026-12-26, item 4: what in a verified file another compiler may evaluate differently from the
++// front end in an operand that is only measured or folded.  In the annotated reading, at a token of a file that `system_file`
++// does not take for a system file (as above): a query of the evaluation mode (an identifier that holds `constant_evaluated`, a
++// name of the closed list, the keyword `consteval`) and, in C++, a statement expression that holds a statement (`(` directly
++// followed by `{` whose matching `}` is directly followed by `)`, and a `;` or a keyword that begins a statement inside).  One report a line, the first in the order of the output;
++// `what` is the whole clause of the diagnostic.  A text that cannot be split is reported too.
++std::vector<ReadingDifference> evaluation_mode_findings(const std::string& annotated, bool cplusplus,
++                                                        const std::function<bool(const std::string&)>& system_file);
++
+ // The preprocessing tokens of such an output as compare_readings splits it, a `#` line that is no line marker as one; nothing
+ // when it cannot be split.  For the self-test.
+ std::optional<std::vector<std::string>> reading_tokens(const std::string& text, bool cplusplus);
+@@ -79,6 +88,9 @@ public:
+     // After finish() has accepted: split_pragma_operator over the annotated reading, its refusal rendered.
+     ReadingsResult check_pragma_operators(const std::function<bool(const std::string&)>& system_file) const;
+ 
++    // After finish() has accepted: evaluation_mode_findings over the annotated reading, its refusals rendered.
++    ReadingsResult check_evaluation_modes(const std::function<bool(const std::string&)>& system_file) const;
++
+     // Both readings again, each also writing the front end's raw listing of every line it reads (`--list`), for the lines
+     // that it skips (pragma_gate.h).  `fail_one`: the second run is given a listing it cannot open (a self-test hook).
+     bool start_listing(const std::vector<std::string>& edg, const std::string& primary, bool cplusplus,
+diff --git a/src/driver/verify_main.cpp b/src/driver/verify_main.cpp
+index 8bd91258a9..87b9562b92 100644
+--- a/src/driver/verify_main.cpp
++++ b/src/driver/verify_main.cpp
+@@ -881,6 +881,28 @@ int verify_command(int argc, char** argv)
+         std::fflush(stderr);
+         return r.exit_code;
+     }
++    // Record 0020, the amendment of 2026-12-26, item 4: a query of the evaluation mode, and in C++ a statement expression,
++    // in the text of a verified file.
++    if (const cerastes::ReadingsResult r {readings.check_evaluation_modes(
++            [](const std::string& name)
++            {
++                return cerastes::is_system_file(name);
++            })};
++        r.exit_code != 0)
++    {
++        std::fputs(r.err.c_str(), stderr);
++        std::fflush(stderr);
++        return r.exit_code;
++    }
++    // Record 0020, question 1610: a constant of a verified file that the front end computed and kept nothing of.
++    if (!cfg.out.constants_not_kept.empty())
++    {
++        std::fputs(cfg.out.constants_not_kept.c_str(), stderr);
++        std::fprintf(stderr, "%d error%s detected in the compilation of \"%s\".\n", cfg.out.constants_not_kept_count,
++                     cfg.out.constants_not_kept_count == 1 ? "" : "s", a.file.c_str());
++        std::fflush(stderr);
++        return 2;
++    }
+     // Record 0076 item 8: a pragma that no verified file may hold.  Last, so that a program refused for another reason keeps
+     // that error alone.
+     if (!cfg.out.refused_pragmas.empty())
