@@ -1,0 +1,5 @@
+"/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m5b-keep-written/build/m5b-keep-written/b1/tip-wt/scripts/testdata/system_fixture/include/sysfix_b2_split_word.h", line 2: error #cerastes-preprocessor_state_change: "_Pragma" that does not stand with its whole operand in one system header can take its operand from the program, so another compiler may run a pragma that no check of cerastes has seen: it is not allowed in a program cerastes verifies (decision 0074 item 18)
+  _Pragma(B2_S(GCC
+  ^
+
+1 error detected in the compilation of "/tmp/claude-1000/s/676674575445/scratchpad/b2probe/src/split_word.c".

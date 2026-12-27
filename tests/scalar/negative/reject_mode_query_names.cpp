@@ -4,17 +4,17 @@
 // expect: rejected cerastes-unsupported_expression @ L39
 // expect: rejected cerastes-unsupported_expression @ L44
 // expect: rejected cerastes-unsupported_expression @ L49
-// expect: rejected cerastes-unsupported_expression @ L54
-// expect: rejected cerastes-unsupported_expression @ L55
+// expect: rejected cerastes-unsupported_expression @ L56
 // expect: rejected cerastes-unsupported_expression @ L63
-// expect: rejected cerastes-unsupported_expression @ L69
-// expect: rejected cerastes-unsupported_expression @ L73
 // expect: frontend-warning is_constant_evaluated_in_constant_expression @ L24
 // expect: frontend-warning is_constant_evaluated_in_constant_expression @ L29
 // expect: frontend-warning if_consteval_nonstandard @ L55
 // expect: frontend-warning if_consteval_in_nonconstexpr_function @ L55
 // twin: tests/scalar/mode_query_system_headers.cpp
-// Pins: record 0020, question 1610: each name that asks for the mode of evaluation is refused on its own line, also where the front end drops the whole bound and no other rule meets the expression
+// Pins: record 0020, question 1610: bounds that ask for the mode of evaluation and that the front end used to drop whole. It keeps them now (EDG bug 0035):
+// each is refused at its line by the array-bound rule, before the driver's check of the names runs; `if consteval` at the bound's last line.
+// The names by themselves: reject_mode_query_names_static_assert.cpp and reject_mode_query_identifiers.cpp.
+// No line of this file says which name was met
 #include <string_view>
 #include <type_traits>
 #include <cerastes.h>
@@ -62,12 +62,3 @@ int valid_range(int n)
 {
   return (int)sizeof(((int (*)[(std::__is_valid_range(Text, Text + 2) ? 3 : n++) + (int)std::string_view("").find('a') * 0])0)[0][0]);  // <- here
 }
-
-// an identifier that only holds the words
-int in_a_name()
-{
-  [[maybe_unused]] int was_constant_evaluated = 0;  // <- here
-  return 0;
-}
-
-int is_constant_evaluated_here(int x);  // <- here

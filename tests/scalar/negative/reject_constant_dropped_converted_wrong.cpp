@@ -6,19 +6,19 @@
 // expect: rejected cerastes-unsupported_expression @ L111
 // expect: rejected cerastes-unsupported_expression @ L126
 // expect: rejected cerastes-unsupported_expression @ L141
-// expect: rejected cerastes-unsupported_expression @ L156
+// expect: rejected cerastes-case_not_in_enumeration @ L156
 // expect: rejected cerastes-unsupported_expression @ L171
 // expect: rejected cerastes-unsupported_expression @ L186
 // expect: rejected cerastes-unsupported_expression @ L201
 // expect: rejected cerastes-unsupported_expression @ L216
 // expect: rejected cerastes-unsupported_expression @ L231
-// expect: rejected cerastes-unsupported_expression @ L239
 // twin: tests/scalar/constant_front_end_made_values.cpp
-// Pins: record 0020, question 1614: a computed value that the front end converts to another type (a `case` label of an integer, a character, an enumeration or `bool` type, and an array element) is judged by what was written
+// Pins: record 0020, question 1614: a computed value that the front end converts to another type (a `case` label of an integer, a character, an enumeration or `bool` type) is judged by what was written: the written call is refused
+// The label of `sub_scoped_enum` is -1 (EDG bug 0036), no enumerator of `Scoped`. An array element of another type: reject_constant_dropped_converted_element_wrong.cpp
 #include <string_view>
 #include <cerastes.h>
 
-// the front end computes 2; g++ 16, clang 21 and libc++ compute 1
+// g++ 16, clang 21 and libc++ compute 1; the front end computed 2 before the fix of EDG bug 0036
 #define DIFF ((int)std::string_view("c").compare("a") + (int)std::string_view("abc").find('c') * 0)
 
 enum Plain { plain_zero = 0, plain_one = 1 };
@@ -233,12 +233,4 @@ int not_long(int n)
     default:
       return 1;
   }
-}
-
-// no `switch`: an element of another type than its value; the compilers return 1
-[[maybe_unused]] constexpr long converted_element[1] = {DIFF % 2};  // <- here
-long element_of_a_long_array()
-    CERASTES_ENSURES(r, r == 0)
-{
-  return converted_element[0];
 }

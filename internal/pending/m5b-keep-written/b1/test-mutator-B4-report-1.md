@@ -1,0 +1,10 @@
+# test-mutator-B4 report 1: question 2024 for Commit 1: done, in W/tests. `--check-headers` 14908 ok; 33 runs passed, 0 failed (W/build, log b1/test-mutator-B4-run.log).
+Changed (9, the question's lines = flips-final.md c1): memory/negative/const_stat_reject_constant_dropped.cpp; scalar/negative/attr_dropped_using_enum_linkage, reject_constant_dropped_{bound,converted,loop,sizeof}_wrong, reject_mode_query_{dropped_bound_wrong,names}, reject_statement_expression_dropped (.cpp).
+Added (4): memory/negative/const_stat_reject_constant_dropped_global.cpp; scalar/negative/reject_constant_dropped_converted_element_wrong.cpp (old L239), reject_mode_query_identifiers.cpp (old L69, L73), reject_mode_query_names_static_assert.cpp (beyond the briefing). No file removed.
+Headers match frozen/c1 AND frozen/dev16 (13 of 13): no difference between the two. Code line numbers kept (blank lines out, comment lines in); "Pins:" rewritten; units L239/L69/L73 moved, not copied.
+Differs from the list: L54/L55 have no file of their own. Alone, that function is refused only at L56, by the array-bound rule (L54, L55 reported nowhere on c1).
+To know (not an `expect:` change): names, statement_expression and dropped_bound now fail at the array-bound rule, NOT the driver's check of names (kept expression, EDG bug 0035).
+The new static_assert file keeps that check tested for 4 C++ names. `consteval` and the statement-expression check have no end-to-end C++ test left that I found (other rules refuse first); the VIR self-test covers both.
+Stale comment "the front end computes 2" (it computes 1 now): fixed in files I wrote; still in scalar/negative/reject_constant_{dropped_label_converted,dropped_value,dropped_address,dropped_case,array_element,global_element}_wrong.cpp.
+Seen: B2's run_selftests had 1 failure (test_check_paths.Script, a1/tables/to/micro/nul.cpp); a staged rename to null_literal.cpp is in the index now.
+Names of the changed files: no reference in tests/, scripts/, doc/, internal/notes or decisions (questions.md 2024 and internal/pending only). Commit 2 still owes reject_constant_dropped_compare_bound_wrong.cpp. Counsel 0 of 3.

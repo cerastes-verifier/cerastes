@@ -4,7 +4,7 @@
   **What differs from the approved text:** value 3 of the field is "an enumerator as named", not "an address as written" (84 bare uses of enumerators in 42 test files met no clause; no test reads a bare address); an aggregate with members carries the field itself (the advisor's B2); value 2 is set by the callers that handle the written form (B1); M5 has two carries and more forms; in M9 the operand, not the constant, remembers the range, so that no position of the IL moves; C1 (c) to (g) are more exact and "last gate only" rows exist; C3 says in which places an array type without a written bound is accepted (**question 2011**, unsound and older, found by A0; the owner, 2026-12-27: "A", half B closes it).
   Settled by the planner for the owner's review: 2003, 2004, 2009, 2010.
 - **Parts:** F (the fork, half A): the field, the kept expressions, `__builtin_memcmp`, the pragma operator's event. C (cerastes, half B): C1 to C3 and C6 with its Commit 2, C4 and C5 with its Commit 3. Until those commits, record 0020's amendment of 2026-12-26 is what cerastes does.
-- **Amends** (with half B's commits) 0020, "Amendment (2026-12-26 ...)": item 5 (how a constant shows what it is, and "Not closed") is replaced by C1 to C3; item 3 gains C4's sentence; item 7 points here; 0024 items 2 and 3 (the readers of a `static_assert`'s condition ask C1, the skip of item 3 stays), item 6 (template arguments, through C3); 0074's amendment of 2026-12-26 (C5). No new category, no new tag, no `inhale`, no axiom, no trusted row. No file under `src/vir`, `src/viper` or `src/driver` changes.
+- **Amends** (with half B's commits) 0020, "Amendment (2026-12-26 ...)": item 5 (how a constant shows what it is, and "Not closed") is replaced by C1 to C3; item 3 gains C4's sentence; item 7 points here; 0024 items 2 and 3 (the readers of a `static_assert`'s condition ask C1, the skip of item 3 stays), item 6 (template arguments, through C3); 0074's amendment of 2026-12-26 (C5). No new category, no new tag, no `inhale`, no axiom, no trusted row. No file under `src/vir` or `src/viper` changes; under `src/driver` only `two_readings.cpp` and its self-test, for C6's keyword (**question 2016**, the owner, 2026-12-27: "a").
 
 ## Context
 
@@ -168,19 +168,31 @@ Commit 3 of the pin move closed five such ways with rules that test what is *mis
 - **C4. Bounds.** Record 0020's list stands. In a `sizeof` or `alignof` operand inside a bound, what is accepted is what
   the same operand is accepted as outside a bound; the refusals of a run-time bound, a lambda, a statement expression
   and a library class's size stand there too.
-- **C5. Pragma operators.** An event is the platform's only when its chain is not empty, every macro in it is a system
-  file's, **the operator's own position and every invocation in the chain stand in system files, as today,** and the three
+  **One exception: a call** (question 2019, the owner, 2026-12-27: "B"; 2002 (a) promised it). Outside a bound a call in a
+  `sizeof` operand is `side_effect_not_evaluated` (record 0020 item 5); inside a bound, in C++, it is accepted where every callee is
+  named directly and declared in a verified file, nothing in the operand names a function or a class of the C++ library (its
+  return type or the overload would be the library's), no type in it has a run-time size, and no other effect stands in it
+  (`x++`, also as an argument). Nothing runs the call, and its type is the language's to say.
+- **C5. Pragma operators.** An event is the platform's only when its chain is not empty, **the operator itself does not stand
+  outside every macro** (its two places differ: record 0074 item 18's refusal, which an empty chain said before the chain held
+  the operand's macros too), every macro in it is a system file's, **the operator's own position and every invocation in the chain stand in system files, as today,** and the three
   operand positions and the places where those tokens were written lie in system files. Neither half replaces the other: a
   stringized argument takes the position of its first token, so that a system macro's string around a word of the program
-  looks like the platform's by its position. **C5 does not suffice alone** (Audit P): a system header that ends inside a macro's
+  looks like the platform's by its position. (*Audit C, 2026-12-27:* without the clause in bold a system header that ends in `_Pragma(S(GCC ivdep))` is accepted, the
+  pragma binds to the program's loop behind the `#include`, and a program verifies with 63 whose gcc `-O3` binary returns 2; the
+  pin's commit holds the clause already. *Still accepted, older, stated in record 0017 item 4:* the same whole operator **inside**
+  a system macro (`#define DO(x) _Pragma(#x)`, and `DO(GCC ivdep)` as a header's last text); no installed header was found that ends so; M8.) **C5 does not suffice alone** (Audit P): a system header that ends inside a macro's
   argument (`SYS_DIAG(`), which the program goes on with, gives an event in which nothing shows the program, because an
   invocation has only its name's position; the driver's check of the annotated reading refuses it, and stays (2010). A `__pragma`
   event is refused outright (its operand's middle tokens have no position; cerastes does not run Microsoft mode). The guard
   asks for `EDG_PREPROCESSING_EVENTS` of at least 2.
 - **C6.** `noexcept(e)` is refused where `e` calls or names a function of the C++ library: its answer is the library's
   (1615's reason; `f05`). **The keyword `__generic`** (EDG's type-generic
-  selection; no other compiler has it) is refused in the text of verified code, C and C++, with the names of question 1610: it
-  leaves no trace, so `n + __generic(1.0,,, x, y, z,,,)` is `n` plus one arm for every reader (re-read M2, S1). Any other refusal that T-W shows missing is built the same way (2009).
+  selection, a keyword in C only; no other compiler has it: gcc 16 and clang 21 reject a program that uses it, so no wrong
+  program is known) is refused in the text of verified code, C and C++, where the names of question 1610 are (the annotated
+  reading, after macro expansion: no paste, macro of the command line or of a system header hides it), by its exact name and with
+  a text of its own: it leaves no trace, so `n + __generic(1.0,,, x, y, z,,,)` is `n` plus one arm for every reader (re-read M2,
+  S1). In C++ it is an ordinary, reserved identifier, and refused all the same. Any other refusal that T-W shows missing is built the same way (2009).
 - **Why sound.** A wrong value reaches Viper only through a constant that C1 accepted. (a) is judged as written, by
   rules that T-W checks on every known wrong program. (b), (c), (e) and (f) rest on M2 to M5: the field is set at a handful of
   places, lost wherever a new value is made, an expression is lost or a range grows, and a place that forgets to set it

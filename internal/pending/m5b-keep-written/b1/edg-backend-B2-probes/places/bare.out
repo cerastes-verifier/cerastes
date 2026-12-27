@@ -1,0 +1,149 @@
+"/tmp/claude-1000/s/676674575445/scratchpad/places/bare.c", line 13: warning #174-D: expression has no effect
+    F(F(1)) ; _Pragma("GCC diagnostic push")
+        ^
+
+"/tmp/claude-1000/s/676674575445/scratchpad/places/bare.c", line 17: warning #174-D: expression has no effect
+    F _Pragma("GCC diagnostic push")
+    ^
+
+"/tmp/claude-1000/s/676674575445/scratchpad/places/bare.c", line 26: warning #174-D: expression has no effect
+      2
+      ^
+
+"/tmp/claude-1000/s/676674575445/scratchpad/places/bare.c", line 29: warning #174-D: expression has no effect
+      2) ; _Pragma("GCC diagnostic push")
+      ^
+
+"/tmp/claude-1000/s/676674575445/scratchpad/places/bare.c", line 31: warning #174-D: expression has no effect
+    LONGNAME_OBJECT; _Pragma(S(GCC diagnostic push))
+    ^
+
+"/tmp/claude-1000/s/676674575445/scratchpad/places/bare.c", line 36: warning #177-D: variable "u" was declared but never referenced
+    char const* u = "é"; E _Pragma("GCC diagnostic push")
+                ^
+
+cerastes-event 1: _Pragma at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:11:5 [verified file], written at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:11:5 [verified file]: refused as the program's own
+cerastes-event 2: _Pragma at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:12:9 [verified file], written at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:12:9 [verified file]: refused as the program's own
+cerastes-event 3: _Pragma at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:13:13 [verified file], written at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:13:13 [verified file]: refused as the program's own
+cerastes-event 4: _Pragma at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:14:28 [verified file], written at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:14:28 [verified file]: refused as the program's own
+cerastes-event 5: _Pragma at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:15:14 [verified file], written at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:15:14 [verified file]: refused as the program's own
+cerastes-event 6: _Pragma at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:17:5 [verified file], written at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:17:5 [verified file]: refused as the program's own
+cerastes-event 7: _Pragma at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:20:6 [verified file], written at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:20:6 [verified file]: refused as the program's own
+cerastes-event 8: _Pragma at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:21:3 [verified file], written at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:21:3 [verified file]: refused as the program's own
+cerastes-event 9: _Pragma at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:24:3 [verified file], written at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:24:3 [verified file]: refused as the program's own
+cerastes-event 10: _Pragma at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:27:7 [verified file], written at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:27:7 [verified file]: refused as the program's own
+cerastes-event 11: _Pragma at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:29:10 [verified file], written at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:29:10 [verified file]: refused as the program's own
+cerastes-event 12: __COUNTER__ at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:30:18 [verified file], written at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:30:18 [verified file]: refused as the program's own
+cerastes-event 13: _Pragma at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:30:31 [verified file], written at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:30:31 [verified file]: refused as the program's own
+cerastes-event 14: _Pragma at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:31:20 [verified file], written at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:31:20 [verified file]: refused as the program's own
+cerastes-event 14: chain 1: "S" invoked at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:31:28 [verified file], written at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:31:28 [verified file], defined at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:5:9 [verified file], written at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:5:9 [verified file] [a macro of: verified file]
+cerastes-event 15: _Pragma at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:32:5 [verified file], written at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:32:5 [verified file]: refused as the program's own
+cerastes-event 15: chain 1: "S" invoked at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:32:22 [verified file], written at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:32:22 [verified file], defined at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:5:9 [verified file], written at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:5:9 [verified file] [a macro of: verified file]
+cerastes-event 16: _Pragma at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:33:5 [verified file], written at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:33:5 [verified file]: refused as the program's own
+cerastes-event 16: chain 1: "S" invoked at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:34:4 [verified file], written at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:34:4 [verified file], defined at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:5:9 [verified file], written at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:5:9 [verified file] [a macro of: verified file]
+cerastes-event 17: _Pragma at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:35:5 [verified file], written at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:35:5 [verified file]: refused as the program's own
+cerastes-event 18: _Pragma at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:36:26 [verified file], written at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:36:26 [verified file]: refused as the program's own
+cerastes-event 19: _Pragma at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:37:8 [verified file], written at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:37:8 [verified file]: refused as the program's own
+cerastes-event 20: _Pragma at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:38:3 [verified file], written at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:38:3 [verified file]: refused as the program's own
+cerastes-event 21: _Pragma at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:38:34 [verified file], written at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:38:34 [verified file]: refused as the program's own
+cerastes-event 21: chain 1: "S" invoked at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:38:42 [verified file], written at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:38:42 [verified file], defined at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:5:9 [verified file], written at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:5:9 [verified file] [a macro of: verified file]
+cerastes-event 22: _Pragma at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:39:15 [verified file], written at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:39:15 [verified file]: refused as the program's own
+cerastes-event 22: chain 1: "S" invoked at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:39:23 [verified file], written at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:39:23 [verified file], defined at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:5:9 [verified file], written at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:5:9 [verified file] [a macro of: verified file]
+cerastes-event 23: _Pragma at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:41:8 [verified file], written at /tmp/claude-1000/s/676674575445/scratchpad/places/bare.c:41:8 [verified file]: refused as the program's own
+"/tmp/claude-1000/s/676674575445/scratchpad/places/bare.c", line 8: error #cerastes-preprocessor_state_change: "_Pragma" changes the state of the preprocessor when it is expanded, and cerastes expands the arguments of the annotation macros where another compiler does not, so cerastes would read another program than the one that is built: it is not allowed in a program cerastes verifies (decision 0074 item 18)
+  #define P(x) _Pragma(#x)
+               ^
+
+"/tmp/claude-1000/s/676674575445/scratchpad/places/bare.c", line 11: error #cerastes-preprocessor_state_change: "_Pragma" changes the state of the preprocessor when it is expanded, and cerastes expands the arguments of the annotation macros where another compiler does not, so cerastes would read another program than the one that is built: it is not allowed in a program cerastes verifies (decision 0074 item 18)
+    E _Pragma("GCC diagnostic push")
+      ^
+
+"/tmp/claude-1000/s/676674575445/scratchpad/places/bare.c", line 12: error #cerastes-preprocessor_state_change: "_Pragma" changes the state of the preprocessor when it is expanded, and cerastes expands the arguments of the annotation macros where another compiler does not, so cerastes would read another program than the one that is built: it is not allowed in a program cerastes verifies (decision 0074 item 18)
+    E E A _Pragma("GCC diagnostic push")
+          ^
+
+"/tmp/claude-1000/s/676674575445/scratchpad/places/bare.c", line 13: error #cerastes-preprocessor_state_change: "_Pragma" changes the state of the preprocessor when it is expanded, and cerastes expands the arguments of the annotation macros where another compiler does not, so cerastes would read another program than the one that is built: it is not allowed in a program cerastes verifies (decision 0074 item 18)
+    F(F(1)) ; _Pragma("GCC diagnostic push")
+              ^
+
+"/tmp/claude-1000/s/676674575445/scratchpad/places/bare.c", line 14: error #cerastes-preprocessor_state_change: "_Pragma" changes the state of the preprocessor when it is expanded, and cerastes expands the arguments of the annotation macros where another compiler does not, so cerastes would read another program than the one that is built: it is not allowed in a program cerastes verifies (decision 0074 item 18)
+    int a = LONGNAME_OBJECT; _Pragma("GCC diagnostic push")
+                             ^
+
+"/tmp/claude-1000/s/676674575445/scratchpad/places/bare.c", line 15: error #cerastes-preprocessor_state_change: "_Pragma" changes the state of the preprocessor when it is expanded, and cerastes expands the arguments of the annotation macros where another compiler does not, so cerastes would read another program than the one that is built: it is not allowed in a program cerastes verifies (decision 0074 item 18)
+    Z(a) Z(bb) _Pragma("GCC diagnostic push")
+               ^
+
+"/tmp/claude-1000/s/676674575445/scratchpad/places/bare.c", line 17: error #cerastes-preprocessor_state_change: "_Pragma" changes the state of the preprocessor when it is expanded, and cerastes expands the arguments of the annotation macros where another compiler does not, so cerastes would read another program than the one that is built: it is not allowed in a program cerastes verifies (decision 0074 item 18)
+    F _Pragma("GCC diagnostic push")
+      ^
+
+"/tmp/claude-1000/s/676674575445/scratchpad/places/bare.c", line 20: error #cerastes-preprocessor_state_change: "_Pragma" changes the state of the preprocessor when it is expanded, and cerastes expands the arguments of the annotation macros where another compiler does not, so cerastes would read another program than the one that is built: it is not allowed in a program cerastes verifies (decision 0074 item 18)
+    */ _Pragma("GCC diagnostic push")
+       ^
+
+"/tmp/claude-1000/s/676674575445/scratchpad/places/bare.c", line 21: error #cerastes-preprocessor_state_change: "_Pragma" changes the state of the preprocessor when it is expanded, and cerastes expands the arguments of the annotation macros where another compiler does not, so cerastes would read another program than the one that is built: it is not allowed in a program cerastes verifies (decision 0074 item 18)
+    _Pra\
+    ^
+
+"/tmp/claude-1000/s/676674575445/scratchpad/places/bare.c", line 24: error #cerastes-preprocessor_state_change: "_Pragma" changes the state of the preprocessor when it is expanded, and cerastes expands the arguments of the annotation macros where another compiler does not, so cerastes would read another program than the one that is built: it is not allowed in a program cerastes verifies (decision 0074 item 18)
+    _Pragma("GCC diagnostic push")
+    ^
+
+"/tmp/claude-1000/s/676674575445/scratchpad/places/bare.c", line 27: error #cerastes-preprocessor_state_change: "_Pragma" changes the state of the preprocessor when it is expanded, and cerastes expands the arguments of the annotation macros where another compiler does not, so cerastes would read another program than the one that is built: it is not allowed in a program cerastes verifies (decision 0074 item 18)
+    ) ; _Pragma("GCC diagnostic push")
+        ^
+
+"/tmp/claude-1000/s/676674575445/scratchpad/places/bare.c", line 29: error #cerastes-preprocessor_state_change: "_Pragma" changes the state of the preprocessor when it is expanded, and cerastes expands the arguments of the annotation macros where another compiler does not, so cerastes would read another program than the one that is built: it is not allowed in a program cerastes verifies (decision 0074 item 18)
+      2) ; _Pragma("GCC diagnostic push")
+           ^
+
+"/tmp/claude-1000/s/676674575445/scratchpad/places/bare.c", line 30: error #cerastes-preprocessor_state_change: "__COUNTER__" changes the state of the preprocessor when it is expanded, and cerastes expands the arguments of the annotation macros where another compiler does not, so cerastes would read another program than the one that is built: it is not allowed in a program cerastes verifies (decision 0074 item 18)
+    a = __LINE__ + __COUNTER__; _Pragma("GCC diagnostic push")
+                   ^
+
+"/tmp/claude-1000/s/676674575445/scratchpad/places/bare.c", line 30: error #cerastes-preprocessor_state_change: "_Pragma" changes the state of the preprocessor when it is expanded, and cerastes expands the arguments of the annotation macros where another compiler does not, so cerastes would read another program than the one that is built: it is not allowed in a program cerastes verifies (decision 0074 item 18)
+    a = __LINE__ + __COUNTER__; _Pragma("GCC diagnostic push")
+                                ^
+
+"/tmp/claude-1000/s/676674575445/scratchpad/places/bare.c", line 31: error #cerastes-preprocessor_state_change: "_Pragma" changes the state of the preprocessor when it is expanded, and cerastes expands the arguments of the annotation macros where another compiler does not, so cerastes would read another program than the one that is built: it is not allowed in a program cerastes verifies (decision 0074 item 18)
+    LONGNAME_OBJECT; _Pragma(S(GCC diagnostic push))
+                     ^
+
+"/tmp/claude-1000/s/676674575445/scratchpad/places/bare.c", line 32: error #cerastes-preprocessor_state_change: "_Pragma" changes the state of the preprocessor when it is expanded, and cerastes expands the arguments of the annotation macros where another compiler does not, so cerastes would read another program than the one that is built: it is not allowed in a program cerastes verifies (decision 0074 item 18)
+    E _Pragma /* x */ (S(GCC diagnostic push))
+      ^
+
+"/tmp/claude-1000/s/676674575445/scratchpad/places/bare.c", line 33: error #cerastes-preprocessor_state_change: "_Pragma" changes the state of the preprocessor when it is expanded, and cerastes expands the arguments of the annotation macros where another compiler does not, so cerastes would read another program than the one that is built: it is not allowed in a program cerastes verifies (decision 0074 item 18)
+    A _Pragma
+      ^
+
+"/tmp/claude-1000/s/676674575445/scratchpad/places/bare.c", line 35: error #cerastes-preprocessor_state_change: "_Pragma" changes the state of the preprocessor when it is expanded, and cerastes expands the arguments of the annotation macros where another compiler does not, so cerastes would read another program than the one that is built: it is not allowed in a program cerastes verifies (decision 0074 item 18)
+    E	_Pragma("GCC diagnostic push")
+     	^
+
+"/tmp/claude-1000/s/676674575445/scratchpad/places/bare.c", line 36: error #cerastes-preprocessor_state_change: "_Pragma" changes the state of the preprocessor when it is expanded, and cerastes expands the arguments of the annotation macros where another compiler does not, so cerastes would read another program than the one that is built: it is not allowed in a program cerastes verifies (decision 0074 item 18)
+    char const* u = "é"; E _Pragma("GCC diagnostic push")
+                            ^
+
+"/tmp/claude-1000/s/676674575445/scratchpad/places/bare.c", line 37: error #cerastes-preprocessor_state_change: "_Pragma" changes the state of the preprocessor when it is expanded, and cerastes expands the arguments of the annotation macros where another compiler does not, so cerastes would read another program than the one that is built: it is not allowed in a program cerastes verifies (decision 0074 item 18)
+    F(E) _Pragma("GCC diagnostic push")
+         ^
+
+"/tmp/claude-1000/s/676674575445/scratchpad/places/bare.c", line 38: error #cerastes-preprocessor_state_change: "_Pragma" changes the state of the preprocessor when it is expanded, and cerastes expands the arguments of the annotation macros where another compiler does not, so cerastes would read another program than the one that is built: it is not allowed in a program cerastes verifies (decision 0074 item 18)
+    _Pragma("GCC diagnostic push") _Pragma(S(GCC diagnostic push))
+    ^
+
+"/tmp/claude-1000/s/676674575445/scratchpad/places/bare.c", line 38: error #cerastes-preprocessor_state_change: "_Pragma" changes the state of the preprocessor when it is expanded, and cerastes expands the arguments of the annotation macros where another compiler does not, so cerastes would read another program than the one that is built: it is not allowed in a program cerastes verifies (decision 0074 item 18)
+    _Pragma("GCC diagnostic push") _Pragma(S(GCC diagnostic push))
+                                   ^
+
+"/tmp/claude-1000/s/676674575445/scratchpad/places/bare.c", line 39: error #cerastes-preprocessor_state_change: "_Pragma" changes the state of the preprocessor when it is expanded, and cerastes expands the arguments of the annotation macros where another compiler does not, so cerastes would read another program than the one that is built: it is not allowed in a program cerastes verifies (decision 0074 item 18)
+    E Z(1) F(;) _Pragma(S(GCC diagnostic push)) E
+                ^
+
+"/tmp/claude-1000/s/676674575445/scratchpad/places/bare.c", line 41: error #cerastes-preprocessor_state_change: "_Pragma" changes the state of the preprocessor when it is expanded, and cerastes expands the arguments of the annotation macros where another compiler does not, so cerastes would read another program than the one that is built: it is not allowed in a program cerastes verifies (decision 0074 item 18)
+    (3); _Pragma("GCC diagnostic push")
+         ^
+
+24 errors detected in the compilation of "/tmp/claude-1000/s/676674575445/scratchpad/places/bare.c".

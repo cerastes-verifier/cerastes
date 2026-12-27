@@ -430,8 +430,8 @@ what a call that takes a block releases must be an owner by name, P4417R0's p4 a
   names it, and the driver refuses it when the directory is missing. The native-ok compile of such a test gets the directory
   too (`-isystem`), so it builds with ordinary compilers as cerastes reads it. Pinned by `SystemFixtureTests` in `scripts/test_run_tests.py` (each fixture header
   used by a test: `sysfix_own_condition*.h`, `sysfix_stdint_shapes.h`, `sysfix_nonascii_*.h` and `sysfix_raw_*.h` by
-  tests of `tests/scalar/` (record 0011 item 4 (c), (d), (f) and (i)), the others by tests of `tests/memory/`; nothing else
-  in the directory);
+  tests of `tests/scalar/` (record 0011 item 4 (c), (d), (f) and (i)), and `sysfix_pop_macro.h` by tests of
+  `tests/scalar/` too (question 2014), the others by tests of `tests/memory/`; nothing else in the directory);
 - `-D<name>[(<params>)][=<value>]` is the one open form (record 0074 item 18: a macro that carries `__COUNTER__` or `_Pragma` from the
   command line): the name is an identifier attached to `-D`, the value is whatever follows the first `=` and may hold spaces
   and quotes through the shell-style quoting of the line (`'-DPUSH=_Pragma("push_macro(\"N\")")'` is one word); a

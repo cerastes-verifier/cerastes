@@ -1,14 +1,14 @@
+// expect: rejected cerastes-unsupported_expression @ L12
 // expect: rejected cerastes-unsupported_expression @ L25
 // expect: rejected cerastes-unsupported_expression @ L43
 // expect: rejected cerastes-unsupported_expression @ L60
 // expect: rejected cerastes-unsupported_expression @ L79
 // expect: rejected cerastes-unsupported_expression @ L95
 // twin: tests/scalar/constant_front_end_made.cpp
-// Pins: record 0020, question 1614: a constant that the front end computed without keeping what was written is refused in a loop's bound, its invariant, its measure and a `CERASTES_CHECK`
+// Pins: record 0020, question 1614: a constant that the front end computed without keeping what was written is refused in a loop's bound, its invariant, its measure and a `CERASTES_CHECK`; L12 is the macro's own line, where the written member call is also reported
 #include <string_view>
 #include <cerastes.h>
-
-// the front end computes 2; g++ 16, clang 21 and libc++ compute 1
+// g++ 16, clang 21 and libc++ compute 1; the front end computed 2 before the fix of EDG bug 0036
 #define DIFF ((int)std::string_view("c").compare("a") + (int)std::string_view("abc").find('c') * 0)
 
 // the compilers return 1

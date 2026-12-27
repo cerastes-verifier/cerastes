@@ -1,0 +1,5 @@
+"/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m5b-keep-written/build/m5b-keep-written/b1/edg-backend-B2-probes/whole0.c", line 1: error #cerastes-preprocessor_state_change: "_Pragma" outside every macro in a system header can take its operand from the program, so another compiler may run a pragma that no check of cerastes has seen: it is not allowed in a program cerastes verifies (decision 0074 item 18)
+  #include <sysfix_b2_whole.h>
+  ^
+
+1 error detected in the compilation of "/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m5b-keep-written/build/m5b-keep-written/b1/edg-backend-B2-probes/whole0.c".

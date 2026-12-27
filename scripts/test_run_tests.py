@@ -20048,7 +20048,7 @@ class SystemFixtureTests(unittest.TestCase):
     so that tests/memory and tests/scalar hold system headers of the shapes the rule refuses or keeps.  The directory holds
     exactly the listed headers, and each is included by a test of its area: tests/scalar for `sysfix_own_condition*.h`,
     `sysfix_stdint_*.h`, `sysfix_nonascii_*.h` and `sysfix_raw_*.h` (record 0011 item 4, rules (c), (d), (f) and (i), are
-    scalar rules), tests/memory for the others.  Each case has a twin
+    scalar rules) and for `sysfix_pop_macro.h` (question 2014), tests/memory for the others.  Each case has a twin
     that differs in one thing: the same program without the option, or a program whose file query the program does or does not steer."""
 
     HOOK = SYSTEM_FIXTURE_HOOK
@@ -20081,17 +20081,24 @@ class SystemFixtureTests(unittest.TestCase):
                                  "sysfix_own_condition_character.h", "sysfix_own_condition_elif.h",
                                  "sysfix_own_condition_if.h", "sysfix_own_condition_reached.h",
                                  "sysfix_own_condition_steered.h", "sysfix_own_condition_use.h",
-                                 "sysfix_pragma_bare.h", "sysfix_pragma_half_tail.h", "sysfix_pragma_macro_tail.h",
-                                 "sysfix_pragma_macro_whole.h", "sysfix_pragma_open_tail.h", "sysfix_pragma_operand.h",
+                                 "sysfix_pop_macro.h", "sysfix_pragma_bare.h", "sysfix_pragma_half_tail.h",
+                                 "sysfix_pragma_macro_places.h", "sysfix_pragma_macro_tail.h",
+                                 "sysfix_pragma_macro_whole.h", "sysfix_pragma_open_macro.h",
+                                 "sysfix_pragma_open_macro_push.h", "sysfix_pragma_open_macro_word.h",
+                                 "sysfix_pragma_open_tail.h", "sysfix_pragma_operand.h",
+                                 "sysfix_pragma_outside_empty.h", "sysfix_pragma_outside_paren.h",
+                                 "sysfix_pragma_outside_stringized.h",
                                  "sysfix_pragma_pack.h", "sysfix_pragma_tail.h", "sysfix_raw_brackets.h",
                                  "sysfix_raw_comment_in_false.h", "sysfix_raw_has_include_slashes.h",
                                  "sysfix_raw_has_include_star.h", "sysfix_raw_hidden_define.h",
                                  "sysfix_raw_null_condition.h", "sysfix_raw_null_define.h", "sysfix_raw_raw_string.h",
                                  "sysfix_stdint_shapes.h"])
         self.assertEqual(sorted(p.name for p in SYSTEM_FIXTURE_DIR.iterdir()), names)
-        # record 0011 item 4 (c), (d), (f) and (i) are scalar rules: their fixture headers are used in tests/scalar
+        # record 0011 item 4 (c), (d), (f) and (i) are scalar rules, and question 2014's test is a scalar one: their fixture
+        # headers are used in tests/scalar
         for name in names:
-            scalar = name.startswith(("sysfix_own_condition", "sysfix_stdint_", "sysfix_nonascii_", "sysfix_raw_", "sysfix_mode_"))
+            scalar = name.startswith(("sysfix_own_condition", "sysfix_stdint_", "sysfix_nonascii_", "sysfix_raw_", "sysfix_mode_",
+                                      "sysfix_pop_macro"))
             area = "scalar" if scalar else "memory"
             tests = "".join(p.read_text() for pattern in ("*.c", "*.cpp") for p in (REAL_ROOT / "tests" / area).rglob(pattern))
             with self.subTest(name):
@@ -20249,20 +20256,59 @@ class EventsReaderTests(unittest.TestCase):
         self.assertTrue(library, "no operator event of the library: nothing shows that the reader accepts one")
         self.assertTrue(all(c == "system file" for _, _, chain in library for _, c in chain), library[:5])
 
-    def test_a_system_pragma_operators_operand_is_in_no_chain(self):
-        # Record 0074, "What the chain does not cover": the KNOWN LIMIT, pinned as it is.  The program's `ignored` is
-        # expanded in the operand of the header's operator, and the reader still classes the event as accepted, with a chain
-        # of the header's macro only.  What refuses the program is record 0011 item 4's gate
-        # (program_macro_in_system_file): it stands before the events' gate and must stay there.  When the fork collects
-        # the chain after the operand, this expectation changes.  The test of the refusal:
-        # tests/memory/negative/pragma_operator_system_operand_program_macro.c
+    def test_a_system_pragma_operators_operand_is_in_its_chain(self):
+        # Record 0084 F: the event of a pragma operator carries the macros that its operand's tokens came through.  The
+        # program's `ignored` is expanded in the operand of the header's operator, so the reader classes the event as the
+        # program's own.  Record 0011 item 4's gate (program_macro_in_system_file) still reports, ahead of the events' gate.
+        # The test of the refusal: tests/memory/negative/pragma_operator_system_operand_program_macro.c
         run = self.verify("p.c", "#include <cerastes.h>\n#define ignored once\n#include <sysfix_pragma_operand.h>\n"
                                  "int f(void)\n{\n  return 1;\n}\n", SYSTEM_FIXTURE_HOOK, self.LIST)
         self.refused(run)
-        self.assertEqual(self.events(run), [("_Pragma", "accepted", (("SF_IGNORED", "system file"),))],
+        self.assertEqual(self.events(run), [("_Pragma", self.OWN, (("SF_IGNORED", "system file"), ("SF_STR", "system file"),
+                                                                  ("ignored", "verified file"), ("SF_STR2", "system file")))],
                          run.stderr[-4000:])
         self.assertIn('error #cerastes-program_macro_in_system_file: the macro "ignored" ', run.stderr)
         self.assertEqual(run.stderr.count("error #"), 1, run.stderr[-4000:])
+
+    def test_an_operator_outside_every_macro_is_refused_whatever_its_chain_holds(self):
+        # Record 0084 C5 as amended (audit C, B1): since the events' version 2 the chain of an operator that stands outside
+        # every macro holds the macros of its operand.  The chain is not empty, every macro in it is the header's, and the
+        # operator is refused all the same, with the words of the empty-chain case.  The tests of the refusals:
+        # tests/memory/negative/system_pragma_outside_macro_*.c and system_pragma_open_macro_*.c
+        quote = ("SF_QUOTE", "system file")
+        cases = (
+            ("sysfix_pragma_outside_stringized.h", "", (quote,)),
+            ("sysfix_pragma_outside_paren.h", "", (("SF_PARENTHESIZED", "system file"), quote)),
+            ("sysfix_pragma_outside_empty.h", '  ("GCC ivdep")\n', (("SF_EMPTY", "system file"),)),
+            ("sysfix_pragma_open_macro_word.h", " ivdep))\n", (quote,)),
+        )
+        for header, after, chain in cases:
+            with self.subTest(header):
+                run = self.verify("p.c", f"#include <cerastes.h>\nint f(void)\n{{\n#include <{header}>\n{after}"
+                                         "  return 1;\n}\n", SYSTEM_FIXTURE_HOOK, self.LIST)
+                self.refused(run)
+                self.assertEqual(self.events(run), [("_Pragma", self.OWN, chain)], run.stderr[-4000:])
+                errors = [line for line in run.stderr.splitlines() if "error #" in line]
+                self.assertEqual(len(errors), 1, run.stderr[-4000:])
+                self.assertIn('p.c", line 4: error #cerastes-preprocessor_state_change: "_Pragma" outside every macro in a '
+                              'system header can take its operand from the program, ', errors[0])
+
+    def test_an_operator_inside_a_macro_is_accepted_though_one_coordinate_is_the_invocations(self):
+        # The twin of the case above: the operator stands outside every macro only when line AND column of its two places are
+        # equal.  The header's first operator is written on the invocation's line (the column differs), its second at the
+        # invocation's column (the line differs).  Both are accepted; the program's `__COUNTER__` is what refuses the run.
+        run = self.verify("p.c", "#include <cerastes.h>\n#include <sysfix_pragma_macro_places.h>\nint f(void)\n{\n"
+                                 "  return __COUNTER__;\n}\n", SYSTEM_FIXTURE_HOOK, self.LIST)
+        self.refused(run)
+        self.assertEqual(self.events(run), [("_Pragma", "accepted", (("SF_SAME", "system file"),)),
+                                            ("_Pragma", "accepted", (("SF_POP", "system file"),)),
+                                            ("__COUNTER__", self.OWN, ())], run.stderr[-4000:])
+        places = re.findall(r"^cerastes-event \d+: _Pragma at [^:]*:(\d+):(\d+) [^:]*, written at [^:]*:(\d+):(\d+) ",
+                            run.stderr, re.MULTILINE)
+        self.assertEqual(len(places), 2, run.stderr[-4000:])
+        (line1, column1, written_line1, written_column1), (line2, column2, written_line2, written_column2) = places
+        self.assertEqual((line1 == written_line1, column1 == written_column1), (True, False), places)
+        self.assertEqual((line2 == written_line2, column2 == written_column2), (False, True), places)
 
     def test_a_system_headers_operator_outside_every_macro_has_an_empty_chain_and_is_refused(self):
         # record 0074 item 18, rule 2: an accepted operator event has a chain that is not empty.  Both of the header's
