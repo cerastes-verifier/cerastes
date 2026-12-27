@@ -1388,3 +1388,5 @@ table goes to the orchestrator and is not built on). The column "Taken" is fille
   M4.5f1's row (question 451) list them.
 
 *2026-12-25, amended by 0078 item 3 (S15, Part C): item 7, "Across qualifiers" (question 531) — an ordering and a difference of two pointers whose pointees differ by `const` at the top level are accepted in a contract; the rules on what orders them stand.*
+
+*2026-12-27, amended by 0082 (M4.5e3), each from the commit of its part: item 10 — an argument that is a member array is passed collapsed and is no argument at an offset (0082 item 6).*

@@ -553,3 +553,5 @@ revised. (To be filled from P82 and S47.)
 - Ranges on part of a global array or of an array member, element atoms and pointer arithmetic wait for M4.5e2;
   arrays of structures and of arrays for M4.5e1e2.
 - Programs accepted before this record keep their Viper and maps byte for byte.
+
+*2026-12-27, amended by 0082 (M4.5e3), each from the commit of its part: item 1 — a member array and, in a contract, a global array as the argument of `cerastes_forall` and of a `pure` application (0082 items 6 and 7).*
