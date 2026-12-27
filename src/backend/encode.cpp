@@ -12165,6 +12165,11 @@ private:
             cx_.contract = true; // a name is reported where its text stands, a macro's too
             reject_private_names(r, of_type);
         }
+        // last, and only where item 8 reported nothing: what this file completes (record 0076 item 27)
+        if (reported_count() == 0U)
+        {
+            CompletedByThisFile {*this}.run();
+        }
     }
 
     // A body that the walk entered is one `return E;` in a block (record 0062 item 2; record 0069 item 1): another statement is not read.
@@ -12292,6 +12297,2243 @@ private:
         }
         contract_queue_.clear();
     }
+
+    // ---- What this file completes (record 0076 item 27, question 1718; "Amended by S18") ----
+    //
+    // A header's contract means the same in every file that includes it only if no such file completes what it uses.  A completed type is a structure or union
+    // that the primary file defines, an array whose bound it gives, and every type that holds one by value (a member, a base, an element, a template argument).  In
+    // what is written in a user header (a file that is neither the primary one nor a protected one) a completed type stands only as the pointee of a pointer, of a
+    // member that is one too, which is compared with `==` or `!=`, copied, or passed to a specification function that this walk judges in turn.  Everything else
+    // is refused: an atom or a predicate application over it or over a pointer to it, an `owning` marker over it and a member marker that such an atom covers,
+    // `sizeof`, a member of it, arithmetic, a cast, and an operation that the walk does not know.  A pointer's own cell holds no completed type, so `owns`, `reads`
+    // and the two ranges over a cell that holds a pointer are accepted where the cell is not declared `owning`.  No function type that a declaration of a user
+    // header holds (a function's, a variable's, a typedef's, a member's, a contract type's, and every one behind a pointer, an array, a parameter or a result of
+    // one) may pass or return a completed type by value, with a contract or without; only a declaration in a user header may say that a function which one declares does not return; and where a header writes
+    // a function's contract, no array in the type of a parameter or result may get its length from the primary file's declaration.  Where it looks is decided by where
+    // the text is written: the contracts of item 8's kinds, the contracts and bodies of every specification function that they reach (a predicate or a getter
+    // over an instance in C too, which item 8's walk does not enter), the `owning` markers of parameters and results and the members that an atom covers.  The
+    // report stands at the definition in the primary file, once for a type (for a length, at the declaration that gives it).  A program's template is refused
+    // before this walk (M5), which owes item 29's instantiations over a file's own types.
+    enum class SpecFn; // defined with `spec_fn` below
+    class CompletedByThisFile
+    {
+    public:
+        explicit CompletedByThisFile(Encoder& encoder) : enc_ {encoder} {}
+
+        void run()
+        {
+            for (const auto& [r, of_type] : enc_.private_name_contracts_)
+            {
+                root(r, of_type);
+            }
+            // the specification functions reached, and those that they reach
+            for (std::size_t i {0U}; i < queue_.size(); ++i)
+            {
+                function(queue_[i]);
+            }
+            // last, so that a report which a contract gives keeps its text
+            header_declarations();
+        }
+
+    private:
+        // What a type, or a value, holds of a completed type: nothing, the type behind a pointer, or the object itself
+        struct Held
+        {
+            const a_source_correspondence* what {nullptr}; // the completed structure or array
+            a_source_position defined {};                  // where the primary file defines it, or gives its bound
+            bool by_value {false};
+            bool bound {false}; // an array whose bound is what the primary file completes
+        };
+        static constexpr int DEPTH {64};
+        static constexpr int NESTING {256};
+
+        Encoder& enc_;
+        std::set<const a_source_correspondence*> reported_;
+        std::set<a_type_ptr> walked_; // the types whose function types `signatures` has read
+        std::vector<a_routine_ptr> queue_;
+        std::set<a_routine_ptr> entered_;
+        std::set<a_routine_ptr> differing_; // the functions of which `same_signature` reported a second declaration
+        std::string where_;                 // "the contract of `f`", for the report
+        a_source_position at_ {};           // the contract at hand, for a node without a position
+
+        // ---- where a text is written ----
+        static bool protected_position(a_source_position p, a_seq_number seq)
+        {
+            p.seq = seq;
+            return seq_is_in_system_file(seq) || in_library_file(p) || in_vlibc_source_file(p);
+        }
+        // Whether the text at `p` is a user header's, by either position; a token of a protected file's macro is read at its `seq`, and a position that is not
+        // known counts as a header's.
+        static bool in_user_header(const a_source_position& p)
+        {
+            if (p.seq == 0U || p.orig_seq == 0U)
+            {
+                return true;
+            }
+            auto user = [&p](a_seq_number seq)
+            {
+                return !protected_position(p, seq) && physical_file(seq) != il_header.primary_source_file;
+            };
+            return user(p.seq) || user(p.orig_seq);
+        }
+        // a node without a position takes the text of the node that holds it
+        static bool text_of(an_expr_node_ptr n, bool outer)
+        {
+            return n->position.seq == 0U ? outer : in_user_header(n->position);
+        }
+
+        // ---- what a type holds ----
+        static a_type_ptr plain(a_type_ptr t)
+        {
+            return t != nullptr ? skip_typerefs(t) : nullptr;
+        }
+        static bool is_class(a_type_ptr t)
+        {
+            return t != nullptr && (t->kind == tk_class || t->kind == tk_struct || t->kind == tk_union);
+        }
+        // An enumeration whose values are those of its enumerators: it has no underlying type that is written, and it is not a scoped one of C++, whose type is
+        // fixed without writing it
+        static bool is_unfixed_enum(a_type_ptr t)
+        {
+            return t != nullptr && t->kind == tk_integer && t->variant.integer.enum_type &&
+                   !t->variant.integer.is_scoped_enum && !t->variant.integer.has_explicit_enum_base;
+        }
+        // The completed type (a class, or such an enumeration) that an object of `t` holds by value, or null
+        static a_type_ptr completed_in(a_type_ptr t, std::set<a_type_ptr>& seen, int depth)
+        {
+            t = plain(t);
+            while (t != nullptr && t->kind == tk_array)
+            {
+                t = plain(t->variant.array.element_type);
+            }
+            if (is_unfixed_enum(t))
+            {
+                return declared_in_primary(t->source_corresp.decl_position) ? t : nullptr;
+            }
+            if (!is_class(t) || depth > DEPTH || !seen.insert(t).second)
+            {
+                return nullptr;
+            }
+            if (declared_in_primary(t->source_corresp.decl_position))
+            {
+                return t;
+            }
+            for (a_field_ptr f {t->variant.class_struct_union.field_list}; f != nullptr; f = f->next)
+            {
+                if (a_type_ptr w {completed_in(f->type, seen, depth + 1)}; w != nullptr)
+                {
+                    return w;
+                }
+            }
+            const a_class_type_supplement_ptr extra {t->variant.class_struct_union.extra_info};
+            if (extra == nullptr)
+            {
+                return nullptr;
+            }
+            for (a_base_class_ptr b {extra->base_classes}; b != nullptr; b = b->next)
+            {
+                if (a_type_ptr w {completed_in(b->type, seen, depth + 1)}; w != nullptr)
+                {
+                    return w;
+                }
+            }
+            for (a_template_arg_ptr a {extra->template_arg_list}; a != nullptr; a = a->next)
+            {
+                if (a->kind == tak_type)
+                {
+                    if (a_type_ptr w {completed_in(a->variant.type, seen, depth + 1)}; w != nullptr)
+                    {
+                        return w;
+                    }
+                }
+            }
+            return nullptr;
+        }
+        static Held held_tag(a_type_ptr c, bool by_value)
+        {
+            return {&c->source_corresp, c->source_corresp.decl_position, by_value};
+        }
+        // What a value of `t` holds: the object, or, behind any number of pointers, a pointer to it.  A reference is the object.  A function type has no layout.
+        // `unknown` is set for a type that is none of the shapes read here.
+        static Held held(a_type_ptr t, bool& unknown, int depth = 0)
+        {
+            t = plain(t);
+            if (t == nullptr || depth > DEPTH)
+            {
+                unknown = true;
+                return {};
+            }
+            switch (t->kind)
+            {
+                case tk_pointer:
+                {
+                    Held h {held(t->variant.pointer.type, unknown, depth + 1)};
+                    h.by_value = h.by_value && t->variant.pointer.is_reference;
+                    return h;
+                }
+                case tk_array:
+                    return held(t->variant.array.element_type, unknown, depth + 1);
+                case tk_class:
+                case tk_struct:
+                case tk_union:
+                {
+                    std::set<a_type_ptr> seen;
+                    a_type_ptr c {completed_in(t, seen, 0)};
+                    return c != nullptr ? held_tag(c, true) : Held {};
+                }
+                case tk_ptr_to_member:
+                {
+                    std::set<a_type_ptr> seen;
+                    a_type_ptr c {completed_in(t->variant.ptr_to_member.class_of_which_a_member, seen, 0)};
+                    return c != nullptr ? held_tag(c, false) : Held {};
+                }
+                case tk_integer:
+                {
+                    std::set<a_type_ptr> seen;
+                    a_type_ptr c {completed_in(t, seen, 0)};
+                    return c != nullptr ? held_tag(c, true) : Held {};
+                }
+                case tk_void:
+                case tk_float:
+                case tk_complex:
+                case tk_imaginary:
+                case tk_nullptr:
+                case tk_vector:
+                case tk_routine:
+                    return {};
+                default:
+                    unknown = true;
+                    return {};
+            }
+        }
+
+        // ---- an array whose bound the primary file gives ----
+        static bool bounded(a_type_ptr a)
+        {
+            const auto& x {a->variant.array};
+            return x.is_vla || x.is_variable_size_array || x.is_template_dependent_size_array || x.bound_is_zero ||
+                   x.variant.number_of_elements != 0U;
+        }
+        // whether a declaration's type `d` has every bound that the variable's type `f` has
+        static bool has_every_bound(a_type_ptr d, a_type_ptr f, int depth)
+        {
+            d = plain(d);
+            f = plain(f);
+            if (f == nullptr || depth > DEPTH)
+            {
+                return false;
+            }
+            if (f->kind == tk_array)
+            {
+                const bool is_array {d != nullptr && d->kind == tk_array};
+                if (bounded(f) && !(is_array && bounded(d)))
+                {
+                    return false;
+                }
+                return has_every_bound(is_array ? d->variant.array.element_type : nullptr,
+                                       f->variant.array.element_type, depth + 1);
+            }
+            if (f->kind == tk_pointer)
+            {
+                return has_every_bound(d != nullptr && d->kind == tk_pointer ? d->variant.pointer.type : nullptr,
+                                       f->variant.pointer.type, depth + 1);
+            }
+            return true;
+        }
+        // `extern int table[];` in a header and `int table[5];` here: the primary file declares `v`, and no declaration outside it has every bound of its type
+        Held completed_array(a_variable_ptr v) const
+        {
+            // a type without any bound has every bound of no declaration
+            if (has_every_bound(nullptr, v->type, 0))
+            {
+                return {};
+            }
+            bool primary {declared_in_primary(v->source_corresp.decl_position)};
+            a_source_position at {v->source_corresp.decl_position};
+            bool header_gives {!primary && v->declared_type != nullptr &&
+                               has_every_bound(v->declared_type, v->type, 0)};
+            if (enc_.ents_ != nullptr)
+            {
+                const auto where {enc_.ents_->variable_secondary_decls.find(v)};
+                const auto types {enc_.ents_->variable_secondary_types.find(v)};
+                if (where != enc_.ents_->variable_secondary_decls.end() &&
+                    types != enc_.ents_->variable_secondary_types.end())
+                {
+                    for (std::size_t i {0U}; i < where->second.size() && i < types->second.size(); ++i)
+                    {
+                        if (declared_in_primary(where->second[i]))
+                        {
+                            at = primary ? at : where->second[i];
+                            primary = true;
+                        }
+                        else
+                        {
+                            header_gives = header_gives || has_every_bound(types->second[i], v->type, 0);
+                        }
+                    }
+                }
+            }
+            return !primary || header_gives ? Held {} : Held {&v->source_corresp, at, true, true};
+        }
+
+        // ---- the reports ----
+        // One report for each entity; the text is the whole message (the tag's template is a form's name and M-row, which this is not)
+        void emit(const a_source_correspondence* what, const a_source_position& at, const std::string& message)
+        {
+            if (!reported_.insert(what).second)
+            {
+                return;
+            }
+            const DiagPos dp {enc_.position_for(enc_.report_position(at))};
+            if (enc_.rejected_.insert({static_cast<int>(Diag::unsupported_annotation), dp.file, dp.line}).second)
+            {
+                report_text_at(Diag::unsupported_annotation, dp, message);
+            }
+        }
+        static std::string name_of(const a_source_correspondence* c)
+        {
+            return c->name != nullptr ? c->name : "?";
+        }
+        static std::string place_of(const a_source_position& p)
+        {
+            const SrcPos u {resolve(p)};
+            return "(\"" + u.file + "\", line " + std::to_string(u.line) + ")";
+        }
+        // The name of the macro of a user header whose definition holds the text at `used`, where the primary file invokes it: `seq` is the primary file's and
+        // `orig_seq` the definition's.  Empty where the text is not such a macro's or no invocation record gives it; only the message depends on it.
+        static std::string header_macro(const a_source_position& used)
+        {
+            if (used.seq == 0U || used.orig_seq == 0U || physical_file(used.seq) != il_header.primary_source_file ||
+                !in_user_header(used) || il_header.num_macro_invocation_records == 0U)
+            {
+                return {};
+            }
+            auto before = [](a_seq_number s, a_column_number c, a_seq_number s2, a_column_number c2)
+            {
+                return s < s2 || (s == s2 && c <= c2);
+            };
+            for (a_macro_invocation_record_index i {0}; i < il_header.num_macro_invocation_records; ++i)
+            {
+                a_macro_invocation_record_ptr r {nullptr};
+                set_macro_inv_record_ptr_to_index(il_header.root_macro_invocation_record_block, i, r);
+                if (r == nullptr || r->assoc_macro == nullptr)
+                {
+                    continue;
+                }
+                const a_macro_ptr m {r->assoc_macro};
+                const a_source_position& from {m->replacement_text_range.start};
+                const a_source_position& to {m->replacement_text_range.end};
+                if (from.seq == 0U || to.seq == 0U || !before(from.seq, from.column, used.orig_seq, used.orig_column) ||
+                    !before(used.orig_seq, used.orig_column, to.seq, to.column))
+                {
+                    continue;
+                }
+                if (m->source_corresp.name != nullptr)
+                {
+                    return m->source_corresp.name;
+                }
+                if (m->text != nullptr && std::strncmp(m->text, "#define", 7U) == 0)
+                {
+                    const char* t {m->text + 7};
+                    while (*t == ' ' || *t == '\t')
+                    {
+                        ++t;
+                    }
+                    const char* e {t};
+                    while (std::isalnum(static_cast<unsigned char>(*e)) != 0 || *e == '_')
+                    {
+                        ++e;
+                    }
+                    return std::string {t, e};
+                }
+            }
+            return {};
+        }
+        // A completed type that the text at `used` uses (`h.bound`: a variable whose array gets its length from the primary file)
+        void report(const Held& h, const a_source_position& used)
+        {
+            if (h.what == nullptr)
+            {
+                return;
+            }
+            const a_source_position u {used.seq != 0U ? used : at_};
+            const a_source_position at {h.defined.seq != 0U ? h.defined : at_};
+            const std::string n {name_of(h.what)};
+            const std::string first {h.bound ? "`" + n + "` gets the length of its array from this file, but "
+                                             : "`" + n + "` is defined in this file, but "};
+            const std::string uses {h.bound ? "uses it" : "uses more of it than a pointer to it"};
+            if (const std::string macro {header_macro(u)}; !macro.empty())
+            {
+                const SrcPos header {resolve_original(u)};
+                emit(h.what, at,
+                     first + "`" + macro + "`, a macro of \"" + header.file + "\", writes a part of " + where_ +
+                         " that " + uses +
+                         ", and that part is read as the header's: write the contract out in this file (for a "
+                         "permission over the whole object, `cerastes_owns_block(p)` does)");
+                return;
+            }
+            emit(h.what, at,
+                 first + where_ + " " + place_of(u) + " " + uses +
+                     ", and what a header says must mean the same in every file that includes it: " +
+                     (h.bound ? "give the length in the header's declaration"
+                              : "define `" + n + "` in a header (a header that only this file includes is enough)"));
+        }
+        // the position in the text of the definition of a macro, for its file's name
+        static SrcPos resolve_original(const a_source_position& p)
+        {
+            a_source_position q {p};
+            q.seq = p.orig_seq;
+            q.column = p.orig_column;
+            return resolve(q);
+        }
+        // A function type that the contract written at `used` reaches passes or returns the completed structure `c` by value
+        void report_by_value(a_type_ptr c, const a_source_position& used)
+        {
+            const std::string n {name_of(&c->source_corresp)};
+            const a_source_position u {used.seq != 0U ? used : at_};
+            emit(&c->source_corresp, c->source_corresp.decl_position.seq != 0U ? c->source_corresp.decl_position : u,
+                 "`" + n + "` is defined in this file, but " + where_ + " " + place_of(u) +
+                     " reaches a function that passes or returns it by value, and what a header declares must mean the "
+                     "same in every file that includes it: define `" +
+                     n + "` in a header (a header that only this file includes is enough)");
+        }
+        // An expression, a type or an operation that the walk does not know: refused in a header's text, never skipped
+        void report_unread(const a_source_position& p, bool text)
+        {
+            if (!text)
+            {
+                return;
+            }
+            const DiagPos dp {enc_.position_for(enc_.report_position(p.seq != 0U ? p : at_))};
+            if (enc_.rejected_.insert({static_cast<int>(Diag::unsupported_annotation), dp.file, dp.line}).second)
+            {
+                report_text_at(Diag::unsupported_annotation, dp,
+                               where_ + " is written in a header and holds an expression that this version does not "
+                                        "read, so it cannot tell whether every file that includes the header reads it "
+                                        "alike: write the header without it");
+            }
+        }
+        // a value that is the object itself, written in a header
+        void use(const Held& h, bool text, const a_source_position& p)
+        {
+            if (h.by_value && text)
+            {
+                report(h, p);
+            }
+        }
+        // a pointer (or the object) given to something that is none of the accepted uses
+        void consume(const Held& h, bool text, const a_source_position& p)
+        {
+            if (h.what != nullptr && text)
+            {
+                report(h, p);
+            }
+        }
+
+        // ---- expressions ----
+        Held type_held(a_type_ptr t, const a_source_position& p, bool text)
+        {
+            bool unknown {false};
+            const Held h {held(t, unknown)};
+            if (unknown)
+            {
+                report_unread(p, text);
+            }
+            if (text)
+            {
+                signatures(t, p);
+            }
+            return h;
+        }
+        // Every function type that `t` reaches behind a pointer, an element, a member, a base, a parameter or a result, to any depth: none passes or returns a
+        // completed structure by value.  The members of a completed structure are the primary file's own text.  A list of types still to read, not a recursion,
+        // so no depth ends it early; `walked_` ends a cycle.
+        void signatures(a_type_ptr root, const a_source_position& used)
+        {
+            std::vector<a_type_ptr> left {root};
+            while (!left.empty())
+            {
+                const a_type_ptr t {plain(left.back())};
+                left.pop_back();
+                if (t == nullptr || !walked_.insert(t).second)
+                {
+                    continue;
+                }
+                switch (t->kind)
+                {
+                    case tk_pointer:
+                        left.push_back(t->variant.pointer.type);
+                        break;
+                    case tk_array:
+                        left.push_back(t->variant.array.element_type);
+                        break;
+                    case tk_ptr_to_member:
+                        left.push_back(t->variant.ptr_to_member.type);
+                        break;
+                    case tk_class:
+                    case tk_struct:
+                    case tk_union:
+                    {
+                        std::set<a_type_ptr> seen;
+                        if (completed_in(t, seen, 0) != nullptr)
+                        {
+                            break;
+                        }
+                        const a_class_type_supplement_ptr extra {t->variant.class_struct_union.extra_info};
+                        for (a_base_class_ptr b {extra != nullptr ? extra->base_classes : nullptr}; b != nullptr;
+                             b = b->next)
+                        {
+                            left.push_back(b->type);
+                        }
+                        for (a_field_ptr f {t->variant.class_struct_union.field_list}; f != nullptr; f = f->next)
+                        {
+                            left.push_back(f->type);
+                        }
+                        break;
+                    }
+                    case tk_routine:
+                    {
+                        auto passed = [this, &used, &left](a_type_ptr x)
+                        {
+                            std::set<a_type_ptr> seen;
+                            if (a_type_ptr c {completed_in(x, seen, 0)}; c != nullptr)
+                            {
+                                report_by_value(c, used);
+                            }
+                            left.push_back(x);
+                        };
+                        passed(t->variant.routine.return_type);
+                        const a_routine_type_supplement_ptr extra {t->variant.routine.extra_info};
+                        for (a_param_type_ptr q {extra != nullptr ? extra->param_type_list : nullptr}; q != nullptr;
+                             q = q->next)
+                        {
+                            passed(q->type);
+                        }
+                        break;
+                    }
+                    // no function type behind these
+                    case tk_error:
+                    case tk_void:
+                    case tk_integer:
+#if FIXED_POINT_ALLOWED
+                    case tk_fixed_point:
+#endif
+                    case tk_float:
+#if C99_IL_EXTENSIONS_SUPPORTED
+                    case tk_imaginary:
+                    case tk_complex:
+#endif
+#if GNU_VECTOR_TYPES_ALLOWED
+                    case tk_vector:
+                    case tk_scalable_vector:
+                    case tk_scalable_vector_count:
+                    case tk_riscv_vector:
+                    case tk_mfp8:
+                    case tk_float8e4m3:
+                    case tk_float8e5m2:
+#endif
+                    case tk_nullptr:
+                    case tk_reflection:
+                    // a template's parameter is a placeholder; the front end's built-in templates declare some
+                    case tk_template_param:
+                        break;
+                    default:
+                        enc_.lib_internal_error(
+                            used.seq != 0U ? used : at_,
+                            "a type in a header's declaration that record 0076 item 27 does not read");
+                        break;
+                }
+            }
+        }
+        // Judges the expression `n`, whose text is a header's where `text` says so, and gives what its value holds
+        Held judge(an_expr_node_ptr n, bool text, int depth)
+        {
+            if (depth > NESTING)
+            {
+                report_unread(n->position, text);
+                return {};
+            }
+            Held h {};
+            switch (n->kind)
+            {
+                case enk_param_ref:
+                case enk_field:
+                    h = type_held(n->type, n->position, text);
+                    break;
+                case enk_variable:
+                    h = completed_array(n->variant.variable.ptr);
+                    if (h.what == nullptr)
+                    {
+                        h = type_held(n->type, n->position, text);
+                    }
+                    break;
+                case enk_constant:
+                    constant(n->variant.constant.ptr, n->position, text, depth + 1);
+                    h = type_held(n->type, n->position, text);
+                    break;
+                case enk_routine:
+                    enter(n->variant.routine.ptr);
+                    break;
+                case enk_sizeof:
+                case enk_alignof:
+                case enk_datasizeof:
+                    if (n->variant.sizeof_info.is_type)
+                    {
+                        use(type_held(n->variant.sizeof_info.variant.type, n->position, text), text, n->position);
+                    }
+                    else
+                    {
+                        operand(n->variant.sizeof_info.variant.expr, text, depth + 1);
+                    }
+                    break;
+                case enk_type_operand:
+                    use(type_held(n->variant.type_operand.type, n->position, text), text, n->position);
+                    break;
+                case enk_temp_init:
+                    initialization(n->variant.init.dynamic_init, n->position, text, depth + 1);
+                    h = type_held(n->type, n->position, text);
+                    break;
+                case enk_object_lifetime:
+                    h = operand(n->variant.object_lifetime.expr, text, depth + 1);
+                    break;
+                case enk_builtin_operation:
+                    for (an_expr_node_ptr o {n->variant.builtin_operation.operands}; o != nullptr; o = o->next)
+                    {
+                        no_pointer(o, text, depth + 1);
+                    }
+                    h = type_held(n->type, n->position, text);
+                    consume(h, text, n->position);
+                    break;
+                case enk_operation:
+                    h = operation(n, text, depth);
+                    break;
+                default:
+                    report_unread(n->position, text);
+                    break;
+            }
+            use(h, text, n->position);
+            return h;
+        }
+        // an operand, under its own text
+        Held operand(an_expr_node_ptr n, bool outer, int depth)
+        {
+            if (n == nullptr)
+            {
+                report_unread(at_, outer);
+                return {};
+            }
+            return judge(n, text_of(n, outer), depth);
+        }
+        // an operand that may not be a pointer to a completed type
+        void no_pointer(an_expr_node_ptr n, bool outer, int depth)
+        {
+            const Held h {operand(n, outer, depth)};
+            if (n != nullptr)
+            {
+                consume(h, text_of(n, outer), n->position);
+            }
+        }
+        // a null pointer constant, however it is cast (`0`, `nullptr`, `NULL`'s `((void *)0)`)
+        static bool is_null_constant(an_expr_node_ptr e)
+        {
+            while (e->kind == enk_operation && e->variant.operation.kind == eok_cast &&
+                   e->variant.operation.operands != nullptr)
+            {
+                e = e->variant.operation.operands;
+            }
+            if (e->kind != enk_constant || e->variant.constant.ptr == nullptr)
+            {
+                return false;
+            }
+            a_constant_ptr c {e->variant.constant.ptr};
+            const a_type_ptr t {plain(c->type)};
+            return c->kind == ck_integer && ((t != nullptr && t->kind == tk_nullptr) || ::is_zero_constant(c));
+        }
+        // the same type up to the qualifiers, at every level of pointers
+        static bool same_unqualified(a_type_ptr a, a_type_ptr b, int depth)
+        {
+            a = plain(a);
+            b = plain(b);
+            if (a == nullptr || b == nullptr || depth > DEPTH)
+            {
+                return false;
+            }
+            if (a == b)
+            {
+                return true;
+            }
+            if (a->kind == tk_pointer && b->kind == tk_pointer &&
+                a->variant.pointer.is_reference == b->variant.pointer.is_reference)
+            {
+                return same_unqualified(a->variant.pointer.type, b->variant.pointer.type, depth + 1);
+            }
+            return f_identical_types(a, b, ITF_IGNORE_TOP_LEVEL_QUALIFIERS) != 0;
+        }
+        // under `==` and `!=` an operand may come through an implicit conversion, to and from `void *` among them
+        static an_expr_node_ptr compared(an_expr_node_ptr e)
+        {
+            while (e->kind == enk_operation && e->variant.operation.kind == eok_cast && e->compiler_generated &&
+                   e->variant.operation.operands != nullptr)
+            {
+                e = e->variant.operation.operands;
+            }
+            return e;
+        }
+        // The call under `*(T *)` that `cerastes_old(e)`, `cerastes_old_value(e)` and `cerastes_whole(e)` expand to, and that of `cerastes::old(e)`; else null
+        static an_expr_node_ptr under_old(an_expr_node_ptr n)
+        {
+            const an_expr_operator_kind k {n->variant.operation.kind};
+            if (k != eok_indirect && k != eok_ref_indirect)
+            {
+                return nullptr;
+            }
+            an_expr_node_ptr p {n->variant.operation.operands};
+            while (p != nullptr && p->kind == enk_operation &&
+                   (p->variant.operation.kind == eok_cast || p->variant.operation.kind == eok_lvalue_cast ||
+                    p->variant.operation.kind == eok_ref_cast))
+            {
+                p = p->variant.operation.operands;
+            }
+            if (p == nullptr || p->kind != enk_operation || !is_call_kind(p->variant.operation.kind))
+            {
+                return nullptr;
+            }
+            const a_routine_ptr f {direct_callee(p)};
+            if (f == nullptr || !is_spec_function_name(rname(f)))
+            {
+                return nullptr;
+            }
+            const SpecFn s {spec_fn(f)};
+            return s == SpecFn::old_c || s == SpecFn::old_value_c || s == SpecFn::whole_c || rname(f) == "cerastes::old"
+                       ? p
+                       : nullptr;
+        }
+        Held operation(an_expr_node_ptr n, bool text, int depth)
+        {
+            const an_expr_operator_kind k {n->variant.operation.kind};
+            an_expr_node_ptr a {n->variant.operation.operands};
+            if (is_call_kind(k))
+            {
+                return call(n, text, depth);
+            }
+            if (an_expr_node_ptr c {under_old(n)}; c != nullptr)
+            {
+                // a copy of the old value: what the address names is judged, and the value is what the whole expression is
+                an_expr_node_ptr o {c->variant.operation.operands};
+                for (o = o != nullptr ? o->next : nullptr; o != nullptr; o = o->next)
+                {
+                    // the address is passed as a `const void *`
+                    operand(compared(o), text, depth + 1);
+                }
+                return type_held(n->type, n->position, text);
+            }
+            const Held h {type_held(n->type, n->position, text)};
+            switch (k)
+            {
+                // compared, tested against null, copied
+                case eok_eq:
+                case eok_ne:
+                    for (an_expr_node_ptr o {a}; o != nullptr; o = o->next)
+                    {
+                        operand(compared(o), text, depth + 1);
+                    }
+                    break;
+                case eok_land:
+                case eok_lor:
+                case eok_not:
+                case eok_bool_cast:
+                case eok_question:
+                case eok_comma:
+                case eok_address_of:
+                case eok_reference_to:
+                case eok_array_to_pointer:
+                case eok_parens:
+                case eok_lvalue:
+                case eok_lvalue_adjust:
+                case eok_class_rvalue_adjust:
+                    for (an_expr_node_ptr o {a}; o != nullptr; o = o->next)
+                    {
+                        operand(o, text, depth + 1);
+                    }
+                    break;
+                // a read of a cell that holds a pointer; anything else behind a pointer is a use
+                case eok_indirect:
+                case eok_ref_indirect:
+                case eok_subscript:
+                    for (an_expr_node_ptr o {a}; o != nullptr; o = o->next)
+                    {
+                        const Held x {operand(o, text, depth + 1)};
+                        if (h.what == nullptr)
+                        {
+                            consume(x, text_of(o, text), o->position);
+                        }
+                    }
+                    break;
+                // the member of an object, which is judged itself, and of what a pointer points to, which is a use
+                case eok_dot_field:
+                case eok_dot_static:
+                case eok_pm_field:
+                    operand(a, text, depth + 1);
+                    break;
+                case eok_points_to_field:
+                case eok_points_to_static:
+                case eok_pm_points_to_field:
+                    no_pointer(a, text, depth + 1);
+                    break;
+                // a conversion that changes nothing but qualifiers, or of a null pointer constant; another is a cast
+                case eok_cast:
+                case eok_lvalue_cast:
+                case eok_ref_cast:
+                {
+                    const Held x {operand(a, text, depth + 1)};
+                    if (a != nullptr && !is_null_constant(a) && !same_unqualified(a->type, n->type, 0))
+                    {
+                        consume(x, text_of(a, text), a->position);
+                        consume(h, text, n->position);
+                    }
+                    break;
+                }
+                // arithmetic and the other conversions
+                case eok_negate:
+                case eok_unary_plus:
+                case eok_complement:
+                case eok_real_part:
+                case eok_imag_part:
+                case eok_add:
+                case eok_subtract:
+                case eok_multiply:
+                case eok_divide:
+                case eok_remainder:
+                case eok_padd:
+                case eok_psubtract:
+                case eok_pdiff:
+                case eok_shiftl:
+                case eok_shiftr:
+                case eok_and:
+                case eok_or:
+                case eok_xor:
+                case eok_gt:
+                case eok_lt:
+                case eok_ge:
+                case eok_le:
+                case eok_spaceship:
+                case eok_gnu_min:
+                case eok_gnu_max:
+                case eok_noexcept:
+                case eok_base_class_cast:
+                case eok_derived_class_cast:
+                    for (an_expr_node_ptr o {a}; o != nullptr; o = o->next)
+                    {
+                        no_pointer(o, text, depth + 1);
+                    }
+                    consume(h, text, n->position);
+                    break;
+                default:
+                    report_unread(n->position, text);
+                    break;
+            }
+            return h;
+        }
+        static an_expr_node_ptr first_operand(an_expr_node_ptr n)
+        {
+            return n->kind == enk_operation ? n->variant.operation.operands : nullptr;
+        }
+        static bool no_owning_marker(const a_source_correspondence& c)
+        {
+            return marker_nodes(c.attributes, Annot::owning).empty();
+        }
+        // A pointer value whose cells are read as they are declared: a parameter, a variable or a member that is not `owning`, an array of such, or what such a
+        // value points to.  A cast, arithmetic, a call and every other shape are none.
+        static bool plain_base(an_expr_node_ptr b, int depth)
+        {
+            if (b == nullptr || depth > DEPTH)
+            {
+                return false;
+            }
+            if (b->kind == enk_param_ref)
+            {
+                return true;
+            }
+            if (b->kind == enk_variable)
+            {
+                return no_owning_marker(b->variant.variable.ptr->source_corresp);
+            }
+            if (b->kind != enk_operation)
+            {
+                return false;
+            }
+            switch (b->variant.operation.kind)
+            {
+                case eok_dot_field:
+                case eok_points_to_field:
+                {
+                    an_expr_node_ptr o {first_operand(b)};
+                    an_expr_node_ptr m {o != nullptr ? o->next : nullptr};
+                    return m != nullptr && m->kind == enk_field &&
+                           no_owning_marker(m->variant.field.ptr->source_corresp);
+                }
+                case eok_array_to_pointer:
+                case eok_indirect:
+                case eok_ref_indirect:
+                case eok_subscript:
+                    return plain_base(first_operand(b), depth + 1);
+                case eok_address_of:
+                {
+                    // `&v[k]`: the cells from the k-th on
+                    an_expr_node_ptr o {first_operand(b)};
+                    return o != nullptr && o->kind == enk_operation &&
+                           (o->variant.operation.kind == eok_subscript || o->variant.operation.kind == eok_indirect) &&
+                           plain_base(first_operand(o), depth + 1);
+                }
+                default:
+                    return false;
+            }
+        }
+        // A place that is a cell which no declaration calls `owning`: a global, a member, or a cell behind a pointer
+        static bool plain_cell(an_expr_node_ptr place)
+        {
+            if (place->kind == enk_variable)
+            {
+                const a_variable_ptr v {place->variant.variable.ptr};
+                return !v->is_parameter && no_owning_marker(v->source_corresp);
+            }
+            if (place->kind != enk_operation)
+            {
+                return false;
+            }
+            switch (place->variant.operation.kind)
+            {
+                case eok_dot_field:
+                case eok_points_to_field:
+                    return plain_base(place, 0);
+                case eok_indirect:
+                case eok_ref_indirect:
+                case eok_subscript:
+                    return plain_base(first_operand(place), 0);
+                default:
+                    return false;
+            }
+        }
+        static bool is_object_pointer(a_type_ptr t)
+        {
+            return t != nullptr && t->kind == tk_pointer && !t->variant.pointer.is_reference;
+        }
+        // Whether the atom `s` over `a` covers cells that hold pointers and nothing they point to: `owns` and `reads` of such a cell, and a range over such cells
+        static bool covers_pointer_cells(SpecFn s, an_expr_node_ptr a)
+        {
+            if (s == SpecFn::owns || s == SpecFn::reads)
+            {
+                // the C++ spelling binds the place to a reference, through an adjustment of the lvalue that the front end generates
+                an_expr_node_ptr place {a};
+                while (place->kind == enk_operation && first_operand(place) != nullptr &&
+                       (place->variant.operation.kind == eok_reference_to ||
+                        (place->variant.operation.kind == eok_lvalue_adjust && place->compiler_generated)))
+                {
+                    place = first_operand(place);
+                }
+                return is_object_pointer(plain(place->type)) && plain_cell(place);
+            }
+            if (s == SpecFn::owns_range || s == SpecFn::reads_range)
+            {
+                // the `const T *` of C++'s `cerastes::reads_range` is a conversion that the front end generates
+                const an_expr_node_ptr base {compared(a)};
+                const a_type_ptr t {plain(base->type)};
+                return is_object_pointer(t) && is_object_pointer(plain(t->variant.pointer.type)) && plain_base(base, 0);
+            }
+            return false;
+        }
+        Held call(an_expr_node_ptr n, bool text, int depth)
+        {
+            const a_routine_ptr f {direct_callee(n)};
+            an_expr_node_ptr a {n->variant.operation.operands};
+            const Held h {type_held(n->type, n->position, text)};
+            if (f == nullptr)
+            {
+                for (; a != nullptr; a = a->next)
+                {
+                    no_pointer(a, text, depth + 1);
+                }
+                consume(h, text, n->position);
+                return h;
+            }
+            a = a != nullptr ? a->next : nullptr;
+            const std::string name {rname(f)};
+            const bool ours {is_spec_function_name(name) || seq_class_routine(f) != SeqMember::none};
+            const SpecFn s {ours ? spec_fn(f) : SpecFn::none};
+            const bool specification {!ours && (marked(f, Annot::pure) || marked(f, Annot::predicate))};
+            // A specification function of this program takes the pointer and is judged in turn, a quantifier applies one to its arguments, and the old value and
+            // the instance of an unfolding are copies.  A predicate application is an atom: it takes none.
+            const bool passes {(specification && !marked(f, Annot::predicate)) || s == SpecFn::forall ||
+                               s == SpecFn::unfolding_c || s == SpecFn::old_c || s == SpecFn::old_value_c ||
+                               s == SpecFn::whole_c || name == "cerastes::old"};
+            for (an_expr_node_ptr o {a}; o != nullptr; o = o->next)
+            {
+                if (passes || (ours && o == a && covers_pointer_cells(s, o)))
+                {
+                    operand(o, text, depth + 1);
+                }
+                else
+                {
+                    no_pointer(o, text, depth + 1);
+                }
+                if (ours && text_of(o, text))
+                {
+                    cover_atom(s, o);
+                }
+            }
+            if (specification)
+            {
+                enter(f);
+            }
+            else if (!ours)
+            {
+                // no other call is read in a contract
+                consume(h, text, n->position);
+            }
+            return h;
+        }
+        void constant(a_constant_ptr c, const a_source_position& at, bool text, int depth)
+        {
+            if (c == nullptr || depth > NESTING)
+            {
+                report_unread(at, text);
+                return;
+            }
+            if (c->expr != nullptr && c->source_corresp.name == nullptr)
+            {
+                operand(c->expr, text, depth + 1);
+            }
+            switch (c->kind)
+            {
+                case ck_address:
+                    switch (c->variant.address.kind)
+                    {
+                        case abk_routine:
+                            enter(c->variant.address.variant.routine);
+                            break;
+                        case abk_variable:
+                        {
+                            // a place within a variable of a completed type
+                            a_variable_ptr v {c->variant.address.variant.variable};
+                            Held h {completed_array(v)};
+                            if (h.what == nullptr)
+                            {
+                                h = type_held(v->type, at, text);
+                            }
+                            if (c->variant.address.offset != 0 || c->variant.address.subobject_path != nullptr)
+                            {
+                                use(h, text, at);
+                            }
+                            break;
+                        }
+                        case abk_constant:
+                        case abk_temporary:
+                            constant(c->variant.address.variant.constant, at, text, depth + 1);
+                            break;
+                        case abk_label:
+                            break;
+                        default:
+                            report_unread(at, text);
+                            break;
+                    }
+                    break;
+                case ck_ptr_to_member:
+                    if (c->variant.ptr_to_member.is_function_ptr && c->variant.ptr_to_member.variant.routine != nullptr)
+                    {
+                        enter(c->variant.ptr_to_member.variant.routine);
+                    }
+                    break;
+                case ck_aggregate:
+                    for (a_constant_ptr x {c->variant.aggregate.first_constant}; x != nullptr; x = x->next)
+                    {
+                        constant(x, at, text, depth + 1);
+                    }
+                    break;
+                case ck_init_repeat:
+                    constant(c->variant.init_repeat.constant, at, text, depth + 1);
+                    break;
+                case ck_dynamic_init:
+                    initialization(c->variant.dynamic_init.ptr, at, text, depth + 1);
+                    break;
+                case ck_integer:
+                case ck_string:
+                case ck_float:
+                case ck_complex:
+                case ck_imaginary:
+                case ck_label_difference:
+                case ck_designator:
+                case ck_void:
+                    break;
+                default:
+                    report_unread(at, text);
+                    break;
+            }
+        }
+        void initialization(a_dynamic_init_ptr d, const a_source_position& at, bool text, int depth)
+        {
+            if (d == nullptr || depth > NESTING)
+            {
+                report_unread(at, text);
+                return;
+            }
+            switch (d->kind)
+            {
+                case dik_constant:
+                case dik_nonconstant_aggregate:
+                    constant(d->variant.constant.ptr, at, text, depth + 1);
+                    break;
+                case dik_expression:
+                case dik_class_result_via_ctor:
+                    operand(d->variant.expression, text, depth + 1);
+                    break;
+                case dik_constructor:
+                    for (an_expr_node_ptr a {d->variant.constructor.args}; a != nullptr; a = a->next)
+                    {
+                        no_pointer(a, text, depth + 1);
+                    }
+                    break;
+                case dik_bitwise_copy:
+                    operand(d->variant.bitwise_copy.source, text, depth + 1);
+                    break;
+                case dik_none:
+                case dik_zero:
+                    break;
+                default:
+                    report_unread(at, text);
+                    break;
+            }
+        }
+
+        // ---- what an atom and an `owning` marker cover ----
+        // Through the `owning` members of an object of type `t`, to any depth
+        void cover(a_type_ptr t, const a_source_position& at, std::set<a_type_ptr>& seen, int depth)
+        {
+            t = plain(t);
+            while (t != nullptr && t->kind == tk_array)
+            {
+                t = plain(t->variant.array.element_type);
+            }
+            if (!is_class(t) || !seen.insert(t).second)
+            {
+                return;
+            }
+            if (depth > DEPTH)
+            {
+                report_unread(at, true);
+                return;
+            }
+            const a_class_type_supplement_ptr extra {t->variant.class_struct_union.extra_info};
+            for (a_base_class_ptr b {extra != nullptr ? extra->base_classes : nullptr}; b != nullptr; b = b->next)
+            {
+                cover(b->type, at, seen, depth + 1);
+            }
+            for (a_field_ptr g {t->variant.class_struct_union.field_list}; g != nullptr; g = g->next)
+            {
+                if (owning_field(g))
+                {
+                    cover_owned(plain(g->type)->variant.pointer.type, at, seen, depth + 1);
+                }
+                else
+                {
+                    cover(g->type, at, seen, depth + 1);
+                }
+            }
+        }
+        // what an owner of a pointer to `pointee` owns
+        void cover_owned(a_type_ptr pointee, const a_source_position& at, std::set<a_type_ptr>& seen, int depth)
+        {
+            const Held h {type_held(pointee, at, true)};
+            if (h.what != nullptr)
+            {
+                report(h, at);
+                return;
+            }
+            cover(pointee, at, seen, depth);
+        }
+        // the argument of a permission atom written in a header
+        void cover_atom(SpecFn s, an_expr_node_ptr a)
+        {
+            std::set<a_type_ptr> seen;
+            a_type_ptr t {plain(a->type)};
+            switch (s)
+            {
+                case SpecFn::owns:
+                case SpecFn::reads:
+                {
+                    // the C++ spelling binds the place to a reference
+                    an_expr_node_ptr place {a};
+                    if (a->kind == enk_operation && a->variant.operation.kind == eok_reference_to &&
+                        a->variant.operation.operands != nullptr)
+                    {
+                        place = a->variant.operation.operands;
+                    }
+                    t = plain(place->type);
+                    if (t != nullptr && t->kind == tk_pointer && t->variant.pointer.is_reference)
+                    {
+                        t = plain(t->variant.pointer.type);
+                    }
+                    if (t == nullptr || t->kind != tk_pointer)
+                    {
+                        cover(t, a->position, seen, 0);
+                        return;
+                    }
+                    // a pointer's own cell; what an `owning` member points to goes with it, and what an `owning` global or `static` local points to (record 0054
+                    // item 5: `owns(g)` of an owning global carries `owns_block(g)`)
+                    if (place->kind == enk_variable &&
+                        !marker_nodes(place->variant.variable.ptr->source_corresp.attributes, Annot::owning).empty())
+                    {
+                        cover_owned(t->variant.pointer.type, a->position, seen, 0);
+                    }
+                    if (place->kind == enk_operation &&
+                        (place->variant.operation.kind == eok_dot_field ||
+                         place->variant.operation.kind == eok_points_to_field) &&
+                        place->variant.operation.operands != nullptr)
+                    {
+                        an_expr_node_ptr m {place->variant.operation.operands->next};
+                        if (m != nullptr && m->kind == enk_field && owning_field(m->variant.field.ptr))
+                        {
+                            cover_owned(t->variant.pointer.type, a->position, seen, 0);
+                        }
+                    }
+                    return;
+                }
+                case SpecFn::owns_block:
+                case SpecFn::owns_vlibc_block:
+                case SpecFn::zeroed:
+                case SpecFn::owns_range:
+                case SpecFn::reads_range:
+                case SpecFn::string_atom:
+                case SpecFn::owns_string_atom:
+                    if (t != nullptr && t->kind == tk_pointer)
+                    {
+                        cover(t->variant.pointer.type, a->position, seen, 0);
+                    }
+                    else
+                    {
+                        cover(t, a->position, seen, 0);
+                    }
+                    return;
+                default:
+                    return;
+            }
+        }
+        // the `owning` markers in `list`, on a parameter or a result of type `t`
+        void marker(an_attribute_ptr list, a_type_ptr t)
+        {
+            for (an_attribute_ptr a {list}; a != nullptr; a = a->next)
+            {
+                if (!is_registered_cerastes(a) || classify(a) != Annot::owning || !in_user_header(a->position))
+                {
+                    continue;
+                }
+                at_ = a->position;
+                const a_type_ptr p {plain(t)};
+                if (p != nullptr && p->kind == tk_pointer)
+                {
+                    std::set<a_type_ptr> seen;
+                    cover_owned(p->variant.pointer.type, a->position, seen, 0);
+                }
+                attribute(a);
+            }
+        }
+        void attribute(an_attribute_ptr a)
+        {
+            at_ = a->position;
+            const bool outer {in_user_header(a->position)};
+            for (const AnnotArg& g : arguments_of(a))
+            {
+                if (g.kind == AnnotArg::Kind::expression && g.expr != nullptr)
+                {
+                    operand(g.expr, outer, 0);
+                }
+            }
+        }
+
+        // ---- the contracts ----
+        static void function_type(a_type_ptr t, std::vector<a_type_ptr>& out)
+        {
+            t = plain(t);
+            if (t != nullptr && t->kind == tk_routine && t->variant.routine.extra_info != nullptr)
+            {
+                out.push_back(t);
+            }
+        }
+        // the `owning` markers of every declaration's parameters and of the result
+        void markers(a_routine_ptr r, a_type_ptr of_type)
+        {
+            std::vector<a_type_ptr> types;
+            std::vector<an_attribute_ptr> results;
+            if (of_type != nullptr)
+            {
+                function_type(of_type, types);
+                results.push_back(of_type->source_corresp.attributes);
+            }
+            else
+            {
+                function_type(r->type, types);
+                function_type(r->declared_type, types);
+                results.push_back(r->source_corresp.attributes);
+                if (enc_.ents_ != nullptr)
+                {
+                    if (auto sd {enc_.ents_->secondary_decls.find(r)}; sd != enc_.ents_->secondary_decls.end())
+                    {
+                        for (const IlEntities::SecondaryDecl& q : sd->second)
+                        {
+                            function_type(q.declared_type, types);
+                            results.push_back(q.attributes);
+                        }
+                    }
+                }
+            }
+            for (a_type_ptr t : types)
+            {
+                for (a_param_type_ptr p {t->variant.routine.extra_info->param_type_list}; p != nullptr; p = p->next)
+                {
+                    marker(p->attributes, p->type);
+                }
+            }
+            if (r != nullptr)
+            {
+                if (const a_scope_ptr bs {body_scope(r)}; bs != nullptr)
+                {
+                    for (a_variable_ptr v {bs->variant.routine.parameters}; v != nullptr; v = v->next)
+                    {
+                        if (v->is_parameter && !v->is_this_parameter && v->variant.assoc_param_type != nullptr)
+                        {
+                            marker(v->variant.assoc_param_type->attributes, v->type);
+                        }
+                    }
+                }
+            }
+            if (!types.empty())
+            {
+                for (an_attribute_ptr list : results)
+                {
+                    marker(list, types[0U]->variant.routine.return_type);
+                }
+            }
+        }
+        // ---- the types of the functions whose contract a header writes ----
+        // A declaration of a function, or the contract type's own: where it stands, its type as written (null where the front end keeps none) and its attributes
+        struct Declaration
+        {
+            a_source_position at {};
+            a_type_ptr type {nullptr};
+            an_attribute_ptr attributes {nullptr};
+            a_decl_position_supplement_ptr positions {nullptr};
+        };
+        std::vector<Declaration> declarations(a_routine_ptr r, a_type_ptr of_type) const
+        {
+            if (of_type != nullptr)
+            {
+                return {{of_type->source_corresp.decl_position, of_type, of_type->source_corresp.attributes, nullptr}};
+            }
+            std::vector<Declaration> out {{r->source_corresp.decl_position, r->declared_type,
+                                           r->source_corresp.attributes, r->source_corresp.decl_pos_info}};
+            if (enc_.ents_ != nullptr)
+            {
+                if (auto sd {enc_.ents_->secondary_decls.find(r)}; sd != enc_.ents_->secondary_decls.end())
+                {
+                    for (const IlEntities::SecondaryDecl& q : sd->second)
+                    {
+                        out.push_back({q.position, q.declared_type, q.attributes, q.decl_pos_info});
+                    }
+                }
+            }
+            return out;
+        }
+        // The first annotation of cerastes that a declaration in a user header carries, on itself or on a parameter, else null.  The declaration's place decides,
+        // not the annotation's text: a header's macro that the primary file writes on its own function is that file's contract.
+        static an_attribute_ptr header_annotation(const std::vector<Declaration>& decls)
+        {
+            auto first = [](an_attribute_ptr list) -> an_attribute_ptr
+            {
+                for (an_attribute_ptr a {list}; a != nullptr; a = a->next)
+                {
+                    const a_seq_number seq {a->position.seq};
+                    if (is_registered_cerastes(a) &&
+                        (seq == 0U || (!protected_position(a->position, seq) &&
+                                       physical_file(seq) != il_header.primary_source_file)))
+                    {
+                        return a;
+                    }
+                }
+                return nullptr;
+            };
+            for (const Declaration& d : decls)
+            {
+                if (an_attribute_ptr a {first(d.attributes)}; a != nullptr)
+                {
+                    return a;
+                }
+                const a_type_ptr t {plain(d.type)};
+                if (t == nullptr || t->kind != tk_routine || t->variant.routine.extra_info == nullptr)
+                {
+                    continue;
+                }
+                for (a_param_type_ptr p {t->variant.routine.extra_info->param_type_list}; p != nullptr; p = p->next)
+                {
+                    if (an_attribute_ptr a {first(p->attributes)}; a != nullptr)
+                    {
+                        return a;
+                    }
+                }
+            }
+            return nullptr;
+        }
+        // ---- a second declaration is the same type (record 0076 item 27) ----
+        // The comparison is ours, level by level: the front end's predicate for identical types keeps a parameter's own qualifiers in C (and those inside a
+        // nested function type), and two types that are only compatible are two types here.
+        static a_type_qualifier_set qualifiers_of(a_type_ptr t)
+        {
+            return f_get_type_qualifiers(t, FALSE) & ~TRANSPARENT_QUALIFIERS;
+        }
+        static bool same_type(a_type_ptr a, a_type_ptr b, int depth)
+        {
+            return a != nullptr && b != nullptr && qualifiers_of(a) == qualifiers_of(b) &&
+                   same_unqualified_type(a, b, depth);
+        }
+        // a variable length is never the same
+        static bool same_bound(a_type_ptr a, a_type_ptr b)
+        {
+            const auto& x {a->variant.array};
+            const auto& y {b->variant.array};
+            return !x.is_vla && !x.is_variable_size_array && !x.is_template_dependent_size_array && !y.is_vla &&
+                   !y.is_variable_size_array && !y.is_template_dependent_size_array &&
+                   x.bound_is_zero == y.bound_is_zero && x.variant.number_of_elements == y.variant.number_of_elements;
+        }
+        // Whether `a` and `b`, their own qualifiers aside, are one type: typedefs seen through, and below that every level with its qualifiers
+        static bool same_unqualified_type(a_type_ptr a, a_type_ptr b, int depth)
+        {
+            a = plain(a);
+            b = plain(b);
+            if (a == nullptr || b == nullptr || depth > DEPTH)
+            {
+                return false;
+            }
+            if (a == b)
+            {
+                return true;
+            }
+            if (a->kind != b->kind)
+            {
+                return false;
+            }
+            switch (a->kind)
+            {
+                case tk_pointer:
+                    return a->variant.pointer.is_reference == b->variant.pointer.is_reference &&
+                           a->variant.pointer.is_rvalue_reference == b->variant.pointer.is_rvalue_reference &&
+                           same_type(a->variant.pointer.type, b->variant.pointer.type, depth + 1);
+                case tk_array:
+                    return same_bound(a, b) &&
+                           same_type(a->variant.array.element_type, b->variant.array.element_type, depth + 1);
+                case tk_routine:
+                    return same_function(a, b, depth + 1);
+                case tk_ptr_to_member:
+                    return same_unqualified_type(a->variant.ptr_to_member.class_of_which_a_member,
+                                                 b->variant.ptr_to_member.class_of_which_a_member, depth + 1) &&
+                           same_type(a->variant.ptr_to_member.type, b->variant.ptr_to_member.type, depth + 1);
+                default:
+                    return f_identical_types(a, b, ITF_IGNORE_TOP_LEVEL_QUALIFIERS) != 0;
+            }
+        }
+        // What a parameter of type `t` points to after C's adjustment of an array (to a pointer to its element) and of a function (to a pointer to it), false
+        // for a parameter that is no pointer.  The written type keeps the array and the function form.
+        static bool points_to(a_type_ptr t, a_type_ptr* pointee)
+        {
+            const a_type_ptr p {plain(t)};
+            if (p == nullptr)
+            {
+                return false;
+            }
+            switch (p->kind)
+            {
+                case tk_pointer:
+                    *pointee = p->variant.pointer.type;
+                    return !p->variant.pointer.is_reference;
+                case tk_array:
+                    *pointee = p->variant.array.element_type;
+                    return true;
+                case tk_routine:
+                    *pointee = p;
+                    return true;
+                default:
+                    return false;
+            }
+        }
+        // the qualifiers of what a parameter `t` points to; an array's own qualifiers are its element's
+        static a_type_qualifier_set pointee_qualifiers(a_type_ptr t, a_type_ptr pointee)
+        {
+            const a_type_ptr p {plain(t)};
+            if (p->kind == tk_routine)
+            {
+                return 0U;
+            }
+            return p->kind == tk_array ? qualifiers_of(t) | qualifiers_of(pointee) : qualifiers_of(pointee);
+        }
+        // the types of two parameters, a parameter's own qualifiers aside
+        static bool same_parameter(a_type_ptr a, a_type_ptr b, int depth)
+        {
+            a_type_ptr x {nullptr};
+            a_type_ptr y {nullptr};
+            const bool pointer {points_to(a, &x)};
+            if (pointer != points_to(b, &y))
+            {
+                return false;
+            }
+            if (!pointer)
+            {
+                return same_unqualified_type(a, b, depth);
+            }
+            return pointee_qualifiers(a, x) == pointee_qualifiers(b, y) && same_unqualified_type(x, y, depth + 1);
+        }
+        static std::size_t parameter_count(a_type_ptr f)
+        {
+            std::size_t n {0U};
+            for (a_param_type_ptr p {f->variant.routine.extra_info->param_type_list}; p != nullptr; p = p->next)
+            {
+                ++n;
+            }
+            return n;
+        }
+        // Two function types: the result and the parameters one by one, then what else makes a function type another type
+        static bool same_function(a_type_ptr a, a_type_ptr b, int depth)
+        {
+            const a_routine_type_supplement_ptr x {a->variant.routine.extra_info};
+            const a_routine_type_supplement_ptr y {b->variant.routine.extra_info};
+            if (x == nullptr || y == nullptr || depth > DEPTH ||
+                !same_unqualified_type(a->variant.routine.return_type, b->variant.routine.return_type, depth + 1) ||
+                parameter_count(a) != parameter_count(b))
+            {
+                return false;
+            }
+            for (a_param_type_ptr p {x->param_type_list}, q {y->param_type_list}; p != nullptr;
+                 p = p->next, q = q->next)
+            {
+                if (!same_parameter(p->type, q->type, depth + 1))
+                {
+                    return false;
+                }
+            }
+            // What makes a function type another one for the front end (types.c f_identical_types).  Not the words that only advise (`warn_unused_result`), and
+            // not `does_not_return`: the front end keeps it on the composite type alone, so `added_noreturn` judges the function itself, and a pointer to a
+            // function that does not return is refused where it is read.
+            return x->prototyped == y->prototyped && x->has_ellipsis == y->has_ellipsis &&
+                   x->has_this_param == y->has_this_param && x->this_class == y->this_class &&
+                   x->qualifiers == y->qualifiers && x->this_qualifiers == y->this_qualifiers &&
+                   x->ref_qualifiers == y->ref_qualifiers &&
+                   (x->exception_specification == nullptr) == (y->exception_specification == nullptr) &&
+#if MICROSOFT_EXTENSIONS_ALLOWED || GNU_X86_ATTRIBUTES_ALLOWED
+                   calling_conventions_are_compatible(a, b) &&
+#endif
+                   a->alignment == b->alignment;
+        }
+        // A variable's two types, the bound of an array itself aside: item 27's array rule judges that one
+        static bool same_variable_type(a_type_ptr a, a_type_ptr b)
+        {
+            const a_type_ptr x {plain(a)};
+            const a_type_ptr y {plain(b)};
+            if (x != nullptr && y != nullptr && x->kind == tk_array && y->kind == tk_array)
+            {
+                const a_type_ptr i {x->variant.array.element_type};
+                const a_type_ptr j {y->variant.array.element_type};
+                return (qualifiers_of(a) | qualifiers_of(i)) == (qualifiers_of(b) | qualifiers_of(j)) &&
+                       same_unqualified_type(i, j, 0);
+            }
+            return same_type(a, b, 0);
+        }
+        // Whether a declaration at `p` is this file's own: not a user header's and not a protected file's.  A position that is not known counts as this file's.
+        static bool own_declaration(const a_source_position& p)
+        {
+            return p.seq == 0U || physical_file(p.seq) == il_header.primary_source_file;
+        }
+        // A header's declaration whose type cannot be read: the front end writes a second entry, with no type, for the first declaration of an entity that no
+        // file defines, beside one that has it
+        static bool has_typed_twin(const std::vector<Declaration>& list, const a_source_position& at)
+        {
+            for (const Declaration& d : list)
+            {
+                if (d.type != nullptr && d.at.seq == at.seq && d.at.column == at.column)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+        // What two function types differ in, as `h` (the header's first declaration) and `c` (another) write it
+        struct Difference
+        {
+            std::string what;
+            std::string here;
+            std::string there;
+        };
+        static std::optional<Difference> difference(a_type_ptr h, a_type_ptr c, const std::string& f)
+        {
+            h = plain(h);
+            c = plain(c);
+            if (h == nullptr || c == nullptr || h->kind != tk_routine || c->kind != tk_routine ||
+                h->variant.routine.extra_info == nullptr || c->variant.routine.extra_info == nullptr)
+            {
+                return Difference {"the type of " + f, c != nullptr ? render_type(c) : "?",
+                                   h != nullptr ? render_type(h) : "?"};
+            }
+            if (!same_unqualified_type(h->variant.routine.return_type, c->variant.routine.return_type, 0))
+            {
+                return Difference {"the result of " + f, render_type(c->variant.routine.return_type),
+                                   render_type(h->variant.routine.return_type)};
+            }
+            if (parameter_count(h) != parameter_count(c))
+            {
+                return Difference {"the list of parameters of " + f, render_type(c), render_type(h)};
+            }
+            std::size_t k {1U};
+            for (a_param_type_ptr p {h->variant.routine.extra_info->param_type_list},
+                 q {c->variant.routine.extra_info->param_type_list};
+                 p != nullptr; p = p->next, q = q->next, ++k)
+            {
+                if (!same_parameter(p->type, q->type, 0))
+                {
+                    const char* n {q->name != nullptr ? q->name : p->name};
+                    return Difference {(n != nullptr ? "the parameter `" + std::string {n} + "` of "
+                                                     : "parameter " + std::to_string(k) + " of ") +
+                                           f,
+                                       render_type(q->type), render_type(p->type)};
+                }
+            }
+            if (!same_function(h, c, 0))
+            {
+                return Difference {"the type of " + f, render_type(c), render_type(h)};
+            }
+            return std::nullopt;
+        }
+        // The line of the primary file whose `#include` brings in the text at `p` (the directive's last line, where the front end opens the file), else `p`
+        static a_source_position include_of(const a_source_position& p)
+        {
+            for (a_source_file_ptr f {il_header.primary_source_file->first_child_file}; f != nullptr; f = f->next)
+            {
+                if (f->first_seq_number > 1U && f->first_seq_number <= p.seq && p.seq <= f->last_seq_number)
+                {
+                    a_source_position at {};
+                    at.seq = f->first_seq_number - 1U;
+                    at.orig_seq = at.seq;
+                    at.column = 1U;
+                    at.orig_column = 1U;
+                    return at;
+                }
+            }
+            return p;
+        }
+        static constexpr const char* SAME_MEANING {
+            ", and what a header declares must mean the same in every file that includes it: "};
+        // Every declaration of a function or variable that a user header declares has one type, those of the user headers and of the primary file, and so has
+        // the type that the front end forms of them all, which the encoder reads (`composite`).  A protected file's declaration is not compared (a call through
+        // one is checked by `conversion`).  `differ` gives what two types differ in.  True where something was reported.
+        template <class Differ>
+        bool same_declarations(const a_source_correspondence* what, const std::string& name,
+                               const std::vector<Declaration>& decls, a_type_ptr composite, Differ differ)
+        {
+            std::vector<const Declaration*> headers;
+            const Declaration* mine {nullptr};
+            for (const Declaration& d : decls)
+            {
+                if (stands_in_user_header(d.at))
+                {
+                    headers.push_back(&d);
+                }
+                else if (own_declaration(d.at) && (mine == nullptr || mine->at.seq == 0U))
+                {
+                    mine = &d;
+                }
+            }
+            std::stable_sort(headers.begin(), headers.end(),
+                             [](const Declaration* a, const Declaration* b)
+                             {
+                                 return std::tuple {a->at.seq, a->at.column} < std::tuple {b->at.seq, b->at.column};
+                             });
+            const Declaration* first {nullptr};
+            for (const Declaration* h : headers)
+            {
+                if (h->type != nullptr)
+                {
+                    first = first != nullptr ? first : h;
+                }
+                else if (!has_typed_twin(decls, h->at))
+                {
+                    emit(
+                        what, mine != nullptr && mine->at.seq != 0U ? mine->at : include_of(h->at),
+                        "the type of " + name + " that the header " + place_of(h->at) +
+                            " declares cannot be read, so no other declaration of it can be compared with that one: leave "
+                            "it declared by one header alone");
+                    return true;
+                }
+            }
+            if (first == nullptr)
+            {
+                return false;
+            }
+            // two header declarations, which the report names both, at the `#include` that brings the later one in; with `other`, only those of two files
+            auto headers_disagree = [this, what, &differ, &headers, first](bool other)
+            {
+                for (const Declaration* h : headers)
+                {
+                    if (h->type == nullptr || (other && physical_file(h->at.seq) == physical_file(first->at.seq)))
+                    {
+                        continue;
+                    }
+                    if (const std::optional<Difference> d {differ(first->type, h->type)}; d.has_value())
+                    {
+                        emit(what, include_of(h->at),
+                             d->what + " is `" + d->there + "` in the header " + place_of(first->at) + " and `" +
+                                 d->here + "` in the header " + place_of(h->at) + SAME_MEANING +
+                                 "declare it with one type in both (or include only one of them)");
+                        return true;
+                    }
+                }
+                return false;
+            };
+            // a type of this file against a header's, at this file's declaration
+            auto this_file = [this, what, &differ](const Declaration* h, a_type_ptr t, const a_source_position& at)
+            {
+                const std::optional<Difference> d {differ(h->type, t)};
+                if (d.has_value())
+                {
+                    emit(what, at.seq != 0U ? at : include_of(h->at),
+                         d->what + " is `" + d->here + "` in this file and `" + d->there + "` in the header " +
+                             place_of(h->at) + SAME_MEANING +
+                             "write the header's type here (or change it in the header)");
+                }
+                return d.has_value();
+            };
+            // Two headers first.  Then this file's declarations, each against every header's; one header that declares it twice with two types is reported
+            // there where this file declares it too.
+            if (headers_disagree(true))
+            {
+                return true;
+            }
+            for (const Declaration& c : decls)
+            {
+                if (c.type == nullptr || stands_in_user_header(c.at) || !own_declaration(c.at))
+                {
+                    continue;
+                }
+                for (const Declaration* h : headers)
+                {
+                    if (h->type != nullptr && this_file(h, c.type, c.at))
+                    {
+                        return true;
+                    }
+                }
+            }
+            if (headers_disagree(false))
+            {
+                return true;
+            }
+            if (mine != nullptr)
+            {
+                return this_file(first, composite, mine->at);
+            }
+            if (const std::optional<Difference> d {differ(first->type, composite)}; d.has_value())
+            {
+                emit(what, include_of(first->at),
+                     d->what + " is `" + d->there + "` in the header " + place_of(first->at) + " and `" + d->here +
+                         "` where the front end reads it together with the other declarations" + SAME_MEANING +
+                         "declare it alike everywhere");
+                return true;
+            }
+            return false;
+        }
+        // `void take(unsigned v);` in a header and `void take(enum e v) { ... }` in the primary file, or in another header: C makes one type of the two, and
+        // each file would read the header's contract over another one.  (In C++ a function with another parameter type is another function, or the front end's
+        // error.)
+        bool same_signature(a_routine_ptr r, const std::vector<Declaration>& decls)
+        {
+            if (il_header.source_language != sl_C)
+            {
+                return false;
+            }
+            const std::string f {"`" + rname(r) + "`"};
+            return same_declarations(&r->source_corresp, f, decls, r->type,
+                                     [&f](a_type_ptr h, a_type_ptr c)
+                                     {
+                                         return difference(h, c, f);
+                                     });
+        }
+        // The same for a variable, in C and in C++: the types alike but for the outermost bound of an array
+        void same_variable(a_variable_ptr v)
+        {
+            // the definition of a variable deduced from its initializer is written with the placeholder, and that of a `constexpr` one without the `const` that
+            // the word gives: the variable's own type says both
+            std::vector<Declaration> decls {{v->source_corresp.decl_position,
+                                             is_deduced_auto(v) || v->is_constexpr ? v->type : v->declared_type,
+                                             nullptr, nullptr}};
+            if (const auto where {enc_.ents_->variable_secondary_decls.find(v)};
+                where != enc_.ents_->variable_secondary_decls.end())
+            {
+                const std::vector<a_type_ptr>& types {enc_.ents_->variable_secondary_types.at(v)};
+                for (std::size_t i {0U}; i < where->second.size() && i < types.size(); ++i)
+                {
+                    decls.push_back({where->second[i], types[i], nullptr, nullptr});
+                }
+            }
+            const std::string n {quoted(v->source_corresp, "an unnamed variable")};
+            same_declarations(&v->source_corresp, n, decls, v->type,
+                              [&n](a_type_ptr h, a_type_ptr c) -> std::optional<Difference>
+                              {
+                                  if (same_variable_type(h, c))
+                                  {
+                                      return std::nullopt;
+                                  }
+                                  return Difference {"the type of " + n, c != nullptr ? render_type(c) : "?",
+                                                     render_type(h)};
+                              });
+        }
+        // Where a declaration of the function says that it does not return: the `_Noreturn` keyword or a noreturn attribute.  The front end's flag stands on the
+        // composite type and tells no declaration apart.
+        static std::vector<a_source_position> noreturn_writings(const std::vector<Declaration>& decls)
+        {
+            std::vector<a_source_position> out;
+            for (const Declaration& d : decls)
+            {
+                for (an_element_position_ptr e {d.positions != nullptr ? d.positions->extra_positions : nullptr};
+                     e != nullptr; e = e->next)
+                {
+                    if (e->kind == epk_noreturn)
+                    {
+                        out.push_back(e->position);
+                    }
+                }
+                for (an_attribute_ptr a {d.attributes}; a != nullptr; a = a->next)
+                {
+                    if (a->kind == ak_noreturn)
+                    {
+                        out.push_back(a->position);
+                    }
+                }
+            }
+            return out;
+        }
+        // A function that does not return and that a user header declares, with a contract or without: a declaration in a user header says so too.  Else the primary
+        // file's declaration adds it (or a form that leaves no trace on a declaration, refused where the primary file declares the function): this file's callers
+        // would take it never to return (`ensures false`), while another file reads a header that does not say so.
+        void added_noreturn(a_routine_ptr r, const std::vector<Declaration>& decls, const a_source_position& header)
+        {
+            const a_type_ptr t {plain(r->type)};
+            if (t == nullptr || t->kind != tk_routine || t->variant.routine.extra_info == nullptr ||
+                !t->variant.routine.extra_info->does_not_return)
+            {
+                return;
+            }
+            const std::vector<a_source_position> writings {noreturn_writings(decls)};
+            const a_source_position* mine {nullptr};
+            for (const a_source_position& w : writings)
+            {
+                if (w.seq != 0U && !protected_position(w, w.seq) &&
+                    physical_file(w.seq) != il_header.primary_source_file)
+                {
+                    return;
+                }
+                if (mine == nullptr && (w.seq == 0U || physical_file(w.seq) == il_header.primary_source_file))
+                {
+                    mine = &w;
+                }
+            }
+            if (mine == nullptr && writings.empty())
+            {
+                for (const Declaration& d : decls)
+                {
+                    if (d.at.seq == 0U || physical_file(d.at.seq) == il_header.primary_source_file)
+                    {
+                        mine = &d.at;
+                        break;
+                    }
+                }
+            }
+            if (mine == nullptr)
+            {
+                return;
+            }
+            // where the declaration stands, also when a macro of a header spells the word
+            a_source_position at {*mine};
+            at.orig_seq = at.seq;
+            at.orig_column = at.column;
+            const std::string f {"`" + rname(r) + "`"};
+            emit(
+                &r->source_corresp, at,
+                "this file says that " + f + " never returns, and the header that declares " + f + " " +
+                    place_of(header) +
+                    " does not say so: what a header says of a function must hold in every file that includes it, so write it in "
+                    "the header");
+        }
+        // Whether a user header is where a declaration stands (also one that a macro spells).  A position that is not known counts as the primary file's (record
+        // 0076 item 27, "Carriers"): the front end's own declarations have none.
+        static bool stands_in_user_header(const a_source_position& p)
+        {
+            return p.seq != 0U && !protected_position(p, p.seq) &&
+                   physical_file(p.seq) != il_header.primary_source_file;
+        }
+        static const Declaration* header_declaration(const std::vector<Declaration>& decls)
+        {
+            for (const Declaration& d : decls)
+            {
+                if (stands_in_user_header(d.at))
+                {
+                    return &d;
+                }
+            }
+            return nullptr;
+        }
+        // For a function, or a contract type, that a user header declares, with a contract or without: the `noreturn` rule, the rule of a second declaration
+        // and the by-value rule over its types.
+        void signature(a_routine_ptr r, a_type_ptr of_type)
+        {
+            // what the front end generates is read with its class (`header_routine`)
+            if (r != nullptr && r->compiler_generated)
+            {
+                return;
+            }
+            const std::vector<Declaration> decls {declarations(r, of_type)};
+            const an_attribute_ptr a {header_annotation(decls)};
+            const Declaration* h {header_declaration(decls)};
+            if (a == nullptr && h == nullptr)
+            {
+                return;
+            }
+            const a_source_position used {a != nullptr ? a->position : h->at};
+            // a header that writes no annotation writes no contract, and the report does not say that it does
+            const std::string outer {where_};
+            if (a == nullptr && r != nullptr)
+            {
+                where_ = "the declaration of `" + rname(r) + "`";
+            }
+            if (r != nullptr)
+            {
+                added_noreturn(r, decls, h != nullptr ? h->at : used);
+                if (same_signature(r, decls))
+                {
+                    differing_.insert(r);
+                }
+            }
+            // of a function with two types only that report: the other type is this file's, not the header's
+            if (r == nullptr || differing_.count(r) == 0U)
+            {
+                if (r != nullptr)
+                {
+                    signatures(r->type, used);
+                }
+                for (const Declaration& d : decls)
+                {
+                    signatures(d.type, used);
+                }
+            }
+            where_ = outer;
+        }
+        // An entity that a user header declares (item 27), and where its first declaration there stands
+        struct Entity
+        {
+            a_source_position at {};
+            char* entry {nullptr};
+            an_il_entry_kind kind {iek_none};
+        };
+        // An entry without a position (a member or a local that the front end gives none) is judged by the function or the class that holds it; unknown where
+        // none does (the front end's own)
+        static a_source_position holder_position(const a_source_correspondence* c)
+        {
+            for (a_scope_ptr s {c->parent_scope}; s != nullptr; s = s->parent)
+            {
+                a_source_position p {};
+                if (s->kind == sck_function && s->variant.routine.ptr != nullptr)
+                {
+                    p = s->variant.routine.ptr->source_corresp.decl_position;
+                }
+                else if (s->kind == sck_class_struct_union && s->variant.assoc_type != nullptr)
+                {
+                    p = s->variant.assoc_type->source_corresp.decl_position;
+                }
+                if (p.seq != 0U)
+                {
+                    return p;
+                }
+            }
+            return {};
+        }
+        // Where a user header declares the entity `entry`, or none.  A position that is not known, of the entity and of what holds it, counts as a header's.
+        std::optional<a_source_position> header_position(char* entry, an_il_entry_kind kind) const
+        {
+            // a parameter is read with the types of its function, and judged by that function's position
+            if (kind == iek_variable && reinterpret_cast<a_variable_ptr>(entry)->is_parameter)
+            {
+                return std::nullopt;
+            }
+            const a_source_correspondence* corresp {source_corresp_for_il_entry(entry, kind)};
+            std::vector<a_source_position> at {corresp->decl_position};
+            if (kind == iek_routine)
+            {
+                if (const auto where {enc_.ents_->secondary_decls.find(reinterpret_cast<a_routine_ptr>(entry))};
+                    where != enc_.ents_->secondary_decls.end())
+                {
+                    for (const IlEntities::SecondaryDecl& d : where->second)
+                    {
+                        at.push_back(d.position);
+                    }
+                }
+            }
+            else if (kind == iek_variable)
+            {
+                if (const auto where {
+                        enc_.ents_->variable_secondary_decls.find(reinterpret_cast<a_variable_ptr>(entry))};
+                    where != enc_.ents_->variable_secondary_decls.end())
+                {
+                    at.insert(at.end(), where->second.begin(), where->second.end());
+                }
+            }
+            else if (kind == iek_type)
+            {
+                if (const auto where {enc_.ents_->type_secondary_decls.find(reinterpret_cast<a_type_ptr>(entry))};
+                    where != enc_.ents_->type_secondary_decls.end())
+                {
+                    at.insert(at.end(), where->second.begin(), where->second.end());
+                }
+            }
+            for (const a_source_position& q : at)
+            {
+                const a_source_position p {q.seq != 0U ? q : holder_position(corresp)};
+                if (p.seq == 0U || stands_in_user_header(p))
+                {
+                    return p;
+                }
+            }
+            return std::nullopt;
+        }
+        // Item 27: every function type that a declaration of a user header holds, with a contract or without, whether a contract of the unit reaches it or not.
+        // The entities are the front end's entries with a source correspondence, of every scope.  A member is read first, so that the report names it.
+        void header_declarations()
+        {
+            if (enc_.ents_ == nullptr)
+            {
+                return;
+            }
+            std::vector<Entity> found;
+            for (const auto& [entry, kind] : enc_.ents_->entities)
+            {
+                if (const std::optional<a_source_position> at {header_position(entry, kind)}; at.has_value())
+                {
+                    found.push_back({*at, entry, kind});
+                }
+            }
+            std::stable_sort(found.begin(), found.end(),
+                             [](const Entity& a, const Entity& b)
+                             {
+                                 return std::tuple {a.kind != iek_field, a.at.seq, a.at.column} <
+                                        std::tuple {b.kind != iek_field, b.at.seq, b.at.column};
+                             });
+            for (const Entity& e : found)
+            {
+                header_entity(e);
+            }
+        }
+        static std::string quoted(const a_source_correspondence& c, const char* otherwise)
+        {
+            return c.name != nullptr ? "`" + std::string {c.name} + "`" : std::string {otherwise};
+        }
+        // The kinds that have a source correspondence (`source_corresp_for_il_entry`): each is read, or holds no function type of its own
+        void header_entity(const Entity& e)
+        {
+            at_ = e.at;
+            switch (e.kind)
+            {
+                case iek_routine:
+                    header_routine(reinterpret_cast<a_routine_ptr>(e.entry), e.at);
+                    break;
+                case iek_variable:
+                {
+                    const auto v {reinterpret_cast<a_variable_ptr>(e.entry)};
+                    where_ = "the declaration of " + quoted(v->source_corresp, "an unnamed variable");
+                    signatures(v->type, e.at);
+                    signatures(v->declared_type, e.at);
+                    if (const auto types {enc_.ents_->variable_secondary_types.find(v)};
+                        types != enc_.ents_->variable_secondary_types.end())
+                    {
+                        for (a_type_ptr t : types->second)
+                        {
+                            signatures(t, e.at);
+                        }
+                    }
+                    same_variable(v);
+                    break;
+                }
+                case iek_field:
+                {
+                    const auto f {reinterpret_cast<a_field_ptr>(e.entry)};
+                    const a_scope_ptr in {f->source_corresp.parent_scope};
+                    const a_type_ptr owner {in != nullptr && in->kind == sck_class_struct_union ? in->variant.assoc_type
+                                                                                                : nullptr};
+                    where_ = "the member " + quoted(f->source_corresp, "without a name") + " of " +
+                             (owner != nullptr ? quoted(owner->source_corresp, "an unnamed structure")
+                                               : std::string {"a structure"});
+                    signatures(f->type, e.at);
+                    break;
+                }
+                case iek_type:
+                {
+                    // A typedef or an alias.  A class's members are entities of their own (fields, variables, functions, types) and its base is a class
+                    // that is read so; an enumeration's underlying type is an integer type; every other type entry (a pointer, an array, a function, a
+                    // qualified type) is no declaration and is read from the one that holds it.
+                    const auto t {reinterpret_cast<a_type_ptr>(e.entry)};
+                    if (t->kind == tk_typeref && t->source_corresp.name != nullptr)
+                    {
+                        where_ = "the declaration of " + quoted(t->source_corresp, "");
+                        signatures(t, e.at);
+                    }
+                    break;
+                }
+                case iek_constant:
+                {
+                    // an enumerator or another named constant; a constant without a name is a value in an expression, which nothing declares
+                    const auto c {reinterpret_cast<a_constant_ptr>(e.entry)};
+                    if (c->source_corresp.name != nullptr)
+                    {
+                        where_ = "the declaration of " + quoted(c->source_corresp, "");
+                        signatures(c->type, e.at);
+                    }
+                    break;
+                }
+                // No type of their own: a label, a namespace (its members are entities), a file-scope `asm`, a macro.  A template of a verified file is
+                // refused before this walk (M5), and a protected file's is no user header's.
+                case iek_label:
+                case iek_namespace:
+                case iek_asm_entry:
+                case iek_macro:
+                case iek_template:
+                case iek_template_parameter:
+                    break;
+                default:
+                    enc_.lib_internal_error(e.at,
+                                            "a header's declaration of a kind that record 0076 item 27 does not read");
+                    break;
+            }
+        }
+        void header_routine(a_routine_ptr r, const a_source_position& at)
+        {
+            // every type in the signature of a function that the front end generates is formed from its class and that class's members, which are read as
+            // such, under the names that the user wrote
+            if (r->compiler_generated)
+            {
+                return;
+            }
+            where_ = "the contract of `" + rname(r) + "`";
+            signature(r, nullptr);
+            if (differing_.count(r) != 0U)
+            {
+                return;
+            }
+            // where no position is known, `signature` asks nothing
+            where_ = "the declaration of `" + rname(r) + "`";
+            signatures(r->type, at);
+            for (const Declaration& d : declarations(r, nullptr))
+            {
+                signatures(d.type, at);
+            }
+        }
+        // every declaration's contracts, and the markers
+        void contracts(a_routine_ptr r, a_type_ptr of_type)
+        {
+            std::vector<an_attribute_ptr> all {of_type != nullptr ? type_contracts_of(of_type) : contracts_of(r)};
+            if (of_type == nullptr && enc_.ents_ != nullptr)
+            {
+                if (auto sd {enc_.ents_->secondary_decls.find(r)}; sd != enc_.ents_->secondary_decls.end())
+                {
+                    for (const IlEntities::SecondaryDecl& q : sd->second)
+                    {
+                        for (an_attribute_ptr a : contracts_in(q.attributes))
+                        {
+                            all.push_back(a);
+                        }
+                    }
+                }
+            }
+            signature(r, of_type);
+            for (an_attribute_ptr a : all)
+            {
+                attribute(a);
+            }
+            markers(r, of_type);
+        }
+        void root(a_routine_ptr r, a_type_ptr of_type)
+        {
+            std::string n {r != nullptr ? rname(r) : std::string {}};
+            if (r == nullptr)
+            {
+                const auto alias {enc_.contract_typedefs_.find(of_type)};
+                n = alias != enc_.contract_typedefs_.end() ? render_name(&alias->second->source_corresp, iek_type)
+                                                           : "?";
+                at_ = of_type->source_corresp.decl_position;
+            }
+            else
+            {
+                at_ = r->source_corresp.decl_position;
+            }
+            where_ = "the contract of `" + n + "`";
+            contracts(r, of_type);
+        }
+        void enter(a_routine_ptr f)
+        {
+            // cerastes's own specification functions have no body and no contract of their own
+            if (f != nullptr && !is_spec_function_name(rname(f)) && seq_class_routine(f) == SeqMember::none &&
+                (marked(f, Annot::pure) || marked(f, Annot::predicate)) && entered_.insert(f).second)
+            {
+                queue_.push_back(f);
+            }
+        }
+        // a specification function that a contract reaches: its contract, and its body, one `return E;` (records 0062 and 0069)
+        void function(a_routine_ptr f)
+        {
+            where_ = "the contract of `" + rname(f) + "`";
+            at_ = f->source_corresp.decl_position;
+            contracts(f, nullptr);
+            const a_scope_ptr sp {body_scope(f)};
+            if (sp == nullptr || sp->assoc_block == nullptr)
+            {
+                return;
+            }
+            where_ = "the body of `" + rname(f) + "`";
+            at_ = sp->assoc_block->position;
+            statement(sp->assoc_block, in_user_header(sp->assoc_block->position), 0);
+        }
+        void statement(a_statement_ptr s, bool outer, int depth)
+        {
+            const bool text {s->position.seq == 0U ? outer : in_user_header(s->position)};
+            if (depth > DEPTH)
+            {
+                report_unread(s->position, text);
+                return;
+            }
+            switch (s->kind)
+            {
+                case stmk_block:
+                    for (a_statement_ptr x {s->variant.block.statements}; x != nullptr; x = x->next)
+                    {
+                        statement(x, text, depth + 1);
+                    }
+                    break;
+                case stmk_return:
+                    if (s->expr != nullptr)
+                    {
+                        operand(s->expr, text, 0);
+                    }
+                    else
+                    {
+                        initialization(s->variant.return_dynamic_init, s->position, text, 0);
+                    }
+                    break;
+                case stmk_empty:
+                    break;
+                default:
+                    report_unread(s->position, text);
+                    break;
+            }
+        }
+    };
 
     // The contract of routine `r`, or (`r` null) of the contract type whose routine type entry is `of_type` (record 0076 item 1), into `f`.  A contract type's is read
     // under the rules of a function without a body.

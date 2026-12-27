@@ -1751,7 +1751,7 @@ definition is checked when the file that contains it is verified; a library
 function that is never verified is trusted for good. In pass:[C++] an `inline` function is trusted to have the
 same definition in every file, as the language demands: the program may run the one of another file.
 
-A structure is trusted to have the same definition in every file, too, as C and pass:[C++] demand. A contract that says `+cerastes_owns(*p)+` means the whole structure
+A structure that two files each define for themselves is trusted to have the same definition in both, as C and pass:[C++] demand (one that a header's contract owns or reads, or that a function in a header takes or returns by value, must be defined in a header: <<structure-in-a-c-file>>). A contract that says `+cerastes_owns(*p)+` means the whole structure
 as this file defines it: where one file defines `struct w` with a member more than another, a function of the first writes behind the object of the second, and
 each file is verified. Write the definition once, in a header that all the files include.
 
@@ -1829,7 +1829,36 @@ An `#include` is rejected too, at its line, when the text below your last one co
 `+__BASE_FILE__+` or `+__INCLUDE_LEVEL__+`. End a header with a `;` or with the `}` of a function.
 
 *What stays a known gap: a wrong program can be reported as verified* where two files read a header in another way than through their own text above it: with other options (`-D`, `-I`), after other headers or in another order, or one as C and the other as pass:[C++].
-So give every file of a program the same options, and let each header include everything that its contracts use. A structure that a header only declares and that each file defines for itself is a gap as well (<<one-unit>>).
+So give every file of a program the same options, and let each header include everything that its contracts use.
+
+[#structure-in-a-c-file]
+=== A structure that only the `.c` file defines
+
+A contract in a header may not take or give permission for a structure that the `.c` file defines, since another file could define it with other members:
+
+[source,c]
+----
+include::example$verifying/structure_in_c_file_rejected.c[tag=source]
+----
+
+It is rejected at the definition. Define the structure in a header; one that only this file includes is enough:
+
+[source,c]
+----
+include::example$verifying/structure_in_private_header.c[tag=source]
+----
+
+The same holds
+
+* for an enumeration that the header only declares without a base type (`+enum e;+`; `+enum e : int;+` and pass:[C++]'s `+enum class e;+` have one), and for an array whose length only the `.c` file gives (`+extern int table[];+` in the header: write its length there);
+* for every way to name the permission: `cerastes_owns`, `cerastes_reads`, `cerastes_live`, a block, a range, a predicate, and an `owning` mark on a parameter, a result, a global variable or a member that the contract covers;
+* for a function that the header declares, with a contract or without, and that takes or returns such a structure by value, and for a function pointer or a function type like that.
+
+What stays accepted is a header that declares the structure and passes pointers to it around: a contract may compare such a pointer, copy it, and own the variable that holds it (`+int make(struct s **out)+` with `+cerastes_owns(*out)+`).
+A contract that the `.c` file writes itself may own its structure as before. If a macro of a header writes that contract and forms the place itself (`+#define OWNS_ALL(p) CERASTES_REQUIRES(cerastes_owns(*p))+`), it counts as the header's: let the macro take the place
+(`+#define OWNS(x) CERASTES_REQUIRES(cerastes_owns(x))+`, used as `+OWNS(*w)+`), or write the contract out.
+Two more differences between a header and the `.c` file are rejected, at the `.c` file's declaration, since another file sees the header only: a `_Noreturn` that the `.c` file alone writes, and in C a parameter type, a result type or the type of a variable (the length of an array variable apart) that is not the header's, although C would take it
+(`+enum mode m+` for the header's `+unsigned m+`, `+int (*p)[5]+` for `+int (*p)[]+`). Write the same in both. In C, two headers of yours that declare one function or variable with two such types are rejected at the `#include` of the later one.
 
 [#one-static-two-files]
 *A `static` local handed out to another file is a known gap: a wrong program can be reported as verified.*

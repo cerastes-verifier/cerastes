@@ -1941,7 +1941,7 @@ include::example$memory/function_pointer_table.c[tag=result]
   (<<owning-lists>>) may hold a callback too. cerastes writes that predicate, which says nothing about it, so test a node's callback before the call.
 * A pointer to one function type is never read as a pointer to another, although the compilers take it: a `+step_fn **+` is not
   accepted where an `+int (**)(int)+` is expected.
-* In C, a contract type may own the structure that it is a member of: `cerastes_owns(*self)` may name a structure that the file completes later
+* In C, a contract type may own the structure that it is a member of: `cerastes_owns(*self)` may name a structure that is completed later (for a contract in a header: in a header too, xref:verifying.adoc#structure-in-a-c-file[A structure that only the `.c` file defines])
   (<<callback-owns-its-structure,A callback that works on its own structure>>). Only the place itself, `*self`: a member (`self->n > 0`) is an error before the structure is complete, so such a contract
   says who owns the structure and nothing about its values. To say more, put what the callback works on in a structure of its own (`struct state`), let the type own that, and keep both
   in the outer one (`w->on_click(&w->state)`). In pass:[C++], write `cerastes::owns(*self)`.

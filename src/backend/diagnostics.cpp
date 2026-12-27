@@ -261,18 +261,30 @@ void drop_scan_reports(bool on)
     g_drop_scan_reports = on;
 }
 
-void report_at(Diag d, const DiagPos& at, const std::vector<std::string>& args, const std::string& context)
+namespace {
+void record(Diag d, const DiagPos& at, const std::string& message, const std::string& context)
 {
     if (g_drop_scan_reports && (d == Diag::preprocessor_state_change || d == Diag::preprocessor_scan_incomplete))
     {
         return;
     }
-    Entry e {d, at, substitute(template_of(d), args), context};
+    Entry e {d, at, message, context};
     if (!seen().insert({static_cast<int>(d), e.pos.file, e.pos.line, e.pos.col, e.message}).second)
     {
         return;
     }
     entries().push_back(std::move(e));
+}
+} // namespace
+
+void report_at(Diag d, const DiagPos& at, const std::vector<std::string>& args, const std::string& context)
+{
+    record(d, at, substitute(template_of(d), args), context);
+}
+
+void report_text_at(Diag d, const DiagPos& at, const std::string& message)
+{
+    record(d, at, message, std::string());
 }
 
 void report(Diag d, const a_source_position& at, const std::vector<std::string>& args, const std::string& context)

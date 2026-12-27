@@ -84,6 +84,10 @@ const std::vector<a_source_position>& ident_sites();
 struct IlEntities
 {
     std::vector<a_routine_ptr> routines;
+    // Record 0076 item 27: every entry that has a source correspondence (the declared entities of every scope, and constants that
+    // are only values), in the walk's order, and the positions of the other declarations of a type.
+    std::vector<std::pair<char*, an_il_entry_kind>> entities;
+    std::map<a_type_ptr, std::vector<a_source_position>> type_secondary_decls;
     std::vector<a_template_ptr> templates;
     std::vector<a_variable_ptr> variables; // those not declared inside a routine
     // Record 0076 item 8 (question 836): the variables of every scope, function bodies and parameters included, that an asm
@@ -110,6 +114,8 @@ struct IlEntities
         // the type as the declaration wrote it (a typedef'd function type stays a typeref)
         a_type_ptr declared_type {nullptr};
         an_attribute_ptr attributes {nullptr};
+        // the positions of the declaration's words (`extra_positions` holds that of `_Noreturn`)
+        a_decl_position_supplement_ptr decl_pos_info {nullptr};
     };
     std::map<a_routine_ptr, std::vector<SecondaryDecl>> secondary_decls;
     // Decision 0041 item 2: the other declarations of a file-scope variable (a_src_seq_secondary_decl entries whose entity is the variable): one in a

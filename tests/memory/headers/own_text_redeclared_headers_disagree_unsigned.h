@@ -1,0 +1,7 @@
+#ifndef OWN_TEXT_REDECLARED_HEADERS_DISAGREE_UNSIGNED_H
+#define OWN_TEXT_REDECLARED_HEADERS_DISAGREE_UNSIGNED_H
+#include <cerastes.h>
+
+unsigned mode_get(void)
+    CERASTES_REQUIRES(true);
+#endif

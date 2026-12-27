@@ -1,0 +1,21 @@
+// expect: verified
+// expect: native-ok
+// mode: c23
+// c-only: C++ refuses `cerastes_owns(*w)` while the structure is incomplete (question 1019)
+// Pins: question 1718 (record 0076, "Amended by S18", item 27): question 745's use: a callback type owns the structure that it is a member of, all in one header
+#include "headers/own_text_structure_callback.h"
+
+static void set_two(struct node *n)
+    CERASTES_REQUIRES(cerastes_owns(*n))
+    CERASTES_ENSURES(cerastes_owns(*n))
+{
+  n->value = 2;
+}
+
+int main(void)
+{
+  struct node v = {0, set_two};
+  node_run(&v);
+  CERASTES_CHECK(v.visit == set_two);
+  return 0;
+}
