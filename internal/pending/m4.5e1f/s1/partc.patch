@@ -1,0 +1,410 @@
+diff --git a/src/viper/selftest_cases108.inc b/src/viper/selftest_cases108.inc
+index df270251fa..75911e5eeb 100644
+--- a/src/viper/selftest_cases108.inc
++++ b/src/viper/selftest_cases108.inc
+@@ -1043,6 +1043,212 @@ void define_least_cases()
+            k.fail_only("permission", first, 8U, 0U);
+            k.fail_only("permission", second, 8U, 0U);
+        });
++
++    // ---- copies (record 0081 item 5): the array member of a structure copy takes the least share over the member's elements, not the first element's ----
++    // struct A { int a[4]; }; void f(const struct A *s) requires(reads(*s)) { keep_slot(&s->a[1]); struct A t = *s; check(t.a[2] == s->a[2] [mode 1: == 0]); }
++    const auto copy_one = [](Kit& k, int mode)
++    {
++        StructType* A {k.strukt("A", {{"a", k.prog.array_of(k.i32, 4U)}})};
++        const Type pa {k.ptr(k.st(A))};
++        Function* keep {least_keep(k, k.ptr(k.i32))};
++        Function* f {k.fn("f", k.vd, {{"s", pa}})};
++        k.req(f, k.b.atom(AtomKind::Reads, least_fx(k, f, 0), 0, k.at()));
++        Var* t {k.scell(f, "t", A)};
++        const auto at = [&](const Expr* base, const char* i)
++        {
++            return k.b.elem_addr(k.mem(base, 0), least_n(k, i), k.at());
++        };
++        const Stmt* kept {k.es(k.call(keep, {at(k.pn(f->param_var(0)), "1")}))};
++        const Stmt* decl {k.decl(t, nullptr)};
++        const Stmt* copy {k.b.array_copy(k.mem(k.addr(t), 0), k.mem(k.pv(f, 0), 0), k.at())};
++        const Stmt* c {
++            k.chk(k.eq(k.deref(at(k.addr(t), "2")), mode == 1 ? least_n(k, "0") : k.deref(at(k.pv(f, 0), "2"))))};
++        std::vector<const Stmt*> st {kept, decl, copy, c};
++        least_smoke_tail(k, st);
++        f->body = k.blkc(std::move(st));
++        k.done(f);
++        if (mode == 1)
++        {
++            k.fail("check", c->loc);
++        }
++    };
++    least_case(
++        "least_copy",
++        "struct A { int a[4]; }: s->a[1] kept under reads(*s), then struct A t = *s: the copy takes the least share over the member (lm__0, lm__1), and reads what s holds",
++        [=](Kit& k)
++        {
++            least_count(k, 2U);
++            copy_one(k, 0);
++        });
++    lc("least_copy_wrong_value", "the same, then check(t.a[2] == 0): the only error is the false check after the copy",
++       [=](Kit& k)
++       {
++           least_count(k, 2U);
++           copy_one(k, 1);
++       });
++    // void f(const int *x, const struct A *s) requires(reads(*x) && reads(*s)) { keep_slot(x); struct A t = *s; check(t.a[2] == s->a[2]); }
++    least_case(
++        "least_copy_other_kept",
++        "the kept share is of another object, the source is lent to nobody: the function may hold a range unevenly, so the copy takes the least",
++        [](Kit& k)
++        {
++            least_count(k, 2U);
++            StructType* A {k.strukt("A", {{"a", k.prog.array_of(k.i32, 4U)}})};
++            const Type pa {k.ptr(k.st(A))};
++            const Type ip {k.ptr(k.i32)};
++            Function* keep {least_keep(k, ip)};
++            Function* f {k.fn("f", k.vd, {{"x", ip}, {"s", pa}})};
++            k.req(f, k.land(k.b.atom(AtomKind::Reads, least_fx(k, f, 0), 0, k.at()),
++                            k.b.atom(AtomKind::Reads, least_fx(k, f, 1), 1, k.at())));
++            Var* t {k.scell(f, "t", A)};
++            const auto at = [&](const Expr* base)
++            {
++                return k.b.elem_addr(k.mem(base, 0), least_n(k, "2"), k.at());
++            };
++            std::vector<const Stmt*> st {k.es(k.call(keep, {k.pn(f->param_var(0))})), k.decl(t, nullptr),
++                                         k.b.array_copy(k.mem(k.addr(t), 0), k.mem(k.pv(f, 1), 0), k.at()),
++                                         k.chk(k.eq(k.deref(at(k.addr(t))), k.deref(at(k.pv(f, 1)))))};
++            least_smoke_tail(k, st);
++            f->body = k.blkc(std::move(st));
++            k.done(f);
++        });
++    // void f(const char *x, const struct A *s) requires(reads(*x) && reads(*s)) { keep_slot(x); int i = 0; while (i < 2) invariant(0 <= i && i <= 2) { struct A t = *s; check(t.a[2] == s->a[2]); i++; } }
++    least_case(
++        "least_copy_loop_body",
++        "the copy inside a loop body after a keeping call before the loop (of a char, which cannot be a slot of the source): the statement is written in the body, with fresh locals in each iteration",
++        [](Kit& k)
++        {
++            least_count(k, 2U);
++            StructType* A {k.strukt("A", {{"a", k.prog.array_of(k.i32, 4U)}})};
++            const Type pa {k.ptr(k.st(A))};
++            const Type cp {k.ptr(k.i8)};
++            Function* keep {least_keep(k, cp)};
++            Function* f {k.fn("f", k.vd, {{"x", cp}, {"s", pa}})};
++            k.req(f, k.land(k.b.atom(AtomKind::Reads, least_fx(k, f, 0), 0, k.at()),
++                            k.b.atom(AtomKind::Reads, least_fx(k, f, 1), 1, k.at())));
++            Var* t {k.scell(f, "t", A)};
++            Var* i {k.local(f, "i", k.i32)};
++            const auto at = [&](const Expr* base)
++            {
++                return k.b.elem_addr(k.mem(base, 0), least_n(k, "2"), k.at());
++            };
++            const Stmt* body {
++                k.blkc({k.decl(t, nullptr), k.b.array_copy(k.mem(k.addr(t), 0), k.mem(k.pv(f, 1), 0), k.at()),
++                        k.chk(k.eq(k.deref(at(k.addr(t))), k.deref(at(k.pv(f, 1))))), k.incS(i)})};
++            std::vector<const Stmt*> st {k.es(k.call(keep, {k.pn(f->param_var(0))})), k.decl(i, least_n(k, "0")),
++                                         k.whl(k.lt(k.v(i), least_n(k, "2")), {k.cl(k.range(k.v(i), k.i32, "0", "3"))},
++                                               {k.cl(k.sub(least_n(k, "2"), k.v(i)))}, body)};
++            least_smoke_tail(k, st);
++            f->body = k.blkc(std::move(st));
++            k.done(f);
++        });
++    // struct C { int a[3]; char c[2]; }; void f(const struct C *s) requires(reads(*s)) { keep_slot(&s->a[1]); keep_char(&s->c[1]); struct C t = *s; check(t.a[2] == s->a[2] && t.c[0] == s->c[0]); }
++    least_case("least_copy_two_members",
++               "two array members of one structure, a slot of each kept: each copy has its own statements (four)",
++               [](Kit& k)
++               {
++                   least_count(k, 4U);
++                   StructType* C {k.strukt("C", {{"a", k.prog.array_of(k.i32, 3U)}, {"c", k.prog.array_of(k.i8, 2U)}})};
++                   const Type pc {k.ptr(k.st(C))};
++                   Function* keep {least_keep(k, k.ptr(k.i32))};
++                   Function* keepc {k.fn("keep_char", k.vd, {{"x", k.ptr(k.i8)}})};
++                   k.req(keepc, k.b.atom(AtomKind::Reads, least_fx(k, keepc, 0), 0, k.at()));
++                   k.ens(keepc, k.b.atom(AtomKind::Live, least_fx(k, keepc, 0), 1, k.at()));
++                   keepc->body = k.blk({});
++                   k.done(keepc);
++                   Function* f {k.fn("f", k.vd, {{"s", pc}})};
++                   k.req(f, k.b.atom(AtomKind::Reads, least_fx(k, f, 0), 0, k.at()));
++                   Var* t {k.scell(f, "t", C)};
++                   const auto at = [&](const Expr* base, int m, const char* i)
++                   {
++                       return k.b.elem_addr(k.mem(base, m), least_n(k, i), k.at());
++                   };
++                   std::vector<const Stmt*> st {
++                       k.es(k.call(keep, {at(k.pn(f->param_var(0)), 0, "1")})),
++                       k.es(k.call(keepc, {at(k.pn(f->param_var(0)), 1, "1")})),
++                       k.decl(t, nullptr),
++                       k.b.array_copy(k.mem(k.addr(t), 0), k.mem(k.pv(f, 0), 0), k.at()),
++                       k.b.array_copy(k.mem(k.addr(t), 1), k.mem(k.pv(f, 0), 1), k.at()),
++                       k.chk(k.land(k.eq(k.deref(at(k.addr(t), 0, "2")), k.deref(at(k.pv(f, 0), 0, "2"))),
++                                    k.eq(k.deref(at(k.addr(t), 1, "0")), k.deref(at(k.pv(f, 0), 1, "0")))))};
++                   least_smoke_tail(k, st);
++                   f->body = k.blkc(std::move(st));
++                   k.done(f);
++               });
++    // the copy where no callee keeps a share: the first element's share stands for the member, as before
++    least_case(
++        "least_copy_no_keeping_call",
++        "the callee gives its read share back, so no contract keeps a share: the copy takes the first element's share, no statement is written",
++        [](Kit& k)
++        {
++            least_count(k, 0U);
++            StructType* A {k.strukt("A", {{"a", k.prog.array_of(k.i32, 4U)}})};
++            const Type pa {k.ptr(k.st(A))};
++            const Type ip {k.ptr(k.i32)};
++            Function* back {k.fn("back_slot", k.vd, {{"x", ip}})};
++            k.req(back, k.b.atom(AtomKind::Reads, least_fx(k, back, 0), 0, k.at()));
++            k.ens(back, k.b.atom(AtomKind::Reads, least_fx(k, back, 0), 0, k.at()));
++            back->body = k.blk({});
++            k.done(back);
++            Function* f {k.fn("f", k.vd, {{"s", pa}})};
++            k.req(f, k.b.atom(AtomKind::Reads, least_fx(k, f, 0), 0, k.at()));
++            Var* t {k.scell(f, "t", A)};
++            const auto at = [&](const Expr* base, const char* i)
++            {
++                return k.b.elem_addr(k.mem(base, 0), least_n(k, i), k.at());
++            };
++            std::vector<const Stmt*> st {k.es(k.call(back, {at(k.pn(f->param_var(0)), "1")})), k.decl(t, nullptr),
++                                         k.b.array_copy(k.mem(k.addr(t), 0), k.mem(k.pv(f, 0), 0), k.at()),
++                                         k.chk(k.eq(k.deref(at(k.addr(t), "2")), k.deref(at(k.pv(f, 0), "2"))))};
++            least_smoke_tail(k, st);
++            f->body = k.blkc(std::move(st));
++            k.done(f);
++        });
++    // void f(const struct A *s, const struct A *q) requires(reads(*s) && reads(*q)) { keep_slot(&s->a[1]); struct A t = *s; }
++    lc("least_copy_two_ranges_first_slot",
++       "the caller holds two read ranges of the field (the source and another structure): no statement is written (question 1917), and the copy fails as before at the kept element",
++       [](Kit& k)
++       {
++           least_count(k, 0U);
++           StructType* A {k.strukt("A", {{"a", k.prog.array_of(k.i32, 4U)}})};
++           const Type pa {k.ptr(k.st(A))};
++           Function* keep {least_keep(k, k.ptr(k.i32))};
++           Function* f {k.fn("f", k.vd, {{"s", pa}, {"q", pa}})};
++           k.req(f, k.land(k.b.atom(AtomKind::Reads, least_fx(k, f, 0), 0, k.at()),
++                           k.b.atom(AtomKind::Reads, least_fx(k, f, 1), 1, k.at())));
++           Var* t {k.scell(f, "t", A)};
++           const Stmt* kept {
++               k.es(k.call(keep, {k.b.elem_addr(k.mem(k.pn(f->param_var(0)), 0), least_n(k, "1"), k.at())}))};
++           const Stmt* copy {k.b.array_copy(k.mem(k.addr(t), 0), k.mem(k.pv(f, 0), 0), k.at())};
++           f->body = k.blkc({kept, k.decl(t, nullptr), copy});
++           k.done(f);
++           // the rows of the copy: `none < rd`, the source's value and flag rows at `rd` (the value row fails at the kept element), then the destination's two
++           k.fail_only("permission", copy->loc, 5U, 1U);
++       });
++    // void f(const struct A *s) requires(reads(*s)) { const char *q = "abc"; const struct A *p = s; keep_slot(&p->a[1]); struct A t = *p; }
++    lc("least_copy_pointer_local_first_slot",
++       "the source is read through a pointer local in a function that holds a string literal: it may be read-only, so no statement is written and the copy fails as before (session 2)",
++       [](Kit& k)
++       {
++           least_count(k, 0U);
++           StructType* A {k.strukt("A", {{"a", k.prog.array_of(k.i32, 4U)}})};
++           const Type pa {k.ptr(k.st(A))};
++           Function* keep {least_keep(k, k.ptr(k.i32))};
++           Function* f {k.fn("f", k.vd, {{"s", pa}})};
++           k.req(f, k.b.atom(AtomKind::Reads, least_fx(k, f, 0), 0, k.at()));
++           const Literal* lit {k.prog.add_literal({'a', 'b', 'c'}, k.i8, k.at())};
++           Var* q {k.local(f, "q", k.ptr(k.i8))};
++           Var* p {k.local(f, "p", pa)};
++           Var* t {k.scell(f, "t", A)};
++           const Stmt* held {k.decl(q, k.b.literal_addr(lit, k.at()))};
++           const Stmt* alias {k.decl(p, k.pn(f->param_var(0)))};
++           const Stmt* kept {k.es(k.call(keep, {k.b.elem_addr(k.mem(k.pn(p), 0), least_n(k, "1"), k.at())}))};
++           const Stmt* copy {k.b.array_copy(k.mem(k.addr(t), 0), k.mem(k.pn(p), 0), k.at())};
++           f->body = k.blkc({held, alias, kept, k.decl(t, nullptr), copy});
++           k.done(f);
++           // the rows of the copy: `none < rd`, the source's value and flag rows at `rd` (the value row fails at the kept element), then the destination's two
++           k.fail_only("permission", copy->loc, 5U, 1U);
++       });
+ }
+ 
+ } // namespace
+diff --git a/src/vir/lower.cpp b/src/vir/lower.cpp
+index 54d5f6d7e3..b02f85dec8 100644
+--- a/src/vir/lower.cpp
++++ b/src/vir/lower.cpp
+@@ -8398,7 +8398,25 @@ private:
+                                           : (s.expr->a != nullptr ? place_text(*s.expr->a) : std::string())};
+         const std::string dst_text {place_text(*s.addr)};
+         const std::string rd_name {new_temp(low::LType::Perm)};
+-        assign(out, rd_name, min_perm(value_perm(st, *at.element), flag_perm(st, *at.element)));
++        // record 0081 item 5: after a keeping call the share may differ from element to element: the least of each field over the member's elements, not the first slot's.  The statements
++        // stand directly before `rd`'s binding
++        if (fn_.uneven && !fn_.in_walk && !may_be_read_only_place(s.expr) &&
++            !many_read_atoms({cell_suffix(*at.element)}))
++        {
++            auto least = [&](const std::string& field)
++            {
++                const E row {range_perm(st, low::int_lit("0"), low::int_lit(n_text), field)};
++                return least_statement(out, low::int_lit(n_text), row, field, false, false);
++            };
++            // one after the other: the statements are numbered and written in this order
++            const E v {least("v_" + sfx)};
++            const E d {least("d_" + sfx)};
++            assign(out, rd_name, min_perm(v, d));
++        }
++        else
++        {
++            assign(out, rd_name, min_perm(value_perm(st, *at.element), flag_perm(st, *at.element)));
++        }
+         const E rd {low::var(rd_name)};
+         const std::string held {"copies " + quoted(src_text, "an array member") +
+                                 ", whose elements the function may not hold (a callee may have kept them)"};
+@@ -13140,6 +13158,11 @@ private:
+         {
+             a = call.args[static_cast<size_t>(k)];
+         }
++        return may_be_read_only_place(a);
++    }
++    // The same for a place as written: a copy's source (item 5)
++    bool may_be_read_only_place(const Expr* a) const
++    {
+         while (a != nullptr && (a->kind == Expr::Kind::ReportAt || a->kind == Expr::Kind::Convert ||
+                                 a->kind == Expr::Kind::ElemAddr || a->kind == Expr::Kind::MemberAddr))
+         {
+@@ -13160,6 +13183,73 @@ private:
+         return a->kind == Expr::Kind::Local && a->var != nullptr && !a->var->is_param_copy && a->var->type.is_ptr() &&
+                (!held_globals(*fn_.f).empty() || !held_literals(*fn_.f).empty());
+     }
++    // Item 3, question 1917's time rule: whether the caller's `requires` holds, of the cell fields `lent`, two or more read ranges or two or more `reads` atoms with a cell, whatever is lent:
++    // Silicon's merge of their chunks can take so long that the error of a wrong program does not come.  Counted by SITE: the read ranges (an array part of a `reads` site is one), and the
++    // `reads` sites with a cell
++    bool many_read_atoms(const std::set<std::string>& lent)
++    {
++        const auto of_lent = [&](const Type& t)
++        {
++            return lent.count(cell_suffix(t)) != 0U;
++        };
++        const FnAtoms& caller {atoms_of(*fn_.f)};
++        int ranges {0};
++        int cells {0};
++        for (int j {0}; j < caller.nreq; ++j)
++        {
++            const AtomSite& cs {caller.sites[static_cast<size_t>(j)]};
++            bool range {false};
++            bool cell {false};
++            if (cs.atom->atom == AtomKind::ReadsRange)
++            {
++                for (const std::string& f : site_fields(cs))
++                {
++                    range = range || lent.count(f) != 0U;
++                }
++            }
++            else if (cs.atom->atom == AtomKind::Reads)
++            {
++                // the places' receivers are not used
++                for (const ArrLeaf& al : site_arrays(cs, low::null_()))
++                {
++                    for (const RLeaf& l : range_rleaves(al.element))
++                    {
++                        range = range || of_lent(l.type);
++                    }
++                }
++                for (const Cell& c : site_cells(cs, low::null_()))
++                {
++                    cell = cell || of_lent(c.type);
++                }
++            }
++            ranges += range ? 1 : 0;
++            cells += cell ? 1 : 0;
++        }
++        return ranges >= 2 || cells >= 2;
++    }
++    // Item 1: the least share of the field `field` over a range: a least statement put into `into`, whose local is the value.  `row` is the range's marked row, from that row's own builder:
++    // its receiver, which is also the trigger, and its bounds are the statement's.  `count` is the guard's; `inner` and `deep` say whether the row binds `j` and `l`
++    E least_statement(std::vector<low::LStmt>& into, const E& count, const E& row, const std::string& field, bool inner,
++                      bool deep)
++    {
++        const std::string n {std::to_string(fn_.nleast++)};
++        low::LStmt s;
++        s.kind = low::LStmt::Kind::Least;
++        s.name = "lm__" + n;
++        s.field = field;
++        s.targets.push_back("lw__" + n);
++        if (inner)
++        {
++            s.targets.push_back("lwj__" + n);
++        }
++        if (deep)
++        {
++            s.targets.push_back("lwl__" + n);
++        }
++        s.args = {count, row->args[0U], row->a->a};
++        into.push_back(std::move(s));
++        return low::var("lm__" + n);
++    }
+     // The text of a written operand: its spelling, else the value of a constant (`1` in `p + 1` may carry no spelling), else nothing
+     static std::string spelled_const(const Expr& e)
+     {
+@@ -20105,72 +20195,15 @@ private:
+             {
+                 return false;
+             }
+-            // not where the caller's own reads of the field are two read ranges or two read cell atoms, whatever is lent: Silicon's merge of their chunks can take so long that a wrong call's error does not come (question 1917)
+-            const std::set<std::string> lent {range_fields(x)};
+-            const auto of_lent = [&](const Type& t)
+-            {
+-                return lent.count(cell_suffix(t)) != 0U;
+-            };
+-            const FnAtoms& caller {atoms_of(*fn_.f)};
+-            // counted by SITE: the read ranges (an array part of a `reads` site is one), and the `reads` sites with a cell
+-            int ranges {0};
+-            int cells {0};
+-            for (int j {0}; j < caller.nreq; ++j)
+-            {
+-                const AtomSite& cs {caller.sites[static_cast<size_t>(j)]};
+-                bool range {false};
+-                bool cell {false};
+-                if (cs.atom->atom == AtomKind::ReadsRange)
+-                {
+-                    for (const std::string& f : site_fields(cs))
+-                    {
+-                        range = range || lent.count(f) != 0U;
+-                    }
+-                }
+-                else if (cs.atom->atom == AtomKind::Reads)
+-                {
+-                    // the places' receivers are not used
+-                    for (const ArrLeaf& al : site_arrays(cs, low::null_()))
+-                    {
+-                        for (const RLeaf& l : range_rleaves(al.element))
+-                        {
+-                            range = range || of_lent(l.type);
+-                        }
+-                    }
+-                    for (const Cell& c : site_cells(cs, low::null_()))
+-                    {
+-                        cell = cell || of_lent(c.type);
+-                    }
+-                }
+-                ranges += range ? 1 : 0;
+-                cells += cell ? 1 : 0;
+-            }
+-            return ranges < 2 && cells < 2;
++            return !many_read_atoms(range_fields(x));
+         };
+-        // record 0081 item 1: the least share of the field `field` of the leaf `l` over the range of `x`: a least statement put into `lead`, whose local is the value.  The receiver, which is also
+-        // the trigger, and the bounds are the leaf's marked row's, taken from that row's own builder
++        // record 0081 item 1: the least share of the field `field` of the leaf `l` over the range of `x`, its statement put into `lead`
+         auto least_share = [&](const S& x, const RLeaf& l, const std::string& field) -> E
+         {
+             const E lo {lo_raw(x.root, x.off)};
+             const E row {
+                 range_perm(x.root, lo, low::bin(BinOp::Add, lo, x.count), l.path, field, nullptr, l.count, l.count2)};
+-            const std::string n {std::to_string(fn_.nleast++)};
+-            low::LStmt s;
+-            s.kind = low::LStmt::Kind::Least;
+-            s.name = "lm__" + n;
+-            s.field = field;
+-            s.targets.push_back("lw__" + n);
+-            if (l.count != 0U)
+-            {
+-                s.targets.push_back("lwj__" + n);
+-            }
+-            if (l.count2 != 0U)
+-            {
+-                s.targets.push_back("lwl__" + n);
+-            }
+-            s.args = {x.count, row->args[0U], row->a->a};
+-            lead.push_back(std::move(s));
+-            return low::var("lm__" + n);
++            return least_statement(lead, x.count, row, field, l.count != 0U, l.count2 != 0U);
+         };
+         // record 0081 item 3: a least statement that no binding took would come to stand before another atom's amount
+         auto no_lead = [&]()

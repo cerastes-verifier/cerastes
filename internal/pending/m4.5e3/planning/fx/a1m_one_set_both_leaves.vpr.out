@@ -1,0 +1,6 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 2 errors in 5.43s:
+  [0] Postcondition of f_ord might not hold. Assertion 0 <= res might not hold. (a1m_one_set_both_leaves.vpr@86.11--86.19)
+
+  [1] Postcondition of f_ordy might not hold. Assertion 0 <= res might not hold. (a1m_one_set_both_leaves.vpr@126.11--126.19)
+

@@ -1,0 +1,38 @@
+M4.5e1f session 1 tools (S = build/m4.5e1f/s1; copied from internal/pending/s15/s1/tools and re-pointed, or new).  Refs refs/tmp/e1f-s1-*, slice cerastes-e1f.slice.
+
+memrun <cmd...>              every verifier run goes through it: slice cerastes-e1f.slice (24 GB for all runs of the session, no swap), 10 GB a run (MEM_ONE); a whole runner MEM_ONE=16G
+snap.sh <name> [path...]     a snapshot commit of the working tree (those paths; default all) on HEAD (temporary index, nothing staged), ref refs/tmp/e1f-s1-<name>
+mkwt.sh <dir> <rev> <name>   a detached worktree of <rev> under S with its own build of cerastes, cerastes-fe and the self-test, frozen into S/frozen/<name> (README last: ready)
+baseline.sh <name> <rev> <jobs>   mkwt, self-test, regeneration (both modes, .map), self-test and corpus lint, rejections and raw texts into S/<name>; READY-vpr, then READY (FROM=regen resumes)
+proof.sh <name> <checkout> <frozen> <jobs>   the same over a checkout's tests with a frozen binary, into S/<name> (LINT=0, REJ=0 skip)
+cmpreg.py a b                two regeneration trees byte for byte (raw, paths not normalized)
+cmprej.sh <base> <new>       the raw rejection outputs of two runs, worktree paths normalized
+cmptexts.py a b              refusal texts of two rej-out directories
+rejtexts.py <out> <bin> [-j]  the raw output of every run scripts/rejections.py makes
+static-stages.sh             check.sh's stages that need no Silicon and no self-test, in W
+boxcheck.sh look|prep|boot|update|run|rest|status|fetch|clean   the full check on clang4 (lane ~/cerastes-e1f, container e1f-check, 24 jobs with the long tier)
+trialmerge.sh <commit> [branch...]   trial merge against the tips of s15 and m5b (merge-tree only): conflicts with file and enclosing function; exit 2 = inside a function body (a stop).  trialmerge.py is its body
+unleast.py <new> <base> [--list F]   T-U, the inverse of record 0081 item 1's statement over two trees (or one file): map and self-test header renumbered; refuses anything it does not account for.  unleast_test.py [tree]
+unorderd.py <new> <base> [--list F]  T-U, the inverse of order D (item 4): the marked rows back behind the amounts.  unorderd_test.py [tree]
+invcommon.py                 what the two inverses share (map, header, path normalization, tree comparison)
+keepers.py [vpr dir] [out]   T-K: keeping contracts and the methods that call one, from emitted Viper (S/t-k-predicate.md section 3); S/base/keepers.txt
+
+Watchdog: none of ours is run (two run already, S15's and the pin move's; they match only worktrees/s15/ and worktrees/m5b*/, so they do NOT see ours).
+To look for orphans of ours by hand after any stopped run (read the list, then kill only ours, by process group):
+  ps -u "$(id -u)" -o pid,ppid,pgid,etimes,rss,comm,args | grep -E 'worktrees/m4\.5e1f/' | grep -E ' (java|z3)' | grep -v grep
+An orphan is a z3 whose parent is no java, or a java (silicon.jar) whose parent is systemd or 1.  Kill: kill -KILL -- -<pgid>.
+`systemctl --user status cerastes-e1f.slice` shows what still runs inside the slice.
+mbase-setup.sh               Merge M's baseline tree: worktree S/m-base-wt of main's 1d95a36f9e with its own submodules at the new pins
+                             (cloned from the main checkout's, no network), bootstrap --build-only, frozen S/frozen/mbase
+mbase-baseline.sh <jobs>     self-test, regeneration (READY-vpr), rejections and raw texts of S/frozen/mbase over main's tests into S/mbase (READY)
+rehearse.sh <out dir>        the merge of W's working tree with main, file by file (git merge-file; writes only under <out dir>)
+composed.py <new> <base> <out>   Merge M: unleast's inverse, then unorderd's, over two trees; lists of what each restored
+cross.py, lists.py           Merge M: main's new tests byte for byte in both trees; the restored lists against v-a.txt and v-d.txt
+uncopy.py <new> <base>       the inverse of record 0081 item 5 alone (a copy's statement), for a base that holds item 1's
+boxwatch.sh                  waits for the end of the full check on clang4 (read only)
+minform.py                   T-S, T-C: sets the least statement into emitted Viper before the encoder wrote it (with witness and smoke forms)
+probe.py gen|...             the smoke sweep: `assert !(C > 0)` after every least statement, one probe a file
+lint_battery.py              one-token and one-line changes of files the lint admits; every changed text must be refused
+mkdev.sh <name> <rev>        a side worktree with its own build, to build a part while the part before is audited
+lintfinal2.sh                the lint's three suites with checksums of the files before and after (a green run must have read the final files)
+The reports beside this folder cite probes and logs under S (S/auditor-*/, S/il-analyst*/, S/orch/, S/*-logs/): deleted at the close; the reports hold their results.

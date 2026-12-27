@@ -36,6 +36,17 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   witness-added-formal     an entry added for a `Ref` formal or result of an `f_` method or of `program_start` that has none (a pointer to a scalar, a pointer to a pointer: the lowering
                            writes no entry for it).  Informational: the lint cannot know the C type, so such an entry is admitted where its group reads no table; it adds a restriction at most
 
+  The classes of record 0082 item 11 (a user quantifier, `forall q0: Int ...`; contracts scope, every one to be refused):
+  fq-read-root / -slot / -member-index / -leaf   a read of the body over another root, at `member(X, 0)`, with the binder as a member number, at a member of its trigger term
+  fq-read-crossed          a read at the other class's binder, where the two trigger terms are over two roots (over one root the read is a trigger term too: no rule reads which class it is)
+  fq-read-field            a read at another cell field, where the declaration reads the same root elsewhere
+  fq-free-receiver         a read the binder does not index, at an index that is no offset from its root
+  fq-wf-slot-root          the framing row's slot over another root than the trigger's ghost
+  fq-ghost-suffix / -root  a ghost function renamed everywhere to a member step's name, or to a root that is no formal
+  fq-trigger-root          the trigger term over another root
+  fq-false-guard / -prior  a literal `false` conjunct in the antecedent, or in the condition before the quantifier
+  fq-true-consequent       the whole consequent `true`
+
   The classes of record 0078's frozen `const` locals (contracts scope): the freeze dropped, doubled, at another amount (`write / 4`, `write`, `none`) or with one field (or one quantified row) dropped;
   a half exit at `write` (its rows too), a whole exit at the half, the liveness cell of a half exit at the half; a loop row over a frozen array at the other amount
   ; a freeze on an edge into a `switch`'s break label dropped, the declaration's freeze put once more before a jump behind it, the exact row of an array leaf's exit dropped
@@ -424,7 +435,16 @@ CLASSES = ("ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign",
            "ensures-false", "row-dropped", "row-doubled", "count-restated", "clause-regrouped", "clause-regrouped-equiv",
            "witness-entry-renamed", "witness-type-bogus", "witness-ref-bogus", "witness-entry-dropped", "witness-entry-doubled",
            "witness-comment-dropped", "loaded-restated", "witness-added-head", "witness-added-formal",
+           # record 0082 item 11 (M4.5e3): a user quantifier's reads, triggers, ghosts and literals; no slice below names these, `FQ_CLASSES` takes them by their prefix
+           "fq-read-root", "fq-read-slot", "fq-read-member-index", "fq-read-leaf", "fq-read-crossed", "fq-read-field", "fq-free-receiver", "fq-wf-slot-root", "fq-ghost-suffix", "fq-ghost-root",
+           "fq-trigger-root", "fq-false-guard", "fq-false-prior", "fq-true-consequent", "fq-false-consequent", "fq-false-condition", "fq-cover-moved",
            "loop-test-dropped",
+           # record 0081 (M4.5e1f): the least statement; no slice below names these, `LEAST_CLASSES` takes them by their prefix
+           "least-guard-dropped", "least-guard-weak", "least-bound-op", "least-witness-op", "least-witness-range", "least-witness-field", "least-inner-bound", "least-split",
+           "least-var-moved", "least-var-doubled", "least-var-dropped", "least-lm-assigned", "least-lm-other", "least-between", "least-doubled", "least-binding-first-slot",
+           "least-reason", "least-bare-inhale", "least-marked-row", "least-in-wf",
+           # record 0081 item 4 (order D): no slice below names it, `ORDERD_CLASSES` takes it by its prefix
+           "orderd-row-behind-shape",
            "kept-step-guard-dropped", "kept-script-line-dropped", "kept-sides-swapped", "kept-wand-row-dropped", "kept-wand-row-weakened", "kept-giveback-line-dropped", "kept-giveback-fold-dropped",
            "kept-package-outside",
            "kept-link-row-dropped", "kept-link-row-weakened", "kept-link-row-reaimed",
@@ -571,6 +591,7 @@ CLASSES = ("ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign",
            "lend-perm-bare",
            "lend-paren-dropped",
            "lend-div-appended")
+FQ_CLASSES = frozenset(c for c in CLASSES if c.startswith("fq-"))
 OFFSET_CLASSES = frozenset(CLASSES[CLASSES.index("offset-dropped-hi"):CLASSES.index("call-row-offset-dropped-lo")])
 CALL_CLASSES = frozenset(CLASSES[CLASSES.index("call-row-offset-dropped-lo"):CLASSES.index("loop-row-offset-dropped-lo")])
 LOOP_CLASSES = frozenset(CLASSES[CLASSES.index("loop-row-offset-dropped-lo"):CLASSES.index("tie-true")])
@@ -591,6 +612,8 @@ ARG_CLASSES = frozenset(CLASSES[CLASSES.index("arg-decl-dropped"):CLASSES.index(
 HELD_CLASSES = frozenset(CLASSES[CLASSES.index("held-term-dropped"):CLASSES.index("lend-term-dropped")])
 LEND_CLASSES = frozenset(CLASSES[CLASSES.index("lend-term-dropped"):])
 RO_CAST_CLASSES = frozenset(c for c in CLASSES if c.startswith("ro-cast-"))
+LEAST_CLASSES = frozenset(c for c in CLASSES if c.startswith("least-"))
+ORDERD_CLASSES = frozenset(c for c in CLASSES if c.startswith("orderd-"))
 KEPT_CLASSES = frozenset(CLASSES[CLASSES.index("kept-step-guard-dropped"):CLASSES.index("deep-head-conjunct-dropped")])
 DEEP_CLASSES = frozenset(CLASSES[CLASSES.index("deep-head-conjunct-dropped"):CLASSES.index("chain-head-conjunct")])
 CHAIN_CLASSES = frozenset(CLASSES[CLASSES.index("chain-head-conjunct"):CLASSES.index("landing-jump-swapped")])
@@ -940,6 +963,124 @@ _CALL_SHAPE = re.compile(r"^\s*assert \(\(\(\((?P<a>[\w$']+) != null\) && .* && 
 _CALL_STMT = re.compile(r"^\s*(?:[\w$']+(?:, [\w$']+)* := )?(?P<f>(?:f_|fnptr_call_)[\w$']+)\((?P<args>.*)\)$")
 
 
+# Record 0081 item 7: the least statement (`lint_least`), read here by patterns of its own, never by the lint's.  Every class is to be refused.
+_LEAST_VAR = re.compile(r"^(?P<ind>\s*)var lm__(?P<n>\d+): Perm$")
+
+
+def least_statements(lines: list[str]) -> list[tuple[int, int, str, str]]:
+    """(the `var lm__` line, the `inhale` line, the indent, the number) of every least statement, 1-based."""
+    out: list[tuple[int, int, str, str]] = []
+    for i, text in enumerate(lines):
+        if (m := _LEAST_VAR.match(text)) is None:
+            continue
+        for j in range(i + 1, min(len(lines), i + 5)):
+            if lines[j].startswith(m.group("ind") + "inhale ") and "// cerastes:inhale-ok " in lines[j]:
+                out.append((i + 1, j + 1, m.group("ind"), m.group("n")))
+                break
+    return out
+
+
+def least_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -> list[Mutant]:
+    """The least classes (record 0081 item 7): per statement, its formula, its declarations, the uses of its names, its binding, its marked row and its method."""
+    out: list[Mutant] = []
+    heads = sorted((m.line, m.name) for m in meths)
+    for lo, hi, ind, n in least_statements(lines):
+        head, name = max((h for h in heads if h[0] < lo), default=(0, ""))
+        stop = next((h[0] for h in heads if h[0] > head), len(lines) + 1)
+        inh = lines[hi - 1]
+        code, _, comment = inh.partition(" // ")
+        lm = f"lm__{n}"
+        # the binding: the first line behind the statement that is no statement's line
+        after = next((k for k in range(hi + 1, stop) if not lines[k - 1].startswith((f"{ind}var lm__", f"{ind}var lw", f"{ind}inhale "))), 0)
+
+        def add(cls: str, desc: str, **kw) -> None:
+            if cls in classes:
+                out.append(Mutant(cls, hi, f"{name}: {desc}", **kw))
+
+        def rewrite(cls: str, desc: str, old: str, new: str) -> None:
+            at = inh.find(old)
+            if at >= 0:
+                add(cls, desc, edits={hi: inh[:at] + new + inh[at + len(old):]})
+
+        guard = re.search(r"inhale \(([\w$']+) > 0\) ==> ", inh)
+        if guard is None:
+            continue
+        c = guard.group(1)
+        rewrite("least-guard-dropped", "the guard dropped", f"({c} > 0) ==> ", "")
+        rewrite("least-guard-weak", "the guard `>= 0`", f"({c} > 0) ==> ", f"({c} >= 0) ==> ")
+        rewrite("least-bound-op", "the bound `<`", f"({lm} <= perm", f"({lm} < perm")
+        rewrite("least-witness-op", "the witness `<=`", f"({lm} == perm", f"({lm} <= perm")
+        rewrite("least-witness-range", "the witness's range narrowed", f"&& (lw__{n} < (", f"&& ((lw__{n} + 1) < (")
+        rewrite("least-witness-range", "the witness's range narrowed", f"&& (lw__{n} < {c}))", f"&& ((lw__{n} + 1) < {c}))")
+        if m := re.search(rf"\({lm} == perm\(.*\)\.(?P<f>[vd])_", inh):
+            at = m.start("f")
+            add("least-witness-field", "the witness's other field", edits={hi: inh[:at] + ("d" if inh[at] == "v" else "v") + inh[at + 1:]})
+        if m := re.search(r"\(j < (\d+)\)", inh):
+            rewrite("least-inner-bound", "an empty inner range", f"(j < {m.group(1)})", "(j < 0)")
+            rewrite("least-inner-bound", "the witness's inner range wider", f"(lwj__{n} < {m.group(1)})", f"(lwj__{n} < {int(m.group(1)) + 1})")
+        if code.count(" && (((") == 1:
+            first, rest = code.split(" && (((")
+            add("least-split", "the bound and the witness in two statements", edits={hi: f"{first}) // {comment}"}, inserts=[(hi, f"{ind}inhale ({c} > 0) ==> (((" + rest, 0)])
+        body = next((k for k in range(head, lo) if lines[k - 1].strip() == "{"), 0)
+        if body:
+            add("least-var-moved", "the declaration at the top of the method", drops={lo}, inserts=[(body, f"  var {lm}: Perm", 0)])
+        add("least-var-doubled", "the declaration stated twice", double_after=lo)
+        add("least-var-dropped", "a witness local not declared", drops={lo + 1})
+        add("least-between", "a comment line behind the statement", inserts=[(hi, f"{ind}// between", 0)])
+        add("least-between", "a statement behind the statement", inserts=[(hi, f"{ind}t__0 := 0", 0)])
+        add("least-doubled", "the statement stated twice", inserts=[(hi, lines[k - 1], 0) for k in range(lo, hi + 1)])
+        add("least-reason", "another reason", edits={hi: f"{code} // cerastes:inhale-ok the callee's postcondition"})
+        if head and f"{name}(" in lines[head - 1]:
+            add("least-in-wf", "the method named as a definedness check", edits={head: lines[head - 1].replace(f"{name}(", f"{name}__wf(", 1)})
+        if not after:
+            continue
+        add("least-lm-assigned", "the least assigned", inserts=[(after, f"{ind}{lm} := write", 0)])
+        add("least-lm-other", "the least in another line", inserts=[(after, f"{ind}if ({lm} < write) {{ }}", 0)])
+        add("least-bare-inhale", "a tagged `inhale false`", inserts=[(after, f"{ind}inhale false // {comment}", 0)])
+        receiver = re.search(rf"\({lm} <= perm\((?P<r>[^=]*?)\.(?P<f>[vd]_[\w$']+)\)\)\) && ", inh)
+        if receiver is None:
+            continue
+        start = re.search(r"\(\((?P<x>offset_of\([\w$']+\)|\(offset_of\([\w$']+\) \+ [\w$']+\)) <= k\)", inh)
+        # a structure copy's statement (item 5) is over `[0, N)` of the bound source slot: its first slot is that slot itself
+        copied = re.fullmatch(r"loc\(block_of\((?P<b>[\w$']+)\), k\)", receiver.group("r")) if "((0 <= k) && (k < " in inh else None
+        if (start or copied) and lm in lines[after - 1]:
+            x = start.group("x") if start else copied.group("b")
+            x = x[1:-1] if x.startswith("(") else x
+            zero = x if copied else re.sub(r"(?<![\w$'])[jl](?![\w$'])", "0", re.sub(r"(?<![\w$'])k(?![\w$'])", x, receiver.group("r")))
+            add("least-binding-first-slot", "the binding with the first slot put back",
+                edits={after: re.sub(rf"(?<![\w$']){lm}(?![\w$'])", f"perm({zero}.{receiver.group('f')})", lines[after - 1])})
+        row = next((k for k in range(after + 1, stop) if lines[k - 1].strip().startswith("assert forall ") and f"acc({receiver.group('r')}.{receiver.group('f')}, " in lines[k - 1]), 0)
+        if row:
+            add("least-marked-row", "the marked row dropped", drops={row})
+    return out
+
+
+def _rows_in_front(lines: list[str], a: str, q: int) -> tuple[int, list[int]]:
+    """Record 0081 item 4 (order D): (the first line, the row lines) of the contiguous run of permission rows without an amount over `a`, bare or inside `if (g) {` and `}`, right above
+    line `q`; (q, []) when there is none."""
+    def row(w: int) -> bool:
+        text = lines[w - 1].strip()
+        return (text.startswith("assert forall ") and f"loc(block_of({a}), k)" in text.split("==>")[0] and re.search(r"==> acc\(.*\.[vd]_[\w$']+\)$", text) is not None)
+
+    start, rows, w = q, [], q - 1
+    while w > 1:
+        if row(w):
+            start = w
+            rows.append(w)
+            w -= 1
+        elif lines[w - 1].strip() == "}":
+            v = w - 1
+            while v > 1 and row(v):
+                v -= 1
+            if v == w - 1 or not lines[v - 1].strip().startswith("if ("):
+                break
+            rows.extend(range(w - 1, v, -1))
+            start, w = v, v - 1
+        else:
+            break
+    return start, rows[::-1]
+
+
 def call_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
     """The call classes: per range at an offset passed to a call, the rows, the shape row, the bindings, the separation rows and the sum forms between
     the shape row and the call (record 0065 item 8; the window of `lint_offset_calls`, found here by its own regexes)."""
@@ -957,7 +1098,11 @@ def call_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
     for q, call, a, t, cn in groups:
         low = f"(offset_of({a}) + {t}) <= k"
         full = f"((offset_of({a}) + {t}) + {cn})"
-        for n in range(q, call):
+        start, front = _rows_in_front(lines, a, q)
+        if "orderd-row-behind-shape" in classes:
+            for n in front:
+                out.append(Mutant("orderd-row-behind-shape", n, "a marked row in front of the shape row moved behind it", drops={n}, inserts=[(q, lines[n - 1], n)], carry=True))
+        for n in range(start, call):
             text = lines[n - 1]
             head = text.split("==>")[0]
             if text.lstrip().startswith("assert forall") and f"loc(block_of({a}), k)" in head and low in head:
@@ -3983,6 +4128,156 @@ def loop_test_mutants(lines: list[str], meths: list[Method], classes: frozenset[
     return out
 
 
+# Record 0082 item 11: mutants of the lines with a user quantifier (`forall q0: Int ...`), read by patterns of this file's own, never by the lint's.  Every class is to be refused.
+_FQ_QUANT = re.compile(r"(?<![\w$'])forall\s+q[0-9]+\s*:")
+_FQ_NAME = r"[A-Za-z_$][\w$']*"
+_FQ_READ = re.compile(rf"loc\(block_of\((?P<x>{_FQ_NAME})\), (?P<q>q[0-9]+)\)\.(?P<f>[vd]_[\w$']+)")
+_FQ_FREE = re.compile(rf"loc\(block_of\((?P<x>{_FQ_NAME})\), offset_of\((?P=x)\) \+ (?P<e>{_FQ_NAME}|[0-9]+)\)\.[vd]_")
+_FQ_HEAD = re.compile(rf"^(?:method|function) (?P<name>{_FQ_NAME})\(")
+_FQ_REF = re.compile(rf"({_FQ_NAME}): Ref\b")
+
+
+def _fq_body_at(line: str) -> int:
+    """Where the body of the line's first user quantifier starts: behind the trigger sets that follow its `::`, or -1."""
+    m = _FQ_QUANT.search(line)
+    i = -1 if m is None else line.find("::", m.start())
+    if i < 0:
+        return -1
+    i += 2
+    while True:
+        j = i
+        while j < len(line) and line[j] == " ":
+            j += 1
+        if j >= len(line) or line[j] != "{":
+            return j
+        depth = 0
+        while j < len(line):
+            depth += (line[j] == "{") - (line[j] == "}")
+            j += 1
+            if depth == 0:
+                break
+        i = j
+
+
+def _fq_group_end(text: str, at: int) -> int:
+    depth = 0
+    for i in range(at, len(text)):
+        depth += (text[i] == "(") - (text[i] == ")")
+        if depth == 0:
+            return i
+    return -1
+
+
+def _fq_cover_mutants(lines: list[str]) -> list[Mutant]:
+    """The entry row of an unframed read's literal `false` (a quantified `assert .. ==> false` in the run before a `while`) taken to another state than the loop's entry: moved above the
+    assignment before it, followed by that assignment once more, or jumped over by a `goto`."""
+    out: list[Mutant] = []
+    for h, text in enumerate(lines, start=1):
+        if not re.match(r"\s*while\b", text):
+            continue
+        n, row = h - 1, 0
+        while n > 0 and (lines[n - 1].lstrip().startswith("assert ") or re.match(r"\s*label lh_[0-9]+\s*$", lines[n - 1])):
+            if _FQ_QUANT.search(lines[n - 1]) and lines[n - 1].endswith("==> false)"):
+                row = n
+            n -= 1
+        if not row or n < 1 or ":=" not in lines[n - 1]:
+            continue
+        out.append(Mutant("fq-cover-moved", row, "an unframed read's entry row above the assignment before it", inserts=[(n - 1, lines[row - 1], row)], drops={row}, carry=True))
+        out.append(Mutant("fq-cover-moved", row, "an assignment between an unframed read's entry row and its loop", inserts=[(row, lines[n - 1], 0)]))
+        out.append(Mutant("fq-cover-moved", row, "a `goto` over an unframed read's entry row", inserts=[(row - 1, "  goto l_fq_jump", 0), (row, "  label l_fq_jump", 0)]))
+    return out
+
+
+def fq_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
+    out: list[Mutant] = []
+    heads = [(i + 1, m.group("name")) for i, t in enumerate(lines) if (m := _FQ_HEAD.match(t))]
+    unframed = any("==> false" in t for t in lines)  # (a file with a row of an unframed read holds the one admitted literal `false`: no `invariant` line of it is a mutant of `fq-false-guard`)
+    declared = {m.group(1) for t in lines if (m := re.match(r"\s*function (hvq_[\w$']+)\(", t))}
+    for k, (head, meth) in enumerate(heads):
+        stop = heads[k + 1][0] if k + 1 < len(heads) else len(lines) + 1
+        refs: list[str] = []
+        for t in lines[head - 1:stop - 1]:
+            if t.startswith(("method ", "function ")) or t.lstrip().startswith("var "):
+                refs += _FQ_REF.findall(t)
+        wf = meth.endswith("__wf")
+
+        def other(x: str) -> str | None:
+            return next((r for r in refs if r != x), None)
+
+        def add(cls: str, n: int, desc: str, new: str) -> None:
+            if cls in classes and new != lines[n - 1]:
+                out.append(Mutant(cls, n, f"{meth}: {desc}", edits={n: new}))
+
+        for n in range(head, stop):
+            line = lines[n - 1]
+            b = _fq_body_at(line)
+            if b < 0 or line.lstrip().startswith(("//", "function ")):
+                continue
+            kw = line.split()[0]
+            read = _FQ_READ.search(line, b)
+            if read is not None and kw in ("requires", "ensures", "assert", "invariant"):
+                add("fq-false-condition", n, "a read of the body behind a condition that holds a literal `false`",
+                    f"{line[:read.start()]}((true && false) ? {read.group(0)} : 0){line[read.end():]}")
+            if read is not None:
+                x, q, f = read.group("x"), read.group("q"), read.group("f")
+                head_text, tail = line[:read.start()], line[read.end():]
+                y = other(x)
+                if y is not None:
+                    add("fq-read-root", n, "a read of the body over another root", f"{head_text}loc(block_of({y}), {q}).{f}{tail}")
+                add("fq-read-slot", n, "a read of the body at a slot that is no trigger term", f"{head_text}loc(member({x}, 0), {q}).{f}{tail}")
+                add("fq-read-member-index", n, "a read of the body with the binder as a member number", f"{head_text}loc(member({x}, {q}), 0).{f}{tail}")
+                add("fq-read-leaf", n, "a read of the body at a member of the trigger term", f"{head_text}loc(member(loc(block_of({x}), {q}), 0), 0).{f}{tail}")
+                both = re.search(rf"\{{ loc\(block_of\((?P<a>{_FQ_NAME})\), q0\), loc\(block_of\((?P<b>{_FQ_NAME})\), q1\) \}}", line[:b])
+                # (two classes of ONE root: the read at the other binder is a trigger term of the quantifier too, and no rule of the lint reads which class a user's read is)
+                if both is not None and both.group("a") != both.group("b"):
+                    add("fq-read-crossed", n, "a read of the body with the other class's binder", f"{head_text}loc(block_of({x}), {'q1' if q == 'q0' else 'q0'}).{f}{tail}")
+                elsewhere = "\n".join(lines[head - 1:n - 1] + [head_text, tail] + lines[n:stop - 1])
+                if re.search(rf"(?:loc\(block_of\({re.escape(x)}\), [^\n]{{0,80}}?\)|(?<![\w$'.]){re.escape(x)})\.[vd]_", elsewhere):
+                    wrong = f[0] + ("_uint" if f[2:] != "uint" else "_int")
+                    add("fq-read-field", n, "a read of the body at another cell field", f"{head_text}loc(block_of({x}), {q}).{wrong}{tail}")
+            free = _FQ_FREE.search(line, b)
+            if free is not None:
+                x, e = free.group("x"), free.group("e")
+                add("fq-free-receiver", n, "a read the binder does not index at an index that is no offset from its root", line.replace(f"loc(block_of({x}), offset_of({x}) + {e}).", f"loc(block_of({x}), {e}).", 1))
+            trig = re.search(rf"\{{ loc\(block_of\((?P<x>{_FQ_NAME})\), q0\)", line[:b])
+            if trig is not None and (y := other(trig.group("x"))) is not None:
+                add("fq-trigger-root", n, "the trigger term over another root", line[:trig.start()] + trig.group(0).replace(trig.group("x"), y) + line[trig.end():])
+            if wf and kw == "assert":
+                slot = re.compile(rf"block_of\(loc\(block_of\((?P<x>{_FQ_NAME})\), (?P<q>q[0-9]+)\)\)").search(line, b)
+                if slot is not None and (y := other(slot.group("x"))) is not None:
+                    add("fq-wf-slot-root", n, "the framing row's slot over another root than the trigger's ghost", line[:slot.start()] + f"block_of(loc(block_of({y}), {slot.group('q')}))" + line[slot.end():])
+            if kw not in ("requires", "ensures", "assert", "invariant") or (wf and kw == "requires"):
+                continue
+            end = _fq_group_end(line, b) if line[b:b + 1] == "(" else -1
+            if end > 0 and line[end + 1:].startswith(" ==> "):
+                antecedent = line[b:end + 1]
+                if not (kw == "invariant" and unframed):
+                    add("fq-false-guard", n, "a literal `false` conjunct in the antecedent", f"{line[:b]}({antecedent} && false){line[end + 1:]}")
+                at = end + 1 + len(" ==> ")
+                if line[at:at + 1] == "(" and (close := _fq_group_end(line, at)) > 0:
+                    add("fq-true-consequent", n, "a literal `true` as the whole consequent", f"{line[:at]}true{line[close + 1:]}")
+                    # (an `assert` may say `==> false`, and so may the `invariant` line that restates an unframed read's row)
+                    if kw in ("requires", "ensures") or (kw == "invariant" and not unframed):
+                        add("fq-false-consequent", n, "a literal `false` as the whole consequent of an assumed clause", f"{line[:at]}false{line[close + 1:]}")
+            prior = re.match(rf"^(?P<kw>\s*(?:assert|invariant) )(?=\()", line)
+            if prior is not None and (close := _fq_group_end(line, prior.end())) > 0 and line[close + 1:].startswith(" ==> (forall q"):
+                add("fq-false-prior", n, "a literal `false` in the condition before the quantifier", f"{line[:prior.end()]}({line[prior.end():close + 1]} && false){line[close + 1:]}")
+    if "fq-cover-moved" in classes:
+        out += _fq_cover_mutants(lines)
+    # a ghost function renamed everywhere it stands
+    for name in sorted(declared)[:2]:
+        m = re.fullmatch(r"(?P<stem>hvq_[\w$']+?__(?P<root>p_[\w$']*?__[0-9]+))_(?P<state>pre|post)", name)
+        if m is None:
+            continue
+        word = re.compile(rf"(?<![\w$']){re.escape(name)}(?![\w$'])")
+        stem, state = m.group("stem"), m.group("state")
+        for cls, new in (("fq-ghost-suffix", f"{stem}_m1_{state}"), ("fq-ghost-root", f"{stem[:-len(m.group('root'))]}p_zz__99_{state}")):
+            edits = {i + 1: word.sub(new, t) for i, t in enumerate(lines) if word.search(t)}
+            if cls in classes and edits and new not in declared:
+                out.append(Mutant(cls, min(edits), f"{name}: the ghost function renamed to `{new}`", edits=edits))
+    return out
+
+
 def kept_jump_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -> list[Mutant]:
     """Record 0077 item 5 (`kept-jump-step-dropped`): the whole step dropped at a `break` or `return` of a walk (the fold on demand, the step's block and `w_c := v`), leaving the jump's `goto`.  A `break` only where an
     assignment of the cursor stands before it in the walk's loop: before one the cursor is still `w_p`, the step does nothing, and the block that remains may read as the loop's own test."""
@@ -5613,13 +5908,15 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
         out += kept_mutants(lines, meths, classes) + kept_move_mutants(lines, meths, classes) + kept_head_mutants(lines, meths, classes) + kept_jump_mutants(lines, meths, classes)
     if classes & DEEP_CLASSES and scope == "contracts":
         out += deep_mutants(lines, meths, classes)
+    if classes & FQ_CLASSES and scope == "contracts":
+        out += fq_mutants(lines, classes)
     if "loop-test-dropped" in classes and scope == "contracts":
         out += loop_test_mutants(lines, meths, classes)
     if "list-unit-dropped" in classes and scope == "contracts":
         out += list_unit_mutants(lines, meths)
     if classes & CHAIN_CLASSES and scope == "contracts":
         out += chain_mutants(lines, meths, classes)
-    if classes & CALL_CLASSES and scope == "contracts":
+    if classes & (CALL_CLASSES | ORDERD_CLASSES) and scope == "contracts":
         out += call_mutants(lines, classes)
     if classes & LOOP_CLASSES and scope == "contracts":
         for meth in meths:
@@ -5630,6 +5927,8 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
         out += k_mutants(lines, classes)
     if classes & SCALAR_TIE_CLASSES and scope == "contracts":
         out += scalar_tie_mutants(lines, classes)
+    if classes & LEAST_CLASSES and scope == "contracts":
+        out += least_mutants(lines, meths, classes)
     for meth in in_scope:
         for n in meth.rows:
             text = lines[n - 1]

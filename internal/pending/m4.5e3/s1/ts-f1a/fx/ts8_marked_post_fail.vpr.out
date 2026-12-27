@@ -1,0 +1,6 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 2 errors in 5.67s:
+  [0] Postcondition of f_fill might not hold. Assertion (forall k: Int :: { loc(member(loc(block_of(p), k), 1), 0) } offset_of(p) <= k && k < offset_of(p) + 2 ==> loc(member(loc(block_of(p), k), 1), 0).d_int) might not hold. (ts8_marked_post_fail.vpr@67.11--67.169)
+
+  [1] Postcondition of f_fill might not hold. Assertion (forall q0: Int :: { loc(member(loc(block_of(p), q0), 0), 0) } { loc(member(loc(block_of(p), q0), 1), 0) } -2147483648 <= q0 - offset_of(p) && q0 - offset_of(p) <= 2147483647 ==> (!(((0 <= q0 - offset_of(p) ? 1 : 0) != 0 && (q0 - offset_of(p) < 2 ? 1 : 0) != 0 ? 1 : 0) != 0) ? 1 : 0) != 0 || (block_of(loc(block_of(p), q0)) == block_of(p) && offset_of(p) <= offset_of(loc(block_of(p), q0)) && offset_of(loc(block_of(p), q0)) < offset_of(p) + 2 ? loc(member(loc(block_of(p), q0), 0), 0).v_int : 0) == 0 && (block_of(loc(block_of(p), q0)) == block_of(p) && offset_of(p) <= offset_of(loc(block_of(p), q0)) && offset_of(loc(block_of(p), q0)) < offset_of(p) + 2 ? loc(member(loc(block_of(p), q0), 1), 0).v_int : 0) >= 0) might not hold. (ts8_marked_post_fail.vpr@70.12--70.790)
+

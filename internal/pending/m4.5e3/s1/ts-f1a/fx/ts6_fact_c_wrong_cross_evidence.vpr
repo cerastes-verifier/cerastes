@@ -1,0 +1,62 @@
+// expect: verified
+// T-S F1a (6) EVIDENCE, never to emit: a (c) fact that crosses leaves (p.x == q.y) proves the wrong contract 100 / q[0].y
+// (hand-built fixture of M4.5e3 session 1; not emitted by the tool, not linted; no inhale or assume)
+field v_int: Int
+field d_int: Bool
+field v_bool: Bool
+field d_bool: Bool
+field v_ptr_int: Ref
+field d_ptr_int: Bool
+field lv: Bool
+
+// cerastes:domain-ok 0028
+domain Block {
+  function loc(b: Block, i: Int): Ref
+  function len(b: Block): Int
+  function block_of(r: Ref): Block
+  function offset_of(r: Ref): Int
+  function member(r: Ref, k: Int): Block
+  function parent_of(b: Block): Ref
+  function index_of(b: Block): Int
+  function lvloc(b: Block): Ref
+  // cerastes:axiom-ok 0033
+  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
+  // cerastes:axiom-ok 0034
+  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
+  // cerastes:axiom-ok 0035
+  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
+  // cerastes:axiom-ok 0036
+  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
+}
+
+// cerastes:domain-ok 0061
+domain Hvq_f_two__0 {
+  function hvq_f_two__0__p_m0_pre(s: Int): Int
+  function hvq_f_two__0__p_m1_pre(s: Int): Int
+  function hvq_f_two__0__q_m0_pre(s: Int): Int
+  function hvq_f_two__0__q_m1_pre(s: Int): Int
+}
+
+method f_two__0__wf(p: Ref, q: Ref, n: Int, amt_0: Perm, amt_1: Perm, hv_e0_m1_pre: Int)
+  requires (((none < amt_0) && (amt_0 < write)) && ((none < amt_1) && (amt_1 < write)))
+  requires (p == null) || (((p == loc(block_of(p), offset_of(p))) && (0 <= offset_of(p))) && (offset_of(p) <= len(block_of(p))))
+  requires (q == null) || (((q == loc(block_of(q), offset_of(q))) && (0 <= offset_of(q))) && (offset_of(q) <= len(block_of(q))))
+  requires ((-2147483648) <= n) && (n <= 2147483647)
+  requires ((-2147483648) <= hv_e0_m1_pre) && (hv_e0_m1_pre <= 2147483647)
+  requires forall s: Int :: { hvq_f_two__0__p_m0_pre(s) } ((-2147483648) <= hvq_f_two__0__p_m0_pre(s)) && (hvq_f_two__0__p_m0_pre(s) <= 2147483647)
+  requires forall s: Int :: { hvq_f_two__0__p_m1_pre(s) } ((-2147483648) <= hvq_f_two__0__p_m1_pre(s)) && (hvq_f_two__0__p_m1_pre(s) <= 2147483647)
+  requires forall s: Int :: { hvq_f_two__0__q_m0_pre(s) } ((-2147483648) <= hvq_f_two__0__q_m0_pre(s)) && (hvq_f_two__0__q_m0_pre(s) <= 2147483647)
+  requires forall s: Int :: { hvq_f_two__0__q_m1_pre(s) } ((-2147483648) <= hvq_f_two__0__q_m1_pre(s)) && (hvq_f_two__0__q_m1_pre(s) <= 2147483647)
+  requires hvq_f_two__0__q_m1_pre(offset_of(q) + 0) == hv_e0_m1_pre
+  requires (block_of(p) == block_of(q)) ==> (forall s: Int :: { hvq_f_two__0__p_m0_pre(s) } { hvq_f_two__0__q_m0_pre(s) } hvq_f_two__0__p_m0_pre(s) == hvq_f_two__0__q_m0_pre(s))
+  requires (block_of(p) == block_of(q)) ==> (forall s: Int :: { hvq_f_two__0__p_m1_pre(s) } { hvq_f_two__0__q_m1_pre(s) } hvq_f_two__0__p_m1_pre(s) == hvq_f_two__0__q_m1_pre(s))
+  requires (block_of(p) == block_of(q)) ==> (forall s: Int :: { hvq_f_two__0__p_m0_pre(s) } { hvq_f_two__0__q_m1_pre(s) } hvq_f_two__0__p_m0_pre(s) == hvq_f_two__0__q_m1_pre(s))
+  decreases
+{
+  assert (((((p != null) && ((p == null) || (((p == loc(block_of(p), offset_of(p))) && (0 <= offset_of(p))) && (offset_of(p) <= len(block_of(p)))))) && (0 <= n)) && ((offset_of(p) + n) <= len(block_of(p))))) ==> (forall q0: Int :: { hvq_f_two__0__p_m0_pre(q0) } ((((-2147483648) <= (q0 - offset_of(p))) && ((q0 - offset_of(p)) <= 2147483647)) && (!(((!((((((0 <= (q0 - offset_of(p))) ? 1 : 0) != 0) && ((((q0 - offset_of(p)) < n) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0))) ==> (((block_of(loc(block_of(p), q0)) == block_of(p)) && (offset_of(p) <= offset_of(loc(block_of(p), q0)))) && (offset_of(loc(block_of(p), q0)) < (offset_of(p) + n)))) //W p[+0].0
+  assert (((((q != null) && ((q == null) || (((q == loc(block_of(q), offset_of(q))) && (0 <= offset_of(q))) && (offset_of(q) <= len(block_of(q)))))) && (0 <= n)) && ((offset_of(q) + n) <= len(block_of(q))))) ==> (forall q0: Int :: { hvq_f_two__0__q_m0_pre(q0) } ((((-2147483648) <= (q0 - offset_of(q))) && ((q0 - offset_of(q)) <= 2147483647)) && (!(((!((((((0 <= (q0 - offset_of(q))) ? 1 : 0) != 0) && ((((q0 - offset_of(q)) < n) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0))) ==> (((block_of(loc(block_of(q), q0)) == block_of(q)) && (offset_of(q) <= offset_of(loc(block_of(q), q0)))) && (offset_of(loc(block_of(q), q0)) < (offset_of(q) + n)))) //W q[+0].0
+  assert (((((q != null) && ((q == null) || (((q == loc(block_of(q), offset_of(q))) && (0 <= offset_of(q))) && (offset_of(q) <= len(block_of(q)))))) && (0 <= n)) && ((offset_of(q) + n) <= len(block_of(q))))) ==> (forall q0: Int :: { hvq_f_two__0__q_m1_pre(q0) } ((((-2147483648) <= (q0 - offset_of(q))) && ((q0 - offset_of(q)) <= 2147483647)) && (!(((!((((((0 <= (q0 - offset_of(q))) ? 1 : 0) != 0) && ((((q0 - offset_of(q)) < n) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0))) ==> (((block_of(loc(block_of(q), q0)) == block_of(q)) && (offset_of(q) <= offset_of(loc(block_of(q), q0)))) && (offset_of(loc(block_of(q), q0)) < (offset_of(q) + n)))) //W q[+0].1
+  assert (((((((p != null) && ((p == null) || (((p == loc(block_of(p), offset_of(p))) && (0 <= offset_of(p))) && (offset_of(p) <= len(block_of(p)))))) && (0 <= n)) && ((offset_of(p) + n) <= len(block_of(p)))) && ((((q != null) && ((q == null) || (((q == loc(block_of(q), offset_of(q))) && (0 <= offset_of(q))) && (offset_of(q) <= len(block_of(q)))))) && (0 <= n)) && ((offset_of(q) + n) <= len(block_of(q))))) && (0 < n))) ==> ((offset_of(q) + 0 < offset_of(q) + n)) //P0
+  assert ((((((((((p != null) && ((p == null) || (((p == loc(block_of(p), offset_of(p))) && (0 <= offset_of(p))) && (offset_of(p) <= len(block_of(p)))))) && (0 <= n)) && ((offset_of(p) + n) <= len(block_of(p)))) && ((((q != null) && ((q == null) || (((q == loc(block_of(q), offset_of(q))) && (0 <= offset_of(q))) && (offset_of(q) <= len(block_of(q)))))) && (0 <= n)) && ((offset_of(q) + n) <= len(block_of(q))))) && (0 < n)) && (forall q0: Int :: { hvq_f_two__0__p_m0_pre(q0) } (((-2147483648) <= (q0 - offset_of(p))) && ((q0 - offset_of(p)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(p))) ? 1 : 0) != 0) && ((((q0 - offset_of(p)) < n) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || ((hvq_f_two__0__p_m0_pre(q0) >= 1))))) && (forall q0: Int :: { hvq_f_two__0__q_m0_pre(q0) } { hvq_f_two__0__q_m1_pre(q0) } (((-2147483648) <= (q0 - offset_of(q))) && ((q0 - offset_of(q)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(q))) ? 1 : 0) != 0) && ((((q0 - offset_of(q)) < n) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (((hvq_f_two__0__q_m0_pre(q0) >= 0) && (hvq_f_two__0__q_m1_pre(q0) >= 0)))))) && (q == p))) ==> (hv_e0_m1_pre != 0) //DIV
+}
+

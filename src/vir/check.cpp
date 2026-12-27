@@ -7948,32 +7948,6 @@ private:
         }
         return false;
     }
-    static bool mentions_bound(const Expr* e, int id)
-    {
-        if (e == nullptr)
-        {
-            return false;
-        }
-        if (e->kind == Expr::Kind::Bound && e->bound_id == id)
-        {
-            return true;
-        }
-        for (const Expr* x : {e->a, e->b, e->c})
-        {
-            if (mentions_bound(x, id))
-            {
-                return true;
-            }
-        }
-        for (const Expr* x : e->args)
-        {
-            if (mentions_bound(x, id))
-            {
-                return true;
-            }
-        }
-        return false;
-    }
     static bool mentions_old(const Expr* e)
     {
         if (e == nullptr)
@@ -8061,29 +8035,6 @@ private:
                 return;
         }
     }
-    // `i`, `i + c`, `i - c` of the quantifier `id` (item 6): the constant c of the form, or false.
-    static bool forall_index_form(const Expr* idx, int id, long long* c)
-    {
-        const auto is_bound = [&](const Expr* x)
-        {
-            return x != nullptr && x->kind == Expr::Kind::Bound && x->bound_id == id;
-        };
-        if (is_bound(idx))
-        {
-            *c = 0;
-            return true;
-        }
-        if (idx != nullptr && idx->kind == Expr::Kind::Binary &&
-            (idx->bop == BinaryOp::Add || idx->bop == BinaryOp::Sub) && is_bound(idx->a) && idx->b != nullptr &&
-            idx->b->kind == Expr::Kind::Const && idx->b->type.is_int() && dec::valid(idx->b->value) &&
-            idx->b->value.size() < 17U)
-        {
-            const long long v {std::stoll(idx->b->value)};
-            *c = idx->bop == BinaryOp::Add ? v : -v;
-            return true;
-        }
-        return false;
-    }
     // A `T *` parameter given the decay of a named array of `T`: the argument `AddrOf(a)` has type `Ptr(Array(T, N))` (record 0061 item 3, Part C).
     static bool array_decay_of(const Type& param, const Expr& arg)
     {
@@ -8130,11 +8081,11 @@ private:
                    : x;
     }
     // Record 0065 item 10's rule on a quantifier body whose pointer argument is at an offset (`p + c`, `&p[c]`): a read of the argument that the bound variable does not index
-    // (`*a`, `a[0]`) is refused.  `addr` is the address the read dereferences; the rule of a written quantifier (`forall_shape`).  A callee's quantified clause at
-    // a `pure` application is not walked: an application at an offset of a function whose contract holds one is refused whole (`apply`, question 543).
-    static bool read_not_indexed_by_bound(const Expr* addr, int bound_id)
+    // (`*a`, `a[0]`) is refused.  `read` is the matcher's answer for the read (`bound_read`); the rule of a written quantifier (`forall_shape`).  A callee's quantified
+    // clause at a `pure` application is not walked: an application at an offset of a function whose contract holds one is refused whole (`apply`, question 543).
+    static bool read_not_indexed_by_bound(const BoundRead& read)
     {
-        return !(addr->kind == Expr::Kind::ElemAddr && mentions_bound(addr->b, bound_id));
+        return read.kind == BoundRead::Kind::Unindexed;
     }
     // Whether a node of an argument reads a cell by name (an address-taken local's value is a read of memory: an argument reads none, question 248).
     static bool reads_cell(const Expr* e)
@@ -8198,23 +8149,23 @@ private:
         }
         if (e->kind == Expr::Kind::Deref && e->a != nullptr)
         {
-            const Expr* addr {e->a};
-            const Expr* base {addr->kind == Expr::Kind::ElemAddr ? addr->a : addr};
-            if (base != nullptr && base->kind == Expr::Kind::ForallArg && base->bound_id == q.bound_id)
+            // record 0082 item 3: what the read is comes from the one matcher; `read.arg` is set for a read through a pointer argument of `q` (`Class`, `Unindexed`,
+            // `BadIndex`).  An address that names the bound variable and is none of those is refused where `expr` meets the read.
+            const BoundRead read {bound_read(*e, q.bound_id)};
+            if (read.arg != nullptr)
             {
-                const size_t k {static_cast<size_t>(base->arg_index)};
+                const size_t k {static_cast<size_t>(read.arg->arg_index)};
                 // record 0065 item 10 (Part C4): the argument may be `&p[c]` or `p + c` over a base the position accepts; the base is its ROOT (`forall_arg_root`)
                 const Expr* const root {k < q.args.size() ? forall_arg_root(q.args[k]) : nullptr};
                 const bool bad_base {k >= q.args.size() || q.args[k] == nullptr ||
                                      (loop_site ? !forall_loop_base(root) : root->kind != Expr::Kind::Formal)};
                 const bool at_offset {!bad_base && root != q.args[k]};
-                if (at_offset && read_not_indexed_by_bound(addr, q.bound_id))
+                if (at_offset && read_not_indexed_by_bound(read))
                 {
                     err(e->loc,
                         "a read the bound variable does not index (`*a` or `a[c]`), under a quantifier whose pointer argument is at an offset (`p + c`, `&p[c]`: record 0065 item 10 builds the reads the bound variable indexes; M8)");
                 }
-                else if (loop_site && addr->kind != Expr::Kind::ElemAddr && !bad_base &&
-                         root->kind != Expr::Kind::Local)
+                else if (loop_site && read.elem == nullptr && !bad_base && root->kind != Expr::Kind::Local)
                 {
                     err(e->loc,
                         "`*p` in the body of a quantifier of an array argument (record 0061 item 3: write `p[0]`; M8, record 0065 item 1)");
@@ -8226,37 +8177,38 @@ private:
                             ? "an element read under a quantifier whose pointer argument is not a pointer variable or a named local array, or `&a[c]` or `a + c` over one (record 0061 item 3, record 0065 item 10; a loaded pointer, a global or `static` array, a member is M8's, item 1)"
                             : "an element read under a quantifier whose pointer argument is not a pointer parameter, or `&p[c]` or `p + c` over one (record 0061 item 1, record 0065 item 10; any other base that is not a pointer parameter is M8's, item 1)");
                 }
-                else if (loop_site && in_check_ &&
-                         !(addr->kind == Expr::Kind::ElemAddr && mentions_bound(addr->b, q.bound_id)))
+                else if (loop_site && in_check_ && read.kind == BoundRead::Kind::Unindexed)
                 {
                     err(e->loc,
                         "a read the bound variable does not index, in a quantifier of a `check` (record 0061 item 10: the rows are per read class; M8)");
                 }
-                else if (addr->kind == Expr::Kind::ElemAddr && mentions_bound(addr->b, q.bound_id))
+                else if (read.kind == BoundRead::Kind::BadIndex)
                 {
-                    long long c {0};
-                    if (!forall_index_form(addr->b, q.bound_id, &c))
-                    {
-                        err(addr->b->loc,
-                            "an index that names the bound variable in another form than `i`, `i + c` or `i - c` (record 0061 item 6; M8)");
-                    }
-                    else
-                    {
-                        classes.insert({base->arg_index, c});
-                    }
+                    err(read.elem->b->loc,
+                        "an index that names the bound variable in another form than `i`, `i + c` or `i - c` (record 0061 item 6; M8)");
                 }
-            }
-            if (addr->kind == Expr::Kind::ElemAddr)
-            {
-                // the element address is this read's own: walk its parts, not the node
-                if (addr->a == nullptr || addr->a->kind != Expr::Kind::ForallArg)
+                else if (read.kind == BoundRead::Kind::Class)
                 {
-                    forall_shape(q, addr->a, classes, loop_site);
+                    classes.insert({read.arg->arg_index, read.c});
                 }
-                forall_shape(q, addr->b, classes, loop_site);
+                // the element address is this read's own, and so are the member steps over it: walk the index, not the nodes
+                if (read.elem != nullptr)
+                {
+                    forall_shape(q, read.elem->b, classes, loop_site);
+                }
                 return;
             }
-            if (base != nullptr && base->kind == Expr::Kind::ForallArg)
+            if (e->a->kind == Expr::Kind::ElemAddr)
+            {
+                // the element address is this read's own: walk its parts, not the node
+                if (e->a->a == nullptr || e->a->a->kind != Expr::Kind::ForallArg)
+                {
+                    forall_shape(q, e->a->a, classes, loop_site);
+                }
+                forall_shape(q, e->a->b, classes, loop_site);
+                return;
+            }
+            if (e->a->kind == Expr::Kind::ForallArg)
             {
                 return; // `*p` of a pointer argument: its base is this read's own
             }
@@ -8270,21 +8222,17 @@ private:
             forall_shape(q, x, classes, loop_site);
         }
     }
-    // The read classes a subtree mentions (record 0061 item 6): the (pointer argument, constant) of every read the bound variable indexes.
+    // The read classes a subtree mentions (record 0061 item 6): the (pointer argument, constant) of every read the bound variable indexes.  A class is a SLOT class
+    // (record 0082 item 3): the leaf path of a read is no part of the key, so two leaves of one element are one class.
     void forall_classes_in(const Expr& q, const Expr* e, std::set<std::pair<int, long long>>& out) const
     {
         if (e == nullptr)
         {
             return;
         }
-        if (e->kind == Expr::Kind::Deref && e->a != nullptr && e->a->kind == Expr::Kind::ElemAddr &&
-            e->a->a != nullptr && e->a->a->kind == Expr::Kind::ForallArg && mentions_bound(e->a->b, q.bound_id))
+        if (const BoundRead read {bound_read(*e, q.bound_id)}; read.kind == BoundRead::Kind::Class)
         {
-            long long c {0};
-            if (forall_index_form(e->a->b, q.bound_id, &c))
-            {
-                out.insert({e->a->a->arg_index, c});
-            }
+            out.insert({read.arg->arg_index, read.c});
         }
         for (const Expr* x : {e->a, e->b, e->c})
         {
@@ -8304,16 +8252,11 @@ private:
         {
             return;
         }
-        if (e->kind == Expr::Kind::Deref && e->a != nullptr && e->a->kind == Expr::Kind::ElemAddr &&
-            e->a->a != nullptr && e->a->a->kind == Expr::Kind::ForallArg && mentions_bound(e->a->b, q.bound_id))
+        if (const BoundRead read {bound_read(*e, q.bound_id)}; read.kind == BoundRead::Kind::Class)
         {
-            long long c {0};
-            if (forall_index_form(e->a->b, q.bound_id, &c))
-            {
-                out = {e->a->a->arg_index, c};
-                found = true;
-                return;
-            }
+            out = {read.arg->arg_index, read.c};
+            found = true;
+            return;
         }
         for (const Expr* x : {e->a, e->b, e->c})
         {
@@ -8335,11 +8278,7 @@ private:
         {
             return false;
         }
-        const Expr& r {*e.a};
-        long long c {0};
-        return r.kind == Expr::Kind::Deref && r.a != nullptr && r.a->kind == Expr::Kind::ElemAddr &&
-               r.a->a != nullptr && r.a->a->kind == Expr::Kind::ForallArg && mentions_bound(r.a->b, q.bound_id) &&
-               forall_index_form(r.a->b, q.bound_id, &c);
+        return bound_read(*e.a, q.bound_id).kind == BoundRead::Kind::Class;
     }
     // `loop_site` (a loop invariant or a `check`, question 261): the obligations of arithmetic are rows of the first class's binder, so arithmetic over the read of any other class
     // is refused there (contracts route each obligation to its class by its ghost applications); a value-preserving conversion of a plain read is not arithmetic (`forall_widened_read`).
@@ -14306,8 +14245,11 @@ private:
                 const Expr* const root {a->kind == Expr::Kind::ElemAddr && a->type.is_ptr() && a->a != nullptr ? a->a
                                                                                                                : a};
                 // record 0069 item 8: the argument of a getter's instance may be the result in an `ensures` (`ensures cell(r) && cell_value(r) == 0`), never under `cerastes_old_value`
-                const bool result_ok {getter && root->kind == Expr::Kind::Result && ctx == Ctx::Ensures &&
-                                      !in_old_value_ && a == root};
+                const bool result_arg {getter && root->kind == Expr::Kind::Result && ctx == Ctx::Ensures &&
+                                       !in_old_value_ && a == root};
+                // record 0082 item 5 (M4.5e3 Part K): and only for a parameter that no quantified clause of the callee names: that clause is lowered over the argument, and a
+                // quantifier's ghost has a formal or a global for its root, never the result
+                const bool result_ok {result_arg && quantified.count(static_cast<int>(k)) == 0U};
                 const bool link_arg {nested && is_nested_link_read(*a, *unfolded_inst_)};
                 // record 0076 item 13: a getter applied to `*n` where the list of the application holds the instance over `*n` (the `requires` under `cerastes_old_value` and in a measure)
                 const bool place_arg {getter && a == root && place_param(*root) >= 0 && fn_ != nullptr &&
@@ -14341,7 +14283,13 @@ private:
                                          : ((root->kind == Expr::Kind::Local && root->var != nullptr &&
                                              (!root->var->address_taken || cell_arg)) ||
                                             cell_place || array_of_named(root) != nullptr)};
-                if (!ok)
+                if (result_arg && !result_ok)
+                {
+                    err(a->loc, "argument " + std::to_string(k + 1U) + " of the application of '" + g.c_name +
+                                    "' is the result, and is a trailing argument of a quantified clause of the callee "
+                                    "(record 0082 item 5: M8)");
+                }
+                else if (!ok)
                 {
                     err(a->loc,
                         "argument " + std::to_string(k + 1U) + " of the application of '" + g.c_name +

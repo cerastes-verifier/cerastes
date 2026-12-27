@@ -1,0 +1,10 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 4 errors in 3.07s:
+  [0] Assert might fail. Assertion false might not hold. (d1_global_contract_vac.vpr@70.10--70.15)
+
+  [1] Assert might fail. Assertion false might not hold. (d1_global_contract_vac.vpr@88.10--88.15)
+
+  [2] Assert might fail. Assertion false might not hold. (d1_global_contract_vac.vpr@100.10--100.15)
+
+  [3] Assert might fail. Assertion false might not hold. (d1_global_contract_vac.vpr@126.10--126.15)
+

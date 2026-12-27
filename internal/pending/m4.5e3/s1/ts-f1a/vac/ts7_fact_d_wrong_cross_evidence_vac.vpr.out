@@ -1,0 +1,4 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 2.79s:
+  [0] Assert might fail. Assertion false might not hold. (ts7_fact_d_wrong_cross_evidence_vac.vpr@61.10--61.15)
+

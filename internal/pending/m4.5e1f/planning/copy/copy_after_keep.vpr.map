@@ -1,0 +1,118 @@
+30	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	14	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+31	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	14	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+32	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	14	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+33	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	14	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+34	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	14	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+35	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	14	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+36	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	14	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+37	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	14	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+38	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	14	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+38	postcondition.violated	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	14	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+39	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	14	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+39	postcondition.violated	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	14	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+40	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	14	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+40	postcondition.violated	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	14	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+41	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	14	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+41	postcondition.violated	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	14	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+42	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	14	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+42	postcondition.violated	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	14	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+43	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	14	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+43	postcondition.violated	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	14	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+44	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	14	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+44	postcondition.violated	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	14	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+45	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	14	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+45	postcondition.violated	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	14	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+50	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+50	postcondition.violated	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+51	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+51	postcondition.violated	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+52	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+52	postcondition.violated	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+53	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+53	postcondition.violated	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+54	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+54	postcondition.violated	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+55	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+55	postcondition.violated	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+56	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+56	postcondition.violated	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+61	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	9	6	internal check: well-formedness of the contract of `keep_slot`
+62	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	9	6	internal check: well-formedness of the contract of `keep_slot`
+63	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	10	5	internal check: well-formedness of the contract of `keep_slot`
+64	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	9	6	internal check: well-formedness of the contract of `keep_slot`
+64	postcondition.violated	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	9	6	internal check: Silicon's own check of the postcondition of `keep_slot`
+65	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	11	5	internal check: well-formedness of the contract of `keep_slot`
+65	postcondition.violated	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	11	5	internal check: Silicon's own check of the postcondition of `keep_slot`
+70	assert.failed	lifetime	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	13	9	uses `x` after the object it points to may have ended
+73	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	14	1	returns `x` pointing to an object without holding its liveness	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c:11:this is the postcondition
+75	assert.failed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	14	1	internal check: WF of a pointer parameter
+76	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	14	1	returns without `x` pointing to a live object, which its contract promises	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c:11:this is the postcondition
+82	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	16	5	internal check: well-formedness of the contract of `first`
+83	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	16	5	internal check: well-formedness of the contract of `first`
+84	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	17	5	internal check: well-formedness of the contract of `first`
+85	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	17	5	internal check: well-formedness of the contract of `first`
+86	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	17	5	internal check: well-formedness of the contract of `first`
+87	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	17	5	internal check: well-formedness of the contract of `first`
+88	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	17	5	internal check: well-formedness of the contract of `first`
+89	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	17	5	internal check: well-formedness of the contract of `first`
+90	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	17	5	internal check: well-formedness of the contract of `first`
+91	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	17	5	internal check: well-formedness of the contract of `first`
+92	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	17	5	internal check: well-formedness of the contract of `first`
+93	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	17	5	internal check: well-formedness of the contract of `first`
+94	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	17	5	internal check: well-formedness of the contract of `first`
+95	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	17	5	internal check: well-formedness of the contract of `first`
+96	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	17	5	internal check: well-formedness of the contract of `first`
+97	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	17	5	internal check: well-formedness of the contract of `first`
+98	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	17	5	internal check: well-formedness of the contract of `first`
+99	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	17	5	internal check: well-formedness of the contract of `first`
+100	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	17	5	internal check: well-formedness of the contract of `first`
+101	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	16	5	internal check: well-formedness of the contract of `first`
+101	postcondition.violated	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	16	5	internal check: Silicon's own check of the postcondition of `first`
+115	call.precondition	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	12	internal check: Silicon's own check of the allocation of `t`
+116	assert.failed	null-dereference	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	19	15	forms `&s->a`, but `s` may be null or point past the end of its object
+117	assert.failed	lifetime	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	19	15	uses `s` after the object it points to may have ended
+118	assert.failed	out-of-bounds	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	19	18	forms `&s->a[1]` beyond one past the end of `s->a`
+119	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	19	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+120	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	19	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+121	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	19	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+122	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	19	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+123	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	19	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+124	assert.failed	uninitialized	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	19	12	passes `&s->a[1]` to `keep_slot`, whose parameter `x` needs `*x` to have a value; it may not have one here
+125	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	19	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+126	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	19	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+128	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	19	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+129	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	19	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+130	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	19	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+131	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	19	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+132	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	19	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+133	call.precondition	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	19	12	internal check: Silicon's own check of the precondition of `keep_slot`
+137	assert.failed	null-dereference	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	14	dereferences `s`, which may be null
+138	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	14	reads `s->n` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+139	assert.failed	uninitialized	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	14	`s->n` may be read here before it is given a value
+142	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	14	writes `t.n` without owning it: the object it points to may have ended
+145	assert.failed	null-dereference	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	14	dereferences `s`, which may be null
+149	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	14	copies `s->a`, whose elements the function may not hold (a callee may have kept them)
+150	assert.failed[insufficient.permission]	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	14	copies `s->a`, whose elements the function may not hold (a callee may have kept them)
+151	assert.failed[insufficient.permission]	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	14	copies `s->a`, whose elements the function may not hold (a callee may have kept them)
+152	assert.failed	uninitialized	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	14	copies `*s`, whose member `s->a` may hold an element without a value
+153	assert.failed[insufficient.permission]	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	14	writes `t.a` without owning every element of it: the object it belongs to may have ended
+154	assert.failed[insufficient.permission]	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	14	writes `t.a` without owning every element of it: the object it belongs to may have ended
+156	assert.failed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	14	internal check: the two arrays of a copy are distinct blocks
+157	call.precondition	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	20	14	internal check: Silicon's own check of the copy of an array member
+159	assert.failed	out-of-bounds	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	21	13	reads `t.a[0]`, whose index may be outside `t.a`
+160	assert.failed	permission	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	21	13	reads `t.a[0]` without owning it: a callee may have kept its object
+161	assert.failed	uninitialized	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	21	13	`t.a[0]` may be read here before it is given a value
+163	assert.failed	lifetime	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	21	3	the address of `t.n` may still be in use when its lifetime ends
+165	assert.failed[insufficient.permission]	lifetime	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	21	3	the address of an element of `t.a` may still be in use when its lifetime ends
+166	assert.failed[insufficient.permission]	lifetime	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	21	3	the address of an element of `t.a` may still be in use when its lifetime ends
+167	assert.failed	lifetime	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	21	3	the address of `t` may still be in use when its lifetime ends
+173	assert.failed	lifetime	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	22	1	the address of `t.n` may still be in use when its lifetime ends
+175	assert.failed[insufficient.permission]	lifetime	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	22	1	the address of an element of `t.a` may still be in use when its lifetime ends
+176	assert.failed[insufficient.permission]	lifetime	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	22	1	the address of an element of `t.a` may still be in use when its lifetime ends
+177	assert.failed	lifetime	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	22	1	the address of `t` may still be in use when its lifetime ends
+182	assert.failed	missing-return	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	22	1	control may reach the end of `first` without returning a value
+188	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	9	6	internal check: well-formedness of the contract of `keep_slot (well-formedness)`
+189	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	9	6	internal check: well-formedness of the contract of `keep_slot (well-formedness)`
+197	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	16	5	internal check: well-formedness of the contract of `first (well-formedness)`
+198	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	16	5	internal check: well-formedness of the contract of `first (well-formedness)`
+199	not.wellformed	internal	/tmp/claude-1000/s/782548909380/scratchpad/e1f/copy/copy_after_keep.c	16	5	internal check: well-formedness of the contract of `first (well-formedness)`

@@ -1,0 +1,4 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 4.05s:
+  [0] Assert might fail. Assertion w.v_ptr_int != null might not hold. (ts5_bool_ptr_link_fail.vpr@98.10--98.29)
+

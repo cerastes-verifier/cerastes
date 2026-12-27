@@ -1,0 +1,4 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 9.49s:
+  [0] Assert might fail. Assertion (forall q0: Int, q1: Int :: { loc(member(loc(block_of(v), q0), 0), 0), loc(member(loc(block_of(v), q1), 1), 0) } -2147483648 <= q0 - offset_of(v) && q0 - offset_of(v) <= 2147483647 && q1 == offset_of(v) + (q0 - offset_of(v)) + 1 ==> (!(((0 <= q0 - offset_of(v) ? 1 : 0) != 0 && (q0 - offset_of(v) < 3 - 1 ? 1 : 0) != 0 ? 1 : 0) != 0) ? 1 : 0) != 0 || (block_of(loc(block_of(v), q0)) == block_of(v) && offset_of(v) <= offset_of(loc(block_of(v), q0)) && offset_of(loc(block_of(v), q0)) < offset_of(v) + 3 ? loc(member(loc(block_of(v), q0), 0), 0).v_int : 0) <= (block_of(loc(block_of(v), q1)) == block_of(v) && offset_of(v) <= offset_of(loc(block_of(v), q1)) && offset_of(loc(block_of(v), q1)) < offset_of(v) + 3 ? loc(member(loc(block_of(v), q1), 1), 0).v_int : 0)) might not hold. (ts1_two_classes_1x1_caller_fail.vpr@111.11--111.843)
+

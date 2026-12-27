@@ -28642,32 +28642,8 @@ private:
         }
         return false;
     }
-    // `i`, `i + c` or `i - c` exactly (no conversion around any part, `c` a constant on the right) of the bound variable `id`: the constant `c` of the form,
-    // or false.  The same rule as check.cpp's forall_index_form (record 0061 item 6), so that the user meets this rejection and never the backstop.
-    static bool forall_index_form(const Expr* idx, int id, long long* c)
-    {
-        auto is_bound = [&](const Expr* x)
-        {
-            return x != nullptr && x->kind == Expr::Kind::Bound && x->bound_id == id;
-        };
-        if (is_bound(idx))
-        {
-            *c = 0;
-            return true;
-        }
-        if (idx != nullptr && idx->kind == Expr::Kind::Binary &&
-            (idx->bop == vir::BinaryOp::Add || idx->bop == vir::BinaryOp::Sub) && is_bound(idx->a) &&
-            idx->b != nullptr && idx->b->kind == Expr::Kind::Const && idx->b->type.is_int() &&
-            vir::dec::valid(idx->b->value) && idx->b->value.size() < 17U)
-        {
-            const long long v {std::stoll(idx->b->value)};
-            *c = idx->bop == vir::BinaryOp::Add ? v : -v;
-            return true;
-        }
-        return false;
-    }
     // The shape of an element read's index with respect to the bound variable `id`: 0 it does not name it, 1 it is `i`, `i + c` or `i - c` (a read class), 2 any
-    // other form, a conversion around the bound variable included (M8, record 0065 item 1, theme (c)).
+    // other form, a conversion around the bound variable included (M8, record 0065 item 1, theme (c)).  The forms are `vir::bound_index_form`'s, the matcher's own.
     static int bound_index_form(const Expr* ix, int id)
     {
         if (!mentions_bound(ix, id))
@@ -28675,23 +28651,19 @@ private:
             return 0;
         }
         long long c {0};
-        return forall_index_form(ix, id, &c) ? 1 : 2;
+        return vir::bound_index_form(ix, id, &c) ? 1 : 2;
     }
-    // The read classes a subtree mentions, as check.cpp counts them: (pointer argument, constant) of every `Deref(ElemAddr(ForallArg, i + c))`.
+    // The read classes a subtree mentions, as check.cpp counts them: (pointer argument, constant) of every class read (`vir::bound_read`, record 0082 item 3).  The
+    // leaf path is not part of the key: two leaves of one element are one class.
     static void forall_classes_in(const Expr* e, int id, std::set<std::pair<int, long long>>& out)
     {
         if (e == nullptr)
         {
             return;
         }
-        if (e->kind == Expr::Kind::Deref && e->a != nullptr && e->a->kind == Expr::Kind::ElemAddr &&
-            e->a->a != nullptr && e->a->a->kind == Expr::Kind::ForallArg && mentions_bound(e->a->b, id))
+        if (const vir::BoundRead r {vir::bound_read(*e, id)}; r.kind == vir::BoundRead::Kind::Class)
         {
-            long long c {0};
-            if (forall_index_form(e->a->b, id, &c))
-            {
-                out.insert({e->a->a->arg_index, c});
-            }
+            out.insert({r.arg->arg_index, r.c});
         }
         for (const Expr* x : {e->a, e->b, e->c})
         {
@@ -29133,17 +29105,12 @@ private:
         {
             return;
         }
-        if (e->kind == Expr::Kind::Deref && e->a != nullptr && e->a->kind == Expr::Kind::ElemAddr &&
-            e->a->a != nullptr && e->a->a->kind == Expr::Kind::ForallArg && mentions_bound(e->a->b, id))
+        if (const vir::BoundRead r {vir::bound_read(*e, id)}; r.kind == vir::BoundRead::Kind::Class)
         {
-            long long c {0};
-            if (forall_index_form(e->a->b, id, &c))
+            const std::pair<int, long long> k {r.arg->arg_index, r.c};
+            if (std::find(out.begin(), out.end(), k) == out.end())
             {
-                const std::pair<int, long long> k {e->a->a->arg_index, c};
-                if (std::find(out.begin(), out.end(), k) == out.end())
-                {
-                    out.push_back(k);
-                }
+                out.push_back(k);
             }
         }
         for (const Expr* x : {e->a, e->b, e->c})
@@ -29156,8 +29123,8 @@ private:
         }
     }
     // Record 0075 item 1's exception (F1): a conversion that keeps every value (`vir::dec::value_preserving(to, from)`: the target type's range contains the operand type's, the
-    // condition under which the lowering emits no `conversion` row and lowers the conversion to its operand, `lower.cpp` `convert`) whose operand is itself a plain element read of
-    // a pointer argument at an index `forall_classes_in` counts (`b[k]`, `b[k + 1]`): C's promotion of a character or `short` element to `int`.  The operand must be the read node
+    // condition under which the lowering emits no `conversion` row and lowers the conversion to its operand, `lower.cpp` `convert`) whose operand is itself a class read
+    // (`vir::bound_read`: `b[k]`, `b[k + 1]`, a member leaf of such an element): C's promotion of a character or `short` value to `int`.  The operand must be the read node
     // itself: a conversion of a conversion, of arithmetic or of anything else is not this shape.  The same rule as `check.cpp`'s `forall_widened_read`.
     static bool forall_widened_read(const Expr* e, int id)
     {
@@ -29167,11 +29134,35 @@ private:
         {
             return false;
         }
-        const Expr* r {e->a};
-        long long c {0};
-        return r->kind == Expr::Kind::Deref && r->a != nullptr && r->a->kind == Expr::Kind::ElemAddr &&
-               r->a->a != nullptr && r->a->a->kind == Expr::Kind::ForallArg && mentions_bound(r->a->b, id) &&
-               forall_index_form(r->a->b, id, &c);
+        return vir::bound_read(*e->a, id).kind == vir::BoundRead::Kind::Class;
+    }
+    // Whether a subtree holds a read that names the bound variable and is no class read (`vir::bound_read`'s `BadIndex` and `Unmatched`: `a[0][i]`, `a[i][0]`), which check.cpp refuses.
+    static bool forall_unmatched_read(const Expr* e, int id)
+    {
+        if (e == nullptr)
+        {
+            return false;
+        }
+        const vir::BoundRead::Kind kind {vir::bound_read(*e, id).kind};
+        if (kind == vir::BoundRead::Kind::BadIndex || kind == vir::BoundRead::Kind::Unmatched)
+        {
+            return true;
+        }
+        for (const Expr* x : {e->a, e->b, e->c})
+        {
+            if (forall_unmatched_read(x, id))
+            {
+                return true;
+            }
+        }
+        for (const Expr* x : e->args)
+        {
+            if (forall_unmatched_read(x, id))
+            {
+                return true;
+            }
+        }
+        return false;
     }
     // In a loop invariant or a `check`, arithmetic (a binary operator that is no comparison or logical connective, a unary operator or a conversion that is not a value-preserving
     // one of a plain read, `forall_widened_read`) over a read of a class other than
@@ -29555,22 +29546,32 @@ private:
         {
             return nullptr;
         }
+        std::set<std::pair<int, long long>> classes;
+        forall_classes_in(body, q.id, classes);
+        // record 0082 item 3: `read_classes` counts the indexes as they are read and does not look at their base; `classes` is what the walkers find in the finished body.
+        // The test sees a total loss only: classes found where no read was counted, or reads counted where the walkers find neither a class nor a read that `bound_read`
+        // names as no class read (check.cpp refuses those).  Two counted reads of which the walkers find one pass it
+        if (q.read_classes == 0 ? !classes.empty() : classes.empty() && !forall_unmatched_read(body, q.id))
+        {
+            lib_internal_error(
+                at,
+                "the read classes of the quantifier of \"" + fn.name + "\": " + std::to_string(q.read_classes) +
+                    " element reads at an index that names the quantified variable were counted and the walkers find " +
+                    std::to_string(classes.size()) + " classes");
+            return nullptr;
+        }
         if (q.read_classes == 0)
         {
             return refuse(
                 "whose function reads no element at an index that names the quantified variable as `i`, `i + c` or `i - c` (M8: a body with no such read states nothing about memory)");
         }
+        if (classes.size() > 1U)
         {
-            std::set<std::pair<int, long long>> classes;
-            forall_classes_in(body, q.id, classes);
-            if (classes.size() > 1U)
+            if (const char* why {forall_multi_class_why(body, q.id)}; why != nullptr)
             {
-                if (const char* why {forall_multi_class_why(body, q.id)}; why != nullptr)
-                {
-                    return refuse(
-                        std::string("whose function has ") + why +
-                        ", beside reads of several classes (`p[i]` and `p[i + 1]`, or two pointers): each obligation row is over one class's binder (M8, decision 0061 item 7)");
-                }
+                return refuse(
+                    std::string("whose function has ") + why +
+                    ", beside reads of several classes (`p[i]` and `p[i + 1]`, or two pointers): each obligation row is over one class's binder (M8, decision 0061 item 7)");
             }
         }
         if (!cx_.contract)

@@ -1,0 +1,97 @@
+32	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `fs`
+33	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `fs`
+34	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `fs`
+35	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `fs`
+36	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fs`
+37	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fs`
+38	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fs`
+39	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fs`
+40	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fs`
+41	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fs`
+42	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fs`
+43	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fs`
+44	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fs`
+45	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fs`
+46	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fs`
+47	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fs`
+48	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fs`
+49	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fs`
+50	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fs`
+51	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fs`
+52	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fs`
+53	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fs`
+54	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fs`
+55	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fs`
+56	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fs`
+57	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `fs`
+57	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the postcondition of `fs`
+68	assert.failed	missing-return	t.c	30	3	control may reach the end of `fs` without returning a value
+74	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the contract of `cs`
+75	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the contract of `cs`
+76	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the contract of `cs`
+77	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `cs`
+78	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `cs`
+79	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `cs`
+80	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `cs`
+81	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `cs`
+82	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `cs`
+83	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `cs`
+84	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `cs`
+85	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `cs`
+86	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `cs`
+87	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `cs`
+88	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `cs`
+89	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `cs`
+90	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `cs`
+91	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `cs`
+92	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `cs`
+93	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `cs`
+94	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `cs`
+111	assert.failed	permission	t.c	48	3	passes `q`, which may point outside the structures this function holds
+115	assert.failed[insufficient.permission]	permission	t.c	48	3	calls `fs`, which needs to own the range the pointer points to, without owning it (the member `x` of every element)
+116	assert.failed[insufficient.permission]	permission	t.c	48	3	calls `fs`, which needs to own the range the pointer points to, without owning it (the member `x` of every element)
+117	assert.failed[insufficient.permission]	permission	t.c	48	3	calls `fs`, which needs to own the range the pointer points to, without owning it (the member `y` of every element)
+118	assert.failed[insufficient.permission]	permission	t.c	48	3	calls `fs`, which needs to own the range the pointer points to, without owning it (the member `y` of every element)
+119	assert.failed	permission	t.c	48	3	calls `fs`, which needs to own the range the pointer points to, without owning it
+120	assert.failed	permission	t.c	48	3	calls `fs`, which needs to own the range the pointer points to, without owning it
+122	assert.failed	permission	t.c	48	3	calls `fs`, which needs to own the range the pointer points to, without owning it
+123	assert.failed	permission	t.c	48	3	calls `fs`, which needs to own the range the pointer points to, without owning it
+124	assert.failed	permission	t.c	48	3	calls `fs`, which needs to own the range the pointer points to, without owning it
+125	assert.failed	uninitialized	t.c	48	3	passes `q` to `fs`, whose parameter `p` needs the member `x` of every element of `p[k..k + n)` to have a value; it may not have one here
+126	assert.failed	permission	t.c	48	3	calls `fs`, which needs to own the range the pointer points to, without owning it (the member `x` of every element)
+127	assert.failed	uninitialized	t.c	48	3	passes `q` to `fs`, whose parameter `p` needs the member `y` of every element of `p[k..k + n)` to have a value; it may not have one here
+128	assert.failed	permission	t.c	48	3	calls `fs`, which needs to own the range the pointer points to, without owning it (the member `y` of every element)
+129	assert.failed	permission	t.c	48	3	calls `fs`, which needs to own the range the pointer points to, without owning it
+130	assert.failed	lifetime	t.c	45	3	uses `q` after the object it points to may have ended
+131	assert.failed	precondition	t.c	48	3	the precondition of `fs` may not hold	t.c:26:this is the requirement of `fs`
+132	assert.failed	permission	t.c	52	3	passes `q`, which may point outside the structures this function holds
+136	assert.failed[insufficient.permission]	permission	t.c	52	3	calls `fs`, which needs to own the range the pointer points to, without owning it (the member `x` of every element)
+137	assert.failed[insufficient.permission]	permission	t.c	52	3	calls `fs`, which needs to own the range the pointer points to, without owning it (the member `x` of every element)
+138	assert.failed[insufficient.permission]	permission	t.c	52	3	calls `fs`, which needs to own the range the pointer points to, without owning it (the member `y` of every element)
+139	assert.failed[insufficient.permission]	permission	t.c	52	3	calls `fs`, which needs to own the range the pointer points to, without owning it (the member `y` of every element)
+140	assert.failed	permission	t.c	52	3	calls `fs`, which needs to own the range the pointer points to, without owning it
+141	assert.failed	permission	t.c	52	3	calls `fs`, which needs to own the range the pointer points to, without owning it
+143	assert.failed	permission	t.c	52	3	calls `fs`, which needs to own the range the pointer points to, without owning it
+144	assert.failed	permission	t.c	52	3	calls `fs`, which needs to own the range the pointer points to, without owning it
+145	assert.failed	permission	t.c	52	3	calls `fs`, which needs to own the range the pointer points to, without owning it
+146	assert.failed	uninitialized	t.c	52	3	passes `q` to `fs`, whose parameter `p` needs the member `x` of every element of `p[k..k + n)` to have a value; it may not have one here
+147	assert.failed	permission	t.c	52	3	calls `fs`, which needs to own the range the pointer points to, without owning it (the member `x` of every element)
+148	assert.failed	uninitialized	t.c	52	3	passes `q` to `fs`, whose parameter `p` needs the member `y` of every element of `p[k..k + n)` to have a value; it may not have one here
+149	assert.failed	permission	t.c	52	3	calls `fs`, which needs to own the range the pointer points to, without owning it (the member `y` of every element)
+150	assert.failed	permission	t.c	52	3	calls `fs`, which needs to own the range the pointer points to, without owning it
+151	assert.failed	lifetime	t.c	49	3	uses `q` after the object it points to may have ended
+152	assert.failed	precondition	t.c	52	3	the precondition of `fs` may not hold	t.c:26:this is the requirement of `fs`
+153	assert.failed	unsequenced	t.c	52	3	the calls to `fs` and `fs` may both access the same object, in an order C leaves unspecified
+154	assert.failed	unsequenced	t.c	52	3	the calls to `fs` and `fs` may both access the same object, in an order C leaves unspecified
+155	assert.failed	unsequenced	t.c	52	3	the calls to `fs` and `fs` may both access the same object, in an order C leaves unspecified
+156	assert.failed	unsequenced	t.c	52	3	the calls to `fs` and `fs` may both access the same object, in an order C leaves unspecified
+157	call.precondition	internal	t.c	48	3	internal check: Silicon's own check of the precondition of `fs`
+158	call.precondition	internal	t.c	52	3	internal check: Silicon's own check of the precondition of `fs`
+164	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `fs (well-formedness)`
+165	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `fs (well-formedness)`
+166	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `fs (well-formedness)`
+167	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `fs (well-formedness)`
+168	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `fs (well-formedness)`
+176	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the contract of `cs (well-formedness)`
+177	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the contract of `cs (well-formedness)`
+178	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the contract of `cs (well-formedness)`

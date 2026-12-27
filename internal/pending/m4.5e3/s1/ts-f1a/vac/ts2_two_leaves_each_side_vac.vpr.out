@@ -1,0 +1,8 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 3 errors in 5.42s:
+  [0] Assert might fail. Assertion false might not hold. (ts2_two_leaves_each_side_vac.vpr@85.10--85.15)
+
+  [1] Assert might fail. Assertion false might not hold. (ts2_two_leaves_each_side_vac.vpr@128.10--128.15)
+
+  [2] Assert might fail. Assertion false might not hold. (ts2_two_leaves_each_side_vac.vpr@157.10--157.15)
+

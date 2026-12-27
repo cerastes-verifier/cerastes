@@ -478,3 +478,26 @@ Finished sessions: `plan.md`'s Done table has a row each, `.claude/plans/` their
 - **Compare against a finished state:** 240 differing Viper files turned out to be a comparison with another agent's half-written file; name the binary and its time in every comparison.
 - **Shard the lint suites** (12 shards: 5 minutes instead of 35), but look at the sum of the tests.
 - **A holiday box:** 40 jobs with the long tier in 210 GB peaked at 172 GiB in the tests stage's first minutes (measured 2026-12-27, 01:4xZ; the JVM's starting heap grows with the container's limit, so a higher limit makes every process bigger); by the same arithmetic 48 would have had almost no margin (about 197 to 205 GB; not measured). The pin move's session gave the warning: ask a neighbour to read the start command.
+
+## From M4.5e1f session 1 (2026-12-26 and 27)
+
+- **Compare a green log's START with the time of the file's last edit.** A whole lint run of 33 minutes was green and had loaded the lint five minutes before its last change; counsel found it. A script that takes checksums before and after the run settles it (`tools/lintfinal2.sh`).
+- **A time rule is measured with wrong programs and a hard false check.** Right programs and easy twins (`d->n == 0`) were fast in every spike; four audits each found a wrong program that answers late or never. Two atoms of one field are the first thing to try.
+- **Say in a question which program a number belongs to.** 1919 gave the owner a slow time for `*d = *s` that came from a program with a third structure; the plain form was fast, and the default built on it was too strict.
+- **An agent at work cannot send a message, and one that waits on its own background run is sent back:** read its state file; watch a long run from the main session and resume the agent when it has ended.
+- **A check that prints "same" because a directory is missing is no check:** `diff -rq A B || echo same` succeeds on an error too. Compare against a git ref with `git diff --quiet`.
+- **Parts can be built ahead in side worktrees from a named snapshot** (`tools/mkdev.sh`: a worktree with its own build): Parts D and C were written while the part before was audited, and each commit was cut from W after a comparison with its proved snapshot.
+- **An inverse tool per rule makes the merge cheap:** `unleast` and `unorderd`, composed, prove the merged tree against `main`'s own regeneration.
+- **Ask the auditor for the time as well as for soundness** when a session adds a quantified fact.
+
+## From M4.5e3 session 1 (2026-12-27)
+
+- **A list of limits is a claim, and it is wrong until someone plants each fault.** The record's list of what the lint cannot see was completed five times (the advisor, the battery, counsel, the audit, its re-read). What helped: the rule "a limit without a test that turns red blocks the commit", and running each plant: a test that counsel named for a dropped `old` by reading does not see it.
+- **"Sound because `P` is asserted" needs "in which state".** A rule that lets one line stand because another line covers it asks what may stand between the two (an assignment, a jump).
+- **Ask the auditor about the point you doubt, by name.** The orchestrator's own reading of the diff gave the audit its first blocking finding.
+- **A baseline whose text-only stage is slow runs detached and is waited for by its READY file;** the surveys, the record and the drafts went on beside it.
+- **One full regeneration at a time (18 minutes at 4 jobs), and only on a snapshot:** the implementers prove each step by the self-test's files (30 seconds); the snapshot's proof covers all of them at once.
+- **Build the join with the other branch in a scratch tree while the last audit runs:** the real merge was then the proved tree plus one test, and the joint check started about a minute after it.
+- **`git diff <snapshot>` shows an untracked file as deleted, and `format.sh --check` does not see one:** `git add -N` for every new file as soon as it exists.
+- **Two sessions, one check:** the second one runs it, in the container that the first one has bootstrapped; a deadline in the agreement keeps the first one's fallback alive until the check has started.
+- **"Lost to load" is a guess until the lost test has run alone on a quiet server,** several times, the number fixed before the first run and every result reported. The check's own rerun is not quiet (others' jobs: load 107 when it began). Here the third of three runs reached the limit with the server at a load of 17 on 172 cores: the test is unstable, and accepting "load" twice had hidden it.

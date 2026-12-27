@@ -1,0 +1,4 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 4.13s:
+  [0] Assert might fail. Assertion false might not hold. (a2_wf_shared_unsound_evidence_vac.vpr@69.10--69.15)
+

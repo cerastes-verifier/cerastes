@@ -1,8 +1,8 @@
-// expect: error permission @ L29
+// expect: error lifetime @ L30
 // mode: c23, c++20
-// twin: tests/memory/range_call_reads.c
-// Pins: Audit round 3, x3 (question 238's two-atom form on a local array): keep_slot(&a[1]) keeps a fraction of a[1] and pins the array, and peek2(a, 2, a, 2) then fails its first sum-form marked row: one permission at the call, which ends the path, so the lifetime error of the array's scope exit (the kept fraction, a real error) is not reached. UNCERTAIN: if the sum-form row passes here, the lifetime at `return 0;` is what the record predicts
-// Pre-registered from record 0060 items 6 and 8 (audit round 3), before the code
+// twin: tests/memory/range_call_reads_twice_after_keep.c
+// Pins: question 238's two-atom form on a local array (record 0081, M4.5e1f flip F3): keep_slot(&a[1]) keeps a fraction of a[1] and pins the array; peek2(a, 2, a, 2) now passes at the least share, and the kept fraction is the real error: lifetime at `return 0;`, the array's scope exit
+// Pre-registered from record 0060 items 6 and 8 (audit round 3) and, for the flip, from the M4.5e1f plan section 2 (record 0081), before the code
 #include <cerastes.h>
 #include <stddef.h>
 

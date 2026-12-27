@@ -1,0 +1,4 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 4.04s:
+  [0] Assert might fail. Assertion p != null && (p == null || p == loc(block_of(p), offset_of(p)) && 0 <= offset_of(p) && offset_of(p) <= len(block_of(p))) && 0 <= n && offset_of(p) + n <= len(block_of(p)) && n >= 2 && (forall q0: Int :: { hvq_f_nested__0__p_m0_m0_pre(q0) } { hvq_f_nested__0__p_m1_pre(q0) } -2147483648 <= q0 - offset_of(p) && q0 - offset_of(p) <= 2147483647 ==> (!(((0 <= q0 - offset_of(p) ? 1 : 0) != 0 && (q0 - offset_of(p) < n ? 1 : 0) != 0 ? 1 : 0) != 0) ? 1 : 0) != 0 || hvq_f_nested__0__p_m0_m0_pre(q0) >= 1 && hvq_f_nested__0__p_m0_m0_pre(q0) <= hvq_f_nested__0__p_m1_pre(q0)) ==> hv_e0_m0_0_pre - 1 != 0 might not hold. (ts4_nested_wf_fail.vpr@53.10--53.683)
+

@@ -1,0 +1,8 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 3 errors in 3.93s:
+  [0] Assert might fail. Assertion false might not hold. (ts5_bool_ptr_vac.vpr@100.12--100.17)
+
+  [1] Assert might fail. Assertion false might not hold. (ts5_bool_ptr_vac.vpr@103.10--103.15)
+
+  [2] Assert might fail. Assertion false might not hold. (ts5_bool_ptr_vac.vpr@132.10--132.15)
+

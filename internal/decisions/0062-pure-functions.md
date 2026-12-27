@@ -503,3 +503,5 @@ its decision table, and the item it revised. An outcome outside its table stops 
 - Programs accepted before e1d keep their Viper and maps byte for byte.
 
 *2026-11-25, amended by 0063 (M4.5e1e1): item 4 — a named global array is an argument of a `pure` application in a loop invariant and a `check` (0063 item 1).*
+
+*2026-12-27, amended by 0082 (M4.5e3), each from the commit of its part: items 4, 7 and 8 — a member array and, in a contract, a global array as the argument of a `pure` application (0082 items 6, 7 and 10); the ghosts' key (item 5).*

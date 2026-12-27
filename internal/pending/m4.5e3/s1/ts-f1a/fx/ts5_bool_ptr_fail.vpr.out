@@ -1,0 +1,4 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 4.35s:
+  [0] Postcondition of f_q might not hold. Assertion 0 <= res might not hold. (ts5_bool_ptr_fail.vpr@88.11--88.19)
+

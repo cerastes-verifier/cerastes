@@ -1,0 +1,86 @@
+// expect: errors 1
+// T-S F1a (1) twin: the callee claims the converse pairing p[0].y - p[1].x >= 0, which the clause does not give
+// (hand-built fixture of M4.5e3 session 1; not emitted by the tool, not linted; no inhale or assume)
+field v_int: Int
+field d_int: Bool
+field v_bool: Bool
+field d_bool: Bool
+field v_ptr_int: Ref
+field d_ptr_int: Bool
+field lv: Bool
+
+// cerastes:domain-ok 0028
+domain Block {
+  function loc(b: Block, i: Int): Ref
+  function len(b: Block): Int
+  function block_of(r: Ref): Block
+  function offset_of(r: Ref): Int
+  function member(r: Ref, k: Int): Block
+  function parent_of(b: Block): Ref
+  function index_of(b: Block): Int
+  function lvloc(b: Block): Ref
+  // cerastes:axiom-ok 0033
+  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
+  // cerastes:axiom-ok 0034
+  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
+  // cerastes:axiom-ok 0035
+  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
+  // cerastes:axiom-ok 0036
+  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
+}
+
+method alloc_arr_P(n: Int) returns (r: Ref)
+  requires 1 <= n
+  ensures ((r != null) && (r == loc(block_of(r), 0))) && (len(block_of(r)) == n)
+  ensures forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> ((len(member(loc(block_of(r), k), 0)) == 1) && (len(member(loc(block_of(r), k), 1)) == 1))
+  ensures forall k: Int :: { loc(member(loc(block_of(r), k), 0), 0) } ((0 <= k) && (k < n)) ==> acc(loc(member(loc(block_of(r), k), 0), 0).v_int)
+  ensures forall k: Int :: { loc(member(loc(block_of(r), k), 0), 0) } ((0 <= k) && (k < n)) ==> acc(loc(member(loc(block_of(r), k), 0), 0).d_int)
+  ensures forall k: Int :: { loc(member(loc(block_of(r), k), 0), 0) } ((0 <= k) && (k < n)) ==> (!loc(member(loc(block_of(r), k), 0), 0).d_int)
+  ensures forall k: Int :: { loc(member(loc(block_of(r), k), 1), 0) } ((0 <= k) && (k < n)) ==> acc(loc(member(loc(block_of(r), k), 1), 0).v_int)
+  ensures forall k: Int :: { loc(member(loc(block_of(r), k), 1), 0) } ((0 <= k) && (k < n)) ==> acc(loc(member(loc(block_of(r), k), 1), 0).d_int)
+  ensures forall k: Int :: { loc(member(loc(block_of(r), k), 1), 0) } ((0 <= k) && (k < n)) ==> (!loc(member(loc(block_of(r), k), 1), 0).d_int)
+  ensures (lvloc(block_of(r)) == loc(block_of(r), (-2))) && acc(lvloc(block_of(r)).lv)
+  decreases _
+
+method f_wrong(p: Ref, n: Int, amt_0: Perm) returns (res: Int)
+  requires ((-2147483648) <= n) && (n <= 2147483647)
+  requires (none < amt_0) && (amt_0 < write)
+  requires (p == null) || (((p == loc(block_of(p), offset_of(p))) && (0 <= offset_of(p))) && (offset_of(p) <= len(block_of(p))))
+  requires p != null
+  requires 0 <= n
+  requires (offset_of(p) + n) <= len(block_of(p))
+  requires forall k: Int :: { loc(block_of(p), k) } ((offset_of(p) <= k) && (k < (offset_of(p) + n))) ==> ((len(member(loc(block_of(p), k), 0)) == 1) && (len(member(loc(block_of(p), k), 1)) == 1))
+  requires forall k: Int :: { loc(member(loc(block_of(p), k), 0), 0) } ((offset_of(p) <= k) && (k < (offset_of(p) + n))) ==> acc(loc(member(loc(block_of(p), k), 0), 0).v_int, amt_0)
+  requires forall k: Int :: { loc(member(loc(block_of(p), k), 0), 0) } ((offset_of(p) <= k) && (k < (offset_of(p) + n))) ==> acc(loc(member(loc(block_of(p), k), 0), 0).d_int, amt_0)
+  requires forall k: Int :: { loc(member(loc(block_of(p), k), 0), 0) } ((offset_of(p) <= k) && (k < (offset_of(p) + n))) ==> loc(member(loc(block_of(p), k), 0), 0).d_int
+  requires forall k: Int :: { loc(member(loc(block_of(p), k), 0), 0) } ((offset_of(p) <= k) && (k < (offset_of(p) + n))) ==> (loc(member(loc(block_of(p), k), 0), 0).d_int ==> (((-2147483648) <= loc(member(loc(block_of(p), k), 0), 0).v_int) && (loc(member(loc(block_of(p), k), 0), 0).v_int <= 2147483647)))
+  requires forall k: Int :: { loc(member(loc(block_of(p), k), 1), 0) } ((offset_of(p) <= k) && (k < (offset_of(p) + n))) ==> acc(loc(member(loc(block_of(p), k), 1), 0).v_int, amt_0)
+  requires forall k: Int :: { loc(member(loc(block_of(p), k), 1), 0) } ((offset_of(p) <= k) && (k < (offset_of(p) + n))) ==> acc(loc(member(loc(block_of(p), k), 1), 0).d_int, amt_0)
+  requires forall k: Int :: { loc(member(loc(block_of(p), k), 1), 0) } ((offset_of(p) <= k) && (k < (offset_of(p) + n))) ==> loc(member(loc(block_of(p), k), 1), 0).d_int
+  requires forall k: Int :: { loc(member(loc(block_of(p), k), 1), 0) } ((offset_of(p) <= k) && (k < (offset_of(p) + n))) ==> (loc(member(loc(block_of(p), k), 1), 0).d_int ==> (((-2147483648) <= loc(member(loc(block_of(p), k), 1), 0).v_int) && (loc(member(loc(block_of(p), k), 1), 0).v_int <= 2147483647)))
+  requires acc(lvloc(block_of(p)).lv, amt_0)
+  requires 1 < n
+  requires (forall q0: Int, q1: Int :: { loc(member(loc(block_of(p), q0), 0), 0), loc(member(loc(block_of(p), q1), 1), 0) } ((((-2147483648) <= (q0 - offset_of(p))) && ((q0 - offset_of(p)) <= 2147483647)) && (q1 == ((offset_of(p) + (q0 - offset_of(p))) + 1))) ==> ((((!((((((0 <= (q0 - offset_of(p))) ? 1 : 0) != 0) && ((((q0 - offset_of(p)) < (n - 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || ((((((block_of(loc(block_of(p), q0)) == block_of(p)) && (offset_of(p) <= offset_of(loc(block_of(p), q0)))) && (offset_of(loc(block_of(p), q0)) < (offset_of(p) + n))) ? loc(member(loc(block_of(p), q0), 0), 0).v_int : 0) <= ((((block_of(loc(block_of(p), q1)) == block_of(p)) && (offset_of(p) <= offset_of(loc(block_of(p), q1)))) && (offset_of(loc(block_of(p), q1)) < (offset_of(p) + n))) ? loc(member(loc(block_of(p), q1), 1), 0).v_int : 0)))))
+  ensures (p == null) || (((p == loc(block_of(p), offset_of(p))) && (0 <= offset_of(p))) && (offset_of(p) <= len(block_of(p))))
+  ensures p != null
+  ensures 0 <= n
+  ensures (offset_of(p) + n) <= len(block_of(p))
+  ensures forall k: Int :: { loc(block_of(p), k) } ((offset_of(p) <= k) && (k < (offset_of(p) + n))) ==> ((len(member(loc(block_of(p), k), 0)) == 1) && (len(member(loc(block_of(p), k), 1)) == 1))
+  ensures forall k: Int :: { loc(member(loc(block_of(p), k), 0), 0) } ((offset_of(p) <= k) && (k < (offset_of(p) + n))) ==> acc(loc(member(loc(block_of(p), k), 0), 0).v_int, amt_0)
+  ensures forall k: Int :: { loc(member(loc(block_of(p), k), 0), 0) } ((offset_of(p) <= k) && (k < (offset_of(p) + n))) ==> acc(loc(member(loc(block_of(p), k), 0), 0).d_int, amt_0)
+  ensures forall k: Int :: { loc(member(loc(block_of(p), k), 0), 0) } ((offset_of(p) <= k) && (k < (offset_of(p) + n))) ==> loc(member(loc(block_of(p), k), 0), 0).d_int
+  ensures forall k: Int :: { loc(member(loc(block_of(p), k), 0), 0) } ((offset_of(p) <= k) && (k < (offset_of(p) + n))) ==> (loc(member(loc(block_of(p), k), 0), 0).d_int ==> (((-2147483648) <= loc(member(loc(block_of(p), k), 0), 0).v_int) && (loc(member(loc(block_of(p), k), 0), 0).v_int <= 2147483647)))
+  ensures forall k: Int :: { loc(member(loc(block_of(p), k), 1), 0) } ((offset_of(p) <= k) && (k < (offset_of(p) + n))) ==> acc(loc(member(loc(block_of(p), k), 1), 0).v_int, amt_0)
+  ensures forall k: Int :: { loc(member(loc(block_of(p), k), 1), 0) } ((offset_of(p) <= k) && (k < (offset_of(p) + n))) ==> acc(loc(member(loc(block_of(p), k), 1), 0).d_int, amt_0)
+  ensures forall k: Int :: { loc(member(loc(block_of(p), k), 1), 0) } ((offset_of(p) <= k) && (k < (offset_of(p) + n))) ==> loc(member(loc(block_of(p), k), 1), 0).d_int
+  ensures forall k: Int :: { loc(member(loc(block_of(p), k), 1), 0) } ((offset_of(p) <= k) && (k < (offset_of(p) + n))) ==> (loc(member(loc(block_of(p), k), 1), 0).d_int ==> (((-2147483648) <= loc(member(loc(block_of(p), k), 1), 0).v_int) && (loc(member(loc(block_of(p), k), 1), 0).v_int <= 2147483647)))
+  ensures acc(lvloc(block_of(p)).lv, amt_0)
+  ensures 0 <= res
+{
+  var t: Ref
+  var u: Ref
+  t := loc(member(loc(block_of(p), offset_of(p) + 1), 0), 0)
+  u := loc(member(loc(block_of(p), offset_of(p) + 0), 1), 0)
+  res := u.v_int - t.v_int
+}
+

@@ -176,14 +176,13 @@ class ReproTests(Case):
         self.assertRefused(with_body("  var zz: Int := 2\r  inhale false"), "differs from what Silicon tokenizes")
 
     def test_a5r2_lone_cr_in_a_comment_line_is_one_comment_for_both(self) -> None:
-        # with `newline=""` reading the lint sees `// foo\r/*` as one comment, as Silicon does; the `inhale` below it is code for both
+        # with `newline=""` reading the lint sees `// foo\r/*` as one comment, as Silicon does; the `assume` below it is code for both
         # (and refused, as a keyword the encoder never writes)
-        self.assertRefused(with_body("  // foo\r/*", "  inhale false", "  // */"), "`inhale` is not in the allow-list")
+        self.assertRefused(with_body("  // foo\r/*", "  assume false", "  // */"), "`assume` is not in the allow-list")
 
     # A5r3 issue 1: a digit glued to a keyword
     def test_a5r3_digit_glued_to_inhale(self) -> None:
-        problems = self.assertRefused(with_body("  var zz: Int := 0inhale false"), "word characters touch")
-        self.assertTrue(any("`inhale` is not in the allow-list" in p for p in problems))
+        self.assertRefused(with_body("  var zz: Int := 0inhale false"), "word characters touch")
 
     def test_a5r3_digit_glued_to_assume(self) -> None:
         self.assertRefused(with_body("  var zz: Int := 0assume false"), "word characters touch")
@@ -309,7 +308,8 @@ class CheckTests(Case):
     # (e)
     def test_a_keyword_that_is_not_allowed_is_refused(self) -> None:
         self.assertRefused(with_body("  assume false"), "`assume` is not in the allow-list")
-        self.assertRefused(with_body("  inhale false"), "`inhale` is not in the allow-list")
+        # `inhale` is a keyword of the table since record 0081 item 7: where it may stand is the lint's (`lint_least` and its default deny)
+        self.assertClean(with_body("  inhale false"))
 
     def test_a_symbol_that_is_not_allowed_is_refused(self) -> None:
         # `<==>` is one token to Silicon; the lint's `==>` pattern would match inside it
@@ -330,9 +330,9 @@ class CheckTests(Case):
         self.assertTrue(any("kind `other:" in p for p in problems), problems)
 
     def test_an_unlisted_keyword_in_a_record(self) -> None:
-        records = ["L\t1\t1\t1\t7\tkw\tinhale", "Z\t1"]
-        problems = tc.check_records("f", ["inhale"], records, tc.load_allowed())
-        self.assertTrue(any("`inhale` is not in the allow-list" in p for p in problems), problems)
+        records = ["L\t1\t1\t1\t7\tkw\tassume", "Z\t1"]
+        problems = tc.check_records("f", ["assume"], records, tc.load_allowed())
+        self.assertTrue(any("`assume` is not in the allow-list" in p for p in problems), problems)
 
     def test_the_tool_reports_its_own_failed_check(self) -> None:
         problems = tc.check_records("f", [""], ["X\ttext outside every leaf", "Z\t0"], tc.load_allowed())
@@ -343,7 +343,7 @@ class CheckTests(Case):
         self.assertTrue(any("reports a warning" in p for p in problems), problems)
 
     def test_problems_are_listed_up_to_a_limit(self) -> None:
-        text = "\n".join(["inhale false"] * (tc.LISTED + 5)) + "\n"
+        text = "\n".join(["assume false"] * (tc.LISTED + 5)) + "\n"
         problems = self.token_problems(text)
         self.assertEqual(len(problems), tc.LISTED + 1)
         self.assertRegex(problems[-1], r": and \d+ more token-level problems")
@@ -603,16 +603,17 @@ class AllowListTests(unittest.TestCase):
         allowed = tc.load_allowed()
         # record 0075 item 18 (M4.6 Part B): `kw exists` enters the table in the commit of the first regenerated program that prints a `str_fz_<cell>` block (the corpus test below fails for an
         # entry nothing uses): 42 keywords before it and 43 after, 32 symbols either way; `StringTokenTests` pins the entry's reason in both states.  Record 0077 item 13 (S14) adds `package`,
-        # `apply` and `--*`, Part F `lhs`: 46 keywords with `exists`, 33 symbols; `WandTokenTests` pins each entry's reason
-        self.assertEqual((len(allowed["kw"]), len(allowed["sym"])), (45 + ("exists" in allowed["kw"]), 33))
+        # `apply` and `--*`, Part F `lhs`: 46 keywords with `exists`, 33 symbols; `WandTokenTests` pins each entry's reason.  Record 0081 item 7 (M4.5e1f) adds `inhale`: 47
+        self.assertEqual((len(allowed["kw"]), len(allowed["sym"])), (46 + ("exists" in allowed["kw"]), 33))
         lines = [l for l in tc.ALLOWED_FILE.read_text(encoding="utf-8").split("\n") if l and not l.startswith("#")]
         self.assertEqual(lines, sorted(lines))
         self.assertEqual(len(lines), len(set(lines)))
 
     def test_what_must_never_be_allowed(self) -> None:
         allowed = tc.load_allowed()
-        for kw in ("inhale", "assume", "define", "import", "interpretation", "quasihavoc", "refute", "Set", "Multiset"):
+        for kw in ("assume", "define", "import", "interpretation", "quasihavoc", "refute", "Set", "Multiset"):
             self.assertNotIn(kw, allowed["kw"])
+        self.assertIn("inhale", allowed["kw"])  # record 0081 item 7: the lint's `lint_least` says where it may stand
         for sym in ('"', "@", "<==>", "==>>", "/*", "*/", "//", "`", "'"):
             self.assertNotIn(sym, allowed["sym"])
 
@@ -755,7 +756,7 @@ class StringTokenTests(Case):
 
     def test_exists_is_not_on_the_never_allowed_list_and_the_others_still_are(self) -> None:
         # record 0077 item 13 (S14) added `package`, `apply` and `lhs` (`WandTokenTests`)
-        for kw in ("inhale", "assume", "define", "import", "quasihavoc", "refute", "Set", "Multiset"):
+        for kw in ("assume", "define", "import", "quasihavoc", "refute", "Set", "Multiset"):
             self.assertNotIn(kw, tc.load_allowed()["kw"])
         # the check is by the entry alone: `exists` with the entry is a word of the lexer, a word without it is refused wherever it stands (the lint's text rule says where it may)
         path = self.write(with_body("  assert exists k: Int :: true"))
