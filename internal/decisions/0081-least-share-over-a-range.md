@@ -204,4 +204,11 @@ its offset to the `requires` atom's.
 
 ## As built
 
-(at the close)
+**Session 1 (2026-12-26 and 27).** Commit 1 `625f0fa821` (items 1 to 3, 7 (1) to (3) and (6)), Commit 2 `4f3bfb20ac` (items 4, 7 (4)), Commit 3 `2c19cc452b` (items 5, 7 (5)), the merge of `main` `87a88f54dc`. Reports: `internal/pending/m4.5e1f/s1/`.
+- **What moved in the record during the session, each fail closed:** item 1 the printer's further refusals (Audit A) and the second smoke probe (the sweep); item 3 the time rule of question 1917 (Audit A, its re-read); item 4 narrowed to structures, rows and matrices (question 1918, the owner's; Audit D); item 5 the copies' own time rule (question 1919; Audit C, counsel).
+- **In the lowering** (`src/vir/lower.cpp`): `keeps_share`, `fn_keeps`, `Fn::uneven`, `Fn::in_walk`, `may_be_read_only`, `may_be_read_only_place`, `many_read_atoms`, `many_field_atoms`, `copy_object`, `least_statement`; `least_here`, `least_share` and `owned_first` in `call_atoms`; `array_copy_stmt`. **The one printer:** `least()` in `src/viper/emit.cpp`. **The lint:** `lint_least`, `least_default_deny`, `element_row_at_offset`, `lint_offset_calls`.
+- **The kept walk:** no C program was found with a keeping call and a range lend or a copy inside a kept walk (the front end refuses the forms tried), so `Fn::in_walk` is covered by the self-test case `least_walk_first_slot` for calls and by reading for copies.
+- **A `const` structure as a copy's source** (possible since the merge of `main`) is copied by its known values: no `copy_arr_<t>` call, so item 5 does not arise.
+- **The smoke sweep** (every least statement of the new tests, the changed programs and the self-test's cases, one probe a run): 452 of 470 probes reported; the 18 others are explained, none by a statement: the count is 0 at the call (4, `atoms_empty_range.cpp`), an earlier expected error ends the path (6, the null-pointer tests of `tests/run_contracts`; 6, `struct_array_copy_after_keep_kinds_gone.c`), the function's own `requires` excludes the case (2, `pure_keep_fact_owns_alias.c`).
+- **What Viper changed:** Commit 1: 20 older programs (V-A), each restored byte for byte by `unleast.py`; Commit 2: 174 (V-D), each by `unorderd.py`; Commit 3: none. The lists: `internal/pending/m4.5e1f/s1/v-a.txt`, `v-d.txt`.
+- **For session 2** (`internal/notes/m4.5e1f.md`): item 6 as written is the calls' rule for a parameter's range; the time rules of 1917 and 1919 must be measured again for loops.

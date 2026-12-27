@@ -94,3 +94,23 @@ p1 run's files only those cases differ. The 15 `least_copy_*` pass through run_t
 permission @ L27; `..._pointer_vacuity.c` check @ L28 -> permission @ L27). The three emit d2's bytes; the other 13 emit p1's.
 Build -Werror clean; format --check conforms. Not run: a whole-corpus regeneration; Audit C's own wrong programs (their header
 h.h is not on disk) - with a second atom their copies now get no statement by the rule.
+
+## Third pass: the copy's own destination is not counted
+2026-12-27T04:59Z. Patch s1/il-analyst-5/partc3.patch (src against refs/tmp/e1f-s1-d2). W/src and cp-wt/src equal for lower.cpp and
+selftest_cases108.inc.
+**Rule** (`copy_object`, `many_field_atoms(lent, destination)`): an `owns`/`reads` atom with no steps and no member path whose key is
+the destination's is skipped. The destination and the source are identified as written: member and `[0]` steps over a pointer
+parameter never assigned (address never taken), or over a global; a local object for the source. The atom is skipped only where BOTH
+places are identified and differ, so a source that may be the destination's object (a pointer local, a loaded pointer, `*p = *p`)
+keeps every atom counted. That source condition is mine, narrower than your wording: "the source's own atom counts".
+**Self-test:** 5573 cases, 1717 rejections, 0 problems; against st2 only: `least_copy_owned_output_first_slot` removed, renamed
+`least_copy_owned_output` (+smoke, verifies); new `least_copy_third_atom_first_slot`, `least_copy_assigned_output_first_slot`.
+The 18 `least_copy_*` pass in Silicon.
+**By emission against frozen p2** (il-analyst-5/flips3.log; all 26 W `struct_array_copy*.c` plus cp-wt's `..._pointer_first.c`, both
+modes): 4 files change, 0 -> 2 statements: `_after_keep_pointer`, `_pointer_gone`, `_pointer_vacuity`, `_pointer_first`; the other 23
+byte-identical. With the new build all four meet their headers in c23 and c++20 (verified; permission @ L36; check @ L28;
+verified). So the two expect flips of the second pass are undone.
+**Old programs:** of S/d2/vpr's 65 files with a `copy_arr_` call, 0 are among the 230 with a method that calls a keeping contract
+(keepers.py; il-analyst-5/copyfind.py), so no old program can change.
+Note for the test-mutator: test-mutator-e/files-final.txt (18) does not match W's copy tests (W has `_pointer_vacuity`,
+`_pointer_local_gone`, the plain ones; `_pointer_first` is only in cp-wt).

@@ -478,3 +478,14 @@ Finished sessions: `plan.md`'s Done table has a row each, `.claude/plans/` their
 - **Compare against a finished state:** 240 differing Viper files turned out to be a comparison with another agent's half-written file; name the binary and its time in every comparison.
 - **Shard the lint suites** (12 shards: 5 minutes instead of 35), but look at the sum of the tests.
 - **A holiday box:** 40 jobs with the long tier in 210 GB peaked at 172 GiB in the tests stage's first minutes (measured 2026-12-27, 01:4xZ; the JVM's starting heap grows with the container's limit, so a higher limit makes every process bigger); by the same arithmetic 48 would have had almost no margin (about 197 to 205 GB; not measured). The pin move's session gave the warning: ask a neighbour to read the start command.
+
+## From M4.5e1f session 1 (2026-12-26 and 27)
+
+- **Compare a green log's START with the time of the file's last edit.** A whole lint run of 33 minutes was green and had loaded the lint five minutes before its last change; counsel found it. A script that takes checksums before and after the run settles it (`tools/lintfinal2.sh`).
+- **A time rule is measured with wrong programs and a hard false check.** Right programs and easy twins (`d->n == 0`) were fast in every spike; four audits each found a wrong program that answers late or never. Two atoms of one field are the first thing to try.
+- **Say in a question which program a number belongs to.** 1919 gave the owner a slow time for `*d = *s` that came from a program with a third structure; the plain form was fast, and the default built on it was too strict.
+- **An agent at work cannot send a message, and one that waits on its own background run is sent back:** read its state file; watch a long run from the main session and resume the agent when it has ended.
+- **A check that prints "same" because a directory is missing is no check:** `diff -rq A B || echo same` succeeds on an error too. Compare against a git ref with `git diff --quiet`.
+- **Parts can be built ahead in side worktrees from a named snapshot** (`tools/mkdev.sh`: a worktree with its own build): Parts D and C were written while the part before was audited, and each commit was cut from W after a comparison with its proved snapshot.
+- **An inverse tool per rule makes the merge cheap:** `unleast` and `unorderd`, composed, prove the merged tree against `main`'s own regeneration.
+- **Ask the auditor for the time as well as for soundness** when a session adds a quantified fact.
